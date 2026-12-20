@@ -60,6 +60,7 @@ class Job:
     way: object = None
     at: str = ""  # when this run began: the time written beside everything it saves
     in_flow: bool = True
+    work_in: Path | None = None  # a working folder of the caller's, in place of the sermon's own
 
     def mark_done(self) -> None:
         """Write this step into each sermon's record as done, before the tool has finished.
@@ -89,7 +90,7 @@ class Job:
     @property
     def work(self) -> Path:
         """The sermon's working folder, where recordings and other large files stay."""
-        folder = WORK / (self.record["id"] if self.record else "_kit")
+        folder = self.work_in or WORK / (self.record["id"] if self.record else "_kit")
         folder.mkdir(parents=True, exist_ok=True)
         return folder
 

@@ -216,7 +216,21 @@ Whisper spells wrong every time; leave it empty otherwise, and try it before kee
   those versions sent Whisper a hint that made it leave out single sentences. Measuring
   does not find those (the sentence either side covers the gap), so each is transcribed
   again. The kit tells them by the version of the kit in the commit that last saved each
-  transcript; a transcript saved with 0.6.3 or later is whole.
+  transcript; a transcript saved with 0.6.3 or later is whole;
+- one made by 0.6.3 or 0.6.4 may run on without full stops (below).
+
+**Long passages without a full stop.** Whisper reads a recording thirty seconds at a
+time, many stretches at once on a graphics card, and each stretch with nothing before
+it. Given no text to go on, it sometimes writes a minute of speech with no full stop and
+no capitals: the words are right, but the website shows one long lowercase sentence.
+The hint the kit sent until 0.6.2 happened to stop that, and took sentences with it.
+Since 0.6.5 the transcriber reads again each passage of 40 words or more without a
+sentence end, one window at a time going on from the text before it, and takes only
+the punctuation and capitals from that second reading: a word it leaves out is kept as
+the first pass had it, so no word is lost. The transcript notes it (`punctuated`). A
+transcript without that note, with a twentieth or more of its words in passages of 60
+words or more without a full stop, is listed by `uv run kit transcripts` from its text
+alone, with nothing fetched, and `--fix` transcribes it again.
 
 One command finds them and transcribes them again:
 
@@ -226,15 +240,19 @@ uv run kit transcripts --fix
 
 It measures each transcript made before 0.6 against its recording, and writes what it
 found into the transcript (`unheard`, and `measured`). A recording that is not on this
-computer is fetched from where the sermon is posted and removed again when it is done;
-the sermon's record goes on naming its own recording, even if the run is stopped
-part-way. Then it transcribes again each one that is missing words or was made by 0.6.0
-to 0.6.2, with the church's settings in `config/transcribe.toml`. Each takes a while: on
-a graphics card about 45 seconds for a sermon, with the download, and many times that on
-a processor. A run that is stopped carries on from where it stopped the next time, since
-each one done is whole. `--limit 20` measures 20 at a time, and
-`uv run kit transcripts SERMON` does one sermon. Without `--fix` it measures and lists,
-and transcribes nothing.
+computer is fetched from where the sermon is posted, into `work/_kit/transcripts/`, and
+removed again when it is done; a download that fails is tried once more. One found
+missing words is transcribed again at once from the same download. The sermon's record
+goes on naming its own recording, even if the run is stopped part-way, and what a
+stopped run left fetched is removed when the next one starts. Then it transcribes again
+each one still listed: made by 0.6.0 to 0.6.2, or running on without full stops, or
+measured missing words before. It uses the church's settings in `config/transcribe.toml`.
+Each takes a while: on a graphics card about a minute for a sermon, with the download,
+and many times that on a processor. A run that is stopped carries on from where it
+stopped the next time, since each one done is whole. `--limit 20` measures 20 at a time,
+and `uv run kit transcripts SERMON` does one sermon. Without `--fix` it measures and
+lists, and transcribes nothing; since it fetches each recording to measure it, and
+`--fix` fetches it again, run `--fix` straight away when you mean to transcribe them.
 
 While transcripts are still to be measured or transcribed again, `uv run kit check` says
 how many, in a line that is not a warning:
@@ -242,6 +260,7 @@ how many, in a line that is not a warning:
 ```
 note: 372 transcripts were made before 0.6 and have not been measured for short stretches of words left out. To measure them: uv run kit transcripts
 note: 5 transcripts were made by 0.6.0 to 0.6.2, whose transcriber could leave out a sentence of two or three seconds. To transcribe them again: uv run kit transcripts --fix
+note: 20 transcripts run on for a minute or more without a full stop (Whisper left out the punctuation, most often in 0.6.3 and 0.6.4). To list them: uv run kit transcripts; to transcribe them again: uv run kit transcripts --fix
 ```
 
 Once a transcript is measured and found missing words, `uv run kit check` warns about
@@ -265,6 +284,12 @@ when the model it names is a plain model name (`large-v3-turbo`); one that says 
 corrected, or was made some other way, is listed and left. To replace one anyway, ask
 the church first, since their corrections would have to be made again, then name it:
 `uv run kit transcripts --fix --replace SERMON`.
+
+**A church whose posted videos are whole services** sees every transcript listed as
+missing words: the singing is sound with no spoken words. `--fix` transcribes them all
+again, and that is fine. What is said between the songs (a reading, a prayer, the
+notices) comes back; the songs themselves stay `unheard`, with now and then a stray line
+of one. A word said between two songs is timed where it was said, not across the song.
 
 A sermon whose recording was cut out of a whole service cannot be transcribed again this
 way from where it is posted, since that holds the whole service: do the flow's steps that

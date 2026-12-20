@@ -6,11 +6,12 @@ otherwise the processor.
 
 from __future__ import annotations
 
+import difflib
 import importlib.util
 import os
 from pathlib import Path
 
-from kit import unheard
+from kit import punctuation, unheard
 
 # Hugging Face's newer downloader ("Xet") fetches a model in dozens of pieces at once,
 # from several hosts. An agent whose machine asks its person to approve each network
@@ -117,8 +118,14 @@ def load_model(model_name: str, device: str):
     return BatchedInferencePipeline(model), device
 
 
+PAUSE = 5.0  # seconds between two words that end a segment, sentence or not
+OPENING = "Good morning, everyone. Let's begin."  # punctuated text to read on from, when nothing comes before
+
+
 def sentences(words: list[tuple[float, float, str]], max_chars: int = 400) -> list[list]:
-    """Regroup word timings into sentence-sized segments: [start, end, text]."""
+    """Regroup word timings into sentence-sized segments: [start, end, text]. A pause of
+    `PAUSE` seconds ends one too, so that a word said before a long song and the words
+    after it are not timed as one sentence across the song."""
     rows: list[list] = []
     current: list[tuple[float, float, str]] = []
 
@@ -129,6 +136,8 @@ def sentences(words: list[tuple[float, float, str]], max_chars: int = 400) -> li
         current.clear()
 
     for i, word in enumerate(words):
+        if current and word[0] - current[-1][1] > PAUSE:
+            flush()
         current.append(word)
         token = word[2].strip()
         length = sum(len(w[2]) for w in current)
@@ -179,6 +188,20 @@ class Whisper:
         except RuntimeError:  # nothing the voice-activity filter takes for speech
             return []
 
+    def _reread(self, audio, language: str, start: float, end: float, before: str) -> list[str]:
+        """A run of words with no sentence end, read again one window at a time, going on
+        from the punctuated text before it. Only its words come back; their times are
+        not needed."""
+        cut = audio[max(int((start - 0.5) * 16000), 0): int((end + 0.5) * 16000)]
+        try:
+            segments, _ = self.pipeline.model.transcribe(
+                cut, language=language, initial_prompt=before or OPENING, condition_on_previous_text=True,
+                vad_filter=True, without_timestamps=True,
+            )
+            return [token for s in segments for token in s.text.split()]
+        except RuntimeError:  # nothing the voice-activity filter takes for speech
+            return []
+
     def transcribe(self, recording, prompt: str = "", language: str = "en", heard: list[bool] | None = None) -> dict:
         """{"duration": seconds, "segments": [[start, end, text], ...], "filled": [[start,
         end], ...], "unheard": [[start, end, seconds of sound], ...]}, each segment about a
@@ -188,7 +211,13 @@ class Whisper:
         sometimes stops a stretch's text early. With `heard` (which tenths of a second
         have sound, from kit.unheard), every stretch of sound that has no words is
         transcribed again on its own and put in its place ("filled"). What still has no
-        words after that is "unheard": music, or noise, or speech Whisper cannot make out."""
+        words after that is "unheard": music, or noise, or speech Whisper cannot make out.
+
+        The batched first pass reads each stretch with nothing before it, and on some
+        recordings writes a minute of speech with no full stop. Each run of
+        `punctuation.AGAIN` words or more with no sentence end is read again, going on
+        from the text before it, and its punctuation and capitals are taken onto the
+        words of the first pass ("punctuated" says how long a run it looked for)."""
         from faster_whisper.audio import decode_audio
 
         audio = decode_audio(str(recording))
@@ -197,7 +226,9 @@ class Whisper:
         left: list = []
         if heard is not None:
             words, filled, left = fill(words, heard, lambda start, end: self._again(audio[int(start * 16000): int(end * 16000)], language, start))
-        out = {"duration": round(duration, 2), "segments": sentences(words), "filled": filled, "unheard": left}
+        words, _read = punctuate(words, lambda start, end, before: self._reread(audio, language, start, end, before or prompt))
+        out = {"duration": round(duration, 2), "segments": sentences(words), "filled": filled, "unheard": left,
+               "punctuated": punctuation.AGAIN}
         if heard is not None:
             out["refill"] = unheard.REFILL  # how short a stretch without words it looked for
         return out
@@ -219,6 +250,34 @@ def fill(words: list, heard: list[bool], again) -> tuple[list, list, list]:
             new = again(start, end)
             if new:
                 words = [w for w in words if not start <= w[0] < end] + new
-                filled.append([start, end])
+                # what was filled is where the new words are, not the whole stretch: a
+                # word said between songs is not the whole of the singing
+                filled.append([round(max(start, min(w[0] for w in new)), 2), round(min(end, max(w[1] for w in new)), 2)])
         words = sorted(words, key=lambda w: w[0])
     return words, filled, unheard.find(words, heard)
+
+
+def punctuate(words: list, reread) -> tuple[list, int]:
+    """Read again each run of `punctuation.AGAIN` words or more with no sentence end, and
+    take the punctuation and capitals of that reading onto the words it shares with the
+    first pass. A word the second reading leaves out or hears otherwise stays as it was,
+    so no word is lost and none is changed but for its punctuation and capitals.
+    `reread(start, end, before)` gives the words for one stretch, read on from `before`.
+    Returns the words and how many runs were read again."""
+    words = list(words)
+    read = 0
+    for first, last in punctuation.runs([w[2].strip() for w in words], punctuation.AGAIN):
+        before = "".join(w[2] for w in words[max(first - 50, 0):first]).strip()
+        new = reread(words[first][0], words[last - 1][1], before)
+        if not new:
+            continue
+        read += 1
+        old = [punctuation.plain(w[2]) for w in words[first:last]]
+        matcher = difflib.SequenceMatcher(None, old, [punctuation.plain(t) for t in new], autojunk=False)
+        for tag, i1, i2, j1, _j2 in matcher.get_opcodes():
+            if tag != "equal":
+                continue
+            for k in range(i2 - i1):
+                start, end, text = words[first + i1 + k]
+                words[first + i1 + k] = (start, end, text[: len(text) - len(text.lstrip())] + new[j1 + k])
+    return words, read

@@ -217,11 +217,15 @@ the website shows them as paragraphs and plays from a sentence when it is clicke
 More keys say what was measured against the recording, in the same seconds:
 
 - `filled`: `[start, end]` for each stretch the transcriber found without words and
-  transcribed again. A transcript with this key was made by a transcriber that does so,
+  transcribed again: since 0.6.5, from the first to the last word that came of it. A transcript with this key was made by a transcriber that does so,
   even when the list is empty.
 - `refill`: the shortest stretch without words, in seconds, that the transcriber looked
   for (2 since 0.6.3; written since 0.6.4). One with `filled` and no `refill` was made by
   0.6.0 to 0.6.3, which `uv run kit transcripts` tells apart by git.
+- `punctuated`: the number of words without a sentence end after which the transcriber
+  read a passage again for its full stops and capitals (40; written since 0.6.5). A
+  transcript without it, with a twentieth of its words in passages of 60 words or more
+  without a full stop, is listed by `uv run kit transcripts` to be transcribed again.
 - `unheard`: `[start, end, seconds]` for each stretch that has sound and no words, with
   how many seconds of it have sound. In a transcript with `filled`, it is what was still
   without words afterwards (music, noise). In one without, `uv run kit transcripts` wrote
@@ -232,6 +236,7 @@ More keys say what was measured against the recording, in the same seconds:
 ```json
  "filled": [[1091.0, 1099.6]],
  "refill": 2.0,
+ "punctuated": 40,
  "unheard": [],
 ```
 

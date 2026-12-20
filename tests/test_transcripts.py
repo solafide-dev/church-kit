@@ -66,7 +66,7 @@ def test_the_transcriber_fills_what_its_first_pass_left_out():
         return [(t, t + 0.3, " again") for t in (20.5, 25.0, 30.0)]
 
     words, filled, left = whisper.fill(first, heard, again)
-    assert asked == [(20.0, 32.0)] and filled == [[20.0, 32.0]] and left == []
+    assert asked == [(20.0, 32.0)] and filled == [[20.5, 30.3]] and left == []  # where the new words are (K33)
     assert [w[2] for w in words].count(" again") == 3 and words == sorted(words)
 
 
@@ -82,7 +82,7 @@ def test_a_single_sentence_dropped_is_transcribed_again_and_a_pause_is_not_repor
         return [(20.6, 21.0, " There"), (21.0, 22.4, " reach.")] if start < 30 else []
 
     words, filled, left = whisper.fill(spoken(0, 20) + spoken(23, 40) + spoken(43, 60), heard, again)
-    assert [round(a) for a, _ in asked] == [20, 40] and filled == [[20.0, 23.0]] and left == []
+    assert [round(a) for a, _ in asked] == [20, 40] and filled == [[20.6, 22.4]] and left == []
     assert " reach." in [w[2] for w in words]
 
 
@@ -391,3 +391,162 @@ def test_a_hint_is_tried_with_and_without(church, capsys, monkeypatch):
     church.tools.config.cache_clear()
     code, said = church.kit("transcripts", "--hint", record["id"], capsys=capsys)
     assert code == 1 and "The church has no hint" in said
+
+
+# Punctuation, and fetching once (K28 to K33) --------------------------------------------
+
+
+RUN_ON = ("and he said that we should " * 12).split()  # 72 words, no sentence end
+
+
+def test_a_run_without_a_sentence_end_is_measured_from_the_text():
+    from kit import punctuation
+
+    tokens = ["Amen."] + RUN_ON + ["him."] + ["Short", "one."]
+    assert punctuation.runs(tokens) == [(1, 74)]
+    assert punctuation.runs(["Go", "home.\u201d"] * 40) == []  # a closing quote after the full stop
+    transcript = {"segments": [[0.0, 30.0, " ".join(RUN_ON)], [30.0, 32.0, "Amen."]]}
+    assert punctuation.unpunctuated(transcript) == (73, 73) and punctuation.harmed(transcript)
+    assert not punctuation.harmed({**transcript, "punctuated": 40})  # read again by 0.6.5: listed no more
+    mostly = {"segments": [[0.0, 2.0, "We pray together. Amen."]] * 400 + transcript["segments"]}
+    assert punctuation.unpunctuated(mostly) == (73, 1673) and not punctuation.harmed(mostly)  # under a twentieth
+
+
+def test_the_transcriber_takes_punctuation_from_a_second_reading_and_keeps_every_word():
+    """K28: a run with no sentence end is read again, going on from the text before it.
+    Only punctuation and capitals are taken; a word the second reading drops stays."""
+    whisper = tool_file("transcribe", "whisper")
+    first = [(0.0, 1.0, " Welcome."), (1.0, 1.5, " Please"), (1.5, 2.0, " sit.")]
+    said = "all i do is i read a chapter or two a day unless i feel like i need to read more " * 3
+    first += [(2.0 + i * 0.4, 2.3 + i * 0.4, " " + w) for i, w in enumerate(said.split())]
+    asked = []
+
+    def reread(start, end, before):
+        asked.append((start, end, before))
+        again = ("All I do is I read a chapter or two a day, unless I feel like I need to read more. " * 3).split()
+        del again[5]  # the second reading drops "read" the first time
+        again.insert(3, "really")  # and hears a word that is not in the first
+        return again
+
+    words, read = whisper.punctuate(first, reread)
+    assert read == 1 and asked == [(2.0, first[-1][1], "Welcome. Please sit.")]
+    assert [w[0] for w in words] == [w[0] for w in first]  # the same words at the same times
+    text = "".join(w[2] for w in words)
+    assert "really" not in text and text.count("read") == 6 and text.count(".") == 5
+    assert " All I do is I read a chapter or two a day, unless I feel" in text  # "read" kept, though dropped
+    assert whisper.punctuate(first[:3], reread) == (first[:3], 1 - 1)  # nothing to read again
+
+
+def test_a_long_pause_ends_a_segment():
+    """K33: words said before a long song and after it are not one sentence across it."""
+    whisper = tool_file("transcribe", "whisper")
+    rows = whisper.sentences([(94.0, 94.5, " Amen."), (730.0, 730.5, " Isaiah"), (730.6, 731.0, " 35.")])
+    assert rows == [[94.0, 94.5, "Amen."], [730.0, 731.0, "Isaiah 35."]]
+
+
+def test_cutting_keeps_how_long_a_run_was_read_again():
+    cut = tool("cut-recording")
+    transcript = {"model": "m", "duration": 100.0, "punctuated": 40, "segments": [[10.0, 12.0, "Hello."]]}
+    assert cut.shifted(transcript, 5.0, 50.0)["punctuated"] == 40
+
+
+def run_on(church, record):
+    church.records.put(record, "transcript", {"model": "large-v3-turbo", "duration": 204.0, "filled": [], "unheard": [],
+                                              "refill": 2.0, "segments": [[0.0, 40.0, " ".join(RUN_ON)]]},
+                       by="tool", tool="transcribe")
+    church.records.save(record)
+
+
+def test_kit_transcripts_lists_a_transcript_without_full_stops_and_transcribes_it_again(church, capsys, monkeypatch):
+    record = church.sermon(places={"podcast": {"audio": "https://example.org/sermon.mp3"}})
+    run_on(church, record)
+    assert any("1 transcript runs on for a minute or more" in n for n in church.check.check().notes)
+    seen = []
+    fetcher(church, monkeypatch, seen)
+    code, said = church.kit("transcripts", capsys=capsys)
+    assert code == 0 and seen == []  # measured from the text: nothing fetched
+    assert "72 of its 72 words are in passages of 60 words or more without a full stop" in said
+    transcriber(church, monkeypatch, lambda job: {"transcript": {
+        "model": "large-v3-turbo", "duration": 204.0, "filled": [], "unheard": [], "refill": 2.0, "punctuated": 40,
+        "segments": [[0.0, 4.0, "And he said that we should."]]}})
+    code, said = church.kit("transcripts", "--fix", capsys=capsys)
+    assert code == 0 and "transcribed 1 again" in said and len(seen) == 1
+    stored = church.records.read_transcript(church.records.read(record["id"]))
+    assert stored["punctuated"] == 40
+    code, said = church.kit("transcripts", capsys=capsys)
+    assert "No transcript is missing words" in said
+    assert not any("runs on" in n for n in church.check.check().notes)
+
+
+def test_a_person_s_transcript_without_full_stops_is_left_alone(church, capsys):
+    record = church.sermon()
+    run_on(church, record)
+    church.kit("transcripts", "--corrected", record["id"], capsys=capsys)
+    code, said = church.kit("transcripts", capsys=capsys)
+    assert "is a person's, and left as they are" in said and "without a full stop" not in said
+    assert not any("runs on" in n for n in church.check.check().notes)
+
+
+@needs_ffmpeg
+def test_fix_measures_and_transcribes_from_one_download(church, capsys, monkeypatch):
+    """K29: --fix does not fetch a recording to measure it and then again to transcribe it."""
+    record = church.sermon(transcript=True, places={"podcast": {"audio": "https://example.org/sermon.mp3"}})
+    module = church.tools.module(church.tools.get("fetch-recording"))
+    seen = []
+
+    def run(job):
+        file = job.work / "recording.mp3"
+        ffmpeg("-f", "lavfi", "-i", "sine=frequency=330:duration=204", "-c:a", "libmp3lame", "-b:a", "32k", file)
+        seen.append(file)
+        return {"recording": {"file": str(file), "original": file.name, "kind": "audio", "duration": 204.0}}
+
+    monkeypatch.setattr(module, "run", run)
+    used = []
+    transcriber(church, monkeypatch, lambda job: used.append(job.needs["recording"]["file"]) or {"transcript": {
+        "model": "large-v3-turbo", "duration": 204.0, "filled": [], "unheard": [], "refill": 2.0, "punctuated": 40,
+        "segments": [[float(t), float(t) + 2.0, "Words said here."] for t in range(0, 204, 3)]}})
+    code, said = church.kit("transcripts", "--fix", capsys=capsys)
+    assert code == 0 and "transcribing again, from the same download" in said and "transcribed 1 again" in said
+    assert len(seen) == 1 and used == [str(seen[0])] and not seen[0].exists()
+    assert not (church.home / "work" / "_kit").exists()  # nothing left in work/
+
+
+def test_a_failed_download_is_tried_once_more(church, capsys, monkeypatch):
+    """K30: YouTube refuses a download now and then (HTTP 403); the next try works."""
+    record = church.sermon(places={"podcast": {"audio": "https://example.org/sermon.mp3"}})
+    made_by_0_6_2(church, record)
+    monkeypatch.setattr(church.transcripts, "RETRY_AFTER", 0)
+    module = church.tools.module(church.tools.get("fetch-recording"))
+    tries = []
+
+    def run(job):
+        tries.append(1)
+        if len(tries) == 1:
+            raise RuntimeError("HTTP Error 403: Forbidden")
+        file = job.work / "recording.mp3"
+        file.write_bytes(b"feed")
+        return {"recording": {"file": str(file), "original": file.name, "kind": "audio", "duration": 204.0}}
+
+    monkeypatch.setattr(module, "run", run)
+    transcriber(church, monkeypatch)
+    code, said = church.kit("transcripts", "--fix", capsys=capsys)
+    assert code == 0 and "trying once more" in said and "transcribed 1 again" in said and len(tries) == 2
+
+    monkeypatch.setattr(module, "run", lambda job: (_ for _ in ()).throw(RuntimeError("HTTP Error 403: Forbidden")))
+    made_by_0_6_2(church, church.records.read(record["id"]))
+    code, said = church.kit("transcripts", "--fix", capsys=capsys)
+    assert "could not fetch the recording, twice: RuntimeError: HTTP Error 403" in said
+
+
+def test_what_a_stopped_run_fetched_is_removed_by_the_next(church, capsys, monkeypatch):
+    """K32: a run stopped while it measured left the recording in work/."""
+    record = church.sermon()
+    made_by_0_6_2(church, record)
+    left = church.home / "work" / "_kit" / "transcripts" / record["id"] / "recording.webm"
+    left.parent.mkdir(parents=True)
+    left.write_bytes(b"79 MB")
+    own = church.home / "work" / record["id"] / "recording.webm"  # the church's own copy is never touched
+    own.parent.mkdir(parents=True)
+    own.write_bytes(b"theirs")
+    church.kit("transcripts", capsys=capsys)
+    assert not left.exists() and own.exists()

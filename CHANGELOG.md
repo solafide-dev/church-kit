@@ -3,12 +3,63 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.6.5: transcripts with their full stops (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update` (on 0.6.2 or earlier, which has no `kit update`, merge
+   by hand the first time: [Updating](docs/updating.md)), then `uv sync` with the extras
+   the church uses, and send it with `uv run kit save "Take in ChurchKit 0.6.5"`.
+2. **Run `uv run kit transcripts --fix`, then `uv run kit save`.** A transcript made by
+   0.6.3 or 0.6.4, whether new or transcribed again with `--fix`, may run on for a minute
+   or more without a full stop or a capital. It is now listed, from its text alone, and
+   transcribed again. Without `--fix` it lists them first; `--fix` alone fetches each
+   recording once. A church that took in 0.6.3 or 0.6.4 and transcribed with it should
+   do this; one whose transcripts are older is measured for words missing as before. On a
+   graphics card a sermon takes about a minute; a run that is stopped carries on where it
+   stopped. A transcript a person gave or corrected is left alone, as before.
+
+Nothing to migrate: `punctuated` is added as transcripts are made.
+
+### What changed
+
+- **The transcriber keeps its full stops.** Whisper, batched on a graphics card, reads
+  each thirty-second stretch with nothing before it, and given no hint (since 0.6.3) it
+  could write a minute of speech as one lowercase sentence: on one sermon, 1,554 of its
+  5,089 words. The batch size, the filling of short stretches and the model (large-v3
+  does it too) are not the cause; reading with the text before it is the cure, and
+  reading that way from the start leaves out sentences. So the first pass stays as it
+  was, and each passage of 40 words or more without a sentence end is read again, going
+  on from the text before it; only the punctuation and capitals are taken from that
+  reading, so no word is lost. That sermon: 0 words in such passages, the same 5,089
+  words, and the five test sermons still lose no sentence. It takes about 60% longer:
+  38 seconds instead of 24 for a 24-minute sermon on the test machine's
+  graphics card. The transcript notes it (`punctuated`).
+  ([Fixing things](docs/fixing-things.md#words-missing-from-a-transcript))
+- **`kit transcripts` lists transcripts that run on without full stops,** those without
+  `punctuated` with a twentieth or more of their words in passages of 60 words or more
+  without one, and `--fix` transcribes them again. `kit check` notes how many.
+- **`kit transcripts --fix` fetches a recording once.** A sermon measured and found
+  missing words is transcribed at once from the same download, not fetched again.
+- **A download that fails is tried once more** (YouTube refuses one now and then with
+  HTTP 403).
+- **A stopped `kit transcripts` leaves nothing behind.** Recordings are fetched into
+  `work/_kit/transcripts/`, and what a stopped run left there is removed when the next
+  one starts; the church's own recordings in `work/` are not touched.
+- **A word said between two songs is not timed across the song.** A pause of five
+  seconds ends a sentence on the page, and `filled` names where the new words are, not
+  the whole stretch that was transcribed again.
+- **Guides:** for a church whose posted videos are whole services, every transcript is
+  listed as missing words (the singing), and `--fix` is right for them; the singing
+  stays `unheard`. ([Fixing things](docs/fixing-things.md#words-missing-from-a-transcript))
+
 ## 0.6.4: older transcripts found, and a person's transcript kept (December 2026)
 
 ### What a church has to do
 
-1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses, and
-   send it with `uv run kit save "Take in ChurchKit 0.6.4"`.
+1. **Update:** `uv run kit update` (on 0.6.2 or earlier, which has no `kit update`, merge
+   by hand the first time: [Updating](docs/updating.md)), then `uv sync` with the extras
+   the church uses, and send it with `uv run kit save "Take in ChurchKit 0.6.4"`.
 2. **A transcript a person corrected by hand, before 0.6.4:** tell the kit it is theirs,
    `uv run kit transcripts --corrected SERMON`, before anything below. One the kit can
    tell was not its own alone (its model is not a plain model name) is left anyway.

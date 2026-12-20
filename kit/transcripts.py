@@ -22,24 +22,38 @@ for (`refill`). Three kinds of transcript can still be missing words:
   saved with 0.6.3, which already looked for two seconds and sent no hint;
 - one whose `unheard` was measured at five seconds, before 0.6.4: measured again.
 
+And one kind runs on without full stops: made by 0.6.3 or 0.6.4, whose batched
+transcriber, given no hint, could write a minute of speech as one lowercase sentence
+(kit.punctuation). That is measured from the text alone, with nothing fetched: a
+transcript with a twentieth of its words in such runs, made before the transcriber read
+them again (`punctuated`), is listed and transcribed again with the rest.
+
 A transcript a person has corrected is never replaced without being asked (`--replace`):
 the record keeps a fingerprint of the sentences the kit wrote (`made`), and a transcript
 made before that is taken to be the kit's own only when its model is a plain model name.
 A person's transcript is not measured either: what it lacks is theirs to add.
 
 A recording that is not on this computer is fetched from where the sermon is posted
-(the tool fetch-recording) and removed again afterwards. The sermon's record is never
-changed to name it, so a run that is stopped part-way leaves the record as it was.
+(the tool fetch-recording), into `work/_kit/transcripts/`, and removed again afterwards;
+a failed download is tried once more. With `--fix`, a sermon measured and found missing
+words is transcribed at once from the same download. The sermon's record is never changed
+to name it, so a run that is stopped part-way leaves the record as it was, and what a
+stopped run left in that folder is removed when the next one starts.
 """
 
 from __future__ import annotations
 
 import difflib
 import re
+import shutil
 import subprocess
+import time
 from pathlib import Path
 
-from . import TRANSCRIPT_DIR, flows, records, runner, tools, unheard
+from . import TRANSCRIPT_DIR, WORK, flows, punctuation, records, runner, tools, unheard
+
+FETCHED = WORK / "_kit" / "transcripts"  # recordings fetched for this command, removed when done
+RETRY_AFTER = 5.0  # seconds before a failed download is tried once more
 
 FIRST_SHORT_REFILL = (0, 6, 3)  # the first version whose transcriber looked for two seconds and sent no hint
 
@@ -115,16 +129,23 @@ def missing(transcript: dict) -> list:
     return [] if made_whole(transcript) else list(transcript.get("unheard") or [])
 
 
-def unsure() -> tuple[int, int]:
-    """For `kit check`: how many transcripts are still to be measured, and how many were
-    made by 0.6.0 to 0.6.2 and are to be transcribed again."""
+def unsure() -> tuple[int, int, int]:
+    """For `kit check`: how many transcripts are still to be measured, how many were made
+    by 0.6.0 to 0.6.2 and are to be transcribed again, and how many run on without full
+    stops. A person's transcript is counted for none: it is theirs."""
     import json
 
     if not TRANSCRIPT_DIR.is_dir():
-        return 0, 0
+        return 0, 0, 0
     versions = None
-    to_measure = older = 0
+    to_measure = older = unpunctuated = 0
+    try:
+        theirs = {r["id"] for r in records.every() if persons(r)}
+    except (OSError, ValueError, SystemExit):  # a record that cannot be read is reported elsewhere
+        theirs = set()
     for path in TRANSCRIPT_DIR.glob("*.json"):
+        if path.stem in theirs:
+            continue
         try:
             transcript = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -134,7 +155,8 @@ def unsure() -> tuple[int, int]:
         state = condition(transcript, (versions or {}).get(path.stem))
         to_measure += state == "unmeasured"
         older += state == "older"
-    return to_measure, older
+        unpunctuated += punctuation.harmed(transcript)
+    return to_measure, older, unpunctuated
 
 
 # Fetching a recording ------------------------------------------------------------------
@@ -149,12 +171,18 @@ def _fetch(record: dict) -> tuple[dict | None, float, str]:
         return None, 0.0, "no recording on this computer and nowhere it is posted to fetch one from"
     job = runner.make_job(flows.Step(id="fetch", tool="fetch-recording"), record)
     job.in_flow = False
-    try:
-        got = tools.module(job.tool).run(job)
-    except SystemExit as stop:
-        return None, 0.0, f"could not fetch the recording: {stop}"
-    except Exception as exc:  # a download failed; say so and go on to the next sermon
-        return None, 0.0, f"could not fetch the recording: {type(exc).__name__}: {exc}"
+    job.work_in = FETCHED / record["id"]
+    for attempt in (1, 2):  # a download that fails once (YouTube's 403 now and then) often works the next time
+        try:
+            got = tools.module(job.tool).run(job)
+            break
+        except (SystemExit, Exception) as exc:  # a download failed; say so and go on to the next sermon
+            said = str(exc) if isinstance(exc, SystemExit) else f"{type(exc).__name__}: {exc}"
+            shutil.rmtree(job.work_in, ignore_errors=True)
+            if attempt == 2:
+                return None, 0.0, f"could not fetch the recording, twice: {said}"
+            print(f"  could not fetch the recording ({said[:200]}); trying once more", flush=True)
+            time.sleep(RETRY_AFTER)
     recording = dict(got["recording"])
     file = Path(recording["file"])
     recording["file"] = str(file if file.is_absolute() else Path.cwd() / file)
@@ -174,16 +202,32 @@ def _recording(record: dict) -> tuple[dict | None, bool, float, str]:
 def _remove(recording: dict | None, fetched: bool) -> None:
     if fetched and recording:
         Path(recording["file"]).unlink(missing_ok=True)
+        folder = Path(recording["file"]).parent
+        if folder.parent == FETCHED:
+            shutil.rmtree(folder, ignore_errors=True)
+            for empty in (FETCHED, FETCHED.parent):  # nothing left behind in work/
+                try:
+                    empty.rmdir()
+                except OSError:  # not empty: something else is kept there
+                    break
+
+
+def _clear() -> None:
+    """Remove what a run that was stopped part-way left fetched."""
+    shutil.rmtree(FETCHED, ignore_errors=True)
 
 
 # Measuring ----------------------------------------------------------------------------
 
 
-def measure(record: dict) -> tuple[list | None, str]:
+def measure(record: dict, got: tuple | None = None) -> tuple[list | None, str]:
     """Measure an older transcript against its recording and write what it lacks into the
-    transcript file. Returns the stretches, or None and why it could not be measured."""
+    transcript file. Returns the stretches, or None and why it could not be measured.
+    `got` is the recording already to hand (from `_recording`), which the caller removes."""
     transcript = records.read_transcript(record)
-    recording, fetched, offset, why = _recording(record)
+    recording, fetched, offset, why = got or _recording(record)
+    if got:
+        fetched = False  # the caller's to remove
     if recording is None:
         return None, why
     try:
@@ -234,9 +278,10 @@ def may_replace(record: dict) -> tuple[bool, str]:
     return True, ""
 
 
-def transcribe_again(record: dict, replace: bool = False) -> tuple[bool, list[str]]:
+def transcribe_again(record: dict, replace: bool = False, got: tuple | None = None) -> tuple[bool, list[str]]:
     """Transcribe the sermon again with the tool `transcribe`, outside its flow, fetching
-    the recording when it is not here. Only the transcript changes on the record."""
+    the recording when it is not here (or using `got`, from `_recording`, which the caller
+    removes). Only the transcript changes on the record."""
     places = record.get("places") or {}
     if records.recording_path(record) is None and any(entry.get("offset") for entry in places.values()):
         return False, ["its recording was cut from a longer one. Do the flow's steps that fetch and cut the "
@@ -247,7 +292,9 @@ def transcribe_again(record: dict, replace: bool = False) -> tuple[bool, list[st
     unset = tools.lacking(job.tool, step.settings)
     if unset:
         return False, [f"{job.tool.name} is not set up.", *unset]
-    recording, fetched, offset, why = _recording(record)
+    recording, fetched, offset, why = got or _recording(record)
+    if got:
+        fetched = False
     if recording is None:
         return False, [why]
     if offset:
@@ -328,6 +375,12 @@ def try_hint(record: dict, hint: str) -> list[str]:
 # The command --------------------------------------------------------------------------
 
 
+def run_on_why(transcript: dict) -> str:
+    long, every = punctuation.unpunctuated(transcript)
+    return (f"{long} of its {every} words are in passages of {punctuation.LONG} words or more without a full stop "
+            "(Whisper left out the punctuation, most often in 0.6.3 and 0.6.4; transcribed again, it keeps it)")
+
+
 def main(args) -> int:
     from .cli import _sermon
 
@@ -361,19 +414,24 @@ def main(args) -> int:
                 print(f"  {line}")
         return 0
 
+    _clear()
     versions = made_in()
     flagged, unmeasured, known, measured_now, theirs = [], [], 0, 0, []
+    done_now: dict[str, tuple[bool, list[str]]] = {}  # with --fix: transcribed at once, from the download that measured it
     for record in sorted(chosen, key=records.sort_key, reverse=True):
         if persons(record) and not (args.replace and args.sermons):
             theirs.append(record["id"])
             continue
         transcript = records.read_transcript(record)
         state = condition(transcript, versions.get(record["id"]))
+        run_on = punctuation.harmed(transcript)
         if state == "whole":
             known += 1
+            if run_on:
+                flagged.append((record, run_on_why(transcript)))
             continue
         if state == "older":
-            flagged.append((record, None))
+            flagged.append((record, "made by 0.6.0 to 0.6.2, which could leave out a sentence that measuring does not find"))
             continue
         if state == "measured":
             known += 1
@@ -382,14 +440,23 @@ def main(args) -> int:
             unmeasured.append((record["id"], "not measured this time (--limit)"))
             continue
         else:
-            stretches, why = measure(record)
-            if stretches is None:
-                unmeasured.append((record["id"], why))
-                continue
-            measured_now += 1
-            print(f"{record['id']}: measured" + (f", missing words: {unheard.describe(stretches)}" if stretches else ", nothing missing"), flush=True)
+            got = _recording(record)
+            try:
+                stretches, why = measure(record, got)
+                if stretches is None:
+                    unmeasured.append((record["id"], why))
+                    continue
+                measured_now += 1
+                print(f"{record['id']}: measured" + (f", missing words: {unheard.describe(stretches)}" if stretches else ", nothing missing"), flush=True)
+                if args.fix and stretches and (args.replace or may_replace(record)[0]):
+                    print(f"{record['id']}: transcribing again, from the same download", flush=True)
+                    done_now[record["id"]] = transcribe_again(record, replace=args.replace, got=got)
+            finally:
+                _remove(got[0], got[1])
         if stretches:
-            flagged.append((record, stretches))
+            flagged.append((record, f"missing words where the recording has sound: {unheard.describe(stretches)}"))
+        elif run_on:
+            flagged.append((record, run_on_why(transcript)))
 
     if theirs:
         print(f"{len(theirs)} transcript{'s are' if len(theirs) != 1 else ' is'} a person's, and left as they are: "
@@ -402,9 +469,8 @@ def main(args) -> int:
         print(f"\nNo transcript is missing words ({measured_now} measured now, {known} already known).")
         return 0
     print(f"\n{len(flagged)} transcript{'s' if len(flagged) != 1 else ''} to be transcribed again:")
-    for record, stretches in flagged:
-        print(f"  {record['id']}: " + (f"missing words where the recording has sound: {unheard.describe(stretches)}" if stretches
-                                       else "made by 0.6.0 to 0.6.2, which could leave out a sentence that measuring does not find"))
+    for record, why in flagged:
+        print(f"  {record['id']}: {why}")
     if not args.fix:
         print("\nTo transcribe them again: uv run kit transcripts --fix" + (f" {' '.join(args.sermons)}" if args.sermons else ""))
         return 0
@@ -414,8 +480,11 @@ def main(args) -> int:
         if not ok and not args.replace:
             held.append((record["id"], why))
             continue
-        print(f"\n{record['id']}: transcribing again", flush=True)
-        done, notes = transcribe_again(record, replace=args.replace)
+        if record["id"] in done_now:
+            done, notes = done_now[record["id"]]
+        else:
+            print(f"\n{record['id']}: transcribing again", flush=True)
+            done, notes = transcribe_again(record, replace=args.replace)
         for note in notes:
             print(f"  {note}")
         failed += not done

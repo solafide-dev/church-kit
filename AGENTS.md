@@ -84,7 +84,7 @@ uv run kit save "..."            # save the church's work to its repository now,
 uv run kit tell "..."            # tell the church something, in the way it chose
 uv run kit ask "..."             # ask the church something, in the way it chose
 uv run kit check                 # check everything; changes nothing
-uv run kit transcripts --fix     # find transcripts missing words where the recording has sound, and transcribe them again
+uv run kit transcripts --fix     # find transcripts missing words or full stops, and transcribe them again
 uv run kit version               # the kit's version, and what changed since the church last took one in
 uv run kit update                # merge the kit's newest version in, here; `kit save` then sends it as one change
 ```

@@ -16,7 +16,7 @@ def shifted(transcript: dict, start: float, end: float) -> dict:
         if key in transcript:
             out[key] = [[round(max(s[0] - start, 0), 1), round(min(s[1], end) - start, 1), *s[2:]]
                         for s in transcript[key] if s[1] > start and s[0] < end]
-    for key in ("refill", "measured"):
+    for key in ("refill", "measured", "punctuated"):
         if key in transcript:
             out[key] = transcript[key]
     return out
