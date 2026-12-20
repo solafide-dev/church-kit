@@ -3,7 +3,7 @@
   "title": "Transcript",
   "about": "What was said, as timed sentences.",
   "kept": "file",
-  "on_record": "`transcript` holds `file` (in data/transcripts/), `model`, `duration`, and `made`: a fingerprint of the sentences as the kit wrote them, so that a transcript a person has corrected since is never replaced without being asked. The file holds the sentences, and what was measured against the recording: `filled`, the stretches the transcriber transcribed again because its first pass left them without words; `refill`, the shortest such stretch it looked for, in seconds; `punctuated`, the number of words without a sentence end after which it read a passage again for its punctuation (since 0.6.5); and `unheard`, stretches that have sound and still no words, each with the seconds of sound in it. A transcript without `refill` was made before 0.6.4, and one without `filled` before 0.6: `unheard` there was measured afterwards by `kit transcripts`, which writes `measured`, the shortest stretch it looked for.",
+  "on_record": "`transcript` holds `file` (in data/transcripts/), `model`, `duration`, and `made`: a fingerprint of the sentences as the kit wrote them, so that a transcript a person has corrected since is never replaced without being asked. The file holds the sentences, and what was measured against the recording: `filled`, the stretches the transcriber transcribed again because its first pass left them without words; `refill`, the shortest such stretch it looked for, in seconds; `punctuated`, the number of words without a sentence end after which it read a passage again for its punctuation (since 0.6.5); `invented`, the lines left out as made up by Whisper in music, noise or a pause, each with the times of where it was (since 0.6.6: written by the transcriber, which left out each line Whisper was unsure of, or by `kit transcripts --fix`, which took out the well-known ones from an older transcript); and `unheard`, stretches that have sound and still no words, each with the seconds of sound in it. A transcript without `refill` was made before 0.6.4, and one without `filled` before 0.6: `unheard` there was measured afterwards by `kit transcripts`, which writes `measured`, the shortest stretch it looked for.",
   "schema": {
     "type": "object",
     "required": [
@@ -46,6 +46,27 @@
       "punctuated": {
         "type": "integer",
         "exclusiveMinimum": 0
+      },
+      "invented": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
       },
       "unheard": {
         "type": "array",

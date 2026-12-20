@@ -3,6 +3,48 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.6.6: lines Whisper made up are left out (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update` (on 0.6.2 or earlier, which has no `kit update`, merge
+   by hand the first time: [Updating](docs/updating.md)), then `uv sync` with the extras
+   the church uses, and send it with `uv run kit save "Take in ChurchKit 0.6.6"`.
+2. **Run `uv run kit transcripts --fix`, then `uv run kit save`.** A transcript made
+   since 0.6 may have a line Whisper made up in music or a pause: "We'll be right back.",
+   "I'll see you next time.", "For more information, visit www.fema.gov". `kit
+   transcripts` lists them from the text alone, and `--fix` takes them out, word for
+   word, with nothing fetched and every other word left as it was; it takes a few
+   seconds. Each line taken out is kept in the transcript (`invented`), with its times,
+   so one that was really said can be put back. A transcript a person gave or corrected
+   is left alone. Anything else `--fix` lists to transcribe again is transcribed as in
+   0.6.5, by the new transcriber.
+
+Nothing to migrate: `invented` is added as transcripts are made, or by `--fix`.
+
+### What changed
+
+- **The transcriber leaves out the lines Whisper is unsure of.** Given a stretch of
+  music, noise or a pause to read on its own, Whisper writes a line from the captions it
+  was trained on. Nearly all of them came from the transcriber's second look at a
+  stretch with sound and no words (since 0.6), and on each Whisper is unsure: the line's
+  mean log-probability is below -0.45 and its words' mean probability below 0.8, where
+  speech, even a mumbled word, is rarely both. Such a line is left out, and noted in the
+  transcript (`invented`); a line that repeats itself is left out too. On 14 recordings
+  from three churches: the well-known made-up lines went from 30 to 1 (the one left was
+  said: a preacher's own "We'll see you next time."), and 212 lines were left out, 458 of
+  87,192 words, every one a stray "Thank you.", "Okay.", "We'll be right back." or a
+  word's fragment. The five test sermons still lose no sentence. No slower.
+  ([Fixing things](docs/fixing-things.md#words-missing-from-a-transcript))
+- **`kit transcripts` lists the well-known made-up lines in older transcripts,** where
+  they stand as a sentence of their own in a stretch the transcriber filled, and `--fix`
+  takes them out. A preacher's own "see you next time" is said in the first pass, and is
+  not listed. `kit check` notes how many transcripts have them.
+- **Guides:** transcribing again is a new first pass, not a correction of the old one:
+  where Whisper was unsure (a sound check, noise, a pause) a word or a line can come back
+  different. 0.6.5 said "no word is lost"; that is true of the reading for full stops,
+  not of transcribing again as a whole.
+
 ## 0.6.5: transcripts with their full stops (December 2026)
 
 ### What a church has to do
@@ -31,7 +73,8 @@ Nothing to migrate: `punctuated` is added as transcripts are made.
   reading that way from the start leaves out sentences. So the first pass stays as it
   was, and each passage of 40 words or more without a sentence end is read again, going
   on from the text before it; only the punctuation and capitals are taken from that
-  reading, so no word is lost. That sermon: 0 words in such passages, the same 5,089
+  reading, so no word of the first pass is lost (transcribing again with `--fix` is a
+  new first pass, so a word in a pause or noise can come back different). That sermon: 0 words in such passages, the same 5,089
   words, and the five test sermons still lose no sentence. It takes about 60% longer:
   38 seconds instead of 24 for a 24-minute sermon on the test machine's
   graphics card. The transcript notes it (`punctuated`).

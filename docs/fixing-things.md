@@ -232,7 +232,21 @@ transcript without that note, with a twentieth or more of its words in passages 
 words or more without a full stop, is listed by `uv run kit transcripts` from its text
 alone, with nothing fetched, and `--fix` transcribes it again.
 
-One command finds them and transcribes them again:
+**Lines Whisper made up.** Given a stretch of music, noise or a pause to read on its
+own, Whisper sometimes writes a line from the captions it was trained on: "We'll be
+right back.", "I'll see you next time.", "For more information, visit www.fema.gov".
+Nearly all of them come from the transcriber's second look at a stretch with sound and
+no words, and Whisper is unsure of each: the line's log-probability and its words'
+probability are both low, where speech, even a mumbled word, is rarely both. Since 0.6.6
+the transcriber leaves out each line it is that unsure of, and notes it in the
+transcript (`invented`, with its times), so you can see what was left out and put back
+one that was said. An older transcript has only its text to go by: a well-known made-up
+line, standing as a sentence of its own in a stretch the transcriber filled, is listed
+by `uv run kit transcripts`, and `--fix` takes it out, word for word, with nothing
+fetched and every other word left as it was (and notes it in `invented` too). A preacher
+who really says "see you next time" says it in the first pass, so it is not listed.
+
+One command finds them and transcribes them again, or takes the made-up lines out:
 
 ```sh
 uv run kit transcripts --fix
@@ -254,6 +268,11 @@ and `uv run kit transcripts SERMON` does one sermon. Without `--fix` it measures
 lists, and transcribes nothing; since it fetches each recording to measure it, and
 `--fix` fetches it again, run `--fix` straight away when you mean to transcribe them.
 
+Transcribing again is a new first pass, not a correction of the old one: where Whisper
+was sure (the preaching, the readings) the words come back the same, but where it was
+unsure (a sound check, noise, a pause) a word or a line can come back different. A line
+it makes up there is left out since 0.6.6.
+
 While transcripts are still to be measured or transcribed again, `uv run kit check` says
 how many, in a line that is not a warning:
 
@@ -261,6 +280,7 @@ how many, in a line that is not a warning:
 note: 372 transcripts were made before 0.6 and have not been measured for short stretches of words left out. To measure them: uv run kit transcripts
 note: 5 transcripts were made by 0.6.0 to 0.6.2, whose transcriber could leave out a sentence of two or three seconds. To transcribe them again: uv run kit transcripts --fix
 note: 20 transcripts run on for a minute or more without a full stop (Whisper left out the punctuation, most often in 0.6.3 and 0.6.4). To list them: uv run kit transcripts; to transcribe them again: uv run kit transcripts --fix
+note: 26 transcripts have lines Whisper made up in music or a pause, such as "We'll be right back." or "For more information, visit www...". To list them: uv run kit transcripts; to take them out: uv run kit transcripts --fix
 ```
 
 Once a transcript is measured and found missing words, `uv run kit check` warns about
@@ -288,8 +308,8 @@ the church first, since their corrections would have to be made again, then name
 **A church whose posted videos are whole services** sees every transcript listed as
 missing words: the singing is sound with no spoken words. `--fix` transcribes them all
 again, and that is fine. What is said between the songs (a reading, a prayer, the
-notices) comes back; the songs themselves stay `unheard`, with now and then a stray line
-of one. A word said between two songs is timed where it was said, not across the song.
+notices) comes back; the songs themselves stay `unheard`, and a line Whisper made up over
+one is left out. A word said between two songs is timed where it was said, not across the song.
 
 A sermon whose recording was cut out of a whole service cannot be transcribed again this
 way from where it is posted, since that holds the whole service: do the flow's steps that

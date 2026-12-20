@@ -226,6 +226,12 @@ More keys say what was measured against the recording, in the same seconds:
   read a passage again for its full stops and capitals (40; written since 0.6.5). A
   transcript without it, with a twentieth of its words in passages of 60 words or more
   without a full stop, is listed by `uv run kit transcripts` to be transcribed again.
+- `invented`: `[start, end, text]` for each line left out as made up by Whisper in
+  music, noise or a pause (written since 0.6.6). The transcriber leaves out each line
+  Whisper is unsure of (kit.invented); `uv run kit transcripts --fix` takes the
+  well-known ones ("We'll be right back.") out of an older transcript, where the times
+  are those of the sentence the line was in. A line that was said can be put back by
+  hand. A transcript with `invented`, even an empty one, is not listed for made-up lines.
 - `unheard`: `[start, end, seconds]` for each stretch that has sound and no words, with
   how many seconds of it have sound. In a transcript with `filled`, it is what was still
   without words afterwards (music, noise). In one without, `uv run kit transcripts` wrote
@@ -237,6 +243,7 @@ More keys say what was measured against the recording, in the same seconds:
  "filled": [[1091.0, 1099.6]],
  "refill": 2.0,
  "punctuated": 40,
+ "invented": [[1730.2, 1731.6, "We'll be right back."]],
  "unheard": [],
 ```
 

@@ -11,7 +11,7 @@ import importlib.util
 import os
 from pathlib import Path
 
-from kit import punctuation, unheard
+from kit import invented, punctuation, unheard
 
 # Hugging Face's newer downloader ("Xet") fetches a model in dozens of pieces at once,
 # from several hosts. An agent whose machine asks its person to approve each network
@@ -165,6 +165,20 @@ class Whisper:
         self.model = model
         self.pipeline, self.device = load_model(model, device)
         self.batch_size = batch_size or (8 if self.device == "cuda" else 4)
+        self.invented: list[list] = []  # lines left out as made up, in this transcription
+
+    def _heard(self, segments, shift: float = 0.0) -> list:
+        """The words of the segments Whisper is sure enough of; each line it is unsure of
+        (kit.invented) is noted in `invented` and left out."""
+        words = []
+        for s in segments:
+            got = s.words or []
+            if invented.unsure(s.avg_logprob, [w.probability for w in got], s.compression_ratio):
+                if s.text.strip():
+                    self.invented.append([round(s.start + shift, 2), round(s.end + shift, 2), s.text.strip()])
+                continue
+            words.extend(settle((w.start + shift, w.end + shift, w.word)) for w in got)
+        return words
 
     def _words(self, audio, prompt: str, language: str) -> tuple[list, float]:
         segments, info = self.pipeline.transcribe(
@@ -175,7 +189,7 @@ class Whisper:
             vad_filter=True,
             word_timestamps=True,
         )
-        return [settle((w.start, w.end, w.word)) for s in segments for w in (s.words or [])], info.duration
+        return self._heard(segments), info.duration
 
     def _again(self, audio, language: str, start: float) -> list:
         """One stretch transcribed again on its own, without the hint and one window at a
@@ -184,7 +198,7 @@ class Whisper:
             segments, _ = self.pipeline.model.transcribe(
                 audio, language=language, vad_filter=True, word_timestamps=True, condition_on_previous_text=False,
             )
-            return [settle((w.start + start, w.end + start, w.word)) for s in segments for w in (s.words or [])]
+            return self._heard(segments, start)
         except RuntimeError:  # nothing the voice-activity filter takes for speech
             return []
 
@@ -217,10 +231,15 @@ class Whisper:
         recordings writes a minute of speech with no full stop. Each run of
         `punctuation.AGAIN` words or more with no sentence end is read again, going on
         from the text before it, and its punctuation and capitals are taken onto the
-        words of the first pass ("punctuated" says how long a run it looked for)."""
+        words of the first pass ("punctuated" says how long a run it looked for).
+
+        In a stretch of music, noise or a pause, Whisper sometimes writes a line it was
+        trained on ("We'll be right back."), and is unsure of it. Each line it is unsure
+        of is left out, and noted in "invented" with its times (kit.invented)."""
         from faster_whisper.audio import decode_audio
 
         audio = decode_audio(str(recording))
+        self.invented = []
         words, duration = self._words(audio, prompt, language)
         filled: list = []
         left: list = []
@@ -228,7 +247,7 @@ class Whisper:
             words, filled, left = fill(words, heard, lambda start, end: self._again(audio[int(start * 16000): int(end * 16000)], language, start))
         words, _read = punctuate(words, lambda start, end, before: self._reread(audio, language, start, end, before or prompt))
         out = {"duration": round(duration, 2), "segments": sentences(words), "filled": filled, "unheard": left,
-               "punctuated": punctuation.AGAIN}
+               "punctuated": punctuation.AGAIN, "invented": sorted(self.invented)}
         if heard is not None:
             out["refill"] = unheard.REFILL  # how short a stretch without words it looked for
         return out

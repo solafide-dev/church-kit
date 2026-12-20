@@ -12,7 +12,7 @@ def shifted(transcript: dict, start: float, end: float) -> dict:
     kept = [[round(max(s[0] - start, 0), 2), round(min(s[1], end) - start, 2), s[2]]
             for s in transcript["segments"] if start <= s[0] < end]
     out = {"model": transcript["model"], "duration": round(end - start, 2), "segments": kept}
-    for key in ("filled", "unheard"):  # stretches measured on the longer recording
+    for key in ("filled", "unheard", "invented"):  # stretches measured on the longer recording
         if key in transcript:
             out[key] = [[round(max(s[0] - start, 0), 1), round(min(s[1], end) - start, 1), *s[2:]]
                         for s in transcript[key] if s[1] > start and s[0] < end]

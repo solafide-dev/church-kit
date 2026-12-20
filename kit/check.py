@@ -452,7 +452,7 @@ def check(report: Report | None = None) -> Report:
     check_branding(report)
     from .transcripts import unsure
 
-    unmeasured, older, unpunctuated = unsure()
+    unmeasured, older, unpunctuated, made_up = unsure()
     try:
         none_ready = not any(records.is_public(r) for r in records.every(include_hidden=False))
     except (OSError, ValueError):
@@ -471,6 +471,10 @@ def check(report: Report | None = None) -> Report:
         report.notes.append(f"{unpunctuated} transcript{' runs' if unpunctuated == 1 else 's run'} on for a minute or more "
                             "without a full stop (Whisper left out the punctuation, most often in 0.6.3 and 0.6.4). "
                             "To list them: uv run kit transcripts; to transcribe them again: uv run kit transcripts --fix")
+    if made_up:
+        report.notes.append(f"{made_up} transcript{' has' if made_up == 1 else 's have'} lines Whisper made up in music or a "
+                            "pause, such as \"We'll be right back.\" or \"For more information, visit www...\". "
+                            "To list them: uv run kit transcripts; to take them out: uv run kit transcripts --fix")
     if version.notice():
         report.warnings.append(version.notice())
     return report

@@ -35,6 +35,11 @@ def run(job) -> dict:
     if result["filled"]:
         job.log(f"transcribed again on their own, because the first pass left them without words: "
                 f"{', '.join(f'{round(b - a)} seconds at {unheard.clock(a)}' for a, b in result['filled'])}")
+    if result.get("invented"):
+        job.log(f"left out {len(result['invented'])} line{'s' if len(result['invented']) != 1 else ''} Whisper was unsure of, "
+                f"most often one it makes up in music or a pause: "
+                + "; ".join(f"{unheard.clock(a)} \"{text[:60]}\"" for a, _b, text in result["invented"][:8])
+                + (" and more" if len(result["invented"]) > 8 else ""))
     if result["unheard"]:
         job.log(f"still without words, though there is sound (music, noise, or speech that cannot be made out; "
                 f"listen there if it matters): {unheard.describe(result['unheard'])}")

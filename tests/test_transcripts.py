@@ -550,3 +550,109 @@ def test_what_a_stopped_run_fetched_is_removed_by_the_next(church, capsys, monke
     own.write_bytes(b"theirs")
     church.kit("transcripts", capsys=capsys)
     assert not left.exists() and own.exists()
+
+
+# Lines Whisper makes up (K34) -----------------------------------------------------------
+
+
+def test_a_line_whisper_is_unsure_of_is_taken_to_be_made_up():
+    from kit import invented
+
+    assert invented.unsure(-0.57, [0.9, 0.48, 0.6, 0.92])  # "We'll be right back." over music
+    assert not invented.unsure(-0.05, [0.99, 0.97, 0.98])  # speech
+    assert not invented.unsure(-0.57, [0.96])  # "Savior.": Whisper unsure of the line, sure of the word
+    assert invented.unsure(-0.1, [0.99], 2.6) and not invented.unsure(-0.1, [0.99], 1.2)  # a loop is made up
+    assert not invented.unsure(-1.0, [])
+
+
+def test_the_well_known_made_up_lines_are_known_by_their_words():
+    from kit import invented
+
+    for line in ("We'll be right back.", "I'll see you next time.", "And I'll see you next time.", "See you next time.",
+                 "I'm going to see you next time.", "Thanks for listening.", "Thank you for watching!",
+                 "This is a production of the U.S. Department of Education."):
+        assert invented.stock(line) == line, line
+    for line in ("They go right back into not treating one another correctly.", "See you next time, Lord willing.",
+                 "Thank you.", "If you did, like and subscribe.", "So be listening for more information on that."):
+        assert invented.stock(line) == "", line
+    assert invented.stock("For more information, visit www.fema.org Lord, to hear with spiritual ears.") == \
+        "For more information, visit www.fema.org"
+    assert invented.stock("Transcription by CastingWords Paul in this passage compares") == "Transcription by CastingWords"
+
+
+def test_the_transcriber_leaves_out_a_line_it_is_unsure_of_and_notes_it():
+    from types import SimpleNamespace as N
+
+    whisper = tool_file("transcribe", "whisper")
+    model = whisper.Whisper.__new__(whisper.Whisper)
+    model.invented = []
+    word = lambda start, text, p: N(start=start, end=start + 0.3, word=text, probability=p)
+    segments = [N(start=0.0, end=1.0, text=" Amen.", avg_logprob=-0.1, compression_ratio=0.5, words=[word(0.0, " Amen.", 0.99)]),
+                N(start=5.0, end=6.5, text=" We'll be right back.", avg_logprob=-0.57, compression_ratio=0.7,
+                  words=[word(5.0, " We'll", 0.9), word(5.4, " be", 0.5), word(5.8, " right", 0.6), word(6.2, " back.", 0.9)])]
+    words = model._heard(segments, 100.0)
+    assert [w[2] for w in words] == [" Amen."] and words[0][0] == 100.0
+    assert model.invented == [[105.0, 106.5, "We'll be right back."]]
+
+
+def made_up(church, record, **more):
+    church.records.put(record, "transcript", {
+        "model": "large-v3-turbo", "duration": 600.0, "filled": [[20.0, 25.0], [300.0, 301.0]], "unheard": [], "refill": 2.0,
+        "punctuated": 40, "segments": [[0.0, 4.0, "Good morning."], [19.5, 26.0, "We'll be right back. Lord, we thank you."],
+                                       [24.5, 30.0, "For more information, visit www.fema.gov Psalm 37."],
+                                       [299.5, 301.0, "We'll see you next time."], [590.0, 592.0, "We'll see you next time."]],
+        **more}, by="tool", tool="transcribe")
+    church.records.save(record)
+
+
+def test_the_well_known_lines_in_a_stretch_read_on_its_own_are_taken_out_word_for_word(church):
+    from kit import invented
+
+    record = church.sermon()
+    made_up(church, record)
+    transcript = church.records.read_transcript(record)
+    assert [part for _, part in invented.found(transcript)] == [
+        "We'll be right back.", "For more information, visit www.fema.gov", "We'll see you next time."]
+    new, removed = invented.take_out(transcript)
+    assert [s[2] for s in new["segments"]] == ["Good morning.", "Lord, we thank you.", "Psalm 37.", "We'll see you next time."]
+    assert new["segments"][-1][0] == 590.0  # said in the first pass, at the end: the preacher's own
+    assert removed == new["invented"] and [r[2] for r in removed] == [
+        "We'll be right back.", "For more information, visit www.fema.gov", "We'll see you next time."]
+    assert invented.found(new) == [] and church.contracts.validate("transcript", new) == []
+    assert invented.found({**transcript, "invented": []}) == []  # the transcriber already left out what it was unsure of
+
+
+def test_kit_transcripts_lists_made_up_lines_and_takes_them_out_without_fetching(church, capsys, monkeypatch):
+    record = church.sermon(places={"podcast": {"audio": "https://example.org/sermon.mp3"}})
+    made_up(church, record)
+    assert any("1 transcript has lines Whisper made up" in n for n in church.check.check().notes)
+    seen = []
+    fetcher(church, monkeypatch, seen)
+    code, said = church.kit("transcripts", capsys=capsys)
+    assert code == 0 and seen == [] and "3 lines: 0:19 \"We'll be right back.\"" in said
+    assert "To take the made-up lines out: uv run kit transcripts --fix" in said
+    code, said = church.kit("transcripts", "--fix", capsys=capsys)
+    assert code == 0 and seen == [] and "took out 3 made-up lines" in said
+    again = church.records.read(record["id"])
+    assert church.records.corrected(again) is False  # still the kit's own transcript
+    assert len(church.records.read_transcript(again)["invented"]) == 3
+    code, said = church.kit("transcripts", capsys=capsys)
+    assert "made up" not in said
+    assert not any("made up" in n for n in church.check.check().notes)
+
+
+def test_a_person_s_transcript_keeps_its_lines(church, capsys):
+    record = church.sermon()
+    made_up(church, record)
+    church.kit("transcripts", "--corrected", record["id"], capsys=capsys)
+    code, said = church.kit("transcripts", "--fix", capsys=capsys)
+    assert "made up" not in said and "We'll be right back." in str(church.records.read_transcript(church.records.read(record["id"])))
+    assert not any("made up" in n for n in church.check.check().notes)
+
+
+def test_cutting_keeps_the_lines_left_out():
+    cut = tool("cut-recording")
+    transcript = {"model": "m", "duration": 100.0, "invented": [[2.0, 3.0, "Thank you."], [60.0, 61.0, "We'll be right back."]],
+                  "segments": [[10.0, 12.0, "Hello."]]}
+    assert cut.shifted(transcript, 5.0, 50.0)["invented"] == []  # none inside: still the transcriber's, checked
+    assert cut.shifted(transcript, 50.0, 90.0)["invented"] == [[10.0, 11.0, "We'll be right back."]]

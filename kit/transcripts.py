@@ -2,7 +2,7 @@
 
     uv run kit transcripts                 # find the transcripts that may be missing words, and list them
     uv run kit transcripts SERMON ...      # only these sermons
-    uv run kit transcripts --fix           # and transcribe again each one that is missing words
+    uv run kit transcripts --fix           # and transcribe again each one that is missing words, and take made-up lines out
     uv run kit transcripts --hint SERMON   # transcribe a sermon with the church's hint (or --words) and without, and compare
     uv run kit transcripts --corrected SERMON   # a person has corrected this transcript by hand: it is theirs
 
@@ -28,6 +28,11 @@ transcriber, given no hint, could write a minute of speech as one lowercase sent
 transcript with a twentieth of its words in such runs, made before the transcriber read
 them again (`punctuated`), is listed and transcribed again with the rest.
 
+And one has lines Whisper made up in music or a pause ("We'll be right back."), made
+before the transcriber left out the lines Whisper was unsure of (`invented`): a
+well-known such line in a stretch the transcriber filled (kit.invented) is listed, from
+the text alone, and `--fix` takes it out, word for word, with nothing fetched.
+
 A transcript a person has corrected is never replaced without being asked (`--replace`):
 the record keeps a fingerprint of the sentences the kit wrote (`made`), and a transcript
 made before that is taken to be the kit's own only when its model is a plain model name.
@@ -50,7 +55,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from . import TRANSCRIPT_DIR, WORK, flows, punctuation, records, runner, tools, unheard
+from . import TRANSCRIPT_DIR, WORK, flows, invented, punctuation, records, runner, tools, unheard
 
 FETCHED = WORK / "_kit" / "transcripts"  # recordings fetched for this command, removed when done
 RETRY_AFTER = 5.0  # seconds before a failed download is tried once more
@@ -129,16 +134,17 @@ def missing(transcript: dict) -> list:
     return [] if made_whole(transcript) else list(transcript.get("unheard") or [])
 
 
-def unsure() -> tuple[int, int, int]:
+def unsure() -> tuple[int, int, int, int]:
     """For `kit check`: how many transcripts are still to be measured, how many were made
-    by 0.6.0 to 0.6.2 and are to be transcribed again, and how many run on without full
-    stops. A person's transcript is counted for none: it is theirs."""
+    by 0.6.0 to 0.6.2 and are to be transcribed again, how many run on without full
+    stops, and how many have lines Whisper is known to make up. A person's transcript is
+    counted for none: it is theirs."""
     import json
 
     if not TRANSCRIPT_DIR.is_dir():
-        return 0, 0, 0
+        return 0, 0, 0, 0
     versions = None
-    to_measure = older = unpunctuated = 0
+    to_measure = older = unpunctuated = made_up = 0
     try:
         theirs = {r["id"] for r in records.every() if persons(r)}
     except (OSError, ValueError, SystemExit):  # a record that cannot be read is reported elsewhere
@@ -156,7 +162,8 @@ def unsure() -> tuple[int, int, int]:
         to_measure += state == "unmeasured"
         older += state == "older"
         unpunctuated += punctuation.harmed(transcript)
-    return to_measure, older, unpunctuated
+        made_up += bool(invented.found(transcript))
+    return to_measure, older, unpunctuated, made_up
 
 
 # Fetching a recording ------------------------------------------------------------------
@@ -381,6 +388,26 @@ def run_on_why(transcript: dict) -> str:
             "(Whisper left out the punctuation, most often in 0.6.3 and 0.6.4; transcribed again, it keeps it)")
 
 
+def made_up_why(lines: list[tuple[int, str]], transcript: dict) -> str:
+    shown = "; ".join(f"{unheard.clock(transcript['segments'][i][0])} \"{part.strip()}\"" for i, part in lines[:4])
+    return f"{len(lines)} line{'s' if len(lines) != 1 else ''}: {shown}" + (" and more" if len(lines) > 4 else "")
+
+
+def take_out_made_up(record: dict) -> list[list]:
+    """Take the well-known made-up lines out of a sermon's transcript (kit.invented), and
+    keep the record's fingerprint of it, so it is still the kit's. Returns what was taken out."""
+    transcript = records.read_transcript(record)
+    new, removed = invented.take_out(transcript)
+    if not removed:
+        return []
+    records.write_transcript(record["id"], new)
+    pointer = record.get("transcript")
+    if isinstance(pointer, dict) and pointer.get("made"):
+        pointer["made"] = records.words_fingerprint(new)
+        records.save(record)
+    return removed
+
+
 def main(args) -> int:
     from .cli import _sermon
 
@@ -417,6 +444,7 @@ def main(args) -> int:
     _clear()
     versions = made_in()
     flagged, unmeasured, known, measured_now, theirs = [], [], 0, 0, []
+    made_up: list[tuple[dict, str]] = []  # well-known made-up lines, to be taken out (when not transcribed again)
     done_now: dict[str, tuple[bool, list[str]]] = {}  # with --fix: transcribed at once, from the download that measured it
     for record in sorted(chosen, key=records.sort_key, reverse=True):
         if persons(record) and not (args.replace and args.sermons):
@@ -425,6 +453,9 @@ def main(args) -> int:
         transcript = records.read_transcript(record)
         state = condition(transcript, versions.get(record["id"]))
         run_on = punctuation.harmed(transcript)
+        lines = invented.found(transcript)
+        if lines:
+            made_up.append((record, made_up_why(lines, transcript)))
         if state == "whole":
             known += 1
             if run_on:
@@ -465,15 +496,40 @@ def main(args) -> int:
         print(f"\n{len(unmeasured)} could not be measured:")
         for sermon_id, why in unmeasured:
             print(f"  {sermon_id}: {why}")
+    again = {record["id"] for record, _ in flagged}
+    made_up = [(record, why) for record, why in made_up if record["id"] not in again]  # a new transcript leaves them out
     if not flagged:
         print(f"\nNo transcript is missing words ({measured_now} measured now, {known} already known).")
+    else:
+        print(f"\n{len(flagged)} transcript{'s' if len(flagged) != 1 else ''} to be transcribed again:")
+        for record, why in flagged:
+            print(f"  {record['id']}: {why}")
+    if made_up:
+        print(f"\n{len(made_up)} transcript{'s have' if len(made_up) != 1 else ' has'} lines Whisper made up in music or "
+              "a pause (lines from the captions it was trained on, in a stretch it read on its own), to be taken out:")
+        for record, why in made_up:
+            print(f"  {record['id']}: {why}")
+    if not flagged and not made_up:
         return 0
-    print(f"\n{len(flagged)} transcript{'s' if len(flagged) != 1 else ''} to be transcribed again:")
-    for record, why in flagged:
-        print(f"  {record['id']}: {why}")
     if not args.fix:
-        print("\nTo transcribe them again: uv run kit transcripts --fix" + (f" {' '.join(args.sermons)}" if args.sermons else ""))
+        print("\nTo " + ("transcribe them again" if flagged else "") + (" and " if flagged and made_up else "")
+              + ("take the made-up lines out" if made_up else "") + ": uv run kit transcripts --fix"
+              + (f" {' '.join(args.sermons)}" if args.sermons else ""))
         return 0
+    if made_up:
+        taken = 0
+        for record, _ in made_up:
+            ok, why = may_replace(record)
+            if not ok and not args.replace:
+                print(f"  {record['id']}: left as it is, as {why}")
+                continue
+            removed = take_out_made_up(record)
+            taken += len(removed)
+            print(f"  {record['id']}: took out " + "; ".join(f'"{text}"' for _a, _b, text in removed))
+        print(f"\ntook out {taken} made-up line{'s' if taken != 1 else ''}; every other word is as it was. "
+              "Each is kept in the transcript's `invented`, with its times.")
+        if not flagged:
+            return 0
     failed, held = 0, []
     for record, _ in flagged:
         ok, why = may_replace(record)

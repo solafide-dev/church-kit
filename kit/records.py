@@ -192,7 +192,7 @@ def transcript_text(transcript: dict) -> str:
         "{",
         f' "model": {dump(transcript["model"])},',
         f' "duration": {dump(transcript["duration"])},',
-        *(f' "{key}": {dump(transcript[key])},' for key in ("filled", "refill", "punctuated", "unheard", "measured") if key in transcript),
+        *(f' "{key}": {dump(transcript[key])},' for key in ("filled", "refill", "punctuated", "invented", "unheard", "measured") if key in transcript),
         ' "segments": [',
         ",\n".join(f"  [{dump(s[0])}, {dump(s[1])}, {dump(s[2])}]" for s in transcript["segments"]),
         " ]",

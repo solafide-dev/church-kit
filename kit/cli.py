@@ -15,7 +15,7 @@
     uv run kit show SERMON            what a sermon has
     uv run kit join FLOW SERMON...    put sermons that already exist on a flow
     uv run kit use TOOL SERMON        run one tool on one sermon, outside any flow
-    uv run kit transcripts [--fix]    find transcripts missing what was said; --fix transcribes them again; --hint tries a hint
+    uv run kit transcripts [--fix]    find transcripts missing what was said, or with lines Whisper made up; --fix puts them right; --hint tries a hint
     uv run kit tools                  every tool, and whether it is set up
     uv run kit tool NAME              one tool: what it does, its settings in force, its set-up
     uv run kit providers              every outside system the work reaches, the way in chosen, and who does what
@@ -911,9 +911,9 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("sermon")
     p.add_argument("rest", nargs=argparse.REMAINDER, help="settings for this run, as --name value")
     p.set_defaults(run=cmd_use)
-    p = sub.add_parser("transcripts", help="find transcripts missing what was said, and transcribe them again")
+    p = sub.add_parser("transcripts", help="find transcripts missing what was said, or with lines Whisper made up, and put them right")
     p.add_argument("sermons", nargs="*", metavar="SERMON", help="only these sermons; every sermon with a transcript when left out")
-    p.add_argument("--fix", action="store_true", help="transcribe again each one that is missing words")
+    p.add_argument("--fix", action="store_true", help="transcribe again each one that is missing words, and take out lines Whisper made up")
     p.add_argument("--limit", type=int, help="measure at most this many this time")
     p.add_argument("--replace", action="store_true",
                    help="with --fix: replace these even where a person may have corrected the transcript (ask the church first)")
