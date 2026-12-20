@@ -598,7 +598,7 @@ def test_the_transcriber_leaves_out_a_line_it_is_unsure_of_and_notes_it():
 def made_up(church, record, **more):
     church.records.put(record, "transcript", {
         "model": "large-v3-turbo", "duration": 600.0, "filled": [[20.0, 25.0], [300.0, 301.0]], "unheard": [], "refill": 2.0,
-        "punctuated": 40, "segments": [[0.0, 4.0, "Good morning."], [19.5, 26.0, "We'll be right back. Lord, we thank you."],
+        "punctuated": 40, "segments": [[0.0, 4.0, "Good morning."], [20.0, 26.0, "We'll be right back. Lord, we thank you."],
                                        [24.5, 30.0, "For more information, visit www.fema.gov Psalm 37."],
                                        [299.5, 301.0, "We'll see you next time."], [590.0, 592.0, "We'll see you next time."]],
         **more}, by="tool", tool="transcribe")
@@ -629,7 +629,7 @@ def test_kit_transcripts_lists_made_up_lines_and_takes_them_out_without_fetching
     seen = []
     fetcher(church, monkeypatch, seen)
     code, said = church.kit("transcripts", capsys=capsys)
-    assert code == 0 and seen == [] and "3 lines: 0:19 \"We'll be right back.\"" in said
+    assert code == 0 and seen == [] and "3 lines: 0:20 \"We'll be right back.\"" in said
     assert "To take the made-up lines out: uv run kit transcripts --fix" in said
     code, said = church.kit("transcripts", "--fix", capsys=capsys)
     assert code == 0 and seen == [] and "took out 3 made-up lines" in said
@@ -656,3 +656,52 @@ def test_cutting_keeps_the_lines_left_out():
                   "segments": [[10.0, 12.0, "Hello."]]}
     assert cut.shifted(transcript, 5.0, 50.0)["invented"] == []  # none inside: still the transcriber's, checked
     assert cut.shifted(transcript, 50.0, 90.0)["invented"] == [[10.0, 11.0, "We'll be right back."]]
+
+
+def test_a_real_line_beside_a_sliver_of_filling_is_kept():
+    """K36: the stretch must reach the line itself, not merely the segment."""
+    from kit import invented
+
+    near = {"filled": [[30.2, 30.3]], "segments": [[25.0, 30.0, "Be blessed, my friends. See you next time."]]}
+    assert invented.found(near) == []  # within half a second, but not in the segment
+    first = {"filled": [[25.0, 25.3]], "segments": [[25.0, 30.0, "Amen. Be blessed, my friends. See you next time."]]}
+    assert invented.found(first) == []  # the filled words are at its start, the line at its end
+    last = {"filled": [[29.7, 30.0]], "segments": [[25.0, 30.0, "Be blessed, my friends. See you next time."]]}
+    assert invented.found(last) == [(0, "See you next time.")]
+    inside = {"filled": [[27.0, 27.2]], "segments": [[25.0, 30.0, "It makes me sad. We'll be right back. And it does."],
+                                                       [31.0, 33.0, "We'll be right back. See you next time."]]}
+    assert invented.found(inside) == [(0, "We'll be right back.")]
+
+
+def test_a_line_taken_out_is_put_back_where_it_was(church):
+    from kit import invented
+
+    record = church.sermon()
+    made_up(church, record)
+    transcript = church.records.read_transcript(record)
+    out, removed = invented.take_out(transcript)
+    for which in range(len(removed)):
+        back, line = invented.put_back(out, 0) if which == 0 else invented.put_back(back, 0)
+    assert back["segments"] == transcript["segments"] and back["invented"] == []
+    left = {"invented": [[300.0, 301.0, "Thank you."]], "segments": [[0.0, 4.0, "Hi."], [400.0, 401.0, "Bye."]]}
+    assert invented.put_back(left, 0)[0]["segments"][1] == [300.0, 301.0, "Thank you."]  # left out by the transcriber
+
+
+def test_kit_transcripts_puts_a_line_back_and_the_transcript_stays_the_kit_s(church, capsys):
+    record = church.sermon()
+    made_up(church, record)
+    church.kit("transcripts", "--fix", capsys=capsys)
+    code, said = church.kit("transcripts", record["id"], "--put-back", capsys=capsys)
+    assert code == 0 and "3 lines left out as made up" in said and "0:20  We'll be right back." in said
+    code, said = church.kit("transcripts", record["id"], "--put-back", "we'll SEE you next time", capsys=capsys)
+    assert code == 0 and "put back \"We'll see you next time.\" at 4:59" in said
+    again = church.records.read(record["id"])
+    assert church.records.corrected(again) is False
+    stored = church.records.read_transcript(again)
+    assert [299.5, 301.0, "We'll see you next time."] in stored["segments"] and len(stored["invented"]) == 2
+    code, said = church.kit("transcripts", record["id"], "--put-back", "0:20", capsys=capsys)
+    assert code == 0 and "We'll be right back. Lord, we thank you." in str(church.records.read_transcript(church.records.read(record["id"])))
+    code, said = church.kit("transcripts", record["id"], "--put-back", "Thank you.", capsys=capsys)
+    assert code == 1 and "No line left out is" in said
+    code, said = church.kit("transcripts", capsys=capsys)
+    assert "made up" not in said  # a line put back is not taken out again

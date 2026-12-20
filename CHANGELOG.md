@@ -3,6 +3,33 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.6.7: a made-up line put back, and only the right ones taken out (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update` (on 0.6.2 or earlier, which has no `kit update`, merge
+   by hand the first time: [Updating](docs/updating.md)), then `uv sync` with the extras
+   the church uses, and send it with `uv run kit save "Take in ChurchKit 0.6.7"`.
+
+Nothing else. A church that has not yet run `uv run kit transcripts --fix` since 0.6.6
+does it as 0.6.6 says; it finds the same lines.
+
+### What changed
+
+- **A line left out as made up can be put back.** `uv run kit transcripts SERMON
+  --put-back` lists the lines left out of a sermon's transcript (`invented`), with their
+  times; `--put-back "LINE"` (its words, or its time) puts one back where it was. The
+  transcript stays the kit's, and the line is not taken out again.
+  ([Fixing things](docs/fixing-things.md#words-missing-from-a-transcript))
+- **An older transcript's well-known line is taken out only where the filled words are.**
+  Until now a line counted when its segment came within half a second of a stretch the
+  transcriber filled, so a preacher's real "See you next time." could be taken out when
+  a sliver of filling only touched its segment. Now the stretch has to reach into the
+  segment and to the line itself: the last sentence when it reaches the segment's end,
+  the first when it reaches its start, one between when it lies inside. On the three
+  churches' 0.6.5 transcripts it finds the same 117 lines as 0.6.6 did, and putting back
+  every line taken out restores all 66 of those transcripts exactly.
+
 ## 0.6.6: lines Whisper made up are left out (December 2026)
 
 ### What a church has to do

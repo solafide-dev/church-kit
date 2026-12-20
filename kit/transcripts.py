@@ -5,6 +5,7 @@
     uv run kit transcripts --fix           # and transcribe again each one that is missing words, and take made-up lines out
     uv run kit transcripts --hint SERMON   # transcribe a sermon with the church's hint (or --words) and without, and compare
     uv run kit transcripts --corrected SERMON   # a person has corrected this transcript by hand: it is theirs
+    uv run kit transcripts SERMON --put-back    # the lines left out as made up; SERMON --put-back "LINE" puts one back
 
 Whisper sometimes leaves a stretch of a recording without words, often a reading of
 Scripture. The transcriber finds such stretches and transcribes them again as it goes,
@@ -408,6 +409,34 @@ def take_out_made_up(record: dict) -> list[list]:
     return removed
 
 
+def put_back(record: dict, line: str) -> tuple[int, list[str]]:
+    """List the lines left out of a sermon's transcript as made up, or put one back: the one
+    whose words are `line` (any case, punctuation aside) or that was at that time (12:34).
+    The transcript stays the kit's: the record's fingerprint follows the change."""
+    transcript = records.read_transcript(record)
+    lines = (transcript or {}).get("invented") or []
+    if not lines:
+        return 0, [f"{record['id']}: no line was left out of its transcript as made up."]
+    listing = [f"  {unheard.clock(a)}  {text}" for a, _b, text in lines]
+    if not line:
+        return 0, [f"{record['id']}: {len(lines)} line{'s' if len(lines) != 1 else ''} left out as made up:", *listing,
+                   f"To put one back: uv run kit transcripts {record['id']} --put-back \"LINE\""]
+    wanted = invented.plain(line)
+    chosen = [i for i, (a, _b, text) in enumerate(lines) if invented.plain(text) == wanted or unheard.clock(a) == line.strip()]
+    if len(chosen) != 1:
+        said = "No line" if not chosen else f"{len(chosen)} lines"
+        return 1, [f"{record['id']}: {said} left out {'is' if not chosen else 'are'} \"{line}\". Name one by its words "
+                   "or its time:", *listing]
+    new, back = invented.put_back(transcript, chosen[0])
+    records.write_transcript(record["id"], new)
+    pointer = record.get("transcript")
+    if isinstance(pointer, dict) and pointer.get("made"):
+        pointer["made"] = records.words_fingerprint(new)
+        records.save(record)
+    return 0, [f"{record['id']}: put back \"{back[2]}\" at {unheard.clock(back[0])}. The transcript is still the "
+               "kit's, and the line is not taken out again."]
+
+
 def main(args) -> int:
     from .cli import _sermon
 
@@ -417,6 +446,13 @@ def main(args) -> int:
     if not chosen:
         print("No sermon has a transcript.")
         return 0
+    if getattr(args, "put_back", None) is not None:
+        if len(args.sermons) != 1:
+            print("Name one sermon, then the line: uv run kit transcripts SERMON --put-back \"LINE\" (without LINE, it lists them)")
+            return 1
+        code, said = put_back(chosen[0], args.put_back)
+        print("\n".join(said))
+        return code
     if getattr(args, "corrected", False):
         if not args.sermons:
             print("Name the sermons whose transcripts a person corrected: uv run kit transcripts --corrected SERMON ...")

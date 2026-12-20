@@ -241,10 +241,24 @@ probability are both low, where speech, even a mumbled word, is rarely both. Sin
 the transcriber leaves out each line it is that unsure of, and notes it in the
 transcript (`invented`, with its times), so you can see what was left out and put back
 one that was said. An older transcript has only its text to go by: a well-known made-up
-line, standing as a sentence of its own in a stretch the transcriber filled, is listed
+line, standing as a sentence of its own where the transcriber filled words in, is listed
 by `uv run kit transcripts`, and `--fix` takes it out, word for word, with nothing
 fetched and every other word left as it was (and notes it in `invented` too). A preacher
-who really says "see you next time" says it in the first pass, so it is not listed.
+who really says "see you next time" says it in the first pass, so it is not listed:
+since 0.6.7 the filled stretch has to reach the line itself (the last sentence of its
+segment when the stretch reaches the segment's end, the first when it reaches its
+start, one between when it lies inside), not merely come near the segment.
+
+To see what was left out of a sermon's transcript, and to put a line back that was
+really said:
+
+```sh
+uv run kit transcripts SERMON --put-back                       # list them, with their times
+uv run kit transcripts SERMON --put-back "See you next time."  # or its time: --put-back 29:09
+```
+
+The line goes back where it was, the transcript stays the kit's (so it can still be
+transcribed again), and it is not taken out again.
 
 One command finds them and transcribes them again, or takes the made-up lines out:
 

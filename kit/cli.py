@@ -917,6 +917,9 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--limit", type=int, help="measure at most this many this time")
     p.add_argument("--replace", action="store_true",
                    help="with --fix: replace these even where a person may have corrected the transcript (ask the church first)")
+    p.add_argument("--put-back", nargs="?", const="", metavar="LINE",
+                   help="list the lines left out of a sermon's transcript as made up; with a line's words or its time "
+                        "(12:34), put that one back")
     p.add_argument("--corrected", action="store_true",
                    help="a person has corrected these sermons' transcripts by hand: they are theirs from now on")
     p.add_argument("--hint", action="store_true",

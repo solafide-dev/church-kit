@@ -230,8 +230,8 @@ More keys say what was measured against the recording, in the same seconds:
   music, noise or a pause (written since 0.6.6). The transcriber leaves out each line
   Whisper is unsure of (kit.invented); `uv run kit transcripts --fix` takes the
   well-known ones ("We'll be right back.") out of an older transcript, where the times
-  are those of the sentence the line was in. A line that was said can be put back by
-  hand. A transcript with `invented`, even an empty one, is not listed for made-up lines.
+  are those of the segment the line was in. A line that was said is put back with
+  `uv run kit transcripts SERMON --put-back "LINE"`, which keeps the transcript the kit's. A transcript with `invented`, even an empty one, is not listed for made-up lines.
 - `unheard`: `[start, end, seconds]` for each stretch that has sound and no words, with
   how many seconds of it have sound. In a transcript with `filled`, it is what was still
   without words afterwards (music, noise). In one without, `uv run kit transcripts` wrote
