@@ -21,6 +21,7 @@ formats.
 | `agent/setup.md` | Everything outside this repository that the work depends on, and how to put each back. | At set-up, and whenever any of it changes. |
 | `agent/log/` | One file for each run of the work. | During the run, as things happen. |
 | `agent/kit-version` | The version of the kit the church has taken in: its changes read, and the church's flows looked over for what they could improve. | By `uv run kit version --read`, never by hand ([Updating](../docs/updating.md#after-an-update-what-changed)). |
+| `agent/decisions-read` | The heading of each entry of `agent/decisions.md` the church's agent has read. Every `kit` command shows the agent an entry not on it. | By `uv run kit version --read`, never by hand ([Updating](../docs/updating.md#after-an-update-what-changed)). |
 
 Some things that an agent might expect to keep here live elsewhere, where the kit reads
 them:
@@ -77,6 +78,12 @@ not belong in this file.
 
 "Decided by" is a person's role, or "the agent". When the agent decides something itself,
 it says so here; it does not leave the choice to be found in a log.
+
+Whoever works in the repository writes here: the church's agent, another agent, a person,
+or the people who maintain ChurchKit when they take a version in for the church. Each
+entry begins with its own `## ` heading, and every `kit` command shows the church's agent
+each entry it has not yet marked as read (with `uv run kit version --read`), so that work
+done by someone else is never missed. Correcting an entry's heading shows it again.
 
 ## `hurdles.md`
 

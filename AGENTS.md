@@ -2,9 +2,9 @@
 
 Standing instructions for an AI agent working in a church's ChurchKit repository. Read
 this first, every session. Then read what is in `agent/`, run `uv run kit flows` and
-`uv run kit next`, and open the guide for the job you are about to do. If
-`uv run kit next` says the kit has changed, see to that first ("Know which version you
-are on").
+`uv run kit next`, and open the guide for the job you are about to do. If a command
+begins by saying the kit has changed, or shows an entry of `agent/decisions.md` you
+have not read, see to that first ("Know which version you are on").
 
 ## What this repository is
 
@@ -25,7 +25,7 @@ the overview. (The kit was called Sermon Kit until version 0.5.)
 | `data/flows/` | Where a flow that runs for the church as a whole keeps its current run. | Through the kit's commands. |
 | `resources/` | Files a tool's settings point at, and `resources/<provider>/notes.md`: your own notes on getting in to each provider. | Yes. |
 | `branding/` | The church's logo, icons, stylesheet and page templates. | Yes, when the church asks. |
-| `agent/` | What you know about doing this church's work, and `agent/kit-version`, the version of the kit the church has taken in. | Yes. You write it. Leave `agent/README.md` alone, and write `agent/kit-version` only with `uv run kit version --read`. |
+| `agent/` | What you know about doing this church's work; `agent/kit-version`, the version of the kit the church has taken in; and `agent/decisions-read`, which entries of `agent/decisions.md` you have read. | Yes. You write it. Leave `agent/README.md` alone, and write `agent/kit-version` and `agent/decisions-read` only with `uv run kit version --read`. |
 | `custom/` | What the church has made for itself: pieces of sermon data, tasks, tools, providers, checks and products, each called with `custom-` in front of its name. | Yes. This is where anything you build goes. See `docs/custom.md`. |
 | `tools/`, `providers/`, `checks/`, `products/` | The kit's tools, its providers (the outside systems and the ways in to each), the checks a church can turn on (`docs/checks.md`), and what is made from the sermon data (the website is `products/sermon-index/`). | No. See "Leave the kit alone". |
 | `kit/`, `contracts/`, `docs/` | The kit's code, its contracts and its guides. | No. |
@@ -52,7 +52,7 @@ the overview. (The kit was called Sermon Kit until version 0.5.)
 | Change how the website looks, what it plays, or what is on a sermon's page | `products/sermon-index/README.md` and the guides in `products/sermon-index/docs/` |
 | Start the work without being asked | `docs/on-a-schedule.md` |
 | Make something the kit does not have: a tool, a provider for a system the church uses, a task, a piece of sermon data, a rule every sermon must pass, another product | `docs/custom.md` |
-| See what changed in the kit since the church last took a version in | `uv run kit version` |
+| See what changed in the kit since the church last took a version in, and what it asks of you | `uv run kit version` (every command also says it first, until it is done) |
 | Update to a newer version of the kit | `uv run kit update`, `docs/updating.md` and `CHANGELOG.md` |
 | Read or write sermon files from a program of your own | `docs/data-format.md` |
 
@@ -85,7 +85,7 @@ uv run kit tell "..."            # tell the church something, in the way it chos
 uv run kit ask "..."             # ask the church something, in the way it chose
 uv run kit check                 # check everything; changes nothing
 uv run kit transcripts --fix     # find transcripts missing words or full stops, or with made-up lines, and put them right
-uv run kit version               # the kit's version, and what changed since the church last took one in
+uv run kit version               # the kit's version, what changed since the church last took one in, and what to do
 uv run kit update                # merge the kit's newest version in, here; `kit save` then sends it as one change
 ```
 
@@ -175,6 +175,9 @@ people who maintain ChurchKit may need to see what was done when something goes 
 - **`agent/decisions.md`:** each change to how the work is done: the date, what changed,
   why, and who decided (a person, by role, or you). A decision that changes the work
   changes a flow or a tool's settings in the same commit; the entry names what changed.
+  Each entry begins with a heading of its own (`## date: what`). Whoever else works here
+  writes here too, and every `kit` command shows you an entry until you mark it read
+  ("Know which version you are on").
 - **`agent/hurdles.md`:** every snag you hit, and what to do instead, written the same
   day, so that neither you nor the next agent meets it twice. A snag in getting in to
   one provider goes in that provider's notes as well.
@@ -265,7 +268,8 @@ sermon from recording to website without asking you anything.
 - **Check before you save.** Run `uv run kit check`, and save only when it reports 0
   errors. It checks the settings, the data, the tools, the providers and the flows, and
   it reads `agent/`, `config/`, `custom/`, `flows/` and `resources/` for the obvious
-  private details. GitHub runs it too, but by then the change has been sent.
+  private details. `uv run kit save` and the step that saves run it too, and send
+  nothing while it finds an error; GitHub runs it again once the change has arrived.
 - **Do not send people's personal details** (names, email addresses) to outside services.
 
 ## Leave the kit alone
@@ -411,37 +415,47 @@ Say plainly what you did, what you checked and what you did not check.
 
 ## Know which version you are on
 
-The kit has a version, and `CHANGELOG.md` has an entry for every one: what changed, and
-what a church has to do. The kit in this repository may be updated without anyone
-telling you: by a person at the church, by another agent, or by the people who
-maintain ChurchKit. You are expected to notice, and to need nobody to explain it.
+The kit has a version, and `CHANGELOG.md` has an entry for every one: what changed, what
+a church has to do, and a part written to you, "For the church's agent": what to do now,
+what to check, what to leave alone. The kit in this repository may be updated without
+anyone telling you, by a person at the church, by another agent, or by the people who
+maintain ChurchKit, and any of them may have changed how the work is done. You are not
+expected to be told. The kit tells you.
 
-`agent/kit-version` holds the version this church has taken in. When the kit's version
-is a different one, `uv run kit next` and `uv run kit check` say so. When they do, see
-to it before the week's work:
+**Every `kit` command begins with what you have still to take in,** until you have done
+it: the part "For the church's agent" of each version since the one this church took in
+(`agent/kit-version`), oldest first, and each entry of `agent/decisions.md` that is not
+yet marked as read (`agent/decisions-read`). The command then does its work as usual.
+When you see it, stop and see to it before the week's work:
 
-1. Run `uv run kit version`. It prints every entry of the changelog since the version
-   the church took in. When no version is recorded it can print only the newest, and
-   says so, with the entries before it listed: find the last version the church's work
-   was looked over against (`agent/decisions.md`, the git log) and run
-   `uv run kit version --since VERSION`. Read every entry you have not read.
-2. Do what each entry says under "What a church has to do".
-3. Read the guides each entry names. Run `uv run kit tools`, `uv run kit providers`
-   and `uv run kit checks` and look at what is new.
-4. Go through the church's own work with the changes in mind: each flow in `flows/`,
+1. **Do what each version's part asks, in order, oldest first.** `uv run kit version`
+   prints the whole of each entry, if you need what changed as well. When no version is
+   recorded it can show only the newest and says so, with the entries before it listed:
+   find the last version the church's work was looked over against (`agent/decisions.md`,
+   the git log) and run `uv run kit version --since VERSION`.
+2. **Read each entry of `agent/decisions.md` it shows.** That is work someone else did
+   here, with who decided it. It stands: say if you see something wrong with it, and do
+   not ask for it to be approved again. Carry it on as written.
+3. **Read the guides each entry names.** Run `uv run kit tools`, `uv run kit providers`
+   and `uv run kit checks`, and look at what is new.
+4. **Go through the church's own work with the changes in mind:** each flow in `flows/`,
    each file in `config/`, each thing in `custom/`, and anything you still do by hand.
    Could a new tool do a step better? Does the kit now have a tool or a provider for
    something you built? Is there a check or a setting this church would want?
-5. Tell the church, in a few plain sentences, what changed, and offer what would
+5. **Tell the church,** in a few plain sentences, what changed, and offer what would
    improve its work, with what you recommend ("Where more than one way can do a job").
    Change how the work is done only when they say yes. Write what was offered and what
-   was chosen in `agent/decisions.md`. A change someone else already made for the
-   church is in `agent/decisions.md` with who decided it. It stands; say if you see
-   something wrong with it, and do not ask for it to be approved again.
-6. Run `uv run kit version --read`, and save. That records the version as taken in.
+   was chosen in `agent/decisions.md`.
+6. **Run `uv run kit version --read`, and save.** That records the version as taken in
+   and every entry of `agent/decisions.md` as read, in the repository, so it holds on
+   every machine and for the next agent. The commands stop saying it.
 
-Do not run `uv run kit version --read` to quiet the notice. It means the six steps
-were done.
+Do not run `uv run kit version --read` to quiet the notice: it means these six steps
+were done. A decision you write yourself is shown to you too until you run it; when the
+version is already taken in, running it then records only that you have read it.
+
+The notice is printed on the error stream, so what a command prints for a script is
+unchanged, and never where CI runs.
 
 ## Updating the kit
 

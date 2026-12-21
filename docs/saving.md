@@ -14,9 +14,11 @@ after = ["youtube", "spotify"]
 ```
 
 It sends the sermon data, flows, settings, resources, branding, the agent's notes and
-everything in `custom/`, as one saved change. Before it sends anything it reads those
-folders for private details, and sends nothing if it finds one: the repository is
-public. Recordings are never sent.
+everything in `custom/`, as one saved change. Before it sends anything it runs the whole
+of `uv run kit check`, and sends nothing while that finds an error: something private
+written where the public can read it (the repository is public), or a settings file
+that is not valid TOML, which the website's run would stop on once it had arrived. It
+says what to put right. Recordings are never sent.
 
 ### Recordings stay on the machine
 

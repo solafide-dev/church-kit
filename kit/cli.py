@@ -26,7 +26,7 @@
     uv run kit tasks | pieces         the contracts
     uv run kit plan ...               draft a flow from what the church wants
     uv run kit migrate                bring a church from the earlier layout to this one
-    uv run kit version                the kit's version, and what changed since the church last took one in
+    uv run kit version                the kit's version, what changed since the church last took one in, and what to do
     uv run kit update                 merge the kit's newest version in, here; `kit save` then sends it
 """
 
@@ -117,18 +117,30 @@ def cmd_version(args) -> int:
     now = version.current()
     if args.read:
         version.mark()
-        print(f"Recorded in agent/kit-version: this church has taken in version {now}. Save it with the church's other files.")
+        print(f"Recorded in agent/kit-version: this church has taken in version {now}"
+              + (", and in agent/decisions-read: every entry of agent/decisions.md is read" if version.DECISIONS.exists() else "")
+              + ". Save it with the church's other files.")
         return 0
     was = version.seen()
     print(f"ChurchKit {now}")
     print(f"This church has taken in: {was or 'nothing is recorded'}")
-    if was == now:
-        print("Nothing has changed since.")
+    unseen = version.decisions_unread()
+    if unseen:
+        decided = "\nIn agent/decisions.md, not yet marked as read:\n\n" + "\n\n".join(text for _, text in unseen)
+    elif unseen is None:
+        decided = "\nNothing records which entries of agent/decisions.md you have read: read it all."
+    else:
+        decided = ""
+    if was == now and not args.since:
+        print("Nothing has changed since." + (decided + "\n\nOnce you have read them:\n    uv run kit version --read" if decided else ""))
         return 0
     new = version.unread(args.since)
     if new:
-        print("\nNot yet taken in, from CHANGELOG.md:\n")
+        print("\nNot yet taken in, from CHANGELOG.md, newest first. Do each entry's part \"For the church's agent\",\n"
+              "oldest first:\n")
         print("\n\n".join(text for _, text in new))
+    if decided:
+        print(decided)
     if was is None and not args.since and version.earlier():
         print(
             "\nNOTHING RECORDS WHICH VERSION THIS CHURCH LAST TOOK IN, so only the newest entry is shown above.\n"
@@ -139,10 +151,10 @@ def cmd_version(args) -> int:
             "    uv run kit version --since VERSION"
         )
     print(
-        "\nWhat to do now (AGENTS.md, \"Know which version you are on\"): do what each entry says a church\n"
-        "has to do; read the guides it names; look at `uv run kit tools` and `uv run kit checks` for what is\n"
-        "new; go through the church's flows and settings for anything that could now be done better, and\n"
-        "offer that to the church. Then record it:\n"
+        "\nWhat to do now (AGENTS.md, \"Know which version you are on\"): do what each entry asks of the church's\n"
+        "agent; read the guides it names; look at `uv run kit tools` and `uv run kit checks` for what is new;\n"
+        "go through the church's flows and settings for anything that could now be done better, and offer\n"
+        "that to the church. Then record it, and every kit command stops saying so:\n"
         "    uv run kit version --read"
     )
     return 0
@@ -164,11 +176,18 @@ def cmd_build(args) -> int:
     return 0
 
 
+def _not_sent(errors: list[str]) -> str:
+    return ("Nothing was sent: `uv run kit check` finds " + (f"{len(errors)} errors" if len(errors) > 1 else "an error")
+            + ", and the website would not be published with "
+            + ("them" if len(errors) > 1 else "it") + ":\n  " + "\n  ".join(errors)
+            + "\nPut " + ("them" if len(errors) > 1 else "it") + " right, run `uv run kit check` until it reports 0 errors, and save again.")
+
+
 def cmd_save(args) -> int:
     """Save the church's work to its repository now, outside any flow: after a change to
     a flow, a setting or the agent's notes."""
     from . import ROOT, providers
-    from .check import PUBLIC_FOLDERS, Report, check_private
+    from .check import before_sending
 
     tool = tools.get("send")
     provider = tools.provider_of(tool)
@@ -176,11 +195,8 @@ def cmd_save(args) -> int:
         raise SystemExit("; ".join(tools.provider_problems(tool, tools.settings_for(tool), "config/send.toml")))
     if lacking := providers.lacking(provider, service="repository"):
         raise SystemExit("\n".join(lacking))
-    report = Report()
-    for name in PUBLIC_FOLDERS:
-        check_private(ROOT / name, report)
-    if report.errors:
-        raise SystemExit("Nothing was sent, because something private is written where the public can read it:\n  " + "\n  ".join(report.errors))
+    if errors := before_sending():
+        raise SystemExit(_not_sent(errors))
     way = providers.chosen(provider, "repository")
     message = " ".join(args.message)
     for line in runner.only_here():
@@ -202,7 +218,7 @@ def cmd_update(args) -> int:
         return 0
     print("\nThe kit's new version is merged here, and nothing has been sent yet. Now, in this order:\n"
           "  uv sync                      (with the extras the church uses, such as --extra transcribe)\n"
-          "  uv run kit version           read every entry, and do what each says under \"What a church has to do\"\n"
+          "  uv run kit version           read every entry, and do each one's part \"For the church's agent\", oldest first\n"
           "  uv run kit flows write\n"
           "  uv run kit check             0 errors before anything is sent\n"
           "  uv run kit version --read\n"
@@ -545,10 +561,6 @@ def cmd_next(args) -> int:
                   if (r.get("flow") or {}).get("name") and (not args.flow or r["flow"]["name"] == args.flow)]
         chosen += [run for name, flow in flows.every().items() if flow.on == "church" and (not args.flow or name == args.flow)
                    for run in [records.run_of(name)] if run]
-    from . import version
-
-    if version.notice():
-        print(version.notice() + "\n")
     shown = 0
     for record in sorted(chosen, key=records.sort_key, reverse=True):
         name = (record.get("flow") or {}).get("name")
@@ -809,8 +821,8 @@ def commands() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
 
     sub.add_parser("check", help="check the settings, data, tools and flows").set_defaults(run=cmd_check)
-    p = sub.add_parser("version", help="the kit's version, and what changed since the church last took one in")
-    p.add_argument("--read", action="store_true", help="record that the church has taken this version in")
+    p = sub.add_parser("version", help="the kit's version, what changed since the church last took one in, what to do, and unread decisions")
+    p.add_argument("--read", action="store_true", help="record that the church has taken this version in, and read every entry of agent/decisions.md")
     p.add_argument("--since", metavar="VERSION", help="print every entry after this version, whatever is recorded")
     p.set_defaults(run=cmd_version)
     p = sub.add_parser("build", help="build the website, and any other product, into dist/")
@@ -940,11 +952,27 @@ def commands() -> argparse.ArgumentParser:
     return parser
 
 
+def _what_to_take_in() -> None:
+    """While the church's agent has a version or a decision still to take in, say so before
+    anything else, on the error stream, so that what the command prints is unchanged."""
+    from . import version
+
+    try:
+        said = version.banner()
+    except Exception:  # never let the notice stop the work
+        return
+    if said:
+        sys.stdout.flush()
+        print(said + "\n", file=sys.stderr, flush=True)
+
+
 def main(argv: list[str] | None = None) -> None:
     for stream in (sys.stdout, sys.stderr):  # sermon titles are not always plain ASCII
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     args = commands().parse_args(argv)
+    if args.command not in ("version", "update"):  # `kit version` says it all itself
+        _what_to_take_in()
     try:
         code = args.run(args)
     except ConfigError:

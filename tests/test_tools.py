@@ -332,7 +332,7 @@ def test_nothing_is_sent_while_something_private_is_written_in_a_public_folder(p
     church.write("agent/flow.md", "Codes arrive at pastor.john@firstchurch.org\n")
     before = git(church.remote, "rev-parse", "main")
     code, said = church.kit("go", capsys=capsys)
-    assert code == 1 and "Nothing was sent, because something private is written where the public can read it" in said
+    assert code == 1 and "Nothing was sent: `uv run kit check` finds an error" in said and "an email address" in said
     assert "pastor.john" not in said
     assert git(church.remote, "rev-parse", "main") == before
 
@@ -1033,13 +1033,31 @@ def test_the_churchs_work_is_saved_outside_a_flow_with_one_command(pushed, capsy
     assert git(church.home, "status", "--porcelain") == ""
     church.write("agent/hurdles.md", "Codes arrive at pastor.john@firstchurch.org\n")
     code, said = church.kit("save", "Notes", capsys=capsys)
-    assert code != 0 and "Nothing was sent, because something private" in said
+    assert code != 0 and "Nothing was sent: `uv run kit check` finds an error" in said
     # Where the way in is the agent's own connection, it is told what to do.
     church.write("agent/hurdles.md", "Nothing yet.\n")
     church.write("config/github.toml", 'way = "built-in"\n')
     conftest._forget_the_kit()
     code, said = church.kit("save", "Notes", capsys=capsys)
     assert code == 0 and "# Save the church's work" in said and 'Getting in to GitHub: the way "built-in"' in said
+
+
+@needs_git
+def test_a_settings_file_that_cannot_be_read_is_not_sent(pushed, capsys):
+    """Providence, 2026-12-20: a hand-edited settings file with a broken string was saved,
+    and the website's run failed on it twice. `kit save` now runs the whole check first."""
+    church = pushed
+    before = git(church.remote, "log", "-1", "--format=%H")
+    church.write("config/slide-designed.toml", 'options = 3\ndesign = Speaker names carry their office.\n"""\n')
+    conftest._forget_the_kit()
+    code, said = church.kit("save", "Speaker offices", capsys=capsys)
+    assert code != 0 and "Nothing was sent" in said and "config/slide-designed.toml: not valid TOML" in said
+    assert git(church.remote, "log", "-1", "--format=%H") == before
+    church.write("config/slide-designed.toml", 'options = 3\ndesign = """\nSpeaker names carry their office.\n"""\n')
+    conftest._forget_the_kit()
+    code, said = church.kit("save", "Speaker offices", capsys=capsys)
+    assert code == 0, said
+    assert git(church.remote, "log", "-1", "--format=%s") == "Speaker offices"
 
 
 @needs_ffmpeg

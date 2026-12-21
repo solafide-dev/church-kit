@@ -273,7 +273,7 @@ def test_a_kit_that_changed_under_the_church_is_noticed(church, capsys):
     assert [v for v, _ in church.version.unread()][-1] == "0.4.0" and church.version.unread()[0][0] == now
     assert any("uv run kit version" in line for line in church.check.check().warnings)
     code, said = church.kit("next", capsys=capsys)
-    assert code == 0 and f"The kit is now version {now}" in said
+    assert code == 0 and f"YOU ARE NOW ON CHURCHKIT {now}" in church.err and "YOU ARE NOW" not in said
     code, said = church.kit("version", capsys=capsys)
     assert code == 0 and "This church has taken in: 0.3.0" in said and "## 0.4.0" in said and "## 0.3.0" not in said
 
@@ -311,3 +311,87 @@ def test_every_version_has_an_entry_in_the_changelog():
     from kit import version
 
     assert version.entries()[0][0] == version.current()
+
+
+def test_every_command_says_first_what_the_agent_has_still_to_take_in(church, capsys, monkeypatch):
+    """When the kit is newer than the version the church took in, every command begins
+    with the prompt of each version between, oldest first, on the error stream, and goes
+    on to do its work. `kit version --read` stops it. CI hears nothing."""
+    older = "0.6.5"
+    church.write("agent/kit-version", older + "\n")
+    code, said = church.kit("next", capsys=capsys)
+    banner = church.err
+    assert code == 0 and "Nothing is waiting" in said and "YOU ARE NOW ON CHURCHKIT" not in said
+    assert f"YOU ARE NOW ON CHURCHKIT {church.version.current()}; this church last took in {older}" in banner
+    prompts = [church.version.prompt(text) for _, text in church.version.unread()]
+    assert all(p for p in prompts), "every version since the one taken in carries a prompt"
+    for p in prompts:
+        assert p in banner
+    newest, oldest = banner.index(prompts[0]), banner.index(prompts[-1])
+    assert oldest < newest, "oldest first, so they are done in order"
+    assert "uv run kit version --read" in banner
+
+    code, said = church.kit("check", capsys=capsys)
+    assert "YOU ARE NOW ON CHURCHKIT" in church.err  # and the command still ran
+    assert "checked 0 sermons" in said
+
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    church.kit("check", capsys=capsys)
+    assert church.err == ""
+    monkeypatch.delenv("GITHUB_ACTIONS")
+
+    church.kit("version", "--read", capsys=capsys)
+    church.kit("next", capsys=capsys)
+    assert church.err == ""
+
+
+def test_a_decision_someone_else_wrote_is_shown_until_it_is_marked_read(church, capsys):
+    """Work someone else did in the church's repository is in agent/decisions.md. Each entry
+    not yet marked as read is printed by every command, and `kit version --read` marks it."""
+    church.write("agent/decisions.md", "# Decisions\n\n## 2026-12-13: The owner approves every post\n\nDecided by: the owner.\n")
+    church.kit("next", capsys=capsys)
+    assert "Nothing records which entries of agent/decisions.md you have read" in church.err
+    code, said = church.kit("version", "--read", capsys=capsys)
+    assert code == 0 and "agent/decisions-read" in said
+    church.kit("next", capsys=capsys)
+    assert church.err == ""
+
+    church.write("agent/decisions.md", church.read("agent/decisions.md")
+                 + "\n## 2026-12-20: ChurchKit 0.6.5 taken in\n\nDone by an agent working for the owner.\n"
+                 "\n```md\n## not an entry, an example in a fence\n```\n")
+    church.kit("tools", capsys=capsys)
+    assert "1 entry not yet marked as read" in church.err
+    assert "## 2026-12-20: ChurchKit 0.6.5 taken in" in church.err and "Done by an agent" in church.err
+    assert "approves every post" not in church.err and "YOU ARE NOW" not in church.err
+    code, said = church.kit("version", capsys=capsys)
+    assert "Nothing has changed since." in said and "ChurchKit 0.6.5 taken in" in said
+    church.kit("version", "--read", capsys=capsys)
+    church.kit("next", capsys=capsys)
+    assert church.err == ""
+    assert church.read("agent/decisions-read").splitlines()[2:] == [
+        "2026-12-13: The owner approves every post", "2026-12-20: ChurchKit 0.6.5 taken in"]
+
+
+def test_the_notice_never_stops_a_command(church, capsys, monkeypatch):
+    """A changelog or a decisions file the kit cannot read leaves the command to do its work."""
+    church.write("agent/kit-version", "0.3.0\n")
+
+    def broken():
+        raise ValueError("unreadable")
+
+    monkeypatch.setattr(church.version, "banner", broken)
+    code, said = church.kit("next", capsys=capsys)
+    assert code == 0 and "Nothing is waiting" in said
+
+
+def test_every_version_since_0_6_has_a_prompt_for_the_churchs_agent():
+    """Each entry carries its own prompt for the church's agent, which every command prints
+    until it is taken in. It says what to do now, and stands alone."""
+    from kit import version
+
+    for number, text in version.entries():
+        if version._order(number) >= (0, 6, 0):
+            said = version.prompt(text)
+            assert said, f"{number} has no part \"For the church's agent\""
+            assert len(said) < 2500, f"{number}'s prompt is long for a notice every command prints"
+            assert text.index("### What a church has to do") < text.index(version.PROMPT)

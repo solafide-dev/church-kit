@@ -353,7 +353,8 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
      them may ask you for things; if so, write the rule in `config/requests.toml`.
 6. **Check and save.** `uv run kit flows write` writes the flow's page.
    `uv run kit version --read` records the version of the kit the church is starting
-   on, so that you are told when it changes. `uv run kit check` must report 0 errors.
+   on, and the decisions you have written as read, so that every command tells you when
+   the kit changes or someone else writes one. `uv run kit check` must report 0 errors.
    Commit and push.
 7. **Read it back.** Tell the person, in plain words and in order, what will now happen
    to each sermon, from the flow's page. Ask if it is right. Record each choice in

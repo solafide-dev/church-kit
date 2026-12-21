@@ -51,12 +51,12 @@ Then, in this order:
 
 ```sh
 uv sync                     # with the extras your church uses: --extra transcribe, --extra youtube
-uv run kit version          # what changed; do what each entry says under "What a church has to do"
+uv run kit version          # what changed; do each entry's part "For the church's agent"
 uv run kit flows write
-uv run kit check            # 0 errors before anything is sent
+uv run kit check            # 0 errors: kit save sends nothing until then
 uv run kit build            # open dist/index.html and look at it
 uv run kit version --read
-uv run kit save "Take in ChurchKit 0.6.3"
+uv run kit save "Take in ChurchKit 0.6.8"
 ```
 
 `uv run kit save` sends the update and what it asked of the church as **one** saved
@@ -116,32 +116,49 @@ and needs `git merge upstream/main --allow-unrelated-histories` the first time, 
 
 ## After an update: what changed
 
-Every version of the kit has an entry in `CHANGELOG.md`: what changed, and what a church
-has to do. The kit also keeps track of which version your church has taken in, in
-`agent/kit-version`, so that nobody has to remember.
+Every version of the kit has an entry in `CHANGELOG.md`: what changed, what a church has
+to do, and a part written to the church's agent, "For the church's agent": what to do
+now, what to check, and what to leave alone. The kit keeps track of which version your
+church has taken in, in `agent/kit-version`, and of which entries of
+`agent/decisions.md` your agent has read, in `agent/decisions-read`, so that nobody has
+to remember, or to tell the agent.
+
+**Every `kit` command says what is still to be taken in, first.** While the kit is newer
+than the version recorded, each command begins with the part "For the church's agent" of
+every version between, oldest first, then does its work as usual. The same notice shows
+each entry of `agent/decisions.md` not yet marked as read: what a person, another agent,
+or the people who maintain ChurchKit did here, and who decided it. So whoever updates the
+kit, or changes how the work is done, the church's agent finds out the next time it runs
+anything, and is told what to do.
 
 ```sh
-uv run kit version           # the kit's version, and every entry since the one you took in
+uv run kit version                   # the kit's version, every entry since the one taken in, and unread decisions
 uv run kit version --since 0.3.0     # every entry after 0.3.0, whatever is recorded
-uv run kit version --read    # record that you have taken this version in
+uv run kit version --read            # record that this version is taken in and every decision read
 ```
 
-When the kit's version is not the one recorded, `uv run kit next` and
-`uv run kit check` say so until `uv run kit version --read` is run. A church that has
-never recorded a version is shown the newest entry alone, with the earlier ones listed;
-use `--since` with the last version you know you went through. Before running
-`--read`:
+The notice goes to the error stream, so a script that reads what a command prints sees
+the same as before. It is not printed where CI runs (`CI` or `GITHUB_ACTIONS` set, as on
+GitHub), so the website's run is quiet; `KIT_QUIET=1` silences it for a script of your
+own. It never stops a command. `uv run kit check` also warns while a version is not taken
+in.
 
-1. Do what each entry says under "What a church has to do".
-2. Look at what is new: `uv run kit tools`, `uv run kit providers`, `uv run kit checks`,
+A church that has never recorded a version is shown the newest entry alone, with the
+earlier ones listed; use `--since` with the last version you know you went through. The
+first time `--read` is run, nothing records which decisions were read, so the notice asks
+for the whole of `agent/decisions.md` to be read once.
+
+Before running `--read`:
+
+1. Do what each version's part for the church's agent says, oldest first.
+2. Read each decision it shows. It stands as written.
+3. Look at what is new: `uv run kit tools`, `uv run kit providers`, `uv run kit checks`,
    and the guides the entries name.
-3. Ask whether any of it would improve how your church's sermons are handled: a new
+4. Ask whether any of it would improve how your church's sermons are handled: a new
    tool for a step in one of your flows, a check to turn on, a setting.
 
-An agent does all of this unasked. It notices the change the next time it works, even
-when someone else did the update, reads the entries, and comes to the church with what
-changed and what it would recommend
-([Working with an AI agent](ai-agents.md#when-the-kit-is-updated)).
+An agent does all of this unasked, and comes to the church with what changed and what it
+would recommend ([Working with an AI agent](ai-agents.md#when-the-kit-is-updated)).
 
 ## New settings
 

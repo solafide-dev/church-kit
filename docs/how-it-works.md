@@ -244,7 +244,7 @@ Run them from the top of the church's folder.
 | `uv run kit tasks`, `uv run kit pieces` | The contracts, the kit's and the church's own. |
 | `uv run kit checks` | The checks: the church's own, and those that come with the kit, on or off. |
 | `uv run kit plan NAME --from START --want GOAL...` | Drafts a flow from what the church wants to end with. |
-| `uv run kit version` | The kit's version, and what changed since the church last took one in. |
+| `uv run kit version` | The kit's version, what changed since the church last took one in, what each version asks of the church's agent, and the entries of `agent/decisions.md` it has not read. Every command begins with the same until `--read` records it. |
 | `uv run kit migrate` | Brings a church from an earlier version's layout to this one. |
 
 `SERMON` is a sermon's id (`2026-03-08-the-good-shepherd`), any part of it that no other

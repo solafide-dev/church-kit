@@ -88,6 +88,9 @@ class Church:
         path.write_text(text, encoding="utf-8", newline="\n")
         return path
 
+    def read(self, where: str) -> str:
+        return (self.home / where).read_text(encoding="utf-8")
+
     def flow(self, name: str, text: str):
         self.write(f"flows/{name}.toml", text)
         return self.flows.get(name)
@@ -121,7 +124,11 @@ class Church:
             said = "" if isinstance(stop.code, int) or stop.code is None else str(stop.code)
         else:
             code, said = 0, ""
-        printed = capsys.readouterr().out if capsys else ""
+        if capsys:
+            caught = capsys.readouterr()
+            printed, self.err = caught.out, caught.err
+        else:
+            printed = ""
         return code, printed + said
 
 
@@ -136,6 +143,8 @@ def church(tmp_path, monkeypatch):
     version = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     (home / "agent" / "kit-version").write_text(version + "\n", encoding="utf-8")
     monkeypatch.setenv("KIT_HOME", str(home))
+    for name in ("CI", "GITHUB_ACTIONS", "KIT_QUIET"):  # the kit's own runs must not hide what a church sees
+        monkeypatch.delenv(name, raising=False)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     _forget_the_kit()
     yield Church(home)

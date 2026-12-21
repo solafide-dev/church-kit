@@ -291,15 +291,18 @@ ask it what the other ways were.
 
 ## When the kit is updated
 
-Each version of the kit has an entry in `CHANGELOG.md`, and the church's copy records
-the version it has taken in. An agent is told by the kit itself when the two differ,
-the next time it works, whoever did the update. It then reads what changed, does
-anything the entry says a church has to do, looks over the church's flows for what the
-new version could improve, and comes to you with a short account and its
+Each version of the kit has an entry in `CHANGELOG.md`, with a part written to the
+church's agent: what to do now, what to check, what to leave alone. The church's copy
+records the version it has taken in. Whoever did the update, the next command the agent
+runs begins with that part of each version it has not taken in, and with every entry of
+`agent/decisions.md` it has not yet read, so it also learns what someone else changed in
+how the work is done. It does what the versions ask, looks over the church's flows for
+what the new version could improve, and comes to you with a short account and its
 recommendations. Nothing about how your sermons are handled changes until you say yes.
 
-You should not have to explain a new version to your agent. If it has not mentioned
-one, ask: "Run `uv run kit version` and tell me what is new for us."
+You should not have to explain a new version to your agent, or pass on what someone
+else did. If it has not mentioned one, ask: "Run `uv run kit version` and tell me what
+is new for us."
 
 ## What an agent writes down
 

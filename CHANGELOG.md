@@ -3,6 +3,69 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.6.8: every command tells the church's agent what it has still to take in (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update` (on 0.6.2 or earlier, which has no `kit update`, merge
+   by hand the first time: [Updating](docs/updating.md)), then `uv sync` with the extras
+   the church uses.
+2. **Take it in as before, then `uv run kit version --read`, and save** with
+   `uv run kit save "Take in ChurchKit 0.6.8"`. Besides the version, `--read` now
+   records which entries of `agent/decisions.md` the church's agent has read, in a new
+   file, `agent/decisions-read`. Until then every command says that nothing records it.
+
+Nothing to migrate.
+
+### For the church's agent
+
+Do now: take this version in as AGENTS.md says ("Know which version you are
+on"), and when every step is done run `uv run kit version --read`, and save. From now on
+every `kit` command begins by printing what you have still to take in: this part of each
+version's entry, oldest first, and each entry of `agent/decisions.md` not yet marked as
+read. Read those entries: they are how a person, another agent or the people who
+maintain ChurchKit tell you what they did in this repository. The first time, nothing
+records which entries you have read, so read the whole file.
+
+A decision you write yourself is shown to you too, until you run
+`uv run kit version --read` after saving it.
+
+Check: `uv run kit save`, and the flow's step that saves, now send nothing while
+`uv run kit check` finds an error, such as a settings file that is not valid TOML. If a
+save is refused, put right what it names, and save again.
+
+Leave alone: `agent/kit-version` and `agent/decisions-read`. Only
+`uv run kit version --read` writes them, and never only to quiet the notice.
+
+### What changed
+
+- **Every `kit` command says first what the church's agent has still to take in.** Each
+  version's entry in this changelog now has a part "For the church's agent": what to do
+  now, what to check, what to leave alone, written to the agent. While the kit is newer
+  than the version the church took in (`agent/kit-version`), every command begins with
+  those parts for each version between, oldest first, and then does its work as before.
+  It stops when `uv run kit version --read` records the version. An agent that notices an
+  update needs nobody to tell it what to do. ([Updating](docs/updating.md#after-an-update-what-changed))
+- **Work someone else did in the repository is shown the same way.** Each entry of
+  `agent/decisions.md` not yet marked as read (a person's, another agent's, or one the
+  people who maintain ChurchKit wrote while taking a version in for the church) is
+  printed by every command until `uv run kit version --read` marks it, in
+  `agent/decisions-read`. Nothing is kept on one machine, so it holds for every agent.
+- **It is said where it does not get in the way.** The notice goes to the error stream,
+  so what a command prints for a script is unchanged, and it is never printed where CI
+  runs (`CI` or `GITHUB_ACTIONS` set), so the website's run stays quiet. `KIT_QUIET=1`
+  silences it for a script of the church's own. Nothing it reads can stop a command.
+  `uv run kit version` prints the same, in full; `uv run kit next` no longer prints its
+  own line about the version, and `uv run kit check` still warns.
+- **Nothing is sent while `kit check` finds an error.** `uv run kit save` and the flow's
+  step that saves (`send`) now run the whole check first, where before they looked only
+  for something private. A settings file edited by hand and left as TOML that cannot be
+  read was sent, and the website's run failed on it; now the save says which file and
+  where, and sends nothing. ([Saving the work](docs/saving.md))
+- **Guides:** AGENTS.md, "Know which version you are on", and
+  [Updating](docs/updating.md) are written around the notice;
+  [The agent's notes](agent/README.md) describes `agent/decisions-read`.
+
 ## 0.6.7: a made-up line put back, and only the right ones taken out (December 2026)
 
 ### What a church has to do
@@ -13,6 +76,16 @@ when updating. See `docs/updating.md` for how to update.
 
 Nothing else. A church that has not yet run `uv run kit transcripts --fix` since 0.6.6
 does it as 0.6.6 says; it finds the same lines.
+
+### For the church's agent
+
+Nothing to run beyond the update. If 0.6.6's `uv run kit transcripts --fix`
+has not been run here, run it now, and save; it finds the same lines.
+
+When a line was left out as made up and the preacher really said it:
+`uv run kit transcripts SERMON --put-back` lists the lines left out, and
+`--put-back "LINE"` (its words, or its time, `12:34`) puts one back where it was. Do not
+edit the transcript by hand for this: that makes it a person's.
 
 ### What changed
 
@@ -26,9 +99,9 @@ does it as 0.6.6 says; it finds the same lines.
   transcriber filled, so a preacher's real "See you next time." could be taken out when
   a sliver of filling only touched its segment. Now the stretch has to reach into the
   segment and to the line itself: the last sentence when it reaches the segment's end,
-  the first when it reaches its start, one between when it lies inside. On the three
-  churches' 0.6.5 transcripts it finds the same 117 lines as 0.6.6 did, and putting back
-  every line taken out restores all 66 of those transcripts exactly.
+  the first when it reaches its start, one between when it lies inside. On transcripts
+  made by 0.6.5 it finds the same lines as 0.6.6 did, and putting back every line taken
+  out restores each of those transcripts exactly.
 
 ## 0.6.6: lines Whisper made up are left out (December 2026)
 
@@ -49,6 +122,21 @@ does it as 0.6.6 says; it finds the same lines.
 
 Nothing to migrate: `invented` is added as transcripts are made, or by `--fix`.
 
+### For the church's agent
+
+Do now: `uv run kit transcripts`, then `uv run kit transcripts --fix`, and save.
+It takes the well-known lines Whisper made up in music or a pause ("We'll be right
+back.", "For more information, visit www...") out of older transcripts, word for word,
+with nothing fetched (a few seconds). Each line taken out is kept in its transcript,
+under `invented`. A transcript you held back from `--fix` because of such a line can be
+fixed now.
+
+Check: read each line it lists where it stands. One the preacher really said goes back
+with 0.6.7's `uv run kit transcripts SERMON --put-back "LINE"`.
+
+Leave alone: a person's transcript. Never take a line out of a transcript by hand: that
+makes it a person's.
+
 ### What changed
 
 - **The transcriber leaves out the lines Whisper is unsure of.** Given a stretch of
@@ -58,7 +146,7 @@ Nothing to migrate: `invented` is added as transcripts are made, or by `--fix`.
   mean log-probability is below -0.45 and its words' mean probability below 0.8, where
   speech, even a mumbled word, is rarely both. Such a line is left out, and noted in the
   transcript (`invented`); a line that repeats itself is left out too. On 14 recordings
-  from three churches: the well-known made-up lines went from 30 to 1 (the one left was
+  of real services: the well-known made-up lines went from 30 to 1 (the one left was
   said: a preacher's own "We'll see you next time."), and 212 lines were left out, 458 of
   87,192 words, every one a stray "Thank you.", "Okay.", "We'll be right back." or a
   word's fragment. The five test sermons still lose no sentence. No slower.
@@ -89,6 +177,19 @@ Nothing to migrate: `invented` is added as transcripts are made, or by `--fix`.
    stopped. A transcript a person gave or corrected is left alone, as before.
 
 Nothing to migrate: `punctuated` is added as transcripts are made.
+
+### For the church's agent
+
+Do now: `uv run kit transcripts` lists transcripts that run on for a minute
+without a full stop; `uv run kit transcripts --fix` transcribes them again (about a
+minute a sermon on a graphics card), then `uv run kit check`, and save.
+
+Check: read one or two afterwards. The words are the same, now in sentences, except
+that a word in a pause can come back different, since transcribing again is a new first
+pass. A line Whisper made up in a pause ("For more information, visit www...") is dealt
+with by 0.6.6: take that in next.
+
+Leave alone: a person's transcript, which is named and left.
 
 ### What changed
 
@@ -145,6 +246,21 @@ Nothing to migrate: `punctuated` is added as transcripts are made.
    if it says to ([Fixing things](docs/fixing-things.md#a-wrong-word-in-the-transcript)).
 
 Nothing to migrate: the new keys are added as transcripts are made.
+
+### For the church's agent
+
+Do now, in this order:
+
+1. If a person corrected a transcript by hand before 0.6.4, mark it as theirs first:
+   `uv run kit transcripts --corrected SERMON`.
+2. `uv run kit transcripts`, then `uv run kit transcripts --fix` on a machine that can
+   transcribe (about 45 seconds a sermon on a graphics card; a stopped run carries on),
+   then `uv run kit check`, and save.
+3. If `hint` is set in `config/transcribe.toml`: `uv run kit transcripts --hint SERMON
+   SERMON` on two or three sermons, and keep the hint only if it says to.
+
+Leave alone: every transcript `kit transcripts` names as a person's. Never edit a
+record's `made` or `filled` to change what the kit thinks of a transcript.
 
 ### What changed
 
@@ -212,6 +328,30 @@ Nothing to migrate: the new keys are added as transcripts are made.
    `uv run kit go` now adds its entry from the feed; then `uv run kit save`.
 
 Nothing to migrate: no stored name changed.
+
+### For the church's agent
+
+Do now: merge this one by hand (`git fetch upstream`, `git merge upstream/main`),
+`uv sync`, `uv run kit flows write`, then send it all as one with
+`uv run kit save "Take in ChurchKit 0.6.3"`. From the next version, `uv run kit update`
+does the merge.
+
+Check each against the church's own set-up:
+
+- `config/transcribe.toml`: take out `device = "cpu"`. If `hint` is set, keep it only if
+  Whisper spells a name wrong without it (0.6.4 gives a way to try it).
+- YouTube: if the church's channel is verified, write `verified = true` under `[setup]`
+  in `config/youtube.toml`; if not, ask a person at the church to verify it.
+- Facebook by the `token` way: until `trial_post = true` is under `[setup]`, `kit go`
+  posts nothing there. Post the one trial sermon with `uv run kit do SERMON STEP`.
+- From a Drive folder with one regular preacher: `speaker = "..."` in
+  `config/take-from-storage.toml`.
+- A website of the church's own that reads `latest.json`: its button uses `action`.
+- A sermon on Spotify whose page plays nothing: `uv run kit go` adds its entry from the
+  feed; then save.
+
+Leave alone: a key stays in this machine's `.env` or your secure store. Never take
+`credential` out of the church's settings because this machine has no key.
 
 ### What changed
 
@@ -323,6 +463,17 @@ already on the machine is used as it is, whether faster-whisper fetched it or an
 did by hand, and so is a folder named in `model`. Do not fetch the model by hand again:
 the tool now does it in a way an approving machine can allow once.
 
+### For the church's agent
+
+Nothing to run beyond the update. Never fetch the Whisper model by hand
+again: where it is missing, the transcribing step fetches it one file at a time and says
+from where. If your machine asks a person to approve each site, ask once for the sites
+it names, with "always allow".
+
+Check `agent/` for notes that point to `docs/with-muse.md` or `docs/with-grokbot.md`:
+those pages are gone, and what they said is in [Working with an AI agent](docs/ai-agents.md)
+and in each tool's set-up (`uv run kit tool NAME`). Correct the notes.
+
 ### What changed
 
 - **`transcribe` gets the Whisper model itself, in a way a machine that asks for approval
@@ -375,6 +526,15 @@ as it is goes on having its agent do the thinking steps, and one that set
 the guides made it look required, its agent can do those steps instead: take
 `answered_by = "gemini"` out of the tool's settings, with the church's word, and write
 that in `agent/decisions.md`.
+
+### For the church's agent
+
+Nothing to run beyond the update. Check whether a thinking tool has
+`answered_by = "gemini"` only because the guides once made Gemini look required. If so,
+ask the church whether you should do those steps yourself; with its yes, take the setting
+out and write the decision in `agent/decisions.md`.
+
+Leave alone: a church that chose Gemini keeps it.
 
 ### What changed
 
@@ -456,6 +616,28 @@ that in `agent/decisions.md`.
 Nothing else. `answered_by = "gemini"`, a thinking tool's `model`, every flow and every
 other setting mean what they meant. A church that wants only sermons that can be played
 on its website sets `readable = false` in `config/sermon-index.toml`.
+
+### For the church's agent
+
+Do now, in this order: `uv sync` with the church's extras, `uv run kit migrate`,
+`uv run kit flows write`, `uv run kit check`. Read what `migrate` printed: where Spotify's
+feed and the import's differed it kept the import's, so look at `feed` in
+`config/podcast.toml` against the church's show. Then, on a machine that can transcribe,
+`uv run kit transcripts --fix`, `uv run kit check`, and save.
+
+Check, and put right with the church where it applies:
+
+- `kit check` says the church's name or colours are still the starter's: choose them with
+  the person ([Start here](docs/start.md), stage 6).
+- A `fallback` "has not passed its own check": check that way, or take it off the list.
+- A recording that is AI-made or altered: `altered = true` ([YouTube](docs/providers/youtube.md)).
+- The page in `docs/providers/` for each provider the church uses: anything it shows
+  missing in the church's set-up.
+
+Leave alone: a Facebook Page token made from a person's profile goes on working. Offer
+the system-user token, and change nothing without the church's yes, never in the middle
+of a week's work. `answered_by`, `model`, the flows and every other setting mean what
+they meant.
 
 ### A page for every provider
 

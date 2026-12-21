@@ -1,21 +1,20 @@
 """Save the church's work to its repository, through the repository's provider.
 
-This is the sermon side: nothing private goes out, the step is marked done in what is
+This is the sermon side: nothing goes out while `kit check` finds an error (something
+private, a settings file that cannot be read), the step is marked done in what is
 sent, and the note says which sermon it was. Getting it there is the provider's.
 """
 
 from __future__ import annotations
 
-from kit import ROOT
-from kit.check import PUBLIC_FOLDERS, Report, check_private
+from kit.check import before_sending
 
 
 def run_all(job) -> dict:
-    report = Report()
-    for name in PUBLIC_FOLDERS:
-        check_private(ROOT / name, report)
-    if report.errors:
-        raise SystemExit("Nothing was sent, because something private is written where the public can read it:\n  " + "\n  ".join(report.errors))
+    if errors := before_sending():
+        from kit.cli import _not_sent
+
+        raise SystemExit(_not_sent(errors))
     sermons = job.batch
     one = sermons[0] if len(sermons) == 1 else {}
     title = one.get("title") or one.get("id") or f"{len(sermons)} sermons"
