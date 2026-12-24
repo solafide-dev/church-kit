@@ -23,7 +23,7 @@ from string import Template
 from zoneinfo import ZoneInfo
 
 from . import DIST, WORK
-from . import contracts, copies, edges, flows, format2, history, locks, machine, media, progress, records, remade, sound, tools
+from . import contracts, copies, edges, flows, format2, history, locks, machine, media, progress, records, remade, shown, sound, tools
 from .settings import settings as church_settings
 from .text import marked, slugify
 
@@ -1206,6 +1206,36 @@ def on_flow(flow: flows.Flow) -> list[dict]:
         run = records.run_of(flow.name)
         return [run] if run else []
     return [r for r in records.every(include_hidden=False, on=flow.on) if flow.name in progress.flows(r)]
+
+
+def take_up_changed(flow: flows.Flow) -> list[str]:
+    """Take up again each that has finished this flow and shows something that has changed
+    since on another record (an event in a bulletin), as when its own plan changes. Returns
+    what to say of each."""
+    out = []
+    if flow.on == "church" or not any(shown.others(flows.settings(s)) for s in flow.steps.values() if s.tool == "make-bulletin"):
+        return out
+    with records.BOOKS:
+        for record in records.every(include_hidden=False, on=flow.on):
+            if different := flows.shows_the_old(flow, record):
+                flows.open_again(flow, record)
+                flows.goes_on(flow, record)
+                records.save(record)
+                out.append(f"{records.ref(record)}: the {flows.names(different)} changed since it was approved. What shows it is made again, and asked about again.")
+    return out
+
+
+def shown_elsewhere(kind: str) -> list[str]:
+    """After a record of this type was changed: each order of service, or other thing, that was
+    made with what it said before, and what happens now."""
+    out, what = [], f"{kind}/*"
+    for flow in flows.every().values():
+        steps = [s for s in flow.steps.values() if s.tool == "make-bulletin" and what in shown.others(flows.settings(s))]
+        for record in records.every(include_hidden=False, on=flow.on) if steps else ():
+            held = flows.ledger(flow, record) if flow.name in progress.flows(record) else {}
+            if any(what in flows.changed(s, record, held.get(s.id) or {}) for s in steps) or what in flows.shows_the_old(flow, record):
+                out.append(f"{records.ref(record)} was printed with what this said before. `uv run kit go` makes it again, and the yes is asked for again.")
+    return list(dict.fromkeys(out))
 
 
 def awaiting_trial(step: flows.Step) -> str:
