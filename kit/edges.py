@@ -17,18 +17,20 @@ from __future__ import annotations
 
 import difflib
 import json
+import math
 import shutil
 import tempfile
 from pathlib import Path
 
 from . import flows, media, records, tools, unheard
 from .punctuation import plain
-from .text import clock
+from .text import clock, lasting
 
 WORDS, CUT = "words.json", "cut.json"
 ASIDE = "cut-aside.json"  # both of a cut just made, until the record says that it was
 SHOWN = 12  # words said on each side of an end
 AROUND = 12.0  # seconds heard again on each side of an end
+BELOW_SPEECH = 20  # decibels below the loud part of what is around an end that still count as speech
 KNOWN = 0.5  # how much of a sentence must be found among the words heard for their times to be its own
 
 
@@ -239,10 +241,17 @@ def _at(seconds: float) -> str:
     return f"{clock(seconds)} ({seconds:.1f} s)"
 
 
+FAR = 60.0  # seconds without a word after which what is said next is far off, and that is told too
+BARE = 1.5  # seconds of sound with no word, kept beside the sermon's first or last word, that are told of
+
+
 def lines(segments: list[list], words: list[list], start: float, end: float, file: str = "") -> list[str]:
     """The last words left out and the first kept at the start, and the last kept and the
     first left out at the end, each with its time."""
-    near = [s for s in segments if s[1] > start - 60 and s[0] < start + 60 or s[1] > end - 60 and s[0] < end + 60]
+    near = [s for s in segments if s[1] > start - FAR and s[0] < start + FAR or s[1] > end - FAR and s[0] < end + FAR]
+    # After a song the next words are minutes away, and they are left out all the same.
+    near += [s for s in [*[s for s in segments if s[1] <= start - FAR][-1:], *[s for s in segments if s[0] >= end + FAR][:1]] if s not in near]
+    near.sort(key=lambda s: s[0])
     all_words = [w for s in near for w in timed(s, words)[0]]
     quote = lambda some: '"' + " ".join(w[2] for w in some) + '"'
     before = [w for w in all_words if _middle(w) < start][-SHOWN:]
@@ -251,27 +260,62 @@ def lines(segments: list[list], words: list[list], start: float, end: float, fil
     first, last = inside[:SHOWN], inside[-SHOWN:]
     if not inside:
         return [f"no words are kept between {_at(start)} and {_at(end)}"]
-    out = [f"the sermon starts at {_at(start)}. First words kept: {quote(first)}, from {_at(first[0][0])}. "
-           + (f"Last words left out before them: {quote(before)}, until {_at(before[-1][1])}." if before else "Nothing said before them is left out."),
-           f"it ends at {_at(end)}. Last words kept: {quote(last)}, until {_at(last[-1][1])}. "
-           + (f"First words left out after them: {quote(after)}, from {_at(after[0][0])}." if after else "Nothing said after them is left out.")]
-    for n, at in enumerate((start, end)):
+    left = ["The transcript has no words before them.", "The transcript has no words after them."]
+    if before:
+        left[0] = f"Last words left out before them: {quote(before)}, until {_at(before[-1][1])}."
+        if (gap := first[0][0] - before[-1][1]) > FAR:
+            left[0] += f" Between the two are {lasting(gap)} with no words in the transcript (a song, most often, or quiet)."
+    if after:
+        left[1] = f"First words left out after them: {quote(after)}, from {_at(after[0][0])}."
+        if (gap := after[0][0] - last[-1][1]) > FAR:
+            left[1] += f" Between the two are {lasting(gap)} with no words in the transcript (a song, most often, or quiet)."
+    out = [f"the sermon starts at {_at(start)}. First words kept: {quote(first)}, from {_at(first[0][0])}. {left[0]}",
+           f"it ends at {_at(end)}. Last words kept: {quote(last)}, until {_at(last[-1][1])}. {left[1]}"]
+    for n, (at, word) in enumerate(((start, first[0]), (end, last[-1]))):
         if crossing(near, at, at, words):
             out[n] += " It falls inside a sentence, and which of its words are kept is not known, only guessed."
-        elif file and _sounding(file, at):
-            out[n] += " There is sound at that moment and no pause, so a word may be cut short."
+        elif file and (levels := _levels(file, at)):
+            out[n] += _heard_there(levels, at, word, all_words, "end" if n else "start")
     return out
 
 
-def _sounding(file: str, at: float) -> bool:
-    """Whether there is sound on both sides of a moment, close to it."""
-    begin = max(at - 5, 0)
-    try:
-        heard = unheard.sound(unheard.loudness(file, begin, 10))
-    except (media.MediaError, OSError):
-        return False
+def _heard_there(levels: tuple[float, list[float]], at: float, word: list, words: list[list], name: str) -> str:
+    """What the sound says about an end that its words do not."""
+    begin, measured = levels
+    sounding = speaking(measured)
     i = round((at - begin) / unheard.HOP)
-    return i >= 2 and any(heard[i - 2:i]) and any(heard[i:i + 2])
+    said = ""
+    a, b = (at, word[0]) if name == "start" else (word[1], at)
+    between = sounding[max(round((a - begin) / unheard.HOP), 0): max(round((b - begin) / unheard.HOP), 0)]
+    if b - a >= BARE and between and sum(between) >= len(between) / 2:
+        said = f" About {lasting(b - a)} of sound with no words (music, most often) {'come before the first' if name == 'start' else 'follow the last'} of them, and are kept."
+    if i >= 2 and any(sounding[i - 2:i]) and any(sounding[i:i + 2]):
+        if any(w[0] - 0.3 < at < w[1] + 0.3 for w in words):
+            said += " There is sound at that moment and no pause, so a word may be cut short."
+        elif not said:
+            said = " There is sound at that moment and no pause, though no word is near: music, most often."
+    return said
+
+
+def _levels(file: str, at: float) -> tuple[float, list[float]] | None:
+    """The loudness around a moment, and when it begins."""
+    begin = max(at - 15, 0)
+    try:
+        return begin, unheard.loudness(file, begin, at - begin + 15)
+    except (media.MediaError, OSError):
+        return None
+
+
+def speaking(levels: list[float]) -> list[bool]:
+    """Which measurements of half a minute around an end are speech or music, and not the room.
+    A room can be as near as 27 dB to who speaks in it, so more is asked than of sound at
+    all (kit.unheard), and never less than a little above the quietest moments there."""
+    ranked = sorted(level for level in levels if level > -math.inf)
+    if not ranked:
+        return [False] * len(levels)
+    loud, floor = ranked[min(len(ranked) - 1, int(len(ranked) * 0.95))], ranked[int(len(ranked) * 0.1)]
+    least = min(max(loud - BELOW_SPEECH, floor + 6), loud - 6)
+    return [level > least for level in levels]
 
 
 def said(record: dict) -> list[str]:

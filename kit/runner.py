@@ -23,7 +23,7 @@ from string import Template
 from zoneinfo import ZoneInfo
 
 from . import WORK
-from . import contracts, edges, flows, locks, machine, media, records, tools
+from . import contracts, edges, flows, locks, machine, media, records, sound, tools
 from .settings import settings as church_settings
 from .text import marked, slugify
 
@@ -559,6 +559,9 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
             how = " ".join(f"--{name} PATH" if name == "file" else f"--{name} ..." for name in wanted)
             return {"state": "waiting", "notes": [f"this one is a person's: {tool.takes[wanted[0]]['about']}",
                                                    f"hand it over with: uv run kit do {records.ref(record)} {step.id} {how}"]}
+    if in_flow and record is not None:
+        for line in sound.unasked(flow, step, record):
+            job.log(f"to tell the church, since this flow asks nobody before it posts: {line}")
     module = tools.module(tool)
     try:
         if tool.kind == "provider" and tools.does(tool, job.settings) == "program" and not done and read_answer(job) is None:

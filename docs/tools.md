@@ -259,7 +259,7 @@ Settings (the church's go in `config/slide-plain.toml`):
 
 ### <a id="transcribe"></a>Transcribe with Whisper
 
-`transcribe`. Turns the recording into a transcript of timed sentences, with the Whisper speech-to-text model running on this machine. Uses a graphics card when there is one, and the processor otherwise. Where Whisper leaves a stretch of sound without words, often a reading of Scripture, it transcribes that stretch again on its own (docs/fixing-things.md, "Words missing from a transcript").
+`transcribe`. Turns the recording into a transcript of timed sentences, with the Whisper speech-to-text model running on this machine. Uses a graphics card when there is one, and the processor otherwise. It reads the recording in order, each part with the text before it. A very quiet recording is made louder first, in a copy, and a long silence, a recording far too quiet or an empty channel is said. Where Whisper leaves a stretch of sound without words, often a reading of Scripture, it transcribes that stretch again on its own (docs/fixing-things.md, "Words missing from a transcript").
 
 - **Task:** [Transcribe](tasks.md#transcribe).
 - **Works best for:** Any machine with a few gigabytes of memory. With a graphics card an hour of preaching takes about a minute; on a processor alone, from a quarter of the recording's length on a computer with many cores to all of it on a small hosted machine.
@@ -273,7 +273,7 @@ Settings (the church's go in `config/transcribe.toml`):
 | `hint` | Words the model should expect, such as a name it spells wrong in every sermon. Leave it empty unless one does: Whisper takes a hint as words it has already heard, and with one it is more likely to leave a sentence out. Try it before keeping it: `uv run kit transcripts --hint --words "..." SERMON` transcribes a sermon with it and without and says which is better. Left empty, nothing is sent. | `""` |
 | `language` | The language spoken, as a two-letter code. | `"en"` |
 | `device` | Where the model runs: "auto" uses a graphics card when this machine has one it can use, and the processor otherwise. The church's settings are the same on every machine its work is done on, so leave it "auto" unless every one of them is the same; "cuda" or "cpu" only forces it. | `"auto"` |
-| `batch_size` | How many stretches of sound are worked on at once. 0 lets the tool choose: 8 on a graphics card, 4 on a processor. | `0` |
+| `batch_size` | For a graphics card only: how many stretches of sound are worked on at once, such as 8. That is quicker there, but each stretch is read with nothing before it, so words are lost or misheard now and then where two meet, and full stops go astray. 0 reads the recording in order. A processor always does, since it gains no time the other way. | `0` |
 
 Set-up:
 

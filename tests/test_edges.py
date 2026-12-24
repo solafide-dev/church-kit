@@ -19,23 +19,25 @@ def heard(length, *silent):
 
 
 def test_no_word_is_left_in_a_silence_and_a_silence_after_a_full_stop_ends_a_sentence():
-    whisper = tool_file("transcribe", "whisper")
-    placed = whisper.place(SAID, heard(18, (1.8, 4.9), (12.0, 16.0)))
+    from kit import hearing
+
+    placed = hearing.place(SAID, heard(18, (1.8, 4.9), (12.0, 16.0)))
     assert [w[2] for w in placed] == [w[2] for w in SAID]
     assert placed[8][0] >= 15.7 and placed[8][1] <= 16.5 and 11.9 <= placed[7][1] <= 12.2, placed
-    rows = [r[2] for r in whisper.sentences(placed)]
+    rows = [r[2] for r in hearing.sentences(placed)]
     assert "Glory forever. Amen." in rows and "Thank you, John." in rows and "Please sit." in rows, rows
     # A last word with nothing said after it stays before the silence.
-    assert whisper.place([(1.0, 1.4, " All"), (1.4, 5.0, " things.")], heard(8, (2.0, 8.0)))[1][1] <= 2.2
-    assert whisper.place(SAID, []) == SAID
+    assert hearing.place([(1.0, 1.4, " All"), (1.4, 5.0, " things.")], heard(8, (2.0, 8.0)))[1][1] <= 2.2
+    assert hearing.place(SAID, []) == SAID
 
 
 def test_a_preachers_pause_inside_a_sentence_does_not_divide_it():
-    whisper = tool_file("transcribe", "whisper")
+    from kit import hearing
+
     grace = [(0.0, 0.3, " It"), (0.3, 0.5, " is"), (0.5, 0.7, " by"), (0.7, 1.2, " grace"), (1.2, 1.5, " you")]
     for pause in (4, 12):
         saved = [(1.5 + pause, 1.8 + pause, " have"), (1.8 + pause, 2.0 + pause, " been"), (2.0 + pause, 2.6 + pause, " saved.")]
-        assert whisper.sentences(grace + saved) == [[0.0, round(2.6 + pause, 2), "It is by grace you have been saved."]]
+        assert hearing.sentences(grace + saved) == [[0.0, round(2.6 + pause, 2), "It is by grace you have been saved."]]
 
 
 def test_a_sentence_is_divided_by_the_times_of_its_words(church):
@@ -376,3 +378,50 @@ def test_on_a_posted_sermon_the_saving_waits_for_the_cut_and_its_yes(church):
     assert states()["publish"] != "waiting"
     flows.cut_stays(record)
     assert json.dumps(record["flow"], sort_keys=True) == before
+
+
+# What is true of an end -------------------------------------------------------------------
+
+
+def test_what_is_left_out_after_a_song_is_said_however_far_off_it_is(church):
+    """B: "Nothing said after them is left out" was said when much was, four minutes on."""
+    from kit import edges
+
+    segments = [[0.0, 3.0, "Our first song."], [300.0, 304.0, "Turn to John 10."], [900.0, 902.0, "Glory forever. Amen."],
+                [1164.0, 1167.0, "This is our closing hymn."], [1300.0, 1303.0, "Go in peace."]]
+    first, last = edges.lines(segments, [], 299.0, 903.0)
+    assert 'left out before them: "Our first song.", until 0:03' in first and "Between the two are 4 minutes 57 seconds with no words" in first, first
+    assert 'left out after them: "This is our closing hymn.", from 19:24' in last and "4 minutes 22 seconds" in last and "Go in peace" not in last, last
+    # And where there is nothing, only that is said.
+    first, last = edges.lines(segments[1:3], [], 299.0, 903.0)
+    assert first.endswith("The transcript has no words before them.") and last.endswith("The transcript has no words after them.")
+
+
+@pytest.fixture
+def room(tmp_path):
+    """Half a minute of somebody speaking (a word each half second, 0.35 s long), in a room whose
+    noise is only 28 dB below them, with a pause from 14 to 16 seconds and a song from 24 on."""
+    file = tmp_path / "room.wav"
+    voice = "0.3*sin(2*PI*200*t)*lt(mod(t\\,0.5)\\,0.35)*(lt(t\\,14)+between(t\\,16\\,21))"
+    song = "0.25*sin(2*PI*330*t)*(0.75+0.25*sin(2*PI*0.7*t))*gte(t\\,24)"
+    ffmpeg("-f", "lavfi", "-i", f"aevalsrc={voice}+{song}+0.0146*(random(0)*2-1):s=16000:d=40", file)
+    words = [[t / 2, t / 2 + 0.35, f"w{t}"] for t in (*range(28), *range(32, 42))]
+    segments = [[0.0, 13.85, " ".join(w[2] for w in words[:28])], [16.0, 20.85, " ".join(w[2] for w in words[28:])]]
+    return str(file), segments, words
+
+
+@needs_ffmpeg
+def test_a_pause_in_a_noisy_room_is_a_pause_and_a_song_is_not_called_a_word(church, room):
+    """C: the room's noise was taken for sound, so a word was said to be cut short at true pauses."""
+    from kit import edges
+
+    file, segments, words = room
+    said = lambda start, end: edges.lines(segments, words, start, end, file)
+    first, last = said(15.0, 21.8)
+    assert "no pause" not in first + last and "no words (music" not in first + last, (first, last)
+    # Within a word it is still said, at either end.
+    assert "a word may be cut short" in said(18.15, 21.8)[0] and "a word may be cut short" in said(0.0, 12.2)[1]
+    # In the song it is a song: no word is cut, and some of it is kept.
+    last = said(15.0, 28.5)[1]
+    assert "cut short" not in last and "of sound with no words (music, most often) follow the last of them, and are kept" in last, last
+    assert "though no word is near" in said(15.0, 24.6)[1]

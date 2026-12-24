@@ -50,15 +50,16 @@ def test_the_recogniser_is_given_no_hint_but_the_churchs_own():
 
 
 def test_words_are_gathered_into_sentences():
-    whisper = tool_file("transcribe", "whisper")
+    from kit import hearing
+
     first = "Good morning and welcome to our service today.".split()
     second = "Dr. smith will turn with us to John 10.".split()
     words = [(i * 0.5, i * 0.5 + 0.4, " " + word) for i, word in enumerate(first + second)]
-    assert whisper.sentences(words) == [
+    assert hearing.sentences(words) == [
         [0.0, 3.9, "Good morning and welcome to our service today."],
         [4.0, 8.4, "Dr. smith will turn with us to John 10."],  # not split after "Dr."
     ]
-    assert whisper.sentences([(0.0, 0.4, " Amen."), (0.5, 0.9, " Amen.")]) == [[0.0, 0.9, "Amen. Amen."]]  # short ones stay together
+    assert hearing.sentences([(0.0, 0.4, " Amen."), (0.5, 0.9, " Amen.")]) == [[0.0, 0.9, "Amen. Amen."]]  # short ones stay together
 
 
 def test_loudness_is_read_from_what_ffmpeg_prints():

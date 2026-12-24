@@ -198,3 +198,33 @@ def test_auto_falls_back_to_the_processor_where_the_graphics_card_cannot_be_used
     assert tried == ["cuda", "cpu"] and device == "cpu" and "on the processor instead" in capsys.readouterr().out
     with pytest.raises(RuntimeError):
         whisper.load_model("large-v3-turbo", "cuda")  # asked for by name: said, not hidden
+
+
+def asked(monkeypatch, cards: int, **how) -> list[tuple[str, dict]]:
+    """How the model is asked to read a recording, on a machine with so many graphics cards."""
+    whisper = tool_file("transcribe", "whisper")
+    Hub(here="/cache/turbo").install(monkeypatch)
+    monkeypatch.setattr(sys.modules["ctranslate2"], "get_cuda_device_count", lambda: cards)
+    calls = []
+
+    class Side:
+        def __init__(self, model=None, **_):
+            self.model = self if model is None else types.SimpleNamespace(transcribe=lambda audio, **k: (calls.append(("in order", k)), ([], None))[1])
+
+        def transcribe(self, audio, **k):
+            calls.append(("side by side", k))
+            return [], None
+
+    monkeypatch.setattr(sys.modules["faster_whisper"], "BatchedInferencePipeline", Side)
+    reading = whisper.Reading(whisper.Whisper("large-v3-turbo", **how), [0.0] * 16000, "en", "Hakkore")
+    assert list(reading.on(0.0, "The text before.")) == []
+    return calls
+
+
+def test_it_reads_in_order_with_the_text_before_and_side_by_side_only_where_a_card_is_asked_to(monkeypatch):
+    for cards, how in ((0, {}), (0, {"batch_size": 8}), (1, {}), (1, {"batch_size": 1})):
+        (way, given), = asked(monkeypatch, cards, **how)
+        assert way == "in order" and given["condition_on_previous_text"] and given["initial_prompt"] == "The text before.", (cards, how)
+        assert given["hotwords"] == "Hakkore"  # with every window, and not only the first
+    (way, given), = asked(monkeypatch, 1, batch_size=8)
+    assert way == "side by side" and given["batch_size"] == 8 and given["initial_prompt"] == "Hakkore"

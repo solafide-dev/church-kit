@@ -56,7 +56,8 @@ def test_describe_says_how_long_and_where():
 
 
 def test_the_transcriber_fills_what_its_first_pass_left_out():
-    whisper = tool_file("transcribe", "whisper")
+    from kit import hearing
+
     heard = tenths((0, 60))
     first = spoken(0, 20) + spoken(32, 60)
     asked = []
@@ -65,7 +66,7 @@ def test_the_transcriber_fills_what_its_first_pass_left_out():
         asked.append((start, end))
         return [(t, t + 0.3, " again") for t in (20.5, 25.0, 30.0)]
 
-    words, filled, left = whisper.fill(first, heard, again)
+    words, filled, left = hearing.fill(first, heard, again)
     assert asked == [(20.0, 32.0)] and filled == [[20.5, 30.3]] and left == []  # where the new words are (K33)
     assert [w[2] for w in words].count(" again") == 3 and words == sorted(words)
 
@@ -73,7 +74,8 @@ def test_the_transcriber_fills_what_its_first_pass_left_out():
 def test_a_single_sentence_dropped_is_transcribed_again_and_a_pause_is_not_reported():
     """K6: Whisper drops one sentence of two or three seconds; that stretch is transcribed
     again. One that gives nothing back is not reported: three seconds may be a pause."""
-    whisper = tool_file("transcribe", "whisper")
+    from kit import hearing
+
     heard = tenths((0, 60))
     asked = []
 
@@ -81,22 +83,24 @@ def test_a_single_sentence_dropped_is_transcribed_again_and_a_pause_is_not_repor
         asked.append((start, end))
         return [(20.6, 21.0, " There"), (21.0, 22.4, " reach.")] if start < 30 else []
 
-    words, filled, left = whisper.fill(spoken(0, 20) + spoken(23, 40) + spoken(43, 60), heard, again)
+    words, filled, left = hearing.fill(spoken(0, 20) + spoken(23, 40) + spoken(43, 60), heard, again)
     assert [round(a) for a, _ in asked] == [20, 40] and filled == [[20.6, 22.4]] and left == []
     assert " reach." in [w[2] for w in words]
 
 
 def test_what_cannot_be_filled_is_kept_as_unheard():
-    whisper = tool_file("transcribe", "whisper")
+    from kit import hearing
+
     heard = tenths((0, 60))
-    words, filled, left = whisper.fill(spoken(0, 20) + spoken(32, 60), heard, lambda start, end: [])
+    words, filled, left = hearing.fill(spoken(0, 20) + spoken(32, 60), heard, lambda start, end: [])
     assert filled == [] and left == [[20.0, 32.0, 12.0]]
 
 
 def test_a_stretched_word_is_moved_to_where_it_was_said():
-    whisper = tool_file("transcribe", "whisper")
-    assert whisper.settle((20.0, 35.0, " In")) == (33.9, 35.0, " In")
-    assert whisper.settle((20.0, 20.4, " In")) == (20.0, 20.4, " In")
+    from kit import hearing
+
+    assert hearing.settle((20.0, 35.0, " In")) == (33.9, 35.0, " In")
+    assert hearing.settle((20.0, 20.4, " In")) == (20.0, 20.4, " In")
 
 
 def test_the_transcript_file_keeps_what_was_measured(church):
@@ -415,7 +419,8 @@ def test_a_run_without_a_sentence_end_is_measured_from_the_text():
 def test_the_transcriber_takes_punctuation_from_a_second_reading_and_keeps_every_word():
     """K28: a run with no sentence end is read again, going on from the text before it.
     Only punctuation and capitals are taken; a word the second reading drops stays."""
-    whisper = tool_file("transcribe", "whisper")
+    from kit import hearing
+
     first = [(0.0, 1.0, " Welcome."), (1.0, 1.5, " Please"), (1.5, 2.0, " sit.")]
     said = "all i do is i read a chapter or two a day unless i feel like i need to read more " * 3
     first += [(2.0 + i * 0.4, 2.3 + i * 0.4, " " + w) for i, w in enumerate(said.split())]
@@ -428,19 +433,20 @@ def test_the_transcriber_takes_punctuation_from_a_second_reading_and_keeps_every
         again.insert(3, "really")  # and hears a word that is not in the first
         return again
 
-    words, read = whisper.punctuate(first, reread)
+    words, read = hearing.punctuate(first, reread)
     assert read == 1 and asked == [(2.0, first[-1][1], "Welcome. Please sit.")]
     assert [w[0] for w in words] == [w[0] for w in first]  # the same words at the same times
     text = "".join(w[2] for w in words)
     assert "really" not in text and text.count("read") == 6 and text.count(".") == 5
     assert " All I do is I read a chapter or two a day, unless I feel" in text  # "read" kept, though dropped
-    assert whisper.punctuate(first[:3], reread) == (first[:3], 1 - 1)  # nothing to read again
+    assert hearing.punctuate(first[:3], reread) == (first[:3], 1 - 1)  # nothing to read again
 
 
 def test_a_long_pause_ends_a_segment():
     """K33: words said before a long song and after it are not one sentence across it."""
-    whisper = tool_file("transcribe", "whisper")
-    rows = whisper.sentences([(94.0, 94.5, " Amen."), (730.0, 730.5, " Isaiah"), (730.6, 731.0, " 35.")])
+    from kit import hearing
+
+    rows = hearing.sentences([(94.0, 94.5, " Amen."), (730.0, 730.5, " Isaiah"), (730.6, 731.0, " 35.")])
     assert rows == [[94.0, 94.5, "Amen."], [730.0, 731.0, "Isaiah 35."]]
 
 
@@ -584,15 +590,19 @@ def test_the_transcriber_leaves_out_a_line_it_is_unsure_of_and_notes_it():
     from types import SimpleNamespace as N
 
     whisper = tool_file("transcribe", "whisper")
-    model = whisper.Whisper.__new__(whisper.Whisper)
-    model.invented = []
     word = lambda start, text, p: N(start=start, end=start + 0.3, word=text, probability=p)
     segments = [N(start=0.0, end=1.0, text=" Amen.", avg_logprob=-0.1, compression_ratio=0.5, words=[word(0.0, " Amen.", 0.99)]),
                 N(start=5.0, end=6.5, text=" We'll be right back.", avg_logprob=-0.57, compression_ratio=0.7,
                   words=[word(5.0, " We'll", 0.9), word(5.4, " be", 0.5), word(5.8, " right", 0.6), word(6.2, " back.", 0.9)])]
-    words = model._heard(segments, 100.0)
-    assert [w[2] for w in words] == [" Amen."] and words[0][0] == 100.0
-    assert model.invented == [[105.0, 106.5, "We'll be right back."]]
+    reading = whisper.Reading(None, [], "en", "")
+    lines = list(reading._lines(segments, 100.0))
+    assert [line.unsure for line in lines] == [False, True] and lines[0].words[0][0] == 100.0
+
+    from kit import hearing
+
+    reading.length, reading.on = 200.0, lambda start, before: lines
+    words, left_out, _ = hearing.in_order(reading)
+    assert [w[2] for w in words] == [" Amen."] and left_out == [[105.0, 106.5, "We'll be right back."]]
 
 
 def made_up(church, record, **more):
