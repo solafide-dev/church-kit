@@ -32,7 +32,7 @@ HOLY = {
         {"id": "c1", "kind": "chorus", "number": 1, "lines": ["Holy"]},
         {"id": "c2", "kind": "chorus", "number": 2, "lines": ["Holy, holy"]},
         {"id": "b1", "kind": "bridge", "lines": ["Holy, holy, holy"]},
-        {"id": "p1", "kind": "pre-chorus", "lines": ["Lord God Almighty"]},
+        {"id": "p1", "kind": "pre-chorus", "lines": ["Lord God Almighty [twice]"]},
         {"id": "e1", "kind": "ending", "lines": ["Blessed Trinity"]},
     ],
     "arrangements": [

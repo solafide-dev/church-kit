@@ -1,0 +1,71 @@
+title = "Modern"
+about = "Clean letters without serifs, set from the left: each item's name in a column of its own and its words beside it, with the church's own colour in the headings."
+
+[fonts]
+plain = "Figtree-Regular.ttf"
+bold = "Figtree-Bold.ttf"
+italic = "Figtree-Italic.ttf"
+
+[sizes]
+flat = [11, 10.5, 10, 9.5]
+folded = [10, 9.5, 9, 8.75]
+leading = 1.36
+
+[margins]
+flat = 58
+folded = 34
+
+[colours]
+text = "#111111"
+quiet = "#5a5a5a"
+accent = "church"
+rule = "church"
+faint = "#b5b5b5"
+
+[cover]
+down = 0.0
+frame = "band"
+ornament = true
+
+[item]
+layout = "column"
+column = 0.29
+dots = false
+
+[rules]
+heading = "bar"
+section = "above"
+weight = 0.9
+ornament = "bar"
+
+[page]
+number = "outside"
+
+[looks]
+text = { }
+church = { font = "bold", size = 1.0, colour = "accent" }
+name = { font = "bold", size = 2.5, before = 0.2 }
+date = { size = 1.1, before = 0.1 }
+theme = { size = 1.15, colour = "quiet", before = 0.5 }
+cover-church = { font = "bold", size = 1.35, colour = "accent", before = 1.6 }
+cover-name = { font = "bold", size = 4.0, before = 1.0 }
+cover-date = { font = "bold", size = 1.5, before = 0.9 }
+heading = { font = "bold", size = 1.6, before = 2.4 }
+section = { font = "bold", size = 1.12, colour = "accent", before = 1.9 }
+subheading = { font = "bold", size = 1.05, before = 0.8 }
+label = { font = "bold", size = 0.96, before = 0.95 }
+detail = { }
+note = { size = 0.84, colour = "quiet" }
+direction = { font = "italic", colour = "quiet", before = 0.3 }
+people = { font = "bold" }
+people-verse = { font = "bold", size = 0.58, rise = 0.32 }
+verse = { size = 0.6, rise = 0.32, colour = "quiet" }
+who = { size = 0.84, colour = "accent", font = "bold" }
+part = { size = 0.8, colour = "quiet", font = "bold" }
+again = { size = 0.88, colour = "quiet", font = "italic" }
+sung = { }
+small = { size = 0.74, colour = "quiet" }
+standing = { }
+strong = { font = "bold" }
+soft = { font = "italic" }
+number = { size = 0.85, colour = "quiet" }

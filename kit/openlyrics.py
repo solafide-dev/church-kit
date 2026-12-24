@@ -79,12 +79,11 @@ def _chord(element) -> str:
     return root + re.sub(r"^min", "m", structure) + (f"/{bass}" if bass else "")
 
 
-BREAK = "\f"
+BREAK, OPEN, CLOSE = "\f", "\x0e", "\x0f"  # a slide's end, and what stands round a chord until the line is whole
 
 
 def _mixed(element, said: set) -> str:
-    """What is inside <lines>, with chords in ChordPro, "\\n" for a new line and a form feed
-    for a slide's end. A new line in the file itself is only layout."""
+    """What is inside <lines>, with "\\n" for a new line and a form feed for a slide's end. A new line in the file itself is only layout."""
     flat = lambda text: re.sub(r"\s+", " ", text or "")
     out = flat(element.text)
     for child in element:
@@ -92,7 +91,7 @@ def _mixed(element, said: set) -> str:
         if kind == "br":
             out += "\n"
         elif kind == "chord":
-            out += f"[{_chord(child)}]" + _mixed(child, said)
+            out += f"{OPEN}{_chord(child)}{CLOSE}" + _mixed(child, said)
         elif kind == "p":
             out += BREAK + _mixed(child, said)
         elif kind == "comment":
@@ -128,8 +127,11 @@ def _part_lines(verse, said: set) -> tuple[list[str], list[int], list[str] | Non
     last = next((n for n in range(len(rows), 0, -1) if rows[n - 1]), 0)
     rows = rows[first:last]
     breaks = sorted({b - first for b in breaks if 0 < b - first < len(rows)})
-    bare = [plain(row) for row in rows]
-    return bare, breaks, rows if bare != rows else None
+    if not any(OPEN in row for row in rows):
+        return rows, breaks, None  # "[Refrain]" is words here
+    # Where there are chords, "[/]" and "[(G/B)]" are more of them, as OpenLP lets them be typed.
+    rows = [row.replace(OPEN, "[").replace(CLOSE, "]") for row in rows]
+    return [plain(row) for row in rows], breaks, rows
 
 
 def plain(line: str) -> str:
