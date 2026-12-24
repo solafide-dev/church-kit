@@ -530,10 +530,10 @@ def _and(names) -> str:
 
 def spared(flow: Flow, step: Step, other: Step) -> bool:
     """Whether what `step` hands back leaves `other` as it is, though it shows in it. The
-    cut and the levelling an approval lets through are not a change to what was approved,
-    nor to anything that was done before the approval."""
+    cut and the levelling an approval lets through, being after it, are not a change to
+    what was approved, nor to anything that was done before the approval."""
     if other.is_pause:
-        return other.id != step.id and step.id not in ancestors(flow, other.id)
+        return other.id in ancestors(flow, step.id)
     return any(flow.steps[p].is_pause and other.id in ancestors(flow, p) for p in ancestors(flow, step.id))
 
 
@@ -600,13 +600,35 @@ def _old(record: dict, entry: dict, values: dict | None = None) -> list[str]:
     return [p for p, was in (entry.get("old") or {}).items() if digest(record, p, values) != was]
 
 
-# Asking at a pause. What a question was put about is kept from when the kit first says
-# that the pause waits for a person, so that a late yes to something else is not taken.
+# Asking at a pause. What a question was put about is kept from when the pause first waits
+# for a person, whoever or whatever then asks them, so that a late yes to something else is
+# not taken. Only a command that is run to look at the pause (`next`, `show`, `do`), and
+# prints what changed, puts it anew. `go` and `map` say what changed and leave the question
+# as it was: `go` may be running on a schedule, with nobody reading what it prints.
 
 
-def put_question(flow: Flow, step: Step, record: dict, afresh: bool = False) -> None:
-    if afresh or step.id not in records.noted(record, "asked"):
-        records.note(record, "asked", step.id, {"at": records.now(), "showed": shown(flow, step, record)})
+def _put(flow: Flow, step: Step, record: dict) -> None:
+    showed = shown(flow, step, record)
+    if (records.noted(record, "asked").get(step.id) or {}).get("showed") != showed:
+        records.note(record, "asked", step.id, {"at": records.now(), "showed": showed})
+
+
+def note_waiting(flow: Flow | None, record: dict) -> None:
+    """Keep what each pause that waits for its first yes is about, unless that is kept already."""
+    if flow is None or not any(s.is_pause for s in flow.steps.values()):
+        return
+    asked = records.noted(record, "asked")
+    for step_id, where in state(flow, record).items():
+        if flow.steps[step_id].is_pause and where["state"] == "ready" and "again" not in where and step_id not in asked:
+            _put(flow, flow.steps[step_id], record)
+
+
+def put_question(flow: Flow, step: Step, record: dict) -> list[str]:
+    """Put a pause's question as things are now. Returns what is to be said with it, which
+    the caller prints: a yes from here on is to what these lines tell of."""
+    said = at_the_question(flow, step, record)
+    _put(flow, step, record)
+    return said
 
 
 def since_asked(step: Step, record: dict) -> list[str]:
@@ -835,7 +857,7 @@ def unapproved(record: dict) -> str:
     does not. In a flow that publishes nothing itself, every pause does. "" when there is
     none, or the sermon has finished its flow."""
     path = FLOWS / f"{(record.get('flow') or {}).get('name', '')}.toml"
-    if closed(record) or not path.is_file():
+    if closed(record) or (record.get("flow") or {}).get("page") or not path.is_file():
         return ""
     flow = load(path)
     sends = [s.id for s in flow.steps.values() if (tool := tool_of(s)) and tool.contract and tool.contract.name == "publish-the-data"]
@@ -843,7 +865,17 @@ def unapproved(record: dict) -> str:
     if not pauses:
         return ""
     now = state(flow, record)
+    if _through(flow, record, now):
+        return ""
     return next((s for s in now if s in pauses and now[s]["state"] not in ("done", "skipped")), "")
+
+
+def keep_page(record: dict) -> None:
+    """Note on a sermon that is about to be opened again that its page stays on the website,
+    where it has one, so that links to it go on working: one that has finished its flow, or
+    is there to be read. (`page`, beside `finished`.)"""
+    if not record.get("type") and record.get("flow") and (closed(record) or records.is_public(record) and not records.playable(record)):
+        record["flow"]["page"] = True
 
 
 def to_ask(flow: Flow, record: dict) -> list[dict]:
@@ -931,7 +963,17 @@ def _only_a_file(step: Step) -> bool:
 
 
 def finished(flow: Flow, record: dict) -> bool:
-    return all(s["state"] in ("done", "skipped") for s in state(flow, record).values())
+    return _through(flow, record, state(flow, record))
+
+
+def _through(flow: Flow, record: dict, now: dict[str, dict]) -> bool:
+    """Whether nothing is left to do. A pause nobody was ever asked at, with a step after it
+    done already, was added to the flow since: it is not this one's to pass, once everything
+    else is done."""
+    held = ledger(record)
+    since = lambda s: (flow.steps[s].is_pause and s not in held
+                       and any("at" in (held.get(o) or {}) and s in ancestors(flow, o) for o in flow.steps))
+    return all(w["state"] in ("done", "skipped") or since(s) for s, w in now.items())
 
 
 def reopen(flow: Flow, record: dict, piece: str) -> list[str]:

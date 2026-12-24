@@ -11,7 +11,6 @@ The token is never printed, and never written anywhere by this code.
 from __future__ import annotations
 
 import json
-import ssl
 import time
 import urllib.error
 import urllib.parse
@@ -19,6 +18,8 @@ import urllib.request
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+
+from kit.web import NoRedirect, trust
 
 GRAPH = "https://graph.facebook.com/v21.0"
 HOSTS = ["graph.facebook.com", "graph-video.facebook.com", "rupload.facebook.com"]
@@ -43,20 +44,6 @@ class Failed(SystemExit):
         return self.status == 400 and '"error_subcode":33' in self.said.replace(" ", "")
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args):  # a token must never follow a redirect to another address
-        raise SystemExit("Facebook answered with a redirect, so nothing was sent.")
-
-
-def _trust() -> ssl.SSLContext:
-    try:
-        import certifi
-
-        return ssl.create_default_context(cafile=certifi.where())
-    except ImportError:
-        return ssl.create_default_context()
-
-
 def page_id(settings: dict) -> str:
     found = str(settings.get("page_id") or "").strip()
     if not found.isdigit():
@@ -78,7 +65,7 @@ def authorise(request: urllib.request.Request, settings: dict) -> None:
 def send(settings: dict, request: urllib.request.Request) -> dict:
     """One request to Facebook, with the token on it."""
     authorise(request, settings)
-    opener = urllib.request.build_opener(_NoRedirect(), urllib.request.HTTPSHandler(context=_trust()))
+    opener = urllib.request.build_opener(NoRedirect("Facebook", HOSTS), urllib.request.HTTPSHandler(context=trust()))
     try:
         with opener.open(request, timeout=600) as answer:
             return json.loads(answer.read().decode() or "{}")

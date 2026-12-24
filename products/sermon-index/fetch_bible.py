@@ -14,6 +14,7 @@ import re
 import urllib.request
 
 from kit.bible import BOOK_NAMES, CHAPTERS
+from kit.web import trust
 
 from .readings import BIBLE_DIR
 
@@ -23,7 +24,7 @@ SCROLLMAPPER = "https://raw.githubusercontent.com/scrollmapper/bible_databases/m
 
 def _get(url: str) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 sermon-archive"})
-    with urllib.request.urlopen(req, timeout=120) as resp:
+    with urllib.request.urlopen(req, timeout=120, context=trust()) as resp:
         return resp.read()
 
 

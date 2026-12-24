@@ -106,6 +106,11 @@ uv run kit update                # merge the kit's newest version in, here; `kit
 For a flow that runs for the church as a whole, it is the flow's name. Anything that is
 not a sermon is called by its type and its id: `service/2026-12-27-morning-worship`.
 
+**Give `kit go` and `kit do` no time limit.** Making a video, transcribing, and cutting a
+video take many minutes, up to about the length of the recording, and print nothing while
+they work. The kit says so as each begins. If your product stops a command after some
+minutes, run it in the background and look again. Do not stop it: the step begins afresh.
+
 **Nothing in the kit calls you.** You call the kit. `uv run kit go` runs every step that
 is a program and leaves the ones that are yours or a person's. `uv run kit next` tells
 you which those are.
@@ -137,7 +142,8 @@ already there), do not choose. Ask the person, and run the command again as it s
 which steps are open again, `uv run kit go` does those that are code, and `next` shows the
 ones that are yours. When a pause is asked again, ask again: the yes was to something
 else. When `next` says something changed since the question was put, show the person what is
-there now, and add `--seen` to `kit pass` once they have seen it. A post is never made twice. Where the kit says a place still has the old words, put
+there now and ask again. `kit pass` refuses a yes to what was there before; `--seen` says that the
+person has seen it as it is now. A post is never made twice. Where the kit says a place still has the old words, put
 them right there, or ask a person to.
 
 ## Getting in to outside systems: providers

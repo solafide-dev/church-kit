@@ -14,6 +14,7 @@ from datetime import date
 from pathlib import Path
 
 from . import machine
+from .web import trust
 
 AGENT = "church-kit/1.0"
 
@@ -190,7 +191,7 @@ def download(url: str, dest: Path) -> None:
     request = urllib.request.Request(url, headers={"User-Agent": AGENT})
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(request, timeout=120) as resp, open(dest, "wb") as out:
+            with urllib.request.urlopen(request, timeout=120, context=trust()) as resp, open(dest, "wb") as out:
                 while chunk := resp.read(1 << 20):
                     out.write(chunk)
             return
@@ -203,7 +204,7 @@ def download(url: str, dest: Path) -> None:
 def fetch(url: str, limit: int = 8_000_000) -> tuple[str, bytes]:
     """A small file from the web as (mime type, bytes)."""
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(request, timeout=60) as resp:
+    with urllib.request.urlopen(request, timeout=60, context=trust()) as resp:
         return resp.headers.get_content_type(), resp.read(limit)
 
 

@@ -348,6 +348,7 @@ def test_a_file_is_known_by_what_is_in_it_not_by_its_name(sunday, capsys, tmp_pa
     video = tmp_path / "final.mp4"
     video.write_bytes(b"one")
     sunday.kit("set", ID, "video", str(video), capsys=capsys)
+    sunday.kit("next", capsys=capsys)
     sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
     sunday.kit("set", ID, "video", str(video), capsys=capsys)
     assert where(sunday)["approve"] == "done"  # the same file again

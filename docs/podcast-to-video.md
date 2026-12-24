@@ -33,8 +33,8 @@ passage.
 - **A podcast with an RSS feed.**
 - **The church's copy of the kit,** set up: [Start here](start.md) with an agent, or
   [Set up by yourself](by-yourself.md).
-- **A machine with `ffmpeg` installed.** Making the video takes about four minutes for
-  an hour of audio on a laptop.
+- **A machine with `ffmpeg` installed.** Making the video takes from about 10 to 25
+  minutes for an hour of audio, depending on the machine.
 - **An agent that can post to YouTube,** signed in as the church's channel.
   [Posting to places](publishing.md) explains.
 

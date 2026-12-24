@@ -47,9 +47,10 @@ Know:
 
 - `uv run kit next` begins with what to ask people for. Ask for that, and no more.
 - When a detail is changed, what shows it is made again, and a pause is asked again. The old
-  yes does not count: show what is there now, and add `--seen` to `kit pass`. Nothing is posted twice: where a place has the old words, put them right there.
+  yes does not count: `uv run kit next` says what changed; show it and ask again. Nothing is posted twice: where a place has the old words, put them right there.
 - A recording joins the sermon begun for its day. When the kit asks which sermon is meant,
   ask the person.
+- Give `kit go` no time limit: a video or a transcript may take many minutes.
 - `at_once = 1` under `[work]` in `church.toml`, if two steps together are too much for the
   machine.
 - An order of service has names and the words of songs in it. It stays in `work/`: never
@@ -76,8 +77,8 @@ Leave alone: finished sermons, unless the church asks, and every `after` in its 
   never made twice, a person's own work is not replaced, and for a finished sermon
   `uv run kit show` says what still has the old words.
 - **A yes counts for what was seen.** The kit says why an approval is asked again. When
-  something changes while the question is out, `uv run kit pass` refuses once and names what
-  changed, unless `--seen` says that the person has seen it. Words a person wrote, and a
+  something changes while the question is out, `uv run kit pass` refuses and names what
+  changed, until the question is put anew or `--seen` says that the person has seen it. Words a person wrote, and a
   slide or posts made before 0.7.0, are named with the approval when a new title leaves them
   with the old one.
 - **A sermon begins at its date.** A recording taken in for that day joins it. The same day
@@ -88,7 +89,15 @@ Leave alone: finished sermons, unless the church asks, and every `after` in its 
   transcript was shown to be read as soon as anything was saved. Now, while a pause
   before the step that publishes is not passed, or is to be passed again, it is left off until it can be played
   somewhere. A sermon that can be played, one that has finished its flow, and one whose flow
-  has no pause are shown as before.
+  has no pause are shown as before. A page that is there stays when its sermon is opened again,
+  and a command that takes one off says so.
+- **Two runs of the kit at once are safe:** a schedule and an agent never do the same step
+  twice, so nothing is posted twice, and neither writes over what the other wrote.
+- **A step that may take many minutes says so as it begins,** with roughly how long, so that
+  no agent puts a time limit on it.
+- **A redirect in place of GitHub's or Facebook's answer** is named with where it pointed.
+- **A connection trusts this machine's own certificates as well as Python's list,** so saving
+  goes on working where a network has one of its own.
 - **`uv run kit map`** makes a picture, for a phone, of a flow or of where a sermon stands
   in it.
 - **`uv run kit go` does two steps side by side** where they are the kit's own programs and

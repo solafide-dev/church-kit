@@ -508,7 +508,7 @@ def test_fix_measures_and_transcribes_from_one_download(church, capsys, monkeypa
     code, said = church.kit("transcripts", "--fix", capsys=capsys)
     assert code == 0 and "transcribing again, from the same download" in said and "transcribed 1 again" in said
     assert len(seen) == 1 and used == [str(seen[0])] and not seen[0].exists()
-    assert not (church.home / "work" / "_kit").exists()  # nothing left in work/
+    assert [p.name for p in (church.home / "work" / "_kit").iterdir()] == ["locks"]  # nothing left in work/
 
 
 def test_a_failed_download_is_tried_once_more(church, capsys, monkeypatch):

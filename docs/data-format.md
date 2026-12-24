@@ -163,7 +163,7 @@ has passed yet, or that is to be passed again ([Flows](flows.md#pauses)).
 | `altered` | `true` when the recording is AI-generated or altered, such as a test sermon read by a made-up voice. Posting to YouTube then says so ([Posting to places](publishing.md)). Real sermons do not have it. |
 | `hidden` | `true` to keep the sermon off the website and out of the flows. |
 | `note` | A line shown under the transcript, such as "The recording ends early." |
-| `flow` | The flow the sermon is on (`name`) and each step done (`steps`), with when (`at`), the `tool`, and who (`by`). A pause notes who said yes. `finished` is when the sermon finished the flow; from then on, steps added to the flow are not its to do. |
+| `flow` | The flow the sermon is on (`name`) and each step done (`steps`), with when (`at`), the `tool`, and who (`by`). A pause notes who said yes. `finished` is when the sermon finished the flow; from then on, steps added to the flow are not its to do. `page` is `true` when the sermon was opened again after its page was on the website: the page stays. |
 | `filled` | What filled each piece. See below. |
 
 ## What filled each piece

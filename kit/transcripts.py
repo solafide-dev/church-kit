@@ -249,9 +249,13 @@ def measure(record: dict, got: tuple | None = None) -> tuple[list | None, str]:
                  for a, b, s in unheard.find(spans, heard, longest=unheard.REFILL)]
     finally:
         _remove(recording, fetched)
-    transcript["unheard"] = found
-    transcript["measured"] = unheard.REFILL
-    records.write_transcript(record["id"], transcript)
+    with records.BOOKS:
+        now = records.read_transcript(record)
+        if not now or records.words_fingerprint(now) != records.words_fingerprint(transcript):
+            return None, "its transcript was changed while it was being measured. Run this again"
+        now["unheard"] = found
+        now["measured"] = unheard.REFILL
+        records.write_transcript(record["id"], now)
     return found, ""
 
 
@@ -311,15 +315,18 @@ def transcribe_again(record: dict, replace: bool = False, got: tuple | None = No
                        "recording again, then `uv run kit do SERMON STEP --again` for the transcribing step."]
     try:
         job.needs["recording"] = recording
+        runner.say_how_long(job)
         output = tools.module(job.tool).run(job)
     except SystemExit as stop:
         return False, [str(stop)]
     finally:
         _remove(recording, fetched)
-    if replace:  # asked for by name: the new transcript is the kit's from here on
-        (record.setdefault("transcript", {})).pop("made", None)
-        record.setdefault("filled", {})["transcript"] = {"by": "tool", "tool": "transcribe", "at": records.now()}
-    notes = runner.accept(job, output or {}, by="tool", in_flow=False)
+    with records.BOOKS:
+        runner._freshen(record)  # as it is now: the transcribing took a while
+        if replace:  # asked for by name: the new transcript is the kit's from here on
+            (record.setdefault("transcript", {})).pop("made", None)
+            record.setdefault("filled", {})["transcript"] = {"by": "tool", "tool": "transcribe", "at": records.now()}
+        notes = runner.accept(job, output or {}, by="tool", in_flow=False)
     return not any("not changed" in note for note in notes), notes
 
 
@@ -397,6 +404,12 @@ def made_up_why(lines: list[tuple[int, str]], transcript: dict) -> str:
 def take_out_made_up(record: dict) -> list[list]:
     """Take the well-known made-up lines out of a sermon's transcript (kit.invented), and
     keep the record's fingerprint of it, so it is still the kit's. Returns what was taken out."""
+    with records.BOOKS:
+        runner._freshen(record)
+        return _take_out_made_up(record)
+
+
+def _take_out_made_up(record: dict) -> list[list]:
     transcript = records.read_transcript(record)
     new, removed = invented.take_out(transcript)
     if not removed:
@@ -413,6 +426,12 @@ def put_back(record: dict, line: str) -> tuple[int, list[str]]:
     """List the lines left out of a sermon's transcript as made up, or put one back: the one
     whose words are `line` (any case, punctuation aside) or that was at that time (12:34).
     The transcript stays the kit's: the record's fingerprint follows the change."""
+    with records.BOOKS:
+        runner._freshen(record)
+        return _put_back(record, line)
+
+
+def _put_back(record: dict, line: str) -> tuple[int, list[str]]:
     transcript = records.read_transcript(record)
     lines = (transcript or {}).get("invented") or []
     if not lines:
@@ -458,8 +477,10 @@ def main(args) -> int:
             print("Name the sermons whose transcripts a person corrected: uv run kit transcripts --corrected SERMON ...")
             return 1
         for record in chosen:
-            (record.get("filled") or {}).pop("transcript", None)  # no note means a person gave it
-            records.save(record)
+            with records.BOOKS:
+                runner._freshen(record)
+                (record.get("filled") or {}).pop("transcript", None)  # no note means a person gave it
+                records.save(record)
             print(f"{record['id']}: the transcript is a person's now. The kit will not measure it or put another in its place "
                   "unless asked by name (--fix --replace).")
         return 0

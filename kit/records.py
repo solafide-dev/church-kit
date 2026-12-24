@@ -19,11 +19,13 @@ import json
 import os
 import re
 import shutil
+import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
 from . import DATA, FORMAT, PICTURE_DIR, SERMON_DIR, TRANSCRIPT_DIR, WORK
-from . import contracts
+from . import contracts, locks
 from .text import slugify
 
 ID = re.compile(r"\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -48,11 +50,53 @@ def now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
-def write_json(path: Path, obj) -> None:
+class _Books:
+    """Held while a record or its notes are read afresh, written to and saved, so that no
+    other thread or process writes in between. Taken again by whoever has it."""
+
+    def __init__(self):
+        self._thread, self._depth, self._held = threading.RLock(), 0, None
+
+    def __enter__(self):
+        self._thread.acquire()
+        try:
+            if not self._depth:
+                self._held = locks.wait("the records", "books")
+        except BaseException:
+            self._thread.release()
+            raise
+        self._depth += 1
+
+    def __exit__(self, *_):
+        self._depth -= 1
+        if not self._depth:
+            locks.let_go(self._held)
+        self._thread.release()
+
+
+BOOKS = _Books()
+
+
+def _write(path: Path, text: str) -> None:
+    """Write a file whole or not at all, by way of a temporary one no other writer has."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    tmp.replace(path)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}-{threading.get_ident()}.tmp")
+    try:
+        tmp.write_text(text, encoding="utf-8", newline="\n")
+        for turn in range(40):
+            try:
+                tmp.replace(path)
+                break
+            except PermissionError:  # Windows, while another process reads the file
+                if turn == 39:
+                    raise
+                time.sleep(0.05)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def write_json(path: Path, obj) -> None:
+    _write(path, json.dumps(obj, ensure_ascii=False, indent=1) + "\n")
 
 
 def data_format() -> int | None:
@@ -104,14 +148,14 @@ def noted(record: dict, kind: str) -> dict:
 def note(record: dict, kind: str, step: str, value) -> None:
     """Keep one of these notes, or take it away with None."""
     path = work_folder(record) / "notes.json"
-    held = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    if held.get(kind, {}).get(step) == value:
-        return
-    held.setdefault(kind, {})[step] = value
-    if value is None:
-        del held[kind][step]
-    path.parent.mkdir(parents=True, exist_ok=True)
-    write_json(path, held)
+    with BOOKS:
+        held = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        if held.get(kind, {}).get(step) == value:
+            return
+        held.setdefault(kind, {})[step] = value
+        if value is None:
+            del held[kind][step]
+        write_json(path, held)
 
 
 def sealed(reference: str) -> str:
@@ -153,8 +197,7 @@ def begin_run(flow_name: str, title: str = "") -> dict:
     if before.get("flow", {}).get("steps"):
         record["last"] = {"run": before.get("run", ""), "steps": before["flow"]["steps"],
                           **({"finished": before["flow"]["finished"]} if before["flow"].get("finished") else {})}
-    RUNS.mkdir(parents=True, exist_ok=True)
-    (RUNS / f"{flow_name}.json").write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    write_json(RUNS / f"{flow_name}.json", record)
     return record
 
 
@@ -222,12 +265,7 @@ def record_text(record: dict) -> str:
 
 
 def save(record: dict) -> None:
-    path = path_for(ref(record))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    text = json.dumps(record, ensure_ascii=False, indent=1) + "\n" if "run" in record else record_text(record)
-    tmp.write_text(text, encoding="utf-8", newline="\n")
-    tmp.replace(path)
+    _write(path_for(ref(record)), json.dumps(record, ensure_ascii=False, indent=1) + "\n" if "run" in record else record_text(record))
 
 
 def new_id(day: str, title: str, used: set[str]) -> str:
@@ -304,10 +342,7 @@ def corrected(record: dict) -> bool | None:
 
 def write_transcript(sermon_id: str, transcript: dict) -> Path:
     path = TRANSCRIPT_DIR / f"{sermon_id}.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(transcript_text(transcript), encoding="utf-8", newline="\n")
-    tmp.replace(path)
+    _write(path, transcript_text(transcript))
     return path
 
 
@@ -354,15 +389,20 @@ def is_public(record: dict, readable: bool | None = None) -> bool:
     flow has a pause nobody has passed, or one to be passed again, it is not shown to read."""
     if record.get("hidden") or not (record.get("title") and record.get("date")):
         return False
-    if playable(record):
-        return True
-    if readable is None:
-        readable = shown_to_read()
-    if not (readable and has(record, "transcript")):
-        return False
+    return bool(playable(record)) or _readable(record, readable) and not held_back(record, readable)
+
+
+def _readable(record: dict, readable: bool | None) -> bool:
+    return bool(shown_to_read() if readable is None else readable) and has(record, "transcript")
+
+
+def held_back(record: dict, readable: bool | None = None) -> str:
+    """The pause that alone keeps a sermon off the website, or ""."""
+    if record.get("hidden") or not (record.get("title") and record.get("date")) or playable(record) or not _readable(record, readable):
+        return ""
     from . import flows
 
-    return not flows.unapproved(record)
+    return flows.unapproved(record)
 
 
 def to_read_only(record: dict) -> bool:

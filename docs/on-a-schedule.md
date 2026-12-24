@@ -175,5 +175,8 @@ the fallback. The first step is then the same either way: take the recording in.
   pause for weeks.
 - **A run is safe to repeat.** A step that is done is not done again, and an import adds
   only what is new.
-- **Two runs at once are not safe.** Do not start a second while the first is working on
-  the same folder.
+- **Two runs at once are safe** in the same folder on one machine: a step that one is doing,
+  the other leaves to it, says so, and goes on with the rest. Two machines do not know of
+  each other: let one of them do the posting.
+- **A question asked by a scheduled run is about what was there then.** If something changes
+  before the answer, `uv run kit next` puts it anew.

@@ -300,11 +300,14 @@ uv run kit pass latest approve --by "the pastor" --note "by email"
 
 `--by` is who said yes, by role.
 
-**A yes counts for what the person saw.** `uv run kit next` puts the question, and the kit
-notes what it was about. If the title, the slide or anything else that was to be looked at
+**A yes counts for what the person saw.** The kit notes what a question is about when the
+pause is first reached. If the title, the slide or anything else that was to be looked at
 changes before the answer comes, the kit says that the question must be asked afresh, and
-`uv run kit pass` refuses once, naming what changed. Show the person what is there now.
-When they have seen it and said yes, add `--seen`:
+`uv run kit pass` refuses, naming what changed. Run `uv run kit next` (or `show`, or `do` for
+the pause): it says what changed, and puts the question anew. Show the person what is there
+now, and their yes to that counts. `uv run kit go` says what changed as well, but does not put
+the question anew, since a run on a schedule has nobody reading it. Where the person has seen
+it as it is already, `--seen` says so:
 
 ```sh
 uv run kit pass latest approve --by "the pastor" --seen
@@ -317,6 +320,11 @@ when something else is saved. A pause that comes after it, such as "look at the 
 keeps nothing off. In a flow that has no such step, every pause counts. A sermon that is
 already posted somewhere it can be played stays on the site, and in a flow with no pause, a
 sermon is on the site as soon as it can be read or played.
+
+A sermon that has finished its flow, or whose page is there to be read, keeps its page when a
+piece is taken off or it is joined to a flow again, so that links to it go on working. Its
+steps and questions open again as usual. A command that does take a page off the site, or
+holds one back, says so.
 
 A tool before the pause may ask for what the person said to be kept: `slide-designed`
 has their words about the slide written in `resources/slide-designed/learned.md`, so the
@@ -369,7 +377,8 @@ new answer. A piece a person gave is still not replaced.
 ### Finished stays finished
 
 When every step is done or skipped, the sermon has finished its flow, and its record
-notes when. From then on it stays finished.
+notes when. From then on it stays finished. A pause added since, that nobody was asked at and
+that a step already done comes after, does not hold it open.
 
 That matters when a flow changes. If the church adds a step for posting to Facebook, the
 step is for the sermons that come after. It does not reach back to every sermon that

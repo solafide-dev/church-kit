@@ -13,32 +13,15 @@ from __future__ import annotations
 import base64
 import json
 import re
-import ssl
 import subprocess
 import time
 import urllib.error
 import urllib.request
 
 from kit import ROOT
+from kit.web import NoRedirect, trust
 
 API = "https://api.github.com"
-
-
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args):  # a token must never follow a redirect to another address
-        raise SystemExit("GitHub answered with a redirect, so nothing was sent. Check 'repository' in config/github.toml.")
-
-
-def _trust() -> ssl.SSLContext:
-    """Which sites' certificates are believed. The list that comes with Python's own
-    packages when it is there, because Windows hands Python only the part of its list it
-    has used before, and a request then fails now and again."""
-    try:
-        import certifi
-
-        return ssl.create_default_context(cafile=certifi.where())
-    except ImportError:
-        return ssl.create_default_context()
 
 
 def git(*args: str) -> str:
@@ -81,7 +64,8 @@ def call(settings: dict, method: str, path: str, payload: dict | None = None) ->
     if data:
         request.add_header("Content-Type", "application/json")
     authorise(request, settings)
-    opener = urllib.request.build_opener(_NoRedirect(), urllib.request.HTTPSHandler(context=_trust()))
+    moved = NoRedirect("GitHub", ["api.github.com"], "The repository was renamed or moved: put its new name in 'repository' in config/github.toml.")
+    opener = urllib.request.build_opener(moved, urllib.request.HTTPSHandler(context=trust()))
     try:
         for attempt in (1, 2, 3):
             try:

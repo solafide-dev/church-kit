@@ -19,6 +19,8 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+from kit.web import trust
+
 KEY_NAME = "DRIVE_SCRIPT_URL"
 
 
@@ -38,7 +40,7 @@ def ask(settings: dict, **what) -> dict:
     body = json.dumps(what).encode()
     request = urllib.request.Request(address(), data=body, method="POST", headers={"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(request, timeout=300) as answer:
+        with urllib.request.urlopen(request, timeout=300, context=trust()) as answer:
             text = answer.read().decode()
     except urllib.error.HTTPError as err:
         hint = {401: " The script is not deployed for anyone to reach.", 403: " The script is not deployed for anyone to reach.",

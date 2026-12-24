@@ -19,6 +19,10 @@ def hint(job) -> str:
     return str(job.settings.get("hint") or "").strip()
 
 
+def minutes(job) -> tuple:
+    return 1, 60  # with a graphics card, and on a small hosted machine
+
+
 def run(job) -> dict:
     settings = job.settings
     key = (settings["model"], settings["device"], settings["batch_size"])

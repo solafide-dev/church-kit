@@ -1466,3 +1466,125 @@ def test_whose_each_file_is():
            ".github/workflows/site.yml", "pyproject.toml", "tools/post/tool.py"]
     assert {p: whose(p) for p in church} == {p: "church" for p in church}
     assert {p: whose(p) for p in kit} == {p: "kit" for p in kit}
+
+
+@pytest.mark.parametrize("name, title", [("github", "GitHub"), ("facebook", "Facebook")])
+@pytest.mark.parametrize("own", [True, False])
+def test_a_redirect_is_named_and_never_followed(church, monkeypatch, name, title, own):
+    import threading
+    import urllib.request
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    asked = []
+
+    class Answer(BaseHTTPRequestHandler):
+        def do_POST(self):
+            asked.append(self.path)
+            self.send_response(307)
+            self.send_header("Location", f"http://{'localhost' if own else 'elsewhere.example'}:{self.server.server_port}/moved?key=hidden-query")
+            self.end_headers()
+
+        do_GET = do_POST
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Answer)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    provider = church.providers.module(church.providers.get(name))
+    monkeypatch.setattr(provider, "authorise", lambda request, settings: request.add_header("Authorization", "Bearer hidden-token"))
+    from kit import web
+
+    start = web.NoRedirect.__init__
+    monkeypatch.setattr(web.NoRedirect, "__init__", lambda self, called, hosts, moved="": start(self, called, ["localhost"], moved))
+    here = f"http://127.0.0.1:{server.server_port}"
+    try:
+        with pytest.raises(SystemExit) as stop:
+            if name == "github":
+                monkeypatch.setattr(provider, "API", here)
+                provider.call({"repository": "a/b"}, "POST", "/git/blobs?key=hidden-query", {"x": 1})
+            else:
+                provider.send({}, urllib.request.Request(f"{here}/v21.0/1/videos?key=hidden-query", data=b"x", method="POST"))
+    finally:
+        server.shutdown()
+        server.server_close()
+    said = str(stop.value)
+    assert "POST 127.0.0.1/" in said and "(307)" in said and "hidden" not in said and len(asked) == 1, said
+    assert ("localhost/moved" if own else "elsewhere.example/moved") in said
+    assert ("config/github.toml" in said) == (own and name == "github")
+    assert (f"something between this machine and {title} answered" in said) == (not own)
+
+
+@pytest.mark.parametrize("name, kind, settings, says", [
+    ("make-video", "audio", {}, "from about 4 to 10 for this recording"), ("make-video", "video", {}, ""),
+    ("transcribe", "audio", {}, "from about 1 to 25 for this recording"),
+    ("cut-recording", "video", {"copy": False}, "from about 1 to 12 for this recording"), ("cut-recording", "video", {"copy": True}, ""),
+    ("cut-recording", "audio", {"copy": False}, "")])
+def test_a_long_step_says_so_before_it_begins(church, capsys, name, kind, settings, says):
+    from kit import flows, runner
+
+    record = church.sermon()
+    job = runner.make_job(flows.Step(id="it", tool=name, settings=settings), record)
+    job.needs["recording"] = {"file": "a", "kind": kind, "duration": 1500.0}
+    runner.say_how_long(job)
+    said = capsys.readouterr().out
+    assert (says in said and "no time limit" in said) if says else said == "", said
+    job.needs["recording"]["duration"] = 20.0
+    runner.say_how_long(job)
+    assert "minutes" not in capsys.readouterr().out
+
+
+def test_the_machines_certificates_and_certifis_are_both_trusted(church, monkeypatch, tmp_path):
+    """No network: a server on this machine for each of three certificates, two of them known."""
+    import shutil
+    import ssl
+    import subprocess
+    import sys
+    import threading
+    import urllib.error
+    import urllib.request
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from types import SimpleNamespace
+
+    from kit.web import trust
+
+    if not shutil.which("openssl"):
+        pytest.skip("no openssl here to make certificates with")
+
+    class Answer(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    def made(name):
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", f"/CN={name}",
+                        "-addext", "subjectAltName=DNS:localhost", "-keyout", tmp_path / f"{name}.key", "-out", tmp_path / f"{name}.pem"],
+                       check=True, capture_output=True)
+        return str(tmp_path / f"{name}.pem")
+
+    def reached(name):
+        there = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        there.load_cert_chain(tmp_path / f"{name}.pem", tmp_path / f"{name}.key")
+        server = HTTPServer(("127.0.0.1", 0), Answer)
+        server.socket = there.wrap_socket(server.socket, server_side=True)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=trust()))
+            return opener.open(f"https://localhost:{server.server_port}/", timeout=10).status == 200
+        except urllib.error.URLError as err:
+            assert isinstance(err.reason, ssl.SSLCertVerificationError), err
+            return False
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    monkeypatch.setenv("SSL_CERT_FILE", made("machine"))
+    listed = made("listed")
+    made("nobodys")
+    monkeypatch.setitem(sys.modules, "certifi", SimpleNamespace(where=lambda: listed))
+    assert [reached(n) for n in ("machine", "listed", "nobodys")] == [True, True, False]
+    monkeypatch.setitem(sys.modules, "certifi", None)  # not installed
+    assert [reached(n) for n in ("machine", "listed", "nobodys")] == [True, False, False]

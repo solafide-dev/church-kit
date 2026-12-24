@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from kit.media import AGENT, download
+from kit.web import trust
 
 
 def _web(address: str, what: str) -> str:
@@ -18,7 +19,7 @@ def _web(address: str, what: str) -> str:
 def feed_importing_list(settings: dict, **_) -> bytes:
     feed = _web(settings.get("feed") or "", "The feed's address (`feed` in config/podcast.toml)")
     request = urllib.request.Request(feed, headers={"User-Agent": AGENT})
-    with urllib.request.urlopen(request, timeout=60) as resp:
+    with urllib.request.urlopen(request, timeout=60, context=trust()) as resp:
         return resp.read()
 
 

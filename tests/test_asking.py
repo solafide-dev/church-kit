@@ -15,8 +15,9 @@ def test_why_an_approval_is_asked_again_is_said_wherever_it_is_shown(sunday, cap
     sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
     assert "The yes that was given does not count for it" in sunday.kit("set", ID, "title", "The Vine", capsys=capsys)[1]
     assert WHY in sunday.kit("go", capsys=capsys)[1]
-    code, said = sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
-    assert code == 1 and "that yes does not count" in said and "--seen" in said, said
+    for _ in range(2):  # however often it is run
+        code, said = sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
+        assert code == 1 and "that yes does not count" in said and "--seen" in said, said
     for command in (("next",), ("next", ID), ("show", ID), ("do", ID, "approve")):
         assert WHY in (said := sunday.kit(*command, capsys=capsys)[1]), said
     from kit import draw
@@ -24,19 +25,21 @@ def test_why_an_approval_is_asked_again_is_said_wherever_it_is_shown(sunday, cap
     look, words = draw.standing(sunday.flows.get("sunday"), sunday.records.read(ID))["approve"]
     assert look == "person" and "asked afresh: the title, wording and picture changed since the last yes" in words
     assert sunday.kit("map", ID, capsys=capsys)[0] == 0
-    # Refused once: the question has now been put about what is there.
+    # The question has now been put about what is there.
     assert sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)[0] == 0
 
 
-def test_a_yes_to_what_was_there_before_is_refused_once_and_says_what_changed(sunday, capsys):  # noqa: F811
+def test_a_yes_to_what_was_there_before_is_refused_until_the_question_is_put_anew(sunday, capsys):  # noqa: F811
     sunday.kit("go", capsys=capsys)
     sunday.kit("next", capsys=capsys)  # the question is put
     code, said = sunday.kit("set", ID, "title", "The Vine", capsys=capsys)
     assert "the question at 'approve' is out, and the title changed since it was put. It must be asked afresh" in said, said
     sunday.kit("go", capsys=capsys)
+    for _ in range(3):
+        code, said = sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
+        assert code == 1 and "The title, wording and picture changed since the question was put" in said and where(sunday)["approve"] == "ready", said
     assert "changed since the question was put, so it must be asked afresh" in sunday.kit("next", capsys=capsys)[1]
-    code, said = sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
-    assert code == 1 and "The title, wording and picture changed since the question was put" in said and where(sunday)["approve"] == "ready", said
+    assert "must be asked afresh" not in sunday.kit("next", capsys=capsys)[1]  # it has been put, about what is there now
     assert sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)[0] == 0
     # Told that they have seen it, it is not refused.
     sunday.kit("set", ID, "title", "The Gate", capsys=capsys)
@@ -62,7 +65,6 @@ def test_words_a_person_wrote_are_named_at_the_approval_when_the_title_changes(s
         said = sunday.kit(*command, capsys=capsys)[1]
         assert old in said and f"uv run kit set {ID} wording" in said and "facebook are a person's" not in said, said
     # It is theirs to decide: it stops nothing.
-    sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
     sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
     sunday.kit("go", capsys=capsys)
     assert posted(sunday) == ["youtube: The Good Shepherd", "facebook: The Vine"]
@@ -100,3 +102,123 @@ def test_only_a_pause_before_the_step_that_publishes_keeps_a_sermon_off_the_webs
     church.flow("s", f'title = "S"\n[steps.slide]\ntool = "slide-plain"\n[steps.look]\npause = "Look at the page."\nafter = {after}\n'
                 f'[steps.send]\ntool = "send"\nafter = {"[\"look\"]" if waits else "[\"slide\"]"}\n')
     assert church.flows.unapproved(church.sermon(flow="s")) == ("look" if waits else "")
+
+
+def test_go_puts_the_first_question_and_never_a_new_one(sunday, capsys):  # noqa: F811
+    """`go` may run on a schedule, with nobody reading what it prints."""
+    assert f"uv run kit next {ID}` says what to ask" in sunday.kit("go", capsys=capsys)[1]
+    sunday.kit("set", ID, "wording", json.dumps({"youtube": {"title": "T", "words": "New words nobody saw."}}), capsys=capsys)
+    sunday.kit("set", ID, "title", "The Vine", capsys=capsys)
+    for _ in range(2):
+        assert "must be asked afresh" in sunday.kit("go", capsys=capsys)[1]
+        assert sunday.kit("map", ID, capsys=capsys)[0] == 0
+        assert sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)[0] == 1
+    sunday.kit("go", capsys=capsys)
+    assert posted(sunday) == []
+    sunday.kit("next", ID, capsys=capsys)
+    assert sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)[0] == 0
+
+
+@pytest.mark.parametrize("look", [("next",), ("next", ID), ("show", ID), ("do", ID, "approve")])
+def test_a_question_shown_with_what_changed_is_a_new_one(sunday, capsys, look):  # noqa: F811
+    sunday.kit("go", capsys=capsys)
+    sunday.kit("set", ID, "summary", "Better, before anyone was asked.", capsys=capsys)
+    sunday.kit("set", ID, "title", "The Vine", capsys=capsys)
+    sunday.kit("go", capsys=capsys)
+    assert "The title, wording and picture changed" in sunday.kit(*look, capsys=capsys)[1]
+    assert sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)[0] == 0
+
+
+def test_a_question_that_was_out_before_the_kit_kept_note_of_it(sunday, capsys):  # noqa: F811
+    """Asked under 0.6.12, or on another machine: what is there when something is changed is what was asked."""
+    sunday.kit("go", capsys=capsys)
+    (sunday.home / "work" / ID / "notes.json").unlink()
+    sunday.kit("set", ID, "title", "The Vine", capsys=capsys)
+    sunday.kit("go", capsys=capsys)
+    assert sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)[0] == 1
+
+
+def test_a_step_done_by_hand_that_brings_the_pause_up_puts_the_question(sunday, capsys):  # noqa: F811
+    sunday.kit("do", ID, "slide", capsys=capsys)
+    sunday.kit("do", ID, "words", capsys=capsys)
+    sunday.kit("set", ID, "title", "The Vine", capsys=capsys)
+    sunday.kit("do", ID, "slide", capsys=capsys)
+    sunday.kit("do", ID, "words", capsys=capsys)
+    assert sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)[0] == 1
+
+
+def test_a_pause_is_spared_only_from_steps_after_it(sunday, capsys):  # noqa: F811
+    """A step that is neither before nor after the pause changes the title: it is asked again."""
+    from test_changes import own
+
+    own(sunday, "retitle", "from kit import ROOT\ndef run(job):\n    return {'title': (ROOT / 'new').read_text()}\n",
+        needs=["date"], changes=["title"], shows=["description"])
+    sunday.flow("sunday", 'title = "S"\nexpects = ["title", "date", "recording", "summary"]\n[steps.retitle]\ntool = "custom-retitle"\n'
+                '[steps.level]\ntool = "custom-level"\n[steps.approve]\npause = "The title."\nafter = ["level"]\n[steps.words]\ntool = "custom-words"\nafter = ["approve"]\n'
+                '[steps.youtube]\ntool = "custom-post"\nwith = { place = "youtube" }\nafter = ["approve", "words"]\n')
+    sunday.write("new", "Grace")
+    sunday.kit("do", ID, "retitle", capsys=capsys)
+    sunday.kit("do", ID, "level", capsys=capsys)
+    sunday.kit("next", capsys=capsys)
+    assert sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)[0] == 0
+    sunday.write("new", "Something else entirely")
+    sunday.kit("set", ID, "description", "D", capsys=capsys)  # the step is open again
+    assert "That yes does not count" in sunday.kit("go", capsys=capsys)[1]
+    assert sunday.records.read(ID)["title"] == "Something else entirely" and posted(sunday) == []
+
+
+READ = '[steps.read]\ntool = "read-transcript"\n'
+APPROVE = '[steps.approve]\npause = "Look."\nafter = ["read"]\n'
+SITE = 'title = "S"\nexpects = ["title", "date", "transcript"]\n' + READ + '%s[steps.publish]\ntool = "send"\nafter = ["%s"]\n'
+
+
+def read_only(church, *steps, **flow):
+    """A sermon on the flow "site" that can only be read, with these steps done."""
+    record = church.sermon(flow="site", transcript=True, summary="S")
+    record["filled"]["summary"] = {"by": "agent", "tool": "read-transcript", "at": "2026-03-08T18:00:00+00:00"}
+    record["flow"].update(steps={s: {"at": "2026-03-08T18:00:00+00:00", "by": "tool"} for s in steps}, **flow)
+    church.records.save(record)
+    return lambda: church.records.is_public(church.records.read(ID))
+
+
+@pytest.mark.parametrize("command", [("unset", ID, "summary"), ("join", "site", ID)])
+@pytest.mark.parametrize("finished", [True, False])
+def test_a_page_stays_when_its_sermon_is_opened_again(church, capsys, command, finished):
+    church.flow("site", SITE % (APPROVE, "approve"))
+    done = ("read", "approve", "publish") if finished else ("read", "approve")
+    shown = read_only(church, *done, **({"finished": "2026-03-08T19:00:00+00:00"} if finished else {}))
+    assert shown()
+    code, said = church.kit(*command, capsys=capsys)
+    assert code == 0 and shown() and "website" not in said, said
+    steps = church.flows.state(church.flows.get("site"), church.records.read(ID))
+    assert steps["approve"]["state"] != "done"  # and its questions are open
+
+
+def test_the_command_that_takes_a_page_off_the_website_says_so(church, capsys):
+    church.flow("site", SITE % (APPROVE, "approve"))
+    shown = read_only(church, "read")
+    church.kit("next", capsys=capsys)
+    assert church.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)[0] == 0 and shown()
+    code, said = church.kit("set", ID, "title", "The Vine", capsys=capsys)
+    assert "its page comes off the website until someone says yes at 'approve'" in said and not shown(), said
+    church.kit("next", capsys=capsys)
+    assert church.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)[0] == 0 and shown()
+    assert "comes off the website, because it is hidden" in church.kit("set", ID, "hidden", "true", capsys=capsys)[1]
+    church.kit("set", ID, "hidden", "false", capsys=capsys)
+    assert "comes off the website until it has a title, a date" in church.kit("unset", ID, "transcript", capsys=capsys)[1]
+    # One never approved is held back when it could first be read.
+    record = church.sermon("2026-03-15-the-gate", flow="site")
+    words = church.home / "words.json"
+    words.write_text(json.dumps({"model": "t", "duration": 9.0, "segments": [[0.0, 4.0, "Good morning."]]}))
+    said = church.kit("set", record["id"], "transcript", words.read_text(), capsys=capsys)[1]
+    assert "its page is held back from the website until someone says yes at 'approve'" in said, said
+
+
+def test_a_pause_added_after_everything_was_done_is_not_asked(church, capsys):
+    church.flow("site", SITE % (APPROVE, "approve"))
+    shown = read_only(church, "read", "publish")  # from before the pause, and never noted as finished
+    assert shown() and "Nothing is waiting" in church.kit("next", capsys=capsys)[1]
+    church.kit("go", capsys=capsys)
+    assert church.records.read(ID)["flow"]["finished"] and "Nothing is waiting" in church.kit("next", capsys=capsys)[1]
+    shown = read_only(church, "read")  # one part-way through is asked
+    assert not shown()

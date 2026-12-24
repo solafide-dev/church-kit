@@ -15,6 +15,8 @@ import time
 import urllib.error
 import urllib.request
 
+from kit.web import trust
+
 API = "https://generativelanguage.googleapis.com/v1beta/models"
 HOSTS = ["generativelanguage.googleapis.com"]
 KEY_NAME = "GEMINI_API_KEY"
@@ -39,7 +41,7 @@ def ask(settings: dict, path: str, body: dict | None = None, timeout: int = 180)
                                          headers={"Content-Type": "application/json"})
         authorise(request, settings)
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as answer:
+            with urllib.request.urlopen(request, timeout=timeout, context=trust()) as answer:
                 return json.load(answer)
         except urllib.error.HTTPError as err:
             detail = err.read().decode(errors="replace")[:500]

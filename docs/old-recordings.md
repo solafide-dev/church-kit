@@ -46,7 +46,7 @@ and write for the place `"spotify"` in the `posts` step.
   [Set up by yourself](by-yourself.md).
 - **`ffmpeg`, and time.** Each hour of preaching takes about a minute to transcribe with
   a graphics card (a quarter of an hour to an hour without one), a few minutes to level,
-  and about four minutes to make into a video.
+  and 10 to 25 minutes to make into a video.
 - **An agent that can post,** signed in as the church.
   [Posting to places](publishing.md) explains.
 

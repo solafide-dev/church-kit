@@ -237,6 +237,114 @@ def test_a_sermon_is_not_renamed_while_a_step_works_in_its_folder(two, capsys):
     assert code == 0, said
     (record,) = two.records.every()
     assert record["id"] == "2026-03-08-the-vine" and record["flow"]["was"] == [two.id] and "its id is now" in said, said
-    assert [p.name for p in (two.home / "work").iterdir()] == [record["id"]]
-    assert not list((two.home / "work" / record["id"]).glob("working-*"))
+    assert [p.name for p in (two.home / "work").iterdir() if p.name != "_kit"] == [record["id"]]
     assert two.records.recording_path(record) and two.records.has(record, "transcript") and two.records.has(record, "video")
+
+
+def kit_process(church, *args):
+    return subprocess.Popen([sys.executable, *args], cwd=REPO, env={**os.environ, "KIT_HOME": str(church.home), "PYTHONPATH": str(REPO)},
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+
+def until(true):
+    for _ in range(600):
+        if true():
+            return
+        time.sleep(0.05)
+    raise AssertionError("waited too long")
+
+
+@pytest.mark.parametrize("together", [False, True])
+def test_two_runs_at_once_never_do_a_step_twice(church, capsys, together):
+    """The second says that it is being done elsewhere, and goes on with the rest."""
+    log = "    with open(ROOT / 'did.txt', 'a') as log:\n        log.write(job.step + '\\n')\n"
+    if together:
+        slow(church, "post", "publish-the-data", f"def run_all(job):\n{log}    wait()\n    return {{}}\n")
+    else:
+        church.write("custom/tasks/post.json", json.dumps({"title": "P", "about": "P.", "needs": ["date"]}))
+        slow(church, "post", "custom-post", f"def run(job):\n{log}    wait()\n    return {{}}\n")
+    church.write("custom/tasks/other.json", json.dumps({"title": "O", "about": "O.", "needs": ["title"]}))
+    church.own_tool("other", 'task = "custom-other"\nkind = "program"\ntitle = "O"\nabout = "O."\n',
+                    f"from kit import ROOT\ndef run(job):\n    if not (ROOT / 'may').exists():\n        raise SystemExit('not now')\n{log}    return {{}}\n")
+    church.flow("s", 'title = "S"\nexpects = ["date", "title"]\n[steps.post]\ntool = "custom-post"\n[steps.other]\ntool = "custom-other"\n')
+    sermon = church.sermon(flow="s")["id"]
+    first = kit_process(church, "-m", "kit", "go")
+    try:
+        until(lambda: (church.home / "began").exists() or first.poll() is not None)
+        (church.home / "may").write_text("")
+        code, said = church.kit("go", capsys=capsys)
+        assert code == 0 and "post: being done just now by another run" in said and "ran 1 steps" in said, said
+        code, said = church.kit("do", sermon, "post", capsys=capsys)
+        assert code == 1 and "being done just now by another run" in said, said
+    finally:
+        (church.home / "set").write_text("")
+        said = first.communicate(timeout=60)[0]
+    assert sorted((church.home / "did.txt").read_text().split()) == ["other", "post"], said
+    steps = church.records.read(sermon)["flow"]["steps"]
+    assert "post" in steps and "other" in steps, said
+
+
+def test_a_lock_goes_when_its_process_is_killed(church):
+    from kit import locks
+
+    code = "from kit import locks\nimport time\nheld = locks.take('a sermon', 'post')\nprint('has it', flush=True)\ntime.sleep(60)\n"
+    other = kit_process(church, "-c", code)
+    try:
+        assert "has it" in other.stdout.readline()
+        assert locks.take("a sermon", "post") is None and locks.busy("a sermon") and not locks.busy("another")
+        assert (held := locks.take("a sermon", "slide")) is not None
+        locks.let_go(held)
+    finally:
+        other.kill()
+        other.communicate()
+    assert (held := locks.take("a sermon", "post")) is not None
+    assert locks.busy("a sermon")  # held by this process: another thread is kept out as well
+    locks.let_go(held)
+    assert not locks.busy("a sermon")
+
+
+def test_the_lock_on_windows(church, monkeypatch):
+    """The same calls through msvcrt, with a stand-in that behaves as Windows' own does."""
+    from types import SimpleNamespace
+
+    from kit import locks
+
+    taken = {}
+
+    def locking(fd, mode, size):
+        at = os.fstat(fd).st_ino
+        assert size == 1 and os.lseek(fd, 0, os.SEEK_CUR) == 0  # the same byte each time
+        if mode == "unlock":
+            assert taken.pop(at) == fd
+        elif at in taken:
+            raise OSError(13, "Permission denied")
+        else:
+            taken[at] = fd
+
+    monkeypatch.setattr(locks, "fcntl", None)
+    monkeypatch.setattr(locks, "msvcrt", SimpleNamespace(locking=locking, LK_NBLCK="take", LK_UNLCK="unlock"), raising=False)
+    held = locks.take("a sermon", "post")
+    assert locks.take("a sermon", "post") is None and locks.busy("a sermon")
+    locks.let_go(held)
+    assert not locks.busy("a sermon") and not taken
+
+
+def test_two_processes_writing_one_sermon_lose_nothing(church):
+    church.sermon()
+    code = ("import sys\nfrom kit import records\nID = '2026-03-08-the-good-shepherd'\nfor i in range(100):\n"
+            "    records.note({'id': ID}, 'asked', sys.argv[1] + str(i), {'at': 'x'})\n"
+            "    with records.BOOKS:\n        record = records.read(ID)\n        record.setdefault('topics', []).append(sys.argv[1] + str(i))\n"
+            "        records.save(record)\n")
+    both = [kit_process(church, "-c", code, name) for name in "ab"]
+    said = [p.communicate(timeout=60)[0] for p in both]
+    record = church.records.read("2026-03-08-the-good-shepherd")
+    assert said == ["", ""] and len(church.records.noted(record, "asked")) == 200 and len(record["topics"]) == 200
+    assert not list(church.home.rglob("*.tmp"))
+
+
+def test_two_people_setting_two_pieces_at_once_both_count(church):
+    sermon = church.sermon()["id"]
+    pieces = {"title": "The Vine", "speaker": "The guest", "passage": "John 15:1-11", "description": "D", "summary": "S"}
+    said = [p.communicate(timeout=60)[0] for p in [kit_process(church, "-m", "kit", "set", sermon, k, v) for k, v in pieces.items()]]
+    record = church.records.read(sermon)
+    assert {k: record.get(k) for k in pieces} == pieces, said

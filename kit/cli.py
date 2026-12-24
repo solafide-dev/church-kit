@@ -124,7 +124,7 @@ def _print_result(result: dict) -> int:
     for note in result["notes"]:
         print(f"  {note}")
     print({"done": "Done.", "waiting": "Waiting.", "refused": "Refused: the answer does not fit the task's contract. Nothing was saved.",
-           "failed": "Failed.", "not ready": "Not ready."}[result["state"]])
+           "failed": "Failed.", "not ready": "Not ready.", "elsewhere": "Not done here."}[result["state"]])
     return 0 if result["state"] in ("done", "waiting") else 1
 
 
@@ -541,7 +541,8 @@ def cmd_run(args) -> int:
     if before and not flows.closed(before) and before["flow"]["steps"] and not args.again:
         raise SystemExit(f"The last run of {flow.name!r} is not finished (`uv run kit next {flow.name}` says what is left). "
                          "To leave it and begin afresh, add --again.")
-    run = records.begin_run(flow.name, flow.title)
+    with records.BOOKS:
+        records.begin_run(flow.name, flow.title)
     print(f"Began a run of {flow.name}. `uv run kit go {flow.name}` does what code can; `uv run kit next {flow.name}` says what is left.")
     return 0
 
@@ -592,6 +593,7 @@ def _begin(flow: flows.Flow, given: dict) -> int:
 
 
 def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
+    """What is waiting, to be printed: each pause's question is put by saying it here."""
     lines = []
     if line := flows.ask_line(flow, record):
         lines.append(f"  ask     {line}")
@@ -601,15 +603,17 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
             how = (f"uv run kit do {records.ref(record)} {wanted['by']} --file PATH" if wanted["by"]
                    else f"uv run kit set {records.ref(record)} {wanted['piece']} {'PATH' if contracts.pieces()[wanted['piece']].kept in ('file', 'work') else '\"...\"'}")
             lines.append(f"            {wanted['piece']}: {waits}{later}{how}")
+    over = flows.finished(flow, record)  # but for a pause added since, which is not asked
     for step_id, where in flows.state(flow, record).items():
         step = flow.steps[step_id]
         label, who = flows._label(step), flows._DOERS[flows.doer(step)]
+        if over and step.is_pause:
+            continue
         if where["state"] == "ready" and step.is_pause:
             lines.append(f"  ready   {step_id}: a pause for a person. {step.pause.strip()}\n"
-                         + "".join(f"            {line}\n" for line in flows.at_the_question(flow, step, record))
+                         + "".join(f"            {line}\n" for line in flows.put_question(flow, step, record))
                          + f"            when it has happened: uv run kit pass {records.ref(record)} {step_id} --by WHO"
                          + "".join(f"\n            and with what they say, {line}" for line in flows.at_approval(flow, step_id)))
-            flows.put_question(flow, step, record)
         elif where["state"] == "ready" and (trial := runner.awaiting_trial(step)):
             lines.append(f"  ready   {step_id}: {label} ({who}), held for the trial: {trial}\n"
                          f"            uv run kit do {records.ref(record)} {step_id}")
@@ -671,13 +675,14 @@ def cmd_next(args) -> int:
             continue
         flow = flows.get(name)
         lines = _next_lines(flow, record)
+        done = not lines
         if runner.missing_from_feed(record):
             lines.append("  later   podcast: posted to Spotify, and not yet found in the show's feed, so its page has no sound "
                          "to play. `uv run kit go` adds the feed's entry once the feed shows the episode.")
         if args.sermon or lines:
             lines += _old_lines(flow, record)
             print(f"{records.ref(record)}  (flow: {flow.name})")
-            print("\n".join(lines) if _next_lines(flow, record) else "\n".join(["  every step is done", *lines]))
+            print("\n".join(["  every step is done", *lines] if done else lines))
             shown += 1
     if not args.sermon and not args.flow:
         for line in _sermons_to_begin():
@@ -699,9 +704,23 @@ def cmd_map(args) -> int:
         flow = _flow_of(record)
     if problems := flows.problems(flow):
         raise SystemExit(f"flows/{flow.name}.toml has problems:\n  " + "\n  ".join(problems))
+    if record:
+        flows.note_waiting(flow, record)
     path = draw.save(flow, record)
     print(f"{path}\na picture of {f'where {records.ref(record)} is in its flow' if record else f'the flow {flow.name}'}, made to be read on a phone")
     return 0
+
+
+def _done(record: dict, do) -> int:
+    """Do one step, print how it went, and say it if a page comes off the website by it."""
+    flow = flows.every().get((record.get("flow") or {}).get("name") or "")
+    before = _page(record)
+    flows.note_waiting(flow, record)
+    code = _print_result(do())
+    now = runner._reread(record)
+    flows.note_waiting(flow, now)
+    _say_of_the_page(before, now)
+    return code
 
 
 def cmd_do(args) -> int:
@@ -709,7 +728,8 @@ def cmd_do(args) -> int:
     flow = _flow_of(record)
     if args.step not in flow.steps:
         raise SystemExit(f"The flow {flow.name!r} has no step '{args.step}'. Its steps: {', '.join(flow.steps)}.")
-    return _print_result(runner.do(flow, flow.steps[args.step], record, again=args.again, done=args.done, args={"file": args.file} if args.file else None))
+    return _done(record, lambda: runner.do(flow, flow.steps[args.step], record, again=args.again, done=args.done,
+                                           args={"file": args.file} if args.file else None))
 
 
 def cmd_go(args) -> int:
@@ -735,16 +755,22 @@ def cmd_go(args) -> int:
             for record in runner.on_flow(flow):
                 if not flows.finished(flow, record):
                     todo.append(record)
-                elif flows.close(flow, record):  # finished by a step that was skipped: note it
-                    records.save(record)
+                else:
+                    with records.BOOKS:
+                        runner._freshen(record)
+                        if flows.close(flow, record):  # finished by a step that was skipped: note it
+                            records.save(record)
             by_flow[name] = sorted(todo, key=records.sort_key, reverse=True)[: args.limit]
     ran = failed = 0
     waiting: list = []
+    moved: list = []  # the sermons whose page came off the website, or is held back, by what was done
     for name, sermons in by_flow.items():
         flow = flows.get(name)
         if problems := flows.problems(flow):
             raise SystemExit(f"flows/{flow.name}.toml has problems:\n  " + "\n  ".join(problems))
+        pages = [_page(record) for record in sermons]
         result = runner.go(flow, sermons)
+        moved += [(before, records.ref(now), now) for before, record in zip(pages, sermons) if _page(now := runner._reread(record)) != before]
         ran, failed, waiting = ran + result["ran"], failed + result["failed"], waiting + result["waiting"]
     # A sermon on Spotify with no entry from the show's feed, finished or not (K21).
     looked = [_sermon(s) for s in args.sermons] if args.sermons else records.every(include_hidden=False)
@@ -757,10 +783,17 @@ def cmd_go(args) -> int:
             print(f"  {sermon_id}  {step}: {who}")
         if len(waiting) > 40:
             print(f"  and {len(waiting) - 40} more")
+    for before, sermon_id, record in moved:
+        _say_of_the_page(before, record, f"{sermon_id}: ")
     return 1 if failed else 0
 
 
 def cmd_pass(args) -> int:
+    with records.BOOKS:
+        return _pass(args)
+
+
+def _pass(args) -> int:
     record = _sermon(args.sermon)
     flow = _flow_of(record)
     step = flow.steps.get(args.step)
@@ -773,6 +806,23 @@ def cmd_pass(args) -> int:
         for line in flows.at_approval(flow, step.id):
             print(f"  now, with what they said: {line}")
     return 0 if outcome in ("passed", "already passed") else 1
+
+
+def _page(record: dict) -> str:
+    """Where a sermon's page stands: "on" the website, the pause that alone holds it back, or ""."""
+    if record.get("type") or "run" in record:
+        return ""
+    return "on" if records.is_public(record) else records.held_back(record)
+
+
+def _say_of_the_page(before: str, record: dict, name: str = "") -> None:
+    """In one line, that what was just done takes a sermon's page off the website, or holds it back."""
+    now = _page(record)
+    if now == before or now == "on" or not now and before != "on":
+        return
+    until = f" until someone says yes at '{now}'" if now else (", because it is hidden" if record.get("hidden") else
+                                                               " until it has a title, a date, and something to play or to read")
+    print(f"  {name}its page {'comes off the website' if before == 'on' else 'is held back from the website'}{until}")
 
 
 def _states(record: dict) -> dict:
@@ -802,7 +852,16 @@ def _say_what_follows(record: dict, before: dict) -> None:
 
 
 def cmd_set(args) -> int:
-    record = _sermon(args.sermon)
+    with records.BOOKS:
+        record = _sermon(args.sermon)
+        page = _page(record)
+        flows.note_waiting(flows.every().get((record.get("flow") or {}).get("name") or ""), record)
+        code = _set(record, args)
+    _say_of_the_page(page, record)
+    return code
+
+
+def _set(record: dict, args) -> int:
     before = _states(record)
     if record.get("type"):
         return _set_on_a_thing(record, args.piece, args.value)
@@ -879,7 +938,17 @@ def _set_on_a_thing(record: dict, piece: str, text: str) -> int:
 def cmd_unset(args) -> int:
     """Take one piece off a sermon's record, with the note of what filled it. The piece
     is then missing, so a tool can fill it; a person's word no longer stands in the way."""
-    record = _sermon(args.sermon)
+    with records.BOOKS:
+        record = _sermon(args.sermon)
+        page = _page(record)
+        flows.note_waiting(flows.every().get((record.get("flow") or {}).get("name") or ""), record)
+        flows.keep_page(record)
+        code = _unset(record, args)
+    _say_of_the_page(page, record)
+    return code
+
+
+def _unset(record: dict, args) -> int:
     piece, _, place = args.piece.partition(".")
     filled = record.get("filled") or {}
     if piece in ("places", "wording"):
@@ -978,6 +1047,11 @@ def _show_steps(record: dict) -> None:
 
 
 def cmd_join(args) -> int:
+    with records.BOOKS:
+        return _join(args)
+
+
+def _join(args) -> int:
     flow = flows.get(args.flow)
     if args.missing:
         chosen = [r for r in records.every(on=flow.on) if any(not records.has(r, p) for p in args.missing)]
@@ -988,8 +1062,11 @@ def cmd_join(args) -> int:
     if wrong := [records.ref(r) for r in chosen if (r.get("type") or contracts.SERMON) != flow.on]:
         raise SystemExit(f"The flow {flow.name!r} is for {contracts.one(flow.on)}, and {wrong[0]} is not one.")
     for record in chosen:
-        record["flow"] = {"name": flow.name, "steps": {}}
+        page = _page(record)
+        flows.keep_page(record)
+        record["flow"] = {"name": flow.name, "steps": {}, **({"page": True} if page == "on" or (record.get("flow") or {}).get("page") else {})}
         records.save(record)
+        _say_of_the_page(page, record, f"{records.ref(record)}: ")
     print(f"{len(chosen)} {'sermons' if flow.on == contracts.SERMON else 'records'} are now on the flow {flow.name!r}.")
     return 0
 
@@ -1000,7 +1077,7 @@ def cmd_use(args) -> int:
     tool = tools.get(args.tool)
     if problems := tools.settings_problems(tool, step.settings, "the settings given"):
         raise SystemExit("\n".join(problems))
-    return _print_result(runner.do(None, step, record, done=False))
+    return _done(record, lambda: runner.do(None, step, record, done=False))
 
 
 def cmd_transcripts(args) -> int:
