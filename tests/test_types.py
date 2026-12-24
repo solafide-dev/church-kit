@@ -244,3 +244,45 @@ about = "By hand."
         church.kit("go", capsys=capsys)
     (record,) = church.records.every(on="service")
     assert record["name"] == "Lessons and carols" and record["source"]["from"] == "custom-planner" and record["custom-checked"]
+
+
+def test_a_finished_service_that_changed_at_its_source_is_open_again_and_an_unchanged_one_is_not(church, capsys):
+    services(church)
+    ref = "service/2026-12-27-morning-worship"
+    church.write("planner.json", json.dumps({"date": "2026-12-27", "name": "Morning worship"}))
+    church.kit("start", "services", "--date", "2026-12-27", capsys=capsys)
+    church.kit("go", capsys=capsys)
+    assert church.records.read(ref)["flow"]["finished"] and church.records.read(ref)["custom-checked"] == "Morning worship"
+    church.kit("start", "services", "--date", "2026-12-27", capsys=capsys)
+    assert church.records.read(ref)["flow"]["finished"]  # nothing changed
+    church.write("planner.json", json.dumps({"date": "2026-12-27", "name": "Lessons and carols"}))
+    church.kit("start", "services", "--date", "2026-12-27", capsys=capsys)
+    assert "finished" not in church.records.read(ref)["flow"]
+    assert "the name changed" in church.kit("next", capsys=capsys)[1]
+    church.kit("go", capsys=capsys)
+    record = church.records.read(ref)
+    assert record["custom-checked"] == "Lessons and carols" and record["flow"]["finished"]
+
+
+def test_a_tool_may_say_not_yet_and_is_tried_again_and_it_is_no_failure(church, capsys):
+    retreats(church)
+    church.own_tool("write", WRITE_TOOL, "from kit import ROOT, runner\ndef run(job):\n    if not (ROOT / 'came').exists():\n"
+                    "        raise runner.NotYet('the list has not come')\n    return {'custom-packing': 'A coat.'}\n")
+    church.kit("start", "retreats", "--title", "Spring", "--date", "2026-05-01", capsys=capsys)
+    code, said = church.kit("go", capsys=capsys)
+    assert code == 0 and "not yet: the list has not come" in said and "did not finish" not in said and "ran 0 steps" in said, said
+    assert "later   write" in (said := church.kit("next", capsys=capsys)[1]) and "not yet: the list has not come" in said
+    church.write("came", "")
+    assert "ran 1 steps" in church.kit("go", capsys=capsys)[1]
+    assert "not_yet" not in church.records.read("custom-retreat/spring")["flow"]
+
+
+def test_next_says_which_service_to_come_has_a_sermon_nobody_has_begun(church, capsys):
+    church.flow("sunday", 'title = "S"\n[steps.plan]\ntool = "plan"\n')
+    line = {"label": "Sermon", "kind": "sermon"}
+    for day, lines in (("2099-01-04", [line]), ("2099-01-11", [{"label": "Hymn", "kind": "song"}]), ("2020-01-05", [line])):
+        church.records.save({"id": f"{day}-morning", "type": "service", "date": day, "name": "Morning", "lines": lines})
+    said = church.kit("next", capsys=capsys)[1]
+    assert "uv run kit start sunday --date 2099-01-04" in said and "2099-01-11" not in said and "2020-01-05" not in said, said
+    church.kit("start", "sunday", "--date", "2099-01-04", capsys=capsys)
+    assert "no sermon is begun" not in church.kit("next", capsys=capsys)[1]

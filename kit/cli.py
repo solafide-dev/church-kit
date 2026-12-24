@@ -35,7 +35,9 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from . import DATA, FLOWS, ROOT
 from . import contracts, flows, records, runner, tools
@@ -547,6 +549,9 @@ def cmd_start(args) -> int:
     except runner.Refused as refused:
         print("\n".join(refused.reasons))
         return 1
+    except runner.NotYet as later:
+        print(f"{step.tool}: not yet: {later}")
+        return 0
     print(f"{step.tool}: {result['added']} new, {result['updated']} updated")
     for record in result["records"][:20]:
         what = result.get("changed", {}).get(records.ref(record))
@@ -582,6 +587,8 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
         elif where["state"] == "ready" and (trial := runner.awaiting_trial(step)):
             lines.append(f"  ready   {step_id}: {label} ({who}), held for the trial: {trial}\n"
                          f"            uv run kit do {records.ref(record)} {step_id}")
+        elif where.get("not_yet"):
+            lines.append(f"  later   {step_id}: {label} ({who}), not yet: {where['not_yet']}")
         elif where["state"] == "ready":
             lines.append(f"  ready   {step_id}: {label} ({who}){f', again: {where['why']}' if where['why'] else ''}\n            uv run kit do {records.ref(record)} {step_id}")
         elif where["state"] == "blocked":
@@ -589,6 +596,26 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
         elif where["state"] == "waiting":
             lines.append(f"  later   {step_id}: {label} ({who}), {where['why']}")
     return lines
+
+
+def _sermons_to_begin() -> list[str]:
+    """Each order of service still to come that has a sermon in it, and no sermon begun on
+    its date."""
+    from .settings import settings as church
+
+    today = datetime.now(ZoneInfo(church()["church"]["timezone"])).date().isoformat()
+    begun = {r.get("date") for r in records.every()}
+    out = []
+    for service in records.every(include_hidden=False, on="service"):
+        if service["date"] < today or service["date"] in begun or not any(line.get("kind") == "sermon" for line in service.get("lines") or []):
+            continue
+        begun.add(service["date"])
+        by_date = [f for f in flows.every().values() if f.on == contracts.SERMON and (step := runner.start_step(f))
+                   and [name for name, spec in flows.tool_of(step).takes.items() if spec.get("required")] == ["date"]]
+        how = (f"uv run kit start {by_date[0].name} --date {service['date']}" if by_date
+               else "the church has no flow that begins a sermon at its date. flows/examples/sunday.toml is one")
+        out.append(f"{records.ref(service)}  has a sermon in it, and no sermon is begun for {service['date']}\n            {how}")
+    return out
 
 
 def cmd_next(args) -> int:
@@ -615,6 +642,10 @@ def cmd_next(args) -> int:
             lines += [f"  note    {line}" for line in flows.still_old(flow, record)]
             print(f"{records.ref(record)}  (flow: {flow.name})")
             print("\n".join(lines) if _next_lines(flow, record) else "\n".join(["  every step is done", *lines]))
+            shown += 1
+    if not args.sermon and not args.flow:
+        for line in _sermons_to_begin():
+            print(line)
             shown += 1
     if not shown:
         print("Nothing is waiting: every sermon on a flow has finished it.")
@@ -646,6 +677,8 @@ def cmd_go(args) -> int:
                     print(f"{step.tool}: {result['added']} new, {result['updated']} updated")
                 except runner.Refused as refused:
                     print(f"{step.tool}: " + "\n  ".join(refused.reasons))
+                except runner.NotYet as later:
+                    print(f"{step.tool}: not yet: {later}")
             todo = []
             for record in runner.on_flow(flow):
                 if not flows.finished(flow, record):
