@@ -289,8 +289,11 @@ def _heard_there(levels: tuple[float, list[float]], at: float, word: list, words
     between = sounding[max(round((a - begin) / unheard.HOP), 0): max(round((b - begin) / unheard.HOP), 0)]
     if b - a >= BARE and between and sum(between) >= len(between) / 2:
         said = f" About {lasting(b - a)} of sound with no words (music, most often) {'come before the first' if name == 'start' else 'follow the last'} of them, and are kept."
-    if i >= 2 and any(sounding[i - 2:i]) and any(sounding[i:i + 2]):
-        if any(w[0] - 0.3 < at < w[1] + 0.3 for w in words):
+    both = lambda heard: i >= 2 and any(heard[i - 2:i]) and any(heard[i:i + 2])
+    # In the middle of a word less is asked: a word has soft places, and the room does not say words.
+    within = any(w[0] + 0.1 < at < w[1] - 0.1 for w in words) and both(unheard.sound(measured))
+    if within or both(sounding):
+        if within or any(w[0] - 0.3 < at < w[1] + 0.3 for w in words):
             said += " There is sound at that moment and no pause, so a word may be cut short."
         elif not said:
             said = " There is sound at that moment and no pause, though no word is near: music, most often."

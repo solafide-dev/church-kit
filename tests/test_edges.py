@@ -421,6 +421,9 @@ def test_a_pause_in_a_noisy_room_is_a_pause_and_a_song_is_not_called_a_word(chur
     assert "no pause" not in first + last and "no words (music" not in first + last, (first, last)
     # Within a word it is still said, at either end.
     assert "a word may be cut short" in said(18.15, 21.8)[0] and "a word may be cut short" in said(0.0, 12.2)[1]
+    # A soft word, no louder over the room than a pause is, is still one when its times say so.
+    soft = [*words, [21.5, 22.4, "amen"]]
+    assert "a word may be cut short" in edges.lines([*segments, [21.5, 22.4, "amen"]], soft, 15.0, 22.0, file)[1]
     # In the song it is a song: no word is cut, and some of it is kept.
     last = said(15.0, 28.5)[1]
     assert "cut short" not in last and "of sound with no words (music, most often) follow the last of them, and are kept" in last, last
