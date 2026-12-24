@@ -22,8 +22,10 @@ class NotSaved(SystemExit):
 
 def moved() -> bool:
     """Whether the church's data is in the format that came with 0.8."""
+    from . import records
+
     try:
-        return int(json.loads((DATA / "kit.json").read_text(encoding="utf-8")).get("format") or 0) >= SINCE
+        return int(records.data_format() or 0) >= SINCE  # by the records themselves: the marker comes with the kit
     except (OSError, ValueError, AttributeError):
         return False
 

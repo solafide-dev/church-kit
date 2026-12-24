@@ -247,3 +247,15 @@ def test_a_churchs_own_tools_and_words_from_before_go_on_working(week, capsys):
     assert church.records.read(HALF)["ai_content"] is True
     church.kit("use", "custom-file", CUT, capsys=capsys)
     assert json.loads((church.home / "got.json").read_text())["bounds"] == {"start": 10, "end": 50}
+
+
+def test_the_marker_that_comes_with_a_new_kit_is_not_taken_for_the_move(week, capsys):
+    """Taking the kit in brings its own data/kit.json, which says format 3, before anything is moved."""
+    week.write("data/kit.json", '{\n "format": 3\n}\n')
+    for command in (("next",), ("go",), ("start", "sunday")):
+        code, said = week.kit(*command, capsys=capsys)
+        assert code == 1 and "uv run kit migrate" in said, said
+    assert any("says format 2" in e and "uv run kit migrate" in e for e in week.check.check().errors) and not week.private.moved()
+    church = moved(week, capsys)
+    assert church.records.data_format() == 3 and church.private.moved() and church.check.check().errors == []
+    assert church.records.is_public(church.records.read(FINISHED))
