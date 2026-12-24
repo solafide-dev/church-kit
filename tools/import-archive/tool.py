@@ -8,7 +8,7 @@ from pathlib import Path
 
 from kit import media
 
-from kit.bible import find_refs
+from kit.bible import find_refs, written
 
 _WORDS = ("date", "title", "speaker", "passage")
 _ISO = re.compile(r"(?<!\d)(\d{4})[-_.](\d{2})[-_.](\d{2})(?!\d)")
@@ -109,9 +109,9 @@ def read_name(stem: str, pattern: NamePattern, date_format: str) -> dict | None:
     out["title"] = re.sub(r"[_\s]+", " ", out["title"]).strip()
     out["speaker"] = re.sub(r"[_\s]+", " ", out["speaker"]).strip()
     if out["passage"]:
-        out["passage"] = "; ".join(r.label for r in find_refs(re.sub(r"[_\s]+", " ", _NO_COLON.sub(":", out["passage"])), strict=True))
+        out["passage"] = written(find_refs(re.sub(r"[_\s]+", " ", _NO_COLON.sub(":", out["passage"])), strict=True))
     elif refs := find_refs(out["title"], strict=True):
-        out["passage"] = "; ".join(r.label for r in refs)  # a reference written in the title
+        out["passage"] = written(refs)  # a reference written in the title
     return out
 
 

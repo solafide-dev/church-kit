@@ -20,6 +20,7 @@ from . import history, progress
 
 WORKING = "recording"  # `timed_on`, for a transcript of the recording in work/
 MEASURED = "measure"  # the tool a source names, when a copy was only measured
+CARRIED = "shift"  # and when where the sermon is was worked out from another copy
 APART = 2.0  # seconds two copies may differ in length before it is worth saying
 
 _YOUTUBE = re.compile(r"^https://(?:www\.|m\.)?(?:youtube\.com/|youtu\.be/)")
@@ -200,7 +201,7 @@ def set_bounds(record: dict, new: dict, *, by: str, tool: str = "", model: str =
                 m["shift"] = apart[m["id"]]
                 continue
             m["sermon_bounds"] = {"start": round(max(start, 0), 2), "end": round(end, 2)}
-            history.set_source(record, spot, by, tool, model, at)
+            history.set_source(record, spot, "tool", CARRIED, at=at)
         m.pop("shift", None)
         if shift(record, m["id"]) != apart[m["id"]]:  # it begins later than the sermon does, so its start does not say it
             m["shift"] = apart[m["id"]]

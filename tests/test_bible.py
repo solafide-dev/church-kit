@@ -2,7 +2,8 @@
 
 import pytest
 
-from kit.bible import find_refs, narrows
+from kit import bible
+from kit.bible import find_refs, narrows, passage_refs, read_passage, written
 from kit.details import parse_description
 
 
@@ -114,3 +115,104 @@ def test_a_more_exact_passage_narrows_a_whole_chapter():
     assert not narrows("Ephesians 6", "Ephesians 6")  # no more exact
     assert not narrows("Mark 4:1-34", "Ephesians 6")  # another book
     assert not narrows("", "Ephesians 6")
+
+
+# --- A passage, read whole -------------------------------------------------------------------
+
+
+def verses(passage: str, version: str = "bsb") -> list[str]:
+    return [w["verse"] for w in bible.passage_words(passage, version)]
+
+
+@pytest.mark.parametrize(
+    "passage,given",
+    [
+        ("Isaiah 54:7-8, 10", "7 8 10"),
+        ("Psalm 25:4-5, 6-7, 8-9", "4 5 6 7 8 9"),
+        ("Romans 8:1, 3-4", "1 3 4"),
+        ("John 1:(1\u20139) 10\u201318", " ".join(map(str, range(1, 19)))),
+        ("Luke 2:1-3 [4-5], 7", "1 2 3 4 5 7"),
+        ("Zep 2:3; 3:12-13", "3 3:12 13"),
+        ("Ps 146:6-7, 8-9, 9-10", "6 7 8 9 10"),
+        ("Exodus 12:1-2 and 11", "1 2 11"),
+        ("1 John 1:9, 10-2:2", "9 10 2:1 2"),
+        ("Psalm 104:33-34, 35b", "33 34 35"),
+        ("Psalm 23:1-3a, 3b-4", "1 2 3 4"),
+        ("Philippians 2:5f", "5 6"),
+        ("Romans 8:38-end", "38 39"),
+        ("Psalm 117, 134", "1 2 134:1 2 3"),
+        ("Matthew 28, 18-20", "18 19 20"),
+        ("Jude 3, 24-25", "3 24 25"),
+        ("Romans 8:1, 3 John 4", "1 1:4"),
+        ("I Cor. 13:12-13", "12 13"),
+        ("1Cor 13:13", "13"),
+        ("Romans 8:1 (KJV)", "1"),
+        ("Romans 8:39; 16:27", "39 16:27"),
+    ],
+)
+def test_every_range_of_a_passage_is_read(passage, given):
+    assert verses(passage) == given.split()
+
+
+@pytest.mark.parametrize(
+    "passage,why",
+    [
+        ("Sirach 27:30-28:7", "names Sirach, which is not in the Bibles the kit carries"),
+        ("Philippians 2:5ff", "does not say where it stops"),
+        ("Romans 8:1; 3", 'Write "Romans 8:1, 3" or "Romans 8:1; Romans 3"'),
+        ("Isaiah 54:7-8; 10", 'Write "Isaiah 54:7-8, 10" or'),
+        ("Romans 8, 12-14", 'Write "Romans 8:12-14" or'),
+        ("Romans 8:10-5", "runs backwards"),
+        ("Matthew 11-25-20", "only dashes between"),
+        ("Romans 8:3 4", "nothing that joins it"),
+        ("Psalm 100 responsively", "'responsively'"),
+        ("John 1:(1-9", "does not close it"),
+        ("Psalm 25:4-", "no verse after it"),
+        ("Psalm 151", "which has 150 chapters"),
+        ("the usual", "does not begin with a book"),
+    ],
+)
+def test_what_cannot_be_read_is_refused_with_the_reason(passage, why):
+    with pytest.raises(ValueError, match=".*") as err:
+        bible.passage_words(passage)
+    assert why in str(err.value)
+    assert passage_refs(passage) == []
+
+
+def test_one_or_the_other_is_two_references_and_no_words_until_somebody_says_which():
+    either = "Acts 10:34-43 or Isaiah 25:6-9"
+    assert [r.label for r in read_passage(either).refs] == ["Acts 10:34-43", "Isaiah 25:6-9"]
+    with pytest.raises(ValueError, match="does not say which is read"):
+        bible.passage_words(either)
+
+
+def test_words_that_are_not_just_what_the_reference_says_are_told():
+    assert bible.passage_notes("Isaiah 54:7-8, 10") == []
+    assert "does not have 17:21" in bible.passage_notes("Matthew 17:20-22")[0]
+    assert "2:4a is part of a verse, and the whole verse is given" in bible.passage_notes("Genesis 1:1-2:4a")[0]
+    assert "John 1:1-9 is in brackets" in bible.passage_notes("John 1:(1-9) 10-18")[0]
+    assert "the whole of Jude" in bible.passage_notes("Jude 1")[0]
+
+
+@pytest.mark.parametrize("passage", ["Isaiah 54:7-8, 10", "Genesis 1:1-2:4a", "Romans 8:28; 2 Corinthians 5:17", "Psalm 104:24-34, 35b",
+                                     "Luke 1:46b-55", "Isaiah; Isaiah 1", "2 Peter 2:4-10; 2 Peter 2:4-10", "Matthew 5:1-12a; Matthew 6:1"])
+def test_a_passage_is_written_as_it_was_read(passage):
+    assert written(read_passage(passage).refs) == passage
+
+
+@pytest.mark.parametrize(
+    "text,passage",
+    [
+        ("John Smith - Isaiah 54:7-8, 10", "Isaiah 54:7-8, 10"),
+        ("Psalm 25:4-5, 6-7, 8-9 | John Smith", "Psalm 25:4-5, 6-7, 8-9"),
+        ("Romans 8:1, 3 Reasons for Hope", "Romans 8:1"),
+        ("Romans 8:1-4, 12 May 2019", "Romans 8:1-4"),
+        ("Romans 8:28 - 12/24", "Romans 8:28"),
+        ("Romans 8:28 and Acts 2:1", "Romans 8:28; Acts 2:1"),
+    ],
+)
+def test_a_title_or_a_description_keeps_every_range(text, passage):
+    assert written(find_refs(text, strict=True)) == passage
+    if "John Smith" in text:
+        got = parse_description(text)
+        assert (got["speaker"], got["passage"]) == ("John Smith", passage)

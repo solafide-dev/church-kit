@@ -12,7 +12,7 @@ from datetime import date
 from pathlib import Path
 
 from . import ROOT
-from .bible import VERSIONS, passage_words
+from .bible import VERSIONS, passage_notes, passage_words
 
 # Translations whose publishers forbid their words being kept or worked on by a program.
 # See AGENTS.md, "No ESV text, anywhere".
@@ -153,17 +153,19 @@ def song_name(line: dict) -> str:
 
 
 def find_words(lines: list[dict], version: str) -> tuple[dict, list[str]]:
-    """The words of each passage, by passage, from a free translation, and what could not be
-    found. A line that has its words already is passed over, and so is the sermon's: its
+    """The words of each passage, by passage, from a free translation, and what a person
+    should know of them: each that could not be found, with the reason, and each that has
+    more or fewer verses than its reference seems to say. A line that has its words already is passed over, and so is the sermon's: its
     passage is shown as a reference."""
-    found, missed = {}, []
+    found, said = {}, []
     for line in lines:
         if line.get("passage") and not line.get("words") and line.get("kind") != "sermon":
             try:
                 found[line["passage"]] = {"version": version.upper(), "words": passage_words(line["passage"], version)}
+                said += [f"{line['label']} ({line['passage']}): {note}" for note in passage_notes(line["passage"], version)]
             except ValueError as err:
-                missed.append(f"{line['label']}: {err}")
-    return found, missed
+                said.append(f"{line['label']} has no words, because {err}")
+    return found, list(dict.fromkeys(said))
 
 
 def whole(service: dict) -> dict:
