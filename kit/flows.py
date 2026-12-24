@@ -387,12 +387,20 @@ def ledger(record: dict) -> dict:
 # showed, under `showed`. A digest that no longer matches says what changed since. A step
 # done before 0.7.0 kept none, and is never out of date.
 
+# A step may also keep a digest of another record it read, by that record's reference: the
+# order of service a sermon's details came from ("service/2026-12-27-morning-worship").
+
 _NOT_LOOKED_AT = ("places", "plays_at", "filed")  # where it was posted or moved to is not something to approve
 
 
 def digest(record: dict, what: str, values: dict | None = None) -> str:
     """A piece as a few letters that change when it does; "" when it is not there. For a
     file kept in work/, which may be on another machine, it is what the record says of it."""
+    if "/" in what:
+        from .services import sermon_details, sermons
+
+        held = [sermon_details(line) for line in sermons(records.read(what))]
+        return hashlib.sha256(json.dumps(held, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:10]
     piece, _, part = what.partition(".")
     held = record.get(piece)
     filled = (record.get("filled") or {}).get(piece) or {}
@@ -434,9 +442,18 @@ def shown(flow: Flow | None, step: Step, record: dict) -> dict[str, str]:
 
 
 def changed(step: Step, record: dict, entry: dict) -> list[str]:
-    """The pieces that are not as they were when a step was done, or a pause passed."""
+    """The pieces that are not as they were when a step was done, or a pause passed.
+    Another record the step read may be on another machine; it is then not known to have
+    changed."""
     values = {} if step.is_pause else settings(step)
-    return [p for p, was in (entry.get("showed") or {}).items() if digest(record, p, values) != was]
+    return [p for p, was in (entry.get("showed") or {}).items()
+            if ("/" not in p or records.path_for(p).exists()) and digest(record, p, values) != was]
+
+
+def _stays(record: dict, different: list[str]) -> bool:
+    """Whether a sermon keeps its details though the order of service they came from has
+    changed: it is posted with them already."""
+    return all("/" in p for p in different) and any(e.get("id") or e.get("url") for e in (record.get("places") or {}).values())
 
 
 def _posts(step: Step) -> bool:
@@ -454,7 +471,7 @@ def _persons(step: Step, record: dict) -> bool:
 
 
 def _changed_words(pieces: list[str], since: str) -> str:
-    names = list(dict.fromkeys(p.partition(".")[0] for p in pieces))
+    names = list(dict.fromkeys(contracts.types()[p.partition("/")[0]].title.lower() if "/" in p else p.partition(".")[0] for p in pieces))
     return f"the {_and(_words([n]) for n in names)} changed since {since}"
 
 
@@ -497,6 +514,9 @@ def still_old(flow: Flow, record: dict) -> list[str]:
         elif over:
             out.append(f"{step.id} is as it was: {said}. This one has finished its flow, so nothing is done again by itself. "
                        f"To make it again: uv run kit do {name} --again")
+        elif _stays(record, different):
+            out.append(f"{step.id} is as it was: {said}. This one is posted already, so nothing is changed by itself. "
+                       f"To take the new details: uv run kit do {name} --again")
     return out
 
 
@@ -540,7 +560,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
                     out[step.id] = {"state": "waiting", "why": f"after {', '.join(redo)}, being done again, so it needs passing again"}
                     continue
             elif not _posts(step):
-                if (different := changed(step, record, entry)) and not _persons(step, record):
+                if (different := changed(step, record, entry)) and not _persons(step, record) and not _stays(record, different):
                     again, why_again = True, _changed_words(different, "this was done")
                 elif "showed" in entry and not _persons(step, record):
                     # What it is made from is itself being made again.

@@ -383,3 +383,79 @@ def test_a_sermons_details_come_from_the_service_on_its_date(church, capsys):
     record = sermon()
     assert (record["title"], record["passage"]) == ("The Good Shepherd", "John 10:1-18")
     assert record["speaker"] == "The guest"  # a person's word stands
+
+
+FOLLOWS = """title = "Sunday"
+expects = ["date"]
+[steps.details]
+tool = "details-from-service"
+[steps.slide]
+tool = "slide-plain"
+[steps.approve]
+pause = "The pastor looks at the slide."
+after = ["slide"]
+[steps.done]
+pause = "It is used."
+after = ["approve"]
+"""
+
+
+def test_a_changed_sermon_line_changes_the_sermon_until_it_is_posted_or_finished(church, capsys):
+    import shutil
+
+    line = lambda title, who: {"label": "Sermon", "kind": "sermon", "title": title, "passage": "John 10:1-18", "led_by": who}
+    set_up(church, source="person")
+    flow = church.flows.get("service")
+    church.flow("sunday", FOLLOWS)
+    put = lambda name, title, who="Sam Lee": church.runner.take_things(
+        flow, [{"pieces": {"date": "2026-03-08", "name": name, "lines": [{"label": "Welcome"}, line(title, who)]}}])
+    church.records.save({"id": "2026-03-08-sermon", "date": "2026-03-08", "flow": {"name": "sunday", "steps": {}}})
+    sermon = lambda: church.records.every()[0]
+    states = lambda: {s: w["state"] for s, w in church.flows.state(church.flows.get("sunday"), sermon()).items()}
+    put("Morning worship", "The Good Shepherd")
+    assert church.kit("go", "2026-03-08", capsys=capsys)[0] == 0
+    church.kit("pass", "2026-03-08", "approve", "--by", "the pastor", capsys=capsys)
+    assert states() == {"details": "done", "slide": "done", "approve": "done", "done": "ready"}
+    slide = lambda: (church.home / "data" / sermon()["picture"]["file"]).read_bytes()
+    first = slide()
+
+    # Another service that day, and another line of this one, change nothing.
+    put("Evening worship", "The Door", "Ruth Cole")
+    record, = [r for r in church.records.every(on="service") if r["name"] == "Morning worship"]
+    record["lines"][0]["label"] = "Greeting"
+    church.records.save(record)
+    assert states()["details"] == "done"
+
+    # The line changes so far that the other service's is nearer: it is still the first one's.
+    put("Morning worship", "One Flock", "Ruth Cole")
+    said = church.kit("next", capsys=capsys)[1]
+    assert "order of service changed since this was done" in said and states()["approve"] == "waiting", said
+    assert church.kit("go", "2026-03-08", capsys=capsys)[0] == 0
+    assert (sermon()["title"], sermon()["speaker"]) == ("One Flock", "Ruth Cole") and slide() != first
+    assert states() == {"details": "done", "slide": "done", "approve": "ready", "done": "waiting"}
+
+    # On a machine that does not have the service, nothing is out of date.
+    kept, away = church.home / "work/service", church.home / "elsewhere"
+    shutil.move(kept, away)
+    assert states()["details"] == "done"
+    shutil.move(away, kept)
+
+    # A person's word stands, and what the line says of the rest is taken.
+    church.kit("set", "2026-03-08", "title", "He Lays Down His Life", capsys=capsys)
+    put("Morning worship", "The Hireling", "Ana Bell")
+    church.kit("go", "2026-03-08", capsys=capsys)
+    assert (sermon()["title"], sermon()["speaker"]) == ("He Lays Down His Life", "Ana Bell")
+
+    # Posted, it is left as it is, and that is said.
+    posted = sermon()
+    posted["places"] = {"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}}
+    church.records.save(posted)
+    put("Morning worship", "The Hireling", "Tom Reed")
+    assert states()["details"] == "done" and "posted already" in church.kit("show", "2026-03-08", capsys=capsys)[1]
+    # So is one that has finished.
+    del posted["places"]
+    posted["flow"]["finished"] = church.records.now()
+    church.records.save(posted)
+    assert states()["details"] == "done" and "finished its flow" in church.kit("show", "2026-03-08", capsys=capsys)[1]
+    church.kit("go", capsys=capsys)
+    assert sermon()["speaker"] == "Ana Bell"

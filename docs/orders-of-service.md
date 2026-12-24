@@ -168,7 +168,10 @@ on the computer that shows the slides.
 When the Sermon line has the preacher, the title and the passage, nobody needs to be asked
 for them: the tool `details-from-service` puts them on the sermon of that date. In
 ChurchTrac they go in the line's **Led by** and **memo**. A detail a person gave the sermon
-is never replaced. Add it to the sermon's own flow, before the steps that need the details:
+is never replaced. When the service's Sermon line changes, the sermon takes the new details
+by itself, and what was made from the old ones is made and approved again. A sermon that
+has finished its flow, or is posted anywhere, is left as it is, and `uv run kit show` says
+so. Add it to the sermon's own flow, before the steps that need the details:
 
 ```toml
 [steps.details]
