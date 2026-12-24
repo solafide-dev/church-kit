@@ -98,12 +98,39 @@ def write_json(path: Path, obj) -> None:
     _write(path, json.dumps(obj, ensure_ascii=False, indent=1) + "\n")
 
 
+_judged: dict[tuple, bool] = {}
+
+
+def _old_ones() -> bool:
+    """Whether a sermon here is still in format 2, whatever the marker says. The marker is one
+    of the files the kit comes with, so taking a new kit in brings the new one with it, before
+    anything of the church's has been moved."""
+    if not SERMON_DIR.is_dir():
+        return False
+    key = (str(SERMON_DIR), SERMON_DIR.stat().st_mtime_ns)
+    if key not in _judged:
+        def old(path: Path) -> bool:
+            text = path.read_text(encoding="utf-8")
+            if '"type": "sermon"' in text[:400]:  # as the kit writes it
+                return False
+            try:
+                held = json.loads(text)
+            except ValueError:
+                return False  # `kit check` says what is wrong with it
+            return isinstance(held, dict) and "type" not in held and any(k in held for k in ("flow", "filled", "places"))
+
+        _judged.clear()
+        _judged[key] = any(old(p) for p in SERMON_DIR.glob("*.json"))
+    return _judged[key]
+
+
 def data_format() -> int | None:
     """The format the data folder is in, or None when there is no marker (version 1 had
     none)."""
     if not MARKER.exists():
         return None
-    return json.loads(MARKER.read_text(encoding="utf-8")).get("format")
+    said = json.loads(MARKER.read_text(encoding="utf-8")).get("format")
+    return 2 if isinstance(said, int) and said > 2 and _old_ones() else said
 
 
 def mark_format() -> None:
