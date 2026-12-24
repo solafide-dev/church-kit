@@ -46,7 +46,7 @@ class Piece:
     name: str
     title: str
     about: str
-    kept: str  # "record", "file", "work" or "derived"
+    kept: str  # "record"; "file" (one of its own in data/); "work" (one in work/); or "progress" (in the work's file)
     on_record: str
     schema: dict = field(hash=False, compare=False)
     on: str = ""  # for a church's own piece: the type it is added to
@@ -64,6 +64,9 @@ class Task:
     may_give: tuple[str, ...]  # what it hands back when it is there to be found
     changes: tuple[str, ...]
     on: str = SERMON  # the type of thing it works on: the scope, where that is a type
+
+    follows: tuple[str, ...] = ()  # the pieces the kit writes down itself once it is done: a post is a copy of the recording too
+    old_names: tuple[str, ...] = ()  # what a church's own task calls by a name from before 0.8
 
     shows: tuple[str, ...] = ()  # the pieces that show in what it makes; "recording.fingerprint" is one part of a piece
 
@@ -117,7 +120,7 @@ def _is_scripture(value) -> bool:
 
 _TYPE_KEYS = ("name", "title", "about", "told_by", "pieces", "kept", "folder", "told_apart")
 _PIECE_KEYS = ("name", "title", "about", "kept", "on_record", "schema", "on")
-_TASK_KEYS = ("name", "title", "about", "on", "scope", "needs", "uses", "gives", "may_give", "changes", "shows")
+_TASK_KEYS = ("name", "title", "about", "on", "scope", "needs", "uses", "gives", "may_give", "changes", "shows", "follows")
 _broken: list[str] = []  # custom contract files that could not be used, for problems()
 
 
@@ -245,10 +248,33 @@ def tasks() -> dict[str, Task]:
                 _broken.append(f"{where(t['name'], 'tasks')}: write the type it works on as its 'scope'. 'on' is for a task that begins them.")
             t["on"] = t["scope"]
         t.setdefault("on", SERMON)
-        for key in ("needs", "uses", "gives", "may_give", "changes", "shows"):  # one that says nothing of `shows` is done once
-            t[key] = tuple(t.get(key, ()))
+        said = [p for key in ("needs", "uses", "gives", "may_give", "changes") for p in t.get(key, ())]
+        if is_custom(t["name"]):
+            t["old_names"] = tuple(dict.fromkeys(p for p in said if p in WAS_CALLED))
+        for key in ("needs", "uses", "gives", "may_give", "changes", "shows", "follows"):  # one that says nothing of `shows` is done once
+            names = [called_now(p, key in ("gives", "may_give", "changes")) if is_custom(t["name"]) else p for p in t.get(key, ())]
+            t[key] = tuple(dict.fromkeys(n for n in names if n))
         out[t["name"]] = Task(**t)
     return out
+
+
+# The pieces of a sermon that had another name, or another shape, before 0.8: what each is now,
+# where it is read and where it is given. A church's own tasks, flows and checks may go on
+# saying the old name, and its tools go on being handed the old shape (kit.format2).
+WAS_CALLED = {"bounds": ("sermon_bounds",) * 2, "altered": ("ai_content",) * 2, "places": ("media", "posts"),
+              "plays_at": ("media",) * 2, "duration": ("", ""), "published": ("", "")}
+
+
+def called_now(piece: str, given: bool = False) -> str:
+    """A piece by the name it has now. "" for one that is no piece any more, but worked out."""
+    return WAS_CALLED[piece][given] if piece in WAS_CALLED else piece
+
+
+def slug(text: str) -> str:
+    """A name as an id: "YouTube Live" is "youtube-live"."""
+    from .text import slugify
+
+    return slugify(text) or "copy"
 
 
 def one(kind: str) -> str:
@@ -273,7 +299,7 @@ def problems() -> list[str]:
             if name not in known:
                 hint = f" A piece of the church's own is named with {CUSTOM_PREFIX!r} in front." if (CUSTOM_PREFIX + name) in known else ""
                 found.append(f"{spot}: names a piece {name!r} that is not there.{hint}")
-            elif kind.name != SERMON and known[name].kept in ("file", "derived"):
+            elif kind.name != SERMON and known[name].kept in ("file", "progress"):
                 found.append(f"{spot}: lists {name!r}, which is kept in a way only a sermon has.")
         if not kind.told_by:
             found.append(f"{spot}: needs 'told_by', the pieces that tell one from another, such as [\"date\", \"name\"].")
@@ -292,7 +318,7 @@ def problems() -> list[str]:
             Draft202012Validator.check_schema(piece.schema)
         except Exception as err:  # jsonschema.SchemaError
             found.append(f"{spot}: its schema is not valid ({err}).")
-        if piece.kept not in ("record", "file", "work", "derived"):
+        if piece.kept not in ("record", "file", "work", "progress"):
             found.append(f"{spot}: 'kept' is {piece.kept!r}.")
         if piece.on and piece.on not in kinds:
             found.append(f"{spot}: 'on' is {piece.on!r}, which is not a type. The types: {kinds_known}.")
@@ -304,7 +330,7 @@ def problems() -> list[str]:
         spot = where(task.name, "tasks")
         if not task.single and task.on not in kinds and not (task.on == ANY and task.scope == "collection"):
             found.append(f"{spot}: 'on' is {task.on!r}, which is not a type. The types: {kinds_known}; or \"any\", for a task that works on many at once, whatever they are.")
-        for group in (task.needs, task.uses, task.can_give, task.changes, tuple(s.partition(".")[0] for s in task.shows)):
+        for group in (task.needs, task.uses, task.can_give, task.changes, task.follows, tuple(s.partition(".")[0] for s in task.shows)):
             for name in group:
                 if name not in known:
                     hint = (f" A piece of the church's own is named with {CUSTOM_PREFIX!r} in front."
@@ -353,7 +379,7 @@ def _plain(err) -> str:
 
 def validate(piece: str, value) -> list[str]:
     """What is wrong with a value offered for a piece, in plain words. Empty when it fits."""
-    known = pieces().get(piece)
+    known = pieces().get(piece) or pieces().get(called_now(piece, given=True)) if piece not in ("places", "plays_at") else None
     if known is None:
         return [f"{piece!r} is not a piece of sermon data."]
     validator = Draft202012Validator(known.schema, format_checker=_formats)
@@ -371,7 +397,7 @@ def validate(piece: str, value) -> list[str]:
             line = f"{piece}{where}: {_plain(err)}."
             if line not in out:
                 out.append(line)
-    if piece in ("bounds", "sermon_bounds") and not out and not value["start"] < value["end"]:
+    if piece == "sermon_bounds" and not out and not value["start"] < value["end"]:
         out.append(f"{piece}: 'start' must come before 'end'.")
     if piece == "media" and not out:
         out += [f"media[{n}]: where the sermon is should start before it ends." for n, m in enumerate(value)
@@ -397,7 +423,8 @@ def together(record: dict) -> list[str]:
     for post in record.get("posts") or []:
         if post.get("media") and post["media"] not in ids:
             out.append(f"posts: the post at {post['at']} says it carried {post['media']!r}, and `media` has no copy called that.")
-    on = (record.get("transcript") or {}).get("timed_on")
+    transcript = record.get("transcript")
+    on = transcript.get("timed_on") if isinstance(transcript, dict) else None
     if on and on != "recording" and on not in ids:
         out.append(f"transcript: it is timed on {on!r}, and `media` has no copy called that.")
     if record.get("type") == "song":

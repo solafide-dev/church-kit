@@ -45,7 +45,7 @@ CUSTOM = ROOT / "custom"
 CUSTOM_PREFIX = "custom-"
 
 # The data format this code reads and writes. data/kit.json records it.
-FORMAT = 2
+FORMAT = 3
 
 
 def tool_folders() -> list[tuple[Path, str]]:

@@ -127,7 +127,7 @@ def test_a_person_is_told_when_they_are_asked_whether_it_can_go_out(church, caps
     church.kit("join", "unasked", record["id"], capsys=capsys)
     (church.home / "config").mkdir(exist_ok=True)
     said = church.kit("set", record["id"], "wording", '{"spotify": {"title": "The Good Shepherd", "words": "Words."}}', capsys=capsys)[1]
-    said += church.kit("do", record["id"], "post", capsys=capsys)[1]
+    said += church.kit("do", record["id"], "unasked.post", capsys=capsys)[1]
     assert "to tell the church, since this flow asks nobody before it posts: the recording begins with 40 seconds of silence" in said, said
     # Nothing is posted after the last pause of a flow that posts nothing.
     church.flow("none", 'title = "N"\n[steps.take-in]\ntool = "take-in"\n[steps.ok]\npause = "Yes?"\nafter = ["take-in"]\n')

@@ -7,6 +7,8 @@ import json
 
 import pytest
 
+from conftest import end, put_file, steps
+
 SAID = [f"w{n}" for n in range(1000)]
 
 
@@ -53,15 +55,15 @@ def sermon(church):
     church.flow("f", FLOW)
     record = church.sermon(flow="f")
     folder = church.home / "work" / record["id"]
-    folder.mkdir(parents=True)
+    folder.mkdir(parents=True, exist_ok=True)
     (folder / "sermon.mp3").write_bytes(b"sound")
-    record["recording"] = {"file": "sermon.mp3", "kind": "audio"}
+    put_file(record, "recording", {"file": "sermon.mp3", "kind": "audio"})
     put = church.records.put
     put(record, "transcript", transcript(SAID), by="tool", tool="custom-hear")
     put(record, "summary", "The old summary.", by="agent", tool="custom-read")
     put(record, "topics", ["Grace"], by="agent", tool="custom-read")
-    record["flow"] = {"name": "f", "finished": "2026-03-09T00:00:00+00:00",
-                      "steps": {s: {"at": "2026-03-09T00:00:00+00:00", "tool": "t", "by": "tool"} for s in ("take-in", "transcribe", "read")}}
+    steps(record).update({s: {"done": "2026-03-09T00:00:00+00:00", "tool": "t", "by": "tool"} for s in ("take-in", "transcribe", "read")})
+    end(record, "2026-03-09T00:00:00+00:00")
     church.records.save(record)
     church.id, church.folder = record["id"], folder
     return church
@@ -77,16 +79,16 @@ def again(church, words, capsys) -> tuple[str, dict]:
 def test_when_little_changed_what_was_written_stays(sermon, capsys):
     said, record = again(sermon, instead(30, 20), capsys)
     assert "3 words in 100 differ" in said and "what was written from it stays as it is (summary, topics)" in said, said
-    assert "again" not in record["flow"]["steps"]["read"]
+    assert "again" not in steps(record)["read"]
     line, = [each for each in record["history"] if each["what"] == "repaired"]
-    assert line["parts"] == ["transcript"] and "3 words in 100" in line["note"]
+    assert line["parts"] == ["transcript"] and line["note"] == "Transcribed again. 3 words in 100 differ from the transcript before it."
     assert "every step is done" in sermon.kit("next", sermon.id, capsys=capsys)[1]
 
 
 @pytest.mark.parametrize("words", [instead(70, 14), SAID[:500] + [f"new{n}" for n in range(45)] + SAID[500:], ])
 def test_a_little_over_the_mark_and_a_little_under_it(sermon, capsys, words):
     said, record = again(sermon, words, capsys)
-    assert ("again" in record["flow"]["steps"]["read"]) == (len(words) == 1000), said
+    assert ("again" in steps(record)["read"]) == (len(words) == 1000), said
 
 
 def test_when_much_changed_the_agent_writes_its_own_parts_again_and_nothing_else(sermon, capsys):
@@ -96,7 +98,7 @@ def test_when_much_changed_the_agent_writes_its_own_parts_again_and_nothing_else
     said, record = again(sermon, instead(200, 5), capsys)
     assert "20 words in 100 differ" in said and "is to be written again (summary)" in said, said
     assert f"uv run kit do {sermon.id} read" in said and "What a person wrote stays (topics)" in said, said
-    assert record["flow"]["steps"]["read"]["only"] == ["summary", "sections"]
+    assert steps(record)["read"]["only"] == ["summary", "sections"]
     assert "read" in sermon.kit("next", capsys=capsys)[1]
     sermon.kit("do", sermon.id, "read", capsys=capsys)
     job = (sermon.folder / "read" / "job.md").read_text()
@@ -105,7 +107,7 @@ def test_when_much_changed_the_agent_writes_its_own_parts_again_and_nothing_else
     code, said = sermon.kit("do", sermon.id, "read", capsys=capsys)
     record = sermon.records.read(sermon.id)
     assert code == 0 and record["summary"] == "The new summary." and record["topics"] == ["Prayer"] and record["title"] == "The Good Shepherd", said
-    assert "again" not in record["flow"]["steps"]["read"] and "every step is done" in sermon.kit("next", sermon.id, capsys=capsys)[1]
+    assert "again" not in steps(record)["read"] and "every step is done" in sermon.kit("next", sermon.id, capsys=capsys)[1]
 
 
 def test_a_passage_the_old_one_lacked_is_much_however_long_the_sermon(church):
@@ -114,20 +116,20 @@ def test_a_passage_the_old_one_lacked_is_much_however_long_the_sermon(church):
     long = [f"w{n}" for n in range(6000)]
     record = church.sermon()
     church.records.put(record, "summary", "S.", by="agent", tool="read-transcript")
-    said, = remade.follow(record, None, transcript(long[:3000] + long[3120:]), transcript(long), "tool", "transcribe", "2026-12-24T00:00:00+00:00")
+    said, = remade.follow(record, remade.compared(transcript(long[:3000] + long[3120:]), transcript(long)))
     assert "2 words in 100" in said and "120 of them in one place" in said and "uv run kit use read-transcript" in said, said
 
 
 def test_the_church_says_what_much_is(sermon, capsys):
     sermon.write("config/transcribe.toml", "much = 25\n")
-    assert "again" not in again(sermon, instead(200, 5), capsys)[1]["flow"]["steps"]["read"]
+    assert "again" not in steps(again(sermon, instead(200, 5), capsys)[1])["read"]
 
 
 def test_one_a_person_corrected_is_not_made_again(sermon, capsys):
     path = sermon.home / "data" / "transcripts" / f"{sermon.id}.json"
     path.write_text(path.read_text().replace("w7 ", "seven "))
     said, record = again(sermon, instead(200, 5), capsys)
-    assert "seven" in path.read_text() and "again" not in record["flow"]["steps"]["read"] and not record.get("history"), said
+    assert "seven" in path.read_text() and "again" not in steps(record)["read"] and not [x for x in record["history"] if x["what"] == "repaired"], said
     code, said = sermon.kit("transcripts", "--again", sermon.id, capsys=capsys)
     assert "1 not transcribed again" in said and "--again --replace" in said, said
 
@@ -140,4 +142,5 @@ def test_a_sermon_named_is_transcribed_again_whatever_is_known_of_it(sermon, cap
     assert "No transcript is missing words" in sermon.kit("transcripts", "--fix", sermon.id, capsys=capsys)[1]
     code, said = sermon.kit("transcripts", "--again", sermon.id, capsys=capsys)
     assert code == 0 and "transcribed 1 again" in said and "20 words in 100 differ" in said, said
-    assert "again" in sermon.records.read(sermon.id)["flow"]["steps"]["read"]
+    assert sermon.records.read(sermon.id)["history"][-1]["note"].startswith("Transcribed again. 20 words")
+    assert "again" in steps(sermon.records.read(sermon.id))["read"]

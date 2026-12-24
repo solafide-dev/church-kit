@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from conftest import needs_ffmpeg, tool
+from conftest import gave, needs_ffmpeg, places, tool
 from tests.test_tools import ffmpeg
 
 TZ = "America/Chicago"
@@ -45,12 +45,11 @@ def test_a_podcast_episode_becomes_pieces():
     assert pieces["title"] == "The Good Shepherd"
     assert pieces["date"] == "2026-11-15"  # the church's day, not the UTC one
     assert (pieces["speaker"], pieces["passage"], pieces["description"]) == ("John Smith", "John 10:1-18", "In this sermon on John 10, we see that Jesus knows his sheep and that his sheep know his voice.")
-    assert pieces["duration"] == 28 * 60 + 29
     assert pieces["picture"] == {"url": "https://example.org/art.jpg"}
-    assert pieces["places"] == {"podcast": {
-        "id": "abc-123", "audio": "https://example.org/a.mp3", "at": "2026-11-16T03:00:00+00:00",
-        "url": "https://example.org/episodes/1", "bytes": 12345,
-    }}  # http addresses are made https: an https page cannot play plain http
+    assert pieces["media"] == [{"id": "podcast", "at": "podcast", "kind": "audio", "id_there": "abc-123", "file_url": "https://example.org/a.mp3",
+                                "url": "https://example.org/episodes/1", "bytes": 12345, "duration": 28 * 60 + 29}]
+    assert pieces["posts"] == [{"at": "podcast", "when": "2026-11-16T03:00:00+00:00", "media": "podcast"}]
+    # http addresses are made https: an https page cannot play plain http
 
 
 def test_a_podcast_import_begins_records_and_a_second_run_changes_nothing(church, capsys, monkeypatch):
@@ -61,7 +60,7 @@ def test_a_podcast_import_begins_records_and_a_second_run_changes_nothing(church
     assert code == 0 and "1 new, 0 updated" in said
     (record,) = church.records.every()
     assert record["id"] == "2026-11-15-the-good-shepherd"
-    assert record["filled"]["title"] == {"by": "tool", "tool": "import-podcast", "at": record["filled"]["title"]["at"]}
+    assert gave(record, "title") == {"by": "tool", "tool": "import-podcast", "at": gave(record, "title")["at"], "kit": church.history.kit()}
     assert church.records.is_public(record)  # a title, a date and somewhere to play
     before = church.records.path_for(record["id"]).read_text(encoding="utf-8")
     code, said = church.kit("go", "--flow", "website", "--start", capsys=capsys)
@@ -81,7 +80,7 @@ def test_an_import_refreshes_its_own_pieces_and_leaves_a_persons(church, capsys,
     assert "0 new, 1 updated" in said
     (record,) = church.records.every()
     assert record["id"] == "2026-11-15-the-good-shepherd"  # its address on the website does not move
-    assert record["title"] == "The Good Shepherd, Part 1" and record["duration"] == 1800
+    assert record["title"] == "The Good Shepherd, Part 1" and church.copies.length(record) == 1800
     assert record["speaker"] == "Jonathan Smith"  # a person's word stands
 
 
@@ -139,12 +138,12 @@ def test_a_video_becomes_pieces():
     pieces = found["pieces"]
     assert found["match"] == {"place": "youtube", "id": "PyBpWQ2Qz8I"}
     assert pieces["title"] == "How to Defend Yourself Against Spiritual Attacks (Ephesians 6)"
-    assert pieces["date"] == "2026-11-15" and pieces["published"] == "2026-11-16T03:00:00+00:00"
-    assert pieces["passage"] == "Ephesians 6" and pieces["speaker"] == "" and pieces["duration"] == 1709
+    assert pieces["date"] == "2026-11-15" and pieces["posts"][0]["when"] == "2026-11-16T03:00:00+00:00"
+    assert pieces["passage"] == "Ephesians 6" and pieces["speaker"] == "" and pieces["media"][0]["duration"] == 1709
     assert "description" not in pieces  # a video's description is not the church's words about the sermon
     assert pieces["picture"] == {"url": "https://i.ytimg.com/vi/PyBpWQ2Qz8I/hqdefault.jpg"}
-    assert pieces["places"] == {"youtube": {"id": "PyBpWQ2Qz8I", "url": "https://www.youtube.com/watch?v=PyBpWQ2Qz8I",
-                                            "at": "2026-11-16T03:00:00+00:00"}}
+    assert pieces["media"] == [{"id": "youtube", "at": "youtube", "kind": "video", "url": "https://www.youtube.com/watch?v=PyBpWQ2Qz8I",
+                                "id_there": "PyBpWQ2Qz8I", "duration": 1709}]
 
 
 def test_a_videos_date_and_details():
@@ -152,13 +151,13 @@ def test_a_videos_date_and_details():
     later = LATE_SUNDAY + 2 * 86400
     assert found(video(info(release_timestamp=later)), TZ)["pieces"]["date"] == "2026-11-17"  # a stream's start time wins
     only_a_day = found(video(info(timestamp=None)), TZ)["pieces"]
-    assert (only_a_day["date"], only_a_day["published"]) == ("2026-11-16", "2026-11-16T06:00:00+00:00")
+    assert (only_a_day["date"], only_a_day["posts"][0]["when"]) == ("2026-11-16", "2026-11-16T06:00:00+00:00")
     assert found(video(info()), TZ, speaker="Sam Lee")["pieces"]["speaker"] == "Sam Lee"
     described = found(video(info(title="Free Indeed", description="John Smith - John 8:31-36\nA sermon on freedom.")), TZ, speaker="Sam Lee")
     assert (described["pieces"]["speaker"], described["pieces"]["passage"]) == ("John Smith", "John 8:31-36")
     # A passage in the title wins over one in the description.
     assert found(video(info(description="John Smith - John 8:31-36")), TZ)["pieces"]["passage"] == "Ephesians 6"
-    assert found(video(info()), TZ, place="stream")["pieces"]["places"].keys() == {"stream"}
+    assert found(video(info()), TZ, place="stream")["pieces"]["media"][0]["id"] == "stream"
 
 
 @pytest.mark.parametrize(
@@ -423,7 +422,7 @@ def test_a_sermon_on_spotify_before_the_feed_was_read_gets_its_feed_entry_on_the
     assert "not yet found in the show's feed" in said, said
     code, said = church.kit("go", capsys=capsys)
     assert "its entry in the show's feed was added" in said, said
-    entry = church.records.read(record["id"])["places"]["podcast"]
+    entry = places(church.records.read(record["id"]))["podcast"]
     assert entry["id"] == "abc-123" and entry["audio"] == "https://example.org/a.mp3"
     code, said = church.kit("next", capsys=capsys)
     assert "not yet found in the show's feed" not in said

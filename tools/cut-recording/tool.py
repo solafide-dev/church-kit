@@ -26,10 +26,9 @@ def shifted(transcript: dict, start: float, end: float, words: list | None = Non
     return out
 
 
-def from_the_whole(job, held: dict) -> tuple[dict | None, list, dict]:
-    """The longer recording's transcript, its sections, and how far into it each place's
-    times were counted, put together again from the sermon as it is now and what the last
-    cut left out."""
+def from_the_whole(job, held: dict) -> tuple[dict | None, list]:
+    """The longer recording's transcript and its sections, put together again from the
+    sermon as it is now and what the last cut left out."""
     by = held["start"]
     transcript = job.needs.get("transcript")
     if transcript:
@@ -44,8 +43,7 @@ def from_the_whole(job, held: dict) -> tuple[dict | None, list, dict]:
             same.update(start=min(same["start"], old["start"]), end=max(same["end"], old["end"]))
         else:
             sections.append(old)
-    places = {name: {**entry, "offset": entry.get("offset", 0) - by} for name, entry in (job.needs.get("places") or {}).items()}
-    return transcript, sorted(sections, key=lambda s: s["start"]), places
+    return transcript, sorted(sections, key=lambda s: s["start"])
 
 
 def minutes_for_an_hour(job) -> tuple | None:
@@ -53,15 +51,16 @@ def minutes_for_an_hour(job) -> tuple | None:
 
 
 def run(job) -> dict:
-    recording, bounds = job.needs["recording"], job.needs["bounds"]
-    transcript, sections, places = job.needs.get("transcript"), job.needs.get("sections") or [], job.needs.get("places") or {}
+    recording, bounds = job.needs["recording"], job.needs["sermon_bounds"]
+    transcript, sections, before_it = job.needs.get("transcript"), job.needs.get("sections") or [], 0
     words = edges.words_in(job.work)
     if bounds.get("of") == "whole":  # cut again, from what the last cut was made from
         held, why = edges.whole(job.record)
         if held is None:
-            raise SystemExit(f"Nothing was cut. {why} To leave the sermon as it is cut now: uv run kit unset {job.record['id']} bounds")
+            raise SystemExit(f"Nothing was cut. {why} To leave the sermon as it is cut now: uv run kit unset {job.record['id']} sermon_bounds")
         recording, words = {**held["recording"], "file": held["path"]}, held["words"]
-        transcript, sections, places = from_the_whole(job, held)
+        transcript, sections = from_the_whole(job, held)
+        before_it = held["start"]  # where the recording as it is now begins in the longer one
     source = Path(recording["file"])
     length = recording.get("duration") or media.probe(source)["duration"]
     start = max(bounds["start"] - float(job.settings["lead_in"]), 0)
@@ -93,8 +92,9 @@ def run(job) -> dict:
     early = max(info["duration"] - (end - start), 0) if job.settings["copy"] and recording["kind"] == "video" else 0
     start -= early
     out: dict = {
-        "recording": {"file": str(target), "original": recording.get("original") or source.name, "kind": info["kind"], "duration": info["duration"]},
-        "bounds": None,  # the recording is the sermon now
+        "recording": {"file": str(target), "original": recording.get("original") or source.name, "kind": info["kind"], "duration": info["duration"],
+                      "cut": {"start": round(start - before_it, 2), "end": round(end - before_it, 2)}, "copy_of": ""},
+        "sermon_bounds": None,  # the recording is the sermon now
     }
     if transcript:
         out["transcript"] = shifted(transcript, start, end, words)
@@ -104,14 +104,11 @@ def run(job) -> dict:
         # One that began before the sermon does is kept when most of it is in the sermon.
         kept = [s for s in sections if start <= s["start"] < end or s["start"] < start < (s["start"] + s["end"]) / 2]
         out["sections"] = [{**s, "start": round(max(s["start"] - start, 0), 2), "end": round(min(s["end"], end) - start, 2)} for s in kept]
-    if places:
-        # Those places still hold the longer recording: a time in the sermon is that much later there.
-        out["places"] = {name: {"offset": round(entry.get("offset", 0) + start, 2)} for name, entry in places.items()}
     said = transcript["segments"] if transcript else []
     before, _, after = edges.divided(said, start, end, words)
     edges.set_aside(job.work, {
         "at": job.at,
-        "of": (job.record.get("recording") or {}).get("fingerprint"),
+        "of": next(iter(records.recordings(job.record)), {}).get("fingerprint"),
         "made": records.words_fingerprint(out["transcript"]) if transcript else None,
         "start": round(start, 2), "end": round(end, 2), "length": length or end, "size": source.stat().st_size,
         "recording": {"file": str(source.relative_to(job.work)) if source.is_relative_to(job.work) else str(source),

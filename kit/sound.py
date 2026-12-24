@@ -10,7 +10,7 @@ import json
 import math
 from pathlib import Path
 
-from . import flows, media, records, unheard
+from . import contracts, flows, media, records, unheard
 from .text import clock, lasting
 
 # The loud parts of a recording are at the 95th percentile of its loudness, a tenth of a second at
@@ -158,24 +158,23 @@ def cautions(found: dict, bounds: dict | None = None) -> list[str]:
 
 
 def _told(flow: flows.Flow, record: dict) -> list[str]:
-    found = None if record.get("type") or not records.has(record, "recording") else of(record)
-    out = cautions(found, record.get("bounds")) if found else []
-    if any("loudness" in flows.gives(s) and "at" not in (flows.ledger(record).get(s.id) or {}) for s in flow.steps.values()):
+    on_sermon = (record.get("type") or contracts.SERMON) == contracts.SERMON
+    found = of(record) if on_sermon else None
+    bounds = records.get(record, "sermon_bounds") if found else None
+    # Bounds of the whole are for cutting again, counted in the longer recording and not in this one.
+    out = cautions(found, bounds if bounds and bounds.get("of") != "whole" else None) if found else []
+    if any("loudness" in flows.gives(s) and "done" not in (flows.ledger(flow, record).get(s.id) or {}) for s in flow.steps.values()):
         out = [line.replace(HARDLY_HEARD, "the flow makes it louder before it is posted, and its noise with it") for line in out]
     return out
 
 
-def _posts(step: flows.Step) -> bool:
-    return "places" in flows.gives(step)
-
-
 def to_tell(flow: flows.Flow, step: flows.Step, record: dict) -> list[str]:
     """What a person is told of the recording at a pause that comes before it is posted."""
-    to_come = any(_posts(s) and step.id in flows.ancestors(flow, s.id) for s in flow.steps.values())
+    to_come = any(flows._posts(s) and step.id in flows.ancestors(flow, s.id) for s in flow.steps.values())
     return _told(flow, record) if to_come else []
 
 
 def unasked(flow: flows.Flow, step: flows.Step, record: dict) -> list[str]:
     """The same, as a step is about to post it, in a flow that asks nobody first."""
     asked = any(flow.steps[a].is_pause for a in flows.ancestors(flow, step.id))
-    return _told(flow, record) if _posts(step) and not asked else []
+    return _told(flow, record) if flows._posts(step) and not asked else []

@@ -3,7 +3,7 @@
   "title": "Bulletin",
   "about": "The printed order of service, as a PDF ready to print.",
   "kept": "work",
-  "on_record": "`bulletin` holds `file`, its name in the service's working folder. The file is never put in the repository.",
+  "on_record": "In the work's file, under `files`: its name in the working folder. The file is never put in the repository.",
   "schema": {
     "type": "object",
     "required": [

@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 import conftest
-from conftest import begin, git, needs_git
+from conftest import begin, git, needs_git, put_file
 
 pytestmark = needs_git
 
@@ -285,7 +285,7 @@ def test_a_file_is_copied_to_a_folder_and_nobody_elses_is_touched(church, capsys
     work = church.records.work_folder(record)
     work.mkdir(parents=True)
     (work / "video.mp4").write_bytes(b"one")
-    record["video"] = {"file": "video.mp4"}
+    put_file(record, "video", {"file": "video.mp4"})
     church.records.save(record)
     send = ("send", "video", record["id"], "--to", "folder")
     code, said = church.kit(*send, capsys=capsys)
@@ -305,15 +305,16 @@ def test_a_file_is_copied_to_a_folder_and_nobody_elses_is_touched(church, capsys
 
 
 def test_the_old_names_go_on_until_the_data_is_moved_and_are_then_changed(church, capsys):
+    church.write("data/kit.json", '{"format": 2}')
     church.write("config/sermon-index.toml", SITE)
     church.write("config/send.toml", 'message = "Saved: {title}"\n')
     church.write("church.toml", church.read("church.toml") + '\n[branding]\ntemplates = "products/sermon-index/templates"\n')
     flow = church.flow("weekly", 'title = "W"\nexpects = ["title"]\n[steps.publish]\ntool = "send"\nnote = "Ours."\n')
-    church.sermon(places=PLACES)
+    church.write("data/sermons/2026-03-08-x.json", json.dumps({"id": "2026-03-08-x", "title": "X", "date": "2026-03-08", "places": PLACES}))
     assert flow.steps["publish"].tool == "save" and church.flows.problems(flow) == []
     assert church.tools.settings_for(church.tools.get("save"))["message"] == "Saved: {title}"
     assert church.tools.settings_for(church.tools.get("make-website"))["title"] == "Grace Chapel Sermons"
-    assert [e for e in church.check.check().errors if "branding" not in e] == []
+    assert [e for e in church.check.check().errors if "branding" not in e and "says format 2" not in e] == []
     code, said = church.kit("migrate", "--dry-run", capsys=capsys)
     assert "would: rename config/send.toml to config/save.toml" in said and (church.home / "config/send.toml").exists()
     assert church.kit("migrate", capsys=capsys)[0] == 0

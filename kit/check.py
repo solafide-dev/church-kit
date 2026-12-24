@@ -23,12 +23,12 @@ import subprocess
 from pathlib import Path
 
 from . import CONFIG, CUSTOM, CUSTOM_PREFIX, DATA, FLOWS, FORMAT, KIT, PICTURE_DIR, RESOURCES, ROOT, SERMON_DIR, TRANSCRIPT_DIR
-from . import bulletins, contracts, flows, notify, private, providers, records, rules, services, tools, unheard, version
+from . import bulletins, contracts, copies, flows, history, notify, private, progress, providers, records, rules, services, tools, unheard, version
 from .settings import CHURCH_TOML, settings
+from .text import clock
 
-# Pieces that sit on the record under their own name, in the shape the contract gives.
-ON_RECORD = ("title", "date", "speaker", "passage", "topical", "description", "summary", "topics",
-             "sections", "duration", "published", "bounds", "loudness", "places", "altered")
+# What was on a sermon's record in data format 2 and is not on it now.
+WAS_ON_RECORD = (*contracts.WAS_CALLED, "flow", "filled", "source", "hidden", "filed")
 # Keys from the earlier data format. A record that still has one has not been migrated.
 OLD_KEYS = ("guid", "audio_url", "audio_bytes", "link", "image", "youtube_id", "published_to", "source_file", "sermon")
 
@@ -119,16 +119,10 @@ def check_record(path: Path, known_topics: set[str], known_flows: dict, report: 
         return None
     if not records.ID.fullmatch(record["id"]):
         report.error(path, "'id' should look like 2026-03-08-the-good-shepherd.")
-    custom = [key for key in record if key.startswith(CUSTOM_PREFIX)]
-    for piece in (*ON_RECORD, *custom):
-        if piece not in record:
-            continue
-        if piece not in contracts.pieces():
-            report.warn(path, f"has '{piece}', but {contracts.where(piece, 'pieces')} is not there to say what it is.")
-            continue
-        for problem in contracts.validate(piece, record[piece]):
-            # A passage the kit cannot read still shows on the page; it just is not linked.
-            (report.warn if "Scripture reference" in problem else report.error)(path, problem)
+    if record.get("type") != contracts.SERMON:
+        report.error(path, f"'type' is {record.get('type')!r}, and what is in data/sermons/ is a \"{contracts.SERMON}\".")
+        return None
+    whole = _check_pieces(path, record, contracts.types()[contracts.SERMON], report)
     if isinstance(record.get("date"), str) and not record["id"].startswith(record["date"]):
         report.warn(path, "'id' does not start with the sermon's date.")
     for topic in record.get("topics") or []:
@@ -142,6 +136,7 @@ def check_record(path: Path, known_topics: set[str], known_flows: dict, report: 
     if pointer is not None:
         if not isinstance(pointer, dict) or not isinstance(pointer.get("file"), str):
             report.error(path, "'transcript' should point to its file: {\"file\": \"transcripts/<id>.json\", ...}.")
+            whole = False
         elif not (DATA / pointer["file"]).exists():
             report.error(path, f"'transcript' points to {pointer['file']}, which is not in data/.")
     picture = record.get("picture")
@@ -150,38 +145,115 @@ def check_record(path: Path, known_topics: set[str], known_flows: dict, report: 
             report.error(path, "'picture' should hold either \"file\" (in data/pictures/) or \"url\" (an https address).")
         elif picture.get("file") and not (DATA / picture["file"]).exists():
             report.error(path, f"'picture' points to {picture['file']}, which is not in data/.")
-    held = record.get("recording")
-    if held is not None:
-        if not isinstance(held, dict) or not held.get("file") or held.get("kind") not in ("audio", "video"):
-            report.error(path, "'recording' should hold the file's name and whether it is \"audio\" or \"video\".")
-    if "hidden" in record and not isinstance(record["hidden"], bool):
-        report.error(path, "'hidden' should be true or false.")
-
-    flow = record.get("flow")
-    if flow is not None:
-        if not isinstance(flow, dict) or not isinstance(flow.get("name"), str) or not isinstance(flow.get("steps", {}), dict):
-            report.error(path, "'flow' should hold the flow's name and the steps done.")
-        elif flow["name"] not in known_flows:
-            if not flow.get("finished"):  # a sermon that finished a flow since removed has nothing left to do
-                report.warn(path, f"is on the flow {flow['name']!r}, which is not in flows/.")
-        else:
-            for step in flow.get("steps", {}):
-                if step not in known_flows[flow["name"]].steps:
-                    report.warn(path, f"notes a step '{step}' that the flow {flow['name']!r} no longer has.")
-    filled = record.get("filled", {})
-    if not isinstance(filled, dict):
-        report.error(path, "'filled' should map each piece to what filled it.")
-    else:
-        for key, entry in filled.items():
-            base = key.partition(".")[0]
-            if base not in contracts.pieces():
-                report.warn(path, f"'filled' names {key!r}, which is not a piece of sermon data.")
-            if not isinstance(entry, dict) or entry.get("by") not in ("person", "tool", "agent"):
-                report.error(path, f"'filled' entry {key!r} should say who filled it: \"person\", \"tool\" or \"agent\".")
-    for key in record:
-        if key not in records.KEYS and not key.startswith(CUSTOM_PREFIX):
-            report.warn(path, f"has a key '{key}' that the kit does not know.")
+    if "public" in record and not isinstance(record["public"], bool):
+        report.error(path, "'public' should be true or false: whether the website may show it.")
+    if not whole:
+        return None
+    record = records.Record(record, _work_of(path, record, known_flows, report))
+    if apart := copies.lengths_differ(record):
+        report.warn(path, "is not as long in each copy: " + ", ".join(f"{name} {clock(seconds)}" for name, seconds in apart)
+                    + ". It is one sermon, so where it starts or ends is wrong in one of them, or a copy was edited. "
+                    f"`uv run kit show {record['id']}` has where it is in each.")
     return record
+
+
+def _check_pieces(path: Path, record: dict, kind: contracts.Type, report: Report) -> bool:
+    """What every type's record is held to: its pieces, what is between them, who gave each and
+    what has happened to it. Returns whether it is whole enough to be worked with."""
+    whole = True
+    for piece in record:
+        if piece in records.BESIDE:
+            continue
+        if piece not in contracts.pieces():
+            if piece.startswith(CUSTOM_PREFIX):
+                report.warn(path, f"has '{piece}', but {contracts.where(piece, 'pieces')} is not there to say what it is.")
+            elif piece in WAS_ON_RECORD:
+                report.error(path, f"has '{piece}', which was in data format 2. Take in what `uv run kit version` says of 0.8, and run `uv run kit migrate`.")
+            else:
+                report.warn(path, f"has a key '{piece}' that the kit does not know.")
+        elif piece not in kind.pieces:
+            report.warn(path, f"has '{piece}', which {contracts.one(kind.name)} does not have.")
+        elif contracts.pieces()[piece].kept in ("work", "progress"):
+            report.error(path, f"has '{piece}', which is part of the work on it and not of what it is. It is kept in data/progress/.")
+        elif contracts.pieces()[piece].kept == "record":
+            for problem in contracts.validate(piece, record[piece]):
+                # A passage the kit cannot read still shows on the page; it just is not linked.
+                if "Scripture reference" in problem and kind.name == contracts.SERMON:
+                    report.warn(path, problem)
+                else:
+                    report.error(path, problem)
+                    whole = whole and piece not in ("media", "posts")
+    if whole:
+        for problem in contracts.together(record):
+            report.error(path, problem)
+    gave = record.get("sources", {})
+    if not isinstance(gave, dict):
+        report.error(path, "'sources' should map each part to what gave it.")
+        whole = False
+    else:
+        for part, entry in gave.items():
+            if part.partition(".")[0] not in (*contracts.pieces(), "public"):
+                report.warn(path, f"'sources' names {part!r}, which is not a piece of data.")
+            if not isinstance(entry, dict) or entry.get("by") not in history.BY:
+                report.error(path, f"'sources' should say who gave {part!r}: \"person\", \"tool\" or \"agent\".")
+                whole = False
+    lines = record.get("history", [])
+    if not isinstance(lines, list) or not all(isinstance(line, dict) for line in lines):
+        report.error(path, "'history' should be a list of what has happened to it, oldest first.")
+        return False
+    for n, line in enumerate(lines, 1):
+        if line.get("what") not in history.WHAT or not line.get("at"):
+            report.error(path, f"line {n} of 'history' should say what happened ({', '.join(history.WHAT)}) and when (`at`).")
+            whole = False
+        elif line["what"] == "repaired" and not line.get("note"):
+            report.error(path, f"line {n} of 'history' is a repair, and does not say why (`note`).")
+    return whole
+
+
+def _work_of(path: Path, record: dict, known_flows: dict, report: Report) -> dict:
+    """The work on a record, after checking it."""
+    where = progress.path_for(records.ref(record))
+    if not where.exists():
+        return {}
+    work = _read(where, report)
+    if work is None:
+        return {}
+    if work.get("for") != f"{records.kind_of(record)}/{record['id']}":
+        report.error(where, f"is the work on {work.get('for')!r}, by what it says, and is kept as the work on {records.ref(record)}.")
+    for key, shape in (("flows", dict), ("files", dict), ("words", dict), ("sources", dict), ("finished", dict)):
+        if not isinstance(work.get(key, shape()), shape):
+            report.error(where, f"'{key}' should be a group of named values.")
+            return {}
+    for name, steps in (work.get("flows") or {}).items():
+        if not isinstance(steps, dict) or not all(isinstance(entry, dict) for entry in steps.values()):
+            report.error(where, f"the flow {name!r} should hold what is noted of each step.")
+            return {}
+        if name not in known_flows:
+            report.warn(where, f"is on the flow {name!r}, which is not in flows/. To take it off: uv run kit leave {name} {records.ref(record)}")
+            continue
+        for step in steps:
+            if step not in known_flows[name].steps:
+                report.warn(where, f"notes a step '{step}' that the flow {name!r} no longer has.")
+    for place in work.get("words") or {}:
+        if copies.posted(record, place):
+            report.warn(where, f"has words waiting for {place}, and the sermon is posted there. To take them off: "
+                        f"uv run kit unset {records.ref(record)} wording.{place}")
+    return work
+
+
+def _check_strays(report: Report) -> None:
+    """Work on something that is not there, and records that are where their type is not kept."""
+    for kind in contracts.types():
+        held = {p.stem if p.name != "record.json" else p.parent.name for p in records.files(kind)}
+        folder = progress.FOLDER / kind
+        for path in sorted(folder.glob("*.json")) if folder.is_dir() else ():
+            if path.stem not in held:
+                report.warn(path, f"is the work on {contracts.one(kind)} that is not there.")
+        if kind != contracts.SERMON and (wrong := records.misplaced(kind)):
+            many = f"{len(wrong)} records of the type {kind!r}" if len(wrong) > 1 else f"a record of the type {kind!r}"
+            report.error(wrong[0].parent if contracts.kept(kind) == "machine" else wrong[0].parent.parent,
+                         f"holds {many}, and the church has them kept {'on this machine' if contracts.kept(kind) == 'machine' else 'in the repository'} "
+                         "(config/data.toml), so they are not seen. `uv run kit migrate` moves them.")
 
 
 def check_things(known_flows: dict, report: Report) -> None:
@@ -201,17 +273,8 @@ def check_things(known_flows: dict, report: Report) -> None:
             for piece in kind.told_by:
                 if not record.get(piece):
                     report.error(path, f"has no {piece}, which {contracts.one(kind.name)} is told by.")
-            for piece in record:
-                if piece in kind.pieces and contracts.pieces()[piece].kept == "record":
-                    for problem in contracts.validate(piece, record[piece]):
-                        report.error(path, problem)
-                elif piece not in kind.pieces and piece not in ("id", "type", "source", "from", "flow", "filled", "sources", "history"):
-                    report.warn(path, f"has '{piece}', which {contracts.one(kind.name)} does not have.")
-            name = (record.get("flow") or {}).get("name")
-            if name and name not in known_flows and not record["flow"].get("finished"):
-                report.warn(path, f"is on the flow {name!r}, which is not in flows/.")
-            for problem in contracts.together(record):
-                report.error(path, problem)
+            if _check_pieces(path, record, kind, report):
+                _work_of(path, record, known_flows, report)
             if kind.told_apart == "source":  # two songs may share a title, and none the place they were read from
                 for copy in record.get("copies") or []:
                     if (held := (copy.get("at"), copy.get("id"))) in seen:
@@ -467,7 +530,8 @@ def check(report: Report | None = None) -> Report:
         report.error(DATA, "is in the earlier data format. Run `uv run kit migrate`.")
         return report
     if marker is not None and marker != FORMAT:
-        report.error(records.MARKER, f"says format {marker}; this version of the kit reads format {FORMAT}.")
+        report.error(records.MARKER, f"says format {marker}; this version of the kit reads format {FORMAT}."
+                     + (" Run `uv run kit migrate`: it moves the data, and says what it did." if marker < FORMAT else " Take in the newest version of the kit: uv run kit update."))
         return report
 
     known_topics = check_topics(DATA / "topics.json", report)
@@ -481,11 +545,9 @@ def check(report: Report | None = None) -> Report:
             found[path.stem] = record
     seen: dict[tuple, str] = {}
     for sermon_id, record in found.items():
-        recording = record.get("recording") or {}
         # Two sermons may arrive as files of the same name; only the same bytes are the same recording.
-        keys = [("recording", recording.get("fingerprint") or recording.get("original"))]
-        keys += [(f"place {place}", entry.get("id")) for place, entry in (record.get("places") or {}).items()
-                 if isinstance(entry, dict)]
+        keys = [("recording", held.get("fingerprint") or held.get("original")) for held in records.recordings(record)[:1]]
+        keys += [(f"place {m['at']}", m.get("id_there")) for m in copies.media(record)]
         for key in keys:
             if not key[1]:
                 continue
@@ -497,6 +559,7 @@ def check(report: Report | None = None) -> Report:
 
     check_rules(found, report)
     check_things(known_flows, report)
+    _check_strays(report)
 
     pointed = {(r.get("transcript") or {}).get("file") for r in found.values() if isinstance(r.get("transcript"), dict)}
     for path in sorted(TRANSCRIPT_DIR.glob("*.json")):
@@ -517,7 +580,7 @@ def check(report: Report | None = None) -> Report:
 
     unmeasured, older, unpunctuated, made_up = unsure()
     try:
-        none_ready = not any(records.is_public(r) for r in records.every(include_hidden=False))
+        none_ready = not any(records.is_public(r) for r in found.values())
     except (OSError, ValueError):
         none_ready = False  # a record that cannot be read is reported above
     if none_ready:
@@ -561,7 +624,7 @@ def main() -> int:
         print(f"warning: {line}")
     for line in report.errors:
         print(f"error: {line}")
-    sermons = [json.loads(p.read_text(encoding="utf-8")) for p in SERMON_DIR.glob("*.json")] if not report.errors else []
+    sermons = records.every() if not report.errors else []
     counted = len(list(SERMON_DIR.glob("*.json")))
     public = sum(records.is_public(s) for s in sermons) if sermons else None
     shown = f" ({public} on the website)" if public is not None else ""

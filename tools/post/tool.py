@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from kit import copies
+
 
 def picture_for(job) -> str:
     """The sermon's picture as the place wants it. A place whose posting action says
@@ -40,11 +42,15 @@ def prepare(job) -> dict:
     return {"instructions": runner._instructions(job), "material": material}
 
 
+def handed_back(place: str, there: dict) -> dict:
+    """What a provider says of a post, as the record keeps it."""
+    return {"at": place, **{k: there[old] for k, old in (("when", "at"), ("url", "url"), ("id_there", "id")) if there.get(old)}}
+
+
 def run(job) -> dict:
     place = job.settings["place"]
-    there = ((job.record.get("places") or {}).get(place) or {}).get("url")
-    if there:
-        raise SystemExit(f"This sermon is already posted to {place}: {there}. Nothing was posted.")
+    if there := copies.posted(job.record, place):
+        raise SystemExit(f"This sermon is already posted to {place}: {copies.link(job.record, there) or 'its record says so'}. Nothing was posted.")
     wording = (job.needs.get("wording") or {}).get(place) or {}
     if not wording.get("words"):
         raise SystemExit(f"There is no wording for the place '{place}'. A step that writes the posts has to come first, with '{place}' among its places.")
@@ -53,7 +59,7 @@ def run(job) -> dict:
     there = job.also("find", place=place, title=title, words=wording["words"], date=str(job.needs.get("date") or ""))
     if there:
         job.log(f"already in {place}, so it was not posted again: {there.get('url')}")
-        return {"places": {place: there}}
+        return {"posts": [handed_back(place, there)]}
     file = (job.needs.get("video") or job.needs.get("recording") or {}).get("file") or ""
     handed = job.through(
         place=place,
@@ -64,4 +70,4 @@ def run(job) -> dict:
         subtitles=(job.needs.get("subtitles") or {}).get("file") or "",
         date=str(job.needs.get("date") or ""),
     )
-    return {"places": {place: handed}}
+    return {"posts": [handed_back(place, handed)]}

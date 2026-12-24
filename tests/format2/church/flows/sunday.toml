@@ -1,0 +1,26 @@
+title = "Sunday"
+ask = ["title", "recording"]
+[steps.slide]
+tool = "custom-slide"
+[steps.words]
+tool = "custom-words"
+[steps.approve]
+pause = "The pastor looks."
+after = ["slide", "words"]
+[steps.level]
+tool = "custom-level"
+after = ["approve"]
+[steps.video]
+tool = "custom-video"
+after = ["level"]
+[steps.youtube]
+tool = "custom-post"
+with = { place = "youtube" }
+after = ["approve", "video"]
+[steps.facebook]
+tool = "custom-post"
+with = { place = "facebook" }
+after = ["youtube"]
+[steps.last]
+pause = "The office files the paper."
+after = ["facebook"]

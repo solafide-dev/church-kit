@@ -23,7 +23,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import DATA, FLOWS, ROOT
-from . import contracts, records, tools
+from . import contracts, copies, history, progress, records, tools
 from .settings import ConfigError
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -67,7 +67,7 @@ def load(path: Path) -> Flow:
     except (OSError, tomllib.TOMLDecodeError) as err:
         return Flow(name, path, name, problems=[f"cannot be read as TOML ({err})."])
     flow = Flow(name, path, raw.get("title") or name, raw.get("about", ""), raw.get("starts", ""),
-                tuple(raw.get("expects", [])), ask=tuple(raw.get("ask", [])), on=str(raw.get("on", "sermon")))
+                _called_now(raw.get("expects", [])), ask=_called_now(raw.get("ask", [])), on=str(raw.get("on", "sermon")))
     if flow.on != "church" and flow.on not in contracts.types():
         flow.problems.append(f"'on' is {flow.on!r}. It is a type of thing that goes through the flow ({', '.join(contracts.types())}; "
                              "a sermon when left out) or \"church\" (the flow runs for the church as a whole, on no data).")
@@ -92,11 +92,17 @@ def load(path: Path) -> Flow:
         flow.steps[step_id] = Step(
             id=step_id, tool=tools.now_called(body.get("tool", ""), {**asked, **dict(body.get("with", {}))}), pause=body.get("pause", ""),
             after=tuple([after] if isinstance(after, str) else after),
-            gives=tuple(body["gives"]) if "gives" in body else None,
-            settings={**asked, **dict(body.get("with", {}))}, note=body.get("note", ""), needs=tuple(body.get("needs", [])),
+            gives=_called_now(body["gives"], given=True) if "gives" in body else None,
+            settings={**asked, **dict(body.get("with", {}))}, note=body.get("note", ""), needs=_called_now(body.get("needs", [])),
         )
     _work_out_after(flow)
     return flow
+
+
+def _called_now(names, given: bool = False) -> tuple[str, ...]:
+    """The pieces a flow names, by the names they have now: a flow written before 0.8 may
+    say `places`, or `bounds`."""
+    return tuple(dict.fromkeys(contracts.called_now(n, given) if isinstance(n, str) else n for n in names))
 
 
 def _work_out_after(flow: Flow) -> None:
@@ -117,13 +123,12 @@ def _work_out_after(flow: Flow) -> None:
         if step.id in begins or step.is_pause:
             continue
         for piece in needs(step):
-            piece = "places" if piece == "plays_at" else piece
             before = ancestors(flow, step.id)
-            if any(piece in (*gives(flow.steps[a]), *changes(flow.steps[a])) for a in before):
+            if any(piece in leaves(flow.steps[a]) for a in before):
                 continue
             others = [s for s in flow.steps.values() if s.id != step.id and s.id not in before and step.id not in ancestors(flow, s.id)]
             always = [s.id for s in others if piece in sure(s)]
-            maybe = [s.id for s in others if piece in gives(s)]
+            maybe = [s.id for s in others if piece in gives(s) or piece in leaves(s) and piece not in changes(s)]
             first = [i for i in maybe if i in begins]
             add(step, always or ([] if piece in known else first or maybe))
         if not step.after and begins:
@@ -179,6 +184,13 @@ def sure(step: Step) -> tuple[str, ...]:
     return step.gives if step.gives is not None else tool.contract.gives
 
 
+def leaves(step: Step) -> tuple[str, ...]:
+    """Every piece there may be once a step is done: what it gives, what it changes, and what
+    the kit writes down itself then."""
+    tool = tool_of(step)
+    return (*gives(step), *changes(step), *(tool.contract.follows if tool and tool.contract else ()))
+
+
 def changes(step: Step) -> tuple[str, ...]:
     tool = tool_of(step)
     return tool.contract.changes if tool and tool.contract else ()
@@ -231,8 +243,8 @@ def at_approval(flow: Flow, step_id: str) -> list[str]:
 def told(flow: Flow, step_id: str, record: dict) -> list[str]:
     """What the steps before a pause said a person should know before they say yes: a song
     with no words, say. Each thing once."""
-    before, said = ancestors(flow, step_id), records.noted(record, "told")
-    return list(dict.fromkeys(line for s in order(flow) if s.id in before for line in said.get(s.id, ())))
+    before, held = ancestors(flow, step_id), ledger(flow, record)
+    return list(dict.fromkeys(line for s in order(flow) if s.id in before for line in (held.get(s.id) or {}).get("told", ())))
 
 
 def order(flow: Flow) -> list[Step]:
@@ -326,10 +338,7 @@ def problems(flow: Flow) -> list[str]:
         # when it is there: a step that needs it waits.
         have = {*flow.expects, *flow.ask, *(kind.told_by if kind and flow.on != contracts.SERMON else ())}
         for earlier in ancestors(flow, step.id):
-            have.update(gives(flow.steps[earlier]))
-            have.update(changes(flow.steps[earlier]))
-        if "places" in have:
-            have.add("plays_at")
+            have.update(leaves(flow.steps[earlier]))
         for piece in needs(step):
             if piece not in have and piece in known_pieces:
                 ways = ", ".join(sorted({t.name for task in contracts.givers(piece) for t in tools.for_task(task.name)})) or "nothing in the kit yet"
@@ -437,8 +446,37 @@ def unready(flow: Flow) -> list[str]:
 # Where a sermon is in its flow -------------------------------------------------------
 
 
-def ledger(record: dict) -> dict:
-    return (record.get("flow") or {}).get("steps", {})
+def ledger(flow: Flow | None, record: dict) -> dict:
+    """What is noted of each step of a flow, by the step's id: the work's own notes, which may
+    be written to. For a flow it has finished, the steps its history says were done."""
+    if flow is None:
+        return {}
+    if flow.name in progress.flows(record):
+        return progress.steps(record, flow.name)
+    return _from_history(history.finished(record, flow.name))
+
+
+def _from_history(line: dict | None) -> dict:
+    """The steps of a flow that has finished, as its line of history has them."""
+    if not line:
+        return {}
+    passed = {a["step"]: {"done": a.get("at") or line["at"], **{k: a[k] for k in ("by", "note") if a.get(k)}} for a in line.get("approved") or []}
+    return {step: passed.get(step) or {"done": line["at"]} for step in line.get("steps") or []}
+
+
+def names_on(record: dict) -> list[str]:
+    """The flows it is on: those under way, or, when there is none, the last it finished."""
+    under_way = progress.flows(record)
+    if under_way:
+        return under_way
+    last = history.finished(record)
+    return [last["flow"]] if last and last.get("flow") else []
+
+
+def under_way(record: dict) -> list[Flow]:
+    """The flows it is on and has not finished, of those that are in flows/."""
+    found = every()
+    return [found[n] for n in progress.flows(record) if n in found and not closed(found[n], record)]
 
 
 # What shows in what a step made. A step that is done keeps a short digest of each piece it
@@ -453,7 +491,7 @@ def ledger(record: dict) -> dict:
 # digests. When something changes that they may show, `old` beside them keeps the digest it
 # had, so that the kit can say so (`mark_old`, `still_old`). It never makes them again.
 
-_NOT_LOOKED_AT = ("places", "plays_at", "filed")  # where it was posted or moved to is not something to approve
+_NOT_LOOKED_AT = ("media", "posts", "filed")  # where it was posted or moved to is not something to approve
 
 
 def digest(record: dict, what: str, values: dict | None = None) -> str:
@@ -465,17 +503,20 @@ def digest(record: dict, what: str, values: dict | None = None) -> str:
         held = [sermon_details(line) for line in sermons(records.unsealed(what) or {})]
         return hashlib.sha256(json.dumps(held, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:10]
     piece, _, part = what.partition(".")
-    held = record.get(piece)
-    filled = (record.get("filled") or {}).get(piece) or {}
+    in_work = piece in records.work_files()
+    held = progress.file(record, piece) if in_work else record.get(piece)
+    noted = records.source_of(record, piece) if in_work else {}
     if part:
         held = held.get(part) if isinstance(held, dict) else None
     elif piece == "wording":
         only = (values or {}).get("place")
-        held = {p: [e.get("title"), e.get("words")] for p, e in (record.get("places") or {}).items() if e.get("words") and only in (None, "", p)}
-    elif piece in records.work_files() and held and filled.get("of"):
-        held = filled["of"]
+        held = {p: [w["title"], w["words"]] for p, w in sorted(records.written_words(record).items()) if only in (None, "", p)}
+    elif piece in ("sermon_bounds", "loudness", "filed"):
+        held = records.get(record, piece)
+    elif in_work and held and noted.get("of"):
+        held = noted["of"]
     elif piece == "recording" and held:
-        held = [held.get("file"), held.get("fingerprint"), held.get("duration"), record.get("loudness")]
+        held = [held.get("file"), held.get("fingerprint"), held.get("duration"), held.get("loudness")]
     elif piece in ("songs", "lines") and held:  # what is made from a service shows its songs' words
         from .library import marks
 
@@ -486,8 +527,8 @@ def digest(record: dict, what: str, values: dict | None = None) -> str:
     elif piece == "transcript" and held:
         words = records.read_transcript(record)
         held = records.words_fingerprint(words) if words else None
-    elif piece in records.work_files() and held:
-        held = [held.get("file"), filled.get("at")]
+    elif in_work and held:
+        held = [held.get("file"), noted.get("at")]
     if held in (None, "", [], {}):
         return ""
     return hashlib.sha256(json.dumps(held, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:10]
@@ -517,13 +558,13 @@ def _asked_later(flow: Flow, pause: Step) -> set[str]:
     certain: with no such pause before what is posted or published, or with a tool of the
     church's own let through, which may show anything."""
     after = [s for s in flow.steps.values() if pause.id in ancestors(flow, s.id)]
-    cuts = [s for s in flow.steps.values() if "bounds" in changes(s)]
+    cuts = [s for s in flow.steps.values() if "sermon_bounds" in changes(s)]
     others = [s.id for s in flow.steps.values() if s.is_pause and s.id != pause.id and not any(s.id in ancestors(flow, c.id) for c in cuts)]
     sends = publishers(flow)
     if not any(all(q in ancestors(flow, s.id) for s in sends) for q in others):
         return set()  # its yes also lets the sermon's page out
     through = [s for s in after if not s.is_pause and not set(others) & set(ancestors(flow, s.id))]
-    if not any("bounds" in changes(s) for s in through):
+    if not any("sermon_bounds" in changes(s) for s in through):
         return set()
     taken: set[str] = set()
     for step in through:
@@ -563,11 +604,11 @@ def changed(step: Step, record: dict, entry: dict) -> list[str]:
 def _stays(record: dict, different: list[str]) -> bool:
     """Whether a sermon keeps its details though the order of service they came from has
     changed: it is posted with them already."""
-    return all("/" in p for p in different) and any(e.get("id") or e.get("url") for e in (record.get("places") or {}).values())
+    return all("/" in p for p in different) and bool(copies.posts(record))
 
 
 def _posts(step: Step) -> bool:
-    return "places" in gives(step)
+    return "posts" in gives(step)
 
 
 def is_posting(step: Step) -> bool:
@@ -580,8 +621,8 @@ def _persons(step: Step, record: dict) -> bool:
     made = [p for p in gives(step) if records.has(record, p, settings(step))]
     if "wording" in made:
         made.remove("wording")
-        made += [f"wording.{p}" for p, e in (record.get("places") or {}).items() if e.get("words")]
-    return bool(made) and all(records.filled_by(record, p) == "person" for p in made)
+        made += [f"wording.{p}" for p in records.written_words(record)]
+    return bool(made) and all(records.who_gave(record, p) == "person" for p in made)
 
 
 def _changed_words(pieces: list[str], since: str) -> str:
@@ -609,23 +650,20 @@ def spared(flow: Flow, step: Step, other: Step, piece: str = "") -> bool:
 def out_of_date(flow: Flow, record: dict) -> dict[str, list[str]]:
     """For each step done, pause passed and question put, what has changed since already:
     taken just before a step's work is written down, for `level`."""
-    asked = records.noted(record, "asked")
-    return {**{s.id: changed(s, record, ledger(record).get(s.id) or {}) for s in flow.steps.values()},
-            **{f"asked {p}": changed(flow.steps[p], record, held) for p, held in asked.items() if p in flow.steps}}
+    held = ledger(flow, record)
+    return {**{s.id: changed(s, record, held.get(s.id) or {}) for s in flow.steps.values()},
+            **{f"asked {p}": changed(flow.steps[p], record, question) for p, question in asked(flow, record).items()}}
 
 
 def level(flow: Flow, step: Step, record: dict, before: dict[str, list[str]]) -> None:
     """Keep what a step spares level with what the step has just changed."""
-    hands = {*gives(step), *changes(step)}
-    asked = records.noted(record, "asked")
+    hands, notes = {*gives(step), *changes(step)}, ledger(flow, record)
     for other in flow.steps.values():
-        for held, name in ((ledger(record).get(other.id) or {}, other.id), (asked.get(other.id) or {}, f"asked {other.id}")):
-            showed = held.get("showed") or {}
-            for piece in showed:
+        entry = notes.get(other.id) or {}
+        for showed, name in ((entry.get("showed"), other.id), (entry.get("asked_about"), f"asked {other.id}")):
+            for piece in showed or {}:
                 if piece.partition(".")[0] in hands and piece not in before.get(name, ()) and spared(flow, step, other, piece):
                     showed[piece] = digest(record, piece, {} if other.is_pause else settings(other))
-        if other.id in asked:
-            records.note(record, "asked", other.id, asked[other.id])
 
 
 _DETAILS = ("title", "passage", "speaker")  # what a place's words may say
@@ -636,23 +674,22 @@ def undated(flow: Flow | None, record: dict, by: Step | None = None) -> list[tup
     something has changed. `by` is the step that is about to change it, if one is."""
     out = []
     for step in flow.steps.values() if flow else ():
-        entry, tool = ledger(record).get(step.id) or {}, tool_of(step)
-        if "at" not in entry or "showed" in entry or tool is None or tool.contract is None or not tool.contract.single:
+        entry, tool = ledger(flow, record).get(step.id) or {}, tool_of(step)
+        if "done" not in entry or "showed" in entry or tool is None or tool.contract is None or not tool.contract.single:
             continue
         if by is None or by.id != step.id and not spared(flow, by, step):
             out.append((entry, shown(flow, step, record), settings(step), step))
-    if not record.get("type"):
-        for place, held in (record.get("places") or {}).items():
-            if held.get("words") and not held.get("id") and not held.get("url") and records.filled_by(record, f"wording.{place}") == "person":
-                note = (record.get("filled") or {}).get(f"wording.{place}") or {"by": "person", "tool": "", "at": records.now(), "place": place}
-                out.append((note, {p: digest(record, p) for p in _DETAILS}, {}, None))
+    for place in progress.words(record):
+        if records.who_gave(record, f"wording.{place}") == "person":
+            note = records.source_of(record, f"wording.{place}") or {"by": "person", "at": records.now(), "kit": history.kit(), "place": place}
+            out.append((note, {p: digest(record, p) for p in _DETAILS}, {}, None))
     return out
 
 
 def mark_old(record: dict, was: list[tuple[dict, dict, dict, Step | None]]) -> None:
     """Note on each of them what has changed under it."""
     for entry, showed, values, step in was:
-        if step is None and not entry.get("old") and records.filled_by(record, f"wording.{entry.get('place')}") != "person":
+        if step is None and not entry.get("old") and entry.get("by") != "person":
             continue
         different = {p: d for p, d in showed.items() if digest(record, p, values) != d}
         if not different:
@@ -660,7 +697,7 @@ def mark_old(record: dict, was: list[tuple[dict, dict, dict, Step | None]]) -> N
         entry["old"] = {**different, **entry.get("old", {})}
         if step is None and "place" in entry:
             place = entry.pop("place")
-            record.setdefault("filled", {})[f"wording.{place}"] = entry
+            progress.of(record).setdefault("sources", {})[f"words.{place}"] = entry
 
 
 def _old(record: dict, entry: dict, values: dict | None = None) -> list[str]:
@@ -674,22 +711,34 @@ def _old(record: dict, entry: dict, values: dict | None = None) -> list[str]:
 # as it was: `go` may be running on a schedule, with nobody reading what it prints.
 
 
+def asked(flow: Flow, record: dict) -> dict[str, dict]:
+    """The questions that were put at this flow's pauses and not yet answered: when, and what
+    each was about, in the form a step keeps it."""
+    return {s: {"at": e["asked"], "showed": e.get("asked_about") or {}} for s, e in ledger(flow, record).items() if e.get("asked") and s in flow.steps}
+
+
 def _put(flow: Flow, step: Step, record: dict) -> None:
     showed = shown(flow, step, record)
-    if (records.noted(record, "asked").get(step.id) or {}).get("showed") != showed:
-        records.note(record, "asked", step.id, {"at": records.now(), "showed": showed})
+    if (asked(flow, record).get(step.id) or {}).get("showed") != showed:
+        records.jot(record, flow.name, step.id, waits_for="a person", asked=records.now(), asked_about=showed)
 
 
 def note_waiting(flow: Flow | None, record: dict) -> None:
     """Keep what each pause that waits for its first yes is about, unless that is kept already."""
-    if flow is None or not any(s.is_pause for s in flow.steps.values()):
+    if flow is None or not any(s.is_pause for s in flow.steps.values()) or flow.name not in progress.flows(record):
         return
-    asked, now = records.noted(record, "asked"), state(flow, record)
+    put, now = asked(flow, record), state(flow, record)
     if _through(flow, record, now):  # but for a pause added since, which is not asked
         return
     for step_id, where in now.items():
-        if flow.steps[step_id].is_pause and where["state"] == "ready" and "again" not in where and step_id not in asked:
+        if flow.steps[step_id].is_pause and where["state"] == "ready" and "again" not in where and step_id not in put:
             _put(flow, flow.steps[step_id], record)
+
+
+def note_all_waiting(record: dict) -> None:
+    """The same, for every flow it is on."""
+    for flow in under_way(record):
+        note_waiting(flow, record)
 
 
 def put_question(flow: Flow, step: Step, record: dict) -> list[str]:
@@ -700,19 +749,19 @@ def put_question(flow: Flow, step: Step, record: dict) -> list[str]:
     return said
 
 
-def since_asked(step: Step, record: dict) -> list[str]:
+def since_asked(flow: Flow, step: Step, record: dict) -> list[str]:
     """What has changed since the question was put; or, when it has not been put again,
     since the yes that no longer counts."""
-    return changed(step, record, records.noted(record, "asked").get(step.id) or ledger(record).get(step.id) or {})
+    return changed(step, record, asked(flow, record).get(step.id) or ledger(flow, record).get(step.id) or {})
 
 
 def asked_again(flow: Flow, step: Step, record: dict) -> str:
     """Why a pause that waits for a person is asked again, or must be asked afresh. "" when
     it is asked for the first time and nothing has changed since."""
-    asked, out = records.noted(record, "asked").get(step.id), []
+    question, out = asked(flow, record).get(step.id), []
     if again := state(flow, record)[step.id].get("again"):
         out.append(f"It was passed before, and {again}. That yes does not count: ask again.")
-    if asked and (different := changed(step, record, asked)):
+    if question and (different := changed(step, record, question)):
         out.append(f"The {names(different)} changed since the question was put, so it must be asked afresh, about what is there now. "
                    "A yes to the old one does not count.")
     return " ".join(out)
@@ -721,7 +770,8 @@ def asked_again(flow: Flow, step: Step, record: dict) -> str:
 def at_the_question(flow: Flow, step: Step, record: dict) -> list[str]:
     """What to say when a pause's question is put: why it is asked again, what the steps
     before it said a person should know, which words are at the two ends of a cut, what is wrong
-    with how the recording sounds, and what may still show how the sermon was. The last is theirs to decide, and does not stop anything."""
+    with how the recording sounds, and what may still show how the sermon was. The last is
+    theirs to decide, and does not stop anything."""
     from . import edges, sound
 
     return [*([line] if (line := asked_again(flow, step, record)) else []),
@@ -737,10 +787,16 @@ def still_old(flow: Flow, record: dict) -> list[str]:
     """What still shows how a sermon was before something changed, and is not made again by
     itself: a place it is posted to, a piece a person gave, and everything on a sermon that
     has finished its flow."""
-    out, over = [], closed(record)
+    out, over = [], closed(flow, record)
+    held = ledger(flow, record)
+    since = _since_finished(flow, record) if over else {}
+    kept = _kept(flow, record) if over else {}
     for step in order(flow):
-        entry = ledger(record).get(step.id) or {}
-        if step.is_pause or "at" not in entry or "again" in entry or not (different := changed(step, record, entry) or _old(record, entry, settings(step))):
+        entry = held.get(step.id) or {}
+        if step.is_pause or "done" not in entry or "again" in entry:
+            continue
+        different = (_old_since(step, record, since) or _others(step, record, kept.get(step.id) or {})) if over else changed(step, record, entry) or _old(record, entry, settings(step))
+        if not different:
             continue
         said = _changed_words(different, "it was " + ("posted" if _posts(step) else "made"))
         name = f"{records.ref(record)} {step.id}"
@@ -762,13 +818,56 @@ def still_old(flow: Flow, record: dict) -> list[str]:
         elif _stays(record, different):
             out.append(f"{step.id} is as it was: {said}. This one is posted already, so nothing is changed by itself. "
                        f"To take the new details: uv run kit do {name} --again")
-    for place, held in (record.get("places") or {}).items():
-        different = _old(record, (record.get("filled") or {}).get(f"wording.{place}") or {})
-        if different and held.get("words") and not held.get("id") and not held.get("url"):
+    for place in progress.words(record):
+        different = _old(record, records.source_of(record, f"wording.{place}"))
+        if different and records.who_gave(record, f"wording.{place}") == "person":
             out.append(f"the words for {place} are a person's, and {_changed_words(different, 'they were given')}. If they show the old one, "
                        f"give new ones: uv run kit set {records.ref(record)} wording '{{\"{place}\": {{\"title\": \"...\", \"words\": \"...\"}}}}' "
                        f"(or have them written again: uv run kit unset {records.ref(record)} wording.{place})")
     return out
+
+
+def _since_finished(flow: Flow, record: dict) -> dict[str, int]:
+    """What the history says was changed after it finished this flow, by piece: which line said
+    so last. One that is again what it was then is left out."""
+    lines = record.get("history") or []
+    done = history.finished(record, flow.name)
+    if done is None:
+        return {}
+    found: dict[str, int] = {}
+    was: dict[str, object] = {}
+    for n in range(lines.index(done) + 1, len(lines)):
+        if lines[n].get("what") in ("changed", "repaired"):
+            for part in lines[n].get("parts") or ():
+                piece = part.partition(".")[0]
+                was.setdefault(piece, (lines[n].get("was") or {}).get(part) if part == piece else None)
+                found[piece] = found[part] = n
+    return {part: n for part, n in found.items() if was.get(part.partition(".")[0]) is None or record.get(part.partition(".")[0]) != was[part.partition(".")[0]]
+            or part in records.work_files()}
+
+
+def _kept(flow: Flow, record: dict) -> dict:
+    """The steps of a flow that it finished as this machine kept them; {} when it did not."""
+    line, path = history.finished(record, flow.name), records.work_folder(record) / LAST
+    kept = json.loads(path.read_text(encoding="utf-8")) if line and path.exists() else {}
+    if not line or kept.get("ended") != {"flow": flow.name, "at": line["at"]}:
+        return {}
+    return (kept.get("flows") or {}).get(flow.name) or {}
+
+
+def _others(step: Step, record: dict, entry: dict) -> list[str]:
+    """The other records a step read (an order of service) that have changed since."""
+    return [p for p in changed(step, record, {"showed": {k: v for k, v in (entry.get("showed") or {}).items() if "/" in k}})]
+
+
+def _old_since(step: Step, record: dict, since: dict) -> list[str]:
+    """The pieces that show in what a step made and were changed after it was made."""
+    tool = tool_of(step)
+    if tool is None or tool.contract is None or not since:
+        return []
+    place = settings(step).get("place")
+    made = max((since.get(f"posts.{place}" if p == "posts" and place else p, -1) for p in (*gives(step), *changes(step))), default=-1)
+    return [p for p in tool.contract.shows if "." not in p and since.get(p, -1) > made]
 
 
 LEFT = ("left as it is, because what it works from kept changing while it was done. It is done again when something else changes. "
@@ -797,9 +896,8 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
 
     A step whose tool said "not yet" is ready, with that reason under `not_yet`. A pause that
     was passed and is to be passed again says why under `again`."""
-    done = ledger(record)
-    over = closed(record)
-    later_for, left = records.noted(record, "not_yet"), records.noted(record, "left")
+    done = ledger(flow, record)
+    over = closed(flow, record)
     out: dict[str, dict] = {}
     remade: dict[str, tuple[str, ...]] = {}  # the steps and pauses open again, with the pieces each will hand back
     held_by: set[str] = set()  # those of them that something waits for
@@ -807,7 +905,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
         entry = done.get(step.id, {})
         again = "again" in entry  # asked to be done again, and not yet done
         why_again = "asked to be done again" if again else ""
-        if not over and "at" in entry and not again:
+        if not over and "done" in entry and not again:
             before = ancestors(flow, step.id)
             if step.is_pause:
                 redo = [a for a in before if a in remade]
@@ -830,13 +928,12 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
                         continue
         if again:
             remade[step.id] = (*gives(step), *changes(step))
-        if over and not again and step.id not in done:
+        if over and not again and "done" not in entry:
             out[step.id] = {"state": "skipped", "why": f"{_it(flow)} had finished this flow without it"}
             continue
-        if step.id in done and not again:
-            entry = done[step.id]
+        if "done" in entry and not again:
             if step.is_pause and not over:
-                later = [a for a in ancestors(flow, step.id) if done.get(a, {}).get("at", "") > entry.get("at", "")]
+                later = [a for a in ancestors(flow, step.id) if done.get(a, {}).get("done", "") > entry["done"]]
                 different = changed(step, record, entry)
                 if different or later:
                     remade[step.id] = ()
@@ -859,7 +956,8 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
         wanted = sure(step)
         # A step that gives what an earlier step of this flow also gives is there to
         # better it (a slide after a grabbed frame), so having the piece does not skip it.
-        betters = any(p in gives(flow.steps[a]) for a in ancestors(flow, step.id) for p in wanted)
+        # What is posted somewhere is never bettered by another post.
+        betters = not _posts(step) and any(p in gives(flow.steps[a]) for a in ancestors(flow, step.id) for p in wanted)
         if (task.single and wanted and not betters and not again
                 and all(records.has(record, p, values) for p in wanted)):
             out[step.id] = {"state": "skipped", "why": f"{_it(flow)} already has what this gives"}
@@ -892,17 +990,17 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
             names = ", ".join(away[p] for p in missing)
             out[step.id] = {"state": "blocked", "why": f"needs {names}, {records.AWAY}"}
         elif missing:
-            names = ", ".join(contracts.pieces()[p].title.lower() for p in missing)
-            out[step.id] = {"state": "blocked", "why": f"needs the {names}, which {_it(flow)} does not have"}
+            names = ", ".join("somewhere to play it" if p == "media" else f"the {contracts.pieces()[p].title.lower()}" for p in missing)
+            out[step.id] = {"state": "blocked", "why": f"needs {names}, which {_it(flow)} does not have"}
         elif unset:
             out[step.id] = {"state": "blocked", "why": f"{tool.name} is not set up. {unset[0]}"}
         elif old := stale_copy(flow, record):
             out[step.id] = {"state": "blocked", "why": old}
         else:
             out[step.id] = {"state": "ready", "why": why_again}
-            if later := later_for.get(step.id):
+            if later := entry.get("not_yet"):
                 out[step.id]["not_yet"] = later
-            if step.id in left and left[step.id] == shown(flow, step, record):
+            if "left" in entry and entry["left"] == shown(flow, step, record):
                 out[step.id]["left"] = True
     # A step that gives only working files (a recording, subtitles) is a means to the
     # steps after it. When those are all done or skipped, it has nothing left to do.
@@ -923,37 +1021,41 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
     return out
 
 
+def _holds_back(flow: Flow) -> list[str]:
+    """The pauses that come before every step that publishes. One that comes after ("look at
+    the page") is not among them. In a flow that publishes nothing itself, every pause is."""
+    sends = [s.id for s in publishers(flow)]
+    return [s.id for s in flow.steps.values() if s.is_pause and all(s.id in ancestors(flow, send) for send in sends)]
+
+
 def unapproved(record: dict) -> str:
     """The pause that keeps this sermon off the website: not passed yet, or to be passed
-    again, and before every step that publishes. One that comes after ("look at the page")
-    does not. In a flow that publishes nothing itself, every pause does. "" when there is
-    none, or the sermon has finished its flow."""
-    path = FLOWS / f"{(record.get('flow') or {}).get('name', '')}.toml"
-    if closed(record) or (record.get("flow") or {}).get("page") or not path.is_file():
-        return ""
-    flow = load(path)
-    sends = [s.id for s in publishers(flow)]
-    pauses = [s.id for s in flow.steps.values() if s.is_pause and all(s.id in ancestors(flow, send) for send in sends)]
-    if not pauses:
-        return ""
-    now = state(flow, record)
-    if _through(flow, record, now):
-        return ""
-    return next((s for s in now if s in pauses and now[s]["state"] not in ("done", "skipped")), "")
+    again, in a flow it is on. "" when there is none."""
+    for flow in under_way(record):
+        pauses = _holds_back(flow)
+        if not pauses:
+            continue
+        now = state(flow, record)
+        if _through(flow, record, now):
+            continue
+        if waits := next((s for s in now if s in pauses and now[s]["state"] not in ("done", "skipped")), ""):
+            return waits
+    return ""
 
 
-def page_stays(record: dict) -> bool:
-    """Whether a sermon that is about to be opened again keeps its page on the website, so
-    that links to it go on working: it is there now, and has finished its flow or is there
-    to be read. (`page`, beside `finished`.)"""
-    if (record.get("flow") or {}).get("page"):
-        return True
-    return not record.get("type") and records.is_public(record) and (closed(record) or not records.playable(record))
+def approval_withdrawn(record: dict, pause: str) -> bool:
+    """Whether that pause was passed, and what was approved has changed since, for a sermon
+    that is on the website by that yes alone. One that was on it before (it has finished a
+    flow, or was opened again: `page_stays`) stays, so that links to it go on working."""
+    if history.finished(record) or progress.of(record).get("page_stays"):
+        return False
+    return any("done" in (ledger(flow, record).get(pause) or {}) for flow in under_way(record))
 
 
 def keep_page(record: dict) -> None:
-    if record.get("flow") and page_stays(record):
-        record["flow"]["page"] = True
+    """Before a sermon is opened again: if it is on the website to be read, its page stays."""
+    if records.is_sermon(record) and progress.flows(record) and records.to_read_only(record):
+        progress.of(record)["page_stays"] = True
 
 
 def to_ask(flow: Flow, record: dict) -> list[dict]:
@@ -961,12 +1063,12 @@ def to_ask(flow: Flow, record: dict) -> list[dict]:
     any piece a step still to do needs that no step left can give. Each is {"piece",
     "waits": the steps that need it, "later": a step that can fill it if nobody does, "by":
     the step a person hands it over at}."""
-    if closed(record) or flow.on not in contracts.types():
+    if closed(flow, record) or flow.on not in contracts.types():
         return []
     now = state(flow, record)
     left = [flow.steps[s] for s, w in now.items() if w["state"] not in ("done", "skipped") and not flow.steps[s].is_pause]
     away = records.elsewhere(record)  # there, on another machine: `kit next` says so by the step
-    lacks = lambda s, p: p != "plays_at" and p not in away and not records.has(record, p, settings(s))
+    lacks = lambda s, p: p != "media" and p not in away and not records.has(record, p, settings(s))
     needed = [p for s in left for p in needs(s) if lacks(s, p)]
     out = []
     for piece in dict.fromkeys((*(p for p in flow.ask if p not in away and not records.has(record, p)), *needed)):
@@ -1019,8 +1121,8 @@ def _it(flow: Flow) -> str:
 def stale_copy(flow: Flow, record: dict) -> str:
     """Why a copy of what an outside system holds cannot be worked from as it is: it was
     fetched before today, and may have been changed there since. Empty when it can."""
-    source = record.get("source")
-    if not source:
+    source = record.get("from")
+    if not source or not source.get("fetched"):
         return ""
     from .settings import settings as church
 
@@ -1030,7 +1132,7 @@ def stale_copy(flow: Flow, record: dict) -> str:
     tool = tools.every().get(source.get("tool", ""))
     given = "".join(f" --{p} {json.dumps(str(record[p]), ensure_ascii=False)}" for p in contracts.types()[flow.on].told_by
                     if tool and p in tool.takes and record.get(p))
-    return (f"this is a copy from {source['from']}, fetched {source['fetched'][:10]}. Fetch it again first, in case it changed there: "
+    return (f"this is a copy from {source['at']}, fetched {source['fetched'][:10]}. Fetch it again first, in case it changed there: "
             f"uv run kit start {flow.name}{given}")
 
 
@@ -1048,9 +1150,9 @@ def _through(flow: Flow, record: dict, now: dict[str, dict]) -> bool:
     """Whether nothing is left to do. A pause nobody was ever asked at, with a step after it
     done already, was added to the flow since: it is not this one's to pass, once everything
     else is done. One whose question has been put waits for its answer."""
-    held, asked = ledger(record), records.noted(record, "asked")
-    since = lambda s: (flow.steps[s].is_pause and s not in held and s not in asked
-                       and any("at" in (held.get(o) or {}) and s in ancestors(flow, o) for o in flow.steps))
+    held = ledger(flow, record)
+    since = lambda s: (flow.steps[s].is_pause and not held.get(s)
+                       and any("done" in (held.get(o) or {}) and s in ancestors(flow, o) for o in flow.steps))
     return all(w["state"] in ("done", "skipped") or since(s) for s, w in now.items())
 
 
@@ -1061,15 +1163,16 @@ def reopen(flow: Flow, record: dict, piece: str) -> list[str]:
     transcript) is left as it is, and a step that posts is never opened again: what is up
     stays up, and is never posted twice. A pause passed before is asked again by itself,
     since a step before it is done again. Returns the steps opened; the caller saves."""
-    held, kept = ledger(record), contracts.pieces()
+    open_again(flow, record)
+    held, kept = ledger(flow, record), contracts.pieces()
     opened: list[str] = []
     for step in order(flow):
         entry = held.get(step.id) or {}
         tool = tool_of(step)
-        if step.is_pause or "at" not in entry or tool is None or tool.contract is None or not tool.contract.single:
+        if step.is_pause or "done" not in entry or tool is None or tool.contract is None or not tool.contract.single:
             continue
         made = gives(step)
-        if "places" in made:
+        if "posts" in made:
             continue
         made_it = piece in made or piece in tool.contract.changes
         files_from_it = (bool(made) and all(kept[p].kept in ("work", "file") for p in made if p in kept)
@@ -1078,8 +1181,10 @@ def reopen(flow: Flow, record: dict, piece: str) -> list[str]:
         if made_it or files_from_it:
             held[step.id] = {"again": records.now()}
             opened.append(step.id)
-    if opened:
-        (record.get("flow") or {}).pop("finished", None)
+    if opened:  # there is work to do on it, so it has not finished this time
+        _forget_finished(flow, record)
+    else:
+        close(flow, record)
     return opened
 
 
@@ -1090,15 +1195,16 @@ def cut_again(flow: Flow, record: dict, step: Step, why: str) -> list[str]:
     so is the saving of the data, whether or not the sermon had finished its flow: they are
     all still of the cut before. Nothing that posts is opened. Each keeps the note of when it
     was done, for `cut_stays`. Returns the pauses. The caller saves."""
-    held = ledger(record)
-    pauses = [a for a in ancestors(flow, step.id) if flow.steps[a].is_pause and "at" in held.get(a, {})]
+    open_again(flow, record)
+    held = ledger(flow, record)
+    pauses = [a for a in ancestors(flow, step.id) if flow.steps[a].is_pause and "done" in held.get(a, {})]
     pauses = [a for a in pauses if any(p in shown(flow, flow.steps[a], record) for p in changes(step))] or pauses
     for pause in pauses:
         held[pause]["again"] = why
     held[step.id] = {**held.get(step.id, {}), "again": records.now()}
     kept, cut = contracts.pieces(), {*gives(step), *changes(step)}
     for other in flow.steps.values():
-        if step.id not in ancestors(flow, other.id) or "at" not in held.get(other.id, {}) or other.is_pause or _posts(other):
+        if step.id not in ancestors(flow, other.id) or "done" not in held.get(other.id, {}) or other.is_pause or _posts(other):
             continue
         task, made = tool_of(other).contract if tool_of(other) else None, (*gives(other), *changes(other))
         if task is None or _persons(other, record):
@@ -1111,32 +1217,170 @@ def cut_again(flow: Flow, record: dict, step: Step, why: str) -> list[str]:
 
 def moving(flow: Flow | None, record: dict) -> bool:
     """Whether a cut that was made is open to be made again, with a new start and stop."""
-    return bool(flow and record.get("bounds") and any("bounds" in changes(s) and {"at", "again"} <= {*ledger(record).get(s.id, {})}
-                                                      for s in flow.steps.values()))
+    return bool(flow and records.has(record, "sermon_bounds") and any(
+        "sermon_bounds" in changes(s) and {"done", "again"} <= {*(ledger(flow, record).get(s.id) or {})} for s in flow.steps.values()))
 
 
-def cut_stays(record: dict) -> None:
+def cut_stays(flow: Flow, record: dict) -> None:
     """Take back `cut_again`: what it opened is done, as it was. The caller saves."""
-    record.pop("bounds", None)
-    (record.get("filled") or {}).pop("bounds", None)
-    for entry in ledger(record).values():
-        if "at" in entry:
+    records.take_off(record, "sermon_bounds")
+    for entry in ledger(flow, record).values():
+        if "done" in entry:
             entry.pop("again", None)
+    close(flow, record)
 
 
-def closed(record: dict) -> bool:
-    """True when the sermon has been noted as having finished its flow."""
-    return bool((record.get("flow") or {}).get("finished"))
+# Finishing a flow. Its steps then leave the work, and the record's history has a line with
+# what a later question needs: who approved and when, which steps were done, and what the
+# recording was, so that the same one is never taken in twice. When no flow is left, the
+# work's file goes. The machine that has the working files keeps the whole of the work beside
+# them (LAST), so that it can take the sermon up again with its files.
+
+LAST = "work.json"
+
+
+def closed(flow: Flow | str, record: dict) -> bool:
+    """Whether it has finished this flow."""
+    name = flow if isinstance(flow, str) else flow.name
+    work = progress.of(record)
+    return name in (work.get("finished") or {}) or name not in progress.flows(record) and history.finished(record, name) is not None
 
 
 def close(flow: Flow, record: dict) -> bool:
-    """Note on a sermon that it has finished its flow, the first time it has. Returns
-    True when the note was added; the caller saves the record. `uv run kit join` takes the
-    note away again, which is how an old sermon is put through a flow's newer steps."""
-    held = record.get("flow") or {}
-    if held.get("name") != flow.name or held.get("finished") or not finished(flow, record):
+    """Note that it has finished this flow, once nothing of it is left to do. Returns True
+    when it was noted now; the caller saves the record."""
+    if flow.name not in progress.flows(record) or not finished(flow, record):
         return False
-    held["finished"] = records.now()
+    if records.is_run(record):
+        if closed(flow, record):
+            return False
+        progress.of(record).setdefault("finished", {})[flow.name] = records.now()
+        return True
+    if closed(flow, record):  # it had finished before, and was opened for one thing: the history has what changed
+        if any("again" in e for e in ledger(flow, record).values()):
+            return False
+        line = history.finished(record, flow.name)
+        left = {p: w for p, w in progress.words(record).items() if copies.posted(record, p) is None}
+        other = (progress.file(record, "recording") or {}).get("fingerprint", "") != (line.get("recording") or {}).get("fingerprint", "")
+        if progress.flows(record) == [flow.name] and (left and left != line.get("unsent") or other):
+            end(flow.name, record)  # words that nobody has posted, or another recording: neither is lost with the work
+        else:
+            _let_go(flow.name, record, line["at"])
+        return False
+    end(flow.name, record)
+    return True
+
+
+def end(name: str, record: dict, at: str = "", keep: bool = True, **more) -> dict:
+    """Write the line of history that says it finished a flow, and let its steps go."""
+    work, held = progress.of(record), progress.steps(record, name)
+    last = progress.flows(record) == [name]
+    pauses = {s: e for s, e in held.items() if "done" in e and "tool" not in e}
+    about = {}
+    if last:
+        recording = (work.get("files") or {}).get("recording") or {}
+        about = {"recording": {**{k: recording[k] for k in ("original", "fingerprint", "duration", "loudness") if recording.get(k) is not None},
+                               **({"filed": work["filed"]["at"]} if work.get("filed") else {})},
+                 "unsent": work.get("words")}
+    line = history.add(record, "finished", at=at, flow=name,
+                       approved=[{"step": s, **{k: v for k, v in (("by", e.get("by")), ("at", e["done"]), ("note", e.get("note"))) if v}} for s, e in pauses.items()],
+                       steps=[s for s, e in held.items() if "done" in e], **{**about, **more})
+    _let_go(name, record, line["at"] if keep else "")
+    return line
+
+
+def _let_go(name: str, record: dict, at: str = "") -> None:
+    work, folder = progress.of(record), records.work_folder(record)
+    if at and folder.is_dir():
+        records.write_json(folder / LAST, {**work, "ended": {"flow": name, "at": at}})
+    work["flows"].pop(name)
+    (work.get("finished") or {}).pop(name, None)
+    if not work.get("finished"):
+        work.pop("finished", None)
+    if not work["flows"]:
+        copies.settle_clock(record)
+        work.clear()
+
+
+def open_again(flow: Flow, record: dict) -> bool:
+    """Take a flow that it has finished up again, to do some step of it over: with the files
+    and notes this machine kept, or with what the history says. It still counts as having
+    finished it. Returns False when the flow is under way already, or was never finished."""
+    line = history.finished(record, flow.name)
+    if flow.name in progress.flows(record) or line is None:
+        return False
+    work = progress.of(record)
+    if _kept(flow, record):
+        kept = json.loads((records.work_folder(record) / LAST).read_text(encoding="utf-8"))
+        for key in ("files", "sources"):
+            if kept.get(key):
+                work[key] = {**kept[key], **(work.get(key) or {})}
+        if kept.get("filed"):
+            work["filed"] = kept["filed"]
+        steps = (kept.get("flows") or {}).get(flow.name) or {}
+    else:  # nothing is known of what showed but how it is now, and what the history says has changed since
+        steps, since = _from_history(line), _since_finished(flow, record)
+        for step, entry in steps.items():
+            if step in flow.steps and (seen := shown(flow, flow.steps[step], record)):
+                entry["showed"] = {p: "changed" if p in since else d for p, d in seen.items()}
+    if unsent := {p: w for p, w in (line.get("unsent") or {}).items() if copies.posted(record, p) is None}:
+        work["words"] = {**unsent, **(work.get("words") or {})}
+    work.setdefault("flows", {})[flow.name] = steps
+    work.setdefault("finished", {})[flow.name] = line["at"]
+    return True
+
+
+def _forget_finished(flow: Flow, record: dict) -> None:
+    work = progress.of(record)
+    (work.get("finished") or {}).pop(flow.name, None)
+    if not work.get("finished"):
+        work.pop("finished", None)
+
+
+def take_up(flow: Flow, record: dict) -> None:
+    """Put it on a flow; or, when it has finished that one, take it up again only if
+    something that shows in what was made has changed since."""
+    if not open_again(flow, record):
+        if flow.name not in progress.flows(record):
+            join(flow, record)
+        return
+    ended = progress.of(record)["finished"][flow.name]
+    _forget_finished(flow, record)
+    if finished(flow, record):
+        progress.of(record).setdefault("finished", {})[flow.name] = ended
+        close(flow, record)
+
+
+def goes_on(flow: Flow, record: dict) -> None:
+    """It was taken up again and there is work to do on it: it has not finished this time."""
+    _forget_finished(flow, record)
+
+
+def join(flow: Flow, record: dict) -> None:
+    """Put it on a flow, from the beginning. The other flows it is on go on."""
+    work, path = progress.of(record), records.work_folder(record) / LAST
+    _forget_finished(flow, record)
+    if not work.get("files") and path.exists():  # finished on this machine before, which still has its files
+        kept = json.loads(path.read_text(encoding="utf-8"))
+        work.update({key: kept[key] for key in ("files", "sources") if kept.get(key)})
+    if records.is_sermon(record) and records.to_read_only(record):
+        work["page_stays"] = True
+    elif record.get("public") and history.given_by(record, "public") != "person" and not records.is_public(record):
+        record["public"] = False  # it has no page yet, so this flow decides
+    work.setdefault("flows", {})[flow.name] = {}
+
+
+def leave(name: str, record: dict) -> bool:
+    """Take it off a flow that it has not finished. What was done stays done, and what waited
+    for it no longer waits. Returns whether it was on it."""
+    if name not in progress.flows(record):
+        return False
+    work = progress.of(record)  # the files and the words stay: another flow may want them
+    del work["flows"][name]
+    (work.get("finished") or {}).pop(name, None)
+    for key in ("flows", "finished"):
+        if not work.get(key):
+            work.pop(key, None)
     return True
 
 

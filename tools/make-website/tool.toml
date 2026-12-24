@@ -8,7 +8,7 @@ cost = "Free. From a few seconds to a minute or two."
 # The pieces of a sermon's data the website shows. A sermon is on the website once it has
 # a title, a date, and somewhere to play or a transcript to read (see `readable`). A block
 # (below) can show any other piece, the church's own included.
-reads = ["title", "date", "plays_at", "speaker", "passage", "topical", "summary", "description", "topics", "sections", "transcript", "picture", "bounds", "duration", "places"]
+reads = ["title", "date", "media", "speaker", "passage", "topical", "summary", "description", "topics", "sections", "transcript", "picture", "sermon_bounds"]
 
 [settings.title]
 about = "The website's name, shown in the browser tab and in link previews."

@@ -1,0 +1,18 @@
+{
+ "id": "2026-04-05-hidden",
+ "title": "Hidden",
+ "date": "2026-04-05",
+ "passage": "John 10",
+ "recording": {
+  "file": "a.mp3",
+  "original": "2026-04-05.mp3",
+  "kind": "audio",
+  "duration": 60.0,
+  "fingerprint": "sha256:0505050505050505050505050505050505050505050505050505050505050505"
+ },
+ "hidden": true,
+ "flow": {
+  "name": "sunday",
+  "steps": {}
+ }
+}

@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import pytest
 
+from conftest import file
+
 
 def provider(name: str):
     from kit import providers
@@ -63,7 +65,7 @@ def test_a_youtube_video_is_fetched_through_the_youtube_provider(church, capsys,
     assert code == 0, said
     assert downloads == [("youtube", "https://www.youtube.com/watch?v=abc12345678", "audio")]
     assert 'through the provider youtube (the way "yt-dlp")' in said  # it says which case it is in
-    assert record["recording"]["kind"] == "audio"
+    assert file(record, "recording")["kind"] == "audio"
 
 
 def test_a_podcast_episode_is_fetched_through_the_podcast_provider(church, capsys, downloads):
@@ -78,7 +80,7 @@ def test_an_address_that_belongs_to_no_provider_is_downloaded_directly(church, c
     assert code == 0, said
     assert downloads == [("direct", "https://example.org/sermons/1.mp3")]
     assert "belongs to no provider, so it is downloaded directly" in said
-    assert record["recording"]["file"].endswith("recording.mp3")
+    assert file(record, "recording")["file"].endswith("recording.mp3")
 
 
 def test_youtube_not_set_up_stops_the_fetch_and_says_why(church, capsys, downloads, monkeypatch):

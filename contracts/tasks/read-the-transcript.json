@@ -10,7 +10,6 @@
     "title",
     "speaker",
     "passage",
-    "duration",
     "picture"
   ],
   "gives": [
@@ -22,8 +21,10 @@
     "passage",
     "topical",
     "title",
-    "bounds"
+    "sermon_bounds"
   ],
   "changes": [],
-  "shows": ["recording.fingerprint"]
+  "shows": [
+    "recording.fingerprint"
+  ]
 }

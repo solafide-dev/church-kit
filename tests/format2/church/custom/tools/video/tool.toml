@@ -1,0 +1,5 @@
+name = "video"
+task = "make-a-video"
+kind = "program"
+title = "Video"
+about = "A video."

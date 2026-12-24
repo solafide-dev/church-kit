@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from kit import flows, records, runner, services
+from kit import contracts, flows, records, runner, services
 
 
 def run(job) -> dict:
@@ -15,12 +15,16 @@ def run(job) -> dict:
         raise runner.NotYet(f"there is no order of service{named} on {day} with a sermon in it")
     # The service it was read from before, if it was; or the one that what the sermon
     # already has points to: a title given when it was planned.
-    before = (flows.ledger(job.record).get(job.step) or {}).get("showed") or {}
+    before = (flows.ledger(job.flow, job.record).get(job.step) or {}).get("showed") or {}
     if again := [h for h in held if h[0] in before]:
         held = again
     agrees = [sum(bool(v) and v == job.record.get(piece) for piece, v in details.items()) for _, _, details in held]
     choices = {tuple(details.values()): (ref, name) for (ref, name, details), n in zip(held, agrees) if n == max(agrees)}
     if len(choices) > 1:
+        if contracts.kept("service") == "machine":  # what they are called stays on this machine: it is said, and not kept
+            job.log(f"the services on {day} with a sermon: {', '.join(dict.fromkeys(name for _, name in choices.values()))}")
+            raise runner.NotYet(f"the services on {day} have different sermons. Ask the church which this one is preached at, or for its title. "
+                                f'Then: uv run kit set {job.record["id"]} title "..."')
         # The services by name, and nothing they say of anyone.
         names = list(dict.fromkeys(name for _, name in choices.values()))
         if len(names) == 1:

@@ -3,7 +3,7 @@
   "title": "Recording",
   "about": "The audio or video file of the sermon that the runner holds.",
   "kept": "work",
-  "on_record": "`recording` holds `file` (its name in work/<id>/), `original` (the name it arrived with), `kind`, `duration` and `fingerprint` (the SHA-256 of the recording as it arrived, which tells two recordings with the same name apart). The file is never put in the repository.",
+  "on_record": "In the work's file, under `files`: `file` (its name in work/<id>/), `original` (the name it arrived with), `kind`, `duration`, `fingerprint` (the SHA-256 of the recording as it arrived, which tells two recordings with the same name apart) and `sermon_bounds`. The file is never put in the repository.",
   "schema": {
     "type": "object",
     "required": [
@@ -32,6 +32,27 @@
       "fingerprint": {
         "type": "string",
         "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "copy_of": {
+        "type": "string",
+        "description": "The `id` in `media` of the copy it was fetched from."
+      },
+      "cut": {
+        "type": "object",
+        "required": [
+          "start",
+          "end"
+        ],
+        "additionalProperties": false,
+        "description": "From a tool that cuts: where the new file begins and ends, in seconds of the transcript as it was.",
+        "properties": {
+          "start": {
+            "type": "number"
+          },
+          "end": {
+            "type": "number"
+          }
+        }
       }
     }
   }

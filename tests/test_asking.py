@@ -6,6 +6,8 @@ import pytest
 
 from test_changes import ID, posted, sunday, where  # noqa: F401  (sunday is a fixture)
 
+from conftest import forget_questions, steps as noted, end, says, ended, gave, steps
+
 WHY = "It was passed before, and the title, wording and picture changed since. That yes does not count: ask again."
 
 
@@ -82,7 +84,7 @@ def test_new_words_from_the_person_settle_it(sunday, capsys):  # noqa: F811
 def test_what_was_made_before_0_7_0_is_named_and_not_made_again(sunday, capsys):  # noqa: F811
     sunday.kit("go", capsys=capsys)
     record = sunday.records.read(ID)
-    for entry in record["flow"]["steps"].values():
+    for entry in steps(record).values():
         entry.pop("showed", None)
     sunday.records.save(record)
     assert "0.7.0" not in sunday.kit("next", capsys=capsys)[1]
@@ -132,7 +134,7 @@ def test_a_question_shown_with_what_changed_is_a_new_one(sunday, capsys, look): 
 def test_a_question_that_was_out_before_the_kit_kept_note_of_it(sunday, capsys):  # noqa: F811
     """Asked under 0.6.12, or on another machine: what is there when something is changed is what was asked."""
     sunday.kit("go", capsys=capsys)
-    (sunday.home / "work" / ID / "notes.json").unlink()
+    forget_questions(sunday, ID)
     sunday.kit("set", ID, "title", "The Vine", capsys=capsys)
     sunday.kit("go", capsys=capsys)
     assert sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)[0] == 1
@@ -172,11 +174,13 @@ APPROVE = '[steps.approve]\npause = "Look."\nafter = ["read"]\n'
 SITE = 'title = "S"\nexpects = ["title", "date", "transcript"]\n' + READ + '%s[steps.publish]\ntool = "save"\nafter = ["%s"]\n'
 
 
-def read_only(church, *steps, **flow):
+def read_only(church, *steps, finished=False):
     """A sermon on the flow "site" that can only be read, with these steps done."""
     record = church.sermon(flow="site", transcript=True, summary="S")
-    record["filled"]["summary"] = {"by": "agent", "tool": "read-transcript", "at": "2026-03-08T18:00:00+00:00"}
-    record["flow"].update(steps={s: {"at": "2026-03-08T18:00:00+00:00", "by": "tool"} for s in steps}, **flow)
+    says(record, "summary", "agent", "read-transcript")
+    noted(record).update({s: {"done": "2026-03-08T18:00:00+00:00", "by": "tool", **({} if s == "approve" else {"tool": "x"})} for s in steps})
+    if finished:
+        end(record)
     church.records.save(record)
     return lambda: church.records.is_public(church.records.read(ID))
 
@@ -186,7 +190,7 @@ def read_only(church, *steps, **flow):
 def test_a_page_stays_when_its_sermon_is_opened_again(church, capsys, command, finished):
     church.flow("site", SITE % (APPROVE, "approve"))
     done = ("read", "approve", "publish") if finished else ("read", "approve")
-    shown = read_only(church, *done, **({"finished": "2026-03-08T19:00:00+00:00"} if finished else {}))
+    shown = read_only(church, *done, finished=finished)
     assert shown()
     code, said = church.kit(*command, capsys=capsys)
     assert code == 0 and shown() and "website" not in said, said
@@ -219,7 +223,7 @@ def test_a_pause_added_after_everything_was_done_is_not_asked(church, capsys):
     shown = read_only(church, "read", "publish")  # from before the pause, and never noted as finished
     assert shown() and "Nothing is waiting" in church.kit("next", capsys=capsys)[1]
     church.kit("go", capsys=capsys)
-    assert church.records.read(ID)["flow"]["finished"] and "Nothing is waiting" in church.kit("next", capsys=capsys)[1]
+    assert ended(church.records.read(ID)) and "Nothing is waiting" in church.kit("next", capsys=capsys)[1]
     shown = read_only(church, "read")  # one part-way through is asked
     assert not shown()
 
@@ -239,7 +243,7 @@ def test_a_step_beside_a_pause_opens_it_again_for_a_detail_only(sunday, capsys):
     code, said = sunday.kit("pass", ID, "check", "--by", "the pastor", capsys=capsys)  # asked before it, answered after
     assert code == 0, said
     sunday.records.save(if_asked_first)
-    (sunday.home / "work" / ID / "notes.json").unlink()
+    forget_questions(sunday, ID)
     sunday.kit("do", ID, "slide", "--again", capsys=capsys)
     sunday.kit("next", capsys=capsys)
     sunday.kit("pass", ID, "check", "--by", "the pastor", capsys=capsys)
@@ -254,11 +258,11 @@ def test_a_page_is_kept_only_by_a_sermon_that_has_one(church, capsys):
     church.flow("site", SITE % (APPROVE, "approve"))
     church.sermon(flow="old")
     record = church.records.read(ID)
-    record["flow"]["finished"] = "2026-03-08T19:00:00+00:00"
+    end(record)
     church.records.save(record)
     assert not church.records.is_public(record)  # nothing to play or to read
     church.kit("join", "site", ID, capsys=capsys)
-    assert "page" not in church.records.read(ID)["flow"]
+    assert "page_stays" not in church.records.read(ID).work
     words = json.dumps({"model": "t", "duration": 9.0, "segments": [[0.0, 4.0, "Good morning."]]})
     assert "held back" in church.kit("set", ID, "transcript", words, capsys=capsys)[1]
     assert not church.records.is_public(church.records.read(ID))
@@ -270,11 +274,11 @@ def test_a_question_that_was_put_keeps_the_sermon_open(church, capsys):
     flow = church.flows.get("site")
     record = church.records.read(ID)
     church.flows.put_question(flow, flow.steps["approve"], record)
-    record["flow"]["steps"]["read"] = {"at": "2026-03-08T18:00:00+00:00", "by": "agent"}
+    noted(record)["read"] = {"done": "2026-03-08T18:00:00+00:00", "tool": "read-transcript", "by": "agent"}
     church.records.save(record)
     church.kit("go", capsys=capsys)
-    assert "finished" not in church.records.read(ID)["flow"]
+    assert not ended(church.records.read(ID))
     assert "ready   approve" in church.kit("next", capsys=capsys)[1]
     assert church.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)[0] == 0
     church.kit("go", capsys=capsys)
-    assert church.records.read(ID)["flow"]["finished"]
+    assert ended(church.records.read(ID))

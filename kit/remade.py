@@ -13,8 +13,9 @@ of `PASSAGE` words in it.
 from __future__ import annotations
 
 import difflib
+from dataclasses import dataclass
 
-from . import contracts, flows, history, records, tools
+from . import contracts, flows, progress, records, tools
 from .punctuation import plain, tokens
 
 MUCH = 5.0  # words in 100
@@ -39,32 +40,66 @@ def _much() -> float:
         return MUCH
 
 
-def follow(record: dict, flow: flows.Flow | None, old: dict, new: dict, by: str, tool: str, at: str) -> list[str]:
-    """After a transcript was put in the place of another: a line in the history, and the step
-    that wrote from the old one opened again when much changed. Returns what to say; the
-    caller saves the record."""
-    share, most = changed(old, new)
-    much = share > _much() or most >= PASSAGE
-    said = f"{share:g} words in 100 differ from the transcript before it" + (f", {most} of them in one place" if most >= PASSAGE else "")
-    history.changed(record, "transcript", by=by, tool=tool, at=at, what="repaired", note=f"Transcribed again: {said}.")
-    known = contracts.pieces()
+@dataclass
+class Remake:
+    """What the comparison of two transcripts came to."""
+
+    share: float  # words in 100 that differ
+    most: int  # and how many in one place
+
+    @property
+    def much(self) -> bool:
+        return self.share > _much() or self.most >= PASSAGE
+
+    @property
+    def said(self) -> str:
+        return (f"{self.share:g} words in 100 differ from the transcript before it"
+                + (f", {self.most} of them in one place" if self.most >= PASSAGE else ""))
+
+    def note(self, why: str = "") -> str:
+        """For the history: why it was made again, and what came of it."""
+        why = why.strip() or "Transcribed again."
+        return f"{why}{'' if why.endswith(('.', '!', '?')) else '.'} {self.said[0].upper()}{self.said[1:]}."
+
+
+def compared(old: dict, new: dict) -> Remake | None:
+    """Two transcripts of one sermon; None when they are the same to the letter."""
+    return None if records.words_fingerprint(old) == records.words_fingerprint(new) else Remake(*changed(old, new))
+
+
+def _reader(record: dict, pieces: list[str]) -> tuple[flows.Flow, flows.Step] | None:
+    """The step that wrote these from the transcript, in a flow the sermon is on or has finished."""
+    for name in flows.names_on(record):
+        if flow := flows.every().get(name):
+            for step in flows.order(flow):
+                if "transcript" in flows.needs(step) and set(pieces) & set(flows.gives(step)):
+                    return flow, step
+    return None
+
+
+def follow(record: dict, remake: Remake) -> list[str]:
+    """After a transcript was put in the place of another: when much changed, the step that
+    wrote from the old one is opened again, for what an agent wrote and nothing else. Returns
+    what to say; the caller saves the record."""
+    known, said = contracts.pieces(), remake.said
     title = lambda pieces: ", ".join(known[p].title.lower() for p in pieces)
     held = [p for p in WRITTEN if records.has(record, p)]
-    agents = [p for p in held if records.filled_by(record, p) != "person"]
+    agents = [p for p in held if records.who_gave(record, p) != "person"]
     persons = [p for p in held if p not in agents]
     if not agents:
-        return [said + (f". A person wrote the {title(persons)}, so nothing is written again. See that it still fits" if persons and much else "")]
-    if not much:
+        return [said + (f". A person wrote what was written from it ({title(persons)}), so it stays. See that it still fits" if persons and remake.much else "")]
+    if not remake.much:
         return [f"{said}. That is little, so what was written from it stays as it is ({title(agents)})"]
-    # What a person wrote is not asked for; what the old one gave nothing for is.
-    wanted = [p for p in WRITTEN if p not in persons]
-    ref = records.ref(record)
-    step = next((s for s in flows.order(flow) if "transcript" in flows.needs(s) and set(agents) & set(flows.gives(s))), None) if flow else None
     kept = f". What a person wrote stays ({title(persons)})" if persons else ""
-    if step is None:
+    ref, reader = records.ref(record), _reader(record, agents)
+    if reader is None:
         return [f"{said}. That is much, so what was written from it should be written again ({title(agents)}): uv run kit use read-transcript {ref}{kept}"]
-    entry = flows.ledger(record).get(step.id) or {}
-    if "at" in entry or flows.closed(record):
-        record.setdefault("flow", {}).setdefault("steps", {})[step.id] = {"again": records.now(), "only": [p for p in wanted if p in flows.gives(step)]}
-        return [f"{said}. That is much, so what was written from it is to be written again ({title(agents)}): uv run kit do {ref} {step.id}{kept}"]
-    return [said]  # that step is still to be done
+    flow, step = reader
+    flows.open_again(flow, record)
+    if "done" not in (flows.ledger(flow, record).get(step.id) or {}) and not flows.closed(flow, record):
+        return [said]  # that step is still to be done
+    # What the old one gave nothing for is asked for too.
+    only = [p for p in WRITTEN if p not in persons and p in flows.gives(step)]
+    progress.step(record, flow.name, step.id).clear()
+    progress.step(record, flow.name, step.id).update(again=records.now(), only=only)
+    return [f"{said}. That is much, so what was written from it is to be written again ({title(agents)}): uv run kit do {ref} {step.id}{kept}"]

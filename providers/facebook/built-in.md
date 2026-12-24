@@ -18,7 +18,7 @@ picture as its cover, and its subtitle file as captions.
 
 List the Page's recent posts through the connection and look for this sermon: the
 title given, or the words, from about the sermon's date. If it is there, that is the
-post: hand back its `id`, `url` and `at`, and put nothing up. If it is not there, say
+post: hand back its `id_there`, `url` and `when`, and put nothing up. If it is not there, say
 so.
 
 ## Check

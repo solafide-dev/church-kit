@@ -1,0 +1,8 @@
+title = "Service"
+on = "service"
+ask = ["lines"]
+[steps.note]
+tool = "custom-note"
+[steps.look]
+pause = "Someone looks."
+after = ["note"]

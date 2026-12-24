@@ -1,0 +1,5 @@
+name = "slide"
+task = "make-a-slide"
+kind = "program"
+title = "Slide"
+about = "A slide."

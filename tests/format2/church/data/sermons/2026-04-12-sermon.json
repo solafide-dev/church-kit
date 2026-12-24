@@ -1,0 +1,12 @@
+{
+ "id": "2026-04-12-sermon",
+ "date": "2026-04-12",
+ "flow": {
+  "name": "sunday",
+  "steps": {},
+  "stand_in_id": true,
+  "was": [
+   "2026-04-11-sermon"
+  ]
+ }
+}
