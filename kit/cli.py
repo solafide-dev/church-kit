@@ -29,7 +29,8 @@
     uv run kit plan ...               draft a flow from what the church wants
     uv run kit migrate                bring a church from the earlier layout to this one
     uv run kit version                the kit's version, what changed since the church last took one in, and what to do
-    uv run kit update                 merge the kit's newest version in, here; `kit save` then sends it
+    uv run kit pull                   bring in what was saved to the church's repository by someone else
+    uv run kit update [--to VERSION]  bring in the kit's newest version, or that one; `kit save` then sends it
 """
 
 from __future__ import annotations
@@ -131,7 +132,7 @@ def _print_result(result: dict) -> int:
 
 
 def cmd_version(args) -> int:
-    from . import version
+    from . import newer, update, version
 
     now = version.current()
     if args.read:
@@ -143,6 +144,10 @@ def cmd_version(args) -> int:
     was = version.seen()
     print(f"ChurchKit {now}")
     print(f"This church has taken in: {was or 'nothing is recorded'}")
+    if (kit := update.recorded()) and kit.get("version") == now:
+        print(f"The kit's own commit here: {kit['commit'][:10]} (agent/kit.json)")
+    if line := newer.newer():  # as last read by `kit next`; nothing is asked now
+        print(line)
     unseen = version.decisions_unread()
     if unseen:
         decided = "\nIn agent/decisions.md, not yet marked as read:\n\n" + "\n\n".join(text for _, text in unseen)
@@ -205,7 +210,7 @@ def _not_sent(errors: list[str]) -> str:
 def cmd_save(args) -> int:
     """Save the church's work to its repository now, outside any flow: after a change to
     a flow, a setting or the agent's notes."""
-    from . import ROOT, providers
+    from . import private, providers
     from .check import before_sending
 
     tool = tools.get("send")
@@ -217,6 +222,7 @@ def cmd_save(args) -> int:
     if errors := before_sending():
         raise SystemExit(_not_sent(errors))
     way = providers.chosen(provider, "repository")
+    private.make_sure(provider, way, looked=args.private)
     message = " ".join(args.message)
     for line in runner.only_here():
         print(f"note: {line}")
@@ -228,20 +234,61 @@ def cmd_save(args) -> int:
     return 0
 
 
+def cmd_pull(args) -> int:
+    """Bring in what was saved to the church's repository since, or make a fresh copy of it."""
+    from . import providers
+
+    tool = tools.get("send")
+    provider = tools.provider_of(tool)
+    if provider is None:
+        raise SystemExit("; ".join(tools.provider_problems(tool, tools.settings_for(tool), "config/send.toml")))
+    if args.new:
+        return _copy(provider, args)
+    if args.repository or args.credential or args.history:
+        raise SystemExit("--repository, --credential and --history are for a fresh copy: uv run kit pull --new FOLDER")
+    if lacking := providers.lacking(provider, service="repository"):
+        raise SystemExit("\n".join(lacking))
+    if not provider.offers("repository", "fetch"):
+        raise SystemExit(f"{provider.title} has no way to bring in what was saved there: it offers no `repository.fetch` ({provider.where}/provider.toml).")
+    way = providers.chosen(provider, "repository")
+    if way.kind == "program":
+        providers.call(provider, way, "repository", "fetch", log=print)
+        return 0
+    print("# Bring in what was saved to the church's repository\n\n" + providers.instructions(provider, way, "repository", "fetch"))
+    return 0
+
+
+def _copy(provider, args) -> int:
+    from . import providers
+
+    code, folder = providers.module(provider), Path(args.new).resolve()
+    if code is None or not hasattr(code, "copy"):
+        raise SystemExit(f"{provider.title} has no program that makes a fresh copy.")
+    if folder.exists() and (not folder.is_dir() or any(folder.iterdir())):
+        raise SystemExit(f"{folder} is there already, and has something in it. Name a new folder. Nothing was changed.")
+    settings = {**providers.settings_for(provider), **{k: v for k, v in (("repository", args.repository), ("credential", args.credential)) if v}}
+    commit = code.copy(settings, folder, whole=args.history)
+    print(f"{folder} is a copy of the church's repository, at {commit[:7]}.\n"
+          "  Recordings and keys are never in the repository. Put `.env` and `work/` there from the old folder, if there is one;\n"
+          "  agent/setup.md says how each key was made.\n"
+          "  Then, in that folder: uv sync (with the extras the church uses), and uv run kit check")
+    return 0
+
+
 def cmd_update(args) -> int:
-    """Merge the kit's newest version into the church's folder, here. Sends nothing."""
+    """Bring a newer version of the kit into the church's folder, here. Sends nothing."""
     from . import update
 
-    result = update.update(branch=args.branch)
+    result = update.update(to=args.to or "", branch=args.branch or "")
     if not result["merged"]:
         return 0
-    print("\nThe kit's new version is merged here, and nothing has been sent yet. Now, in this order:\n"
+    print("\nThe kit's new version is here, and nothing has been sent yet. Now, in this order:\n"
           "  uv sync                      (with the extras the church uses, such as --extra transcribe)\n"
           "  uv run kit version           read every entry, and do each one's part \"For the church's agent\", oldest first\n"
           "  uv run kit flows write\n"
           "  uv run kit check             0 errors before anything is sent\n"
           "  uv run kit version --read\n"
-          "  uv run kit save \"Take in ChurchKit ...\"   the update and the church's changes go as one saved change")
+          f"  uv run kit save \"Take in ChurchKit {result['version'] or '...'}\"   the update and the church's changes go as one saved change")
     return 0
 
 
@@ -658,6 +705,16 @@ def _sermons_to_begin() -> list[str]:
 
 
 def cmd_next(args) -> int:
+    from . import newer
+
+    look = newer.Look()
+    code = _next(args)
+    if line := look.line():
+        print(f"\n{line}", file=sys.stderr)
+    return code
+
+
+def _next(args) -> int:
     if args.sermon:
         chosen = [_sermon(args.sermon)]
     else:
@@ -1244,9 +1301,17 @@ def commands() -> argparse.ArgumentParser:
     sub.add_parser("providers", help="every outside system the work reaches, and the way in chosen").set_defaults(run=cmd_providers)
     p = sub.add_parser("save", help="save the church's work to its repository now, outside any flow")
     p.add_argument("message", nargs="+", help="the note saved with the change")
+    p.add_argument("--private", action="store_true", help="GitHub did not say whether the repository is private, and you have seen on its page that it is")
     p.set_defaults(run=cmd_save)
-    p = sub.add_parser("update", help="merge the kit's newest version into the church's folder, here; sends nothing")
-    p.add_argument("--branch", default="main", help="the kit's branch to take (main)")
+    p = sub.add_parser("pull", help="bring in what was saved to the church's repository by someone else, or another machine")
+    p.add_argument("--new", metavar="FOLDER", help="make a fresh copy of the repository in a new folder, by the token alone")
+    p.add_argument("--repository", metavar="OWNER/NAME", help="with --new: which repository, when it is not this folder's")
+    p.add_argument("--credential", metavar="NAME", help="with --new: the token's name in the agent's secure store")
+    p.add_argument("--history", action="store_true", help="with --new: every saved change there ever was, and not only how it is now")
+    p.set_defaults(run=cmd_pull)
+    p = sub.add_parser("update", help="bring a newer version of the kit into the church's folder, here; sends nothing")
+    p.add_argument("--to", metavar="VERSION", help="the version to take; the newest when left out")
+    p.add_argument("--branch", help="a branch of the kit's in place of a version, for those who work on the kit")
     p.set_defaults(run=cmd_update)
     p = sub.add_parser("tell", help="tell the church something, in the way it chose to be told")
     p.add_argument("message", nargs="+")

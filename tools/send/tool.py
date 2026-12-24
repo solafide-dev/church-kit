@@ -7,6 +7,7 @@ sent, and the note says which sermon it was. Getting it there is the provider's.
 
 from __future__ import annotations
 
+from kit import private
 from kit.check import before_sending
 
 
@@ -15,6 +16,14 @@ def run_all(job) -> dict:
         from kit.cli import _not_sent
 
         raise SystemExit(_not_sent(errors))
+    from kit import runner
+
+    try:
+        private.make_sure(job.provider, job.way, log=job.log)
+    except private.NotSent:
+        raise
+    except SystemExit as failure:  # it was not refused: the way in did not work
+        raise runner.WayFailed(str(failure)) from None
     sermons = job.batch
     one = sermons[0] if len(sermons) == 1 else {}
     title = one.get("title") or one.get("id") or f"{len(sermons)} sermons"
