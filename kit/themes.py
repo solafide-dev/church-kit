@@ -142,8 +142,11 @@ def unchosen(cfg: dict) -> list[str]:
     colors = branding.get("colors", {})
     reasons = []
     wordmark = (branding.get("wordmark_bold", ""), branding.get("wordmark_plain", ""))
-    if wordmark == EXAMPLE_WORDMARK or cfg.get("church", {}).get("name") == EXAMPLE_NAME:
+    if cfg.get("church", {}).get("name") == EXAMPLE_NAME:
         reasons.append(f"the church's name is still the starter's example, \"{EXAMPLE_NAME}\"")
+    elif wordmark == EXAMPLE_WORDMARK:
+        reasons.append(f"the name at the top of the website is still the starter's example, \"{EXAMPLE_NAME}\" "
+                       "(`wordmark_bold` and `wordmark_plain` under [branding] in church.toml)")
     # The example's colours written out, as the starter has them, and no stylesheet of the
     # church's own laid over them (a church that has one has chosen its look, whatever its
     # colour lines say). A church.toml with no [branding] at all is not a fork of the

@@ -106,6 +106,9 @@ Leave alone: finished sermons, unless the church asks, and every `after` in its 
   one.
 - **`make-presentation`** makes a PowerPoint file in the church's colours: a slide or more
   for each verse, reading and response, with each song's writers and copyright.
+- **What to know before you say yes.** With the approval, `kit next` names each song with no
+  words, each shown with no copyright line, and a licence number that is not set. None of
+  it stops the work. A tool of your own can add to it with `job.tell`.
 - **`words-for-service`** finds the words of passages in the Berean Standard Bible, or the
   King James or American Standard Version.
 - **`service-from-planner`, `songs-from-planner` and the provider `churchtrac`** read a

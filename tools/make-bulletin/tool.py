@@ -364,5 +364,8 @@ def bulletin(service: dict, church: dict, settings: dict, fonts: dict, target: P
 
 def run(job) -> dict:
     target = job.folder / "bulletin.pdf"
-    bulletin(services.whole(job.needs), job.church, job.settings, fonts_for(job), target, job.log)
+    service, lyrics = services.whole(job.needs), job.settings["lyrics"]
+    bulletin(service, job.church, job.settings, fonts_for(job), target, job.log)
+    for line in (*services.gaps(service, songs=lyrics), *(services.rights(service, job.settings["ccli_licence"], "config/make-bulletin.toml") if lyrics else ())):
+        job.tell(line)
     return {"bulletin": {"file": str(target)}}

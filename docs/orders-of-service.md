@@ -91,8 +91,8 @@ when it is not known. The kit never guesses: it says what is missing.
 
 | Each line | |
 | --- | --- |
-| `label` | Required. The church's own words: "Scripture/Prayer". |
-| `kind` | What sort of line it is, only when that is clear: `section`, `song`, `scripture`, `prayer`, `reading`, `creed`, `confession`, `response`, `sermon`, `offering`, `communion`, `baptism`, `announcement`, `music` or `other`. A `section` is a heading over the lines after it. |
+| `label` | Required. The church's own words: "Scripture/Prayer". For a song, its title. |
+| `kind` | What sort of line it is, only when that is clear: `section`, `song`, `scripture`, `prayer`, `reading`, `creed`, `confession`, `response`, `sermon`, `offering`, `communion`, `baptism`, `announcement`, `music` or `other`. A `section` is a heading over the lines after it. A line that may be a heading or an item of its own has no `kind`, and is printed as an item. |
 | `title`, `passage` | The song's or the sermon's title; a reference such as "Psalm 100". |
 | `led_by` | Who leads, as the church writes it. On the sermon's line, the preacher. |
 | `minutes`, `posture` | How long it is planned to take; `stand`, `sit` or `kneel`. |
@@ -114,6 +114,9 @@ A reading with a response:
  ]
 }
 ```
+
+A song's key and who leads each line are kept for those who serve. Keys are never printed
+or shown. Leaders' names are printed only when the church turns that on (`leaders`, below).
 
 ## The words of passages
 
@@ -158,10 +161,18 @@ slide with its name. The song's first slide carries its writers, its copyright a
 
 Readings and prayers are as large as the songs, at most seven rows to a slide: a long one
 takes more slides, not smaller type, and a new slide begins at a verse or a sentence where
-it can. The font is Arial unless `font` names another, which must be
-on the computer that shows the slides.
+it can. A song whose lines would then not fit whole is made a little smaller, or its long
+lines are broken in two. The font is Arial unless `font` names another, which must be on
+the computer that shows the slides.
 
 `uv run kit tool make-bulletin` and `uv run kit tool make-presentation` list every setting.
+
+## What the kit says before you say yes
+
+With the approval, `uv run kit next` names what a person should know: each song with no
+words, each song shown with no copyright line, a licence number that is not set, and a
+Sermon line with no preacher, title or passage. For the songs it says what the church can
+do. None of this stops the work. The agent passes it on with the question.
 
 ## The sermon's details from the service
 
@@ -199,7 +210,8 @@ service = "Morning worship"
 ## Traps
 
 - **A bulletin printed too early.** Read the service again just before printing.
-- **A song with no words in the library** has a title slide and nothing more. The kit
-  names each one.
+- **A song with no words in the library** has a slide with its title, its writers and its
+  copyright, and nothing more.
+- **A song whose copyright nobody wrote down.** Its slides cannot say whose it is.
 - **Two parts of a song with one heading.** Each part needs its own, or the order it is
   sung in cannot be told.

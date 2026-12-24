@@ -356,6 +356,7 @@ A program's `tool.py` has one function. Which one depends on the task:
 | `job.folder` | This step's own folder inside it, for scratch files. |
 | `job.resources` | `resources/<tool>/`: the files the church keeps for this tool. |
 | `job.log("...")` | Print a line of progress. |
+| `job.tell("...")` | Print something a person should know before they approve what is made. It is said again with the next pause. |
 | `job.batch` | For `run_all`: the sermons this run is for. |
 | `job.args`, `job.records` | For `start`: what was passed on the command line, and every sermon there is. |
 
@@ -767,6 +768,7 @@ def build(job) -> None:
 | `job.church` | `church.toml`, as a dictionary. |
 | `job.base` | The path the site is served from, for a product that writes links. |
 | `job.log("...")` | Print a line of progress. |
+| `job.tell("...")` | Print something a person should know before they approve what is made. It is said again with the next pause. |
 
 `reads` lists the pieces the product uses, so that a person can see what it depends on.
 `[settings.<name>]` and `[[setup]]` are as for a tool.

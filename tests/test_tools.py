@@ -1229,6 +1229,9 @@ def test_the_starters_example_look_is_told_from_the_churchs_own():
     own = _starter_branding()
     own["church"]["name"], own["branding"]["wordmark_bold"], own["branding"]["wordmark_plain"] = "Providence", "Providence", "Fellowship"
     assert len(unchosen(own)) == 1
+    own["branding"]["wordmark_bold"], own["branding"]["wordmark_plain"] = "Grace", "Community Church"  # only the name was changed
+    assert "`wordmark_plain`" in unchosen(own)[0] and "at the top of the website" in unchosen(own)[0]
+    own["branding"]["wordmark_bold"] = "Providence"
     own["branding"]["stylesheet"] = "custom.css"
     assert unchosen(own) == []
 

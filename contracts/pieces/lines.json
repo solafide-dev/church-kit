@@ -19,7 +19,7 @@
           "minLength": 1,
           "pattern": "\\S",
           "maxLength": 200,
-          "description": "What the church calls this line, in its own words: \"Scripture/Prayer\"."
+          "description": "What the church calls this line, in its own words: \"Scripture/Prayer\". For a song with no other name, the song's title."
         },
         "kind": {
           "enum": [
@@ -39,7 +39,7 @@
             "music",
             "other"
           ],
-          "description": "What sort of line it is, only when that is clear. A section is a heading over the lines after it, up to the next section."
+          "description": "What sort of line it is, only when that is clear. A section is a heading over the lines after it, up to the next section; a line that may be a heading or an item of its own has no kind."
         },
         "title": {
           "type": "string",

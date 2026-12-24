@@ -7,6 +7,7 @@ reported as a gap, never filled in.
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from pathlib import Path
 
@@ -52,11 +53,17 @@ def peoples(part: dict) -> bool:
     return part.get("who", "").strip().casefold() == PEOPLE
 
 
+def part_name(name: str) -> str:
+    """The heading of a part of a song, written one way: "VERSE 1" is "Verse 1"."""
+    name = " ".join(name.split())
+    return re.sub(r"[^\W\d_][\w'\u2019]*", lambda word: word[0].capitalize(), name) if name.isupper() or name.islower() else name
+
+
 def sung(song: dict) -> list[tuple[dict, bool]]:
     """A song's parts in the order they are sung, each with whether it has come before."""
-    verses = song.get("verses") or []
+    verses = [{**v, "name": part_name(v["name"])} for v in song.get("verses") or []]
     named = {v["name"].casefold(): v for v in verses}
-    order = [named[name.casefold()] for name in song.get("order") or [] if name.casefold() in named] or verses
+    order = [named[key] for name in song.get("order") or [] if (key := part_name(name).casefold()) in named] or verses
     return [(verse, any(verse is before for before in order[:n])) for n, verse in enumerate(order)]
 
 
@@ -90,17 +97,18 @@ def problems(lines: list[dict]) -> list[str]:
             out.append(f"{spot}: holds the words of the ESV, which its publisher does not allow. Take the words out and "
                        "keep the passage: the tool words-for-service finds it in a free translation.")
         song = line.get("song") or {}
-        named = [v["name"].casefold() for v in song.get("verses") or []]
+        named = [part_name(v["name"]).casefold() for v in song.get("verses") or []]
         if len(set(named)) != len(named):
             out.append(f"{spot}: two parts of the song have the same heading. Give each its own.")
         for name in song.get("order") or []:
-            if name.casefold() not in named:
+            if part_name(name).casefold() not in named:
                 out.append(f"{spot}: the order names {name!r}, and the song has no part headed that.")
     return out
 
 
-def gaps(service: dict) -> list[str]:
-    """What a person may still want to give, in plain words."""
+def gaps(service: dict, songs: bool = True) -> list[str]:
+    """What a person may still want to give, in plain words. `songs` is whether the words of
+    the songs are shown, so that a song without any is a gap."""
     out = []
     for line in service.get("lines") or []:
         label, kind, song = line["label"], line.get("kind"), line.get("song") or {}
@@ -109,11 +117,27 @@ def gaps(service: dict) -> list[str]:
             if missing:
                 out.append(f"{label} has no {' or '.join(missing)}")
         elif kind == "song" and not song.get("verses"):
-            out.append(f"The song \"{song_name(line)}\" has no words")
+            if songs:
+                out.append(f"The song \"{song_name(line)}\" has no words, so only its title is shown. The church can add its words "
+                           "where it keeps its songs and have the service read again, give them to you, or leave it as it is")
         elif kind in ("scripture", "reading") and not (line.get("passage") or line.get("words") or line.get("title")):
             out.append(f"{label} has no passage")
         elif kind in ("creed", "confession", "response") and not line.get("words"):
             out.append(f"{label} has no words")
+    return out
+
+
+def rights(service: dict, number: str, setting: str) -> list[str]:
+    """What the slides or pages that show the words of songs do not say about whose they
+    are. `number` is the church's licence number, and `setting` where it would be written."""
+    shown = {song_name(line): line["song"] for line in service["lines"] if (line.get("song") or {}).get("verses")}
+    out = []
+    if unsaid := [f'"{name}"' for name, song in shown.items() if not song.get("copyright")]:
+        out.append(f"No copyright line is shown with {', '.join(unsaid)}, because none is known. The church can add it where it keeps "
+                   "its songs, or write \"Public domain\" there for a song that is, and have the service read again")
+    if not number and any("public domain" not in song.get("copyright", "").casefold() for song in shown.values()):
+        out.append("No licence number is shown with the songs, because none is set. Showing the words of a song in copyright needs a "
+                   f"licence. If the church has one, write its number as `ccli_licence` in {setting}")
     return out
 
 

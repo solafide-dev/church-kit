@@ -570,7 +570,7 @@ def instructions(provider: Provider, way: Way, service: str, action: str, more: 
         if other is not provider and other.name.isidentifier():
             values.update({f"{other.name}_{k}": v for k, v in settings_for(other).items()})
     values.update(settings_for(provider))
-    values = {k: (", ".join(map(str, v)) if isinstance(v, list) else v) for k, v in values.items()}
+    values = {k: (", ".join(map(str, v)) or "(none named)" if isinstance(v, list) else v) for k, v in values.items()}
     values.update(more or {})
     parts = _sections(Template(path.read_text(encoding="utf-8")).safe_substitute(values))
     out = [f"### Getting in to {provider.title}: the way \"{way.name}\"", parts.get("", "")]

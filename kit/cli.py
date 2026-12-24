@@ -606,7 +606,8 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
         label, who = flows._label(step), flows._DOERS[flows.doer(step)]
         if where["state"] == "ready" and step.is_pause:
             lines.append(f"  ready   {step_id}: a pause for a person. {step.pause.strip()}\n"
-                         f"            when it has happened: uv run kit pass {records.ref(record)} {step_id} --by WHO"
+                         + "".join(f"            tell them as you ask: {line}\n" for line in flows.told(flow, step_id, record))
+                         + f"            when it has happened: uv run kit pass {records.ref(record)} {step_id} --by WHO"
                          + "".join(f"\n            and with what they say, {line}" for line in flows.at_approval(flow, step_id)))
         elif where["state"] == "ready" and (trial := runner.awaiting_trial(step)):
             lines.append(f"  ready   {step_id}: {label} ({who}), held for the trial: {trial}\n"

@@ -5,7 +5,10 @@ Write it down as data, line by line, in the order it is given.
   given and is not on the page, ask the person. Never work one out.
 - Each line's `label` is the church's own words, exactly: "Scripture/Prayer" stays so.
 - Give a line its `kind` only when it is clear. If it could be two things, leave `kind` out.
-  A heading over the lines that follow is a `section`.
+  A heading over the lines that follow is a `section`; a line that may be a heading or an
+  item of its own has no `kind`.
+- A song line's `label` is the song's title, and so is its `title`, unless the church gave
+  the line words of its own ("Opening hymn"): then those are the `label`.
 - Fill in what the page says and nothing else. A song with no words on the page has none
   here; a reading with no reference has no `passage`. Never write a song's words, a prayer
   or a creed from memory.

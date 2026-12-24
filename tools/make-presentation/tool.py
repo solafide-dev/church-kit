@@ -19,8 +19,9 @@ WIDE, TALL = 960, 540  # points: a 16:9 slide
 SIDE = 54
 ROOM = WIDE - 2 * SIDE
 TOP, BOTTOM = 84, 42  # above and below the words
-LARGEST, SMALLEST = 48, 36  # a song's size, never smaller than can be read from the back
-SAID = 44  # the size of what is read and said: seven rows to a slide
+SIZE = 44  # the words' size, for songs, readings and prayers alike
+SMALLEST = 40  # for a song whose lines are then each on one row
+MOST = 7  # rows to a slide
 SPACING = 1.15
 SPARE = 0.94  # of the width: another computer's font may run a little wider
 
@@ -54,7 +55,7 @@ def height(paragraphs: list, size: float) -> int:
 
 
 def most_rows(size: float) -> int:
-    return int((TALL - TOP - BOTTOM) / (size * SPACING * 1.05))
+    return min(MOST, int((TALL - TOP - BOTTOM) / (size * SPACING * 1.05)))
 
 
 def split(piece: tuple, size: float, most: int) -> list[tuple]:
@@ -116,14 +117,32 @@ def arrange(pieces: list[tuple], size: float) -> list[list]:
 
 
 def song_size(song: dict) -> int:
-    """The largest size at which every sung line stays on one row, down to the smallest."""
+    """The words' size, or a little less when every sung line then stays on one row. A song
+    with a line too long even for that has the full size, and its long lines broken."""
     lines = [line.strip() for verse in song["verses"] for line in verse["text"].splitlines()]
-    return next((s for s in range(LARGEST, SMALLEST, -2) if all(wide(line, "text", s) <= ROOM * SPARE for line in lines)), SMALLEST)
+    return next((s for s in range(SIZE, SMALLEST - 1, -2) if all(wide(line, "text", s) <= ROOM * SPARE for line in lines)), SIZE)
+
+
+def evenly(rows: list[int], count: int, most: int) -> list[int] | None:
+    """Where to divide a verse's lines, each so many rows, between `count` slides of at most
+    `most` rows. None when they do not fit."""
+    even = sum(rows) / max(count, 1)
+    best: dict[int, tuple] = {0: (0, [])}  # after so many lines: how uneven so far, and the cuts
+    for _ in range(count):
+        ways: dict[int, list] = {}
+        for a, (cost, cuts) in best.items():
+            for b in range(a + 1, len(rows) + 1):
+                if sum(rows[a:b]) > most:
+                    break
+                ways.setdefault(b, []).append((cost + (sum(rows[a:b]) - even) ** 2 + (b % 2 and b < len(rows)), [*cuts, b]))
+        best = {b: min(found) for b, found in ways.items()}
+    return best[len(rows)][1][:-1] if len(rows) in best else None if rows else []
 
 
 def sung(text: str, size: int) -> list[list]:
     """A verse's slides. A line too long for one row is broken near its middle, and a verse
-    too long for one slide after an even number of lines, where a couplet ends."""
+    too long for one slide is divided as evenly as it can be, where a couplet ends if that
+    is as good."""
     lines = []
     for line in filter(None, map(str.strip, text.splitlines())):
         rows = [line]
@@ -131,17 +150,16 @@ def sung(text: str, size: int) -> list[list]:
             gaps = [m.start() for m in re.finditer(" ", line)]
             fits = [g for g in gaps if max(wide(line[:g], "text", size), wide(line[g + 1:], "text", size)) <= ROOM * SPARE]
             if fits:
-                cut = min(fits, key=lambda g: abs(g - len(line) / 2) - (8 if line[g - 1] in ",;:" else 0))
+                cut = min(fits, key=lambda g: abs(g - len(line) / 2) - (8 if line[g - 1] in ",;:.!?" else 0))
                 rows = [line[:cut], line[cut + 1:]]
         lines.append([[(row, "text")] for row in rows])
-    most = most_rows(size)
-    count = -(-sum(len(rows_of(row, size)) for line in lines for row in line) // most)
-    each = -(-len(lines) // count)
-    each += each % 2 if count > 1 else 0
-    slides = [sum(lines[n:n + each], []) for n in range(0, len(lines), each)]
-    if any(height(slide, size) > most for slide in slides):
+    most, rows = most_rows(size), [height(line, size) for line in lines]
+    if max(rows, default=0) > most:
         return arrange([(False, row) for line in lines for row in line], size)
-    return slides
+    count = -(-sum(rows) // most)
+    while (cuts := evenly(rows, count, most)) is None:
+        count += 1
+    return [sum(lines[a:b], []) for a, b in zip([0, *cuts], [*cuts, len(lines)])] if lines else []
 
 
 def spoken(words: list[dict]) -> list[tuple]:
@@ -251,7 +269,7 @@ def presentation(service: dict, church: dict, settings: dict, target: Path, log=
         else:
             version = f"({line['version']})" if line.get("version") else ""
             head = " \u00b7 ".join(filter(None, [label, " ".join(filter(None, [detail, version])), stand]))
-            deck.words(arrange(spoken(words), SAID), SAID, head)
+            deck.words(arrange(spoken(words), SIZE), SIZE, head)
         if song.get("verses"):
             size = song_size(song)
             for verse, _ in services.sung(song):
@@ -265,5 +283,8 @@ def presentation(service: dict, church: dict, settings: dict, target: Path, log=
 
 def run(job) -> dict:
     target = job.folder / "presentation.pptx"
-    presentation(services.whole(job.needs), job.church, job.settings, target, job.log)
+    service = services.whole(job.needs)
+    presentation(service, job.church, job.settings, target, job.log)
+    for line in (*services.gaps(service), *services.rights(service, job.settings["ccli_licence"], "config/make-presentation.toml")):
+        job.tell(line)
     return {"presentation": {"file": str(target)}}

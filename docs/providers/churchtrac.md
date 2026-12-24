@@ -22,7 +22,8 @@ of service.)
   many churches leave it empty. With the preacher in **Led by** and the title and passage
   in the **memo** ("The Good Shepherd, John 10:1-18"), the sermon's own details come from
   the service, and nobody is asked for them.
-- **The words in the song library.** A song with no lyrics there has none on the screen.
+- **The words in the song library,** with each song's copyright, or "Public domain". A song
+  with no lyrics there has none on the screen, and one with no copyright line shows none.
 
 ## What to ask your agent to do
 
@@ -56,6 +57,8 @@ services = ["Sunday Worship", "Christmas Eve"]
 
 - **A line's box has no Save, only Close,** and closing it may save. The agent never opens
   one.
+- **A song's box is the same.** The agent has to open it to read the song, and leaves it by
+  reloading the page, never by Close.
 - **Rotas look like services** in the list. The outline tells them apart.
 - **A copy goes stale.** Read the service again after it is changed in ChurchTrac, before
   the bulletin is printed.

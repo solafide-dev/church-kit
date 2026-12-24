@@ -49,6 +49,25 @@ def test_only_a_label_is_needed_and_a_wrong_line_is_said_plainly():
     assert "Scripture reference" in contracts.validate("lines", [{"label": "Reading", "passage": "the usual"}])[0]
 
 
+def test_a_songs_parts_are_headed_one_way():
+    assert [services.part_name(n) for n in ("VERSE 1", "PRE-CHORUS", "chorus", "Verse 2 ", "THE LORD'S PRAYER")] == [
+        "Verse 1", "Pre-Chorus", "Chorus", "Verse 2", "The Lord's Prayer"]
+    song = {"verses": [{"name": "VERSE 1", "text": "La"}, {"name": "Chorus", "text": "Lo"}], "order": ["Verse 1", "CHORUS", "verse 1"]}
+    assert [(v["name"], again) for v, again in services.sung(song)] == [("Verse 1", False), ("Chorus", False), ("Verse 1", True)]
+    assert services.problems([{"label": "Song", "song": song}]) == []
+
+
+def test_what_is_not_known_of_whose_a_song_is():
+    song = lambda title, **more: {"label": title, "kind": "song", "title": title, "song": {"verses": [{"name": "Verse 1", "text": "La"}], **more}}
+    service = {"lines": [song("Old", copyright="Public domain"), song("New", copyright="2020 A Publisher")]}
+    assert services.rights(service, "1234567", "x") == []
+    assert ["No licence number" in line for line in services.rights(service, "", "config/make-presentation.toml")] == [True]
+    assert services.rights({"lines": [song("Old", copyright="Public Domain")]}, "", "x") == []  # none is needed
+    service["lines"] += [song("Unsaid"), {"label": "Wordless", "kind": "song"}]
+    said = services.rights(service, "1234567", "x")
+    assert len(said) == 1 and '"Unsaid"' in said[0] and "Wordless" not in said[0] and "New" not in said[0]
+
+
 def test_the_words_of_the_esv_are_refused():
     line = {"label": "Reading", "passage": "John 11:35", "version": "ESV", "words": [{"text": "(words)"}]}
     assert "its publisher does not allow" in contracts.validate("lines", [line])[0]
@@ -212,7 +231,7 @@ def test_a_presentation_opens_and_no_words_run_off_a_slide(service, tmp_path):
             look = lambda run: "verse" if run.font._element.get("baseline") else "people" if run.font.bold else "text"
             rows = maker.height([[(r.text, look(r)) for r in p.runs] for p in frame.paragraphs], size)
             assert rows <= max(maker.most_rows(size), 3)
-    assert maker.most_rows(maker.SAID) == 7
+    assert maker.most_rows(maker.SIZE) == maker.most_rows(maker.SMALLEST) == 7
     # Every word of the service is there, in order.
     shown = " ".join(p.text for frames in slides for frame in frames for p in frame.paragraphs)
     for line in filled(service)["lines"]:
@@ -224,6 +243,17 @@ def test_a_sentence_longer_than_a_slide_is_cut_at_a_comma(tmp_path):
     _, slides = _slides(tmp_path, example("liturgy"))
     collect = [frames[1].text for frames in slides if frames[0].text.startswith("Collect")]
     assert len(collect) > 1 and all(text.rstrip()[-1] in ",:." for text in collect)
+
+
+def test_a_verse_is_divided_evenly():
+    pytest.importorskip("pptx")
+    maker = tool("make-presentation")
+    assert maker.evenly([1] * 4, 1, 7) == [] and maker.evenly([1] * 8, 2, 7) == [4]
+    assert maker.evenly([2, 2, 2, 1, 1], 2, 7) == [2]  # not seven rows and one
+    assert maker.evenly([2, 2, 1, 1, 2], 2, 7) == [2]  # where a couplet ends
+    assert maker.evenly([5, 5, 5], 2, 7) is None
+    slides = maker.sung("Holy, holy, holy! All the saints adore Thee,\n" * 2, maker.SIZE)
+    assert ["".join(t for t, _ in row) for row in slides[0]][:2] == ["Holy, holy, holy!", "All the saints adore Thee,"]
 
 
 def test_a_songs_slides_follow_the_order_it_is_sung_in(tmp_path):
@@ -281,6 +311,8 @@ def test_the_example_flow_from_the_planner_to_a_yes(church, capsys):
         line.pop("song", None)
     code, said = begin(church, capsys, service)
     assert code == 0 and "1 new" in said, said
+    job = (church.home / "work/_kit/read/job.md").read_text(encoding="utf-8")
+    assert "names of this church's services there: (none named). Where none" in job
     record, = church.records.every(on="service")
     record["source"]["fetched"] = church.records.now()
     who = church.records.ref(record)
@@ -289,7 +321,9 @@ def test_the_example_flow_from_the_planner_to_a_yes(church, capsys):
     job = (church.home / "work" / who / "songs/job.md").read_text(encoding="utf-8")
     assert "Never write a song's words from memory" in job
     title = next(line["title"] for line in service["lines"] if line.get("kind") == "song")
-    church.write(f"work/{who}/songs/answer.json", json.dumps({"song_words": {title: {"verses": [{"name": "Verse 1", "text": "From the library"}]}}}))
+    wordless = [line["title"] for line in service["lines"] if line.get("kind") == "song"][1]
+    church.write(f"work/{who}/songs/answer.json", json.dumps({"song_words": {
+        title: {"verses": [{"name": "VERSE 1", "text": "From the library"}]}, wordless: {"composers": "A Writer", "ccli": "123"}}}))
     assert church.kit("do", who, "songs", capsys=capsys)[0] == 0
     code, said = church.kit("go", capsys=capsys)
     assert code == 0, said
@@ -299,6 +333,12 @@ def test_the_example_flow_from_the_planner_to_a_yes(church, capsys):
     assert (folder / record["bulletin"]["file"]).read_bytes()[:4] == b"%PDF"
     pptx = __import__("pptx").Presentation(folder / record["presentation"]["file"])
     assert "From the library" in " ".join(s.text_frame.text for slide in pptx.slides for s in slide.shapes if s.has_text_frame)
+    shown = " ".join(s.text_frame.text for slide in pptx.slides for s in slide.shapes if s.has_text_frame)
+    assert "A Writer" in shown and "VERSE" not in shown
+    asked = church.kit("next", capsys=capsys)[1]
+    for line in (f'tell them as you ask: The song "{wordless}" has no words', f'No copyright line is shown with "{title}"', "No licence number"):
+        assert line in asked and line.removeprefix("tell them as you ask: ") in said, asked
+    assert asked.count(f'The song "{wordless}"') == 1 and "tell them" in church.kit("do", who, "approve", capsys=capsys)[1]
     assert church.kit("pass", who, "approve", "--by", "the elder", capsys=capsys)[0] == 0
     code, said = church.kit("check", capsys=capsys)
     assert code == 0, said

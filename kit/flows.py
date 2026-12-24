@@ -224,6 +224,13 @@ def at_approval(flow: Flow, step_id: str) -> list[str]:
     return out
 
 
+def told(flow: Flow, step_id: str, record: dict) -> list[str]:
+    """What the steps before a pause said a person should know before they say yes: a song
+    with no words, say. Each thing once."""
+    before = ancestors(flow, step_id)
+    return list(dict.fromkeys(line for s in order(flow) if s.id in before for line in (ledger(record).get(s.id) or {}).get("told", ())))
+
+
 def order(flow: Flow) -> list[Step]:
     """The steps with every step after the ones it depends on, otherwise as written."""
     done: list[str] = []

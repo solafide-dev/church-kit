@@ -73,6 +73,7 @@ class Job:
     in_flow: bool = True
     showed: dict = field(default_factory=dict)  # a digest of each piece that shows in what is made, as it was when the work began
     before: dict = field(default_factory=dict)  # and of each piece it hands back, before it did
+    told: list = field(default_factory=list)  # what `tell` was given
     work_in: Path | None = None  # a working folder of the caller's, in place of the sermon's own
 
     def mark_done(self) -> None:
@@ -120,6 +121,12 @@ class Job:
 
     def log(self, message: str) -> None:
         machine.say(message)
+
+    def tell(self, message: str) -> None:
+        """Say something a person should know before they approve what is being made. It is
+        printed now, and again with the next pause."""
+        self.log(message)
+        self.told.append(message)
 
     def use(self, name: str):
         """For a tool that chooses its provider sermon by sermon: go through this one, by
@@ -260,7 +267,8 @@ def _write_down(job: Job, output: dict, by: str, model: str, in_flow: bool) -> l
     if in_flow and job.step and not owed:
         # A task that works on many sermons at once is done for every one it was run for.
         for each in (job.batch if task.scope == "collection" else [record]):
-            each.setdefault("flow", {}).setdefault("steps", {})[job.step] = {"at": at, "tool": job.tool.name, "by": by, **_showed(job)}
+            each.setdefault("flow", {}).setdefault("steps", {})[job.step] = {"at": at, "tool": job.tool.name, "by": by, **_showed(job),
+                                                                           **({"told": job.told} if job.told else {})}
             each["flow"].get("not_yet", {}).pop(job.step, None)
             if not each["flow"].get("not_yet"):
                 each["flow"].pop("not_yet", None)
@@ -448,6 +456,7 @@ def do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool = Fa
             return {"state": "not ready", "notes": [where["why"]]}
     if step.is_pause:
         return {"state": "waiting", "notes": [f"a pause: {step.pause.strip()}",
+                                               *(f"tell them as you ask: {line}" for line in flows.told(flow, step.id, record)),
                                                "to ask the church, in the way it chose: uv run kit ask \"...\"",
                                                f"when it has happened: uv run kit pass {records.ref(record)} {step.id} --by WHO",
                                                *(f"and with what they say, {line}" for line in flows.at_approval(flow, step.id))]}
