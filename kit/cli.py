@@ -7,6 +7,7 @@
     uv run kit start FLOW ...         begin sermons on a flow (take in a recording, plan one, or import)
     uv run kit run FLOW               begin a run of a flow that works for the church as a whole
     uv run kit next [SERMON]          what is next, and who does it
+    uv run kit map SERMON | FLOW      a picture of where a sermon is in its flow, or of the flow alone
     uv run kit go [SERMON]            do every next step that code can do
     uv run kit do SERMON STEP         do one step; for an agent's step, get the job or hand in the answer
     uv run kit pass SERMON STEP       record that a pause has happened
@@ -22,6 +23,7 @@
     uv run kit provider NAME          one provider: its ways in and set-up; --check tries them
     uv run kit save "..."             save the church's work to its repository now, outside any flow
     uv run kit tell "..." | ask "..."   tell or ask the church, in the way it chose
+    uv run kit ask --missing SERMON   ask for what a sermon still needs a person to give
     uv run kit requests               who may ask the agent for what
     uv run kit tasks | pieces         the contracts
     uv run kit plan ...               draft a flow from what the church wants
@@ -674,6 +676,22 @@ def cmd_next(args) -> int:
     return 0
 
 
+def cmd_map(args) -> int:
+    from . import draw
+
+    if args.what in flows.every():
+        flow = flows.get(args.what)
+        record = records.run_of(flow.name) if flow.on == "church" else None
+    else:
+        record = _sermon(args.what)
+        flow = _flow_of(record)
+    if problems := flows.problems(flow):
+        raise SystemExit(f"flows/{flow.name}.toml has problems:\n  " + "\n  ".join(problems))
+    path = draw.save(flow, record)
+    print(f"{path}\na picture of {f'where {records.ref(record)} is in its flow' if record else f'the flow {flow.name}'}, made to be read on a phone")
+    return 0
+
+
 def cmd_do(args) -> int:
     record = _sermon(args.sermon)
     flow = _flow_of(record)
@@ -1040,6 +1058,9 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("flow")
     p.add_argument("--again", action="store_true", help="begin afresh though the last run is not finished")
     p.set_defaults(run=cmd_run)
+    p = sub.add_parser("map", help="a picture of where a sermon is in its flow, or of a flow alone")
+    p.add_argument("what", metavar="SERMON or FLOW")
+    p.set_defaults(run=cmd_map)
     p = sub.add_parser("next", help="what is next, and who does it")
     p.add_argument("sermon", nargs="?")
     p.add_argument("--flow")

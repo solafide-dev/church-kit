@@ -670,12 +670,18 @@ def _fills(step: Step, piece: str) -> bool:
     return settings(step).get(f"{piece}_when_missing") not in ("leave", "ask")
 
 
+def the(piece: str) -> str:
+    """A piece in a sentence: "the title", "where the sermon is"."""
+    said = _words([piece])
+    return said if said.startswith("where ") else f"the {said}"
+
+
 def ask_line(flow: Flow, record: dict) -> str:
     """What a person still has to give, as one line that can be sent to them as it is."""
     wanted = to_ask(flow, record)
     if not wanted:
         return ""
-    names = ["the " + _words([w["piece"]]) + (" (if there is one; if not, it is filled in later)" if w["later"] else "") for w in wanted]
+    names = [the(w["piece"]) + (" (if there is one; if not, it is filled in later)" if w["later"] else "") for w in wanted]
     day = record.get("date")
     what = "the sermon" if flow.on == contracts.SERMON else str(record.get("name") or record.get("title") or _it(flow))
     title = f" \"{record['title']}\"" if flow.on == contracts.SERMON and record.get("title") else ""
