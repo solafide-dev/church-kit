@@ -181,10 +181,11 @@ def test_a_video_recording_is_cut_levelled_and_given_a_picture_and_subtitles(chu
 
     # Cut again, with bounds measured on the cut recording: it is trimmed further.
     assert church.kit("set", sermon, "bounds", '{"start": 2, "end": 66}', "--further", capsys=capsys)[0] == 0
-    code, said = church.kit("do", sermon, "cut", "--again", capsys=capsys)
-    assert code == 0 and "Done." in said, said
+    code, said = church.kit("go", capsys=capsys)
+    assert code == 0, said
     again = church.records.read(sermon)
     assert "bounds" not in again and again["recording"]["duration"] == pytest.approx(64, abs=1.5)
+    assert again["recording"]["file"] == "leveled.mp4"  # what was made from the cut before is made again
     assert church.records.get(again, "transcript")["segments"] == [[8.0, 12.0, "Turn with me to John 10."], [38.0, 43.0, "The shepherd knows his sheep."]]
 
 
@@ -1673,6 +1674,8 @@ def test_a_new_start_on_a_cut_recording_is_refused_with_what_puts_it_right(churc
     first, said = through()
     assert first["recording"]["duration"] == pytest.approx(100, abs=2) and first["places"]["stream"]["offset"] == 50, said
 
+    # Cut by a version before 0.7.2, which kept nothing to cut it again from.
+    (church.home / "work" / sermon / "cut.json").unlink()
     bounds = '{"start": 20, "end": 150}'
     code, said = church.kit("set", sermon, "bounds", bounds, capsys=capsys)
     assert code == 1 and "already cut (step 'cut')" in said and "Nothing was set" in said and "--further" in said, said

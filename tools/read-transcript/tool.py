@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 from string import Template
 
-from kit import media, tools, topics
+from kit import edges, media, tools, topics
 from kit.bible import find_refs, narrows
 from kit.runner import Refused
 from kit.text import clock, marked, paragraphs, seconds, within
@@ -48,7 +48,8 @@ not. Copy the two times exactly.
   reading when it leads straight into the sermon, otherwise the preacher's first words.
 - The second is the last sentence of the prayer that closes the sermon, its "Amen". If the
   preacher closes without a prayer, it is the last sentence the preacher says to finish the
-  sermon. Where that sentence runs on into what comes after, choose it all the same.
+  sermon. Where that sentence runs on into what comes after, choose it all the same: once
+  the answer is in, the kit says which words are kept and which are left out at each end.
 - Leave out the welcome, notices, songs and prayers before the sermon, and everything after
   it: thanks to the preacher, a song, communion, the offering, notices, a benediction by
   someone else.
@@ -178,7 +179,10 @@ def sermon_bounds(text: str, segments: list[list], duration: float) -> dict | No
                 return None
             after = segments[last[-1] + 1][0] if last[-1] + 1 < len(segments) else duration
             end = min(segments[last[-1]][1], after)
-        if start in {int(seg[0]) for seg in segments} and end - start >= 300:
+        first = next((i for i, seg in enumerate(segments) if int(seg[0]) == start), None)
+        if first is not None and end - start >= 300:
+            if first and segments[first - 1][1] > start:  # the sentence before ends in the same second: none of it is kept
+                start = round(min(segments[first - 1][1], segments[first][0]), 2)
             return {"start": start, "end": end}
         return None
     return None
@@ -208,6 +212,8 @@ def finish(job, text: str) -> dict:
     bounds = sermon_bounds(tag_text, segments, needs.get("duration") or needs["transcript"]["duration"]) if wants_bounds(job) else None
     if bounds:
         tags["sections"] = in_the_sermon(tags["sections"], segments, bounds)
+        for line in edges.lines(segments, edges.words_in(job.work), bounds["start"], bounds["end"]):
+            job.log(line)
 
     passage, topical = given_passage or None, None
     if not given_passage:

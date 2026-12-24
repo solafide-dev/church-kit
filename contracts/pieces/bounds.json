@@ -1,9 +1,9 @@
 {
   "name": "bounds",
   "title": "Where the sermon is",
-  "about": "Where the sermon starts and stops inside a longer recording, in seconds of the transcript.",
+  "about": "Where the sermon starts and stops inside a longer recording, in seconds of the transcript. `of` is written by the kit alone.",
   "kept": "record",
-  "on_record": "`bounds` holds `start` and `end`.",
+  "on_record": "`bounds` holds `start` and `end`. For a sermon that is already cut and is to be cut again, `of` is `whole`: the seconds are those of the longer recording it was cut from, until the cut is made (since 0.7.2).",
   "schema": {
     "type": "object",
     "required": [
@@ -19,6 +19,9 @@
       "end": {
         "type": "number",
         "minimum": 0
+      },
+      "of": {
+        "enum": ["whole"]
       }
     }
   }

@@ -114,7 +114,7 @@ sermon has that piece, in this order:
 | `sections` | Stretches of the sermon that teach on a topic: each has `topic`, `start` and `end` in seconds, and an optional `note`. |
 | `duration` | How long the sermon runs, in seconds. |
 | `published` | When it first went out, as a time with its zone. |
-| `bounds` | For a recording of a whole service: where the sermon is in it, as `start` and `end` in seconds of the transcript. |
+| `bounds` | For a recording of a whole service: where the sermon is in it, as `start` and `end` in seconds of the transcript. With `"of": "whole"`, the sermon is cut already and is to be cut again: the seconds are then those of the longer recording, and a program that reads the transcript leaves them alone. |
 | `loudness` | The recording's measured loudness, in LUFS. |
 
 ### Pieces kept in other files

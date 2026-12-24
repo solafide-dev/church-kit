@@ -365,16 +365,44 @@ from the start of the recording:
 uv run kit set SERMON bounds '{"start": 1680, "end": 4370}'
 ```
 
-Set it before the recording is cut, and the cut follows it. Once a recording has been
-cut, the bounds are gone, because the recording is now the sermon and every time in the
-transcript has moved with it.
+The kit answers with the words at each end: the last ones left out and the first ones kept at
+the start, the last kept and the first left out at the end, each with its time. It says them
+again at the pause before the cut and in every job that works from the bounds. Give the person
+those words, and not the times alone: a time does not show that a sermon ends with the thanks of
+whoever speaks next. An end may fall anywhere, inside a sentence too: the sentence is divided
+there, and the rest of it is left out. The best place is a silence.
 
-So bounds set on a cut recording are refused, and the kit says what to do instead. To trim it
-further, set them measured on the cut recording, with `--further`. Where the flow has a pause
-before the cut, that pause is asked again, and the recording is trimmed only after a new yes;
-otherwise do the cutting step again. That cannot bring back what was cut away. Getting that back needs the whole recording
-again: the kit lists the commands that take off what was cut and put the whole recording
-through the flow afresh.
+When the kit says that it only guessed which words are kept, have it listen:
+
+```sh
+uv run kit edges SERMON
+```
+
+It transcribes a few seconds around each end, not the whole recording, and prints when each word
+there begins. After a cut it hears the first and last seconds of the sermon as it is now.
+
+**Once the recording has been cut,** the bounds are gone, because the recording is now the sermon
+and every time in the transcript has moved with it. To move an end by a few seconds, either way,
+set them again:
+
+- **Counted on the longer recording,** the times that were seen at the check:
+  `uv run kit set SERMON bounds '{"start": 1680, "end": 4372}'`.
+- **Counted on the sermon as it is now,** to trim more off it: the same with `--further`.
+
+Where the longer recording is still in `work/`, it is cut again from that. Nothing is transcribed
+or read again, and a correction made to the transcript since is kept. The pause before the cut is
+asked again, and `uv run kit go` cuts it after the new yes. The level, the subtitles and the video
+are then made again, so sound takes seconds, and a video as long as it took the first time. What the
+summary says is left as it is.
+
+Where the longer recording is gone from `work/`, the kit says where to put it back, and putting
+the same file there is enough. Without it, the sermon can still be trimmed with `--further`, but
+what was cut away cannot come back. For a sermon cut by a version before 0.7.2, or on another
+machine, the kit lists the commands that put the whole recording through the flow afresh, which
+transcribes it again.
+
+A sermon that has been posted is not cut again unless you say `--further`, and what is posted
+stays as it is.
 
 ## Topics
 

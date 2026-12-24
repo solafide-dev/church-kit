@@ -150,6 +150,10 @@ def church(tmp_path, monkeypatch):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     _forget_the_kit()
+    # No test hears a recording with Whisper, whatever this machine has: a test that needs words gives them.
+    from kit import edges
+
+    monkeypatch.setattr(edges, "hear", lambda *args: None)
     yield Church(home)
     _forget_the_kit()
 

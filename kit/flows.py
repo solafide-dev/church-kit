@@ -478,14 +478,38 @@ def _details(flow: Flow) -> list[str]:
     return list(dict.fromkeys((*(p for p in ("title", "passage", "speaker", "date") if p in kind.pieces), *kind.told_by))) if kind else []
 
 
+def _asked_later(flow: Flow, pause: Step) -> set[str]:
+    """The details a pause before a cut need not be asked about again for: those that nothing
+    it lets through takes, before another pause asks about them. None where that is not
+    certain: with no later pause before what is posted or published, or with a tool of the
+    church's own let through, which may show anything."""
+    after = [s for s in flow.steps.values() if pause.id in ancestors(flow, s.id)]
+    later = [s.id for s in after if s.is_pause]
+    sends = [s for s in flow.steps.values() if (tool := tool_of(s)) and tool.contract and tool.contract.name == "publish-the-data"]
+    if not any(all(q in ancestors(flow, s.id) for s in sends) for q in later):
+        return set()  # its yes also lets the sermon's page out
+    through = [s for s in after if not s.is_pause and not set(later) & set(ancestors(flow, s.id))]
+    if not any("bounds" in changes(s) for s in through):
+        return set()
+    taken: set[str] = set()
+    for step in through:
+        tool = tool_of(step)
+        if tool is None or tool.contract is None or not tool.contract.single or _posts(step) or step.tool.startswith("custom-"):
+            return set()
+        taken.update(p.partition(".")[0] for p in (*needs(step), *tool.contract.uses, *tool.contract.shows))
+    return {p for p in _details(flow) if p not in taken}
+
+
 def shown(flow: Flow | None, step: Step, record: dict) -> dict[str, str]:
     """The digests a step keeps when it is done: of the pieces that show in what it made,
-    or, for a pause, of what was looked at: the details, and what the steps before it gave."""
+    or, for a pause, of what was looked at: the details, and what the steps before it gave.
+    A pause that lets only a cut through is not about the details (`_asked_later`)."""
     if step.is_pause:
         pieces = _details(flow)
         for a in ancestors(flow, step.id):
             pieces += [p for p in (*gives(flow.steps[a]), *changes(flow.steps[a])) if p not in pieces and p not in _NOT_LOOKED_AT]
-        return {p: digest(record, p) for p in pieces}
+        later = _asked_later(flow, step)
+        return {p: digest(record, p) for p in pieces if p not in later}
     tool = tool_of(step)
     if tool is None or tool.contract is None or not tool.contract.single:
         return {}
@@ -662,10 +686,12 @@ def asked_again(flow: Flow, step: Step, record: dict) -> str:
 
 def at_the_question(flow: Flow, step: Step, record: dict) -> list[str]:
     """What to say when a pause's question is put: why it is asked again, what the steps
-    before it said a person should know, and what may still show how the sermon was. The
-    last is theirs to decide, and does not stop anything."""
+    before it said a person should know, which words are at the two ends of a cut, and what
+    may still show how the sermon was. The last is theirs to decide, and does not stop anything."""
+    from . import edges
+
     return [*([line] if (line := asked_again(flow, step, record)) else []),
-            *(f"tell them as you ask: {line}" for line in (*told(flow, step.id, record), *still_old(flow, record)))]
+            *(f"tell them as you ask: {line}" for line in (*edges.to_tell(flow, step, record), *told(flow, step.id, record), *still_old(flow, record)))]
 
 
 def names(pieces: list[str]) -> str:
@@ -1023,17 +1049,29 @@ def reopen(flow: Flow, record: dict, piece: str) -> list[str]:
     return opened
 
 
-def ask_first(flow: Flow, record: dict, step: Step, why: str) -> list[str]:
-    """Open a step that is done again, behind the pauses before it that were about what has
-    changed: their yes no longer counts, and the step waits for the new one. Returns the
-    pauses; with none, nothing is changed. The caller saves."""
+def cut_again(flow: Flow, record: dict, step: Step, why: str) -> list[str]:
+    """Open a cut that is done again, behind the pauses before it that were about what has
+    changed: their yes no longer counts, and the cut waits for the new one. What is made
+    from the recording after it (its level, the subtitles, the video) is opened with it, and
+    so is the saving of the data, whether or not the sermon had finished its flow: they are
+    all still of the cut before. Nothing that posts is opened. Returns the pauses. The caller
+    saves."""
     held = ledger(record)
     pauses = [a for a in ancestors(flow, step.id) if flow.steps[a].is_pause and "at" in held.get(a, {})]
     pauses = [a for a in pauses if any(p in shown(flow, flow.steps[a], record) for p in changes(step))] or pauses
     for pause in pauses:
         held[pause]["again"] = why
-    if pauses:
-        held[step.id] = {"again": records.now()}
+    held[step.id] = {"again": records.now()}
+    kept, cut = contracts.pieces(), {*gives(step), *changes(step)}
+    for other in flow.steps.values():
+        if step.id not in ancestors(flow, other.id) or "at" not in held.get(other.id, {}) or other.is_pause or _posts(other):
+            continue
+        task, made = tool_of(other).contract if tool_of(other) else None, (*gives(other), *changes(other))
+        if task is None or _persons(other, record):
+            continue
+        makes_a_file = any(p in kept and kept[p].kept == "work" for p in made) and cut & {*needs(other), *task.uses}
+        if makes_a_file or task.name == "publish-the-data":
+            held[other.id] = {"again": records.now()}
     return pauses
 
 

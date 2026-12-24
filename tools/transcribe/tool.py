@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 
-from kit import unheard
+from kit import edges, unheard
 
 from . import whisper
 
@@ -23,15 +23,26 @@ def minutes_for_an_hour(job) -> tuple:
     return 1, 60  # with a graphics card, and on a small hosted machine
 
 
-def run(job) -> dict:
-    settings = job.settings
+def _model(settings) -> whisper.Whisper:
     key = (settings["model"], settings["device"], settings["batch_size"])
     if key not in _loaded:  # kept between sermons: loading the model takes longer than a short sermon
         _loaded[key] = whisper.Whisper(settings["model"], device=settings["device"], batch_size=settings["batch_size"] or None)
+    return _loaded[key]
+
+
+def words_in(settings, part) -> list:
+    """The words in a few seconds of sound, for hearing the ends of a cut again (kit.edges)."""
+    return _model(settings).words_in(part, settings["language"], unheard.sound(unheard.loudness(part)))
+
+
+def run(job) -> dict:
+    settings = job.settings
+    model = _model(settings)
     started = time.time()
     file = job.needs["recording"]["file"]
     heard = unheard.sound(unheard.loudness(file))
-    result = _loaded[key].transcribe(file, prompt=hint(job), language=settings["language"], heard=heard)
+    result = model.transcribe(file, prompt=hint(job), language=settings["language"], heard=heard)
+    edges.keep_words(job.work, edges.joined(getattr(model, "words", [])))  # in work/ only: where a cut may fall
     if not result["segments"]:
         raise SystemExit("No speech was found in the recording.")
     wall = max(time.time() - started, 0.001)

@@ -12,7 +12,7 @@ flowchart TD
   fetch["Fetch the recording"]:::code
   transcribe["Transcribe with Whisper"]:::code
   read["Read the transcript"]:::agent
-  check_the_cut{{"Pause: Someone looks at where the sermon was found to start and..."}}:::person
+  check_the_cut{{"Pause: Someone is given the words at each end of the sermon, kep..."}}:::person
   cut["Cut the recording to the sermon"]:::code
   level["Level the audio"]:::code
   slide["Make a plain slide"]:::code
@@ -85,9 +85,9 @@ Set `import_from` in config/youtube.toml to the playlist of the church's live st
 - **Set for this step:** `whole_service` = `True`.
 - **Comes after:** Transcribe with Whisper.
 
-### 5. Pause: Someone looks at where the sermon was found to start and...
+### 5. Pause: Someone is given the words at each end of the sermon, kep...
 
-Someone looks at where the sermon was found to start and stop (`uv run kit show SERMON` gives the bounds in seconds) and corrects them if they are off, with `uv run kit set SERMON bounds '{"start": 1680, "end": 4370}'`.
+Someone is given the words at each end of the sermon, kept and left out, with their times (`uv run kit next` has them), and says whether they are right. If an end is off, move it with `uv run kit set SERMON bounds '{"start": 1680, "end": 4370}'`.
 
 - **Who:** a person. Nothing after this step happens until someone records that it is done.
 - **Comes after:** Read the transcript.
@@ -98,7 +98,7 @@ Someone looks at where the sermon was found to start and stop (`uv run kit show 
 - **Who:** code runs it.
 - **Needs:** recording, where the sermon is (and uses, when there: transcript, sections, places).
 - **Changes:** recording, transcript, where the sermon is, sections, places.
-- **Comes after:** Pause: Someone looks at where the sermon was found to start and....
+- **Comes after:** Pause: Someone is given the words at each end of the sermon, kep....
 
 ### 7. Level the audio
 

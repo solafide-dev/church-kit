@@ -902,7 +902,7 @@ def _set(record: dict, args) -> int:
         print("\n".join(problems))
         return 1
     flow = flows.every().get((record.get("flow") or {}).get("name") or "")
-    if args.piece == "bounds" and flow and (refused := _cut_already(flow, record, args.value, args.further)):
+    if args.piece == "bounds" and flow and (refused := _cut_already(flow, record, value, args.further)):
         print(refused)
         return 1
     undated = flows.undated(flow, record)
@@ -913,15 +913,25 @@ def _set(record: dict, args) -> int:
     print(f"{records.ref(record)}: {args.piece} {outcome}")
     if renamed:
         print(f"  {renamed}")
+    if args.piece == "bounds":
+        from . import edges
+
+        for line in edges.said(record):
+            print(f"  {line}")
     _say_what_follows(record, before)
     return 0
 
 
-def _cut_already(flow: flows.Flow, record: dict, bounds: str, further: bool) -> str:
-    """Why a new start and stop cannot be taken: the recording has been cut, so nothing
-    would come of them. With how to cut it again, from the whole recording."""
-    ref, now = records.ref(record), flows.state(flow, record)
-    cut = next((s for s in flow.steps.values() if "bounds" in flows.changes(s) and now[s.id]["state"] == "done"), None)
+def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> str:
+    """For a new start and stop of a recording that is cut already: open the cut again, and
+    say what they are counted on. Where the longer recording is still in work/, that is
+    what is cut again, and `value` says so (`of`). Otherwise, why they cannot be taken, with
+    how to begin again from the whole recording."""
+    from . import edges
+
+    ref, now, bounds = records.ref(record), flows.state(flow, record), json.dumps(value)
+    again = (record.get("bounds") or {}).get("of") == "whole"  # set before, and not yet cut
+    cut = next((s for s in flow.steps.values() if "bounds" in flows.changes(s) and (again or now[s.id]["state"] == "done")), None)
     if cut is None:
         cutting = [s.id for s in flow.steps.values() if "bounds" in flows.changes(s)]
         for step_id in cutting:
@@ -929,16 +939,31 @@ def _cut_already(flow: flows.Flow, record: dict, bounds: str, further: bool) -> 
                 return f"{ref}: the recording is being cut just now. Nothing was set. Run this again when that is done: it then says what to do."
             locks.let_go(held)
         return ""
+    places = record.get("places") or {}
+    posted = [flows._label(s) for s in flow.steps.values() if flows.is_posting(s) and "at" in (flows.ledger(record).get(s.id) or {})]
+    held, missing = edges.whole(record)
+    if held and (further or not posted):
+        before, after = edges.lead(flow)
+        was = (round(held["start"] + before, 2), round(held["end"] - after, 2))
+        if further:  # never more than there is now
+            value.update(start=round(max(value["start"] + held["start"], was[0]), 2), end=round(min(value["end"] + held["start"], was[1]), 2))
+        value.update(end=round(min(value["end"], held["length"]), 2), of="whole")
+        if value["end"] <= value["start"]:
+            return f"{ref}: the longer recording is {held['length']:.0f} seconds long. Nothing was set."
+        pauses = flows.cut_again(flow, record, cut, "a new start and stop were set since")
+        print(f"  the longer recording is still here, so it is cut again from that, and nothing is transcribed or read again. Counted in the longer "
+              f"recording, the sermon was {was[0]:g} to {was[1]:g} seconds, and is to be {value['start']:g} to {value['end']:g}.")
+        print("  Ask first, with the words below. When they have said yes, " + "; ".join(f"uv run kit pass {ref} {p} --by WHO" for p in pauses)
+              + ". Then `uv run kit go` cuts it." if pauses else "  `uv run kit go` cuts it.")
+        return ""
     if further:
-        if pauses := flows.ask_first(flow, record, cut, "a new start and stop were set since"):
+        if pauses := flows.cut_again(flow, record, cut, "a new start and stop were set since"):
             print(f"  counted on the cut recording. Ask first: `uv run kit next {ref}` says what to tell them. When they have said yes, "
                   + "; ".join(f"uv run kit pass {ref} {p} --by WHO" for p in pauses) + ". Then `uv run kit go` trims it.")
         else:
-            print(f"  counted on the cut recording. To trim it: uv run kit do {ref} {cut.id} --again")
+            print("  counted on the cut recording. `uv run kit go` trims it.")
         return ""
     said = f"{ref}: its recording is already cut (step '{cut.id}'), so a new start and stop would change nothing. Nothing was set."
-    places = record.get("places") or {}
-    posted = [flows._label(s) for s in flow.steps.values() if flows.is_posting(s) and "at" in (flows.ledger(record).get(s.id) or {})]
     if posted:
         return f"{said}\n  It has been posted as it is ({', '.join(posted)}). Tell the person, and ask what they want done."
     fetched = any(flows.doer(flow.steps[a]) == "code" and "recording" in flows.gives(flow.steps[a]) and not flows._begins(flow.steps[a])
@@ -949,7 +974,9 @@ def _cut_already(flow: flows.Flow, record: dict, bounds: str, further: bool) -> 
     lines += [] if fetched else [f"uv run kit set {ref} recording PATH     (the whole recording, as it was before the cut)"]
     lines += ["uv run kit go", f"uv run kit next {ref}     (do the steps that are yours, and `kit go` again, until it asks about the cut)",
               f"uv run kit set {ref} bounds '{bounds}'"]
-    return "\n  ".join([said, f"If this only trims it further, counted on the recording as it is now: uv run kit set {ref} bounds '{bounds}' --further",
+    back = ([f"If someone has the whole recording, the same file, put it back at {missing} and run this again: nothing is then transcribed or read again."]
+            if missing else [])
+    return "\n  ".join([said, *back, f"If this only trims it further, counted on the recording as it is now: uv run kit set {ref} bounds '{bounds}' --further",
                           "To cut it again from the whole recording, which is transcribed and read afresh:", *lines])
 
 
@@ -1074,6 +1101,11 @@ def cmd_show(args) -> int:
     if record.get("type"):
         _show_steps(record)
         return 0
+    if record.get("bounds"):
+        from . import edges
+
+        for line in edges.said(record):
+            print(f"  {line}")
     plays = ", ".join(f"{p['kind']} ({p['place']})" for p in records.playable(record))
     print(f"  plays from: {plays or 'nowhere yet'}")
     if records.is_public(record):
@@ -1131,6 +1163,12 @@ def cmd_transcripts(args) -> int:
     from . import transcripts
 
     return transcripts.main(args)
+
+
+def cmd_edges(args) -> int:
+    from . import edges
+
+    return edges.main(_sermon(args.sermon))
 
 
 def cmd_plan(args) -> int:
@@ -1259,6 +1297,9 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("sermon")
     p.add_argument("rest", nargs=argparse.REMAINDER, help="settings for this run, as --name value")
     p.set_defaults(run=cmd_use)
+    p = sub.add_parser("edges", help="hear the few seconds around a sermon's start and end again, and say which words are there")
+    p.add_argument("sermon")
+    p.set_defaults(run=cmd_edges)
     p = sub.add_parser("transcripts", help="find transcripts missing what was said, or with lines Whisper made up, and put them right")
     p.add_argument("sermons", nargs="*", metavar="SERMON", help="only these sermons; every sermon with a transcript when left out")
     p.add_argument("--fix", action="store_true", help="transcribe again each one that is missing words, and take out lines Whisper made up")

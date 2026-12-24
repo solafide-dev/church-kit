@@ -312,8 +312,8 @@ def load() -> list[dict]:
         s["before"], s["after"], s["sermon_start"] = [], [], 0
         # Where the sermon sits in a recording of a whole service.
         bounds = s.get("bounds")
-        if bounds and not 0 <= bounds.get("start", -1) < bounds.get("end", 0):
-            bounds = None
+        if bounds and (bounds.get("of") or not 0 <= bounds.get("start", -1) < bounds.get("end", 0)):
+            bounds = None  # one of the whole recording is for a cut that is still to be made
         s["passage_text"] = passage_text(s["passage_refs"])
         s["passage_verses"] = sum(len(b["verses"]) for b in s["passage_text"])
         if transcript:

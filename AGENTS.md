@@ -89,6 +89,7 @@ uv run kit do SERMON STEP        # do one step; for a step of yours, get the job
 uv run kit pass SERMON STEP --by "the pastor"     # record that a person has said yes at a pause
 uv run kit show SERMON           # everything a sermon has, and what filled each piece
 uv run kit set SERMON PIECE VALUE                 # a person's word for one piece
+uv run kit edges SERMON          # hear a cut's two ends again: which words are kept and which are left out
 uv run kit unset SERMON PIECE                     # take a piece off, so a tool can fill it again
 uv run kit run FLOW              # begin a run of a flow that works for the church as a whole
 uv run kit providers             # every outside system the work reaches, and the way in chosen

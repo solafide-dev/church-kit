@@ -23,7 +23,7 @@ from string import Template
 from zoneinfo import ZoneInfo
 
 from . import WORK
-from . import contracts, flows, locks, machine, media, records, tools
+from . import contracts, edges, flows, locks, machine, media, records, tools
 from .settings import settings as church_settings
 from .text import marked, slugify
 
@@ -338,6 +338,9 @@ def _material(job: Job) -> str:
             parts.append(f"### {title}\n\nEach paragraph starts with its time marker.\n\n{marked(value['segments'])}")
         elif piece in ("recording", "video", "picture", "subtitles") and isinstance(value, dict) and value.get("file"):
             parts.append(f"### {title}\n\nThe file `{value['file']}`. Open it.")
+        elif piece == "bounds" and (said := edges.said(job.record)):
+            parts.append(f"### {title}\n\n```json\n{json.dumps(value)}\n```\n\nThe words at each end. Whoever is asked about the cut is given "
+                         "these words with their times, and not the times alone:\n\n" + "\n".join(f"- {line}" for line in said))
         elif isinstance(value, (dict, list)):
             parts.append(f"### {title}\n\n```json\n{json.dumps(value, ensure_ascii=False, indent=1)}\n```")
         else:

@@ -102,8 +102,10 @@ uv run kit next
 
 1. **The reading.** The agent does `uv run kit do latest read`, or `go` did it already if
    `read-transcript` is set to Gemini.
-2. **The pause.** `uv run kit show latest` gives the bounds it found, in seconds from the
-   start of the stream. Check them against the video. If they are off:
+2. **The pause.** `uv run kit next` gives the words at each end of the sermon, the last left out
+   and the first kept, the last kept and the first left out, each with its time in the stream.
+   Give the person those words. If an end is off
+   ([where a sermon starts and ends](fixing-things.md#the-sermon-starts-or-ends-in-the-wrong-place)):
 
    ```sh
    uv run kit set latest bounds '{"start": 1680, "end": 4370}'

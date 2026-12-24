@@ -119,14 +119,18 @@ def load_model(model_name: str, device: str):
     return BatchedInferencePipeline(model), device
 
 
-PAUSE = 5.0  # seconds between two words that end a segment, sentence or not
+PAUSE = 3.0  # seconds between two words that end a segment, sentence or not
+SILENCE = 1.5  # seconds after a full stop that end a segment, however short: an "Amen." and the next speaker are two
+QUIET = 1.0  # seconds with no sound that no word is said in
 OPENING = "Good morning, everyone. Let's begin."  # punctuated text to read on from, when nothing comes before
 
 
 def sentences(words: list[tuple[float, float, str]], max_chars: int = 400) -> list[list]:
     """Regroup word timings into sentence-sized segments: [start, end, text]. A pause of
     `PAUSE` seconds ends one too, so that a word said before a long song and the words
-    after it are not timed as one sentence across the song."""
+    after it are not timed as one sentence across the song, and so does one of `SILENCE`
+    seconds after a full stop, so that a sermon can end at its "Amen." and not after the
+    thanks of whoever speaks next."""
     rows: list[list] = []
     current: list[tuple[float, float, str]] = []
 
@@ -145,13 +149,54 @@ def sentences(words: list[tuple[float, float, str]], max_chars: int = 400) -> li
         nxt = words[i + 1][2].strip() if i + 1 < len(words) else ""
         ends_sentence = token.endswith((".", "?", "!", '."', '?"', '!"')) and not token.endswith("...")
         # Don't split on abbreviations/initials like "Dr." or "v." followed by lowercase.
-        if (ends_sentence and length >= 40 and (not nxt or not nxt[0].islower())) or (
+        silence = words[i + 1][0] - word[1] if i + 1 < len(words) else 0
+        if (ends_sentence and (length >= 40 or silence >= SILENCE) and (not nxt or not nxt[0].islower())) or (
             length >= max_chars and token.endswith((",", ";", ":", "..."))
         ) or length >= max_chars * 2:
             flush()
     if current:
         flush()
     return rows
+
+
+def silences(heard: list[bool]) -> list[tuple[float, float]]:
+    """Each stretch of `QUIET` seconds or more with no sound: (start, end)."""
+    out, i = [], 0
+    while i < len(heard):
+        j = i
+        while j < len(heard) and heard[j] == heard[i]:
+            j += 1
+        if not heard[i] and (j - i) * unheard.HOP >= QUIET:
+            out.append((round(i * unheard.HOP, 2), round(j * unheard.HOP, 2)))
+        i = j
+    return out
+
+
+def place(words: list[tuple[float, float, str]], heard: list[bool]) -> list[tuple[float, float, str]]:
+    """Whisper times the words on either side of a silence badly: it ends the last one
+    early, or stretches it, and begins the next one in the silence, seconds before it is
+    said. The silence is measured (`heard`, a tenth of a second at a time), so no word is
+    left in it. One that begins in it, or a moment before it and runs on into it, goes after it when there is sound there with no word,
+    and before it otherwise. The last word before it ends where the sound does. A little of
+    the silence is left on each side, since a word begins and ends more softly than it is said."""
+    words = [(float(w[0]), float(w[1]), w[2]) for w in words]
+    for a, b in ((a + 0.2, b - 0.2) for a, b in silences(heard)):
+        late = [k for k, (start, end, _) in enumerate(words) if a <= start < b or a - 0.45 <= start < a and end > a + 0.3]
+        following = next((w[0] for w in words if w[0] >= b), len(heard) * unheard.HOP)
+        room = following - b - 0.2  # sound after it with no word
+        if late and words[late[-1]][1] <= b + 0.3 and room >= 0.05 * len(late):
+            each = min((following - b) / len(late), 0.5)
+            for n, k in enumerate(late):
+                words[k] = (b + n * each, b + (n + 1) * each, words[k][2])
+        for k, (start, end, text) in enumerate(words):
+            if start < b < end and end - b > a - start:  # said after it
+                words[k] = (b if start < b - 0.5 else start, end, text)
+            elif start < b and end > a:
+                words[k] = (min(start, a), a, text)
+        before = [k for k, w in enumerate(words) if w[0] < a]
+        if before and a - 0.8 <= words[before[-1]][1] < a:
+            words[before[-1]] = (words[before[-1]][0], a, words[before[-1]][2])
+    return [(round(start, 2), round(end, 2), text) for start, end, text in words]
 
 
 def settle(word: tuple[float, float, str]) -> tuple[float, float, str]:
@@ -166,6 +211,7 @@ class Whisper:
         self.model = model
         self.pipeline, self.device = load_model(model, device)
         self.batch_size = batch_size or (8 if self.device == "cuda" else 4)
+        self.words: list = []  # each word of the last transcription, with its times
         self.invented: list[list] = []  # lines left out as made up, in this transcription
 
     def _heard(self, segments, shift: float = 0.0) -> list:
@@ -247,11 +293,19 @@ class Whisper:
         if heard is not None:
             words, filled, left = fill(words, heard, lambda start, end: self._again(audio[int(start * 16000): int(end * 16000)], language, start))
         words, _read = punctuate(words, lambda start, end, before: self._reread(audio, language, start, end, before or prompt))
+        words = self.words = place(words, heard or [])
         out = {"duration": round(duration, 2), "segments": sentences(words), "filled": filled, "unheard": left,
                "punctuated": punctuation.AGAIN, "invented": sorted(self.invented)}
         if heard is not None:
             out["refill"] = unheard.REFILL  # how short a stretch without words it looked for
         return out
+
+
+    def words_in(self, part, language: str = "en", heard: list[bool] | None = None) -> list:
+        """The words of a few seconds of sound, with their times."""
+        from faster_whisper.audio import decode_audio
+
+        return place(self._again(decode_audio(str(part)), language, 0.0), heard or [])
 
 
 def fill(words: list, heard: list[bool], again) -> tuple[list, list, list]:

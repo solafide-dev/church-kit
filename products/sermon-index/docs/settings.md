@@ -35,6 +35,6 @@ It reads these pieces of each sermon's data, and changes none of them.
 | Sections | `sections` | Stretches of the sermon that teach on a topic, with their times. |
 | Transcript | `transcript` | What was said, as timed sentences. |
 | Picture | `picture` | The sermon's picture: a slide or a thumbnail. |
-| Where the sermon is | `bounds` | Where the sermon starts and stops inside a longer recording, in seconds of the transcript. |
+| Where the sermon is | `bounds` | Where the sermon starts and stops inside a longer recording, in seconds of the transcript. `of` is written by the kit alone. |
 | Length | `duration` | How long the sermon runs, in seconds. |
 | Places | `places` | Where the sermon is posted: one entry for each place. |

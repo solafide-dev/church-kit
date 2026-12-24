@@ -22,7 +22,7 @@ after = ["transcribe"]
 with = { whole_service = true }
 
 [steps.check-the-cut]
-pause = "Someone looks at where the sermon was found to start and stop (`uv run kit show SERMON` gives the bounds in seconds) and corrects them if they are off, with `uv run kit set SERMON bounds '{\"start\": 1680, \"end\": 4370}'`."
+pause = "Someone is given the words at each end of the sermon, kept and left out, with their times (`uv run kit next` has them), and says whether they are right. If an end is off, move it with `uv run kit set SERMON bounds '{\"start\": 1680, \"end\": 4370}'`."
 after = ["read"]
 
 [steps.cut]

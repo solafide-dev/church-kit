@@ -3,6 +3,64 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.7.2: where a sermon is cut, in words (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses.
+2. **Take it in, then `uv run kit version --read`, and save** with
+   `uv run kit save "Take in ChurchKit 0.7.2"`.
+
+Nothing to migrate, and no setting to change. No transcript the church has is changed, nor what
+the website shows for one.
+
+### For the church's agent
+
+This is about a sermon cut out of a longer recording. If the church cuts none, only take it in.
+
+Do now:
+
+1. **When you ask about a cut, give the words and not the times alone.** `uv run kit next`, and any
+   job that works from where the sermon is, now have the last words left out and the first kept at
+   the start, and the last kept and the first left out at the end, with their times. Put them in
+   the message as they are.
+2. **If it says the kit only guessed,** run `uv run kit edges SERMON` before you ask. It hears a
+   few seconds around each end, not the whole.
+3. **Look at the last sermons you trimmed with `--further`.** Their transcript and subtitles may
+   still end with words that were cut off. Tell the church which, and correct them when they say so.
+
+Know:
+
+- An end may fall inside a sentence. The best place is a silence.
+- To move an end after the cut, set the bounds again, counted on the longer recording, or with
+  `--further` on the sermon as it is. Do not guess at the time: `uv run kit edges SERMON` after the
+  cut gives the time of each word at both ends.
+- Keep the longer recording in `work/` until the sermon is posted. With it, moving an end needs no
+  transcribing.
+- A pause that only lets a cut through is not asked again for a new title, passage, speaker or
+  date when a later pause asks about them.
+
+Leave alone: every flow and every finished sermon that nobody has asked about.
+
+### What changed
+
+- **A sermon can end inside what Whisper joined.** Whisper wrote "Amen." and the thanks of the next
+  speaker as one sentence across five seconds of silence, and a cut could fall only where a sentence
+  ends. New transcripts end a sentence at a silence after a full stop, and no word is timed in a
+  silence. When each word was said is kept in `work/`, and a cut divides a sentence by it.
+- **A cut leaves no words that are not in the sound.** Since 0.2.0 (14 December 2026) a cut, and a
+  cut trimmed further, kept the whole of a sentence that an end fell inside, in the transcript and
+  the subtitles, and lost one that began just before the start. After a further trim the recording
+  was not levelled again by itself, nor, in a sermon that had finished its flow, were the subtitles
+  made again. Now they are.
+- **The words at both ends are said before the person is asked,** at the pause and in the agent's
+  jobs, and `uv run kit edges SERMON` hears those seconds again.
+- **Moving an end is quick.** The cut keeps what it left out, so while the longer recording is in
+  `work/` the sermon is cut again from it, longer or shorter, with nothing transcribed or read again
+  ([where a sermon starts and ends](docs/fixing-things.md#the-sermon-starts-or-ends-in-the-wrong-place)).
+- **Fewer needless refusals.** A pause that only lets a cut through is about where the sermon starts
+  and stops. A pause with nothing asked after it is still about everything.
+
 ## 0.7.1: usage reports to Microsoft turned off, and small repairs (December 2026)
 
 ### What a church has to do

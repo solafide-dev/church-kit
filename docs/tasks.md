@@ -19,7 +19,7 @@ A sermon and an order of service are two [types of data](data-types.md). Each ha
 | Piece | Its name | Kept about | What it is | Where it is kept |
 | --- | --- | --- | --- | --- |
 | <a id="altered"></a>Altered or AI-made | `altered` | a sermon | True when the recording is AI-generated or altered: a voice, a face or a scene made or changed so that it seems real. A real sermon, recorded as it was preached, does not have it. Posting answers YouTube's question about altered or synthetic content from it. | In the sermon's record. |
-| <a id="bounds"></a>Where the sermon is | `bounds` | a sermon | Where the sermon starts and stops inside a longer recording, in seconds of the transcript. | In the sermon's record. |
+| <a id="bounds"></a>Where the sermon is | `bounds` | a sermon | Where the sermon starts and stops inside a longer recording, in seconds of the transcript. `of` is written by the kit alone. | In the sermon's record. |
 | <a id="bulletin"></a>Bulletin | `bulletin` | an order of service | The printed order of service, as a PDF ready to print. | On this machine only, in `work/service/`. Never in the repository. |
 | <a id="date"></a>Date | `date` | a sermon and an order of service | The day it was preached or held, in the church's time zone. | In the sermon's record. |
 | <a id="description"></a>Description | `description` | a sermon | The church's own words about the sermon, as it was posted. | In the sermon's record. |
