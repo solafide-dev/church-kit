@@ -13,5 +13,8 @@
     "passage",
     "speaker"
   ],
-  "changes": []
+  "changes": [],
+  "shows": [
+    "date"
+  ]
 }

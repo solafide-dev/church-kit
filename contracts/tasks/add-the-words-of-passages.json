@@ -11,5 +11,8 @@
   "may_give": [
     "passage_words"
   ],
-  "changes": []
+  "changes": [],
+  "shows": [
+    "lines"
+  ]
 }

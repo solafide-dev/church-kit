@@ -20,5 +20,16 @@
     "bulletin"
   ],
   "may_give": [],
-  "changes": []
+  "changes": [],
+  "shows": [
+    "date",
+    "name",
+    "time",
+    "place",
+    "season",
+    "theme",
+    "lines",
+    "passage_words",
+    "song_words"
+  ]
 }

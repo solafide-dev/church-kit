@@ -19,5 +19,15 @@
     "presentation"
   ],
   "may_give": [],
-  "changes": []
+  "changes": [],
+  "shows": [
+    "date",
+    "name",
+    "time",
+    "season",
+    "theme",
+    "lines",
+    "passage_words",
+    "song_words"
+  ]
 }

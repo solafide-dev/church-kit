@@ -297,6 +297,34 @@ def test_the_example_flow_from_the_planner_to_a_yes(church, capsys):
     assert code == 0, said
 
 
+def test_a_plan_that_changed_is_made_again_and_approved_again(church, capsys):
+    pytest.importorskip("reportlab")
+    pytest.importorskip("pptx")
+    set_up(church, source="person")
+    text = church.read("flows/service.toml") + '\n[steps.print]\npause = "It is printed."\nafter = ["approve"]\n'
+    church.flow("service", text)
+    service = example("two-in-a-day")[1]
+    begin(church, capsys, service)
+    church.kit("go", capsys=capsys)
+    record, = church.records.every(on="service")
+    who = church.records.ref(record)
+    bulletin = church.home / "work" / who / record["bulletin"]["file"]
+    before = bulletin.read_bytes()
+    assert church.kit("pass", who, "approve", "--by", "the elder", capsys=capsys)[0] == 0
+    psalm = next(line for line in service["lines"] if line.get("passage"))
+    psalm["passage"] = "Psalm 117"
+    code, said = begin(church, capsys, service)
+    assert code == 0 and "1 updated" in said, said
+    said = church.kit("next", capsys=capsys)[1]
+    assert "again" in said and "passages" in said, said
+    code, said = church.kit("go", capsys=capsys)
+    assert code == 0 and "bulletin" in said, said
+    record, = church.records.every(on="service")
+    assert "Psalm 117" in record["passage_words"] and bulletin.read_bytes() != before
+    said = church.kit("next", capsys=capsys)[1]
+    assert "ready   approve" in said, said
+
+
 def test_the_flow_from_a_person_and_a_wrong_line_is_refused(church, capsys):
     pytest.importorskip("reportlab")
     pytest.importorskip("pptx")
