@@ -409,6 +409,22 @@ def test_a_stylesheet_and_a_template_of_the_churchs_own(church, tmp_path):
     assert "Opening Acclamation" in text and font_of(pdf, "Opening Acclamation") == {"Figtree-Bold"}  # and the kit's for the rest
 
 
+def test_a_letter_typed_in_a_template_that_no_font_has_is_refused(church, tmp_path):
+    church.write("custom/blocks/cross.typ", '#import "/kit.typ": *\n#let draw(service, settings, church) = [#sym.maltese Peace]\n')
+    with pytest.raises(SystemExit, match="cannot print '\u2720'.* It is in a template"):
+        make(example("plain-sunday"), tmp_path, maker=church.tool("make-bulletin"), blocks=[{"block": "custom-cross"}])
+    church.write("custom/blocks/cross.typ", '#import "/kit.typ": *\n#let draw(service, settings, church) = [#sym.dagger Peace \u2013 \u201cyes\u201d]\n')
+    assert "\u2020 Peace" in text_of(example("plain-sunday"), tmp_path, maker=church.tool("make-bulletin"), blocks=[{"block": "custom-cross"}])
+
+
+def test_columns_on_a_page_that_is_not_full_end_level(tmp_path):
+    lines = [{"label": f"Line {n}"} for n in range(10)]
+    pdf, _, _ = make({"date": "2027-01-03", "name": "S", "lines": lines}, tmp_path, blocks=[{"block": "order"}], style={"columns": 2})
+    text = pdf[0].get_textpage()
+    at = [text.get_charbox(text.search(f"Line {n}").get_next()[0])[0] for n in range(10)]
+    assert len(pdf) == 1 and sum(x < 300 for x in at) == 5
+
+
 def test_a_design_may_bring_templates_and_a_stylesheet(church, tmp_path):
     church.write("custom/designs/ours.toml", 'title = "Ours"\n')
     church.write("custom/designs/ours/serving.typ", '// serving.typ, version 1\n#let draw(service, settings, church) = [From the design]\n')
@@ -507,3 +523,14 @@ def test_migrate_moves_the_bulletins_settings_once(church, capsys):
     assert 'with = { readings = "reference" }' in church.read("flows/service.toml")
     assert church.kit("check", capsys=capsys)[0] == 0
     assert "Nothing to move" in church.kit("migrate", capsys=capsys)[1]
+
+
+def test_the_guide_names_everything_a_church_may_change():
+    guide = (REPO / "docs/bulletin.md").read_text(encoding="utf-8")
+    design, raw = bulletins.design("classic"), settings()
+    names = [*design["colors"], *design["fonts"], *design["style"], *design["looks"], *bulletins.LOOK, *raw, *bulletins.COMMON, *(p.name for p in bulletins.TEMPLATES.glob("*.typ"))]
+    names += [key for name in bulletins.blocks() for key in (name, *bulletins.block(name).settings)]
+    missing = [n for n in dict.fromkeys(names) if f"`{n}`" not in guide and f"`[{n}]`" not in guide and f"\n{n} = " not in guide and f"[[{n}]]" not in guide]
+    assert not missing, missing
+    offered = re.findall(r"(?m)^#let ([a-z][\w-]*)", (REPO / "tools/make-bulletin/kit.typ").read_text(encoding="utf-8"))
+    assert not [n for n in offered if n not in ("service", "settings") and not re.search(rf"`{re.escape(n)}[`(]", guide)]

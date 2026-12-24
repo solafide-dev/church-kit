@@ -78,6 +78,23 @@ def families(chosen: dict, folder: Path) -> tuple[dict[str, list[str]], frozense
     return {part: list(dict.fromkeys([family, *stand_in])) for part, family in out.items()}, letters, said
 
 
+def cannot_print(letter: str) -> str:
+    return (f"The bulletin's fonts cannot print {letter!r}. Put a font that has it (a .ttf or .otf file, and its bold) in resources/make-bulletin/: "
+            "it is then used for the letters the others lack.")
+
+
+def ranges(letters: frozenset) -> str:
+    """The letters as the inside of a pattern's brackets."""
+    out, held = [], sorted(c for c in letters if c > 32 and not 0xD800 <= c <= 0xDFFF)
+    begin = 0
+    for n in range(1, len(held) + 1):
+        if n == len(held) or held[n] != held[n - 1] + 1:
+            first, last = held[begin], held[n - 1]
+            out.append(f"\\u{{{first:x}}}" + (f"-\\u{{{last:x}}}" if last > first else ""))
+            begin = n
+    return "".join([*out, *(f"\\u{{{c:x}}}" for c in (0xAD, 0x200B, 0x200C, 0x200D, 0x2060, 0x200E, 0x200F))])
+
+
 def writable(value, letters: frozenset):
     """What is to be printed, with every letter one the fonts have: an accent they lack is
     left off, and a letter they lack stops the bulletin, with what to do."""
@@ -92,8 +109,7 @@ def writable(value, letters: frozenset):
         if ord(letter) not in letters and letter not in "\n\u00a0\u00ad\u200b\u200c\u200d\u2060\u200e\u200f":
             plain = "".join(c for c in unicodedata.normalize("NFKD", letter) if not unicodedata.combining(c))
             if not plain or any(ord(c) not in letters for c in plain):
-                raise SystemExit(f"The bulletin's fonts cannot print {letter!r}. Put a font that has it (a .ttf or .otf file, and its bold) in resources/make-bulletin/: "
-                                 "it is then used for the letters the others lack.")
+                raise SystemExit(cannot_print(letter))
             letter = plain
         out.append(letter)
     return "".join(out)
@@ -233,7 +249,7 @@ def _plainly(err: typst.TypstError, begins: list[tuple[int, str]], folder: Path)
     return "\n".join(out) + hints
 
 
-def print_pages(data: dict, body: str, extra: dict[str, bytes], templates: list[Path], sheets: list[Path], sizes: list[float], layout: str, fonts: typst.Fonts) -> Printed:
+def print_pages(data: dict, body: str, extra: dict[str, bytes], templates: list[Path], sheets: list[Path], sizes: list[float], layout: str, fonts: typst.Fonts, quick: bool = False) -> Printed:
     """Print the pages, in the largest type that takes no more paper than the smallest does."""
     main, begins = _main(sheets)
     files = {"main.typ": main.encode(), "kit.typ": (HERE / "kit.typ").read_bytes(), "pages.typ": body.encode(), "bulletin.json": json.dumps(data, ensure_ascii=False).encode(), **extra,
@@ -247,16 +263,20 @@ def print_pages(data: dict, body: str, extra: dict[str, bytes], templates: list[
 
         def ask(size: float, **more) -> dict[str, list]:
             """What the pages say of themselves, laid out so: where each run of them ends, and more."""
-            told = json.loads(press(size, more).query("<kit-told>", field="value"))
-            return {what: [t for t in told if t["what"] == what] for what in ("end", "said", "fill")}
+            try:
+                told = json.loads(press(size, more).query("<kit-told>", field="value"))
+            except RuntimeError:  # a question does not say where the fault is; printing does
+                press(size, more).compile()
+                raise
+            return {what: [t for t in told if t["what"] == what] for what in ("end", "said", "fill", "lacks")}
 
         try:
-            return _best(ask, lambda size, more: press(size, more).compile_with_warnings(format="pdf"), sizes, to_sheet)
+            return _best(ask, lambda size, more: press(size, more).compile_with_warnings(format="pdf"), sizes[-1:] if quick else sizes, to_sheet, quick)
         except typst.TypstError as err:
             raise SystemExit("The bulletin could not be printed:\n" + _plainly(err, begins, folder)) from None
 
 
-def _best(ask, write, sizes: list[float], to_sheet: int) -> Printed:
+def _best(ask, write, sizes: list[float], to_sheet: int, quick: bool) -> Printed:
     """The largest type that takes no more sheets than the smallest does, with what would be an
     empty page filled, and the columns level."""
     pages = lambda told: told["end"][-1]["page"]
@@ -267,11 +287,13 @@ def _best(ask, write, sizes: list[float], to_sheet: int) -> Printed:
             break
     fewest = min(-(-pages(told) // to_sheet) for _, told in tries)
     size, told = next((s, t) for s, t in tries if -(-pages(t) // to_sheet) == fewest)
+    if told["lacks"]:
+        raise SystemExit(cannot_print(told["lacks"][0]["letter"]) + " It is in a template, a stylesheet or a block of the church's own.")
     empty, more = -pages(told) % to_sheet, {}
     if empty and (told["fill"] or told["end"][-1]["kind"] == "back"):
         more["empty" if told["fill"] else "blank"] = str(empty)
         told = ask(size, **more)
-    if short := _level(ask, size, more, told):
+    if short := {} if quick else _level(ask, size, more, told):
         more["short"] = json.dumps(short)
         told = ask(size, **more)
     made, warned = write(size, more)

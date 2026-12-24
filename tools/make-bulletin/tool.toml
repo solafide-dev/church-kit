@@ -20,7 +20,7 @@ about = "The look to begin from: \"classic\" (a book's letters, spaced capitals,
 default = "classic"
 
 [settings.colors]
-about = "Colours in place of the design's: `accent`, `line`, `text`, `muted`, `band`, `band-text` and the others tools/make-bulletin/docs/look.md lists. \"#8a2f2f\", or \"church\" for the website's own of that name."
+about = "Colours in place of the design's: `accent`, `line`, `text`, `muted`, `band`, `band-text` and the others docs/bulletin.md lists. \"#8a2f2f\", or \"church\" for the website's own of that name."
 default = { }
 
 [settings.fonts]
@@ -28,11 +28,11 @@ about = "Fonts in place of the design's: `body`, `display` for headings, and `bo
 default = { }
 
 [settings.style]
-about = "The shape, in place of the design's: `columns`, `margin`, `size`, `heading_case`, `heading_rule`, `item`, `dots`, `cover_frame`, `page_number` and the others tools/make-bulletin/docs/look.md lists."
+about = "The shape, in place of the design's: `columns`, `margin`, `size`, `heading_case`, `heading_rule`, `item`, `dots`, `cover_frame`, `page_number` and the others docs/bulletin.md lists."
 default = { }
 
 [settings.looks]
-about = "How one sort of words is printed, in place of the design's: `label = { italic = true }`. tools/make-bulletin/docs/look.md lists them."
+about = "How one sort of words is printed, in place of the design's: `label = { italic = true }`. docs/bulletin.md lists them."
 default = { }
 
 [settings.stylesheet]

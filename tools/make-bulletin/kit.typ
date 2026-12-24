@@ -58,7 +58,10 @@
   _ink.update(colors.line)
 }
 
+// Lays the kit's look on everything. Where a church's own templates print, `letters` are all the
+// fonts have, and a letter beside them is told of, which would else be an empty box.
 #let _base(doc) = {
+  show regex(if _data.letters == "" { "[^\\s\\S]" } else { "[^\\s" + _data.letters + "]" }): it => { it; [#metadata((what: "lacks", letter: it.text))<kit-told>] }
   set document(title: _data.title, author: church.name)
   set page(width: _page.width * 1pt, height: _page.height * 1pt, margin: _page.margin * 1pt)
   set page(fill: colors.bg) if colors.bg != rgb("#ffffff")

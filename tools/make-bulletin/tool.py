@@ -91,7 +91,7 @@ def _body(segments: list[dict], paths: list[str], paper: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def bulletin(service: dict, church: dict, settings: dict, resources: Path, target: Path, log=print, made_up: bool = False) -> tuple[Path, list[str], press.Printed]:
+def bulletin(service: dict, church: dict, settings: dict, resources: Path, target: Path, log=print, made_up: bool = False, quick: bool = False) -> tuple[Path, list[str], press.Printed]:
     """Write the service's bulletin to `target`. Hands back what a person should know of it."""
     try:
         design, blocks = bulletins.design(settings["design"], settings), bulletins.listed(settings)
@@ -128,10 +128,10 @@ def bulletin(service: dict, church: dict, settings: dict, resources: Path, targe
     data = {"title": title, "service": prepared[0], "services": prepared, "blocks": ready, "records": reads, "page": page,
             "church": {**{k: v for k, v in church["church"].items() if isinstance(v, (str, int, float, bool))}, "logo": f"/files/logo{picture.suffix.lower()}" if picture else ""},
             "settings": {k: v for k, v in settings.items() if k not in ("blocks", *bulletins.PARTS)},
-            "design": {"colors": colours, "style": style, "looks": design["looks"]}, "fonts": fonts}
+            "design": {"colors": colours, "style": style, "looks": design["looks"]}, "fonts": fonts, "letters": press.ranges(letters) if bulletins.own(settings) else ""}
     text = {k: press.writable(data[k], letters) for k in ("title", "church", "service", "services", "blocks", "records")}
     printed = press.print_pages({**data, **text}, _body(segments, paths, bulletins._where(templates["page"])), extra,
-                                [templates["page"], *(templates.get(b.name, b.template) for b, _ in blocks)], sheets, sizes, settings["layout"], press.fonts_in(resources)[0])
+                                [templates["page"], *(templates.get(b.name, b.template) for b, _ in blocks)], sheets, sizes, settings["layout"], press.fonts_in(resources)[0], quick)
     count, (_, to_sheet) = printed.count, press.LAYOUTS[settings["layout"]]
     if settings["layout"] == "threefold" and count > 6:
         raise SystemExit(f"The bulletin's words take {count} panels, and a sheet folded in three has 6. Print fewer words (`songs = \"title\"`, `readings = \"reference\"`), leave out a block, "
@@ -206,6 +206,6 @@ def trial(settings: dict) -> list[str]:
     said: list[str] = []
     with tempfile.TemporaryDirectory() as folder:
         for way in ways:
-            _, told, _ = bulletin(made_up(), church(), way, RESOURCES / "make-bulletin", Path(folder) / "trial.pdf", lambda _: None, made_up=True)
+            _, told, _ = bulletin(made_up(), church(), way, RESOURCES / "make-bulletin", Path(folder) / "trial.pdf", lambda _: None, made_up=True, quick=True)
             said += told
     return list(dict.fromkeys(said))
