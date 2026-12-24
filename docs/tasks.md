@@ -18,22 +18,32 @@ This page is written from the files in `contracts/`. `uv run kit pieces` and `uv
 | --- | --- | --- | --- |
 | <a id="altered"></a>Altered or AI-made | `altered` | True when the recording is AI-generated or altered: a voice, a face or a scene made or changed so that it seems real. A real sermon, recorded as it was preached, does not have it. Posting answers YouTube's question about altered or synthetic content from it. | In the sermon's record. |
 | <a id="bounds"></a>Where the sermon is | `bounds` | Where the sermon starts and stops inside a longer recording, in seconds of the transcript. | In the sermon's record. |
+| <a id="bulletin"></a>Bulletin | `bulletin` | The printed order of service, as a PDF ready to print. | On the working machine only, in `work/<sermon>/`. Never in the repository. |
 | <a id="date"></a>Date | `date` | The day it was preached or held, in the church's time zone. | In the sermon's record. |
 | <a id="description"></a>Description | `description` | The church's own words about the sermon, as it was posted. | In the sermon's record. |
 | <a id="duration"></a>Length | `duration` | How long the sermon runs, in seconds. | In the sermon's record. |
 | <a id="filed"></a>Filed | `filed` | When the original recording was moved into the folder for recordings that are done, in the church's storage. | In the sermon's record. |
+| <a id="lines"></a>Lines | `lines` | The order of service: each line, in order. Only a line's label is required. What is not known is left out, never guessed. | In the sermon's record. |
 | <a id="loudness"></a>Loudness | `loudness` | The measured loudness of the recording, in LUFS. | In the sermon's record. |
 | <a id="name"></a>Name | `name` | What a service is called, as the church words it: "Morning worship", "Christmas Eve hymn sing". | In the sermon's record. |
+| <a id="notes"></a>Notes | `notes` | Notes on the service for those who prepare it. Never printed or shown. | In the sermon's record. |
 | <a id="passage"></a>Passage | `passage` | The Scripture passage the sermon is preached from. | In the sermon's record. |
+| <a id="passage_words"></a>Words of the passages | `passage_words` | The words of the service's Scripture passages, by the passage as its line has it. They stand beside the lines, which stay as the church wrote them. | In the sermon's record. |
 | <a id="picture"></a>Picture | `picture` | The sermon's picture: a slide or a thumbnail. | In a file of its own in `data/`, which the record points to. |
+| <a id="place"></a>Place | `place` | Where the service is held, when it is worth saying. | In the sermon's record. |
 | <a id="places"></a>Places | `places` | Where the sermon is posted: one entry for each place. | In the sermon's record. |
 | <a id="plays_at"></a>Somewhere to play it | `plays_at` | True when at least one place can be played from: an audio address, or a YouTube id. | Nowhere: it is worked out from other pieces. |
+| <a id="presentation"></a>Presentation | `presentation` | The slides shown during the service, as a PowerPoint file. | On the working machine only, in `work/<sermon>/`. Never in the repository. |
 | <a id="published"></a>Published | `published` | When the sermon first went out. | In the sermon's record. |
 | <a id="recording"></a>Recording | `recording` | The audio or video file of the sermon that the runner holds. | On the working machine only, in `work/<sermon>/`. Never in the repository. |
+| <a id="season"></a>Season | `season` | The season or day of the church year, in the church's own words, such as "Second Sunday of Advent". | In the sermon's record. |
 | <a id="sections"></a>Sections | `sections` | Stretches of the sermon that teach on a topic, with their times. | In the sermon's record. |
+| <a id="song_words"></a>Words of the songs | `song_words` | The words of the service's songs and whose they are, by the song's title as its line has it (its label, when it has no title). They stand beside the lines, which stay as the church wrote them. | In the sermon's record. |
 | <a id="speaker"></a>Speaker | `speaker` | Who preached. | In the sermon's record. |
 | <a id="subtitles"></a>Subtitles | `subtitles` | A subtitle file made from the transcript. | On the working machine only, in `work/<sermon>/`. Never in the repository. |
 | <a id="summary"></a>Summary | `summary` | A short general write-up of what the sermon teaches, from the transcript only. | In the sermon's record. |
+| <a id="theme"></a>Theme | `theme` | What the service is about, in the church's own words. | In the sermon's record. |
+| <a id="time"></a>Time | `time` | When the service begins, by the clock where the church is, as 24-hour time. | In the sermon's record. |
 | <a id="title"></a>Title | `title` | The sermon's title, as the church words it. | In the sermon's record. |
 | <a id="topical"></a>Topical | `topical` | True when the sermon draws on several passages and is not preached from one. | In the sermon's record. |
 | <a id="topics"></a>Topics | `topics` | What the sermon as a whole is about, from the church's topic list. | In the sermon's record. |
@@ -44,6 +54,25 @@ This page is written from the files in `contracts/`. `uv run kit pieces` and `uv
 The exact shape of each piece is in `contracts/pieces/<name>.json`, and [the data format](data-format.md) shows a whole record.
 
 ## The tasks
+
+### Add the words of the passages
+
+`add-the-words-of-passages`. Find the words of each Scripture passage in the order of service, in a free translation.
+
+- **Works on:** one order of service at a time.
+- **Needs:** [lines](#lines).
+- **Gives when it is there to be found:** [words of the passages](#passage_words).
+- **Tools that do it:** [words-for-service](tools.md#words-for-service).
+
+### Add the words of the songs
+
+`add-the-words-of-songs`. Find the words of each song in the order of service, where the church keeps them.
+
+- **Works on:** one order of service at a time.
+- **Needs:** [date](#date), [name](#name), [lines](#lines).
+- **Uses when the sermon has them:** [time](#time).
+- **Gives when it is there to be found:** [words of the songs](#song_words).
+- **Tools that do it:** [songs-from-planner](tools.md#songs-from-planner).
 
 ### Cut the recording
 
@@ -121,6 +150,26 @@ The exact shape of each piece is in `contracts/pieces/<name>.json`, and [the dat
 - **Changes:** [recording](#recording).
 - **Tools that do it:** [level-audio](tools.md#level-audio).
 
+### Make a bulletin
+
+`make-a-bulletin`. Make the printed order of service.
+
+- **Works on:** one order of service at a time.
+- **Needs:** [date](#date), [name](#name), [lines](#lines).
+- **Uses when the sermon has them:** [time](#time), [place](#place), [season](#season), [theme](#theme), [words of the passages](#passage_words), [words of the songs](#song_words).
+- **Gives:** [bulletin](#bulletin).
+- **Tools that do it:** [make-bulletin](tools.md#make-bulletin).
+
+### Make a presentation
+
+`make-a-presentation`. Make the slides shown during the service.
+
+- **Works on:** one order of service at a time.
+- **Needs:** [date](#date), [name](#name), [lines](#lines).
+- **Uses when the sermon has them:** [time](#time), [season](#season), [theme](#theme), [words of the passages](#passage_words), [words of the songs](#song_words).
+- **Gives:** [presentation](#presentation).
+- **Tools that do it:** [make-presentation](tools.md#make-presentation).
+
 ### Make a slide
 
 `make-a-slide`. Make the sermon's picture from its details.
@@ -158,6 +207,15 @@ The exact shape of each piece is in `contracts/pieces/<name>.json`, and [the dat
 - **Gives when it is there to be found:** [title](#title), [speaker](#speaker), [passage](#passage).
 - **Tools that do it:** [plan](tools.md#plan).
 
+### Take an order of service
+
+`plan-a-service`. An order of service arrives, from a person or from the system the church plans its services in. This begins its record, or brings it up to date.
+
+- **Works on:** it begins sermons: each thing it finds gets a record.
+- **Gives:** [date](#date), [name](#name), [lines](#lines).
+- **Gives when it is there to be found:** [time](#time), [place](#place), [season](#season), [theme](#theme), [notes](#notes).
+- **Tools that do it:** [service-from-a-person](tools.md#service-from-a-person), [service-from-planner](tools.md#service-from-planner).
+
 ### Post to a place
 
 `post-to-a-place`. Put the recording up in one place with its wording, and bring back the link.
@@ -184,6 +242,15 @@ The exact shape of each piece is in `contracts/pieces/<name>.json`, and [the dat
 - **Needs:** [picture](#picture).
 - **Gives when it is there to be found:** [title](#title), [speaker](#speaker), [passage](#passage).
 - **Tools that do it:** [read-picture](tools.md#read-picture).
+
+### Read sermon details from the service
+
+`read-details-from-the-service`. Take the sermon's title, passage and speaker from the Sermon line of the order of service on its date.
+
+- **Works on:** one sermon at a time.
+- **Needs:** [date](#date).
+- **Gives when it is there to be found:** [title](#title), [passage](#passage), [speaker](#speaker).
+- **Tools that do it:** [details-from-service](tools.md#details-from-service).
 
 ### Read the transcript
 

@@ -1,0 +1,20 @@
+{
+  "name": "read-details-from-the-service",
+  "title": "Read sermon details from the service",
+  "about": "Take the sermon's title, passage and speaker from the Sermon line of the order of service on its date.",
+  "scope": "sermon",
+  "needs": [
+    "date"
+  ],
+  "uses": [],
+  "gives": [],
+  "may_give": [
+    "title",
+    "passage",
+    "speaker"
+  ],
+  "changes": [],
+  "shows": [
+    "date"
+  ]
+}

@@ -1,0 +1,11 @@
+name = "details-from-service"
+task = "read-details-from-the-service"
+kind = "program"
+title = "Take the sermon's details from the order of service"
+about = "Reads the sermon's title, passage and speaker from the Sermon line of the order of service on its date, so that nobody has to be asked for them. What a person gave the sermon is never replaced."
+best = "A church whose order of service says who preaches, on what passage, and under what title."
+cost = "Free. Instant."
+
+[settings.service]
+about = "Which service the sermon is from, by its name, when two on one day have different sermons. A church whose sermons are always from one of them names it here; otherwise the kit asks each time."
+default = ""

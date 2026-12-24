@@ -1,0 +1,35 @@
+{
+  "name": "make-a-bulletin",
+  "title": "Make a bulletin",
+  "about": "Make the printed order of service.",
+  "scope": "service",
+  "needs": [
+    "date",
+    "name",
+    "lines"
+  ],
+  "uses": [
+    "time",
+    "place",
+    "season",
+    "theme",
+    "passage_words",
+    "song_words"
+  ],
+  "gives": [
+    "bulletin"
+  ],
+  "may_give": [],
+  "changes": [],
+  "shows": [
+    "date",
+    "name",
+    "time",
+    "place",
+    "season",
+    "theme",
+    "lines",
+    "passage_words",
+    "song_words"
+  ]
+}

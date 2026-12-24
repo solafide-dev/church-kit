@@ -1,0 +1,13 @@
+{
+  "name": "notes",
+  "title": "Notes",
+  "about": "Notes on the service for those who prepare it. Never printed or shown.",
+  "kept": "record",
+  "on_record": "A string under `notes`.",
+  "schema": {
+    "type": "string",
+    "minLength": 1,
+    "pattern": "\\S",
+    "maxLength": 4000
+  }
+}

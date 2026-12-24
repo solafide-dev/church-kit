@@ -1,0 +1,30 @@
+name = "churchtrac"
+title = "ChurchTrac"
+about = "The church management system where the church plans its services: the order of service, who leads each line, and the song library with the words of the songs. The kit only reads it."
+
+[services.service-planning]
+title = "Service planning"
+about = "Where the church plans its services: the order of each one, and the words of its songs."
+
+[services.service-planning.actions.read]
+about = "Read one service's order: its date, time and name, and each line as the church wrote it. Nothing is changed."
+hands_back = "`date`, `time`, `name` and `lines`, in the shape of an order of service, with whatever is not there left out, and `source` with the service's own number in ChurchTrac."
+
+[services.service-planning.actions.songs]
+about = "Read the words of the songs in a service from the song library, with their composers, copyright and CCLI number. Nothing is changed."
+hands_back = "`song_words`: for each song, by its title in the service, its `verses`, and `key`, `tempo`, `order`, `composers`, `copyright` and `ccli` where the library has them."
+
+[[ways]]
+name = "website"
+kind = "agent"
+about = "The agent reads the service in a browser, signed in to the church's ChurchTrac account. ChurchTrac offers programs no way in, so this is the way."
+needs = "A browser the agent can use that stays signed in to the church's ChurchTrac account, with access to Worship and nothing more."
+
+[[ways.setup]]
+what = "The agent has read one service, and a person has compared it with ChurchTrac and found it right"
+check = "confirm:read_once"
+how = "Read the coming service with a person watching, show them each line, and write what you learned in resources/churchtrac/notes.md."
+
+[settings.services]
+about = "Which entries in ChurchTrac's list are services, by their names there (\"Sunday Worship\"). The list also holds rotas, such as cleaning and nursery. Leave empty to have the agent tell them apart by their outlines."
+default = []

@@ -1,0 +1,84 @@
+{
+ "date": "2026-12-24",
+ "time": "18:00",
+ "name": "Christmas Eve hymn sing",
+ "place": "The old chapel, Mill Road",
+ "lines": [
+  {
+   "label": "Welcome"
+  },
+  {
+   "label": "Reading",
+   "kind": "scripture",
+   "passage": "Isaiah 9:2-7"
+  },
+  {
+   "label": "Carol",
+   "kind": "song",
+   "title": "Joy to the World",
+   "song": {
+    "verses": [
+     {
+      "name": "Verse 1",
+      "text": "Joy to the world! the Lord is come;\nLet earth receive her King;\nLet every heart prepare Him room,\nAnd heaven and nature sing,\nAnd heaven and nature sing,\nAnd heaven, and heaven, and nature sing."
+     },
+     {
+      "name": "Verse 2",
+      "text": "No more let sins and sorrows grow,\nNor thorns infest the ground;\nHe comes to make His blessings flow\nFar as the curse is found,\nFar as the curse is found,\nFar as, far as, the curse is found."
+     }
+    ],
+    "composers": "Isaac Watts; Lowell Mason",
+    "copyright": "Public domain"
+   }
+  },
+  {
+   "label": "Reading",
+   "kind": "scripture",
+   "passage": "Luke 2:1-20"
+  },
+  {
+   "label": "Carol",
+   "kind": "song",
+   "title": "Hark! the Herald Angels Sing",
+   "song": {
+    "verses": [
+     {
+      "name": "Verse 1",
+      "text": "Hark! the herald angels sing,\n“Glory to the newborn King;\nPeace on earth, and mercy mild,\nGod and sinners reconciled!”\nJoyful, all ye nations, rise,\nJoin the triumph of the skies;\nWith th’ angelic host proclaim,\n“Christ is born in Bethlehem!”\nHark! the herald angels sing,\n“Glory to the newborn King!”"
+     },
+     {
+      "name": "Verse 2",
+      "text": "Hail the heaven-born Prince of Peace!\nHail the Sun of Righteousness!\nLight and life to all He brings,\nRisen with healing in His wings.\nMild He lays His glory by,\nBorn that man no more may die,\nBorn to raise the sons of earth,\nBorn to give them second birth.\nHark! the herald angels sing,\n“Glory to the newborn King!”"
+     }
+    ],
+    "composers": "Charles Wesley; Felix Mendelssohn",
+    "copyright": "Public domain"
+   }
+  },
+  {
+   "label": "Reading",
+   "kind": "scripture",
+   "passage": "John 1:1-14"
+  },
+  {
+   "label": "Carol",
+   "kind": "song",
+   "title": "Silent Night",
+   "song": {
+    "verses": [
+     {
+      "name": "Verse 1",
+      "text": "Silent night! holy night!\nAll is calm, all is bright\nRound yon virgin mother and Child!\nHoly Infant, so tender and mild,\nSleep in heavenly peace,\nSleep in heavenly peace."
+     }
+    ],
+    "composers": "Joseph Mohr; Franz Gruber, translated by John F. Young",
+    "copyright": "Public domain"
+   }
+  },
+  {
+   "label": "Closing prayer",
+   "kind": "prayer",
+   "led_by": "Sam Lee"
+  }
+ ]
+}

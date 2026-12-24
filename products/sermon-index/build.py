@@ -18,7 +18,7 @@ from kit import DATA, DIST, ROOT
 from kit import contracts, products, records, topics
 from kit.bible import BOOK_NAMES, CHAPTERS, TESTAMENT, Ref, book_aliases, find_refs, slug
 from kit.settings import ConfigError, settings
-from kit.text import clock, paragraphs
+from kit.text import clock, paragraphs, within
 from kit.themes import style_variables
 
 from .readings import bible, find_readings
@@ -324,10 +324,12 @@ def load() -> list[dict]:
             s["paragraphs"] = paragraphs(segments)
             if bounds:
                 # Only the sermon is searched, indexed and shown; the rest is folded away.
-                s["before"] = [p for p in s["paragraphs"] if p["t"] < bounds["start"]]
-                s["after"] = [p for p in s["paragraphs"] if p["t"] >= bounds["end"]]
-                s["paragraphs"] = [p for p in s["paragraphs"] if bounds["start"] <= p["t"] < bounds["end"]]
-                spoken = [(ref, t) for ref, t in spoken if bounds["start"] <= t < bounds["end"]]
+                inside = within(segments, bounds)
+                s["before"] = paragraphs(segments, range(0, inside.start))
+                s["after"] = paragraphs(segments, range(inside.stop, len(segments)))
+                s["paragraphs"] = paragraphs(segments, inside)
+                times = {int(segments[i][0]) for i in inside}
+                spoken = [(ref, t) for ref, t in spoken if t in times]
                 s["sections"] = [sec for sec in s["sections"] if bounds["start"] <= sec["start"] < bounds["end"]]
                 s["sermon_start"] = bounds["start"]
                 s["service_text"], s["duration"] = s["duration_text"], bounds["end"] - bounds["start"]

@@ -218,7 +218,7 @@ def test_a_service_read_by_the_agent_through_a_provider_is_a_copy_of_it(church, 
     church.write("custom/providers/planner/provider.toml", """title = "The planner"
 about = "Where services are planned."
 [services.service-planning]
-title = "Planning services"
+title = "Service planning"
 about = "Services."
 [services.service-planning.actions.read]
 about = "Read one."
@@ -229,6 +229,7 @@ about = "By hand."
 """)
     church.write("custom/providers/planner/website.md", "Sign in.\n\n## service-planning.read\n\nOpen the day.\n\n## Check\n\nLook.\n")
     church.write("config/custom-planner.toml", 'way = "website"\n')
+    church.write("config/custom-from-planner.toml", 'provider = "custom-planner"\n')  # the kit has another that offers this
     church.own_tool("from-planner", 'task = "custom-fetch"\nkind = "provider"\nthrough = "service-planning.read"\ntitle = "From the planner"\nabout = "F."\n[takes.date]\nabout = "Day."\n',
                     prompt="Copy the service as it is written.")
     church.flow("services", SERVICES.replace("custom-fetch-it", "custom-from-planner"))

@@ -1,0 +1,8 @@
+name = "songs-from-planner"
+task = "add-the-words-of-songs"
+kind = "provider"
+through = "service-planning.songs"
+title = "Add the words of the songs"
+about = "Reads the words of each song in the service, with its composers, copyright and CCLI number, from the song library of the system the church plans its services in."
+best = "A church that shows the words of its songs, and keeps them in its planning system."
+cost = "The agent's own effort where the way in is the website."

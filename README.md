@@ -177,10 +177,17 @@ person can do.
 | [A podcast's feed](docs/providers/podcast.md) | **Importing.** Bringing in sermons from any podcast through its public feed. |
 | [Google Drive](docs/providers/drive.md) | **Storage.** Taking recordings from the church's Drive folder, and moving them when done, by a small script in the church's own account. |
 | [GitHub](docs/providers/github.md) | **Repository.** Saving the church's work with a token for its one repository, and the routes that do not work for an agent. |
+| [ChurchTrac](docs/providers/churchtrac.md) | **Service planning.** Reading the order of service and the words of its songs, and changing nothing there. |
 | [Email](docs/providers/email.md) | **Notifying.** Telling and asking the church by email, and who may ask the agent for things. |
 | [The agent's own chat](docs/providers/chat.md) | **Notifying.** The conversation the church already has with its agent. |
 | [The church's agent](docs/providers/agent.md) | **Answering.** The agent running the kit does the thinking steps itself. What the kit uses unless the church chooses otherwise; nothing to set up. |
 | [Google Gemini](docs/providers/gemini.md) | **Answering.** Optional. A free language model that does chosen thinking steps in the agent's place, for a church that wants them done without its agent. |
+
+### Services
+
+| Guide | What it covers |
+| --- | --- |
+| [Orders of service](docs/orders-of-service.md) | A service's songs, readings and prayers kept as data, from ChurchTrac or from a person, and the bulletin and the presentation made from it. |
 
 ### Sermons: ways to use it
 

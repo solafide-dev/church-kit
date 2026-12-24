@@ -1,0 +1,13 @@
+{
+  "name": "season",
+  "title": "Season",
+  "about": "The season or day of the church year, in the church's own words, such as \"Second Sunday of Advent\".",
+  "kept": "record",
+  "on_record": "A string under `season`.",
+  "schema": {
+    "type": "string",
+    "minLength": 1,
+    "pattern": "\\S",
+    "maxLength": 120
+  }
+}

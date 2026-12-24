@@ -7,12 +7,12 @@ from kit import KIT, check, contracts, products, tools
 
 def test_the_contracts_agree_with_each_other():
     assert contracts.problems() == []
-    assert len(contracts.pieces()) == 24 and len(contracts.tasks()) == 21
+    assert len(contracts.pieces()) == 34 and len(contracts.tasks()) == 27
 
 
 def test_every_tool_is_sound_and_fulfils_a_task():
     every = tools.every()
-    assert len(every) == 24
+    assert len(every) == 31
     assert sorted(every) == sorted(check.KIT_TOOLS) == sorted(p.name for p in (KIT / "tools").iterdir() if (p / "tool.toml").exists())
     for tool in every.values():
         assert tool.problems == [], tool.name

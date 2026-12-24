@@ -316,6 +316,10 @@ def validate(piece: str, value) -> list[str]:
                 out.append(line)
     if piece == "bounds" and not out and not value["start"] < value["end"]:
         out.append("bounds: 'start' must come before 'end'.")
+    if piece == "lines" and not out:
+        from .services import problems as wrong_lines
+
+        out += wrong_lines(value)
     if piece == "sections" and not out:
         out += [f"sections[{n}]: 'start' must come before 'end'." for n, s in enumerate(value) if not s["start"] < s["end"]]
     return out
