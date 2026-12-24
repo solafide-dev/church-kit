@@ -370,6 +370,17 @@ def test_two_pictures_of_one_name_in_two_folders_are_two_pictures(tmp_path):
     assert sorted(shapes) == [1.0, 2.0]
 
 
+def test_a_block_with_nothing_to_show_leaves_no_empty_page(tmp_path):
+    service = {"date": "2027-01-03", "name": "S", "lines": [{"label": "Welcome"}]}
+    blocks = [{"block": "order"}, {"piece": "season", "title": "Season", "page": "new"}, {"block": "serving", "title": "Serving"}, {"block": "text", "text": "Goodbye."}, {"piece": "theme", "page": "back"}]
+    pages = words_of(make(service, tmp_path, blocks=blocks)[0])
+    assert len(pages) == 2 and "Welcome" in pages[0] and "Goodbye." in pages[1]  # what followed them still begins the page
+    pages = words_of(make({**service, "season": "Advent"}, tmp_path, blocks=blocks)[0])
+    assert len(pages) == 2 and "Advent" in pages[1] and "Goodbye." in pages[1]
+    with pytest.raises(SystemExit, match="none of its blocks has anything to print"):
+        make(service, tmp_path, blocks=[{"piece": "season"}])
+
+
 def test_what_is_left_out_of_a_pattern_takes_its_commas_with_it():
     filled = __import__("kit.shown", fromlist=["filled"]).filled
     held = {"title": "Supper", "time": "18:30", "date": "2027-01-06"}

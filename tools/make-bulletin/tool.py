@@ -112,16 +112,25 @@ def bulletin(service: dict, church: dict, settings: dict, resources: Path, targe
     if picture:
         extra["made/logo" + picture.suffix.lower()] = picture.read_bytes()
 
-    ready, versions = [], {}
+    ready, versions, kept, begins = [], {}, [], ""
     for block, given in blocks:
         try:
             laid = _given(block, given, service, settings, church, resources, extra, made_up)
         except SystemExit as err:
             raise SystemExit(f"The bulletin's block {block.name!r}: {err}") from None
+        if block.name in ("piece", "records") and not laid["shown"] or block.name == "serving" and not service.get("serving"):
+            begins = begins or (given["page"] if given["page"] == "new" else "")  # nothing to print, and no empty page for it: what follows begins the page
+            continue
+        if begins and given["page"] != "side":
+            given, begins = {**given, "page": given["page"] or begins}, ""
+        kept.append((block, given))
         which = (given.get("songs", ""), given.get("readings", "")) if block.name == "order" else ("", "")
         versions.setdefault(which, len(versions))
         ready.append({**laid, "service": versions[which]})
-    prepared = [prepare.service_for(service, settings, *which) for which in versions]
+    if not kept:
+        raise SystemExit("The bulletin was not made: none of its blocks has anything to print for this service.")
+    blocks = kept
+    prepared = [prepare.service_for(service, settings, *which) for which in versions or {("", ""): 0}]
     segments = _segments(blocks, style["columns"])
     paths = [bulletins._where(templates.get(block.name, block.template)) for block, _ in blocks]
     title = f"{service['name']}, {services.long_date(service['date'])}"
