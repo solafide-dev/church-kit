@@ -1,0 +1,14 @@
+{
+ "name": "also_at",
+ "title": "Also at",
+ "about": "The other times the same order is used on the day, as 24-hour time.",
+ "kept": "record",
+ "on_record": "A list under `also_at`, such as [\"08:00\"].",
+ "schema": {
+  "type": "array",
+  "items": {
+   "type": "string",
+   "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+  }
+ }
+}

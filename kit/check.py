@@ -205,7 +205,7 @@ def check_things(known_flows: dict, report: Report) -> None:
                 if piece in kind.pieces and contracts.pieces()[piece].kept == "record":
                     for problem in contracts.validate(piece, record[piece]):
                         report.error(path, problem)
-                elif piece not in kind.pieces and piece not in ("id", "type", "source", "flow", "filled"):
+                elif piece not in kind.pieces and piece not in ("id", "type", "source", "from", "flow", "filled", "sources", "history"):
                     report.warn(path, f"has '{piece}', which {contracts.one(kind.name)} does not have.")
             name = (record.get("flow") or {}).get("name")
             if name and name not in known_flows and not record["flow"].get("finished"):
@@ -214,7 +214,7 @@ def check_things(known_flows: dict, report: Report) -> None:
             if told in seen:
                 report.error(path, f"has the same {' and '.join(kind.told_by)} as {seen[told]}, so one is recorded twice.")
             seen[told] = records.ref(record)
-        if kind.kept == "here" and paths:
+        if contracts.kept(kind.name) == "machine" and paths:
             ignored = subprocess.run(["git", "check-ignore", "-q", str(paths[0])], cwd=ROOT, capture_output=True).returncode
             tracked = subprocess.run(["git", "ls-files", "--", str(paths[0].parent.parent)], cwd=ROOT, capture_output=True, text=True).stdout.strip()
             if ignored == 1 or tracked:
@@ -362,8 +362,8 @@ def check_tools(report: Report) -> None:
                 continue  # what the church says of one of the kit's checks; rules.py reads it
             if tool is None and path.stem in providers.every():
                 continue  # how the church gets in to a provider; checked above
-            if tool is None and path.stem in ("notify", "requests"):
-                continue  # how the church is told and asked, and who may ask; notify.py reads them
+            if tool is None and path.stem in ("notify", "requests", "data"):
+                continue  # how the church is told and asked, who may ask, and where each type is kept; read elsewhere
             if tool is None:
                 hint = (f" A tool of the church's own is called {CUSTOM_PREFIX}{path.stem}, so its settings are in "
                         f"config/{CUSTOM_PREFIX}{path.stem}.toml." if (CUSTOM_PREFIX + path.stem) in known else "")
@@ -439,7 +439,7 @@ def check_flows(report: Report) -> dict:
 def check(report: Report | None = None) -> Report:
     report = report or Report()
     settings()  # stops with a plain message if church.toml has a problem
-    for problem in contracts.problems():
+    for problem in (*contracts.problems(), *contracts.kept_problems()):
         report.errors.append(problem)
 
     marker = records.data_format()

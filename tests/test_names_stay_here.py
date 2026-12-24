@@ -1,5 +1,5 @@
-"""An order of service holds people's names. Nothing of one leaves work/ but the title,
-passage and speaker of the one sermon taken from it."""
+"""An order of service holds people's names. Where the church keeps them on its machine only,
+nothing of one leaves work/ but the title, passage and speaker of the one sermon taken from it."""
 
 import json
 import re
@@ -39,6 +39,8 @@ after = ["check"]
 
 def planted(schema: dict, name: str, made: list):
     """A value for a piece's shape with a name nobody else has in every field that takes words."""
+    if "anyOf" in schema:
+        return planted(schema["anyOf"][-1], name, made)
     if "enum" in schema:
         return schema["enum"][0]
     if schema.get("type") == "object" or "properties" in schema:
@@ -56,6 +58,7 @@ def planted(schema: dict, name: str, made: list):
 @pytest.fixture
 def home(church, tmp_path, capsys):
     git = lambda *a, cwd=church.home: subprocess.run(["git", *map(str, a)], cwd=cwd, capture_output=True, text=True, check=True).stdout
+    church.write("config/data.toml", '[kept]\nservice = "machine"\n')
     church.bare = tmp_path / "bare.git"
     git("init", "-q", "--bare", "-b", "main", church.bare, cwd=tmp_path)
     git("init", "-q", "-b", "main")

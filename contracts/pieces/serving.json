@@ -1,0 +1,36 @@
+{
+ "name": "serving",
+ "title": "Serving",
+ "about": "Who serves at the service, by what they do.",
+ "kept": "record",
+ "on_record": "A list under `serving`, each with `role` and `names`.",
+ "schema": {
+  "type": "array",
+  "items": {
+   "type": "object",
+   "required": [
+    "role",
+    "names"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "role": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 120
+    },
+    "names": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 200
+     }
+    }
+   }
+  }
+ }
+}

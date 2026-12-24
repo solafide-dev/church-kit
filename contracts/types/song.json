@@ -1,0 +1,30 @@
+{
+ "name": "song",
+ "title": "Song",
+ "about": "One song the church sings: who wrote it, its words in parts, and the ways it is sung. A service's line points to it.",
+ "folder": "songs",
+ "told_by": [
+  "title"
+ ],
+ "told_apart": "source",
+ "pieces": [
+  "title",
+  "other_titles",
+  "authors",
+  "performers",
+  "copyright",
+  "ccli",
+  "hymnals",
+  "tune",
+  "themes",
+  "scripture",
+  "language",
+  "parts",
+  "arrangements",
+  "links",
+  "files",
+  "notes",
+  "copies"
+ ],
+ "kept": "repository"
+}

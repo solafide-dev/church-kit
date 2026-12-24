@@ -1,0 +1,152 @@
+{
+ "id": "2026-11-29-faith-alone",
+ "type": "sermon",
+ "title": "Faith Alone",
+ "date": "2026-11-29",
+ "speaker": "John Doe",
+ "passage": "Romans 3:21-28",
+ "topical": false,
+ "description": "The church's own words about it.",
+ "summary": "In this sermon on Romans 3:21-28, John shows that a sinner is counted righteous through faith alone.",
+ "topics": [
+  "Grace"
+ ],
+ "sections": [
+  {
+   "topic": "Prayer",
+   "start": 600,
+   "end": 720,
+   "note": "Boasting is shut out"
+  }
+ ],
+ "picture": {
+  "file": "pictures/2026-11-29-faith-alone.jpg"
+ },
+ "ai_content": true,
+ "public": true,
+ "media": [
+  {
+   "id": "stream",
+   "at": "youtube",
+   "kind": "video",
+   "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+   "id_there": "aaaaaaaaaaa",
+   "duration": 5001,
+   "sermon_bounds": {
+    "start": 2465,
+    "end": 3996.7
+   }
+  },
+  {
+   "id": "episode",
+   "at": "spotify",
+   "kind": "audio",
+   "url": "https://open.spotify.com/episode/made-up",
+   "file_url": "https://example.org/audio/faith-alone.mp3",
+   "bytes": 24500000,
+   "id_there": "made-up",
+   "duration": 1531.7,
+   "sermon_bounds": {
+    "start": 0,
+    "end": 1531.7
+   }
+  },
+  {
+   "id": "original",
+   "at": "drive",
+   "kind": "audio",
+   "url": "https://example.org/kept/sunday",
+   "duration": 5003,
+   "sermon_bounds": {
+    "start": 2466,
+    "end": 3997.7
+   },
+   "play": false
+  }
+ ],
+ "transcript": {
+  "file": "transcripts/2026-11-29-faith-alone.json",
+  "model": "large-v3-turbo",
+  "timed_on": "episode"
+ },
+ "posts": [
+  {
+   "at": "youtube",
+   "when": "2026-11-29T10:00:00-06:00",
+   "media": "stream",
+   "title": "Sunday service",
+   "words": "Join us for worship."
+  },
+  {
+   "at": "spotify",
+   "when": "2026-11-29T18:20:00-06:00",
+   "media": "episode",
+   "title": "Faith Alone | Romans 3:21-28",
+   "words": "John preaches from Romans 3."
+  },
+  {
+   "at": "facebook",
+   "when": "2026-11-30T09:00:00-06:00",
+   "url": "https://www.facebook.com/example/posts/1",
+   "words": "New sermon up: Faith Alone."
+  }
+ ],
+ "sources": {
+  "title": {
+   "by": "person",
+   "at": "2027-01-04T15:20:00+00:00",
+   "kit": "0.8.0"
+  },
+  "transcript": {
+   "by": "tool",
+   "tool": "transcribe",
+   "at": "2026-12-19T00:53:22+00:00",
+   "kit": "0.6.3"
+  },
+  "media.stream.sermon_bounds": {
+   "by": "agent",
+   "tool": "read-transcript",
+   "at": "2026-11-29T17:40:00+00:00",
+   "kit": "0.6.0"
+  }
+ },
+ "history": [
+  {
+   "at": "2026-12-18T21:50:43+00:00",
+   "kit": "0.6.0",
+   "what": "made",
+   "by": "person",
+   "tool": "take-in"
+  },
+  {
+   "at": "2026-12-19T00:53:22+00:00",
+   "kit": "0.6.3",
+   "what": "repaired",
+   "by": "tool",
+   "tool": "transcribe",
+   "parts": [
+    "transcript"
+   ],
+   "note": "Transcribed again after an update that loses fewer words."
+  },
+  {
+   "at": "2026-12-24T06:02:49+00:00",
+   "kit": "0.6.9",
+   "what": "finished",
+   "flow": "weekly"
+  },
+  {
+   "at": "2027-01-04T15:20:00+00:00",
+   "kit": "0.8.0",
+   "what": "changed",
+   "by": "person",
+   "parts": [
+    "title"
+   ],
+   "was": {
+    "title": "By Faith Alone"
+   },
+   "note": "The pastor's correction."
+  }
+ ]
+}

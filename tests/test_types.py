@@ -76,10 +76,10 @@ def test_the_kit_ships_a_sermon_and_a_service_and_every_piece_belongs_to_one():
     from kit import contracts
 
     kinds = {n: t for n, t in contracts.types().items() if not contracts.is_custom(n)}
-    assert set(kinds) == {"sermon", "service"} and contracts.problems() == []
+    assert set(kinds) == {"sermon", "service", "song", "saved-order"} and contracts.problems() == []
     listed = {p for t in kinds.values() for p in t.pieces}
     assert {n for n in contracts.pieces() if not contracts.is_custom(n)} == listed
-    assert kinds["service"].kept == "here"
+    assert {contracts.kept(n) for n in kinds} == {"repository"}
 
 
 def test_a_churchs_own_type_goes_through_every_command(church, capsys):
@@ -109,8 +109,10 @@ def test_a_churchs_own_type_goes_through_every_command(church, capsys):
     assert "there already" in said and len(church.records.every(on="custom-retreat")) == 1
 
 
-def test_two_services_on_a_day_are_told_apart_by_name_and_neither_is_ever_sent(church, capsys):
+def test_two_services_on_a_day_are_told_apart_by_name_and_neither_is_sent_when_kept_on_the_machine(church, capsys):
     import subprocess
+
+    church.write("config/data.toml", '[kept]\nservice = "machine"\n')
 
     church.flow("order", 'title = "Order"\non = "service"\n[steps.look]\ntool = "custom-look"\n')
     church.write("custom/tasks/look.json", json.dumps({"title": "Look", "about": "Look.", "scope": "service", "needs": ["name"]}))

@@ -1,0 +1,34 @@
+{
+ "name": "copies",
+ "title": "Copies",
+ "about": "Where the song was read from, and its id there. Reading again finds the same song by it, and a tool that sends the song back knows which one it is.",
+ "kept": "record",
+ "on_record": "A list under `copies`, each with `at`, `id` and when it was `fetched`.",
+ "schema": {
+  "type": "array",
+  "items": {
+   "type": "object",
+   "required": [
+    "at",
+    "id"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "at": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 80
+    },
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "fetched": {
+     "type": "string",
+     "format": "date-time"
+    }
+   }
+  }
+ }
+}

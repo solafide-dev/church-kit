@@ -1,0 +1,34 @@
+{
+ "name": "hymnals",
+ "title": "In hymnals",
+ "about": "The hymnals the song is in, with its number in each.",
+ "kept": "record",
+ "on_record": "A list under `hymnals`, each with `book` and `number`.",
+ "schema": {
+  "type": "array",
+  "items": {
+   "type": "object",
+   "required": [
+    "book",
+    "number"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "book": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 120,
+     "description": "The hymnal, such as \"Trinity Hymnal\"."
+    },
+    "number": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20,
+     "description": "Its number there, as it is printed."
+    }
+   }
+  }
+ }
+}

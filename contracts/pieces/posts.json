@@ -1,0 +1,54 @@
+{
+ "name": "posts",
+ "title": "Posts",
+ "about": "What was put out, and where: one entry for each post. Whether a sermon is posted to a place is read here, so that nothing is posted twice.",
+ "kept": "record",
+ "on_record": "A list under `posts`. A post that carried a recording names it in `media`. An announcement with a link has none.",
+ "schema": {
+  "type": "array",
+  "minItems": 1,
+  "items": {
+   "type": "object",
+   "required": [
+    "at"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "at": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 80,
+     "description": "Where it was put out: youtube, spotify, facebook, or any other name."
+    },
+    "when": {
+     "type": "string",
+     "format": "date-time",
+     "description": "When it went out, as a time with its zone."
+    },
+    "media": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+     "description": "The `id` of the copy it carried, when it carried one."
+    },
+    "url": {
+     "type": "string",
+     "pattern": "^https://",
+     "description": "The post's address, where it is not that of the copy it carried."
+    },
+    "id_there": {
+     "type": "string",
+     "description": "The place's own id for the post, where it is not that of the copy it carried."
+    },
+    "title": {
+     "type": "string",
+     "description": "The title it went out with."
+    },
+    "words": {
+     "type": "string",
+     "description": "The words it went out with."
+    }
+   }
+  }
+ }
+}

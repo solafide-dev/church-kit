@@ -1,204 +1,354 @@
 {
-  "name": "lines",
-  "title": "Lines",
-  "about": "The order of service: each line, in order. Only a line's label is required. What is not known is left out, never guessed.",
-  "kept": "record",
-  "on_record": "A list under `lines`.",
-  "schema": {
-    "type": "array",
-    "minItems": 1,
-    "items": {
+ "name": "lines",
+ "title": "Lines",
+ "about": "The order of service: each line, in order. Only a line's label is required. What is not known is left out, never guessed.",
+ "kept": "record",
+ "on_record": "A list under `lines`.",
+ "schema": {
+  "type": "array",
+  "minItems": 1,
+  "items": {
+   "type": "object",
+   "required": [
+    "label"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "label": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 200,
+     "description": "What the church calls this line, in its own words: \"Scripture/Prayer\". For a song with no other name, the song's title."
+    },
+    "kind": {
+     "enum": [
+      "section",
+      "song",
+      "scripture",
+      "prayer",
+      "reading",
+      "creed",
+      "confession",
+      "response",
+      "sermon",
+      "offering",
+      "communion",
+      "baptism",
+      "announcement",
+      "music",
+      "other"
+     ],
+     "description": "What sort of line it is, only when that is clear. A section is a heading over the lines after it, up to the next section; a line that may be a heading or an item of its own has no kind."
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 200,
+     "description": "The song's, the reading's or the sermon's title."
+    },
+    "passage": {
+     "type": "string",
+     "minLength": 1,
+     "format": "scripture",
+     "description": "The Scripture passage, as a reference such as \"Psalm 100\". Several are joined with \"; \"."
+    },
+    "version": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 40,
+     "description": "The translation the passage's words are from, such as \"BSB\"."
+    },
+    "led_by": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 200,
+     "description": "Who leads it, as the church writes it: a name, several, or \"Congregational\". On the sermon's line, the preacher."
+    },
+    "minutes": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "How long it is planned to take, in minutes."
+    },
+    "posture": {
+     "enum": [
+      "stand",
+      "sit",
+      "kneel"
+     ],
+     "description": "What the people are asked to do."
+    },
+    "direction": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 300,
+     "description": "A direction that is printed with the line, such as \"All bow\"."
+    },
+    "when": {
+     "enum": [
+      "before",
+      "after"
+     ],
+     "description": "For what comes before the service begins or after it ends. Left out for what is in it."
+    },
+    "notes": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 2000,
+     "description": "Notes for those who lead and serve. Never printed or shown."
+    },
+    "words": {
+     "type": "array",
+     "minItems": 1,
+     "description": "The words said, in order, in parts: a new part each time the voice changes. Sung words go under song.",
+     "items": {
       "type": "object",
       "required": [
-        "label"
+       "text"
       ],
       "additionalProperties": false,
       "properties": {
-        "label": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S",
-          "maxLength": 200,
-          "description": "What the church calls this line, in its own words: \"Scripture/Prayer\". For a song with no other name, the song's title."
-        },
-        "kind": {
-          "enum": [
-            "section",
-            "song",
-            "scripture",
-            "prayer",
-            "reading",
-            "creed",
-            "confession",
-            "response",
-            "sermon",
-            "offering",
-            "communion",
-            "baptism",
-            "announcement",
-            "music",
-            "other"
-          ],
-          "description": "What sort of line it is, only when that is clear. A section is a heading over the lines after it, up to the next section; a line that may be a heading or an item of its own has no kind."
-        },
-        "title": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S",
-          "maxLength": 200,
-          "description": "The song's, the reading's or the sermon's title."
-        },
-        "passage": {
-          "type": "string",
-          "minLength": 1,
-          "format": "scripture",
-          "description": "The Scripture passage, as a reference such as \"Psalm 100\". Several are joined with \"; \"."
-        },
-        "version": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S",
-          "maxLength": 40,
-          "description": "The translation the passage's words are from, such as \"BSB\"."
-        },
-        "led_by": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S",
-          "maxLength": 200,
-          "description": "Who leads it, as the church writes it: a name, several, or \"Congregational\". On the sermon's line, the preacher."
-        },
-        "minutes": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "description": "How long it is planned to take, in minutes."
-        },
-        "posture": {
-          "enum": [
-            "stand",
-            "sit",
-            "kneel"
-          ],
-          "description": "What the people are asked to do."
-        },
-        "notes": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "\\S",
-          "maxLength": 2000,
-          "description": "Notes for those who lead and serve. Never printed or shown."
-        },
-        "words": {
-          "type": "array",
-          "minItems": 1,
-          "description": "The words said, in order, in parts: a new part each time the voice changes. Sung words go under song.",
-          "items": {
-            "type": "object",
-            "required": [
-              "text"
-            ],
-            "additionalProperties": false,
-            "properties": {
-              "who": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "maxLength": 120,
-                "description": "Who says it: \"leader\", \"all\" (everyone together), or any other name, such as \"women\" or \"reader 2\". Left out when one person reads the whole."
-              },
-              "verse": {
-                "type": "string",
-                "pattern": "^([0-9]{1,3}:)?[0-9]{1,3}$",
-                "description": "For Scripture, the verse this part is: \"3\", or \"2:1\" where a new chapter begins."
-              },
-              "text": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\S",
-                "maxLength": 20000,
-                "description": "The words, with a line break wherever the church breaks the line."
-              }
-            }
-          }
-        },
-        "song": {
-          "type": "object",
-          "additionalProperties": false,
-          "minProperties": 1,
-          "description": "What is known about a song beyond its title.",
-          "properties": {
-            "key": {
-              "type": "string",
-              "minLength": 1,
-              "pattern": "\\S",
-              "maxLength": 20,
-              "description": "The key it is sung in, such as \"G\" or \"Bb\"."
-            },
-            "tempo": {
-              "type": "number",
-              "exclusiveMinimum": 0,
-              "description": "Beats a minute."
-            },
-            "verses": {
-              "type": "array",
-              "minItems": 1,
-              "description": "The words, in headed parts, each written once.",
-              "items": {
-                "type": "object",
-                "required": [
-                  "name",
-                  "text"
-                ],
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "pattern": "\\S",
-                    "maxLength": 60,
-                    "description": "The part's heading: \"Verse 1\", \"Chorus\", \"Tag\"."
-                  },
-                  "text": {
-                    "type": "string",
-                    "minLength": 1,
-                    "pattern": "\\S",
-                    "maxLength": 5000,
-                    "description": "The words, one sung line to a line."
-                  }
-                }
-              }
-            },
-            "order": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "description": "The order the parts are sung in, by their headings, with one named again each time it comes back. Left out when they are sung once each, as written."
-            },
-            "composers": {
-              "type": "string",
-              "minLength": 1,
-              "pattern": "\\S",
-              "maxLength": 300,
-              "description": "Who wrote the words and the music."
-            },
-            "copyright": {
-              "type": "string",
-              "minLength": 1,
-              "pattern": "\\S",
-              "maxLength": 400,
-              "description": "The copyright line as its owner words it, or \"Public domain\"."
-            },
-            "ccli": {
-              "type": "string",
-              "pattern": "^[0-9]+$",
-              "description": "The song's own CCLI number. The church's licence number is a setting of the tools that print it."
-            }
-          }
-        }
+       "who": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "maxLength": 120,
+        "description": "Who says it: \"leader\", \"all\" (everyone together), or any other name, such as \"women\" or \"reader 2\". Left out when one person reads the whole."
+       },
+       "verse": {
+        "type": "string",
+        "pattern": "^([0-9]{1,3}:)?[0-9]{1,3}$",
+        "description": "For Scripture, the verse this part is: \"3\", or \"2:1\" where a new chapter begins."
+       },
+       "text": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "maxLength": 20000,
+        "description": "The words, with a line break wherever the church breaks the line."
+       }
       }
+     }
+    },
+    "after": {
+     "type": "array",
+     "minItems": 1,
+     "description": "What is said after the passage is read, in the same parts as `words`: \"The word of the Lord.\" \"Thanks be to God.\"",
+     "items": {
+      "type": "object",
+      "required": [
+       "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "who": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "maxLength": 120,
+        "description": "Who says it: \"leader\", \"all\" (everyone together), or any other name, such as \"women\" or \"reader 2\". Left out when one person reads the whole."
+       },
+       "verse": {
+        "type": "string",
+        "pattern": "^([0-9]{1,3}:)?[0-9]{1,3}$",
+        "description": "For Scripture, the verse this part is: \"3\", or \"2:1\" where a new chapter begins."
+       },
+       "text": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "maxLength": 20000,
+        "description": "The words, with a line break wherever the church breaks the line."
+       }
+      }
+     }
+    },
+    "song": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+       "description": "The song's id in the church's library."
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "minProperties": 1,
+       "description": "What is known about a song beyond its title.",
+       "properties": {
+        "key": {
+         "type": "string",
+         "minLength": 1,
+         "pattern": "\\S",
+         "maxLength": 20,
+         "description": "The key it is sung in, such as \"G\" or \"Bb\"."
+        },
+        "tempo": {
+         "type": "number",
+         "exclusiveMinimum": 0,
+         "description": "Beats a minute."
+        },
+        "verses": {
+         "type": "array",
+         "minItems": 1,
+         "description": "The words, in headed parts, each written once.",
+         "items": {
+          "type": "object",
+          "required": [
+           "name",
+           "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+           "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "maxLength": 60,
+            "description": "The part's heading: \"Verse 1\", \"Chorus\", \"Tag\"."
+           },
+           "text": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "maxLength": 5000,
+            "description": "The words, one sung line to a line."
+           }
+          }
+         }
+        },
+        "order": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "description": "The order the parts are sung in, by their headings, with one named again each time it comes back. Left out when they are sung once each, as written."
+        },
+        "composers": {
+         "type": "string",
+         "minLength": 1,
+         "pattern": "\\S",
+         "maxLength": 300,
+         "description": "Who wrote the words and the music."
+        },
+        "copyright": {
+         "type": "string",
+         "minLength": 1,
+         "pattern": "\\S",
+         "maxLength": 400,
+         "description": "The copyright line as its owner words it, or \"Public domain\"."
+        },
+        "ccli": {
+         "type": "string",
+         "pattern": "^[0-9]+$",
+         "description": "The song's own CCLI number. The church's licence number is a setting of the tools that print it."
+        }
+       }
+      }
+     ],
+     "description": "The song: its id in the church's library, or, for one that is not there, what is known of it beyond its title."
+    },
+    "arrangement": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+     "description": "Which of the song's arrangements is sung."
+    },
+    "key": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20,
+     "description": "The key it is sung in on the day, where that is not the arrangement's."
+    },
+    "sung": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "description": "What was really sung, once the day is past.",
+     "properties": {
+      "order": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+       }
+      },
+      "key": {
+       "type": "string",
+       "minLength": 1,
+       "pattern": "\\S",
+       "maxLength": 20
+      },
+      "arrangement": {
+       "type": "string",
+       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
+     }
+    },
+    "hymnals": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "book",
+       "number"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "book": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "maxLength": 120,
+        "description": "The hymnal, such as \"Trinity Hymnal\"."
+       },
+       "number": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "maxLength": 20,
+        "description": "Its number there, as it is printed."
+       }
+      }
+     },
+     "description": "Where it is in the hymnals the people hold. Printed."
+    },
+    "tune": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "pattern": "\\S",
+       "maxLength": 80,
+       "description": "The tune, such as \"NICAEA\"."
+      },
+      "meter": {
+       "type": "string",
+       "minLength": 1,
+       "pattern": "\\S",
+       "maxLength": 60,
+       "description": "Its meter, such as \"11.12.12.10\"."
+      }
+     }
+    },
+    "sermon": {
+     "type": "string",
+     "minLength": 1,
+     "description": "On the sermon's line: the id of the sermon preached there."
     }
+   }
   }
+ }
 }

@@ -1,0 +1,11 @@
+{
+ "name": "ccli",
+ "title": "CCLI number",
+ "about": "The song's own CCLI number. The church's licence number is a setting of what prints it.",
+ "kept": "record",
+ "on_record": "A string of digits under `ccli`.",
+ "schema": {
+  "type": "string",
+  "pattern": "^[0-9]+$"
+ }
+}
