@@ -28,6 +28,9 @@ def test_a_long_silence_is_found_at_the_ends_and_within():
     assert sound.silences(speech(300) + quiet(90, -60) + speech(300)) == [(300.0, 390.0)]
     door = quiet(40) + [-20.0] * 3 + quiet(40)
     assert sound.silences(door + speech(300)) == [(0, 80.3)]
+    # However long it was, it ends where somebody begins to speak, pauses and all.
+    pausing = (speech(3) + quiet(2, -50)) * 100 + speech(1) + quiet(6, -50) + speech(300)
+    assert sound.silences(quiet(1060) + pausing) == [(0, 1060.0)]
     # A pause, a short wait before the first word, and a minute's quiet prayer in a room that is heard are none.
     assert sound.silences(quiet(20) + speech(300) + quiet(40) + speech(300) + quiet(20)) == []
     assert sound.silences([]) == [] and sound.silences(quiet(100)) == [(0, 100.0)]

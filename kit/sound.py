@@ -21,7 +21,8 @@ AIM = -18.0  # dB: where the loud parts of the louder copy are
 EMPTY = 40.0  # dB: a channel this much quieter than the other has nothing in it
 AT_AN_END = 30.0  # seconds of silence at the start or the end that a person is told of
 WITHIN = 60.0  # and between, where there may be a silent prayer
-STRAY = 0.02  # how much of a silence may have a sound in it: a door, a cough
+STRAY = 1.0  # seconds: a sound no longer than this, with `AROUND` of quiet before and after it, is part of a silence: a door, a cough
+AROUND = 5.0
 HARDLY_HEARD = "whoever plays it as it is will hardly hear it"
 KEPT = "sound.json"  # in the sermon's folder in work/: what was measured, and of which file
 
@@ -55,16 +56,21 @@ def for_hearing(file: Path | str, levels: list[float], folder: Path) -> tuple[Pa
 def silences(levels: list[float]) -> list[tuple[float, float]]:
     """Each long stretch with next to no sound: (start, end), in seconds."""
     heard = unheard.sound(levels) if loud(levels) > -math.inf else [False] * len(levels)
-    out: list[list[int]] = []
-    for i, is_sound in enumerate([*heard, True]):  # each quiet run, joined to the one before over a short sound
+    runs: list[list[int]] = []
+    for i, is_sound in enumerate(heard):
         if is_sound:
             continue
-        if out and i == out[-1][1]:
-            out[-1][1] = i + 1
-        elif out and i - out[-1][1] <= max(3, STRAY * (out[-1][1] - out[-1][0])):
-            out[-1][1] = i + 1
+        if runs and i == runs[-1][1]:
+            runs[-1][1] = i + 1
         else:
-            out.append([i, i + 1])
+            runs.append([i, i + 1])
+    out: list[list[int]] = []
+    enough = lambda run: (run[1] - run[0]) * unheard.HOP >= AROUND
+    for run in runs:
+        if out and enough(run) and enough(out[-1]) and (run[0] - out[-1][1]) * unheard.HOP <= STRAY:
+            out[-1][1] = run[1]
+        else:
+            out.append(run)
     found = []
     for a, b in out:
         # A few tenths before it that are joined to nothing else are the click of a switch.
