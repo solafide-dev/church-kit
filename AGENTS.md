@@ -43,6 +43,7 @@ the overview. (The kit was called Sermon Kit until version 0.5.)
 | Do one of the kit's jobs yourself (summarize, write posts, read a slide) | `docs/ai-agents.md` |
 | Get in to an outside system, choose a way in, or fall back when one fails | `docs/providers-and-ways-in.md`, the provider's own page in `docs/providers/`, `uv run kit provider NAME` |
 | Post a sermon to YouTube, Spotify or Facebook | `docs/publishing.md`, and the place's page in `docs/providers/` |
+| Read an order of service, and make its bulletin and presentation | `docs/orders-of-service.md` |
 | Save the church's work to its repository | `docs/saving.md` |
 | Tell the church something, ask it something, or take a request from one of its people | `uv run kit tell`, `uv run kit ask`, `uv run kit requests`, and `docs/providers-and-ways-in.md` |
 | Change how the church's work is done | `docs/your-own-flow.md`, `docs/flows.md` |
@@ -299,7 +300,8 @@ sermon from recording to website without asking you anything.
   Describe it in words ("the church mailbox", "the upload folder"). Name a person by
   their role unless the church has said names may be written. What a church management
   system holds about people (names, rotas, addresses) and the words of songs are read
-  where they are and never copied here. If something private is saved, tell a person at
+  where they are and never copied here. An order of service holds both, which is why the
+  kit keeps it in `work/`, on this machine only: never move one elsewhere. If something private is saved, tell a person at
   once; a password, key or code that was saved must be changed.
 - **Check before you save.** Run `uv run kit check`, and save only when it reports 0
   errors. It checks the settings, the data, the tools, the providers and the flows, and
