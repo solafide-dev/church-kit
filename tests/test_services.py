@@ -230,7 +230,7 @@ def set_up(church, flow: str = "service", source: str = "planner") -> None:
 
 
 def test_the_example_flow_from_the_planner_to_a_yes(church, capsys):
-    pytest.importorskip("reportlab")
+    pytest.importorskip("typst")
     pytest.importorskip("pptx")
     set_up(church)
     service = {**example("sunday-with-sermon"), "source": {"id": "41"}}
@@ -272,7 +272,7 @@ def test_the_example_flow_from_the_planner_to_a_yes(church, capsys):
 
 
 def test_a_plan_that_changed_is_made_again_and_approved_again(church, capsys):
-    pytest.importorskip("reportlab")
+    pytest.importorskip("typst")
     pytest.importorskip("pptx")
     set_up(church, source="person")
     service = example("two-in-a-day")[1]
@@ -307,7 +307,7 @@ def test_a_service_with_a_sermon_not_begun_is_mentioned(church, capsys):
 
 
 def test_the_flow_from_a_person_and_a_wrong_line_is_refused(church, capsys):
-    pytest.importorskip("reportlab")
+    pytest.importorskip("typst")
     pytest.importorskip("pptx")
     set_up(church, source="person")
     service = example("liturgy")
@@ -435,7 +435,7 @@ def test_a_service_begins_from_a_saved_order(church, capsys):
     assert code == 1 and "no saved order yet" in said, said
     service = church.records.Record({**example("with-hymnals"), "id": "2027-01-10-morning-worship", "type": "service", "date": "2027-01-03"})
     church.records.save(service)
-    code, said = church.kit("save-order", "2027-01-10-morning-worship", "Sunday morning", "--bare", capsys=capsys)
+    code, said = church.kit("save-order", "service/latest", "Sunday morning", "--bare", capsys=capsys)
     assert code == 0 and "saved-order/sunday-morning: 9 lines" in said, said
     code, said = church.kit("start", "weekly", "--date", "2027-01-17", capsys=capsys)
     assert code == 0 and "1 new" in said, said

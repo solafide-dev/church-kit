@@ -18,7 +18,7 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-from kit import live
+from kit import live, private
 from kit.settings import secret
 
 SITE = "https://github.com/"
@@ -162,7 +162,7 @@ def _repository(settings: dict) -> str:
     return name
 
 
-def _send(settings: dict, way: str, file: Path, what: str = "website", log=print) -> str:
+def _send(settings: dict, way: str, file: Path, what: str = "website", log=print, fewer: bool = False) -> str:
     if what != "website":
         raise SystemExit(f"GitHub Pages takes the website, and {what!r} is not that. Nothing was sent.")
     from kit import tools
@@ -178,6 +178,8 @@ def _send(settings: dict, way: str, file: Path, what: str = "website", log=print
         before = place.git("cat-file", "blob", old["made.json"]) if "made.json" in old else ""
         extra = {"made.json": live.carried_on(file, before), ".nojekyll": b"",
                  "README.md": README.format(title=site["title"], url=site["url"]).encode()}
+        if not fewer and (why := live.fewer(before, extra["made.json"].decode())):
+            raise private.NotSaved(why)
         if host := live.own_address(site["url"]):
             extra["CNAME"] = f"{host}\n".encode()
         tree = place.lay_down(file, extra)
@@ -208,16 +210,16 @@ def _check(settings: dict, way: str) -> str:
         place.close()
 
 
-def key_delivery_send(settings, file, what="website", name="", log=print, **_):
-    return _send(settings, "key", file, what, log)
+def key_delivery_send(settings, file, what="website", name="", log=print, fewer=False, **_):
+    return _send(settings, "key", file, what, log, fewer)
 
 
-def token_delivery_send(settings, file, what="website", name="", log=print, **_):
-    return _send(settings, "token", file, what, log)
+def token_delivery_send(settings, file, what="website", name="", log=print, fewer=False, **_):
+    return _send(settings, "token", file, what, log, fewer)
 
 
-def git_push_delivery_send(settings, file, what="website", name="", log=print, **_):
-    return _send(settings, "git-push", file, what, log)
+def git_push_delivery_send(settings, file, what="website", name="", log=print, fewer=False, **_):
+    return _send(settings, "git-push", file, what, log, fewer)
 
 
 def key_check(settings):

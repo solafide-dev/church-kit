@@ -35,6 +35,11 @@ on:
       - uv.lock
       - .github/workflows/site.yml
   workflow_dispatch:
+    inputs:
+      fewer:
+        description: Send it though it has far fewer sermons than the website that is there
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -85,7 +90,7 @@ jobs:
         env:
           WEBSITE_DEPLOY_KEY: ${{ secrets.WEBSITE_DEPLOY_KEY }}  # opens the website's repository and no other
           GITHUB_TOKEN: ${{ github.token }}  # to ask GitHub which keys its machines answer with
-        run: uv run kit send website --to github-pages --way key
+        run: uv run kit send website --to github-pages --way key ${{ inputs.fewer && '--fewer' || '' }}
 
   # Until the website has a repository of its own (`uv run kit setup website`), it is served
   # from this one, as it was before version 0.8.

@@ -19,7 +19,6 @@ change (`uv run kit save`).
 from __future__ import annotations
 
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -27,7 +26,7 @@ import tempfile
 import tomllib
 from pathlib import Path, PurePosixPath
 
-from . import ROOT
+from . import ROOT, signing
 
 UPSTREAM = "https://github.com/solafide-dev/church-kit.git"
 CHURCH_FOLDERS = ("config", "data", "resources", "branding", "custom", "agent")
@@ -51,23 +50,22 @@ def whose(path: str) -> str:
     return "kit"
 
 
+OF_THE_KIT = ("kit/", "contracts/", "docs/", "tests/", "tools/", "providers/", "checks/", "flows/examples/")
+ITS_FILES = ("AGENTS.md", "CLAUDE.md", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml", "uv.lock", ".gitignore", ".gitattributes", ".env.example")
+
+
+def of_the_kit(path: str) -> bool:
+    """Whether a file is one the kit comes with. `whose` says who a file belongs to when both
+    have it; a file that neither knows is nobody's here."""
+    return path in ITS_FILES or path.startswith(OF_THE_KIT) or whose(path) == "kit" and (path.count("/") == 1 and path.endswith("/README.md") or path.startswith(".github/workflows/"))
+
+
 def git(*args: str, check: bool = True, at: Path | None = None, given: str | None = None) -> subprocess.CompletedProcess:
     done = subprocess.run(["git", *args], cwd=at or ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          input=given, env=_signed())
+                          input=given, env=signing.env())
     if check and done.returncode != 0:
         raise SystemExit(f"git {args[0]} failed: {(done.stderr or done.stdout).strip()[-400:]}")
     return done
-
-
-def _signed() -> dict[str, str]:
-    """The environment for git, with a name for the saved change on a machine where git has
-    been given none."""
-    env = dict(os.environ)
-    if subprocess.run(["git", "var", "GIT_COMMITTER_IDENT"], cwd=ROOT, capture_output=True).returncode != 0:
-        for role in ("AUTHOR", "COMMITTER"):
-            env.setdefault(f"GIT_{role}_NAME", "ChurchKit")
-            env.setdefault(f"GIT_{role}_EMAIL", "church-kit@localhost")
-    return env
 
 
 def _settings() -> dict:

@@ -5,7 +5,7 @@ it urgent ones, and which asks it questions. With no file, each is the agent's c
 
 `config/requests.toml` lists who may ask the agent for what, by role, and whether the
 agent then proposes the change to the owner or does it. Addresses are never written
-there: the repository is public, and the agent keeps them.
+there: the agent keeps them.
 
 The kit sends nothing itself. `uv run kit tell` and `uv run kit ask` write out what the
 agent is to do, in the way this church chose.

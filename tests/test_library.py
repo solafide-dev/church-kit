@@ -147,7 +147,7 @@ SERVICE = {"date": "2026-01-04", "name": "Morning worship", "lines": [
 
 
 def test_a_services_songs_come_from_the_library(library, capsys):
-    pytest.importorskip("reportlab")
+    pytest.importorskip("typst")
     pytest.importorskip("pptx")
     flow = library.flow("service", 'title = "S"\non = "service"\nexpects = ["date", "name", "lines"]\n[steps.songs]\ntool = "songs-from-library"\n[steps.presentation]\ntool = "make-presentation"\nafter = ["songs"]\n'
                                    '[steps.sung]\ntool = "keep-what-was-sung"\nafter = ["presentation"]\n')
@@ -225,3 +225,36 @@ def test_songs_read_again_with_nothing_new_are_not_taken_up_again(library, capsy
     read_in(library, capsys)
     after = song(library, "the-solid-rock")
     assert after.work == {} and [line["what"] for line in after["history"]] == [line["what"] for line in before["history"]]
+
+
+@pytest.mark.parametrize("words", ["rock", "rock-2"])
+def test_two_songs_joined_are_sung_as_each_service_had_them(church, capsys, words):
+    """Both had an arrangement called "main", and they are not the same."""
+    parts = [{"id": "v1", "kind": "verse", "number": 1, "lines": ["Rock of Ages, cleft for me"]}, {"id": "c", "kind": "chorus", "lines": ["Let me hide myself in Thee"]}]
+    for name, order, key in (("rock", ["v1", "c"], "D"), ("rock-2", ["v1"], "G")):
+        church.records.save(church.records.new("song", name, title="Rock of Ages", parts=parts, arrangements=[{"id": "main", "order": order, "key": key}]))
+        church.records.save(church.records.new("service", f"2026-03-08-{name}", date="2026-03-08", name=name,
+                                               lines=[{"label": "Rock of Ages", "kind": "song", "song": name, "arrangement": "main"}]))
+    assert church.kit("songs", "--same", "rock", "rock-2", "--words", words, capsys=capsys)[0] == 0
+    ways = {w["id"]: w["key"] for w in church.records.read("song/rock")["arrangements"]}
+    keys = [ways[church.records.read(f"service/2026-03-08-{name}")["lines"][0]["arrangement"]] for name in ("rock", "rock-2")]
+    assert keys == ["D", "G"]
+
+
+def test_two_files_of_one_name_are_two_songs(church):
+    """Two exports, in two folders under the one given; and another folder another day."""
+    def export(folder, title, words):
+        song = {"id": f"x-{folder}", "title": title, "parts": [{"id": "v1", "kind": "verse", "number": 1, "lines": [words]}]}
+        text = church.openlyrics.write(song, None, when="2026-01-01T00:00:00+00:00", program="OpenLP").replace("ChurchKit song: ", "")
+        church.write(f"work/songs/{folder}/Rock.xml", text)
+
+    def take_in(folder):
+        job = type("Job", (), {"args": {"folder": church.home / folder}, "log": staticmethod(print)})
+        return church.library.take_in(church.tool("library-from-openlp").start(job), "library-from-openlp")
+
+    export("old", "Rock of Ages", "Rock of Ages, cleft for me")
+    export("new", "The Solid Rock", "My hope is built on nothing less")
+    assert take_in("work/songs")["added"] == 2 and take_in("work/songs")["updated"] == 0
+    church.write("work/other/new/Rock.xml", church.read("work/songs/new/Rock.xml").replace("The Solid Rock", "A Mighty Fortress").replace("My hope is built on nothing less", "A mighty fortress is our God"))
+    assert take_in("work/other")["added"] == 1
+    assert sorted(s["title"] for s in church.library.every()) == ["A Mighty Fortress", "Rock of Ages", "The Solid Rock"]

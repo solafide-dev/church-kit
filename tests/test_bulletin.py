@@ -1,21 +1,23 @@
-"""The bulletin: put together from blocks, in the look of a design, flat or folded. The
-orders of service in tests/services/ are invented."""
+"""The bulletin: put together from blocks, in the look of a design, on paper that is flat,
+folded or cut, and changed by a church one step at a time. The orders of service in
+tests/services/ are invented."""
 
 import json
+import re
 import tomllib
-from types import SimpleNamespace
+from collections import Counter
 
 import pytest
 
 from conftest import REPO, tool, tool_file
 from kit import bulletins, services
-from test_services import CHURCH, LONG, every, example, filled
+from test_services import CHURCH, LONG, every, example
 
-pytest.importorskip("reportlab")
+pytest.importorskip("typst")
+pdfium = pytest.importorskip("pypdfium2")
 LIBRARY = {"holy-holy-holy": json.loads((REPO / "tests/shapes/song.json").read_text(encoding="utf-8"))}
 FULL = [{"block": "cover", "size": "page"}, {"block": "text", "title": "Welcome", "page": "new", "text": "**Welcome.** Stay for *coffee*.\n\n# This week\n- Supper\n- Study"},
         {"block": "order", "page": "new"}, {"block": "serving", "title": "Serving today"}, {"block": "notes", "title": "Notes"}, {"block": "text", "title": "Contact", "page": "back", "text": "12 Example Street"}]
-BLOCKS = [{"block": "cover"}, {"block": "order"}]
 
 
 def settings(**given) -> dict:
@@ -27,64 +29,90 @@ def whole(service: dict) -> dict:
     return services.whole({**service, "passage_words": services.find_words(service["lines"], "bsb")[0]}, LIBRARY)
 
 
-def lay_out(service, tmp_path, size=11, width=480, **given):
-    """(the words as they are printed, row by row; the rows; the pages)"""
-    maker, chosen = tool("make-bulletin"), settings(**given)
-    design = bulletins.design(chosen["design"])
-    fonts = maker.fonts_for(design, chosen, tmp_path)
-    design = {**design, "colours": maker.colours_for(design, CHURCH)}
-    job = SimpleNamespace(settings=chosen, church="Grace Chapel", logo=None, file=lambda name: tmp_path / name, printable=lambda t: t, log=print)
-    segments = maker.lay_out(service, bulletins.listed(chosen), job, design, fonts, width, size)
-    rows = [row for s in segments for row in s.rows]
-    return "\n".join("".join(p[2] for p in sorted(row.pieces, key=lambda p: p[0])) for row in rows), rows, maker.pages_of(segments, 600, chosen["layout"] == "folded")
+def make(service, tmp_path, church=CHURCH, maker=None, **given):
+    """(the pages as they are read, before they go on their sheets; what was logged; what a
+    person is told). The type is one size unless the test is about it: each size is a try."""
+    maker, said = maker or tool("make-bulletin"), []
+    given = {**given, "style": {"size": 11, **given.get("style", {})}}
+    close = {look: {"track": 0, **given.get("looks", {}).get(look, {})} for look in ("heading", "section", "wordmark", "cover-wordmark")}  # spaced letters are read back one by one
+    given["looks"] = {**given.get("looks", {}), **close}
+    target, told, printed = maker.bulletin(service, church, settings(**given), tmp_path, tmp_path / "b.pdf", said.append)
+    assert target.read_bytes().startswith(b"%PDF")
+    return pdfium.PdfDocument(printed.pages), said, told
 
 
-def make(service, tmp_path, church=CHURCH, **given):
-    maker, said = tool("make-bulletin"), []
-    target = maker.bulletin(service, church, settings(**given), tmp_path, tmp_path / "b.pdf", said.append)
-    return target.read_bytes(), said
+def words_of(pdf) -> list[str]:
+    return [re.sub(r"\s+", " ", page.get_textpage().get_text_range().replace("\ufffe", "").replace("\u00a0", " ")) for page in pdf]
+
+
+def text_of(service, tmp_path, **given) -> str:
+    return " ".join(words_of(make(service, tmp_path, **given)[0]))
+
+
+def font_of(pdf, words: str) -> set[str]:
+    """The names of the fonts some words are printed in."""
+    import ctypes
+
+    out = set()
+    for page in pdf:
+        text = page.get_textpage()
+        finder = text.search(words)
+        while found := finder.get_next():
+            for n in range(found[0], found[0] + found[1]):
+                held, flags = ctypes.create_string_buffer(200), ctypes.c_int()
+                pdfium.raw.FPDFText_GetFontInfo(text, n, held, 200, flags)
+                if name := held.value.decode():
+                    out.add(name.partition("+")[2] or name)
+    return out
 
 
 @pytest.mark.parametrize("design", ["classic", "modern"])
 @pytest.mark.parametrize("layout", ["flat", "folded"])
 @pytest.mark.parametrize("service", every(), ids=lambda s: f"{s['date']} {s['name']}")
-def test_a_bulletin_is_made_and_nothing_runs_off_it(service, layout, design, tmp_path):
-    made, said = make(whole(service), tmp_path, layout=layout, design=design, songs="words", leaders=True, blocks=FULL)
-    assert made.startswith(b"%PDF") and "page" in said[-1]
-    page = tool_file("make-bulletin", "page")
-    _, rows, _ = lay_out(whole(service), tmp_path, width=320, design=design, songs="words", leaders=True, blocks=FULL)
-    assert all(x + look.wide(text.rstrip()) - look.track <= 320.5 for row in rows for x, look, text in row.pieces)
-    for row in rows:  # and no words stand on others
-        ends = sorted((x, x + look.wide(text)) for x, look, text in row.pieces)
-        assert all(a[1] <= b[0] + 0.6 for a, b in zip(ends, ends[1:])), row.pieces
-    rows = [row for row in rows if not row.grow]
-    pages = page.paginate(rows, 400)
-    assert [row for p in pages for row in p] == rows  # nothing lost, nothing twice
-    assert all(page.tall(p) <= 400.1 for p in pages)
+def test_a_bulletin_loses_no_word_and_nothing_runs_off_it(service, layout, design, tmp_path):
+    held = whole(service)
+    pdf, said, _ = make(held, tmp_path, layout=layout, design=design, songs="words", leaders=True, blocks=FULL)
+    assert "page" in said[-1]
+    margin = tool("make-bulletin").press.shape(bulletins.design(design), settings(layout=layout, design=design))[0]["margin"]
+    for page in pdf:  # a slanted letter leans out a little, and a space at the end of a line may stand outside
+        text = page.get_textpage()
+        for n in range(text.count_rects()):
+            left, _, right, _ = text.get_rect(n)
+            assert left >= margin - 4 and right <= page.get_width() - margin + 5, text.get_text_bounded(*text.get_rect(n))
+    split = lambda t: Counter(re.findall(r"[^\W\d_]+", t.casefold()))
+    wanted = " ".join(p["text"] for line in held["lines"] for p in [*(line.get("words") or []), *(line.get("after") or [])] if p.get("text"))
+    wanted += " " + " ".join(line["label"] for line in held["lines"])
+    lost = split(wanted) - split(" ".join(words_of(pdf)))
+    assert not lost, lost
 
 
 def test_what_a_bulletin_prints_and_what_it_leaves_out(tmp_path):
     service = whole(example("sunday-with-sermon"))
-    plain, _, _ = lay_out(service, tmp_path)
+    plain = text_of(service, tmp_path)
     assert "Holy, Holy, Holy" in plain and "Early in the morning" not in plain  # songs by title
     assert "Sam Lee" in plain and "Ana Bell" not in plain  # the preacher, and no one else
     assert "lectern" not in plain and "Projector" not in plain  # notes are never printed
     assert "Serve the LORD" in plain and "Berean Standard Bible" in plain
-    full, _, _ = lay_out(service, tmp_path, songs="words", leaders=True, readings="reference")
+    full = text_of(service, tmp_path, songs="words", leaders=True, readings="reference")
     assert "Early in the morning" in full and "Ana Bell" in full and "Serve the LORD" not in full
     assert full.count("On Christ, the solid Rock") == 1 and full.count("(Chorus)") == 3  # a chorus is printed once
+
+
+def test_the_notes_never_reach_a_template():
+    prepared = json.dumps(tool_file("make-bulletin", "prepare").service_for(whole(example("full-liturgy")), settings()))
+    assert "Coffee" in prepared and "microphone" not in prepared
 
 
 @pytest.mark.parametrize("design", ["classic", "modern"])
 def test_songs_by_title_by_number_or_in_words(design, tmp_path):
     service = whole(example("with-hymnals"))
-    title = lay_out(service, tmp_path, songs="title", design=design)[0]
+    title = text_of(service, tmp_path, songs="title", design=design)
     assert "Holy, Holy, Holy" in title and "Example Hymnal" not in title and "NICAEA" not in title
-    number = lay_out(service, tmp_path, songs="number", design=design)[0]
+    number = text_of(service, tmp_path, songs="number", design=design)
     assert "Example Hymnal 64 (NICAEA)" in number  # from the library
     assert "Example Hymnal 815 (OLD HUNDREDTH)" in number  # from the line itself
     assert "Early in the morning" not in number
-    words = lay_out(service, tmp_path, songs="words", design=design)[0]
+    words = text_of(service, tmp_path, songs="words", design=design)
     assert "Example Hymnal 64" in words and "Early in the morning" in words and "Words: Reginald Heber" in words
 
 
@@ -95,122 +123,430 @@ def test_the_hymnal_the_people_hold_is_the_one_printed():
 
 
 def test_times_directions_who_serves_and_what_is_outside_the_service(tmp_path):
-    text, _, _ = lay_out(whole(example("full-liturgy")), tmp_path, blocks=FULL)
+    text = text_of(whole(example("full-liturgy")), tmp_path, blocks=FULL)
     order = [text.index(words) for words in ("BEFORE THE SERVICE", "Lighting of the candles", "ENTRANCE RITE", "Silence is kept.", "All bow.", "AFTER THE SERVICE", "Coffee", "SERVING TODAY")]
     assert order == sorted(order)
     assert "8:00 am and 10:30 am" in text and "Thanks be to God." in text and "Ana Bell, Tom Reed" in text
-    assert "54:7-8, 10" in text and "10Though the mountains" in text.replace("\u00a0", "")  # verse 10, once lost
-    assert "microphone" not in text
-    without = lay_out(whole(example("full-liturgy")), tmp_path, blocks=[{"block": "order", "outside": False}])[0]
+    assert "54:7-8, 10" in text and re.search(r"10 ?Though the mountains", text)  # verse 10, once lost
+    without = text_of(whole(example("full-liturgy")), tmp_path, blocks=[{"block": "order", "outside": False}])
     assert "Coffee" not in without and "BEFORE" not in without
-    star = lay_out(whole(example("full-liturgy")), tmp_path, posture="star")[0]
+    star = text_of(whole(example("full-liturgy")), tmp_path, posture="star")
     assert "(stand)" not in star and "* Please stand, if you are able." in star
 
 
 def test_what_everyone_says_is_bold(tmp_path):
-    _, rows, _ = lay_out(example("liturgy"), tmp_path)
-    fonts = {text.strip(): look.font for row in rows for _, look, text in row.pieces}
-    assert fonts["Leader"] == fonts["All"] == "bulletin-EBGaramond-Italic"
-    said = lambda words: {look.font for row in rows for _, look, _ in row.pieces if words in "".join(p[2] for p in row.pieces) and "Italic" not in look.font}
-    assert said("who made heaven and earth.") == {"bulletin-EBGaramond-Bold"} and said("Our help is in") == {"bulletin-EBGaramond-Regular"}
+    pdf, _, _ = make(example("liturgy"), tmp_path)
+    assert font_of(pdf, "who made heaven and earth") == {"EBGaramond-Bold"} and font_of(pdf, "Our help is in") == {"EBGaramond-Regular"}
+    assert font_of(pdf, "Leader") == {"EBGaramond-Italic"}
 
 
 @pytest.mark.parametrize("design", ["classic", "modern"])
 def test_what_is_said_together_is_not_split_over_two_pages_when_it_fits_on_one(design, tmp_path):
-    page = tool_file("make-bulletin", "page")
-    words = lambda rows: " ".join("".join(p[2] for p in row.pieces) for row in rows)
-    _, rows, _ = lay_out(whole(example("liturgy")), tmp_path, design=design)
-    for height in range(330, 700, 10):  # wherever the page happens to end
-        pages = [words(p) for p in page.paginate(rows, height)]
+    for high in range(6, 12):  # wherever the page happens to end
+        pages = words_of(make(whole(example("liturgy")), tmp_path, design=design, paper=f"7in x {high}in", style={"margin": 36, "size": 10})[0])
         for first, last in (("The Apostles", "life everlasting"), ("Confession of sin", "thy holy Name. Amen"), ("Collect", "Jesus Christ. Amen")):
-            begins, ends = next(p for p in pages if first in p), next(p for p in pages if last.casefold() in p.casefold())
-            assert begins == ends, (height, first)
-    _, rows, _ = lay_out(LONG, tmp_path)  # one longer than a page is split, and fills the page it begins on
-    pages = page.paginate(rows, 200)
-    assert len(pages) > 2 and page.tall(pages[0]) > 150
+            begins, ends = (next(n for n, p in enumerate(pages) if words.casefold() in p.casefold()) for words in (first, last))
+            assert begins == ends, (high, first)
+    pages = words_of(make(LONG, tmp_path, design=design, paper="5in x 4in", style={"margin": 36, "size": 10})[0])
+    assert len(pages) > 2 and len(pages[0]) > 150  # one longer than a page is split, and fills the page it begins on
+
+
+def test_a_response_stays_with_what_it_answers(tmp_path):
+    lines = [{"label": f"Line {n}"} for n in range(40)] + [{"label": "Dismissal", "words": [{"who": "Presider", "text": "Go in peace."}, {"who": "all", "text": "Thanks be to God."}]}]
+    for before in range(12, 30):
+        pages = words_of(make({"date": "2027-01-03", "name": "S", "lines": lines[-before:]}, tmp_path, paper="5in x 6in", style={"margin": 36, "size": 10}, blocks=[{"block": "order"}])[0])
+        assert any("Dismissal" in p and "Go in peace" in p and "Thanks be to God" in p for p in pages), before
+
+
+def test_the_type_is_the_largest_that_takes_no_more_paper(tmp_path):
+    maker = tool("make-bulletin")
+    size = lambda service, **given: maker.bulletin(whole(example(service)), CHURCH, settings(**given), tmp_path, tmp_path / "b.pdf", lambda _: None)[2]
+    assert size("hymn-sing").size == 13.5  # there is room for the largest
+    chosen = size("full-liturgy")
+    assert chosen.count == size("full-liturgy", style={"size": 12}).count and chosen.size >= 12
+
+
+# --- Paper -----------------------------------------------------------------------------------------
 
 
 def test_a_folded_bulletin_has_its_pages_where_they_belong(tmp_path):
-    page = tool_file("make-bulletin", "page")
-    assert page.booklet(3) == [(3, 0), (1, 2)] and page.booklet(8) == [(7, 0), (1, 6), (5, 2), (3, 4)]
-    text = lambda rows: " ".join("".join(p[2] for p in row.pieces) for row in rows)
-    _, _, pages = lay_out(whole(example("sunday-with-sermon")), tmp_path, width=320, layout="folded", blocks=FULL)
-    assert len(pages) % 4 == 0 and "12 Example Street" in text(pages[-1][0]) and "GRACE CHAPEL" in text(pages[0][0])
-    assert all(rows for rows, _ in pages)  # a page that would be empty has lines to write on
-    assert sum(len(rows) > 15 and not text(rows).strip() for rows, _ in pages) == -len([1 for rows, _ in pages if text(rows).strip()]) % 4
+    sides = tool_file("make-bulletin", "press").sides
+    assert sides(3, "folded") == [[0, 1], [2, 3]] and sides(8, "folded") == [[8, 1], [2, 7], [6, 3], [4, 5]]
+    assert sides(6, "threefold") == [[5, 6, 1], [2, 3, 4]] and sides(2, "half") == [[1, 1], [2, 2]] and sides(2, "flat") == [[1], [2]]
+    pdf, _, _ = make(whole(example("sunday-with-sermon")), tmp_path, layout="folded", blocks=FULL)
+    pages = words_of(pdf)
+    assert len(pages) % 4 == 0 and "12 Example Street" in pages[-1] and "GRACE CHAPEL" in pages[0]
+    lines = [sum(o.type == pdfium.raw.FPDF_PAGEOBJ_PATH for o in page.get_objects()) for page in pdf]
+    assert all(n > 10 for n, text in zip(lines, pages) if len(text) < 10)  # a page that would be empty has lines to write on
+    sheets = pdfium.PdfDocument(tmp_path / "b.pdf")
+    assert len(sheets) == len(pages) // 2 and tuple(map(round, sheets[0].get_size())) == (792, 612)
+    first = words_of(sheets)[0]
+    assert "12 Example Street" in first and "GRACE CHAPEL" in first
 
 
-def test_a_letter_the_font_lacks_is_never_a_blank_box(tmp_path):
-    page, maker = tool_file("make-bulletin", "page"), tool("make-bulletin")
-    fonts = lambda name: maker.fonts_for(bulletins.design(name), settings(), tmp_path)
-    assert page.writable("Dvo\u0159\u00e1k \u2013 \u201cS\u00e3o\u201d \u039a\u03cd\u03c1\u03b9\u03b5 \u0413\u043e\u0441\u043f\u043e\u0434\u0438", fonts("classic")) == "Dvo\u0159\u00e1k \u2013 \u201cS\u00e3o\u201d \u039a\u03cd\u03c1\u03b9\u03b5 \u0413\u043e\u0441\u043f\u043e\u0434\u0438"
-    with pytest.raises(SystemExit, match="cannot print"):
-        page.writable("\u4e3b", fonts("classic"))
+def test_the_back_page_is_the_back_when_there_are_no_lines_to_fill_with(tmp_path):
+    pages = words_of(make(whole(example("plain-sunday")), tmp_path, layout="folded", blocks=[{"block": "order"}, {"block": "text", "text": "Goodbye.", "page": "back"}])[0])
+    assert len(pages) == 4 and "Goodbye." in pages[3] and not pages[2].strip()
 
 
-# --- What a church chooses, and what it makes itself ------------------------------------------
+@pytest.mark.parametrize("layout, size, sheets", [("half", (792, 612), 2), ("threefold", (792, 612), 2)])
+def test_half_sheets_and_a_sheet_folded_in_three(layout, size, sheets, tmp_path):
+    blocks = [{"block": "order"}] if layout == "half" else [{"block": "cover", "size": "page"}, {"block": "order", "page": "new"}, {"block": "text", "title": "Giving", "text": "Box.", "page": "back"}]
+    _, said, _ = make(whole(example("hymn-sing")), tmp_path, layout=layout, blocks=blocks, style={"size": 9})
+    made = pdfium.PdfDocument(tmp_path / "b.pdf")
+    assert tuple(map(round, made[0].get_size())) == size and len(made) == sheets
+    assert "cut down the middle" in said[-1] if layout == "half" else "fold in three" in said[-1]
+    if layout == "half":
+        assert words_of(made)[0].count("Isaiah 9:2-7") == 2
+    else:
+        assert "GIVING" in words_of(made)[0] and "GRACE CHAPEL" in words_of(made)[0]
+
+
+def test_what_does_not_fit_a_sheet_folded_in_three_is_said_with_what_to_do(tmp_path):
+    with pytest.raises(SystemExit, match=r"take \d+ panels, and a sheet folded in three has 6. Print fewer words"):
+        make(whole(example("full-liturgy")), tmp_path, layout="threefold", style={"size": 17})
+
+
+@pytest.mark.parametrize("paper, size", [("legal", (612, 1008)), ("a5", (420, 595)), ("6in x 9in", (432, 648)), ("210mm x 297mm", (595, 842))])
+def test_any_paper(paper, size, tmp_path):
+    assert tuple(map(round, make(example("hymn-sing"), tmp_path, paper=paper)[0][0].get_size())) == size
+
+
+def test_paper_and_margins_that_cannot_be(tmp_path):
+    assert "`paper` is 'foolscap'. It is one of letter" in bulletins.problems(settings(paper="foolscap"))[0][0]
+    with pytest.raises(SystemExit, match="leaves no room for words"):
+        make(example("hymn-sing"), tmp_path, style={"margin": "4in"})
+
+
+# --- Letters and colours --------------------------------------------------------------------------------
+
+
+def test_a_letter_the_fonts_lack_is_never_a_blank_box(tmp_path):
+    press = tool_file("make-bulletin", "press")
+    _, letters, _ = press.families({"body": "EB Garamond", "display": "EB Garamond"}, tmp_path)
+    text = "Dvo\u0159\u00e1k \u2013 \u201cS\u00e3o\u201d \u039a\u03cd\u03c1\u03b9\u03b5 \u0413\u043e\u0441\u043f\u043e\u0434\u0438"
+    assert press.writable(text, letters) == text and press.writable("e\u0301", letters) == "\u00e9"
+    with pytest.raises(SystemExit, match="cannot print '\u4e3b'"):
+        press.writable("\u4e3b", letters)
+    # The clean letters have no Greek: a letter they lack is printed in the other font, and not lost.
+    assert "\u039a\u03cd\u03c1\u03b9\u03b5" in text_of({"date": "2027-01-03", "name": "S", "lines": [{"label": "\u039a\u03cd\u03c1\u03b9\u03b5"}]}, tmp_path, design="modern")
+
+
+def test_the_churchs_colour_is_used_only_where_it_can_be_read():
+    press, design = tool_file("make-bulletin", "press"), bulletins.design("modern")
+    of = lambda colour: press.colours(design, {"branding": {"colors": {"accent": colour}}}, settings())[0]["accent"]
+    assert of("#8a2f2f") == "#8a2f2f" and of("#ffee88") == "#000000"
+    own = settings(design="modern", colors={"accent": "#ffee88"})  # one it asked for itself is used, and said
+    colours, said = press.colours(bulletins.design("modern", own), {}, own)
+    assert colours["accent"] == "#ffee88" and "`accent` (#ffee88) is hard to read" in said[0]
+    assert press.colours(design, {"branding": {"colors": {"band": "#ffffff"}}}, settings())[0]["band-text"] == "#000000"
+
+
+def test_a_font_of_the_churchs_own(tmp_path):
+    fonts = REPO / "tools/make-bulletin/fonts"
+    (tmp_path / "Ours.ttf").write_bytes((fonts / "Figtree-Regular.ttf").read_bytes())
+    pdf, _, told = make(example("plain-sunday"), tmp_path, fonts={"body": "Ours.ttf"})
+    assert font_of(pdf, "Response") <= {"Figtree-Bold"}
+    with pytest.raises(SystemExit, match="font 'Garamond Pro' .* is not here. There are: EBGaramond, Figtree. To use another, put its files"):
+        make(example("plain-sunday"), tmp_path, fonts={"body": "Garamond Pro"})
+
+
+# --- What a church chooses, one step at a time --------------------------------------------------------
 
 
 @pytest.mark.parametrize("blocks, said", [
-    ([{"block": "ordre"}], "there is no block 'ordre'. The blocks: cover, notes, order, serving, text"),
+    ([{"block": "ordre"}], "there is no block 'ordre'. The blocks: cover, notes, order, piece, records, serving, text"),
+    ([{"block": "season"}], "A block that shows a piece says `piece` = \"season\", and no `block`"),
     ([{"title": "x"}], "block 1 does not say which block it is"),
-    ([{"block": "order", "sings": "x"}], "'sings' is not one of its settings. It takes: title, page, songs"),
+    ([{"block": "order", "sings": "x"}], "'sings' is not one of its settings. It takes: title, page, columns"),
+    ([{"block": "order", "after": "summary"}, {"piece": "season", "after": "summary"}], "Blocks are printed in the order they are listed"),
     ([{"block": "cover", "size": "big"}], "must be one of: head, page"),
+    ([{"block": "order", "columns": 9}], "'columns' is 9. A page has 1 to 4"),
+    ([{"piece": "speaker"}], "an order of service has no piece 'speaker'. It has: date, name"),
+    ([{"piece": "notes"}], "are never printed"),
+    ([{"type": "custom-event"}], "`type` is 'custom-event', which is not a type of data. The types: "),
+    ([{"type": "sermon"}], "it does not say what is printed of each. For example: label = \"{"),
+    ([{"type": "service", "label": "{name}", "detail": "{notes}"}], "are never printed"),
+    ([{"type": "sermon", "label": "{titel}"}], "a sermon has no 'titel'. It has: "),
     ([], "no blocks are listed"),
 ])
 def test_a_block_that_is_not_right_is_said_plainly(blocks, said):
-    assert said in bulletins.problems(settings(blocks=blocks))[0]
+    assert any(said in p for p in bulletins.problems(settings(blocks=blocks))[0]), bulletins.problems(settings(blocks=blocks))
 
 
-BLOCK = '''TITLE = "News"
-ABOUT = "What is coming."
-SETTINGS = {"many": {"default": 2, "about": "How many."}}
-def draw(page, service, settings, job):
-    page.heading(settings["title"])
-    for n in range(settings["many"]):
-        page.item(f"Event {n + 1}", "Saturday")
+@pytest.mark.parametrize("given, said", [
+    ({"colors": {"acent": "#000000"}}, "[colors] has no 'acent'. It has: bg, text"),
+    ({"colors": {"accent": "red"}}, "A colour is written \"#8a2f2f\""),
+    ({"style": {"heading_case": "small"}}, "[style] heading_case is 'small'. It is one of: upper, normal"),
+    ({"style": {"margin": "wide"}}, "[style] margin is 'wide'. It is the white space round the page"),
+    ({"style": {"columns": 9}}, "[style] columns is 9. It is how many columns a page has"),
+    ({"looks": {"label": {"weight": 3}}}, "the look 'label' has no 'weight'. A look has: font, bold"),
+    ({"looks": {"label": {"color": "red"}}}, "the look 'label' has the colour 'red'. [colors] has:"),
+    ({"looks": {"label": {"size": "big"}}}, "the look 'label' has size = 'big'. It is a number"),
+    ({"stylesheet": "none.typ"}, "`stylesheet` names 'none.typ', which is not in"),
+    ({"templates": "branding/none"}, "there is no such folder"),
+    ({"design": "ours"}, "there is no design 'ours'. The designs: classic, modern"),
+])
+def test_a_change_over_the_design_that_is_not_right_is_said_plainly(given, said):
+    assert any(said in p for p in bulletins.problems(settings(**given))[0]), bulletins.problems(settings(**given))
+
+
+def test_a_design_is_changed_without_being_copied(tmp_path):
+    given = {"colors": {"accent": "#224466"}, "style": {"heading_case": "normal", "section_rule": "none"}, "looks": {"label": {"italic": True}}}
+    design = bulletins.design("classic", settings(**given))
+    assert design["colors"]["accent"] == "#224466" and design["colors"]["muted"] == "#555555" and design["looks"]["label"] == {"bold": True, "italic": True}
+    assert "ENTRANCE RITE" in text_of(example("full-liturgy"), tmp_path)
+    assert "Entrance Rite" in text_of(example("full-liturgy"), tmp_path, **given)
+
+
+def test_columns_side_panels_boxes_pictures_and_codes_to_scan(tmp_path):
+    from PIL import Image
+
+    Image.new("RGB", (60, 90), "#7a9a86").save(tmp_path / "field.jpg")
+    blocks = [{"block": "cover", "size": "page", "picture": "field.jpg", "picture_place": "across"}, {"block": "order"},
+              {"block": "text", "title": "Give", "page": "side", "text": "By the door.", "qr": "https://example.org/give", "qr_words": "Scan"}, {"piece": "season", "title": "Season", "box": True}]
+    pdf, _, _ = make(whole(example("full-liturgy")), tmp_path, blocks=blocks, style={"columns": 2, "column_line": True})
+    cover, first = pdf[0], pdf[1]
+    placed = [o.get_bounds() for o in cover.get_objects() if o.type == pdfium.raw.FPDF_PAGEOBJ_IMAGE]
+    assert any(left <= 0 and bottom <= 0 and right >= 612 and top >= 792 for left, bottom, right, top in placed), placed
+    side = first.get_textpage().search("By the door").get_next()
+    x = first.get_textpage().get_charbox(side[0])[0]
+    assert x > 612 * 0.7 and "The Second Sunday of Christmas" in " ".join(words_of(pdf)[1:])
+    long = [{"block": "order"}, {"block": "text", "page": "side", "text": "Word. " * 900}]
+    assert "the words of the side panel are longer than the page" in make(example("plain-sunday"), tmp_path, blocks=long)[2][0]
+
+
+def test_the_code_to_scan_says_the_address():
+    svg = tool_file("make-bulletin", "press").code("https://example.org/give").decode()
+    assert svg.startswith("<svg") and "path" in svg
+
+
+def test_pieces_and_records_are_shown_without_code(church, tmp_path):
+    church.write("custom/pieces/hymn-count.json", json.dumps({"title": "Attendance", "about": "How many came.", "on": "service", "schema": {"type": "object"}}))
+    church.write("custom/pieces/where.json", json.dumps({"title": "Where", "about": "Where.", "schema": {"type": "string"}}))
+    church.write("custom/pieces/questions.json", json.dumps({"title": "Questions", "about": "Q.", "schema": {"type": "array", "items": {"type": "string"}}}))
+    church.write("custom/types/event.json", json.dumps({"title": "Event", "about": "Something coming.", "told_by": ["title"], "pieces": ["title", "date", "custom-where"]}))
+    
+    def event(title, day, **more):
+        record = church.records.new("custom-event", title.lower().replace(" ", "-"))
+        record.update({"title": title, "date": day, **more})
+        church.records.save(record)
+
+    event("Supper", "2027-01-06", **{"custom-where": "The hall"})
+    event("Work day", "2027-01-09")
+    event("Picnic", "2027-06-01")
+    church.sermon("2027-01-03-grace", date="2027-01-03", **{"custom-questions": ["What did you hear?", "What will you do?"]})
+    service = {**example("full-liturgy"), "custom-hymn-count": {"adults": 80, "children": 12}}
+    blocks = [{"type": "custom-event", "title": "This week", "label": "{title}", "detail": "{date}, {custom-where}", "days": 7}, {"piece": "custom-questions", "of": "sermon", "title": "Talk it over"},
+              {"piece": "serving"}, {"piece": "custom-hymn-count"}]
+    assert church.bulletins.problems(settings(blocks=blocks)) == ([], [])
+    text = text_of(service, tmp_path, maker=church.tool("make-bulletin"), blocks=blocks)
+    assert "Wednesday, January 6, 2027, The hall" in text and re.search(r"Work day[ .]*Saturday, January 9, 2027(?!,)", text) and "Picnic" not in text
+    assert "What did you hear?" in text and re.search(r"Readers[ .]*Ana Bell, Tom Reed", text) and re.search(r"Adults[ .]*80", text)
+    none = text_of({k: v for k, v in service.items() if k != "serving"}, tmp_path, maker=church.tool("make-bulletin"), blocks=[{"piece": "serving", "title": "Serving"}, {"block": "order"}])
+    assert "SERVING" not in none  # no such piece that week, and no heading over nothing
+
+
+def test_the_notes_are_not_printed_by_a_block_that_shows_the_lines_or_lists_services(church, tmp_path):
+    service = whole(example("full-liturgy"))  # one of its lines has a note on a microphone
+    record = church.records.new("service", "2027-01-03-holy-communion")
+    record.update({k: example("full-liturgy")[k] for k in ("date", "name", "lines")} | {"notes": "Call the sexton."})
+    church.records.save(record)
+    church.write("custom/blocks/all.typ", '#let draw(service, settings, church) = [Everything ]\n#import "/kit.typ": records\n#let draw(service, settings, church) = [Everything #repr(records("service"))]\n')
+    church.write("custom/blocks/all.toml", 'reads = ["service"]\n')
+    blocks = [{"piece": "lines"}, {"type": "service", "label": "{name}", "detail": "{lines}"}, {"block": "custom-all"}]
+    text = text_of({**service, "notes": "Call the sexton."}, tmp_path, maker=church.tool("make-bulletin"), blocks=blocks)
+    assert "Everything" in text and "Offertory" in text and "microphone" not in text and "sexton" not in text
+
+
+def test_two_pictures_of_one_name_in_two_folders_are_two_pictures(tmp_path):
+    from PIL import Image
+
+    for folder, wide in (("a", 40), ("b", 80)):
+        (tmp_path / folder).mkdir()
+        Image.new("RGB", (wide, 40), "#336699").save(tmp_path / folder / "x.png")
+    pdf, _, _ = make(example("plain-sunday"), tmp_path, blocks=[{"block": "text", "picture": "a/x.png"}, {"block": "text", "picture": "b/x.png"}])
+    shapes = [round((r - left) / (t - b), 1) for o in pdf[0].get_objects() if o.type == pdfium.raw.FPDF_PAGEOBJ_IMAGE for left, b, r, t in [o.get_bounds()]]
+    assert sorted(shapes) == [1.0, 2.0]
+
+
+def test_a_block_with_nothing_to_show_leaves_no_empty_page(tmp_path):
+    service = {"date": "2027-01-03", "name": "S", "lines": [{"label": "Welcome"}]}
+    blocks = [{"block": "order"}, {"piece": "season", "title": "Season", "page": "new"}, {"block": "serving", "title": "Serving"}, {"block": "text", "text": "Goodbye."}, {"piece": "theme", "page": "back"}]
+    pages = words_of(make(service, tmp_path, blocks=blocks)[0])
+    assert len(pages) == 2 and "Welcome" in pages[0] and "Goodbye." in pages[1]  # what followed them still begins the page
+    pages = words_of(make({**service, "season": "Advent"}, tmp_path, blocks=blocks)[0])
+    assert len(pages) == 2 and "Advent" in pages[1] and "Goodbye." in pages[1]
+    with pytest.raises(SystemExit, match="none of its blocks has anything to print"):
+        make(service, tmp_path, blocks=[{"piece": "season"}])
+
+
+def test_what_is_left_out_of_a_pattern_takes_its_commas_with_it():
+    filled = __import__("kit.shown", fromlist=["filled"]).filled
+    held = {"title": "Supper", "time": "18:30", "date": "2027-01-06"}
+    assert filled("{date}, {time}", held) == "Wednesday, January 6, 2027, 6:30 pm"
+    assert filled("{where}, {time}", held) == "6:30 pm" and filled("{title} ({where})", held) == "Supper" and filled("{title}, {where}, {time}", held) == "Supper, 6:30 pm"
+    assert filled("{where}", held) == ""
+
+
+# --- What a church makes itself ---------------------------------------------------------------------
+
+
+NEWS = '''#import "/kit.typ": *
+#let draw(service, settings, church) = {
+  headline(settings.title)
+  for n in range(settings.many) { item("Event " + str(n + 1), detail: church.name) }
+}
 '''
 
 
-def test_a_church_adds_a_block_and_a_design_of_its_own(church, tmp_path, capsys):
-    church.write("custom/blocks/news.py", BLOCK)
-    church.write("custom/designs/ours.toml", 'title = "Ours"\nlike = "modern"\n[sizes]\nflat = [14]\n[looks]\nlabel = { font = "italic", colour = "accent" }\n')
-    assert church.bulletins.design("custom-ours")["looks"]["label"] == {"font": "italic", "colour": "accent"}
-    assert church.bulletins.design("custom-ours")["item"]["layout"] == "column" and church.bulletins.design("custom-ours")["sizes"]["folded"] == [10, 9.5, 9, 8.75]
-    own = settings(design="custom-ours", blocks=[{"block": "custom-news", "title": "News", "many": 3}, {"block": "order"}])
-    made = church.tool("make-bulletin").bulletin(example("plain-sunday"), CHURCH, own, tmp_path, tmp_path / "b.pdf", lambda _: None)
-    assert made.read_bytes().startswith(b"%PDF")
-    church.write("config/make-bulletin.toml", 'design = "custom-ours"\n[[blocks]]\nblock = "custom-news"\nhow_many = 3\n')
+def test_a_block_and_a_design_of_the_churchs_own(church, tmp_path, capsys):
+    church.write("custom/blocks/news.typ", NEWS)
+    church.write("custom/blocks/news.toml", 'title = "News"\nabout = "What is coming."\n[settings.many]\nabout = "How many."\ndefault = 2\n')
+    church.write("custom/designs/ours.toml", 'title = "Ours"\nlike = "modern"\n[style]\nsize = 14\n[looks]\nlabel = { italic = true, color = "accent" }\n')
+    own = church.bulletins.design("custom-ours")
+    assert own["looks"]["label"] == {"bold": True, "size": 0.96, "italic": True, "color": "accent"} and own["style"]["item"] == "column"
+    church.write("config/make-bulletin.toml", 'design = "custom-ours"\n[[blocks]]\nblock = "custom-news"\ntitle = "News"\nmany = 3\n')
     code, said = church.kit("check", capsys=capsys)
-    assert code == 1 and "block 1 (custom-news): 'how_many' is not one of its settings" in said, said
-    church.write("custom/designs/ours.toml", '[looks]\nlabel = { colour = "red" }\n')
-    church.write("config/make-bulletin.toml", 'design = "custom-ours"\n')
-    assert "the look 'label' has the colour 'red'. [colours] has:" in church.kit("check", capsys=capsys)[1]
-    church.write("custom/blocks/news.py", "def draw(page, service, settings, job):\n    page.item(service['nothing'])\n")
-    church.sys = __import__("sys").modules.pop("kit_block_custom_news", None)
-    with pytest.raises(SystemExit, match="The bulletin's block 'custom-news'"):
-        church.tool("make-bulletin").bulletin(example("plain-sunday"), CHURCH, settings(blocks=[{"block": "custom-news"}]), tmp_path, tmp_path / "b.pdf", lambda _: None)
+    assert "the bulletin" not in said and "make-bulletin" not in said, said
+    text = text_of(example("plain-sunday"), tmp_path, maker=church.tool("make-bulletin"), design="custom-ours", blocks=[{"block": "custom-news", "title": "News", "many": 3}])
+    assert "Event 3 Grace Chapel" in text
+    church.write("config/make-bulletin.toml", '[[blocks]]\nblock = "custom-news"\nhow_many = 3\n')
+    assert "block 1 (custom-news): 'how_many' is not one of its settings" in church.kit("check", capsys=capsys)[1]
+
+
+@pytest.mark.parametrize("files, said", [
+    ({"custom/blocks/news.typ": NEWS.replace("church.name", "church.nam").replace("settings.many", "3")}, ["custom/blocks/news.typ:4:", "does not contain key \"nam\""]),  # not used by anything yet, and tried all the same
+    ({"custom/blocks/news.typ": NEWS.replace("range(", "range[")}, ["custom/blocks/news.typ:4:"]),
+    ({"custom/blocks/news.typ": "hello"}, ["custom/blocks/news.typ has no `#let draw(service, settings, church)"]),
+    ({"custom/blocks/news.typ": NEWS, "custom/blocks/news.toml": "[settings.many]\ndefault = 1\n"}, ["custom/blocks/news.toml: [settings.many] needs an `about`"]),
+    ({"custom/designs/ours.toml": '[looks]\nlabel = { color = "red" }\n'}, ["custom/designs/ours.toml: the look 'label' has the colour 'red'"]),
+    ({"custom/designs/ours.toml": 'like = "custom-ours"\n'}, ["`like` names 'custom-ours'"]),
+    ({"branding/bulletin.typ": "#show <section>: set text(red)\n\n#show <label>: set txt(blue)\n", "config/make-bulletin.toml": 'stylesheet = "bulletin.typ"\n'}, ["branding/bulletin.typ:3:19", "3 \u2502 #show <label>"]),
+    ({"branding/bulletin/ordr.typ": "", "config/make-bulletin.toml": 'templates = "branding/bulletin"\n'}, ["branding/bulletin/ordr.typ is in place of nothing: the kit has no template ordr.typ. Its templates: cover.typ"]),
+    ({"branding/bulletin/order.typ": '// order.typ, version 1\n#import "/kit.typ": *\n#let draw(service, settings) = []\n', "config/make-bulletin.toml": 'templates = "branding/bulletin"\n'}, ["unexpected argument"]),
+])
+def test_check_says_what_is_wrong_with_what_a_church_made(church, files, said, capsys):
+    for where, text in files.items():
+        church.write(where, text)
+    code, printed = church.kit("check", capsys=capsys)
+    assert code == 1 and all(s in printed for s in said), printed
+
+
+def test_a_stylesheet_and_a_template_of_the_churchs_own(church, tmp_path):
+    church.write("branding/bulletin.typ", '#show <section>: it => [#it #align(center)[The people of #church.name]]\n#set text(font: "Figtree")\n')
+    church.write("branding/bulletin/_shared.typ", '#let greeting = "Peace be with you"\n')
+    church.write("branding/bulletin/serving.typ", '// serving.typ, version 1\n#import "/kit.typ": *\n#import "_shared.typ": greeting\n#let draw(service, settings, church) = [#greeting, #service.serving.len() serve]\n')
+    given = {"stylesheet": "bulletin.typ", "templates": "branding/bulletin", "blocks": [{"block": "order"}, {"block": "serving"}]}
+    pdf, _, _ = make(whole(example("full-liturgy")), tmp_path, maker=church.tool("make-bulletin"), **given)
+    text = " ".join(words_of(pdf))
+    assert "The people of Grace Chapel" in text and "Peace be with you, 3 serve" in text  # the two of its own
+    assert "Opening Acclamation" in text and font_of(pdf, "Opening Acclamation") == {"Figtree-Bold"}  # and the kit's for the rest
+
+
+def test_a_letter_typed_in_a_template_that_no_font_has_is_refused(church, tmp_path):
+    church.write("custom/blocks/cross.typ", '#import "/kit.typ": *\n#let draw(service, settings, church) = [#sym.maltese Peace]\n')
+    with pytest.raises(SystemExit, match="cannot print '\u2720'.* It is in a template"):
+        make(example("plain-sunday"), tmp_path, maker=church.tool("make-bulletin"), blocks=[{"block": "custom-cross"}])
+    church.write("custom/blocks/cross.typ", '#import "/kit.typ": *\n#let draw(service, settings, church) = [#sym.dagger Peace \u2013 \u201cyes\u201d]\n')
+    assert "\u2020 Peace" in text_of(example("plain-sunday"), tmp_path, maker=church.tool("make-bulletin"), blocks=[{"block": "custom-cross"}])
+
+
+def test_columns_on_a_page_that_is_not_full_end_level(tmp_path):
+    lines = [{"label": f"Line {n}"} for n in range(10)]
+    pdf, _, _ = make({"date": "2027-01-03", "name": "S", "lines": lines}, tmp_path, blocks=[{"block": "order"}], style={"columns": 2})
+    text = pdf[0].get_textpage()
+    at = [text.get_charbox(text.search(f"Line {n}").get_next()[0])[0] for n in range(10)]
+    assert len(pdf) == 1 and sum(x < 300 for x in at) == 5
+
+
+def test_a_design_may_bring_templates_and_a_stylesheet(church, tmp_path):
+    church.write("custom/designs/ours.toml", 'title = "Ours"\n')
+    church.write("custom/designs/ours/serving.typ", '// serving.typ, version 1\n#let draw(service, settings, church) = [From the design]\n')
+    church.write("custom/designs/ours/style.typ", "#show <label>: upper\n")
+    church.write("custom/designs/theirs.toml", 'title = "Theirs"\nlike = "custom-ours"\n')
+    text = text_of(example("full-liturgy"), tmp_path, maker=church.tool("make-bulletin"), design="custom-theirs", blocks=[{"block": "order"}, {"block": "serving"}])
+    assert "From the design" in text and "OPENING ACCLAMATION" in text
+
+
+def test_a_template_made_from_an_older_one_is_said_with_what_changed(church, monkeypatch, tmp_path):
+    kits = tmp_path / "templates"
+    kits.mkdir()
+    for path in church.bulletins.TEMPLATES.glob("*.typ"):
+        (kits / path.name).write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
+    (kits / "serving.typ").write_text("// serving.typ, version 3\n// 2: names are links\n// 3: a line may be `starred`\n", encoding="utf-8")
+    church.write("branding/bulletin/serving.typ", "// serving.typ, version 1\n#let draw(service, settings, church) = []\n")
+    monkeypatch.setattr(church.bulletins, "TEMPLATES", kits)
+    wrong, look = church.bulletins.problems(settings(templates="branding/bulletin"))
+    assert wrong == [] and "was made from version 1 of the kit's, which is now version 3. What changed: 2: names are links" not in look[0]
+    assert "which is now version 3. What changed: names are links; a line may be `starred`. Compare it with" in look[0]
+
+
+def test_an_update_does_not_break_what_a_church_made(church, tmp_path):
+    """A block written for the first version of kit.typ, using every name it offers. When this
+    fails, a church's own blocks fail as well: keep the old name, or its old meaning."""
+    church.write("custom/blocks/all.typ", (REPO / "tests/shapes/bulletin-block.typ").read_text(encoding="utf-8"))
+    church.write("custom/blocks/all.toml", 'title = "All"\nreads = ["sermon"]\n[settings.code]\nabout = "A code."\ndefault = "https://example.org"\nis = "qr"\n')
+    text = text_of(whole(example("full-liturgy")), tmp_path, maker=church.tool("make-bulletin"), blocks=[{"block": "custom-all"}])
+    assert "The end" in text
+
+
+def test_a_changed_template_has_a_new_number():
+    """A church that replaced a template is told of a change by its number alone. After changing
+    one, raise the number in its first line, say under it what changed (`// 2: ...`), and
+    write the new mark here."""
+    import hashlib
+
+    marks = json.loads((REPO / "tests/shapes/bulletin-templates.json").read_text(encoding="utf-8"))
+    now = {p.name: [bulletins.template_version(p.read_text(encoding="utf-8"))[0], hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:12]] for p in sorted(bulletins.TEMPLATES.glob("*.typ"))}
+    assert now == marks, json.dumps(now, indent=1)
+
+
+def test_an_example_is_made_to_look_at(church, capsys):
+    church.write("custom/pieces/questions.json", json.dumps({"title": "Question", "about": "Q.", "schema": {"type": "array", "items": {"type": "string"}}}))
+    church.write("config/make-bulletin.toml", 'layout = "folded"\n[[blocks]]\nblock = "cover"\nsize = "page"\n[[blocks]]\nblock = "order"\n[[blocks]]\npiece = "custom-questions"\nof = "sermon"\ntitle = "Talk"\n[[blocks]]\nblock = "notes"\n')
+    code, said = church.kit("make", "bulletin", "--example", capsys=capsys)
+    folder = church.home / "work/_example"
+    assert code == 0 and "bulletin-1.png" in said and (folder / "bulletin.pdf").is_file() and (folder / "bulletin-2.png").is_file(), said
+    assert "Question 1, made up" in " ".join(words_of(pdfium.PdfDocument(folder / "bulletin.pdf")))
+    assert "has no example" in church.kit("make", "website", "--example", capsys=capsys)[1]
+
+
+def test_a_piece_that_a_block_shows_makes_the_bulletin_again_when_it_changes(church):
+    church.write("custom/pieces/verse.json", json.dumps({"title": "Verse", "about": "V.", "on": "service", "schema": {"type": "string"}}))
+    church.write("config/make-bulletin.toml", '[[blocks]]\nblock = "order"\n[[blocks]]\npiece = "custom-verse"\n')
+    flow = church.flow("service", 'title = "S"\non = "service"\n[steps.b]\ntool = "make-bulletin"\n')
+    record = church.records.new("service", "a-service") | {"custom-verse": "One"}
+    showed = church.flows.shown(flow, flow.steps["b"], record)
+    assert church.flows.changed(flow.steps["b"], record, {"showed": showed}) == []
+    record["custom-verse"] = "Two"
+    assert church.flows.changed(flow.steps["b"], record, {"showed": showed}) == ["custom-verse"]
 
 
 def test_standing_text_from_a_file_and_one_that_is_not_there(tmp_path):
     (tmp_path / "welcome.md").write_text("Welcome, **friend**.", encoding="utf-8")
-    make(example("plain-sunday"), tmp_path, blocks=[{"block": "text", "file": "welcome.md"}])
+    assert "Welcome, friend." in text_of(example("plain-sunday"), tmp_path, blocks=[{"block": "text", "file": "welcome.md"}])
     with pytest.raises(SystemExit, match="block 'text': there is no file 'giving.md'"):
         make(example("plain-sunday"), tmp_path, blocks=[{"block": "text", "file": "giving.md"}])
 
 
-def test_the_churchs_colour_is_used_only_where_it_can_be_read():
-    maker, design = tool("make-bulletin"), bulletins.design("modern")
-    of = lambda colour: maker.colours_for(design, {"branding": {"colors": {"accent": colour}}})["accent"]
-    assert of("#8a2f2f") == "#8a2f2f" and of("#ffee88") == "#000000"
+# --- From 0.7 -----------------------------------------------------------------------------------------
 
 
 def test_the_settings_of_0_7_are_moved_and_none_is_lost():
     text, said = bulletins.moved('layout = "folded"\nlyrics = true\npassages = false\nleaders = true\nccli_licence = "1"\n')
     assert tomllib.loads(text) == {"layout": "folded", "songs": "words", "readings": "reference", "leaders": True, "ccli_licence": "1"} and len(said) == 2
     assert bulletins.moved(text) == (text, [])
-    assert bulletins.problems(settings(**tomllib.loads(text))) == []
+    assert bulletins.problems(settings(**tomllib.loads(text))) == ([], [])
     assert 'with = { songs = "title", layout' in bulletins.moved('with = { lyrics = false, layout = "flat" }')[0]
+
+
+def test_the_fonts_of_0_7_are_moved():
+    text, said = bulletins.moved('font = "A.ttf"\nfont_bold = "B.ttf"\nlayout = "flat"\n')
+    assert tomllib.loads(text) == {"fonts": {"body": "A.ttf", "bold": "B.ttf"}, "layout": "flat"} and len(said) == 1
+    assert bulletins.moved(text) == (text, [])
+    assert tomllib.loads(bulletins.moved('with = { font = "A.ttf", font_bold = "B.ttf", layout = "flat" }')[0]) == {"with": {"fonts": {"body": "A.ttf", "bold": "B.ttf"}, "layout": "flat"}}
+    assert tomllib.loads(bulletins.moved('font = ""\nlayout = "flat"\n')[0]) == {"layout": "flat"} == tomllib.loads(bulletins.moved('with = { font = "", layout = "flat" }')[0])["with"]
 
 
 def test_migrate_moves_the_bulletins_settings_once(church, capsys):
@@ -222,3 +558,107 @@ def test_migrate_moves_the_bulletins_settings_once(church, capsys):
     assert 'with = { readings = "reference" }' in church.read("flows/service.toml")
     assert church.kit("check", capsys=capsys)[0] == 0
     assert "Nothing to move" in church.kit("migrate", capsys=capsys)[1]
+
+
+def test_the_guide_names_everything_a_church_may_change():
+    guide = (REPO / "docs/bulletin.md").read_text(encoding="utf-8")
+    design, raw = bulletins.design("classic"), settings()
+    names = [*design["colors"], *design["fonts"], *design["style"], *design["looks"], *bulletins.LOOK, *raw, *bulletins.COMMON, *(p.name for p in bulletins.TEMPLATES.glob("*.typ"))]
+    names += [key for name in bulletins.blocks() for key in (name, *bulletins.block(name).settings)]
+    missing = [n for n in dict.fromkeys(names) if f"`{n}`" not in guide and f"`[{n}]`" not in guide and f"\n{n} = " not in guide and f"[[{n}]]" not in guide]
+    assert not missing, missing
+    offered = re.findall(r"(?m)^#let ([a-z][\w-]*)", (REPO / "tools/make-bulletin/kit.typ").read_text(encoding="utf-8"))
+    assert not [n for n in offered if n not in ("service", "settings") and not re.search(rf"`{re.escape(n)}[`(]", guide)]
+
+
+# --- What a block shows of other records counts, before the yes and after it -------------------------
+
+SHOWN = '''title = "S"
+on = "service"
+[steps.read]
+tool = "service-from-a-person"
+[steps.print]
+tool = "make-bulletin"
+after = ["read"]
+[steps.approve]
+pause = "Is it right?"
+after = ["print"]
+'''
+
+
+@pytest.fixture
+def printed(church, capsys):
+    """A church whose bulletin shows its events and the sermon's questions, with one service
+    printed and waiting for a yes."""
+    church.write("custom/pieces/questions.json", json.dumps({"title": "Questions", "about": "Q.", "schema": {"type": "array", "items": {"type": "string"}}}))
+    church.write("custom/types/event.json", json.dumps({"title": "Event", "about": "Something coming.", "told_by": ["title"], "pieces": ["title", "date", "time"]}))
+    church.write("config/make-bulletin.toml", '[[blocks]]\nblock = "order"\n[[blocks]]\ntype = "custom-event"\nlabel = "{title}"\ndetail = "{date}, {time}"\ndays = 7\n'
+                 '[[blocks]]\npiece = "custom-questions"\nof = "sermon"\n[[blocks]]\nblock = "text"\nfile = "giving.md"\n')
+    church.write("resources/make-bulletin/giving.md", "By the door.")
+    for title, day in (("Supper", "2099-01-07"), ("Picnic", "2099-06-01")):
+        record = church.records.new("custom-event", title.lower())
+        record.update({"title": title, "date": day, "time": "18:30"})
+        church.records.save(record)
+    church.sermon("2099-01-04-grace", date="2099-01-04", title="Grace", **{"custom-questions": ["What did you hear?"]})
+    flow = church.flow("service", SHOWN)
+    found = [{"pieces": {"date": "2099-01-04", "name": "Morning", "lines": [{"label": "Welcome"}]}}]
+    church.runner.take_things(flow, found, church.tools.get("service-from-a-person"), flow.steps["read"])
+    assert church.kit("go", capsys=capsys)[0] == 0 and "ready   approve" in church.kit("next", capsys=capsys)[1]
+    church.text = lambda: " ".join(words_of(pdfium.PdfDocument(next((church.home / "work/service").glob("*/bulletin.pdf")))))
+    church.step = lambda: church.flows.state(flow, church.records.every(on="service")[0])
+    assert "6:30 pm" in church.text() and "What did you hear?" in church.text()
+    return church
+
+
+CHANGES = [(("set", "custom-event/supper", "time", "19:00"), "event", "7:00 pm"), (("set", "2099-01-04-grace", "custom-questions", '["What will you do?"]'), "sermon", "What will you do?")]
+
+
+@pytest.mark.parametrize("command, called, wanted", CHANGES, ids=["an event", "the sermon's piece"])
+def test_a_change_before_the_yes_is_printed_and_asked_about_again(printed, command, called, wanted, capsys):
+    code, said = printed.kit(*command, capsys=capsys)
+    assert code == 0 and "was printed with what this said before" in said, said
+    assert printed.step()["print"]["state"] == "ready" and f"the {called} changed since this was done" in printed.step()["print"]["why"]
+    code, said = printed.kit("pass", "service/2099-01-04-morning", "approve", "--by", "the elder", capsys=capsys)
+    assert code == 1, said  # a yes to what was there before does not count
+    printed.kit("go", capsys=capsys)
+    assert wanted in printed.text()
+    code, said = printed.kit("pass", "service/2099-01-04-morning", "approve", "--by", "the elder", capsys=capsys)
+    assert code == 1 and "changed since" in said, said  # nobody has been shown the new one yet
+    assert "ready   approve" in printed.kit("next", capsys=capsys)[1]
+    assert printed.kit("pass", "service/2099-01-04-morning", "approve", "--by", "the elder", capsys=capsys)[0] == 0
+
+
+@pytest.mark.parametrize("by", ["go", "next"])
+@pytest.mark.parametrize("here", [True, False], ids=["on the machine that made it", "on another"])
+@pytest.mark.parametrize("command, called, wanted", CHANGES, ids=["an event", "the sermon's piece"])
+def test_a_change_after_the_yes_opens_it_again(printed, command, called, wanted, here, by, capsys):
+    assert printed.kit("pass", "service/2099-01-04-morning", "approve", "--by", "the elder", capsys=capsys)[0] == 0
+    service = printed.records.every(on="service")[0]
+    assert printed.history.finished(service, "service") and "Nothing is waiting" in printed.kit("next", capsys=capsys)[1]
+    if not here:
+        import shutil
+
+        shutil.rmtree(printed.home / "work/service")
+    assert "was printed with what this said before" in printed.kit(*command, capsys=capsys)[1]
+    code, said = printed.kit(by, capsys=capsys)
+    assert f"the {called} changed since it was approved" in said, said
+    printed.kit("go", capsys=capsys)
+    assert wanted in printed.text() and "ready   approve" in printed.kit("next", capsys=capsys)[1]
+    assert printed.kit("pass", "service/2099-01-04-morning", "approve", "--by", "the elder", capsys=capsys)[0] == 0
+    assert "Nothing is waiting" in printed.kit("next", capsys=capsys)[1]  # and it stays finished
+
+
+def test_what_no_block_prints_changes_nothing_and_the_blocks_own_words_do(printed, capsys):
+    assert "was printed" not in printed.kit("set", "custom-event/picnic", "time", "12:00", capsys=capsys)[1]  # not in that week
+    assert printed.step()["print"]["state"] == "done"
+    printed.write("resources/make-bulletin/giving.md", "By the font.")
+    assert "the words of its blocks changed" in printed.step()["print"]["why"]
+    printed.kit("go", capsys=capsys)
+    assert "By the font." in printed.text()
+
+
+def test_a_service_whose_day_is_over_is_left_as_it_was(printed, capsys, monkeypatch):
+    printed.kit("pass", "service/2099-01-04-morning", "approve", "--by", "the elder", capsys=capsys)
+    monkeypatch.setattr(printed.flows, "to_come", lambda record: False)
+    printed.kit("set", "custom-event/supper", "time", "19:00", capsys=capsys)
+    assert "Nothing is waiting" in printed.kit("next", capsys=capsys)[1]

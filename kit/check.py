@@ -53,7 +53,7 @@ PRIVATE = (
         r"|(?:www\.)?dropbox\.com|1drv\.ms|onedrive\.live\.com|[\w-]+\.sharepoint\.com"
         r"|(?:app\.)?box\.com)/\S+")),
 )
-# Folders a church or its agent writes in, which are public once pushed.
+# Folders a church or its agent writes in, which are saved to its repository.
 PUBLIC_FOLDERS = ("agent", "config", "custom", "flows", "resources")
 
 # The tools that come with the kit. Anything else in tools/ is a church's own from before
@@ -369,7 +369,7 @@ def check_topics(path: Path, report: Report) -> set[str]:
 
 
 def check_private(folder: Path, report: Report) -> None:
-    """Report anything in a folder that should not be in a public repository."""
+    """Report anything in a folder that should not be in a repository."""
     if not folder.is_dir():
         return
     for path in sorted(p for p in folder.rglob("*") if p.is_file()):
@@ -382,7 +382,7 @@ def check_private(folder: Path, report: Report) -> None:
                 if pattern.search(line):
                     report.error(
                         path,
-                        f"line {number} has {what}. This folder is public once pushed. "
+                        f"line {number} has {what}. This folder is saved to the church's repository, and stays in its history. "
                         "Take it out and describe it in words (\"the church mailbox\", "
                         "\"the upload folder\").",
                     )
@@ -452,9 +452,6 @@ def check_tools(report: Report) -> None:
                 continue
             for problem in tools.settings_problems(tool, tools.config(tool.name), _name(path)):
                 report.errors.append(problem)
-            if tool.name == "make-bulletin":
-                for problem in bulletins.problems(tools.settings_for(tool)):
-                    report.error(path, f"{problem}.")
         for path in sorted(p for p in CONFIG.iterdir() if p.is_file() and p.suffix != ".toml" and p.name != "README.md"):
             if path.name.endswith(".prompt.md"):
                 tool = tools.every().get(path.name[: -len(".prompt.md")])
@@ -463,6 +460,13 @@ def check_tools(report: Report) -> None:
                                  "church's own is config/<tool>.prompt.md, for a tool an agent does.")
                 continue
             report.warn(path, "is not a settings file (config/<tool>.toml) or a prompt (config/<tool>.prompt.md), so nothing reads it.")
+    if (CONFIG / "make-bulletin.toml").is_file() and not tools.settings_problems(known["make-bulletin"], tools.config("make-bulletin"), "") \
+            or any((CUSTOM / place).is_dir() for place in ("blocks", "designs")):
+        wrong, look = bulletins.checked(tools.settings_for(known["make-bulletin"]))
+        for problem in wrong:
+            report.error("the bulletin" if problem.startswith(("custom/", "config/", "The bulletin")) else CONFIG / "make-bulletin.toml", problem if "\n" in problem else f"{problem}.")
+        for line in look:
+            report.warn("the bulletin", f"{line}.")
     if RESOURCES.is_dir():
         for folder in sorted(p for p in RESOURCES.iterdir() if p.is_dir()):
             if folder.name not in known and folder.name not in providers.every():

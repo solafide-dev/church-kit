@@ -194,6 +194,22 @@ def rights(service: dict, number: str, setting: str) -> list[str]:
     return out
 
 
+def lines_apart(here: list[dict], there: list[dict], place: str) -> str:
+    """How two orders differ, line by line, in the words of their labels."""
+    from difflib import SequenceMatcher
+
+    names = lambda lines: ", ".join(f'"{line["label"]}"' for line in lines)
+    out = []
+    for what, a, b, c, d in SequenceMatcher(None, [x["label"] for x in here], [x["label"] for x in there], autojunk=False).get_opcodes():
+        if what == "equal":
+            if other := [x for x, y in zip(here[a:b], there[c:d]) if x != y]:
+                out.append(f"not the same in {names(other)}")
+            continue
+        out += [f"only here: {names(here[a:b])}"] if b > a else []
+        out += [f"only at {place}: {names(there[c:d])}"] if d > c else []
+    return "; ".join(out)
+
+
 def song_name(line: dict) -> str:
     """What a song's words are kept under: its title, or its label when it has none."""
     return line.get("title") or line["label"]
@@ -259,7 +275,7 @@ def sermon_details(line: dict) -> dict:
     return {"title": line.get("title"), "passage": line.get("passage"), "speaker": line.get("led_by")}
 
 
-def logo(church: dict, given: str) -> tuple[Path | None, str]:
+def logo(church: dict, given: str, kinds: tuple = (".png", ".jpg", ".jpeg")) -> tuple[Path | None, str]:
     """The church's logo as a picture that can be drawn, and what to say when there is
     none: the file named in the tool's settings, or the website's logo."""
     branding = church.get("branding", {})
@@ -269,8 +285,8 @@ def logo(church: dict, given: str) -> tuple[Path | None, str]:
         return None, ""  # no logo, or the starter's own, which is not the church's
     if not path.is_file():
         raise SystemExit(f"The setting 'logo' names {given!r}, which is not in {path.parent}.")
-    if path.suffix.lower() not in (".png", ".jpg", ".jpeg"):
-        return None, f"no logo: {name} is not a PNG or JPG. Put one in {path.parent.name}/ and name it in the setting 'logo'"
+    if path.suffix.lower() not in kinds:
+        return None, f"no logo: {name} is not {'an SVG, ' if '.svg' in kinds else 'a '}PNG or JPG. Put one in {path.parent.name}/ and name it in the setting 'logo'"
     return path, ""
 
 

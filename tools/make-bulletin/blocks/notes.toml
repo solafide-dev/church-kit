@@ -1,0 +1,10 @@
+title = "Notes"
+about = "Ruled lines to write on, under the sermon's title and passage. They fill the page they are on, and in a folded bulletin any page that would be left empty."
+
+[settings.sermon]
+about = "Whether the sermon's title, passage and preacher stand over the lines."
+default = true
+
+[settings.lines]
+about = "How many lines. 0: as many as the page has room for."
+default = 0

@@ -19,7 +19,7 @@ def start(job) -> list[dict]:
         except openlyrics.NotOpenLyrics as why:
             job.log(f"passed over {path.name}: {why}")
             continue
-        found.append({"pieces": held["song"], "copy": {"at": "openlp", "id": path.name}, "song": held["id"], "arrangement": held["arrangement"],
+        found.append({"pieces": held["song"], "copy": {"at": "openlp", "id": path.relative_to(given).as_posix() if given.is_dir() else path.name}, "by_name": True, "song": held["id"], "arrangement": held["arrangement"],
                       "said": [f"its file also has {', '.join(held['said'])}, which a song here does not hold"] if held["said"] else []})
     if not found:
         raise SystemExit(f"No song was found in {given}. In OpenLP, export them: File, Export, Song. Each becomes a file that ends in .xml.")

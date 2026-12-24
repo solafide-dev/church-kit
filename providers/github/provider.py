@@ -21,7 +21,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from kit import ROOT
+from kit import ROOT, signing
 from kit.web import NoRedirect, trust
 
 from . import reading
@@ -31,7 +31,7 @@ SITE = "https://github.com"
 
 
 def git(*args: str) -> str:
-    done = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    done = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", env=signing.env())
     if done.returncode != 0:
         raise SystemExit(f"git {args[0]} failed: {(done.stderr or done.stdout).strip()[-400:]}")
     return done.stdout
@@ -166,17 +166,41 @@ def changed(paths: list[str]) -> tuple[list[str], list[str]]:
     return sorted(set(send)), sorted(set(remove) - set(send))
 
 
-def ahead(there: str) -> tuple[list[str], list[str]]:
+def _named(path: str, paths: list[str]) -> bool:
+    """Whether a file is one of those the church has sent, or in a folder of them."""
+    return any(path == p or path.startswith(f"{p}/") or p == "." for p in (str(p).strip("/") or "." for p in paths))
+
+
+def only_what_is_named(there: str, paths: list[str]) -> None:
+    """Stop when the changes that were saved here with git, and are not on GitHub yet, hold a
+    file that is neither the kit's nor in what the church has sent (`paths`)."""
+    from kit import private, update
+
+    names = [n for n in git("diff", "--name-only", "--no-renames", "--diff-filter=d", "-z", f"{there}...HEAD").split("\0") if n]
+    others = [n for n in names if not _named(n, paths) and n != update.HAS and not update.of_the_kit(n)]
+    if others:
+        some = ", ".join(others[:5]) + (f" and {len(others) - 5} more" if len(others) > 5 else "")
+        raise private.NotSaved(
+            f"Nothing was sent: a change that was saved here with git, and is not on GitHub yet, holds {some}. That is not among what this church "
+            "has sent (`paths` in config/github.toml).\n"
+            f"  If it is meant to go: write it in `paths`, and save again.\n"
+            f"  If it is not: `git reset --soft {there[:10]}` opens the changes that wait here, with every file as it is; `git restore --staged .` "
+            "leaves them unsaved, and the next `uv run kit save` sends only what `paths` names. (After `uv run kit update`, do that before the update, not after it.)")
+
+
+def ahead(there: str, paths: list[str]) -> tuple[list[str], list[str]]:
     """When this folder has saved changes GitHub has not (the kit's newer version, taken in
-    by `uv run kit update`): every file that differs from GitHub's, the kit's own included,
-    and the files removed."""
-    diff = git("diff", "--name-status", "--no-renames", "-z", there).split("\0")
+    by `uv run kit update`): the files those changed, the kit's own included, and what has
+    changed since in the folders that are sent; and the files removed."""
+    only_what_is_named(there, paths)
     send, remove = [], []
-    while len(diff) > 1:
-        status, path = diff.pop(0), diff.pop(0)
-        (remove if status == "D" else send).append(path)
-    untracked, _ = changed(["."])
-    send += [p for p in untracked if p not in send]
+    for named, how in ((False, f"{there}..HEAD"), (True, there)):  # outside those folders, as it was saved and not as it is now
+        diff = git("diff", "--name-status", "--no-renames", "-z", how).split("\0")
+        while len(diff) > 1:
+            status, path = diff.pop(0), diff.pop(0)
+            if _named(path, paths) == named:
+                (remove if status == "D" else send).append(path)
+    send += changed(paths)[0]  # and what git does not know yet
     return sorted(set(send)), sorted(set(remove) - set(send))
 
 
@@ -228,6 +252,8 @@ def send(settings: dict, message: str, log=print) -> str:
     "" when nothing had changed. After `uv run kit update`, the kit's new files and the
     church's changes go together, as one ordinary commit: nothing of the kit's own history
     goes with it, which GitHub would take only from a fork."""
+    from kit import private
+
     branch = settings.get("branch") or "main"
     here = git("rev-parse", "HEAD").strip()
     files, removed = changed(list(settings["paths"]))
@@ -241,7 +267,7 @@ def send(settings: dict, message: str, log=print) -> str:
         if not reading.holds(there) or not reading.leads_to(there, "HEAD"):
             raise SystemExit(f"GitHub has changes this folder does not ({there[:7]} there, {here[:7]} here), so nothing was sent. "
                              "Run `uv run kit pull` first, then send again.")
-        files, removed = ahead(there)
+        files, removed = ahead(there, list(settings["paths"]))
         log(f"this folder has saved changes GitHub does not have yet ({git('rev-list', '--count', f'{there}..HEAD').strip()} "
             "commit(s)); they go with this one")
     if not files and not removed:
@@ -250,7 +276,8 @@ def send(settings: dict, message: str, log=print) -> str:
     tree = call(settings, "GET", f"/git/commits/{there}")["tree"]["sha"]
     known, names, entries = modes(), {}, []
     for path in files:
-        content = (ROOT / path).read_bytes()
+        content = ((ROOT / path).read_bytes() if _named(path, list(settings["paths"])) else
+                   subprocess.run(["git", "show", f"HEAD:{path}"], cwd=ROOT, capture_output=True, check=True).stdout)
         names[path] = reading.keep("blob", content)  # so that nothing just sent is asked for again
         entry = {"path": path, "mode": "100755" if known.get(path) == "100755" else "100644", "type": "blob"}
         entries.append((entry, content))
@@ -264,6 +291,9 @@ def send(settings: dict, message: str, log=print) -> str:
         commit = call(settings, "POST", "/git/commits", {"message": message, "tree": new_tree, "parents": [there]})["sha"]
         call(settings, "PATCH", f"/git/refs/heads/{branch}", {"sha": commit})
     except SystemExit as refused:
+        if isinstance(refused, Answered) and refused.status == 422 and "fast forward" in str(refused):
+            raise private.NotSaved("Somebody else saved to GitHub at the same moment, so nothing was sent. What is waiting here is as it was. "
+                                   "Run `uv run kit pull` first, then save again.") from None
         workflows = [p for p in (*files, *removed) if p.startswith(".github/workflows/")]
         if not workflows or not re.search(r"answered (403|404|422)", str(refused)):
             raise
@@ -343,28 +373,52 @@ def token_check(settings: dict) -> str:
 # The way "git-push" ------------------------------------------------------------------
 
 
+def _where() -> tuple[str, str] | None:
+    """Where this folder's branch is pushed to: the remote and the branch there."""
+    done = subprocess.run(["git", "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"], cwd=ROOT, capture_output=True, text=True)
+    remote, _, branch = done.stdout.strip().partition("/")
+    return (remote, branch) if done.returncode == 0 and branch else None
+
+
+def _fetch(remote: str, branch: str) -> str:
+    """What is saved there now, brought here and not yet into the folder."""
+    git("fetch", "--quiet", remote, branch)
+    there = git("rev-parse", "FETCH_HEAD").strip()
+    git("update-ref", f"refs/remotes/{remote}/{branch}", there)
+    return there
+
+
 def git_push_repository_send(settings: dict, message: str = "", log=print, **_) -> str:
-    paths = [p for p in settings["paths"] if (ROOT / p).exists()]
+    from kit import private
+
+    paths = [p for p in settings["paths"] if (ROOT / p).exists() or git("ls-files", "--", p).strip()]
+    remote, branch = _where() or ("origin", settings.get("branch") or "main")
+    there = _fetch(remote, branch)
+    only_what_is_named(there, list(settings["paths"]))
     git("add", "--", *paths)
+    staged = [n for n in git("diff", "--cached", "--name-only", "--no-renames", "-z").split("\0") if n]
+    if others := [n for n in staged if not _named(n, list(settings["paths"]))]:
+        git("reset", "--quiet", "--", *others)  # somebody had it ready for a saving of their own: it stays as it is here
     quiet = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT)
     if quiet.returncode == 0:
         log("nothing has changed since the last push")
     else:
-        git("commit", "-m", message or "Saved from the church's folder")
-    git("pull", "--rebase=merges", "--autostash")  # a merge of the kit's newer version stays a merge
-    if quiet.returncode == 0 and not git("rev-list", "@{upstream}..HEAD").strip():
+        git("commit", "--quiet", "-m", message or "Saved from the church's folder")
+    if not reading.leads_to(there, "HEAD"):
+        try:
+            reading.take_in(there, log=log)
+        except SystemExit as clash:
+            raise private.NotSaved(f"{clash}\nNothing was sent. What you saved is kept in this folder, and goes with the next `uv run kit save` once that is settled.") from None
+    if reading.leads_to("HEAD", there):
         return ""  # nothing new here, and nothing left from before to push
-    git("push")
+    git("push", "--quiet", *(["--set-upstream"] if _where() is None else []), remote, f"HEAD:refs/heads/{branch}")
+    git("update-ref", f"refs/remotes/{remote}/{branch}", "HEAD")
     log("pushed")
     return git("rev-parse", "HEAD").strip()
 
 
 def git_push_repository_fetch(settings: dict, log=print, **_) -> str:
-    branch = settings.get("branch") or "main"
-    git("fetch", "--quiet", "origin", branch)
-    there = git("rev-parse", "FETCH_HEAD").strip()
-    git("update-ref", f"refs/remotes/origin/{branch}", there)
-    return reading.take_in(there, log=log)
+    return reading.take_in(_fetch(*(_where() or ("origin", settings.get("branch") or "main"))), log=log)
 
 
 def git_push_check(settings: dict) -> str:

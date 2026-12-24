@@ -497,6 +497,10 @@ _NOT_LOOKED_AT = ("media", "posts", "filed")  # where it was posted or moved to 
 def digest(record: dict, what: str, values: dict | None = None) -> str:
     """A piece as a few letters that change when it does; "" when it is not there. For a
     file kept in work/, which may be on another machine, it is what the record says of it."""
+    from . import shown as blocks
+
+    if what == blocks.WORDS or what.endswith("/*"):
+        return blocks.digest(record, what, values or {})
     if "/" in what:
         from .services import sermon_details, sermons
 
@@ -589,7 +593,10 @@ def shown(flow: Flow | None, step: Step, record: dict) -> dict[str, str]:
     if tool is None or tool.contract is None or not tool.contract.single:
         return {}
     values = settings(step)
-    return {p: digest(record, p, values) for p in tool.contract.shows}
+    from . import shown as blocks
+
+    named = [b["piece"] for b in values.get("blocks") or [] if isinstance(b, dict) and isinstance(b.get("piece"), str) and b.get("of", records.kind_of(record)) == records.kind_of(record)]
+    return {p: digest(record, p, values) for p in dict.fromkeys([*tool.contract.shows, *named, *(blocks.others(values) if "blocks" in values and tool.name == "make-bulletin" else ())])}
 
 
 def changed(step: Step, record: dict, entry: dict) -> list[str]:
@@ -597,8 +604,10 @@ def changed(step: Step, record: dict, entry: dict) -> list[str]:
     Another record the step read may be on another machine; it is then not known to have
     changed."""
     values = {} if step.is_pause else settings(step)
-    return [p for p, was in (entry.get("showed") or {}).items()
-            if ("/" not in p or records.unsealed(p)) and digest(record, p, values) != was]
+    from . import shown as blocks
+
+    here = lambda p: blocks.known(p) if p == blocks.WORDS or p.endswith("/*") else "/" not in p or records.unsealed(p)
+    return [p for p, was in (entry.get("showed") or {}).items() if here(p) and digest(record, p, values) != was]
 
 
 def _stays(record: dict, different: list[str]) -> bool:
@@ -626,7 +635,7 @@ def _persons(step: Step, record: dict) -> bool:
 
 
 def _changed_words(pieces: list[str], since: str) -> str:
-    names = list(dict.fromkeys(contracts.types()[p.partition("/")[0]].title.lower() if "/" in p else p.partition(".")[0] for p in pieces))
+    names = list(dict.fromkeys(contracts.types()[p.partition("/")[0]].title.lower() if "/" in p else "words of its blocks" if p == "blocks" else p.partition(".")[0] for p in pieces))
     return f"the {_and(_words([n]) for n in names)} changed since {since}"
 
 
@@ -1043,6 +1052,23 @@ def unapproved(record: dict) -> str:
     return ""
 
 
+def unread(record: dict) -> list[str]:
+    """The flows it is on that are not in flows/, or whose file cannot be read as a flow: what
+    they ask for is not known."""
+    names = progress.flows(record)
+    found = every() if names else {}
+    return [n for n in names if n not in found or found[n].problems]
+
+
+def said_yes(record: dict) -> bool:
+    """Whether somebody has said yes to it at every pause that holds it back: in a flow it is
+    on, or in the last it finished since it was taken off one."""
+    if under := under_way(record):
+        return any(_holds_back(flow) for flow in under) and not unapproved(record)
+    line = history.finished(record)
+    return bool(line and line.get("approved") and line["at"] >= history.source(record, "public").get("at", ""))
+
+
 def approval_withdrawn(record: dict, pause: str) -> bool:
     """Whether that pause was passed, and what was approved has changed since, for a sermon
     that is on the website by that yes alone. One that was on it before (it has finished a
@@ -1150,6 +1176,8 @@ def _through(flow: Flow, record: dict, now: dict[str, dict]) -> bool:
     """Whether nothing is left to do. A pause nobody was ever asked at, with a step after it
     done already, was added to the flow since: it is not this one's to pass, once everything
     else is done. One whose question has been put waits for its answer."""
+    if flow.problems:  # a file that cannot be read has no steps, and nothing left to do in it is not everything done
+        return False
     held = ledger(flow, record)
     since = lambda s: (flow.steps[s].is_pause and not held.get(s)
                        and any("done" in (held.get(o) or {}) and s in ancestors(flow, o) for o in flow.steps))
@@ -1273,6 +1301,8 @@ def close(flow: Flow, record: dict) -> bool:
 
 def end(name: str, record: dict, at: str = "", keep: bool = True, **more) -> dict:
     """Write the line of history that says it finished a flow, and let its steps go."""
+    from . import shown as blocks
+
     work, held = progress.of(record), progress.steps(record, name)
     last = progress.flows(record) == [name]
     pauses = {s: e for s, e in held.items() if "done" in e and "tool" not in e}
@@ -1284,7 +1314,8 @@ def end(name: str, record: dict, at: str = "", keep: bool = True, **more) -> dic
                  "unsent": work.get("words")}
     line = history.add(record, "finished", at=at, flow=name,
                        approved=[{"step": s, **{k: v for k, v in (("by", e.get("by")), ("at", e["done"]), ("note", e.get("note"))) if v}} for s, e in pauses.items()],
-                       steps=[s for s, e in held.items() if "done" in e], **{**about, **more})
+                       steps=[s for s, e in held.items() if "done" in e],
+                       showed={s: seen for s, e in held.items() if (seen := blocks.of_others(e.get("showed")))}, **{**about, **more})
     _let_go(name, record, line["at"] if keep else "")
     return line
 
@@ -1322,7 +1353,7 @@ def open_again(flow: Flow, record: dict) -> bool:
         steps, since = _from_history(line), _since_finished(flow, record)
         for step, entry in steps.items():
             if step in flow.steps and (seen := shown(flow, flow.steps[step], record)):
-                entry["showed"] = {p: "changed" if p in since else d for p, d in seen.items()}
+                entry["showed"] = {p: "changed" if p in since else d for p, d in seen.items()} | (line.get("showed") or {}).get(step, {})
     if unsent := {p: w for p, w in (line.get("unsent") or {}).items() if copies.posted(record, p) is None}:
         work["words"] = {**unsent, **(work.get("words") or {})}
     work.setdefault("flows", {})[flow.name] = steps
@@ -1351,6 +1382,23 @@ def take_up(flow: Flow, record: dict) -> None:
         close(flow, record)
 
 
+def shows_the_old(flow: Flow, record: dict) -> list[str]:
+    """For one that has finished this flow and whose day is not over: what it shows of other
+    records, or of its blocks' own words, that has changed since it was made. Nothing on the
+    record itself says so, as it does when its own pieces change."""
+    line = history.finished(record, flow.name)
+    if line is None or flow.name in progress.flows(record) or not line.get("showed") or not to_come(record):
+        return []
+    return list(dict.fromkeys(p for s, seen in line["showed"].items() if s in flow.steps for p in changed(flow.steps[s], record, {"showed": seen})))
+
+
+def to_come(record: dict) -> bool:
+    """Whether its day is today or later, where the church is. One with no day is over."""
+    from .settings import settings as church
+
+    return bool(record.get("date")) and record["date"] >= datetime.now(ZoneInfo(church()["church"]["timezone"])).date().isoformat()
+
+
 def goes_on(flow: Flow, record: dict) -> None:
     """It was taken up again and there is work to do on it: it has not finished this time."""
     _forget_finished(flow, record)
@@ -1360,6 +1408,8 @@ def join(flow: Flow, record: dict) -> None:
     """Put it on a flow, from the beginning. The other flows it is on go on."""
     work, path = progress.of(record), records.work_folder(record) / LAST
     _forget_finished(flow, record)
+    if records.left_waiting(record):  # taken off another before anyone said yes to it: this one decides from here
+        history.set_source(record, "public", "tool", "kit")
     if not work.get("files") and path.exists():  # finished on this machine before, which still has its files
         kept = json.loads(path.read_text(encoding="utf-8"))
         work.update({key: kept[key] for key in ("files", "sources") if kept.get(key)})
@@ -1372,9 +1422,13 @@ def join(flow: Flow, record: dict) -> None:
 
 def leave(name: str, record: dict) -> bool:
     """Take it off a flow that it has not finished. What was done stays done, and what waited
-    for it no longer waits. Returns whether it was on it."""
+    for it no longer waits. A sermon that is off the website because it waited for a yes stays
+    off it. Returns whether it was on it."""
     if name not in progress.flows(record):
         return False
+    if records.is_sermon(record) and not record.get("public") and not records.hidden(record) and (unapproved(record) or unread(record)):
+        record["public"] = False
+        history.set_source(record, "public", "tool", records.LEFT)
     work = progress.of(record)  # the files and the words stay: another flow may want them
     del work["flows"][name]
     (work.get("finished") or {}).pop(name, None)

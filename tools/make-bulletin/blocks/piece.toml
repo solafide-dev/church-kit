@@ -1,0 +1,19 @@
+title = "A piece of the data"
+about = "Shows one piece the church keeps about the service, or about the sermon preached at it: text, a list, a link, or a table. With no such piece that week, nothing is printed. A block that says `piece` needs no `block`."
+
+[settings.piece]
+about = "The piece it shows: \"theme\", or one of the church's own, such as \"custom-questions\". `uv run kit pieces` lists them."
+default = ""
+
+[settings.of]
+about = "Whose piece it is: \"service\", or \"sermon\" for the one preached at this service."
+default = "service"
+choices = ["service", "sermon"]
+
+[settings.label]
+about = "For a list of tables, what stands at the left of each: its keys in braces, such as \"{role}\". Empty: its first."
+default = ""
+
+[settings.detail]
+about = "For a list of tables, what stands beside that: \"{names}\". Empty: the rest."
+default = ""

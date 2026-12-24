@@ -89,13 +89,29 @@ def whole_file(duration: float) -> dict:
     return {"start": 0, "end": duration}
 
 
+def the_same(record: dict, entry: dict) -> dict | None:
+    """The copy that this says something of: the same `id`; in the same place, the same id
+    there or the same address; or the only one in that place, when neither is given."""
+    if entry.get("id"):
+        return one(record, entry["id"])
+    here = media(record, entry["at"])
+    video = youtube_id(entry) if on_youtube(entry.get("url") or "") or entry["at"] == "youtube" else ""
+    for m in here:
+        if any(entry.get(k) and m.get(k) == entry[k] for k in ("id_there", "url", "file_url")) or video and youtube_id(m) == video:
+            return m
+    if any(entry.get(k) for k in ("id_there", "url", "file_url")):
+        return None
+    if len(here) > 1:
+        raise SystemExit(f"There are {len(here)} copies at {entry['at']}: {', '.join(m['id'] for m in here)}. Say which, with \"id\": \"{here[0]['id']}\".")
+    return here[0] if here else None
+
+
 def add_media(record: dict, entry: dict, *, by: str, tool: str = "", model: str = "", at: str = "") -> str:
-    """Add a copy, or put what is new on the one it is: the same `id`, or the same id in the
-    same place. Returns its `id`. Where the sermon is in it is measured from `duration`, until
+    """Add a copy, or put what is new on the one it is (`the_same`). Returns its `id`. Where the sermon is in it is measured from `duration`, until
     it is said."""
     entry = {k: v for k, v in entry.items() if v not in (None, "")}
-    held = one(record, entry["id"]) if entry.get("id") else None
-    if held is None and entry.get("id_there"):
+    held = the_same(record, entry)
+    if held is None and entry.get("id") and entry.get("id_there"):  # a tool's name for it, and it is known by another
         held = next((m for m in media(record, entry["at"]) if m.get("id_there") == entry["id_there"]), None)
     if held is None:
         held = {"id": free_id(record, entry.get("id") or entry["at"])}

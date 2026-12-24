@@ -231,6 +231,9 @@ def cmd_make(args) -> int:
         print("`uv run kit make website` puts it in dist/. What is made for one sermon, or one order of service, takes its name: "
               "uv run kit make video SERMON")
         return 0
+    if args.example:
+        making.example(args.what, args.example)
+        return 0
     if making.one_at_a_time(args.what):
         if not args.sermon:
             raise SystemExit(f"Say for which: uv run kit make {args.what} SERMON (or service/..., for an order of service).")
@@ -260,7 +263,7 @@ def cmd_setup(args) -> int:
 def cmd_send(args) -> int:
     from . import making
 
-    making.send(args.what, args.to or "", _sermon(args.sermon) if args.sermon else None, way=args.way or "")
+    making.send(args.what, args.to or "", _sermon(args.sermon) if args.sermon else None, way=args.way or "", fewer=args.fewer)
     return 0
 
 
@@ -771,6 +774,10 @@ def cmd_next(args) -> int:
 
 
 def _next(args) -> int:
+    for flow in flows.every().values():
+        if not args.flow or flow.name == args.flow:
+            for line in runner.take_up_changed(flow):
+                print(line)
     if args.sermon:
         chosen = [_sermon(args.sermon)]
     else:
@@ -854,6 +861,10 @@ def _go(args, asked: list[str]) -> int:
     if args.sermons:
         chosen = [_sermon(s) for s in args.sermons]
         by_flow: dict[str, list[dict]] = {}
+        for flow in dict.fromkeys(f.name for record in chosen for f in _flows_of(record)):
+            for line in runner.take_up_changed(flows.get(flow)):
+                print(line)
+        chosen = [runner._reread(record) for record in chosen]
         for record in chosen:
             _flow_of(record)
             for flow in _flows_of(record):
@@ -872,14 +883,18 @@ def _go(args, asked: list[str]) -> int:
                     print(f"{step.tool}: " + "\n  ".join(refused.reasons))
                 except runner.NotYet as later:
                     print(f"{step.tool}: not yet: {later}")
+            for line in runner.take_up_changed(flow):
+                print(line)
             todo = []
             for record in runner.on_flow(flow):
                 if not flows.finished(flow, record):
                     todo.append(record)
-                    allowed = record.get("public")  # the flow may have been changed since: with no pause left, say
-                    records.settle_public(record)
-                    if record.get("public") != allowed:
-                        records.save(record)
+                    with records.BOOKS:
+                        runner._freshen(record)
+                        allowed = record.get("public")  # the flow may have been changed since: with no pause left, say
+                        records.settle_public(record)
+                        if record.get("public") != allowed:
+                            records.save(record)
                 else:
                     with records.BOOKS:
                         runner._freshen(record)
@@ -1076,6 +1091,8 @@ def _set(record: dict, args) -> int:
         for line in edges.said(record):
             print(f"  {line}")
     _say_what_follows(record, before)
+    for line in runner.shown_elsewhere(records.kind_of(record)):
+        print(f"  {line}")
     return 0
 
 
@@ -1154,10 +1171,7 @@ def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
     kind = contracts.types()[record["type"]]
     if piece not in kind.pieces:
         raise SystemExit(f"{piece!r} is not something {contracts.one(kind.name)} has. It has: {', '.join(kind.pieces)}.")
-    source = record.get("from")
-    if source and source.get("tool") and records.source_of(record, piece).get("tool") == source["tool"]:
-        raise SystemExit(f"The {contracts.pieces()[piece].title.lower()} comes from {source['at']}, and this is a copy. Change it there, then "
-                         f"fetch it again: uv run kit start {next(iter(flows.names_on(record)), 'FLOW')}")
+    copied = (record.get("from") or {}).get("at") if piece in ((record.get("from") or {}).get("seen") or {}) else ""
     try:
         value = json.loads(text)
     except json.JSONDecodeError:
@@ -1174,7 +1188,11 @@ def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
     flows.mark_old(record, undated)
     records.save(record)
     print(f"{records.ref(record)}: {piece} {outcome}")
+    if copied:
+        print(f"  It was read from {copied}. What you gave stands here, also when it is read again; when it is changed there, you are told.")
     _say_what_follows(record, before)
+    for line in runner.shown_elsewhere(records.kind_of(record)):
+        print(f"  {line}")
     return 0
 
 
@@ -1322,6 +1340,10 @@ def cmd_show(args) -> int:
             for p in copies.posts(record):
                 print(f"  {'posts':13} {p['at']}: {copies.link(record, p) or 'out'}{', ' + p['when'][:16].replace('T', ' ') if p.get('when') else ''}   {by('posts.' + p['at'])}")
             continue
+        if piece.name == "copies":  # where a song is as well, and its id there
+            for held in record.get("copies") or []:
+                print(f"  {'copies':13} {held['at']}: {held['id']}{f', read {_day(held['fetched'])}' if held.get('fetched') else ''}")
+            continue
         if piece.name == "wording":
             for place, w in progress.words(record).items():
                 print(f"  {'wording':13} {place}, not posted yet: {w.get('title') or (w.get('words') or '')[:60]}   {by('wording.' + place)}")
@@ -1351,7 +1373,11 @@ def cmd_show(args) -> int:
             shown = "yes, to read (nowhere to play yet)" if records.to_read_only(record) else "yes"
         else:
             pause = "" if records.hidden(record) or record.get("public") else flows.unapproved(record)
+            unread = [] if record.get("public") else flows.unread(record)
             shown = ("no, a person has said that it is not to be shown" if records.hidden(record)
+                     else f"not yet. It was taken off a flow before anyone said yes to it. To put it there: uv run kit set {records.ref(record)} public true"
+                     if records.left_waiting(record) and not pause
+                     else f"not yet. flows/{unread[0]}.toml is not there or cannot be read, so nobody knows whether it waits for a yes (`uv run kit flows`)" if unread
                      else "not yet" + (f", not before someone says yes at '{pause}'" if pause else ""))
         print(f"  on the website: {shown}")
         from . import live
@@ -1420,14 +1446,15 @@ def _join(args) -> int:
     for record in chosen:
         page = _page(record)
         others = [n for n in progress.flows(record) if n != flow.name]
+        flows.join(flow, record)
         for name in others if args.instead else ():
             flows.leave(name, record)
-        flows.join(flow, record)
         records.save(record)
         if others and args.sermons:
             print(f"{records.ref(record)}: " + (f"taken off {' and '.join(others)}" if args.instead
                                                  else f"still on {' and '.join(others)} as well. To take it off: uv run kit leave {others[0]} {records.ref(record)}"))
         _say_of_the_page(page, record, f"{records.ref(record)}: ")
+        _say_left_waiting(record)
     print(f"{len(chosen)} {'sermons' if flow.on == contracts.SERMON else 'records'} are now on the flow {flow.name!r}.")
     return 0
 
@@ -1442,7 +1469,13 @@ def cmd_leave(args) -> int:
             records.save(record)
             print(f"{records.ref(record)}: taken off the flow {args.flow}. What was done stays done.")
             _say_of_the_page(page, record)
+            _say_left_waiting(record)
     return 0
+
+
+def _say_left_waiting(record: dict) -> None:
+    if records.left_waiting(record):
+        print(f"  Nobody has said yes to it, so it stays off the website. To put it there: uv run kit set {records.ref(record)} public true")
 
 
 def cmd_save_order(args) -> int:
@@ -1450,7 +1483,7 @@ def cmd_save_order(args) -> int:
     from .text import slugify
 
     with records.BOOKS:
-        service = records.read(args.service if "/" in args.service else f"service/{args.service}")
+        service = _sermon(args.service if "/" in args.service else f"service/{args.service}")
         if service.get("type") != "service":
             raise SystemExit(f"{args.service} is not an order of service.")
         held = next((s for s in records.every(on="saved-order") if s["name"].casefold() == args.name.casefold()), None)
@@ -1516,6 +1549,7 @@ def commands() -> argparse.ArgumentParser:
     p = sub.add_parser("make", help="make something from the church's data: the website, a bulletin, a video")
     p.add_argument("what", nargs="?", help="what to make; left out, it lists what can be made")
     p.add_argument("sermon", nargs="?", help="for what is made for one sermon, or one order of service")
+    p.add_argument("--example", nargs="?", const="full", choices=["full", "short"], help="for a bulletin: make one from a made-up service, with pictures of its pages, to look at while its design is changed; a full liturgy, or a short service")
     p.add_argument("--base", help="for the website: the path it is served under, such as /sermons/, when it is not that of its address")
     p.add_argument("--quick", "--no-pagefind", action="store_true", help="for the website: leave out the search index, for a look")
     p.set_defaults(run=cmd_make)
@@ -1524,6 +1558,7 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("sermon", nargs="?", help="for a piece: whose, a sermon or service/...")
     p.add_argument("--to", metavar="PLACE", help="github-pages, folder, drive, email, or a provider of the church's own")
     p.add_argument("--way", help="another way in to that place than the one the church chose, this once")
+    p.add_argument("--fewer", action="store_true", help="send the website though it has far fewer sermons than the one that is there")
     p.set_defaults(run=cmd_send)
     p = sub.add_parser("setup", help="give the website a public repository of its own, its key, GitHub Pages and its address")
     p.add_argument("what", choices=["website"])
@@ -1729,17 +1764,23 @@ def _what_to_take_in() -> None:
         print(said + "\n", file=sys.stderr, flush=True)
 
 
-# The commands that read or write records. None of them runs on data in another format: a
-# sermon would not be known again, and would be brought in or posted a second time.
-WORKS_ON_DATA = ("build", "start", "run", "map", "next", "do", "go", "pass", "set", "unset", "show", "note", "find", "join", "leave", "use", "edges",
-                 "transcripts", "ask")
+# What can be done before the church's data is in the format this kit reads: the way there,
+# and telling a person. Every other command is refused until then, a new one too: a sermon
+# would not be known again, and would be brought in or posted a second time, or a website
+# would be made with none in it.
+BEFORE_THE_MOVE = ("version", "migrate", "check", "pull", "update", "providers", "provider", "tell", "ask", "requests", "reference")
 
 
 def _not_moved() -> str:
     """Why nothing can be done with the data yet, or ""."""
     from . import FORMAT, SERMON_DIR
 
+    from . import moving
+
     now = records.data_format()
+    if now == FORMAT and (left := moving.here_only()):
+        return (f"This machine still has {left} from before the data was moved. Nothing was done.\n"
+                "  uv run kit migrate --dry-run   says what would be done with it\n  uv run kit migrate             does it, and posts and asks nothing")
     if now == FORMAT or now is None and not any(SERMON_DIR.glob("*.json")):
         return ""
     if now is not None and now > FORMAT:
@@ -1755,7 +1796,11 @@ def main(argv: list[str] | None = None) -> None:
     args = commands().parse_args(argv)
     if args.command not in ("version", "update"):  # `kit version` says it all itself
         _what_to_take_in()
-    if args.command in WORKS_ON_DATA and (stop := _not_moved()):
+    from . import unsaved
+
+    if args.command != "pull" and unsaved.NOTE.exists() and (line := unsaved.said()):
+        print(line + "\n", file=sys.stderr, flush=True)
+    if (args.command not in BEFORE_THE_MOVE or getattr(args, "missing", False)) and (stop := _not_moved()):
         raise SystemExit(stop)
     from .media import ending_ffmpeg
 

@@ -17,6 +17,11 @@ def files(job) -> list[dict]:
         wrong = live.unfit(DIST)
         if wrong:
             raise SystemExit(wrong)
+        if live.stale(DIST):  # a sermon may have been hidden since, or a yes taken back
+            from kit import making
+
+            job.log("the church's data has changed since the website was made, so it is made again first")
+            making.make("website", {})
         return [{"name": "the website", "file": DIST}]
     piece = contracts.pieces().get(what)
     if piece is None or piece.kept not in ("work", "file"):
@@ -34,7 +39,7 @@ def files(job) -> list[dict]:
 def run_all(job) -> dict:
     what = job.settings["what"]
     for each in files(job):
-        job.through(what=what, name=each["name"], file=each["file"])
+        job.through(what=what, name=each["name"], file=each["file"], fewer=job.args.get("fewer", False))
     return {}
 
 

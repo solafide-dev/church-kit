@@ -23,7 +23,7 @@ from string import Template
 from zoneinfo import ZoneInfo
 
 from . import DIST, WORK
-from . import contracts, copies, edges, flows, format2, history, locks, machine, media, progress, records, remade, sound, tools
+from . import contracts, copies, edges, flows, format2, history, locks, machine, media, private, progress, records, remade, shown, sound, tools
 from .settings import settings as church_settings
 from .text import marked, slugify
 
@@ -177,9 +177,10 @@ class Job:
         service, action = self.tool.through.split(".", 1)
         try:
             return providers.call(self.provider, self.way, service, action, log=self.log, **what)
+        except private.NotSaved:  # the way in works, and what it was given is not to go
+            raise
         except (SystemExit, Exception) as failure:
             raise WayFailed(str(failure) or type(failure).__name__) from None
-
 
     def also(self, action: str, **what):
         """Have the provider do another action of the same service by the same way, when
@@ -605,9 +606,11 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
             return {"state": "not ready", "notes": [where["why"]]}
     elif in_flow and (first := [a for a in flows.ancestors(flow, step.id) if "again" in (flows.ledger(flow, record).get(a) or {}) and flow.steps[a].is_pause]):
         return {"state": "not ready", "notes": [f"after {', '.join(first)}, which must be asked again first: `uv run kit next {records.ref(record)}` says what to tell them"]}
-    if in_flow and again and flows.open_again(flow, record):  # finished before: its files and notes are taken up again for this
+    if in_flow and again:
         with _BOOKS:
-            records.save(record)
+            _freshen(record)
+            if flows.open_again(flow, record):  # finished before: its files and notes are taken up again for this
+                records.save(record)
     if step.is_pause:
         said = flows.put_question(flow, step, record)
         return {"state": "waiting", "notes": [f"a pause: {step.pause.strip()}", *said,
@@ -1101,12 +1104,13 @@ def _take_things(flow: flows.Flow, found: list[dict], tool: tools.Tool | None, s
     """Write a record for each thing found, or refresh the one it already has: known by its
     id where it came from, and otherwise by the pieces its type is told by. Each found is
     {"pieces": {...}}, with "source": {"from": provider, "id": its id there} for one made
-    from an outside system. That record is a copy: every piece the tool gave before is
-    taken from the source again, and one no longer there is taken off. What other steps
-    made stays. With no tool, the pieces are a person's word."""
+    from an outside system: every piece the tool gave before is taken from there again, and one
+    no longer there is taken off. What a person changed here stays, and `said` tells how it
+    differs. What other steps made stays. With no tool, the pieces are a person's word."""
     kind = contracts.types()[flow.on]
     known = records.every(on=flow.on)
     told_apart = lambda r, pieces: kind.told_apart != "source" and _same(kind, r, pieces)
+    from .library import _digest as digest
     at, by = records.now(), "person" if tool is None or tool.kind == "person" else "agent" if tool.kind == "agent" else "tool"
     name = tool.name if tool else ""
     for item in found:  # everything is checked before anything is written
@@ -1118,12 +1122,17 @@ def _take_things(flow: flows.Flow, found: list[dict], tool: tools.Tool | None, s
                         else contracts.validate(piece, value))
         if reasons:
             raise Refused([f"{name}: {r}" if name else r for r in reasons])
-    result = {"added": 0, "updated": 0, "records": [], "changed": {}}
+    result = {"added": 0, "updated": 0, "records": [], "changed": {}, "said": []}
     for item in found:
         pieces, source = item["pieces"], item.get("source")
+        seen = {p: digest(v) for p, v in pieces.items()}
+        # One whose name or day a person changed here is known by what was read there before.
+        was_there = lambda r: source and (r.get("from") or {}).get("at") == source["from"] and all(
+            (r["from"].get("seen") or {}).get(p) == seen[p] for p in kind.told_by)
         same = lambda r: source and source.get("id") and any(c.get("at") == source["from"] and c.get("id") == source["id"]
                                                              for c in ([r["from"]] if r.get("from") else []) + (r.get("copies") or []))
-        record = next((r for r in known if same(r)), None) or next((r for r in known if told_apart(r, pieces)), None)
+        record = next((r for r in known if same(r)), None) or next((r for r in known if told_apart(r, pieces)), None) \
+            or next((r for r in known if kind.told_apart != "source" and was_there(r)), None)
         fresh = record is None
         if fresh:
             used = {r["id"] for r in known}
@@ -1142,10 +1151,17 @@ def _take_things(flow: flows.Flow, found: list[dict], tool: tools.Tool | None, s
             for piece in [p for p, note in (record.get("sources") or {}).items() if note.get("tool") == name and p not in pieces and p in kind.pieces]:
                 records.put(record, piece, None, by=by, tool=name, clear=True, at=at)
                 changed.append(piece)
-            record["from"] = {"at": source["from"], **{k: v for k, v in source.items() if k != "from" and v}, "tool": name, "fetched": at}
+            before = (record.get("from") or {}).get("seen") or {}
+            record["from"] = {"at": source["from"], **{k: v for k, v in source.items() if k != "from" and v}, "tool": name, "fetched": at, "seen": seen}
         for piece, value in pieces.items():
-            if records.put(record, piece, value, by=by, tool=name, at=at) == "set":
+            outcome = records.put(record, piece, value, by=by, tool=name, at=at)
+            if outcome == "set":
                 changed.append(piece)
+            elif outcome == "kept" and source and record.get(piece) != value:
+                result["said"].append(_differs(flow, record, piece, value, source["from"], before.get(piece) not in (None, seen[piece])))
+        if source:
+            result["said"] += [f"{records.ref(record)}: its {contracts.pieces()[p].title.lower()} is no longer at {source['from']}. A person gave the one here, and it is kept."
+                               for p in before if p not in pieces and record.get(p) not in (None, "", [], {})]
         if changed:  # what shows the change is made again, and asked about again
             flows.goes_on(flow, record)
         else:
@@ -1162,6 +1178,23 @@ def _take_things(flow: flows.Flow, found: list[dict], tool: tools.Tool | None, s
     return result
 
 
+def _differs(flow: flows.Flow, record: dict, piece: str, there, place: str, new: bool) -> str:
+    """That a person's word here is not what the outside system says, and how to have that."""
+    here, ref, called = record[piece], records.ref(record), contracts.pieces()[piece].title.lower()
+    if isinstance(here, str) and isinstance(there, str):
+        how = f"{there!r} there, {here!r} here"
+    elif piece == "lines":
+        from .services import lines_apart
+
+        how = lines_apart(here, there, place)
+    else:
+        how = "`uv run kit show` has the one here"
+    if not new:
+        return f"{ref}: its {called} stays as a person changed it here ({how})."
+    return (f"{ref}: its {called} was changed at {place} since it was last read, and a person had changed it here ({how}). What is here is kept. To have what is there: "
+            f"uv run kit unset {ref} {piece}, then read it again: uv run kit start {flow.name}")
+
+
 def _free(base: str, used: set[str]) -> str:
     return next(c for c in (base, *(f"{base}-{n}" for n in range(2, len(used) + 3))) if c not in used)
 
@@ -1176,6 +1209,36 @@ def on_flow(flow: flows.Flow) -> list[dict]:
         run = records.run_of(flow.name)
         return [run] if run else []
     return [r for r in records.every(include_hidden=False, on=flow.on) if flow.name in progress.flows(r)]
+
+
+def take_up_changed(flow: flows.Flow) -> list[str]:
+    """Take up again each that has finished this flow and shows something that has changed
+    since on another record (an event in a bulletin), as when its own plan changes. Returns
+    what to say of each."""
+    out = []
+    if flow.on == "church" or not any(shown.others(flows.settings(s)) for s in flow.steps.values() if s.tool == "make-bulletin"):
+        return out
+    with records.BOOKS:
+        for record in records.every(include_hidden=False, on=flow.on):
+            if different := flows.shows_the_old(flow, record):
+                flows.open_again(flow, record)
+                flows.goes_on(flow, record)
+                records.save(record)
+                out.append(f"{records.ref(record)}: the {flows.names(different)} changed since it was approved. What shows it is made again, and asked about again.")
+    return out
+
+
+def shown_elsewhere(kind: str) -> list[str]:
+    """After a record of this type was changed: each order of service, or other thing, that was
+    made with what it said before, and what happens now."""
+    out, what = [], f"{kind}/*"
+    for flow in flows.every().values():
+        steps = [s for s in flow.steps.values() if s.tool == "make-bulletin" and what in shown.others(flows.settings(s))]
+        for record in records.every(include_hidden=False, on=flow.on) if steps else ():
+            held = flows.ledger(flow, record) if flow.name in progress.flows(record) else {}
+            if any(what in flows.changed(s, record, held.get(s.id) or {}) for s in steps) or what in flows.shows_the_old(flow, record):
+                out.append(f"{records.ref(record)} was printed with what this said before. `uv run kit go` makes it again, and the yes is asked for again.")
+    return list(dict.fromkeys(out))
 
 
 def awaiting_trial(step: flows.Step) -> str:

@@ -109,6 +109,7 @@ def test_what_an_older_kit_made_is_found(church, capsys):
 
 def test_a_record_is_written_in_a_fixed_order_with_bookkeeping_on_one_line(church):
     records = church.records
+    church.flow("weekly", 'title = "W"\n[steps.import]\ntool = "import-podcast"\n[steps.read]\ntool = "read-transcript"\n')
     record = church.sermon(flow="weekly", summary="S", passage="John 10", topics=["Grace"],
                            sections=[{"topic": "Prayer", "start": 200, "end": 204, "note": ""}])
     records.put(record, "speaker", "John Smith", by="tool", tool="import-podcast", at="2026-03-08T18:00:00+00:00")
