@@ -1,0 +1,11 @@
+{
+ "name": "language",
+ "title": "Language",
+ "about": "The language the song is in, as its short code, such as \"en\".",
+ "kept": "record",
+ "on_record": "A string under `language`.",
+ "schema": {
+  "type": "string",
+  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$"
+ }
+}

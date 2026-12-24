@@ -1,0 +1,16 @@
+{
+ "name": "other_titles",
+ "title": "Other titles",
+ "about": "Other names the song goes by.",
+ "kept": "record",
+ "on_record": "A list under `other_titles`.",
+ "schema": {
+  "type": "array",
+  "items": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 200
+  }
+ }
+}

@@ -37,11 +37,11 @@ Each provider offers one or more **services**, and a service is the same thing w
 
 ### Repository
 
-`repository`. The church's own copy of its files, kept where others can read it and where its history is held. Its actions: `send`.
+`repository`. The church's own copy of its files, kept where those the church lets in can read it and where its history is held. Its actions: `fetch`, `send`.
 
 | Provider | What it is | Its actions here |
 | --- | --- | --- |
-| [GitHub](providers/github.md) | Where the church's repository is kept: its sermon data, flows, settings and the agent's notes. Sending a change there is what saves the church's work, and GitHub then rebuilds the website. | `repository.send` |
+| [GitHub](providers/github.md) | Where the church's repository is kept: its sermon data, flows, settings and the agent's notes. Sending a change there is what saves the church's work, and GitHub then rebuilds the website. | `repository.send`, `repository.fetch` |
 
 ### Notifying
 

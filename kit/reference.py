@@ -59,7 +59,7 @@ def _kept_about(piece: str) -> str:
 def _where(piece: contracts.Piece) -> str:
     """A piece of a type that is kept on one machine is kept there too, whatever it is."""
     of = [t for t in contracts.types().values() if piece.name in t.pieces and not contracts.is_custom(t.name)]
-    if of and all(t.kept == "here" for t in of):
+    if of and all(contracts.kept(t.name) == "machine" for t in of):
         return f"On this machine only, in `work/{of[0].name}/`. Never in the repository."
     return KEPT[piece.kept]
 

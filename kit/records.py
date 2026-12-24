@@ -25,7 +25,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import DATA, FORMAT, PICTURE_DIR, SERMON_DIR, TRANSCRIPT_DIR, WORK
-from . import contracts, locks
+from . import contracts, copies, locks, progress
 from .text import slugify
 
 ID = re.compile(r"\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -114,6 +114,26 @@ def mark_format() -> None:
 # Reading and writing -----------------------------------------------------------------
 
 
+class Record(dict):
+    """A record as it is in its file, with the work on it beside it (`kit.progress`): its
+    own file, read with the record and saved with it."""
+
+    def __init__(self, held: dict = (), work: dict | None = None):
+        super().__init__(held)
+        self.work: dict = work if work is not None else {}
+
+
+def new(kind: str, record_id: str, **pieces) -> Record:
+    """A record that is not on disk yet. `save` writes it."""
+    return Record({"id": record_id, "type": kind, **pieces})
+
+
+def _load(path: Path) -> Record:
+    record = Record(json.loads(path.read_text(encoding="utf-8")))
+    record.work = progress.read(ref(record)) if isinstance(record.get("id"), str) else {}
+    return record
+
+
 # A flow that works for the church as a whole, and not on one sermon, keeps the state of
 # its current run in data/flows/<flow>.json. Its "record" has this id, and no pieces.
 RUNS = DATA / "flows"
@@ -122,7 +142,8 @@ RUN_ID = "flow-"
 
 def ref(record: dict) -> str:
     """What a record is called on the command line: a sermon's id, or "service/<id>"."""
-    return f"{record['type']}/{record['id']}" if record.get("type") else record["id"]
+    kind = record.get("type") or contracts.SERMON
+    return record["id"] if kind == contracts.SERMON else f"{kind}/{record['id']}"
 
 
 def called(record: dict) -> str:
@@ -177,7 +198,8 @@ def path_for(sermon_id: str) -> Path:
     kind, _, name = sermon_id.rpartition("/")
     if kind:
         known = contracts.types().get(kind)
-        return DATA / kind / f"{name}.json" if known and known.kept == "repository" else WORK / kind / name / "record.json"
+        return (DATA / known.folder / f"{name}.json" if known and contracts.kept(kind) == "repository"
+                else WORK / kind / name / "record.json")
     if sermon_id.startswith(RUN_ID) and (RUNS / f"{sermon_id[len(RUN_ID):]}.json").exists():
         return RUNS / f"{sermon_id[len(RUN_ID):]}.json"
     return SERMON_DIR / f"{sermon_id}.json"
@@ -206,7 +228,7 @@ def read(sermon_id: str) -> dict:
     if not path.exists():
         raise SystemExit(f"There is no sermon with the id {sermon_id!r} in data/sermons/." if "/" not in sermon_id
                          else f"There is no record {sermon_id!r}.")
-    return json.loads(path.read_text(encoding="utf-8"))
+    return _load(path)
 
 
 def files(on: str) -> list[Path]:
@@ -214,12 +236,12 @@ def files(on: str) -> list[Path]:
     if on == contracts.SERMON:
         return sorted(SERMON_DIR.glob("*.json"))
     kind = contracts.types()[on]
-    return sorted((DATA / on).glob("*.json") if kind.kept == "repository" else (WORK / on).glob("*/record.json"))
+    return sorted((DATA / kind.folder).glob("*.json") if contracts.kept(on) == "repository" else (WORK / on).glob("*/record.json"))
 
 
 def every(include_hidden: bool = True, on: str = contracts.SERMON) -> list[dict]:
     """Every sermon's record, or every record of another type, oldest id first."""
-    sermons = [json.loads(p.read_text(encoding="utf-8")) for p in files(on)]
+    sermons = [_load(p) for p in files(on)]
     return [s for s in sermons if include_hidden or not s.get("hidden")]
 
 
@@ -266,6 +288,18 @@ def record_text(record: dict) -> str:
 
 def save(record: dict) -> None:
     _write(path_for(ref(record)), json.dumps(record, ensure_ascii=False, indent=1) + "\n" if "run" in record else record_text(record))
+    if isinstance(record, Record):
+        _save_work(record)
+
+
+def _save_work(record: Record) -> None:
+    """Write the work on a record, or take its file away when nothing is left of it."""
+    path = progress.path_for(ref(record))
+    if progress.empty(record.work):
+        path.unlink(missing_ok=True)
+        return
+    record.work["for"] = f"{record.get('type') or contracts.SERMON}/{record['id']}"
+    _write(path, progress.text(record.work))
 
 
 def new_id(day: str, title: str, used: set[str]) -> str:
@@ -600,6 +634,17 @@ def put(record: dict, piece: str, value, *, by: str, tool: str = "", model: str 
             (record.get("filled") or {}).pop(piece, None)
             return "cleared"
         return "none"
+
+    if piece == "media":
+        before = json.dumps(record.get("media"), sort_keys=True)
+        for entry in value if isinstance(value, list) else [value]:
+            copies.add_media(record, entry, by=by, tool=tool, model=model, at=at)
+        return "same" if json.dumps(record.get("media"), sort_keys=True) == before else "set"
+    if piece == "posts":
+        before = json.dumps(record.get("posts"), sort_keys=True)
+        for entry in value if isinstance(value, list) else [value]:
+            copies.add_post(record, entry, by=by, tool=tool, model=model, at=at)
+        return "same" if json.dumps(record.get("posts"), sort_keys=True) == before else "set"
 
     if piece in ("places", "wording"):
         prefix = "places" if piece == "places" else "wording"

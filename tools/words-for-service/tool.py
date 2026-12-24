@@ -7,9 +7,9 @@ from kit import services
 
 def run(job) -> dict:
     lines = job.needs["lines"]
-    found, missed = services.find_words(lines, job.settings["version"])
+    found, said = services.find_words(lines, job.settings["version"])
     for passage in found:
         job.log(f"found: {passage}")
-    for text in missed:
-        job.log(f"not found: {text}")
+    for text in said:
+        job.tell(text)
     return {"passage_words": found or None}

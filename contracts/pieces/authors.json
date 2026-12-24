@@ -1,0 +1,34 @@
+{
+ "name": "authors",
+ "title": "Authors",
+ "about": "Who wrote the song, each with what they did. `unknown` where the source names somebody and does not say what for.",
+ "kept": "record",
+ "on_record": "A list under `authors`.",
+ "schema": {
+  "type": "array",
+  "items": {
+   "type": "object",
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 200
+    },
+    "role": {
+     "enum": [
+      "words",
+      "music",
+      "translation",
+      "arrangement",
+      "unknown"
+     ]
+    }
+   }
+  }
+ }
+}

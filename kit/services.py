@@ -12,7 +12,7 @@ from datetime import date
 from pathlib import Path
 
 from . import ROOT
-from .bible import VERSIONS, passage_words
+from .bible import VERSIONS, passage_notes, passage_words
 
 # Translations whose publishers forbid their words being kept or worked on by a program.
 # See AGENTS.md, "No ESV text, anywhere".
@@ -53,6 +53,12 @@ def peoples(part: dict) -> bool:
     return part.get("who", "").strip().casefold() == PEOPLE
 
 
+def known(line: dict) -> dict:
+    """What a line itself says of its song. {} for one that names a song of the library."""
+    song = line.get("song")
+    return song if isinstance(song, dict) else {}
+
+
 def part_name(name: str) -> str:
     """The heading of a part of a song, written one way: "VERSE 1" is "Verse 1"."""
     name = " ".join(name.split())
@@ -78,7 +84,7 @@ def credits(song: dict) -> list[str]:
 
 def licence(service: dict, number: str) -> str:
     """The church's licence line, when a song here is under one."""
-    under = any((line.get("song") or {}).get("ccli") for line in service["lines"])
+    under = any(known(line).get("ccli") for line in service["lines"])
     return f"CCLI Licence No. {number}" if number and under else ""
 
 
@@ -96,7 +102,7 @@ def problems(lines: list[dict]) -> list[str]:
         if line.get("words") and line.get("version", "").strip().casefold() in NEVER:
             out.append(f"{spot}: holds the words of the ESV, which its publisher does not allow. Take the words out and "
                        "keep the passage: the tool words-for-service finds it in a free translation.")
-        song = line.get("song") or {}
+        song = known(line)
         named = [part_name(v["name"]).casefold() for v in song.get("verses") or []]
         if len(set(named)) != len(named):
             out.append(f"{spot}: two parts of the song have the same heading. Give each its own.")
@@ -111,7 +117,7 @@ def gaps(service: dict, songs: bool = True) -> list[str]:
     the songs are shown, so that a song without any is a gap."""
     out = []
     for line in service.get("lines") or []:
-        label, kind, song = line["label"], line.get("kind"), line.get("song") or {}
+        label, kind, song = line["label"], line.get("kind"), known(line)
         if kind == "sermon":
             missing = [word for key, word in (("title", "title"), ("passage", "passage"), ("led_by", "preacher")) if not line.get(key)]
             if missing:
@@ -130,7 +136,7 @@ def gaps(service: dict, songs: bool = True) -> list[str]:
 def rights(service: dict, number: str, setting: str) -> list[str]:
     """What the slides or pages that show the words of songs do not say about whose they
     are. `number` is the church's licence number, and `setting` where it would be written."""
-    shown = {song_name(line): line["song"] for line in service["lines"] if (line.get("song") or {}).get("verses")}
+    shown = {song_name(line): known(line) for line in service["lines"] if known(line).get("verses")}
     out = []
     if unsaid := [f'"{name}"' for name, song in shown.items() if not song.get("copyright")]:
         out.append(f"No copyright line is shown with {', '.join(unsaid)}, because none is known. The church can add it where it keeps "
@@ -147,17 +153,19 @@ def song_name(line: dict) -> str:
 
 
 def find_words(lines: list[dict], version: str) -> tuple[dict, list[str]]:
-    """The words of each passage, by passage, from a free translation, and what could not be
-    found. A line that has its words already is passed over, and so is the sermon's: its
+    """The words of each passage, by passage, from a free translation, and what a person
+    should know of them: each that could not be found, with the reason, and each that has
+    more or fewer verses than its reference seems to say. A line that has its words already is passed over, and so is the sermon's: its
     passage is shown as a reference."""
-    found, missed = {}, []
+    found, said = {}, []
     for line in lines:
         if line.get("passage") and not line.get("words") and line.get("kind") != "sermon":
             try:
                 found[line["passage"]] = {"version": version.upper(), "words": passage_words(line["passage"], version)}
+                said += [f"{line['label']} ({line['passage']}): {note}" for note in passage_notes(line["passage"], version)]
             except ValueError as err:
-                missed.append(f"{line['label']}: {err}")
-    return found, missed
+                said.append(f"{line['label']} has no words, because {err}")
+    return found, list(dict.fromkeys(said))
 
 
 def whole(service: dict) -> dict:
@@ -169,7 +177,7 @@ def whole(service: dict) -> dict:
         if not line.get("words") and line.get("kind") != "sermon" and line.get("passage") in passages:
             line = {**line, **passages[line["passage"]]}
         if line.get("kind") == "song" and song_name(line) in songs:
-            line = {**line, "song": {**songs[song_name(line)], **(line.get("song") or {})}}
+            line = {**line, "song": {**songs[song_name(line)], **known(line)}}
         lines.append(line)
     return {**service, "lines": lines}
 

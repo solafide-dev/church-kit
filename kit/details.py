@@ -6,7 +6,7 @@ import html
 import re
 from datetime import date
 
-from .bible import find_refs
+from .bible import find_refs, written
 
 _SEPARATORS = re.compile(r"\s*(?:\s[-–—]\s|\|)\s*")
 
@@ -38,7 +38,7 @@ def parse_description(description: str) -> dict:
                 speaker = piece
     return {
         "speaker": speaker,
-        "passage": "; ".join(r.label for r in refs),
+        "passage": written(refs),
         "description": " ".join(lines),
     }
 

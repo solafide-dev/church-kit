@@ -1,0 +1,15 @@
+{
+ "name": "scripture",
+ "title": "Scripture",
+ "about": "The passages the song is drawn from, each as a reference.",
+ "kept": "record",
+ "on_record": "A list under `scripture`.",
+ "schema": {
+  "type": "array",
+  "items": {
+   "type": "string",
+   "minLength": 1,
+   "format": "scripture"
+  }
+ }
+}

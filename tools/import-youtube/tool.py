@@ -13,7 +13,7 @@ import json
 from datetime import datetime, timezone as dt_timezone
 from zoneinfo import ZoneInfo
 
-from kit.bible import find_refs
+from kit.bible import find_refs, written
 from kit.details import parse_description, since_day
 
 
@@ -28,7 +28,7 @@ def found(video: dict, timezone: str, speaker: str = "", place: str = "youtube")
         published = datetime(day.year, day.month, day.day, tzinfo=tz).astimezone(dt_timezone.utc)
     title = video["title"].strip()
     described = parse_description(video.get("description") or "")
-    passage = "; ".join(r.label for r in find_refs(title, strict=True)) or described["passage"]
+    passage = written(find_refs(title, strict=True)) or described["passage"]
     return {
         "match": {"place": place, "id": video["id"]},
         "pieces": {

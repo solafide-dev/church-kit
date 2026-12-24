@@ -1,0 +1,71 @@
+{
+ "name": "parts",
+ "title": "Parts",
+ "about": "The words of the song, in parts, each written once. An arrangement says which are sung and in what order.",
+ "kept": "record",
+ "on_record": "A list under `parts`. Each has an `id` of its own, because two parts can share a heading.",
+ "schema": {
+  "type": "array",
+  "minItems": 1,
+  "items": {
+   "type": "object",
+   "required": [
+    "id",
+    "lines"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+     "description": "What an order calls it: \"v1\", \"c\"."
+    },
+    "kind": {
+     "enum": [
+      "verse",
+      "chorus",
+      "pre-chorus",
+      "bridge",
+      "tag",
+      "ending",
+      "other"
+     ]
+    },
+    "number": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "label": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 60,
+     "description": "Its heading as the church writes it, where that is not its kind and number."
+    },
+    "lines": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string"
+     },
+     "description": "The words, one sung line to a line."
+    },
+    "breaks": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "description": "Where a slide may end inside the part: after this many lines."
+    },
+    "chords": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The same lines with their chords in them, in ChordPro. Never printed as words."
+    }
+   }
+  }
+ }
+}

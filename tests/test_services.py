@@ -46,7 +46,7 @@ def test_only_a_label_is_needed_and_a_wrong_line_is_said_plainly():
     assert contracts.validate("lines", [{"label": "Welcome"}]) == []
     assert "is missing 'label'" in contracts.validate("lines", [{"title": "Holy, Holy, Holy"}])[0]
     assert "does not know: 'leader'" in contracts.validate("lines", [{"label": "Hymn", "leader": "Ana"}])[0]
-    assert "Scripture reference" in contracts.validate("lines", [{"label": "Reading", "passage": "the usual"}])[0]
+    assert "Scripture reference: 'the usual' does not begin with a book" in contracts.validate("lines", [{"label": "Reading", "passage": "the usual"}])[0]
 
 
 def test_a_songs_parts_are_headed_one_way():
@@ -110,6 +110,14 @@ def test_words_are_found_only_for_a_passage_that_has_none():
     assert by["Psalm, read responsively"] == next(l for l in service["lines"] if l["label"] == "Psalm, read responsively")
     assert by["Gospel reading"]["version"] == "KJV" and len(by["Gospel reading"]["words"]) == 8
     assert "words" not in by["Sermon"]  # the same passage, shown as a reference
+
+
+def test_a_reading_whose_words_are_missing_or_not_what_it_says_is_told():
+    lines = [{"label": "First reading", "passage": "Sirach 27:30-28:7"}, {"label": "Gospel", "passage": "Matthew 17:20-22"},
+             {"label": "Psalm", "passage": "Psalm 25:4-5, 6-7, 8-9"}]
+    found, said = services.find_words(lines, "bsb")
+    assert [w["verse"] for w in found["Psalm 25:4-5, 6-7, 8-9"]["words"]] == ["4", "5", "6", "7", "8", "9"]
+    assert "First reading has no words, because" in said[0] and "Gospel (Matthew 17:20-22)" in said[1] and len(said) == 2
 
 
 def test_a_songs_own_words_stand_over_those_found():
@@ -476,7 +484,7 @@ def test_a_changed_sermon_line_changes_the_sermon_until_it_is_posted_or_finished
     assert states() == {"details": "done", "slide": "done", "approve": "ready", "done": "waiting"}
 
     # On a machine that does not have the service, nothing is out of date.
-    kept, away = church.home / "work/service", church.home / "elsewhere"
+    kept, away = church.home / "data/services", church.home / "elsewhere"
     shutil.move(kept, away)
     assert states()["details"] == "done"
     shutil.move(away, kept)

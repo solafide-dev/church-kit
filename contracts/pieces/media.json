@@ -1,0 +1,89 @@
+{
+ "name": "media",
+ "title": "Media",
+ "about": "Everywhere the recording exists: a livestream, an episode, the original in a folder. Each says how long the whole file is and where the sermon is in it.",
+ "kept": "record",
+ "on_record": "A list under `media`. `sermon_bounds` is there as soon as a file is measured: 0 and its last second, until somebody says where the sermon is.",
+ "schema": {
+  "type": "array",
+  "minItems": 1,
+  "items": {
+   "type": "object",
+   "required": [
+    "at"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+     "description": "What this copy is called in the record, such as \"stream\" or \"episode\". Left out, the kit names it for its place."
+    },
+    "at": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 80,
+     "description": "Where it is: youtube, spotify, podcast, drive, or any other name."
+    },
+    "kind": {
+     "enum": [
+      "audio",
+      "video"
+     ]
+    },
+    "url": {
+     "type": "string",
+     "pattern": "^https://",
+     "description": "Its page: where a person opens it."
+    },
+    "file_url": {
+     "type": "string",
+     "pattern": "^https://",
+     "description": "The address of the sound file itself, which the website can play."
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "The size of the file at `file_url`."
+    },
+    "id_there": {
+     "type": "string",
+     "description": "The place's own id for it: a video's id, an episode's id."
+    },
+    "duration": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Seconds, of the whole file as it is there."
+    },
+    "sermon_bounds": {
+     "type": "object",
+     "required": [
+      "start",
+      "end"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "start": {
+       "type": "number",
+       "minimum": 0
+      },
+      "end": {
+       "type": "number",
+       "minimum": 0
+      }
+     },
+     "description": "Where the sermon is in it, in its own seconds."
+    },
+    "shift": {
+     "type": "number",
+     "description": "Seconds to add to the transcript's times, only where the two starts do not say it. Written by the kit."
+    },
+    "play": {
+     "type": "boolean",
+     "description": "false when the website is not to play it: an archived original, a stream that is hidden."
+    }
+   }
+  }
+ }
+}

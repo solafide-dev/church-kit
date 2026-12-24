@@ -14,13 +14,25 @@ the way "token" instead.
    only those, are what you send.
 2. Make sure nobody else has saved a change since this folder was last brought up to
    date: compare `git rev-parse HEAD` with the head of `$branch` on GitHub. If they
-   differ, run `git pull` and start again.
+   differ, bring them in first (`uv run kit pull` says how) and start again.
 3. Send every changed file, and every removal, as **one** saved change, with the
    message you were given.
 4. Bring this folder level with what you sent: `git fetch origin $branch`, then
    `git reset <the saved change>`. `git status` must then show nothing waiting.
 
 Hand back the name of the saved change. If nothing had changed, say so and send nothing.
+
+## repository.fetch
+
+1. Compare `git rev-parse HEAD` with the head of `$branch` on GitHub. If they are the
+   same, there is nothing to bring in.
+2. Try `git fetch origin $branch`. If git here can read the repository, run
+   `git pull --rebase --autostash origin $branch`, and you are done.
+3. If it cannot (the repository is private, and git here has no key), read each file that
+   changed since through your own connection and write it here, and remove each one that
+   was removed. Do not write over a file `git status` shows as changed here: stop and say
+   which it is. A machine in this position is better served by the way "token", which
+   reads and sends.
 
 ## Check
 

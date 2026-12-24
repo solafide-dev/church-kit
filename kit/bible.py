@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 
 from . import KIT
@@ -210,6 +210,9 @@ class Ref:
     end_verse: int | None = None
     start: int = 0  # character span in the source text
     end: int = 0
+    half: str = ""  # "b" of "2:4b": which part of its first verse, and of its last, was named
+    end_half: str = ""
+    optional: bool = False  # written in brackets: "John 1:(1-9) 10-18"
 
     @property
     def label(self) -> str:
@@ -219,11 +222,11 @@ class Ref:
         out = f"{name} {self.chapter}"
         if self.verse is None:
             return out + (f"-{self.end_chapter}" if self.end_chapter else "")
-        out += f":{self.verse}"
+        out += f":{self.verse}{self.half}"
         if self.end_chapter:
-            out += f"-{self.end_chapter}:{self.end_verse}"
+            out += f"-{self.end_chapter}:{self.end_verse}{self.end_half}"
         elif self.end_verse:
-            out += f"-{self.end_verse}"
+            out += f"-{self.end_verse}{self.end_half}"
         return out
 
     @property
@@ -313,12 +316,37 @@ def find_refs(text: str, strict: bool = False) -> list[Ref]:
             and not re.match(r"\s+[A-Z][a-z]", text[bm.end() :])
         ):
             ref = Ref(book, start=bm.start(), end=bm.end())
-        if ref:
+        if strict and ref and (longer := _list_of_verses(book, text, bm, ref)):
+            refs += longer
+            pos = longer[0].end
+        elif ref:
             refs.append(ref)
             pos = ref.end
         else:
             pos = bm.end()
     return refs
+
+
+_LISTED = re.compile(r"[\s.]*\d+(?:[\s\d:.,;&()\[\]\u2010-\u2015-]|\band\b|(?<=\d)[a-d](?![A-Za-z]))*", re.I)
+
+
+def _list_of_verses(book: str, text: str, begins: re.Match, ref: Ref) -> list[Ref]:
+    """The ranges after a book's name in a title or a description, when there are more than
+    the one `ref` holds: "Isaiah 54:7-8, 10". Empty when there are no more. A number with a
+    word straight after it ("Romans 8:1, 3 Reasons") is not a verse."""
+    found = _LISTED.match(text, begins.end())
+    stop = found.end() if found else 0
+    while stop > ref.end:
+        given = text[begins.end():stop]
+        if re.search(r"[\d)\]a-d]$", given) and not re.match(r"[\w/%]|\s+(?!and\b|or\b)[A-Za-z]", text[stop:]):
+            try:
+                refs = read_passage(f"{book} {given.strip()}").refs
+            except ValueError:
+                refs = ()
+            if len(refs) > 1 and all(r.verse is not None for r in refs):
+                return [replace(r, start=begins.start() if not n else stop, end=stop) for n, r in enumerate(refs)]
+        stop -= 1
+    return []
 
 
 def book_aliases() -> dict[str, str]:
@@ -350,6 +378,342 @@ def narrows(exact: str, given: str) -> bool:
     return all(inside(r) for r in close)
 
 
+# A passage, read whole -------------------------------------------------------------------
+
+# Short names seen on printed sheets that are ordinary words, or too short to look for in a
+# title. They are read only where the whole text is known to be a passage.
+_ON_SHEETS = {
+    "Genesis": ["Gn"], "Exodus": ["Exo"], "Leviticus": ["Lv"], "Numbers": ["Nm", "Nu"], "Deuteronomy": ["Dt", "Deu"],
+    "Joshua": ["Jos"], "Judges": ["Jgs", "Jdg"], "Ruth": ["Ru", "Rt"], "Ezra": ["Ezr"], "Nehemiah": ["Ne"], "Esther": ["Est"],
+    "Job": ["Jb"], "Psalms": ["Pss", "Pslm"], "Proverbs": ["Prv", "Pr"], "Ecclesiastes": ["Eccles", "Qoh"],
+    "Song of Solomon": ["The Song of Songs", "The Song of Solomon", "Canticles", "SS", "Sg"], "Isaiah": ["Is"],
+    "Lamentations": ["La"], "Ezekiel": ["Ez", "Eze"], "Daniel": ["Dn"], "Joel": ["Jl"], "Amos": ["Am"], "Obadiah": ["Ob"],
+    "Jonah": ["Jon"], "Micah": ["Mi"], "Nahum": ["Na"], "Habakkuk": ["Hb"], "Zephaniah": ["Zep"], "Haggai": ["Hg"],
+    "Zechariah": ["Zec"], "Malachi": ["Ml"], "Matthew": ["Mat"], "Mark": ["Mar", "Mrk"], "Luke": ["Luk"], "John": ["Joh", "Jhn"],
+    "Acts": ["Act", "The Acts", "Acts of the Apostles"], "Romans": ["Rm", "Ro"], "Galatians": ["Ga"], "Philippians": ["Php"],
+    "Philemon": ["Phm", "Philem"], "James": ["Jm"], "Jude": ["Jud"], "Revelation": ["Rv", "The Revelation", "Apocalypse"],
+    "1 Samuel": ["Sm", "Sa"], "1 Kings": ["Kg", "Ki", "Kin"], "1 Chronicles": ["Ch"], "1 Corinthians": ["Co"],
+    "1 Thessalonians": ["Thes", "Th", "Ths"], "1 Timothy": ["Tm", "Ti"], "1 Peter": ["Pt", "Pe"], "1 John": ["Jhn", "Joh"],
+}
+_WHOLE_ALIASES = {re.sub(r"[\s.]+", "", a).casefold(): book for a, book in _ALIAS_LOOKUP[True].items()}
+for _book, _short in _ON_SHEETS.items():
+    for _number in _PREFIXES if _book[0].isdigit() else ("",):
+        _name = f"{_number} {_book[2:]}" if _number else _book
+        if _name in CHAPTERS:
+            for _prefix in _PREFIXES.get(_number, [""]):
+                for _s in _short:
+                    _WHOLE_ALIASES[re.sub(r"\s+", "", _prefix + _s).casefold()] = _name
+_NOT_CARRIED = re.compile(
+    r"(?:the\s+)?(?:(?:[1-4]|I{1,3}|IV|first|second|third|fourth)\s*)?(?:Sirach|Sir|Ecclesiasticus|Tobit|Tob|Judith|Jdt|Wisdom|Wis|Baruch|Bar|"
+    r"Maccabees|Macc?|Esdras|Esd|Susanna|Bel and the Dragon|Prayer of (?:Manasseh|Azariah)|Song of the Three)\b", re.I)
+_TRANSLATION = re.compile(r"[\s,]*(?:\(\s*(?P<a>[A-Z]{2,5}\d{0,4})\s*\)|\[\s*(?P<b>[A-Z]{2,5}\d{0,4})\s*\]|(?P<c>ESV|KJV|NKJV|NIV|NASB|NLT|CSB|HCSB|NRSV|NRSVUE|RSV|ASV|BSB|NET|NAB|NABRE|WEB|LSB|MSG|CEV|GNT))\s*$")
+_BOOK_AT = re.compile(r"(?:(?:[1-3]|I{1,3}|1st|2nd|3rd|first|second|third)(?![A-Za-z0-9])\s*\.?\s*|[1-3](?=[A-Za-z]))?[A-Za-z]+(?:\s+[A-Za-z]+)*\.?", re.I)
+_PART = re.compile(r"(?P<n>\d+)(?P<more>ff|f)?(?P<half>[a-d]{1,3})?(?![A-Za-z\d])")
+_JOINS = re.compile(r"\s*(?P<sep>[,;]\s*(?:and\b|or\b|&)|[,;+&]|\band\b|\bor\b)?\s*", re.I)
+
+
+@dataclass(frozen=True)
+class Passage:
+    """A passage as it was written, every range of it, in order."""
+    refs: tuple[Ref, ...]
+    choice: bool = False  # it says "or": one of these is read, and it does not say which
+    notes: tuple[str, ...] = ()  # what the reference does not settle, in plain words
+
+
+class _Reader:
+    """Reads one passage from its first letter to its last. What it does not know stops it:
+    nothing of a reference is passed over."""
+
+    def __init__(self, given: str):
+        self.given = given
+        text = re.sub(r"[\u2010-\u2015\u2212]", "-", given.replace("\u00a0", " ").replace("\u2009", " ").replace("\u202f", " "))
+        self.text = " ".join(text.split()).rstrip(" .;,")
+        self.at = 0
+        self.refs: list[Ref] = []
+        self.notes: list[str] = []
+        self.choice = False
+        self.book: str | None = None
+        self.chapter: int | None = None  # the chapter a bare number is a verse of; None when whole chapters are being listed
+        self.last = 0  # the last chapter or verse read
+        self.open = ""  # the bracket that is open
+
+    def fail(self, why: str) -> ValueError:
+        return ValueError(f"{self.given!r} {why}")
+
+    def take(self, pattern: str) -> re.Match | None:
+        found = re.compile(pattern, re.I).match(self.text, self.at)
+        if found:
+            self.at = found.end()
+        return found
+
+    def rest(self) -> str:
+        return self.text[self.at:].strip()
+
+    # A book ---------------------------------------------------------------------------
+
+    def a_book(self) -> bool:
+        """Read a book's name, if one begins here."""
+        if refused := _NOT_CARRIED.match(self.text, self.at):
+            raise self.fail(f"names {refused.group().strip()}, which is not in the Bibles the kit carries. Write the words in the line itself")
+        found = _BOOK_AT.match(self.text, self.at)
+        if not found:
+            return False
+        words = found.group().split()
+        for count in range(len(words), 0, -1):  # the longest name that is a book: "Song of Songs"
+            name = re.sub(r"[\s.]+", "", "".join(words[:count])).casefold()
+            if name in _WHOLE_ALIASES:
+                self.book, self.chapter, self.last = _WHOLE_ALIASES[name], None, 0
+                spelled = r"\s+".join(map(re.escape, words[:count]))
+                self.at = re.compile(spelled).match(self.text, self.at).end()
+                self.take(r"\s*,?\s*")
+                return True
+        return False
+
+    # Numbers --------------------------------------------------------------------------
+
+    def number(self) -> tuple[int, str, str] | None:
+        """A number with what is written against it: (54, "b", "ff")."""
+        found = _PART.match(self.text, self.at)
+        if not found:
+            return None
+        self.at = found.end()
+        value = int(found["n"])
+        if value < 1:
+            raise self.fail("has a chapter or a verse numbered 0")
+        return value, (found["half"] or "").lower(), (found["more"] or "").lower()
+
+    def chapters(self, *found: int) -> None:
+        for n in found:
+            if n > CHAPTERS[self.book]:
+                raise self.fail(f"names chapter {n} of {self.book}, which has {CHAPTERS[self.book]} chapter{'s' if CHAPTERS[self.book] > 1 else ''}")
+
+    def verses(self, *found: int) -> None:
+        for n in found:
+            if n > MAX_VERSE:
+                raise self.fail(f"names verse {n}; no chapter has more than {MAX_VERSE}")
+
+    def add(self, chapter: int | None, verse: int | None = None, end_chapter: int | None = None, end_verse: int | None = None,
+            half: str = "", end_half: str = "") -> None:
+        self.refs.append(Ref(self.book, chapter, verse, end_chapter, end_verse, 0, 0, half, end_half, bool(self.open)))
+
+    def range_of_verses(self, chapter: int, first: tuple[int, str, str]) -> None:
+        """What follows "54:7": nothing, "-8", "-55:2", "f" or "-end"."""
+        verse, half, more = first
+        self.verses(verse)
+        self.chapter, self.last = chapter, verse
+        if more == "ff":
+            raise self.fail("ends in \"ff\", which does not say where it stops. Write the last verse")
+        if more == "f":
+            self.last = verse + 1
+            return self.add(chapter, verse, None, verse + 1)
+        if not self.take(r"\s*(?:-|\bthrough\b|\bthru\b|\bto\b)\s*"):
+            return self.add(chapter, verse, half=half)
+        if self.take(r"(?:the\s+)?end\b"):
+            count = len(_bible("kjv")[self.book][chapter - 1])
+            if verse >= count:
+                raise self.fail(f"begins at verse {verse}, and {self.book} {chapter} has {count}")
+            self.last = count
+            return self.add(chapter, verse, None, count, half)
+        end = self.number()
+        if not end:
+            raise self.fail("has a dash with no verse after it")
+        if end[2]:
+            raise self.fail(f"ends in \"{end[2]}\", which does not say where it stops. Write the last verse")
+        if self.take(r"\s*[:.]\s*(?=\d)"):  # over the end of a chapter
+            last = self.number()
+            if not last or last[2]:
+                raise self.fail("does not say which verse it stops at")
+            self.chapters(end[0])
+            self.verses(last[0])
+            if end[0] < chapter or end[0] == chapter and last[0] <= verse:
+                raise self.fail(f"runs backwards, from {chapter}:{verse} to {end[0]}:{last[0]}")
+            self.chapter, self.last = end[0], last[0]
+            if end[0] == chapter:
+                return self.add(chapter, verse, None, last[0], half, last[1])
+            return self.add(chapter, verse, end[0], last[0], half, last[1])
+        self.verses(end[0])
+        if end[0] < verse or end[0] == verse and not (half and end[1]):
+            raise self.fail(f"runs backwards, from verse {verse} to {end[0]}" if end[0] < verse else f"begins and ends at verse {verse}")
+        self.last = end[0]
+        self.add(chapter, verse, None, None if end[0] == verse else end[0], half + ("" if end[0] != verse else end[1]), "" if end[0] == verse else end[1])
+
+    def range_of_chapters(self, first: int) -> None:
+        """What follows "Psalm 23": nothing, "-24", or "-24:3"."""
+        if not self.take(r"\s*(?:-|\bthrough\b|\bthru\b|\bto\b)\s*"):
+            self.chapters(first)
+            self.last = first
+            return self.add(first)
+        end = self.number()
+        if not end or end[1] or end[2]:
+            raise self.fail("has a dash with no chapter after it")
+        if self.take(r"\s*:\s*(?=\d)"):
+            last = self.number()
+            self.chapters(first, end[0])
+            self.verses(last[0])
+            if end[0] <= first or last[2]:
+                raise self.fail(f"is not clear between {first} and {end[0]}:{last[0]}")
+            self.chapter, self.last = end[0], last[0]
+            return self.add(first, 1, end[0], last[0], "", last[1])
+        if self.take(r"\s*-\s*(?=\d)"):  # "Ephesians 3-14-19", with dashes for the colon too
+            last = self.number()
+            if last[0] <= end[0] or last[2]:
+                raise self.fail(f"is not clear: {first}, {end[0]} and {last[0]} with only dashes between. Write it as {self.book} {first}:{end[0]} and the last verse")
+            self.chapters(first)
+            self.verses(end[0], last[0])
+            self.chapter, self.last = first, last[0]
+            return self.add(first, end[0], None, last[0], end[1], last[1])
+        self.chapters(first, end[0])
+        if end[0] <= first:
+            raise self.fail(f"runs backwards, from chapter {first} to {end[0]}")
+        self.last = end[0]
+        self.add(first, None, end[0])
+
+    def numbers(self, joined: str) -> None:
+        """One item of the list: a chapter, or verses. `joined` is what stands before it."""
+        spelled = self.take(r"(?:chapters?|chs?\.|ch(?=\s))\s*")
+        named = self.take(r"(?:verses?|vv?\.|vv?(?=\s*\d))\s*")
+        begin = self.at
+        first = self.number()
+        if not first:
+            raise self.fail(f"has {self.rest()!r}, which is not part of a reference" if self.rest() else "stops before the reference is whole")
+        n, half, more = first
+        if not named and self.take(r"\s*:\s*(?=[\d(\[])|\.(?=\d)|,?\s*(?:and\s+)?(?:verses?|vv?\.|vv?(?=\s*\d))\s*"):
+            if half or more:
+                raise self.fail(f"has {self.text[begin:self.at].strip()!r}, which is not a chapter")
+            self.chapters(n)
+            self.chapter, self.last = n, 0
+            if re.compile(r"[(\[]").match(self.text, self.at):
+                return  # "John 1:(1-9) 10-18": the verses come next
+            verse = self.number()
+            if not verse:
+                raise self.fail(f"has no verse after {self.book} {n}:")
+            return self.range_of_verses(n, verse)
+        one = CHAPTERS[self.book] == 1
+        if self.chapter is not None and not self.last:  # inside the bracket of "John 1:(1-9) 10-18"
+            return self.range_of_verses(self.chapter, first)
+        if named or half or more:
+            chapter = self.chapter or (1 if one else None)
+            if not chapter:
+                raise self.fail("names a verse and no chapter")
+            return self.range_of_verses(chapter, first)
+        if spelled:
+            self.chapter = None
+            return self.range_of_chapters(n)
+        if self.chapter is None and not self.last:  # the first number after the book
+            if one and (n > 1 or re.compile(r"\s*[-,]\s*\d").match(self.text, self.at)):
+                return self.range_of_verses(1, first)
+            if one:
+                self.notes.append(f"\"{self.book} {n}\" is read as the whole of {self.book}. For its first verse alone, write \"{self.book} 1:1\"")
+            return self.range_of_chapters(n)
+        # A bare number after another: a verse of the chapter named last, or a chapter?
+        upto = re.compile(r"\d+[a-d]*\s*(?:-|through|thru|to)\s*(\d+)(?!\s*:|\d)", re.I).match(self.text, begin)
+        last = int(upto[1]) if upto else n
+        crossing = re.compile(r"\d+\s*-\s*\d+\s*:").match(self.text, begin)
+        if self.chapter is not None:
+            if ";" not in joined or one:
+                return self.range_of_verses(self.chapter, first)
+            as_verse = n > self.last and max(n, last) <= len(_bible("kjv")[self.book][self.chapter - 1]) and not crossing
+            as_chapter = max(n, last) <= CHAPTERS[self.book]
+            if as_verse and as_chapter:
+                so_far = written(self.refs)
+                raise self.fail(f"is not clear after the semicolon: {n} may be verse {n} of chapter {self.chapter}, or chapter {n}. "
+                                f"Write \"{so_far}, {n}\" or \"{so_far}; {self.book} {n}\"")
+            if as_verse:
+                return self.range_of_verses(self.chapter, first)
+            self.chapter = None
+            return self.range_of_chapters(n)
+        # Whole chapters so far: "Psalm 23, 24", or a comma where a colon belongs: "Matthew 28, 18-20".
+        before, one_so_far = self.last, len([r for r in self.refs if r.book == self.book]) == 1 and not self.refs[-1].end_chapter
+        as_chapter = n > before and max(n, last) <= CHAPTERS[self.book]
+        as_verse = one_so_far and ";" not in joined and max(n, last) <= len(_bible("kjv")[self.book][before - 1])
+        if as_chapter and as_verse and upto:
+            raise self.fail(f"is not clear: {n}-{last} may be verses of chapter {before}, or chapters. "
+                            f"Write \"{self.book} {before}:{n}-{last}\" or \"{self.book} {before}; {self.book} {n}-{last}\"")
+        if as_verse and not as_chapter:
+            self.refs.pop()
+            return self.range_of_verses(before, first)
+        self.range_of_chapters(n)
+
+    # The whole ------------------------------------------------------------------------
+
+    def read(self) -> Passage:
+        if self.text and self.text[0] in "([" and self.text[-1] in ")]" and not re.search(r"[()\[\]]", self.text[1:-1]):
+            self.text = self.text[1:-1].strip()  # the whole of it is in brackets
+        if translation := _TRANSLATION.search(self.text):
+            if translation.start():
+                self.text = self.text[:translation.start()]
+        self.text = self._digits(self.text)
+        if not self.text:
+            raise ValueError("is empty")
+        joined = ","  # what stands between this item and the one before it
+        while True:
+            if opened := self.take(r"\s*([(\[])\s*"):
+                if self.open:
+                    raise self.fail("has a bracket inside a bracket")
+                self.open = opened[1]
+            new_book = self.a_book()
+            if not self.book:
+                raise self.fail("does not begin with a book of the Bible the kit knows")
+            if not joined and not opened and not new_book:
+                raise self.fail(f"has {self.rest()!r}, with nothing that joins it to what is before it")
+            if new_book and re.compile(r"\s*$|\s*[;)\]]|\s*(?:and\b|or\b|&)", re.I).match(self.text, self.at):
+                self.add(None)
+            else:
+                self.numbers(joined or ",")
+                if self.chapter is not None and not self.last:
+                    continue  # its verses begin in a bracket
+            closed = self.take(r"\s*[)\]]")
+            if closed:
+                if not self.open:
+                    raise self.fail("closes a bracket that was not opened")
+                self.open = ""
+            if not self.rest():
+                break
+            found = _JOINS.match(self.text, self.at)
+            self.at = found.end()
+            joined = found["sep"] or ("," if closed else "")
+            if "or" in joined.lower():
+                self.choice = True
+            if not self.rest():
+                raise self.fail("stops before the reference is whole")
+        if self.open:
+            raise self.fail("opens a bracket and does not close it")
+        return Passage(tuple(self.refs), self.choice, tuple(self.notes))
+
+    @staticmethod
+    def _digits(text: str) -> str:
+        """"Romans eight" with its number in figures."""
+        return re.sub(rf"(?<![A-Za-z]){_WORDNUM}(?![A-Za-z])", lambda m: str(_to_int(m.group()) or m.group()), text, flags=re.I)
+
+
+@lru_cache(maxsize=4096)
+def read_passage(passage: str) -> Passage:
+    """Every range of verses a passage names, in order. Raises ValueError, with the reason,
+    for anything it does not know how to read: a part of a reference is never passed over.
+    To look for references in ordinary writing, use find_refs."""
+    return _Reader(passage).read()
+
+
+def passage_refs(passage: str) -> list[Ref]:
+    """The ranges a passage names, or none when it cannot be read."""
+    try:
+        return list(read_passage(passage).refs)
+    except ValueError:
+        return []
+
+
+def written(refs) -> str:
+    """References as one passage: "Isaiah 54:7-8, 10; Romans 5:8"."""
+    out, before = "", None
+    for ref in refs:
+        same = (before and ref.verse is not None and before.verse is not None and ref.book == before.book
+                and ref.chapter == (before.end_chapter or before.chapter) and ref.verse > (before.end_verse or before.verse)
+                and ref.optional == before.optional == False)
+        out += (", " + ref.verses if same else ("; " if out else "") + (f"({ref.label})" if ref.optional else ref.label))
+        before = ref
+    return out
+
+
 # The words of a passage ---------------------------------------------------------------
 
 # The translations the kit carries. All are free to print and to show.
@@ -365,18 +729,28 @@ def _bible(version: str) -> dict:
 def passage_words(passage: str, version: str = "bsb") -> list[dict]:
     """The words of a passage, a part for each verse: [{"verse": "1", "text": "..."}]. A
     verse is numbered "2:1" where a chapter begins, or where another passage does. Raises
-    ValueError, in plain words, when the passage is not one the translation has."""
-    refs = find_refs(passage, strict=True)
-    if not refs:
-        raise ValueError(f"{passage!r} is not read as a Scripture reference")
-    out = []
-    for n, ref in enumerate(refs):
+    ValueError, in plain words, when the passage is not one the translation has, or does
+    not say which verses are read. What the words cannot show is in passage_notes."""
+    return _words(passage, version)[0]
+
+
+def passage_notes(passage: str, version: str = "bsb") -> list[str]:
+    """What a person should know of the words passage_words gives: a verse the translation
+    leaves out, half a verse given whole, verses that may be read or not."""
+    return _words(passage, version)[1]
+
+
+def _words(passage: str, version: str) -> tuple[list[dict], list[str]]:
+    read = read_passage(passage)
+    if read.choice:
+        raise ValueError(f"{passage!r} says \"or\", so it does not say which is read. Write the one that is")
+    out, notes, left, halves = [], list(read.notes), [], []
+    before = None  # the last verse given: (book, chapter, verse)
+    for ref in read.refs:
         chapters = _bible(version)[ref.book]
         if ref.chapter is None and len(chapters) > 1:
             raise ValueError(f"{ref.label} names a whole book; say which chapter and verses")
         first, last = ref.chapter or 1, ref.end_chapter or ref.chapter or 1
-        if last > len(chapters):
-            raise ValueError(f"{ref.book} has {len(chapters)} chapters")
         for chapter in range(first, last + 1):
             verses = chapters[chapter - 1]
             begin = ref.verse if ref.verse and chapter == first else 1
@@ -384,11 +758,32 @@ def passage_words(passage: str, version: str = "bsb") -> list[dict]:
             if ref.verse and chapter == last:
                 end = ref.end_verse or (ref.verse if not ref.end_chapter else end)
             if max(begin, end) > len(verses):
-                raise ValueError(f"{ref.book} {chapter} has {len(verses)} verses")
+                raise ValueError(f"{ref.book} {chapter} has {len(verses)} verses in the {VERSIONS[version]}, and {passage!r} names verse {max(begin, end)}")
             for verse in range(begin, end + 1):
-                if verses[verse - 1]:  # a few verses are not in every translation
-                    new = verse == begin and (n or chapter > first)
-                    out.append({"verse": f"{chapter}:{verse}" if new else str(verse), "text": verses[verse - 1]})
+                here = (ref.book, chapter, verse)
+                if here == before:
+                    continue  # "1-3a, 3b-5": the verse is given whole, once
+                if not verses[verse - 1]:  # a few verses are not in every translation
+                    left.append(f"{chapter}:{verse}")
+                    continue
+                new = before and before[:2] != here[:2]
+                out.append({"verse": f"{chapter}:{verse}" if new else str(verse), "text": verses[verse - 1]})
+                before = here
+        if ref.half:
+            halves.append(f"{first}:{ref.verse}{ref.half}")
+        if ref.end_half:
+            halves.append(f"{last}:{ref.end_verse}{ref.end_half}")
     if not out:
         raise ValueError(f"{passage} is not in the {VERSIONS[version]}")
-    return out
+    if left:
+        notes.append(f"The {VERSIONS[version]} does not have {passage_list(left)}, so the words go on without {'it' if len(left) == 1 else 'them'}")
+    if halves:
+        notes.append(f"{passage_list(halves)} {'is' if len(halves) == 1 else 'are'} part of a verse, and the whole verse is given")
+    if optional := [r.label for r in read.refs if r.optional]:
+        notes.append(f"{passage_list(optional)} {'is' if len(optional) == 1 else 'are'} in brackets, so may be read or not, and the words are given. "
+                     "To leave them out, take that part out of the passage")
+    return out, notes
+
+
+def passage_list(items: list[str]) -> str:
+    return " and ".join(filter(None, [", ".join(items[:-1]), items[-1]]))

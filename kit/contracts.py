@@ -12,14 +12,16 @@ tasks; flows put tools in order. Nothing here knows about any particular tool.
 from __future__ import annotations
 
 import json
+import tomllib
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from functools import lru_cache
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from . import CONTRACTS, CUSTOM, CUSTOM_PREFIX
-from .bible import find_refs
+from . import CONFIG, CONTRACTS, CUSTOM, CUSTOM_PREFIX
+from .bible import passage_refs, read_passage
+from .settings import ConfigError
 
 
 WIDER = ("start", "collection", "church")  # the scopes that are not one thing at a time
@@ -33,7 +35,9 @@ class Type:
     about: str
     told_by: tuple[str, ...]  # the pieces that tell one from another; each must be there from the start
     pieces: tuple[str, ...]
-    kept: str  # "repository", or "here": on this machine only, never sent
+    kept: str  # "repository", or "machine": on this machine only, never sent. A church may say otherwise (`kept`)
+    folder: str = ""  # the folder in data/ its records are in; its name, when left out
+    told_apart: str = "pieces"  # "source": two are taken for one only by the id they have where they came from
 
 
 @dataclass(frozen=True)
@@ -99,10 +103,10 @@ def _is_time(value) -> bool:
 
 @_formats.checks("scripture")
 def _is_scripture(value) -> bool:
-    return not isinstance(value, str) or bool(find_refs(value, strict=True))
+    return not isinstance(value, str) or bool(passage_refs(value))
 
 
-_TYPE_KEYS = ("name", "title", "about", "told_by", "pieces", "kept")
+_TYPE_KEYS = ("name", "title", "about", "told_by", "pieces", "kept", "folder", "told_apart")
 _PIECE_KEYS = ("name", "title", "about", "kept", "on_record", "schema", "on")
 _TASK_KEYS = ("name", "title", "about", "on", "scope", "needs", "uses", "gives", "may_give", "changes", "shows")
 _broken: list[str] = []  # custom contract files that could not be used, for problems()
@@ -150,6 +154,8 @@ def types() -> dict[str, Type]:
     raw = {}
     for t in _read("types", _TYPE_KEYS):
         t.setdefault("kept", "repository")
+        t["kept"] = "machine" if t["kept"] == "here" else t["kept"]  # its name until 0.8
+        t.setdefault("folder", t["name"])
         for key in ("told_by", "pieces"):
             t[key] = list(t.get(key, ()))
         raw[t["name"]] = t
@@ -159,6 +165,52 @@ def types() -> dict[str, Type]:
         if home in raw and piece.name not in raw[home]["pieces"]:
             raw[home]["pieces"].append(piece.name)
     return {name: Type(**{**t, "told_by": tuple(t["told_by"]), "pieces": tuple(t["pieces"])}) for name, t in raw.items()}
+
+
+DATA_TOML = CONFIG / "data.toml"  # where the church has each type kept
+KEPT = ("repository", "machine")
+
+
+@lru_cache(maxsize=1)
+def _church_kept() -> dict:
+    try:
+        said = tomllib.loads(DATA_TOML.read_text(encoding="utf-8")).get("kept", {})
+    except FileNotFoundError:
+        return {}
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as err:
+        raise ConfigError(f"cannot be read ({err}), so where each type is kept is not known.", "config/data.toml") from None
+    return said if isinstance(said, dict) else {}
+
+
+def kept(kind: str) -> str:
+    """Where the records of a type are kept: "repository", saved with the church's work, or
+    "machine", on this one only. The church's word in config/data.toml comes first."""
+    known = types().get(kind)
+    said = _church_kept().get(kind)
+    return said if said in KEPT else known.kept if known else "machine"
+
+
+def kept_problems() -> list[str]:
+    """What is wrong with config/data.toml."""
+    if not DATA_TOML.exists():
+        return []
+    where_ = "config/data.toml"
+    try:
+        raw = tomllib.loads(DATA_TOML.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as err:
+        return [f"{where_}: cannot be read as TOML ({err})."]
+    out = [f"{where_}: has '{key}', which it does not take. It holds one table, [kept]: where each type is kept." for key in raw if key != "kept"]
+    held = raw.get("kept", {})
+    if not isinstance(held, dict):
+        return [*out, f"{where_}: 'kept' should be a table: [kept], then a line such as service = \"machine\"."]
+    for kind, said in held.items():
+        if kind not in types():
+            out.append(f"{where_}: names {kind!r}, which is not a type. The types: {', '.join(types())}.")
+        elif said not in KEPT:
+            out.append(f"{where_}: {kind} is {said!r}. It is \"repository\" (saved with the church's work) or \"machine\" (on this machine only).")
+        elif kind == SERMON and said == "machine":
+            out.append(f"{where_}: a sermon is what the website is made from, on GitHub, so it is kept in the repository.")
+    return out
 
 
 @lru_cache(maxsize=1)
@@ -219,9 +271,12 @@ def problems() -> list[str]:
         for name in kind.told_by:
             if name not in kind.pieces:
                 found.append(f"{spot}: 'told_by' names {name!r}, which is not in its 'pieces'.")
-        if kind.kept not in ("repository", "here"):
-            found.append(f"{spot}: 'kept' is {kind.kept!r}. It is \"repository\" (saved with the church's work, and public) or "
-                         "\"here\" (on this machine only, never sent).")
+        if kind.kept not in KEPT:
+            found.append(f"{spot}: 'kept' is {kind.kept!r}. It is \"repository\" (saved with the church's work) or "
+                         "\"machine\" (on this machine only, never sent).")
+        if kind.told_apart not in ("pieces", "source"):
+            found.append(f"{spot}: 'told_apart' is {kind.told_apart!r}. It is \"pieces\" (one is known by what is in 'told_by') or \"source\" "
+                         "(only by its id where it came from).")
     for piece in known.values():
         spot = where(piece.name, "pieces")
         try:
@@ -295,21 +350,49 @@ def validate(piece: str, value) -> list[str]:
     for err in sorted(validator.iter_errors(value), key=lambda e: list(e.absolute_path)):
         where = "".join(f"[{p!r}]" for p in err.absolute_path)
         if err.validator == "format" and err.validator_value == "scripture":
-            out.append(f"{piece}{where}: {value!r} is not read as a Scripture reference.")
+            try:
+                read_passage(err.instance)
+            except ValueError as why:
+                out.append(f"{piece}{where} is not read as a Scripture reference: {why}.")
         elif err.validator == "format":
             out.append(f"{piece}{where}: {err.instance!r} is not a {err.validator_value}.")
         else:
             line = f"{piece}{where}: {_plain(err)}."
             if line not in out:
                 out.append(line)
-    if piece == "bounds" and not out and not value["start"] < value["end"]:
-        out.append("bounds: 'start' must come before 'end'.")
+    if piece in ("bounds", "sermon_bounds") and not out and not value["start"] < value["end"]:
+        out.append(f"{piece}: 'start' must come before 'end'.")
+    if piece == "media" and not out:
+        out += [f"media[{n}]: where the sermon is should start before it ends." for n, m in enumerate(value)
+                if (b := m.get("sermon_bounds")) and not b["start"] < b["end"]]
+        ids = [m["id"] for m in value if m.get("id")]
+        out += [f"media: two copies are called {i!r}. Give each an id of its own." for i in dict.fromkeys(ids) if ids.count(i) > 1]
+    if piece in ("parts", "arrangements") and not out:
+        ids = [p["id"] for p in value]
+        out += [f"{piece}: two are called {i!r}. Give each an id of its own." for i in dict.fromkeys(ids) if ids.count(i) > 1]
     if piece == "lines" and not out:
         from .services import problems as wrong_lines
 
         out += wrong_lines(value)
     if piece == "sections" and not out:
         out += [f"sections[{n}]: 'start' must come before 'end'." for n, s in enumerate(value) if not s["start"] < s["end"]]
+    return out
+
+
+def together(record: dict) -> list[str]:
+    """What is wrong between the pieces of a record that each fit their own shape."""
+    out = []
+    ids = {m.get("id") for m in record.get("media") or []}
+    for post in record.get("posts") or []:
+        if post.get("media") and post["media"] not in ids:
+            out.append(f"posts: the post at {post['at']} says it carried {post['media']!r}, and `media` has no copy called that.")
+    on = (record.get("transcript") or {}).get("timed_on")
+    if on and on != "recording" and on not in ids:
+        out.append(f"transcript: it is timed on {on!r}, and `media` has no copy called that.")
+    parts = {p["id"] for p in record.get("parts") or []}
+    for way in record.get("arrangements") or []:
+        out += [f"arrangements: {way['id']!r} names the part {name!r}, and `parts` has none called that."
+                for name in dict.fromkeys(way.get("order") or []) if name not in parts]
     return out
 
 

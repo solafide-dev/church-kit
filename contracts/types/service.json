@@ -10,15 +10,18 @@
   "date",
   "name",
   "time",
+  "also_at",
   "place",
   "season",
   "theme",
   "notes",
+  "serving",
   "lines",
   "passage_words",
   "song_words",
   "bulletin",
   "presentation"
  ],
- "kept": "here"
+ "kept": "repository",
+ "folder": "services"
 }

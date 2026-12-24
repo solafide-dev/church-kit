@@ -1,0 +1,28 @@
+{
+ "name": "tune",
+ "title": "Tune",
+ "about": "The tune the song is sung to.",
+ "kept": "record",
+ "on_record": "`tune` holds `name` and `meter`.",
+ "schema": {
+  "type": "object",
+  "minProperties": 1,
+  "additionalProperties": false,
+  "properties": {
+   "name": {
+    "type": "string",
+    "minLength": 1,
+    "pattern": "\\S",
+    "maxLength": 80,
+    "description": "The tune, such as \"NICAEA\"."
+   },
+   "meter": {
+    "type": "string",
+    "minLength": 1,
+    "pattern": "\\S",
+    "maxLength": 60,
+    "description": "Its meter, such as \"11.12.12.10\"."
+   }
+  }
+ }
+}

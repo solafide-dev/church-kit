@@ -1,0 +1,16 @@
+{
+ "name": "performers",
+ "title": "Performers",
+ "about": "Who recorded or performs the song, which is not who wrote it.",
+ "kept": "record",
+ "on_record": "A list under `performers`.",
+ "schema": {
+  "type": "array",
+  "items": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 200
+  }
+ }
+}

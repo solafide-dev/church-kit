@@ -1,0 +1,75 @@
+{
+ "name": "arrangements",
+ "title": "Arrangements",
+ "about": "The ways the church sings the song. With none, its parts are sung once each, as written.",
+ "kept": "record",
+ "on_record": "A list under `arrangements`. `order` names parts by their `id`, one named again each time it comes back.",
+ "schema": {
+  "type": "array",
+  "items": {
+   "type": "object",
+   "required": [
+    "id"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+     "description": "What a service calls it: \"sunday\", \"short\"."
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 120
+    },
+    "order": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+     }
+    },
+    "key": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20,
+     "description": "Such as \"G\" or \"Bb\"."
+    },
+    "tempo": {
+     "anyOf": [
+      {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      {
+       "enum": [
+        "slow",
+        "medium",
+        "fast"
+       ]
+      }
+     ],
+     "description": "Beats a minute, or a word."
+    },
+    "meter": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20,
+     "description": "Such as \"4/4\"."
+    },
+    "notes": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 2000,
+     "description": "For those who lead it. Never printed or shown."
+    }
+   }
+  }
+ }
+}

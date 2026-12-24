@@ -28,7 +28,7 @@
   </div>
   {% if c.primary %}
   <ul class="rows">
-    {% for e in c.primary %}{{ sermon_row(e.sermon, label=e.ref.label) }}{% endfor %}
+    {% for e in c.primary %}{{ sermon_row(e.sermon, label=e.label) }}{% endfor %}
   </ul>
   {% endif %}
   {% if c.mentions %}

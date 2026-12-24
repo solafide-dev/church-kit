@@ -28,6 +28,8 @@
          href="{{ base }}scripture/{{ r.book|bookslug }}/{% if r.chapter %}#c{{ r.chapter }}{% endif %}">{{ r.label }}</a>
       {% endfor %}
     </span>
+    {% elif s.passage %}
+    <span class="pill" data-pagefind-meta="passage">{{ s.passage }}</span>
     {% elif s.topical %}
     <span class="pill" data-pagefind-filter="book:Topical" title="Not preached from one passage">Topical</span>
     {% endif %}
