@@ -18,7 +18,7 @@ import tempfile
 import tomllib
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -639,6 +639,52 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
         if after_it and all(out[s]["state"] in ("done", "skipped") for s in after_it):
             out[step.id] = {"state": "skipped", "why": "nothing after it still needs doing"}
     return out
+
+
+def to_ask(flow: Flow, record: dict) -> list[dict]:
+    """What a person still has to give: the missing pieces the flow asks for (`ask`), and
+    any piece a step still to do needs that no step left can give. Each is {"piece",
+    "waits": the steps that need it, "later": a step that can fill it if nobody does, "by":
+    the step a person hands it over at}."""
+    if closed(record) or flow.on not in contracts.types():
+        return []
+    now = state(flow, record)
+    left = [flow.steps[s] for s, w in now.items() if w["state"] not in ("done", "skipped") and not flow.steps[s].is_pause]
+    away = records.elsewhere(record)  # there, on another machine: `kit next` says so by the step
+    lacks = lambda s, p: p != "plays_at" and p not in away and not records.has(record, p, settings(s))
+    needed = [p for s in left for p in needs(s) if lacks(s, p)]
+    out = []
+    for piece in dict.fromkeys((*(p for p in flow.ask if p not in away and not records.has(record, p)), *needed)):
+        if piece not in contracts.types()[flow.on].pieces:
+            continue
+        by = next((s.id for s in left if doer(s) == "person" and piece in gives(s)), "")
+        later = next((s.id for s in left if doer(s) != "person" and piece in gives(s) and _fills(s, piece)), "")
+        if later and piece not in flow.ask:
+            continue
+        out.append({"piece": piece, "waits": [s.id for s in left if piece in needs(s) and lacks(s, piece)], "later": later, "by": by})
+    return out
+
+
+def _fills(step: Step, piece: str) -> bool:
+    """Whether a step that may give a piece is set to: `title_when_missing` and the like."""
+    return settings(step).get(f"{piece}_when_missing") not in ("leave", "ask")
+
+
+def ask_line(flow: Flow, record: dict) -> str:
+    """What a person still has to give, as one line that can be sent to them as it is."""
+    wanted = to_ask(flow, record)
+    if not wanted:
+        return ""
+    names = ["the " + _words([w["piece"]]) + (" (if there is one; if not, it is filled in later)" if w["later"] else "") for w in wanted]
+    day = record.get("date")
+    what = "the sermon" if flow.on == contracts.SERMON else str(record.get("name") or record.get("title") or _it(flow))
+    title = f" \"{record['title']}\"" if flow.on == contracts.SERMON and record.get("title") else ""
+    if day:
+        on = date.fromisoformat(day)
+        when = f" on {on:%A} {on.day} {on:%B}"
+    else:
+        when = ""
+    return f"For {what}{title}{when}, please send {_and(names)}."
 
 
 def _it(flow: Flow) -> str:

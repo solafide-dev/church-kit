@@ -54,32 +54,34 @@ def pattern_regex(pattern: str, date_format: str = "%Y-%m-%d") -> NamePattern:
 
     A space in the pattern stands for spaces or underscores in the name, so that the
     hyphen in "Spirit-Filled" or "8:28-30" is not taken for the " - " between two words.
-    A name that does not fit that way is tried again with the spaces left out
-    ("2019-04-21-He Is Risen")."""
+    A name with no spaces round any hyphen is tried again with the spaces left out
+    ("2019-04-21-He Is Risen"). A hyphen between two digits is part of a number then too."""
     parts = re.split(r"\{(\w+)\}", pattern)
     words = [w for w in parts[1::2]]
     unknown = [w for w in words if w not in _WORDS]
     if unknown:
         raise SystemExit(f"config/import-archive.toml: name_pattern uses {{{unknown[0]}}}. It knows {{date}}, {{title}}, {{speaker}} and {{passage}}.")
 
-    def build(space: str) -> re.Pattern:
+    def build(space: str, name: str = "") -> re.Pattern:
         out = ""
         for i, part in enumerate(parts):
             if i % 2 == 0:  # what is written between the words
-                out += re.sub(r"(?:\\ )+", lambda _: space, re.escape(part))
+                between = re.sub(r"(?:\\ )+", lambda _: space, re.escape(part))
+                by_date = "date" in parts[max(0, i - 1): i + 2]
+                out += between if by_date or part.strip() != "-" else rf"(?!(?<=\d)-\d){between}"
             elif part == "date":
                 out += f"(?P<date>{date_regex(date_format)})"
             else:
                 last = [w for w in words if w != "date"][-1:]
                 out += f"(?P<{part}>.+)" if [part] == last else f"(?P<{part}>.+?)"
-        return re.compile(rf"^\s*{out}\s*$")
+        return re.compile(rf"^{name}\s*{out}\s*$")
 
-    return NamePattern(build(r"[\s_]+"), build(r"[\s_]*"))
+    return NamePattern(build(r"[\s_]+"), build(r"[\s_]*", r"(?!.*[\s_]-[\s_])"))
 
 
 def read_name(stem: str, pattern: NamePattern, date_format: str) -> dict | None:
     """The details in one file's name, or None when it holds no date that can be read."""
-    out = {"date": "", "title": "", "speaker": "", "passage": ""}
+    out = {"date": "", "title": "", "speaker": "", "passage": "", "fits": True}
     fits = pattern.match(stem)
     if fits:
         found = {k: (v or "").strip(" -_") for k, v in fits.groupdict().items()}
@@ -90,6 +92,7 @@ def read_name(stem: str, pattern: NamePattern, date_format: str) -> dict | None:
         else:
             out.update({k: v for k, v in found.items() if k != "date"})
     if not fits:
+        out["fits"] = False
         iso = _ISO.search(stem)
         if not iso:
             return None
@@ -146,13 +149,19 @@ def start(job) -> list[dict]:
                 "recording": {"file": str(file), "original": file.name, "kind": info["kind"], "duration": info["duration"]},
                 "date": details["date"],
                 "title": details["title"],
-                "speaker": details["speaker"] or settings["speaker"],
+                "speaker": details["speaker"] or (settings["speaker"] if details["fits"] else ""),
                 "passage": details["passage"],
             },
         })
+    odd = [file.name for details, file in found if not details["fits"]]
     job.log(f"{len(files)} recordings in {folder}: {len(files) - len(found) - len(unread)} already taken in or held back, {len(out)} new")
     for name in unread[:20]:
         job.log(f"left alone, no date could be read in its name: {name}")
     if len(unread) > 20:
         job.log(f"and {len(unread) - 20} more with no date in their names")
+    if odd:
+        job.log(f"{len(odd)} do not fit the name pattern, so only the date and a title were read from them, and no speaker was given. "
+                "Look at each, and give the speaker with `uv run kit set SERMON speaker \"...\"`:")
+        for name in odd:
+            job.log(f"  {name}")
     return out

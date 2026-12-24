@@ -18,5 +18,5 @@ def start(job) -> list[dict]:
         "speaker": str(args.get("speaker") or "").strip(),
         "passage": str(args.get("passage") or "").strip(),
     }
-    # Planned twice for one day, it is the same sermon: what is said now is filled in.
-    return [{"pieces": pieces, "match": {"planned": day, "flow": job.args.get("_flow", "")}}]
+    # Planned twice for one day, it is the same sermon, and the kit fills in what is empty.
+    return [{"pieces": pieces, "match": {"planned": day}}]

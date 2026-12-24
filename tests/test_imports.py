@@ -6,7 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from conftest import tool
+from conftest import needs_ffmpeg, tool
+from tests.test_tools import ffmpeg
 
 TZ = "America/Chicago"
 # 03:00 UTC on 16 November is still the evening of the 15th in Chicago.
@@ -426,3 +427,24 @@ def test_a_sermon_on_spotify_before_the_feed_was_read_gets_its_feed_entry_on_the
     assert entry["id"] == "abc-123" and entry["audio"] == "https://example.org/a.mp3"
     code, said = church.kit("next", capsys=capsys)
     assert "not yet found in the show's feed" not in said
+
+
+def test_a_verse_or_a_hyphened_word_is_never_a_speaker():
+    archive = tool("import-archive")
+    read = lambda stem, pattern="{date} - {title} - {speaker}": archive.read_name(stem, archive.pattern_regex(pattern), "%Y-%m-%d")
+    for stem in ("2020-01-05 - Luke 24.1-12", "2020-01-05-Luke 24.1-12", "2020-01-05_-_Luke_24.1-12"):
+        got = read(stem)
+        assert (got["title"], got["speaker"], got["passage"], got["fits"]) == ("Luke 24:1-12", "", "Luke 24:1-12", False), stem
+    assert read("2020-01-05 - Spirit-Filled Living")["speaker"] == ""
+
+
+@needs_ffmpeg
+def test_a_file_that_does_not_fit_the_pattern_is_given_no_speaker_and_is_listed(church, capsys, tmp_path):
+    church.write("config/import-archive.toml", 'name_pattern = "{date} - {title} - {speaker}"\nspeaker = "John Smith"\n')
+    church.flow("archive", 'title = "A"\n[steps.import]\ntool = "import-archive"\n')
+    for name in ("2019_04_28 - The Good Shepherd - John Doe.mp3", "2019-05-05 - The Vine - Jane Roe.mp3"):
+        ffmpeg("-f", "lavfi", "-i", "sine=frequency=330:duration=1", "-c:a", "libmp3lame", tmp_path / name)
+    code, said = church.kit("start", "archive", "--folder", tmp_path, capsys=capsys)
+    speakers = {r["date"]: r.get("speaker") for r in church.records.every()}
+    assert speakers == {"2019-04-28": None, "2019-05-05": "Jane Roe"}, said
+    assert "1 do not fit the name pattern" in said and "  2019_04_28 - The Good Shepherd - John Doe.mp3" in said

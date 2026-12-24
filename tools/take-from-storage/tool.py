@@ -49,20 +49,23 @@ def _taken(job) -> list[str]:
 def start(job) -> list[dict]:
     FOLDER.mkdir(parents=True, exist_ok=True)
     taken = _taken(job)
-    if NOTE.exists():  # the agent fetched it, by the way in the church chose or by falling back
+    noted = NOTE.exists()  # the agent fetched it, by the way in the church chose or by falling back
+    spent = lambda: NOTE.replace(FOLDER / "fetched-taken.json") if noted else None
+    if noted:
         handed = json.loads(NOTE.read_text(encoding="utf-8"))
-        NOTE.replace(FOLDER / "fetched-taken.json")
     elif tools.does(job.tool, job.settings) == "program":
         handed = job.through(skip=taken, into=str(FOLDER))  # a failure becomes the agent's job, written by the runner
     else:
         raise runner.AgentsJob(hand_back(job))
     if not handed or handed.get("none"):
+        spent()
         job.log("no recording is waiting that has not been taken in")
         return []
     file = Path(str(handed.get("file") or ""))
     if not file.is_absolute():
         file = ROOT / file
     if not file.is_file():
+        spent()
         raise SystemExit(f"The recording was to be at {file}, and there is nothing there. Fetch it again.")
     original = str(handed.get("original") or file.name)
     info = media.probe(file)
@@ -70,6 +73,7 @@ def start(job) -> list[dict]:
     match = {"original": original, "fingerprint": fingerprint, "duration": info["duration"]}
     for record in job.records:
         if runner.same_recording(record.get("recording") or {}, match):
+            spent()
             raise SystemExit(f"{original} is the recording of {record['id']}, taken in already. Nothing was begun twice.")
     day = date_in(original)
     if not day and job.settings["date_when_missing"] != "ask":
@@ -79,4 +83,6 @@ def start(job) -> list[dict]:
         day = today.isoformat()
     pieces = {"recording": {"file": str(file), "original": original, "kind": info["kind"], "duration": info["duration"],
                             "fingerprint": fingerprint}, "date": day, "speaker": job.settings["speaker"].strip()}
-    return [{"pieces": pieces, "match": match}]
+    # The note is spent once the sermon has it: when the kit has to ask which sermon it is,
+    # the same recording is still here for the next try.
+    return [{"pieces": pieces, "match": match, "taken": spent}]
