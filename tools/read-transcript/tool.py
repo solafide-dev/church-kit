@@ -16,7 +16,7 @@ from string import Template
 from kit import media, tools, topics
 from kit.bible import find_refs, narrows
 from kit.runner import Refused
-from kit.text import clock, marked, paragraphs, seconds
+from kit.text import clock, marked, paragraphs, seconds, within
 
 TIDY = """Title: the sermon's title as given, with any Scripture reference removed (for example
 "Standing Firm (Ephesians 6)" becomes "Standing Firm") and with any date and the name of
@@ -40,14 +40,19 @@ series name, a Bible book, or no title at all, write "Picture title: none". Neve
 title that is not in the picture."""
 
 BOUNDS = """
-Sermon: this recording is a whole service. Give the time markers where the sermon itself
-starts and where it stops, copied from the transcript, as "Sermon: 28:04 | 1:12:53". Start
-at the Scripture reading when it leads straight into the sermon, otherwise where the
-preacher begins. Include the preacher's own closing prayer. The second marker is the first
-paragraph after the sermon (a closing song, communion, the offering, announcements, a
-benediction by someone else); write "end" if the sermon runs to the end of the recording.
-Leave out the songs, welcome, announcements and prayers before it. Summarize and tag only
-the sermon."""
+Sermon: this recording is a whole service. Say which sentence the sermon begins with and
+which sentence it ends with, by their times, as "Sermon: 28:04 | 1:12:53". Every sentence
+has its time in front of it: [28:04] where it begins a paragraph, (28:10) where it does
+not. Copy the two times exactly.
+- The first is the sentence with the first words of the sermon's opening: the Scripture
+  reading when it leads straight into the sermon, otherwise the preacher's first words.
+- The second is the last sentence of the prayer that closes the sermon, its "Amen". If the
+  preacher closes without a prayer, it is the last sentence the preacher says to finish the
+  sermon. Where that sentence runs on into what comes after, choose it all the same.
+- Leave out the welcome, notices, songs and prayers before the sermon, and everything after
+  it: thanks to the preacher, a song, communion, the offering, notices, a benediction by
+  someone else.
+Use the times in round brackets for this line only. Summarize and tag only the sermon."""
 
 
 def wants_bounds(job) -> bool:
@@ -88,13 +93,14 @@ def instructions(job, with_picture: bool) -> str:
 
 def material(job) -> str:
     """The sermon as shown to the reader: its details, then the transcript with a time
-    marker on each paragraph (the same paragraphs the website shows)."""
+    marker on each paragraph (the same paragraphs the website shows), and on each sentence
+    when the reader has to find the sermon in a whole service."""
     needs = job.needs
     return (
         f"Title: {needs.get('title') or 'not given'}\nSpeaker: {needs.get('speaker') or 'none named'}\n"
         f"Passage: {needs.get('passage') or 'not given'}\n"
         f"Length: {clock(needs.get('duration') or needs['transcript']['duration'])}\n\n"
-        f"Transcript:\n{marked(needs['transcript']['segments'])}"
+        f"Transcript:\n{marked(needs['transcript']['segments'], sentences=wants_bounds(job))}"
     )
 
 
@@ -152,23 +158,38 @@ def details_from_output(text: str, given_title: str, with_picture: bool = False,
     return out
 
 
-def sermon_bounds(text: str, starts: list[int], duration: float) -> dict | None:
-    """The Sermon: line as {"start", "end"} in seconds, or None. Both times must be
-    paragraph markers that were shown (or "end"), and the sermon at least five minutes long."""
+def sermon_bounds(text: str, segments: list[list], duration: float) -> dict | None:
+    """The Sermon: line as {"start", "end"} in seconds, or None. Both times must be those of
+    sentences that were shown (or "end"), and the sermon at least five minutes long. The end
+    is where the last sentence stops, so its words are not clipped."""
     for line in text.splitlines():
         line = line.strip().lstrip("-* ").replace("**", "")
         if not line.lower().startswith("sermon:"):
             continue
-        parts = [p.strip() for p in line[7:].split("|")]
+        parts = [p.strip(" .[]()") for p in line[7:].split("|")]
         if len(parts) != 2:
             return None
-        to_end = parts[1].lower().strip(" .[]") == "end"
         start = seconds(parts[0])
-        end = int(duration) if to_end else seconds(parts[1])
-        if start in starts and (to_end or end in starts) and end - start >= 300:
+        if parts[1].lower() == "end":
+            end = int(duration)
+        else:
+            last = [i for i, seg in enumerate(segments) if int(seg[0]) == seconds(parts[1])]
+            if not last:
+                return None
+            after = segments[last[-1] + 1][0] if last[-1] + 1 < len(segments) else duration
+            end = min(segments[last[-1]][1], after)
+        if start in {int(seg[0]) for seg in segments} and end - start >= 300:
             return {"start": start, "end": end}
         return None
     return None
+
+
+def in_the_sermon(sections: list[dict], segments: list[list], bounds: dict) -> list[dict]:
+    """The sections inside the sermon, each at the start of one of the sermon's own
+    paragraphs: a sermon that begins in the middle of a paragraph is divided afresh."""
+    own = [p["t"] for p in paragraphs(segments, within(segments, bounds))]
+    return [{**s, "start": min(own, key=lambda t: abs(t - s["start"])), "end": min(s["end"], bounds["end"])}
+            for s in sections if own and s["end"] > bounds["start"] and s["start"] < bounds["end"]]
 
 
 def finish(job, text: str) -> dict:
@@ -184,6 +205,10 @@ def finish(job, text: str) -> dict:
     details = details_from_output(tag_text, given_title, wants_picture(job), writes_title(job))
     tags = topics.tags_from_output(tag_text, starts, add_new=bool(job.settings["new_topics"]))
 
+    bounds = sermon_bounds(tag_text, segments, needs.get("duration") or needs["transcript"]["duration"]) if wants_bounds(job) else None
+    if bounds:
+        tags["sections"] = in_the_sermon(tags["sections"], segments, bounds)
+
     passage, topical = given_passage or None, None
     if not given_passage:
         passage = details.get("anchor")
@@ -197,6 +222,6 @@ def finish(job, text: str) -> dict:
         "passage": passage,
         "topical": topical,
         "title": details.get("title") or given_title or None,
-        "bounds": sermon_bounds(tag_text, starts, needs.get("duration") or needs["transcript"]["duration"]) if wants_bounds(job) else None,
+        "bounds": bounds,
     }
     return {piece: value for piece, value in out.items() if piece in job.gives}

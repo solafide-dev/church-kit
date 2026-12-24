@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from kit import records, services
+from kit import records, runner, services
 
 
 def run(job) -> dict:
@@ -12,13 +12,13 @@ def run(job) -> dict:
         held = [(name, details) for name, details in held if name.casefold() == wanted.casefold()]
     if not held:
         named = f" named {wanted!r}" if wanted else ""
-        raise SystemExit(f"There is no order of service{named} on {day} with a sermon in it yet. The sermon's details are read from it once it is here.")
+        raise runner.NotYet(f"there is no order of service{named} on {day} with a sermon in it")
     # What the sermon already has can say which it is: a title given when it was planned.
     agrees = [sum(bool(v) and v == job.record.get(piece) for piece, v in details.items()) for _, details in held]
     choices = {tuple(details.values()): name for (name, details), n in zip(held, agrees) if n == max(agrees)}
     if len(choices) > 1:
         lines = "\n".join(f"  {name}: {', '.join(v for v in values if v) or 'no details'}" for values, name in choices.items())
-        raise SystemExit(f"The services on {day} have different sermons. Ask the church which this one is:\n{lines}\n"
+        raise runner.NotYet(f"the services on {day} have different sermons. Ask the church which this one is:\n{lines}\n"
                          f'Then: uv run kit use details-from-service {job.record["id"]} --service "{next(iter(choices.values()))}"')
     (values, name), = choices.items()
     job.log(f"from the order of service: {name}")

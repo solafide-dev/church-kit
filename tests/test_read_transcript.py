@@ -59,14 +59,52 @@ def test_a_title_is_written_only_when_none_was_given_and_the_church_asked():
     assert "title" not in details_from_output("Title: Something New", "The Formula for Rest", write=True)
 
 
-def test_sermon_bounds_must_be_shown_markers():
-    starts = [0, 95, 1684, 4373, 5070]
-    assert sermon_bounds("Anchor: topical\nSermon: 28:04 | 1:12:53", starts, 5079) == {"start": 1684, "end": 4373}
-    assert sermon_bounds("Sermon: [28:04] | end", starts, 5079.4) == {"start": 1684, "end": 5079}
-    assert sermon_bounds("Sermon: 28:05 | 1:12:53", starts, 5079) is None  # not a marker
-    assert sermon_bounds("Sermon: 1:35 | 28:04", [0, 95, 200, 1684], 5079) == {"start": 95, "end": 1684}
-    assert sermon_bounds("Sermon: 0:00 | 1:35", starts, 5079) is None  # too short to be a sermon
-    assert sermon_bounds("Main: Prayer", starts, 5079) is None
+def test_sermon_bounds_must_be_times_that_were_shown():
+    said = [[0.0, 4.0, "a"], [95.2, 99.0, "b"], [200.0, 203.0, "c"], [1684.6, 1690.0, "d"], [4373.1, 4380.4, "e"], [5070.0, 5078.0, "f"]]
+    assert sermon_bounds("Anchor: topical\nSermon: 28:04 | 1:12:53", said, 5079) == {"start": 1684, "end": 4380.4}
+    assert sermon_bounds("Sermon: [28:04] | end", said, 5079.4) == {"start": 1684, "end": 5079}
+    assert sermon_bounds("Sermon: (28:04) | (1:12:53).", said, 5079) == {"start": 1684, "end": 4380.4}
+    assert sermon_bounds("Sermon: 28:05 | 1:12:53", said, 5079) is None  # not the time of a sentence
+    assert sermon_bounds("Sermon: 28:04 | 1:12:54", said, 5079) is None
+    assert sermon_bounds("Sermon: 0:00 | 1:35", said, 5079) is None  # too short to be a sermon
+    assert sermon_bounds("Main: Prayer", said, 5079) is None
+
+
+def a_service() -> list[list]:
+    """The welcome, a prayer and the notices are seconds away from the sermon on each side."""
+    teaching = [[20.5 + 8 * n, 27.5 + 8 * n, f"The shepherd knows his sheep, point {n}."] for n in range(50)]
+    return [[0.0, 4.0, "Good morning and welcome."], [5.0, 9.0, "Lord, meet with us. Amen."], [10.0, 14.0, "Lunch is at noon."],
+            [16.3, 20.0, "Turn with me to John 10."], *teaching,
+            [420.9, 424.0, "Let us pray."], [424.5, 429.0, "Father, keep us."], [429.2, 430.4, "Amen."],
+            [431.9, 434.0, "Thank you, John."], [434.5, 440.0, "The offering is next."]]
+
+
+def test_a_whole_service_is_cut_at_the_sentence(church, capsys):
+    church.flow("read", 'title = "Read"\nexpects = ["transcript"]\n[steps.read]\ntool = "read-transcript"\nwith = { whole_service = true }\n')
+    record = church.sermon(flow="read")
+    church.records.put(record, "transcript", {"model": "test", "duration": 441.0, "segments": a_service()}, by="tool", tool="transcribe")
+    church.records.save(record)
+    church.kit("do", record["id"], "read", capsys=capsys)
+    job = church.home / "work" / record["id"] / "read" / "job.md"
+    text = job.read_text(encoding="utf-8")
+    assert "[0:00] Good morning and welcome." in text and "(0:16) Turn with me to John 10." in text and "(7:09) Amen." in text
+    marker = church.text.clock(church.text.paragraphs(a_service())[1]["t"])
+    job.with_name("answer.md").write_text(f"In this sermon we see the shepherd.\n\nMain: Grace\nSermon: 0:16 | 7:09\n"
+                                          f"Section: Prayer | {marker} | 7:00 | how to pray\n", encoding="utf-8")
+    code, said = church.kit("do", record["id"], "read", capsys=capsys)
+    assert code == 0, said
+    record = church.records.read(record["id"])
+    assert record["bounds"] == {"start": 16, "end": 430.4}
+    sermon = church.text.paragraphs(a_service(), church.text.within(a_service(), record["bounds"]))
+    assert record["sections"][0]["start"] in [p["t"] for p in sermon]  # so the website shows it there
+    cut = church.tool("cut-recording").shifted({"model": "test", "segments": a_service()}, 16, 430.4)["segments"]
+    assert cut[0][2] == "Turn with me to John 10." and cut[-1] == [413.2, 414.4, "Amen."]
+
+
+def test_without_a_whole_service_only_paragraphs_have_times(church):
+    segments = a_service()
+    assert church.text.marked(segments).count("(") == 0
+    assert church.text.marked(segments, sentences=True).count("(") == len(segments) - len(church.text.paragraphs(segments))
 
 
 ANSWER = """In this sermon on John 10, we see the shepherd who knows his sheep.

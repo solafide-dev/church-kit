@@ -168,7 +168,15 @@ on the computer that shows the slides.
 When the Sermon line has the preacher, the title and the passage, nobody needs to be asked
 for them: the tool `details-from-service` puts them on the sermon of that date. In
 ChurchTrac they go in the line's **Led by** and **memo**. A detail a person gave the sermon
-is never replaced.
+is never replaced. Add it to the sermon's own flow, before the steps that need the details:
+
+```toml
+[steps.details]
+tool = "details-from-service"
+```
+
+Until the service is here, the step waits. A service still to come that has a sermon in it,
+when no sermon is begun for its date, is mentioned by `uv run kit next`.
 
 If two services that day have different sermons, the kit asks which. A church whose
 sermons are always from the same service names it once:

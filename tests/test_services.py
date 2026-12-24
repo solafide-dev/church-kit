@@ -308,8 +308,6 @@ def test_a_plan_that_changed_is_made_again_and_approved_again(church, capsys):
     pytest.importorskip("reportlab")
     pytest.importorskip("pptx")
     set_up(church, source="person")
-    text = church.read("flows/service.toml") + '\n[steps.print]\npause = "It is printed."\nafter = ["approve"]\n'
-    church.flow("service", text)
     service = example("two-in-a-day")[1]
     begin(church, capsys, service)
     church.kit("go", capsys=capsys)
@@ -332,6 +330,15 @@ def test_a_plan_that_changed_is_made_again_and_approved_again(church, capsys):
     assert "ready   approve" in said, said
 
 
+def test_a_service_with_a_sermon_not_begun_is_mentioned(church, capsys):
+    set_up(church, source="person")
+    begin(church, capsys, {**example("sunday-with-sermon"), "date": "2099-03-08"})
+    said = church.kit("next", capsys=capsys)[1]
+    assert "no sermon is begun" in said and "2099-03-08" in said, said
+    church.sermon("2099-03-08-peace", date="2099-03-08")
+    assert "no sermon is begun" not in church.kit("next", capsys=capsys)[1]
+
+
 def test_the_flow_from_a_person_and_a_wrong_line_is_refused(church, capsys):
     pytest.importorskip("reportlab")
     pytest.importorskip("pptx")
@@ -347,6 +354,7 @@ def test_the_flow_from_a_person_and_a_wrong_line_is_refused(church, capsys):
 
 
 DETAILS = """title = "Sunday"
+expects = ["date"]
 [steps.details]
 tool = "details-from-service"
 """
@@ -354,7 +362,8 @@ tool = "details-from-service"
 
 def test_a_sermons_details_come_from_the_service_on_its_date(church, capsys):
     line = lambda title: {"label": "Sermon", "kind": "sermon", "title": title, "passage": "John 10:1-18", "led_by": "Sam Lee"}
-    flow = church.flow("planned", 'title = "Planned"\non = "service"\n[steps.look]\npause = "Look."\n')
+    set_up(church, source="person")
+    flow = church.flows.get("service")
     church.flow("sunday", DETAILS)
     put = lambda name, *lines: church.runner.take_things(flow, [{"pieces": {"date": "2026-03-08", "name": name, "lines": list(lines)}}])
     church.sermon("2026-03-08", flow="sunday", title=None, speaker="The guest")
@@ -362,6 +371,8 @@ def test_a_sermons_details_come_from_the_service_on_its_date(church, capsys):
     sermon = lambda: church.records.every()[0]
     said = church.kit("do", "2026-03-08", "details", capsys=capsys)[1]
     assert "no order of service on 2026-03-08" in said and "title" not in sermon()
+    code, said = church.kit("go", capsys=capsys)
+    assert code == 0, said  # waiting is not a failure
     put("Hymn sing", {"label": "Song", "kind": "song"})
     put("Morning worship", line("The Good Shepherd"))
     put("Evening worship", line("The Door"))
