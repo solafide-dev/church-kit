@@ -278,7 +278,7 @@ def update(to: str = "", branch: str = "", log=print) -> dict:
         return nothing
     made, settled = lay_over(was, theirs, there)
     old = git("rev-parse", "--short", "HEAD").stdout.strip()
-    taken = git("merge", "--quiet", "--ff-only", made, check=False)
+    taken = git("merge", "--quiet", "--ff-only", "--no-overwrite-ignore", made, check=False)
     if taken.returncode != 0:
         raise SystemExit("The new version was not put in this folder, which is as it was. Something in it is in the way: "
                          f"{(taken.stderr or taken.stdout).strip()[-600:]}")

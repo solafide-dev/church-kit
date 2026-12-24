@@ -1,30 +1,67 @@
-name: Check the data and publish the website
+name: Make the website and send it
 
-# Runs when something is pushed to main, or by hand from the Actions tab. It checks the
-# church's settings and sermon data and, if nothing is wrong, builds the website and
-# publishes it to GitHub Pages.
+# Runs in the church's own repository, when something the website is made from is saved, or by
+# hand from the Actions tab: not for the agent's notes, an order of service or a song. It checks
+# the church's settings and data and, if nothing is wrong, makes the website and sends it to the
+# website's own public repository, where GitHub serves it. When no page came out different,
+# nothing is sent.
 #
 # That is all it does, and it runs on no clock. Finding, transcribing and reading new
 # sermons is the work of a flow (see flows/), run by an agent, by a person, or on a
 # schedule the church sets up for itself: docs/on-a-schedule.md shows how.
+#
+# A church whose agent makes and sends the website turns this off with one setting:
+# made_by = "agent" in config/make-website.toml.
 on:
   push:
     branches: [main]
+    paths:
+      - data/sermons/**
+      - data/transcripts/**
+      - data/pictures/**
+      - data/*.json
+      - church.toml
+      - branding/**
+      - config/make-website.toml
+      - config/sermon-index.toml
+      - config/github-pages.toml
+      - custom/**
+      - flows/*.toml
+      - tools/make-website/**
+      - providers/github-pages/**
+      - kit/**
+      - contracts/**
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/site.yml
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: site
   cancel-in-progress: false
 
 jobs:
-  build:
-    # The starter repository itself has no church to build.
+  # What this church has chosen, before anything is installed.
+  look:
+    # The starter repository itself has no church to make a website for.
     if: github.repository != 'solafide-dev/church-kit' && github.repository != 'solafide-dev/sermon-kit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      how: ${{ steps.look.outputs.how }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: look
+        env:
+          PRIVATE: ${{ github.event.repository.private }}
+        run: python3 kit/for_github.py
+
+  website:
+    needs: look
+    if: needs.look.outputs.how == 'send'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -34,18 +71,49 @@ jobs:
         with:
           enable-cache: true
 
-      # Only what checking and building need. Transcribing and YouTube are extras.
+      # Only what checking and making need. Transcribing and YouTube are extras.
       - run: uv sync --locked
 
-      # Stops here, leaving the published site as it was, if a file is broken.
+      # Stops here, leaving the website as it was, if a file is broken.
+      - name: Check the data
+        run: uv run kit check
+
+      - name: Make the website
+        run: uv run kit make website
+
+      - name: Send it
+        env:
+          WEBSITE_DEPLOY_KEY: ${{ secrets.WEBSITE_DEPLOY_KEY }}  # opens the website's repository and no other
+          GITHUB_TOKEN: ${{ github.token }}  # to ask GitHub which keys its machines answer with
+        run: uv run kit send website --to github-pages --way key
+
+  # Until the website has a repository of its own (`uv run kit setup website`), it is served
+  # from this one, as it was before version 0.8.
+  build:
+    needs: look
+    if: needs.look.outputs.how == 'here'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - run: uv sync --locked
+
       - name: Check the data
         run: uv run kit check
 
       - uses: actions/configure-pages@v5
         id: pages
 
-      - name: Build the website
-        run: uv run kit build --base "${{ steps.pages.outputs.base_path }}/"
+      - name: Make the website
+        run: uv run kit make website --base "${{ steps.pages.outputs.base_path }}/"
 
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -60,6 +128,9 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}

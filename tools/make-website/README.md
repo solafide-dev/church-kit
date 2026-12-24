@@ -58,7 +58,7 @@ made. [The data it reads](docs/data.md) says what each piece of data adds to a p
 | --- | --- |
 | Starting from nothing, with an AI agent to do the work | [Start here](../../docs/start.md), in ChurchKit's guides. Tell the agent you want the website. |
 | Someone who wants only the website, beside the way the church already posts | [Add it beside what your church already does](docs/beside-what-you-have.md) |
-| Already using ChurchKit | You have it. `uv run kit build` builds it, and the guides below change it. |
+| Already using ChurchKit | You have it. `uv run kit make website` builds it, and the guides below change it. |
 
 ## The documentation
 
@@ -86,7 +86,7 @@ The same guides are published at
 | Guide | What it covers |
 | --- | --- |
 | [The data it reads](docs/data.md) | Which sermons are on the site, what each piece of sermon data adds to a page, and `latest.json`. |
-| [Every setting](docs/settings.md) | Each setting in `config/sermon-index.toml`, with its default. |
+| [Every setting](docs/settings.md) | Each setting in `config/make-website.toml`, with its default. |
 
 ## What it costs
 

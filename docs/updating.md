@@ -22,7 +22,7 @@ Your files and the project's are kept apart so that an update cannot collide wit
 **The project's.** An update replaces these, and if git asks, take the project's version:
 
 - `kit/`, `contracts/`, `docs/`, `tests/`, `flows/examples/`
-- `tools/` and `products/`, the kit's tools and its website
+- `tools/` and `providers/`, the kit's tools, its website and its ways in
 - `.github/workflows/site.yml`
 - `AGENTS.md`, `README.md`, `CHANGELOG.md`, `LICENSE`, `pyproject.toml`, `uv.lock`,
   `.gitignore`, `.env.example`
@@ -54,7 +54,7 @@ uv sync                     # with the extras your church uses: --extra transcri
 uv run kit version          # what changed; do each entry's part "For the church's agent"
 uv run kit flows write
 uv run kit check            # 0 errors: kit save sends nothing until then
-uv run kit build            # open dist/index.html and look at it
+uv run kit make website            # open dist/index.html and look at it
 uv run kit version --read
 uv run kit save "Take in ChurchKit 0.6.8"
 ```
@@ -82,7 +82,7 @@ chose, so they never collide at the next update. If the check says to run
 below.
 
 If the run's `publish` job fails, choose **Re-run failed jobs**
-([Putting it online](../products/sermon-index/docs/online.md#how-it-gets-published)).
+([Putting it online](../tools/make-website/docs/online.md#how-it-gets-published)).
 
 **By hand, with git.** `uv run kit update` is these commands, with conflicts settled for
 you:
@@ -225,7 +225,7 @@ uv run kit migrate --dry-run     # says what it would do, and changes nothing
 uv run kit migrate
 uv run kit check
 uv run kit providers
-uv run kit build                 # and look at dist/index.html
+uv run kit make website                 # and look at dist/index.html
 uv run kit save "Move to ChurchKit 0.5"     # or `git push`, where that is how you save
 ```
 
@@ -283,9 +283,9 @@ it makes, and set the website apart from the tools as a product
 ([How it fits together](how-it-works.md)). A church on 0.2 that has made nothing of its
 own has almost nothing to do; one that has written tools has them moved for it.
 
-Expect `church.toml` and `config/sermon-index.toml` to collide in the merge, because the
+Expect `church.toml` and `config/make-website.toml` to collide in the merge, because the
 comments in the kit's copies changed. They are yours: **keep yours**
-(`git checkout --ours church.toml config/sermon-index.toml`, then `git add` them and
+(`git checkout --ours church.toml config/make-website.toml`, then `git add` them and
 `git commit`).
 
 ```sh
@@ -294,7 +294,7 @@ uv sync
 uv run kit migrate --dry-run      # says what it would do
 uv run kit migrate
 uv run kit check
-uv run kit build
+uv run kit make website
 ```
 
 | Before | After |
@@ -302,7 +302,7 @@ uv run kit build
 | A tool of the church's own was a folder in `tools/`, beside the kit's. | It is in `custom/tools/`, and it is called with `custom-` in front: `tools/slide-church/` is now `custom/tools/slide-church/`, the tool `custom-slide-church`. `migrate` moves the folder. |
 | Its settings were `config/slide-church.toml`, its files in `resources/slide-church/`. | `config/custom-slide-church.toml` and `resources/custom-slide-church/`. `migrate` renames them. |
 | A flow named it `tool = "slide-church"`. | `tool = "custom-slide-church"`. `migrate` changes the church's flows, and the notes in sermons' records of which tool filled a piece. |
-| The website was the tool `sermon-index`, in `tools/sermon-index/`, and "build the website" was a task. | It is the product `sermon-index`, in `products/sermon-index/`. Its settings are still `config/sermon-index.toml`, and `uv run kit build` still builds it. `migrate` corrects any path to `tools/sermon-index/` in `church.toml` and `config/sermon-index.toml`. |
+| The website was the tool `sermon-index`, in `tools/sermon-index/`, and "build the website" was a task. | It is the product `sermon-index`, in `tools/make-website/`. Its settings are still `config/make-website.toml`, and `uv run kit make website` still builds it. `migrate` corrects any path to `tools/sermon-index/` in `church.toml` and `config/make-website.toml`. |
 
 What it leaves to you:
 
@@ -314,7 +314,7 @@ What it leaves to you:
   it a task of its own ([Make your own](custom.md#a-task)).
 - **A flow step that built the website** (`tool = "sermon-index"`) has to go: delete the
   step, and take it out of any `after`. `uv run kit check` names the flow.
-- **Page templates of your own** copy from `products/sermon-index/templates/` now.
+- **Page templates of your own** copy from `tools/make-website/templates/` now.
 - **An agent's notes** in `agent/` that name `tools/<name>/` should be corrected, and
   the agent told the tool's new name.
 
@@ -347,7 +347,7 @@ sermons on a schedule. One command moves it.
 
    ```sh
    uv run kit check
-   uv run kit build
+   uv run kit make website
    git add -A
    git commit -m "Move to the new layout"
    git push
@@ -383,9 +383,9 @@ Sermon ids do not change, so every address on your website stays the same.
   a folder of its own with a `tool.toml` ([Make your own](custom.md)).
 - **A correction for a sermon that no longer exists** is dropped, and named.
 - **Page templates of your own** in `branding/` were written for the earlier website. The
-  folder they copy from is now `products/sermon-index/templates/`, and the pages have
+  folder they copy from is now `tools/make-website/templates/`, and the pages have
   changed; compare yours with the new ones
-  ([Making it look like your church](../products/sermon-index/docs/look.md)).
+  ([Making it look like your church](../tools/make-website/docs/look.md)).
 
 The first time you run a flow afterwards, read
 [A website from what you already post](website-from-posts.md): the import has a `since`

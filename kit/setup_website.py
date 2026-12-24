@@ -1,0 +1,242 @@
+"""`uv run kit setup website`: a public repository of its own for the website, the key that
+lets the church's GitHub Action send it there, GitHub Pages, and the address.
+
+Run where someone is signed in to GitHub (`gh auth login`) as an owner. It looks first, says
+what is still to be done, and does nothing until it is run with `--yes`, since it makes
+something public. Each step looks whether it is done already, so it can be run again after a
+stop, and does only what is left. Where a command cannot do it, a person can:
+`uv run kit setup website --by-hand` prints the steps.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+from string import Template
+from typing import Callable
+
+from . import CONFIG, live, making, providers, tools
+
+TITLE = "ChurchKit: the website"  # what the key is called on GitHub
+SECRET = "WEBSITE_DEPLOY_KEY"
+EXAMPLE = "https://sermons.example.org"
+
+
+@dataclass
+class Step:
+    says: str
+    do: Callable[[], None]
+
+
+class Site:
+    """The website's repository to be, the church's own, and GitHub, asked as whoever is
+    signed in here."""
+
+    def __init__(self, repository: str, address: str):
+        self.github = providers.module(providers.get("github"))
+        self.church = self.github.repository(providers.settings_for(providers.get("github")))
+        owner, _, own = self.church.partition("/")
+        now = providers.settings_for(providers.get("github-pages")).get("repository") or ""
+        self.name = repository or now or f"{owner}/{'sermons' if own.lower() != 'sermons' else 'sermon-website'}"
+        if not re.fullmatch(r"[\w.-]+/[\w.-]+", self.name):
+            raise SystemExit(f"--repository is {self.name!r}. It is written owner/name.")
+        if self.name.lower() == self.church.lower():
+            raise SystemExit(f"{self.church} is the church's own repository, with everything in it. The website needs one of its own.")
+        self.owner, _, self.repo = self.name.partition("/")
+        given = str(tools.settings_for(tools.get(making.WEBSITE)).get("url") or "")
+        self.url = (address or ("" if given == EXAMPLE else given)).rstrip("/") or self.githubs_address
+        if live.own_address(self.url) == "" and self.url.lower() != self.githubs_address.lower():
+            # One of GitHub's own addresses goes with the repository's name.
+            self.url = self.githubs_address
+        if not self.url.startswith("https://"):
+            raise SystemExit(f"The website's address is {self.url!r}. It begins with https://.")
+        self.token = ""
+
+    @property
+    def githubs_address(self) -> str:
+        root = self.repo.lower() == f"{self.owner.lower()}.github.io"
+        return f"https://{self.owner.lower()}.github.io" + ("" if root else f"/{self.repo}")
+
+    @property
+    def host(self) -> str:
+        return live.own_address(self.url)
+
+    # Asking GitHub ------------------------------------------------------------------
+
+    def signed_in(self) -> None:
+        if shutil.which("gh") is None:
+            raise SystemExit("This needs GitHub's own program, `gh`, signed in as an owner of the church's organisation: install it from "
+                             "https://cli.github.com, then `gh auth login`. Or `uv run kit setup website --by-hand` prints the steps for a person.")
+        done = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True)
+        self.token = done.stdout.strip()
+        if done.returncode != 0 or not self.token:
+            raise SystemExit("Nobody is signed in to GitHub here. An owner of the church's organisation runs `gh auth login` and signs in in "
+                             "the browser. Or `uv run kit setup website --by-hand` prints the steps for a person.")
+
+    def ask(self, method: str, address: str, payload: dict | None = None) -> dict:
+        return self.github.ask(method, address, payload, lambda request: request.add_header("Authorization", f"Bearer {self.token}"))
+
+    def find(self, address: str) -> dict | None:
+        """What is at an address, or None when nothing is."""
+        try:
+            return self.ask("GET", address)
+        except self.github.Answered as said:
+            if said.status == 404:
+                return None
+            raise
+
+    # What is still to be done -------------------------------------------------------
+
+    def steps(self) -> list[Step]:
+        out: list[Step] = []
+        if self.find(f"/repos/{self.church}") is None:
+            raise SystemExit(f"Whoever is signed in here cannot see {self.church}. Sign in as an owner: `gh auth login`.")
+        there = self.find(f"/repos/{self.name}")
+        people = self.find(f"/users/{self.owner}")
+        if people is None:
+            raise SystemExit(f"GitHub knows no {self.owner!r}. Look at --repository.")
+        organisation = people.get("type") == "Organization"
+        if there is None:
+            out.append(Step(f"make a new PUBLIC repository, {self.name}, for the finished pages. Anyone can read it", lambda: self.make(organisation)))
+        elif there.get("private"):
+            raise SystemExit(f"{self.name} is there already, and private. The kit does not make something public that exists: name a new one "
+                             "with --repository owner/name.")
+        elif there.get("size") and not self.is_a_website():
+            raise SystemExit(f"{self.name} is there already, and holds something that is not a website the kit made. Sending the website would "
+                             "replace it. Name a new one with --repository owner/name.")
+        if organisation:
+            about = self.find(f"/orgs/{self.owner}") or {}
+            if about.get("deploy_keys_enabled_for_repositories") is False:
+                out.append(Step(f"let the repositories of {self.owner} have keys of their own (GitHub turns that off in a new organisation)",
+                                lambda: self.ask("PATCH", f"/orgs/{self.owner}", {"deploy_keys_enabled_for_repositories": True})))
+        keys = (self.find(f"/repos/{self.name}/keys") or []) if there else []
+        ours = [k for k in keys if k.get("title") == TITLE and not k.get("read_only")]
+        if not ours or self.find(f"/repos/{self.church}/actions/secrets/{SECRET}") is None:
+            out.append(Step(f"make a key that opens {self.name} and nothing else, and keep it as the secret {SECRET} of {self.church}, "
+                            "for the Action alone", lambda: self.key(ours)))
+        if self.unwritten():
+            out.append(Step(f"write the repository and the address, {self.url}, in config/github-pages.toml and config/make-website.toml", self.write))
+        out.append(Step(f"make the website, and send it to {self.name}" + ("" if there is None else ", if it is not there as it is now"), self.send))
+        pages = (self.find(f"/repos/{self.name}/pages") if there else None) or {}
+        if (pages.get("source") or {}).get("branch") != "main" or pages.get("build_type") == "workflow":
+            out.append(Step(f"have GitHub Pages serve {self.name}", lambda: self.serve(bool(pages))))
+        if self.host:
+            if pages.get("cname") != self.host:
+                old = (self.find(f"/repos/{self.church}/pages") or {}).get("cname") == self.host
+                if old:
+                    out.append(Step(f"take the address {self.host} off {self.church}, which serves the website now. For some minutes nothing "
+                                    "answers there", lambda: self.ask("PUT", f"/repos/{self.church}/pages", {"cname": None})))
+                out.append(Step(f"give the address {self.host} to {self.name}" + ("" if old else f". Whoever manages the church's domain adds "
+                                f"one record, once: {self.host} CNAME {self.owner.lower()}.github.io"),
+                                lambda: self.ask("PUT", f"/repos/{self.name}/pages", {"cname": self.host})))
+            if not pages.get("https_enforced"):
+                out.append(Step(f"turn on https for {self.host}, once GitHub has its certificate", self.https))
+        return out
+
+    def is_a_website(self) -> bool:
+        return any(self.find(f"/repos/{self.name}/contents/{name}") for name in ("made.json", "latest.json"))
+
+    # Doing it -----------------------------------------------------------------------
+
+    def make(self, organisation: bool) -> None:
+        self.ask("POST", f"/orgs/{self.owner}/repos" if organisation else "/user/repos", {
+            "name": self.repo, "private": False, "homepage": self.url, "has_issues": False, "has_wiki": False, "has_projects": False,
+            "description": "The church's sermon website: finished pages, made by ChurchKit."})
+
+    def key(self, before: list[dict]) -> None:
+        """A new key each time: the half that opens is never kept where it could be read again."""
+        folder = Path(tempfile.mkdtemp(prefix="kit-key-"))
+        try:
+            made = subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "church-kit", "-f", str(folder / "key")], capture_output=True, text=True)
+            if made.returncode != 0:
+                raise SystemExit(f"The key could not be made: {made.stderr.strip()[-300:]}")
+            new = self.ask("POST", f"/repos/{self.name}/keys", {"title": TITLE, "key": (folder / "key.pub").read_text().strip(), "read_only": False})
+            kept = subprocess.run(["gh", "secret", "set", SECRET, "--repo", self.church], input=(folder / "key").read_text(), capture_output=True, text=True)
+            if kept.returncode != 0:
+                self.ask("DELETE", f"/repos/{self.name}/keys/{new['id']}")
+                raise SystemExit(f"The key could not be kept as a secret of {self.church}, so it was taken back: {kept.stderr.strip()[-300:]}")
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
+        for old in before:
+            self.ask("DELETE", f"/repos/{self.name}/keys/{old['id']}")
+
+    def unwritten(self) -> bool:
+        return (providers.config("github-pages").get("repository") != self.name
+                or tools.config(making.WEBSITE).get("url") != self.url)
+
+    def write(self) -> None:
+        _write(CONFIG / "github-pages.toml", "repository", self.name,
+               "# Where the church's website is served from: a public repository of its own.\n"
+               "# `uv run kit provider github-pages` says everything about it.\n")
+        _write(tools._file(making.WEBSITE), "url", self.url, "")
+        providers.config.cache_clear()
+        tools.config.cache_clear()
+
+    def send(self) -> None:
+        making.make("website", {})
+        had = os.environ.get("WEBSITE_TOKEN")
+        os.environ["WEBSITE_TOKEN"] = self.token  # for git, which asks for it; never on a command line
+        try:
+            making.send("website", "github-pages", None, way="token")
+        finally:
+            os.environ.pop("WEBSITE_TOKEN") if had is None else os.environ.update(WEBSITE_TOKEN=had)
+
+    def serve(self, there: bool) -> None:
+        self.ask("PUT" if there else "POST", f"/repos/{self.name}/pages", {"build_type": "legacy", "source": {"branch": "main", "path": "/"}})
+
+    def https(self) -> None:
+        try:
+            self.ask("PUT", f"/repos/{self.name}/pages", {"https_enforced": True})
+        except self.github.Answered as said:
+            if said.status not in (400, 404, 422):
+                raise
+            print("    GitHub has no certificate for it yet, which takes up to an hour. Run this command again then: it does what is left.")
+
+
+def _write(path: Path, key: str, value: str, head: str) -> None:
+    """Set one line of a settings file, and leave the rest as the church wrote it."""
+    text = path.read_text(encoding="utf-8") if path.exists() else head
+    line = f'{key} = "{value}"'
+    first = re.search(r"^\[", text, re.M)
+    top, rest = (text[:first.start()], text[first.start():]) if first else (text, "")
+    top, found = re.subn(rf"^{key}\s*=.*$", lambda _: line, top, count=1, flags=re.M)
+    if not found:
+        top = top.rstrip("\n") + ("\n" if top.strip() else "") + line + "\n" + ("\n" if rest else "")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(top + rest, encoding="utf-8", newline="\n")
+
+
+def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bool = False) -> int:
+    site = Site(repository, address)
+    if by_hand:
+        text = (providers.get("github-pages").folder / "by-hand.md").read_text(encoding="utf-8")
+        print(Template(text).safe_substitute(website=site.name, owner=site.owner, name=site.repo, church=site.church, url=site.url,
+                                             host=site.host or "(none: the address is one of GitHub's own)", github=f"{site.owner.lower()}.github.io",
+                                             secret=SECRET, title=TITLE))
+        return 0
+    site.signed_in()
+    steps = site.steps()
+    if not yes:
+        print(f"The website, at {site.url}, from a repository of its own: {site.name}.\n\nStill to be done:")
+        for n, step in enumerate(steps, 1):
+            print(f"  {n}. {step.says}")
+        print("\nNothing has been done yet. The pages, and nothing else, can then be read by anyone, on GitHub as on the website.\n"
+              "Show the church this, and when it has said yes, run it again with --yes. (--repository and --address change the names.)")
+        return 0
+    for n, step in enumerate(steps, 1):
+        print(f"{n}. {step.says}", flush=True)
+        try:
+            step.do()
+        except SystemExit as stop:
+            raise SystemExit(f"{stop}\n\nIt stopped at step {n}, and what came before is done. Put that right and run the same command again: "
+                             "it does what is left. `uv run kit setup website --by-hand` prints the steps for a person.") from None
+    print(f"\nDone. {site.url} answers within some minutes. Then:\n"
+          '  uv run kit save "The website has a repository of its own"\n'
+          "Write in agent/setup.md that the key was made by `uv run kit setup website --yes`, which makes it again too.\n"
+          f"If {site.church} is still public, docs/updating.md says how it is made private, once the new website answers.")
+    return 0

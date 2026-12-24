@@ -148,7 +148,7 @@ jobs:
 
 What it needs, and why each part is there:
 
-- **The flow ends with `send`,** and `way = "git-push"` in `config/github.toml`. That step commits the new data and pushes it.
+- **The flow ends with `save`,** and `way = "git-push"` in `config/github.toml`. That step commits the new data and pushes it.
 - **`GEMINI_API_KEY` as a repository secret** (Settings, Secrets and variables, Actions),
   and `answered_by = "gemini"` in `config/read-transcript.toml`.
 - **The last step starts the website's workflow.** A push made by a workflow does not

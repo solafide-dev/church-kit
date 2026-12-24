@@ -6,7 +6,7 @@ A tool does one [task](tasks.md). Every tool has a name of its own, and a flow's
 
 A tool's settings have defaults. A church changes one by writing it in `config/<tool>.toml`, and a flow's step can change it again for that step alone with `with = { ... }`. Files a tool needs from the church (a logo, a font, a design) go in `resources/<tool>/`. [Settings](settings.md) explains all three.
 
-A tool changes a sermon's data. What is made from the data for people to use, such as the website, is a **product**: `uv run kit products` lists them, and [how it works](how-it-works.md#a-product-is-made-from-the-data) says more.
+Most tools change a sermon's data. One called `make-...` reads it and makes something, such as the website, and `send` takes what was made to where it is needed: `uv run kit make website` and `uv run kit send website` do the same by hand.
 
 A church can make tools of its own in `custom/tools/`, called with `custom-` in front of their names: [make your own](custom.md).
 
@@ -28,11 +28,13 @@ A church can make tools of its own in `custom/tools/`, called with `custom-` in 
 | [make-presentation](#make-presentation) | Make the presentation | code |
 | [make-subtitles](#make-subtitles) | Make subtitles from the transcript | code |
 | [make-video](#make-video) | Make a video from the audio and the picture | code |
+| [make-website](#make-website) | Sermon Indexer: the website | code |
 | [plan](#plan) | Plan a sermon | a person |
 | [post](#post) | Post the sermon to a place | code or the agent, by the provider's way in |
 | [read-picture](#read-picture) | Read the sermon's details from its picture | the agent |
 | [read-transcript](#read-transcript) | Read the transcript | the agent |
-| [send](#send) | Save the church's work to its repository | code or the agent, by the provider's way in |
+| [save](#save) | Save the church's work to its repository | code or the agent, by the provider's way in |
+| [send](#send) | Send what was made to where it is needed | code or the agent, by the provider's way in |
 | [service-from-a-person](#service-from-a-person) | Take an order of service from a person | the agent |
 | [service-from-planner](#service-from-planner) | Take an order of service from the church's planning system | code or the agent, by the provider's way in |
 | [slide-designed](#slide-designed) | Make a designed slide | the agent |
@@ -232,6 +234,30 @@ Settings (the church's go in `config/make-video.toml`):
 Set-up:
 
 - ffmpeg is installed. Install ffmpeg from ffmpeg.org, or with the machine's package manager (`winget install ffmpeg`, `brew install ffmpeg`, `apt install ffmpeg`).
+
+### <a id="make-website"></a>Sermon Indexer: the website
+
+`make-website`. Builds the church's sermon website from its sermon data: a page for every sermon with its player, summary, topics and full transcript, search across every word preached, a Scripture index of every passage preached from or mentioned, and pages by topic and speaker. Recordings are never stored; they play from where the church posted them.
+
+- **Task:** [Make the website](tasks.md#make-the-website).
+- **Works best for:** Every church. GitHub makes it and serves it for free each time what it is made from changes.
+- **Cost:** Free. From a few seconds to a minute or two.
+
+Settings (the church's go in `config/make-website.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `title` | The website's name, shown in the browser tab and in link previews. | none: the church gives it |
+| `url` | The website's full address, such as https://sermons.example.org. | none: the church gives it |
+| `made_by` | Who makes the website and sends it: "github" (a GitHub Action in the church's own repository, each time something the website is made from is saved) or "agent" (the church's agent, with the steps `make-website` and `send` in a flow, or the commands `uv run kit make website` and `uv run kit send website`). One of the two, so that they never overwrite each other: with "agent" the Action does nothing. | `"github"` |
+| `readable` | Show a sermon that has a title, a date and a transcript but nowhere to play yet, as something to read: its page has the transcript, the Scripture, the summary and the topics, and no player, and it is in the lists, search, topics and Scripture pages like any other. It waits for any pause in its flow to be passed. When a place to play is added later, its page gains the player and keeps its address. Set it to false to show only sermons that can be played. | `true` |
+| `player` | For a sermon that can be both listened to and watched, which the page shows first: "audio" or "video". | `"audio"` |
+| `switch` | For a sermon that can be both listened to and watched, offer a button that changes to the other. | `true` |
+| `listen_label` | The name of where people follow the church's sermons, such as "Spotify" or "YouTube". Shown as "Listen on ..." in the footer and "Open on ..." beside a sermon's audio player. | `""` |
+| `listen_url` | The address that goes with listen_label. Leave empty to hide the footer link. | `""` |
+| `credit` | Show the line "Created with the Sermon Indexer tool from solafide.dev" in the footer. | `true` |
+| `bible` | The Bible shown on the site, and the ones used to spot Scripture read aloud. 'display' names a file in tools/make-website/bible/ and must be public domain or licensed for this use (never the ESV); 'display_name', 'display_abbreviation', 'display_url' and 'display_license' credit it; 'match' lists the translations compared with the transcript, which are never shown; 'link' is an optional link to read a passage elsewhere, with 'label', 'url' ({ref} becomes the reference, like "John+3:16") and 'note'. | see `uv run kit tool make-website` |
+| `blocks` | Sections of the church's own on each sermon's page, each showing one piece of the sermon's data. Each is a table with 'title' (the heading), 'piece' (the piece it shows: text, a list, a link as {url, label}, or a list of links) and 'after' (the part of the page it follows: "player", "scripture", "summary" or "transcript"; "summary" when left out). A sermon without the piece does not get the section. | `[]` |
 
 ### <a id="slide-plain"></a>Make a plain slide
 
@@ -596,20 +622,37 @@ Settings (the church's go in `config/post.toml`):
 | `place` | The place this step posts to, as it is named in a sermon's record: "youtube", "spotify", "facebook", or the name of another the church has a provider for. Each step that posts says its own: with = { place = "youtube" }. | none: the church gives it |
 | `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
 
-### <a id="send"></a>Save the church's work to its repository
+### <a id="save"></a>Save the church's work to its repository
 
-`send`. Sends what has changed in the church's folder (the sermon data, flows, settings, resources, branding, the agent's notes and everything in custom/) to the church's repository, as one saved change. The website is then rebuilt from it. How it gets there is the repository provider's: by `git push`, by a token, or by the agent's own connection.
+`save`. Sends what has changed in the church's folder (the sermon data, flows, settings, resources, branding, the agent's notes and everything in custom/) to the church's repository, as one saved change. The website is made from it afterwards, by GitHub or by the agent. How it gets there is the repository provider's: by `git push`, by a token, or by the agent's own connection.
 
-- **Task:** [Publish the data](tasks.md#publish-the-data).
+- **Task:** [Save the work](tasks.md#save-the-work).
 - **Works best for:** Every church. It is the last step of a flow.
 - **Cost:** Free. Seconds to a minute.
 
-Settings (the church's go in `config/send.toml`):
+Settings (the church's go in `config/save.toml`):
 
 | Setting | What it is | Default |
 | --- | --- | --- |
 | `provider` | The provider that holds the church's repository. | `"github"` |
 | `message` | The note saved with the change. {title} stands for the sermon's title, or "12 sermons" when several go at once. | `"Sermon data: {title}"` |
+| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
+
+### <a id="send"></a>Send what was made to where it is needed
+
+`send`. Takes one thing the kit made from the church's data (`what`: the website, a bulletin, a presentation, a video, any other piece that is a file) to one place (`to`). It changes nothing in the data. How it gets there is the place's own: its provider's way in.
+
+- **Task:** [Send what was made](tasks.md#send-what-was-made).
+- **Works best for:** The website, in a church whose agent sends it; and anything made each week that has to be somewhere else.
+- **Cost:** Free. From a few seconds to a few minutes.
+
+Settings (the church's go in `config/send.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `provider` | The provider this is done through. Left empty, it is the provider named like the place, or the only one that offers what the tool needs. | `""` |
+| `what` | What is sent: "website" (what `uv run kit make website` made), or the name of a piece that is a file, such as "bulletin". `uv run kit pieces` lists them. | none: the church gives it |
+| `to` | Where it is sent: a provider that takes what was made, such as "github-pages", "folder", "drive" or "email". `uv run kit providers` lists them. | none: the church gives it |
 | `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
 
 ### <a id="service-from-planner"></a>Take an order of service from the church's planning system

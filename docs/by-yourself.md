@@ -51,9 +51,9 @@ uv run kit check
 
 Open `church.toml`. Every setting is explained beside it. The two that must be set are
 the church's `name` and its `timezone`. The look of the site can wait
-([Making it look like your church](../products/sermon-index/docs/look.md)).
+([Making it look like your church](../tools/make-website/docs/look.md)).
 
-Then name the website in `config/sermon-index.toml`: its `title`, and its `url` (step 7
+Then name the website in `config/make-website.toml`: its `title`, and its `url` (step 7
 has how to choose the address).
 
 ## 4. Choose a way, and copy its flow
@@ -105,7 +105,7 @@ Follow your way's guide for the first sermon. Then build the site on your own co
 and look before anyone else does:
 
 ```sh
-uv run kit build --no-pagefind
+uv run kit make website --no-pagefind
 uv run python -m http.server -d dist 8000
 ```
 
@@ -150,8 +150,8 @@ Without doing anything, the site is served at
 2. In **Settings**, **Pages**, **Custom domain**, enter `sermons.yourchurch.org` and,
    once the certificate is ready, tick **Enforce HTTPS**.
 
-Put the address you chose in `url` in `config/sermon-index.toml`.
-[Putting it online](../products/sermon-index/docs/online.md) has more, including linking
+Put the address you chose in `url` in `config/make-website.toml`.
+[Putting it online](../tools/make-website/docs/online.md) has more, including linking
 to the site from the church's main website.
 
 ## 8. Keep it going

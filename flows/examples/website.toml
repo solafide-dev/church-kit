@@ -19,6 +19,6 @@ tool = "read-transcript"
 after = ["transcribe"]
 
 [steps.publish]
-tool = "send"
+tool = "save"
 after = ["read"]
 note = "Leave this step out if someone commits and pushes the church's folder by hand."

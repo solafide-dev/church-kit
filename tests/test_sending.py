@@ -1,0 +1,497 @@
+"""What was made is sent where it is needed: the website to a public repository of its own, by
+each way in and by the Action, and a file to a folder. And the command that sets that up."""
+
+import base64
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import pytest
+
+import conftest
+from conftest import begin, git, needs_git
+
+pytestmark = needs_git
+
+URL = "https://sermons.gracechapel.example"
+SITE = f'title = "Grace Chapel Sermons"\nurl = "{URL}"\n'
+PLACES = {"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}}
+OPENS = "a-token-that-opens"
+
+
+class GitServer:
+    """git over the web, as GitHub serves it: anyone may read, and a key is asked for to write."""
+
+    def __init__(self, home: Path):
+        self.asked, here = [], self
+
+        class Answer(BaseHTTPRequestHandler):
+            def do_GET(self):
+                path, _, query = self.path.partition("?")
+                signed = self.headers.get("Authorization") == "Basic " + base64.b64encode(f"x-access-token:{OPENS}".encode()).decode()
+                here.asked.append(self.path)
+                if "receive-pack" in self.path and not signed:
+                    self.send_response(401)
+                    self.send_header("WWW-Authenticate", 'Basic realm="here"')
+                    self.end_headers()
+                    return
+                length = self.headers.get("Content-Length")
+                body = self.rfile.read(int(length)) if length else b""
+                if "chunked" in self.headers.get("Transfer-Encoding", ""):  # how git sends much at once
+                    while size := int(self.rfile.readline(), 16):
+                        body += self.rfile.read(size)
+                        self.rfile.readline()
+                    self.rfile.readline()
+                    length = str(len(body))
+                env = {**os.environ, "GIT_PROJECT_ROOT": str(home), "GIT_HTTP_EXPORT_ALL": "1", "PATH_INFO": path, "QUERY_STRING": query,
+                       "REQUEST_METHOD": self.command, "CONTENT_TYPE": self.headers.get("Content-Type", ""), "CONTENT_LENGTH": length or "",
+                       "REMOTE_USER": "church" if signed else "", "HTTP_CONTENT_ENCODING": self.headers.get("Content-Encoding", ""),
+                       "GIT_PROTOCOL": self.headers.get("Git-Protocol", "")}
+                out = subprocess.run(["git", "http-backend"], input=body, env=env, capture_output=True).stdout
+                head, _, content = out.partition(b"\r\n\r\n")
+                fields = dict(line.split(": ", 1) for line in head.decode().split("\r\n"))
+                self.send_response(int(fields.pop("Status", "200").split()[0]))
+                for name, value in fields.items():
+                    self.send_header(name, value)
+                self.send_header("Content-Length", str(len(content)))
+                self.end_headers()
+                self.wfile.write(content)
+
+            do_POST = do_GET
+
+            def log_message(self, *args):
+                pass
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Answer)
+        self.address = f"http://127.0.0.1:{self.server.server_port}/"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+
+@pytest.fixture
+def public(church, tmp_path, monkeypatch):
+    """A church with two sermons, and an empty public repository for its website."""
+    home = tmp_path / "hub"
+    church.hub = home / "grace-chapel" / "sermons.git"
+    begin(church.hub, "--bare")
+    git(church.hub, "config", "http.receivepack", "true")
+    church.write("config/make-website.toml", SITE)
+    church.write("config/github.toml", 'way = "token"\nrepository = "grace-chapel/church-kit"\n')
+    church.write("config/github-pages.toml", 'way = "token"\nrepository = "grace-chapel/sermons"\n')
+    church.sermon(places=PLACES)
+    church.sermon("2026-03-15-the-vine", title="The Vine", date="2026-03-15", places=PLACES)
+    church.web = GitServer(home)
+    monkeypatch.setenv("WEBSITE_TOKEN", OPENS)
+    church.pages = church.providers.module(church.providers.get("github-pages"))
+    monkeypatch.setattr(church.pages, "SITE", church.web.address)
+    yield church
+    church.web.server.shutdown()
+    church.web.server.server_close()
+
+
+def files(church) -> set[str]:
+    return set(git(church.hub, "ls-tree", "-r", "--name-only", "main").splitlines())
+
+
+def put(church, capsys, *how) -> str:
+    code, said = church.kit("make", "website", "--quick", capsys=capsys)
+    assert code == 0, said
+    code, said = church.kit("send", "website", *how, capsys=capsys)
+    assert code == 0, said
+    return said
+
+
+def test_the_website_is_sent_whole_and_a_page_taken_down_is_gone(public, capsys, monkeypatch):
+    church = public
+    code, said = church.kit("send", "website", capsys=capsys)
+    assert code != 0 and "has not been made yet" in said and "kit make website" in said
+    assert "sent the website to grace-chapel/sermons" in put(church, capsys)
+    there = files(church)
+    assert {"index.html", "latest.json", "made.json", ".nojekyll", "README.md", "CNAME", "sermon/2026-03-15-the-vine/index.html"} <= there
+    assert git(church.hub, "show", "main:CNAME") == "sermons.gracechapel.example"
+    assert not {"church.toml", "data", "config"} & {p.split("/")[0] for p in there}
+    first, made = git(church.hub, "rev-parse", "main"), json.loads(git(church.hub, "show", "main:made.json"))
+    assert set(made["sermons"]) == {"2026-03-08-the-good-shepherd", "2026-03-15-the-vine"} and made["base"] == "/"
+
+    # As it was: nothing is sent, though the search index would have other names.
+    code, said = church.kit("make", "website", "--quick", capsys=capsys)
+    church.write("dist/pagefind/new-name.txt", "x")
+    code, said = church.kit("send", "website", capsys=capsys)
+    assert code == 0 and "nothing was sent" in said and git(church.hub, "rev-parse", "main") == first
+
+    # One sermon changes, and one comes off: what is there is one saved change, with nothing before it.
+    monkeypatch.setattr(church.records, "now", lambda: "2031-01-01T00:00:00+00:00")
+    assert church.kit("set", "2026-03-15-the-vine", "hidden", "true", capsys=capsys)[0] == 0
+    church.sermon("2026-03-22-the-way", title="The Way", date="2026-03-22", places=PLACES)
+    put(church, capsys)
+    assert "sermon/2026-03-15-the-vine/index.html" not in files(church) and "sermon/2026-03-22-the-way/index.html" in files(church)
+    assert git(church.hub, "rev-list", "--count", "main") == "1"
+    now = json.loads(git(church.hub, "show", "main:made.json"))["sermons"]
+    assert now["2026-03-08-the-good-shepherd"] == made["sermons"]["2026-03-08-the-good-shepherd"]  # there since the first time
+    assert now["2026-03-22-the-way"]["since"].startswith("2031")
+
+
+def test_the_token_reaches_git_and_no_command_line_address_or_message(public, capsys, monkeypatch):
+    church, seen, really = public, [], subprocess.run
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: (seen.append(a), really(*a, **k))[1])
+    said = put(church, capsys)
+    assert OPENS not in said + church.err + repr(seen) + "".join(church.web.asked)
+    monkeypatch.setenv("WEBSITE_TOKEN", "one-that-has-run-out")
+    church.sermon("2026-03-22-the-way", title="The Way", date="2026-03-22", places=PLACES)
+    church.kit("make", "website", "--quick", capsys=capsys)
+    code, said = church.kit("send", "website", capsys=capsys)
+    assert code != 0 and "git could not reach grace-chapel/sermons (push)" in said and "run-out" not in said + repr(seen), said
+
+
+def test_the_key_is_used_by_the_action_and_shown_only_to_github(public, capsys, monkeypatch, tmp_path):
+    church = public
+    held = json.dumps({"ssh_keys": ["ssh-ed25519 AAAAgithubs"]})
+    (tmp_path / "meta").write_text(held)
+    monkeypatch.setattr(church.pages, "META", (tmp_path / "meta").as_uri())
+    monkeypatch.setattr(church.pages, "SSH", f"ssh://git@here{church.hub.parent.parent}/")
+    # In place of ssh: it looks at what it was given, and runs git's other half here.
+    log = tmp_path / "ssh.json"
+    stand_in = tmp_path / "bin" / "ssh"
+    stand_in.parent.mkdir()
+    stand_in.write_text(f"""#!{sys.executable}
+import json, os, stat, subprocess, sys
+args = sys.argv[1:]
+key = args[args.index("-i") + 1]
+known = next(a for a in args if a.startswith("UserKnownHostsFile=")).split("=", 1)[1]
+json.dump({{"key": open(key).read(), "mode": stat.S_IMODE(os.stat(key).st_mode), "where": key, "known": open(known).read(), "args": args}}, open({str(log)!r}, "w"))
+sys.exit(subprocess.run(["sh", "-c", args[-1]]).returncode)
+""")
+    stand_in.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{stand_in.parent}{os.pathsep}{os.environ['PATH']}")
+    code, said = church.kit("make", "website", "--quick", capsys=capsys)
+    code, said = church.kit("send", "website", "--to", "github-pages", "--way", "key", capsys=capsys)
+    assert code != 0 and "WEBSITE_DEPLOY_KEY" in said
+    key = "-----BEGIN MADE-UP KEY-----\nabc\n-----END MADE-UP KEY-----\n"
+    monkeypatch.setenv("WEBSITE_DEPLOY_KEY", key.strip())  # a secret loses its last line's end
+    code, said = church.kit("send", "website", "--to", "github-pages", "--way", "key", capsys=capsys)
+    assert code == 0 and "index.html" in files(church), said
+    given = json.loads(log.read_text())
+    assert given["key"] == key and given["mode"] == 0o600 and given["known"] == "github.com ssh-ed25519 AAAAgithubs\n"
+    assert "StrictHostKeyChecking=yes" in given["args"] and "abc" not in " ".join(given["args"]) and not Path(given["where"]).exists()
+    # GitHub does not say which keys are its own: the church's key is shown to nobody.
+    log.unlink()
+    monkeypatch.setattr(church.pages, "META", (tmp_path / "gone").as_uri())
+    code, said = church.kit("send", "website", "--way", "key", capsys=capsys)
+    assert code != 0 and "shown to no one" in said and not log.exists()
+
+
+def test_the_website_never_replaces_something_else(public, capsys, tmp_path):
+    church = public
+    there = tmp_path / "there"
+    subprocess.run(["git", "clone", "-q", str(church.hub), str(there)], check=True, capture_output=True)
+    (there / "letters.txt").write_text("somebody's")
+    git(there, "add", "-A")
+    git(there, "-c", "user.name=A", "-c", "user.email=a@example.org", "commit", "-qm", "Letters")
+    git(there, "push", "-q", "origin", "HEAD:main")
+    church.kit("make", "website", "--quick", capsys=capsys)
+    code, said = church.kit("send", "website", capsys=capsys)
+    assert code != 0 and "letters.txt" in said and "Nothing was sent" in said and files(church) == {"letters.txt"}
+    church.write("config/github-pages.toml", 'way = "token"\nrepository = "grace-chapel/church-kit"\n')
+    church.providers.config.cache_clear()
+    code, said = church.kit("send", "website", capsys=capsys)
+    assert code != 0 and "the church's own repository" in said
+
+
+def test_a_website_made_to_be_looked_at_elsewhere_is_not_sent(public, capsys):
+    church = public
+    assert church.kit("make", "website", "--quick", "--base", "/look/", capsys=capsys)[0] == 0
+    code, said = church.kit("send", "website", capsys=capsys)
+    assert code != 0 and "under /look/" in said and "without --base" in said
+    church.write("config/make-website.toml", SITE.replace(URL, "https://grace-chapel.github.io/sermons"))
+    church.tools.config.cache_clear()
+    put(church, capsys)
+    assert "CNAME" not in files(church) and '"/sermons/' in git(church.hub, "show", "main:index.html")
+
+
+def test_a_flow_makes_and_sends_and_kit_show_says_when_it_is_live(public, capsys, tmp_path):
+    church = public
+    church.write("config/make-website.toml", SITE + 'made_by = "agent"\n')
+    church.tools.config.cache_clear()
+    flow = church.flow("weekly", 'title = "W"\nexpects = ["title"]\n[steps.website]\ntool = "make-website"\n'
+                                 '[steps.live]\ntool = "send"\nwhat = "website"\nto = "github-pages"\nafter = ["website"]\n')
+    assert church.flows.problems(flow) == [] and church.flows.cautions(flow) == []
+    church.kit("join", "weekly", "2026-03-15-the-vine", capsys=capsys)
+    code, said = church.kit("go", capsys=capsys)
+    assert code == 0 and "sent the website" in said, said
+    assert church.flows.finished(flow, church.records.read("2026-03-15-the-vine"))
+
+    # The website itself is asked.
+    import functools
+    from http.server import SimpleHTTPRequestHandler
+
+    served = tmp_path / "served"
+    subprocess.run(["git", "clone", "-q", str(church.hub), str(served)], check=True, capture_output=True)
+    quiet = type("Quiet", (SimpleHTTPRequestHandler,), {"log_message": lambda *a: None})
+    server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(quiet, directory=str(served)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    church.write("config/make-website.toml", SITE.replace(URL, f"http://127.0.0.1:{server.server_port}"))
+    church.tools.config.cache_clear()
+    vine = "2026-03-15-the-vine"
+    assert re.search(r"live: yes, as it is now, since \d{4}-\d\d-\d\d at \d\d:\d\d", church.kit("show", vine, capsys=capsys)[1])
+    church.kit("set", vine, "title", "The True Vine", capsys=capsys)
+    assert "live: yes, as it was on" in church.kit("show", vine, capsys=capsys)[1]
+    church.sermon("2026-03-22-the-way", title="The Way", date="2026-03-22", places=PLACES)
+    assert "live: not yet" in church.kit("show", "2026-03-22-the-way", capsys=capsys)[1]
+    server.shutdown()
+    server.server_close()
+    code, said = church.kit("show", vine, capsys=capsys)
+    assert code == 0 and "live: not known" in said
+
+
+def test_two_that_make_the_website_are_warned_of_and_the_action_does_as_the_church_chose(public, capsys, tmp_path):
+    church = public
+    flow = church.flow("weekly", 'title = "W"\nexpects = ["title"]\n[steps.live]\ntool = "send"\nwhat = "website"\nto = "github-pages"\n')
+    assert "GitHub makes and sends it too" in church.flows.cautions(flow)[0]
+    action = Path(church.flows.__file__).parent / "for_github.py"
+
+    def does(private="true"):
+        out = tmp_path / "out"
+        out.write_text("")
+        subprocess.run([sys.executable, "-I", str(action)], cwd=church.home, check=True, capture_output=True,
+                       env={**os.environ, "GITHUB_OUTPUT": str(out), "PRIVATE": private})
+        return out.read_text().strip()
+
+    assert does() == "how=send"
+    church.write("config/make-website.toml", SITE + 'made_by = "agent"\n')
+    assert does() == "how=nothing"
+    church.write("config/make-website.toml", SITE)
+    church.write("config/github-pages.toml", "")
+    assert does() == "how=nothing" and does("false") == "how=here"  # one on its way from before 0.8 is served as it was
+
+
+@pytest.mark.parametrize("step, says", [
+    ('what = "website"\nto = "the-moon"', "not a place anything can be sent to"),
+    ('what = "title"\nto = "folder"', "a piece that is a file"), ('to = "folder"', "The setting 'what' is filled in"), ("", "What saves the church's work is `save`")])
+def test_a_step_that_sends_is_checked(church, step, says):
+    church.private.SINCE = 2  # the data has moved, so `send` has its one meaning
+    flow = church.flow("weekly", f'title = "W"\nexpects = ["title", "video"]\n[steps.live]\ntool = "send"\n{step}\n')
+    assert says in "\n".join(church.flows.problems(flow) + church.flows.unready(flow))
+
+
+def test_a_file_is_copied_to_a_folder_and_nobody_elses_is_touched(church, capsys, tmp_path):
+    office = tmp_path / "office"
+    office.mkdir()
+    church.write("config/folder.toml", f'path = "{office.as_posix()}"\n')
+    record = church.sermon()
+    work = church.records.work_folder(record)
+    work.mkdir(parents=True)
+    (work / "video.mp4").write_bytes(b"one")
+    record["video"] = {"file": "video.mp4"}
+    church.records.save(record)
+    send = ("send", "video", record["id"], "--to", "folder")
+    code, said = church.kit(*send, capsys=capsys)
+    assert code == 0 and (office / "video.mp4").read_bytes() == b"one", said
+    (work / "video.mp4").write_bytes(b"two")
+    assert church.kit(*send, capsys=capsys)[0] == 0 and (office / "video.mp4").read_bytes() == b"two"  # the kit's own is replaced
+    (office / "video.mp4").write_bytes(b"theirs")
+    code, said = church.kit(*send, capsys=capsys)
+    assert code != 0 and "video.mp4" in said and (office / "video.mp4").read_bytes() == b"theirs"
+    assert "Say where" in church.kit("send", "video", record["id"], capsys=capsys)[1]
+    code, said = church.kit("send", "video", record["id"], "--to", "email", capsys=capsys)
+    assert code != 0 and "made_to" in said
+    church.write("config/email.toml", 'made_to = "the church office"\n')
+    church.providers.config.cache_clear()
+    code, said = church.kit("send", "video", record["id"], "--to", "email", capsys=capsys)
+    assert code == 0 and "the church office" in said and "video.mp4" in said and "delivery.send" not in said
+
+
+def test_the_old_names_go_on_until_the_data_is_moved_and_are_then_changed(church, capsys):
+    church.write("config/sermon-index.toml", SITE)
+    church.write("config/send.toml", 'message = "Saved: {title}"\n')
+    church.write("church.toml", church.read("church.toml") + '\n[branding]\ntemplates = "products/sermon-index/templates"\n')
+    flow = church.flow("weekly", 'title = "W"\nexpects = ["title"]\n[steps.publish]\ntool = "send"\nnote = "Ours."\n')
+    church.sermon(places=PLACES)
+    assert flow.steps["publish"].tool == "save" and church.flows.problems(flow) == []
+    assert church.tools.settings_for(church.tools.get("save"))["message"] == "Saved: {title}"
+    assert church.tools.settings_for(church.tools.get("make-website"))["title"] == "Grace Chapel Sermons"
+    assert [e for e in church.check.check().errors if "branding" not in e] == []
+    code, said = church.kit("migrate", "--dry-run", capsys=capsys)
+    assert "would: rename config/send.toml to config/save.toml" in said and (church.home / "config/send.toml").exists()
+    assert church.kit("migrate", capsys=capsys)[0] == 0
+    conftest._forget_the_kit()
+    assert 'tool = "save"' in church.read("flows/weekly.toml") and 'note = "Ours."' in church.read("flows/weekly.toml")
+    assert church.read("config/save.toml") == 'message = "Saved: {title}"\n' and church.read("config/make-website.toml") == SITE
+    assert "tools/make-website/templates" in church.read("church.toml") and not (church.home / "config/sermon-index.toml").exists()
+    before = {p: p.read_bytes() for p in church.home.rglob("*") if p.is_file()}
+    assert "Nothing to move" in church.kit("migrate", capsys=capsys)[1]
+    assert {p: p.read_bytes() for p in church.home.rglob("*") if p.is_file()} == before
+
+
+# --- Setting the website up ------------------------------------------------------------------
+
+
+class Account:
+    """A church's organisation on GitHub: what the set-up asks for and changes."""
+
+    def __init__(self, hub: Path):
+        self.hub, self.did, self.secrets, here = hub, [], set(), self
+        self.repos = {"grace-chapel/church-kit": {"private": False, "size": 9, "pages": {"cname": "sermons.gracechapel.example"}, "keys": []}}
+        self.keys_allowed, self.certificate = False, False
+
+        class Answer(BaseHTTPRequestHandler):
+            def do_GET(self):
+                length = int(self.headers.get("Content-Length") or 0)
+                payload = json.loads(self.rfile.read(length)) if length else None
+                assert self.headers["Authorization"] == f"Bearer {OPENS}"
+                if self.command != "GET":
+                    here.did.append(f"{self.command} {self.path}")
+                status, said = here.answer(self.command, self.path, payload)
+                body = json.dumps(said).encode()
+                self.send_response(status)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            do_POST = do_PATCH = do_PUT = do_DELETE = do_GET
+
+            def log_message(self, *args):
+                pass
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Answer)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def answer(self, method, path, payload):
+        if path == "/users/grace-chapel":
+            return 200, {"type": "Organization"}
+        if path == "/orgs/grace-chapel":
+            if method == "PATCH":
+                self.keys_allowed = payload["deploy_keys_enabled_for_repositories"]
+            return 200, {"deploy_keys_enabled_for_repositories": self.keys_allowed}
+        if path == "/orgs/grace-chapel/repos":
+            assert payload["private"] is False
+            self.repos[f"grace-chapel/{payload['name']}"] = {"private": False, "size": 0, "pages": None, "keys": []}
+            begin(self.hub / "grace-chapel" / f"{payload['name']}.git", "--bare")
+            git(self.hub / "grace-chapel" / f"{payload['name']}.git", "config", "http.receivepack", "true")
+            return 201, {}
+        name, rest = re.fullmatch(r"/repos/([^/]+/[^/]+)(.*)", path).groups()
+        repo = self.repos.get(name)
+        if repo is None:
+            return 404, {}
+        if rest == "":
+            return 200, {"private": repo["private"], "size": repo["size"]}
+        if rest == "/keys" and method == "POST":
+            if not self.keys_allowed:
+                return 422, {"message": "Deploy keys are disabled for this repository"}
+            assert payload["key"].startswith("ssh-ed25519 ")
+            repo["keys"].append({"id": len(self.did), "title": payload["title"], "read_only": payload["read_only"]})
+            return 201, repo["keys"][-1]
+        if rest == "/keys":
+            return 200, repo["keys"]
+        if rest.startswith("/keys/"):
+            repo["keys"] = [k for k in repo["keys"] if str(k["id"]) != rest.rpartition("/")[2]]
+            return 200, {}
+        if rest.startswith("/actions/secrets/"):
+            return (200, {}) if (name, rest.rpartition("/")[2]) in self.secrets else (404, {})
+        if rest.startswith("/contents/"):
+            return 404, {}
+        if rest == "/pages":
+            if method == "GET":
+                return (200, repo["pages"]) if repo["pages"] else (404, {})
+            if (payload.get("cname") and any(r["pages"] and r["pages"].get("cname") == payload["cname"] for n, r in self.repos.items() if n != name)):
+                return 400, {"message": "The custom domain is already taken."}
+            if payload.get("https_enforced") and not self.certificate:
+                return 404, {"message": "The certificate does not exist yet"}
+            repo["pages"] = {**(repo["pages"] or {}), **payload}
+            return 200, {}
+        raise AssertionError((method, path))
+
+
+@pytest.fixture
+def account(public, tmp_path, monkeypatch):
+    church = public
+    church.write("config/github-pages.toml", "# Ours.\n")
+    church.write("config/make-website.toml", "# Our own words.\n" + SITE + "\n[bible]\ndisplay = \"bsb\"\n")
+    church.providers.config.cache_clear()
+    church.tools.config.cache_clear()
+    monkeypatch.delenv("WEBSITE_TOKEN")
+    church.hub.rename(church.hub.with_name("unused.git"))
+    church.account = Account(church.hub.parent.parent)
+    code = church.providers.module(church.providers.get("github"))
+    monkeypatch.setattr(code, "API", f"http://127.0.0.1:{church.account.server.server_port}")
+    # GitHub's own program, for the two things it is used for.
+    program = tmp_path / "bin" / "gh"
+    program.parent.mkdir()
+    program.write_text(f"""#!{sys.executable}
+import pathlib, sys
+if sys.argv[1:] == ["auth", "token"]:
+    print({OPENS!r})
+elif sys.argv[1:3] == ["secret", "set"]:
+    pathlib.Path({str(tmp_path / "secret")!r}).write_text(sys.argv[3] + " " + sys.argv[5] + "\\n" + sys.stdin.read())
+else:
+    sys.exit(2)
+""")
+    program.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{program.parent}{os.pathsep}{os.environ['PATH']}")
+    yield church
+    church.account.server.shutdown()
+    church.account.server.server_close()
+
+
+needs_keygen = pytest.mark.skipif(__import__("shutil").which("ssh-keygen") is None, reason="ssh-keygen is not installed")
+
+
+@needs_keygen
+def test_the_website_is_set_up_only_on_a_yes_and_twice_does_no_harm(account, capsys, tmp_path):
+    church, there = account, account.account
+    before = {p: p.read_bytes() for p in church.home.rglob("*") if p.is_file()}
+    code, said = church.kit("setup", "website", capsys=capsys)
+    assert code == 0 and "PUBLIC repository, grace-chapel/sermons" in said and "Nothing has been done yet" in said and "--yes" in said, said
+    assert there.did == [] and {p: p.read_bytes() for p in church.home.rglob("*") if p.is_file()} == before
+
+    code, said = church.kit("setup", "website", "--yes", capsys=capsys)
+    assert code == 0 and "no certificate for it yet" in said and OPENS not in said, said
+    site = there.repos["grace-chapel/sermons"]
+    assert there.keys_allowed and [k["read_only"] for k in site["keys"]] == [False]
+    assert site["pages"] == {"build_type": "legacy", "source": {"branch": "main", "path": "/"}, "cname": "sermons.gracechapel.example"}
+    assert there.repos["grace-chapel/church-kit"]["pages"]["cname"] is None
+    secret = (tmp_path / "secret").read_text()
+    assert secret.startswith("WEBSITE_DEPLOY_KEY grace-chapel/church-kit\n-----BEGIN OPENSSH PRIVATE KEY-----")
+    private = secret.splitlines()[2]
+    assert private not in said and not any(private.encode() in p.read_bytes() for p in church.home.rglob("*") if p.is_file())
+    assert "index.html" in files(church)
+    assert church.read("config/github-pages.toml") == '# Ours.\nrepository = "grace-chapel/sermons"\n'
+    assert church.read("config/make-website.toml").startswith("# Our own words.") and "WEBSITE_TOKEN" not in os.environ
+
+    # Again: only what is left is done.
+    there.secrets.add(("grace-chapel/church-kit", "WEBSITE_DEPLOY_KEY"))
+    there.did.clear()
+    there.certificate = True
+    code, said = church.kit("setup", "website", "--yes", capsys=capsys)
+    assert code == 0 and there.did == ["PUT /repos/grace-chapel/sermons/pages"] and "nothing was sent" in said, (there.did, said)
+    assert there.repos["grace-chapel/sermons"]["pages"]["https_enforced"] is True
+    # The secret is lost: a new key takes the old one's place.
+    there.secrets.clear()
+    old = site["keys"][0]["id"]
+    assert church.kit("setup", "website", "--yes", capsys=capsys)[0] == 0
+    assert len(there.repos["grace-chapel/sermons"]["keys"]) == 1 and there.repos["grace-chapel/sermons"]["keys"][0]["id"] != old
+
+
+def test_nothing_that_exists_is_made_public_or_replaced(account, capsys, monkeypatch):
+    church, there = account, account.account
+    there.repos["grace-chapel/sermons"] = {"private": True, "size": 0, "pages": None, "keys": []}
+    code, said = church.kit("setup", "website", "--yes", capsys=capsys)
+    assert code != 0 and "does not make something public that exists" in said and there.did == []
+    there.repos["grace-chapel/sermons"] = {"private": False, "size": 4, "pages": None, "keys": []}
+    code, said = church.kit("setup", "website", "--yes", capsys=capsys)
+    assert code != 0 and "not a website the kit made" in said and there.did == []
+    code, said = church.kit("setup", "website", "--repository", "grace-chapel/church-kit", "--yes", capsys=capsys)
+    assert code != 0 and "the church's own repository" in said and there.did == []
+
+
+def test_the_steps_for_a_person_name_this_churchs_own_things(account, capsys, monkeypatch, tmp_path):
+    church = account
+    monkeypatch.setenv("PATH", "")  # no gh, and nobody signed in
+    code, said = church.kit("setup", "website", "--by-hand", capsys=capsys)
+    assert code == 0 and "https://github.com/grace-chapel/church-kit/settings/secrets/actions/new" in said and "$" not in said, said
+    assert URL in said and "Allow write access" in said and church.account.did == []
+    code, said = church.kit("setup", "website", capsys=capsys)
+    assert code != 0 and "gh auth login" in said and "--by-hand" in said

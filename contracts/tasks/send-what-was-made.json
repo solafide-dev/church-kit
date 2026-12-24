@@ -1,0 +1,15 @@
+{
+  "name": "send-what-was-made",
+  "title": "Send what was made",
+  "about": "Take something the kit made from the church's data to where it is needed: the website to where it is served, a bulletin to a folder.",
+  "on": "any",
+  "scope": "collection",
+  "needs": [],
+  "uses": [
+    "title"
+  ],
+  "gives": [],
+  "may_give": [],
+  "changes": [],
+  "shows": []
+}

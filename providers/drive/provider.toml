@@ -14,6 +14,13 @@ hands_back = "`file` (where it was downloaded to on this machine) and `original`
 about = "Move a recording, by its name, from the folder recordings arrive in to the folder for those that are done. It is moved, never copied or deleted."
 hands_back = "`at`: when the move was confirmed, as an ISO time with its zone."
 
+[services.delivery]
+title = "Sending what was made"
+about = "Taking something the kit made to where it is needed."
+
+[services.delivery.actions.send]
+about = "Put a file the kit made in a folder of the church's Drive."
+
 [[ways]]
 name = "built-in"
 kind = "agent"
@@ -39,6 +46,7 @@ how = "Follow \"Check\" in providers/drive/website.md with a person watching, th
 [[ways]]
 name = "apps-script"
 kind = "program"
+services = ["storage"]
 about = "A small script in the church's own Google account lists, downloads and moves recordings, and the kit asks it over the web. It can touch the two folders and nothing else. Nobody makes a key in Google Cloud: the script's address is the only key."
 needs = "The script in providers/drive/apps-script.gs, put in the church's Google account and deployed as a web app (the agent can do this in a browser), and its address kept as DRIVE_SCRIPT_URL in .env or the machine's environment."
 
@@ -55,13 +63,18 @@ how = "Run the script's testMove once from the script editor with a file named k
 [settings.inbox]
 about = "The folder recordings arrive in, by its name as the church sees it in Drive (\"Sermon uploads\"). Never its address or id: those are private."
 default = ""
-required = true
+needed_for = ["storage.fetch", "storage.file"]
 
 [settings.done]
 about = "The folder recordings are moved to once the sermon is done, by its name (\"Sermon uploads/Done\"). Never its address or id."
 default = ""
-required = true
+needed_for = ["storage.fetch", "storage.file"]
 
 [settings.kinds]
 about = "What counts as a recording in the arrivals folder: the endings of the files' names. Anything else there is left alone."
 default = ["mp3", "m4a", "wav", "aac", "flac", "ogg", "mp4", "mov", "m4v", "mkv", "webm"]
+
+[settings.made]
+about = "The folder that what the kit makes is put in (a bulletin, a presentation), by its name. Never its address or id."
+default = ""
+needed_for = ["delivery.send"]

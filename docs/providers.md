@@ -43,6 +43,17 @@ Each provider offers one or more **services**, and a service is the same thing w
 | --- | --- | --- |
 | [GitHub](providers/github.md) | Where the church's repository is kept: its sermon data, flows, settings and the agent's notes. Sending a change there is what saves the church's work, and GitHub then rebuilds the website. | `repository.send`, `repository.fetch` |
 
+### Sending what was made
+
+`delivery`. Taking something the kit made to where it is needed. Its actions: `send`.
+
+| Provider | What it is | Its actions here |
+| --- | --- | --- |
+| [Google Drive](providers/drive.md) | The church's Google Drive, where recordings are dropped into a folder to be taken in, and moved to another folder once the sermon is done. | `delivery.send` |
+| [Email](providers/email.md) | Email between the agent and the church's people. It reaches a person wherever they are, and the thread is a record of what was asked and what was answered. An email's sender can be faked, so who may ask for what is the church's rule, not the email's word. | `delivery.send` |
+| [A folder](providers/folder.md) | A folder this machine can reach: one on the church's own computer, on its network, or one that a program keeps level with a shared drive. | `delivery.send` |
+| [GitHub Pages](providers/github-pages.md) | The church's website, served free by GitHub from a public repository of its own. That repository holds the finished pages and nothing else, and only the kit writes to it. | `delivery.send` |
+
 ### Notifying
 
 `notify`. Telling the church something, asking it something and waiting for the answer, and taking requests from its people. Its actions: `ask`, `requests`, `tell`. The kit uses [the agent's own chat](providers/chat.md) unless the church chooses another; nothing has to be set up for it.

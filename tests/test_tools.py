@@ -253,7 +253,7 @@ PUSH = '''title = "Push"
 expects = ["summary"]
 
 [steps.publish]
-tool = "send"
+tool = "save"
 '''
 
 
@@ -270,7 +270,7 @@ def test_the_data_is_committed_and_pushed_with_the_step_already_marked_done(push
     assert git(church.home, "status", "--porcelain") == ""  # nothing is left changed after the push
     assert git(church.remote, "log", "-1", "--format=%s") == "Sermon data: 2 sermons"  # one commit for both
     sent = json.loads(git(church.remote, "show", "main:data/sermons/2026-03-08-the-good-shepherd.json"))
-    assert sent["flow"]["steps"]["publish"]["tool"] == "send"  # what was sent already says so
+    assert sent["flow"]["steps"]["publish"]["tool"] == "save"  # what was sent already says so
     assert church.flows.finished(flow, church.records.read("2026-03-15-the-vine"))
     assert "work" not in git(church.remote, "ls-tree", "--name-only", "main").split()
 
@@ -386,52 +386,13 @@ def test_the_token_comes_from_the_environment_and_goes_nowhere_but_github(pushed
         tool.authorise(request, shared)  # an agent's store, on a machine without one or a key of its own
 
 
-@needs_git
-def test_when_the_way_in_fails_the_agent_is_given_the_next_way_and_does_the_work(sending, capsys):
-    """The church chose the token and set up its agent's own connection to fall back on.
-    The token fails: the step becomes the agent's, with the fallback's instructions and
-    this church's notes; the agent does it and hands it in, and the step is done."""
-    church = sending
-    church.write("config/github.toml", 'way = "token"\nfallback = ["built-in"]\n\n[setup]\ncan_send = true\n')
-    church.write("resources/github/notes.md", "The connection is under Settings, then Apps.\n")
-    conftest._forget_the_kit()
-
-    def refused(*args, **kwargs):
-        raise SystemExit("GitHub answered 401 to GET /git/ref/heads/main. The token was refused.")
-
-    church.sermon(flow="send", summary="Jesus knows his sheep.")
-    flow = church.flow("send", SEND)
-    import pytest as _pytest
-
-    patch = _pytest.MonkeyPatch()
-    patch.setattr(github(church), "call", refused)
-    try:
-        code, said = church.kit("go", capsys=capsys)
-    finally:
-        patch.undo()
-    assert "The token was refused" in said
-    record = church.records.read("2026-03-08-the-good-shepherd")
-    assert "publish" not in record["flow"]["steps"]
-    job = (church.home / "work" / record["id"] / "publish" / "job.md").read_text(encoding="utf-8")
-    assert 'the way "token" failed' in job and "The token was refused" in job
-    assert "fall back" in job and 'Getting in to GitHub: the way "built-in"' in job
-    assert "The connection is under Settings, then Apps." in job  # this church's notes
-    assert "never do it twice" in job and "costs money" in job and "uv run kit tell" in job
-    # The agent did it by the other way, and hands it in.
-    (church.home / "work" / record["id"] / "publish" / "answer.json").write_text("{}", encoding="utf-8")
-    code, said = church.kit("do", record["id"], "publish", capsys=capsys)
-    assert code == 0, said
-    record = church.records.read("2026-03-08-the-good-shepherd")
-    assert record["flow"]["steps"]["publish"]["by"] == "agent" and church.flows.finished(flow, record)
-
-
 def test_a_provider_is_described_and_its_settings_are_checked(church, capsys):
     code, said = church.kit("providers", capsys=capsys)
     assert code == 0 and "github" in said and "no way in chosen" in said and "repository (send, fetch)" in said
     code, said = church.kit("provider", "github", capsys=capsys)
     assert "git-push (a program)" in said and "built-in (instructions for the agent" in said and "No way is chosen" in said
     assert church.check.check().errors == []
-    flow = church.flow("save", 'title = "Save"\n[steps.publish]\ntool = "send"\n')
+    flow = church.flow("save", 'title = "Save"\n[steps.publish]\ntool = "save"\n')
     assert any("Choose how this church gets in to GitHub" in line for line in church.flows.unready(flow))
 
     church.write("config/github.toml", 'way = "carrier-pigeon"\nfallback = ["token", "smoke"]\ncolour = "red"\n')

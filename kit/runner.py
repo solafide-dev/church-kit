@@ -22,7 +22,7 @@ from pathlib import Path
 from string import Template
 from zoneinfo import ZoneInfo
 
-from . import WORK
+from . import DIST, WORK
 from . import contracts, edges, flows, locks, machine, media, records, tools
 from .settings import settings as church_settings
 from .text import marked, slugify
@@ -121,6 +121,11 @@ class Job:
         folder = self.work / (self.step or self.tool.name)
         folder.mkdir(parents=True, exist_ok=True)
         return folder
+
+    @property
+    def out(self) -> Path:
+        """Where what is made from everything the church has is put, such as the website."""
+        return DIST
 
     @property
     def resources(self) -> Path:
