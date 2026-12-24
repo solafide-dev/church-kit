@@ -93,6 +93,33 @@ def test_the_data_is_sent_without_git_push_and_the_folder_is_left_level(cut_off,
     assert len(church.github.asked) == before
 
 
+def test_many_files_go_in_few_requests_and_arrive_as_they_are(cut_off, capsys, monkeypatch):
+    church = cut_off
+    monkeypatch.setattr(provider(church), "AT_ONCE", 2000)
+    odd = {"accents": "Él dijo: “gracia” 恵み\n", "windows": "one\r\ntwo\r\n", "bom": "\ufeffone\n", "empty": "", "no-end": "one", "tabs": "\ta \x0b\x7f\n"}
+    for name, text in odd.items():
+        (church.home / "resources").mkdir(exist_ok=True)
+        (church.home / "resources" / f"{name}.txt").write_bytes(text.encode())
+    (church.home / "resources" / "latin.txt").write_bytes(b"caf\xe9\n")  # not text as GitHub takes it
+    (church.home / "resources" / "picture.png").write_bytes(bytes(range(256)))
+    for n in range(60):
+        church.write(f"agent/log/{n}.md", f"Day {n}\n" * 20)
+    code, said = church.kit("save", "Many", capsys=capsys)
+    assert code == 0, said
+    asked = [a for a in church.github.asked if a.startswith("POST")]
+    assert asked.count("POST /git/blobs") == 2 and len(asked) < 15, asked
+    for file in (church.home / "resources").iterdir():
+        there = subprocess.run(["git", "show", f"main:resources/{file.name}"], cwd=church.remote, capture_output=True).stdout
+        assert there == file.read_bytes(), file.name
+    assert git(church.home, "status", "--porcelain") == "" and git(church.home, "rev-parse", "HEAD") == git(church.remote, "rev-parse", "main")
+    # What arrives is looked at before it counts.
+    before = git(church.remote, "rev-parse", "main")
+    church.github.garbles = True
+    church.write("agent/notes.md", "One\n")
+    code, said = church.kit("save", "Garbled", capsys=capsys)
+    assert code != 0 and "agent/notes.md" in said and "nothing was saved" in said and git(church.remote, "rev-parse", "main") == before
+
+
 def test_what_others_saved_is_brought_in_by_the_token_alone(cut_off, tmp_path, capsys):
     church = cut_off
     assert church.kit("save", "Begin", capsys=capsys)[0] == 0

@@ -190,6 +190,39 @@ def modes() -> dict[str, str]:
     return out
 
 
+AT_ONCE = 3_000_000  # letters of text in one request
+
+
+def lay_down(settings: dict, tree: str, entries: list[tuple[dict, bytes]], removed: list[str]) -> str:
+    """Make a folder on GitHub from the one named `tree`, with these files put in and those
+    taken out. Text goes many files to a request, since GitHub takes only so many requests an
+    hour; anything else goes by itself. Returns the new folder's name."""
+    waiting = [{"path": path, "mode": "100644", "type": "blob", "sha": None} for path in removed]
+    size = 0
+
+    def hand_over() -> None:
+        nonlocal tree, waiting, size
+        tree = call(settings, "POST", "/git/trees", {"base_tree": tree, "tree": waiting})["sha"]
+        waiting, size = [], 0
+
+    for entry, content in entries:
+        try:
+            text = content.decode("utf-8") if b"\0" not in content else None
+        except UnicodeDecodeError:
+            text = None
+        if text is None:
+            made = call(settings, "POST", "/git/blobs", {"content": base64.b64encode(content).decode(), "encoding": "base64"})
+            waiting.append({**entry, "sha": made["sha"]})
+            continue
+        if waiting and size + len(text) > AT_ONCE:
+            hand_over()
+        waiting.append({**entry, "content": text})
+        size += len(text)
+    if waiting:
+        hand_over()
+    return tree
+
+
 def send(settings: dict, message: str, log=print) -> str:
     """Send what changed as one commit on top of GitHub's last. Returns the commit's name, or
     "" when nothing had changed. After `uv run kit update`, the kit's new files and the
@@ -215,17 +248,20 @@ def send(settings: dict, message: str, log=print) -> str:
         log("nothing has changed since the last time")
         return ""
     tree = call(settings, "GET", f"/git/commits/{there}")["tree"]["sha"]
-    known, entries = modes(), []
+    known, names, entries = modes(), {}, []
     for path in files:
         content = (ROOT / path).read_bytes()
-        reading.keep("blob", content)  # so that nothing just sent is asked for again
-        blob = call(settings, "POST", "/git/blobs", {"content": base64.b64encode(content).decode(), "encoding": "base64"})
-        mode = "100755" if known.get(path) == "100755" else "100644"
-        entries.append({"path": path, "mode": mode, "type": "blob", "sha": blob["sha"]})
-    entries += [{"path": path, "mode": "100644", "type": "blob", "sha": None} for path in removed]
+        names[path] = reading.keep("blob", content)  # so that nothing just sent is asked for again
+        entry = {"path": path, "mode": "100755" if known.get(path) == "100755" else "100644", "type": "blob"}
+        entries.append((entry, content))
     try:
-        new_tree = call(settings, "POST", "/git/trees", {"base_tree": tree, "tree": entries})
-        commit = call(settings, "POST", "/git/commits", {"message": message, "tree": new_tree["sha"], "parents": [there]})["sha"]
+        new_tree = lay_down(settings, tree, entries, removed)
+        arrived = call(settings, "GET", f"/git/trees/{new_tree}?recursive=1")
+        there_now = {e["path"]: e["sha"] for e in arrived["tree"]}
+        wrong = [p for p, name in names.items() if there_now.get(p) != name] if not arrived.get("truncated") else []
+        if wrong:
+            raise SystemExit(f"GitHub did not take {', '.join(wrong[:3])} as they are here, so nothing was saved. Run it again.")
+        commit = call(settings, "POST", "/git/commits", {"message": message, "tree": new_tree, "parents": [there]})["sha"]
         call(settings, "PATCH", f"/git/refs/heads/{branch}", {"sha": commit})
     except SystemExit as refused:
         workflows = [p for p in (*files, *removed) if p.startswith(".github/workflows/")]
