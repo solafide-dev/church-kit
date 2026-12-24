@@ -355,7 +355,7 @@ Settings (the church's go in `config/slide-plain.toml`):
 `transcribe`. Turns the recording into a transcript of timed sentences, with the Whisper speech-to-text model running on this machine. Uses a graphics card when there is one, and the processor otherwise. It reads the recording in order, each part with the text before it. A very quiet recording is made louder first, in a copy, and a long silence, a recording far too quiet or an empty channel is said. Where Whisper leaves a stretch of sound without words, often a reading of Scripture, it transcribes that stretch again on its own (docs/fixing-things.md, "Words missing from a transcript").
 
 - **Task:** [Transcribe](tasks.md#transcribe).
-- **Works best for:** Any machine with a few gigabytes of memory. With a graphics card an hour of preaching takes about a minute; on a processor alone, from a quarter of the recording's length on a computer with many cores to all of it on a small hosted machine.
+- **Works best for:** Any machine with a few gigabytes of memory. With a graphics card an hour of preaching takes a few minutes; on a processor alone, from a quarter of the recording's length on a computer with many cores to all of it on a small hosted machine.
 - **Cost:** Free. The first run downloads the model by itself (about 1.6 GB for the default), one file at a time, from huggingface.co and one Hugging Face download server.
 
 Settings (the church's go in `config/transcribe.toml`):

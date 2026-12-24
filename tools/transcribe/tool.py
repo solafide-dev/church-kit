@@ -22,7 +22,7 @@ def hint(job) -> str:
 
 
 def minutes_for_an_hour(job) -> tuple:
-    return 1, 60  # with a graphics card, and on a small hosted machine
+    return 2, 60  # with a graphics card, and on a small hosted machine
 
 
 def _model(settings) -> whisper.Whisper:
