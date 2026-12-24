@@ -184,6 +184,8 @@ class Deck:
             paragraph = frame.paragraphs[0] if not n else frame.add_paragraph()
             paragraph.alignment = PP_ALIGN.CENTER if centre else PP_ALIGN.LEFT
             paragraph.line_spacing = SPACING * 0.9
+            if n and runs[0][1] == "who":
+                paragraph.space_before = Pt(6)  # a little air where the voice changes
             for text, look in runs:
                 run = paragraph.add_run()
                 run.text = text
@@ -246,8 +248,10 @@ def presentation(service: dict, church: dict, settings: dict, target: Path, log=
             version = f"({line['version']})" if line.get("version") else ""
             head = " \u00b7 ".join(filter(None, [label, " ".join(filter(None, [detail, version])), stand]))
             pieces = spoken(words)
-            size = next((s for s in (44, 40) if len(arrange(pieces, s)) == 1), SMALLEST)
-            deck.words(arrange(pieces, size), size, head)
+            sizes = [s for s in (44, 40, SMALLEST) if len(arrange(pieces, s)) == 1] or [SMALLEST]
+            if any(part.get("who") for part in words):  # a short response: the size that leaves no word alone on a row
+                sizes.sort(key=lambda s: sum(height(slide, s) for slide in arrange(pieces, s)))
+            deck.words(arrange(pieces, sizes[0]), sizes[0], head)
         if song.get("verses"):
             size = song_size(song)
             for verse, _ in services.sung(song):

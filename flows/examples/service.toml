@@ -1,0 +1,29 @@
+title = "An order of service, printed and shown"
+about = "The order of service is read from the system the church plans its services in. The words of its songs and passages are added, and a bulletin and a presentation are made from it. The church looks at both and says yes."
+starts = "When the service is planned, run `uv run kit start service`. If the plan changes, run it again: the service is read afresh, and what was made from it is made again. Then `uv run kit go` and `uv run kit next`."
+on = "service"
+
+[steps.read]
+tool = "service-from-planner"
+note = "For a church with no planning system, use the tool `service-from-a-person` here: the agent writes the order down from what it is given."
+
+[steps.songs]
+tool = "songs-from-planner"
+after = ["read"]
+note = "Leave this step out if the words of the songs are not kept in the planning system."
+
+[steps.passages]
+tool = "words-for-service"
+after = ["songs"]
+
+[steps.bulletin]
+tool = "make-bulletin"
+after = ["passages"]
+
+[steps.presentation]
+tool = "make-presentation"
+after = ["passages"]
+
+[steps.approve]
+pause = "Someone from the church looks at the bulletin and the presentation, and says they are right."
+after = ["bulletin", "presentation"]
