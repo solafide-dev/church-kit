@@ -1,0 +1,338 @@
+"""Turning a recording into timed sentences, whatever program hears the words.
+
+A program that hears (Whisper, in `tools/transcribe/`) is wrong in ways that can be measured
+from the recording and from the text, and what is done about each is here and not in its tool,
+so that another such program can be a tool of its own without copying any of it:
+
+- it leaves sound without words: heard again on its own (`fill`);
+- it gives a word a time in a silence, or stretches one over speech it dropped (`place`, `settle`);
+- given its own text to read on from, it can say the same thing again and again (`in_order`);
+- it runs on without a full stop (`punctuate`);
+- it writes lines nobody said, and is unsure of them (`Line.unsure`, kit.invented);
+- it knows nothing of sentences and where they end (`sentences`).
+
+How loud the recording is, and what is said to a person about it, is in kit.sound.
+
+A tool gives `transcribe` a `Reading`: one recording, open, and the three ways to hear it.
+"""
+
+from __future__ import annotations
+
+import difflib
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from typing import Protocol
+
+from . import invented, punctuation, unheard
+from .punctuation import plain
+
+PAUSE = 30.0  # seconds between two words that end a segment, sentence or not: a song, and not a preacher's pause
+SILENCE = 1.5  # seconds after a full stop that end a segment, however short: an "Amen." and the next speaker are two
+LONGER = 3.0  # seconds after a full stop that end one even where the next word has a small letter
+QUIET = 1.0  # seconds with no sound that no word is said in
+STRAY = 3  # words, at most, that are taken to belong to what comes after a `PAUSE`, and not to stand before it
+SHORT_FORMS = {"dr", "mr", "mrs", "ms", "st", "vs", "v", "vv", "ch", "cf", "rev", "jr", "sr"}  # a full stop that ends no sentence
+
+
+@dataclass
+class Line:
+    """Some words as the program gave them. `words` are (start, end, text), a text beginning
+    with a space where a word begins. `unsure`: the program itself doubts that it was said."""
+
+    start: float
+    end: float
+    text: str
+    words: list = field(default_factory=list)
+    unsure: bool = False
+
+
+class Reading(Protocol):
+    """One recording, open. Every time is in seconds from its start."""
+
+    length: float
+
+    def on(self, start: float, before: str) -> Iterable[Line]:
+        """All of it from `start`, in order, a line at a time as each is heard. `before` is the
+        text that comes before it, for a program that can read on from one."""
+
+    def alone(self, start: float, end: float) -> list[Line]:
+        """One stretch with nothing said of what comes before it."""
+
+    def again(self, start: float, end: float, before: str) -> list[str]:
+        """One stretch read on from `before`, for its punctuation: its words, with no times. A
+        program that never leaves punctuation out may give nothing."""
+
+
+# Sentences --------------------------------------------------------------------------------
+
+
+def with_the_next(words: list) -> list:
+    """A word or two of whoever speaks next, timed just after an "amen." with a song between,
+    moved to where the rest of that sentence is: "Amen. this [a song] is our closing hymn"."""
+    words = list(words)
+    for i in range(len(words) - 1):
+        if words[i + 1][0] - words[i][1] <= PAUSE or not words[i + 1][2].strip()[:1].islower():
+            continue
+        first = i + 1
+        while first > 0 and i + 1 - first <= STRAY and not punctuation.ends_sentence(words[first - 1][2].strip()):
+            first -= 1
+        if 0 < first <= i and i + 1 - first <= STRAY:
+            at = words[i + 1][0]
+            for k in range(i, first - 1, -1):
+                length = min(words[k][1] - words[k][0], 0.4)
+                words[k], at = (round(at - length, 2), round(at, 2), words[k][2]), at - length
+    return words
+
+
+def sentences(words: list[tuple[float, float, str]], max_chars: int = 400) -> list[list]:
+    """Regroup word timings into sentence-sized segments: [start, end, text]. A silence of
+    `SILENCE` seconds after a full stop ends one, so that a sermon can end at its "Amen." and
+    not after the thanks of whoever speaks next. A pause inside a sentence does not, however
+    a preacher pauses: a cut there goes by the times of the words. Only `PAUSE` seconds do, so
+    that a word said before a long song and the words after it are not one sentence."""
+    rows: list[list] = []
+    current: list[tuple[float, float, str]] = []
+
+    def flush() -> None:
+        text = "".join(w[2] for w in current).strip()
+        if text:
+            rows.append([round(current[0][0], 2), round(current[-1][1], 2), text])
+        current.clear()
+
+    for i, word in enumerate(words):
+        if current and word[0] - current[-1][1] > PAUSE:
+            flush()
+        current.append(word)
+        token = word[2].strip()
+        length = sum(len(w[2]) for w in current)
+        nxt = words[i + 1][2].strip() if i + 1 < len(words) else ""
+        ends_sentence = token.endswith((".", "?", "!", '."', '?"', '!"')) and not token.endswith("...")
+        # A small letter after the full stop: a short form ("v."), or a full stop that is none.
+        # After `LONGER` seconds it is neither, but the next speaker.
+        silence = words[i + 1][0] - word[1] if i + 1 < len(words) else 0
+        goes_on = bool(nxt) and nxt[0].islower() and (silence < LONGER or plain(token) in SHORT_FORMS)
+        if (ends_sentence and (length >= 40 or silence >= SILENCE) and not goes_on) or (
+            length >= max_chars and token.endswith((",", ";", ":", "..."))
+        ) or length >= max_chars * 2:
+            flush()
+    if current:
+        flush()
+    return rows
+
+
+# The times of the words -------------------------------------------------------------------
+
+
+def silences(heard: list[bool]) -> list[tuple[float, float]]:
+    """Each stretch of `QUIET` seconds or more with no sound: (start, end)."""
+    out, i = [], 0
+    while i < len(heard):
+        j = i
+        while j < len(heard) and heard[j] == heard[i]:
+            j += 1
+        if not heard[i] and (j - i) * unheard.HOP >= QUIET:
+            out.append((round(i * unheard.HOP, 2), round(j * unheard.HOP, 2)))
+        i = j
+    return out
+
+
+def place(words: list[tuple[float, float, str]], heard: list[bool]) -> list[tuple[float, float, str]]:
+    """Whisper times the words on either side of a silence badly: it ends the last one
+    early, or stretches it, and begins the next one in the silence, seconds before it is
+    said. The silence is measured (`heard`, a tenth of a second at a time), so no word is
+    left in it. One that begins in it, or a moment before it and runs on into it, goes after it when there is sound there with no word,
+    and before it otherwise. The last word before it ends where the sound does. A little of
+    the silence is left on each side, since a word begins and ends more softly than it is said."""
+    words = [(float(w[0]), float(w[1]), w[2]) for w in words]
+    for a, b in ((a + 0.2, b - 0.2) for a, b in silences(heard)):
+        late = [k for k, (start, end, _) in enumerate(words) if a <= start < b or a - 0.45 <= start < a and end > a + 0.3]
+        following = next((w[0] for w in words if w[0] >= b), len(heard) * unheard.HOP)
+        room = following - b - 0.2  # sound after it with no word
+        if late and words[late[-1]][1] <= b + 0.3 and room >= 0.05 * len(late):
+            each = min((following - b) / len(late), 0.5)
+            for n, k in enumerate(late):
+                words[k] = (b + n * each, b + (n + 1) * each, words[k][2])
+        for k, (start, end, text) in enumerate(words):
+            if start < b < end and end - b > a - start:  # said after it
+                words[k] = (b if start < b - 0.5 else start, end, text)
+            elif start < b and end > a:
+                words[k] = (min(start, a), a, text)
+        before = [k for k, w in enumerate(words) if w[0] < a]
+        if before and a - 0.8 <= words[before[-1]][1] < a:
+            words[before[-1]] = (words[before[-1]][0], a, words[before[-1]][2])
+    return [(round(start, 2), round(end, 2), text) for start, end, text in words]
+
+
+def settle(word: tuple[float, float, str]) -> tuple[float, float, str]:
+    """Whisper sometimes stretches a word back over speech it dropped. The word was said
+    at the end of that stretch, so it is moved there."""
+    start, end, text = word
+    return (max(start, end - unheard.PER_WORD - 0.5), end, text)
+
+
+# In order, and out of a loop --------------------------------------------------------------
+
+# How often a run of so many words has to be said, one time straight after another, before it is
+# looked into: a preacher says a word five times over, and a sentence twice.
+OFTEN = ((1, 6), (4, 4), (40, 3))  # (words in the run, at most; times)
+BACK = 400  # words looked back over for a loop
+
+
+def loop(tokens: list[str]) -> tuple[int, int, int] | None:
+    """The first run of words that is said again and again in `tokens`: where it begins, where
+    the last of it ends, and how many words it is."""
+    said = [plain(t) for t in tokens]
+    for first in range(len(said)):
+        for size in range(1, OFTEN[-1][0] + 1):
+            unit = said[first: first + size]
+            if len(unit) < size or not any(unit):
+                break
+            if said[first + size: first + 2 * size] != unit:
+                continue
+            times = 2
+            while said[first + times * size: first + (times + 1) * size] == unit:
+                times += 1
+            if times >= next(often for most, often in OFTEN if size <= most):
+                return first, first + times * size, size
+    return None
+
+
+def _times(unit: list[str], tokens: list[str]) -> int:
+    said, count, i = [plain(t) for t in tokens], 0, 0
+    while i <= len(said) - len(unit):
+        if said[i: i + len(unit)] == unit:
+            count, i = count + 1, i + len(unit)
+        else:
+            i += 1
+    return count
+
+
+def in_order(reading: Reading) -> tuple[list, list, list]:
+    """The words of a recording heard from its start to its end, each part given the text before
+    it; the lines left out, each [start, end, text]; and each loop that was got out of, [start, end].
+
+    A program that is given its own text can begin to say one thing again and again, and then the
+    more it has said it the surer it is. A song and a preacher do so too. So a run that is said
+    `OFTEN` is heard once more with nothing before it: when it is said there as well, it was said,
+    and when it is not, what was heard there takes its place, and the reading goes on after it
+    from the text before the loop."""
+    words: list = []
+    left_out: list = []
+    loops: list = []
+    start, before, judged = 0.0, "", 0  # `judged`: the words up to there are looked into already
+    while start < reading.length:
+        for line in reading.on(start, before):
+            if line.unsure:
+                if line.text.strip():
+                    left_out.append([round(line.start, 2), round(line.end, 2), line.text.strip()])
+                continue
+            words.extend(line.words)
+            since = max(judged, len(words) - BACK)
+            found = loop([w[2] for w in words[since:]])
+            if not found:
+                continue
+            first, last, size = since + found[0], since + found[1], found[2]
+            a, b = words[first][0], max(words[-1][1], words[first][0] + 1)
+            unit = [plain(w[2]) for w in words[first: first + size]]
+            alone = [w for each in reading.alone(a, b) if not each.unsure for w in each.words]
+            if _times(unit, [w[2] for w in alone]) >= 0.6 * (last - first) / size:
+                judged = last  # said there with nothing before it too
+                continue
+            loops.append([round(a, 2), round(b, 2)])
+            left_out.append([round(a, 2), round(words[last - 1][1], 2), "".join(w[2] for w in words[first:last]).strip()])
+            words = words[:first] + alone
+            judged, start = len(words), b
+            before = "".join(w[2] for w in words[-50:]).strip()
+            break
+        else:
+            break
+    return words, left_out, loops
+
+
+# What was left out, and full stops ----------------------------------------------------------
+
+
+def fill(words: list, heard: list[bool], again) -> tuple[list, list, list]:
+    """Transcribe again each stretch with sound and no words, and put what comes back in
+    its place. `again(start, end)` gives the words for one stretch, timed from the start
+    of the recording. Returns the words, the stretches filled, and what still has no words."""
+    filled: list[list[float]] = []
+    tried: list[tuple[float, float]] = []
+    for _ in range(2):  # a second round for what the first one shows up
+        todo = [g for g in unheard.find(words, heard, longest=unheard.REFILL)
+                if not any(a <= g[0] + 0.5 and g[1] - 0.5 <= b for a, b in tried)]
+        if not todo:
+            break
+        for start, end, _seconds in todo:
+            tried.append((start, end))
+            new = again(start, end)
+            if new:
+                words = [w for w in words if not start <= w[0] < end] + new
+                # what was filled is where the new words are, not the whole stretch: a
+                # word said between songs is not the whole of the singing
+                filled.append([round(max(start, min(w[0] for w in new)), 2), round(min(end, max(w[1] for w in new)), 2)])
+        words = sorted(words, key=lambda w: w[0])
+    return words, filled, unheard.find(words, heard)
+
+
+def punctuate(words: list, reread) -> tuple[list, int]:
+    """Read again each run of `punctuation.AGAIN` words or more with no sentence end, and
+    take the punctuation and capitals of that reading onto the words it shares with the
+    first pass. A word the second reading leaves out or hears otherwise stays as it was,
+    so no word is lost and none is changed but for its punctuation and capitals.
+    `reread(start, end, before)` gives the words for one stretch, read on from `before`.
+    Returns the words and how many runs were read again."""
+    words = list(words)
+    read = 0
+    for first, last in punctuation.runs([w[2].strip() for w in words], punctuation.AGAIN):
+        before = "".join(w[2] for w in words[max(first - 50, 0):first]).strip()
+        new = reread(words[first][0], words[last - 1][1], before)
+        if not new:
+            continue
+        read += 1
+        old = [punctuation.plain(w[2]) for w in words[first:last]]
+        matcher = difflib.SequenceMatcher(None, old, [punctuation.plain(t) for t in new], autojunk=False)
+        for tag, i1, i2, j1, _j2 in matcher.get_opcodes():
+            if tag != "equal":
+                continue
+            for k in range(i2 - i1):
+                start, end, text = words[first + i1 + k]
+                words[first + i1 + k] = (start, end, text[: len(text) - len(text.lstrip())] + new[j1 + k])
+    return words, read
+
+
+# The whole of it ---------------------------------------------------------------------------
+
+
+def transcribe(reading: Reading, heard: list[bool] | None = None) -> tuple[dict, list]:
+    """A transcript without its `model`, and each word with its times. `heard` says which tenths
+    of a second have sound (kit.unheard).
+
+    The recording is heard in order. Then every stretch of sound that has no words is heard again
+    on its own and put in its place (`filled`); what still has none is `unheard`: music, or noise,
+    or speech that cannot be made out. A run of `punctuation.AGAIN` words or more with no sentence
+    end is read again for its punctuation (`punctuated` says how long a run was looked for). Each
+    line the program was unsure of, and each it said again and again though nobody did, is left out
+    and noted in `invented` with its times."""
+    words, left_out, loops = in_order(reading)
+
+    def alone(start: float, end: float) -> list:
+        out = []
+        for line in reading.alone(start, end):
+            if not line.unsure:
+                out.extend(line.words)
+            elif line.text.strip():
+                left_out.append([round(line.start, 2), round(line.end, 2), line.text.strip()])
+        return out
+
+    filled: list = []
+    left: list = []
+    if heard is not None:
+        words, filled, left = fill(words, heard, alone)
+    words, _read = punctuate(words, reading.again)
+    words = with_the_next(place(words, heard or []))
+    out = {"duration": round(reading.length, 2), "segments": sentences(words), "filled": filled, "unheard": left,
+           "punctuated": punctuation.AGAIN, "invented": sorted(left_out)}
+    if heard is not None:
+        out["refill"] = unheard.REFILL  # how short a stretch without words it looked for
+    return out, words

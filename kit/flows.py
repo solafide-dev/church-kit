@@ -770,12 +770,13 @@ def asked_again(flow: Flow, step: Step, record: dict) -> str:
 
 def at_the_question(flow: Flow, step: Step, record: dict) -> list[str]:
     """What to say when a pause's question is put: why it is asked again, what the steps
-    before it said a person should know, which words are at the two ends of a cut, and what
-    may still show how the sermon was. The last is theirs to decide, and does not stop anything."""
-    from . import edges
+    before it said a person should know, which words are at the two ends of a cut, what is wrong
+    with how the recording sounds, and what may still show how the sermon was. The last is
+    theirs to decide, and does not stop anything."""
+    from . import edges, sound
 
     return [*([line] if (line := asked_again(flow, step, record)) else []),
-            *(f"tell them as you ask: {line}" for line in (*edges.to_tell(flow, step, record), *told(flow, step.id, record), *still_old(flow, record)))]
+            *(f"tell them as you ask: {line}" for line in (*edges.to_tell(flow, step, record), *sound.to_tell(flow, step, record), *told(flow, step.id, record), *still_old(flow, record)))]
 
 
 def names(pieces: list[str]) -> str:

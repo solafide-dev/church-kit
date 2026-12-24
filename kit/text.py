@@ -11,6 +11,13 @@ def clock(seconds: float) -> str:
     return f"{h}:{m:02}:{s:02}" if h else f"{m}:{s:02}"
 
 
+def lasting(seconds: float) -> str:
+    """'17 minutes 40 seconds'"""
+    minutes, left = divmod(round(seconds), 60)
+    parts = [f"{n} {name}{'s' if n != 1 else ''}" for n, name in ((minutes, "minute"), (left, "second")) if n]
+    return " ".join(parts) or "0 seconds"
+
+
 def seconds(marker: str) -> int | None:
     """A time marker such as [12:34] or 1:02:03 as seconds, or None if it is not one."""
     parts = marker.strip(" []").split(":")

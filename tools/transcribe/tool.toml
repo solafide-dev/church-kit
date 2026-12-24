@@ -2,8 +2,8 @@ name = "transcribe"
 task = "transcribe"
 kind = "program"
 title = "Transcribe with Whisper"
-about = "Turns the recording into a transcript of timed sentences, with the Whisper speech-to-text model running on this machine. Uses a graphics card when there is one, and the processor otherwise. Where Whisper leaves a stretch of sound without words, often a reading of Scripture, it transcribes that stretch again on its own (docs/fixing-things.md, \"Words missing from a transcript\")."
-best = "Any machine with a few gigabytes of memory. With a graphics card an hour of preaching takes about a minute; on a processor alone, from a quarter of the recording's length on a computer with many cores to all of it on a small hosted machine."
+about = "Turns the recording into a transcript of timed sentences, with the Whisper speech-to-text model running on this machine. Uses a graphics card when there is one, and the processor otherwise. It reads the recording in order, each part with the text before it. A very quiet recording is made louder first, in a copy, and a long silence, a recording far too quiet or an empty channel is said. Where Whisper leaves a stretch of sound without words, often a reading of Scripture, it transcribes that stretch again on its own (docs/fixing-things.md, \"Words missing from a transcript\")."
+best = "Any machine with a few gigabytes of memory. With a graphics card an hour of preaching takes a few minutes; on a processor alone, from a quarter of the recording's length on a computer with many cores to all of it on a small hosted machine."
 cost = "Free. The first run downloads the model by itself (about 1.6 GB for the default), one file at a time, from huggingface.co and one Hugging Face download server."
 
 [settings.model]
@@ -24,8 +24,12 @@ default = "auto"
 choices = ["auto", "cuda", "cpu"]
 
 [settings.batch_size]
-about = "How many stretches of sound are worked on at once. 0 lets the tool choose: 8 on a graphics card, 4 on a processor."
+about = "For a graphics card only: how many stretches of sound are worked on at once, such as 8. That is quicker there, but each stretch is read with nothing before it, so words are lost or misheard now and then where two meet, and full stops go astray. 0 reads the recording in order. A processor always does, since it gains no time the other way."
 default = 0
+
+[settings.much]
+about = "When a transcript is made again: how many words in 100 must have changed for the summary, topics and sections an agent wrote from the old one to be written again. With fewer they stay, unless 100 words or more changed in one place. What a person wrote always stays."
+default = 5
 
 [[setup]]
 what = "The Whisper program (faster-whisper) is installed"

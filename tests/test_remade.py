@@ -1,0 +1,146 @@
+"""A transcript made again is compared with the one before it (kit.remade): when much changed,
+what an agent wrote from the old one is to be written again; what a person wrote always stays."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from conftest import end, put_file, steps
+
+SAID = [f"w{n}" for n in range(1000)]
+
+
+def transcript(words: list[str]) -> dict:
+    rows = [words[i:i + 10] for i in range(0, len(words), 10)]
+    return {"model": "large-v3-turbo", "duration": 600.0, "filled": [], "refill": 2.0, "punctuated": 40, "invented": [],
+            "segments": [[i * 5.0, i * 5.0 + 4, " ".join(r) + "."] for i, r in enumerate(rows)]}
+
+
+def instead(count: int, every: int) -> list[str]:
+    """The words with `count` of them heard otherwise, `every` so many."""
+    return [f"x{i}" if i % every == 0 and i < count * every else w for i, w in enumerate(SAID)]
+
+
+def test_how_much_changed():
+    from kit.remade import changed
+
+    assert changed(transcript(SAID), transcript(SAID)) == (0.0, 0)
+    assert changed(transcript(SAID), transcript(instead(30, 20))) == (3.0, 1)
+    assert changed(transcript(SAID[:600] + SAID[700:]), transcript(SAID)) == (10.0, 100)
+    capitals = [[a, b, t.upper().replace(".", "")] for a, b, t in transcript(SAID)["segments"]]
+    assert changed(transcript(SAID), {"segments": capitals}) == (0.0, 0)
+    assert changed({"segments": []}, transcript(SAID)) == (100.0, 1000)
+
+
+FLOW = """title = "F"
+[steps.take-in]
+tool = "take-in"
+[steps.transcribe]
+tool = "custom-hear"
+after = ["take-in"]
+[steps.read]
+tool = "custom-read"
+after = ["transcribe"]
+"""
+
+
+@pytest.fixture
+def sermon(church):
+    """A sermon that has finished its flow, with a summary and topics an agent wrote."""
+    church.own_tool("hear", 'task = "transcribe"\nkind = "program"\ntitle = "H"\nabout = "H."\n',
+                    "import json, pathlib\ndef run(job):\n    return {'transcript': json.loads((pathlib.Path(job.work) / 'heard.json').read_text())}\n")
+    church.own_tool("read", 'task = "read-the-transcript"\nkind = "agent"\ntitle = "R"\nabout = "R."\n', prompt="Read it.")
+    church.flow("f", FLOW)
+    record = church.sermon(flow="f")
+    folder = church.home / "work" / record["id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "sermon.mp3").write_bytes(b"sound")
+    put_file(record, "recording", {"file": "sermon.mp3", "kind": "audio"})
+    put = church.records.put
+    put(record, "transcript", transcript(SAID), by="tool", tool="custom-hear")
+    put(record, "summary", "The old summary.", by="agent", tool="custom-read")
+    put(record, "topics", ["Grace"], by="agent", tool="custom-read")
+    steps(record).update({s: {"done": "2026-03-09T00:00:00+00:00", "tool": "t", "by": "tool"} for s in ("take-in", "transcribe", "read")})
+    end(record, "2026-03-09T00:00:00+00:00")
+    church.records.save(record)
+    church.id, church.folder = record["id"], folder
+    return church
+
+
+def again(church, words, capsys) -> tuple[str, dict]:
+    (church.folder / "heard.json").write_text(json.dumps(transcript(words)))
+    code, said = church.kit("do", church.id, "transcribe", "--again", capsys=capsys)
+    assert code == 0, said
+    return said, church.records.read(church.id)
+
+
+def test_when_little_changed_what_was_written_stays(sermon, capsys):
+    said, record = again(sermon, instead(30, 20), capsys)
+    assert "3 words in 100 differ" in said and "what was written from it stays as it is (summary, topics)" in said, said
+    assert "again" not in steps(record)["read"]
+    line, = [each for each in record["history"] if each["what"] == "repaired"]
+    assert line["parts"] == ["transcript"] and line["note"] == "Transcribed again. 3 words in 100 differ from the transcript before it."
+    assert "every step is done" in sermon.kit("next", sermon.id, capsys=capsys)[1]
+
+
+@pytest.mark.parametrize("words", [instead(70, 14), SAID[:500] + [f"new{n}" for n in range(45)] + SAID[500:], ])
+def test_a_little_over_the_mark_and_a_little_under_it(sermon, capsys, words):
+    said, record = again(sermon, words, capsys)
+    assert ("again" in steps(record)["read"]) == (len(words) == 1000), said
+
+
+def test_when_much_changed_the_agent_writes_its_own_parts_again_and_nothing_else(sermon, capsys):
+    record = sermon.records.read(sermon.id)
+    sermon.records.put(record, "topics", ["Prayer"], by="person")
+    sermon.records.save(record)
+    said, record = again(sermon, instead(200, 5), capsys)
+    assert "20 words in 100 differ" in said and "is to be written again (summary)" in said, said
+    assert f"uv run kit do {sermon.id} read" in said and "What a person wrote stays (topics)" in said, said
+    assert steps(record)["read"]["only"] == ["summary", "sections"]
+    assert "read" in sermon.kit("next", capsys=capsys)[1]
+    sermon.kit("do", sermon.id, "read", capsys=capsys)
+    job = (sermon.folder / "read" / "job.md").read_text()
+    assert "- `summary`" in job and "- `sections`" in job and "- `title`" not in job and "- `topics`" not in job
+    (sermon.folder / "read" / "answer.json").write_text(json.dumps({"summary": "The new summary."}))
+    code, said = sermon.kit("do", sermon.id, "read", capsys=capsys)
+    record = sermon.records.read(sermon.id)
+    assert code == 0 and record["summary"] == "The new summary." and record["topics"] == ["Prayer"] and record["title"] == "The Good Shepherd", said
+    assert "again" not in steps(record)["read"] and "every step is done" in sermon.kit("next", sermon.id, capsys=capsys)[1]
+
+
+def test_a_passage_the_old_one_lacked_is_much_however_long_the_sermon(church):
+    from kit import remade
+
+    long = [f"w{n}" for n in range(6000)]
+    record = church.sermon()
+    church.records.put(record, "summary", "S.", by="agent", tool="read-transcript")
+    said, = remade.follow(record, remade.compared(transcript(long[:3000] + long[3120:]), transcript(long)))
+    assert "2 words in 100" in said and "120 of them in one place" in said and "uv run kit use read-transcript" in said, said
+
+
+def test_the_church_says_what_much_is(sermon, capsys):
+    sermon.write("config/transcribe.toml", "much = 25\n")
+    assert "again" not in steps(again(sermon, instead(200, 5), capsys)[1])["read"]
+
+
+def test_one_a_person_corrected_is_not_made_again(sermon, capsys):
+    path = sermon.home / "data" / "transcripts" / f"{sermon.id}.json"
+    path.write_text(path.read_text().replace("w7 ", "seven "))
+    said, record = again(sermon, instead(200, 5), capsys)
+    assert "seven" in path.read_text() and "again" not in steps(record)["read"] and not [x for x in record["history"] if x["what"] == "repaired"], said
+    code, said = sermon.kit("transcripts", "--again", sermon.id, capsys=capsys)
+    assert "1 not transcribed again" in said and "--again --replace" in said, said
+
+
+def test_a_sermon_named_is_transcribed_again_whatever_is_known_of_it(sermon, capsys, monkeypatch):
+    from test_transcripts import transcriber
+
+    assert sermon.kit("transcripts", "--again", capsys=capsys)[0] == 1  # not every sermon there is
+    transcriber(sermon, monkeypatch, lambda job: {"transcript": transcript(instead(200, 5))})
+    assert "No transcript is missing words" in sermon.kit("transcripts", "--fix", sermon.id, capsys=capsys)[1]
+    code, said = sermon.kit("transcripts", "--again", sermon.id, capsys=capsys)
+    assert code == 0 and "transcribed 1 again" in said and "20 words in 100 differ" in said, said
+    assert sermon.records.read(sermon.id)["history"][-1]["note"].startswith("Transcribed again. 20 words")
+    assert "again" in steps(sermon.records.read(sermon.id))["read"]

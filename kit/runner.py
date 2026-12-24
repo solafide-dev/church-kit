@@ -23,7 +23,7 @@ from string import Template
 from zoneinfo import ZoneInfo
 
 from . import DIST, WORK
-from . import contracts, copies, edges, flows, format2, history, locks, machine, media, progress, records, tools
+from . import contracts, copies, edges, flows, format2, history, locks, machine, media, progress, records, remade, sound, tools
 from .settings import settings as church_settings
 from .text import marked, slugify
 
@@ -203,6 +203,13 @@ def _done(job: Job, record: dict, by: str) -> None:
         "done": job.at or records.now(), "tool": job.tool.name, "by": by, **_showed(job), **({"told": job.told} if job.told else {})}
 
 
+def _asked_for(step: flows.Step, record: dict | None, flow: flows.Flow | None) -> tuple[str, ...]:
+    """The pieces a step is to hand back: all it gives, or, where it was opened again for some
+    of them only (kit.remade), those."""
+    only = (flows.ledger(flow, record).get(step.id) or {}).get("only") if record is not None else None
+    return tuple(p for p in flows.gives(step) if not only or p in only)
+
+
 def make_job(step: flows.Step, record: dict | None, args: dict | None = None, flow: flows.Flow | None = None) -> Job:
     tool = tools.get(step.tool)
     task = tool.contract
@@ -217,7 +224,7 @@ def make_job(step: flows.Step, record: dict | None, args: dict | None = None, fl
             if (value := format2.piece(record, piece)) is not None:
                 needs[piece] = value
     job = Job(tool=tool, settings=settings, church=church_settings(), record=record,
-              needs=needs, gives=flows.gives(step), args=args or {}, step=step.id, at=records.now(),
+              needs=needs, gives=_asked_for(step, record, flow), args=args or {}, step=step.id, at=records.now(),
               batch=[record] if record is not None else [], flow=flow)
     if record is not None and task is not None and task.single:
         job.showed = flows.shown(None, step, record)
@@ -315,6 +322,9 @@ def _write_down(job: Job, output: dict, by: str, model: str, in_flow: bool) -> l
     undated = flows.undated(flow, record, step)
     before = flows.out_of_date(flow, record) if step else {}
     notes = []
+    # A transcript in place of another one is compared with it; a cut one is the same, and shorter.
+    before_it = records.read_transcript(record) if output.get("transcript") and "transcript" in job.gives and record.get("transcript") else None
+    remake = remade.compared(before_it, output["transcript"]) if before_it else None
     first = [p for p in ("recording",) if "sermon_bounds" in task.changes]  # a cut says where the rest is by the old times
     for piece in dict.fromkeys([*first, *(p for p in output if p in task.follows), *job.gives, *task.changes, *output]):
         value = output.get(piece)
@@ -325,8 +335,10 @@ def _write_down(job: Job, output: dict, by: str, model: str, in_flow: bool) -> l
             history.drop_source(progress.of(record), "cut_again")
             notes.append("where the sermon is: cleared")
             continue
+        again = remake if piece == "transcript" else None
         outcome = records.put(record, piece, value, by=by, tool=job.tool.name, model=model, at=at,
-                              clear=piece in task.changes, change=piece in task.changes, note=job.note, what=job.what)
+                              clear=piece in task.changes, change=piece in task.changes,
+                              note=again.note(job.note) if again else job.note, what="repaired" if again else job.what)
         if piece in task.follows:
             continue
         title = contracts.pieces()[piece].title.lower()
@@ -337,6 +349,8 @@ def _write_down(job: Job, output: dict, by: str, model: str, in_flow: bool) -> l
             "none": f"{title}: not found",
             "cleared": f"{title}: cleared",
         }[outcome])
+        if again and outcome == "set":
+            notes += remade.follow(record, again)
     owed = [p for p in task.gives if p in job.gives and task.single and not records.has(record, p, job.settings)]
     flows.mark_old(record, undated)
     if in_flow and job.step and not owed:
@@ -601,6 +615,8 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
                                                f"when it has happened: uv run kit pass {records.ref(record)} {step.id} --by WHO",
                                                *(f"and with what they say, {line}" for line in flows.at_approval(flow, step.id))]}
     job = make_job(step, record, args, flow)
+    if again:
+        job.gives = flows.gives(step)  # asked for by name: all of it
     job.in_flow, job.afresh, job.note = in_flow, True, note
     if batch:
         job.batch = batch
@@ -628,6 +644,9 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
             how = " ".join(f"--{name} PATH" if name == "file" else f"--{name} ..." for name in wanted)
             return {"state": "waiting", "notes": [f"this one is a person's: {tool.takes[wanted[0]]['about']}",
                                                    f"hand it over with: uv run kit do {records.ref(record)} {step.id} {how}"]}
+    if in_flow and record is not None:
+        for line in sound.unasked(flow, step, record):
+            job.log(f"to tell the church, since this flow asks nobody before it posts: {line}")
     module = tools.module(tool)
     try:
         if tool.kind == "provider" and tools.does(tool, job.settings) == "program" and not done and read_answer(job) is None:
