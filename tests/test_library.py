@@ -175,9 +175,53 @@ def test_a_services_songs_come_from_the_library(library, capsys):
 
 def test_slides_are_made_again_when_a_songs_words_change(library, capsys):
     held = {"The Solid Rock": {"song": "the-solid-rock"}}
-    record = {"id": "x", "type": "service", "songs": held}
+    record = library.records.new("service", "x", songs=held)
     before = library.flows.digest(record, "songs")
     rock = song(library, "the-solid-rock")
     rock["parts"][0]["lines"][0] = "My hope is founded on nothing less"
     library.records.save(rock)
     assert library.flows.digest(record, "songs") != before
+
+
+def test_a_songs_file_for_openlp_is_made_sent_and_made_again_when_the_song_changes(library, capsys):
+    library.flow("songs", 'title = "Songs"\non = "song"\n[steps.read]\ntool = "library-from-openlp"\n[steps.file]\ntool = "make-openlp"\nafter = ["read"]\n')
+    openlp(library, "rock", "The Solid Rock", {"v1": ONE, "c1": CHORUS}, "v1 c1")
+    openlp(library, "holy", "Holy, Holy, Holy", {"v1": ["Holy, holy, holy! Lord God Almighty!"]}, author="Reginald Heber")
+    assert "1 new, 1 updated" in read_in(library, capsys)[1]
+    code, said = library.kit("go", capsys=capsys)
+    assert code == 0, said
+    made = library.home / "work/song/the-solid-rock/the-solid-rock.xml"
+    assert library.openlyrics.read(made.read_bytes())["id"] == "the-solid-rock"
+    openlp(library, "rock", "The Solid Rock", {"v1": ONE, "c1": CHORUS, "v2": TWO}, "v1 c1 v2")
+    read_in(library, capsys)
+    assert library.kit("go", capsys=capsys)[0] == 0 and "darkness" in made.read_text(encoding="utf-8")
+    (library.home / "shared").mkdir()
+    library.write("config/folder.toml", f'path = "{(library.home / "shared").as_posix()}"\n')
+    code, said = library.kit("send", "openlp", "song/the-solid-rock", "--to", "folder", capsys=capsys)
+    assert code == 0 and [p.name for p in (library.home / "shared").rglob("*.xml")] == ["the-solid-rock.xml"], said
+
+
+def test_what_a_person_changed_in_a_song_stands_when_the_songs_are_read_again(library, capsys):
+    openlp(library, "rock", "The Solid Rock", {"v1": ONE, "c1": CHORUS}, "v1 c1")
+    read_in(library, capsys)
+    parts = song(library, "the-solid-rock")["parts"]
+    parts[0]["lines"][0] = "My hope is built, as our hymnal has it"
+    code, said = library.kit("set", "song/the-solid-rock", "parts", json.dumps(parts), "--note", "As the hymnal has it.", capsys=capsys)
+    assert code == 0, said
+    now = song(library, "the-solid-rock")
+    assert library.records.who_gave(now, "parts") == "person" and now["history"][-1]["note"] == "As the hymnal has it."
+    openlp(library, "rock", "The Solid Rock", {"v1": TWO, "c1": CHORUS, "v2": ONE}, "v1 c1 v2")
+    read_in(library, capsys)
+    assert song(library, "the-solid-rock")["parts"] == parts
+
+
+def test_songs_read_again_with_nothing_new_are_not_taken_up_again(library, capsys):
+    library.flow("songs", 'title = "Songs"\non = "song"\n[steps.read]\ntool = "library-from-openlp"\n[steps.file]\ntool = "make-openlp"\nafter = ["read"]\n')
+    openlp(library, "rock", "The Solid Rock", {"v1": ONE, "c1": CHORUS}, "v1 c1")
+    read_in(library, capsys)
+    library.kit("go", capsys=capsys)
+    before = song(library, "the-solid-rock")
+    assert library.flows.closed("songs", before) and before.work == {}
+    read_in(library, capsys)
+    after = song(library, "the-solid-rock")
+    assert after.work == {} and [line["what"] for line in after["history"]] == [line["what"] for line in before["history"]]

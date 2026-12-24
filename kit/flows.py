@@ -1336,6 +1336,20 @@ def _forget_finished(flow: Flow, record: dict) -> None:
         work.pop("finished", None)
 
 
+def take_up(flow: Flow, record: dict) -> None:
+    """Put it on a flow; or, when it has finished that one, take it up again only if
+    something that shows in what was made has changed since."""
+    if not open_again(flow, record):
+        if flow.name not in progress.flows(record):
+            join(flow, record)
+        return
+    ended = progress.of(record)["finished"][flow.name]
+    _forget_finished(flow, record)
+    if finished(flow, record):
+        progress.of(record).setdefault("finished", {})[flow.name] = ended
+        close(flow, record)
+
+
 def goes_on(flow: Flow, record: dict) -> None:
     """It was taken up again and there is work to do on it: it has not finished this time."""
     _forget_finished(flow, record)

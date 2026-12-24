@@ -970,7 +970,14 @@ def _start(flow: flows.Flow, step: flows.Step, args: dict | None) -> dict:
 
         try:
             with _BOOKS:
-                return library.take_in(found, tool.name)
+                result = library.take_in(found, tool.name)
+                if len(flow.steps) > 1:  # there is more to do with each song than read it
+                    for song in result["records"]:
+                        flows.take_up(flow, song)
+                        if flow.name in progress.flows(song):
+                            progress.steps(song, flow.name)[step.id] = {"done": records.now(), "tool": tool.name, "by": "tool"}
+                        records.save(song)
+                return result
         except ValueError as wrong:
             raise Refused([*str(wrong).splitlines(), "Nothing was taken in."]) from None
     if flow.on != contracts.SERMON:
