@@ -22,7 +22,7 @@ Your files and the project's are kept apart so that an update cannot collide wit
 **The project's.** An update replaces these, and if git asks, take the project's version:
 
 - `kit/`, `contracts/`, `docs/`, `tests/`, `flows/examples/`
-- `tools/` and `products/`, the kit's tools and its website
+- `tools/` and `providers/`, the kit's tools, its website and its ways in
 - `.github/workflows/site.yml`
 - `AGENTS.md`, `README.md`, `CHANGELOG.md`, `LICENSE`, `pyproject.toml`, `uv.lock`,
   `.gitignore`, `.env.example`
@@ -37,15 +37,21 @@ better asked for in [an issue](https://github.com/solafide-dev/church-kit/issues
 ## Update
 
 ```sh
-uv run kit update
+uv run kit update                 # the newest version
+uv run kit update --to 0.8.0      # or that one
 ```
 
-It takes the kit's newest version from its repository on GitHub and merges it into your
-folder, here, with git: your copy keeps the kit's history, so the next update merges from
-this one. Where a file was changed on both sides, it settles it by the two lists above
-and says which: one of yours keeps yours, one of the project's takes the project's. It
-sends nothing. Save anything waiting first (`uv run kit save "..."`); it will not merge
-into changes that are not saved.
+It takes a version of the kit from its repository on GitHub and lays what changed since the one
+you have over your folder, here, as one ordinary saved change. Your repository does not have to
+be a fork of the kit's, and shares no history with it: `agent/kit.json` says which version and
+which commit of the kit you have, and only `kit update` writes it. What you wrote in your own
+files is never changed. What you changed in one of the project's is kept, unless the new version
+changed the same lines: then the project's stands, and it says which file, and how to see yours.
+It sends nothing. Save anything waiting first (`uv run kit save "..."`).
+
+Once a day `uv run kit next` says in one line when a newer version is out. It asks the kit's public
+list of versions, and sends nothing about the church. In `config/github.toml`,
+`look_for_updates = false` turns that off, and `hold = "0.8.0"` keeps the church at a version.
 
 Then, in this order:
 
@@ -54,25 +60,17 @@ uv sync                     # with the extras your church uses: --extra transcri
 uv run kit version          # what changed; do each entry's part "For the church's agent"
 uv run kit flows write
 uv run kit check            # 0 errors: kit save sends nothing until then
-uv run kit build            # open dist/index.html and look at it
+uv run kit make website            # open dist/index.html and look at it
 uv run kit version --read
 uv run kit save "Take in ChurchKit 0.6.8"
 ```
 
 `uv run kit save` sends the update and what it asked of the church as **one** saved
-change, whichever way your church saves ([Saving the work](saving.md)). With `git-push`
-it is a push. With the `token` way, the files that changed go to GitHub in one commit
-whose parents are your repository's last commit and the kit's version that was merged,
-so GitHub keeps the kit's history as a push would. The website is then rebuilt once,
-from the whole of it. Never send the kit's files in parts, or the church's settings
-ahead of the kit that knows them: a website run between the two fails.
-
-If GitHub will not take the kit's history with the token's commit, nothing is sent and
-the kit says what to do: press **Sync fork** on your repository's page on GitHub, run
-`git pull` here, and save again. If the update changes `.github/workflows/site.yml`,
-GitHub accepts it only from a token that may also change workflows ("Workflows: read and
-write"); the token way's page says how to make one
-([GitHub](providers/github.md)).
+change, whichever way your church saves ([Saving the work](saving.md)). Never send the kit's
+files in parts, or the church's settings ahead of the kit that knows them: a website made between
+the two fails. If the update changes `.github/workflows/site.yml`, GitHub accepts it only from a
+token that may also change workflows ("Workflows: read and write"); the token way's page says how
+to make one ([GitHub](providers/github.md)).
 
 `uv run kit check` reads everything and changes nothing. `uv run kit flows write` writes
 your flows' pages again, in case a tool they use has changed; it writes the pages of the
@@ -80,22 +78,6 @@ example flows in `flows/examples/` as the kit ships them, whatever ways in your 
 chose, so they never collide at the next update. If the check says to run
 `uv run kit migrate`, see "Moving from 0.2 to 0.3" or "Moving from the earlier layout"
 below.
-
-If the run's `publish` job fails, choose **Re-run failed jobs**
-([Putting it online](../products/sermon-index/docs/online.md#how-it-gets-published)).
-
-**By hand, with git.** `uv run kit update` is these commands, with conflicts settled for
-you:
-
-```sh
-git remote add upstream https://github.com/solafide-dev/church-kit.git   # once
-git fetch upstream
-git merge upstream/main
-git checkout --ours church.toml                      # a conflict in one of yours: keep yours
-git checkout --theirs .github/workflows/site.yml     # one of the project's: take the project's
-git add church.toml .github/workflows/site.yml
-git commit
-```
 
 **If the church has a prompt of its own** (a file named `config/<tool>.prompt.md`),
 compare it with the tool's after every update: `tools/<tool>/prompt.md` may have been
@@ -106,13 +88,8 @@ improved, and the church's copy does not follow it
 that does the same job, yours is still the one your flow names. Try the kit's with
 `uv run kit use` and choose.
 
-GitHub's **Sync fork** button does the merge on GitHub when nothing collides. It cannot
-run the checks or write your flows' pages again, and the website is rebuilt from the
-kit's new version before your church's changes arrive, so `uv run kit update` is the
-way to update.
-
-A copy made with "Use this template" instead of Fork shares no history with the project,
-and needs `git merge upstream/main --allow-unrelated-histories` the first time, by hand.
+Do not press GitHub's **Sync fork** where a church's repository is still a fork: it cannot run the
+checks or write your flows' pages again.
 
 ## After an update: what changed
 
@@ -167,6 +144,46 @@ they are. `uv run kit tool NAME` shows every setting a tool has, what each means
 what is in force for your church. [The tools](tools.md) lists them all. When a setting a
 tool cannot work without is missing, `uv run kit check` says which, and where to write
 it.
+
+## Moving from 0.7 to 0.8
+
+From 0.8 the church's repository is private, and its website is served from a public one of its own.
+For the church's agent, in this order. Each step can be done again, and the website goes on
+answering but for a few minutes in step 2.
+
+1. **Take 0.8 in,** as above, with the `kit update` you have, and save it. The website is still
+   served as before.
+2. **Give the website its own repository.** Run `uv run kit setup website`, show the church what it
+   says, and when they have said yes, run it again with `--yes`. It needs an owner signed in to GitHub
+   on that machine (`gh auth login`). Where that cannot be had,
+   `uv run kit setup website --by-hand` prints the steps for a person in a browser. Then
+   `uv run kit save "The website has a repository of its own"`, and look at the website and a
+   sermon on it, at the address people use. Do not go on until it answers.
+3. **Move the data:** `uv run kit migrate --dry-run`, `uv run kit migrate`, `uv run kit check`. From
+   now on `kit save` stops while the repository is public. If something has to be saved before the next
+   step is done, `uv run kit save --still-public "..."` lets that one through.
+4. **Make the church's repository private.** An owner does this in a browser: the repository's
+   **Settings**, **General**, and at the bottom the **Danger Zone**.
+   - **Leave fork network,** if it is there. GitHub does not let a fork be private. It cannot be
+     undone; the name, the history and the tokens stay, and issues, pull requests, stars and
+     watchers are lost.
+   - Then **Change visibility**, **Change to private**. GitHub takes down any website still
+     served from this repository, which is why step 2 comes first.
+5. **Save:** `uv run kit save "Move to ChurchKit 0.8"`. Then `uv run kit provider github --check`
+   should say `(private)`.
+6. **On every other machine that has a copy,** and in your own notes: `uv run kit pull` in place of
+   `git pull`, which cannot read a private repository without a key. Write in `agent/setup.md` how the
+   website's key was made, and in `agent/decisions.md` what was done and who said yes.
+
+What changed its name, which `uv run kit migrate` puts right in your flows and settings:
+
+| Before | After |
+| --- | --- |
+| `tool = "send"`, which saved the church's work, and `config/send.toml` | `tool = "save"`, and `config/save.toml`. `send` now takes what was made to a place. |
+| The product `sermon-index`, and `config/sermon-index.toml` | The tool `make-website`, and `config/make-website.toml`. |
+| `uv run kit build` | `uv run kit make website`. |
+| `products/sermon-index/` | `tools/make-website/`. |
+| `custom/products/` | A tool of the church's own called `make-...` ([Make your own](custom.md#a-tool-that-makes-something)). |
 
 ## Moving from 0.5 to 0.6
 
@@ -225,7 +242,7 @@ uv run kit migrate --dry-run     # says what it would do, and changes nothing
 uv run kit migrate
 uv run kit check
 uv run kit providers
-uv run kit build                 # and look at dist/index.html
+uv run kit make website                 # and look at dist/index.html
 uv run kit save "Move to ChurchKit 0.5"     # or `git push`, where that is how you save
 ```
 
@@ -283,9 +300,9 @@ it makes, and set the website apart from the tools as a product
 ([How it fits together](how-it-works.md)). A church on 0.2 that has made nothing of its
 own has almost nothing to do; one that has written tools has them moved for it.
 
-Expect `church.toml` and `config/sermon-index.toml` to collide in the merge, because the
+Expect `church.toml` and `config/make-website.toml` to collide in the merge, because the
 comments in the kit's copies changed. They are yours: **keep yours**
-(`git checkout --ours church.toml config/sermon-index.toml`, then `git add` them and
+(`git checkout --ours church.toml config/make-website.toml`, then `git add` them and
 `git commit`).
 
 ```sh
@@ -294,7 +311,7 @@ uv sync
 uv run kit migrate --dry-run      # says what it would do
 uv run kit migrate
 uv run kit check
-uv run kit build
+uv run kit make website
 ```
 
 | Before | After |
@@ -302,7 +319,7 @@ uv run kit build
 | A tool of the church's own was a folder in `tools/`, beside the kit's. | It is in `custom/tools/`, and it is called with `custom-` in front: `tools/slide-church/` is now `custom/tools/slide-church/`, the tool `custom-slide-church`. `migrate` moves the folder. |
 | Its settings were `config/slide-church.toml`, its files in `resources/slide-church/`. | `config/custom-slide-church.toml` and `resources/custom-slide-church/`. `migrate` renames them. |
 | A flow named it `tool = "slide-church"`. | `tool = "custom-slide-church"`. `migrate` changes the church's flows, and the notes in sermons' records of which tool filled a piece. |
-| The website was the tool `sermon-index`, in `tools/sermon-index/`, and "build the website" was a task. | It is the product `sermon-index`, in `products/sermon-index/`. Its settings are still `config/sermon-index.toml`, and `uv run kit build` still builds it. `migrate` corrects any path to `tools/sermon-index/` in `church.toml` and `config/sermon-index.toml`. |
+| The website was the tool `sermon-index`, in `tools/sermon-index/`, and "build the website" was a task. | It is the product `sermon-index`, in `tools/make-website/`. Its settings are still `config/make-website.toml`, and `uv run kit make website` still builds it. `migrate` corrects any path to `tools/sermon-index/` in `church.toml` and `config/make-website.toml`. |
 
 What it leaves to you:
 
@@ -314,7 +331,7 @@ What it leaves to you:
   it a task of its own ([Make your own](custom.md#a-task)).
 - **A flow step that built the website** (`tool = "sermon-index"`) has to go: delete the
   step, and take it out of any `after`. `uv run kit check` names the flow.
-- **Page templates of your own** copy from `products/sermon-index/templates/` now.
+- **Page templates of your own** copy from `tools/make-website/templates/` now.
 - **An agent's notes** in `agent/` that name `tools/<name>/` should be corrected, and
   the agent told the tool's new name.
 
@@ -347,7 +364,7 @@ sermons on a schedule. One command moves it.
 
    ```sh
    uv run kit check
-   uv run kit build
+   uv run kit make website
    git add -A
    git commit -m "Move to the new layout"
    git push
@@ -383,9 +400,9 @@ Sermon ids do not change, so every address on your website stays the same.
   a folder of its own with a `tool.toml` ([Make your own](custom.md)).
 - **A correction for a sermon that no longer exists** is dropped, and named.
 - **Page templates of your own** in `branding/` were written for the earlier website. The
-  folder they copy from is now `products/sermon-index/templates/`, and the pages have
+  folder they copy from is now `tools/make-website/templates/`, and the pages have
   changed; compare yours with the new ones
-  ([Making it look like your church](../products/sermon-index/docs/look.md)).
+  ([Making it look like your church](../tools/make-website/docs/look.md)).
 
 The first time you run a flow afterwards, read
 [A website from what you already post](website-from-posts.md): the import has a `since`

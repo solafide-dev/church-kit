@@ -86,9 +86,9 @@ Try it on one sermon and look at the result in `data/pictures/`:
 uv run kit use slide-plain latest
 ```
 
-**Choose what the website shows first,** in `config/sermon-index.toml`: `player = "audio"`
+**Choose what the website shows first,** in `config/make-website.toml`: `player = "audio"`
 or `"video"`, and `switch = true` to offer a button for the other
-([Listening and watching](../products/sermon-index/docs/players.md)).
+([Listening and watching](../tools/make-website/docs/players.md)).
 
 ```sh
 uv run kit flows

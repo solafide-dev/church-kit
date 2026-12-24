@@ -64,7 +64,7 @@ def test_drive_offers_storage_and_needs_its_folders_named(church, capsys):
     assert drive.problems == [] and drive.offers("storage", "fetch") and drive.offers("storage", "file")
     assert [w.name for w in drive.ways] == ["built-in", "website", "apps-script"]
     church.write("config/drive.toml", 'way = "website"\n')
-    lacking = "\n".join(church.providers.lacking(drive))
+    lacking = "\n".join(church.providers.lacking(drive, None, "storage", "storage.fetch"))
     assert "The setting 'inbox' is filled in" in lacking and "The setting 'done' is filled in" in lacking
     # Both tools find the one provider that offers storage by themselves.
     for name in ("take-from-storage", "file-in-storage"):

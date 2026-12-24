@@ -19,9 +19,9 @@ they are found reaches every old sermon at the next build.
 ## The Bible that is shown
 
 ```toml
-# config/sermon-index.toml
+# config/make-website.toml
 [bible]
-display = "bsb"                          # products/sermon-index/bible/bsb.json
+display = "bsb"                          # tools/make-website/bible/bsb.json
 display_name = "Berean Standard Bible"
 display_abbreviation = "BSB"
 display_url = "https://berean.bible"
@@ -42,7 +42,7 @@ Many churches read from a translation that may not be republished. The site cann
 its text, and it can link to it:
 
 ```toml
-# config/sermon-index.toml
+# config/make-website.toml
 [bible.link]
 label = "ESV"
 url = "https://www.esv.org/{ref}/"       # {ref} becomes the reference, like "John+3:16"
@@ -60,5 +60,5 @@ terms forbid it. This is a rule of the project and not only advice: copyrighted
 translations are not stored, shown or processed.
 
 A translation the church may publish is one file,
-`products/sermon-index/bible/<name>.json`, in the same shape as the three that are
+`tools/make-website/bible/<name>.json`, in the same shape as the three that are
 there, named by `display`.

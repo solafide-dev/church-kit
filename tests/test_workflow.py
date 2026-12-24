@@ -20,7 +20,7 @@ def test_the_site_is_built_and_published_in_separate_jobs():
     # In one job, a publish that failed could not be run again: the build ran again
     # too and uploaded a second site, and GitHub refuses to choose between two.
     found = jobs()
-    assert list(found) == ["build", "publish"]
+    assert list(found) == ["look", "website", "build", "publish"]
     assert "upload-pages-artifact" in found["build"]
     assert "deploy-pages" not in found["build"]
     assert "deploy-pages" in found["publish"]
@@ -29,8 +29,9 @@ def test_the_site_is_built_and_published_in_separate_jobs():
 
 
 def test_the_data_is_checked_before_anything_is_built():
-    build = jobs()["build"]
-    assert build.index("uv run kit check") < build.index("uv run kit build")
+    for name in ("build", "website"):
+        build = jobs()[name]
+        assert build.index("uv run kit check") < build.index("uv run kit make website")
 
 
 def test_it_runs_on_a_push_or_by_hand_and_on_no_clock():
@@ -40,4 +41,4 @@ def test_it_runs_on_a_push_or_by_hand_and_on_no_clock():
 
 
 def test_the_starter_itself_builds_nothing():
-    assert "github.repository != 'solafide-dev/sermon-kit'" in jobs()["build"]
+    assert "github.repository != 'solafide-dev/sermon-kit'" in jobs()["look"]

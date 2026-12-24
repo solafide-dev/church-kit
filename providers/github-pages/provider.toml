@@ -1,0 +1,61 @@
+name = "github-pages"
+title = "GitHub Pages"
+about = "The church's website, served free by GitHub from a public repository of its own. That repository holds the finished pages and nothing else, and only the kit writes to it."
+
+[services.delivery]
+title = "Sending what was made"
+about = "Taking something the kit made to where it is needed."
+
+[services.delivery.actions.send]
+about = "Put the website that was made in the public repository, in place of the one that is there. It is kept as one saved change, replaced each time, so that a page taken down is gone. When no page has changed, nothing is sent."
+
+[[ways]]
+name = "key"
+kind = "program"
+about = "git sends it with a key that opens the public repository and no other. This is the way the GitHub Action goes, with the key kept as a secret of the church's own repository."
+needs = "The key, as WEBSITE_DEPLOY_KEY. `uv run kit setup website` makes it and puts it where the Action finds it."
+
+[[ways.setup]]
+what = "git is installed"
+check = "program:git"
+how = "Install git from git-scm.com."
+
+[[ways.setup]]
+what = "The program ssh is installed"
+check = "program:ssh"
+how = "It comes with git for Windows, and with almost every other system. Otherwise install OpenSSH."
+
+[[ways.setup]]
+what = "The key is here as WEBSITE_DEPLOY_KEY"
+check = "secret:WEBSITE_DEPLOY_KEY"
+how = "It is a secret of the church's repository on GitHub, for the Action, and cannot be read from there. To send from this machine, choose the way \"token\" or \"git-push\"."
+
+[[ways]]
+name = "token"
+kind = "program"
+about = "git sends it with a token, which git is handed for that one connection and does not keep."
+needs = "A fine-grained token with Contents set to read and write for the public repository, as WEBSITE_TOKEN; or GITHUB_TOKEN, where that token opens both repositories."
+
+[[ways.setup]]
+what = "git is installed"
+check = "program:git"
+how = "Install git from git-scm.com."
+
+[[ways]]
+name = "git-push"
+kind = "program"
+about = "git sends it as this machine is signed in."
+needs = "A machine where `git push` to the public repository works: a person's own computer signed in to GitHub."
+
+[[ways.setup]]
+what = "git is installed"
+check = "program:git"
+how = "Install git from git-scm.com."
+
+[settings.repository]
+about = "The public repository that holds the website, as owner/name. `uv run kit setup website` makes it and writes it here. Never the church's own repository. Left empty, the website is still served from the church's own repository, as before 0.8."
+default = ""
+
+[settings.branch]
+about = "The branch GitHub serves the website from."
+default = "main"

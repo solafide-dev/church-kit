@@ -6,12 +6,12 @@ import re
 import tomllib
 from pathlib import Path
 
-from kit import KIT, contracts, products, tools
+from kit import KIT, contracts, tools
 from kit.cli import commands
 
 # Each set of guides: a README with tables that list the guides in the docs/ beside it.
-# Sermon Kit's own, and one for each product that ships with it.
-SETS = [KIT, *sorted(p for p in (KIT / "products").iterdir() if (p / "product.toml").exists())]
+# Sermon Kit's own, and the website's, which is a project of its own.
+SETS = [KIT, KIT / "tools" / "make-website"]
 PAGES = sorted([
     *(KIT / name for name in ("README.md", "AGENTS.md", "CHANGELOG.md")),
     *(KIT / folder / "README.md" for folder in ("agent", "branding", "config", "custom", "flows", "resources")),
@@ -64,8 +64,8 @@ def test_each_readme_lists_every_guide_beside_it_once():
         assert all(about.strip() for _, _, about in rows)
 
 
-def test_every_product_has_guides_of_its_own():
-    """A product is found by people who have never heard of the kit, so it has a front
+def test_the_website_has_guides_of_its_own():
+    """It is found by people who have never heard of the kit, so it has a front
     page and guides of its own, and is not written up inside the kit's."""
     for home in SETS[1:]:
         assert (home / "README.md").exists() and len(list((home / "docs").glob("*.md"))) > 1, home.name
@@ -106,7 +106,7 @@ def test_every_command_in_the_guides_is_one_the_kit_has():
 def test_every_tool_task_and_settings_file_a_guide_names_exists():
     from kit import providers, rules
 
-    every = {**tools.every(), **products.every(), **rules.every(), **providers.every(), "notify": None, "requests": None}
+    every = {**tools.every(), **rules.every(), **providers.every(), "notify": None, "requests": None}
     wrong = []
     for page in PAGES:
         if page.name in ("CHANGELOG.md", "updating.md"):  # these name what things used to be called
@@ -114,7 +114,7 @@ def test_every_tool_task_and_settings_file_a_guide_names_exists():
         text = page.read_text(encoding="utf-8")
         for name in re.findall(r"config/([a-z0-9-]+)\.toml", text):
             if name not in every:
-                wrong.append(f"{name_of(page)}: config/{name}.toml is for a tool, a provider, a product or a check the kit does not have")
+                wrong.append(f"{name_of(page)}: config/{name}.toml is for a tool, a provider or a check the kit does not have")
         for name in re.findall(r"\btool = \"([a-z0-9-]+)\"", text):
             if name not in every:
                 wrong.append(f"{name_of(page)}: a flow step names the tool {name!r}, which the kit does not have")
@@ -139,7 +139,7 @@ def test_settings_shown_in_toml_blocks_are_settings_of_the_tool_named_above_them
     for page in PAGES:
         for block in re.findall(r"^```toml\n(.*?)^```", page.read_text(encoding="utf-8"), re.S | re.M):
             first = re.match(r"# config/([a-z0-9-]+)\.toml\n", block)
-            every = {**tools.every(), **products.every()}
+            every = {**tools.every()}
             if not first or first.group(1) not in every:
                 continue
             try:

@@ -23,7 +23,7 @@ Sermon Kit until version 0.5. It has three parts:
   a recording to everywhere they go; **orders of service**; and anything of the church's own
   that it does the same work for each time.
 - **Products** made from that data. The first is the
-  **[Sermon Indexer](products/sermon-index/README.md)**, the sermon website, which has
+  **[Sermon Indexer](tools/make-website/README.md)**, the sermon website, which has
   guides of its own.
 
 ## Who is this for?
@@ -53,7 +53,7 @@ gets a transcript, a summary and topics, and a page on a website where people ca
 every word your church has preached.
 
 Read [A website from what you already post](docs/website-from-posts.md). If the website
-is all you are after, start at the [Sermon Indexer](products/sermon-index/README.md).
+is all you are after, start at the [Sermon Indexer](tools/make-website/README.md).
 
 ### "We live stream, and I want a clean sermon video out of the stream."
 
@@ -142,8 +142,8 @@ Read [Providers and ways in](docs/providers-and-ways-in.md) and [Flows](docs/flo
   summary and topics, where it is posted, and a note of what filled in each of those.
   A task is one job done on a sermon, or on another thing the kit keeps, with a contract: what it needs and what it hands
   back.
-- **A product is made from the data.** Tools change a sermon's data; a product only
-  reads it, and makes something for people to use. The website is a product.
+- **Things are made from the data, and sent.** The website, a bulletin or a video is made
+  from what the church keeps, and taken to where it is needed. Making never changes the data.
 - **A church makes its own.** Types, pieces, tasks, tools, providers and checks of the
   church's own live in `custom/`, beside the kit's and in the same formats.
 
@@ -156,7 +156,7 @@ whole picture.
 
 The same guides are published at
 [solafide.dev/church-kit](https://solafide.dev/church-kit/). The website's guides are
-the [Sermon Indexer's](products/sermon-index/README.md), published at
+the [Sermon Indexer's](tools/make-website/README.md), published at
 [solafide.dev/sermon-indexer](https://solafide.dev/sermon-indexer/).
 
 ### Setting up
@@ -170,7 +170,7 @@ the [Sermon Indexer's](products/sermon-index/README.md), published at
 
 | Guide | What it covers |
 | --- | --- |
-| [How it fits together](docs/how-it-works.md) | Flows, tools, providers, the sermon data and products, who does which work, and the commands. |
+| [How it fits together](docs/how-it-works.md) | Flows, tools, providers, the data, making and sending, who does which work, and the commands. |
 | [Flows](docs/flows.md) | The flow file, every key in it, what a step waits for, what happens when something changes, and flows that run for the church as a whole. |
 | [Data types](docs/data-types.md) | What a flow can work on: sermons, orders of service, and something of the church's own. |
 | [Providers and ways in](docs/providers-and-ways-in.md) | The outside systems the work reaches, choosing a way in to each, what happens when one fails, telling and asking the church, and who may ask the agent for what. |
@@ -178,7 +178,7 @@ the [Sermon Indexer's](products/sermon-index/README.md), published at
 | [Settings](docs/settings.md) | `church.toml`, each tool's and provider's settings in `config/`, shaping what an agent is asked, files in `resources/`, and keys. |
 | [Working with an AI agent](docs/ai-agents.md) | Which work needs an agent, how an agent does one of the kit's jobs, and what to ask of it. |
 | [Running it on a schedule](docs/on-a-schedule.md) | Starting the work with GitHub, a scheduler on your own computer, or an agent's own schedule. |
-| [Make your own](docs/custom.md) | Types and pieces of data, tasks, tools, providers, checks and products of the church's own, for what the kit does not do or does differently from how your church needs it. |
+| [Make your own](docs/custom.md) | Types and pieces of data, tasks, tools, providers and checks of the church's own, for what the kit does not do or does differently from how your church needs it. |
 | [Updating](docs/updating.md) | Picking up a newer version of the kit, and moving a church from an earlier one. |
 
 ### What the kit connects to
@@ -196,6 +196,8 @@ person can do.
 | [A podcast's feed](docs/providers/podcast.md) | **Importing.** Bringing in sermons from any podcast through its public feed. |
 | [Google Drive](docs/providers/drive.md) | **Storage.** Taking recordings from the church's Drive folder, and moving them when done, by a small script in the church's own account. |
 | [GitHub](docs/providers/github.md) | **Repository.** Saving the church's work with a token for its one repository, and the routes that do not work for an agent. |
+| [GitHub Pages](docs/providers/github-pages.md) | **Sending what was made.** The website, served free from a public repository of its own that holds the finished pages alone. One command sets it up. |
+| [A folder](docs/providers/folder.md) | **Sending what was made.** A bulletin or any other file, copied into a folder this machine can reach. |
 | [ChurchTrac](docs/providers/churchtrac.md) | **Service planning.** Reading the order of service and the words of its songs, and changing nothing there. |
 | [Email](docs/providers/email.md) | **Notifying.** Telling and asking the church by email, and who may ask the agent for things. |
 | [The agent's own chat](docs/providers/chat.md) | **Notifying.** The conversation the church already has with its agent. |
@@ -247,12 +249,11 @@ A church forks this repository. Its copy holds:
 | `resources/` | Files a tool's settings point at, such as a slide background, and the agent's own notes on each provider. |
 | `branding/` | The church's logo, icons and any styling of its own for the website. |
 | `agent/` | What the church's AI agent has learned and decided, so another agent can take over. |
-| `custom/` | What the church has made for itself: types, pieces, tasks, tools, providers, checks and products. |
+| `custom/` | What the church has made for itself: types, pieces, tasks, tools, providers and checks. |
 | `tools/` | The kit's tools. |
 | `providers/` | The kit's providers: the outside systems, and the ways in to each. |
 | `checks/` | The kit's checks: rules a church can turn on. |
-| `products/` | What is made from the sermon data. The website is `products/sermon-index/`. |
-| `contracts/`, `kit/` | The contracts and the code that reads them. A church does not change these, or `tools/`, `providers/`, `checks/` and `products/`. |
+| `contracts/`, `kit/` | The contracts and the code that reads them. A church does not change these, or `tools/`, `providers/` and `checks/`. |
 | `docs/` | These guides. |
 | `AGENTS.md` | Standing instructions for an AI agent working in the repository. |
 | `CHANGELOG.md` | What changed in each version, and what to do when updating. |
@@ -288,8 +289,7 @@ stored, shown or processed.
 
 `uv sync`, then `uv run pytest` runs the tests and `uv run kit check` checks the starter
 itself. The contracts are in `contracts/`, the code that reads them in `kit/`, each tool
-in its own folder in `tools/`, each provider in `providers/`, and each product in
-`products/`. [Make your own](docs/custom.md) says how each is made. If something does
+in its own folder in `tools/`, each provider in `providers/`. [Make your own](docs/custom.md) says how each is made. If something does
 not work as a guide says, please
 [open an issue](https://github.com/solafide-dev/church-kit/issues).
 

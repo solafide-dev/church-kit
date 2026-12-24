@@ -78,10 +78,8 @@ For the agent:
 4. **Check:** `uv run kit provider github --check`. It reads the repository back, says
    whether the token can write and what is waiting, and changes nothing. When it passes,
    write `can_send = true` under `[setup]` in `config/github.toml`.
-5. **Switch on what GitHub runs** if the copy is new or a fork: the **Actions** tab, and
-   the button that enables workflows; then **Settings**, **Pages**, **Source**: **GitHub
-   Actions**. A fork has workflows off until someone does this, so nothing rebuilds the
-   website.
+5. **Give the website a repository of its own:** `uv run kit setup website`
+   ([GitHub Pages](github-pages.md)).
 
 ## What only a person can do
 
@@ -107,7 +105,8 @@ For the agent:
 - **"Resource not accessible by integration"** from a built-in connection: it is not
   installed on the church's organisation with the repository chosen.
 - **GitHub has a change this folder does not.** The `token` way refuses to send, and says
-  to run `git pull` first.
+  to run `uv run kit pull` first. A private repository cannot be read by plain `git pull` on a
+  machine that has only the token.
 - **The token's end date.** Saving stops on that day. Write it in `agent/setup.md` and
   tell the person before it comes.
 

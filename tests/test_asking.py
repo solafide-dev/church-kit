@@ -100,7 +100,7 @@ def test_what_was_made_before_0_7_0_is_named_and_not_made_again(sunday, capsys):
 @pytest.mark.parametrize("after, waits", [('["send"]', False), ('["slide"]', True)])
 def test_only_a_pause_before_the_step_that_publishes_keeps_a_sermon_off_the_website(church, after, waits):
     church.flow("s", f'title = "S"\n[steps.slide]\ntool = "slide-plain"\n[steps.look]\npause = "Look at the page."\nafter = {after}\n'
-                f'[steps.send]\ntool = "send"\nafter = {"[\"look\"]" if waits else "[\"slide\"]"}\n')
+                f'[steps.send]\ntool = "save"\nafter = {"[\"look\"]" if waits else "[\"slide\"]"}\n')
     assert church.flows.unapproved(church.sermon(flow="s")) == ("look" if waits else "")
 
 
@@ -169,7 +169,7 @@ def test_a_pause_is_spared_only_from_steps_after_it(sunday, capsys):  # noqa: F8
 
 READ = '[steps.read]\ntool = "read-transcript"\n'
 APPROVE = '[steps.approve]\npause = "Look."\nafter = ["read"]\n'
-SITE = 'title = "S"\nexpects = ["title", "date", "transcript"]\n' + READ + '%s[steps.publish]\ntool = "send"\nafter = ["%s"]\n'
+SITE = 'title = "S"\nexpects = ["title", "date", "transcript"]\n' + READ + '%s[steps.publish]\ntool = "save"\nafter = ["%s"]\n'
 
 
 def read_only(church, *steps, **flow):

@@ -52,5 +52,5 @@ with = { place = "spotify" }
 after = ["approve", "level"]
 
 [steps.publish]
-tool = "send"
+tool = "save"
 after = ["youtube", "spotify"]

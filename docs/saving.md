@@ -3,13 +3,13 @@
 Everything the kit keeps for a church is in files: the sermons, the flows, the
 settings, the agent's notes. Saving means sending what has changed to the church's
 repository. For a repository on GitHub that also rebuilds the website
-([Putting it online](../products/sermon-index/docs/online.md)).
+([Putting it online](../tools/make-website/docs/online.md)).
 
-The tool is `send`, and it is the last step of a flow:
+The tool is `save`, and it is the last step of a flow:
 
 ```toml
 [steps.publish]
-tool = "send"
+tool = "save"
 after = ["youtube", "spotify"]
 ```
 
@@ -73,7 +73,7 @@ push to GitHub. On an agent's machine, give git the church's token
 ([Start here](start.md), stage 3, says how the token is made). The check asks GitHub
 whether a push would be accepted, and pushes nothing.
 
-When it sends, `send` commits what changed, brings in anything someone else has saved
+When it sends, `save` commits what changed, brings in anything someone else has saved
 since, and pushes.
 
 ## With a token
@@ -111,9 +111,9 @@ token (the way chosen):
   waiting: 3 file(s) to send, 0 to remove
 ```
 
-When it sends, `send` refuses if GitHub has a change this folder does not, and says to
-run `git pull` first. When this folder has saved changes GitHub does not (the merge
-`uv run kit update` makes), they go with it, in the same commit, with the kit's history
+When it sends, `save` refuses if GitHub has a change this folder does not, and says to
+run `uv run kit pull` first. When this folder has saved changes GitHub does not (the merge
+`uv run kit update` makes), they go with it, in the same commit
 ([Updating](updating.md)). Afterwards it brings the folder level with what it sent, so
 `git status` shows nothing waiting.
 
@@ -126,7 +126,7 @@ those is the wrong way in, and the agent says so and sets up `token`.
 
 ## When it fails
 
-`send` works like any tool that goes through a provider: if the way the church chose
+`save` works like any tool that goes through a provider: if the way the church chose
 fails, the agent is given what failed, the steps to repair it, and the next way in
 `fallback` ([Providers and ways in](providers-and-ways-in.md#when-a-way-in-fails)).
 The sermons are not marked as saved until they are.
@@ -135,8 +135,8 @@ The sermons are not marked as saved until they are.
 
 `uv run kit provider github` lists them: `paths` (what is sent), `repository`,
 `branch` and `credential`. The note saved with each change is the tool's own setting,
-`message`, in `config/send.toml`.
+`message`, in `config/save.toml`.
 
 A repository kept somewhere other than GitHub needs a provider that offers
 `repository.send` ([Make your own](custom.md#a-provider)); name it in
-`config/send.toml` as `provider`. The website's own publishing is set up for GitHub.
+`config/save.toml` as `provider`. The website's own publishing is set up for GitHub.

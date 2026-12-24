@@ -31,6 +31,15 @@ delete it or put it in the bin. Then read the file's folder again and confirm it
 If there is no such file in "$inbox", look in "$done": if it is already there, it was
 filed earlier, and that counts. If it is in neither, stop and say so.
 
+## delivery.send
+
+1. Open the folder "$made", by its name.
+2. If a file of the same name is there already, compare the two. The same: it was sent
+   earlier, and that counts. Different: put the new one in as a new version of that file,
+   so that a link people have goes on working. Do not leave two of the same name.
+3. Otherwise put the file in, under its own name, and wait until the upload has finished.
+4. Do not change who can see the folder or the file.
+
 ## Check
 
 List the files in "$inbox" and in "$done" through the connection, and confirm they are

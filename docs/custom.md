@@ -31,12 +31,12 @@ needed, and so is a change to what an agent is asked, which needs no new tool at
 | [A tool](#a-tool) | A way of doing a task, the kit's or your own: a program, a job for the agent, or a person handing something over. | `custom/tools/<name>/` | `custom-<name>` |
 | [A provider](#a-provider) | An outside system your church uses that the kit has no provider for: its church management system, another place to post, another way of being told things. | `custom/providers/<name>/` | `custom-<name>` |
 | [A check](#a-check) | A rule every sermon is held to before the website is published: "every sermon has a passage". | `custom/checks/<name>.toml` | `custom-<name>` |
-| [A product](#a-product) | Something made from the sermon data for people to use, beside the website. | `custom/products/<name>/` | `custom-<name>` |
+| [A maker](#a-tool-that-makes-something) | Something made from the church's data for people to use, beside the website. | `custom/tools/make-<name>/` | `custom-make-<name>` |
 
 Three more things a church shapes are settings, with nothing to build: what an agent is
 asked ([Settings](settings.md#shaping-what-an-agent-is-asked)), the church's own flows
 ([Your own flow](your-own-flow.md)), and sections of its own on each sermon's page
-([Sections of your own](../products/sermon-index/docs/sections.md)).
+([Sections of your own](../tools/make-website/docs/sections.md)).
 
 ## The name: `custom-` in front
 
@@ -112,7 +112,7 @@ What can then be done with it:
 - a tool can give it, or need it ([A task](#a-task), [A tool](#a-tool));
 - a check can require it ([A check](#a-check));
 - the website can show it on each sermon's page
-  ([Sections of your own](../products/sermon-index/docs/sections.md)).
+  ([Sections of your own](../tools/make-website/docs/sections.md)).
 
 Keep the piece small. Anything large (a document, a picture, a recording) belongs where
 it is already kept, with a link to it in the piece.
@@ -626,7 +626,7 @@ def token_check(settings: dict) -> str:
 A program is given the provider's settings, and whatever the tool that works through it
 passes. `post` passes `place`, the `title` and `words` written for that place, `file`
 (the video, or the recording when there is no video), `picture`, `subtitles` and `date`,
-each a full path or empty; it files what comes back under the place's name. `send`
+each a full path or empty; it files what comes back under the place's name. `save`
 passes `message`. `import-podcast` passes nothing and reads the feed that comes back.
 `import-youtube` passes `skip` (the ids it already has) and `limit`, and reads back
 `listed`, `videos`, `skipped`, `left` and `held`, as [YouTube's page](providers/youtube.md#reference)
@@ -751,19 +751,26 @@ Begin a new rule as a warning, or with `since` set to today, unless every old se
 already passes it: an error on a sermon from years ago stops the website being
 published until someone goes back and fixes it.
 
-## A product
+## A tool that makes something
 
-A tool changes a sermon's data. A **product** only reads it: it takes every sermon's
-record and makes something for people to use. The website, the
-[Sermon Indexer](../products/sermon-index/README.md), is the one that comes with the kit.
-A church's own might be a printed index for the church library, a feed for the church's
-app, or a page of this term's sermons for the bulletin.
+Most tools change a sermon's data. One called `make-...` only reads it, and gives files:
+the website ([the Sermon Indexer](../tools/make-website/README.md)), a bulletin, a video.
+A church's own might be a printed index for the church library, or a page of this term's
+sermons.
 
-A product is a folder in `custom/products/` with two files.
+It is a tool like any other, for a task of the church's own that works on many sermons at
+once (`custom/tasks/titles.json`):
 
-`custom/products/titles/product.toml`:
+```json
+{"name": "titles", "title": "List the titles", "about": "A plain list of every sermon.", "scope": "collection"}
+```
+
+`custom/tools/make-titles/tool.toml`:
 
 ```toml
+name = "make-titles"
+task = "custom-titles"
+kind = "program"
 title = "A plain list of titles"
 about = "Every sermon's date and title in one text file, for the church office."
 reads = ["title", "date"]
@@ -773,41 +780,24 @@ about = "The first line of the list."
 default = "Sermons"
 ```
 
-`custom/products/titles/product.py`:
+`custom/tools/make-titles/tool.py`:
 
 ```python
 from kit import records
 
 
-def build(job) -> None:
-    job.out.mkdir(parents=True, exist_ok=True)
+def run_all(job) -> dict:
     lines = [job.settings["heading"]]
-    lines += [f"{r['date']}  {r['title']}" for r in records.every() if records.is_public(r)]
-    (job.out / "titles.txt").write_text("\n".join(lines), encoding="utf-8")
+    lines += [f"{r['date']}  {r['title']}" for r in job.batch if records.is_public(r)]
+    (job.work / "titles.txt").write_text("
+".join(lines), encoding="utf-8")
     job.log(f"{len(lines) - 1} sermons listed")
+    return {}
 ```
 
-| | |
-| --- | --- |
-| `job.out` | The folder the site is built into, `dist/`. What a product writes there is published with the website, so `titles.txt` is at the top of the church's site. |
-| `job.settings` | The product's settings in force: its defaults, then `config/custom-titles.toml`. |
-| `job.church` | `church.toml`, as a dictionary. |
-| `job.base` | The path the site is served from, for a product that writes links. |
-| `job.log("...")` | Print a line of progress. |
-| `job.tell("...")` | Print something a person should know before they approve what is made. It is said again with the next pause. |
-
-`reads` lists the pieces the product uses, so that a person can see what it depends on.
-`[settings.<name>]` and `[[setup]]` are as for a tool.
-
-```sh
-uv run kit products                  # every product
-uv run kit build custom-titles       # build this one
-uv run kit build                     # build them all, the website first
-```
-
-The workflow that publishes the website runs `uv run kit build`, so a church's product
-is built and published with it. The one rule a product keeps: **it reads and never
-writes** a sermon's data. Work that changes a record is a tool.
+`uv run kit make titles` makes it from everything the church has, and it can be a step of a
+flow. `reads` lists the pieces it uses, so that a person can see what it depends on. The one
+rule it keeps: **it reads and never writes** a sermon's data.
 
 ## Before you rely on it
 
@@ -821,7 +811,7 @@ writes** a sermon's data. Work that changes a record is a tool.
 - Say why it exists in `agent/decisions.md`, so that whoever looks after the church's
   kit next knows it is there on purpose.
 
-Never change anything that came with the kit (`tools/`, `products/`, `contracts/`,
+Never change anything that came with the kit (`tools/`, `contracts/`,
 `kit/`): an update replaces it, and your change with it. To do what one of the kit's
 tools does differently, copy its folder into `custom/tools/` and change the copy.
 

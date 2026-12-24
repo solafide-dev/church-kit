@@ -1,16 +1,18 @@
 name = "send"
-task = "publish-the-data"
+task = "send-what-was-made"
 kind = "provider"
-through = "repository.send"
-title = "Save the church's work to its repository"
-about = "Sends what has changed in the church's folder (the sermon data, flows, settings, resources, branding, the agent's notes and everything in custom/) to the church's repository, as one saved change. The website is then rebuilt from it. How it gets there is the repository provider's: by `git push`, by a token, or by the agent's own connection."
-best = "Every church. It is the last step of a flow."
-cost = "Free. Seconds to a minute."
+through = "delivery.send"
+title = "Send what was made to where it is needed"
+about = "Takes one thing the kit made from the church's data (`what`: the website, a bulletin, a presentation, a video, any other piece that is a file) to one place (`to`). It changes nothing in the data. How it gets there is the place's own: its provider's way in."
+best = "The website, in a church whose agent sends it; and anything made each week that has to be somewhere else."
+cost = "Free. From a few seconds to a few minutes."
 
-[settings.provider]
-about = "The provider that holds the church's repository."
-default = "github"
+[settings.what]
+about = "What is sent: \"website\" (what `uv run kit make website` made), or the name of a piece that is a file, such as \"bulletin\". `uv run kit pieces` lists them."
+default = ""
+required = true
 
-[settings.message]
-about = "The note saved with the change. {title} stands for the sermon's title, or \"12 sermons\" when several go at once."
-default = "Sermon data: {title}"
+[settings.to]
+about = "Where it is sent: a provider that takes what was made, such as \"github-pages\", \"folder\", \"drive\" or \"email\". `uv run kit providers` lists them."
+default = ""
+required = true

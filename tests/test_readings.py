@@ -16,14 +16,14 @@ SEGMENTS = [
 
 
 def test_finds_reading_and_ignores_preaching():
-    find_readings = tool_file("sermon-index", "readings").find_readings
+    find_readings = tool_file("make-website", "readings").find_readings
     readings = find_readings(SEGMENTS, find_refs("Matthew 12:15-21", strict=True))
     assert sorted(readings) == [1, 2, 3, 4]
     assert readings[4].label == "Matthew 12:18"
 
 
 def test_no_refs_no_readings():
-    assert tool_file("sermon-index", "readings").find_readings(SEGMENTS, []) == {}
+    assert tool_file("make-website", "readings").find_readings(SEGMENTS, []) == {}
 
 
 def test_a_long_pause_or_enough_words_starts_a_new_paragraph():

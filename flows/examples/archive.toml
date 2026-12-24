@@ -37,5 +37,5 @@ after = ["video", "posts"]
 note = "Posting gives the sermon's page a player; without it the website shows the sermon to be read. To post old recordings to Spotify instead, give this step `place = \"spotify\"` and write for the place \"spotify\" in the step before."
 
 [steps.publish]
-tool = "send"
+tool = "save"
 after = ["post"]

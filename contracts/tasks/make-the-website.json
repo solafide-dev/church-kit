@@ -1,0 +1,13 @@
+{
+  "name": "make-the-website",
+  "title": "Make the website",
+  "about": "Make the church's sermon website from its data. It changes none of it.",
+  "on": "sermon",
+  "scope": "collection",
+  "needs": [],
+  "uses": [],
+  "gives": [],
+  "may_give": [],
+  "changes": [],
+  "shows": []
+}

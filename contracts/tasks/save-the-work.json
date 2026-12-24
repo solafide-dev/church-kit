@@ -1,0 +1,15 @@
+{
+  "name": "save-the-work",
+  "title": "Save the work",
+  "about": "Send what has changed in the church's folder to its own repository.",
+  "on": "any",
+  "scope": "collection",
+  "needs": [],
+  "uses": [
+    "title"
+  ],
+  "gives": [],
+  "may_give": [],
+  "changes": [],
+  "shows": []
+}

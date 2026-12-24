@@ -7,7 +7,7 @@ same look is used for the slides ChurchKit draws, so it is chosen once; with an 
 that is part of set-up (ChurchKit's `docs/start.md`, stage 6). To try things on your own computer:
 
 ```sh
-uv run kit build --no-pagefind
+uv run kit make website --no-pagefind
 uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ```
 
@@ -37,7 +37,7 @@ Anything you set below is laid over the theme.
   shown when a link is shared).
 
 The website's name in the browser tab and in link previews is `title` in
-`config/sermon-index.toml`.
+`config/make-website.toml`.
 
 ## Colours and fonts
 
@@ -73,7 +73,7 @@ The footer names the church (`[church]` in `church.toml`: its `name`, `location`
 `url` for a link to the main website) and where people follow its sermons
 ([Listening and watching](players.md)).
 
-`credit = false` in `config/sermon-index.toml` removes the line "Created with the Sermon
+`credit = false` in `config/make-website.toml` removes the line "Created with the Sermon
 Indexer tool from solafide.dev".
 
 ## Going further
@@ -81,10 +81,10 @@ Indexer tool from solafide.dev".
 - `stylesheet = "custom.css"` under `[branding]` loads a stylesheet of your own from
   `branding/`, after the built-in one. Use it for anything the settings do not reach.
 - `templates = "branding/templates"` names a folder of replacement page templates. A
-  file there with the same name as one in `products/sermon-index/templates/` is used
+  file there with the same name as one in `tools/make-website/templates/` is used
   instead. A page you replace stops receiving improvements when ChurchKit is
   [updated](../../../docs/updating.md), so prefer settings, a stylesheet, and
   [sections of your own](sections.md).
 
-Do not edit anything inside `products/sermon-index/`. An update would undo it or be
+Do not edit anything inside `tools/make-website/`. An update would undo it or be
 blocked by it.

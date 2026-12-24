@@ -7,20 +7,17 @@ sermon, push, and GitHub rebuilds it within a few minutes.
 ## Look at it on your own computer first
 
 ```sh
-uv run kit build --no-pagefind
+uv run kit make website --no-pagefind
 uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ```
 
 The site is written to the folder `dist/`. `--no-pagefind` skips the search index, which
 is quicker for a look; leave it off to try search. `dist/` is never pushed.
 
-`uv run kit build` builds every product the church has, and
-`uv run kit build sermon-index` builds this one alone.
-
 ## How it gets published
 
 The church's copy of ChurchKit comes with `.github/workflows/site.yml`. It runs on
-every push to the church's repository: it runs `uv run kit check`, builds the site, and
+a push to the church's repository that changes something the website is made from: it runs `uv run kit check`, builds the site, and
 publishes it to GitHub Pages. The **Actions** tab on GitHub shows each run.
 
 Turn it on once, in the repository's **Settings**, **Pages**: under **Build and
@@ -40,7 +37,7 @@ each say so in one line, and neither fails for it.
   GitHub did not take the site that time. Open the run and choose **Re-run failed
   jobs**, which publishes what was already built.
 
-A flow's last step is usually `send`, which saves the church's work to its repository, so finishing a sermon publishes it.
+A flow's last step is usually `save`, which saves the church's work to its repository, so finishing a sermon publishes it.
 Anything else that is pushed (a change to `church.toml`, a new logo) publishes too.
 
 ## The website's address
@@ -49,7 +46,7 @@ Without doing anything, the site is served at
 `https://<owner>.github.io/<repository>/`. Put that in `url`:
 
 ```toml
-# config/sermon-index.toml
+# config/make-website.toml
 url = "https://your-organisation.github.io/sermons"
 ```
 
@@ -60,7 +57,7 @@ To use the church's own address instead, such as `sermons.yourchurch.org`:
    that is asked of them, and it does not affect the church's main website or its email.
 2. In the repository's **Settings**, **Pages**, **Custom domain**, enter
    `sermons.yourchurch.org` and, once the certificate is ready, tick **Enforce HTTPS**.
-3. Change `url` in `config/sermon-index.toml` to the new address, and push.
+3. Change `url` in `config/make-website.toml` to the new address, and push.
 
 The address of each sermon's page ends with the sermon's id, which never changes once
 the sermon is public. Moving from the GitHub address to the church's own changes the

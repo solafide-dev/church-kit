@@ -15,7 +15,7 @@ from jinja2 import ChoiceLoader, Environment, FileSystemLoader, select_autoescap
 from markupsafe import Markup, escape
 
 from kit import DATA, DIST, ROOT
-from kit import contracts, products, records, topics
+from kit import contracts, live, records, tools, topics
 from kit.bible import BOOK_NAMES, CHAPTERS, TESTAMENT, Ref, book_aliases, find_refs, passage_refs, slug, written
 from kit.settings import ConfigError, settings
 from kit.text import clock, paragraphs, within
@@ -27,22 +27,22 @@ HERE = Path(__file__).parent
 
 
 def site() -> dict:
-    """The website's settings in force: its defaults, then config/sermon-index.toml."""
-    found = products.settings_for("sermon-index")
+    """The website's settings in force: its defaults, then config/make-website.toml."""
+    found = tools.settings_for(tools.get("make-website"))
     for key in ("title", "url"):
         if not found.get(key):
-            raise ConfigError(f"missing '{key}'. The website needs its title and its address.", "config/sermon-index.toml")
+            raise ConfigError(f"missing '{key}'. The website needs its title and its address.", "config/make-website.toml")
     if not found["bible"].get("match"):
-        raise ConfigError("[bible] match needs at least one translation.", "config/sermon-index.toml")
+        raise ConfigError("[bible] match needs at least one translation.", "config/make-website.toml")
     for n, block in enumerate(found.get("blocks") or [], 1):
         if not isinstance(block, dict) or not block.get("title") or not block.get("piece"):
-            raise ConfigError(f"block {n} needs a 'title' and the 'piece' it shows.", "config/sermon-index.toml")
+            raise ConfigError(f"block {n} needs a 'title' and the 'piece' it shows.", "config/make-website.toml")
         if block["piece"] not in contracts.pieces():
             raise ConfigError(f"block {n} shows {block['piece']!r}, which is not a piece of sermon data. "
-                              "`uv run kit pieces` lists them.", "config/sermon-index.toml")
+                              "`uv run kit pieces` lists them.", "config/make-website.toml")
         if block.get("after", "summary") not in BLOCK_PLACES:
             raise ConfigError(f"block {n}: 'after' is {block['after']!r}. It is one of: {', '.join(BLOCK_PLACES)}.",
-                              "config/sermon-index.toml")
+                              "config/make-website.toml")
     return found
 
 
@@ -631,6 +631,8 @@ def build(base: str = "/", run_pagefind: bool = True) -> None:
         print(f"{records.NONE_READY} The site was built with a home page that says sermons will appear there -> {DIST}")
     else:
         print(f"built {len(sermons)} sermon pages ({transcribed} with transcripts) -> {DIST}")
+
+    live.mark(DIST, base)
 
     if run_pagefind:
         subprocess.run(

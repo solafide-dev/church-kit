@@ -56,5 +56,5 @@ with = { place = "facebook" }
 after = ["approve", "video", "subtitles"]
 
 [steps.publish]
-tool = "send"
+tool = "save"
 after = ["youtube", "spotify", "facebook"]

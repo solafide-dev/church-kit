@@ -5,7 +5,7 @@ A church's settings are in a few places, each for one kind of thing:
 | Where | What it holds |
 | --- | --- |
 | `church.toml` | Who the church is, how its pages and pictures look, and how many steps are done at once. |
-| `config/<tool>.toml` | The church's settings for one tool, or for one product such as the website. One file each. |
+| `config/<tool>.toml` | The church's settings for one tool. One file each. |
 | `config/<tool>.prompt.md` | A prompt of the church's own for a tool an agent does, in place of the tool's. Most churches have none. |
 | `resources/<tool>/` | Files a tool's settings point at: a font, a background, example slides. |
 
@@ -37,7 +37,7 @@ theme = "classic"
 - `[church]` is used by nearly every tool: the name goes on slides and in posts, the
   town is a hint for transcription, and the time zone decides a sermon's date.
 - `[branding]` is the look of the website, and the colours a plain slide is drawn in.
-  [Making it look like your church](../products/sermon-index/docs/look.md) goes through
+  [Making it look like your church](../tools/make-website/docs/look.md) goes through
   it.
 - `[work]` is optional and holds one setting, `at_once`: how many steps `uv run kit go`
   does at the same time, where they are programs that work on this machine only. Left out,
@@ -61,10 +61,10 @@ winning:
 So `config/` holds only what this church does differently, and a flow holds only what
 one step does differently from the church's usual.
 
-A product's settings work the same way, with the first two layers: the website's
-defaults are in `products/sermon-index/product.toml`, and the church's are in
-`config/sermon-index.toml`
-([Every setting](../products/sermon-index/docs/settings.md)). A tool or a product the
+The website is a tool too: its
+defaults are in `tools/make-website/tool.toml`, and the church's are in
+`config/make-website.toml`
+([Every setting](../tools/make-website/docs/settings.md)). A tool the
 church made for itself is called with `custom-` in front, so its settings are in
 `config/custom-<name>.toml` ([Make your own](custom.md)).
 
@@ -114,7 +114,7 @@ Some settings hold several values, such as the website's `bible`. Write only the
 you want to change; the rest keep their defaults.
 
 ```toml
-# config/sermon-index.toml
+# config/make-website.toml
 [bible]
 display = "kjv"
 display_name = "King James Version"

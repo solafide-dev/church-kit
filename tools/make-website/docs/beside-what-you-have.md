@@ -114,7 +114,7 @@ office connection.
 **Name the website:**
 
 ```toml
-# config/sermon-index.toml
+# config/make-website.toml
 title = "Grace Community Church Sermons"
 url = "https://your-organisation.github.io/sermons"
 listen_label = "Spotify"
@@ -142,7 +142,7 @@ Gemini key: [Settings](../../../docs/settings.md#who-answers-a-thinking-step)), 
 the site on your own computer before anyone else sees it:
 
 ```sh
-uv run kit build --no-pagefind
+uv run kit make website --no-pagefind
 uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ```
 

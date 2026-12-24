@@ -28,7 +28,8 @@ A provider offers one or more **services**, and each service has **actions**.
 
 | Service | Title | What it is | Actions | Providers that offer it |
 | --- | --- | --- | --- | --- |
-| `repository` | Repository | The church's own copy of its files, kept where its history is held. | `send` | `github` |
+| `repository` | Repository | The church's own copy of its files, kept where its history is held. | `send`, `fetch` | `github` |
+| `delivery` | Sending what was made | Taking something the kit made (the website, a bulletin) to where it is needed. | `send` | `github-pages`, `folder`, `drive`, `email` |
 | `posting` | Publishing | Putting a sermon up where people watch or listen, and finding a post already there. | `post`, `find` | `youtube`, `spotify`, `facebook` |
 | `importing` | Importing | Bringing in sermons already posted somewhere: the list of what is there, and each recording. | `list`, `fetch` | `youtube`, `podcast` |
 | `notify` | Notifying | Telling the church something, asking it something, and taking requests. | `tell`, `ask`, `requests` | `chat`, `email` |
@@ -50,7 +51,7 @@ One rule says which provider a church's work goes through, the same for every se
   or in `config/<tool>.toml` for every step that uses the tool.
 - **Left empty, it is the provider named like the step's place** (`post` with
   `place = "youtube"` goes through `youtube`), **or the only provider that offers what
-  the tool needs** (`send` goes through `github`; `take-from-storage` through `drive`).
+  the tool needs** (`save` goes through `github`; `take-from-storage` through `drive`).
 - **A thinking step's `answered_by`** names the provider that answers it. Left as it is,
   that is `agent`, the church's own agent, which needs nothing set up; `gemini` is a model
   the kit asks in the agent's place, for a church that chooses it

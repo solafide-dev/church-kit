@@ -1,0 +1,106 @@
+"""Make and send, by hand: `uv run kit make website`, `uv run kit send website`.
+
+Make reads the church's data and gives files, and never changes what it read. Send takes
+what was made to a place. Both are tools, and steps in a flow like any other; these two
+commands run the same tools outside a flow.
+"""
+
+from __future__ import annotations
+
+from . import CUSTOM_PREFIX, contracts, flows, records, runner, tools
+
+WEBSITE = "make-website"
+
+
+def makers() -> dict[str, tools.Tool]:
+    """Every tool that makes something, by what it is called on the command line."""
+    out = {}
+    for name, tool in tools.every().items():
+        plain = name.removeprefix(CUSTOM_PREFIX)
+        if plain.startswith("make-"):
+            out.setdefault(plain.removeprefix("make-") if not tool.custom else CUSTOM_PREFIX + plain.removeprefix("make-"), tool)
+    return out
+
+
+def _maker(what: str) -> tools.Tool:
+    found = makers()
+    tool = found.get(what) or found.get(CUSTOM_PREFIX + what)
+    if tool is None:
+        raise SystemExit(f"There is no tool that makes {what!r}. What can be made: {', '.join(found)}.")
+    return tool
+
+
+def _ready(tool: tools.Tool, values: dict) -> None:
+    if tool.problems or tool.contract is None:
+        raise SystemExit("\n".join(tool.problems or [f"{tool.name} has no task"]))
+    wrong = tools.settings_problems(tool, tools.config(tool.name), f"config/{tool.name}.toml")
+    if wrong or (wrong := tools.lacking(tool, values)):
+        raise SystemExit("\n".join(wrong))
+
+
+def make(what: str, args: dict) -> None:
+    """Make something from everything the church has: the website, or something of its own."""
+    tool = _maker(what)
+    _ready(tool, {})
+    if tool.kind != "program":
+        raise SystemExit(f"{tool.name} is not a program, so it is done as a step of a flow.")
+    job = runner.make_job(flows.Step(id=tool.name, tool=tool.name), None, args)
+    job.in_flow, job.batch = False, records.every(on=tool.contract.on)
+    tools.module(tool).run_all(job)
+
+
+def one_at_a_time(what: str) -> bool:
+    """Whether it is made for one sermon, or one of another type, at a time."""
+    contract = _maker(what).contract
+    return bool(contract and contract.single)
+
+
+def send(what: str, to: str, record: dict | None, way: str = "") -> None:
+    """Send what was made to a place, now."""
+    from . import providers
+
+    tool = tools.get("send")
+    if not to:
+        to = str(tools.config("send").get("to") or "") or ("github-pages" if what == "website" else "")
+    if not to:
+        able = ", ".join(p.name for p in providers.offering("delivery", "send"))
+        raise SystemExit(f"Say where: uv run kit send {what} ... --to PLACE. The places: {able}.")
+    values = {"what": what, "to": to}
+    if wrong := tools.provider_problems(tool, values, "--to"):
+        raise SystemExit("\n".join(wrong))
+    if what != "website" and record is None:
+        raise SystemExit(f"Say whose: uv run kit send {what} SERMON --to {to} (or service/..., for an order of service).")
+    job = runner.make_job(flows.Step(id="send", tool="send", settings=values), record)
+    job.in_flow = False
+    if way:
+        job.way = job.provider.way(way)
+        if job.way is None or not job.way.serves("delivery"):
+            raise SystemExit(f"{job.provider.title} has no way {way!r}. Its ways in: "
+                             f"{', '.join(w.name for w in providers.ways_for(job.provider, 'delivery'))}.")
+    if lacking := providers.lacking(job.provider, job.way, "delivery", "delivery.send"):
+        raise SystemExit("\n".join(lacking))
+    if job.way.kind == "program":
+        try:
+            tools.module(tool).run_all(job)
+        except runner.WayFailed as failure:
+            raise SystemExit(str(failure)) from None
+        return
+    asked = runner.prepare(job)
+    print(f"# Send what was made\n\n{asked['instructions'].strip()}\n\n## The material\n\n{asked['material']}")
+
+
+def the_website_is_made() -> str:
+    """After a save: what happens to the website now, in a line. Nothing when there is none."""
+    values = tools.settings_for(tools.get(WEBSITE))
+    if not values.get("url") or values["url"] == "https://sermons.example.org":
+        return ""
+    if values.get("made_by") == "agent":
+        return "Saved. That is not live yet: `uv run kit make website`, then `uv run kit send website` (steps in a flow do the same)."
+    return ("Saved. GitHub now makes the website, if what was saved shows on it, and it is live some minutes later. "
+            "`uv run kit show SERMON` says when.")
+
+
+def used_by(flow: flows.Flow) -> list[flows.Step]:
+    """The steps of a flow that send the website."""
+    return [s for s in flow.steps.values() if (t := flows.tool_of(s)) and t.contract and t.contract.name == "send-what-was-made"
+            and flows.settings(s).get("what") == "website"]
