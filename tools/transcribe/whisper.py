@@ -121,7 +121,21 @@ def load_model(model_name: str, device: str):
 
 
 OPENING = "Good morning, everyone. Let's begin."  # punctuated text to read on from, when nothing comes before
+CRUMBS = 12  # lines one after another of a word or two each, after which it is taken to be stuck in that form
 RATE = 16000  # samples in a second, as Whisper takes them
+
+
+def words_only(model) -> None:
+    """Give each window the text before it without its time marks. Whisper is otherwise handed
+    back all it wrote, marks and all, and over a long recording it copies their form sooner or
+    later: each word a line of its own between two marks. That is slow, leaves less room for
+    the words, and has each of them judged as a line."""
+    whole = model.get_prompt
+
+    def get_prompt(tokenizer, previous_tokens, *more, **named):
+        return whole(tokenizer, [t for t in previous_tokens if t < tokenizer.timestamp_begin], *more, **named)
+
+    model.get_prompt = get_prompt
 
 
 class Whisper:
@@ -132,6 +146,7 @@ class Whisper:
     def __init__(self, model: str, device: str = "auto", batch_size: int | None = None):
         self.model = model
         self.pipeline, self.device = load_model(model, device)
+        words_only(self.pipeline.model)
         self.batch_size = batch_size if batch_size and batch_size > 1 and self.device == "cuda" else 0
 
     def reading(self, recording, language: str = "en", hint: str = "") -> "Reading":
@@ -156,16 +171,46 @@ class Reading:
                        invented.unsure(s.avg_logprob, [w.probability for w in got], s.compression_ratio))
 
     def on(self, start: float, before: str):
-        """The hint is said again with each window, since what is given once is soon pushed out by
-        the text that comes after it."""
         if self.whisper.batch_size:
-            how = {"batch_size": self.whisper.batch_size, "initial_prompt": self.hint or None}
-            ask = self.whisper.pipeline.transcribe
-        else:
-            how = {"initial_prompt": before or None, "hotwords": self.hint or None, "condition_on_previous_text": True}
-            ask = self.whisper.pipeline.model.transcribe
-        segments, _ = ask(self._part(start), language=self.language, vad_filter=True, word_timestamps=True, **how)
-        yield from self._lines(segments, start)
+            segments, _ = self.whisper.pipeline.transcribe(
+                self._part(start), language=self.language, vad_filter=True, word_timestamps=True,
+                batch_size=self.whisper.batch_size, initial_prompt=self.hint or None,
+            )
+            yield from self._lines(segments, start)
+            return
+        stuck_at = None
+        while start < self.length:
+            crumbs: list = []
+            text = before.split()
+            for line in self._in_order(start, " ".join(text[-50:])):
+                if len(line.words) <= 2:
+                    crumbs.append(line)
+                    if len(crumbs) == CRUMBS:
+                        break
+                    continue
+                for each in (*crumbs, line):
+                    text += each.text.split()
+                    yield each
+                crumbs = []
+            if len(crumbs) < CRUMBS:
+                yield from crumbs
+                return
+            # Stuck in the form of what it wrote: read on from there afresh. Where that comes to
+            # the same, half a minute is read with nothing before it, and it goes on after that.
+            start, before = crumbs[0].start, " ".join(text)
+            if stuck_at is not None and start < stuck_at + 1:
+                yield from self.alone(start, start + 30)
+                start, before = start + 30, ""
+            stuck_at = start
+
+    def _in_order(self, start: float, before: str):
+        """The hint is said again with each window, since what is given once is soon pushed out
+        by the text that comes after it."""
+        segments, _ = self.whisper.pipeline.model.transcribe(
+            self._part(start), language=self.language, vad_filter=True, word_timestamps=True, condition_on_previous_text=True,
+            initial_prompt=before or None, hotwords=self.hint or None,
+        )
+        return self._lines(segments, start)
 
     def alone(self, start: float, end: float) -> list:
         """Without the hint and one window at a time, the way that drops least."""

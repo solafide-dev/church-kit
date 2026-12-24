@@ -209,7 +209,7 @@ def asked(monkeypatch, cards: int, **how) -> list[tuple[str, dict]]:
 
     class Side:
         def __init__(self, model=None, **_):
-            self.model = self if model is None else types.SimpleNamespace(transcribe=lambda audio, **k: (calls.append(("in order", k)), ([], None))[1])
+            self.model = self if model is None else types.SimpleNamespace(get_prompt=None, transcribe=lambda audio, **k: (calls.append(("in order", k)), ([], None))[1])
 
         def transcribe(self, audio, **k):
             calls.append(("side by side", k))
@@ -228,3 +228,56 @@ def test_it_reads_in_order_with_the_text_before_and_side_by_side_only_where_a_ca
         assert given["hotwords"] == "Hakkore"  # with every window, and not only the first
     (way, given), = asked(monkeypatch, 1, batch_size=8)
     assert way == "side by side" and given["batch_size"] == 8 and given["initial_prompt"] == "Hakkore"
+
+
+def test_whisper_is_given_the_words_before_and_not_their_time_marks():
+    """Handed its own time marks, it came to write each word as a line between two of them, for
+    the rest of the recording. With the library itself, so that a newer one that asks in
+    another way is noticed here."""
+    pytest.importorskip("faster_whisper")
+    from faster_whisper import WhisperModel
+
+    whisper = tool_file("transcribe", "whisper")
+    model = WhisperModel.__new__(WhisperModel)
+    model.max_length = 448
+    marks = types.SimpleNamespace(timestamp_begin=50365, sot_prev=50362, sot_sequence=[50258], no_timestamps=50364)
+    said = [50365, 1042, 50516, 50549, 492, 50600]
+    assert 50516 in model.get_prompt(marks, said)
+    whisper.words_only(model)
+    assert model.get_prompt(marks, said, without_timestamps=False, prefix=None, hotwords=None) == [50362, 1042, 492, 50258]
+
+
+def crumbs(words: list[str], start: float) -> list:
+    """Each word as a line of its own, as Whisper writes them when it is stuck."""
+    return [types.SimpleNamespace(start=start + i, end=start + i + 0.5, text=f" {w}", avg_logprob=-0.1, compression_ratio=1.0,
+                                  words=[types.SimpleNamespace(start=start + i, end=start + i + 0.5, word=f" {w}", probability=0.9)])
+            for i, w in enumerate(words)]
+
+
+def whole(text: str, start: float):
+    parts = crumbs(text.split(), start)
+    return types.SimpleNamespace(start=start, end=parts[-1].end, text=f" {text}", avg_logprob=-0.1, compression_ratio=1.0,
+                                 words=[w for p in parts for w in p.words])
+
+
+@pytest.mark.parametrize("again", [False, True])
+def test_a_whisper_stuck_in_lines_of_one_word_is_begun_afresh(again):
+    """Once it is begun afresh, it reads on; and where that comes to the same it still gets to the end."""
+    whisper = tool_file("transcribe", "whisper")
+    asked = []
+
+    def transcribe(audio, condition_on_previous_text, initial_prompt=None, **_):
+        at = 100 - len(audio) / whisper.RATE if condition_on_previous_text else None
+        asked.append((at, initial_prompt))
+        if at is None:
+            return [whole("read alone", 0.0)], None
+        first = [whole("We have peace with God.", 0.0)] if at == 0 else []
+        if at < 10 or again and at < 40:
+            return first + crumbs([f"w{n}" for n in range(20)], 10.0 - at if at < 10 else 0.0), None
+        return [whole("Let us pray.", 5.0)], None
+
+    reading = whisper.Reading(types.SimpleNamespace(batch_size=0, pipeline=types.SimpleNamespace(model=types.SimpleNamespace(transcribe=transcribe))),
+                              [0.0] * 100 * whisper.RATE, "en", "")
+    said = "".join(line.text for line in reading.on(0.0, "")).strip()
+    assert asked[1] == (10.0, "We have peace with God.")  # the text before, without the crumbs
+    assert said == ("We have peace with God. read alone Let us pray." if again else "We have peace with God. Let us pray."), said
