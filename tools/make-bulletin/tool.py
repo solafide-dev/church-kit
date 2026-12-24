@@ -363,5 +363,5 @@ def bulletin(service: dict, church: dict, settings: dict, fonts: dict, target: P
 
 def run(job) -> dict:
     target = job.folder / "bulletin.pdf"
-    bulletin(job.record | job.needs, job.church, job.settings, fonts_for(job), target, job.log)
+    bulletin(services.whole(job.needs), job.church, job.settings, fonts_for(job), target, job.log)
     return {"bulletin": {"file": str(target)}}

@@ -1,0 +1,22 @@
+{
+  "name": "plan-a-service",
+  "title": "Take an order of service",
+  "about": "An order of service arrives, from a person or from the system the church plans its services in. This begins its record, or brings it up to date.",
+  "scope": "start",
+  "on": "service",
+  "needs": [],
+  "uses": [],
+  "gives": [
+    "date",
+    "name",
+    "lines"
+  ],
+  "may_give": [
+    "time",
+    "place",
+    "season",
+    "theme",
+    "notes"
+  ],
+  "changes": []
+}

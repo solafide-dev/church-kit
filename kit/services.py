@@ -88,7 +88,7 @@ def problems(lines: list[dict]) -> list[str]:
         spot = f"line {n} ({line['label']})"
         if line.get("words") and line.get("version", "").strip().casefold() in NEVER:
             out.append(f"{spot}: holds the words of the ESV, which its publisher does not allow. Take the words out and "
-                       "keep the passage; words-for-service fills in a free translation.")
+                       "keep the passage: the tool words-for-service finds it in a free translation.")
         song = line.get("song") or {}
         named = [v["name"].casefold() for v in song.get("verses") or []]
         if len(set(named)) != len(named):
@@ -109,8 +109,7 @@ def gaps(service: dict) -> list[str]:
             if missing:
                 out.append(f"{label} has no {' or '.join(missing)}")
         elif kind == "song" and not song.get("verses"):
-            name = line.get("title") or label
-            out.append(f"The song \"{name}\" has no words")
+            out.append(f"The song \"{song_name(line)}\" has no words")
         elif kind in ("scripture", "reading") and not (line.get("passage") or line.get("words") or line.get("title")):
             out.append(f"{label} has no passage")
         elif kind in ("creed", "confession", "response") and not line.get("words"):
@@ -118,20 +117,37 @@ def gaps(service: dict) -> list[str]:
     return out
 
 
-def with_words(lines: list[dict], version: str) -> tuple[list[dict], list[str], list[str]]:
-    """The lines with the words of each passage put in from a free translation, what was
-    filled, and what could not be. Words that are there are never written over, and the
-    sermon's passage is left as a reference."""
-    out, filled, not_found = [], [], []
+def song_name(line: dict) -> str:
+    """What a song's words are kept under: its title, or its label when it has none."""
+    return line.get("title") or line["label"]
+
+
+def find_words(lines: list[dict], version: str) -> tuple[dict, list[str]]:
+    """The words of each passage, by passage, from a free translation, and what could not be
+    found. A line that has its words already is passed over, and so is the sermon's: its
+    passage is shown as a reference."""
+    found, missed = {}, []
     for line in lines:
         if line.get("passage") and not line.get("words") and line.get("kind") != "sermon":
             try:
-                line = {**line, "version": version.upper(), "words": passage_words(line["passage"], version)}
-                filled.append(f"{line['label']}: {line['passage']}")
+                found[line["passage"]] = {"version": version.upper(), "words": passage_words(line["passage"], version)}
             except ValueError as err:
-                not_found.append(f"{line['label']}: {err}")
-        out.append(line)
-    return out, filled, not_found
+                missed.append(f"{line['label']}: {err}")
+    return found, missed
+
+
+def whole(service: dict) -> dict:
+    """The service with the words that were found put into its lines. Words a line has of
+    its own always stand."""
+    passages, songs = service.get("passage_words") or {}, service.get("song_words") or {}
+    lines = []
+    for line in service["lines"]:
+        if not line.get("words") and line.get("kind") != "sermon" and line.get("passage") in passages:
+            line = {**line, **passages[line["passage"]]}
+        if line.get("kind") == "song" and song_name(line) in songs:
+            line = {**line, "song": {**songs[song_name(line)], **(line.get("song") or {})}}
+        lines.append(line)
+    return {**service, "lines": lines}
 
 
 def sermons(service: dict) -> list[dict]:

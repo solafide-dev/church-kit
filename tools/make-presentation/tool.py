@@ -265,5 +265,5 @@ def presentation(service: dict, church: dict, settings: dict, target: Path, log=
 
 def run(job) -> dict:
     target = job.folder / "presentation.pptx"
-    presentation(job.record | job.needs, job.church, job.settings, target, job.log)
+    presentation(services.whole(job.needs), job.church, job.settings, target, job.log)
     return {"presentation": {"file": str(target)}}

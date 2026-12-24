@@ -61,6 +61,14 @@ Each provider offers one or more **services**, and a service is the same thing w
 | [The church's agent](providers/agent.md) (the default) | The AI agent the church runs the kit with. It answers the thinking steps itself (reading a transcript, reading a picture, writing the posts) unless a tool's `answered_by` names another provider. Every church that has an agent has this, with nothing to set up. | `answering.answer` |
 | [Google Gemini](providers/gemini.md) | A language model from Google that a program can ask. It is optional: the church's agent answers the thinking steps itself unless a tool's `answered_by` names Gemini. A church chooses it for steps it wants answered without its agent, such as on a schedule with nobody there, or to save its agent's effort on long transcripts. Its free tier is enough for a church's week. | `answering.answer` |
 
+### Service planning
+
+`service-planning`. Where the church plans its services: the order of each one, and the words of its songs. Its actions: `read`, `songs`.
+
+| Provider | What it is | Its actions here |
+| --- | --- | --- |
+| [ChurchTrac](providers/churchtrac.md) | The church management system where the church plans its services: the order of service, who leads each line, and the song library with the words of the songs. The kit only reads it. | `service-planning.read`, `service-planning.songs` |
+
 ## A provider of the church's own
 
 A church can make providers of its own in `custom/providers/`, called with `custom-` in front of their names ([Make your own](custom.md#a-provider)). One with a `guide.md` beside its `provider.toml` gets a page the same way, written by `uv run kit reference` as `README.md` in its own folder, where GitHub shows it.

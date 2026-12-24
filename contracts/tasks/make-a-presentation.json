@@ -11,7 +11,9 @@
   "uses": [
     "time",
     "season",
-    "theme"
+    "theme",
+    "passage_words",
+    "song_words"
   ],
   "gives": [
     "presentation"

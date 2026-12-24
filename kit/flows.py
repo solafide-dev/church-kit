@@ -11,12 +11,15 @@ from the .toml files. Nobody edits those by hand.
 
 from __future__ import annotations
 
+import json
 import re
 import tempfile
 import tomllib
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from . import FLOWS, ROOT
 from . import contracts, records, tools
@@ -49,9 +52,10 @@ class Flow:
     about: str = ""
     starts: str = ""
     expects: tuple[str, ...] = ()
+    ask: tuple[str, ...] = ()  # what this church asks a person for
     steps: dict[str, Step] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
-    on: str = "sermon"  # "sermon": each sermon goes through it. "church": it runs for the church as a whole.
+    on: str = "sermon"  # the type of thing that goes through it, or "church": it runs for the church as a whole
 
 
 def load(path: Path) -> Flow:
@@ -61,17 +65,17 @@ def load(path: Path) -> Flow:
     except (OSError, tomllib.TOMLDecodeError) as err:
         return Flow(name, path, name, problems=[f"cannot be read as TOML ({err})."])
     flow = Flow(name, path, raw.get("title") or name, raw.get("about", ""), raw.get("starts", ""),
-                tuple(raw.get("expects", [])), on=str(raw.get("on", "sermon")))
-    if flow.on not in ("sermon", "church"):
-        flow.problems.append(f"'on' is {flow.on!r}. It is \"sermon\" (each sermon goes through the flow; the usual) or "
-                             "\"church\" (the flow runs for the church as a whole, on no sermon).")
+                tuple(raw.get("expects", [])), ask=tuple(raw.get("ask", [])), on=str(raw.get("on", "sermon")))
+    if flow.on != "church" and flow.on not in contracts.types():
+        flow.problems.append(f"'on' is {flow.on!r}. It is a type of thing that goes through the flow ({', '.join(contracts.types())}; "
+                             "a sermon when left out) or \"church\" (the flow runs for the church as a whole, on no data).")
     if not NAME.fullmatch(name):
         flow.problems.append("its file name should be lower case words joined by hyphens, such as weekly.toml.")
     if not raw.get("title"):
         flow.problems.append("missing 'title'.")
     for key in raw:
-        if key not in ("title", "about", "starts", "expects", "steps", "on"):
-            flow.problems.append(f"unknown key '{key}'. A flow has title, about, on, starts, expects and [steps.<id>].")
+        if key not in ("title", "about", "starts", "expects", "ask", "steps", "on"):
+            flow.problems.append(f"unknown key '{key}'. A flow has title, about, on, starts, expects, ask and [steps.<id>].")
     for step_id, body in (raw.get("steps") or {}).items():
         if not isinstance(body, dict):
             flow.problems.append(f"step '{step_id}' should be a table: [steps.{step_id}].")
@@ -195,9 +199,13 @@ def problems(flow: Flow) -> list[str]:
     """Everything that would stop this flow being the job it claims to be."""
     out = list(flow.problems)
     known_pieces = contracts.pieces()
-    for piece in flow.expects:
-        if piece not in known_pieces:
-            out.append(f"'expects' names {piece!r}, which is not a piece of sermon data.")
+    kind = contracts.types().get(flow.on)
+    for key, named in (("expects", flow.expects), ("ask", flow.ask)):
+        for piece in named:
+            if piece not in known_pieces:
+                out.append(f"'{key}' names {piece!r}, which is not a piece of sermon data.")
+            elif kind is None or piece not in kind.pieces:
+                out.append(f"'{key}' names {piece!r}, which {contracts.one(flow.on)} does not have.")
     if not flow.steps:
         out.append("has no steps.")
     for step in flow.steps.values():
@@ -231,6 +239,8 @@ def problems(flow: Flow) -> list[str]:
                 out.append(f"{where}: asks for {piece!r}, which {task.title!r} does not give. It gives: {', '.join(task.can_give)}.")
         if task.scope == "start" and step.after:
             out.append(f"{where}: {tool.name} begins a sermon's record, so it cannot come after another step.")
+        if flow.on in contracts.types() and task.scope != "church" and task.on != flow.on:
+            out.append(f"{where}: {tool.name} works on {contracts.one(task.on)}, and this flow is for {contracts.one(flow.on)} (on = \"{flow.on}\").")
         if flow.on == "church" and task.scope != "church":
             out.append(f"{where}: {tool.name} works on a sermon, and this flow runs for the church as a whole (on = \"church\"). "
                        "Its steps are tools whose task has the scope \"church\", and pauses.")
@@ -244,7 +254,9 @@ def problems(flow: Flow) -> list[str]:
         tool = tool_of(step)
         if tool is None or tool.contract is None:
             continue
-        have = set(flow.expects)
+        # What a person is asked for, and what anything but a sermon is begun with, is there
+        # when it is there: a step that needs it waits.
+        have = {*flow.expects, *flow.ask, *(kind.told_by if kind and flow.on != contracts.SERMON else ())}
         for earlier in ancestors(flow, step.id):
             have.update(gives(flow.steps[earlier]))
             have.update(changes(flow.steps[earlier]))
@@ -330,7 +342,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
         # A step that gives what an earlier step of this flow also gives is there to
         # better it (a slide after a grabbed frame), so having the piece does not skip it.
         betters = any(p in gives(flow.steps[a]) for a in ancestors(flow, step.id) for p in wanted)
-        if (task.scope == "sermon" and wanted and not betters and not again
+        if (task.single and wanted and not betters and not again
                 and all(records.has(record, p, values) for p in wanted)):
             out[step.id] = {"state": "skipped", "why": "the sermon already has what this gives"}
             continue
@@ -348,9 +360,11 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
             out[step.id] = {"state": "blocked", "why": f"needs {names}, {records.AWAY}"}
         elif missing:
             names = ", ".join(contracts.pieces()[p].title.lower() for p in missing)
-            out[step.id] = {"state": "blocked", "why": f"needs the {names}, which this sermon does not have"}
+            out[step.id] = {"state": "blocked", "why": f"needs the {names}, which this {contracts.types()[flow.on].title.lower()} does not have"}
         elif unset:
             out[step.id] = {"state": "blocked", "why": f"{tool.name} is not set up. {unset[0]}"}
+        elif old := stale_copy(flow, record):
+            out[step.id] = {"state": "blocked", "why": old}
         else:
             out[step.id] = {"state": "ready", "why": "asked to be done again" if again else ""}
     # A step that gives only working files (a recording, subtitles) is a means to the
@@ -361,7 +375,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
             continue
         tool = tool_of(step)
         asked = gives(step)
-        if tool is None or tool.contract is None or tool.contract.scope != "sermon" or not asked:
+        if tool is None or tool.contract is None or not tool.contract.single or not asked:
             continue
         if any(kept[p].kept != "work" for p in asked) or tool.contract.changes:
             continue
@@ -369,6 +383,24 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
         if after_it and all(out[s]["state"] in ("done", "skipped") for s in after_it):
             out[step.id] = {"state": "skipped", "why": "nothing after it still needs doing"}
     return out
+
+
+def stale_copy(flow: Flow, record: dict) -> str:
+    """Why a copy of what an outside system holds cannot be worked from as it is: it was
+    fetched before today, and may have been changed there since. Empty when it can."""
+    source = record.get("source")
+    if not source:
+        return ""
+    from .settings import settings as church
+
+    zone = ZoneInfo(church()["church"]["timezone"])
+    if datetime.fromisoformat(source["fetched"]).astimezone(zone).date() >= datetime.now(zone).date():
+        return ""
+    tool = tools.every().get(source.get("tool", ""))
+    given = "".join(f" --{p} {json.dumps(str(record[p]), ensure_ascii=False)}" for p in contracts.types()[flow.on].told_by
+                    if tool and p in tool.takes and record.get(p))
+    return (f"this is a copy from {source['from']}, fetched {source['fetched'][:10]}. Fetch it again first, in case it changed there: "
+            f"uv run kit start {flow.name}{given}")
 
 
 def finished(flow: Flow, record: dict) -> bool:
@@ -387,7 +419,7 @@ def reopen(flow: Flow, record: dict, piece: str) -> list[str]:
     for step in order(flow):
         entry = held.get(step.id) or {}
         tool = tool_of(step)
-        if step.is_pause or "at" not in entry or tool is None or tool.contract is None or tool.contract.scope != "sermon":
+        if step.is_pause or "at" not in entry or tool is None or tool.contract is None or not tool.contract.single:
             continue
         made = gives(step)
         if "places" in made:
@@ -448,6 +480,8 @@ def page(flow: Flow) -> str:
         lines += [f"**What starts it:** {flow.starts.strip()}", ""]
     if flow.expects:
         lines += [f"**A sermon joins this flow already having:** {_words(flow.expects)}.", ""]
+    if flow.on not in ("church", contracts.SERMON):
+        lines += [f"**This flow works on {contracts.one(flow.on)}, and not on a sermon.**", ""]
     if flow.on == "church":
         lines += [f"**This flow runs for the church as a whole, and not on a sermon.** Begin a run with `uv run kit run {flow.name}`; "
                   f"then `uv run kit go {flow.name}` and `uv run kit next {flow.name}` as for any flow.", ""]

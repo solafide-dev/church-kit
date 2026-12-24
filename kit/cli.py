@@ -51,24 +51,38 @@ def _sermon(text: str) -> dict:
         if run is None:
             raise SystemExit(f"The flow {text!r} has no run yet. Begin one with `uv run kit run {text}`.")
         return run
-    everything = records.every()
+    kind, _, name = text.rpartition("/")
+    if kind:
+        if kind not in contracts.types():
+            raise SystemExit(f"There is no type {kind!r}. The types: {', '.join(contracts.types())}.")
+        everything, text = records.every(on=kind), name
+    else:
+        everything = records.every()
     if text == "latest":
         if not everything:
-            raise SystemExit("There are no sermons yet.")
+            raise SystemExit("There are no sermons yet." if kind in ("", contracts.SERMON) else f"There is no {contracts.types()[kind].title.lower()} yet.")
         return max(everything, key=records.sort_key)
     exact = [r for r in everything if r["id"] == text]
     close = exact or [r for r in everything if text in r["id"]]
     if len(close) == 1:
         return close[0]
+    if not close and not kind:  # no sermon: whatever else the kit keeps a record of
+        others = [r for on in contracts.types() if on != contracts.SERMON for r in records.every(on=on) if text in r["id"]]
+        if others:
+            close = [r for r in others if r["id"] == text] or others
+        if len(close) == 1:
+            return close[0]
+    if not close and kind not in ("", contracts.SERMON):
+        raise SystemExit(f"No {contracts.types()[kind].title.lower()}'s id contains {text!r}.")
     if not close:
         raise SystemExit(f"No sermon's id contains {text!r}.")
-    raise SystemExit(f"{len(close)} sermons match {text!r}: " + ", ".join(r["id"] for r in close[:8]))
+    raise SystemExit(f"{len(close)} {'records' if kind or close[0].get('type') else 'sermons'} match {text!r}: " + ", ".join(records.ref(r) for r in close[:8]))
 
 
 def _flow_of(record: dict, name: str | None = None) -> flows.Flow:
     name = name or (record.get("flow") or {}).get("name")
     if not name:
-        raise SystemExit(f"{record['id']} is not on a flow. Put it on one with `uv run kit join FLOW {record['id']}`.")
+        raise SystemExit(f"{records.ref(record)} is not on a flow. Put it on one with `uv run kit join FLOW {records.ref(record)}`.")
     return flows.get(name)
 
 
@@ -490,10 +504,14 @@ def cmd_flows(args) -> int:
     for flow in found.values():
         bad, waiting = flows.problems(flow), flows.unready(flow)
         state = "has problems" if bad else "needs set-up" if waiting else "ready"
-        print(f"{flow.name:20} {state:13} {flow.title}  ({len(runner.on_flow(flow))} sermons on it)")
+        print(f"{flow.name:20} {state:13} {flow.title}  ({len(runner.on_flow(flow))} {_many(flow)} on it)")
         for line in bad + ([] if bad else waiting):
             print(f"    {line}")
     return 0
+
+
+def _many(flow: flows.Flow) -> str:
+    return "sermons" if flow.on in ("church", contracts.SERMON) else f"of type {flow.on}"
 
 
 def cmd_run(args) -> int:
@@ -518,6 +536,8 @@ def cmd_start(args) -> int:
     if problems := flows.problems(flow):
         raise SystemExit(f"flows/{flow.name}.toml has problems:\n  " + "\n  ".join(problems))
     step = runner.start_step(flow)
+    if step is None and flow.on != contracts.SERMON:
+        return _begin(flow, _pairs(args.rest))
     if step is None:
         raise SystemExit(f"The flow {flow.name!r} has no step that begins sermons. Put existing sermons on it with `uv run kit join`.")
     try:
@@ -527,8 +547,24 @@ def cmd_start(args) -> int:
         return 1
     print(f"{step.tool}: {result['added']} new, {result['updated']} updated")
     for record in result["records"][:20]:
-        what = result.get("changed", {}).get(record["id"])
-        print(f"  {record['id']}" + (f" (changed: {', '.join(what)})" if what else ""))
+        what = result.get("changed", {}).get(records.ref(record))
+        print(f"  {records.ref(record)}" + (f" (changed: {', '.join(what)})" if what else ""))
+    return 0
+
+
+def _begin(flow: flows.Flow, given: dict) -> int:
+    """Begin a record of a type that is not a sermon, from what a person says, in a flow
+    with no step that does it."""
+    kind = contracts.types()[flow.on]
+    for piece, value in given.items():  # a name such as "2026" was read as a number
+        if piece in kind.pieces and not isinstance(value, str) and contracts.validate(piece, value) and not contracts.validate(piece, str(value)):
+            given[piece] = str(value)
+    try:
+        result = runner.take_things(flow, [{"pieces": given}])
+    except runner.Refused as refused:
+        print("\n".join(refused.reasons))
+        return 1
+    print(f"{records.ref(result['records'][0])}: {'begun' if result['added'] else 'there already' + (', and updated' if result['updated'] else '')}")
     return 0
 
 
@@ -539,13 +575,13 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
         label, who = flows._label(step), flows._DOERS[flows.doer(step)]
         if where["state"] == "ready" and step.is_pause:
             lines.append(f"  ready   {step_id}: a pause for a person. {step.pause.strip()}\n"
-                         f"            when it has happened: uv run kit pass {record['id']} {step_id} --by WHO"
+                         f"            when it has happened: uv run kit pass {records.ref(record)} {step_id} --by WHO"
                          + "".join(f"\n            and with what they say, {line}" for line in flows.at_approval(flow, step_id)))
         elif where["state"] == "ready" and (trial := runner.awaiting_trial(step)):
             lines.append(f"  ready   {step_id}: {label} ({who}), held for the trial: {trial}\n"
-                         f"            uv run kit do {record['id']} {step_id}")
+                         f"            uv run kit do {records.ref(record)} {step_id}")
         elif where["state"] == "ready":
-            lines.append(f"  ready   {step_id}: {label} ({who})\n            uv run kit do {record['id']} {step_id}")
+            lines.append(f"  ready   {step_id}: {label} ({who})\n            uv run kit do {records.ref(record)} {step_id}")
         elif where["state"] == "blocked":
             lines.append(f"  blocked {step_id}: {label}: {where['why']}")
         elif where["state"] == "waiting":
@@ -557,7 +593,7 @@ def cmd_next(args) -> int:
     if args.sermon:
         chosen = [_sermon(args.sermon)]
     else:
-        chosen = [r for r in records.every(include_hidden=False)
+        chosen = [r for on in contracts.types() for r in records.every(include_hidden=False, on=on)
                   if (r.get("flow") or {}).get("name") and (not args.flow or r["flow"]["name"] == args.flow)]
         chosen += [run for name, flow in flows.every().items() if flow.on == "church" and (not args.flow or name == args.flow)
                    for run in [records.run_of(name)] if run]
@@ -574,7 +610,7 @@ def cmd_next(args) -> int:
             lines.append("  later   podcast: posted to Spotify, and not yet found in the show's feed, so its page has no sound "
                          "to play. `uv run kit go` adds the feed's entry once the feed shows the episode.")
         if lines or args.sermon:
-            print(f"{record['id']}  (flow: {flow.name})")
+            print(f"{records.ref(record)}  (flow: {flow.name})")
             print("\n".join(lines) if lines else "  every step is done")
             shown += 1
     if not shown:
@@ -644,7 +680,7 @@ def cmd_pass(args) -> int:
         pauses = ", ".join(s.id for s in flow.steps.values() if s.is_pause) or "none"
         raise SystemExit(f"'{args.step}' is not a pause in the flow {flow.name!r}. Its pauses: {pauses}.")
     outcome = runner.pass_pause(flow, step, record, args.by, args.note)
-    print(f"{record['id']} {step.id}: {outcome}")
+    print(f"{records.ref(record)} {step.id}: {outcome}")
     if outcome == "passed":
         for line in flows.at_approval(flow, step.id):
             print(f"  now, with what they said: {line}")
@@ -653,15 +689,17 @@ def cmd_pass(args) -> int:
 
 def cmd_set(args) -> int:
     record = _sermon(args.sermon)
+    if record.get("type"):
+        return _set_on_a_thing(record, args.piece, args.value)
     if args.piece == "hidden":
         record["hidden"] = args.value.lower() in ("true", "yes", "1")
         records.save(record)
-        print(f"{record['id']}: hidden = {record['hidden']}")
+        print(f"{records.ref(record)}: hidden = {record['hidden']}")
         return 0
     if args.piece == "note":  # a line shown under the transcript
         record.pop("note", None) if not args.value.strip() else record.update(note=args.value.strip())
         records.save(record)
-        print(f"{record['id']}: note saved")
+        print(f"{records.ref(record)}: note saved")
         return 0
     if args.piece not in contracts.pieces() or contracts.pieces()[args.piece].kept == "derived":
         raise SystemExit(f"{args.piece!r} is not a piece that can be set. `uv run kit pieces` lists them.")
@@ -681,12 +719,38 @@ def cmd_set(args) -> int:
         print("\n".join(problems))
         return 1
     outcome = records.put(record, args.piece, value, by="person")
-    was = record["id"]
+    was = records.ref(record)
     runner.settle_id(record)  # a sermon taken in with no title takes its real id once it has one
     records.save(record)
-    if record["id"] != was:
-        print(f"{was} is now {record['id']}")
-    print(f"{record['id']}: {args.piece} {outcome}")
+    if records.ref(record) != was:
+        print(f"{was} is now {records.ref(record)}")
+    print(f"{records.ref(record)}: {args.piece} {outcome}")
+    return 0
+
+
+def _set_on_a_thing(record: dict, piece: str, text: str) -> int:
+    """`kit set` for a record of a type that is not a sermon."""
+    kind = contracts.types()[record["type"]]
+    if piece not in kind.pieces:
+        raise SystemExit(f"{piece!r} is not something {contracts.one(kind.name)} has. It has: {', '.join(kind.pieces)}.")
+    source = record.get("source")
+    if source and (record.get("filled") or {}).get(piece, {}).get("tool") == source.get("tool"):
+        raise SystemExit(f"The {contracts.pieces()[piece].title.lower()} comes from {source['from']}, and this is a copy. Change it there, then "
+                         f"fetch it again: uv run kit start {(record.get('flow') or {}).get('name', 'FLOW')}")
+    try:
+        value = json.loads(text)
+    except json.JSONDecodeError:
+        value = text
+    if contracts.pieces()[piece].kept == "work" and isinstance(value, str):
+        value = {"file": value}
+    if contracts.validate(piece, value) and not contracts.validate(piece, text):
+        value = text
+    if problems := contracts.validate(piece, value):
+        print("\n".join(problems))
+        return 1
+    outcome = records.put(record, piece, value, by="person")
+    records.save(record)
+    print(f"{records.ref(record)}: {piece} {outcome}")
     return 0
 
 
@@ -701,7 +765,7 @@ def cmd_unset(args) -> int:
         if not place:
             raise SystemExit(f"Say which place: `{piece}.youtube`. This sermon has: {', '.join(entries) or 'none'}.")
         if place not in entries:
-            raise SystemExit(f"{record['id']} has nothing for the place {place!r}. It has: {', '.join(entries) or 'none'}.")
+            raise SystemExit(f"{records.ref(record)} has nothing for the place {place!r}. It has: {', '.join(entries) or 'none'}.")
         words = ("title", "words")
         entries[place] = {k: v for k, v in entries[place].items() if (k in words) != (piece == "wording")}
         if not entries[place]:
@@ -712,7 +776,7 @@ def cmd_unset(args) -> int:
     elif piece not in contracts.pieces() or contracts.pieces()[piece].kept == "derived" or place:
         raise SystemExit(f"{args.piece!r} is not a piece that can be taken off. `uv run kit pieces` lists them.")
     elif piece not in record:
-        print(f"{record['id']}: has no {piece}")
+        print(f"{records.ref(record)}: has no {piece}")
         return 0
     else:
         value = record.pop(piece)
@@ -726,7 +790,7 @@ def cmd_unset(args) -> int:
     name = (record.get("flow") or {}).get("name")
     opened = flows.reopen(flows.get(name), record, piece) if name in flows.every() else []
     records.save(record)
-    print(f"{record['id']}: {args.piece} taken off")
+    print(f"{records.ref(record)}: {args.piece} taken off")
     if opened:
         print(f"  opened again, to be done afresh: {', '.join(opened)}. `uv run kit next` says what comes next.")
     return 0
@@ -734,14 +798,17 @@ def cmd_unset(args) -> int:
 
 def cmd_show(args) -> int:
     record = _sermon(args.sermon)
-    print(f"{record['id']}: {record.get('title', '(no title yet)')}")
+    print(f"{records.ref(record)}: {record.get('title') or record.get('name') or '(no title yet)'}")
+    if source := record.get("source"):
+        print(f"  a copy from {source['from']}, fetched {source['fetched']}. Changes are made there, and it is fetched again.")
     filled = record.get("filled") or {}
 
     def by(key: str) -> str:
         tool = filled.get(key, {}).get("tool", "")
         return f"[{records.filled_by(record, key)}{', ' + tool if tool else ''}]"
 
-    for piece in contracts.pieces().values():
+    kind = contracts.types()[record.get("type") or contracts.SERMON]
+    for piece in [contracts.pieces()[p] for p in kind.pieces]:
         if piece.name == "places":  # one line for each place, since each is filled apart
             for place, entry in (record.get("places") or {}).items():
                 link = entry.get("url") or entry.get("audio") or (f"id {entry['id']}" if entry.get("id") else "")
@@ -765,6 +832,10 @@ def cmd_show(args) -> int:
             value = f"{len(value)}: " + ", ".join(v["topic"] if isinstance(v, dict) else v for v in value)
         print(f"  {piece.name:12} {json.dumps(value, ensure_ascii=False) if not isinstance(value, str) else value}"
               f"   {by(piece.name)}")
+    if record.get("type"):
+        if (record.get("flow") or {}).get("name") in flows.every():
+            print("\n".join(_next_lines(flows.get(record["flow"]["name"]), record)) or "  every step of its flow is done")
+        return 0
     plays = ", ".join(f"{p['kind']} ({p['place']})" for p in records.playable(record))
     print(f"  plays from: {plays or 'nowhere yet'}")
     print(f"  on the website: {('yes, to read (nowhere to play yet)' if records.to_read_only(record) else 'yes') if records.is_public(record) else 'not yet'}")
@@ -776,15 +847,17 @@ def cmd_show(args) -> int:
 def cmd_join(args) -> int:
     flow = flows.get(args.flow)
     if args.missing:
-        chosen = [r for r in records.every() if any(not records.has(r, p) for p in args.missing)]
+        chosen = [r for r in records.every(on=flow.on) if any(not records.has(r, p) for p in args.missing)]
     elif args.all:
-        chosen = records.every()
+        chosen = records.every(on=flow.on)
     else:
         chosen = [_sermon(s) for s in args.sermons]
+    if wrong := [records.ref(r) for r in chosen if (r.get("type") or contracts.SERMON) != flow.on]:
+        raise SystemExit(f"The flow {flow.name!r} is for {contracts.one(flow.on)}, and {wrong[0]} is not one.")
     for record in chosen:
         record["flow"] = {"name": flow.name, "steps": {}}
         records.save(record)
-    print(f"{len(chosen)} sermons are now on the flow {flow.name!r}.")
+    print(f"{len(chosen)} {'sermons' if flow.on == contracts.SERMON else 'records'} are now on the flow {flow.name!r}.")
     return 0
 
 

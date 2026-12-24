@@ -1,7 +1,7 @@
 {
   "name": "add-the-words-of-songs",
   "title": "Add the words of the songs",
-  "about": "Put the words of each song in the order of service, from where the church keeps them. Words that are there are left as they are.",
+  "about": "Find the words of each song in the order of service, where the church keeps them.",
   "scope": "service",
   "needs": [
     "date",
@@ -12,8 +12,8 @@
     "time"
   ],
   "gives": [],
-  "may_give": [],
-  "changes": [
-    "lines"
-  ]
+  "may_give": [
+    "song_words"
+  ],
+  "changes": []
 }

@@ -12,7 +12,9 @@
     "time",
     "place",
     "season",
-    "theme"
+    "theme",
+    "passage_words",
+    "song_words"
   ],
   "gives": [
     "bulletin"

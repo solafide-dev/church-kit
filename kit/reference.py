@@ -88,7 +88,7 @@ def tasks_page() -> str:
     ]
     for task in tasks.values():
         doers = ", ".join(f"[{t.name}](tools.md#{t.name})" for t in tools.for_task(task.name)) or "none yet"
-        out += ["", f"### {task.title}", "", f"`{task.name}`. {task.about}", "", f"- **Works on:** {SCOPE[task.scope]}."]
+        out += ["", f"### {task.title}", "", f"`{task.name}`. {task.about}", "", f"- **Works on:** {SCOPE.get(task.scope) or "one " + contracts.types()[task.scope].title.lower() + " at a time"}."]
         if task.needs:
             out.append(f"- **Needs:** {_names(task.needs)}.")
         if task.uses:

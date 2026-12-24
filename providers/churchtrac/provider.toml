@@ -8,11 +8,11 @@ about = "Where the church plans its services: the order of each one, and the wor
 
 [services.service-planning.actions.read]
 about = "Read one service's order: its date, time and name, and each line as the church wrote it. Nothing is changed."
-hands_back = "`date`, `time`, `name` and `lines`, in the shape of an order of service, with whatever is not there left out."
+hands_back = "`date`, `time`, `name` and `lines`, in the shape of an order of service, with whatever is not there left out, and `source` with the service's own number in ChurchTrac."
 
 [services.service-planning.actions.songs]
 about = "Read the words of the songs in a service from the song library, with their composers, copyright and CCLI number. Nothing is changed."
-hands_back = "For each song's line, its `song`: `verses`, and `key`, `tempo`, `order`, `composers`, `copyright` and `ccli` where the library has them."
+hands_back = "`song_words`: for each song, by its title in the service, its `verses`, and `key`, `tempo`, `order`, `composers`, `copyright` and `ccli` where the library has them."
 
 [[ways]]
 name = "website"

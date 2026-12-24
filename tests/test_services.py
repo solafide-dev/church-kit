@@ -29,7 +29,7 @@ def settings(name: str, **given) -> dict:
 
 
 def filled(service: dict) -> dict:
-    return {**service, "lines": services.with_words(service["lines"], "bsb")[0]}
+    return services.whole({**service, "passage_words": services.find_words(service["lines"], "bsb")[0]})
 
 
 # --- The shape --------------------------------------------------------------------------
@@ -37,7 +37,7 @@ def filled(service: dict) -> dict:
 
 @pytest.mark.parametrize("service", every(), ids=lambda s: f"{s['date']} {s['name']}")
 def test_the_examples_fit_the_shape(service):
-    for piece, value in filled(service).items():
+    for piece, value in {**service, **({"passage_words": found} if (found := services.find_words(service["lines"], "bsb")[0]) else {})}.items():
         assert contracts.validate(piece, value) == []
     assert services.problems(service["lines"]) == []
 
@@ -51,7 +51,7 @@ def test_only_a_label_is_needed_and_a_wrong_line_is_said_plainly():
 
 def test_the_words_of_the_esv_are_refused():
     line = {"label": "Reading", "passage": "John 11:35", "version": "ESV", "words": [{"text": "(words)"}]}
-    assert "its publisher does not allow" in services.problems([line])[0]
+    assert "its publisher does not allow" in contracts.validate("lines", [line])[0]
 
 
 def test_an_order_that_names_no_part_of_the_song_is_a_problem():
@@ -83,14 +83,22 @@ def test_a_passage_that_is_not_there_is_said_plainly(passage, said):
         bible.passage_words(passage)
 
 
-def test_words_are_added_only_where_there_are_none():
-    before = example("liturgy")["lines"]
-    after, added, missed = services.with_words(before, "kjv")
-    by = {line["label"]: line for line in after}
-    assert by["Psalm, read responsively"] == next(l for l in before if l["label"] == "Psalm, read responsively")
+def test_words_are_found_only_for_a_passage_that_has_none():
+    service = example("liturgy")
+    found, missed = services.find_words(service["lines"], "kjv")
+    assert list(found) == ["1 John 1:8-9", "Mark 1:1-8", "2 Corinthians 13:14"] and missed == []
+    by = {line["label"]: line for line in services.whole({**service, "passage_words": found})["lines"]}
+    assert by["Psalm, read responsively"] == next(l for l in service["lines"] if l["label"] == "Psalm, read responsively")
     assert by["Gospel reading"]["version"] == "KJV" and len(by["Gospel reading"]["words"]) == 8
-    assert "words" not in by["Sermon"] and missed == [] and len(added) == 3
-    assert services.with_words(after, "bsb")[0] == after
+    assert "words" not in by["Sermon"]  # the same passage, shown as a reference
+
+
+def test_a_songs_own_words_stand_over_those_found():
+    song = lambda text: {"verses": [{"name": "Verse 1", "text": text}]}
+    service = {"lines": [{"label": "Song", "kind": "song", "title": "A", "song": {"key": "G"}}, {"label": "B", "kind": "song", "song": song("ours")}],
+               "song_words": {"A": {"key": "D", **song("found")}, "B": song("found")}}
+    a, b = services.whole(service)["lines"]
+    assert a["song"] == {"key": "G", **song("found")} and b["song"] == song("ours")
 
 
 # --- The bulletin ----------------------------------------------------------------------
@@ -232,3 +240,99 @@ def test_words_can_be_read_on_any_churchs_colours(colors, tmp_path):
 
     deck = tool("make-presentation").Deck(settings("make-presentation"), colors)
     assert all(contrast(colour, deck.behind) >= READABLE for colour in deck.colour.values())
+
+
+# --- From start to finish ---------------------------------------------------------------
+
+
+def begin(church, capsys, service: dict, flow: str = "service", *more: str) -> tuple[int, str]:
+    """Hand a service in the way an agent does: ask for the job, answer it, run it again."""
+    given = ("start", flow, "--date", service["date"], *more)
+    code, said = church.kit(*given, capsys=capsys)
+    assert code == 1 and "the agent's" in said, said
+    church.write("work/_kit/read/answer.json", json.dumps(service))
+    return church.kit(*given, capsys=capsys)
+
+
+def set_up(church, flow: str = "service", source: str = "planner") -> None:
+    church.write(".gitignore", "work/\n")
+    text = (REPO / "flows/examples/service.toml").read_text(encoding="utf-8")
+    if source == "person":  # as the note on its first step says
+        head, tail = text.split("[steps.songs]")
+        text = head.replace("service-from-planner", "service-from-a-person") + "[steps.passages]" + tail.split("[steps.passages]")[1].replace('after = ["songs"]', 'after = ["read"]')
+    church.flow(flow, text)
+    church.write("config/churchtrac.toml", 'way = "website"\n[setup]\nread_once = true\n')
+
+
+def test_the_example_flow_from_the_planner_to_a_yes(church, capsys):
+    pytest.importorskip("reportlab")
+    pytest.importorskip("pptx")
+    set_up(church)
+    service = {**example("sunday-with-sermon"), "source": {"id": "41"}}
+    for line in service["lines"]:  # as a planner gives it: the songs' words are in its library
+        line.pop("song", None)
+    code, said = begin(church, capsys, service)
+    assert code == 0 and "1 new" in said, said
+    record, = church.records.every(on="service")
+    record["source"]["fetched"] = church.records.now()
+    who = church.records.ref(record)
+    assert record["source"] == {**record["source"], "from": "churchtrac", "id": "41"}
+    code, said = church.kit("do", who, "songs", capsys=capsys)
+    job = (church.home / "work" / who / "songs/job.md").read_text(encoding="utf-8")
+    assert "Never write a song's words from memory" in job
+    title = next(line["title"] for line in service["lines"] if line.get("kind") == "song")
+    church.write(f"work/{who}/songs/answer.json", json.dumps({"song_words": {title: {"verses": [{"name": "Verse 1", "text": "From the library"}]}}}))
+    assert church.kit("do", who, "songs", capsys=capsys)[0] == 0
+    code, said = church.kit("go", capsys=capsys)
+    assert code == 0, said
+    record, = church.records.every(on="service")
+    assert record["lines"] == service["lines"] and record["passage_words"]  # the copy is as it was read
+    folder = church.home / "work" / who
+    assert (folder / record["bulletin"]["file"]).read_bytes()[:4] == b"%PDF"
+    pptx = __import__("pptx").Presentation(folder / record["presentation"]["file"])
+    assert "From the library" in " ".join(s.text_frame.text for slide in pptx.slides for s in slide.shapes if s.has_text_frame)
+    assert church.kit("pass", who, "approve", "--by", "the elder", capsys=capsys)[0] == 0
+    code, said = church.kit("check", capsys=capsys)
+    assert code == 0, said
+
+
+def test_the_flow_from_a_person_and_a_wrong_line_is_refused(church, capsys):
+    pytest.importorskip("reportlab")
+    pytest.importorskip("pptx")
+    set_up(church, source="person")
+    service = example("liturgy")
+    code, said = begin(church, capsys, {**service, "lines": [{"title": "Holy, Holy, Holy"}]})
+    assert code == 1 and "is missing 'label'" in said and church.records.every(on="service") == []
+    code, said = begin(church, capsys, service)
+    assert code == 0, said
+    code, said = church.kit("go", capsys=capsys)
+    record, = church.records.every(on="service")
+    assert code == 0 and record["bulletin"] and record["presentation"] and "source" not in record, said
+
+
+DETAILS = """title = "Sunday"
+[steps.details]
+tool = "details-from-service"
+"""
+
+
+def test_a_sermons_details_come_from_the_service_on_its_date(church, capsys):
+    line = lambda title: {"label": "Sermon", "kind": "sermon", "title": title, "passage": "John 10:1-18", "led_by": "Sam Lee"}
+    flow = church.flow("planned", 'title = "Planned"\non = "service"\n[steps.look]\npause = "Look."\n')
+    church.flow("sunday", DETAILS)
+    put = lambda name, *lines: church.runner.take_things(flow, [{"pieces": {"date": "2026-03-08", "name": name, "lines": list(lines)}}])
+    church.sermon("2026-03-08", flow="sunday", title=None, speaker="The guest")
+    church.records.save({k: v for k, v in church.records.read("2026-03-08").items() if v})
+    sermon = lambda: church.records.every()[0]
+    said = church.kit("do", "2026-03-08", "details", capsys=capsys)[1]
+    assert "no order of service on 2026-03-08" in said and "title" not in sermon()
+    put("Hymn sing", {"label": "Song", "kind": "song"})
+    put("Morning worship", line("The Good Shepherd"))
+    put("Evening worship", line("The Door"))
+    said = church.kit("do", "2026-03-08", "details", capsys=capsys)[1]
+    assert "Ask the church which" in said and "Morning worship: The Good Shepherd, John 10:1-18, Sam Lee" in said, said
+    assert church.kit("use", "details-from-service", "2026-03-08", "--service", "Morning worship", capsys=capsys)[0] == 0
+    assert church.kit("do", sermon()["id"], "details", capsys=capsys)[0] == 0
+    record = sermon()
+    assert (record["title"], record["passage"]) == ("The Good Shepherd", "John 10:1-18")
+    assert record["speaker"] == "The guest"  # a person's word stands

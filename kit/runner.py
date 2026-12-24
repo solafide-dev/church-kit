@@ -22,7 +22,7 @@ from zoneinfo import ZoneInfo
 from . import WORK
 from . import contracts, flows, records, tools
 from .settings import settings as church_settings
-from .text import marked
+from .text import marked, slugify
 
 
 class WayFailed(Exception):
@@ -90,7 +90,7 @@ class Job:
     @property
     def work(self) -> Path:
         """The sermon's working folder, where recordings and other large files stay."""
-        folder = self.work_in or WORK / (self.record["id"] if self.record else "_kit")
+        folder = self.work_in or (records.work_folder(self.record) if self.record else WORK / "_kit")
         folder.mkdir(parents=True, exist_ok=True)
         return folder
 
@@ -229,7 +229,7 @@ def accept(job: Job, output: dict, by: str, model: str = "", in_flow: bool = Tru
             "none": f"{title}: not found",
             "cleared": f"{title}: cleared",
         }[outcome])
-    owed = [p for p in task.gives if p in job.gives and task.scope == "sermon" and not records.has(record, p, job.settings)]
+    owed = [p for p in task.gives if p in job.gives and task.single and not records.has(record, p, job.settings)]
     if in_flow and job.step and not owed:
         # A task that works on many sermons at once is done for every one it was run for.
         for each in (job.batch if task.scope == "collection" else [record]):
@@ -335,10 +335,10 @@ def write_job(job: Job, asked: dict) -> Path:
         look = f"\nThe picture the instructions mention is the file `{picture.name}` in this folder. Look at it.\n"
     shape = "" if job.tool.answer == "text" else f"\n## What to hand back\n\n{_shape(job)}\n"
     # A step of a flow is handed back with `do`; a tool run by itself, with `use` again.
-    again = (f"uv run kit do {sermon.get('id', '')} {job.step}" if job.in_flow
-             else f"uv run kit use {job.tool.name} {sermon.get('id', '')}")
+    name = records.ref(sermon) if sermon else ""
+    again = f"uv run kit do {name} {job.step}" if job.in_flow else f"uv run kit use {job.tool.name} {name}"
     text = (
-        f"# {job.tool.title}: {sermon.get('title') or sermon.get('id', '')}\n\n"
+        f"# {job.tool.title}: {records.called(sermon)}\n\n"
         f"Write your answer, and nothing else, to the file `{answer}` in this folder. "
         f"Then run `{again}` so the kit can check it and save it.\n{look}\n"
         f"## What to do\n\n{asked['instructions'].strip()}\n{shape}\n"
@@ -390,7 +390,7 @@ def do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool = Fa
     if step.is_pause:
         return {"state": "waiting", "notes": [f"a pause: {step.pause.strip()}",
                                                "to ask the church, in the way it chose: uv run kit ask \"...\"",
-                                               f"when it has happened: uv run kit pass {record['id']} {step.id} --by WHO",
+                                               f"when it has happened: uv run kit pass {records.ref(record)} {step.id} --by WHO",
                                                *(f"and with what they say, {line}" for line in flows.at_approval(flow, step.id))]}
     job = make_job(step, record, args)
     job.in_flow = in_flow
@@ -410,7 +410,7 @@ def do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool = Fa
     unset = tools.lacking(tool, step.settings)
     if unset:
         return {"state": "not ready", "notes": [f"{tool.name} is not set up.", *unset]}
-    if tool.kind == "person" and task.scope == "sermon":
+    if tool.kind == "person" and task.single:
         # A person hands something over for this sermon: it waits until they do.
         wanted = [name for name, spec in tool.takes.items() if spec.get("required") and job.args.get(name) in (None, "")]
         unknown = [name for name in job.args if name not in tool.takes]
@@ -419,7 +419,7 @@ def do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool = Fa
         if wanted:
             how = " ".join(f"--{name} PATH" if name == "file" else f"--{name} ..." for name in wanted)
             return {"state": "waiting", "notes": [f"this one is a person's: {tool.takes[wanted[0]]['about']}",
-                                                   f"hand it over with: uv run kit do {record['id']} {step.id} {how}"]}
+                                                   f"hand it over with: uv run kit do {records.ref(record)} {step.id} {how}"]}
     module = tools.module(tool)
     try:
         if tool.kind == "provider" and tools.does(tool, job.settings) == "program" and not done and read_answer(job) is None:
@@ -562,11 +562,62 @@ def _start_job(flow: flows.Flow, job: Job, head: str, hand_back: str) -> Path:
     return path
 
 
+def _again(flow: flows.Flow, args: dict) -> str:
+    return " ".join([f"uv run kit start {flow.name}", *(f"--{k} {json.dumps(v, ensure_ascii=False)}" for k, v in args.items())])
+
+
+def _ask_to_begin(flow: flows.Flow, job: Job) -> Path:
+    """Write the agent's job for a starting tool that is the agent's to do: what was
+    given, what to do, and the shape of the answer. The same command, run again, takes it."""
+    job.needs = {}
+    asked = prepare(job)
+    given = "\n".join(f"- {name}: {value}" for name, value in job.args.items()) or "Nothing."
+    source = ('\n- `source`: `{"id": "..."}`, the id it has in ' + job.provider.title + ", so that it is known again next time. "
+              "Leave it out if it has none." if job.provider else "")
+    path = job.folder / "job.md"
+    path.write_text(
+        f"# {job.tool.title}\n\nWrite your answer, and nothing else, to the file `answer.json` in this folder. Then run this, "
+        f"so the kit can check it and save it:\n\n    {_again(flow, job.args)}\n\n## What to do\n\n{asked['instructions'].strip()}\n\n"
+        f"## What to hand back\n\n{_shape(job)}{source}\n\n## What was given\n\n{given}\n", encoding="utf-8", newline="\n")
+    records.write_json(job.folder / "asked.json", job.args)
+    return path
+
+
+def _handed_back(flow: flows.Flow, job: Job) -> list[dict]:
+    """What a starting tool with no `start` of its own found: from the provider's program,
+    or from the agent's answer to the job. An answer to a job for something else (another
+    date) is not taken."""
+    asked, text = job.folder / "asked.json", read_answer(job)
+    if text is not None and asked.exists() and json.loads(asked.read_text(encoding="utf-8")) == job.args:
+        output = parse_answer(job, text)
+        output = [output] if isinstance(output, dict) else output
+        for name in ("answer.md", "answer.json"):
+            if (job.folder / name).exists():
+                (job.folder / name).replace(job.folder / f"accepted-{name}")
+    elif tools.does(job.tool, job.settings) == "program":
+        output = job.through(**job.args) or []
+        output = [output] if isinstance(output, dict) else output
+    else:
+        for name in ("answer.md", "answer.json"):
+            if (job.folder / name).exists():
+                (job.folder / name).replace(job.folder / f"not-taken-{name}")
+        raise Refused(["This one is the agent's.", f"What to do is written in {_ask_to_begin(flow, job)}"])
+    found = []
+    for pieces in output:
+        if not isinstance(pieces, dict):
+            raise Refused(["the answer should be a JSON object with one key for each piece."])
+        source = pieces.pop("source", None)
+        if job.provider is not None:
+            source = {"from": job.provider.name, "id": str((source or {}).get("id") or "")}
+        found.append({"pieces": pieces, **({"source": source} if job.provider is not None else {})})
+    return found
+
+
 def start(flow: flows.Flow, step: flows.Step, args: dict | None = None) -> dict:
     """Run a tool that begins sermons, and write a record for each one it found. A sermon
     that already has a record is refreshed, but only in the pieces this same tool gave."""
     job = make_job(step, None, args)
-    job.records = records.every()
+    job.records = records.every(on=flow.on)
     tool, task = job.tool, job.tool.contract
     reasons = [f"{tool.name} does not take '{name}'. It takes: {', '.join(tool.takes) or 'nothing'}."
                for name in job.args if name not in tool.takes]
@@ -581,11 +632,12 @@ def start(flow: flows.Flow, step: flows.Step, args: dict | None = None) -> dict:
     # A tool that begins sermons may let the agent do the provider's part only when it
     # says how the agent hands the result back (`hand_back`). Otherwise its way in must be a program.
     hand_back = getattr(module, "hand_back", None)
-    if tool.kind == "provider" and tools.does(tool, job.settings) != "program" and hand_back is None:
+    own = module is not None and hasattr(module, "start")
+    if own and tool.kind == "provider" and tools.does(tool, job.settings) != "program" and hand_back is None:
         raise Refused([f"{tool.name} begins sermons, so its way in to {job.provider.title} must be a program. The way "
                        f"chosen, {job.way.name if job.way else 'none'}, is not: `uv run kit provider {job.provider.name}` lists the ways."])
     try:
-        found = module.start(job)
+        found = module.start(job) if own else _handed_back(flow, job)
     except AgentsJob as asked_of_agent:
         path = _start_job(flow, job, f"# {tool.title}\n\n", str(asked_of_agent))
         raise Refused([f"This one is the agent's: {tool.name} goes through {job.provider.title} by the way \"{job.way.name}\".",
@@ -594,11 +646,16 @@ def start(flow: flows.Flow, step: flows.Step, args: dict | None = None) -> dict:
         # The work still has to be done: the agent is told what failed, how to repair it,
         # and the next way the church set up.
         job.failure = str(failure)
+        if not own:
+            raise Refused([f"{job.provider.title}, the way \"{job.way.name}\", failed: {job.failure}",
+                           f"so this one is now the agent's. What to do is written in {_ask_to_begin(flow, job)}"]) from None
         path = _start_job(flow, job, f"# {tool.title}: the way in failed\n\n"
                           f"Nothing was brought in. When it works again, run `uv run kit start {flow.name}`: it brings in what is new.\n\n",
                           hand_back(job) if hand_back else "")
         raise Refused([f"{job.provider.title}, the way \"{job.way.name}\", failed: {job.failure}",
                        f"so this is now the agent's. What to do is written in {path}"]) from None
+    if flow.on != contracts.SERMON:
+        return take_things(flow, found, tool=tool, step=step)
     used = {r["id"] for r in job.records}
     added = updated = 0
     touched: list[dict] = []
@@ -629,7 +686,7 @@ def start(flow: flows.Flow, step: flows.Step, args: dict | None = None) -> dict:
             was = json.dumps(record.get(piece), sort_keys=True)
             if records.put(record, piece, value, by=by, tool=tool.name, at=at) == "set" and not fresh \
                     and json.dumps(record.get(piece), sort_keys=True) != was:
-                changed.setdefault(record["id"], []).append(piece)
+                changed.setdefault(records.ref(record), []).append(piece)
         if fresh or json.dumps(record, sort_keys=True) != before:
             records.save(record)
             touched.append(record)
@@ -637,16 +694,81 @@ def start(flow: flows.Flow, step: flows.Step, args: dict | None = None) -> dict:
     return {"added": added, "updated": updated, "records": touched, "changed": changed}
 
 
+# Things of any type but a sermon --------------------------------------------------------
+
+
+def _same(kind: contracts.Type, record: dict, pieces: dict) -> bool:
+    plain = lambda value: " ".join(str(value or "").split()).casefold()
+    return all(plain(record.get(p)) == plain(pieces.get(p)) for p in kind.told_by)
+
+
+def take_things(flow: flows.Flow, found: list[dict], tool: tools.Tool | None = None, step: flows.Step | None = None) -> dict:
+    """Write a record for each thing found, or refresh the one it already has: known by its
+    id where it came from, and otherwise by the pieces its type is told by. Each found is
+    {"pieces": {...}}, with "source": {"from": provider, "id": its id there} for one made
+    from an outside system. That record is a copy: every piece the tool gave before is
+    taken from the source again, and one no longer there is taken off. What other steps
+    made stays. With no tool, the pieces are a person's word."""
+    kind = contracts.types()[flow.on]
+    known = records.every(on=flow.on)
+    at, by = records.now(), "person" if tool is None or tool.kind == "person" else "agent" if tool.kind == "agent" else "tool"
+    name = tool.name if tool else ""
+    for item in found:  # everything is checked before anything is written
+        item["pieces"] = {k: v for k, v in item["pieces"].items() if v not in (None, "", [], {})}
+        reasons = [f"a {kind.title.lower()} is told from another by its {contracts.pieces()[p].title.lower()} ({p}), and none was given."
+                   for p in kind.told_by if p not in item["pieces"]]
+        for piece, value in item["pieces"].items():
+            reasons += ([f"{piece!r} is not something {contracts.one(kind.name)} has. It has: {', '.join(kind.pieces)}."] if piece not in kind.pieces
+                        else contracts.validate(piece, value))
+        if reasons:
+            raise Refused([f"{name}: {r}" if name else r for r in reasons])
+    result = {"added": 0, "updated": 0, "records": [], "changed": {}}
+    for item in found:
+        pieces, source = item["pieces"], item.get("source")
+        same = lambda r: source and source.get("id") and (r.get("source") or {}).get("from") == source["from"] and r["source"].get("id") == source.get("id")
+        record = next((r for r in known if same(r)), None) or next((r for r in known if _same(kind, r, pieces)), None)
+        fresh = record is None
+        if fresh:
+            used = {r["id"] for r in known}
+            first, *more = [str(pieces[p]) for p in kind.told_by]
+            record = {"id": records.new_id(slugify(first), " ".join(more), used) if more else _free(slugify(first), used), "type": kind.name}
+            known.append(record)
+        if (record.get("flow") or {}).get("name") != flow.name:
+            record["flow"] = {"name": flow.name, "steps": {}}
+        if step:
+            record["flow"]["steps"][step.id] = {"at": at, "tool": name, "by": by}
+        changed = []
+        if source:
+            for piece in [p for p, note in (record.get("filled") or {}).items() if note.get("tool") == name and p not in pieces]:
+                records.put(record, piece, None, by=by, tool=name, clear=True)
+                changed.append(piece)
+            record["source"] = {**source, "tool": name, "fetched": at}
+        for piece, value in pieces.items():
+            if records.put(record, piece, value, by=by, tool=name, at=at) == "set":
+                changed.append(piece)
+        records.save(record)
+        result["records"].append(record)
+        result["added"] += fresh
+        result["updated"] += not fresh and bool(changed)
+        if changed and not fresh:
+            result["changed"][records.ref(record)] = changed
+    return result
+
+
+def _free(base: str, used: set[str]) -> str:
+    return next(c for c in (base, *(f"{base}-{n}" for n in range(2, len(used) + 3))) if c not in used)
+
+
 # Running what code can ---------------------------------------------------------------
 
 
 def on_flow(flow: flows.Flow) -> list[dict]:
-    """The sermons on a flow. A hidden sermon is left out: nobody is working on it. For
-    a flow that runs for the church as a whole, its current run."""
+    """The sermons on a flow, or whatever the flow works on. A hidden sermon is left out:
+    nobody is working on it. For a flow that runs for the church as a whole, its current run."""
     if flow.on == "church":
         run = records.run_of(flow.name)
         return [run] if run else []
-    return [r for r in records.every(include_hidden=False) if (r.get("flow") or {}).get("name") == flow.name]
+    return [r for r in records.every(include_hidden=False, on=flow.on) if (r.get("flow") or {}).get("name") == flow.name]
 
 
 def awaiting_trial(step: flows.Step) -> str:
@@ -685,7 +807,7 @@ def only_here() -> list[str]:
             if any(p in (*tool.contract.needs, *tool.contract.uses) for p in files):
                 later.append(step_id)
         if later:
-            lines.append(f"{record['id']}: {', '.join(files.values())} are on this machine only, and {', '.join(later)} "
+            lines.append(f"{records.ref(record)}: {', '.join(files.values())} are on this machine only, and {', '.join(later)} "
                          "still need them. Do those steps here, or copy the folder to the machine that will "
                          "(docs/fixing-things.md, \"A sermon's files on another machine\").")
     return lines
@@ -735,7 +857,7 @@ def fill_from_feed(sermons: list[dict], show=print) -> int:
         nearest = min(found, key=lambda e: abs(date.fromisoformat(e["pieces"]["date"]) - date.fromisoformat(record.get("date") or e["pieces"]["date"])))
         records.put(record, "places", {"podcast": nearest["pieces"]["places"]["podcast"]}, by="tool", tool="import-podcast")
         records.save(record)
-        show(f"{record['id']}: its entry in the show's feed was added, so its page plays the sound")
+        show(f"{records.ref(record)}: its entry in the show's feed was added, so its page plays the sound")
         added += 1
     return added
 
@@ -754,7 +876,7 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
         out = []
         for step_id, where in flows.state(flow, record).items():
             step = flow.steps[step_id]
-            if where["state"] != "ready" or (record["id"], step_id) in stuck or flows.doer(step) != "code":
+            if where["state"] != "ready" or (records.ref(record), step_id) in stuck or flows.doer(step) != "code":
                 continue
             if step_id in held:
                 continue
@@ -770,14 +892,14 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
                 if not steps:
                     break
                 step = steps[0]
-                show(f"{record['id']}: {flows._label(step)}")
+                show(f"{records.ref(record)}: {flows._label(step)}")
                 result = do(flow, step, record)
                 for note in result["notes"]:
                     show(f"  {note}")
                 if result["state"] == "done":
                     ran += 1
                 else:
-                    stuck.add((record["id"], step.id))
+                    stuck.add((records.ref(record), step.id))
                     failed += result["state"] in ("failed", "refused")
         batches: dict[str, list[dict]] = {}
         for index in range(len(current)):
@@ -805,14 +927,14 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
                 who = "code (it did not finish)" if flows.doer(step) == "code" and where["state"] == "ready" else flows._DOERS[flows.doer(step)]
                 if where["state"] == "ready" and step_id in held:
                     who = held[step_id]
-                waiting.append((record["id"], step_id, where["why"] if where["state"] == "blocked" else who))
+                waiting.append((records.ref(record), step_id, where["why"] if where["state"] == "blocked" else who))
     return {"ran": ran, "failed": failed, "waiting": waiting}
 
 
 def _reread(record: dict) -> dict:
     """The record as it is on disk now. Its id may have changed when it got its title."""
-    if records.path_for(record["id"]).exists():
-        return records.read(record["id"])
+    if records.path_for(records.ref(record)).exists():
+        return records.read(records.ref(record))
     recording = record.get("recording") or {}
     for other in records.every():
         if recording.get("original") and same_recording(other.get("recording") or {}, recording):

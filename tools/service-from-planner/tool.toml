@@ -6,3 +6,10 @@ title = "Take an order of service from the church's planning system"
 about = "Reads one service from the system the church plans its services in, such as ChurchTrac. What is kept here is a copy: a change is made there, and the service is read again."
 best = "A church that plans its services in a system the kit has a provider for."
 cost = "The agent's own effort where the way in is the website."
+
+[takes.date]
+about = "The day of the service, as YYYY-MM-DD."
+required = true
+
+[takes.name]
+about = "What the church calls the service, when there is more than one that day."

@@ -23,7 +23,7 @@ write none of it anywhere else: not in `agent/`, not in your notes.
 3. Read its **Worship Outline** from top to bottom, on the page, opening no line. Each
    line shows its name, and may show a song's key, who leads it, a time and a memo.
 4. Note the service's own number in ChurchTrac (its `event_id`), if the page's address or
-   code shows it. It is how the kit knows the same service again after it is renamed or
+   code shows it. Hand it back as the `id` in `source`. It is how the kit knows the same service again after it is renamed or
    moved to another day. If you cannot see it, leave it out.
 5. Hand back each line, in order:
 

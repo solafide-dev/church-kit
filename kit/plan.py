@@ -70,7 +70,7 @@ class Planner:
     def pool(self, piece: str, sure: bool = False) -> list[tools.Tool]:
         """The tools that can give a piece: the ones whose task always gives it, or, when
         there is none (and `sure` is not asked for), the ones that give it when they can."""
-        found = [(task, tool) for task in contracts.tasks().values() if task.scope == "sermon" and piece in task.can_give
+        found = [(task, tool) for task in contracts.tasks().values() if task.single and piece in task.can_give
                  for tool in tools.for_task(task.name) if tool.kind != "person"]  # a person's handing-over is asked for by name
         always = [tool for task, tool in found if piece in task.gives]
         return always if always or sure else [tool for _, tool in found]
@@ -109,7 +109,7 @@ class Planner:
         # can give the title, and that costs nothing more.
         for step_id in self.steps:
             task = self.task_of(step_id)
-            if piece in task.can_give and task.scope == "sermon":
+            if piece in task.can_give and task.single:
                 return step_id
         if piece in self.maybe:
             return next(iter(self.steps))  # the first step gives it when it can; no step is added to get it
@@ -195,7 +195,7 @@ class Planner:
             for step_id in self.steps:
                 for piece in getattr(task[step_id], kind):
                     for other_id in self.steps:
-                        if task[other_id].scope == "sermon" and piece in task[other_id].can_give and piece != "places":
+                        if task[other_id].single and piece in task[other_id].can_give and piece != "places":
                             self.link(other_id, step_id)
         # A step that changes a piece (a cut, a levelling) comes before the other steps that
         # work from that piece, except the ones it depends on itself. The step that changes

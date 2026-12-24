@@ -24,7 +24,7 @@ It reads these pieces of each sermon's data, and changes none of them.
 | Piece | Its name | What it is |
 | --- | --- | --- |
 | Title | `title` | The sermon's title, as the church words it. |
-| Date | `date` | The day the sermon was preached, in the church's time zone. |
+| Date | `date` | The day it was preached or held, in the church's time zone. |
 | Somewhere to play it | `plays_at` | True when at least one place can be played from: an audio address, or a YouTube id. |
 | Speaker | `speaker` | Who preached. |
 | Passage | `passage` | The Scripture passage the sermon is preached from. |
