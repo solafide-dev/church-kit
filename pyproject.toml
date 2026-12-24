@@ -28,6 +28,7 @@ youtube = [
 services = [
     "fonttools>=4.55",
     "python-pptx>=1.0.2",
+    "reportlab>=4.4",
     "segno>=1.6",
     "typst>=0.15.2,<0.16",
 ]

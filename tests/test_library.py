@@ -147,7 +147,7 @@ SERVICE = {"date": "2026-01-04", "name": "Morning worship", "lines": [
 
 
 def test_a_services_songs_come_from_the_library(library, capsys):
-    pytest.importorskip("reportlab")
+    pytest.importorskip("typst")
     pytest.importorskip("pptx")
     flow = library.flow("service", 'title = "S"\non = "service"\nexpects = ["date", "name", "lines"]\n[steps.songs]\ntool = "songs-from-library"\n[steps.presentation]\ntool = "make-presentation"\nafter = ["songs"]\n'
                                    '[steps.sung]\ntool = "keep-what-was-sung"\nafter = ["presentation"]\n')

@@ -209,6 +209,7 @@ person can do.
 | Guide | What it covers |
 | --- | --- |
 | [Orders of service](docs/orders-of-service.md) | A service's songs, readings and prayers kept as data, from ChurchTrac or from a person, and the bulletin and the presentation made from it. |
+| [Make a bulletin](docs/bulletin.md) | From settings alone to templates of your own, on any paper, flat, folded or cut. |
 
 ### Sermons: ways to use it
 

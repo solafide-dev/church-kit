@@ -230,7 +230,7 @@ def set_up(church, flow: str = "service", source: str = "planner") -> None:
 
 
 def test_the_example_flow_from_the_planner_to_a_yes(church, capsys):
-    pytest.importorskip("reportlab")
+    pytest.importorskip("typst")
     pytest.importorskip("pptx")
     set_up(church)
     service = {**example("sunday-with-sermon"), "source": {"id": "41"}}
@@ -272,7 +272,7 @@ def test_the_example_flow_from_the_planner_to_a_yes(church, capsys):
 
 
 def test_a_plan_that_changed_is_made_again_and_approved_again(church, capsys):
-    pytest.importorskip("reportlab")
+    pytest.importorskip("typst")
     pytest.importorskip("pptx")
     set_up(church, source="person")
     service = example("two-in-a-day")[1]
@@ -307,7 +307,7 @@ def test_a_service_with_a_sermon_not_begun_is_mentioned(church, capsys):
 
 
 def test_the_flow_from_a_person_and_a_wrong_line_is_refused(church, capsys):
-    pytest.importorskip("reportlab")
+    pytest.importorskip("typst")
     pytest.importorskip("pptx")
     set_up(church, source="person")
     service = example("liturgy")
