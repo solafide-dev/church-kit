@@ -1,9 +1,11 @@
-"""GitHub: sending what changed in the church's folder to its repository.
+"""GitHub: sending what changed in the church's folder to its repository, and bringing in
+what was saved there by someone else.
 
-Two ways in that are programs. "git-push" has git commit and push. "token" sends the
-changed files to GitHub's web address (its Git Data API) as one commit, for a machine
-where git cannot be given the church's token; git is still used there, on the machine
-only, to see what has changed and to bring the folder level with GitHub afterwards.
+Two ways in that are programs. "git-push" has git do both. "token" does both through
+GitHub's web address (its Git Data API), for a machine where git cannot be given the
+church's token; git is still used there, on the machine only, to see what has changed and
+to keep what was brought. A private repository can be read no other way on such a machine
+(reading.py).
 
 The token is never printed, and never written anywhere by this code.
 """
@@ -17,11 +19,15 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 from kit import ROOT
 from kit.web import NoRedirect, trust
 
+from . import reading
+
 API = "https://api.github.com"
+SITE = "https://github.com"
 
 
 def git(*args: str) -> str:
@@ -87,6 +93,42 @@ def call(settings: dict, method: str, path: str, payload: dict | None = None) ->
         raise SystemExit(f"GitHub could not be reached ({getattr(err, 'reason', err)}). Nothing was sent.") from None
 
 
+def is_private(settings: dict, way: str) -> bool | None:
+    """Whether only those the church has let in can read its repository. None when GitHub
+    does not say. With the token GitHub is asked by it; otherwise it is asked as anyone would
+    ask, with no key: what it shows then is what anyone can read."""
+    if way == "token":
+        said = call(settings, "GET", "").get("private")
+        return said if isinstance(said, bool) else None
+    name = repository(settings)
+    for address in (f"{API}/repos/{name}", f"{SITE}/{name}"):
+        request = urllib.request.Request(address, headers={"User-Agent": "church-kit"})
+        try:
+            with urllib.request.urlopen(request, timeout=20, context=trust() if address.startswith("https:") else None):
+                return False
+        except urllib.error.HTTPError as err:
+            if err.code == 404:
+                return True
+        except OSError:
+            pass  # not reached, or too slow: the other address may answer
+    return None
+
+
+def cautions(through: str, settings: dict, confirmed: dict, needs: dict) -> list[str]:
+    """Before the agent is given a job that sends: the repository is private, or it stops."""
+    if through == "repository.send":
+        from kit import private, providers
+
+        provider = providers.get("github")
+        try:
+            private.make_sure(provider, providers.chosen(provider, "repository"))
+        except private.NotSent:
+            raise
+        except SystemExit:  # the way in is what failed, and the job is how to repair it
+            return ["Look first at the repository's page on GitHub. If it says Public beside its name, send nothing, and tell the church."]
+    return []
+
+
 def changed(paths: list[str]) -> tuple[list[str], list[str]]:
     """The files to send and the files to remove, among the folders that are sent."""
     paths = [p for p in paths if (ROOT / p).exists() or git("ls-files", "--", p).strip()]
@@ -110,11 +152,10 @@ def changed(paths: list[str]) -> tuple[list[str], list[str]]:
     return sorted(set(send)), sorted(set(remove) - set(send))
 
 
-def ahead(there: str) -> tuple[list[str], list[str], list[str]]:
-    """When this folder has saved changes GitHub has not (a merge of the kit's newer
-    version, made by `uv run kit update`): every file that differs from GitHub's, the kit's
-    own included, the files removed, and the kit's commits the merge brought in, so the
-    change sent carries the kit's history."""
+def ahead(there: str) -> tuple[list[str], list[str]]:
+    """When this folder has saved changes GitHub has not (the kit's newer version, taken in
+    by `uv run kit update`): every file that differs from GitHub's, the kit's own included,
+    and the files removed."""
     diff = git("diff", "--name-status", "--no-renames", "-z", there).split("\0")
     send, remove = [], []
     while len(diff) > 1:
@@ -122,18 +163,27 @@ def ahead(there: str) -> tuple[list[str], list[str], list[str]]:
         (remove if status == "D" else send).append(path)
     untracked, _ = changed(["."])
     send += [p for p in untracked if p not in send]
-    brought = [git("rev-parse", f"{merge}^2").strip() for merge in git("rev-list", "--merges", f"{there}..HEAD").split()]
-    return sorted(set(send)), sorted(set(remove) - set(send)), brought
+    return sorted(set(send)), sorted(set(remove) - set(send))
+
+
+def modes() -> dict[str, str]:
+    """How git keeps each file it knows here: "100755" for one that can be run."""
+    out = {}
+    for line in git("ls-files", "-s", "-z").split("\0"):
+        if line:
+            about, _, path = line.partition("\t")
+            out[path] = about.split(" ")[0]
+    return out
 
 
 def send(settings: dict, message: str, log=print) -> str:
-    """Send what changed as one commit. Returns the commit's name, or "" when nothing had
-    changed. After `uv run kit update`, the merge and the church's changes go as one
-    commit, whose parents are GitHub's last and the kit's version that was merged."""
+    """Send what changed as one commit on top of GitHub's last. Returns the commit's name, or
+    "" when nothing had changed. After `uv run kit update`, the kit's new files and the
+    church's changes go together, as one ordinary commit: nothing of the kit's own history
+    goes with it, which GitHub would take only from a fork."""
     branch = settings.get("branch") or "main"
     here = git("rev-parse", "HEAD").strip()
     files, removed = changed(list(settings["paths"]))
-    brought: list[str] = []
     last_known = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"origin/{branch}"], cwd=ROOT,
                                 capture_output=True, text=True).stdout.strip()
     if not files and not removed and last_known in ("", here):
@@ -141,44 +191,78 @@ def send(settings: dict, message: str, log=print) -> str:
         return ""
     there = call(settings, "GET", f"/git/ref/heads/{branch}")["object"]["sha"]
     if here != there:
-        if subprocess.run(["git", "merge-base", "--is-ancestor", there, "HEAD"], cwd=ROOT, capture_output=True).returncode != 0:
+        if not reading.holds(there) or not reading.leads_to(there, "HEAD"):
             raise SystemExit(f"GitHub has changes this folder does not ({there[:7]} there, {here[:7]} here), so nothing was sent. "
-                             "Run `git pull` first, then send again.")
-        files, removed, brought = ahead(there)
+                             "Run `uv run kit pull` first, then send again.")
+        files, removed = ahead(there)
         log(f"this folder has saved changes GitHub does not have yet ({git('rev-list', '--count', f'{there}..HEAD').strip()} "
-            "commit(s)); they go with this one" + (", with the kit's history" if brought else ""))
+            "commit(s)); they go with this one")
     if not files and not removed:
         log("nothing has changed since the last time")
         return ""
     tree = call(settings, "GET", f"/git/commits/{there}")["tree"]["sha"]
-    entries = []
+    known, entries = modes(), []
     for path in files:
-        blob = call(settings, "POST", "/git/blobs", {"content": base64.b64encode((ROOT / path).read_bytes()).decode(), "encoding": "base64"})
-        entries.append({"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
+        content = (ROOT / path).read_bytes()
+        reading.keep("blob", content)  # so that nothing just sent is asked for again
+        blob = call(settings, "POST", "/git/blobs", {"content": base64.b64encode(content).decode(), "encoding": "base64"})
+        mode = "100755" if known.get(path) == "100755" else "100644"
+        entries.append({"path": path, "mode": mode, "type": "blob", "sha": blob["sha"]})
     entries += [{"path": path, "mode": "100644", "type": "blob", "sha": None} for path in removed]
-    new_tree = call(settings, "POST", "/git/trees", {"base_tree": tree, "tree": entries})
     try:
-        commit = call(settings, "POST", "/git/commits", {"message": message, "tree": new_tree["sha"], "parents": [there, *brought]})["sha"]
+        new_tree = call(settings, "POST", "/git/trees", {"base_tree": tree, "tree": entries})
+        commit = call(settings, "POST", "/git/commits", {"message": message, "tree": new_tree["sha"], "parents": [there]})["sha"]
+        call(settings, "PATCH", f"/git/refs/heads/{branch}", {"sha": commit})
     except SystemExit as refused:
-        if not brought:
+        workflows = [p for p in (*files, *removed) if p.startswith(".github/workflows/")]
+        if not workflows or not re.search(r"answered (403|404|422)", str(refused)):
             raise
-        raise SystemExit(f"GitHub would not take the kit's history with this change ({refused}). Nothing was sent. On the "
-                         "church's repository on GitHub, press Sync fork, then run `git pull` here and send again: the kit's "
-                         "history is then on GitHub already.") from None
-    call(settings, "PATCH", f"/git/refs/heads/{branch}", {"sha": commit})
+        raise SystemExit(f"{refused}\nThis change has {', '.join(workflows)} in it, and GitHub takes that only from a token that may "
+                         "also change workflows. Give the token \"Workflows: Read and write\" as well (docs/providers/github.md), "
+                         "and save again. Nothing was saved on GitHub.") from None
     log(f"sent {len(files)} file(s)" + (f", removed {len(removed)}" if removed else "") + f": {commit[:7]}")
-    level(commit, branch, log)
+    level(settings, commit, branch, log)
     return commit
 
 
-def level(commit: str, branch: str, log=print) -> None:
+def level(settings: dict, commit: str, branch: str, log=print) -> None:
     """Bring this folder level with GitHub, so git here knows what was sent. Its files are
     already what was sent, so none is touched."""
     try:
-        git("fetch", "--quiet", "origin", branch)
+        reading.bring(lambda path: call(settings, "GET", path), commit, log=log)
         git("reset", "--quiet", commit)
+        git("update-ref", f"refs/remotes/origin/{branch}", commit)
     except SystemExit as err:
-        log(f"sent, but this folder could not be brought level with GitHub ({err}). Run `git fetch` and `git reset {commit[:7]}` before the next send.")
+        log(f"sent, but this folder could not be brought level with GitHub ({err}). Run `uv run kit pull` before the next save.")
+
+
+def pull(settings: dict, log=print) -> str:
+    """Bring in what was saved to GitHub since, through GitHub's web address. Returns the
+    commit this folder is then at."""
+    settings, branch = {**settings, "repository": repository(settings)}, settings.get("branch") or "main"
+    there = call(settings, "GET", f"/git/ref/heads/{branch}")["object"]["sha"]
+    reading.bring(lambda path: call(settings, "GET", path), there, log=log)
+    git("update-ref", f"refs/remotes/origin/{branch}", there)
+    return reading.take_in(there, log=log)
+
+
+def copy(settings: dict, folder: Path, whole: bool = False, log=print) -> str:
+    """A fresh copy of the church's repository in an empty folder, by the token alone: the
+    files as they are now, and with `whole` every saved change before them too."""
+    name, branch = repository(settings), settings.get("branch") or "main"
+    there = call(settings, "GET", f"/git/ref/heads/{branch}")["object"]["sha"]
+    folder.mkdir(parents=True, exist_ok=True)
+    was, reading.ROOT = reading.ROOT, folder
+    try:
+        reading.git("init", "--quiet")
+        reading.git("symbolic-ref", "HEAD", f"refs/heads/{branch}")
+        reading.git("remote", "add", "origin", f"{SITE}/{name}.git")
+        reading.bring(lambda path: call({**settings, "repository": name}, "GET", path), there, log=log, alone=not whole)
+        reading.git("reset", "--quiet", "--hard", there)
+        reading.git("update-ref", f"refs/remotes/origin/{branch}", there)
+    finally:
+        reading.ROOT = was
+    return there
 
 
 # The way "token" ---------------------------------------------------------------------
@@ -186,6 +270,10 @@ def level(commit: str, branch: str, log=print) -> None:
 
 def token_repository_send(settings: dict, message: str = "", log=print, **_) -> str:
     return send(settings, message or "Saved from the church's folder", log=log)
+
+
+def token_repository_fetch(settings: dict, log=print, **_) -> str:
+    return pull(settings, log=log)
 
 
 def token_check(settings: dict) -> str:
@@ -217,6 +305,14 @@ def git_push_repository_send(settings: dict, message: str = "", log=print, **_) 
     git("push")
     log("pushed")
     return git("rev-parse", "HEAD").strip()
+
+
+def git_push_repository_fetch(settings: dict, log=print, **_) -> str:
+    branch = settings.get("branch") or "main"
+    git("fetch", "--quiet", "origin", branch)
+    there = git("rev-parse", "FETCH_HEAD").strip()
+    git("update-ref", f"refs/remotes/origin/{branch}", there)
+    return reading.take_in(there, log=log)
 
 
 def git_push_check(settings: dict) -> str:

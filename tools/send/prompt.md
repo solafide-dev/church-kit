@@ -1,8 +1,8 @@
 Save this church's work to its repository.
 
 First run `uv run kit check`. If it reports an error, stop and hand back nothing: what
-is wrong must be put right before anything is sent. Nothing private may be sent: the
-repository is public.
+is wrong must be put right before anything is sent. The repository must be private: if its
+page on GitHub says Public, send nothing, and tell the church.
 
 Send what has changed, as one saved change, with this note:
 
