@@ -181,3 +181,21 @@ def test_slides_are_made_again_when_a_songs_words_change(library, capsys):
     rock["parts"][0]["lines"][0] = "My hope is founded on nothing less"
     library.records.save(rock)
     assert library.flows.digest(record, "songs") != before
+
+
+def test_a_songs_file_for_openlp_is_made_sent_and_made_again_when_the_song_changes(library, capsys):
+    library.flow("songs", 'title = "Songs"\non = "song"\n[steps.read]\ntool = "library-from-openlp"\n[steps.file]\ntool = "make-openlp"\nafter = ["read"]\n')
+    openlp(library, "rock", "The Solid Rock", {"v1": ONE, "c1": CHORUS}, "v1 c1")
+    openlp(library, "holy", "Holy, Holy, Holy", {"v1": ["Holy, holy, holy! Lord God Almighty!"]}, author="Reginald Heber")
+    assert "1 new, 1 updated" in read_in(library, capsys)[1]
+    code, said = library.kit("go", capsys=capsys)
+    assert code == 0, said
+    made = library.home / "work/song/the-solid-rock/the-solid-rock.xml"
+    assert library.openlyrics.read(made.read_bytes())["id"] == "the-solid-rock"
+    openlp(library, "rock", "The Solid Rock", {"v1": ONE, "c1": CHORUS, "v2": TWO}, "v1 c1 v2")
+    read_in(library, capsys)
+    assert library.kit("go", capsys=capsys)[0] == 0 and "darkness" in made.read_text(encoding="utf-8")
+    (library.home / "shared").mkdir()
+    library.write("config/folder.toml", f'path = "{(library.home / "shared").as_posix()}"\n')
+    code, said = library.kit("send", "openlp", "song/the-solid-rock", "--to", "folder", capsys=capsys)
+    assert code == 0 and [p.name for p in (library.home / "shared").rglob("*.xml")] == ["the-solid-rock.xml"], said
