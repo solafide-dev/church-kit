@@ -1,410 +1,305 @@
 # Updating
 
-Your repository is your own copy of ChurchKit, so later improvements do not arrive by
-themselves. `CHANGELOG.md` at the top of the repository lists what changed in each
-version and anything a church has to do. Read it before updating.
+Your repository is your own copy of ChurchKit, so a newer version does not arrive by itself.
+You take it in when you are ready, with one command, and nothing of your church's is changed
+by it.
 
-A person at a terminal can do this, and so can an AI agent: give it this page.
+This page has two parts: taking in any newer version, and the one large move there has been,
+[from 0.7 to 0.8](#moving-from-07-to-08). Both are written so that an AI agent can do them
+with no other instructions.
 
-## Whose files are whose
+> Take in the newest ChurchKit, as its page Updating says
+> (https://solafide.dev/church-kit/updating/). Tell me what is new for us before you change how
+> anything is done.
 
-Your files and the project's are kept apart so that an update cannot collide with them.
-
-**Yours.** An update never changes these, and if git asks, keep your version:
-
-- `church.toml`
-- everything in `config/`, `data/`, `resources/`, `branding/`, `custom/` and `agent/`,
-  except the `README.md` in each
-- your flows: `flows/*.toml`, and the pages the kit writes for them (`flows/*.md` and
-  `flows/README.md`)
-- a schedule of your own: any file in `.github/workflows/` other than `site.yml`
-
-**The project's.** An update replaces these, and if git asks, take the project's version:
-
-- `kit/`, `contracts/`, `docs/`, `tests/`, `flows/examples/`
-- `tools/` and `providers/`, the kit's tools, its website and its ways in
-- `.github/workflows/site.yml`
-- `AGENTS.md`, `README.md`, `CHANGELOG.md`, `LICENSE`, `pyproject.toml`, `uv.lock`,
-  `.gitignore`, `.env.example`
-- the `README.md` inside `agent/`, `config/`, `custom/`, `flows/`, `resources/` and
-  `branding/`
-
-If something of the project's did not suit your church and you changed it, an update
-will collide with the change. That is why everything a church makes for itself goes in
-`custom/` ([Make your own](custom.md)), and why a change the kit itself should have is
-better asked for in [an issue](https://github.com/solafide-dev/church-kit/issues).
-
-## Update
+## Take in a newer version
 
 ```sh
-uv run kit update                 # the newest version
-uv run kit update --to 0.8.0      # or that one
+uv run kit save "Before the update"    # the update is one change by itself
+uv run kit update
+uv sync                                # with the extras your church uses: --extra transcribe, --extra youtube, --extra services
+uv run kit version
 ```
 
-It takes a version of the kit from its repository on GitHub and lays what changed since the one
-you have over your folder, here, as one ordinary saved change. Your repository does not have to
-be a fork of the kit's, and shares no history with it: `agent/kit.json` says which version and
-which commit of the kit you have, and only `kit update` writes it. What you wrote in your own
-files is never changed. What you changed in one of the project's is kept, unless the new version
-changed the same lines: then the project's stands, and it says which file, and how to see yours.
-It sends nothing. Save anything waiting first (`uv run kit save "..."`).
-
-Once a day `uv run kit next` says in one line when a newer version is out. It asks the kit's public
-list of versions, and sends nothing about the church. In `config/github.toml`,
-`look_for_updates = false` turns that off, and `hold = "0.8.0"` keeps the church at a version.
-
-Then, in this order:
+`uv run kit version` prints what changed in every version since the one you had, with what a
+church has to do. Do what each part "For the church's agent" says, the oldest first. Then:
 
 ```sh
-uv sync                     # with the extras your church uses: --extra transcribe, --extra youtube
-uv run kit version          # what changed; do each entry's part "For the church's agent"
 uv run kit flows write
-uv run kit check            # 0 errors: kit save sends nothing until then
-uv run kit make website            # open dist/index.html and look at it
+uv run kit check                       # until it says 0 errors
+uv run kit make website --quick        # and look at it: open dist/index.html
 uv run kit version --read
-uv run kit save "Take in ChurchKit 0.6.8"
+uv run kit save "Take in the newest ChurchKit"
 ```
 
-`uv run kit save` sends the update and what it asked of the church as **one** saved
-change, whichever way your church saves ([Saving the work](saving.md)). Never send the kit's
-files in parts, or the church's settings ahead of the kit that knows them: a website made between
-the two fails. If the update changes `.github/workflows/site.yml`, GitHub accepts it only from a
-token that may also change workflows ("Workflows: read and write"); the token way's page says how
-to make one ([GitHub](providers/github.md)).
+`uv run kit update --to 0.8.0` takes that version and not the newest.
 
-`uv run kit check` reads everything and changes nothing. `uv run kit flows write` writes
-your flows' pages again, in case a tool they use has changed; it writes the pages of the
-example flows in `flows/examples/` as the kit ships them, whatever ways in your church
-chose, so they never collide at the next update. If the check says to run
-`uv run kit migrate`, see "Moving from 0.2 to 0.3" or "Moving from the earlier layout"
-below.
+### What an update does
 
-**If the church has a prompt of its own** (a file named `config/<tool>.prompt.md`),
-compare it with the tool's after every update: `tools/<tool>/prompt.md` may have been
-improved, and the church's copy does not follow it
-([Settings](settings.md#shaping-what-an-agent-is-asked)).
+It fetches the kit from its own repository, works out what changed since the version you have,
+and puts that into your folder as one ordinary change. It sends nothing: your next
+`uv run kit save` does. Your repository can be private and need not be a fork of the kit's.
+`agent/kit.json` says which version you have; only `kit update` writes it.
 
-**A tool of your own carries on as it was.** If the update brings a tool of the kit's
-that does the same job, yours is still the one your flow names. Try the kit's with
-`uv run kit use` and choose.
+- **Your files are never changed:** `church.toml`; everything in `config/`, `data/`,
+  `resources/`, `branding/`, `custom/` and `agent/`; your flows in `flows/`; and a workflow of
+  your own in `.github/workflows/`.
+- **The kit's files are replaced:** `kit/`, `tools/`, `providers/`, `contracts/`, `checks/`,
+  `docs/`, `tests/`, `flows/examples/`, `.github/workflows/site.yml`, the files at the top (`AGENTS.md`,
+  `README.md` and the rest) and the `README.md` in each of your folders. If you changed one of
+  them, your change stays unless the new version changed the same lines. Then the kit's stands,
+  and the command says which file it was and how to see yours.
 
-Do not press GitHub's **Sync fork** where a church's repository is still a fork: it cannot run the
-checks or write your flows' pages again.
+Send the update and what it asked of you together, with one `uv run kit save`. If it changes
+`.github/workflows/site.yml`, GitHub takes it only from a token that may change workflows
+([GitHub](providers/github.md)).
 
-## After an update: what changed
+### Hearing of a new version
 
-Every version of the kit has an entry in `CHANGELOG.md`: what changed, what a church has
-to do, and a part written to the church's agent, "For the church's agent": what to do
-now, what to check, and what to leave alone. The kit keeps track of which version your
-church has taken in, in `agent/kit-version`, and of which entries of
-`agent/decisions.md` your agent has read, in `agent/decisions-read`, so that nobody has
-to remember, or to tell the agent.
+Once a day `uv run kit next` asks the kit's public list of versions, and says in one line when
+there is a newer one. It sends nothing about the church. In `config/github.toml`:
 
-**Every `kit` command says what is still to be taken in, first.** While the kit is newer
-than the version recorded, each command begins with the part "For the church's agent" of
-every version between, oldest first, then does its work as usual. The same notice shows
-each entry of `agent/decisions.md` not yet marked as read: what a person, another agent,
-or the people who maintain ChurchKit did here, and who decided it. So whoever updates the
-kit, or changes how the work is done, the church's agent finds out the next time it runs
-anything, and is told what to do.
-
-```sh
-uv run kit version                   # the kit's version, every entry since the one taken in, and unread decisions
-uv run kit version --since 0.3.0     # every entry after 0.3.0, whatever is recorded
-uv run kit version --read            # record that this version is taken in and every decision read
+```toml
+# config/github.toml
+look_for_updates = false    # do not ask
+hold = "0.8.0"              # stay at this version until this line is taken out
 ```
 
-The notice goes to the error stream, so a script that reads what a command prints sees
-the same as before. It is not printed where CI runs (`CI` or `GITHUB_ACTIONS` set, as on
-GitHub), so the website's run is quiet; `KIT_QUIET=1` silences it for a script of your
-own. It never stops a command. `uv run kit check` also warns while a version is not taken
-in.
+### So that your agent knows
 
-A church that has never recorded a version is shown the newest entry alone, with the
-earlier ones listed; use `--since` with the last version you know you went through. The
-first time `--read` is run, nothing records which decisions were read, so the notice asks
-for the whole of `agent/decisions.md` to be read once.
+`agent/kit-version` says which version your church has taken in, and `agent/decisions-read`
+which entries of `agent/decisions.md` its agent has read. Until both are up to date, every `kit`
+command begins with what is still to be read. So whoever updates the kit, or changes how the
+work is done, the agent finds out the next time it runs anything.
 
-Before running `--read`:
+`uv run kit version --read` writes down that both are done. Run it when they are:
 
-1. Do what each version's part for the church's agent says, oldest first.
-2. Read each decision it shows. It stands as written.
-3. Look at what is new: `uv run kit tools`, `uv run kit providers`, `uv run kit checks`,
-   and the guides the entries name.
-4. Ask whether any of it would improve how your church's sermons are handled: a new
-   tool for a step in one of your flows, a check to turn on, a setting.
+1. what each version asks for has been done;
+2. each decision it showed has been read. It stands as it is written;
+3. you have looked at what is new (`uv run kit tools`, `uv run kit providers`,
+   `uv run kit checks`, and the guides the entries name) and at whether any of it would serve the
+   church: a tool for a step you do now by hand, a check to turn on;
+4. the church has been told what changed and what you suggest, and has chosen.
 
-An agent does all of this unasked, and comes to the church with what changed and what it
-would recommend ([Working with an AI agent](ai-agents.md#when-the-kit-is-updated)).
+`uv run kit version --since 0.7.0` prints every entry after that version. `KIT_QUIET=1` leaves the
+notice out for a script of your own.
 
-## New settings
+### After an update, look at these
 
-A new setting always has a default in its tool, so your `config/` files keep working as
-they are. `uv run kit tool NAME` shows every setting a tool has, what each means, and
-what is in force for your church. [The tools](tools.md) lists them all. When a setting a
-tool cannot work without is missing, `uv run kit check` says which, and where to write
-it.
+- **A prompt of your own** (`config/<tool>.prompt.md`). The kit's may be better now; yours does not
+  follow it. Compare it with `tools/<tool>/prompt.md`.
+- **A tool of your own** that does what one of the kit's now does. Yours goes on, since your flow
+  names it. Try the kit's with `uv run kit use`, and choose.
 
 ## Moving from 0.7 to 0.8
 
-From 0.8 the church's repository is private, and its website is served from a public one of its own.
-For the church's agent, in this order. Each step can be done again, and the website goes on
-answering but for a few minutes in step 3. Save anything waiting before you begin: between step 1 and
-step 5 nothing is saved.
+This is for the church's agent, or a person at a terminal. Everything you need is here, in order.
+Each step can be done again if it is stopped.
 
-1. **Take 0.8 in,** with the `kit update` you have, and `uv sync` with the extras you use.
-2. **Move the data:** `uv run kit migrate --dry-run`, `uv run kit migrate`, `uv run kit check`. Until
-   this is done the kit reads and saves nothing, and says so. The website stays as it is.
-3. **Give the website its own repository.** Run `uv run kit setup website`, show the church what it
-   says, and when they have said yes, run it again with `--yes`. It needs an owner signed in to GitHub
-   on that machine (`gh auth login`), and sends the first website itself. Where that cannot be had,
-   `uv run kit setup website --by-hand` prints the steps for a person in a browser. Look at the
-   website and a sermon on it, at the address people use. Do not go on until it answers.
-4. **Make the church's repository private.** An owner does this in a browser: the repository's
-   **Settings**, **General**, and at the bottom the **Danger Zone**.
-   - **Leave fork network,** if it is there. GitHub does not let a fork be private. It cannot be
-     undone; the name, the history and the tokens stay, and issues, pull requests, stars and
-     watchers are lost.
-   - Then **Change visibility**, **Change to private**. GitHub takes down any website still
-     served from this repository, which is why step 3 comes first.
-5. **Save it all, once:** `uv run kit save "Move to ChurchKit 0.8"`. It stops while the repository is
-   public. If the owner cannot do step 4 for some days, `uv run kit save --still-public "..."` lets one
-   save through on purpose. Then `uv run kit provider github --check` should say `(private)`, and
-   `uv run kit show latest` says when the website made from this save is live.
-6. **On every other machine that has a copy,** and in your own notes: `uv run kit pull` in place of
-   `git pull`, which cannot read a private repository without a key. Write in `agent/setup.md` how the
-   website's key was made, and in `agent/decisions.md` what was done and who said yes.
+**What changes for the church.** Its repository becomes private, and the website gets a public
+repository of its own, which holds the finished pages and nothing else. The address people use
+stays the same. Each sermon's file is split in two: what lasts (`data/sermons/`), and the work
+still being done on it (`data/progress/`).
 
-What changed its name, which `uv run kit migrate` puts right in your flows and settings:
+**What does not.** Nothing is posted again. Nobody is asked again for a yes they have given. A
+week that is half done goes on where it was.
 
-| Before | After |
-| --- | --- |
-| `tool = "send"`, which saved the church's work, and `config/send.toml` | `tool = "save"`, and `config/save.toml`. `send` now takes what was made to a place. |
-| The product `sermon-index`, and `config/sermon-index.toml` | The tool `make-website`, and `config/make-website.toml`. |
-| `uv run kit build` | `uv run kit make website`. |
-| `products/sermon-index/` | `tools/make-website/`. |
-| `custom/products/` | A tool of the church's own called `make-...` ([Make your own](custom.md#a-tool-that-makes-something)). |
+**Who does what.** You do every step but two: a person says yes to the website's new repository,
+and an owner of the church's organisation on GitHub changes two settings there.
 
-## Moving from 0.5 to 0.6
+**When.** Take an hour in which nobody else is working on the church's sermons. Do it on the
+machine that has the recordings (its `work/` folder), since that machine knows most. Between step 2
+and step 6 nothing can be saved.
 
-In 0.6 sermons come **in** through providers too, as they already went out: the tools
-that import from YouTube and from a podcast, and the one that fetches a recording, ask
-the provider `youtube` or `podcast` to read or download, and where sermons come from is
-the provider's setting. A failed read now becomes the agent's job to repair, as a
-failed post does ([Providers and ways in](providers-and-ways-in.md#when-a-way-in-fails)).
-Merge, `uv sync` (with the extras you use), then:
+### 1. Save what is waiting
 
 ```sh
-uv run kit migrate
-uv run kit check
+uv run kit save "Before ChurchKit 0.8"
+git status --short
 ```
 
-What `uv run kit migrate` moves:
+The second should print nothing. If it lists a file, it is one the kit does not send: move it into
+`work/`.
 
-| Before | After |
-| --- | --- |
-| `playlist` in `config/import-youtube.toml` | `import_from` in `config/youtube.toml`. `playlist` there stays what it was: the playlist a posted video is added to. |
-| `pause` in `config/import-youtube.toml` | `pause` in `config/youtube.toml`. |
-| `feed` in `config/import-podcast.toml` | `feed` in `config/podcast.toml`. |
-| `feed` in `config/spotify.toml` | The same `feed` in `config/podcast.toml`, which `also_feed` now reads. Where the two addresses differed, the move keeps the import's and says so: check it. |
-| A step's `with` that gave one of these | The same, in the provider's file. |
-
-A settings file left with nothing in it is removed. A church that posts to YouTube by
-the website still imports by the program yt-dlp, because that is the only way in that
-brings sermons in.
-
-Then, once, on a machine that can transcribe:
+### 2. Take in 0.8
 
 ```sh
-uv run kit transcripts --fix
-```
-
-Whisper sometimes left a stretch of a recording out of a transcript, often a reading of
-Scripture, without saying so. This measures each older transcript against its recording,
-lists the ones missing words and transcribes those again
-([Fixing things](fixing-things.md#words-missing-from-a-transcript)). New transcripts
-fill such stretches themselves.
-
-The `CHANGELOG.md` entry for 0.6.0 lists the rest, each with what a church has to do.
-
-## Moving from 0.4 to 0.5
-
-Version 0.5 is the first called ChurchKit. Two things changed shape: every outside
-system the work reaches became a **provider**, with the ways in to it
-([Providers and ways in](providers-and-ways-in.md)); and five tools that each knew
-their own outside system became two that work through providers. One command moves a
-church:
-
-```sh
-git merge upstream/main
+uv run kit update
 uv sync
-uv run kit migrate --dry-run     # says what it would do, and changes nothing
-uv run kit migrate
-uv run kit check
-uv run kit providers
-uv run kit make website                 # and look at dist/index.html
-uv run kit save "Move to ChurchKit 0.5"     # or `git push`, where that is how you save
 ```
 
-What `uv run kit migrate` does:
+Give `uv sync` the extras this machine uses (`--extra transcribe`, `--extra youtube`,
+`--extra services`). From here until step 3 is done every command says that the data has not been
+moved. That is expected.
 
-| Before | After |
-| --- | --- |
-| A step with `tool = "post-youtube"` | `tool = "post"` with `place = "youtube"`. The step keeps its name, so a sermon half way through carries on. |
-| A step with `tool = "post-podcast"` | `tool = "post"` with `place = "spotify"`. Spotify is a place of its own now; `podcast` is the feed. |
-| A step with `tool = "post-facebook"` | `tool = "post"` with `place = "facebook"`. |
-| A step with `tool = "push-to-github"` or `"send-to-github"` | `tool = "send"`. |
-| `config/post-youtube.toml` and the others | `config/youtube.toml`, `config/spotify.toml`, `config/facebook.toml`, with `way = "website"`. What `how` said becomes `resources/<provider>/notes.md`. |
-| `config/push-to-github.toml`, `config/send-to-github.toml` | `config/github.toml`, with the way in that tool was (`git-push`, `token`), and `config/send.toml` for the note saved with each change. |
-| `"podcast"` among the places `write-posts` writes for, and `[per_place.podcast]` | `"spotify"`, where the church posted there. Wording already written for a sermon half way through is kept for it. |
-
-Then look at four things yourself:
-
-- **The way in to each place.** The move writes `way = "website"`, because it cannot
-  tell how the agent was posting. If your agent posts through a connection of its own,
-  change it to `"built-in"`. `uv run kit provider youtube` describes each.
-- **A fallback.** Where a second way in is set up and checked, list it as `fallback`,
-  so the work goes on when the first fails.
-- **How the church is told and asked.** Nothing is written for this, so it is the
-  agent's chat. A church whose person approves by email wants `ask = "email"` in
-  `config/notify.toml`, and who is written to in `config/email.toml`
-  ([Providers and ways in](providers-and-ways-in.md#telling-and-asking-the-church)).
-- **`also_feed` in `config/spotify.toml`, and the show's `feed` in
-  `config/podcast.toml`,** so that a sermon posted to Spotify also gets its audio file's
-  address from the show's feed
-  ([Spotify](providers/spotify.md)).
-
-If `uv run kit` then stops with "attempted relative import with no known parent
-package", the kit's own program was not put back when its name changed: run
-`uv sync --reinstall-package church-kit`.
-
-A tool of the church's own that posts or saves carries on as it was. The kit's `post`
-and `send` may now do what it does; try them, and choose.
-
-The repository itself was renamed with the kit. GitHub sends the old address on to the
-new one, so `git fetch upstream` keeps working. To name it rightly:
-`git remote set-url upstream https://github.com/solafide-dev/church-kit.git`. A
-church's own repository, and its website's address, do not change.
-
-## Moving from 0.3 to 0.4
-
-Merge, `uv sync`, `uv run kit flows write`, `uv run kit check`. Then
-`uv run kit version`, and `uv run kit version --read` when you have been through what it
-prints ("After an update: what changed", above). A church moving from 0.3 straight to
-0.5 needs nothing from this section beyond that.
-
-## Moving from 0.2 to 0.3
-
-Version 0.3 gave a church a folder of its own, `custom/`, for the tools and other things
-it makes, and set the website apart from the tools as a product
-([How it fits together](how-it-works.md)). A church on 0.2 that has made nothing of its
-own has almost nothing to do; one that has written tools has them moved for it.
-
-Expect `church.toml` and `config/make-website.toml` to collide in the merge, because the
-comments in the kit's copies changed. They are yours: **keep yours**
-(`git checkout --ours church.toml config/make-website.toml`, then `git add` them and
-`git commit`).
+### 3. Move the data
 
 ```sh
-git merge upstream/main
-uv sync
-uv run kit migrate --dry-run      # says what it would do
+uv run kit migrate --dry-run
 uv run kit migrate
 uv run kit check
-uv run kit make website
 ```
 
-| Before | After |
+The first says what would be done and changes nothing. The second does it. Then:
+
+- Read `work/_kit/moved-to-format-3.md`. It lists what was left out and why. Under "Not expected"
+  it should say "Nothing." If it names something, tell the church, and keep the file.
+- Run `uv run kit next`. It should say what it said before the update.
+- `uv run kit check` should say 0 errors.
+
+If `kit migrate` says "Nothing was moved", it names the file that stopped it and what is wrong.
+Put that right and run it again.
+
+### 4. Give the website its own repository
+
+Look at which address the website has now: `url` in `config/make-website.toml`. Then:
+
+```sh
+uv run kit setup website
+```
+
+It says what it would do and does nothing. Send that to the church's owner, with this:
+
+> Our sermon website will be served from a new repository of its own, which anyone can read. It
+> holds only the finished pages, the same ones people see now. The address stays the same, and for a
+> few minutes it may not answer. May I go ahead?
+
+When they have said yes:
+
+```sh
+uv run kit setup website --yes
+```
+
+It needs an owner of the church's organisation to be signed in to GitHub on this machine, which
+`gh auth login` does in a browser. **If you have no such machine,** as when you work by a token
+alone, run `uv run kit setup website --by-hand`. It prints each step with its address. Do in your
+browser what you can, and give the owner the rest one step at a time: send one, wait until they say
+it is done, look for yourself where you can, and send the next.
+
+One thing to know when it is done by hand: its step 4 saves, and the save stops while the
+repository is still public. Use `uv run kit save --still-public "The website has a repository of its own"`
+there.
+
+**Look before you go on.** Open the website at the address people use, and one sermon on it. Go on
+only when both are there.
+
+### 5. Make the church's repository private
+
+Only an owner can do this, in GitHub's settings. Send these one at a time, and wait after each.
+Put the church's own names in place of OWNER and REPOSITORY.
+
+> 1. Please open https://github.com/OWNER/REPOSITORY/settings and scroll to the bottom, to "Danger
+>    Zone". Is there a line "Leave fork network"? Tell me yes or no.
+
+If yes:
+
+> 2. Press "Leave fork network" and follow what it asks. This only cuts the tie to the kit's own
+>    repository, which we no longer need. It cannot be undone, and nothing of ours is lost. Tell me
+>    when it is done.
+
+Then:
+
+> 3. In the same place press "Change visibility", then "Change to private", and follow what it asks.
+>    Tell me when it says Private beside the name.
+
+Leaving the fork network does lose the repository's stars, watchers, issues and pull requests, if
+there are any. Say so before step 2 if the church uses them.
+
+Then check it yourself:
+
+```sh
+uv run kit provider github --check
+```
+
+It should say `(private)`. Where your way in is `git-push` it does not say; then the next step does.
+
+### 6. Save it all, once
+
+```sh
+uv run kit version --read
+uv run kit save "Move to ChurchKit 0.8"
+uv run kit show latest
+```
+
+If the save says that anyone can read the repository, step 5 is not done. If the owner cannot do it
+for some days, `uv run kit save --still-public "Move to ChurchKit 0.8"` lets this one through.
+
+Some minutes later `uv run kit show latest` says since when the sermon's page is live. When it says
+`live: yes`, the website is made and sent by the new way.
+
+### 7. Every other machine
+
+On each other computer that has a copy of the church's folder:
+
+```sh
+uv run kit pull
+uv sync
+uv run kit migrate
+```
+
+`kit pull` is used from now on in place of `git pull`: it brings in what others saved, also where
+the machine has only a token. If the machine still has the older kit, whose `kit pull` is not there,
+use `git pull` this once. `kit migrate` takes in what only that machine knew, and changes nothing
+that has been moved. Where the machine has an older copy of something that was moved elsewhere, it
+keeps both and says where each is.
+
+### 8. Write it down, and tell the church
+
+- In `agent/setup.md`: that the repository is private, where the website's repository is, and how
+  its key is made again (`uv run kit setup website --new-key --yes`).
+- In `agent/decisions.md`: what was done, on which day, and who said yes.
+- Anywhere in your notes that says `git pull`, `sermon-index`, `kit build`, or that the repository is
+  public.
+
+Then tell the church, in a few sentences: the website is as it was; the repository with their
+sermons, notes and orders of service can now be read only by the people they let in; and what 0.8
+can do that they might want. `uv run kit version --since 0.7.3` has the list.
+
+### If something goes wrong
+
+- **The website does not answer after step 4.** GitHub takes up to an hour to make a certificate for
+  an address of the church's own. Run `uv run kit setup website` again: it says what is still to be
+  done.
+- **You have to stop half way.** Every step can be begun again. The website goes on as it was until
+  step 4, and from the new repository after it.
+- **Everything as it was before.** What was saved in step 1 is in git. Until step 6 nothing of the
+  move has been saved.
+
+### What has another name
+
+`uv run kit migrate` puts these right in your flows and settings. In your notes, and in the code of
+a tool of your own, they are yours to change. A tool of your own that asks for the old pieces goes on
+being given them.
+
+| Before 0.8 | Since 0.8 |
 | --- | --- |
-| A tool of the church's own was a folder in `tools/`, beside the kit's. | It is in `custom/tools/`, and it is called with `custom-` in front: `tools/slide-church/` is now `custom/tools/slide-church/`, the tool `custom-slide-church`. `migrate` moves the folder. |
-| Its settings were `config/slide-church.toml`, its files in `resources/slide-church/`. | `config/custom-slide-church.toml` and `resources/custom-slide-church/`. `migrate` renames them. |
-| A flow named it `tool = "slide-church"`. | `tool = "custom-slide-church"`. `migrate` changes the church's flows, and the notes in sermons' records of which tool filled a piece. |
-| The website was the tool `sermon-index`, in `tools/sermon-index/`, and "build the website" was a task. | It is the product `sermon-index`, in `tools/make-website/`. Its settings are still `config/make-website.toml`, and `uv run kit make website` still builds it. `migrate` corrects any path to `tools/sermon-index/` in `church.toml` and `config/make-website.toml`. |
+| `places` | `media`, where the recording is, and `posts`, what was put out |
+| `bounds` | `sermon_bounds` |
+| `altered` | `ai_content` |
+| `hidden = true` | `public = false` |
+| The tool `send`, which saved the church's work | `save`. `send` now takes what was made to a place. |
+| The product `sermon-index`, and `uv run kit build` | The tool `make-website`, and `uv run kit make website` |
+| `products/sermon-index/` | `tools/make-website/` |
+| `custom/products/` | A tool of your own called `make-...` ([Make your own](custom.md#a-tool-that-makes-something)) |
+| `data/flows/` | `data/progress/church/` |
+| Orders of service in `work/` | `data/services/`, saved with the rest. `config/data.toml` can keep them on the machine ([Settings](settings.md#where-each-kind-of-thing-is-kept)). |
 
-What it leaves to you:
+## Moving from a version before 0.7
 
-- **Code in a tool of your own that names its own folder** (`tools/slide-church/...`)
-  or reads `resources/slide-church/` by name needs the new path. `job.resources` is
-  already right.
-- **A folder in `tools/` with code and no `tool.toml`** is moved to `custom/tools/` and
-  named. It is not a tool until it has one; if the kit has no task for what it does, give
-  it a task of its own ([Make your own](custom.md#a-task)).
-- **A flow step that built the website** (`tool = "sermon-index"`) has to go: delete the
-  step, and take it out of any `after`. `uv run kit check` names the flow.
-- **Page templates of your own** copy from `tools/make-website/templates/` now.
-- **An agent's notes** in `agent/` that name `tools/<name>/` should be corrected, and
-  the agent told the tool's new name.
+`uv run kit migrate` does every move there has been, one after another, so the steps above are the
+same. An older kit has no `kit update`. Bring the new one in with git:
 
-Sermon ids, the data's format and every address on the website are unchanged.
+```sh
+git remote add upstream https://github.com/solafide-dev/church-kit.git
+git fetch upstream
+git merge upstream/main
+```
 
-## Moving from the earlier layout
+Where git asks about a file, keep yours if it is one of your files (the list under
+[What an update does](#what-an-update-does)), and take the kit's if it is not. Then go on from
+`uv sync` in step 2.
 
-Version 0.2 rearranged the kit around tasks, tools and flows
-([How it fits together](how-it-works.md)). A church set up before it has its settings in
-one long `church.toml`, its summaries in `data/summaries/`, and a workflow that gathered
-sermons on a schedule. One command moves it.
-
-1. **Merge the update,** as above. Expect `church.toml` to collide: **keep yours**
-   (`git checkout --ours church.toml`). It is the old one, and the next step reads your
-   settings out of it. If `.github/workflows/site.yml` collides, take the project's.
-2. **See what would change:**
-
-   ```sh
-   uv sync
-   uv run kit migrate --dry-run
-   ```
-
-3. **Do it:**
-
-   ```sh
-   uv run kit migrate
-   ```
-
-4. **Check, build and look,** then commit and push:
-
-   ```sh
-   uv run kit check
-   uv run kit make website
-   git add -A
-   git commit -m "Move to the new layout"
-   git push
-   ```
-
-It can be run again safely. A sermon that has already been moved is left alone.
-
-### What it does
-
-| Before | After |
-| --- | --- |
-| `church.toml` held every setting. | `church.toml` keeps `[church]` and `[branding]`, with your comments. Each tool's settings go to `config/<tool>.toml`: the website's, the import from your feed or playlist, the transcriber's, the reader's. Only what you had changed from the defaults is written. |
-| A sermon's summary, topics and sections were in `data/summaries/<id>.json`. | They are in the sermon's own record, and `data/summaries/` is removed. |
-| Corrections were in `data/overrides.json`. | Each is applied to its sermon as a person's word, which no tool replaces, and the file is removed. |
-| A record had `audio_url`, `youtube_id`, `published_to` and the like. | Where a sermon is posted is under `places` in its record ([the data format](data-format.md)). |
-| Nothing said what filled a piece. | Each piece notes whether a person, a program or an agent gave it. What came from your feed or playlist is noted as the import's, and summaries as the reader's, with the model that wrote them. |
-| A transcript had every number on a line of its own. | One sentence to a line. The words and times are the same. |
-| The weekly job was described in settings. | It is a flow, `flows/website.toml`, with a page beside it. Every sermon is on that flow, and one that already has its transcript and summary is marked as having finished it. |
-
-Sermon ids do not change, so every address on your website stays the same.
-
-### What it tells you, and leaves to you
-
-- **The schedule is gone.** GitHub used to look for new sermons on a clock. The kit no
-  longer ships a schedule: GitHub rebuilds the website when something is pushed, and
-  nothing else. [Running it on a schedule](on-a-schedule.md) has the ways to start the
-  work, one of which is GitHub on a clock again.
-- **`agent/flow.md` is no longer read.** If your agent kept one, the flow in `flows/` is
-  the job now. Have the agent write those steps into a flow with you
-  ([Your own flow](your-own-flow.md)), move what it says about each tool into `config/`,
-  and delete the file.
-- **`agent/tools/` has moved.** A tool your agent wrote now lives in `custom/tools/`, in
-  a folder of its own with a `tool.toml` ([Make your own](custom.md)).
-- **A correction for a sermon that no longer exists** is dropped, and named.
-- **Page templates of your own** in `branding/` were written for the earlier website. The
-  folder they copy from is now `tools/make-website/templates/`, and the pages have
-  changed; compare yours with the new ones
-  ([Making it look like your church](../tools/make-website/docs/look.md)).
-
-The first time you run a flow afterwards, read
-[A website from what you already post](website-from-posts.md): the import has a `since`
-setting that keeps it to sermons from a given day on, which matters if your feed or
-playlist holds more than you have on the website.
+Afterwards read the entry of each version you passed over (`uv run kit version --since 0.4.0`, with
+the version you had). `uv run kit check` names anything of the church's own that the move could not
+settle: most often a tool that now belongs in `custom/tools/`, or code that names a folder that has
+moved.
