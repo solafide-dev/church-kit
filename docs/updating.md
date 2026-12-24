@@ -241,8 +241,10 @@ uv run kit migrate
 ```
 
 `kit pull` is used from now on in place of `git pull`: it brings in what others saved, also where
-the machine has only a token. If the machine still has the older kit, whose `kit pull` is not there,
-use `git pull` this once. `kit migrate` takes in what only that machine knew, and changes nothing
+the machine has only a token. A machine that still has the older kit knows no `kit pull`: use `git pull` this once.
+Where git cannot read the private repository there, make a fresh copy beside the old folder, as
+[Start here](start.md#stage-4-get-it-onto-your-machine-and-read-its-rules) says, and move `.env` and `work/` into it.
+ `kit migrate` takes in what only that machine knew, and changes nothing
 that has been moved. Where the machine has an older copy of something that was moved elsewhere, it
 keeps both and says where each is.
 
