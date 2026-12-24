@@ -226,8 +226,7 @@ def test_a_church_makes_something_of_its_own_from_the_data(church, capsys):
     church.write("custom/tasks/list.json", '{"name": "list", "title": "List", "about": "A list.", "scope": "collection"}')
     church.write("custom/tools/make-list/tool.toml", LIST)
     church.write("custom/tools/make-list/tool.py", LIST_CODE)
-    church.write("config/custom-make-list.toml", 'heading = "Preached here"
-')
+    church.write("config/custom-make-list.toml", 'heading = "Preached here"\n')
     church.sermon(places=PLACES)
     code, said = church.kit("make", capsys=capsys)
     assert code == 0 and "website" in said and "custom-list" in said
