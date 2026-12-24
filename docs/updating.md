@@ -149,28 +149,28 @@ it.
 
 From 0.8 the church's repository is private, and its website is served from a public one of its own.
 For the church's agent, in this order. Each step can be done again, and the website goes on
-answering but for a few minutes in step 2.
+answering but for a few minutes in step 3. Save anything waiting before you begin: between step 1 and
+step 5 nothing is saved.
 
-1. **Take 0.8 in,** as above, with the `kit update` you have, and save it. The website is still
-   served as before.
-2. **Give the website its own repository.** Run `uv run kit setup website`, show the church what it
+1. **Take 0.8 in,** with the `kit update` you have, and `uv sync` with the extras you use.
+2. **Move the data:** `uv run kit migrate --dry-run`, `uv run kit migrate`, `uv run kit check`. Until
+   this is done the kit reads and saves nothing, and says so. The website stays as it is.
+3. **Give the website its own repository.** Run `uv run kit setup website`, show the church what it
    says, and when they have said yes, run it again with `--yes`. It needs an owner signed in to GitHub
-   on that machine (`gh auth login`). Where that cannot be had,
-   `uv run kit setup website --by-hand` prints the steps for a person in a browser. Then
-   `uv run kit save "The website has a repository of its own"`, and look at the website and a
-   sermon on it, at the address people use. Do not go on until it answers.
-3. **Move the data:** `uv run kit migrate --dry-run`, `uv run kit migrate`, `uv run kit check`. From
-   now on `kit save` stops while the repository is public. If something has to be saved before the next
-   step is done, `uv run kit save --still-public "..."` lets that one through.
+   on that machine (`gh auth login`), and sends the first website itself. Where that cannot be had,
+   `uv run kit setup website --by-hand` prints the steps for a person in a browser. Look at the
+   website and a sermon on it, at the address people use. Do not go on until it answers.
 4. **Make the church's repository private.** An owner does this in a browser: the repository's
    **Settings**, **General**, and at the bottom the **Danger Zone**.
    - **Leave fork network,** if it is there. GitHub does not let a fork be private. It cannot be
      undone; the name, the history and the tokens stay, and issues, pull requests, stars and
      watchers are lost.
    - Then **Change visibility**, **Change to private**. GitHub takes down any website still
-     served from this repository, which is why step 2 comes first.
-5. **Save:** `uv run kit save "Move to ChurchKit 0.8"`. Then `uv run kit provider github --check`
-   should say `(private)`.
+     served from this repository, which is why step 3 comes first.
+5. **Save it all, once:** `uv run kit save "Move to ChurchKit 0.8"`. It stops while the repository is
+   public. If the owner cannot do step 4 for some days, `uv run kit save --still-public "..."` lets one
+   save through on purpose. Then `uv run kit provider github --check` should say `(private)`, and
+   `uv run kit show latest` says when the website made from this save is live.
 6. **On every other machine that has a copy,** and in your own notes: `uv run kit pull` in place of
    `git pull`, which cannot read a private repository without a key. Write in `agent/setup.md` how the
    website's key was made, and in `agent/decisions.md` what was done and who said yes.
