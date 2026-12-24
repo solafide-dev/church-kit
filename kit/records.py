@@ -200,6 +200,11 @@ def new_id(day: str, title: str, used: set[str]) -> str:
     return candidate
 
 
+def known_as(old: str, among: list[dict]) -> dict | None:
+    """The sermon that had this id before it took its real one, until it is public."""
+    return next((r for r in among if old in ((r.get("flow") or {}).get("was") or []) and not is_public(r)), None)
+
+
 def rename(record: dict, new: str) -> None:
     """Give a sermon a new id, moving every file that is named after it. Only for a
     sermon that is not public yet: its page's address comes from the id."""

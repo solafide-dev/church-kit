@@ -65,6 +65,8 @@ def _sermon(text: str) -> dict:
             raise SystemExit("There are no sermons yet." if kind in ("", contracts.SERMON) else f"There is no {contracts.types()[kind].title.lower()} yet.")
         return max(everything, key=records.sort_key)
     exact = [r for r in everything if r["id"] == text]
+    if not exact and kind in ("", contracts.SERMON) and (renamed := records.known_as(text, everything)):
+        return renamed
     close = exact or [r for r in everything if text in r["id"]]
     if len(close) == 1:
         return close[0]
@@ -245,7 +247,16 @@ def cmd_update(args) -> int:
 def cmd_tell(args) -> int:
     from . import notify
 
-    print(notify.job("ask" if args.command == "ask" else "tell", " ".join(args.message), urgent=getattr(args, "urgent", False)))
+    message = " ".join(args.message)
+    if getattr(args, "missing", None):
+        record = _sermon(args.missing)
+        message = " ".join(filter(None, [flows.ask_line(_flow_of(record), record), message]))
+        if not message:
+            print(f"{records.ref(record)}: nobody has to be asked for anything. What the steps still to do need is there, or a step gives it.")
+            return 0
+    if not message:
+        raise SystemExit(f"Say what to {args.command}: uv run kit {args.command} \"...\"")
+    print(notify.job("ask" if args.command == "ask" else "tell", message, urgent=getattr(args, "urgent", False)))
     return 0
 
 
@@ -552,11 +563,14 @@ def cmd_start(args) -> int:
     except runner.NotYet as later:
         print(f"{step.tool}: not yet: {later}")
         return 0
-    print(f"{step.tool}: {result['added']} new, {result['updated']} updated")
+    if result["added"] or result["updated"] or not result.get("asked"):
+        print(f"{step.tool}: {result['added']} new, {result['updated']} updated")
     for record in result["records"][:20]:
         what = result.get("changed", {}).get(records.ref(record))
         print(f"  {records.ref(record)}" + (f" (changed: {', '.join(what)})" if what else ""))
-    return 0
+    for line in (*result.get("said", ()), *result.get("asked", ())):
+        print(line)
+    return 1 if result.get("asked") else 0
 
 
 def _begin(flow: flows.Flow, given: dict) -> int:
@@ -577,6 +591,14 @@ def _begin(flow: flows.Flow, given: dict) -> int:
 
 def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
     lines = []
+    if line := flows.ask_line(flow, record):
+        lines.append(f"  ask     {line}")
+        for wanted in flows.to_ask(flow, record):
+            waits = f"{', '.join(wanted['waits'])} {'waits' if len(wanted['waits']) == 1 else 'wait'} for it. " if wanted["waits"] else ""
+            later = f"If nobody gives it, {wanted['later']} can. " if wanted["later"] else ""
+            how = (f"uv run kit do {records.ref(record)} {wanted['by']} --file PATH" if wanted["by"]
+                   else f"uv run kit set {records.ref(record)} {wanted['piece']} {'PATH' if contracts.pieces()[wanted['piece']].kept in ('file', 'work') else '\"...\"'}")
+            lines.append(f"            {wanted['piece']}: {waits}{later}{how}")
     for step_id, where in flows.state(flow, record).items():
         step = flow.steps[step_id]
         label, who = flows._label(step), flows._DOERS[flows.doer(step)]
@@ -674,7 +696,7 @@ def cmd_go(args) -> int:
             if args.start and (step := runner.start_step(flow)) and flows.doer(step) == "code":
                 try:
                     result = runner.start(flow, step, {})
-                    print(f"{step.tool}: {result['added']} new, {result['updated']} updated")
+                    print("\n".join([f"{step.tool}: {result['added']} new, {result['updated']} updated", *result.get("said", ()), *result.get("asked", ())]))
                 except runner.Refused as refused:
                     print(f"{step.tool}: " + "\n  ".join(refused.reasons))
                 except runner.NotYet as later:
@@ -778,12 +800,11 @@ def cmd_set(args) -> int:
         print("\n".join(problems))
         return 1
     outcome = records.put(record, args.piece, value, by="person")
-    was = records.ref(record)
-    runner.settle_id(record)  # a sermon taken in with no title takes its real id once it has one
+    renamed = runner.settle_id(record)  # a sermon taken in with no title takes its real id once it has one
     records.save(record)
-    if records.ref(record) != was:
-        print(f"{was} is now {records.ref(record)}")
     print(f"{records.ref(record)}: {args.piece} {outcome}")
+    if renamed:
+        print(f"  {renamed}")
     _say_what_follows(record, before)
     return 0
 
@@ -999,7 +1020,8 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--urgent", action="store_true", help="use the way the church chose for what cannot wait")
     p.set_defaults(run=cmd_tell)
     p = sub.add_parser("ask", help="ask the church something, in the way it chose to be asked")
-    p.add_argument("message", nargs="+")
+    p.add_argument("message", nargs="*")
+    p.add_argument("--missing", metavar="SERMON", help="ask for what this sermon still needs a person to give")
     p.set_defaults(run=cmd_tell)
     sub.add_parser("requests", help="who may ask the agent for what").set_defaults(run=cmd_requests)
     p = sub.add_parser("provider", help="one provider: what it offers, its ways in, its set-up")

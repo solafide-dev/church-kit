@@ -20,7 +20,7 @@ from string import Template
 from zoneinfo import ZoneInfo
 
 from . import WORK
-from . import contracts, flows, records, tools
+from . import contracts, flows, media, records, tools
 from .settings import settings as church_settings
 from .text import marked, slugify
 
@@ -253,7 +253,8 @@ def accept(job: Job, output: dict, by: str, model: str = "", in_flow: bool = Tru
             close(each)
             if each is not record:
                 records.save(each)
-    settle_id(record)
+    if renamed := settle_id(record):
+        notes.append(renamed)
     records.save(record)
     if owed:
         names = ", ".join(contracts.pieces()[p].title.lower() for p in owed)
@@ -279,15 +280,22 @@ def _keep_pauses_level(job: Job) -> None:
         flows.looked_at(flow, flow.steps[job.step], job.record, job.before)
 
 
-def settle_id(record: dict) -> None:
+def settle_id(record: dict) -> str:
     """A sermon taken in before its title was known got a stand-in id. Once it has a
-    title, and before it is public, it takes its real one."""
+    title, and before it is public, it takes its real one. Returns a line saying so, or "".
+    The old id goes on finding the sermon until it is public."""
     flow = record.get("flow") or {}
     if not flow.get("stand_in_id") or not record.get("title") or not record.get("date"):
-        return
+        return ""
+    old = record["id"]
     used = {r["id"] for r in records.every()} - {record["id"]}
     flow.pop("stand_in_id")
-    records.rename(record, records.new_id(record["date"], record["title"], used))
+    new = records.new_id(record["date"], record["title"], used)
+    if new == old:
+        return ""
+    flow["was"] = [*flow.get("was", []), old]
+    records.rename(record, new)
+    return f"its id is now {new}. It was {old}, which still finds it until it is public"
 
 
 # An agent's job ----------------------------------------------------------------------
@@ -535,7 +543,7 @@ def do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool = Fa
             if answer.exists():
                 answer.replace(job.folder / f"accepted-{name}")
         return {"state": "failed", "notes": short.notes}
-    except SystemExit as stop:
+    except (SystemExit, media.MediaError) as stop:
         return {"state": "failed", "notes": [str(stop)]}
     except Exception as exc:  # a tool failed; say so and let the caller go on to other work
         return {"state": "failed", "notes": [f"{type(exc).__name__}: {exc}", traceback.format_exc(limit=3)]}
@@ -583,7 +591,7 @@ def same_recording(recording: dict, match: dict) -> bool:
 
 def _find(known: list[dict], match: dict | None) -> dict | None:
     """The record a found sermon already has: by the place it came from, by the recording
-    it arrived as (its fingerprint, not its name), or by the plan it was made from."""
+    it arrived as (its fingerprint, not its name)."""
     if not match:
         return None
     for record in known:
@@ -591,9 +599,51 @@ def _find(known: list[dict], match: dict | None) -> dict | None:
             return record
         if (match.get("original") or match.get("fingerprint")) and same_recording(record.get("recording") or {}, match):
             return record
-        if match.get("planned") and record.get("date") == match["planned"] and (record.get("filled") or {}).get("date", {}).get("tool") == "plan":
-            return record
     return None
+
+
+def _plain(value) -> str:
+    return " ".join(str(value or "").split()).casefold()
+
+
+def _planned(known: list[dict], day: str, again: bool) -> list[dict]:
+    """The sermons a day's recording may belong to: begun, and with no recording yet. For
+    a day that is planned again, every sermon planned for it."""
+    return [r for r in known if (not day or r.get("date") == day) and not r.get("hidden") and (
+        not any(r.get(p) for p in ("recording", "places", "transcript"))
+        or again and (r.get("filled") or {}).get("date", {}).get("tool") == "plan")]
+
+
+def _begun(known: list[dict], item: dict, pieces: dict, flow: flows.Flow, which: str, another: bool) -> tuple[dict | None, str]:
+    """The sermon that what was found belongs to, when its day has one begun already; or
+    why that cannot be told, for a person to say. (None, "") begins a new sermon."""
+    again = bool((item.get("match") or {}).get("planned"))
+    if another or not again and "recording" not in pieces or not which and not pieces.get("date"):
+        return None, ""
+    day = pieces.get("date", "")
+    there = _planned(known, day, again)
+    if which:
+        there = [r for r in there if which in (r["id"], *(r.get("flow") or {}).get("was", []))] or [r for r in there if which in r["id"]]
+        if len(there) != 1:
+            return None, f"No single sermon waiting for a recording{f' on {day}' if day else ''} has an id with {which!r} in it. Nothing was taken in."
+    if not there:
+        return None, ""
+    title = pieces.get("title", "")
+    if len(there) > 1:
+        there = [r for r in there if title and _plain(r.get("title")) == _plain(title)] or there
+    named = lambda r: f"{r['id']} ({json.dumps(r['title'], ensure_ascii=False) if r.get('title') else 'no title yet'})"
+    if len(there) > 1:
+        return None, (f"{day} has {len(there)} sermons this may be: {', '.join(map(named, there))}. Nothing was taken in. "
+                      "Run the same command again and say which:\n"
+                      + "\n".join(f"  --for {r['id']}" for r in there) + "\n  --another to begin another sermon that day")
+    record = there[0]
+    if title and record.get("title") and _plain(title) != _plain(record["title"]):
+        return None, (f"{day or record.get('date')} already has a sermon begun, {named(record)}, and this gives the title {json.dumps(title, ensure_ascii=False)}. "
+                      "Nothing was changed.\n"
+                      f"  If it is the same sermon under a new title: uv run kit set {record['id']} title {json.dumps(title, ensure_ascii=False)}"
+                      + ("" if again else ", then run the same command again") + "\n"
+                      "  If it is another sermon that day: run the same command again with --another")
+    return record, ""
 
 
 def _start_job(flow: flows.Flow, job: Job, head: str, hand_back: str) -> Path:
@@ -630,13 +680,11 @@ def _handed_back(flow: flows.Flow, job: Job) -> list[dict]:
     """What a starting tool with no `start` of its own found: from the provider's program,
     or from the agent's answer to the job. An answer to a job for something else (another
     date) is not taken."""
-    asked, text = job.folder / "asked.json", read_answer(job)
+    asked, text, handed = job.folder / "asked.json", read_answer(job), False
     if text is not None and asked.exists() and json.loads(asked.read_text(encoding="utf-8")) == job.args:
         output = parse_answer(job, text)
         output = [output] if isinstance(output, dict) else output
-        for name in ("answer.md", "answer.json"):
-            if (job.folder / name).exists():
-                (job.folder / name).replace(job.folder / f"accepted-{name}")
+        handed = True
     elif tools.does(job.tool, job.settings) == "program":
         output = job.through(**job.args) or []
         output = [output] if isinstance(output, dict) else output
@@ -645,6 +693,13 @@ def _handed_back(flow: flows.Flow, job: Job) -> list[dict]:
             if (job.folder / name).exists():
                 (job.folder / name).replace(job.folder / f"not-taken-{name}")
         raise Refused(["This one is the agent's.", f"What to do is written in {_ask_to_begin(flow, job)}"])
+    def spent() -> None:
+        for name in ("answer.md", "answer.json"):
+            if (job.folder / name).exists():
+                (job.folder / name).replace(job.folder / f"accepted-{name}")
+
+    if handed and flow.on != contracts.SERMON:
+        spent()
     found = []
     for pieces in output:
         if not isinstance(pieces, dict):
@@ -652,13 +707,18 @@ def _handed_back(flow: flows.Flow, job: Job) -> list[dict]:
         source = pieces.pop("source", None)
         if job.provider is not None:
             source = {"from": job.provider.name, "id": str((source or {}).get("id") or "")}
-        found.append({"pieces": pieces, **({"source": source} if job.provider is not None else {})})
+        found.append({"pieces": pieces, **({"taken": spent} if handed else {}), **({"source": source} if job.provider is not None else {})})
     return found
 
 
 def start(flow: flows.Flow, step: flows.Step, args: dict | None = None) -> dict:
     """Run a tool that begins sermons, and write a record for each one it found. A sermon
     that already has a record is refreshed, but only in the pieces this same tool gave."""
+    args = dict(args or {})
+    sermon = flow.on == contracts.SERMON  # which of a day's sermons this is, when a person says
+    takes = flows.tool_of(step).takes if flows.tool_of(step) else {}
+    which = str(args.pop("for", "")) if sermon and "for" not in takes else ""
+    another = bool(args.pop("another", False)) if sermon and "another" not in takes else False
     job = make_job(step, None, args)
     job.records = records.every(on=flow.on)
     tool, task = job.tool, job.tool.contract
@@ -681,6 +741,8 @@ def start(flow: flows.Flow, step: flows.Step, args: dict | None = None) -> dict:
                        f"chosen, {job.way.name if job.way else 'none'}, is not: `uv run kit provider {job.provider.name}` lists the ways."])
     try:
         found = module.start(job) if own else _handed_back(flow, job)
+    except media.MediaError as unreadable:
+        raise Refused([str(unreadable)]) from None
     except AgentsJob as asked_of_agent:
         path = _start_job(flow, job, f"# {tool.title}\n\n", str(asked_of_agent))
         raise Refused([f"This one is the agent's: {tool.name} goes through {job.provider.title} by the way \"{job.way.name}\".",
@@ -703,14 +765,30 @@ def start(flow: flows.Flow, step: flows.Step, args: dict | None = None) -> dict:
     added = updated = 0
     touched: list[dict] = []
     changed: dict[str, list[str]] = {}
+    said: list[str] = []
+    asked: list[str] = []
     at = records.now()
     for item in found:
         pieces = {k: v for k, v in item["pieces"].items() if v not in (None, "", [], {})}
         reasons = check_output(task, task.gives, pieces)
         if reasons:
             raise Refused([f"{tool.name}: {r}" for r in reasons])
-        record = _find(job.records, item.get("match"))
+        record, joined = _find(job.records, item.get("match")), False
+        if record is None:
+            record, unsure = _begun(job.records, item, pieces, flow, which, another)
+            if unsure:
+                asked.append(unsure)
+                continue
+            joined = record is not None
         fresh = record is None
+        if joined and (record.get("flow") or {}).get("name") != flow.name:
+            before_it = (record.get("flow") or {}).get("name")
+            if before_it:
+                said.append(f"{record['id']} was on the flow {before_it}, and is on {flow.name} from here on")
+            record["flow"] = {"name": flow.name, "steps": {}, **{k: v for k, v in (record.get("flow") or {}).items() if k in ("stand_in_id", "was")}}
+        if joined and "recording" in pieces:
+            said.append(f"the recording joins the sermon begun for {record.get('date') or 'it'}: {record['id']}")
+            record["flow"]["steps"].setdefault(step.id, {"at": at, "tool": tool.name, "by": "tool"})
         if fresh:
             # With no date or title yet, the id is a stand-in (today's date) until both are known.
             day = pieces.get("date") or datetime.now(ZoneInfo(job.church["church"]["timezone"])).date().isoformat()
@@ -724,6 +802,11 @@ def start(flow: flows.Flow, step: flows.Step, args: dict | None = None) -> dict:
         by = "person" if tool.kind == "person" else "tool"
         for piece, value in pieces.items():
             mine = (record.get("filled") or {}).get(piece, {}).get("tool") == tool.name
+            if joined and records.has(record, piece):
+                if _plain(record.get(piece)) != _plain(value):
+                    said.append(f"its {contracts.pieces()[piece].title.lower()} is left as it was, {json.dumps(record.get(piece), ensure_ascii=False)}. "
+                                f"To change it: uv run kit set {record['id']} {piece} {json.dumps(value, ensure_ascii=False)}")
+                continue
             if not fresh and piece not in ("places",) and records.has(record, piece) and not mine:
                 continue  # someone else's: a person's word, or another tool's work
             was = json.dumps(record.get(piece), sort_keys=True)
@@ -734,7 +817,12 @@ def start(flow: flows.Flow, step: flows.Step, args: dict | None = None) -> dict:
             records.save(record)
             touched.append(record)
             added, updated = added + fresh, updated + (not fresh)
-    return {"added": added, "updated": updated, "records": touched, "changed": changed}
+            if not fresh and (renamed := settle_id(record)):
+                changed[records.ref(record)] = changed.pop(record["flow"]["was"][-1], [])
+                said.append(renamed)
+        if item.get("taken"):
+            item["taken"]()  # what the tool was handed is spent only now that it is in
+    return {"added": added, "updated": updated, "records": touched, "changed": changed, "said": said, "asked": asked}
 
 
 # Things of any type but a sermon --------------------------------------------------------
@@ -990,6 +1078,8 @@ def _reread(record: dict) -> dict:
     if records.path_for(records.ref(record)).exists():
         return records.read(records.ref(record))
     recording = record.get("recording") or {}
+    if other := records.known_as(record["id"], records.every()):
+        return other
     for other in records.every():
         if recording.get("original") and same_recording(other.get("recording") or {}, recording):
             return other
