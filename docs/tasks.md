@@ -142,7 +142,7 @@ The exact shape of each piece is in `contracts/pieces/<name>.json`, and [the dat
 - **Gives:** [places](#places).
 - **Tools that do it:** [find-post](tools.md#find-post).
 
-### Find the service's songs in the library
+### Find the songs of a service in the library
 
 `find-the-songs`. Say which song of the church's library each song in the order of service is.
 
@@ -245,7 +245,7 @@ The exact shape of each piece is in `contracts/pieces/<name>.json`, and [the dat
 - **Done again when these change:** [recording](#recording), [picture](#picture).
 - **Tools that do it:** [make-video](tools.md#make-video).
 
-### Make a song's file for OpenLP
+### Make a song file for OpenLP
 
 `make-an-openlp-file`. Make a file of a song that OpenLP, and any program that reads OpenLyrics, can take in.
 
@@ -281,8 +281,8 @@ The exact shape of each piece is in `contracts/pieces/<name>.json`, and [the dat
 
 - **Works on:** it begins sermons: each thing it finds gets a record.
 - **Gives:** [date](#date), [name](#name), [lines](#lines).
-- **Gives when it is there to be found:** [time](#time), [place](#place), [season](#season), [theme](#theme), [notes](#notes).
-- **Tools that do it:** [service-from-a-person](tools.md#service-from-a-person), [service-from-planner](tools.md#service-from-planner).
+- **Gives when it is there to be found:** [time](#time), [also at](#also_at), [place](#place), [season](#season), [theme](#theme), [serving](#serving), [notes](#notes).
+- **Tools that do it:** [service-from-a-person](tools.md#service-from-a-person), [service-from-planner](tools.md#service-from-planner), [service-from-saved-order](tools.md#service-from-saved-order).
 
 ### Post to a place
 

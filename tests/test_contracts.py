@@ -12,7 +12,7 @@ def test_the_contracts_agree_with_each_other():
 
 def test_every_tool_is_sound_and_fulfils_a_task():
     every = tools.every()
-    assert len(every) == 36
+    assert len(every) == 37
     assert sorted(every) == sorted(check.KIT_TOOLS) == sorted(p.name for p in (KIT / "tools").iterdir() if (p / "tool.toml").exists())
     for tool in every.values():
         assert tool.problems == [], tool.name

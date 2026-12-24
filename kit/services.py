@@ -272,3 +272,26 @@ def logo(church: dict, given: str) -> tuple[Path | None, str]:
     if path.suffix.lower() not in (".png", ".jpg", ".jpeg"):
         return None, f"no logo: {name} is not a PNG or JPG. Put one in {path.parent.name}/ and name it in the setting 'logo'"
     return path, ""
+
+
+# An order to begin others from --------------------------------------------------------------
+
+
+def to_save(service: dict, bare: bool = False) -> dict:
+    """What of a service is worth keeping to begin others from: its lines, without what was
+    of that day (the sermon's title and passage, notes, what was sung). `bare` leaves out its
+    songs and readings as well, where the line has a name of its own."""
+    lines = []
+    for line in service["lines"]:
+        gone = {"notes", "sung", "sermon"}
+        if line.get("kind") == "sermon":
+            gone |= {"title", "passage", "led_by"}
+        elif bare and line["label"] not in (line.get("title"), line.get("passage")):
+            gone |= {"title", "passage", "song", "arrangement", "key", "hymnals", "tune", "led_by"} if is_song(line) or line.get("passage") else set()
+        lines.append({k: v for k, v in line.items() if k not in gone})
+    return {**{k: service[k] for k in ("time", "also_at", "place") if service.get(k)}, "lines": lines}
+
+
+def begun_from(saved: dict, day: str, name: str = "") -> dict:
+    """The pieces of a new service, from a saved order."""
+    return {"date": day, "name": name or saved["name"], **{k: saved[k] for k in ("time", "also_at", "place", "notes", "lines") if saved.get(k)}}

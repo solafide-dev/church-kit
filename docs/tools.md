@@ -28,7 +28,7 @@ A church can make tools of its own in `custom/tools/`, called with `custom-` in 
 | [library-from-openlp](#library-from-openlp) | Take in songs from OpenLP | code |
 | [library-from-planner](#library-from-planner) | Take in songs from the planning system | code or the agent, by the provider's way in |
 | [make-bulletin](#make-bulletin) | Make the bulletin | code |
-| [make-openlp](#make-openlp) | Make a song's file for OpenLP | code |
+| [make-openlp](#make-openlp) | Make a song file for OpenLP | code |
 | [make-presentation](#make-presentation) | Make the presentation | code |
 | [make-subtitles](#make-subtitles) | Make subtitles from the transcript | code |
 | [make-video](#make-video) | Make a video from the audio and the picture | code |
@@ -39,6 +39,7 @@ A church can make tools of its own in `custom/tools/`, called with `custom-` in 
 | [send](#send) | Save the church's work to its repository | code or the agent, by the provider's way in |
 | [service-from-a-person](#service-from-a-person) | Take an order of service from a person | the agent |
 | [service-from-planner](#service-from-planner) | Take an order of service from the church's planning system | code or the agent, by the provider's way in |
+| [service-from-saved-order](#service-from-saved-order) | Begin a service from a saved order | code |
 | [slide-designed](#slide-designed) | Make a designed slide | the agent |
 | [slide-plain](#slide-plain) | Make a plain slide | code |
 | [songs-from-library](#songs-from-library) | Find the songs in the library | code |
@@ -187,7 +188,7 @@ Settings (the church's go in `config/make-bulletin.toml`):
 | `layout` | "flat": full pages, one after another. "folded": a booklet, two pages to a side, in the order that comes right when it is printed on both sides (flipped on the short edge) and folded in half. | `"flat"` |
 | `paper` | The paper it is printed on. | `"letter"` |
 | `design` | The look: "classic" (a book's letters, spaced capitals, dots to each title) or "modern" (clean letters, set from the left, in the church's colour). One of the church's own is a file in custom/designs/, called with "custom-" in front of its name. | `"classic"` |
-| `blocks` | What is printed, in order: each begins with [[blocks]] and says its `block`. "cover", "text" (the church's own words, as many as it wants), "order", "serving" and "notes" come with the kit; one of the church's own is a file in custom/blocks/. `title` puts a heading over any of them, and `page` = "new" or "back" says where it stands. | `[{"block": "cover"}, {"block": "order"}]` |
+| `blocks` | What is printed, in order: each begins with [[blocks]] and says its `block`. "cover", "text" (the church's own words, as many as it wants), "order", "serving" and "notes" come with the kit; one of the church's own is a file in custom/blocks/. `title` puts a heading over any of them, and `page` = "new" or "back" puts it on a page of its own or at the back. | `[{"block": "cover"}, {"block": "order"}]` |
 | `songs` | How songs are printed: "title"; "number", the title with its place in the hymnal and its tune, where they are known; or "words", with all its words as well. Printing the words of a song still in copyright needs a licence. | `"number"` |
 | `hymnal` | The hymnal the people hold, for songs that are in several: "Trinity Hymnal". Leave empty to print every one that is known. | `""` |
 | `readings` | How Scripture passages are printed: "words", or "reference" alone. A passage with a part for everyone is always printed whole. | `"words"` |
@@ -203,11 +204,11 @@ Set-up:
 
 - The program that writes PDF files is installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
 
-### <a id="make-openlp"></a>Make a song's file for OpenLP
+### <a id="make-openlp"></a>Make a song file for OpenLP
 
 `make-openlp`. Makes a file of a song that OpenLP takes in (File, Import, Song, OpenLyrics), with its words, order, chords, authors and hymnals. It carries the song's id in its comments, so that a file OpenLP exports later is known for the same song. What OpenLP has no place for is said.
 
-- **Task:** [Make a song's file for OpenLP](tasks.md#make-a-song's-file-for-openlp).
+- **Task:** [Make a song file for OpenLP](tasks.md#make-a-song-file-for-openlp).
 - **Works best for:** A church that shows its songs with OpenLP, or any program that reads OpenLyrics.
 - **Cost:** Free. Instant.
 
@@ -277,6 +278,20 @@ Set-up:
 
 - ffmpeg is installed. Install ffmpeg from ffmpeg.org, or with the machine's package manager (`winget install ffmpeg`, `brew install ffmpeg`, `apt install ffmpeg`).
 
+### <a id="service-from-saved-order"></a>Begin a service from a saved order
+
+`service-from-saved-order`. Begins an order of service from one the church has saved, with the lines that are the same every week. What is of the day (the songs, the readings, the sermon's title) is then put in. `uv run kit save-order` saves one from a service.
+
+- **Task:** [Take an order of service](tasks.md#take-an-order-of-service).
+- **Works best for:** A church whose services have the same order week after week, and that plans them here.
+- **Cost:** Free. Instant.
+
+Given when a sermon is begun (`uv run kit start FLOW --name value`):
+
+- `--date` (required): The day of the service, as YYYY-MM-DD.
+- `--order`: Which saved order, by its name. Not needed when the church has one.
+- `--name`: What this service is called, when that is not the saved order's name.
+
 ### <a id="slide-plain"></a>Make a plain slide
 
 `slide-plain`. Draws the sermon's picture from its details: the title large, with the passage, the speaker and the date, on the church's colour or on a background picture of the church's. The words are always in a colour that can be read on the background, whether the church's colours are light or dark. The same layout every week, with no one's judgement in it.
@@ -305,7 +320,7 @@ Settings (the church's go in `config/slide-plain.toml`):
 
 `songs-from-library`. Says which song of the church's library each song in the order of service is, by its title, so that the bulletin and the presentation have its words, its writers and its place in the hymnal. A title that two songs have is asked about, never guessed.
 
-- **Task:** [Find the service's songs in the library](tasks.md#find-the-service's-songs-in-the-library).
+- **Task:** [Find the songs of a service in the library](tasks.md#find-the-songs-of-a-service-in-the-library).
 - **Works best for:** A church that keeps its songs in the library here.
 - **Cost:** Free. Instant.
 

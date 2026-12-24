@@ -21,7 +21,7 @@ about = "The look: \"classic\" (a book's letters, spaced capitals, dots to each 
 default = "classic"
 
 [settings.blocks]
-about = "What is printed, in order: each begins with [[blocks]] and says its `block`. \"cover\", \"text\" (the church's own words, as many as it wants), \"order\", \"serving\" and \"notes\" come with the kit; one of the church's own is a file in custom/blocks/. `title` puts a heading over any of them, and `page` = \"new\" or \"back\" says where it stands."
+about = "What is printed, in order: each begins with [[blocks]] and says its `block`. \"cover\", \"text\" (the church's own words, as many as it wants), \"order\", \"serving\" and \"notes\" come with the kit; one of the church's own is a file in custom/blocks/. `title` puts a heading over any of them, and `page` = \"new\" or \"back\" puts it on a page of its own or at the back."
 default = [{ block = "cover" }, { block = "order" }]
 
 [settings.songs]

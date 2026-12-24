@@ -13,9 +13,11 @@
   ],
   "may_give": [
     "time",
+    "also_at",
     "place",
     "season",
     "theme",
+    "serving",
     "notes"
   ],
   "changes": [],

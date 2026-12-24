@@ -61,8 +61,8 @@ PUBLIC_FOLDERS = ("agent", "config", "custom", "flows", "resources")
 # this list to the folder.
 KIT_TOOLS = (
     "cut-recording", "details-from-service", "fetch-recording", "file-in-storage", "find-post", "grab-frame", "hand-over", "hide-stream", "import-archive",
-    "import-podcast", "import-youtube", "level-audio", "make-bulletin", "make-presentation", "make-subtitles", "make-video", "plan", "post", "read-picture", "read-transcript",
-    "send", "service-from-a-person", "service-from-planner", "slide-designed", "slide-plain", "songs-from-planner", "take-from-storage", "take-in", "transcribe",
+    "import-podcast", "import-youtube", "keep-what-was-sung", "level-audio", "library-from-openlp", "library-from-planner", "make-bulletin", "make-openlp", "make-presentation", "make-subtitles", "make-video", "plan", "post", "read-picture", "read-transcript",
+    "send", "service-from-a-person", "service-from-planner", "service-from-saved-order", "slide-designed", "slide-plain", "songs-from-library", "songs-from-planner", "take-from-storage", "take-in", "transcribe",
     "words-for-service", "write-posts",
 )
 

@@ -45,6 +45,7 @@ def test_the_examples_fit_the_shape(service):
 def test_only_a_label_is_needed_and_a_wrong_line_is_said_plainly():
     assert contracts.validate("lines", [{"label": "Welcome"}]) == []
     assert "is missing 'label'" in contracts.validate("lines", [{"title": "Holy, Holy, Holy"}])[0]
+    assert "needs 'text' or 'direction'" in contracts.validate("lines", [{"label": "Creed", "words": [{"who": "all"}]}])[0]
     assert "does not know: 'leader'" in contracts.validate("lines", [{"label": "Hymn", "leader": "Ana"}])[0]
     assert contracts.validate("lines", [{"label": "Lesson", "passage": "Sirach 27:30-28:7"}]) == []  # some churches read it
     assert "Scripture reference: 'the usual' does not begin with a book" in contracts.validate("lines", [{"label": "Reading", "passage": "the usual"}])[0]
@@ -220,6 +221,7 @@ def begin(church, capsys, service: dict, flow: str = "service", *more: str) -> t
 def set_up(church, flow: str = "service", source: str = "planner") -> None:
     church.write(".gitignore", "work/\n")
     text = (REPO / "flows/examples/service.toml").read_text(encoding="utf-8")
+    text = text.replace('tool = "songs-from-library"', 'tool = "songs-from-planner"').split("[steps.sung]")[0]  # a church with no library here
     if source == "person":  # as the note on its first step says
         head, tail = text.split("[steps.songs]")
         text = head.replace("service-from-planner", "service-from-a-person") + "[steps.passages]" + tail.split("[steps.passages]")[1].replace('after = ["songs"]', 'after = ["read"]')
@@ -424,3 +426,23 @@ def test_a_changed_sermon_line_changes_the_sermon_until_it_is_posted_or_finished
     assert states()["details"] == "done" and "finished its flow" in church.kit("show", "2026-03-08", capsys=capsys)[1]
     church.kit("go", capsys=capsys)
     assert sermon()["speaker"] == "Ana Bell"
+
+
+def test_a_service_begins_from_a_saved_order(church, capsys):
+    church.flow("weekly", 'title = "S"\non = "service"\n[steps.begin]\ntool = "service-from-saved-order"\n')
+    code, said = church.kit("start", "weekly", "--date", "2027-01-10", capsys=capsys)
+    assert code == 1 and "no saved order yet" in said, said
+    service = {**example("with-hymnals"), "id": "2027-01-10-morning-worship", "type": "service", "date": "2027-01-03"}
+    church.records.save(service)
+    code, said = church.kit("save-order", "2027-01-10-morning-worship", "Sunday morning", "--bare", capsys=capsys)
+    assert code == 0 and "saved-order/sunday-morning: 9 lines" in said, said
+    code, said = church.kit("start", "weekly", "--date", "2027-01-17", capsys=capsys)
+    assert code == 0 and "1 new" in said, said
+    new = church.records.read("service/2027-01-17-sunday-morning")
+    assert (new["time"], new["also_at"], new["place"]) == ("10:30", ["09:00"], "The Meeting House")
+    by = {line["label"]: line for line in new["lines"]}
+    assert by["Sermon"] == {"label": "Sermon", "kind": "sermon"} and by["Hymn of Praise"] == {"label": "Hymn of Praise", "kind": "song", "posture": "stand"}
+    assert "notes" not in by["Prayer"]
+    code, said = church.kit("start", "weekly", "--date", "2027-01-17", capsys=capsys)
+    assert code == 1 and "begun already" in said, said  # what was put in since is not written over
+    assert church.kit("check", capsys=capsys)[0] == 0

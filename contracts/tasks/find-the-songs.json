@@ -1,6 +1,6 @@
 {
   "name": "find-the-songs",
-  "title": "Find the service's songs in the library",
+  "title": "Find the songs of a service in the library",
   "about": "Say which song of the church's library each song in the order of service is.",
   "scope": "service",
   "needs": [

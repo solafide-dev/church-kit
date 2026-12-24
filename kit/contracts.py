@@ -342,6 +342,8 @@ def _plain(err) -> str:
     if kind == "required":
         missing = [name for name in want if name not in got]
         return "is missing " + ", ".join(f"'{name}'" for name in missing)
+    if kind == "anyOf" and all(set(one) == {"required"} for one in want):
+        return "needs " + " or ".join(f"'{name}'" for one in want for name in one["required"])
     if kind == "additionalProperties" and want is False:
         extra = [name for name in got if name not in err.schema.get("properties", {})]
         return "has what the kit does not know: " + ", ".join(f"'{name}'" for name in extra)
