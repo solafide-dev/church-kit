@@ -41,6 +41,8 @@ def _shows(record: dict, piece: str):
 
     if piece == "plays_at":
         return ""
+    if piece == "media":  # never one the church keeps to itself
+        return [copy for copy in record.get("media") or [] if copy.get("play") is not False]
     if piece == "places":  # what is played, and not the words of a post
         return {name: {k: v for k, v in entry.items() if k not in ("title", "words")} for name, entry in (record.get("places") or {}).items()}
     return digest(record, piece)
