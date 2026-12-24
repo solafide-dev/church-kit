@@ -367,3 +367,14 @@ def test_a_save_by_git_that_meets_anothers_change_leaves_the_files_whole(pushed,
     assert code != 0 and "change the same lines" in said and "Nothing was sent" in said, said
     assert json.loads(church.read(where))["title"] == "Mine" and not (church.home / ".git/rebase-merge").exists()
     assert re.search(r"git merge [0-9a-f]{7}", said)
+
+
+def test_two_machines_that_save_at_one_moment(sending, tmp_path, capsys):
+    church = sending
+    other = elsewhere(church, tmp_path)
+    church.github.meanwhile = lambda: save(other, agent__theirs_dot_md="Theirs\n")
+    church.write("agent/mine.md", "Mine\n")
+    code, said = church.kit("save", "Mine", capsys=capsys)
+    assert code != 0 and "uv run kit pull" in said and "422" not in said, said
+    assert church.kit("pull", capsys=capsys)[0] == 0 and church.kit("save", "Mine", capsys=capsys)[0] == 0
+    assert {"agent/mine.md", "agent/theirs.md"} <= set(git(church.remote, "ls-tree", "-r", "--name-only", "main").split())

@@ -123,10 +123,16 @@ def _free(base: str, used) -> str:
     return next(c for c in (base, *(f"{base}-{n}" for n in range(2, len(used) + 3))) if c not in used)
 
 
+def _alike(song: dict, pieces: dict) -> bool:
+    """Whether what a file holds can be this song, changed since: it has its title or some of its words."""
+    words = lambda s: {songs.plain(line) for p in s.get("parts") or [] for line in p["lines"] if line.strip()}
+    return songs.plain(song["title"]) == songs.plain(pieces["title"]) or bool(words(song) & words(pieces))
+
+
 def take_in(found: list[dict], tool: str, by: str = "tool") -> dict:
     """Write a record for each song found, or take what is new for the one it is. Each found
     has `pieces`, in the shape of a song; `copy`, {"at", "id"}: where it was read from and
-    its id there; `said`, what a person should know of how it was read; and, for a file that
+    its id there; `by_name`, when that id is only the name of a file; `said`, what a person should know of how it was read; and, for a file that
     was made from the library, `song` and `arrangement`, which it says it is of."""
     for item in found:  # everything is checked before anything is written
         item["pieces"] = {k: v for k, v in item["pieces"].items() if v not in (None, "", [], {})}
@@ -143,6 +149,9 @@ def take_in(found: list[dict], tool: str, by: str = "tool") -> dict:
     for item in found:
         pieces, source = item["pieces"], item["copy"]
         song = next((s for s in held.values() if _copy(s, source)), None)
+        if song and item.get("by_name") and item.get("song") != song["id"] and not _alike(song, pieces):
+            song = None  # another song, in a file of the same name
+            source = item["copy"] = {**source, "id": _free(source["id"], {c["id"] for s in held.values() for c in s.get("copies") or [] if c["at"] == source["at"]})}
         own = song is None and item.get("song") in held or song is not None and item.get("song") == song["id"]
         if song is None and own:
             song = held[item["song"]]

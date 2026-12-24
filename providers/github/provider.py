@@ -252,6 +252,8 @@ def send(settings: dict, message: str, log=print) -> str:
     "" when nothing had changed. After `uv run kit update`, the kit's new files and the
     church's changes go together, as one ordinary commit: nothing of the kit's own history
     goes with it, which GitHub would take only from a fork."""
+    from kit import private
+
     branch = settings.get("branch") or "main"
     here = git("rev-parse", "HEAD").strip()
     files, removed = changed(list(settings["paths"]))
@@ -289,6 +291,9 @@ def send(settings: dict, message: str, log=print) -> str:
         commit = call(settings, "POST", "/git/commits", {"message": message, "tree": new_tree, "parents": [there]})["sha"]
         call(settings, "PATCH", f"/git/refs/heads/{branch}", {"sha": commit})
     except SystemExit as refused:
+        if isinstance(refused, Answered) and refused.status == 422 and "fast forward" in str(refused):
+            raise private.NotSaved("Somebody else saved to GitHub at the same moment, so nothing was sent. What is waiting here is as it was. "
+                                   "Run `uv run kit pull` first, then save again.") from None
         workflows = [p for p in (*files, *removed) if p.startswith(".github/workflows/")]
         if not workflows or not re.search(r"answered (403|404|422)", str(refused)):
             raise
