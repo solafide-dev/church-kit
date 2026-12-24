@@ -1,0 +1,24 @@
+title = "The order of service"
+about = "Every line of the service in order, with what the leader says and what everyone says told apart. Notes for those who serve are never printed."
+
+[settings.songs]
+about = "How songs are printed in this block. Empty: as the tool's own setting `songs` says."
+default = ""
+choices = ["", "title", "number", "words"]
+
+[settings.readings]
+about = "How readings are printed in this block. Empty: as the tool's own setting `readings` says."
+default = ""
+choices = ["", "reference", "words"]
+
+[settings.before]
+about = "The heading over the lines that come before the service. Empty for none."
+default = "Before the service"
+
+[settings.after]
+about = "The heading over the lines that come after it. Empty for none."
+default = "After the service"
+
+[settings.outside]
+about = "Whether what comes before and after the service is printed."
+default = true

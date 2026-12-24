@@ -142,7 +142,7 @@ def test_a_sermon_is_found_before_a_service_on_its_day(church, capsys):
     assert church.cli._sermon("morning")["type"] == "service"
 
 
-def test_a_copy_of_an_outside_record_is_fetched_again_and_never_edited_here(church, capsys):
+def test_a_copy_of_an_outside_record_is_fetched_again(church, capsys):
     flow = services(church)
     assert church.contracts.problems() == [] and church.flows.problems(flow) == []
     church.write("planner.json", json.dumps({"date": "2026-12-27", "name": "Morning worship", "custom-theme": "Light"}))
@@ -151,8 +151,6 @@ def test_a_copy_of_an_outside_record_is_fetched_again_and_never_edited_here(chur
     church.kit("go", capsys=capsys)
     (record,) = church.records.every(on="service")
     assert record["from"]["at"] == "planner" and record["custom-checked"] == "Morning worship"
-    code, said = church.kit("set", "morning", "custom-theme", "Dark", capsys=capsys)
-    assert code == 1 and "Change it there" in said
     # The planner renamed it and dropped the theme: the same record, known by its id there.
     church.write("planner.json", json.dumps({"date": "2026-12-27", "name": "Lessons and carols"}))
     church.kit("start", "services", "--date", "2026-12-27", capsys=capsys)
@@ -165,6 +163,40 @@ def test_a_copy_of_an_outside_record_is_fetched_again_and_never_edited_here(chur
     del record["custom-checked"]
     where = church.flows.state(flow, record)["theme"]
     assert where["state"] == "blocked" and 'uv run kit start services --date "2026-12-27"' in where["why"]
+
+
+def test_a_persons_change_to_a_copy_is_kept_and_what_differs_is_said(church, capsys):
+    services(church)
+    there = {"date": "2026-12-27", "name": "Morning worship", "time": "10:30", "lines": [{"label": "Welcome"}, {"label": "Hymn"}, {"label": "Prayer"}]}
+    read = lambda **new: (church.write("planner.json", json.dumps({**there, **new})), church.kit("start", "services", "--date", "2026-12-27", capsys=capsys))[1][1]
+    service = lambda: church.records.every(on="service")[0]
+    read()
+    code, said = church.kit("set", "morning", "time", "10:00", capsys=capsys)
+    assert code == 0 and "It was read from planner. What you gave stands here" in said, said
+    assert service()["time"] == "10:00" and church.records.who_gave(service(), "time") == "person"
+    assert "its time stays as a person changed it here ('10:30' there, '10:00' here)" in read()  # nothing is new there
+    said = read(time="11:00", place="The hall")  # changed there, and something else is new
+    assert "its time was changed at planner since it was last read" in said and "'11:00' there, '10:00' here" in said
+    assert service()["time"] == "10:00" and service()["place"] == "The hall"
+    church.kit("set", "morning", "lines", json.dumps([{"label": "Welcome"}, {"label": "Hymn", "title": "Doxology"}, {"label": "Baptism"}]), capsys=capsys)
+    said = read(lines=[{"label": "Call to worship"}, *there["lines"]])
+    assert 'only at planner: "Call to worship"; not the same in "Hymn"; only here: "Baptism"; only at planner: "Prayer"' in said, said
+    church.kit("unset", "morning", "time", capsys=capsys)  # the command it gives takes theirs
+    read(time="11:00")
+    assert service()["time"] == "11:00" and church.records.who_gave(service(), "time") != "person"
+    del there["lines"]
+    assert "is no longer at planner. A person gave the one here, and it is kept." in read(time="11:00")
+    assert [line["label"] for line in service()["lines"]] == ["Welcome", "Hymn", "Baptism"]
+
+
+def test_a_service_whose_name_was_changed_here_is_still_the_same_one(church, capsys):
+    services(church)
+    church.write("planner.json", json.dumps({"date": "2026-12-27", "name": "Morning worship", "id": ""}))
+    church.kit("start", "services", "--date", "2026-12-27", capsys=capsys)
+    church.kit("set", "morning", "name", "Lessons and carols", capsys=capsys)
+    church.kit("start", "services", "--date", "2026-12-27", capsys=capsys)
+    (only,) = church.records.every(on="service")
+    assert only["name"] == "Lessons and carols"
 
 
 @pytest.mark.parametrize("change, message", [

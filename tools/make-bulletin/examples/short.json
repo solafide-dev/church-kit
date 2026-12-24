@@ -1,0 +1,129 @@
+{
+ "date": "2027-01-03",
+ "name": "Morning Worship",
+ "time": "10:30",
+ "place": "The Meeting House",
+ "theme": "Rest for your souls",
+ "serving": [
+  {
+   "role": "Welcome",
+   "names": [
+    "Ana Bell"
+   ]
+  },
+  {
+   "role": "Children",
+   "names": [
+    "Tom Reed",
+    "Ruth Cole"
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "label": "Welcome and announcements"
+  },
+  {
+   "label": "Call to worship",
+   "kind": "scripture",
+   "passage": "Psalm 100",
+   "posture": "stand"
+  },
+  {
+   "label": "Hymn",
+   "kind": "song",
+   "title": "Holy, Holy, Holy",
+   "posture": "stand",
+   "hymnals": [
+    {
+     "book": "Example Hymnal",
+     "number": "362"
+    }
+   ],
+   "tune": {
+    "name": "NICAEA"
+   },
+   "song": {
+    "copyright": "Public domain",
+    "composers": "Words: Reginald Heber. Music: John B. Dykes",
+    "verses": [
+     {
+      "name": "Verse 1",
+      "text": "Holy, holy, holy! Lord God Almighty!\nEarly in the morning our song shall rise to Thee;\nHoly, holy, holy, merciful and mighty!\nGod in three Persons, blessed Trinity!"
+     },
+     {
+      "name": "Verse 2",
+      "text": "Holy, holy, holy! All the saints adore Thee,\nCasting down their golden crowns around the glassy sea;\nCherubim and seraphim falling down before Thee,\nWhich wert, and art, and evermore shalt be."
+     }
+    ]
+   }
+  },
+  {
+   "label": "Prayer of confession",
+   "kind": "prayer"
+  },
+  {
+   "label": "Reading",
+   "kind": "scripture",
+   "passage": "Matthew 11:28-30",
+   "led_by": "Ana Bell"
+  },
+  {
+   "label": "Hymn",
+   "kind": "song",
+   "title": "My Hope Is Built on Nothing Less",
+   "posture": "stand",
+   "song": {
+    "copyright": "Public domain",
+    "composers": "Words: Edward Mote. Music: William B. Bradbury",
+    "verses": [
+     {
+      "name": "Verse 1",
+      "text": "My hope is built on nothing less\nThan Jesus’ blood and righteousness;\nI dare not trust the sweetest frame,\nBut wholly lean on Jesus’ name."
+     },
+     {
+      "name": "Chorus",
+      "text": "On Christ, the solid Rock, I stand;\nAll other ground is sinking sand,\nAll other ground is sinking sand."
+     },
+     {
+      "name": "Verse 2",
+      "text": "When darkness veils His lovely face,\nI rest on His unchanging grace;\nIn every high and stormy gale,\nMy anchor holds within the veil."
+     }
+    ],
+    "order": [
+     "Verse 1",
+     "Chorus",
+     "Verse 2",
+     "Chorus"
+    ]
+   }
+  },
+  {
+   "label": "Sermon",
+   "kind": "sermon",
+   "title": "Rest for Your Souls",
+   "passage": "Matthew 11:28-30",
+   "led_by": "Sam Lee"
+  },
+  {
+   "label": "The Lord’s Supper",
+   "kind": "communion"
+  },
+  {
+   "label": "Offering",
+   "kind": "offering"
+  },
+  {
+   "label": "Doxology",
+   "kind": "song",
+   "title": "Praise God, from Whom All Blessings Flow",
+   "posture": "stand"
+  },
+  {
+   "label": "Benediction",
+   "kind": "scripture",
+   "passage": "Numbers 6:24-26",
+   "posture": "stand"
+  }
+ ]
+}

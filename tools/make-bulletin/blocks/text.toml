@@ -1,0 +1,28 @@
+title = "Standing text"
+about = "The church's own words, the same every week: a welcome, how to give, whom to call. As many of these as the church wants."
+
+[settings.text]
+about = "The words. An empty line begins a paragraph, `**two stars**` are bold, `*one*` is italic, `- ` begins an item of a list and `# ` a small heading."
+default = ""
+
+[settings.file]
+about = "The words, in a file in resources/make-bulletin/ instead: \"welcome.md\"."
+default = ""
+
+[settings.picture]
+about = "A picture under the words: a file in resources/make-bulletin/."
+default = ""
+is = "file"
+
+[settings.picture_width]
+about = "How wide the picture is, as a share of the width there is, from 0.1 to 1."
+default = 0.7
+
+[settings.qr]
+about = "An address to print under the words as a code to scan, such as the church's page for giving: \"https://example.org/give\"."
+default = ""
+is = "qr"
+
+[settings.qr_words]
+about = "What stands beside the code: \"Scan to give\"."
+default = ""

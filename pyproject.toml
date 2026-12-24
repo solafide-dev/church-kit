@@ -26,8 +26,11 @@ youtube = [
 ]
 # Printing a bulletin and making a presentation: `uv sync --extra services`.
 services = [
+    "fonttools>=4.55",
     "python-pptx>=1.0.2",
     "reportlab>=4.4",
+    "segno>=1.6",
+    "typst>=0.15.2,<0.16",
 ]
 # CUDA runtime libraries for transcribing on a graphics card.
 gpu = [
@@ -39,7 +42,7 @@ gpu = [
 kit = "kit.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = ["pypdfium2>=4.30", "pytest>=8"]
 
 [build-system]
 requires = ["hatchling"]

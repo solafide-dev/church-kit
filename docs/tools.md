@@ -177,7 +177,7 @@ Given when a sermon is begun (`uv run kit start FLOW --name value`):
 
 ### <a id="make-bulletin"></a>Make the bulletin
 
-`make-bulletin`. Makes a PDF to print, flat or folded, from the blocks the church lists: a cover, its own standing words, the order of service, who serves, room for notes. A design sets the look, and either can be the church's own. Notes for those who serve are never printed.
+`make-bulletin`. Makes a PDF to print, flat or folded, from the blocks the church lists: a cover, its own standing words, the order of service, who serves, anything else it keeps, room for notes. A design sets the look; a church changes as much of it as it wants, one step at a time, as on its website. Notes for those who serve are never printed.
 
 - **Task:** [Make a bulletin](tasks.md#make-a-bulletin).
 - **Works best for:** Any church that hands out a printed order of service.
@@ -187,10 +187,16 @@ Settings (the church's go in `config/make-bulletin.toml`):
 
 | Setting | What it is | Default |
 | --- | --- | --- |
-| `layout` | "flat": full pages, one after another. "folded": a booklet, two pages to a side, in the order that comes right when it is printed on both sides (flipped on the short edge) and folded in half. | `"flat"` |
-| `paper` | The paper it is printed on. | `"letter"` |
-| `design` | The look: "classic" (a book's letters, spaced capitals, dots to each title) or "modern" (clean letters, set from the left, in the church's colour). One of the church's own is a file in custom/designs/, called with "custom-" in front of its name. | `"classic"` |
-| `blocks` | What is printed, in order: each begins with [[blocks]] and says its `block`. "cover", "text" (the church's own words, as many as it wants), "order", "serving" and "notes" come with the kit; one of the church's own is a file in custom/blocks/. `title` puts a heading over any of them, and `page` = "new" or "back" puts it on a page of its own or at the back. | `[{"block": "cover"}, {"block": "order"}]` |
+| `layout` | How the paper is used. "flat": full pages, one after another. "folded": a booklet, two pages to a side. "threefold": one sheet folded twice, with three panels to a side. "half": the same small page twice on each sheet, to be cut in two. The pages are put in the order that comes right when both sides are printed, flipped on the short edge. | `"flat"` |
+| `paper` | The paper it is printed on: letter, legal, tabloid, half-letter, a3, a4, a5, or its two sides, such as "8.5in x 14in". | `"letter"` |
+| `design` | The look to begin from: "classic" (a book's letters, spaced capitals, dots to each title) or "modern" (clean letters, set from the left, in the church's colour). One of the church's own is a file in custom/designs/, called with "custom-" in front of its name. | `"classic"` |
+| `colors` | Colours in place of the design's: `accent`, `line`, `text`, `muted`, `band`, `band-text` and the others docs/bulletin.md lists. "#8a2f2f", or "church" for the website's own of that name. | `{}` |
+| `fonts` | Fonts in place of the design's: `body`, `display` for headings, and `bold` when the bold letters are a font apart. Each is a font's name, or a font file (.ttf or .otf) in resources/make-bulletin/. | `{}` |
+| `style` | The shape, in place of the design's: `columns`, `margin`, `size`, `heading_case`, `heading_rule`, `item`, `dots`, `cover_frame`, `page_number` and the others docs/bulletin.md lists. | `{}` |
+| `looks` | How one sort of words is printed, in place of the design's: `label = { italic = true }`. docs/bulletin.md lists them. | `{}` |
+| `stylesheet` | A stylesheet of the church's own, laid over the design: a file in the branding folder, such as "bulletin.typ". For anything the settings do not reach. | `""` |
+| `templates` | A folder of the church's own templates, such as "branding/bulletin". A file there with the same name as one in tools/make-bulletin/templates/ is used in its place. | `""` |
+| `blocks` | What is printed, in order: each begins with [[blocks]] and says its `block`. "cover", "text" (the church's own words, as many as it wants), "order", "serving" and "notes" come with the kit; one of the church's own is a file in custom/blocks/. One that shows a piece of the data says `piece` instead, and one that lists records of a type, `type`. `title` puts a heading over any of them, and `page` = "new", "back" or "side" says where it goes. | `[{"block": "cover"}, {"block": "order"}]` |
 | `songs` | How songs are printed: "title"; "number", the title with its place in the hymnal and its tune, where they are known; or "words", with all its words as well. Printing the words of a song still in copyright needs a licence. | `"number"` |
 | `hymnal` | The hymnal the people hold, for songs that are in several: "Trinity Hymnal". Leave empty to print every one that is known. | `""` |
 | `readings` | How Scripture passages are printed: "words", or "reference" alone. A passage with a part for everyone is always printed whole. | `"words"` |
@@ -198,13 +204,12 @@ Settings (the church's go in `config/make-bulletin.toml`):
 | `posture` | How the people are asked to stand, sit or kneel: "words" after the line's name, a "star" at each line to stand for, with what it means at the end, or "none". | `"words"` |
 | `postures` | The words for it, in the church's own language: `stand`, `sit`, `kneel`, and `star`, what the star means. | see `uv run kit tool make-bulletin` |
 | `ccli_licence` | The church's CCLI licence number, printed when a song's words are and the song has a CCLI number. Leave empty for none. | `""` |
-| `logo` | The logo at the top: a PNG or JPG in the church's branding folder. It is printed on white, so choose a dark one. Leave empty to use the website's logo, when that is a PNG or JPG that shows on white. | `""` |
-| `font` | A font file (.ttf) for the words, as a file name in resources/make-bulletin/. Leave empty for the design's own. The one of "classic" has Latin, Greek and Cyrillic letters; the one of "modern", Latin. | `""` |
-| `font_bold` | A font file (.ttf) for headings and what everyone says, as a file name in resources/make-bulletin/. Give one whenever 'font' is given. | `""` |
+| `logo` | The logo: a picture (SVG, PNG or JPG) in the church's branding folder. It is printed on white, so choose a dark one. Leave empty to use the website's logo, when that shows on white. | `""` |
 
 Set-up:
 
-- The program that writes PDF files is installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
+- The program that prints the bulletin is installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
+- The program that draws codes to scan is installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
 
 ### <a id="make-openlp"></a>Make a song file for OpenLP
 

@@ -1,0 +1,30 @@
+title = "Cover"
+about = "The church's logo and name, the service's name, its date and times, and its place, season and theme. A page of its own, or the head of the first page."
+
+[settings.size]
+about = "\"head\": at the top of the first page, with the rest after it. \"page\": a page of its own."
+default = "head"
+choices = ["head", "page"]
+
+[settings.logo]
+about = "Whether the church's logo is on it."
+default = true
+
+[settings.picture]
+about = "A picture for it: a file in resources/make-bulletin/."
+default = ""
+is = "file"
+
+[settings.picture_place]
+about = "Where the picture is. \"under\": under the words. \"across\": over the whole page, with the words in a panel on it. \"top\": the upper half of the page, from edge to edge. The last two are for a cover that is a page of its own."
+default = "under"
+choices = ["under", "across", "top"]
+
+[settings.text]
+about = "Words of the church's own under the rest: a verse, or a line of welcome."
+default = ""
+
+[settings.qr]
+about = "An address to print as a code to scan: \"https://example.org/visit\"."
+default = ""
+is = "qr"

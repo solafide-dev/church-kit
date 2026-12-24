@@ -231,6 +231,9 @@ def cmd_make(args) -> int:
         print("`uv run kit make website` puts it in dist/. What is made for one sermon, or one order of service, takes its name: "
               "uv run kit make video SERMON")
         return 0
+    if args.example:
+        making.example(args.what, args.example)
+        return 0
     if making.one_at_a_time(args.what):
         if not args.sermon:
             raise SystemExit(f"Say for which: uv run kit make {args.what} SERMON (or service/..., for an order of service).")
@@ -1156,10 +1159,7 @@ def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
     kind = contracts.types()[record["type"]]
     if piece not in kind.pieces:
         raise SystemExit(f"{piece!r} is not something {contracts.one(kind.name)} has. It has: {', '.join(kind.pieces)}.")
-    source = record.get("from")
-    if source and source.get("tool") and records.source_of(record, piece).get("tool") == source["tool"]:
-        raise SystemExit(f"The {contracts.pieces()[piece].title.lower()} comes from {source['at']}, and this is a copy. Change it there, then "
-                         f"fetch it again: uv run kit start {next(iter(flows.names_on(record)), 'FLOW')}")
+    copied = (record.get("from") or {}).get("at") if piece in ((record.get("from") or {}).get("seen") or {}) else ""
     try:
         value = json.loads(text)
     except json.JSONDecodeError:
@@ -1176,6 +1176,8 @@ def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
     flows.mark_old(record, undated)
     records.save(record)
     print(f"{records.ref(record)}: {piece} {outcome}")
+    if copied:
+        print(f"  It was read from {copied}. What you gave stands here, also when it is read again; when it is changed there, you are told.")
     _say_what_follows(record, before)
     return 0
 
@@ -1533,6 +1535,7 @@ def commands() -> argparse.ArgumentParser:
     p = sub.add_parser("make", help="make something from the church's data: the website, a bulletin, a video")
     p.add_argument("what", nargs="?", help="what to make; left out, it lists what can be made")
     p.add_argument("sermon", nargs="?", help="for what is made for one sermon, or one order of service")
+    p.add_argument("--example", nargs="?", const="full", choices=["full", "short"], help="for a bulletin: make one from a made-up service, with pictures of its pages, to look at while its design is changed; a full liturgy, or a short service")
     p.add_argument("--base", help="for the website: the path it is served under, such as /sermons/, when it is not that of its address")
     p.add_argument("--quick", "--no-pagefind", action="store_true", help="for the website: leave out the search index, for a look")
     p.set_defaults(run=cmd_make)

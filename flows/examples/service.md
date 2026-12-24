@@ -63,7 +63,7 @@ The church's songs are read into its library by the flow `songs`. A church that 
 
 ### 4. Make the bulletin
 
-- **Tool:** `make-bulletin`. Makes a PDF to print, flat or folded, from the blocks the church lists: a cover, its own standing words, the order of service, who serves, room for notes. A design sets the look, and either can be the church's own. Notes for those who serve are never printed.
+- **Tool:** `make-bulletin`. Makes a PDF to print, flat or folded, from the blocks the church lists: a cover, its own standing words, the order of service, who serves, anything else it keeps, room for notes. A design sets the look; a church changes as much of it as it wants, one step at a time, as on its website. Notes for those who serve are never printed.
 - **Who:** code runs it.
 - **Needs:** date, name, lines (and uses, when there: time, also at, place, season, theme, serving, words of the passages, songs from the library, words of the songs).
 - **Gives:** bulletin.
