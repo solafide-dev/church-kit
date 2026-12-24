@@ -19,7 +19,8 @@ WIDE, TALL = 960, 540  # points: a 16:9 slide
 SIDE = 54
 ROOM = WIDE - 2 * SIDE
 TOP, BOTTOM = 84, 42  # above and below the words
-LARGEST, SMALLEST = 48, 36  # the words' size, never smaller than can be read from the back
+LARGEST, SMALLEST = 48, 36  # a song's size, never smaller than can be read from the back
+SAID = 44  # the size of what is read and said: seven rows to a slide
 SPACING = 1.15
 SPARE = 0.94  # of the width: another computer's font may run a little wider
 
@@ -57,13 +58,16 @@ def most_rows(size: float) -> int:
 
 
 def split(piece: tuple, size: float, most: int) -> list[tuple]:
-    """A piece too long for one slide, cut after a sentence where one ends, and by rows
-    where none does."""
+    """A piece too long for one slide, cut after a sentence where one ends, at the
+    comma nearest the middle of a longer one, and by rows where there is neither."""
     joined, runs = piece
     if height([runs], size) <= most:
         return [piece]
     head, (text, look) = runs[:-1], runs[-1]
     parts = re.findall(r".+?(?:[.!?;:][\u201d\u2019\"')]*(?=\s)\s*|$)", text, re.S)
+    if len(parts) == 1 and (commas := [m.end() for m in re.finditer(r",\s+", text)]):
+        cut = min(commas, key=lambda c: abs(c - len(text) / 2))
+        parts = [text[:cut], text[cut:]]
     if len(parts) > 1:
         out = []
         for n, part in enumerate(parts):
@@ -247,11 +251,7 @@ def presentation(service: dict, church: dict, settings: dict, target: Path, log=
         else:
             version = f"({line['version']})" if line.get("version") else ""
             head = " \u00b7 ".join(filter(None, [label, " ".join(filter(None, [detail, version])), stand]))
-            pieces = spoken(words)
-            sizes = [s for s in (44, 40, SMALLEST) if len(arrange(pieces, s)) == 1] or [SMALLEST]
-            if any(part.get("who") for part in words):  # a short response: the size that leaves no word alone on a row
-                sizes.sort(key=lambda s: sum(height(slide, s) for slide in arrange(pieces, s)))
-            deck.words(arrange(pieces, sizes[0]), sizes[0], head)
+            deck.words(arrange(spoken(words), SAID), SAID, head)
         if song.get("verses"):
             size = song_size(song)
             for verse, _ in services.sung(song):

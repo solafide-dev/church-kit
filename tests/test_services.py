@@ -212,11 +212,18 @@ def test_a_presentation_opens_and_no_words_run_off_a_slide(service, tmp_path):
             look = lambda run: "verse" if run.font._element.get("baseline") else "people" if run.font.bold else "text"
             rows = maker.height([[(r.text, look(r)) for r in p.runs] for p in frame.paragraphs], size)
             assert rows <= max(maker.most_rows(size), 3)
+    assert maker.most_rows(maker.SAID) == 7
     # Every word of the service is there, in order.
     shown = " ".join(p.text for frames in slides for frame in frames for p in frame.paragraphs)
     for line in filled(service)["lines"]:
         for part in line.get("words", []):
             assert part["text"].split()[-1] in shown
+
+
+def test_a_sentence_longer_than_a_slide_is_cut_at_a_comma(tmp_path):
+    _, slides = _slides(tmp_path, example("liturgy"))
+    collect = [frames[1].text for frames in slides if frames[0].text.startswith("Collect")]
+    assert len(collect) > 1 and all(text.rstrip()[-1] in ",:." for text in collect)
 
 
 def test_a_songs_slides_follow_the_order_it_is_sung_in(tmp_path):

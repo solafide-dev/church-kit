@@ -156,8 +156,9 @@ order it is sung; so has each passage and each response. A line with no words ha
 slide with its name. The song's first slide carries its writers, its copyright and, when
 `ccli_licence` is set in `config/make-presentation.toml`, the church's licence number.
 
-Words are never smaller than can be read from the back of a room: a long passage takes
-more slides, not smaller type. The font is Arial unless `font` names another, which must be
+Readings and prayers are as large as the songs, at most seven rows to a slide: a long one
+takes more slides, not smaller type, and a new slide begins at a verse or a sentence where
+it can. The font is Arial unless `font` names another, which must be
 on the computer that shows the slides.
 
 `uv run kit tool make-bulletin` and `uv run kit tool make-presentation` list every setting.
