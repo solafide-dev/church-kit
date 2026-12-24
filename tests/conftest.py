@@ -86,6 +86,9 @@ class Church:
         path = self.home / where
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
+        if where.startswith("custom/"):  # each kit command reads these afresh; one test is many commands
+            for forget in (self.contracts.types, self.contracts.pieces, self.contracts.tasks, self.tools.every, self.providers.every):
+                forget.cache_clear()
         return path
 
     def read(self, where: str) -> str:

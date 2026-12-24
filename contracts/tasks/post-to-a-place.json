@@ -19,5 +19,6 @@
     "places"
   ],
   "may_give": [],
-  "changes": []
+  "changes": [],
+  "shows": ["title", "wording", "picture", "recording.fingerprint"]
 }

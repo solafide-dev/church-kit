@@ -60,6 +60,8 @@ class Task:
     changes: tuple[str, ...]
     on: str = SERMON  # the type of thing it works on: the scope, where that is a type
 
+    shows: tuple[str, ...] = ()  # the pieces that show in what it makes; "recording.fingerprint" is one part of a piece
+
     @property
     def single(self) -> bool:
         """Whether it works on one sermon, or one of another type, at a time."""
@@ -102,7 +104,7 @@ def _is_scripture(value) -> bool:
 
 _TYPE_KEYS = ("name", "title", "about", "told_by", "pieces", "kept")
 _PIECE_KEYS = ("name", "title", "about", "kept", "on_record", "schema", "on")
-_TASK_KEYS = ("name", "title", "about", "on", "scope", "needs", "uses", "gives", "may_give", "changes")
+_TASK_KEYS = ("name", "title", "about", "on", "scope", "needs", "uses", "gives", "may_give", "changes", "shows")
 _broken: list[str] = []  # custom contract files that could not be used, for problems()
 
 
@@ -172,6 +174,17 @@ def pieces() -> dict[str, Piece]:
     return out
 
 
+def _shown_unsaid(needs: tuple[str, ...]) -> list[str]:
+    """What shows in what a church's own task makes, when it does not say: what it needs.
+    A recording that is levelled, or a transcript that is corrected, is the same sermon's,
+    so only another recording counts; and where a sermon is posted shows in nothing."""
+    out = []
+    for piece in needs:
+        if piece not in ("places", "plays_at"):
+            out.append("recording.fingerprint" if piece in ("recording", "transcript") else piece)
+    return list(dict.fromkeys(out))
+
+
 @lru_cache(maxsize=1)
 def tasks() -> dict[str, Task]:
     out = {}
@@ -184,6 +197,7 @@ def tasks() -> dict[str, Task]:
         t.setdefault("on", SERMON)
         for key in ("needs", "uses", "gives", "may_give", "changes"):
             t[key] = tuple(t.get(key, ()))
+        t["shows"] = tuple(_shown_unsaid(t["needs"]) if "shows" not in t else t["shows"])
         out[t["name"]] = Task(**t)
     return out
 
@@ -238,7 +252,7 @@ def problems() -> list[str]:
         spot = where(task.name, "tasks")
         if not task.single and task.on not in kinds:
             found.append(f"{spot}: 'on' is {task.on!r}, which is not a type. The types: {kinds_known}.")
-        for group in (task.needs, task.uses, task.can_give, task.changes):
+        for group in (task.needs, task.uses, task.can_give, task.changes, tuple(s.partition(".")[0] for s in task.shows)):
             for name in group:
                 if name not in known:
                     hint = (f" A piece of the church's own is named with {CUSTOM_PREFIX!r} in front."

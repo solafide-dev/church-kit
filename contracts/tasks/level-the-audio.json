@@ -13,5 +13,6 @@
   "may_give": [],
   "changes": [
     "recording"
-  ]
+  ],
+  "shows": ["recording.fingerprint"]
 }
