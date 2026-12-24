@@ -821,8 +821,8 @@ def _put(record: dict, piece: str, value, clear: bool, change: bool, *, by: str,
         before = json.dumps(record.get(piece), sort_keys=True)
         for entry in value if isinstance(value, list) else [value]:
             place = entry["at"]
-            there = next((m for m in copies.media(record) if m["id"] == entry.get("id") or entry.get("id_there") and m["at"] == place
-                          and m.get("id_there") == entry["id_there"]), None) if piece == "media" else copies.posted(record, place)
+            there = (copies.the_same(record, entry) or entry.get("id_there") and next((m for m in copies.media(record, place) if m.get("id_there") == entry["id_there"]), None)
+                     if piece == "media" else copies.posted(record, place))
             spot = f"media.{there['id']}" if piece == "media" and there else f"posts.{place}"
             if there and not change and _stands(record, spot, by) and any(there.get(k) not in (None, v) for k, v in entry.items() if k not in ("id", "at")):
                 kept = True

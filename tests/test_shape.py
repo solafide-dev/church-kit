@@ -145,3 +145,17 @@ def test_an_arrangement_names_parts_that_are_there(church):
     assert church.contracts.together(song) == ["arrangements: 'sunday' names the part 'c', and `parts` has none called that. It has: v1, v2."]
     song["parts"].append(dict(song["parts"][0]))
     assert church.contracts.validate("parts", song["parts"]) == ["parts: two are called 'v1'. Give each an id of its own."]
+
+
+def test_a_person_says_more_of_a_copy_by_its_place_or_its_address(church, capsys):
+    name = church.sermon()["id"]
+    church.kit("set", name, "media", '{"at": "youtube", "kind": "video", "url": "https://www.youtube.com/watch?v=abcdefghijk"}', capsys=capsys)
+    held = lambda: church.records.read(name)["media"]
+    assert church.kit("set", name, "media", '{"at": "youtube", "play": false}', capsys=capsys)[0] == 0
+    assert held() == [{"id": "youtube", "at": "youtube", "kind": "video", "url": "https://www.youtube.com/watch?v=abcdefghijk", "play": False}]
+    church.kit("set", name, "media", '{"at": "youtube", "url": "https://youtu.be/abcdefghijk", "play": true, "sermon_bounds": {"start": 60, "end": 900}}', capsys=capsys)
+    assert len(held()) == 1 and held()[0]["sermon_bounds"] == {"start": 60, "end": 900} and held()[0]["play"] is True
+    church.kit("set", name, "media", '{"at": "youtube", "url": "https://www.youtube.com/watch?v=zyxwvutsrqp"}', capsys=capsys)
+    assert [m["id"] for m in held()] == ["youtube", "youtube-2"]  # another video is another copy
+    code, said = church.kit("set", name, "media", '{"at": "youtube", "play": false}', capsys=capsys)
+    assert code == 1 and "youtube, youtube-2" in said and len(held()) == 2
