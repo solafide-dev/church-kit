@@ -1,72 +1,72 @@
 title = "Classic"
 about = "A book's letters, headings in spaced capitals between two fine lines, and a row of dots from each item to what it is. All in black."
 
-[fonts]
-plain = "EBGaramond-Regular.ttf"
-bold = "EBGaramond-Bold.ttf"
-italic = "EBGaramond-Italic.ttf"
-
-[sizes]
-flat = [13.5, 13, 12.5, 12]
-folded = [12, 11.5, 11, 10.5]
-leading = 1.2
-
-[margins]
-flat = 66
-folded = 38
-
-[colours]
+[colors]
+bg = "#ffffff"
 text = "#000000"
-quiet = "#555555"
+muted = "#555555"
 accent = "#000000"
-rule = "#000000"
+accent-soft = "#f0eeea"
+line = "#000000"
 faint = "#999999"
+band = "#1a1a1a"
+band-text = "#ffffff"
 
-[cover]
-down = 0.36
-frame = "double"
-ornament = true
+[fonts]
+body = "EB Garamond"
+display = "EB Garamond"
 
-[item]
-layout = "line"
-column = 0
-dots = true
-
-[rules]
-heading = "sides"
-section = "sides"
-weight = 0.5
+[style]
+size = { wide = [13.5, 13, 12.5, 12], half = [12, 11.5, 11, 10.5], narrow = [10.5, 10, 9.5, 9, 8.5] }
+margin = { wide = 66, half = 38, narrow = 22 }
+leading = 1.2
+columns = 1
+column_gap = "0.3in"
+column_line = false
+heading_case = "upper"
+wordmark_case = "upper"
+heading_rule = "sides"
+section_rule = "sides"
+rule = 0.5
 ornament = "diamond"
-
-[page]
-number = "middle"
+item = "line"
+item_column = 0.29
+dots = true
+page_number = "middle"
+cover_frame = "double"
+cover_down = 0.36
+side = "right"
+side_width = 0.3
+radius = 0
+logo_height = 4.5
 
 [looks]
 text = { }
-church = { align = "centre", size = 1.0, upper = true, track = 0.14 }
-name = { align = "centre", size = 2.1, before = 0.25 }
-date = { align = "centre", size = 1.05, before = 0.15 }
-theme = { align = "centre", font = "italic", size = 1.15, before = 0.5 }
-cover-church = { align = "centre", size = 1.15, upper = true, track = 0.16, before = 1.0 }
-cover-name = { align = "centre", size = 3.0, before = 0.8 }
-cover-date = { align = "centre", size = 1.25, before = 0.9 }
-heading = { align = "centre", size = 0.92, upper = true, track = 0.14, before = 1.7 }
-section = { align = "centre", size = 0.88, upper = true, track = 0.14, before = 1.5 }
-subheading = { font = "bold", before = 0.7 }
-label = { font = "bold", before = 0.75 }
-detail = { font = "italic" }
+wordmark = { align = "center" }
+name = { font = "display", align = "center", size = 2.1, before = 0.25 }
+date = { align = "center", size = 1.05, before = 0.15 }
+theme = { align = "center", italic = true, size = 1.15, before = 0.5 }
+cover-wordmark = { align = "center", size = 1.15, before = 1.0 }
+cover-name = { font = "display", align = "center", size = 3.0, before = 0.8 }
+cover-date = { align = "center", size = 1.25, before = 0.9 }
+heading = { font = "display", align = "center", size = 0.92, before = 1.7 }
+section = { font = "display", align = "center", size = 0.88, before = 1.5 }
+subheading = { bold = true, before = 0.7 }
+item = { before = 0.75 }
+label = { bold = true }
+detail = { italic = true }
 beside = { }
-note = { font = "italic", size = 0.88, colour = "quiet" }
-direction = { font = "italic", before = 0.3 }
-people = { font = "bold" }
-people-verse = { font = "bold", size = 0.6, rise = 0.32 }
+note = { italic = true, size = 0.88, color = "muted" }
+direction = { italic = true, before = 0.3 }
+reading = { before = 0.35 }
+leader = { before = 0.35 }
+people = { bold = true, before = 0.35 }
 verse = { size = 0.62, rise = 0.32 }
-who = { font = "italic", size = 0.92 }
-part = { font = "italic", size = 0.88, colour = "quiet" }
-again = { font = "italic", size = 0.92, colour = "quiet" }
-sung = { }
-small = { size = 0.76, colour = "quiet" }
-standing = { }
-strong = { font = "bold" }
-soft = { font = "italic" }
+who = { italic = true, size = 0.92 }
+part = { italic = true, size = 0.88, color = "muted", before = 0.45 }
+again = { italic = true, size = 0.92, color = "muted", before = 0.4 }
+sung = { before = 0.45 }
+small = { size = 0.76, color = "muted", before = 0.4 }
+standing = { before = 0.6 }
+soft = { italic = true }
 number = { size = 0.85 }

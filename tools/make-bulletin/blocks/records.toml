@@ -1,0 +1,30 @@
+title = "A list from the church's data"
+about = "Lists records of any type the church keeps: its events, its classes, its sermons. With none to list, nothing is printed. A block that says `type` needs no `block`."
+
+[settings.type]
+about = "The type of data: \"custom-event\", or \"sermon\"."
+default = ""
+
+[settings.label]
+about = "What stands at the left of each, with its pieces in braces: \"{title}\"."
+default = ""
+
+[settings.detail]
+about = "What stands beside that: \"{date}, {custom-where}\". A date and a time are written out."
+default = ""
+
+[settings.words]
+about = "What is printed under it: \"{description}\"."
+default = ""
+
+[settings.by]
+about = "The piece they are put in order by, and, when it is a date, held to the days wanted."
+default = "date"
+
+[settings.days]
+about = "How many days are looked at from the day of the service: 7 is the week that follows, -7 the week before. 0: every one."
+default = 0
+
+[settings.many]
+about = "How many are printed at most. 0: all."
+default = 0

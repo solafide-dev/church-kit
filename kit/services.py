@@ -275,7 +275,7 @@ def sermon_details(line: dict) -> dict:
     return {"title": line.get("title"), "passage": line.get("passage"), "speaker": line.get("led_by")}
 
 
-def logo(church: dict, given: str) -> tuple[Path | None, str]:
+def logo(church: dict, given: str, kinds: tuple = (".png", ".jpg", ".jpeg")) -> tuple[Path | None, str]:
     """The church's logo as a picture that can be drawn, and what to say when there is
     none: the file named in the tool's settings, or the website's logo."""
     branding = church.get("branding", {})
@@ -285,8 +285,8 @@ def logo(church: dict, given: str) -> tuple[Path | None, str]:
         return None, ""  # no logo, or the starter's own, which is not the church's
     if not path.is_file():
         raise SystemExit(f"The setting 'logo' names {given!r}, which is not in {path.parent}.")
-    if path.suffix.lower() not in (".png", ".jpg", ".jpeg"):
-        return None, f"no logo: {name} is not a PNG or JPG. Put one in {path.parent.name}/ and name it in the setting 'logo'"
+    if path.suffix.lower() not in kinds:
+        return None, f"no logo: {name} is not {'an SVG, ' if '.svg' in kinds else 'a '}PNG or JPG. Put one in {path.parent.name}/ and name it in the setting 'logo'"
     return path, ""
 
 

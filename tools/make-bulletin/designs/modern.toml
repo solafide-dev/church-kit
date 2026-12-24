@@ -1,72 +1,72 @@
 title = "Modern"
 about = "Clean letters without serifs, set from the left: each item's name in a column of its own and its words beside it, with the church's own colour in the headings."
 
-[fonts]
-plain = "Figtree-Regular.ttf"
-bold = "Figtree-Bold.ttf"
-italic = "Figtree-Italic.ttf"
-
-[sizes]
-flat = [11, 10.5, 10, 9.5]
-folded = [10, 9.5, 9, 8.75]
-leading = 1.36
-
-[margins]
-flat = 58
-folded = 34
-
-[colours]
+[colors]
+bg = "#ffffff"
 text = "#111111"
-quiet = "#5a5a5a"
+muted = "#5a5a5a"
 accent = "church"
-rule = "church"
+accent-soft = "#f1f3f5"
+line = "church"
 faint = "#b5b5b5"
+band = "church"
+band-text = "#ffffff"
 
-[cover]
-down = 0.0
-frame = "band"
-ornament = true
+[fonts]
+body = "Figtree"
+display = "Figtree"
 
-[item]
-layout = "column"
-column = 0.29
-dots = false
-
-[rules]
-heading = "bar"
-section = "above"
-weight = 0.9
+[style]
+size = { wide = [11, 10.5, 10, 9.5], half = [10, 9.5, 9, 8.75], narrow = [9, 8.5, 8, 7.5] }
+margin = { wide = 58, half = 34, narrow = 20 }
+leading = 1.36
+columns = 1
+column_gap = "0.3in"
+column_line = false
+heading_case = "normal"
+wordmark_case = "normal"
+heading_rule = "bar"
+section_rule = "above"
+rule = 0.9
 ornament = "bar"
-
-[page]
-number = "outside"
+item = "column"
+item_column = 0.29
+dots = false
+page_number = "outside"
+cover_frame = "band"
+cover_down = 0
+side = "right"
+side_width = 0.3
+radius = 0
+logo_height = 4.5
 
 [looks]
 text = { }
-church = { font = "bold", size = 1.0, colour = "accent" }
-name = { font = "bold", size = 2.4, before = 0.2 }
+wordmark = { bold = true, color = "accent" }
+name = { font = "display", bold = true, size = 2.4, before = 0.2 }
 date = { size = 1.1, before = 0.1 }
-theme = { size = 1.15, colour = "quiet", before = 0.5 }
-cover-church = { font = "bold", size = 1.35, colour = "accent", before = 1.6 }
-cover-name = { font = "bold", size = 4.0, before = 1.0 }
-cover-date = { font = "bold", size = 1.5, before = 0.9 }
-heading = { font = "bold", size = 1.6, before = 2.4 }
-section = { font = "bold", size = 1.12, colour = "accent", before = 1.9 }
-subheading = { font = "bold", size = 1.05, before = 0.8 }
-label = { font = "bold", size = 0.96, before = 0.95 }
+theme = { size = 1.15, color = "muted", before = 0.5 }
+cover-wordmark = { bold = true, size = 1.35, color = "accent", before = 1.6 }
+cover-name = { font = "display", bold = true, size = 4.0, before = 1.0 }
+cover-date = { bold = true, size = 1.5, before = 0.9 }
+heading = { font = "display", bold = true, size = 1.6, before = 2.4 }
+section = { font = "display", bold = true, size = 1.12, color = "accent", before = 1.9 }
+subheading = { bold = true, size = 1.05, before = 0.8 }
+item = { before = 0.95 }
+label = { bold = true, size = 0.96 }
 detail = { }
-beside = { colour = "quiet" }
-note = { size = 0.84, colour = "quiet" }
-direction = { font = "italic", colour = "quiet", before = 0.3 }
-people = { font = "bold" }
-people-verse = { font = "bold", size = 0.58, rise = 0.32 }
-verse = { size = 0.6, rise = 0.32, colour = "quiet" }
-who = { size = 0.84, colour = "accent", font = "bold" }
-part = { size = 0.8, colour = "quiet", font = "bold" }
-again = { size = 0.88, colour = "quiet", font = "italic" }
-sung = { }
-small = { size = 0.74, colour = "quiet" }
-standing = { }
-strong = { font = "bold" }
-soft = { font = "italic" }
-number = { size = 0.85, colour = "quiet" }
+beside = { color = "muted" }
+note = { size = 0.84, color = "muted" }
+direction = { italic = true, color = "muted", before = 0.3 }
+reading = { before = 0.35 }
+leader = { before = 0.35 }
+people = { bold = true, before = 0.35 }
+verse = { size = 0.6, rise = 0.32, color = "muted" }
+who = { size = 0.84, color = "accent", bold = true }
+part = { size = 0.8, color = "muted", bold = true, before = 0.45 }
+again = { size = 0.88, color = "muted", italic = true, before = 0.4 }
+sung = { before = 0.45 }
+small = { size = 0.74, color = "muted", before = 0.4 }
+standing = { before = 0.6 }
+soft = { italic = true }
+number = { size = 0.85, color = "muted" }

@@ -49,6 +49,20 @@ def make(what: str, args: dict) -> None:
     tools.module(tool).run_all(job)
 
 
+def example(what: str) -> None:
+    """Make it from something made up, to look at while its design is changed."""
+    from .settings import settings
+
+    tool = _maker(what)
+    module = tools.module(tool) if tool.kind == "program" else None
+    if not hasattr(module, "example"):
+        raise SystemExit(f"{tool.name} has no example to make. A bulletin has: uv run kit make bulletin --example")
+    values = tools.settings_for(tool)
+    _ready(tool, values)
+    made = module.example(values, settings(), lambda line: print(f"  {line}"))
+    print("Look at:\n" + "\n".join(f"  {path}" for path in made))
+
+
 def one_at_a_time(what: str) -> bool:
     """Whether it is made for one sermon, or one of another type, at a time."""
     contract = _maker(what).contract

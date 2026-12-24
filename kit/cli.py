@@ -231,6 +231,9 @@ def cmd_make(args) -> int:
         print("`uv run kit make website` puts it in dist/. What is made for one sermon, or one order of service, takes its name: "
               "uv run kit make video SERMON")
         return 0
+    if args.example:
+        making.example(args.what)
+        return 0
     if making.one_at_a_time(args.what):
         if not args.sermon:
             raise SystemExit(f"Say for which: uv run kit make {args.what} SERMON (or service/..., for an order of service).")
@@ -1505,6 +1508,7 @@ def commands() -> argparse.ArgumentParser:
     p = sub.add_parser("make", help="make something from the church's data: the website, a bulletin, a video")
     p.add_argument("what", nargs="?", help="what to make; left out, it lists what can be made")
     p.add_argument("sermon", nargs="?", help="for what is made for one sermon, or one order of service")
+    p.add_argument("--example", action="store_true", help="for a bulletin: make one from a made-up service, with pictures of its pages, to look at while its design is changed")
     p.add_argument("--base", help="for the website: the path it is served under, such as /sermons/, when it is not that of its address")
     p.add_argument("--quick", "--no-pagefind", action="store_true", help="for the website: leave out the search index, for a look")
     p.set_defaults(run=cmd_make)
