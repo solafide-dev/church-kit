@@ -20,6 +20,7 @@ from kit.colours import contrast
 BUILT_IN = {"plain": "Times-Roman", "bold": "Times-Bold", "italic": "Times-Italic"}
 SIZES = {"flat": (12, 11.5, 11, 10.5), "folded": (11, 10.5, 10, 9.5)}
 LEADING = 1.25
+TOGETHER = ("creed", "confession", "prayer")  # kept on one page from the leader's first word, when they fit on one
 
 
 @dataclass
@@ -29,6 +30,7 @@ class Row:
     height: float = 0
     before: float = 0  # white space above, left out at the top of a page
     keep: bool = False  # stays on the page of the row after it
+    whole: bool = False  # stays with the row after it too, unless that is more than a page
     rule: bool = False  # a thin line above
     picture: tuple | None = None  # (path, x, width, height)
 
@@ -186,6 +188,9 @@ def spoken(page: Setting, words: list[dict]) -> None:
                 else:
                     rows.append(row)
         page.add(rows)
+        if services.peoples(words[n]):  # what everyone says together is not split over two pages
+            for row in rows[:-1]:
+                row.whole = True
         n = last
 
 
@@ -228,7 +233,11 @@ def lay_out(service: dict, church: str, settings: dict, fonts: dict, picture: Pa
             show_words = words and (settings["passages"] or not line.get("passage") or any(services.peoples(p) for p in words))
             page.add(rows, keep_next=bool(show_song or show_words))
             if show_words:
+                begin = len(page.rows)
                 spoken(page, words)
+                if line.get("kind") in TOGETHER and any(services.peoples(p) for p in words):
+                    for row in page.rows[begin:-1]:
+                        row.whole = True
                 printed.append(line)
             if show_song:
                 lyrics(page, song)
@@ -247,10 +256,16 @@ def lay_out(service: dict, church: str, settings: dict, fonts: dict, picture: Pa
 def paginate(rows: list[Row], height: float) -> list[list[Row]]:
     """Rows onto pages. Rows that must stay together move to the next page together."""
     pages, page, used, n = [], [], 0.0, 0
+    split = 0  # rows before this one are in a part longer than a page, which has to be split
     while n < len(rows):
         last = n
-        while rows[last].keep and last + 1 < len(rows):
+        while (rows[last].keep or rows[last].whole) and last + 1 < len(rows):
             last += 1
+        if n < split or sum(r.height + r.before for r in rows[n:last + 1]) - rows[n].before > height:
+            split = max(split, last + 1)
+            last = n
+            while rows[last].keep and last + 1 < len(rows):
+                last += 1
         group = rows[n:last + 1]
         need = sum(r.height + r.before for r in group) - (0 if page else group[0].before)
         if page and used + need > height:

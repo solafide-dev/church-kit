@@ -147,6 +147,21 @@ def test_what_everyone_says_is_bold():
     assert said("who made heaven and earth.") == {"Times-Bold"} and said("Our help is in") == {"Times-Roman"}
 
 
+def test_what_is_said_together_is_not_split_over_two_pages_when_it_fits_on_one():
+    pytest.importorskip("reportlab")
+    maker = tool("make-bulletin")
+    words = lambda page: " ".join("".join(p[4] for p in row.pieces) for row in page)
+    _, rows = _text(maker, filled(example("liturgy")))
+    for height in range(330, 700, 10):  # wherever the page happens to end
+        pages = [words(page) for page in maker.paginate(rows, height)]
+        for first, last in (("The Apostles", "Life everlasting"), ("Confession of sin", "thy holy Name. Amen"), ("Collect", "Jesus Christ. Amen")):
+            assert next(p for p in pages if first in p) == next(p for p in pages if last in p), height
+    # One longer than a page is split, and fills the page it begins on.
+    _, rows = _text(maker, LONG)
+    pages = maker.paginate(rows, 200)
+    assert len(pages) > 2 and sum(r.height + r.before for r in pages[0]) > 170
+
+
 def test_a_booklets_pages_come_right_when_it_is_folded():
     pytest.importorskip("reportlab")
     maker = tool("make-bulletin")
