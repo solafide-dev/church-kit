@@ -1,0 +1,51 @@
+{
+ "date": "2027-01-03",
+ "name": "Holy Communion",
+ "time": "10:30",
+ "also_at": ["08:00"],
+ "place": "St Mark's Chapel",
+ "season": "The Second Sunday of Christmas",
+ "theme": "The Word became flesh",
+ "serving": [
+  {"role": "Presider", "names": ["The Rev. Ruth Cole"]},
+  {"role": "Readers", "names": ["Ana Bell", "Tom Reed"]},
+  {"role": "Organist", "names": ["Sam Lee"]}
+ ],
+ "lines": [
+  {"label": "Prelude", "kind": "music", "title": "Pastorale", "when": "before"},
+  {"label": "Lighting of the candles", "when": "before"},
+  {"label": "Entrance Rite", "kind": "section"},
+  {"label": "Hymn at the procession", "kind": "song", "title": "Holy, Holy, Holy", "posture": "stand", "hymnals": [{"book": "Example Hymnal", "number": "362"}], "tune": {"name": "NICAEA"},
+   "notes": "Sound: the second microphone."},
+  {"label": "Opening Acclamation", "kind": "response", "posture": "stand", "words": [
+   {"who": "Presider", "text": "Blessed be God: Father, Son, and Holy Spirit."},
+   {"who": "all", "text": "And blessed be God\u2019s kingdom, now and for ever. Amen."}]},
+  {"label": "Confession of Sin", "kind": "confession", "posture": "kneel", "words": [
+   {"who": "Presider", "text": "Let us confess our sins to God."},
+   {"direction": "Silence is kept."},
+   {"who": "all", "text": "Almighty and most merciful Father,\nwe have erred and strayed from thy ways like lost sheep.\nWe have followed too much the devices and desires of our own hearts.\nWe have offended against thy holy laws.\nHave mercy upon us, for the sake of Jesus Christ our Lord. Amen."}]},
+  {"label": "Liturgy of the Word", "kind": "section"},
+  {"label": "First Lesson", "kind": "scripture", "passage": "Isaiah 54:7-8, 10", "led_by": "Ana Bell", "posture": "sit",
+   "after": [{"who": "Reader", "text": "The word of the Lord."}, {"who": "all", "text": "Thanks be to God."}]},
+  {"label": "Psalm", "kind": "reading", "passage": "Psalm 25:4-5, 6-7", "direction": "Said by half verse."},
+  {"label": "Second Lesson", "kind": "scripture", "passage": "Sirach 27:4-7", "led_by": "Tom Reed"},
+  {"label": "Gospel", "kind": "scripture", "passage": "John 1:(1-9) 10-18", "posture": "stand", "direction": "All turn to face the reader.",
+   "after": [{"who": "Presider", "text": "The Gospel of the Lord."}, {"who": "all", "text": "Praise to you, Lord Christ."}]},
+  {"label": "Sermon", "kind": "sermon", "title": "Grace upon Grace", "passage": "John 1:10-18", "led_by": "The Rev. Ruth Cole"},
+  {"label": "The Apostles\u2019 Creed", "kind": "creed", "posture": "stand", "words": [
+   {"who": "all", "text": "I believe in God, the Father almighty,\nmaker of heaven and earth;\nAnd in Jesus Christ his only Son our Lord;\nwho was conceived by the Holy Ghost,\nborn of the Virgin Mary,"},
+   {"direction": "All bow."},
+   {"who": "all", "text": "suffered under Pontius Pilate,\nwas crucified, dead, and buried.\nHe descended into hell.\nThe third day he rose again from the dead.\nHe ascended into heaven,\nand sitteth on the right hand of God the Father almighty.\nFrom thence he shall come to judge the quick and the dead."},
+   {"who": "all", "text": "I believe in the Holy Ghost,\nthe holy catholic Church,\nthe communion of saints,\nthe forgiveness of sins,\nthe resurrection of the body,\nand the life everlasting. Amen."}]},
+  {"label": "Holy Communion", "kind": "section"},
+  {"label": "Offertory", "kind": "offering", "title": "Let All Mortal Flesh Keep Silence"},
+  {"label": "The Lord\u2019s Prayer", "kind": "prayer", "words": [
+   {"who": "Presider", "text": "And now, as our Savior Christ has taught us, we are bold to say,"},
+   {"who": "all", "text": "Our Father, who art in heaven, hallowed be thy Name.\nThy kingdom come, thy will be done, on earth as it is in heaven.\nGive us this day our daily bread.\nAnd forgive us our trespasses, as we forgive those who trespass against us.\nAnd lead us not into temptation, but deliver us from evil.\nFor thine is the kingdom, and the power, and the glory, for ever and ever. Amen."}]},
+  {"label": "Communion", "kind": "communion", "direction": "All who are baptized and trust in Christ are welcome. Please come forward by the center aisle."},
+  {"label": "Dismissal", "kind": "response", "posture": "stand", "words": [
+   {"who": "Presider", "text": "Go in peace to love and serve the Lord."}, {"who": "all", "text": "Thanks be to God."}]},
+  {"label": "Postlude", "kind": "music", "when": "after"},
+  {"label": "Coffee in the hall", "when": "after"}
+ ]
+}

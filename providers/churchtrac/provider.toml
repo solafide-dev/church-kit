@@ -14,6 +14,10 @@ hands_back = "`date`, `time`, `name` and `lines`, in the shape of an order of se
 about = "Read the words of the songs in a service from the song library, with their composers, copyright and CCLI number. Nothing is changed."
 hands_back = "`song_words`: for each song, by its title in the service, its `verses`, and `key`, `tempo`, `order`, `composers`, `copyright` and `ccli` where the library has them."
 
+[services.service-planning.actions.library]
+about = "Read songs from the song library, each as it is typed there, for the church's own library here. Nothing is changed."
+hands_back = "A list with an object for each song: its `id` there, `title` and `lyrics` exactly as typed, and `key`, `tempo`, `composers`, `copyright`, `ccli`, `notes`, `tags`, `links` and `files` where the library has them."
+
 [[ways]]
 name = "website"
 kind = "agent"

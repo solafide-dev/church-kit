@@ -1,0 +1,39 @@
+{
+  "name": "make-an-openlp-file",
+  "title": "Make a song file for OpenLP",
+  "about": "Make a file of a song that OpenLP, and any program that reads OpenLyrics, can take in.",
+  "scope": "song",
+  "needs": [
+    "title"
+  ],
+  "uses": [
+    "other_titles",
+    "authors",
+    "copyright",
+    "ccli",
+    "hymnals",
+    "themes",
+    "language",
+    "parts",
+    "arrangements",
+    "notes"
+  ],
+  "gives": [
+    "openlp"
+  ],
+  "may_give": [],
+  "changes": [],
+  "shows": [
+    "title",
+    "other_titles",
+    "authors",
+    "copyright",
+    "ccli",
+    "hymnals",
+    "themes",
+    "language",
+    "parts",
+    "arrangements",
+    "notes"
+  ]
+}

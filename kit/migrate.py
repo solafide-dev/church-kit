@@ -840,6 +840,33 @@ def to_make_and_send(dry_run: bool) -> bool:
     return did
 
 
+def to_blocks(dry_run: bool) -> bool:
+    """The bulletin is put together from blocks, and says how songs and readings are printed
+    in words. Write what the church chose in 0.7 the new way."""
+    from . import bulletins
+
+    did = False
+    files = [(CONFIG / "make-bulletin.toml", None)] + [(p, "make-bulletin") for p in sorted(FLOWS.glob("*.toml"))]
+    for path, tool in files:
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        if tool is None:
+            new_text, said = bulletins.moved(text)
+        else:
+            new_text, said = text, []
+            for start, end, _ in reversed(_step_blocks(text)):
+                if f'"{tool}"' in (block := text[start:end]):
+                    block, more = bulletins.moved(block)
+                    new_text, said = new_text[:start] + block + new_text[end:], said + more
+        for line in said:
+            did = True
+            print(("would: " if dry_run else "") + f"{path.relative_to(ROOT).as_posix()}: {line}")
+        if said and not dry_run:
+            path.write_text(new_text, encoding="utf-8", newline="\n")
+    return did
+
+
 # The whole move ----------------------------------------------------------------------
 
 
@@ -858,6 +885,7 @@ def main(dry_run: bool = False) -> int:
         did = to_providers(dry_run) or did
         did = to_sources(dry_run) or did
         did = to_make_and_send(dry_run) or did
+        did = to_blocks(dry_run) or did
         if records.data_format() is None:
             if not dry_run:
                 records.mark_format()
@@ -990,6 +1018,7 @@ def main(dry_run: bool = False) -> int:
     to_providers(dry_run)
     to_sources(dry_run)
     to_make_and_send(dry_run)
+    to_blocks(dry_run)
 
     if dry_run:
         print("Nothing was changed. Run `uv run kit migrate` to do it.")

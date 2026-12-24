@@ -75,6 +75,7 @@ The provider is `churchtrac`. The church management system where the church plan
 
 - **`service-planning.read`:** Read one service's order: its date, time and name, and each line as the church wrote it. Nothing is changed. Hands back: `date`, `time`, `name` and `lines`, in the shape of an order of service, with whatever is not there left out, and `source` with the service's own number in ChurchTrac.
 - **`service-planning.songs`:** Read the words of the songs in a service from the song library, with their composers, copyright and CCLI number. Nothing is changed. Hands back: `song_words`: for each song, by its title in the service, its `verses`, and `key`, `tempo`, `order`, `composers`, `copyright` and `ccli` where the library has them.
+- **`service-planning.library`:** Read songs from the song library, each as it is typed there, for the church's own library here. Nothing is changed. Hands back: A list with an object for each song: its `id` there, `title` and `lyrics` exactly as typed, and `key`, `tempo`, `composers`, `copyright`, `ccli`, `notes`, `tags`, `links` and `files` where the library has them.
 
 ### Ways in
 

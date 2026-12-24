@@ -1,0 +1,7 @@
+name = "keep-what-was-sung"
+task = "keep-what-was-sung"
+kind = "program"
+title = "Keep what was sung"
+about = "The day after a service, writes down what was sung at it: each song's parts in order, and its key, as they were planned by then. A song that is changed later does not change what was sung. If something else was sung on the day, say so first, or set it afterwards."
+best = "A church that wants to know what it sang, and when."
+cost = "Free. Instant."

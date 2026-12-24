@@ -39,7 +39,7 @@ after = ["check"]
 
 def planted(schema: dict, name: str, made: list):
     """A value for a piece's shape with a name nobody else has in every field that takes words."""
-    if "anyOf" in schema:
+    if "anyOf" in schema and "type" not in schema:
         return planted(schema["anyOf"][-1], name, made)
     if "enum" in schema:
         return schema["enum"][0]

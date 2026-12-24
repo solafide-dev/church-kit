@@ -759,7 +759,9 @@ def _next(args) -> int:
             print("\n".join(["  every step is done", *lines] if done else lines))
             shown += 1
     if not args.sermon and not args.flow:
-        for line in _sermons_to_begin():
+        from . import library
+
+        for line in (*_sermons_to_begin(), *library.to_ask()):
             print(line)
             shown += 1
     if not shown:
@@ -1256,6 +1258,31 @@ def _join(args) -> int:
     return 0
 
 
+def cmd_save_order(args) -> int:
+    from . import services
+    from .text import slugify
+
+    with records.BOOKS:
+        service = records.read(args.service if "/" in args.service else f"service/{args.service}")
+        if service.get("type") != "service":
+            raise SystemExit(f"{args.service} is not an order of service.")
+        held = next((s for s in records.every(on="saved-order") if s["name"].casefold() == args.name.casefold()), None)
+        order = held or records.new("saved-order", slugify(args.name), name=args.name)
+        for piece, value in services.to_save(service, args.bare).items():
+            records.put(order, piece, value, by="person")
+        records.save(order)
+    print(f"{records.ref(order)}: {len(order['lines'])} lines, from {records.ref(service)}. A service begins from it in a flow whose first step is the tool "
+          f"`service-from-saved-order`. To change a line: uv run kit set {records.ref(order)} lines '[...]'")
+    return 0
+
+
+def cmd_songs(args) -> int:
+    from . import library
+
+    with records.BOOKS:
+        return library.command(args)
+
+
 def cmd_use(args) -> int:
     record = _sermon(args.sermon)
     step = flows.Step(id=args.tool, tool=args.tool, settings=_pairs(args.rest))
@@ -1423,6 +1450,22 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--all", action="store_true")
     p.add_argument("--missing", nargs="+", metavar="PIECE", help="every sermon that lacks any of these pieces")
     p.set_defaults(run=cmd_join)
+    p = sub.add_parser("save-order", help="keep a service's order to begin others from")
+    p.add_argument("service")
+    p.add_argument("name", help="what to call it: \"Sunday morning\"")
+    p.add_argument("--bare", action="store_true", help="leave out that day's songs and readings too")
+    p.set_defaults(run=cmd_save_order)
+    p = sub.add_parser("songs", help="the church's library of songs: list it, find a song, join two that are one, write files for OpenLP")
+    p.add_argument("words_to_find", nargs="*", metavar="WORDS", help="only the songs with these words in the title, a writer's name, the hymnal's number or the song")
+    p.add_argument("--alike", action="store_true", help="the pairs that may be one song, with how they differ")
+    p.add_argument("--same", nargs=2, metavar=("KEEP", "OTHER"), help="a person said they are one song: make them one, under the first")
+    p.add_argument("--words", metavar="SONG", help="with --same: whose words are used, when they differ")
+    p.add_argument("--note", help="with --same: why, for the song's history")
+    p.add_argument("--apart", nargs=2, metavar=("SONG", "OTHER"), help="a person said they are two songs: ask no more")
+    p.add_argument("--for", dest="service", nargs=3, metavar=("SERVICE", "TITLE", "SONG"), help="a person said which song a line of a service is")
+    p.add_argument("--arrangement", help="with --for: which of its arrangements is sung")
+    p.add_argument("--openlp", metavar="FOLDER", help="write these songs, or all of them, as files for OpenLP")
+    p.set_defaults(run=cmd_songs)
     p = sub.add_parser("use", help="run one tool on one sermon, outside any flow")
     p.add_argument("tool")
     p.add_argument("sermon")

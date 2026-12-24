@@ -27,6 +27,13 @@
     "fetched": {
      "type": "string",
      "format": "date-time"
+    },
+    "seen": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "A mark of what each piece was there when it was last read, so that only what has changed there is taken again. The kit writes it."
     }
    }
   }

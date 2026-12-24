@@ -24,7 +24,9 @@
   "links",
   "files",
   "notes",
-  "copies"
+  "copies",
+  "apart",
+  "openlp"
  ],
  "kept": "repository"
 }

@@ -476,6 +476,10 @@ def digest(record: dict, what: str, values: dict | None = None) -> str:
         held = filled["of"]
     elif piece == "recording" and held:
         held = [held.get("file"), held.get("fingerprint"), held.get("duration"), record.get("loudness")]
+    elif piece in ("songs", "lines") and held:  # what is made from a service shows its songs' words
+        from .library import marks
+
+        held = [held, songs_there] if (songs_there := marks(held)) else held
     elif piece == "picture" and held and held.get("file"):
         path = DATA / held["file"]
         held = hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else held["file"]

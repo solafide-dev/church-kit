@@ -917,6 +917,22 @@ def _start(flow: flows.Flow, step: flows.Step, args: dict | None) -> dict:
                        f"so this is now the agent's. What to do is written in {path}"]) from None
     kept = ([f"The answer is still there. Correct it in {job.folder / 'answer.json'}, and run the same command again."]
             if not own and any(item.get("taken") for item in found) else [])
+    if flow.on == "song":
+        from . import library
+
+        try:
+            with _BOOKS:
+                result = library.take_in(found, tool.name)
+                if len(flow.steps) > 1:  # there is more to do with each song than read it
+                    for song in result["records"]:
+                        if (song.get("flow") or {}).get("name") != flow.name:
+                            song["flow"] = {"name": flow.name, "steps": {}}
+                        song["flow"].pop("finished", None)
+                        song["flow"]["steps"][step.id] = {"at": records.now(), "tool": tool.name, "by": "tool"}
+                        records.save(song)
+                return result
+        except ValueError as wrong:
+            raise Refused([*str(wrong).splitlines(), "Nothing was taken in."]) from None
     if flow.on != contracts.SERMON:
         try:
             return take_things(flow, found, tool=tool, step=step)

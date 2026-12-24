@@ -1,0 +1,8 @@
+title = "The church's songs, in a library here"
+about = "The songs are read in from where the church keeps them: files from OpenLP, or the song library of its planning system. A song read again is found again, and only what is new there is taken. Two that may be the same song are asked about."
+starts = "Export the songs from OpenLP (File, Export, Song), then run `uv run kit start songs --folder FOLDER`. Run it again whenever they have changed there."
+on = "song"
+
+[steps.read]
+tool = "library-from-openlp"
+note = "For songs kept in ChurchTrac or another planning system the kit has a provider for, use the tool `library-from-planner` here. A church that keeps songs in both can have a flow for each."
