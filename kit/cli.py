@@ -625,13 +625,14 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
 def _sermons_to_begin() -> list[str]:
     """Each order of service still to come that has a sermon in it, and no sermon begun on
     its date."""
+    from . import services
     from .settings import settings as church
 
     today = datetime.now(ZoneInfo(church()["church"]["timezone"])).date().isoformat()
     begun = {r.get("date") for r in records.every()}
     out = []
     for service in records.every(include_hidden=False, on="service"):
-        if service["date"] < today or service["date"] in begun or not any(line.get("kind") == "sermon" for line in service.get("lines") or []):
+        if service["date"] < today or service["date"] in begun or not services.sermons(service):
             continue
         begun.add(service["date"])
         by_date = [f for f in flows.every().values() if f.on == contracts.SERMON and (step := runner.start_step(f))
