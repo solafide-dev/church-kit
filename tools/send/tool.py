@@ -1,40 +1,48 @@
-"""Save the church's work to its repository, through the repository's provider.
+"""Send something the kit made to where it is needed, through the place's provider.
 
-This is the sermon side: nothing goes out while `kit check` finds an error (something
-private, a settings file that cannot be read), the step is marked done in what is
-sent, and the note says which sermon it was. Getting it there is the provider's.
+This is the church's side: which files are meant, and that they are there. Getting them to
+the place is the provider's (`delivery.send`).
 """
 
 from __future__ import annotations
 
-from kit import private
-from kit.check import before_sending
+from kit import DIST, contracts, live, records
+
+
+def files(job) -> list[dict]:
+    """What is to be sent: [{"name", "file"}], one for the website (a folder), or one for
+    each thing the step is for."""
+    what = str(job.settings.get("what") or "")
+    if what == "website":
+        wrong = live.unfit(DIST)
+        if wrong:
+            raise SystemExit(wrong)
+        return [{"name": "the website", "file": DIST}]
+    piece = contracts.pieces().get(what)
+    if piece is None or piece.kept not in ("work", "file"):
+        kinds = ", ".join(p.name for p in contracts.pieces().values() if p.kept in ("work", "file"))
+        raise SystemExit(f"'what' is {what!r}. It is \"website\", or a piece that is a file: {kinds}.")
+    found = []
+    for record in job.batch:
+        path = records.file_of(record, what)
+        if path is None:
+            raise SystemExit(f"{records.ref(record)} has no {piece.title.lower()} on this machine. Make it first, or send it from the machine that made it.")
+        found.append({"name": records.called(record), "file": path})
+    return found
 
 
 def run_all(job) -> dict:
-    if errors := before_sending():
-        from kit.cli import _not_sent
-
-        raise SystemExit(_not_sent(errors))
-    from kit import runner
-
-    try:
-        private.make_sure(job.provider, job.way, log=job.log)
-    except private.NotSent:
-        raise
-    except SystemExit as failure:  # it was not refused: the way in did not work
-        raise runner.WayFailed(str(failure)) from None
-    sermons = job.batch
-    one = sermons[0] if len(sermons) == 1 else {}
-    title = one.get("title") or one.get("id") or f"{len(sermons)} sermons"
-    from kit import runner
-
-    for line in runner.only_here():  # what another machine would not have
-        job.log(f"note: {line}")
-    job.mark_done()  # so that what is sent already says this step is done
-    try:
-        job.through(message=job.settings["message"].format(title=title, id=one.get("id", "")))
-    except BaseException:
-        job.unmark()
-        raise
+    what = job.settings["what"]
+    for each in files(job):
+        job.through(what=what, name=each["name"], file=each["file"])
     return {}
+
+
+def prepare(job) -> dict:
+    """The job for an agent, where the way in to the place is its own."""
+    from string import Template
+
+    from kit import tools
+
+    asked = Template(tools.prompt(job.tool)).safe_substitute({k: v for k, v in job.settings.items()})
+    return {"instructions": asked, "material": "\n".join(f"- {each['name']}: `{each['file']}`" for each in files(job))}

@@ -723,7 +723,7 @@ def written(refs) -> str:
 
 # The translations the kit carries. All are free to print and to show.
 VERSIONS = {"bsb": "Berean Standard Bible", "kjv": "King James Version", "asv": "American Standard Version"}
-BIBLES = KIT / "products" / "sermon-index" / "bible"
+BIBLES = KIT / "tools" / "make-website" / "bible"
 
 
 @lru_cache(maxsize=None)

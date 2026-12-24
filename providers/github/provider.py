@@ -60,16 +60,29 @@ def authorise(request: urllib.request.Request, settings: dict) -> None:
         "or, on an agent with a secure store of its own, name the stored token as 'credential' in config/github.toml."))
 
 
+class Answered(SystemExit):
+    """GitHub answered, and not with what was asked for. `code` is what it answered with."""
+
+    def __init__(self, status: int, said: str):
+        super().__init__(said)
+        self.status = status
+
+
 def call(settings: dict, method: str, path: str, payload: dict | None = None) -> dict:
     """One request to GitHub about the church's repository."""
+    return ask(method, f"/repos/{repository(settings)}{path}", payload, lambda request: authorise(request, settings), path)
+
+
+def ask(method: str, address: str, payload: dict | None, sign, path: str = "") -> dict:
+    """One request to GitHub. `sign` puts the key on it; `path` is what a message calls it."""
     data = json.dumps(payload).encode() if payload is not None else None
-    request = urllib.request.Request(f"{API}/repos/{repository(settings)}{path}", data=data, method=method)
+    request = urllib.request.Request(f"{API}{address}", data=data, method=method)
     request.add_header("Accept", "application/vnd.github+json")
     request.add_header("X-GitHub-Api-Version", "2022-11-28")
     request.add_header("User-Agent", "church-kit")
     if data:
         request.add_header("Content-Type", "application/json")
-    authorise(request, settings)
+    sign(request)
     moved = NoRedirect("GitHub", ["api.github.com"], "The repository was renamed or moved: put its new name in 'repository' in config/github.toml.")
     opener = urllib.request.build_opener(moved, urllib.request.HTTPSHandler(context=trust()))
     try:
@@ -88,7 +101,7 @@ def call(settings: dict, method: str, path: str, payload: dict | None = None) ->
         hint = {401: " The token was refused: it may have run out, or been made for another repository.",
                 403: " The token may not write here: it needs Contents set to read and write for this repository.",
                 404: " GitHub does not show this repository to the token: check 'repository', and that the token is for it."}.get(err.code, "")
-        raise SystemExit(f"GitHub answered {err.code} to {method} {path}.{hint} {said}") from None
+        raise Answered(err.code, f"GitHub answered {err.code} to {method} {path or address}.{hint} {said}") from None
     except (urllib.error.URLError, TimeoutError) as err:
         raise SystemExit(f"GitHub could not be reached ({getattr(err, 'reason', err)}). Nothing was sent.") from None
 
@@ -115,18 +128,19 @@ def is_private(settings: dict, way: str) -> bool | None:
 
 
 def cautions(through: str, settings: dict, confirmed: dict, needs: dict) -> list[str]:
-    """Before the agent is given a job that sends: the repository is private, or it stops."""
-    if through == "repository.send":
-        from kit import private, providers
+    """Before the agent is given a job that saves: the repository is private, or it stops."""
+    if through != "repository.send":
+        return []
+    from kit import private, providers
 
-        provider = providers.get("github")
-        try:
-            private.make_sure(provider, providers.chosen(provider, "repository"))
-        except private.NotSent:
-            raise
-        except SystemExit:  # the way in is what failed, and the job is how to repair it
-            return ["Look first at the repository's page on GitHub. If it says Public beside its name, send nothing, and tell the church."]
-    return []
+    provider, said = providers.get("github"), []
+    try:
+        private.make_sure(provider, providers.chosen(provider, "repository"), log=said.append)
+    except private.NotSaved:
+        raise
+    except SystemExit:  # the way in is what failed, and the job is how to repair it
+        said.append("Look first at the repository's page on GitHub. If it says Public beside its name, send nothing, and tell the church.")
+    return said
 
 
 def changed(paths: list[str]) -> tuple[list[str], list[str]]:

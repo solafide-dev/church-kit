@@ -22,8 +22,8 @@ import re
 import subprocess
 from pathlib import Path
 
-from . import CONFIG, CUSTOM_PREFIX, DATA, FLOWS, FORMAT, KIT, PICTURE_DIR, RESOURCES, ROOT, SERMON_DIR, TRANSCRIPT_DIR
-from . import bulletins, contracts, flows, notify, products, providers, records, rules, services, tools, unheard, version
+from . import CONFIG, CUSTOM, CUSTOM_PREFIX, DATA, FLOWS, FORMAT, KIT, PICTURE_DIR, RESOURCES, ROOT, SERMON_DIR, TRANSCRIPT_DIR
+from . import bulletins, contracts, flows, notify, private, providers, records, rules, services, tools, unheard, version
 from .settings import CHURCH_TOML, settings
 
 # Pieces that sit on the record under their own name, in the shape the contract gives.
@@ -61,8 +61,8 @@ PUBLIC_FOLDERS = ("agent", "config", "custom", "flows", "resources")
 # this list to the folder.
 KIT_TOOLS = (
     "cut-recording", "details-from-service", "fetch-recording", "file-in-storage", "find-post", "grab-frame", "hand-over", "hide-stream", "import-archive",
-    "import-podcast", "import-youtube", "keep-what-was-sung", "level-audio", "library-from-openlp", "library-from-planner", "make-bulletin", "make-openlp", "make-presentation", "make-subtitles", "make-video", "plan", "post", "read-picture", "read-transcript",
-    "send", "service-from-a-person", "service-from-planner", "service-from-saved-order", "slide-designed", "slide-plain", "songs-from-library", "songs-from-planner", "take-from-storage", "take-in", "transcribe",
+    "import-podcast", "import-youtube", "keep-what-was-sung", "level-audio", "library-from-openlp", "library-from-planner", "make-bulletin", "make-openlp", "make-presentation", "make-subtitles", "make-video", "make-website", "plan", "post", "read-picture", "read-transcript",
+    "save", "send", "service-from-a-person", "service-from-planner", "service-from-saved-order", "slide-designed", "slide-plain", "songs-from-library", "songs-from-planner", "take-from-storage", "take-in", "transcribe",
     "words-for-service", "write-posts",
 )
 
@@ -335,9 +335,9 @@ def check_tools(report: Report) -> None:
     for tool in tools.every().values():
         for problem in tool.problems:
             report.error(f"{tool.where}/tool.toml", problem)
-    for product in products.every().values():
-        for problem in product.problems:
-            report.error(f"{product.where}/product.toml", problem)
+    if (CUSTOM / "products").is_dir() and any((CUSTOM / "products").iterdir()):
+        report.error("custom/products", "is read by nothing since version 0.8. What makes something from the church's data is a tool of the "
+                     "church's own in custom/tools/, called make-<what it makes>, and `uv run kit make` runs it (docs/custom.md).")
     for provider in providers.every().values():
         for problem in provider.problems:
             report.error(f"{provider.where}/provider.toml", problem)
@@ -355,10 +355,11 @@ def check_tools(report: Report) -> None:
                 report.errors.append(problem)
     for problem in notify.problems():
         report.errors.append(problem)
-    known = {**tools.every(), **products.every()}
+    known = tools.every()
+    was = {old: new for new, old in tools.WAS.items() if not private.moved()}
     clash = sorted(set(providers.every()) & set(known))
     for name in clash:
-        report.error(f"{providers.every()[name].where}", f"shares the name {name!r} with a tool or a product, and they share config/{name}.toml. Rename one.")
+        report.error(f"{providers.every()[name].where}", f"shares the name {name!r} with a tool, and they share config/{name}.toml. Rename one.")
     kit_checks = {name for name, rule in rules.every().items() if rule.kit}
     if (ROOT / "tools").is_dir():
         for folder in sorted(p for p in (ROOT / "tools").iterdir() if p.is_dir() and p.name not in KIT_TOOLS and p.name not in WAS_A_TOOL and p.name != "__pycache__"):
@@ -369,6 +370,8 @@ def check_tools(report: Report) -> None:
     if CONFIG.is_dir():
         for path in sorted(CONFIG.glob("*.toml")):
             tool = known.get(path.stem)
+            if path.stem in was and tools._file(was[path.stem]) == path:  # as it was called until the church's data is moved
+                tool = known[was[path.stem]]
             if tool is None and path.stem in kit_checks:
                 continue  # what the church says of one of the kit's checks; rules.py reads it
             if tool is None and path.stem in providers.every():
@@ -380,7 +383,9 @@ def check_tools(report: Report) -> None:
                         f"config/{CUSTOM_PREFIX}{path.stem}.toml." if (CUSTOM_PREFIX + path.stem) in known else "")
                 if path.stem in ("post-youtube", "post-podcast", "post-facebook", "push-to-github", "send-to-github"):
                     hint = " Posting and saving work through providers now: run `uv run kit migrate`."
-                report.error(path, f"is named for {path.stem!r}, which is not a tool, a provider or a product. `uv run kit tools` lists the tools, `uv run kit providers` the providers, and `uv run kit checks` the checks.{hint}")
+                if path.stem in tools.WAS.values():
+                    hint = " It has another name since version 0.8: run `uv run kit migrate`."
+                report.error(path, f"is named for {path.stem!r}, which is not a tool or a provider. `uv run kit tools` lists the tools, `uv run kit providers` the providers, and `uv run kit checks` the checks.{hint}")
                 continue
             for problem in tools.settings_problems(tool, tools.config(tool.name), _name(path)):
                 report.errors.append(problem)
@@ -398,7 +403,7 @@ def check_tools(report: Report) -> None:
     if RESOURCES.is_dir():
         for folder in sorted(p for p in RESOURCES.iterdir() if p.is_dir()):
             if folder.name not in known and folder.name not in providers.every():
-                report.warn(folder, f"is named for {folder.name!r}, which is not a tool, a provider or a product.")
+                report.warn(folder, f"is named for {folder.name!r}, which is not a tool or a provider.")
 
 
 def check_rules(found: dict[str, dict], report: Report) -> None:

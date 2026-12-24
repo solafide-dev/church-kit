@@ -25,6 +25,7 @@ from .settings import ConfigError
 
 
 WIDER = ("start", "collection", "church")  # the scopes that are not one thing at a time
+ANY = "any"  # `on` for a task that works on many at once, whatever they are: saving, sending
 SERMON = "sermon"  # the type a flow, a task or a church's own piece is for when it does not say
 
 
@@ -301,8 +302,8 @@ def problems() -> list[str]:
             found.append(f"{spot}: needs a 'schema' that says what shape the piece has, such as {{\"type\": \"string\"}}.")
     for task in jobs.values():
         spot = where(task.name, "tasks")
-        if not task.single and task.on not in kinds:
-            found.append(f"{spot}: 'on' is {task.on!r}, which is not a type. The types: {kinds_known}.")
+        if not task.single and task.on not in kinds and not (task.on == ANY and task.scope == "collection"):
+            found.append(f"{spot}: 'on' is {task.on!r}, which is not a type. The types: {kinds_known}; or \"any\", for a task that works on many at once, whatever they are.")
         for group in (task.needs, task.uses, task.can_give, task.changes, tuple(s.partition(".")[0] for s in task.shows)):
             for name in group:
                 if name not in known:

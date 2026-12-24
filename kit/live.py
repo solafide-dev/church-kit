@@ -1,0 +1,143 @@
+"""What the website that was made holds, and what of it is live.
+
+Saved is not live: a sermon is saved in the church's own repository, and its page is live
+once a website made from it has been sent and is being served. Every website the kit makes
+carries `made.json`: which kit made it, when, and for each sermon a few letters that change
+when its page would (`as`), and since when it has been there like that (`since`). `kit show`
+asks the website itself for it.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
+
+from . import ROOT, records, tools, version
+from .settings import settings
+
+MADE = "made.json"
+WEBSITE = "make-website"
+
+
+def _site() -> dict:
+    return tools.settings_for(tools.get(WEBSITE))
+
+
+def _pieces() -> list[str]:
+    tool = tools.get(WEBSITE)
+    own = [str(b.get("piece")) for b in _site().get("blocks") or [] if isinstance(b, dict)]
+    return list(dict.fromkeys((*tool.reads, *own)))
+
+
+def _shows(record: dict, piece: str):
+    """What the page shows of one piece."""
+    from .flows import digest
+
+    if piece == "plays_at":
+        return ""
+    if piece == "media":  # never one the church keeps to itself
+        return [copy for copy in record.get("media") or [] if copy.get("play") is not False]
+    if piece == "places":  # what is played, and not the words of a post
+        return {name: {k: v for k, v in entry.items() if k not in ("title", "words")} for name, entry in (record.get("places") or {}).items()}
+    return digest(record, piece)
+
+
+def page(record: dict) -> str:
+    """A few letters that change when the sermon's page would."""
+    held = {piece: _shows(record, piece) for piece in _pieces()}
+    return hashlib.sha256(json.dumps(held, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
+
+
+def mark(folder: Path, base: str) -> None:
+    """Write what the website in this folder was made from into it."""
+    commit = subprocess.run(["git", "rev-parse", "--short=10", "HEAD"], cwd=ROOT, capture_output=True, text=True)
+    said = {"base": base, "kit": version.current(), "at": records.now(), "from": commit.stdout.strip() if commit.returncode == 0 else "",
+            "sermons": {r["id"]: {"as": page(r)} for r in records.every() if records.is_public(r)}}
+    (folder / MADE).write_text(json.dumps(said, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+def _read(text: str) -> dict:
+    try:
+        said = json.loads(text)
+    except ValueError:
+        return {}
+    return said if isinstance(said, dict) and isinstance(said.get("sermons"), dict) else {}
+
+
+def unfit(folder: Path) -> str:
+    """Why what is in this folder is not to be sent as the website, or ""."""
+    said = _read((folder / MADE).read_text(encoding="utf-8")) if (folder / MADE).is_file() else {}
+    if not said:
+        return "The website has not been made yet, so there is nothing to send. Run `uv run kit make website` first."
+    base = tools.module(tools.get(WEBSITE)).base_of(str(_site().get("url") or ""))
+    if said.get("base") != base:
+        return (f"The website in {folder.name}/ was made to be looked at under {said.get('base')}, and it is served under {base} "
+                "(`url` in config/make-website.toml), so its links would lead nowhere. Run `uv run kit make website` again, without --base.")
+    return ""
+
+
+def carried_on(folder: Path, before: str) -> bytes:
+    """`made.json` for sending: each page that is there already as it is now keeps the time
+    it has been there since."""
+    said = _read((folder / MADE).read_text(encoding="utf-8"))
+    old, now = _read(before).get("sermons", {}), records.now()
+    for name, about in said.get("sermons", {}).items():
+        was = old.get(name) or {}
+        about["since"] = was["since"] if was.get("as") == about["as"] and was.get("since") else now
+    return (json.dumps(said, indent=1) + "\n").encode("utf-8")
+
+
+def same(before: str, after: str) -> bool:
+    """Whether two websites hold the same sermons, as they were."""
+    one, other = ({name: about.get("as") for name, about in _read(text).get("sermons", {}).items()} for text in (before, after))
+    return one == other
+
+
+def own_address(url: str) -> str:
+    """The church's own address for the website ("sermons.example.org"), or "" for one of GitHub's."""
+    host = (urlsplit(url).hostname or "").lower()
+    return "" if host.endswith(".github.io") or "." not in host else host
+
+
+def there() -> dict | None:
+    """What the live website holds, asked of the website; None when it did not say."""
+    from .web import trust
+
+    url = str(_site().get("url") or "").rstrip("/")
+    request = urllib.request.Request(f"{url}/{MADE}", headers={"User-Agent": "church-kit", "Cache-Control": "no-cache"})
+    try:
+        with urllib.request.urlopen(request, timeout=6, context=trust() if url.startswith("https:") else None) as answer:
+            return _read(answer.read().decode("utf-8", errors="replace")) or None
+    except (OSError, ValueError):
+        return None
+
+
+def said(record: dict) -> str:
+    """Whether a sermon's page is live, and since when, in a line; "" where there is no
+    website to ask."""
+    url = str(_site().get("url") or "").rstrip("/")
+    if not url or url == "https://sermons.example.org":
+        return ""
+    held = there()
+    if held is None:
+        return f"not known: {url} did not say (it may not be there yet, or was made by a kit older than 0.8)"
+    about, public = held["sermons"].get(record["id"]), records.is_public(record)
+    if not about:
+        return "not yet. It goes live when the website is next made and sent" if public else "no"
+    since = str(about.get("since") or held.get("at") or "")
+    try:
+        at = datetime.fromisoformat(since).astimezone(ZoneInfo(settings()["church"]["timezone"]))
+        since = f"{at:%Y-%m-%d} at {at:%H:%M}"
+    except ValueError:
+        pass
+    if not public:
+        return f"yes, since {since}, until the website is next made and sent: it is to come off"
+    if about.get("as") != page(record):
+        return f"yes, as it was on {since}. What changed since is not live until the website is next made and sent"
+    return f"yes, as it is now, since {since}"

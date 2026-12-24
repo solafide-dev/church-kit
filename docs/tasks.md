@@ -266,6 +266,13 @@ The exact shape of each piece is in `contracts/pieces/<name>.json`, and [the dat
 - **Done again when these change:** [transcript](#transcript).
 - **Tools that do it:** [make-subtitles](tools.md#make-subtitles).
 
+### Make the website
+
+`make-the-website`. Make the church's sermon website from its data. It changes none of it.
+
+- **Works on:** every sermon it is run for, at once.
+- **Tools that do it:** [make-website](tools.md#make-website).
+
 ### Plan a sermon
 
 `plan-a-sermon`. A person says what is to be preached, before it is: the day, and whatever else is known. This starts the sermon's record with no recording yet, so its slide and its wording can be ready before the service.
@@ -294,14 +301,6 @@ The exact shape of each piece is in `contracts/pieces/<name>.json`, and [the dat
 - **Gives:** [places](#places).
 - **When these change,** the kit says the post is out of date, and does not post again: [title](#title), [wording](#wording), [picture](#picture), [recording](#recording) (another one, not the same one levelled or cut).
 - **Tools that do it:** [post](tools.md#post).
-
-### Publish the data
-
-`publish-the-data`. Send what has changed in the church's folder to its repository, so the website is rebuilt with it.
-
-- **Works on:** every sermon it is run for, at once.
-- **Uses when the sermon has them:** [title](#title).
-- **Tools that do it:** [send](tools.md#send).
 
 ### Read details from a picture
 
@@ -352,6 +351,22 @@ The exact shape of each piece is in `contracts/pieces/<name>.json`, and [the dat
 - **Needs:** [places](#places).
 - **Changes:** [places](#places).
 - **Tools that do it:** [hide-stream](tools.md#hide-stream).
+
+### Save the work
+
+`save-the-work`. Send what has changed in the church's folder to its own repository.
+
+- **Works on:** every sermon it is run for, at once.
+- **Uses when the sermon has them:** [title](#title).
+- **Tools that do it:** [save](tools.md#save).
+
+### Send what was made
+
+`send-what-was-made`. Take something the kit made from the church's data to where it is needed: the website to where it is served, a bulletin to a folder.
+
+- **Works on:** every sermon it is run for, at once.
+- **Uses when the sermon has them:** [title](#title).
+- **Tools that do it:** [send](tools.md#send).
 
 ### Take in a recording
 

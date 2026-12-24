@@ -1,0 +1,21 @@
+name = "folder"
+title = "A folder"
+about = "A folder this machine can reach: one on the church's own computer, on its network, or one that a program keeps level with a shared drive."
+
+[services.delivery]
+title = "Sending what was made"
+about = "Taking something the kit made to where it is needed."
+
+[services.delivery.actions.send]
+about = "Copy it into the folder. A file of the same name that the kit put there is replaced; anything else there is left alone."
+hands_back = "Where it was put."
+
+[[ways]]
+name = "copy"
+kind = "program"
+about = "The kit copies it there."
+needs = "The folder, there and open to this machine."
+
+[settings.path]
+about = "The folder, as this machine finds it: \"/srv/church/bulletins\", or \"~/Dropbox/Church\". It is the church's setting and may be in another place on another machine: there, set FOLDER_PATH in .env, which goes first."
+default = ""

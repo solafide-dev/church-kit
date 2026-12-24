@@ -14,7 +14,7 @@ Everything ChurchKit knows about a sermon is a **piece**: its title, its summary
 topics. A block names the piece it shows and the heading to put above it:
 
 ```toml
-# config/sermon-index.toml
+# config/make-website.toml
 [[blocks]]
 title = "For small groups"
 piece = "custom-questions"
@@ -89,7 +89,7 @@ as it does the kit's own pieces, so a page is never built from something malform
 
 ```sh
 uv run kit check
-uv run kit build --no-pagefind
+uv run kit make website --no-pagefind
 uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ```
 

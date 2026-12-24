@@ -21,7 +21,7 @@ there was taken down or made private, is not played from.
 A sermon posted as audio and as video can be both listened to and watched:
 
 ```toml
-# config/sermon-index.toml
+# config/make-website.toml
 player = "audio"      # which the page shows first: "audio" or "video"
 switch = true         # offer a button for the other
 ```
@@ -44,7 +44,7 @@ player. ChurchKit works this out when it cuts the sermon from the stream
 ## Where people follow your sermons
 
 ```toml
-# config/sermon-index.toml
+# config/make-website.toml
 listen_label = "Spotify"
 listen_url = "https://open.spotify.com/show/your-show-id"
 ```

@@ -180,7 +180,7 @@ and you carry on.
      repository. Some ask the person to approve every single push. That is fine while
      they are in the chat, and it stops unattended work.
 
-   The kit's own step for saving, `send`, works by any of the three: they are the three
+   The kit's own step for saving, `save`, works by any of the three: they are the three
    ways in to the `github` provider ([Saving the church's work](saving.md)). One of the
    first two is what lets a flow finish by itself.
 
@@ -314,13 +314,13 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
      when a link is shared (`share.png`), and whether the look is light or dark.
    - **Write it** in `[branding]` in `church.toml`, starting from the theme nearest to
      it, and put the files in `branding/`. Each setting is in
-     [Making it look like your church](../products/sermon-index/docs/look.md).
+     [Making it look like your church](../tools/make-website/docs/look.md).
    - **Show the result:** build the website on this computer
-     (`uv run kit build --no-pagefind`) and show them the home page, and make one slide
+     (`uv run kit make website --no-pagefind`) and show them the home page, and make one slide
      (`uv run kit use slide-plain latest` once there is a sermon, or the designed slide's
      first draft). Change what they would change, and show again.
    - `uv run kit check` no longer warns about the example look once it is done.
-3. **The website.** In `config/sermon-index.toml`, set its `title` and `url`.
+3. **The website.** In `config/make-website.toml`, set its `title` and `url`.
 4. **The flow.** Copy the nearest example into `flows/` under a name that suits, or have
    the kit draft one (`uv run kit plan`), and change it until it is exactly what was
    agreed in stage 5. Each way's guide has the steps, and

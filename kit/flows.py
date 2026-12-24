@@ -83,14 +83,17 @@ def load(path: Path) -> Flow:
             flow.problems.append(f"step '{step_id}' should be a table: [steps.{step_id}].")
             continue
         for key in body:
-            if key not in ("tool", "pause", "after", "gives", "with", "note", "needs"):
+            if key not in ("tool", "pause", "after", "gives", "with", "note", "needs", "what", "to"):
                 flow.problems.append(f"step '{step_id}': unknown key '{key}'. A step has tool or pause, after, needs, gives, with and note.")
         after = body.get("after", [])
+        asked = {k: body[k] for k in ("what", "to") if k in body}  # what is sent and where, written on the step itself
+        if asked and body.get("tool") != "send":
+            flow.problems.append(f"step '{step_id}': '{next(iter(asked))}' is for the tool `send`.")
         flow.steps[step_id] = Step(
-            id=step_id, tool=body.get("tool", ""), pause=body.get("pause", ""),
+            id=step_id, tool=tools.now_called(body.get("tool", ""), {**asked, **dict(body.get("with", {}))}), pause=body.get("pause", ""),
             after=tuple([after] if isinstance(after, str) else after),
             gives=tuple(body["gives"]) if "gives" in body else None,
-            settings=dict(body.get("with", {})), note=body.get("note", ""), needs=tuple(body.get("needs", [])),
+            settings={**asked, **dict(body.get("with", {}))}, note=body.get("note", ""), needs=tuple(body.get("needs", [])),
         )
     _work_out_after(flow)
     return flow
@@ -155,7 +158,8 @@ def tool_of(step: Step) -> tools.Tool | None:
 def needs(step: Step) -> tuple[str, ...]:
     """The pieces a step cannot be done without: its task's, and what this church insists on."""
     tool = tool_of(step)
-    return tuple(dict.fromkeys((*(tool.contract.needs if tool and tool.contract else ()), *step.needs)))
+    sent = str(settings(step).get("what") or "") if tool and tool.name == "send" else ""
+    return tuple(dict.fromkeys((*(tool.contract.needs if tool and tool.contract else ()), *([sent] if sent in contracts.pieces() else []), *step.needs)))
 
 
 def gives(step: Step) -> tuple[str, ...]:
@@ -283,9 +287,9 @@ def problems(flow: Flow) -> list[str]:
             continue
         tool = tool_of(step)
         if tool is None:
-            gone = step.tool in ("post-youtube", "post-podcast", "post-facebook", "push-to-github", "send-to-github")
+            gone = step.tool in ("sermon-index", "post-youtube", "post-podcast", "post-facebook", "push-to-github", "send-to-github")
             out.append(f"{where}: names the tool {step.tool!r}, which does not exist. "
-                       + ("Posting and saving work through providers now: run `uv run kit migrate`." if gone
+                       + ("It has another name now: run `uv run kit migrate`." if gone
                           else "`uv run kit tools` lists them."))
             continue
         out += [f"{where}: its tool {tool.name}: {p}" for p in tool.problems]
@@ -293,12 +297,17 @@ def problems(flow: Flow) -> list[str]:
             continue
         task = tool.contract
         out += tools.settings_problems(tool, step.settings, f"{where}, 'with'")
+        if tool.name == "send" and not {"what", "to"} & {*step.settings, *tools.config("send")}:
+            out.append(f"{where}: the tool `send` takes what was made to a place, and needs 'what' and 'to'. What saves the church's work is `save` "
+                       "since version 0.8: `uv run kit migrate` puts that right.")
+        elif tool.name == "send" and (sent := settings(step).get("what")) != "website" and (sent not in known_pieces or known_pieces[sent].kept not in ("work", "file")):
+            out.append(f"{where}: 'what' is {sent!r}. It is \"website\", or a piece that is a file.")
         for piece in step.gives or ():
             if piece not in task.can_give:
                 out.append(f"{where}: asks for {piece!r}, which {task.title!r} does not give. It gives: {', '.join(task.can_give)}.")
         if task.scope == "start" and step.after:
             out.append(f"{where}: {tool.name} begins a sermon's record, so it cannot come after another step.")
-        if flow.on in contracts.types() and task.scope != "church" and task.on != flow.on:
+        if flow.on in contracts.types() and task.scope != "church" and task.on not in (flow.on, contracts.ANY):
             out.append(f"{where}: {tool.name} works on {contracts.one(task.on)}, and this flow is for {contracts.one(flow.on)} (on = \"{flow.on}\").")
         if flow.on == "church" and task.scope != "church":
             out.append(f"{where}: {tool.name} works on a sermon, and this flow runs for the church as a whole (on = \"church\"). "
@@ -333,6 +342,14 @@ def problems(flow: Flow) -> list[str]:
 
 def cautions(flow: Flow) -> list[str]:
     """What is sound and may still not be what the church means, one line each."""
+    by_github = tools.settings_for(tools.get("make-website")).get("made_by") == "github"
+    both = [s.id for s in flow.steps.values() if s.tool == "send" and settings(s).get("what") == "website"] if by_github else []
+    first = [f"step '{s}' sends the website, and GitHub makes and sends it too (`made_by` in config/make-website.toml is \"github\"). "
+             "Take the step out, or write `made_by = \"agent\"`." for s in both]
+    return first + _cautions(flow)
+
+
+def _cautions(flow: Flow) -> list[str]:
     out = []
     for step in flow.steps.values():
         tool = tool_of(step)
@@ -346,7 +363,7 @@ def cautions(flow: Flow) -> list[str]:
                 if piece in task.shows and piece in needs(step):
                     out.append(f"step '{step.id}' works from the {_words([piece])}, step '{other.id}' changes it, and neither comes after the "
                                f"other. If '{step.id}' should work from what '{other.id}' leaves, write after = [\"{other.id}\"] on it.")
-        if task.scope != "collection" and task.name != "post-to-a-place":
+        if task.scope != "collection" and task.name != "post-to-a-place" or task.name == "make-the-website":  # which stays here
             continue
         pauses = [p.id for p in flow.steps.values() if p.is_pause]
         if pauses and not any(p in before or step.id in ancestors(flow, p) for p in pauses):
@@ -482,6 +499,16 @@ def _details(flow: Flow) -> list[str]:
     return list(dict.fromkeys((*(p for p in ("title", "passage", "speaker", "date") if p in kind.pieces), *kind.told_by))) if kind else []
 
 
+def publishers(flow: Flow) -> list[Step]:
+    """The steps that put the website out: those that send it, or, where GitHub makes it
+    from what is saved, those that save."""
+    def does(step: Step, task: str) -> bool:
+        return bool((tool := tool_of(step)) and tool.contract and tool.contract.name == task)
+
+    sends = [s for s in flow.steps.values() if does(s, "send-what-was-made") and settings(s).get("what") == "website"]
+    return sends or [s for s in flow.steps.values() if does(s, "save-the-work")]
+
+
 def _asked_later(flow: Flow, pause: Step) -> set[str]:
     """The details a pause before a cut need not be asked about again for: those that nothing
     it lets through takes, before another pause asks about them. That one may come after this
@@ -492,7 +519,7 @@ def _asked_later(flow: Flow, pause: Step) -> set[str]:
     after = [s for s in flow.steps.values() if pause.id in ancestors(flow, s.id)]
     cuts = [s for s in flow.steps.values() if "bounds" in changes(s)]
     others = [s.id for s in flow.steps.values() if s.is_pause and s.id != pause.id and not any(s.id in ancestors(flow, c.id) for c in cuts)]
-    sends = [s for s in flow.steps.values() if (tool := tool_of(s)) and tool.contract and tool.contract.name == "publish-the-data"]
+    sends = publishers(flow)
     if not any(all(q in ancestors(flow, s.id) for s in sends) for q in others):
         return set()  # its yes also lets the sermon's page out
     through = [s for s in after if not s.is_pause and not set(others) & set(ancestors(flow, s.id))]
@@ -905,7 +932,7 @@ def unapproved(record: dict) -> str:
     if closed(record) or (record.get("flow") or {}).get("page") or not path.is_file():
         return ""
     flow = load(path)
-    sends = [s.id for s in flow.steps.values() if (tool := tool_of(s)) and tool.contract and tool.contract.name == "publish-the-data"]
+    sends = [s.id for s in publishers(flow)]
     pauses = [s.id for s in flow.steps.values() if s.is_pause and all(s.id in ancestors(flow, send) for send in sends)]
     if not pauses:
         return ""
@@ -1077,7 +1104,7 @@ def cut_again(flow: Flow, record: dict, step: Step, why: str) -> list[str]:
         if task is None or _persons(other, record):
             continue
         makes_a_file = any(p in kept and kept[p].kept == "work" for p in made) and cut & {*needs(other), *task.uses}
-        if makes_a_file or task.name == "publish-the-data":
+        if makes_a_file or task.name in ("save-the-work", "send-what-was-made"):
             held[other.id]["again"] = records.now()
     return pauses
 

@@ -47,7 +47,7 @@ SEGMENTS = [
 
 
 def _forget_the_kit() -> None:
-    for name in [n for n in sys.modules if n == "kit" or n.startswith(("kit.", "kit_tool_", "kit_product_", "kit_check_", "kit_provider_", "kit_block_"))]:
+    for name in [n for n in sys.modules if n == "kit" or n.startswith(("kit.", "kit_tool_", "kit_check_", "kit_provider_", "kit_block_"))]:
         del sys.modules[name]
 
 
@@ -59,15 +59,8 @@ def tool(name: str):
 
 
 def tool_file(name: str, file: str):
-    """Another code file of a tool or a product, beside its tool.py or product.py:
-    tool_file("sermon-index", "build")."""
-    from kit import products
-
-    if name in products.every():
-        package = products.module(products.get(name)).__name__
-    else:
-        package = tool(name).__name__
-    return importlib.import_module(f"{package}.{file}")
+    """Another code file of a tool, beside its tool.py: tool_file("make-website", "build")."""
+    return importlib.import_module(f"{tool(name).__name__}.{file}")
 
 
 class Church:

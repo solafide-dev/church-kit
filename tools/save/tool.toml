@@ -1,0 +1,16 @@
+name = "save"
+task = "save-the-work"
+kind = "provider"
+through = "repository.send"
+title = "Save the church's work to its repository"
+about = "Sends what has changed in the church's folder (the sermon data, flows, settings, resources, branding, the agent's notes and everything in custom/) to the church's repository, as one saved change. The website is made from it afterwards, by GitHub or by the agent. How it gets there is the repository provider's: by `git push`, by a token, or by the agent's own connection."
+best = "Every church. It is the last step of a flow."
+cost = "Free. Seconds to a minute."
+
+[settings.provider]
+about = "The provider that holds the church's repository."
+default = "github"
+
+[settings.message]
+about = "The note saved with the change. {title} stands for the sermon's title, or \"12 sermons\" when several go at once."
+default = "Sermon data: {title}"

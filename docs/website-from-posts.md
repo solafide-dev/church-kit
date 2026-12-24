@@ -12,7 +12,7 @@ This is the example flow `website`. Its page, with a picture, is
 
 If you are not the person who posts the sermons, and want the website without
 disturbing how they are posted, read
-[Add it beside what your church already does](../products/sermon-index/docs/beside-what-you-have.md)
+[Add it beside what your church already does](../tools/make-website/docs/beside-what-you-have.md)
 first. It covers the same set-up from that side.
 
 ## What happens, and who does it
@@ -81,9 +81,9 @@ import_from = "https://www.youtube.com/playlist?list=..."   # or the channel: ht
 A channel brings in its videos and its past live streams. A playlist of sermons alone
 is better where the channel holds other things too.
 
-**Name the website** in `config/sermon-index.toml`: its `title`, its `url`, and where
+**Name the website** in `config/make-website.toml`: its `title`, its `url`, and where
 people follow your sermons (`listen_label`, `listen_url`). The website is the
-[Sermon Indexer](../products/sermon-index/README.md), which has guides of its own for
+[Sermon Indexer](../tools/make-website/README.md), which has guides of its own for
 making it look like your church and putting it online.
 
 ```sh
@@ -113,7 +113,7 @@ The agent then does each `read` step (`uv run kit do SERMON read`;
 Look at the result before anyone else does:
 
 ```sh
-uv run kit build --no-pagefind
+uv run kit make website --no-pagefind
 uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ```
 

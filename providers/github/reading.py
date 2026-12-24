@@ -177,8 +177,9 @@ def take_in(there: str, log=print) -> str:
         return here
     names = [n for n in git("diff", "--name-only", "-z", f"HEAD...{there}").split("\0") if n]
     unsaved = bool(git("status", "--porcelain", "--untracked-files=no").strip())
-    new = {line for line in git("ls-files", "--others", "--exclude-standard", "-z").split("\0") if line}
-    if both := sorted(new & set(names)):
+    # Here and not kept by git. One that git is told to ignore it would write over without a word.
+    kept_here = set(git("ls-files", "-z").split("\0"))
+    if both := sorted(n for n in names if n not in kept_here and (ROOT / n).is_file()):
         same = [p for p in both if git("hash-object", "--", p).strip() == run("rev-parse", f"{there}:{p}").stdout.decode().strip()]
         if len(same) < len(both):
             raise SystemExit("Nothing was brought in: these files are new here and new on GitHub too, and differ: "

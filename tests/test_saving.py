@@ -18,7 +18,7 @@ SEND = '''title = "Send"
 expects = ["summary"]
 
 [steps.publish]
-tool = "send"
+tool = "save"
 '''
 
 
@@ -67,7 +67,7 @@ def test_the_data_is_sent_without_git_push_and_the_folder_is_left_level(cut_off,
     assert code == 0, said
     assert git(church.remote, "log", "-1", "--format=%s") == "Sermon data: The Good Shepherd"
     sent = json.loads(git(church.remote, "show", "main:data/sermons/2026-03-08-the-good-shepherd.json"))
-    assert sent["flow"]["steps"]["publish"]["tool"] == "send"  # what was sent already says so
+    assert sent["flow"]["steps"]["publish"]["tool"] == "save"  # what was sent already says so
     picture = subprocess.run(["git", "show", "main:branding/mark.png"], cwd=church.remote, capture_output=True).stdout
     assert picture == bytes(range(256))  # a picture arrives whole
     assert git(church.remote, "show", "main:custom/tools/our own/read me.md") == "A name with spaces in it."
@@ -260,68 +260,62 @@ def test_when_the_way_in_fails_the_agent_is_given_the_next_way_and_does_the_work
     assert record["flow"]["steps"]["publish"]["by"] == "agent" and church.flows.finished(flow, record)
 
 
-# --- Private, or not sent ------------------------------------------------------------------
+# --- Private, or not saved -----------------------------------------------------------------
 
 
-def moved(church):
-    """The church's data is in the format that came with a private repository."""
-    church.private.SINCE = 2
-
-
-@pytest.mark.parametrize("way", ["token", "git-push", "built-in"])
-def test_nothing_is_sent_where_the_public_can_read_it(sending, capsys, way):
-    church = sending
+def reached(church, way: str):
+    """The church saves by this way, and the question goes to the GitHub on this machine."""
     church.write("config/github.toml", f'way = "{way}"\nrepository = "grace-chapel/sermons"\n\n[setup]\ncan_send = true\ncan_push = true\n')
     conftest._forget_the_kit()
     provider(church).API = provider(church).SITE = church.github.address
+
+
+@pytest.mark.parametrize("way", ["token", "git-push", "built-in"])
+def test_nothing_is_saved_where_the_public_can_read_it_but_on_purpose(sending, capsys, way):
+    church = sending
+    reached(church, way)
     church.github.private = False
+    church.write("agent/notes.md", "One\n")
+    code, said = church.kit("save", "One", capsys=capsys)  # until its data has moved, a church is let through
+    assert code == 0 and "anyone can read grace-chapel/sermons" in said, said
+
+    church.private.SINCE = 2
     before = git(church.remote, "rev-parse", "main")
-    if way != "built-in":
-        # A church on its way from the version before is let through until its data has moved.
-        church.write("agent/notes.md", "One\n")
-        code, said = church.kit("save", "One", capsys=capsys)
-        assert code == 0 and "anyone can read grace-chapel/sermons" in said, said
-        assert (before := git(church.remote, "rev-parse", "main")) == git(church.home, "rev-parse", "HEAD")
-    moved(church)
     church.write("agent/notes.md", "Two\n")
-    code, said = church.kit("save", "--private", "Two", capsys=capsys)  # nobody's word stands against GitHub's
-    assert code != 0 and "must be private" in said and "Change to private" in said and "kit setup website" in said, said
+    code, said = church.kit("save", "Two", capsys=capsys)
+    assert code != 0 and "Nothing was saved" in said and "Change to private" in said and "kit setup website" in said and "--still-public" in said, said
     church.flow("send", SEND)
     church.sermon(flow="send", summary="Jesus knows his sheep.")
-    code, said = church.kit("go" if way != "built-in" else "do", *(["latest", "publish"] if way == "built-in" else []), capsys=capsys)
-    assert code == 1 and "must be private" in said, said
+    code, said = church.kit("do", "latest", "publish", capsys=capsys)
+    assert code == 1 and "Nothing was saved" in said, said
+    assert not (church.home / "work/2026-03-08-the-good-shepherd/publish/job.md").exists()
     assert git(church.remote, "rev-parse", "main") == before
-    assert not (church.home / "work" / "2026-03-08-the-good-shepherd" / "publish" / "job.md").exists()
+    code, said = church.kit("save", "--still-public", "Two", capsys=capsys)
+    assert code == 0 and (way == "built-in" or git(church.remote, "log", "-1", "--format=%s") == "Two"), said
+
     church.github.private = True
-    code, said = church.kit("save", "Two", capsys=capsys)
-    assert code == 0, said
-    assert way == "built-in" or git(church.remote, "log", "-1", "--format=%s") == "Two"
-
-
-def test_when_github_does_not_say_the_last_answer_stands_and_a_person_can_look(sending, capsys, monkeypatch):
-    church = sending
-    church.write("config/github.toml", 'way = "git-push"\nrepository = "grace-chapel/sermons"\n\n[setup]\ncan_push = true\n')
-    conftest._forget_the_kit()
-    provider(church).API = provider(church).SITE = "http://127.0.0.1:1"  # git reaches the repository, the question does not
-    moved(church)
-    before = git(church.remote, "rev-parse", "main")
-    code, said = church.kit("save", "One", capsys=capsys)
-    assert code != 0 and "did not say whether grace-chapel/sermons is private" in said and "--private" in said, said
-    assert git(church.remote, "rev-parse", "main") == before
-    assert church.kit("save", "--private", "One", capsys=capsys)[0] == 0
-    church.write("agent/notes.md", "Two\n")
-    code, said = church.kit("save", "Two", capsys=capsys)
-    assert code == 0 and "so this is sent" in said, said
-    # The answer does not stand for ever, and one that says public ends it at once.
     church.write("agent/notes.md", "Three\n")
-    kept = json.loads(church.private.SEEN.read_text())
-    church.private.SEEN.write_text(json.dumps({**kept, "at": "2020-01-01T00:00:00+00:00"}))
-    assert church.kit("save", "Three", capsys=capsys)[0] != 0
-    church.private.SEEN.write_text(json.dumps(kept))
-    provider(church).API, church.github.private = church.github.address, False
-    assert church.kit("save", "Three", capsys=capsys)[0] != 0
-    provider(church).API = "http://127.0.0.1:1"
-    assert church.kit("save", "Three", capsys=capsys)[0] != 0
+    code, said = church.kit("save", "Three", capsys=capsys)
+    assert code == 0 and "anyone can read" not in said, said
+
+
+def test_when_github_cannot_be_asked_the_work_is_saved_and_it_says_nobody_looked(sending, capsys):
+    church = sending
+    reached(church, "git-push")
+    provider(church).API = provider(church).SITE = "http://127.0.0.1:1"  # git reaches the repository, the question does not
+    church.private.SINCE = 2
+    church.write("agent/notes.md", "One\n")
+    code, said = church.kit("save", "One", capsys=capsys)
+    assert code == 0 and "nobody looked" in said and git(church.remote, "log", "-1", "--format=%s") == "One", said
+
+
+def test_what_came_from_elsewhere_never_writes_over_a_file_git_does_not_keep(sending, tmp_path, capsys):
+    church = sending
+    save(elsewhere(church, tmp_path), agent__a_dot_txt="theirs")
+    church.write(".git/info/exclude", "agent/a.txt\n")
+    church.write("agent/a.txt", "mine")
+    code, said = church.kit("pull", capsys=capsys)
+    assert code != 0 and "agent/a.txt" in said and church.read("agent/a.txt") == "mine", said
 
 
 # --- A newer version is out ----------------------------------------------------------------

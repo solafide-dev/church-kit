@@ -918,7 +918,7 @@ Leave alone: a key stays in this machine's `.env` or your secure store. Never ta
   ([Fixing things](docs/fixing-things.md#a-sermons-files-on-another-machine))
 - **`latest.json` says what the newest sermon plays:** `plays` (`"video"`, `"audio"` or
   `""`) and `action` ("Watch", "Listen" or "Read"), for a church's own website.
-  ([The Sermon Indexer's data](products/sermon-index/docs/data.md#latestjson))
+  ([The Sermon Indexer's data](tools/make-website/docs/data.md#latestjson))
 - **`slide-designed` asks about artwork plainly:** whether to have any, that it pictures
   the passage's own main image, one subject and not a pattern, the title always the
   loudest, lines quieter than the words, variety across a series, and that it must read
@@ -1090,7 +1090,7 @@ Leave alone: a church that chose Gemini keeps it.
 
 Nothing else. `answered_by = "gemini"`, a thinking tool's `model`, every flow and every
 other setting mean what they meant. A church that wants only sermons that can be played
-on its website sets `readable = false` in `config/sermon-index.toml`.
+on its website sets `readable = false` in `config/make-website.toml`.
 
 ### For the church's agent
 
@@ -1235,12 +1235,12 @@ they meant.
   line saying there is no recording to play. It is in the lists, search, topics,
   Scripture pages and `latest.json`. When it is posted, its page gains the player and
   keeps its address. `uv run kit show` says "yes, to read".
-  ([The data it reads](products/sermon-index/docs/data.md),
-  [Settings](products/sermon-index/docs/settings.md))
-- With no sermon ready, `uv run kit build` still builds the site: a home page in the
+  ([The data it reads](tools/make-website/docs/data.md),
+  [Settings](tools/make-website/docs/settings.md))
+- With no sermon ready, `uv run kit make website` still builds the site: a home page in the
   church's look that says its sermons will appear there, with a link to the church's own
   website. So a new church's first push publishes. `uv run kit check` and the build say
-  it in one line, and neither fails. ([Putting it online](products/sermon-index/docs/online.md))
+  it in one line, and neither fails. ([Putting it online](tools/make-website/docs/online.md))
 
 ## 0.5.3: two things the guides left out (December 2026)
 
@@ -1503,14 +1503,14 @@ the tools as a product, with guides of its own. `docs/updating.md`, "Moving from
 
 **Products** (`docs/how-it-works.md`). A tool changes a sermon's data; a product only
 reads it. The website, the Sermon Indexer, is a product: it has moved from
-`tools/sermon-index/` to `products/sermon-index/`, the task `build-the-website` is gone,
-and its guides are its own (`products/sermon-index/README.md`), published at
-solafide.dev/sermon-indexer. `uv run kit build` builds every product, and
-`uv run kit build NAME` one. `uv run kit products` lists them.
+`tools/sermon-index/` to `tools/make-website/`, the task `build-the-website` is gone,
+and its guides are its own (`tools/make-website/README.md`), published at
+solafide.dev/sermon-indexer. `uv run kit make website` builds every product, and
+`uv run kit make website NAME` one. `uv run kit products` lists them.
 
-**Sections of your own on a sermon's page.** `[[blocks]]` in `config/sermon-index.toml`
+**Sections of your own on a sermon's page.** `[[blocks]]` in `config/make-website.toml`
 adds a section to every sermon's page that shows one piece of the sermon's data, the
-church's own pieces included (`products/sermon-index/docs/sections.md`).
+church's own pieces included (`tools/make-website/docs/sections.md`).
 
 **Shaping what an agent is asked** (`docs/settings.md`). Beside the settings a prompt
 has blanks for, every tool an agent does now has the setting `instructions`, given to
@@ -1576,7 +1576,7 @@ church that was already using it.
 | `uv run python -m sermons.summarize` | The step that uses the tool `read-transcript`. |
 | `--only <id>` | `uv run kit do SERMON STEP --again` |
 | `uv run python -m sermons.check` | `uv run kit check` |
-| `uv run python -m sermons.build` | `uv run kit build` |
+| `uv run python -m sermons.build` | `uv run kit make website` |
 | Editing `data/overrides.json` | `uv run kit set SERMON PIECE VALUE` (`docs/fixing-things.md`) |
 
 **Settings.** `church.toml` keeps `[church]` and `[branding]`. Every other section has
@@ -1607,7 +1607,7 @@ writes its page. `agent/tools/` is retired: a church's own tool goes in `tools/`
 from `places`, so a sermon posted as both audio and video shows one first with a button
 for the other (`player` and `switch`), and a place marked hidden is no longer played
 from. Its settings moved from `[site]`, `[source]` and `[bible]` in `church.toml` to
-`config/sermon-index.toml`. `[features]` is gone; its settings belong to the tools.
+`config/make-website.toml`. `[features]` is gone; its settings belong to the tools.
 
 **GitHub** now only checks the data and publishes the website when something is pushed.
 The schedule that gathered sermons no longer ships, and the workflow no longer needs a

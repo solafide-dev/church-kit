@@ -2,17 +2,17 @@
 
 import pytest
 
-from kit import KIT, check, contracts, products, tools
+from kit import KIT, check, contracts, tools
 
 
 def test_the_contracts_agree_with_each_other():
     assert contracts.problems() == []
-    assert len(contracts.pieces()) == 58 and len(contracts.tasks()) == 31
+    assert len(contracts.pieces()) == 58 and len(contracts.tasks()) == 33
 
 
 def test_every_tool_is_sound_and_fulfils_a_task():
     every = tools.every()
-    assert len(every) == 37
+    assert len(every) == 39
     assert sorted(every) == sorted(check.KIT_TOOLS) == sorted(p.name for p in (KIT / "tools").iterdir() if (p / "tool.toml").exists())
     for tool in every.values():
         assert tool.problems == [], tool.name
@@ -82,7 +82,7 @@ def test_a_tasks_answer_may_only_hold_what_the_task_gives():
 
 
 def test_the_reference_guides_match_the_kit():
-    """docs/tasks.md, docs/tools.md and each product's docs/settings.md are written by `uv run kit reference`."""
+    """docs/tasks.md, docs/tools.md and the website's docs/settings.md are written by `uv run kit reference`."""
     from kit import reference
 
     assert reference.stale() == [], "run `uv run kit reference`"
