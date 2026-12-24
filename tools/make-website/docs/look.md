@@ -7,7 +7,7 @@ same look is used for the slides ChurchKit draws, so it is chosen once; with an 
 that is part of set-up (ChurchKit's `docs/start.md`, stage 6). To try things on your own computer:
 
 ```sh
-uv run kit make website --no-pagefind
+uv run kit make website --quick
 uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ```
 

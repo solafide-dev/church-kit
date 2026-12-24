@@ -12,6 +12,7 @@ with no other instructions.
 > (https://solafide.dev/church-kit/updating/). Tell me what is new for us before you change how
 > anything is done.
 
+<a id="update"></a>
 ## Take in a newer version
 
 ```sh
@@ -34,6 +35,7 @@ uv run kit save "Take in the newest ChurchKit"
 
 `uv run kit update --to 0.8.0` takes that version and not the newest.
 
+<a id="whose-files-are-whose"></a>
 ### What an update does
 
 It fetches the kit from its own repository, works out what changed since the version you have,
@@ -65,6 +67,7 @@ look_for_updates = false    # do not ask
 hold = "0.8.0"              # stay at this version until this line is taken out
 ```
 
+<a id="after-an-update-what-changed"></a>
 ### So that your agent knows
 
 `agent/kit-version` says which version your church has taken in, and `agent/decisions-read`
@@ -284,6 +287,7 @@ being given them.
 | `data/flows/` | `data/progress/church/` |
 | Orders of service in `work/` | `data/services/`, saved with the rest. `config/data.toml` can keep them on the machine ([Settings](settings.md#where-each-kind-of-thing-is-kept)). |
 
+<a id="moving-from-05-to-06"></a>
 ## Moving from a version before 0.7
 
 `uv run kit migrate` does every move there has been, one after another, so the steps above are the

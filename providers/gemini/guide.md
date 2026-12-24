@@ -47,7 +47,7 @@ Sign in to the Google account, and agree to Google's terms for the key.
 ## Traps
 
 - **A card asked for.** The kit uses the free tier only. Do not add billing.
-- **The key in the repository.** It is public. `.env` is ignored by git; `config/` is not.
+- **The key in the repository.** What is saved stays in its history. `.env` is ignored by git; `config/` is not.
 - **When Gemini fails,** the step falls back to [the church's agent](agent.md): it
   becomes the agent's job, with what failed at the top. A church with no agent then has a
   step waiting for a person.

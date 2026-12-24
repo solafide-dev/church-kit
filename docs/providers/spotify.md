@@ -65,7 +65,7 @@ also_feed = true
 feed = "https://example.org/the-shows-feed.xml"
 ```
 
-So one sermon can have two entries: `spotify`, the episode's page, written when it is
+So one sermon can have two copies in its `media`: `spotify`, the episode's page, written when it is
 posted; and `podcast`, the feed's entry with the audio file. If the feed has not caught
 up when the episode is posted, the step hands back `spotify` alone, and the next run of
 `import-podcast` adds the rest. The step is done either way: the feed never holds back

@@ -12,7 +12,7 @@ It adds the Sermon Indexer beside what the church does now, so that:
 - **you need nobody's password.** It reads what the public can already see;
 - **nothing the church has is altered.** No post, description, feed or setting is
   touched;
-- **it can be undone** by deleting one repository.
+- **it can be undone** by deleting its two repositories.
 
 ## How it stays out of the way
 
@@ -26,7 +26,7 @@ can run a church's whole week, but here it is used for one small job, called the
 | `fetch` | Downloads each recording to the computer doing the work, so that it can be transcribed. | Reads only. |
 | `transcribe` | Turns the recording into a transcript. | Your computer. |
 | `read` | Reads the transcript and writes a summary, topics and the passage. | Your computer, or your AI agent. |
-| `publish` | Sends the sermon data to the website's own repository, and GitHub rebuilds the site. | The website's repository, and nothing else. |
+| `publish` | Saves the sermon data in a private repository, and GitHub makes the website and puts it in a public one. | Those two repositories, and nothing else. |
 
 Every step after the first works on a copy. The church's podcast host, its YouTube
 channel and its main website never hear from the kit, apart from a download of each
@@ -40,8 +40,8 @@ You need:
   Both are public. A podcast's feed address is on its host's settings page, and most
   podcast directories show it. If you cannot find it, ask whoever uploads the sermons
   for "the RSS feed address", which is not a secret.
-- **A free GitHub account** to hold the website. Make one for the church if you can
-  (an organisation named for the church), so that it does not depend on you.
+- **A free GitHub organisation** to hold the data and the website. Name it for the church, so that it does not
+  depend on you.
 - **A computer to do the transcribing,** or an AI agent with one. Any computer works.
 - **Something to read each transcript:** the AI agent you already use, or a free Gemini
   key.
@@ -116,7 +116,7 @@ office connection.
 ```toml
 # config/make-website.toml
 title = "Grace Community Church Sermons"
-url = "https://your-organisation.github.io/sermons"
+url = "https://your-organisation.github.io/sermons"     # `kit setup website` writes this one itself
 listen_label = "Spotify"
 listen_url = "https://open.spotify.com/show/your-show-id"
 ```
@@ -142,7 +142,7 @@ Gemini key: [Settings](../../../docs/settings.md#who-answers-a-thinking-step)), 
 the site on your own computer before anyone else sees it:
 
 ```sh
-uv run kit make website --no-pagefind
+uv run kit make website --quick
 uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ```
 
@@ -188,21 +188,21 @@ the time to mention it, kindly, to whoever writes the descriptions.
 the video's thumbnail: `title_from = "picture"` in `config/read-transcript.toml`.
 
 **Something in the feed that is not a sermon** (an announcement, a trailer) gets a page
-like any other. Hide it, as below.
+like any other. Leave it out, as below.
 
 ## Leaving a sermon out
 
 ```sh
-uv run kit set SERMON hidden true        # off the website
-uv run kit set SERMON hidden false       # back again
+uv run kit set SERMON public false       # off the website
+uv run kit set SERMON public true        # back again
 ```
 
-A hidden sermon keeps its record, so the next import does not bring it back. To leave
+It keeps its place in the data, so the next import does not bring it back. To leave
 out everything before a certain day, set `since = "2020-01-01"` in the import tool's
 settings.
 
-When a post is taken down or made private where it was posted, hide the sermon, or the
-page will show a player that no longer plays.
+When a post is taken down or made private where it was posted, leave the sermon out too, or have its page not play
+from there ([Listening and watching](players.md#what-a-page-can-play-from)).
 
 ## Keeping it out of people's way as it grows
 
@@ -211,16 +211,15 @@ page will show a player that no longer plays.
   a page inside the church's main website, so whoever looks after that site has nothing
   to install or maintain. A link to it is all the main site needs
   ([Putting it online](online.md)).
-- **One job only.** The `website` flow has no step that posts anywhere. If the church
+- **It posts nothing.** The `website` flow has no step that does. If the church
   later wants more of the week done for it, that is a decision for the people who post,
   and [Automate the whole week](../../../docs/automate-the-week.md) is where it starts.
 - **Written down.** Everything about the set-up is in the repository: the settings in
   `config/`, the flow in `flows/`, and, when an agent runs it, what the agent learned in
   `agent/`. Someone else can take it over by reading it.
-- **The church's, not yours.** Put the repository in a GitHub organisation that at
-  least one other person from the church can sign in to.
+- **The church's, not yours.** See that at least one other person from the church can sign in to the organisation.
 
 ## Undoing it
 
-Delete the repository, or turn off GitHub Pages in its settings. The website is gone,
-and nothing else changes, because nothing else was changed.
+Delete the website's public repository, and it is gone. Delete the private one too, if nobody wants the transcripts.
+Nothing else changes, because nothing else was changed.

@@ -806,7 +806,7 @@ def run_all(job) -> dict:
     return {}
 ```
 
-`uv run kit make titles` makes it from everything the church has, and it can be a step of a
+`uv run kit make titles` makes it from everything the church has (here in `work/_kit/titles.txt`), and it can be a step of a
 flow. `job.batch` is every record of the type its task works on. `reads` lists the pieces it uses, so that a person can
 see what it depends on.
 

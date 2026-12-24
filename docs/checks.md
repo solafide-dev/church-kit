@@ -1,10 +1,11 @@
 # Checks
 
-`uv run kit check` reads everything in the church's folder and changes nothing. GitHub
-runs it on every push, and the website is not published while it reports an error. It
-always holds the church to the kit's own rules: every record is well formed, a
-transcript is where its record says, the flows and settings make sense, and nothing
-private is written where the public can read it.
+> "This must never go out without a passage."
+
+`uv run kit check` reads everything in the church's folder and changes nothing. `kit save` runs it before it sends
+anything, and GitHub before it makes the website, and neither goes on while there is an error. It holds the church to
+the kit's own rules: every record is well formed, a transcript is where its record says, the flows and settings make
+sense, and no key or password is written in a file that is saved.
 
 A **check** is one more rule every sermon is held to. There are two kinds:
 
@@ -24,7 +25,7 @@ For the check `posted-everywhere`:
 # config/posted-everywhere.toml
 on = true
 since = "2026-01-04"
-places = ["youtube", "podcast"]
+places = ["youtube", "spotify"]
 ```
 
 | Key | What it holds |
@@ -34,12 +35,12 @@ places = ["youtube", "podcast"]
 | `level` | `"warning"`: what the check finds is reported and nothing is stopped. `"error"`: the website is not published until it is put right. Each check comes with one; write this to have the other. |
 | `sermons` | `"public"`: sermons that are on the website. `"all"`: every record. |
 | `needs` | The pieces each sermon must have, in place of the ones the check came with. |
-| `places` | The places each sermon must be posted to, by the names they have in the church's records. |
+| `places` | The places each sermon must be posted to, by the names the church's flows give them. |
 
 What a check finds is reported with the sermon and the rule:
 
 ```
-warning: data/sermons/2026-03-08-the-good-shepherd.json: is not posted to podcast (posted-everywhere: Every sermon is posted everywhere)
+warning: data/sermons/2026-03-08-the-good-shepherd.json: is not posted to spotify (posted-everywhere: Every sermon is posted everywhere)
 ```
 
 A check only reads. Putting a sermon right is a person's or a tool's work
@@ -57,7 +58,7 @@ did not, or the passage was never filled in.
 - It comes as a warning. Leave it one until the church trusts it, then set
   `level = "error"` if a half-posted sermon should hold the website back.
 - `places` has no default, because only the church knows where it posts. The names are
-  the ones in the sermons' records, which are the names the church's flows post to:
+  the ones the church's flows post to, as they stand in `posts`:
   `uv run kit show SERMON` shows them for one sermon.
 - Set `since` to the first Sunday the church posted everywhere. Without it, every older
   sermon that was only ever posted to one place is reported.

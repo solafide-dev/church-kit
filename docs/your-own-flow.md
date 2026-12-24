@@ -152,9 +152,9 @@ uv run kit plan sunday --from take-in --want summary video subtitles youtube web
 | --- | --- |
 | The name | What to call the flow. It is written to `flows/<name>.toml`. |
 | `--from` | How a sermon begins: `take-in`, `import-podcast`, `import-youtube`, `import-archive`, or `existing` for sermons already in the data. |
-| `--want` | What to end with. Pieces (`summary`, `picture`, `video`, `subtitles`, `transcript`), places (`youtube`, `podcast`, `facebook`), a tool's name, or `website`. |
+| `--want` | What to end with. Pieces (`summary`, `picture`, `video`, `subtitles`, `transcript`), places (`youtube`, `spotify`, `facebook`), a tool's name, or `website`. |
 | `--use` | Where more than one tool can give a piece, the one to use: `--use slide-designed`. |
-| `--approve` | Add a pause for the church before anything is posted or pushed. |
+| `--approve` | Add a pause for the church before anything is posted or saved. |
 | `--print` | Print the draft and write nothing. |
 
 It prints what it chose and why:
@@ -176,7 +176,7 @@ church's own words.
   steps before it. If a step needs a picture and nothing before it gives one, the
   message names the step and lists the tools that could.
 - **Every tool is set up here:** programs installed, the church's settings filled in.
-- **What still has to be vouched for:** a trial post the church has seen, a push that
+- **What still has to be vouched for:** a trial post the church has seen, a save that
   works from this machine.
 
 Then try it on one sermon before trusting it with a year of them. For a flow that posts,
@@ -193,11 +193,12 @@ set the posting tool's `visibility` to `"unlisted"` or `"private"` for the trial
 
 Record the change, and why, in `agent/decisions.md`.
 
-## A sermon can change flows
+## A sermon can be on more than one flow
 
-`uv run kit join FLOW SERMON` moves a sermon to another flow, and what it already has
-comes with it. A church might take recordings in on one flow each week and run its old
-sermons through another.
+`uv run kit join FLOW SERMON` puts a sermon on a flow beside those it is on already, and what one has made the other
+need not. A church might take recordings in on one flow each week, and give old sermons what they lack by another.
+`uv run kit leave FLOW SERMON` takes it off again
+([Flows](flows.md#more-than-one-flow)).
 
 ## Begin a sermon before it is preached
 
@@ -224,14 +225,14 @@ through a whole flow made this way.
 
 ## A flow for something else
 
-A flow need not be about sermons. `on = "service"` works on orders of service, and a church
-can have a type of its own ([Data types](data-types.md)).
+A flow need not be about sermons. `on = "service"` works on orders of service, `on = "song"` on songs, a church can
+have a type of its own ([Data types](data-types.md)), and `on = "church"` works on nothing but the day: a reminder, a rota
+([Flows](flows.md#a-flow-that-runs-for-the-church-as-a-whole)).
 
 ## When no tool does what you need
 
-A step can only name a tool that exists. If the church needs something the kit does not
-do, or needs it done its own way (posting through a particular service, a slide made
-with a particular program), make a tool of the church's own. It is a folder in
+Make it. If the church needs something done that no tool here does, or needs it done its own way (posting through
+a particular service, a slide made with a particular program), write a tool of the church's own. It is a folder in
 `custom/tools/` with a small file that says which task it does, and a step names it with
 `custom-` in front. When the job is one the kit has no task for at all (filing the
 recording in the church's archive, emailing the preacher the transcript), the church
@@ -239,6 +240,6 @@ makes the task too. [Make your own](custom.md) shows how.
 
 ## Running it
 
-A flow says what is done, not when. Starting it is up to the church: an agent that
+Starting it is up to the church: an agent that
 checks for a recording, a person who runs one command on Sunday afternoon, or a timer.
 [Running it on a schedule](on-a-schedule.md) has the ways we know.

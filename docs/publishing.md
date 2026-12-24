@@ -1,7 +1,8 @@
 # Posting to places
 
-How a sermon gets from the church's machine to YouTube, Spotify and Facebook. It is
-written for the agent doing the work, and for whoever sets it up.
+> "Put it up on YouTube, Spotify and Facebook, the same way every week."
+
+For the agent doing the work, and for whoever sets it up.
 
 ## How posting works
 
@@ -46,8 +47,9 @@ the step is the agent's: `uv run kit do SERMON youtube` writes the job, which is
 notes on the place. The agent does it and hands back the link. Where the way is a
 program, code runs the step.
 
-A sermon's record then has an entry for the place under `places`, and
-`uv run kit show SERMON` lists them.
+The sermon then has an entry under `posts` with when it went out and with which words, and, where people can
+play it there, one under `media`. `uv run kit show SERMON` lists both. A place that has a post is never posted to
+again, whichever flow asks.
 
 ## Setting a place up
 
@@ -129,7 +131,7 @@ altered_note = "This video contains AI-generated or altered content."
 For one sermon alone, leave `altered` false and mark that sermon:
 
 ```sh
-uv run kit set SERMON altered true
+uv run kit set SERMON ai_content true
 ```
 
 ## Spotify, and the podcast's feed
@@ -232,6 +234,7 @@ and file tools often refuse files that size. Fetching it with `curl` from a shar
 link works. The agent does the work on its own machine, and never asks to use the
 person's computer.
 
+<a id="a-place-you-post-to-by-hand"></a>
 ## A place the church posts to by hand
 
 Some churches post to a place themselves and want the link kept all the same, so the
@@ -252,7 +255,7 @@ is posted.
 
 ## Another place
 
-A place can have any name. To post somewhere the kit has no provider for, write a
+To post somewhere the kit has no provider for, write a
 provider of the church's own that offers `posting.post`, name the place in the
 `write-posts` step, and add a step to the flow:
 
@@ -265,8 +268,8 @@ after = ["approve", "video"]
 
 [Make your own](custom.md#a-provider) has the details.
 
-The website can play from any place that has an `audio` address or is a YouTube video.
-A link to any other place is kept in the record but is not played.
+The website plays from any copy that has the address of its sound file, or is a YouTube video. A post anywhere else is
+kept with its link.
 
 ## Hiding a live stream
 

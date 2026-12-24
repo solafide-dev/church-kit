@@ -3,6 +3,122 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.8.0: everything the church keeps, in a repository of its own (December 2026)
+
+### What a church has to do
+
+This version asks for a move, once. It takes about an hour, and [Updating](docs/updating.md#moving-from-07-to-08) has
+every step in order, for the church's agent to follow by itself:
+
+1. **Take 0.8 in** with the `uv run kit update` you have, and `uv sync` with the extras the church uses.
+2. **Move the data:** `uv run kit migrate --dry-run`, then `uv run kit migrate`, on the machine that has the
+   recordings. Until that is done nothing else works on the data. Nothing is posted again, and nobody is asked again.
+3. **Give the website a repository of its own:** `uv run kit setup website`. The address stays the same.
+4. **Make the church's own repository private.** An owner does this in GitHub's settings.
+5. **Save once:** `uv run kit save "Move to ChurchKit 0.8"`.
+
+On every other machine: `uv run kit pull`, `uv sync`, `uv run kit migrate`.
+
+**If the church saves by a token** (`way = "token"` in `config/github.toml`): until now, the first save after an
+update could send any file lying in the church's folder that git did not know, also one outside the folders that are
+saved. Look on GitHub whether your repository has a file in it that should not be there. From 0.8 only what `paths` names is
+sent.
+
+### For the church's agent
+
+Do now:
+
+1. **The move, step by step,** from [Updating](docs/updating.md#moving-from-07-to-08). Do it when nobody else is working
+   on a sermon. Two things are a person's: the yes to the website's new repository, and the owner's two settings on GitHub.
+   Give those one at a time.
+2. **Read `work/_kit/moved-to-format-3.md`.** Under "Not expected" it says "Nothing." If it does not, tell the church.
+3. **Read `AGENTS.md` again.** What you may change, where things are kept and what is private have changed.
+4. **A tool, a task or a flow of the church's own** that says `places`, `bounds`, `altered` or `published` goes on working.
+   Write the new names when you next change it: [Make your own](docs/custom.md).
+5. **A bulletin.** It is made in another way and looks different. Run `uv run kit make bulletin --example`, look at the
+   pictures, and show the church. A block of its own in Python is written again as a template
+   ([Make a bulletin](docs/bulletin.md)).
+
+Offer the church:
+
+- **Its songs in a library here,** from OpenLP or its planning system ([Songs](docs/songs.md)).
+- **A bulletin in its own look,** on any paper ([Make a bulletin](docs/bulletin.md)).
+- **An order that services begin from,** where the same things come every week
+  ([Orders of service](docs/orders-of-service.md#the-same-order-every-week)).
+- **What was made sent where it is needed:** the bulletin in the office's folder each week, say (`kit send`).
+
+Know:
+
+- Use `uv run kit pull` in place of `git pull`, at the start of a session and before you save.
+- A sermon is on the website once its flow's yes is given, also one that can be played somewhere already.
+- `kit join` adds a flow to a sermon and leaves the others. `--instead` does what it did before.
+- Orders of service and songs are saved in the church's private repository. You may change them here
+  (`uv run kit set`). What a person changed stays when they are read again.
+- `uv run kit show SERMON` says whether its page is live, and what has happened to the sermon. Say why, when you change
+  something: `--note "..."`.
+- A sermon that is taken down leaves the website at once. When something must vanish altogether, see
+  [Putting it online](tools/make-website/docs/online.md#taking-a-sermon-down).
+
+Leave alone: `data/progress/`, which the kit writes, and `agent/kit.json`.
+
+### What changed
+
+**What is kept**
+
+- **A sermon's file holds the sermon.** The work on it, which steps are done and what waits, is in a file of its own in
+  `data/progress/`, saved with the rest.
+- **Where the recording exists (`media`) and what was posted (`posts`) are two lists.** Each copy says how long it is and
+  where the sermon is in it.
+- **Every part says who gave it, when, and with which version of the kit,** and every record keeps a history.
+  `uv run kit show` prints it, `uv run kit note` adds to it.
+- **`uv run kit find --part transcript --before 0.7.1`** lists what an older kit made.
+- **A sermon can be on several flows.** `kit join` adds one; `kit leave` takes one away. One that is taken off before
+  anybody said yes stays off the website.
+- **`public = false` in place of `hidden`; `sermon_bounds` in place of `bounds`; `ai_content` in place of `altered`.**
+- **Orders of service are saved with the rest.** `config/data.toml` keeps a type on one machine instead.
+
+**The church's repository, and its website**
+
+- **The church's repository is private,** and `kit save` stops where anyone could read it.
+- **The website has a public repository of its own,** with the finished pages alone. `uv run kit setup website` makes it, and asks
+  first. `--new-key` makes a new key when GitHub no longer takes the old one.
+- **`uv run kit pull` brings in what others saved,** also where a machine has only a token. If it is stopped half way, the
+  next one puts back what was not saved.
+- **`uv run kit update --to VERSION` takes one version,** and the church's repository no longer has to be a fork.
+  `uv run kit next` says once a day when a newer one is out: `look_for_updates = false` turns that off, and `hold` keeps a
+  version.
+- **`uv run kit show` says whether a sermon's page is live,** and since when.
+- **A save by token** sends many files at a time, only what `paths` names, and says what to do when somebody else saved at
+  the same moment. A save by git leaves the files whole when both changed the same line.
+
+**Make and send**
+
+- **`kit make` and `kit send`,** and `send` as a step: the website, a bulletin, slides or a video, to GitHub Pages, a folder, a
+  Drive or an email. The website is made again first when something changed since it was made, and one that has lost most
+  of its sermons is not sent without `--fewer`.
+- **Names:** the tool that saves the church's work is `save`, which was `send`; the website is the tool `make-website`, which was the
+  product `sermon-index`; `kit build` is `kit make website`. `custom/products/` is no longer read: make a tool called
+  `make-...`.
+
+**Services and songs**
+
+- **Songs are kept,** each once, with their words, orders and keys. They come from OpenLP or the planning system, are known
+  again, and go back to OpenLP as files. Two that may be one are asked about.
+- **The bulletin is put together from blocks,** in one of two designs or the church's own, on any paper, flat, folded or
+  cut, with templates that can be replaced one at a time. `lyrics` and `passages` in its settings are `songs` and
+  `readings`; `kit migrate` moves them.
+- **Hymnal numbers, tunes, directions, responses, several times, who serves,** and what comes before and after a service
+  are printed.
+- **A service can be changed here,** can begin from a saved order (`kit save-order`), and keeps what was sung.
+- **A passage such as "Isaiah 54:7-8, 10" or "Psalm 25:4-5, 6-7" has all its verses.** Before, some were lost without a
+  word. One that cannot be read is said, with how to write it. A sermon's passage with other words beside the reference has
+  a caution in `uv run kit check`.
+
+**Put right**
+
+- A flow file with a mistake in it no longer marks the sermons on it as finished.
+- Where git has been given no name, `kit pull` and `kit save` work as `kit update` does.
+
 ## 0.7.3: small repairs to asking about a cut (December 2026)
 
 ### What a church has to do

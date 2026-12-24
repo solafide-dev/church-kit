@@ -287,7 +287,7 @@ Set-up:
 
 ### <a id="make-website"></a>Sermon Indexer: the website
 
-`make-website`. Builds the church's sermon website from its sermon data: a page for every sermon with its player, summary, topics and full transcript, search across every word preached, a Scripture index of every passage preached from or mentioned, and pages by topic and speaker. Recordings are never stored; they play from where the church posted them.
+`make-website`. Builds the church's sermon website from its sermon data: a page for every sermon with its player, summary, topics and full transcript, search across every word preached, a Scripture index of every passage preached from or mentioned, and pages by topic and speaker. Each sermon plays from where the church posted it.
 
 - **Task:** [Make the website](tasks.md#make-the-website).
 - **Works best for:** Every church. GitHub makes it and serves it for free each time what it is made from changes.

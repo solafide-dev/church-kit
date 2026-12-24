@@ -8,9 +8,11 @@ kit's jobs.
 
 | Work | Needs |
 | --- | --- |
-| Levelling, cutting, transcribing, slides, videos, subtitles, checking the data, building the website | Nothing but a computer. These are programs. |
+| Levelling, cutting, transcribing, slides, videos, subtitles, bulletins, checking the data, making the website | Nothing but a computer. These are programs. |
 | Reading a transcript (summary, topics, passage, title), writing posts, reading a title off a slide | A language model: the agent itself, which is what the kit uses unless the church chooses otherwise, or a free Gemini key with no agent at all. |
-| Posting to YouTube, a podcast host or Facebook | An agent with a signed-in connection or browser, or a person doing it by hand. |
+| Posting to YouTube or Spotify | An agent with a signed-in connection or browser, or a person doing it by hand. |
+| Posting to Facebook | A program with the church's own token, or either of those. |
+| Writing down an order of service from a page, or reading one in a planning system | An agent. |
 | A slide with its own artwork | An agent that can make pictures. |
 | Setting the whole thing up for someone who is not technical | An agent with its own computer and browser. |
 
@@ -44,7 +46,7 @@ there is a choice, ask for "always allow this site", so it is asked once:
   covers github.com and its subdomains.
 - **Running the kit's programs** the first time. The machine's safety check may flag the
   downloaded copy, since setting ChurchKit up means running the programs in it. Ask once,
-  plainly. Bringing in new commits (`git pull`, and each update of the kit) may be
+  plainly. Bringing in what others saved (`uv run kit pull`) and each update of the kit may be
   flagged the same way each time.
 - **Installing** (`uv sync`) reaches pypi.org and files.pythonhosted.org, many files
   at once, and github.com for Python itself on a machine without a recent one.
@@ -80,7 +82,8 @@ never read the key. Three things follow:
 - **A key that sits in an address** (the Drive script's address) cannot go through such
   a store. Keep it in `.env` on the machine ([Google Drive](providers/drive.md)).
 - **`git push` cannot use a stored key,** so saving uses the `github` provider's way
-  `token` ([Saving the church's work](saving.md#with-a-token)).
+  `token` ([Saving the church's work](saving.md#with-a-token)). Nor can git read a private repository
+  there: `uv run kit pull` does, by the token. The website is then best made and sent by GitHub.
 
 ## What to tell it
 
@@ -96,6 +99,8 @@ Useful things to ask of it:
 
 - "Do this week's sermon. The recording is at ..."
 - "The speaker on last Sunday's sermon is wrong. It was Daniel Okafor."
+- "Make the bulletin for this Sunday from this page."
+- "When did we last sing The Solid Rock?"
 - "We want to start posting to Facebook as well. Set it up as the kit's page for
   Facebook says, change the flow and show me its page."
 - "You did that by hand. Make it a tool and use the tool from now on."
@@ -199,9 +204,8 @@ Correct the answer and run the command again.
 
 ### What the record keeps
 
-Every piece an agent gives is noted in the sermon's record as given by an agent, with
-the tool and the time. Set `model` in the tool's settings to have the agent's model name
-saved as well:
+Every piece an agent gives is noted as given by an agent, with the tool, the time and the version of the
+kit. Set `model` in the tool's settings to have the agent's model name saved as well:
 
 ```toml
 # config/read-transcript.toml

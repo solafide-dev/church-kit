@@ -188,7 +188,7 @@ more.
 | `start FLOW --name value` | Begins something on a flow: takes in a recording, plans a sermon, reads a service or a feed. |
 | `do SERMON STEP` | Does one step, or gives the agent its job and takes the answer. `--file PATH` hands something over; `--again` does it over; `--note "..."` says why. |
 | `pass SERMON STEP --by WHO` | Writes down that a person said yes. |
-| `show SERMON` | Everything it has, who gave each part, where it stands, whether its page is live, and its history. |
+| `show SERMON` | Everything it has, who gave each part, how far it is, whether its page is live, and its history. |
 | `map SERMON`, `map FLOW` | A picture of it, for a phone. |
 | `ask "..."`, `tell "..."` | Asks or tells the church, in the way it chose. `ask --missing SERMON` asks for what that sermon lacks. |
 

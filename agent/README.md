@@ -36,26 +36,21 @@ them:
 | A tool the agent wrote, and anything else it built for the church (a provider, a task, a piece of sermon data, a check) | `custom/`, made as `docs/custom.md` says |
 | What the agent is asked in one of the kit's jobs, when the church wants it changed | `instructions` in `config/<tool>.toml`, or `config/<tool>.prompt.md` (`docs/settings.md`) |
 
-## Nothing private, ever
+## What never goes in it
 
-The repository is public. Anyone can read this folder, and what is pushed stays in the
-repository's history after the file is deleted. Never write here, or in `config/`,
+What is saved stays in the repository's history, also after the file is deleted. So never write here, or in `config/`,
 `flows/` or `resources/`:
 
 - a password, key, token or sign-in code;
-- an email address or phone number;
-- a link to, or the id of, a private file, folder or form;
-- a home address, or anything else personal about someone.
+- a link to, or the id of, a private file, folder or form: it is the way in to it;
+- an email address or a phone number. The agent keeps those itself.
 
-Describe the thing in words: "the church mailbox", "the upload folder", "the form the
-recording is sent through". Name a person by their role ("the pastor", "the person who
-approves posts") unless the church has said names may be written.
+Describe the thing in words: "the church mailbox", "the upload folder", "the form the recording is sent through". A role
+("the pastor", "the person who approves posts") says more to the next agent than a name.
 
-`uv run kit check` reads these folders and reports the obvious cases as errors. Run it
-before every push. It cannot find everything, so read what you wrote.
-
-If something private is pushed, tell a person at once. A password, key or code that was
-pushed must be changed; deleting the file does not make it safe.
+`uv run kit check` reads these folders and reports the obvious cases as errors. It cannot find everything, so read what
+you wrote. If a password, key or code is saved all the same, tell a person at once: it must be changed, since deleting the
+file does not make it safe.
 
 ## `decisions.md`
 
@@ -151,6 +146,13 @@ could follow them and have it working again in a few minutes.
      repository. Permissions: Contents, read and write.
   3. Generate, and keep it as above.
 
+### The website's key
+
+- What it can do: put the finished pages in the website's public repository, and nothing else.
+- Kept: as the secret `WEBSITE_DEPLOY_KEY` of the church's own repository. Nobody can read it again.
+- To make it again: `uv run kit setup website --new-key --yes`, on a machine where an owner is signed in with
+  `gh auth login`.
+
 ### YouTube, the way `website`
 
 - What it is: the agent's browser, signed in to the church's Google account.
@@ -195,8 +197,8 @@ One file for each run, named for the date and what was done:
 `2026-03-08-the-good-shepherd.md` for a sermon, `2026-03-08-old-recordings-batch-3.md`
 for other work.
 
-The sermon's own record already holds each step that was done, when, and what did it
-(`uv run kit show SERMON`). Do not copy that out. The log holds what the record cannot.
+The sermon's own record already holds what was done, when, and who said yes (`uv run kit show SERMON`), and a remark about
+one sermon goes there too (`uv run kit note`). Do not copy that out. The log holds what the record cannot.
 Write each part when it happens, not at the end, so a run that stops half-way leaves a
 record of how far it got.
 

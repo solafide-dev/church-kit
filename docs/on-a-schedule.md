@@ -1,29 +1,26 @@
 # Running it on a schedule
 
-A flow says what is done to a sermon. It does not say when. **Nothing in the kit starts
-by itself:** there is no timer in it, and the workflow that comes with it only publishes
-the website when something is pushed. What starts the work is the church's choice, and
-this page has the ways we know.
+> "It should be there on Sunday afternoon without anybody thinking of it."
 
-Whatever starts it, it runs the same command:
+A flow says what is done. What starts it is the church's choice: an agent's own schedule, a timer on a computer, or
+GitHub. Whatever starts it, it runs the same command:
 
 ```sh
-uv run kit go --start     # look for new sermons, then do every step a program can do
+uv run kit go --start     # look for what is new, then do every step a program can do
 ```
 
-A schedule with nobody reading what it prints runs that and no more. `uv run kit next` (what
-is left, and for whom) is for whoever will ask the person: it puts a question that has changed
-anew, and counts it as asked.
+A schedule with nobody reading what it prints runs that and no more. `uv run kit next` is for whoever will ask the
+person: it puts a question that has changed anew, and counts it as asked.
 
 ## What a timer can and cannot do
 
 A timer can run programs. So a scheduled run does everything in a flow that is code:
-importing, fetching, levelling, transcribing, slides, videos, subtitles, pushing. With
+importing, fetching, levelling, transcribing, slides, videos, subtitles, bulletins, saving. With
 `answered_by = "gemini"` on the thinking tools ([Settings](settings.md)), it reads the
 transcript and writes the posts as well.
 
-It cannot do a step that is the agent's with no service behind it (posting, a designed
-slide), and it cannot pass a pause. It does what it can, and leaves those waiting.
+A step that is the agent's (posting through a website, a designed slide) and a pause wait for the agent and for a
+person. The timer does what it can, and leaves those.
 
 So:
 
@@ -31,7 +28,8 @@ So:
 | --- | --- |
 | [A website from what you already post](website-from-posts.md), with Gemini reading | Finishes by itself. Nobody does anything. |
 | The same, with an agent reading | Gets as far as the transcript. The agent does the reading when it next looks. |
-| Any flow that posts | Gets everything ready, and waits at the pause or the first posting step. |
+| Any flow with a pause | Gets everything ready, and waits for the yes. |
+| The bulletin, from a service that is here | Made again whenever the service has changed. |
 
 ## An agent's own schedule
 
@@ -48,11 +46,10 @@ Have it, each time it wakes:
 3. Run `uv run kit next`, and do each step that is its own.
 4. At a pause, ask the person in the way the church chose, and stop until they answer.
 
-What we have found:
+Good to know:
 
-- Nothing outside can call an agent of this kind. A church's upload form emailed the
-  agent's mailbox when a recording was sent, and the agent also checked on a schedule in
-  case the email was missed.
+- Some agents cannot be called from outside. An email to the agent's mailbox when a recording is sent can wake such a
+  one. Have it look on a schedule as well, in case the email is missed.
 - A run started by a schedule, with nobody there, behaves differently from one started in
   a chat: approval cards have nobody to press them, and sign-ins may have expired. Prove
   a scheduled run before relying on it ([Start here](start.md), stage 9).
@@ -75,22 +72,22 @@ own connection, which YouTube allows, and on your graphics card if it has one.
 schtasks /Create /TN "ChurchKit" /SC WEEKLY /D SUN /ST 15:00 /TR "cmd /c cd /d C:\church-kit && uv run kit go --start >> work\schedule.log 2>&1"
 ```
 
-`work/` is never pushed, so the log stays on the machine. `git push` must work from that
-account without asking for anything ([Posting to places](publishing.md), "Getting the
-data to GitHub").
+`work/` is not saved, so the log stays on the machine. Saving must work from that account without asking for
+anything ([Saving the church's work](saving.md#choosing-how-it-gets-there)).
 
 ## GitHub's schedule
 
-GitHub can run the kit on a timer for free, on its own machines, with no computer of the
-church's switched on. It suits one case well: **a podcast feed, with Gemini doing the
-reading.** It cannot fetch from YouTube, which refuses GitHub's machines, and it cannot
-post.
+GitHub can run the kit on a timer on its own machines, with no computer of the church's switched on. It suits
+**a podcast feed, with Gemini doing the reading.** YouTube refuses GitHub's machines, so what comes from there needs
+a computer of the church's or an agent's.
+
+GitHub gives a private repository 2,000 free minutes a month. An hour of preaching takes its machines about an hour to
+transcribe, so a sermon a week fits well, and a back catalogue does not.
 
 Run it by hand the first time (the **Run workflow** button) and read its log.
 
-The kit does not come with this file, on purpose: a schedule that ran in every church's
-copy and did nothing in most of them would be noise. A church that wants it adds it.
-Save it as `.github/workflows/sermons.yml` in the church's copy:
+Add this file on the repository's page on GitHub (**Add file**, **Create new file**) as
+`.github/workflows/sermons.yml`, and then run `uv run kit pull`:
 
 ```yaml
 name: Look for new sermons
@@ -101,7 +98,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write               # to push the new sermon's data
+  contents: write               # to save the new sermon
   actions: write                # to start the website's workflow afterwards
 
 concurrency:
@@ -140,7 +137,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: uv run kit go --start --limit 3
 
-      - name: Publish the website
+      - name: Have the website made
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run site.yml
@@ -148,21 +145,16 @@ jobs:
 
 What it needs, and why each part is there:
 
-- **The flow ends with `save`,** and `way = "git-push"` in `config/github.toml`. That step commits the new data and pushes it.
+- **The flow ends with `save`,** and `way = "git-push"` in `config/github.toml`. That step saves the new sermon.
 - **`GEMINI_API_KEY` as a repository secret** (Settings, Secrets and variables, Actions),
   and `answered_by = "gemini"` in `config/read-transcript.toml`.
-- **The last step starts the website's workflow.** A push made by a workflow does not
-  start other workflows, so the site would not rebuild by itself.
+- **The last step has the website made.** What a workflow saves does not start other workflows by itself.
 - **`--limit 3`** keeps one run short. GitHub's machines have no graphics card, and an
   hour of preaching takes them about an hour to transcribe. A back catalogue is better
   done on a computer of your own ([A website from what you already post](website-from-posts.md)).
 - **The time** is in UTC, and GitHub may start a scheduled run late when it is busy.
 - **If a step fails,** the run shows red in the Actions tab, nothing half-done is lost,
   and the next run picks up where this one stopped.
-
-GitHub switches off a schedule in a repository that has had no activity for 60 days. A
-weekly sermon is activity, so this only bites a church that stops for two months; press
-**Enable workflow** in the Actions tab to start it again.
 
 ## Starting when a recording arrives
 

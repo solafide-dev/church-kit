@@ -21,7 +21,7 @@ speaker more often than not; this one expects nothing but the file.
 
 | Step | What it does | Who |
 | --- | --- | --- |
-| `take-in` | Begins the sermon's record from the file, and keeps a copy of it. | A person hands it over |
+| `take-in` | Begins the sermon with the file, and keeps a copy of it. | A person hands it over |
 | `level` | Brings the sound to a steady, standard loudness. | Code |
 | `transcribe` | Turns the recording into a transcript of timed sentences. | Code |
 | `read` | Reads the transcript: writes a title, finds the passage, writes a summary and tags the topics. | The agent |
@@ -31,7 +31,7 @@ speaker more often than not; this one expects nothing but the file.
 | `posts` | Writes the title and words for YouTube and the podcast. | The agent |
 | `approve` | **A pause.** Someone from the church looks at the title, the passage, the summary, the slide and the posts. | A person |
 | `youtube`, `spotify` | Posts to each place, and brings back the link. | The agent |
-| `publish` | Sends the sermon's data to the church's repository, which rebuilds the website. | Code |
+| `publish` | Saves the church's work, and the website shows the sermon some minutes later. | Code |
 
 Nothing is posted until the pause has been passed. Every detail the reader worked out is
 shown there, and anything wrong is put right before it goes out.
@@ -114,7 +114,7 @@ sees ([Posting to places](publishing.md)).
 so that it seems to show something it does not, is AI-generated or altered content, and
 YouTube asks about it at every upload. Say so once for the church, with
 `altered = true` in `config/youtube.toml`, or for one sermon, with
-`uv run kit set SERMON altered true`. The agent then answers YouTube's question and adds
+`uv run kit set SERMON ai_content true`. The agent then answers YouTube's question and adds
 a line to the description. A real recording needs nothing set.
 [Posting to places](publishing.md) has the details.
 
@@ -157,7 +157,7 @@ Then, in order, with `uv run kit go` between them:
    ```
 
 5. **The agent posts** to each place: `uv run kit do latest youtube`, then `spotify`.
-6. `uv run kit go` saves the data. A few minutes later the sermon's page is live.
+6. `uv run kit go` saves the work. A few minutes later the sermon's page is live.
 
 ## The first time
 

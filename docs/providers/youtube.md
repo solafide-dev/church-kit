@@ -70,7 +70,7 @@ For the agent:
    preached is not: leave `altered` false. A church whose recordings are made with a
    made-up voice, such as test sermons, sets `altered = true`, and the agent answers yes
    and adds `altered_note` as the last line of the description. One sermon alone is
-   marked with `uv run kit set SERMON altered true`.
+   marked with `uv run kit set SERMON ai_content true`.
 5. **Verification.** Ask the person to verify the channel's phone number, as above, and
    write `verified = true` under `[setup]`. Until it is written, `uv run kit check` says
    what the channel cannot take, and each posting job opens by saying so: a sermon over 15
