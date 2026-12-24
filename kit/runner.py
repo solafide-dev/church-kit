@@ -12,7 +12,9 @@ from __future__ import annotations
 import copy
 import json
 import re
+import threading
 import traceback
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
@@ -20,9 +22,12 @@ from string import Template
 from zoneinfo import ZoneInfo
 
 from . import WORK
-from . import contracts, flows, media, records, tools
+from . import contracts, flows, machine, media, records, tools
 from .settings import settings as church_settings
 from .text import marked, slugify
+
+
+_BOOKS = threading.RLock()  # held while a record is read afresh, written to and saved
 
 
 class WayFailed(Exception):
@@ -114,7 +119,7 @@ class Job:
         return tools.resources(self.tool)
 
     def log(self, message: str) -> None:
-        print(f"  {message}", flush=True)
+        machine.say(message)
 
     def use(self, name: str):
         """For a tool that chooses its provider sermon by sermon: go through this one, by
@@ -224,6 +229,17 @@ def accept(job: Job, output: dict, by: str, model: str = "", in_flow: bool = Tru
     reasons = check_output(task, job.gives, output)
     if reasons:
         raise Refused(reasons)
+    with _BOOKS:
+        if in_flow and task.single:  # another step, or a person, may have written to it since this one began
+            fresh = _reread(record)
+            if fresh is not record:
+                record.clear()
+                record.update(fresh)
+        return _write_down(job, output, by, model, in_flow)
+
+
+def _write_down(job: Job, output: dict, by: str, model: str, in_flow: bool) -> list[str]:
+    task, record = job.tool.contract, job.record
     at = job.at or records.now()
     notes = []
     for piece in dict.fromkeys([*job.gives, *task.changes, *output]):
@@ -995,60 +1011,103 @@ def fill_from_feed(sermons: list[dict], show=print) -> int:
     return added
 
 
+def _beside(step: flows.Step) -> bool:
+    """Whether a step may be done beside others: a program of the kit's that works on this
+    machine only. A church's own program may reach outside, and the kit cannot tell."""
+    tool = flows.tool_of(step)
+    return bool(tool and tool.kind == "program" and tool.contract and tool.contract.single and not contracts.is_custom(tool.name))
+
+
+def _in_the_way(one: flows.Step, other: flows.Step) -> bool:
+    """Whether two steps on one sermon touch the same thing: one hands back a piece the
+    other hands back too, or one that shows in what the other makes."""
+    hands = lambda s: {*flows.gives(s), *flows.changes(s)}
+    shows = lambda s: set(flows.tool_of(s).contract.shows)
+    return bool(hands(one) & (hands(other) | shows(other)) or hands(other) & shows(one))
+
+
 def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
     """Do every step that is ready and that code can do, for each sermon, until nothing
-    more can run without an agent or a person. A step that works on many sermons at once
-    (pushing them, building the website) runs once, for all that are ready for it.
-    Returns what is left waiting."""
+    more can run without an agent or a person. Steps that work on this machine only are
+    done side by side, as many as `machine.at_once` says; anything that reaches outside is
+    done by itself. A step that works on many sermons at once (pushing them, building the
+    website) runs once, for all that are ready for it. Returns what is left waiting."""
     ran = failed = 0
     turns: dict[tuple[str, str], int] = {}  # how often each step has been done in this run
-    stuck: set[tuple[str, str]] = set()  # (sermon, step) that did not finish in this run
+    stuck: set[tuple[int, str]] = set()  # (which sermon, step) that did not finish in this run
     current = list(sermons)
     held = {step_id: why for step_id, step in flow.steps.items() if (why := awaiting_trial(step))}
+    limit = machine.at_once()
+    running: dict[Future, tuple[int, flows.Step]] = {}
+    idle: set[int] = set()  # sermons with nothing ready, until something is done for them
 
-    def ready(record: dict, together: bool) -> list[flows.Step]:
-        out = []
-        for step_id, where in flows.state(flow, record).items():
-            step = flow.steps[step_id]
-            if where["state"] != "ready" or (records.ref(record), step_id) in stuck or flows.doer(step) != "code":
-                continue
-            if step_id in held:
-                continue
-            if (flows.tool_of(step).contract.scope == "collection") == together:
-                out.append(step)
-        return out
-
-    while True:
-        for index in range(len(current)):
-            while True:
-                record = current[index] = _reread(current[index])
-                steps = ready(record, together=False)
-                if not steps:
-                    break
-                step = steps[0]
-                show(f"{records.ref(record)}: {flows._label(step)}")
-                result = do(flow, step, record)
-                for note in result["notes"]:
-                    show(f"  {note}")
-                if result["state"] == "done":
-                    ran += 1
-                    key = (records.ref(record), step.id)
-                    turns[key] = turns.get(key, 0) + 1
-                    if turns[key] == 3:  # two steps that each change what the other shows
-                        stuck.add(key)
-                        show(f"  {step.id} has now been done three times in this run, because what it works from keeps changing. It is left "
-                             "as it is. Look at which later step changes it.")
-                else:
-                    stuck.add((records.ref(record), step.id))
-                    failed += result["state"] in ("failed", "refused")
-        batches: dict[str, list[dict]] = {}
-        for index in range(len(current)):
+    def ready(index: int, together: bool) -> list[flows.Step]:
+        with _BOOKS:
             record = current[index] = _reread(current[index])
-            for step in ready(record, together=True):
-                batches.setdefault(step.id, []).append(record)
+            where = flows.state(flow, record)
+        return [flow.steps[s] for s, w in where.items()
+                if w["state"] == "ready" and (index, s) not in stuck and s not in held and flows.doer(flow.steps[s]) == "code"
+                and (flows.tool_of(flow.steps[s]).contract.scope == "collection") == together]
+
+    def finish(index: int, step: flows.Step, result: dict, named: bool) -> None:
+        nonlocal ran, failed
+        for note in result["notes"]:
+            show(f"  {step.id}: {note}" if named else f"  {note}")
+        idle.discard(index)
+        if result["state"] != "done":
+            stuck.add((index, step.id))
+            failed += result["state"] in ("failed", "refused")
+            return
+        ran += 1
+        turns[index, step.id] = turns.get((index, step.id), 0) + 1
+        if turns[index, step.id] == 3:  # two steps that each change what the other shows
+            stuck.add((index, step.id))
+            show(f"  {step.id} has now been done three times in this run, because what it works from keeps changing. It is left "
+                 "as it is. Look at which later step changes it.")
+
+    def beside(step: flows.Step, record: dict, others: int) -> dict:
+        with machine.doing(step.id, others):
+            return do(flow, step, record)
+
+    def next_one() -> bool:
+        """Begin the next step there is room for, or do it now. False when there is none."""
+        for index in range(len(current)):
+            if index in idle:
+                continue
+            mine = [s for i, s in running.values() if i == index]
+            steps = [s for s in ready(index, together=False) if s not in mine]
+            if not steps and not mine:
+                idle.add(index)
+            for step in steps:
+                side = limit > 1 and _beside(step)
+                if running and (not side or any(s.tool == step.tool for _, s in running.values()) or any(_in_the_way(step, s) for s in mine)):
+                    continue
+                show(f"{records.ref(current[index])}: {flows._label(step)}")
+                if side:
+                    running[pool.submit(beside, step, copy.deepcopy(current[index]), len(running))] = (index, step)
+                else:
+                    finish(index, step, do(flow, step, current[index]), named=False)
+                return True
+        return False
+
+    pool = ThreadPoolExecutor(limit)
+    while True:
+        while len(running) < limit and next_one():
+            pass
+        if running:
+            for future in wait(running, return_when=FIRST_COMPLETED).done:
+                index, step = running.pop(future)
+                finish(index, step, future.result(), named=True)
+            continue
+        batches: dict[str, list[int]] = {}
+        for index in range(len(current)):
+            for step in ready(index, together=True):
+                batches.setdefault(step.id, []).append(index)
         if not batches:
             break
-        step_id, batch = next(iter(batches.items()))
+        step_id, chosen = next(iter(batches.items()))
+        batch = [current[i] for i in chosen]
+        idle.clear()
         step = flow.steps[step_id]
         show(f"{batch[0]['id'] if len(batch) == 1 else f'{len(batch)} sermons'}: {flows._label(step)}")
         result = do(flow, step, batch[0], batch=batch)
@@ -1057,8 +1116,9 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
         if result["state"] == "done":
             ran += 1
         else:
-            stuck.update((r["id"], step_id) for r in batch)
+            stuck.update((i, step_id) for i in chosen)
             failed += result["state"] in ("failed", "refused")
+    pool.shutdown()
     waiting: list[tuple[str, str, str]] = []
     for record in current:
         for step_id, where in flows.state(flow, record).items():

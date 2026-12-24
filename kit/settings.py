@@ -33,6 +33,7 @@ class ConfigError(SystemExit):
 REQUIRED = ["church.name", "church.timezone"]
 
 DEFAULTS = {
+    "work": {"at_once": 0},  # 0: decided by the machine (kit.machine.at_once)
     "church": {"location": "", "url": ""},
     "branding": {
         "wordmark_bold": "",
@@ -98,8 +99,11 @@ def load(path: Path | str = CHURCH_TOML) -> dict:
             "config/<tool>.toml. See docs/settings.md."
         )
     for section in given:
-        if section not in ("schema", "church", "branding"):
-            raise ConfigError(f"unknown section [{section}]. church.toml holds [church] and [branding].")
+        if section not in ("schema", "church", "branding", "work"):
+            raise ConfigError(f"unknown section [{section}]. church.toml holds [church], [branding] and [work].")
+    work = given.get("work", {})
+    if not isinstance(work, dict) or set(work) - {"at_once"} or type(work.get("at_once", 1)) is not int or work.get("at_once", 1) < 1:
+        raise ConfigError("[work] holds one setting, at_once: how many steps to do at the same time, a whole number such as 1 or 2.")
 
     from .themes import LENGTHS, SERMON_LISTS, STYLE, THEMES
 

@@ -79,3 +79,9 @@ stylesheet = "https://fonts.googleapis.com/css2?family=Montserrat:wght@300;600;7
 display = '"Montserrat", "Segoe UI", system-ui, sans-serif'
 # Font for body text.
 body = '"Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif'
+
+[work]
+# How many steps `uv run kit go` does at the same time, where they are programs that work
+# on this machine only (levelling, transcribing, making the video). Left out, it is 2 on a
+# machine with four processors or more, and otherwise 1.
+# at_once = 1

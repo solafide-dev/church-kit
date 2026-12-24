@@ -11,7 +11,7 @@ import importlib.util
 import os
 from pathlib import Path
 
-from kit import invented, punctuation, unheard
+from kit import invented, machine, punctuation, unheard
 
 # Hugging Face's newer downloader ("Xet") fetches a model in dozens of pieces at once,
 # from several hosts. An agent whose machine asks its person to approve each network
@@ -64,8 +64,8 @@ def get_model(model_name: str) -> str:
 
     constants.HF_HUB_DISABLE_XET = True  # in case huggingface_hub was imported before the line above
     repo = _repo(model_name)
-    print(f"The Whisper model {model_name} is not on this machine yet. faster-whisper downloads it now, once, "
-          f"from huggingface.co ({repo}), one file at a time: {SIZES.get(model_name, 'up to 3 GB')}.", flush=True)
+    machine.say(f"The Whisper model {model_name} is not on this machine yet. faster-whisper downloads it now, once, "
+                f"from huggingface.co ({repo}), one file at a time: {SIZES.get(model_name, 'up to 3 GB')}.")
     try:
         return huggingface_hub.snapshot_download(repo, allow_patterns=MODEL_FILES, max_workers=1)
     except Exception as failure:
@@ -91,32 +91,6 @@ def _add_cuda_dlls() -> None:
             os.environ["PATH"] = f"{bin_dir}{os.pathsep}{os.environ['PATH']}"
 
 
-CGROUP = Path("/sys/fs/cgroup")  # where a container's limits are written, on Linux
-
-
-def _quota() -> int | None:
-    """The processors' worth of time a container is limited to, rounded up, or None where
-    there is no limit or it cannot be read (cgroup v2, then v1)."""
-    for names in (("cpu.max",), ("cpu/cpu.cfs_quota_us", "cpu/cpu.cfs_period_us")):
-        try:
-            quota, period = (int(word) for name in names for word in (CGROUP / name).read_text().split())
-        except (OSError, ValueError):  # no file, "max" for no limit, or something odd
-            continue
-        if quota > 0 and period > 0:  # v1 writes -1 for no limit
-            return -(-quota // period)
-    return None
-
-
-def processors() -> int:
-    """The processors this process may really use. In a container limited to fewer than
-    its host has, `os.cpu_count()` gives the host's number."""
-    try:
-        count = len(os.sched_getaffinity(0))
-    except (AttributeError, OSError):  # Windows and macOS have no such call
-        count = os.cpu_count() or 4
-    return min(count, _quota() or count)
-
-
 def load_model(model_name: str, device: str):
     _add_cuda_dlls()
     import ctranslate2
@@ -130,8 +104,8 @@ def load_model(model_name: str, device: str):
             device = "cpu"
     compute_type = "float16" if device == "cuda" else "int8"
     path = model_path(model_name) or get_model(model_name)
-    print(f"loading {model_name} on {device} ({compute_type})", flush=True)
-    threads = min(16, processors())  # faster-whisper uses 4 unless told; more than 16 was slower
+    machine.say(f"loading {model_name} on {device} ({compute_type})")
+    threads = machine.threads()  # faster-whisper uses 4 unless told
     try:
         model = WhisperModel(path, device=device, compute_type=compute_type, cpu_threads=threads)  # from disk: no requests
     except Exception as failed:
@@ -139,7 +113,7 @@ def load_model(model_name: str, device: str):
             raise
         # "auto" is the church's setting on every machine: one whose graphics card cannot
         # be used (its libraries are missing) works on the processor instead.
-        print(f"the graphics card could not be used ({str(failed)[:160]}); loading on the processor instead", flush=True)
+        machine.say(f"the graphics card could not be used ({str(failed)[:160]}); loading on the processor instead")
         device, compute_type = "cpu", "int8"
         model = WhisperModel(path, device=device, compute_type=compute_type, cpu_threads=threads)
     return BatchedInferencePipeline(model), device

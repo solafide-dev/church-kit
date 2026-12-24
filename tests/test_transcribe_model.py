@@ -129,18 +129,20 @@ def threads_given(monkeypatch, tmp_path, processors, files=None, affinity=None) 
     cgroup `files` and, where `affinity` is given, the processors the process may run on."""
     whisper = tool_file("transcribe", "whisper")
     Hub(here="/cache/turbo").install(monkeypatch)
+    from kit import machine
+
     given = []
     monkeypatch.setattr(sys.modules["faster_whisper"], "WhisperModel", lambda path, **how: given.append(how["cpu_threads"]))
-    monkeypatch.setattr(whisper.os, "cpu_count", lambda: processors)
+    monkeypatch.setattr(machine.os, "cpu_count", lambda: processors)
     if affinity is None:
-        monkeypatch.delattr(whisper.os, "sched_getaffinity", raising=False)
+        monkeypatch.delattr(machine.os, "sched_getaffinity", raising=False)
     else:
-        monkeypatch.setattr(whisper.os, "sched_getaffinity", lambda _: set(range(affinity)), raising=False)
+        monkeypatch.setattr(machine.os, "sched_getaffinity", lambda _: set(range(affinity)), raising=False)
     cgroup = tmp_path / "cgroup"
     for name, text in (files or {}).items():
         (cgroup / name).parent.mkdir(parents=True, exist_ok=True)
         (cgroup / name).write_text(text)
-    monkeypatch.setattr(whisper, "CGROUP", cgroup)
+    monkeypatch.setattr(machine, "CGROUP", cgroup)
     whisper.load_model("large-v3-turbo", "cpu")
     return given[0]
 

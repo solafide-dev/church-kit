@@ -1,0 +1,156 @@
+"""Steps done at the same time: both land, one failing does not lose the other, and what
+reaches outside is done by itself."""
+
+import re
+import threading
+
+import pytest
+
+FLOW = '''title = "S"
+expects = ["title", "recording", "picture"]
+[steps.level]
+tool = "level-audio"
+[steps.transcribe]
+tool = "transcribe"
+[steps.subtitles]
+tool = "make-subtitles"
+[steps.video]
+tool = "make-video"
+after = ["level"]
+'''
+WORDS = {"model": "m", "duration": 60.0, "segments": [[0.0, 4.0, "Good morning, church."]]}
+
+
+@pytest.fixture
+def two(church, monkeypatch):
+    """A sermon whose level and transcribe steps each wait for the other to have begun."""
+    from kit import machine, runner, tools
+
+    monkeypatch.setattr(machine, "at_once", lambda: 2)
+    monkeypatch.setattr(tools, "lacking", lambda *a, **k: [])
+    church.flow("s", FLOW)
+    record = church.sermon(flow="s", picture={"url": "https://example.org/a.jpg"})
+    work = church.home / "work" / record["id"]
+    work.mkdir(parents=True)
+    (work / "a.mp3").write_bytes(b"sound")
+    record["recording"] = {"file": "a.mp3", "original": "a.mp3", "kind": "audio", "duration": 60.0, "fingerprint": "sha256:1"}
+    church.records.save(record)
+    church.met = threading.Barrier(2, timeout=20)
+    church.does = {}
+    church.at_the_time = []
+
+    def module(tool):
+        class Module:
+            @staticmethod
+            def run(job):
+                church.at_the_time.append((job.step, threading.current_thread() is threading.main_thread()))
+                job.log("at work")
+                return church.does[job.step](job)
+        return Module
+
+    monkeypatch.setattr(runner.tools, "module", module)
+
+    def level(job):
+        church.met.wait()
+        file = job.work / "leveled.mp3"
+        file.write_bytes(b"level")
+        return {"loudness": -16.0, "recording": {"file": str(file), "kind": "audio", "duration": 60.0}}
+
+    def video(job):
+        file = job.work / "video.mp4"
+        file.write_text(job.needs["recording"]["file"])
+        return {"video": {"file": str(file)}}
+
+    def subtitles(job):
+        file = job.work / "subtitles.srt"
+        file.write_text("1")
+        return {"subtitles": {"file": str(file)}}
+
+    church.does.update(level=level, transcribe=lambda job: (church.met.wait(), {"transcript": WORDS})[1], video=video, subtitles=subtitles)
+    church.id = record["id"]
+    return church
+
+
+def test_two_steps_finishing_together_both_land_in_the_record(two, capsys):
+    from kit import runner
+
+    together, real = threading.Barrier(2, timeout=20), runner.accept
+
+    def accept(job, *args, **how):  # both hand in at the same moment
+        if job.step in ("level", "transcribe"):
+            together.wait()
+        return real(job, *args, **how)
+
+    runner.accept = accept
+    try:
+        code, said = two.kit("go", capsys=capsys)
+    finally:
+        runner.accept = real
+    assert code == 0 and "ran 4 steps" in said, said
+    record = two.records.read(two.id)
+    assert set(record["flow"]["steps"]) == {"level", "transcribe", "subtitles", "video"} and record["flow"]["finished"]
+    assert record["recording"]["file"] == "leveled.mp3" and record["transcript"] and record["loudness"] == -16.0
+    # Every line says which step it is from.
+    assert "  level: at work" in said and "  transcribe: at work" in said and re.search(r"  transcribe: transcript: saved", said), said
+
+
+def test_one_failing_does_not_lose_the_other(two, capsys):
+    def broken(job):
+        two.met.wait()
+        raise RuntimeError("the disk is full")
+
+    two.does["level"] = broken
+    code, said = two.kit("go", capsys=capsys)
+    record = two.records.read(two.id)
+    assert code == 1 and "level: RuntimeError: the disk is full" in said and "1 did not finish" in said, said
+    assert record["transcript"] and record["recording"]["file"] == "a.mp3" and "level" not in record["flow"]["steps"]
+    assert "subtitles" in record["flow"]["steps"]
+
+
+def test_what_a_person_gives_meanwhile_is_kept(two, capsys):
+    from kit import records
+
+    def level(job):
+        two.met.wait()
+        other = records.read(two.id)  # another window: a person corrects the title
+        records.put(other, "title", "The Vine", by="person")
+        records.save(other)
+        return {"loudness": -16.0, "recording": {"file": job.needs["recording"]["file"], "kind": "audio", "duration": 60.0}}
+
+    two.does["level"] = level
+    two.kit("go", capsys=capsys)
+    record = two.records.read(two.id)
+    assert record["title"] == "The Vine" and record["transcript"] and record["loudness"] == -16.0
+
+
+def test_a_churchs_own_program_and_anything_that_reaches_outside_is_done_by_itself(two, capsys):
+    from kit import runner
+
+    two.met = threading.Barrier(1)
+    two.write("custom/tasks/look.json", '{"title": "Look", "about": "L.", "needs": ["recording"]}')
+    two.own_tool("send-it", 'task = "custom-look"\nkind = "program"\ntitle = "Own"\nabout = "O."\n', "def run(job): return {}")
+    two.flow("s", FLOW + '[steps.own]\ntool = "custom-send-it"\n')
+    two.does["own"] = lambda job: {}
+    two.kit("go", capsys=capsys)
+    assert ("own", True) in two.at_the_time and ("level", False) in two.at_the_time
+    steps = two.flows.get("s").steps
+    assert not runner._beside(steps["own"])
+    assert runner._in_the_way(steps["level"], steps["video"]) and not runner._in_the_way(steps["level"], steps["transcribe"])
+
+
+def test_how_many_at_once_is_the_machines_unless_the_church_says(church, monkeypatch):
+    from kit import machine, settings
+
+    monkeypatch.setattr(machine, "processors", lambda: 4)
+    assert (machine.at_once(), machine.threads()) == (2, 4)
+    with machine.doing("level", 1):
+        assert machine.threads() == 3
+    monkeypatch.setattr(machine, "processors", lambda: 3)
+    assert machine.at_once() == 1
+    toml = church.home / "church.toml"
+    toml.write_text(toml.read_text() + "\n[work]\nat_once = 3\n")
+    settings.settings.cache_clear()
+    assert machine.at_once() == 3
+    toml.write_text(toml.read_text().replace("at_once = 3", "at_once = 0"))
+    with pytest.raises(SystemExit, match="a whole number such as 1 or 2"):
+        settings.load(toml)
