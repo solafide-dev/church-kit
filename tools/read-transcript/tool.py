@@ -57,7 +57,7 @@ Use the times in round brackets for this line only. Summarize and tag only the s
 
 
 def wants_bounds(job) -> bool:
-    return bool(job.settings["whole_service"]) and "bounds" in job.gives
+    return bool(job.settings["whole_service"]) and "sermon_bounds" in job.gives
 
 
 # No speaker came with the sermon: either none is known or the church shows none.
@@ -207,11 +207,11 @@ def find_bounds(job, text: str, segments: list[list]) -> dict | None:
     agent's answer is refused, so that it can put it right. The rest of a program's is taken: it
     would only be asked the same again."""
     ref = records.ref(job.record)
-    by_hand = lambda start, end: f"uv run kit set {ref} bounds '{{\"start\": {start}, \"end\": {end}}}'"
+    by_hand = lambda start, end: f"uv run kit set {ref} sermon_bounds '{{\"start\": {start}, \"end\": {end}}}'"
     try:
-        bounds = sermon_bounds(text, segments, job.needs.get("duration") or job.needs["transcript"]["duration"])
+        bounds = sermon_bounds(text, segments, job.needs["transcript"]["duration"])
     except Refused as refused:
-        if job.record.get("bounds") and records.filled_by(job.record, "bounds") == "person":  # it is known already
+        if records.has(job.record, "sermon_bounds") and records.who_gave(job.record, "sermon_bounds") == "person":  # it is known already
             return None
         if job.by_program:
             job.log("\n  ".join(["where the sermon is was not taken from the answer; the rest was.", *refused.reasons,
@@ -268,6 +268,6 @@ def finish(job, text: str) -> dict:
         "passage": passage,
         "topical": topical,
         "title": details.get("title") or given_title or None,
-        "bounds": bounds,
+        "sermon_bounds": bounds,
     }
     return {piece: value for piece, value in out.items() if piece in job.gives}

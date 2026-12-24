@@ -47,9 +47,11 @@ The episode's id is the last part of that address. Processing a video takes some
 minutes; the page already exists.
 
 **The feed.** The setting `also_feed` is `$also_feed`. When it is true: the show's feed
-is `$podcast_feed` (the `podcast` provider's `feed`, in config/podcast.toml). After publishing, fetch the feed and find the item with this title. Hand back a second entry,
-under the place `podcast`: `id` (the item's guid), `url` (the item's link), `audio` (the
-address in its enclosure, beginning https://) and `at`. The feed can take up to an hour
+is `$podcast_feed` (the `podcast` provider's `feed`, in config/podcast.toml). After publishing, fetch the feed and find the item with this title. Hand back a second entry
+in `posts`, with `at` as `podcast`, `media` as `podcast` and `when` it went up; and
+`media` beside `posts`, with one entry: `id` and `at` as `podcast`, `kind` as `audio`,
+`id_there` (the item's guid), `url` (the item's link) and `file_url` (the address in its
+enclosure, beginning https://). The feed can take up to an hour
 to show a new episode. If it is not there after a few minutes, hand back the `spotify`
 entry alone and say the feed had not caught up: the next sync from the feed adds it.
 
@@ -57,7 +59,7 @@ entry alone and say the feed had not caught up: the next sync from the feed adds
 
 Open **Episodes** and look for this sermon: the title given, from about the sermon's
 date. A draft or a scheduled episode counts. If it is there, that is the episode: hand
-back its page's address as the `url`, the last part of that address as the `id`, and
+back its page's address as the `url`, the last part of that address as the `id_there`, and
 when it went up as `at`, and put nothing up. If it is not there, say so.
 
 ## Check

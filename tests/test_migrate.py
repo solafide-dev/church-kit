@@ -8,6 +8,8 @@ import conftest
 
 import pytest
 
+from conftest import places, steps
+
 OLD_CHURCH = '''# This church's settings.
 schema = 1
 
@@ -161,42 +163,41 @@ def test_a_church_is_moved(old, capsys, monkeypatch):
 
     # Data: summaries folded in, corrections applied as a person's word, the old files gone.
     assert not (home / "data" / "summaries").exists() and not (home / "data" / "overrides.json").exists()
-    assert church.records.data_format() == 2
+    assert church.records.data_format() == 3
 
     first = church.records.read(FIRST)
     assert first["title"] == "I Am the Door"  # the reader's title, and the record says what it replaced
-    assert first["filled"]["title"] == {"by": "agent", "tool": "read-transcript", "at": first["filled"]["title"]["at"],
+    assert first["sources"]["title"] == {"by": "agent", "tool": "read-transcript", "at": first["sources"]["title"]["at"],
                                         "model": "gemini-4-hydrogen", "was": "The Door"}
     assert first["speaker"] == "Jane Doe"
-    assert first["passage"] == "John 10:1-10" and first["filled"]["passage"]["was"] == "John 10"  # narrowed from the transcript
+    assert first["passage"] == "John 10:1-10" and first["sources"]["passage"]["was"] == "John 10"  # narrowed from the transcript
     assert first["description"] == "From the feed." and first["summary"] == "Jesus is the door."
     assert first["topics"] == ["Grace"]
     assert first["sections"] == [{"topic": "Prayer", "start": 60, "end": 300, "note": ""}]  # the empty one is dropped
     assert first["picture"] == {"url": "https://example.org/art.jpg"}
-    assert first["places"] == {
+    assert places(first) == {
         "podcast": {"id": f"guid-{FIRST}", "url": f"https://example.org/{FIRST}", "audio": f"https://example.org/{FIRST}.mp3",
                     "bytes": 1234, "at": "2026-03-01T17:30:00+00:00"},
         "youtube": {"id": "abc12345678", "url": "https://youtu.be/abc12345678"},
         "facebook": {"url": "https://www.facebook.com/x/videos/1"},
     }
-    assert first["filled"]["places.podcast"]["tool"] == "import-podcast" and first["filled"]["places.youtube"]["by"] == "agent"
-    assert first["recording"] == {"file": "2026-03-01_The-Door.mp4", "original": "2026-03-01_The-Door.mp4", "kind": "video"}
-    assert first["transcript"] == {"file": f"transcripts/{FIRST}.json", "model": "large-v3-turbo", "duration": 1800.0}
+    assert first["sources"]["media.podcast"]["tool"] == "import-podcast" and first["sources"]["posts.youtube"]["by"] == "agent"
+    assert first["history"][0]["recording"] == {"original": "2026-03-01_The-Door.mp4"}
+    assert first["transcript"] == {"file": f"transcripts/{FIRST}.json", "model": "large-v3-turbo", "duration": 1800.0, "timed_on": "podcast"}
     assert first["campus"] == "North"  # a key the kit does not know is carried over
     assert not any(key in first for key in ("guid", "audio_url", "link", "image", "youtube_id", "published_to", "source_file"))
-    assert set(first["flow"]["steps"]) == {"import", "fetch", "transcribe", "read", "publish"}
-    assert church.flows.finished(flow, first)
-    assert first["flow"]["finished"]  # so a step added to the flow later does not reach back to it
+    assert set(first["history"][0]["steps"]) == {"import", "fetch", "transcribe", "read", "publish"}
+    assert church.flows.closed(flow, first) and first.work == {}  # so a step added to the flow later does not reach back to it
 
     second = church.records.read(SECOND)
     assert second["title"] == "Good Shepherd (corrected)"  # a person's word beats the reader's title
-    assert "title" not in second["filled"] and church.records.filled_by(second, "title") == "person"
+    assert "title" not in second["sources"] and church.records.who_gave(second, "title") == "person"
     assert second["speaker"] == "John Smith" and second["note"] == "The first minute is missing."
-    assert "bounds" not in second  # finding the sermon in a whole service was off
+    assert not church.records.has(second, "sermon_bounds")  # finding the sermon in a whole service was off
 
     third = church.records.read(THIRD)
-    assert third["hidden"] is True and "summary" not in third and "transcript" not in third
-    assert set(third["flow"]["steps"]) == {"import"}
+    assert church.records.hidden(third) and "summary" not in third and "transcript" not in third
+    assert set(steps(third)) == {"import"}
     assert {step: where["state"] for step, where in church.flows.state(flow, third).items()}["fetch"] == "ready"
 
     # Transcripts have one sentence on a line, and hold what they held.
@@ -271,8 +272,8 @@ def test_a_youtube_church_is_moved(old, capsys):
     assert config("sermon-index")["listen_url"] == "https://www.youtube.com/playlist?list=PLabc123"
     assert config("read-transcript") == {"preacher": "as Pastor John", "whole_service": True}
     moved = church.records.read(SECOND)
-    assert moved["places"] == {"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678", "at": "2026-03-08T17:30:00+00:00"}}
-    assert moved["bounds"] == {"start": 30, "end": 1000} and church.records.filled_by(moved, "bounds") == "person"
+    assert places(moved) == {"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678", "at": "2026-03-08T17:30:00+00:00"}}
+    assert church.records.get(moved, "sermon_bounds") == {"start": 30, "end": 1000} and church.records.who_gave(moved, "sermon_bounds") == "person"
     assert moved["title"] == "A Title The Reader Wrote"
     assert church.flows.get("website").steps["import"].tool == "import-youtube"
     assert church.check.check().errors == []
@@ -306,10 +307,13 @@ after = ["youtube", "podcast"]
     church.write("config/post-podcast.toml", 'send = "video"\nhow = "Spotify for Creators, in the browser."\n')
     church.write("config/send-to-github.toml", 'credential = "custom.github-sermons"\nmessage = "Saved: {title}"\n\n[setup]\ncan_send = true\n')
     church.write("config/write-posts.toml", 'places = ["youtube", "podcast"]\n\n[per_place.podcast]\ntitle = "{title}"\n')
-    waiting = church.sermon(flow="weekly", wording={"podcast": {"title": "T", "words": "W"}})
+    waiting = {"id": "2026-03-08-the-good-shepherd", "title": "The Good Shepherd", "date": "2026-03-08", "flow": {"name": "weekly", "steps": {}},
+               "places": {"podcast": {"title": "T", "words": "W"}}}
+    church.write(f"data/sermons/{waiting['id']}.json", json.dumps(waiting))
     errors = "\n".join(church.check.check().errors)
     assert "names the tool 'post-youtube', which does not exist. Posting and saving work through providers now: run `uv run kit migrate`" in errors
 
+    church.write("data/kit.json", '{"format": 2}')
     code, said = church.kit("migrate", "--dry-run", capsys=capsys)
     assert code == 0 and "would: flows/weekly.toml" in said and (church.home / "config" / "post-youtube.toml").exists()
     code, said = church.kit("migrate", capsys=capsys)
@@ -332,7 +336,7 @@ after = ["youtube", "podcast"]
     assert "In the browser, as the church." in (church.home / "resources" / "youtube" / "notes.md").read_text(encoding="utf-8")
     assert "Spotify for Creators, in the browser." in (church.home / "resources" / "spotify" / "notes.md").read_text(encoding="utf-8")
     # A sermon half way through keeps the wording it was given, now for Spotify.
-    assert church.records.read(waiting["id"])["wording"]["spotify"] == {"title": "T", "words": "W"}
+    assert church.progress.words(church.records.read(waiting["id"]))["spotify"] == {"title": "T", "words": "W"}
     report = church.check.check()
     assert report.errors == []
     code, said = church.kit("migrate", capsys=capsys)

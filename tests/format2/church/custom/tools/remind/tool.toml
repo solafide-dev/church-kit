@@ -1,0 +1,5 @@
+name = "remind"
+task = "custom-remind"
+kind = "program"
+title = "R"
+about = "R."

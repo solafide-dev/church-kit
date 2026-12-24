@@ -69,6 +69,99 @@ def tool_file(name: str, file: str):
     return importlib.import_module(f"{package}.{file}")
 
 
+# What a test reads of the work on a record, from the record in hand.
+
+
+def steps(record, flow: str = "") -> dict:
+    """What is noted of each step of the flow it is on, or of the one it finished last."""
+    from kit import flows, history, progress
+
+    names = progress.flows(record)
+    if names or flow:
+        return progress.steps(record, flow or names[0])
+    line = history.finished(record)
+    known = flows.every().get((line or {}).get("flow", ""))
+    return known and flows._kept(known, record) or flows._from_history(line)
+
+
+def loudness(record) -> float | None:
+    return (file(record) or {}).get("loudness")
+
+
+def ended(record) -> bool:
+    """Whether it has finished every flow it was on, or the one it is on."""
+    from kit import flows, history, progress
+
+    names = progress.flows(record)
+    return all(flows.closed(n, record) for n in names) if names else bool(history.finished(record))
+
+
+def file(record, piece: str = "recording") -> dict | None:
+    from kit import flows, progress, records
+
+    kept = records.work_folder(record) / flows.LAST  # of a sermon whose work is finished, this machine keeps it
+    held = progress.file(record, piece)
+    return held if held or not kept.exists() else (json.loads(kept.read_text(encoding="utf-8")).get("files") or {}).get(piece)
+
+
+def put_file(record, piece: str, held: dict) -> None:
+    from kit import progress
+
+    progress.of(record).setdefault("files", {})[piece] = held
+
+
+def places(record) -> dict:
+    """Where it is and what was posted, by place, in one table: as format 2 had it."""
+    from kit import format2
+
+    return format2.places(record)
+
+
+def put_places(record, held: dict, by: str = "person", tool: str = "") -> None:
+    """Say where it is and what was posted, by place, as format 2 had it."""
+    from kit import format2, records
+
+    for piece, value in format2.answer({"places": held}, record, {}).items():
+        records.put(record, piece, value, by=by, tool=tool)
+
+
+def end(record, at: str = "2026-03-08T19:00:00+00:00") -> None:
+    """It has finished the flow it is on."""
+    from kit import flows, progress
+
+    flows.end(progress.flows(record)[0], record, at=at)
+
+
+def says(record, piece: str, by: str, tool: str = "") -> None:
+    """Note who gave a piece."""
+    from kit import history, progress, records
+
+    held = progress.of(record) if piece in records.IN_THE_WORK or piece in records.work_files() else record
+    history.set_source(held, piece, by, tool, at="2026-03-08T18:00:00+00:00")
+
+
+def forget_questions(church, record_id: str) -> None:
+    """As if nobody had kept note of what was asked."""
+    record = church.records.read(record_id)
+    for held in record.work["flows"].values():
+        for step in [s for s, entry in held.items() if "asked" in entry]:
+            for key in ("asked", "asked_about", "waits_for"):
+                del held[step][key]
+            if not held[step]:
+                del held[step]
+    church.records.save(record)
+
+
+def gave(record, piece: str) -> dict:
+    """What is noted of who gave a piece."""
+    from kit import records
+
+    return records.source_of(record, piece)
+
+
+OLD = ("places", "recording", "video", "subtitles", "loudness", "bounds", "hidden", "altered", "duration", "published", "filled", "filed")
+
+
 class Church:
     def __init__(self, home: Path):
         self.home = home
@@ -107,16 +200,27 @@ class Church:
             self.write(f"custom/tools/{name}/prompt.md", prompt)
         self.tools.every.cache_clear()
 
-    def sermon(self, sermon_id: str = "2026-03-08-the-good-shepherd", flow: str = "", transcript: bool = False, **pieces) -> dict:
-        """A sermon's record, saved. Pieces given here are a person's word."""
-        record = {"id": sermon_id, "title": "The Good Shepherd", "date": "2026-03-08", **pieces}
+    def sermon(self, sermon_id: str = "2026-03-08-the-good-shepherd", flow: str = "", transcript: bool = False, work: dict | None = None, **pieces):
+        """A sermon's record, saved. Pieces given here are a person's word. `work` is what is
+        noted of the work on it (kit.progress)."""
+        pieces = {"title": "The Good Shepherd", "date": "2026-03-08", **pieces}
+        if any(key in pieces for key in OLD):  # written as format 2 had it, and moved
+            record = self.format3.convert({"id": sermon_id, **pieces})
+        else:
+            record = self.records.new("sermon", sermon_id, **pieces)
+        record.work.update(work or {})
         if flow:
-            record["flow"] = {"name": flow, "steps": {}}
+            record.work.setdefault("flows", {}).setdefault(flow, {})
         self.records.save(record)
         if transcript:
             self.records.put(record, "transcript", {"model": "test", "duration": 204.0, "segments": SEGMENTS}, by="tool", tool="transcribe")
             self.records.save(record)
         return record
+
+    def steps(self, record, flow: str = "") -> dict:
+        """What is noted of each step of the flow it is on, as it is on disk."""
+        record = self.records.read(self.records.ref(record))
+        return self.progress.steps(record, flow or self.progress.flows(record)[0])
 
     def kit(self, *args: str, capsys=None) -> tuple[int, str]:
         """Run a kit command in this church. Returns its exit code and what it printed."""
@@ -141,7 +245,7 @@ def church(tmp_path, monkeypatch):
     (home / "data").mkdir(parents=True)
     (home / "church.toml").write_text(CHURCH_TOML, encoding="utf-8")
     (home / "data" / "topics.json").write_text(json.dumps(TOPICS), encoding="utf-8")
-    (home / "data" / "kit.json").write_text('{"format": 2}', encoding="utf-8")
+    (home / "data" / "kit.json").write_text('{"format": 3}', encoding="utf-8")
     (home / "agent").mkdir()
     version = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     (home / "agent" / "kit-version").write_text(version + "\n", encoding="utf-8")

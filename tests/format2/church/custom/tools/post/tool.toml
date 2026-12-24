@@ -1,0 +1,8 @@
+name = "post"
+task = "post-to-a-place"
+kind = "program"
+title = "Post"
+about = "Posts."
+[settings.place]
+about = "Where."
+default = ""

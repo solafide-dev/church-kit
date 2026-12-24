@@ -40,7 +40,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from . import CONFIG, CUSTOM, CUSTOM_PREFIX, KIT
-from . import contracts, records
+from . import contracts, copies, format2, records
 
 FOLDER = CUSTOM / "checks"
 KIT_FOLDER = KIT / "checks"
@@ -120,7 +120,7 @@ def _read(path: Path, kit: bool = False) -> Check:
     check.since = str(raw.get("since", ""))
     if check.since and not contracts._is_date(check.since):
         check.problems.append(f"'since' is {check.since!r}. It is a day, written like 2026-01-31.")
-    check.needs = tuple(raw.get("needs", ()))
+    check.needs = tuple(n for p in raw.get("needs", ()) if (n := contracts.called_now(p)))
     places = raw.get("places", ())
     if not isinstance(places, (list, tuple)) or not all(isinstance(p, str) and p for p in places):
         check.problems.append("'places' is a list of the names of places, like [\"youtube\", \"podcast\"].")
@@ -128,7 +128,7 @@ def _read(path: Path, kit: bool = False) -> Check:
     check.places = tuple(places)
     check.shape = dict(raw.get("shape", {}))
     for piece in (*check.needs, *check.shape):
-        if piece not in contracts.pieces():
+        if piece not in contracts.pieces() and piece not in contracts.WAS_CALLED:
             check.problems.append(f"names {piece!r}, which is not a piece of sermon data. `uv run kit pieces` lists them.")
     for piece, schema in check.shape.items():
         try:
@@ -179,12 +179,11 @@ def run(check: Check, record: dict) -> list[str]:
     if check.since and str(record.get("date", "")) < check.since:
         return []
     found = [f"has no {contracts.pieces()[p].title.lower()}" for p in check.needs if not records.has(record, p)]
-    posted = record.get("places") or {}
-    found += [f"is not posted to {place}" for place in check.places
-              if not any(posted.get(place, {}).get(k) for k in ("id", "url", "audio"))]
+    found += [f"is not posted to {place}" for place in check.places if copies.posted(record, place) is None and not copies.media(record, place)]
     for piece, schema in check.shape.items():
-        if piece in record:
-            found += [f"{piece}: {contracts._plain(e)}" for e in Draft202012Validator(schema).iter_errors(record[piece])]
+        held = record.get(piece) if piece in record else format2.piece(record, piece) if piece in contracts.WAS_CALLED else None
+        if held is not None:
+            found += [f"{piece}: {contracts._plain(e)}" for e in Draft202012Validator(schema).iter_errors(held)]
     if check.code:
         try:
             more = _code(check).check(record)

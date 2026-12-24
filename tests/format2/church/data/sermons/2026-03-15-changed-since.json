@@ -1,0 +1,39 @@
+{
+ "id": "2026-03-15-changed-since",
+ "title": "After",
+ "date": "2026-03-15",
+ "passage": "John 10",
+ "recording": {
+  "file": "a.mp3",
+  "original": "2026-03-15.mp3",
+  "kind": "audio",
+  "duration": 60.0,
+  "fingerprint": "sha256:1515151515151515151515151515151515151515151515151515151515151515"
+ },
+ "picture": {
+  "file": "pictures/2026-03-15-changed-since.jpg"
+ },
+ "places": {
+  "youtube": {
+   "title": "After",
+   "words": "Hear After"
+  },
+  "facebook": {
+   "title": "After",
+   "words": "Hear After"
+  }
+ },
+ "flow": {
+  "name": "sunday",
+  "steps": {
+   "slide": {"at": "2026-12-24T21:40:18+00:00", "tool": "custom-slide", "by": "tool", "showed": {"title": "06fa39cf6f", "passage": "0d436e24e8", "speaker": "", "date": "d66a031c59"}},
+   "words": {"at": "2026-12-24T21:40:18+00:00", "tool": "custom-words", "by": "tool", "showed": {"title": "06fa39cf6f", "passage": "0d436e24e8", "speaker": "", "summary": ""}},
+   "approve": {"at": "2026-12-24T21:40:17+00:00", "by": "the pastor", "showed": {"title": "e024857dfc", "passage": "0d436e24e8", "speaker": "", "date": "d66a031c59", "wording": "ee86f9a723", "picture": "d4fc45e0b6"}}
+  }
+ },
+ "filled": {
+  "picture": {"by": "tool", "tool": "custom-slide", "at": "2026-12-24T21:40:18+00:00"},
+  "wording.youtube": {"by": "tool", "tool": "custom-words", "at": "2026-12-24T21:40:18+00:00"},
+  "wording.facebook": {"by": "tool", "tool": "custom-words", "at": "2026-12-24T21:40:18+00:00"}
+ }
+}

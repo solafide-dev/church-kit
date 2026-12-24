@@ -7,6 +7,8 @@ given prompt.md.
 
 from __future__ import annotations
 
+from kit import copies
+
 
 def run(job) -> dict:
     name = (job.needs.get("recording") or {}).get("original") or ""
@@ -23,7 +25,7 @@ def prepare(job) -> dict:
 
     recording = job.needs.get("recording") or {}
     lines = [f"### The recording\n\nIts name as it arrived (\"original\"): `{recording.get('original') or '(not recorded)'}`"]
-    places = {k: v.get("url") for k, v in (job.needs.get("places") or {}).items() if isinstance(v, dict) and v.get("url")}
+    places = {p["at"]: address for p in copies.posts(job.record or {}) if (address := copies.link(job.record, p))}
     if places:
         lines.append("### Where it is posted\n\n" + "\n".join(f"- {k}: {v}" for k, v in places.items()))
     return {"instructions": runner._instructions(job), "material": "\n\n".join(lines)}

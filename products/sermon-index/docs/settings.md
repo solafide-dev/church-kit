@@ -25,7 +25,7 @@ It reads these pieces of each sermon's data, and changes none of them.
 | --- | --- | --- |
 | Title | `title` | The sermon's title, as the church words it. |
 | Date | `date` | The day it was preached or held, in the church's time zone. |
-| Somewhere to play it | `plays_at` | True when at least one place can be played from: an audio address, or a YouTube id. |
+| Media | `media` | Everywhere the recording exists: a livestream, an episode, the original in a folder. Each says how long the whole file is and where the sermon is in it. |
 | Speaker | `speaker` | Who preached. |
 | Passage | `passage` | The Scripture passage the sermon is preached from. |
 | Topical | `topical` | True when the sermon draws on several passages and is not preached from one. |
@@ -35,6 +35,4 @@ It reads these pieces of each sermon's data, and changes none of them.
 | Sections | `sections` | Stretches of the sermon that teach on a topic, with their times. |
 | Transcript | `transcript` | What was said, as timed sentences. |
 | Picture | `picture` | The sermon's picture: a slide or a thumbnail. |
-| Where the sermon is | `bounds` | Where the sermon starts and stops inside a longer recording, in seconds of the transcript. `of` is written by the kit alone. |
-| Length | `duration` | How long the sermon runs, in seconds. |
-| Places | `places` | Where the sermon is posted: one entry for each place. |
+| Where the sermon is | `sermon_bounds` | Where the sermon starts and stops in the recording, in seconds of the transcript. `of` is written by the kit alone. |

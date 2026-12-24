@@ -32,5 +32,5 @@ church's. Change nothing.
 
 List the channel's recent videos through the connection, live streams and unlisted
 ones included, and look for this sermon: the title given, from about the sermon's date.
-If it is there, that is the video: hand back its `id`, its address as the `url`, and
-when it went up as `at`, and put nothing up. If it is not there, say so.
+If it is there, that is the video: hand back its `id_there`, its address as the `url`, and
+when it went up as `when`, and put nothing up. If it is not there, say so.

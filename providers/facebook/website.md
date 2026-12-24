@@ -36,7 +36,7 @@ asking one person every time.
 Open the Page and look down its recent posts, or the videos in Meta Business Suite's
 **Content**, for this sermon: the title given, or the words, from about the sermon's
 date. If it is there, that is the post: open it, and hand back its address as the
-`url`, the number at the end as the `id`, and when it went up as `at`. Put nothing up.
+`url`, the number at the end as the `id_there`, and when it went up as `when`. Put nothing up.
 If it is not there, say so.
 
 ## Check

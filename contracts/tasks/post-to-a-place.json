@@ -13,12 +13,20 @@
     "subtitles",
     "title",
     "date",
-    "altered"
+    "ai_content"
   ],
   "gives": [
-    "places"
+    "posts"
   ],
   "may_give": [],
   "changes": [],
-  "shows": ["title", "wording", "picture", "recording.fingerprint"]
+  "shows": [
+    "title",
+    "wording",
+    "picture",
+    "recording.fingerprint"
+  ],
+  "follows": [
+    "media"
+  ]
 }

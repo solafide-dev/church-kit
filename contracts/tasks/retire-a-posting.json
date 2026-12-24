@@ -4,13 +4,13 @@
   "about": "Hide or take down an earlier posting, such as a live stream replaced by a clean copy.",
   "scope": "sermon",
   "needs": [
-    "places"
+    "media"
   ],
   "uses": [],
   "gives": [],
   "may_give": [],
   "changes": [
-    "places"
+    "media"
   ],
   "shows": []
 }

@@ -11,7 +11,7 @@ import time
 
 import pytest
 
-from conftest import REPO
+from conftest import loudness, REPO, ended, file, put_file, steps
 
 FLOW = '''title = "S"
 expects = ["title", "recording", "picture"]
@@ -40,7 +40,7 @@ def two(church, monkeypatch):
     work = church.home / "work" / record["id"]
     work.mkdir(parents=True)
     (work / "a.mp3").write_bytes(b"sound")
-    record["recording"] = {"file": "a.mp3", "original": "a.mp3", "kind": "audio", "duration": 60.0, "fingerprint": "sha256:1"}
+    put_file(record, "recording", {"file": "a.mp3", "original": "a.mp3", "kind": "audio", "duration": 60.0, "fingerprint": "sha256:1"})
     church.records.save(record)
     church.met = threading.Barrier(2, timeout=20)
     church.does = {}
@@ -95,8 +95,8 @@ def test_two_steps_finishing_together_both_land_in_the_record(two, capsys):
         runner.accept = real
     assert code == 0 and "ran 4 steps" in said, said
     record = two.records.read(two.id)
-    assert set(record["flow"]["steps"]) == {"level", "transcribe", "subtitles", "video"} and record["flow"]["finished"]
-    assert record["recording"]["file"] == "leveled.mp3" and record["transcript"] and record["loudness"] == -16.0
+    assert set(steps(record)) == {"level", "transcribe", "subtitles", "video"} and ended(record)
+    assert file(record, "recording")["file"] == "leveled.mp3" and record["transcript"] and loudness(record) == -16.0
     # Every line says which step it is from.
     assert "  level: at work" in said and "  transcribe: at work" in said and re.search(r"  transcribe: transcript: saved", said), said
 
@@ -110,8 +110,8 @@ def test_one_failing_does_not_lose_the_other(two, capsys):
     code, said = two.kit("go", capsys=capsys)
     record = two.records.read(two.id)
     assert code == 1 and "level: RuntimeError: the disk is full" in said and "1 did not finish" in said, said
-    assert record["transcript"] and record["recording"]["file"] == "a.mp3" and "level" not in record["flow"]["steps"]
-    assert "subtitles" in record["flow"]["steps"]
+    assert record["transcript"] and file(record, "recording")["file"] == "a.mp3" and "level" not in steps(record)
+    assert "subtitles" in steps(record)
 
 
 def test_what_a_person_gives_meanwhile_is_kept(two, capsys):
@@ -127,7 +127,7 @@ def test_what_a_person_gives_meanwhile_is_kept(two, capsys):
     two.does["level"] = level
     two.kit("go", capsys=capsys)
     record = two.records.read(two.id)
-    assert record["title"] == "The Vine" and record["transcript"] and record["loudness"] == -16.0
+    assert record["title"] == "The Vine" and record["transcript"] and loudness(record) == -16.0
 
 
 def test_a_churchs_own_program_and_anything_that_reaches_outside_is_done_by_itself(two, capsys):
@@ -210,13 +210,13 @@ def test_what_a_person_sets_in_another_window_is_never_written_over(church, caps
         said = going.communicate(timeout=30)[0]
     record = church.records.read(sermon)
     assert record["title"] == "The Vine", said
-    assert ("it" in record["flow"]["steps"]) == (name == "push"), said
+    assert ("done" in steps(record).get("it", {})) == (name == "push"), said
     assert ("nobody has answered" in church.kit("next", capsys=capsys)[1]) == (name == "reply")
 
 
 def test_a_sermon_is_not_renamed_while_a_step_works_in_its_folder(two, capsys):
     record = two.records.read(two.id)
-    record["flow"]["stand_in_id"] = True
+    record.work["stand_in_id"] = True
     del record["title"]
     two.records.save(record)
 
@@ -236,7 +236,7 @@ def test_a_sermon_is_not_renamed_while_a_step_works_in_its_folder(two, capsys):
     code, said = two.kit("go", capsys=capsys)
     assert code == 0, said
     (record,) = two.records.every()
-    assert record["id"] == "2026-03-08-the-vine" and record["flow"]["was"] == [two.id] and "its id is now" in said, said
+    assert record["id"] == "2026-03-08-the-vine" and two.records.ids_before(record) == [two.id] and "its id is now" in said, said
     assert [p.name for p in (two.home / "work").iterdir() if p.name != "_kit"] == [record["id"]]
     assert two.records.recording_path(record) and two.records.has(record, "transcript") and two.records.has(record, "video")
 
@@ -280,8 +280,8 @@ def test_two_runs_at_once_never_do_a_step_twice(church, capsys, together):
         (church.home / "set").write_text("")
         said = first.communicate(timeout=60)[0]
     assert sorted((church.home / "did.txt").read_text().split()) == ["other", "post"], said
-    steps = church.records.read(sermon)["flow"]["steps"]
-    assert "post" in steps and "other" in steps, said
+    done = steps(church.records.read(sermon))
+    assert "post" in done and "other" in done, said
 
 
 def test_a_lock_goes_when_its_process_is_killed(church):
@@ -330,15 +330,15 @@ def test_the_lock_on_windows(church, monkeypatch):
 
 
 def test_two_processes_writing_one_sermon_lose_nothing(church):
-    church.sermon()
+    church.sermon(work={"flows": {"weekly": {}}})
     code = ("import sys\nfrom kit import records\nID = '2026-03-08-the-good-shepherd'\nfor i in range(100):\n"
-            "    records.note({'id': ID}, 'asked', sys.argv[1] + str(i), {'at': 'x'})\n"
+            "    records.jot(records.read(ID), 'weekly', sys.argv[1] + str(i), asked='x')\n"
             "    with records.BOOKS:\n        record = records.read(ID)\n        record.setdefault('topics', []).append(sys.argv[1] + str(i))\n"
             "        records.save(record)\n")
     both = [kit_process(church, "-c", code, name) for name in "ab"]
     said = [p.communicate(timeout=60)[0] for p in both]
     record = church.records.read("2026-03-08-the-good-shepherd")
-    assert said == ["", ""] and len(church.records.noted(record, "asked")) == 200 and len(record["topics"]) == 200
+    assert said == ["", ""] and len(steps(record)) == 200 and len(record["topics"]) == 200
     assert not list(church.home.rglob("*.tmp"))
 
 

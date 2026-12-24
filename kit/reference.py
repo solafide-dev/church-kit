@@ -24,7 +24,7 @@ KEPT = {
     "record": "In the sermon's record.",
     "file": "In a file of its own in `data/`, which the record points to.",
     "work": "On the working machine only, in `work/<sermon>/`. Never in the repository.",
-    "derived": "Nowhere: it is worked out from other pieces.",
+    "progress": "In the work's file, `data/progress/`, while the work goes on.",
 }
 SCOPE = {
     "sermon": "one sermon at a time",
@@ -119,8 +119,10 @@ def tasks_page() -> str:
             out.append(f"- **Gives when it is there to be found:** {_names(task.may_give)}.")
         if task.changes:
             out.append(f"- **Changes:** {_names(task.changes)}.")
+        if task.follows:
+            out.append(f"- **The kit writes down with it:** {_names(task.follows)}.")
         if task.single and task.shows:
-            out.append(f"- **When these change,** the kit says the post is out of date, and does not post again: {_shows(task)}." if "places" in task.can_give
+            out.append(f"- **When these change,** the kit says the post is out of date, and does not post again: {_shows(task)}." if "posts" in task.can_give
                        else f"- **Done again when these change:** {_shows(task)}.")
         out.append(f"- **Tools that do it:** {doers}.")
     return "\n".join(out) + "\n"

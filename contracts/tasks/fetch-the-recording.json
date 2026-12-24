@@ -4,7 +4,7 @@
   "about": "Download the sermon from where it plays, so the runner holds the file.",
   "scope": "sermon",
   "needs": [
-    "plays_at"
+    "media"
   ],
   "uses": [],
   "gives": [

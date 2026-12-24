@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import subprocess
 
-from conftest import needs_ffmpeg, tool, tool_file
+from conftest import says, file, gave, needs_ffmpeg, put_file, tool, tool_file
 
 from kit import unheard
 
@@ -161,7 +161,7 @@ def test_kit_transcripts_measures_and_transcribes_again(church, capsys, monkeypa
     folder = church.home / "work" / record["id"]
     folder.mkdir(parents=True)
     ffmpeg("-f", "lavfi", "-i", "sine=frequency=330:duration=204", "-c:a", "libmp3lame", "-b:a", "32k", folder / "sermon.mp3")
-    record["recording"] = {"file": "sermon.mp3", "kind": "audio"}
+    put_file(record, "recording", {"file": "sermon.mp3", "kind": "audio"})
     church.records.save(record)
 
     code, said = church.kit("transcripts", capsys=capsys)
@@ -229,7 +229,7 @@ def recorded(church, record, name="sermon.mp3"):
     folder = church.home / "work" / record["id"]
     folder.mkdir(parents=True, exist_ok=True)
     (folder / name).write_bytes(b"sound")
-    record["recording"] = {"file": name, "kind": "audio"}
+    put_file(record, "recording", {"file": name, "kind": "audio"})
     church.records.save(record)
 
 
@@ -292,14 +292,14 @@ def test_a_transcript_a_person_corrected_is_not_replaced_unless_asked(church, ca
     # record says from then on that the transcript is a person's.
     outcome = church.records.put(record, "transcript", {"model": "large-v3-turbo", "duration": 204.0,
                                                         "segments": [[0.0, 4.0, "the lord bless you"]]}, by="tool", tool="transcribe")
-    assert outcome == "kept" and church.records.filled_by(record, "transcript") == "person"
+    assert outcome == "kept" and church.records.who_gave(record, "transcript") == "person"
     church.records.save(record)
 
     code, said = church.kit("transcripts", "--fix", "--replace", record["id"], capsys=capsys)
     assert code == 0 and "transcribed 1 again" in said
     record = church.records.read(record["id"])
     assert church.records.read_transcript(record)["segments"][0][2] == "Words said again."
-    assert church.records.filled_by(record, "transcript") == "tool" and church.records.corrected(record) is False
+    assert church.records.who_gave(record, "transcript") == "tool" and church.records.corrected(record) is False
 
 
 def test_a_transcript_made_outside_the_kit_is_not_replaced_without_asking(church, capsys, monkeypatch):
@@ -328,10 +328,10 @@ def fetcher(church, monkeypatch, seen):
 def test_transcribing_again_keeps_the_record_s_own_recording(church, capsys, monkeypatch):
     record = church.sermon(places={"podcast": {"audio": "https://example.org/sermon.mp3"}})
     made_by_0_6_2(church, record)
-    record["recording"] = {"file": "2026-12-13 10.50.24.wav", "original": "2026-12-13 10.50.24.wav", "kind": "audio"}
-    record["filled"]["recording"] = {"by": "agent", "tool": "", "at": "2026-12-15T15:02:47+00:00"}
+    put_file(record, "recording", {"file": "2026-12-13 10.50.24.wav", "original": "2026-12-13 10.50.24.wav", "kind": "audio"})
+    says(record, "recording", "agent")
     church.records.save(record)
-    before = {k: church.records.read(record["id"])[k] for k in ("recording",)}, church.records.read(record["id"])["filled"]["recording"]
+    before = {"recording": file(church.records.read(record["id"]), "recording")}, gave(church.records.read(record["id"]), "recording")
     seen = []
     fetcher(church, monkeypatch, seen)
     used = []
@@ -341,7 +341,7 @@ def test_transcribing_again_keeps_the_record_s_own_recording(church, capsys, mon
     code, said = church.kit("transcripts", "--fix", capsys=capsys)
     assert code == 0 and "transcribed 1 again" in said
     after = church.records.read(record["id"])
-    assert ({"recording": after["recording"]}, after["filled"]["recording"]) == before
+    assert ({"recording": file(after, "recording")}, gave(after, "recording")) == before
     assert used == [str(seen[0])] and not seen[0].exists()  # transcribed from the feed's copy, which is gone
 
 

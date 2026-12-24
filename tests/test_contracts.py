@@ -7,7 +7,7 @@ from kit import KIT, check, contracts, products, tools
 
 def test_the_contracts_agree_with_each_other():
     assert contracts.problems() == []
-    assert len(contracts.pieces()) == 55 and len(contracts.tasks()) == 27
+    assert len(contracts.pieces()) == 49 and len(contracts.tasks()) == 27
 
 
 def test_every_tool_is_sound_and_fulfils_a_task():
@@ -34,12 +34,12 @@ def test_every_task_has_a_tool():
         ("passage", "John 10:1-18"),
         ("topics", ["Grace", "Prayer"]),
         ("sections", [{"topic": "Grace", "start": 60, "end": 300, "note": "what grace is"}]),
-        ("bounds", {"start": 1684, "end": 4373}),
+        ("sermon_bounds", {"start": 1684, "end": 4373}),
         ("picture", {"url": "https://example.org/p.jpg"}),
         ("picture", {"file": "pictures/2026-03-08-the-good-shepherd.jpg"}),
-        ("places", {"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678", "offset": -12.5}}),
+        ("media", [{"id": "youtube", "at": "youtube", "kind": "video", "url": "https://www.youtube.com/watch?v=abc12345678", "sermon_bounds": {"start": 5, "end": 9}}]),
         ("wording", {"youtube": {"title": "T", "words": "W"}}),
-        ("published", "2026-03-08T17:30:00+00:00"),
+        ("posts", [{"at": "facebook", "when": "2026-03-08T17:30:00+00:00", "words": "W"}]),
     ],
 )
 def test_a_piece_in_its_shape_passes(piece, value):
@@ -50,17 +50,17 @@ def test_a_piece_in_its_shape_passes(piece, value):
     "piece, value, message",
     [
         ("date", "March 8", "is not a date"),
-        ("published", "soon", "is not a date-time"),
+        ("posts", [{"at": "facebook", "when": "soon"}], "is not a date-time"),
         ("title", "", "title: is empty"),
         ("title", "  ", "title: is empty"),
-        ("bounds", {"start": 5}, "is missing 'end'"),
+        ("sermon_bounds", {"start": 5}, "is missing 'end'"),
         ("recording", {"file": "a.mp3", "kind": "tape"}, "should be one of: audio, video"),
-        ("duration", "1800", "should be a number"),
+        ("media", [{"at": "youtube", "duration": "1800"}], "should be a number"),
         ("passage", "the whole Bible", "is not read as a Scripture reference"),
-        ("bounds", {"start": 500, "end": 100}, "'start' must come before 'end'"),
+        ("sermon_bounds", {"start": 500, "end": 100}, "'start' must come before 'end'"),
         ("sections", [{"topic": "Grace", "start": 300, "end": 60, "note": ""}], "'start' must come before 'end'"),
-        ("places", {"youtube": {"url": "youtu.be/x"}}, "is not an https address"),
-        ("places", {"youtube": {"password": "x"}}, "has what the kit does not know: 'password'"),
+        ("media", [{"at": "youtube", "url": "youtu.be/x"}], "is not an https address"),
+        ("posts", [{"at": "youtube", "password": "x"}], "has what the kit does not know: 'password'"),
         ("picture", {"url": "http://example.org/p.jpg"}, "picture"),
         ("colour", "red", "is not a piece of sermon data"),
     ],
@@ -74,7 +74,7 @@ def test_a_tasks_answer_may_only_hold_what_the_task_gives():
     from kit import runner
 
     task = contracts.tasks()["read-the-transcript"]
-    assert runner.check_output(task, task.can_give, {"summary": "S", "topics": None, "bounds": None}) == []
+    assert runner.check_output(task, task.can_give, {"summary": "S", "topics": None, "sermon_bounds": None}) == []
     problems = runner.check_output(task, task.can_give, {"summary": "S", "video": {"file": "v.mp4"}})
     assert len(problems) == 1 and "'video' is not something" in problems[0]
     assert runner.check_output(task, task.can_give, ["not", "an", "object"])

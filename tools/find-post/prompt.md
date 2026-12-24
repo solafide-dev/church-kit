@@ -6,6 +6,6 @@ when none was written), from about the sermon's date. A person may have put it u
 hand, so the title may differ a little: the words, the date and the video tell you it
 is the same sermon. If two posts could be it, hand back neither and say which.
 
-Hand back, under the place `$place`: `id`, `url` (beginning https://) and `at` (when it
-went up, as an ISO time with its zone). If it is not there yet, hand back `null` for
-`places`: the step waits, and is tried again on the next run.
+Hand back `posts` with one entry: `at` is `$place`, `url` its address (beginning
+https://), `id_there` the id it has there, and `when` it went up, as an ISO time with its
+zone. If it is not there yet, hand back `null` for `posts`: the step waits, and is tried again on the next run.

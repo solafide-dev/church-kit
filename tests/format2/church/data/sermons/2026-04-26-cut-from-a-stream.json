@@ -1,0 +1,54 @@
+{
+ "id": "2026-04-26-cut-from-a-stream",
+ "title": "Cut From a Stream",
+ "date": "2026-04-26",
+ "passage": "John 10",
+ "recording": {
+  "file": "a.mp3",
+  "original": "2026-04-26.mp3",
+  "kind": "audio",
+  "duration": 60.0,
+  "fingerprint": "sha256:2626262626262626262626262626262626262626262626262626262626262626"
+ },
+ "transcript": {
+  "file": "transcripts/2026-04-26-cut-from-a-stream.json",
+  "model": "test",
+  "duration": 60.0,
+  "made": "sha256:96e39c09c81391fc3136c80b06657aa91801ac51a88a5b94ad8384c5b6928ca0"
+ },
+ "picture": {
+  "file": "pictures/2026-04-26-cut-from-a-stream.jpg"
+ },
+ "places": {
+  "stream": {
+   "id": "abd12345678",
+   "url": "https://www.youtube.com/watch?v=abd12345678",
+   "offset": 600
+  },
+  "vimeo": {
+   "title": "Mine",
+   "words": "A person's words."
+  },
+  "youtube": {
+   "title": "Cut From a Stream",
+   "words": "Hear Cut From a Stream"
+  },
+  "facebook": {
+   "title": "Cut From a Stream",
+   "words": "Hear Cut From a Stream"
+  }
+ },
+ "flow": {
+  "name": "sunday",
+  "steps": {
+   "slide": {"at": "2026-12-24T21:40:23+00:00", "tool": "custom-slide", "by": "tool", "showed": {"title": "a483c1bf35", "passage": "0d436e24e8", "speaker": "", "date": "c95a1737ff"}}
+  }
+ },
+ "filled": {
+  "transcript": {"by": "tool", "tool": "transcribe", "at": "2026-12-24T21:40:23+00:00"},
+  "places.stream": {"by": "tool", "tool": "import-youtube", "at": "2026-12-24T21:40:23+00:00"},
+  "picture": {"by": "tool", "tool": "custom-slide", "at": "2026-12-24T21:40:23+00:00"},
+  "wording.youtube": {"by": "tool", "tool": "custom-words", "at": "2026-12-24T21:40:24+00:00"},
+  "wording.facebook": {"by": "tool", "tool": "custom-words", "at": "2026-12-24T21:40:24+00:00"}
+ }
+}

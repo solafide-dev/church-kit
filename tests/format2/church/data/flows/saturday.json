@@ -1,0 +1,15 @@
+{
+ "id": "flow-saturday",
+ "title": "Saturday",
+ "run": "2026-12-24T21:40:24+00:00",
+ "flow": {
+  "name": "saturday",
+  "steps": {
+   "remind": {
+    "at": "2026-12-24T21:40:24+00:00",
+    "tool": "custom-remind",
+    "by": "tool"
+   }
+  }
+ }
+}

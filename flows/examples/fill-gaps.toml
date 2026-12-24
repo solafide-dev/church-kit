@@ -1,7 +1,7 @@
 title = "Fill the gaps"
 about = "Sermons that are already in the data, where some lack a transcript, a summary or a picture. Each sermon gets only what it is missing; a step whose piece is already there is skipped."
 starts = "Run `uv run kit join fill-gaps --missing transcript summary picture` to put every sermon that lacks one of those on this flow. Then `uv run kit go` does every step code can do, and `uv run kit next` says what is left."
-expects = ["title", "date", "places"]
+expects = ["title", "date", "media"]
 
 [steps.fetch]
 tool = "fetch-recording"

@@ -1,16 +1,17 @@
-"""The records: reading them, writing them, and the rules for filling them.
+"""The records: reading them, writing them, and the rules for filling them. Data format 3.
 
-Most of this is about sermons, the first type of thing the kit kept. A record of any
-other type (contracts/types/) says its `type`, and is kept in data/<type>/<id>.json, or
-in work/<type>/<id>/record.json for a type that stays on this machine. Its reference,
-which every command takes and prints, is "<type>/<id>"; a sermon's is its id.
+A record of any type (contracts/types/) is a file of its own: a sermon's in data/sermons/, a
+song's in data/songs/, or, for a type the church keeps on this machine only, in
+work/<type>/<id>/record.json. Its reference, which every command takes and prints, is
+"<type>/<id>"; a sermon's is its id.
 
-A record (data/sermons/<id>.json) holds everything about one sermon, or points to the
-file that does: the transcript in data/transcripts/, the picture in data/pictures/, the
-recording in work/<id>/ on the machine that holds it.
+A record holds what lasts: what the thing is, its transcript and picture (each a file of its
+own that the record points to), where its recording exists and what was posted (kit.copies),
+who gave each part and what has happened to it (kit.history). The work on it, its flows, its
+working files and the words of posts to come, is beside it in a file of its own
+(kit.progress), and is read and saved with it.
 
-Every piece records what filled it, under `filled`. A piece with no entry there is a
-person's word. No tool replaces a person's word.
+A part with nothing noted of who gave it is a person's word. No tool replaces a person's word.
 """
 
 from __future__ import annotations
@@ -21,38 +22,36 @@ import re
 import shutil
 import threading
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 
 from . import DATA, FORMAT, PICTURE_DIR, SERMON_DIR, TRANSCRIPT_DIR, WORK
-from . import contracts, copies, locks, progress
+from . import contracts, copies, history, locks, progress
+from .copies import WORKING, playable
+from .history import given_by, now
 from .text import slugify
 
 ID = re.compile(r"\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*")
 MARKER = DATA / "kit.json"
 
-# The order keys are written in, so every record reads the same way.
+# The order keys are written in, so every record reads the same way. What is not named here
+# (the pieces of the other types, a church's own) comes before the last two.
 KEYS = (
-    "id", "type", "title", "name", "date", "speaker", "passage", "topical", "description", "summary",
-    "topics", "sections", "duration", "published", "bounds", "recording", "video", "loudness",
-    "transcript", "picture", "subtitles", "places", "altered", "hidden", "note", "source", "flow", "filled",
+    "id", "type", "title", "name", "date", "time", "speaker", "passage", "topical", "description", "summary",
+    "topics", "sections", "picture", "ai_content", "public", "note", "from", "media", "transcript", "posts",
 )
-PLACE_KEYS = ("id", "url", "audio", "bytes", "offset", "at", "hidden", "title", "words")
+LAST = ("sources", "history")
+BESIDE = ("id", "type", "public", "note", "from", "transcript", "picture", *LAST)  # what a record has that is no piece of it by itself
 
 # A sermon's picture is kept as a compressed copy no larger than this.
 PICTURE_BYTES = 400_000
 PICTURE_SIZE = (1920, 1080)
 
-_YOUTUBE = re.compile(r"^https://(?:www\.|m\.)?(?:youtube\.com/|youtu\.be/)")
-
-
-def now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+IN_THE_WORK = ("recording", "video", "subtitles", "loudness", "wording", "filed")  # a sermon's pieces that are no part of its record
 
 
 class _Books:
-    """Held while a record or its notes are read afresh, written to and saved, so that no
-    other thread or process writes in between. Taken again by whoever has it."""
+    """Held while a record is read afresh, written to and saved, so that no other thread or
+    process writes in between. Taken again by whoever has it."""
 
     def __init__(self):
         self._thread, self._depth, self._held = threading.RLock(), 0, None
@@ -115,12 +114,12 @@ def mark_format() -> None:
 
 
 class Record(dict):
-    """A record as it is in its file, with the work on it beside it (`kit.progress`): its
-    own file, read with the record and saved with it."""
+    """A record as it is in its file, with the work on it beside it in `work`."""
 
     def __init__(self, held: dict = (), work: dict | None = None):
         super().__init__(held)
         self.work: dict = work if work is not None else {}
+        self.kept: dict | None = None  # the work as it was, for one that was converted when its flow had finished
 
 
 def new(kind: str, record_id: str, **pieces) -> Record:
@@ -134,15 +133,17 @@ def _load(path: Path) -> Record:
     return record
 
 
-# A flow that works for the church as a whole, and not on one sermon, keeps the state of
-# its current run in data/flows/<flow>.json. Its "record" has this id, and no pieces.
-RUNS = DATA / "flows"
-RUN_ID = "flow-"
+def kind_of(record: dict) -> str:
+    return record.get("type") or contracts.SERMON
+
+
+def is_sermon(record: dict) -> bool:
+    return kind_of(record) == contracts.SERMON
 
 
 def ref(record: dict) -> str:
     """What a record is called on the command line: a sermon's id, or "service/<id>"."""
-    kind = record.get("type") or contracts.SERMON
+    kind = kind_of(record)
     return record["id"] if kind == contracts.SERMON else f"{kind}/{record['id']}"
 
 
@@ -152,36 +153,41 @@ def called(record: dict) -> str:
 
 
 def work_folder(record: dict) -> Path:
-    return WORK / ref(record)
+    return WORK / (record["id"] if kind_of(record) == RUN else ref(record))
 
 
-# What only the machine doing the work needs to know of a record is kept in its working
-# folder, and never in the record, which may be saved where anyone can read it: why a tool
-# says "not yet" (`not_yet`), what a question at a pause was asked about (`asked`), and a
-# step that `kit go` leaves alone (`left`). Each is by step.
+# A flow that works for the church as a whole, and not on one thing, keeps its current run in
+# data/progress/church/<flow>.json. There is no record then: only the work.
+RUN = "church"
+RUN_ID = "flow-"
 
 
-def noted(record: dict, kind: str) -> dict:
-    path = work_folder(record) / "notes.json"
-    return json.loads(path.read_text(encoding="utf-8")).get(kind, {}) if path.exists() else {}
+def is_run(record: dict) -> bool:
+    return kind_of(record) == RUN
 
 
-def note(record: dict, kind: str, step: str, value) -> None:
-    """Keep one of these notes, or take it away with None."""
-    path = work_folder(record) / "notes.json"
-    with BOOKS:
-        held = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-        if held.get(kind, {}).get(step) == value:
-            return
-        held.setdefault(kind, {})[step] = value
-        if value is None:
-            del held[kind][step]
-        write_json(path, held)
+def run_of(flow_name: str) -> Record | None:
+    """The current run of a flow that works for the church as a whole, or None."""
+    work = progress.read(f"{RUN}/{flow_name}")
+    return Record({"id": RUN_ID + flow_name, "type": RUN, "title": work.get("title") or flow_name}, work) if work else None
+
+
+def begin_run(flow_name: str, title: str = "") -> Record:
+    """Begin a fresh run of such a flow. The run before it is kept as `last`."""
+    before = progress.read(f"{RUN}/{flow_name}")
+    work = {"title": title or flow_name, "run": now(), "flows": {flow_name: {}}}
+    if steps := (before.get("flows") or {}).get(flow_name):
+        work["last"] = {"run": before.get("run", ""), "steps": steps,
+                        **({"finished": done} if (done := (before.get("finished") or {}).get(flow_name)) else {})}
+    record = Record({"id": RUN_ID + flow_name, "type": RUN, "title": title or flow_name}, work)
+    save(record)
+    return record
 
 
 def sealed(reference: str) -> str:
-    """Another record's reference as a sermon's record may keep it. An order of service is
-    named in its own ("Funeral of ..."), so the name is made into letters that say nothing."""
+    """Another record's reference as a sermon's work may keep it. An order of service is named
+    in its own ("Funeral of ..."), and may be kept on one machine only, so the name is made
+    into letters that say nothing."""
     import hashlib
 
     kind, _, name = reference.rpartition("/")
@@ -193,41 +199,26 @@ def unsealed(kept: str) -> dict | None:
     return next((r for r in every(on=kept.partition("/")[0]) if sealed(ref(r)) == kept), None)
 
 
-def path_for(sermon_id: str) -> Path:
+def path_for(reference: str) -> Path:
     """The file a record is kept in, by its reference."""
-    kind, _, name = sermon_id.rpartition("/")
-    if kind:
+    kind, _, name = reference.rpartition("/")
+    if kind == RUN:
+        return progress.path_for(f"{RUN}/{name.removeprefix(RUN_ID)}")
+    if kind and kind != contracts.SERMON:
         known = contracts.types().get(kind)
         return (DATA / known.folder / f"{name}.json" if known and contracts.kept(kind) == "repository"
                 else WORK / kind / name / "record.json")
-    if sermon_id.startswith(RUN_ID) and (RUNS / f"{sermon_id[len(RUN_ID):]}.json").exists():
-        return RUNS / f"{sermon_id[len(RUN_ID):]}.json"
-    return SERMON_DIR / f"{sermon_id}.json"
+    return SERMON_DIR / f"{name}.json"
 
 
-def run_of(flow_name: str) -> dict | None:
-    """The current run of a flow that works for the church as a whole, or None."""
-    path = RUNS / f"{flow_name}.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
-
-
-def begin_run(flow_name: str, title: str = "") -> dict:
-    """Begin a fresh run of such a flow. The run before it is kept as `last`."""
-    before = run_of(flow_name) or {}
-    record = {"id": RUN_ID + flow_name, "title": title or flow_name, "run": now(),
-              "flow": {"name": flow_name, "steps": {}}}
-    if before.get("flow", {}).get("steps"):
-        record["last"] = {"run": before.get("run", ""), "steps": before["flow"]["steps"],
-                          **({"finished": before["flow"]["finished"]} if before["flow"].get("finished") else {})}
-    write_json(RUNS / f"{flow_name}.json", record)
-    return record
-
-
-def read(sermon_id: str) -> dict:
-    path = path_for(sermon_id)
+def read(reference: str) -> Record:
+    kind, _, name = reference.rpartition("/")
+    if kind == RUN and (run := run_of(name.removeprefix(RUN_ID))):
+        return run
+    path = path_for(reference)
     if not path.exists():
-        raise SystemExit(f"There is no sermon with the id {sermon_id!r} in data/sermons/." if "/" not in sermon_id
-                         else f"There is no record {sermon_id!r}.")
+        raise SystemExit(f"There is no sermon with the id {reference!r} in data/sermons/." if "/" not in reference
+                         else f"There is no record {reference!r}.")
     return _load(path)
 
 
@@ -239,10 +230,22 @@ def files(on: str) -> list[Path]:
     return sorted((DATA / kind.folder).glob("*.json") if contracts.kept(on) == "repository" else (WORK / on).glob("*/record.json"))
 
 
-def every(include_hidden: bool = True, on: str = contracts.SERMON) -> list[dict]:
+def misplaced(on: str) -> list[Path]:
+    """The records of a type that are where it is not kept now: the church's setting was
+    changed, and they were not moved."""
+    kind = contracts.types()[on]
+    return sorted((WORK / on).glob("*/record.json") if contracts.kept(on) == "repository" else (DATA / kind.folder).glob("*.json"))
+
+
+def hidden(record: dict) -> bool:
+    """A person has said that it is not to be shown. Nobody is working on it either."""
+    return record.get("public") is False and given_by(record, "public") == "person"
+
+
+def every(include_hidden: bool = True, on: str = contracts.SERMON) -> list[Record]:
     """Every sermon's record, or every record of another type, oldest id first."""
-    sermons = [_load(p) for p in files(on)]
-    return [s for s in sermons if include_hidden or not s.get("hidden")]
+    found = [_load(p) for p in files(on)]
+    return [r for r in found if include_hidden or not hidden(r)]
 
 
 def on_date(on: str, day: str) -> list[dict]:
@@ -251,34 +254,25 @@ def on_date(on: str, day: str) -> list[dict]:
 
 
 def ordered(record: dict) -> dict:
-    out = {key: record[key] for key in KEYS if key in record}
-    out.update({key: value for key, value in record.items() if key not in out})
-    if "places" in out:
-        out["places"] = {
-            place: {**{k: entry[k] for k in PLACE_KEYS if k in entry},
-                    **{k: v for k, v in entry.items() if k not in PLACE_KEYS}}
-            for place, entry in out["places"].items()
-        }
-    return out
+    first = {key: record[key] for key in KEYS if key in record}
+    last = {key: record[key] for key in LAST if key in record}
+    return {**first, **{key: value for key, value in record.items() if key not in first and key not in last}, **last}
+
+
+_LISTED = ("media", "posts", "sections", "history", "lines", "parts", "arrangements")
 
 
 def record_text(record: dict) -> str:
-    """A record as it is written to its file. The sermon's own details are spread out
-    one to a line. The bookkeeping (each section, each step done, what filled each
-    piece) is kept to one line an entry, so the file stays short enough to read."""
+    """A record as it is written to its file. Its own details are spread out one to a line.
+    What there are many of (each section, each copy, each source, each line of history) is
+    kept to one line an entry, so that the file stays short enough to read and a change to
+    one is one changed line."""
     dump = lambda value: json.dumps(value, ensure_ascii=False)
-
-    def rows(table: dict, indent: str) -> str:
-        return "{\n" + ",\n".join(f"{indent} {dump(k)}: {dump(v)}" for k, v in table.items()) + f"\n{indent}}}"
-
     parts = []
     for key, value in ordered(record).items():
-        if key == "filled" and isinstance(value, dict) and value:
-            text = rows(value, " ")
-        elif key == "flow" and isinstance(value, dict) and isinstance(value.get("steps"), dict) and value["steps"]:
-            inner = [f"  {dump(k)}: {rows(v, '  ') if k == 'steps' else dump(v)}" for k, v in value.items()]
-            text = "{\n" + ",\n".join(inner) + "\n }"
-        elif key == "sections" and isinstance(value, list) and value:
+        if key == "sources" and isinstance(value, dict) and value:
+            text = "{\n" + ",\n".join(f"  {dump(k)}: {dump(v)}" for k, v in value.items()) + "\n }"
+        elif key in _LISTED and isinstance(value, list) and value:
             text = "[\n" + ",\n".join(f"  {dump(v)}" for v in value) + "\n ]"
         else:
             text = json.dumps(value, ensure_ascii=False, indent=1).replace("\n", "\n ")
@@ -287,19 +281,50 @@ def record_text(record: dict) -> str:
 
 
 def save(record: dict) -> None:
-    _write(path_for(ref(record)), json.dumps(record, ensure_ascii=False, indent=1) + "\n" if "run" in record else record_text(record))
-    if isinstance(record, Record):
-        _save_work(record)
+    """Write a record and the work on it. The record goes first: what was posted is then known
+    even if the machine stops before the step that posted it is noted."""
+    if not isinstance(record, Record):
+        raise TypeError("A record to be saved is one that kit.records read or made (records.read, records.every, records.new).")
+    if not is_run(record):
+        settle_public(record)
+        _write(path_for(ref(record)), record_text(record))
+    _save_work(record)
 
 
 def _save_work(record: Record) -> None:
     """Write the work on a record, or take its file away when nothing is left of it."""
-    path = progress.path_for(ref(record))
+    name = record["id"].removeprefix(RUN_ID) if is_run(record) else record["id"]
+    path = progress.path_for(f"{kind_of(record)}/{name}")
     if progress.empty(record.work):
         path.unlink(missing_ok=True)
         return
-    record.work["for"] = f"{record.get('type') or contracts.SERMON}/{record['id']}"
-    _write(path, progress.text(record.work))
+    record.work["for"] = f"{kind_of(record)}/{name}"
+    text = progress.text(record.work)
+    if not path.exists() or path.read_text(encoding="utf-8") != text:
+        _write(path, text)
+
+
+def jot(record: dict, flow: str, step: str, **said) -> None:
+    """Keep something of one step that is no change to the record: why a tool says "not yet",
+    what a question was asked about. It is written to the file at once, and to the record in
+    hand. None takes a thing away. Nothing is written for a flow it is not on."""
+    with BOOKS:
+        held = progress.read(f"{RUN}/{flow}" if is_run(record) else ref(record))
+        before = json.dumps(held, sort_keys=True)
+        for work in (held, progress.of(record)):
+            steps = (work.get("flows") or {}).get(flow)
+            if steps is None:
+                continue
+            entry = steps.setdefault(step, {})
+            for key, value in said.items():
+                if value is None:
+                    entry.pop(key, None)
+                else:
+                    entry[key] = value
+            if not entry:
+                del steps[step]
+        if json.dumps(held, sort_keys=True) != before:
+            _save_work(Record(record, held))
 
 
 def new_id(day: str, title: str, used: set[str]) -> str:
@@ -310,9 +335,14 @@ def new_id(day: str, title: str, used: set[str]) -> str:
     return candidate
 
 
+def ids_before(record: dict) -> list[str]:
+    """The ids a record had before it took the one it has, oldest first."""
+    return [line["was"]["id"] for line in history.lines(record, "changed") if (line.get("was") or {}).get("id")]
+
+
 def known_as(old: str, among: list[dict]) -> dict | None:
     """The sermon that had this id before it took its real one, until it is public."""
-    return next((r for r in among if old in ((r.get("flow") or {}).get("was") or []) and not is_public(r)), None)
+    return next((r for r in among if old in ids_before(r) and not is_public(r)), None)
 
 
 def rename(record: dict, new: str) -> None:
@@ -331,8 +361,10 @@ def rename(record: dict, new: str) -> None:
         if isinstance(pointer, dict) and pointer.get("file", "").startswith(f"{folder}/{old}."):
             pointer["file"] = pointer["file"].replace(f"{folder}/{old}.", f"{folder}/{new}.", 1)
     record["id"] = new
-    path_for(old).unlink(missing_ok=True)
+    history.add(record, "changed", by="tool", tool="kit", parts=["id"], was={"id": old})
     save(record)
+    path_for(old).unlink(missing_ok=True)
+    progress.path_for(old).unlink(missing_ok=True)
 
 
 # Transcripts -------------------------------------------------------------------------
@@ -346,7 +378,7 @@ def transcript_text(transcript: dict) -> str:
         "{",
         f' "model": {dump(transcript["model"])},',
         f' "duration": {dump(transcript["duration"])},',
-        *(f' "{key}": {dump(transcript[key])},' for key in ("filled", "refill", "punctuated", "invented", "unheard", "measured") if key in transcript),
+        *(f' "{key}": {dump(value)},' for key, value in transcript.items() if key not in ("model", "duration", "segments")),
         ' "segments": [',
         ",\n".join(f"  [{dump(s[0])}, {dump(s[1])}, {dump(s[2])}]" for s in transcript["segments"]),
         " ]",
@@ -388,27 +420,7 @@ def read_transcript(record: dict) -> dict | None:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
-# What a record has -------------------------------------------------------------------
-
-
-def is_youtube(place: str, entry: dict) -> bool:
-    return bool(entry.get("id")) and (place == "youtube" or bool(_YOUTUBE.match(entry.get("url", ""))))
-
-
-def playable(record: dict) -> list[dict]:
-    """Every way the sermon can be played, in the order its places are written: each is
-    {"kind": "audio" | "youtube", "place", "offset", "url", and "id" for YouTube}."""
-    out = []
-    for place, entry in (record.get("places") or {}).items():
-        if entry.get("hidden"):
-            continue
-        offset = entry.get("offset", 0)
-        if is_youtube(place, entry):
-            url = entry.get("url") or f"https://www.youtube.com/watch?v={entry['id']}"
-            out.append({"kind": "youtube", "place": place, "id": entry["id"], "url": url, "offset": offset})
-        if entry.get("audio"):
-            out.append({"kind": "audio", "place": place, "url": entry["audio"], "offset": offset})
-    return out
+# Whether it is on the website ----------------------------------------------------------
 
 
 NONE_READY = ("No sermon is ready for the website yet. A sermon is shown once it has a title, a date, and "
@@ -416,14 +428,32 @@ NONE_READY = ("No sermon is ready for the website yet. A sermon is shown once it
               "`uv run kit next` says what each one is waiting for.")
 
 
+def settle_public(record: dict) -> None:
+    """Write down whether the sermon may be shown, which the website goes by (`public`). A
+    flow's approval lets it out, and so does a flow that asks for none. It is taken back
+    only while the sermon is there to be read alone and what was approved has changed: one
+    that plays somewhere is out already, and one that was there before stays. What a person
+    said of it stands."""
+    if not is_sermon(record) or "public" in record and given_by(record, "public") == "person":
+        return
+    from . import flows
+
+    waits, before = flows.unapproved(record), record.get("public")
+    out = not waits or bool(before) and (bool(playable(record)) or not flows.approval_withdrawn(record, waits))
+    if before != out:
+        record["public"] = out
+        history.set_source(record, "public", "tool", "approval" if out else "kit")
+
+
 def is_public(record: dict, readable: bool | None = None) -> bool:
-    """A sermon is on the website once it has a title, a date, and somewhere to play or a
-    transcript to read. A sermon with nowhere to play is shown to read unless the website's
-    setting `readable` is off; `readable` given here stands in for that setting. While its
-    flow has a pause nobody has passed, or one to be passed again, it is not shown to read."""
-    if record.get("hidden") or not (record.get("title") and record.get("date")):
-        return False
-    return bool(playable(record)) or _readable(record, readable) and not held_back(record, readable)
+    """A sermon is on the website once it may be shown and has a title, a date, and
+    somewhere to play or a transcript to read. One with nowhere to play is shown to read
+    unless the website's setting `readable` is off; `readable` given here stands in for it."""
+    return bool(record.get("public")) and _showable(record, readable)
+
+
+def _showable(record: dict, readable: bool | None) -> bool:
+    return bool(record.get("title") and record.get("date")) and (bool(playable(record)) or _readable(record, readable))
 
 
 def _readable(record: dict, readable: bool | None) -> bool:
@@ -432,7 +462,7 @@ def _readable(record: dict, readable: bool | None) -> bool:
 
 def held_back(record: dict, readable: bool | None = None) -> str:
     """The pause that alone keeps a sermon off the website, or ""."""
-    if record.get("hidden") or not (record.get("title") and record.get("date")) or playable(record) or not _readable(record, readable):
+    if record.get("public") or hidden(record) or not _showable(record, readable):
         return ""
     from . import flows
 
@@ -455,13 +485,41 @@ def shown_to_read() -> bool:
         return True
 
 
+# What a record has -------------------------------------------------------------------
+
+
+def _file(record: dict, piece: str) -> dict:
+    """What the work notes of a working file; {} when there is none. The work on a sermon that
+    has finished is gone, and the machine that has its files keeps what was noted of them."""
+    if not isinstance(record, Record):
+        return {}
+    held = progress.file(record, piece)
+    if held is None and not record.work and history.finished(record):
+        held = _kept_work(record).get(piece)
+    return held if isinstance(held, dict) else {}
+
+
+def _kept_work(record: dict) -> dict:
+    from . import flows
+
+    path = work_folder(record) / flows.LAST
+    return json.loads(path.read_text(encoding="utf-8")).get("files") or {} if path.exists() else {}
+
+
 def recording_path(record: dict) -> Path | None:
     """Where the sermon's recording is on this machine, or None when it is not held here."""
-    held = record.get("recording")
-    if not isinstance(held, dict) or not held.get("file"):
-        return None
-    path = work_folder(record) / held["file"]
-    return path if path.exists() else None
+    held = _file(record, WORKING)
+    path = work_folder(record) / held["file"] if held.get("file") else None
+    return path if path and path.exists() else None
+
+
+def recordings(record: dict) -> list[dict]:
+    """Each recording that was taken in for this one, as it arrived: {"original",
+    "fingerprint", "duration", "filed"}. The one being worked on is in the work; one whose
+    flow has finished is in the history."""
+    held = progress.file(record, WORKING) or {}
+    now_ = [{**{k: held[k] for k in ("original", "fingerprint", "duration") if held.get(k)}, "filed": progress.of(record).get("filed")}] if held.get("file") else []
+    return now_ + [line["recording"] for line in reversed(history.lines(record, "finished")) if line.get("recording")]
 
 
 def work_files() -> list[str]:
@@ -470,113 +528,133 @@ def work_files() -> list[str]:
 
 
 def elsewhere(record: dict) -> dict[str, str]:
-    """The sermon's working files that its record names and this machine does not have:
+    """The working files that the work names and this machine does not have:
     {piece: "work/<id>/<file>"}. Made on another machine, they stay there: work/ is never
     saved to the repository."""
-    out = {}
-    for piece in work_files():
-        pointer = record.get(piece)
-        if isinstance(pointer, dict) and pointer.get("file") and not (work_folder(record) / pointer["file"]).exists():
-            out[piece] = f"work/{ref(record)}/{pointer['file']}"
-    return out
+    return {p: f"work/{ref(record)}/{held['file']}" for p in work_files()
+            if (held := _file(record, p)).get("file") and not (work_folder(record) / held["file"]).exists()}
 
 
 def here(record: dict) -> dict[str, str]:
-    """The sermon's working files that are on this machine: {piece: "work/<id>/<file>"}."""
-    out = {}
-    for piece in work_files():
-        pointer = record.get(piece)
-        if isinstance(pointer, dict) and pointer.get("file") and (work_folder(record) / pointer["file"]).exists():
-            out[piece] = f"work/{ref(record)}/{pointer['file']}"
-    return out
+    """The working files that are on this machine: {piece: "work/<id>/<file>"}."""
+    return {p: f"work/{ref(record)}/{held['file']}" for p in work_files()
+            if (held := _file(record, p)).get("file") and (work_folder(record) / held["file"]).exists()}
 
 
 AWAY = ("made on another machine and not on this one. Do this step on that machine, or copy the sermon's "
         "folder in work/ from there to here (docs/fixing-things.md, \"A sermon's files on another machine\")")
 
 
+def unsent(record: dict) -> dict:
+    """The words that were written and never posted when its last flow finished."""
+    return (history.finished(record) or {}).get("unsent") or {}
+
+
+def written_words(record: dict) -> dict:
+    """The title and words written for each place, by place: those still to be posted, and
+    for a place with none waiting, those it was posted with."""
+    out = {p["at"]: {"title": p.get("title", ""), "words": p["words"]} for p in reversed(copies.posts(record)) if p.get("words")}
+    out = {**{place: {"title": w.get("title", ""), "words": w["words"]} for place, w in unsent(record).items() if w.get("words")}, **out}
+    waiting = progress.words(record) if isinstance(record, Record) else {}
+    return {**out, **{place: {"title": w.get("title", ""), "words": w["words"]} for place, w in waiting.items() if w.get("words")}}
+
+
 def has(record: dict, piece: str, settings: dict | None = None) -> bool:
-    """Whether the sermon has a piece. For `places` and `wording` the tool's own settings
-    say which place is meant (`place`, or a list in `places`)."""
+    """Whether it has a piece. For `posts` and `wording` the tool's own settings say which
+    place is meant (`place`, or a list in `places`). It has `media` when there is a copy that
+    can be played or fetched."""
     settings = settings or {}
-    places = record.get("places") or {}
-    if piece == "plays_at":
+    if piece == "media":
         return bool(playable(record))
-    if piece == "recording":
-        return recording_path(record) is not None
-    if piece == "places":
-        wanted = [settings["place"]] if settings.get("place") else list(places)
-        return bool(wanted) and all(
-            any(places.get(p, {}).get(k) for k in ("id", "url", "audio")) for p in wanted
-        )
+    if piece == "posts":
+        return bool(copies.posted(record, settings["place"]) if settings.get("place") else copies.posts(record))
     if piece == "wording":
-        wanted = settings.get("places") or ([settings["place"]] if settings.get("place") else list(places))
-        return bool(wanted) and all(places.get(p, {}).get("words") for p in wanted)
+        written = written_words(record)
+        wanted = settings.get("places") or ([settings["place"]] if settings.get("place") else [*written, *(p["at"] for p in copies.posts(record))])
+        return bool(wanted) and all(written.get(p) for p in wanted)
+    if piece == "sermon_bounds":
+        return get(record, piece) is not None
+    if piece == "loudness":
+        return _file(record, WORKING).get("loudness") is not None
+    if piece == "filed":
+        return bool(isinstance(record, Record) and record.work.get("filed"))
     if piece == "transcript":
         pointer = record.get("transcript")
         return isinstance(pointer, dict) and (DATA / pointer.get("file", "-")).exists()
     if piece in work_files():
-        pointer = record.get(piece)
-        return isinstance(pointer, dict) and (work_folder(record) / pointer.get("file", "-")).exists()
-    if piece == "topical":
-        return "topical" in record
+        held = _file(record, piece)
+        return bool(held.get("file")) and (work_folder(record) / held["file"]).exists()
+    if piece in ("topical", "ai_content"):
+        return piece in record
     value = record.get(piece)
     return value is not None and value != "" and value != [] and value != {}
 
 
 def get(record: dict, piece: str, settings: dict | None = None):
     """A piece as a task receives it: the transcript's sentences, the recording's full
-    path, and so on. None when the sermon does not have it. A tool's settings say which
-    place it works on, as for `has`: a tool that posts to one place needs the wording
-    for that place, and is given that wording only."""
+    path, and so on. None when there is none. A tool's settings say which place it works on,
+    as for `has`: a tool that posts to one place is given the wording for that place only.
+    Where the sermon is counts as known once somebody has said so, and not while a file is
+    only measured."""
+    if piece == "sermon_bounds":
+        if isinstance(record, Record) and (again := record.work.get("cut_again")):
+            return {**again, "of": "whole"}
+        return dict(copies.bounds(record)) if copies.bounds(record) and bounds_given(record) else None
     if not has(record, piece, settings) and piece != "topical":
         return None
-    if piece == "plays_at":
-        return playable(record)[0]
     if piece == "transcript":
         return read_transcript(record)
     if piece == "recording":
-        return {**record["recording"], "file": str(recording_path(record))}
+        held = _file(record, WORKING)
+        return {**{k: v for k, v in held.items() if k not in ("sermon_bounds", "loudness")}, "file": str(recording_path(record))}
+    if piece == "loudness":
+        return _file(record, WORKING)["loudness"]
+    if piece == "filed":
+        return progress.of(record)["filed"]
     if piece == "picture":
         picture = record["picture"]
         return {"file": str(DATA / picture["file"])} if picture.get("file") else dict(picture)
     if piece in work_files():
-        return {"file": str(work_folder(record) / record[piece]["file"])}
+        return {"file": str(work_folder(record) / _file(record, piece)["file"])}
     if piece == "wording":
         only = (settings or {}).get("place")
-        return {
-            place: {"title": entry.get("title", ""), "words": entry["words"]}
-            for place, entry in record["places"].items()
-            if entry.get("words") and only in (None, "", place)
-        }
+        return {place: words for place, words in written_words(record).items() if only in (None, "", place)}
     return record.get(piece)
 
 
-def filled_by(record: dict, piece: str) -> str:
-    """Who gave a piece: "person", "tool" or "agent". With no note of it, a person did."""
-    return (record.get("filled") or {}).get(piece, {}).get("by", "person")
+def bounds_given(record: dict) -> bool:
+    """Whether somebody has said where the sermon is in the recording its transcript is timed
+    on. A cut makes the recording the sermon itself, and it is then measured again."""
+    on = (record.get("transcript") or {}).get("timed_on") or (WORKING if not record.get("transcript") else "")
+    if on:
+        return not copies.measured_only(record, on)
+    return history.source(record, "transcript.sermon_bounds").get("tool") != copies.MEASURED
+
+
+def source_of(record: dict, piece: str) -> dict:
+    """What gave a piece, wherever it is noted: in the record, or in the work for a working
+    file or the words of a post to come (`wording.<place>`)."""
+    name, _, place = piece.partition(".")
+    work = progress.of(record) if isinstance(record, Record) else {}
+    if name == "wording" and place:
+        return history.source(work, f"words.{place}") or history.source(record, f"posts.{place}.words")
+    if name == "sermon_bounds":
+        on = (record.get("transcript") or {}).get("timed_on") or (WORKING if not record.get("transcript") else "")
+        if work.get("cut_again"):
+            return history.source(work, "cut_again")
+        return (history.source(work, f"{WORKING}.sermon_bounds") if on == WORKING
+                else history.source(record, f"media.{on}.sermon_bounds" if on else "transcript.sermon_bounds"))
+    if name in IN_THE_WORK or name in work_files():
+        return history.source(work, piece)
+    return history.source(record, piece)
+
+
+def who_gave(record: dict, piece: str) -> str:
+    """Who gave a piece: "person", "tool" or "agent". With nothing noted, a person."""
+    return source_of(record, piece).get("by", "person")
 
 
 # Filling a record --------------------------------------------------------------------
-
-
-def _note(record: dict, key: str, by: str, tool: str, model: str, at: str, was=None) -> None:
-    filled = record.setdefault("filled", {})
-    if by == "person" and not tool:
-        filled.pop(key, None)  # the default: no note means a person
-        return
-    entry = {"by": by, "tool": tool, "at": at}
-    if model:
-        entry["model"] = model
-    if isinstance(was, (str, int, float, bool)) and was != "" and len(str(was)) <= 300:
-        entry["was"] = was
-    filled[key] = entry
-
-
-def _stands(record: dict, key: str, present: bool, by: str) -> bool:
-    """True when a person's word is already there and something else is offering to
-    replace it."""
-    return present and by != "person" and filled_by(record, key) == "person"
 
 
 def store_picture(sermon_id: str, source: Path) -> dict:
@@ -614,8 +692,17 @@ def _bring(source: Path, target: Path) -> None:
     shutil.copy2(source, target)
 
 
-def put(record: dict, piece: str, value, *, by: str, tool: str = "", model: str = "",
-        at: str | None = None, clear: bool = False, change: bool = False) -> str:
+def _bring_in(record: dict, value: dict) -> str:
+    """Bring a working file into the record's folder in work/. Returns its name there."""
+    source, folder = Path(value["file"]), work_folder(record)
+    if source.is_absolute() and source.parent.resolve() != folder.resolve():
+        folder.mkdir(parents=True, exist_ok=True)
+        _bring(source, folder / source.name)
+    return source.name
+
+
+def put(record: dict, piece: str, value, *, by: str, tool: str = "", model: str = "", at: str | None = None,
+        clear: bool = False, change: bool = False, note: str = "", what: str = "changed") -> str:
     """Write one piece to a record, keeping the rules. Returns what happened: "set",
     "same", "kept" (a person's word stands), "none" (nothing was found) or "cleared".
 
@@ -624,107 +711,301 @@ def put(record: dict, piece: str, value, *, by: str, tool: str = "", model: str 
     it goes ahead even on a piece a person gave, and the piece stays that person's.
 
     `value` is the piece as a task gives it. The transcript is written to its own file,
-    a picture file is copied in compressed, and a recording is noted by its name in
-    work/<id>/; the record then points to each."""
+    a picture file is copied in compressed, and a working file is brought into work/ and
+    noted in the work; a post's words are taken from those that were waiting for it.
+
+    What changes in a record that has finished its flow gets a line of history, with the
+    reason in `note`. `what` is "repaired" for a repair, which has to say why."""
     at = at or now()
-    sermon_id = record["id"]
-    if value is None:
-        if clear and piece in record:
-            del record[piece]
-            (record.get("filled") or {}).pop(piece, None)
-            return "cleared"
-        return "none"
+    said = {"by": by, "tool": tool, "model": model, "at": at}
+    before = _part(record, piece)
+    outcome = _put(record, piece, value, clear, change, **said)
+    if outcome in ("set", "cleared") and piece not in ("wording", "loudness", "filed", "recording") and (note or what != "changed" or kept_history(record)):
+        after = _part(record, piece)
+        if piece in ("media", "posts"):
+            keys = [k for k in after if after[k] != before.get(k)]
+            parts = {f"{piece}.{k}": None for k in keys}
+        else:
+            parts = {} if before == after and piece != "transcript" and piece not in work_files() and not (piece == "picture" and "file" in (after or {})) else {piece: before}
+        for part, was in parts.items():
+            history.changed(record, part, was, by=by, tool=tool, at=at, what=what, note=note)
+    return outcome
 
+
+def kept_history(record: dict) -> bool:
+    """Whether a change is to have a line of its own: it has been through a flow, or is on none.
+    What a flow does the first time is a week's ordinary work."""
+    return bool(history.finished(record)) or bool(record.get("history")) and not (isinstance(record, Record) and progress.flows(record))
+
+
+def _part(record: dict, piece: str):
+    """A piece as it stands, to be compared after a change."""
     if piece == "media":
-        before = json.dumps(record.get("media"), sort_keys=True)
-        for entry in value if isinstance(value, list) else [value]:
-            copies.add_media(record, entry, by=by, tool=tool, model=model, at=at)
-        return "same" if json.dumps(record.get("media"), sort_keys=True) == before else "set"
+        return {m["id"]: json.dumps(m, sort_keys=True) for m in copies.media(record)}
     if piece == "posts":
-        before = json.dumps(record.get("posts"), sort_keys=True)
-        for entry in value if isinstance(value, list) else [value]:
-            copies.add_post(record, entry, by=by, tool=tool, model=model, at=at)
-        return "same" if json.dumps(record.get("posts"), sort_keys=True) == before else "set"
+        return {p["at"]: json.dumps(p, sort_keys=True) for p in copies.posts(record)}
+    if piece == "sermon_bounds":
+        return dict(copies.bounds(record) or {}) or None
+    return json.loads(json.dumps(record.get(piece)))
 
-    if piece in ("places", "wording"):
-        prefix = "places" if piece == "places" else "wording"
-        places = record.setdefault("places", {})
+
+def _stands(record: dict, piece: str, by: str) -> bool:
+    """A person's word is there already, and something else is offering to replace it."""
+    return by != "person" and who_gave(record, piece) == "person"
+
+
+def _put(record: dict, piece: str, value, clear: bool, change: bool, *, by: str, tool: str, model: str, at: str) -> str:
+    said = {"by": by, "tool": tool, "model": model, "at": at}
+    work = progress.of(record)
+    if value is None:
+        return ("cleared" if take_off(record, piece) else "none") if clear else "none"
+
+    if piece in ("media", "posts"):
+        kept = False
+        before = json.dumps(record.get(piece), sort_keys=True)
+        for entry in value if isinstance(value, list) else [value]:
+            place = entry["at"]
+            there = next((m for m in copies.media(record) if m["id"] == entry.get("id") or entry.get("id_there") and m["at"] == place
+                          and m.get("id_there") == entry["id_there"]), None) if piece == "media" else copies.posted(record, place)
+            spot = f"media.{there['id']}" if piece == "media" and there else f"posts.{place}"
+            if there and not change and _stands(record, spot, by) and any(there.get(k) not in (None, v) for k, v in entry.items() if k not in ("id", "at")):
+                kept = True
+                continue
+            if piece == "media":
+                copies.add_media(record, entry, **said)
+            else:
+                _went_out(record, entry, **said)
+        return "set" if json.dumps(record.get(piece), sort_keys=True) != before else "kept" if kept else "same"
+
+    if piece == "wording":
         outcome = "same"
         for place, given in value.items():
-            entry = places.setdefault(place, {})
-            keys = ("title", "words") if piece == "wording" else [k for k in given if k not in ("title", "words")]
-            changes = {k: given[k] for k in keys if k in given and given[k] is not None and entry.get(k) != given[k]}
+            entry = {k: given[k] for k in ("title", "words") if given.get(k) is not None}
+            post = copies.posted(record, place)
+            held = post or (work.get("words") or {}).get(place) or {}
+            changes = {k: v for k, v in entry.items() if held.get(k) != v}
             if not changes:
-                if by == "person" and filled_by(record, f"{prefix}.{place}") == "person":
-                    _note(record, f"{prefix}.{place}", by, tool, model, at)  # looked at, and right as they are
+                if by == "person" and held and who_gave(record, f"wording.{place}") == "person":
+                    _words_given(record, place, bool(post), **said)  # looked at, and right as they are
                 continue
-            persons = _stands(record, f"{prefix}.{place}", any(entry.get(k) for k in changes), by)
-            if persons and not change:
-                outcome = "kept" if outcome == "same" else outcome
+            if (held.get("words") or held.get("title")) and _stands(record, f"wording.{place}", by) or post and by != "person":
+                outcome = "kept" if outcome == "same" else outcome  # a person's, or what it went out with
                 continue
-            entry.update(changes)
-            if not persons:
-                _note(record, f"{prefix}.{place}", by, tool, model, at)
+            if post:
+                post.update(changes)
+            else:
+                work.setdefault("words", {}).setdefault(place, {}).update(changes)
+            _words_given(record, place, bool(post), **said)
             outcome = "set"
         return outcome
 
-    present = has(record, piece) if piece != "recording" else "recording" in record
-    persons = _stands(record, piece, present, by)
-    if piece == "transcript" and present and by != "person" and corrected(record):
+    if piece == "sermon_bounds":
+        if value.get("of") == "whole":
+            work["cut_again"] = {"start": value["start"], "end": value["end"]}
+            history.set_source(work, "cut_again", **said)
+            return "set"
+        if get(record, piece) is not None and _stands(record, piece, by) and not change:
+            return "kept"
+        if get(record, piece) == {"start": value["start"], "end": value["end"]}:
+            return "same"
+        copies.set_bounds(record, value, **said)
+        return "set"
+
+    if piece in IN_THE_WORK or piece in work_files():
+        return _put_in_the_work(record, piece, value, change, **said)
+
+    persons = has(record, piece) and _stands(record, piece, by)
+    if piece == "transcript" and has(record, piece) and by != "person" and corrected(record):
         # Its words were corrected by hand since the kit wrote them: the transcript is a
         # person's now, and the record says so from here on.
-        (record.get("filled") or {}).pop("transcript", None)
+        history.set_source(record, piece, "person", at=at)
         persons = True
     if persons and not change:
         return "kept"
-
     if piece == "transcript":
-        write_transcript(sermon_id, value)
-        stored = {"file": f"transcripts/{sermon_id}.json", "model": value["model"], "duration": value["duration"],
-                  "made": words_fingerprint(value)}
+        write_transcript(record["id"], value)
+        old = record.get("transcript") or {}
+        plays = sorted((w for w in playable(record) if not w["offset"]), key=lambda w: w["kind"] != "audio")
+        on = (old.get("timed_on") or _file(record, WORKING).get("copy_of") or (WORKING if _file(record, WORKING) else "")
+              or (plays[0]["media"] if plays and not old else ""))
+        stored = {"file": f"transcripts/{record['id']}.json", "model": value["model"], "duration": value["duration"],
+                  "made": words_fingerprint(value), **({"timed_on": on} if on else {})}
+        if old.get("sermon_bounds"):
+            stored["sermon_bounds"] = old["sermon_bounds"]
+        elif not on:
+            stored["sermon_bounds"] = copies.whole_file(value["duration"])
+            history.set_source(record, "transcript.sermon_bounds", "tool", copies.MEASURED, at=at)
     elif piece == "picture":
-        stored = store_picture(sermon_id, Path(value["file"])) if value.get("file") else {"url": value["url"]}
-    elif piece == "recording":
-        source = Path(value["file"])
-        folder = work_folder(record)
-        if source.is_absolute() and source.parent.resolve() != folder.resolve():
-            folder.mkdir(parents=True, exist_ok=True)
-            _bring(source, folder / source.name)
-        old = record.get("recording") or {}
-        stored = {"file": source.name, "original": value.get("original") or old.get("original") or source.name,
-                  "kind": value["kind"]}
-        if value.get("duration") is not None:
-            stored["duration"] = value["duration"]
-        # The fingerprint is the recording as it arrived: a levelled or cut copy keeps it.
-        if fingerprint := value.get("fingerprint") or old.get("fingerprint"):
-            stored["fingerprint"] = fingerprint
-    elif piece in work_files():
-        source, folder = Path(value["file"]), work_folder(record)
-        if source.is_absolute() and source.parent.resolve() != folder.resolve():
-            folder.mkdir(parents=True, exist_ok=True)
-            _bring(source, folder / source.name)
-        stored = {"file": source.name}
+        stored = store_picture(record["id"], Path(value["file"])) if value.get("file") else {"url": value["url"]}
     else:
         stored = value
-
     was = record.get(piece)
-    held_of = (record.get("filled") or {}).get(piece, {}).get("of", "")
-    of = ""
-    if piece in work_files() and (work_folder(record) / stored["file"]).is_file():
-        from . import media
-
-        of = media.fingerprint(work_folder(record) / stored["file"])[7:23]
-    # A file can be new under the same name, so a piece kept as a file is always written.
-    in_a_file = piece == "transcript" or piece in work_files() and piece != "recording" or (piece == "picture" and "file" in stored)
-    if was == stored and not in_a_file and (not held_of or of == held_of):
+    if was == stored and piece != "transcript" and not (piece == "picture" and "file" in stored):  # a file can be new under the same name
         return "same"
     record[piece] = stored
     if not persons:
-        _note(record, piece, by, tool, model, at, was=was if by != "person" else None)
-    if of:  # what is in the file: another one may come under the same name
-        record.setdefault("filled", {}).setdefault(piece, {"by": "person", "tool": "", "at": at})["of"] = of
+        history.set_source(record, piece, **said, was=was if by != "person" and history.short(was) else None)
     return "set"
 
 
+def _words_given(record: dict, place: str, out: bool, *, by: str, tool: str, model: str, at: str) -> None:
+    history.set_source(record if out else progress.of(record), f"posts.{place}.words" if out else f"words.{place}", by, tool, model, at)
+
+
+def _went_out(record: dict, post: dict, *, by: str, tool: str, model: str, at: str) -> None:
+    """Write down a post. The words that were waiting for that place went out with it, so they
+    are its own from now on."""
+    work = progress.of(record)
+    waiting = (work.get("words") or {}).pop(post["at"], None)
+    if waiting:
+        if not work["words"]:
+            del work["words"]
+        post = {**waiting, **{k: v for k, v in post.items() if v not in (None, "")}}
+        if gave := history.source(work, f"words.{post['at']}"):
+            record.setdefault("sources", {})[f"posts.{post['at']}.words"] = gave
+            history.drop_source(work, f"words.{post['at']}")
+    copies.add_post(record, post, by=by, tool=tool, model=model, at=at)
+
+
+def _put_in_the_work(record: dict, piece: str, value, change: bool, *, by: str, tool: str, model: str, at: str) -> str:
+    """A working file, or what is noted of the recording."""
+    said = {"by": by, "tool": tool, "model": model, "at": at}
+    work, held = progress.of(record), _file(record, piece)
+    files = work.setdefault("files", {}) if piece != "filed" else {}
+    try:
+        if piece == "filed":
+            work["filed"] = value
+            history.set_source(work, piece, **said)
+            return "set"
+        if piece == "loudness":
+            there = files.get(WORKING)
+            if there is None:
+                raise SystemExit(f"{ref(record)} has no recording in work/, so there is nothing its loudness is of.")
+            if "loudness" in there and _stands(record, piece, by) and not change:
+                return "kept"
+            if there.get("loudness") == value:
+                return "same"
+            persons = "loudness" in there and _stands(record, piece, by)
+            there["loudness"] = value
+            if not persons:
+                history.set_source(work, piece, **said)
+            return "set"
+        persons = bool(held) and _stands(record, piece, by)
+        if persons and not change:
+            return "kept"
+        stored = {"file": _bring_in(record, value)}
+        if piece == WORKING:
+            stored.update(original=value.get("original") or held.get("original") or stored["file"], kind=value["kind"])
+            # The fingerprint is the recording as it arrived: a levelled or cut copy keeps it.
+            for key, given in (("duration", value.get("duration")), ("fingerprint", value.get("fingerprint") or held.get("fingerprint")),
+                               ("copy_of", value.get("copy_of", held.get("copy_of") if change else None)),
+                               ("loudness", held.get("loudness") if change else None)):
+                if given not in (None, ""):
+                    stored[key] = given
+        of = ""
+        if (work_folder(record) / stored["file"]).is_file():
+            from . import media
+
+            of = media.fingerprint(work_folder(record) / stored["file"])[7:23]
+        before = history.source(work, piece).get("of", "")
+        same = piece == WORKING and {k: v for k, v in held.items() if k != "sermon_bounds"} == stored and (not before or of == before)
+        if piece == WORKING:
+            _measure(record, held, stored, value.get("cut"), change, at)
+        if same:
+            return "same"
+        files[piece] = stored
+        if not persons:
+            history.set_source(work, piece, **said)
+        if of:  # what is in the file: another one may come under the same name
+            work.setdefault("sources", {}).setdefault(piece, {"by": "person", "at": at, "kit": history.kit()})["of"] = of
+        return "set"
+    finally:
+        if not work.get("files"):
+            work.pop("files", None)
+
+
+def _measure(record: dict, held: dict, stored: dict, cut: dict | None, change: bool, at: str) -> None:
+    """Say where the sermon is in a recording that has just come: as it was, when the same
+    recording was only levelled; the whole of it, when it was cut (`cut` is where the new
+    file begins and ends, in seconds of the transcript as it was) or is another one."""
+    if cut:
+        copies.cut_to(record, cut["start"], cut["end"], at=at)
+    spot = f"{WORKING}.sermon_bounds"
+    if held.get("sermon_bounds") and not cut and (change or not held.get("file")):  # said already, before there was a file
+        stored["sermon_bounds"] = held["sermon_bounds"]
+        return
+    history.drop_source(progress.of(record), spot)
+    if stored.get("duration"):
+        stored["sermon_bounds"] = copies.whole_file(stored["duration"])
+        history.set_source(progress.of(record), spot, "tool", copies.MEASURED, at=at)
+
+
+def take_off(record: dict, piece: str) -> bool:
+    """Take a piece off, with what is noted of who gave it. For one copy or one place it is
+    `media.<id>`, `posts.<place>` or `wording.<place>`. Returns whether there was anything."""
+    name, _, which = piece.partition(".")
+    work = progress.of(record)
+    if name == "media" and which:
+        found = copies.one(record, which)
+        if found:
+            record["media"].remove(found)
+            history.drop_source(record, piece)
+            for post in copies.posts(record):
+                if post.get("media") == which:
+                    del post["media"]
+                    post.update({k: found[k] for k in ("url", "id_there") if k in found and k not in post})
+            if not record["media"]:
+                del record["media"]
+            transcript = record.get("transcript") or {}
+            if transcript.get("timed_on") == which:
+                copies.untie(record, found)
+        return bool(found)
+    if name == "posts" and which:
+        found = copies.posts(record, which)
+        record["posts"] = [p for p in copies.posts(record) if p not in found]
+        history.drop_source(record, piece)
+        if not record["posts"]:
+            del record["posts"]
+        return bool(found)
+    if name == "wording" and which:
+        found = (work.get("words") or {}).pop(which, None)
+        history.drop_source(work, f"words.{which}")
+        if not work.get("words"):
+            work.pop("words", None)
+        return found is not None
+    if name == "sermon_bounds":
+        if work.pop("cut_again", None) is not None:
+            history.drop_source(work, "cut_again")
+            return True
+        if get(record, name) is None:
+            return False
+        copies.forget_bounds(record)
+        return True
+    if name == "loudness":
+        history.drop_source(work, name)
+        return _file(record, WORKING).pop("loudness", None) is not None
+    if name == "filed":
+        history.drop_source(work, name)
+        return work.pop("filed", None) is not None
+    if name in work_files():
+        if name == WORKING and (record.get("transcript") or {}).get("timed_on", WORKING) == WORKING:
+            copies.forget_carried(record)
+        history.drop_source(work, name)
+        found = (work.get("files") or {}).pop(name, None)
+        if not work.get("files"):
+            work.pop("files", None)
+        return found is not None
+    if name not in record:
+        return False
+    value = record.pop(name)
+    history.drop_source(record, name)
+    if name in ("transcript", "picture") and isinstance(value, dict) and value.get("file"):
+        kept = DATA / value["file"]  # its own file in data/ goes with it
+        if kept.is_file():
+            kept.unlink()
+    return True
+
+
 def sort_key(record: dict) -> str:
-    return record.get("published") or f"{record.get('date', '')}T12:00:00+00:00"
+    """Newest first is by the day it was preached, and on one day by when it went out."""
+    return f"{record.get('date', '')} {copies.first_out(record)}"

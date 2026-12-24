@@ -44,8 +44,8 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Tool:** `import-podcast`. Reads the church's podcast feed and begins a record for each episode: its title, date, speaker and passage (read from the episode's description), its picture, and where it plays. It works with any podcast host, because every host publishes a feed. Run again, it adds what is new and fills in what the feed has since gained, such as the audio file of an episode the agent posted to Spotify. The feed's address is the `podcast` provider's setting `feed`, in config/podcast.toml.
 - **Who:** code runs it.
 - **Needs:** nothing.
-- **Gives:** title, date, places.
-- **Gives when it is there to be found:** speaker, passage, description, length, published, picture.
+- **Gives:** title, date, media, posts.
+- **Gives when it is there to be found:** speaker, passage, description, picture.
 
 This brings in every episode in the feed. To make videos only for episodes posted from a certain day on, set `since` in config/import-podcast.toml before the first run.
 
@@ -53,7 +53,7 @@ This brings in every episode in the feed. To make videos only for episodes poste
 
 - **Tool:** `fetch-recording`. Downloads a sermon's recording from a place it is already posted into the working folder, so other steps can work on it. A YouTube video is fetched through the provider `youtube` (by the program yt-dlp, with no account), a podcast episode's audio through `podcast`, and any other place through the provider named like it. An address that belongs to no provider, such as an audio file on the church's own site, is downloaded directly. It says which it did.
 - **Who:** code runs it.
-- **Needs:** somewhere to play it.
+- **Needs:** media.
 - **Gives:** recording.
 - **Comes after:** Import from a podcast feed.
 
@@ -69,7 +69,7 @@ This brings in every episode in the feed. To make videos only for episodes poste
 
 - **Tool:** `read-transcript`. Reads the sermon's transcript and writes a short summary, tags it with topics from the church's list, marks the stretches that teach on a topic, names the passage it is preached from, and tidies the title. For a recording of a whole service it also finds where the sermon starts and stops. Everything comes from the transcript; nothing is guessed.
 - **Who:** the agent does it, following the tool's description.
-- **Needs:** transcript (and uses, when there: title, speaker, passage, length, picture).
+- **Needs:** transcript (and uses, when there: title, speaker, passage, picture).
 - **Gives:** summary.
 - **Gives when it is there to be found:** topics, sections, passage, topical, title, where the sermon is.
 - **Comes after:** Transcribe with Whisper.
@@ -114,7 +114,7 @@ The slide comes after the reading so that it shows the tidied title and the exac
 - **Tool:** `post`. Puts the sermon up in one place with the title and words written for that place, and brings back the link. A flow uses it once for each place: YouTube, Spotify, Facebook, or any other the church has a provider for. How the place is reached is the provider's, by the way in the church chose.
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** recording, wording (and uses, when there: video, picture, subtitles, title, date, altered or ai-made).
-- **Gives:** places.
+- **Gives:** posts.
 - **Set for this step:** `place` = `youtube`.
 - **Comes after:** Make a video from the audio and the picture, Make subtitles from the transcript, Write the posts.
 

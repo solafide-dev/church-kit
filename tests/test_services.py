@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import REPO, tool
+from conftest import file, end, put_places, REPO, places, tool
 from kit import bible, contracts, services
 
 EXAMPLES = REPO / "tests" / "services"
@@ -323,9 +323,9 @@ def test_the_example_flow_from_the_planner_to_a_yes(church, capsys):
     job = (church.home / "work/_kit/read/job.md").read_text(encoding="utf-8")
     assert "names of this church's services there: (none named). Where none" in job
     record, = church.records.every(on="service")
-    record["source"]["fetched"] = church.records.now()
+    record["from"]["fetched"] = church.records.now()
     who = church.records.ref(record)
-    assert record["source"] == {**record["source"], "from": "churchtrac", "id": "41"}
+    assert record["from"] == {**record["from"], "at": "churchtrac", "id": "41"}
     code, said = church.kit("do", who, "songs", capsys=capsys)
     job = (church.home / "work" / who / "songs/job.md").read_text(encoding="utf-8")
     assert "Never write a song's words from memory" in job
@@ -339,8 +339,8 @@ def test_the_example_flow_from_the_planner_to_a_yes(church, capsys):
     record, = church.records.every(on="service")
     assert record["lines"] == service["lines"] and record["passage_words"]  # the copy is as it was read
     folder = church.home / "work" / who
-    assert (folder / record["bulletin"]["file"]).read_bytes()[:4] == b"%PDF"
-    pptx = __import__("pptx").Presentation(folder / record["presentation"]["file"])
+    assert (folder / file(record, "bulletin")["file"]).read_bytes()[:4] == b"%PDF"
+    pptx = __import__("pptx").Presentation(folder / file(record, "presentation")["file"])
     assert "From the library" in " ".join(s.text_frame.text for slide in pptx.slides for s in slide.shapes if s.has_text_frame)
     shown = " ".join(s.text_frame.text for slide in pptx.slides for s in slide.shapes if s.has_text_frame)
     assert "A Writer" in shown and "VERSE" not in shown
@@ -362,7 +362,7 @@ def test_a_plan_that_changed_is_made_again_and_approved_again(church, capsys):
     church.kit("go", capsys=capsys)
     record, = church.records.every(on="service")
     who = church.records.ref(record)
-    bulletin = church.home / "work" / who / record["bulletin"]["file"]
+    bulletin = church.home / "work" / who / file(record, "bulletin")["file"]
     before = bulletin.read_bytes()
     assert church.kit("pass", who, "approve", "--by", "the elder", capsys=capsys)[0] == 0
     psalm = next(line for line in service["lines"] if line.get("passage"))
@@ -399,7 +399,7 @@ def test_the_flow_from_a_person_and_a_wrong_line_is_refused(church, capsys):
     assert code == 0, said
     code, said = church.kit("go", capsys=capsys)
     record, = church.records.every(on="service")
-    assert code == 0 and record["bulletin"] and record["presentation"] and "source" not in record, said
+    assert code == 0 and file(record, "bulletin") and file(record, "presentation") and "from" not in record, said
 
 
 DETAILS = """title = "Sunday"
@@ -416,7 +416,7 @@ def test_a_sermons_details_come_from_the_service_on_its_date(church, capsys):
     church.flow("sunday", DETAILS)
     put = lambda name, *lines: church.runner.take_things(flow, [{"pieces": {"date": "2026-03-08", "name": name, "lines": list(lines)}}])
     church.sermon("2026-03-08", flow="sunday", title=None, speaker="The guest")
-    church.records.save({k: v for k, v in church.records.read("2026-03-08").items() if v})
+    church.records.save(church.records.Record({k: v for k, v in church.records.read("2026-03-08").items() if v is not None}, {"flows": {"sunday": {}}}))
     sermon = lambda: church.records.every()[0]
     said = church.kit("do", "2026-03-08", "details", capsys=capsys)[1]
     assert "no order of service on 2026-03-08" in said and "title" not in sermon()
@@ -458,7 +458,7 @@ def test_a_changed_sermon_line_changes_the_sermon_until_it_is_posted_or_finished
     church.flow("sunday", FOLLOWS)
     put = lambda name, title, who="Sam Lee": church.runner.take_things(
         flow, [{"pieces": {"date": "2026-03-08", "name": name, "lines": [{"label": "Welcome"}, line(title, who)]}}])
-    church.records.save({"id": "2026-03-08-sermon", "date": "2026-03-08", "flow": {"name": "sunday", "steps": {}}})
+    church.records.save(church.records.Record({"id": "2026-03-08-sermon", "type": "sermon", "date": "2026-03-08"}, {"flows": {"sunday": {}}}))
     sermon = lambda: church.records.every()[0]
     states = lambda: {s: w["state"] for s, w in church.flows.state(church.flows.get("sunday"), sermon()).items()}
     put("Morning worship", "The Good Shepherd")
@@ -497,13 +497,14 @@ def test_a_changed_sermon_line_changes_the_sermon_until_it_is_posted_or_finished
 
     # Posted, it is left as it is, and that is said.
     posted = sermon()
-    posted["places"] = {"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}}
+    put_places(posted, {"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}})
     church.records.save(posted)
     put("Morning worship", "The Hireling", "Tom Reed")
     assert states()["details"] == "done" and "posted already" in church.kit("show", "2026-03-08", capsys=capsys)[1]
     # So is one that has finished.
-    del posted["places"]
-    posted["flow"]["finished"] = church.records.now()
+    for part in ("media.youtube", "posts.youtube"):
+        church.records.take_off(posted, part)
+    end(posted, at=church.records.now())
     church.records.save(posted)
     assert states()["details"] == "done" and "finished its flow" in church.kit("show", "2026-03-08", capsys=capsys)[1]
     church.kit("go", capsys=capsys)

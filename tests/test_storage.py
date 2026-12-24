@@ -10,7 +10,7 @@ import shlex
 
 import pytest
 
-from conftest import needs_ffmpeg
+from conftest import file, needs_ffmpeg
 
 FLOW = '''title = "From Drive"
 
@@ -79,13 +79,13 @@ def test_a_week_starts_from_the_newest_recording_in_drive_and_ends_by_filing_it(
     code, said = church.kit("start", "drive", capsys=capsys)
     assert code == 0 and "1 new" in said, said
     record = church.records.every()[0]
-    assert record["recording"]["original"] == "2026-03-08 Sunday.mp3" and record["date"] == "2026-03-08"
+    assert file(record, "recording")["original"] == "2026-03-08 Sunday.mp3" and record["date"] == "2026-03-08"
     assert (church.home / "work" / "from-storage" / "2026-03-08 Sunday.mp3").read_bytes() == b"new sermon!"
     assert script.asked.count("read") == 3  # in parts
 
     # Run again: the newest is taken in already, so the next newest is the one.
     code, said = church.kit("start", "drive", capsys=capsys)
-    assert "1 new" in said and {r["recording"]["original"] for r in church.records.every()} == {
+    assert "1 new" in said and {file(r, "recording")["original"] for r in church.records.every()} == {
         "2026-03-08 Sunday.mp3", "2026-03-01 Old one.mp3"}
     code, said = church.kit("start", "drive", capsys=capsys)
     assert "0 new" in said  # nothing left waiting
@@ -93,7 +93,7 @@ def test_a_week_starts_from_the_newest_recording_in_drive_and_ends_by_filing_it(
     code, said = church.kit("do", record["id"], "file", capsys=capsys)
     assert code == 0, said
     record = church.records.read(record["id"])
-    assert "at" in record["filed"] and [n for n, _, _ in script.done.values()] == ["2026-03-08 Sunday.mp3"]
+    assert church.records.recordings(record)[0]["filed"] and [n for n, _, _ in script.done.values()] == ["2026-03-08 Sunday.mp3"]
     assert church.flows.state(flow, record)["file"]["state"] == "done"
 
     # `kit providers` says Drive is how this church's storage is reached, and why.
@@ -127,7 +127,7 @@ def test_with_the_website_the_agent_fetches_and_the_kit_begins_the_sermon(church
     church.write("work/from-storage/fetched.json", '{"file": "work/from-storage/Sunday.mp4", "original": "Sunday.mp4"}')
     code, said = church.kit("start", "drive", capsys=capsys)
     assert code == 0 and "1 new" in said, said
-    assert church.records.every()[0]["recording"]["original"] == "Sunday.mp4"
+    assert file(church.records.every()[0], "recording")["original"] == "Sunday.mp4"
 
     # Filing is then the agent's job too, with the recording's name in it.
     record = church.records.every()[0]
@@ -231,7 +231,7 @@ def test_a_guessed_date_never_joins_a_sermon_that_is_begun(church, tmp_path, cap
     # Told which, it joins; and with nothing begun for the day, a guess begins one as before.
     handed.write_bytes(b"three")
     code, said = church.kit(*start, "--for", f"{today}-joy", capsys=capsys)
-    assert code == 0 and "the recording joins" in said and church.records.read(f"{today}-joy")["recording"], said
+    assert code == 0 and "the recording joins" in said and file(church.records.read(f"{today}-joy"), "recording"), said
 
 
 @pytest.mark.parametrize("when_missing", ["ask", "last-sunday"])
@@ -263,7 +263,7 @@ def test_an_undated_recording_is_asked_about_when_a_sermon_of_another_day_waits(
     assert len(church.records.every()) == 3
     code, said = church.kit(*start, "--for", "2031-01-26-peace", capsys=capsys)
     joined = church.records.read("2031-01-26-peace")
-    assert code == 0 and joined["recording"] and joined["date"] == "2031-01-26", said
+    assert code == 0 and file(joined, "recording") and joined["date"] == "2031-01-26", said
     # One that says its day is not asked about.
     handed.write_bytes(b"three")
     code, said = church.kit(*start, "--date", "2031-02-02", capsys=capsys)
@@ -304,7 +304,7 @@ def test_each_answer_to_which_sermon_is_a_whole_command_that_works(church, tmp_p
         command = ["2031-02-02" if word == "YYYY-MM-DD" else word for word in command]
         code, said = church.kit(*command, capsys=capsys)
         assert code == 0, (command, said)
-        (taken,) = [r for r in church.records.every() if "recording" in r]
+        (taken,) = [r for r in church.records.every() if r.work.get("files")]
         assert len(church.records.every()) == (2 if answer == "--for" else 3), said
         if answer == "--for":
             assert taken["id"] == command[-1], said

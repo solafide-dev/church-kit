@@ -9,12 +9,15 @@
   "uses": [
     "wording",
     "date",
-    "places"
+    "posts"
   ],
   "gives": [
-    "places"
+    "posts"
   ],
   "may_give": [],
   "changes": [],
-  "shows": []
+  "shows": [],
+  "follows": [
+    "media"
+  ]
 }

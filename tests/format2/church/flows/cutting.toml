@@ -1,0 +1,10 @@
+title = "Cutting"
+expects = ["title", "date", "places", "recording", "transcript", "bounds"]
+[steps.slide]
+tool = "custom-slide"
+[steps.check]
+pause = "Where the sermon is."
+after = ["slide"]
+[steps.cut]
+tool = "cut-recording"
+after = ["check"]

@@ -6,7 +6,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from kit import media
+from kit import media, records
 
 from kit.bible import find_refs, written
 
@@ -122,7 +122,7 @@ def start(job) -> list[dict]:
         raise SystemExit(f"There is no folder at {folder}.")
     pattern = pattern_regex(settings["name_pattern"], settings["date_format"])
     endings = {e.lower() for e in settings["endings"]}
-    known = {(r.get("recording") or {}).get("original") for r in job.records}
+    known = {held.get("original") for r in job.records for held in records.recordings(r)}
     files = sorted(p for p in folder.rglob("*") if p.is_file() and p.suffix.lower() in endings)
     found, unread = [], []
     for file in files:

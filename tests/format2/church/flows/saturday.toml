@@ -1,0 +1,7 @@
+title = "Saturday"
+on = "church"
+[steps.remind]
+tool = "custom-remind"
+[steps.heard]
+pause = "The preacher answers."
+after = ["remind"]

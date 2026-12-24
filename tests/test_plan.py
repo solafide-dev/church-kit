@@ -106,7 +106,7 @@ def test_audio_headed_for_a_place_that_takes_video_is_said(church):
 
 def test_filling_gaps_in_sermons_already_there(church):
     flow, steps, said = draft(church, "existing", "transcript summary topics website")
-    assert list(flow.expects) == ["title", "date", "places"]
+    assert list(flow.expects) == ["title", "date", "media", "posts"]
     assert list(steps) == ["fetch", "transcribe", "read", "publish"] and steps["fetch"][1] == []
     assert "kit join drafted --missing" in flow.starts
     assert said == ""

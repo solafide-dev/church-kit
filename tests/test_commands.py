@@ -2,6 +2,8 @@
 
 import json
 
+from conftest import places, put_places, steps
+
 GAPS = '''title = "Fill the gaps"
 expects = ["transcript"]
 
@@ -23,7 +25,7 @@ def three(church):
 
 
 def on_flow(church) -> list[str]:
-    return sorted(r["id"] for r in church.records.every() if (r.get("flow") or {}).get("name") == "gaps")
+    return sorted(r["id"] for r in church.records.every() if church.progress.flows(r) == ["gaps"])
 
 
 def test_sermons_that_lack_a_piece_are_put_on_a_flow(church, capsys):
@@ -66,7 +68,7 @@ def test_next_go_and_pass(church, capsys):
     assert code == 1  # "latest" is the newest sermon, which is not on a flow
     code, said = church.kit("pass", SECOND, "approve", "--by", "the pastor", "--note", "by email", capsys=capsys)
     assert code == 0 and said.strip() == f"{SECOND} approve: passed"
-    passed = church.records.read(SECOND)["flow"]["steps"]["approve"]
+    passed = steps(church.records.read(SECOND))["approve"]
     assert passed["by"] == "the pastor" and passed["note"] == "by email"
     assert church.kit("pass", SECOND, "approve", "--by", "the pastor", capsys=capsys)[1].strip() == f"{SECOND} approve: already passed"
     code, said = church.kit("next", capsys=capsys)
@@ -80,23 +82,25 @@ def test_a_persons_word_for_a_piece(church, capsys):
     assert code == 0 and said.strip() == f"{SECOND}: speaker set"
     code, said = church.kit("set", SECOND, "passage", "the whole Bible", capsys=capsys)
     assert code == 1 and "is not read as a Scripture reference" in said
-    code, said = church.kit("set", SECOND, "bounds", '{"start": 70, "end": 200}', capsys=capsys)
+    code, said = church.kit("set", SECOND, "sermon_bounds", '{"start": 70, "end": 200}', capsys=capsys)
     assert code == 0
     code, said = church.kit("set", SECOND, "picture", "https://example.org/slide.jpg", capsys=capsys)
     assert code == 0
     code, said = church.kit("set", SECOND, "plays_at", "true", capsys=capsys)
+    assert code == 1 and "is no piece since 0.8" in said and "`media`" in said
+    code, said = church.kit("set", SECOND, "colour", "red", capsys=capsys)
     assert code == 1 and "is not a piece that can be set" in said
     church.kit("set", SECOND, "hidden", "yes", capsys=capsys)
     church.kit("set", SECOND, "note", "The first minute is missing.", capsys=capsys)
     record = church.records.read(SECOND)
     assert record["speaker"] == "John Smith" and "passage" not in record
-    assert record["bounds"] == {"start": 70, "end": 200} and record["picture"] == {"url": "https://example.org/slide.jpg"}
-    assert record["hidden"] is True and record["note"] == "The first minute is missing."
-    assert all(church.records.filled_by(record, piece) == "person" for piece in ("speaker", "bounds", "picture"))
+    assert church.records.get(record, "sermon_bounds") == {"start": 70, "end": 200} and record["picture"] == {"url": "https://example.org/slide.jpg"}
+    assert church.records.hidden(record) and record["note"] == "The first minute is missing."
+    assert all(church.records.who_gave(record, piece) == "person" for piece in ("speaker", "sermon_bounds", "picture"))
     church.kit("set", SECOND, "hidden", "no", capsys=capsys)
     church.kit("set", SECOND, "note", " ", capsys=capsys)
     record = church.records.read(SECOND)
-    assert record["hidden"] is False and "note" not in record
+    assert not church.records.hidden(record) and "note" not in record
     assert record["id"] == SECOND  # a published sermon's id never changes with its title
     church.kit("set", SECOND, "title", "A Better Title", capsys=capsys)
     assert church.records.read(SECOND)["title"] == "A Better Title"
@@ -106,7 +110,7 @@ def test_a_piece_is_taken_off_so_that_a_tool_can_fill_it_again(church, capsys):
     three(church)
     record = church.records.read(FIRST)
     assert church.records.put(record, "summary", "A tool's.", by="agent", tool="read-transcript") == "kept"  # a person's stands
-    church.records.put(record, "places", {"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}}, by="agent", tool="post")
+    put_places(record, {"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}}, by="agent", tool="post")
     church.records.put(record, "wording", {"youtube": {"title": "The Door", "words": "Jesus is the door."},
                                            "podcast": {"title": "The Door", "words": "Listen."}}, by="agent", tool="write-posts")
     church.records.save(record)
@@ -120,23 +124,21 @@ def test_a_piece_is_taken_off_so_that_a_tool_can_fill_it_again(church, capsys):
     assert church.records.put(record, "summary", "A tool's.", by="agent", tool="read-transcript") == "set"
 
     code, said = church.kit("unset", FIRST, "places", capsys=capsys)
-    assert code == 1 and "Say which place: `places.youtube`. This sermon has: youtube, podcast." in said
+    assert code == 1 and "Say which: `places.youtube`. This sermon has: youtube." in said
     code, said = church.kit("unset", FIRST, "places.vimeo", capsys=capsys)
-    assert code == 1 and "has nothing for the place 'vimeo'" in said
+    assert code == 1 and "has no places called 'vimeo'" in said
     assert church.kit("unset", FIRST, "places.youtube", capsys=capsys)[0] == 0
     record = church.records.read(FIRST)
-    assert record["places"]["youtube"] == {"title": "The Door", "words": "Jesus is the door."}  # its wording stays
-    assert "places.youtube" not in record["filled"] and "wording.youtube" in record["filled"]
-    assert church.kit("unset", FIRST, "wording.youtube", capsys=capsys)[0] == 0
+    assert "youtube" not in places(record) and "media" not in record and "posts" not in record
     assert church.kit("unset", FIRST, "wording.podcast", capsys=capsys)[0] == 0
-    assert "places" not in church.records.read(FIRST)
+    assert places(church.records.read(FIRST)) == {}
 
     assert church.kit("unset", FIRST, "transcript", capsys=capsys)[0] == 0
     record = church.records.read(FIRST)
-    assert "transcript" not in record and "filled" not in record and not transcript.exists()
+    assert "transcript" not in record and set(record["sources"]) == {"public"} and not transcript.exists()
     code, said = church.kit("unset", FIRST, "transcript", capsys=capsys)
     assert code == 0 and "has no transcript" in said
-    code, said = church.kit("unset", FIRST, "plays_at", capsys=capsys)
+    code, said = church.kit("unset", FIRST, "colour", capsys=capsys)
     assert code == 1 and "is not a piece that can be taken off" in said
     assert church.kit("check", capsys=capsys)[0] == 0
 
@@ -145,16 +147,16 @@ def test_show_says_what_a_sermon_has_and_who_filled_it(church, capsys):
     three(church)
     record = church.records.read(SECOND)
     church.records.put(record, "summary", "Jesus knows his sheep.", by="agent", tool="read-transcript", model="test")
-    church.records.put(record, "places", {"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678", "offset": 600},
+    put_places(record, {"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678", "offset": 600},
                                           "podcast": {}}, by="tool", tool="import-youtube")
     church.records.save(record)
     church.kit("join", "gaps", SECOND, capsys=capsys)
     code, said = church.kit("show", "good-shepherd", capsys=capsys)
     assert code == 0 and said.startswith(f"{SECOND}: The Good Shepherd")
-    assert "summary      Jesus knows his sheep.   [agent, read-transcript]" in said
-    assert "title        The Good Shepherd   [person]" in said
-    assert "places       youtube: https://www.youtube.com/watch?v=abc12345678  (starts +600s in)   [tool, import-youtube]" in said
-    assert "places       podcast: not posted yet" in said
+    kit = f"kit {church.history.kit()}"
+    assert f"summary       Jesus knows his sheep.   [agent, read-transcript, {kit}]" in said
+    assert "title         The Good Shepherd   [person]" in said
+    assert "media         youtube: https://www.youtube.com/watch?v=abc12345678" in said and f"[tool, import-youtube, {kit}]" in said
     assert "plays from: youtube (youtube)" in said and "on the website: yes" in said
     assert "ready   subtitles" in said
     code, said = church.kit("show", "2026-03", capsys=capsys)

@@ -13,6 +13,7 @@ import json
 from datetime import datetime, timezone as dt_timezone
 from zoneinfo import ZoneInfo
 
+from kit import contracts, copies
 from kit.bible import find_refs, written
 from kit.details import parse_description, since_day
 
@@ -34,14 +35,14 @@ def found(video: dict, timezone: str, speaker: str = "", place: str = "youtube")
         "pieces": {
             "title": title,
             "date": day.isoformat(),
-            "published": published.isoformat(),
             "speaker": described["speaker"] or speaker,
             "passage": passage,
             # A YouTube description is not the church's words about the sermon (links,
             # chapters, promotion), so it is not kept.
-            "duration": int(video.get("duration") or 0),
             "picture": {"url": video["picture"]} if video.get("picture") else None,
-            "places": {place: {"id": video["id"], "url": video["url"], "at": published.isoformat()}},
+            "media": [{"id": contracts.slug(place), "at": "youtube", "kind": "video", "url": video["url"], "id_there": video["id"],
+                       **({"duration": int(video["duration"])} if video.get("duration") else {})}],
+            "posts": [{"at": place, "when": published.isoformat(), "media": contracts.slug(place)}],
         },
     }
 
@@ -51,7 +52,7 @@ def start(job) -> list[dict]:
     request and are left as they are."""
     settings = job.settings
     place = settings["place"]
-    known = {(r.get("places") or {}).get(place, {}).get("id") for r in job.records}
+    known = {m.get("id_there") for r in job.records for m in copies.media(r) if place in (m["id"], m["at"])}
     since = since_day(settings["since"], "config/import-youtube.toml")
     # A video's day is only known once it has been asked about. The ones found to be
     # from before 'since' are noted on this machine, so each is asked about only once.
@@ -82,4 +83,4 @@ def start(job) -> list[dict]:
         f"{sum(skipped.values())} skipped{f' ({why})' if why else ''}"
         f"{f', {left} not fetched yet' if left else ''}{f', {held} left for later (limit)' if held else ''}"
     )
-    return sorted(out, key=lambda f: f["pieces"]["published"])
+    return sorted(out, key=lambda f: f["pieces"]["posts"][0]["when"])

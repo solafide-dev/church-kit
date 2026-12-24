@@ -52,8 +52,8 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Tool:** `import-youtube`. Reads the church's YouTube playlist or channel and begins a record for each video: its title, date, the passage named in its title or description, its thumbnail, and where it plays. Private, deleted, upcoming and live videos are left for a later run. What it reads from is the `youtube` provider's setting `import_from`; reading YouTube is the provider's, by the program yt-dlp, with no account.
 - **Who:** code runs it.
 - **Needs:** nothing.
-- **Gives:** title, date, places.
-- **Gives when it is there to be found:** speaker, passage, description, length, published, picture.
+- **Gives:** title, date, media, posts.
+- **Gives when it is there to be found:** speaker, passage, description, picture.
 - **Set for this step:** `place` = `stream`.
 
 Set `import_from` in config/youtube.toml to the playlist of the church's live streams (or its channel), and set `since` in config/import-youtube.toml to the day to begin from, or every past stream is brought in. The stream is recorded as the place called "stream", so the sermon's own video can be the place called "youtube".
@@ -62,7 +62,7 @@ Set `import_from` in config/youtube.toml to the playlist of the church's live st
 
 - **Tool:** `fetch-recording`. Downloads a sermon's recording from a place it is already posted into the working folder, so other steps can work on it. A YouTube video is fetched through the provider `youtube` (by the program yt-dlp, with no account), a podcast episode's audio through `podcast`, and any other place through the provider named like it. An address that belongs to no provider, such as an audio file on the church's own site, is downloaded directly. It says which it did.
 - **Who:** code runs it.
-- **Needs:** somewhere to play it.
+- **Needs:** media.
 - **Gives:** recording.
 - **Set for this step:** `want` = `video`, `place` = `stream`.
 - **Comes after:** Import from YouTube.
@@ -79,7 +79,7 @@ Set `import_from` in config/youtube.toml to the playlist of the church's live st
 
 - **Tool:** `read-transcript`. Reads the sermon's transcript and writes a short summary, tags it with topics from the church's list, marks the stretches that teach on a topic, names the passage it is preached from, and tidies the title. For a recording of a whole service it also finds where the sermon starts and stops. Everything comes from the transcript; nothing is guessed.
 - **Who:** the agent does it, following the tool's description.
-- **Needs:** transcript (and uses, when there: title, speaker, passage, length, picture).
+- **Needs:** transcript (and uses, when there: title, speaker, passage, picture).
 - **Gives:** summary.
 - **Gives when it is there to be found:** topics, sections, passage, topical, title, where the sermon is.
 - **Set for this step:** `whole_service` = `True`.
@@ -87,7 +87,7 @@ Set `import_from` in config/youtube.toml to the playlist of the church's live st
 
 ### 5. Pause: Someone is given the words at each end of the sermon, kep...
 
-Someone is given the words at each end of the sermon, kept and left out, with their times (`uv run kit next` has them), and says whether they are right. If an end is off, move it with `uv run kit set SERMON bounds '{"start": 1680, "end": 4370}'`.
+Someone is given the words at each end of the sermon, kept and left out, with their times (`uv run kit next` has them), and says whether they are right. If an end is off, move it with `uv run kit set SERMON sermon_bounds '{"start": 1680, "end": 4370}'`.
 
 - **Who:** a person. Nothing after this step happens until someone records that it is done.
 - **Comes after:** Read the transcript.
@@ -96,8 +96,8 @@ Someone is given the words at each end of the sermon, kept and left out, with th
 
 - **Tool:** `cut-recording`. Trims a recording of a whole service down to the sermon, using the start and stop that were found in the transcript. The transcript and the topic sections are moved to match, so nothing has to be transcribed again, and each place that still holds the whole service is given the offset that keeps the website's times right there.
 - **Who:** code runs it.
-- **Needs:** recording, where the sermon is (and uses, when there: transcript, sections, places).
-- **Changes:** recording, transcript, where the sermon is, sections, places.
+- **Needs:** recording, where the sermon is (and uses, when there: transcript, sections).
+- **Changes:** recording, transcript, where the sermon is, sections.
 - **Comes after:** Pause: Someone is given the words at each end of the sermon, kep....
 
 ### 7. Level the audio
@@ -149,7 +149,7 @@ The recording is a video already, so this only marks it as the sermon's video. I
 - **Tool:** `post`. Puts the sermon up in one place with the title and words written for that place, and brings back the link. A flow uses it once for each place: YouTube, Spotify, Facebook, or any other the church has a provider for. How the place is reached is the provider's, by the way in the church chose.
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** recording, wording (and uses, when there: video, picture, subtitles, title, date, altered or ai-made).
-- **Gives:** places.
+- **Gives:** posts.
 - **Set for this step:** `place` = `youtube`.
 - **Comes after:** Make a video from the audio and the picture, Make subtitles from the transcript, Write the posts.
 
@@ -157,8 +157,8 @@ The recording is a video already, so this only marks it as the sermon's video. I
 
 - **Tool:** `hide-stream`. Once the sermon is up by itself, the agent hides the live stream it was cut from, in the way this church has chosen, so people find the sermon and not the whole service. The record then notes that the stream is hidden, and the website stops playing from it.
 - **Who:** the agent does it, following the tool's description.
-- **Needs:** places.
-- **Changes:** places.
+- **Needs:** media.
+- **Changes:** media.
 - **Comes after:** Post the sermon to a place.
 
 ### 14. Save the church's work to its repository

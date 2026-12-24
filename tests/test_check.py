@@ -8,8 +8,10 @@ import pytest
 from conftest import SEGMENTS
 
 ID = "2026-03-08-the-good-shepherd"
+GAVE = {"by": "tool", "tool": "import-podcast", "at": "2026-03-08T18:00:00+00:00", "kit": "0.8.0"}
 RECORD = {
     "id": ID,
+    "type": "sermon",
     "title": "The Good Shepherd",
     "date": "2026-03-08",
     "speaker": "John Smith",
@@ -17,14 +19,15 @@ RECORD = {
     "summary": "A sermon.",
     "topics": ["Grace"],
     "sections": [{"topic": "Prayer", "start": 70, "end": 140, "note": ""}],
-    "duration": 204,
-    "published": "2026-03-08T17:30:00+00:00",
-    "places": {"podcast": {"id": "abc", "url": "https://example.org/a", "audio": "https://example.org/a.mp3"}},
-    "transcript": {"file": f"transcripts/{ID}.json", "model": "test", "duration": 204.0},
-    "filled": {"title": {"by": "tool", "tool": "import-podcast", "at": "2026-03-08T18:00:00+00:00"},
-               "places.podcast": {"by": "tool", "tool": "import-podcast", "at": "2026-03-08T18:00:00+00:00"},
-               "summary": {"by": "agent", "tool": "read-transcript", "at": "2026-03-08T18:00:00+00:00"}},
+    "public": True,
+    "media": [{"id": "podcast", "at": "podcast", "kind": "audio", "url": "https://example.org/a", "file_url": "https://example.org/a.mp3",
+               "id_there": "abc", "duration": 204, "sermon_bounds": {"start": 0, "end": 204}}],
+    "transcript": {"file": f"transcripts/{ID}.json", "model": "test", "duration": 204.0, "timed_on": "podcast"},
+    "posts": [{"at": "podcast", "when": "2026-03-08T17:30:00+00:00", "media": "podcast"}],
+    "sources": {"title": GAVE, "media.podcast": GAVE, "posts.podcast": GAVE, "summary": {**GAVE, "by": "agent", "tool": "read-transcript"}},
+    "history": [{"at": "2026-03-08T18:00:00+00:00", "kit": "0.8.0", "what": "made", "by": "tool", "tool": "import-podcast"}],
 }
+PODCAST = RECORD["media"][0]
 TRANSCRIPT = {"model": "test", "duration": 204.0, "segments": SEGMENTS}
 
 
@@ -57,21 +60,26 @@ def test_an_empty_church_passes(church):
     [
         ({"id": "other"}, "but the file is named"),
         ({"date": "March 8"}, "'March 8' is not a date"),
-        ({"published": "soon"}, "'soon' is not a date-time"),
+        ({"posts": [{"at": "podcast", "when": "soon"}]}, "'soon' is not a date-time"),
         ({"title": " "}, "title: is empty"),
         ({"summary": ""}, "summary: is empty"),
-        ({"duration": "204"}, "duration: '204' should be a number"),
-        ({"places": {"youtube": {"url": "youtu.be/x"}}}, "'youtu.be/x' is not an https address"),
-        ({"bounds": {"start": 500, "end": 100}}, "'start' must come before 'end'"),
+        ({"media": [{**PODCAST, "duration": "204"}]}, "'204' should be a number"),
+        ({"media": [{**PODCAST, "url": "youtu.be/x"}]}, "'youtu.be/x' is not an https address"),
+        ({"media": [{**PODCAST, "sermon_bounds": {"start": 500, "end": 100}}]}, "should start before it ends"),
         ({"sections": [{"topic": "Grace", "start": 300, "end": 60}]}, "sections[0]: 'start' must come before 'end'"),
         ({"transcript": "yes"}, "'transcript' should point to its file"),
         ({"transcript": {"file": "transcripts/nowhere.json"}}, "which is not in data/"),
         ({"picture": {"file": "pictures/none.jpg"}}, "'picture' points to pictures/none.jpg, which is not in data/"),
         ({"picture": {"url": "http://example.org/p.jpg"}}, "'picture' should hold either"),
-        ({"recording": {"file": "a.mp3"}}, "'recording' should hold the file's name"),
-        ({"hidden": "yes"}, "'hidden' should be true or false"),
-        ({"flow": "weekly"}, "'flow' should hold the flow's name"),
-        ({"filled": {"title": {"by": "robot"}}}, "should say who filled it"),
+        ({"recording": {"file": "a.mp3", "kind": "audio"}}, "is part of the work on it and not of what it is"),
+        ({"public": "yes"}, "'public' should be true or false"),
+        ({"places": {}}, "has 'places', which was in data format 2"),
+        ({"type": "song"}, "what is in data/sermons/ is a"),
+        ({"posts": [{"at": "youtube", "media": "gone"}]}, "`media` has no copy called that"),
+        ({"transcript": {**RECORD["transcript"], "timed_on": "gone"}}, "it is timed on 'gone'"),
+        ({"history": [{"what": "sung", "at": "2026-03-08T18:00:00+00:00"}]}, "line 1 of 'history' should say what happened"),
+        ({"history": [{"what": "repaired", "at": "2026-03-08T18:00:00+00:00"}]}, "does not say why"),
+        ({"sources": {"title": {"by": "robot"}}}, "should say who gave 'title'"),
     ],
 )
 def test_a_broken_record_is_an_error(church, capsys, change, message):
@@ -88,8 +96,8 @@ def test_a_broken_record_is_an_error(church, capsys, change, message):
         ({"passage": "the whole Bible"}, "is not read as a Scripture reference"),
         ({"topics": ["Unlisted"]}, "topic 'Unlisted' is not in data/topics.json"),
         ({"sections": [{"topic": "Unlisted", "start": 70, "end": 140, "note": ""}]}, "section topic 'Unlisted' is not in data/topics.json"),
-        ({"flow": {"name": "gone", "steps": {}}}, "is on the flow 'gone', which is not in flows/"),
-        ({"filled": {"shoe": {"by": "person"}}}, "'filled' names 'shoe'"),
+        ({"sources": {"shoe": {"by": "person"}}}, "'sources' names 'shoe'"),
+        ({"media": [PODCAST, {**PODCAST, "id": "stream", "id_there": "x", "sermon_bounds": {"start": 100, "end": 250}}]}, "is not as long in each copy: podcast 3:24, stream 2:30"),
         ({"colour": "red"}, "has a key 'colour' that the kit does not know"),
         ({"id": "sermon-one"}, "'id' does not start with the sermon's date"),
     ],
@@ -109,8 +117,26 @@ def test_a_record_from_the_earlier_format_is_named(church, capsys):
     assert report.errors == ["data: is in the earlier data format. Run `uv run kit migrate`."]
     church.records.mark_format()
     assert any("is in the earlier data format (it has 'guid')" in e for e in church.check.check().errors)
-    put(church, "data/kit.json", {"format": 3})
-    assert any("says format 3; this version of the kit reads format 2" in e for e in church.check.check().errors)
+    put(church, "data/kit.json", {"format": 4})
+    assert any("says format 4; this version of the kit reads format 3. Take in the newest" in e for e in church.check.check().errors)
+    put(church, "data/kit.json", {"format": 2})
+    assert any("says format 2" in e and "uv run kit migrate" in e for e in church.check.check().errors)
+    for command in (("next",), ("go",), ("show", ID), ("build",), ("set", ID, "title", "T")):  # none works on data it would not know again
+        code, said = church.kit(*command, capsys=capsys)
+        assert code == 1 and "Nothing was done" in said and "uv run kit migrate" in said, said
+
+
+def test_the_work_on_a_sermon_is_checked(church):
+    add(church)
+    put(church, f"data/progress/sermon/{ID}.json", {"for": f"sermon/{ID}", "flows": {"gone": {"a": {"done": "x"}}}, "words": {"podcast": {"words": "W"}}})
+    put(church, "data/progress/sermon/2020-01-01-nobody.json", {"for": "sermon/2020-01-01-nobody", "flows": {"gone": {}}})
+    report = church.check.check()
+    warnings = "\n".join(report.warnings)
+    assert report.errors == [] and "is on the flow 'gone', which is not in flows/" in warnings and "is the work on a sermon that is not there" in warnings
+    assert "has words waiting for podcast, and the sermon is posted there" in warnings
+    put(church, f"data/progress/sermon/{ID}.json", {"for": "sermon/another", "flows": []})
+    errors = "\n".join(church.check.check().errors)
+    assert "is the work on 'sermon/another', by what it says" in errors and "'flows' should be a group" in errors
 
 
 def test_summaries_left_from_the_earlier_format_stop_the_check(church):
@@ -121,12 +147,15 @@ def test_summaries_left_from_the_earlier_format_stop_the_check(church):
 
 def test_one_sermon_recorded_twice_is_an_error(church):
     second = "2026-03-08-the-good-shepherd-2"
-    add(church, {**RECORD, "recording": {"file": "a.mp4", "original": "a.mp4", "kind": "video"}})
-    add(church, {**RECORD, "id": second, "recording": {"file": "b.mp4", "original": "a.mp4", "kind": "video"},
-                 "places": {"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}},
-                 "transcript": {**RECORD["transcript"], "file": f"transcripts/{second}.json"}})
+    own = {"id": second, "transcript": {**RECORD["transcript"], "file": f"transcripts/{second}.json", "timed_on": "youtube"}}
+    video = {"id": "youtube", "at": "youtube", "kind": "video", "id_there": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}
+    done = {"at": "2026-03-08T19:00:00+00:00", "what": "finished", "flow": "x", "recording": {"original": "a.mp4"}}
+    add(church, {**RECORD, "history": [done]})
+    add(church, {**RECORD, **own, "media": [video], "posts": [{"at": "youtube", "media": "youtube"}]})
+    put(church, f"data/progress/sermon/{second}.json", {"for": f"sermon/{second}", "files": {"recording": {"file": "b.mp4", "original": "a.mp4", "kind": "video"}}})
     errors = church.check.check().errors
     assert errors == [f"data/sermons/{ID}.json: has the same original recording as {second}.json, so one sermon is recorded twice."]
+    (church.home / f"data/progress/sermon/{second}.json").unlink()
     add(church, {**RECORD, "id": second, "transcript": {**RECORD["transcript"], "file": f"transcripts/{second}.json"}})
     assert church.check.check().errors == [f"data/sermons/{ID}.json: has the same id in place podcast as {second}.json, so one sermon is recorded twice."]
 

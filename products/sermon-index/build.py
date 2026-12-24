@@ -15,7 +15,7 @@ from jinja2 import ChoiceLoader, Environment, FileSystemLoader, select_autoescap
 from markupsafe import Markup, escape
 
 from kit import DATA, DIST, ROOT
-from kit import contracts, products, records, topics
+from kit import contracts, copies, products, records, topics
 from kit.bible import BOOK_NAMES, CHAPTERS, TESTAMENT, Ref, book_aliases, find_refs, passage_refs, slug, written
 from kit.settings import ConfigError, settings
 from kit.text import clock, paragraphs, within
@@ -259,10 +259,15 @@ def players(record: dict, chosen: dict) -> list[dict]:
         way = min((w for w in ways if w["kind"] == kind), key=lambda w: abs(w["offset"]), default=None)
         if way is None:
             continue
-        entry = record["places"][way["place"]]
         label = PLACE_LABELS.get(way["place"], "YouTube" if kind == "youtube" else chosen["listen_label"] or "the podcast site")
-        picked.append({**way, "link": entry.get("url", ""), "label": label})
+        picked.append({**way, "label": label})
     return picked if chosen["switch"] else picked[:1]
+
+
+def whole_length(record: dict, transcript: dict | None) -> float:
+    """How long the recording the page's times are counted on is, the whole of it. Of a
+    sermon in a service that is all of the service; how long the sermon is, is beside it."""
+    return copies.timed_by(record).get("duration") or (transcript or {}).get("duration") or copies.length(record)
 
 
 def load() -> list[dict]:
@@ -295,7 +300,7 @@ def load() -> list[dict]:
         # that is only an address (a thumbnail, a podcast's art) leaves the site's own.
         s["image_url"] = f"{chosen['url'].rstrip('/')}/{picture['file']}" if picture.get("file") else ""
         transcript = records.read_transcript(s)
-        s["duration"] = s.get("duration") or (s.get("recording") or {}).get("duration") or (transcript or {}).get("duration") or 0
+        s["duration"] = whole_length(s, transcript)
         s["duration_text"] = clock(s["duration"]) if s["duration"] else ""
         # A sermon with no summary written from its transcript shows the church's own words.
         s["summary"] = s.get("summary") or s.get("description") or ""
@@ -311,9 +316,7 @@ def load() -> list[dict]:
         s["paragraphs"], s["mentions"], s["reading_count"] = [], [], 0
         s["before"], s["after"], s["sermon_start"] = [], [], 0
         # Where the sermon sits in a recording of a whole service.
-        bounds = s.get("bounds")
-        if bounds and (bounds.get("of") or not 0 <= bounds.get("start", -1) < bounds.get("end", 0)):
-            bounds = None  # one of the whole recording is for a cut that is still to be made
+        bounds = copies.trims(s)
         s["passage_text"] = passage_text(s["passage_refs"])
         s["passage_verses"] = sum(len(b["verses"]) for b in s["passage_text"])
         if transcript:
@@ -346,6 +349,10 @@ def load() -> list[dict]:
                 entry["count"] += 1
             s["mentions"] = sorted(seen.values(), key=lambda m: m["ref"].sort_key)
         s["has_transcript"] = bool(s["paragraphs"])
+        # What is the church's own to know never reaches a page, not even by a template of its own.
+        for key in ("sources", "history"):
+            s.pop(key, None)
+        s["media"] = [m for m in copies.media(s) if m.get("play") is not False]
     return sermons
 
 
