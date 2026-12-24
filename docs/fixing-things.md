@@ -1,11 +1,11 @@
 # Fixing things
 
-Everything the kit knows about a sermon is in one small file, its record. A correction
-is a change to that record: make it, check it, send it. The website is rebuilt with it a
-few minutes later.
+Every correction is a line you type, or ask your agent to. The website shows it a few minutes after you
+save.
 
-Run every command from the top of the repository. `SERMON` is a sermon's id, any part of
-its id that no other sermon shares, or `latest`.
+`SERMON` is a sermon's id, any part of its id that no other sermon shares, or `latest`. An order of service
+or a song is called by its type and its id (`service/2026-12-27-morning-worship`), and is put right in the
+same way ([Orders of service](orders-of-service.md#when-the-order-changes), [Songs](songs.md#put-one-right)).
 
 ## See what a sermon has
 
@@ -15,19 +15,25 @@ uv run kit show SERMON
 
 ```
 2026-03-08-the-good-shepherd: The Good Shepherd
-  date         2026-03-08   [person, take-in]
-  passage      John 10:1-18   [agent, read-transcript]
-  places       youtube: https://www.youtube.com/watch?v=abc123XYZ_0   [agent, post]
-  summary      In this sermon on John 10, John shows ...   [agent, read-transcript]
-  title        The Good Shepherd   [person]
-  ...
+  title         The Good Shepherd   [person, kit 0.8.0]
+  date          2026-03-08   [person, take-in, kit 0.8.0]
+  passage       John 10:1-18   [agent, read-transcript, kit 0.8.0]
+  summary       In this sermon on John 10, John shows ...   [agent, read-transcript, kit 0.8.0]
+  media         youtube: https://www.youtube.com/watch?v=abc123XYZ_0, 40:12 long   [agent, post, kit 0.8.0]
+  posts         youtube: https://www.youtube.com/watch?v=abc123XYZ_0, 2026-03-08 18:20   [agent, post, kit 0.8.0]
+  the sermon is 40:12 long
   plays from: youtube (youtube)
   on the website: yes
+  live: yes, as it is now, since 2026-03-08 at 13:31
   every step of its flow is done
+  history:
+    2026-03-08  made (person, take-in), kit 0.8.0
+    2026-03-08  finished the flow weekly, kit 0.8.0. approve passed by the pastor on 2026-03-08
 ```
 
-Each line is one piece of the sermon. The square brackets say what filled it: a person,
-a program (`tool`) or an agent, and which tool.
+In square brackets is who gave each part: a person, a program (`tool`) or an agent, with which tool and which
+version of the kit. `media` is where the recording exists, and `posts` is what was put out. At the end is what
+has happened to it.
 
 ## Correct a detail
 
@@ -38,104 +44,122 @@ uv run kit set SERMON passage "John 10:1-18"
 uv run kit set SERMON date 2026-03-08
 uv run kit set SERMON summary "In this sermon on John 10, John shows how ..."
 uv run kit set SERMON topics '["The Person of Christ", "Assurance"]'
+uv run kit save "Correct The Good Shepherd"
 ```
 
-What you set is a person's word. From then on no tool and no agent replaces it: a step
-that would have filled that piece says it was kept, and moves on.
+What you set is a person's word. No tool and no agent replaces it. `--note "why"` after any of them keeps the
+reason in the sermon's history.
 
-The kit checks what you give and refuses what does not fit, in plain words
-(`title: is empty.`). `uv run kit pieces` lists every piece and what it holds. A value
-that is more than a word or a line (a list of topics, the sections, the bounds) is
-written as JSON inside single quotes, as in the last line above.
+The kit checks what you give, and refuses in plain words what does not fit. `uv run kit pieces` lists every
+piece. A value that is more than a line is written as JSON inside single quotes, as the topics are.
 
-**What was made from it is made again.** On a sermon still going through its flow, a new
-title means a new slide, and a new video after it. The kit says which steps are to be done
-again, and `uv run kit go` does those that are code. If someone had already said yes, they
-are asked again. For a sermon that has finished its flow, the kit says what still shows the
-old words and the command that makes each again, and does nothing by itself
-([Flows](flows.md#when-something-changes)).
+**What was made from it is made again.** On a sermon still going through its flow, a new title means a new
+slide, then a new video. The kit says which steps are to be done again, and `uv run kit go` does those that are
+code. If someone had said yes, they are asked again. For a sermon that has finished, it says what still shows
+the old words and the command that makes each again ([Flows](flows.md#when-something-changes)).
 
-Three things a correction does not do:
+**What it does not change:**
 
-- **It does not change the sermon's id.** The id is the last part of the sermon's
-  address on the website, so it stays as it was when the sermon went public, even when
-  the title or the date is corrected. Links to the page keep working.
-- **It does not change what is already posted.** A title corrected here is still the old
-  title on YouTube, in the podcast and on Facebook. Correct it there too, by hand or by
-  asking the agent that posts. The kit says which places have the old one.
-- **It does not publish itself.** See "Send the correction" below.
+- **The address of its page.** The id stays as it was when the sermon went public, so links go on working.
+- **What is already posted.** Correct it on YouTube, in the podcast and on Facebook too. The kit says which
+  places have the old words.
+
+## Take a sermon down
+
+```sh
+uv run kit set SERMON public false --note "The family asked"
+uv run kit save "Take a sermon down"
+```
+
+Its page is off the website some minutes later, and nobody is asked to work on it. Nothing is deleted:
+`public true` puts it back. Where it is posted, it stays until you take it down there.
+
+GitHub may show the old copy for a time to somebody who has its exact address. When something must vanish, see
+[Taking a sermon down](../tools/make-website/docs/online.md#taking-a-sermon-down).
+
+## Stop playing from one place
+
+When a post was taken down or made private, its player would show nothing:
+
+```sh
+uv run kit set SERMON media '{"at": "youtube", "play": false}'
+```
+
+If there are two copies in that place, the kit names them, and you say which: `{"id": "stream", "at": "youtube", "play": false}`.
+
+## Say where a sermon is posted
+
+A post that somebody made by hand, so that the website plays it and the kit never posts it again:
+
+```sh
+uv run kit set SERMON media '{"at": "youtube", "kind": "video", "url": "https://www.youtube.com/watch?v=abc123XYZ_0"}'
+uv run kit set SERMON posts '{"at": "youtube", "url": "https://www.youtube.com/watch?v=abc123XYZ_0", "when": "2026-03-08T18:20:00Z"}'
+```
+
+`uv run kit unset SERMON posts.youtube` takes the note of the post off, and `media.youtube` that of the copy. The post
+itself is untouched.
 
 ## Hand a piece back to the tools
-
-To have a tool or an agent fill a piece again, take it off:
 
 ```sh
 uv run kit unset SERMON picture
 uv run kit next SERMON
 ```
 
-`unset` removes the piece and the note of what filled it, and opens again the step of
-the sermon's flow that gave it, so the next `uv run kit go` or `uv run kit do` makes it
-afresh. It says which steps it opened. A step after it that made a file from the piece is
-opened too: taking off the picture opens the slide and the video made from it. What was
-written from the piece is left (a summary from a transcript; do that step again if it
-should change), and a step that posts is never opened: what is up stays up. An approval
-already given is asked again once a step before it has been done again. For one place, name it:
-`uv run kit unset SERMON places.youtube` takes off the link to that post (the post itself
-is untouched), and `wording.youtube` takes off the words written for it. Taking off the
-transcript or the picture deletes its file in `data/` too.
+`unset` takes the piece off and opens the step that gave it, so the next `uv run kit go` or `uv run kit do` makes it
+afresh. It says which steps it opened. A file made from the piece is made again too: taking off the picture opens
+the slide and the video made from it. What was written from it is left (a summary, from a transcript), and a step
+that posts is never opened. `wording.youtube` takes off the words written for a place and not posted yet.
 
-## Hide a sermon, or one place it is posted
+## Do a step again
 
 ```sh
-uv run kit set SERMON hidden true        # off the website, and out of every flow
-uv run kit set SERMON hidden false       # back again
-uv run kit set SERMON places '{"youtube": {"hidden": true}}'    # stop playing from that place
+uv run kit do SERMON STEP --again --note "The first was too long"
 ```
 
-A hidden sermon keeps its record and its files. Nothing is deleted, and nobody is asked
-to work on it. Hiding a place tells the website not to play from it, which is what you
-want when the post there has been taken down or made private.
+`uv run kit next SERMON` and the flow's page show the steps' names. A program runs at once. A step that is the
+agent's is opened, and its job is written out afresh.
 
-## Add a note under the transcript
+Before you do:
+
+- **Only that step is done.** What was made from its earlier result stays. After transcribing again, do the
+  reading again too if the summary should follow.
+- **A person's word is still kept.** Take the piece off first if it should be replaced.
+- **A step that posts would post again.** It looks first, and finds the post that is there. Correct a post where
+  it is posted.
+- **A step that works on the recording needs it on this machine.** When it is not there, the kit says so. Do the
+  step that fetches it first.
+- **A pause passed before that step** is asked again, on a sermon still part-way through.
+
+To try a tool without touching the flow, with a setting changed for that once:
+
+```sh
+uv run kit use level-audio SERMON --target -14
+```
+
+## Keep a note
+
+```sh
+uv run kit note SERMON "The sound was lost for a minute at 12:30."
+uv run kit note SERMON "Transcribed from the backup recording." --part transcript
+```
+
+goes in the sermon's history, for whoever looks next. A line for the website's visitors, under the transcript, is a
+piece of its own:
 
 ```sh
 uv run kit set SERMON note "The recording ends early."
 uv run kit set SERMON note ""            # take it away
 ```
 
-## Do a step again
+## Find what an older version made
+
+When a newer kit makes something better, this lists what the older ones made:
 
 ```sh
-uv run kit do SERMON STEP --again
-```
-
-`STEP` is the step's name in the sermon's flow; `uv run kit next SERMON` and the flow's
-page in `flows/` show them. A step that is a program runs at once. A step that is the
-agent's is opened again: the job is written out afresh and the step waits for the new
-answer ([Working with an AI agent](ai-agents.md)).
-
-What to know before you do:
-
-- **Only that step is done again.** What was made from its earlier result stays as it
-  was. After transcribing again, do the reading step again too if you want the summary
-  to follow the new transcript, then the subtitles, and so on down the flow.
-- **A person's word is still kept.** A new reading does not replace a summary someone
-  set by hand. Take the piece off first (above) if it should.
-- **A posting step posts.** Doing `youtube` again puts the sermon up a second time
-  unless the first post is taken down first. Correct a post where it is posted instead.
-- **A step that works on the recording needs the recording on this machine,** in
-  `work/<id>/`. When it is not there the kit says
-  `needs recording, which this sermon does not have`. In a flow with a step that fetches
-  the recording, do that step again first.
-- **On a sermon still part-way through its flow,** a pause that was passed before the
-  step was done again is asked again, since what the person said yes to has changed.
-
-To run one tool on a sermon without touching its flow, with a setting changed for that
-one run:
-
-```sh
-uv run kit use level-audio SERMON --target -14
+uv run kit find --part transcript --before 0.7.1
+uv run kit find --part summary --by person
+uv run kit find --part picture --tool slide-plain
 ```
 
 ## A wrong word in the transcript
@@ -146,19 +170,13 @@ Open `data/transcripts/<id>.json` and correct the text. Each line is one sentenc
   [11.96, 18.22, "This morning we come to one of the best known pictures in all of Scripture."],
 ```
 
-Change only the words between the quotation marks. Leave the two numbers, which are
-where the sentence starts and ends in the recording, and leave the commas and brackets.
-
-The corrected transcript is then a person's. For one made since 0.6.4 the kit sees that
-the words were changed. For an older one, say so, or `uv run kit transcripts --fix` and
-a transcribing step done again could put a new one in its place:
+Change only the words between the quotation marks. The two numbers are where the sentence starts and ends. The kit
+sees that the words were changed, and the transcript is a person's from then on. For one made before 0.6.4 it cannot
+see it, so say so:
 
 ```sh
 uv run kit transcripts --corrected SERMON
 ```
-
-That takes the transcript's entry out of `filled` on the record, which is how the kit
-knows a piece is a person's ([the data format](data-format.md#what-filled-each-piece)).
 
 When the same name is misheard in every sermon, the transcriber can be told it, in
 `config/transcribe.toml`. A hint makes Whisper more likely to leave a sentence out, so
@@ -317,7 +335,7 @@ summary rarely needs it, but to have one made afresh, do that step again
 ([Do a step again](#do-a-step-again)).
 
 **A transcript a person corrected is never replaced without asking.** The kit keeps a
-fingerprint of the sentences it wrote (`made` on the record), so it knows when they have
+fingerprint of the sentences it wrote (`made`, beside the transcript's name in the record), so it knows when they have
 been changed by hand: such a transcript, and one a person gave, is not measured and not
 transcribed again, and a transcribing step done again leaves it as it is. For a
 transcript made before 0.6.4 the kit has no fingerprint. It is taken to be the kit's own
@@ -340,7 +358,7 @@ fetch and cut the recording again, then the transcribing step
 ## A sermon's files on another machine
 
 The recording, the video and the subtitles are kept in `work/<sermon>/`, which is never
-saved to the repository: they are too large, and the record names them only by file
+saved to the repository: they are too large, and what is saved of the work names them only by file
 name. So when one machine takes a sermon in and makes its video, and another posts it,
 the second has nothing to post.
 
@@ -358,11 +376,11 @@ website plays from where it was posted.
 
 ## The sermon starts or ends in the wrong place
 
-For a recording of a whole service, `bounds` is where the sermon is in it, in seconds
+For a recording of a whole service, `sermon_bounds` is where the sermon is in it, in seconds
 from the start of the recording:
 
 ```sh
-uv run kit set SERMON bounds '{"start": 1680, "end": 4370}'
+uv run kit set SERMON sermon_bounds '{"start": 1680, "end": 4370}'
 ```
 
 The kit answers with the words at each end: the last ones left out and the first ones kept at
@@ -384,12 +402,12 @@ uv run kit edges SERMON
 It transcribes a few seconds around each end, not the whole recording, and prints when each word
 there begins. After a cut it hears the first and last seconds of the sermon as it is now.
 
-**Once the recording has been cut,** the bounds are gone, because the recording is now the sermon
+**Once the recording has been cut,** the bounds count on the cut recording, because the recording is now the sermon
 and every time in the transcript has moved with it. To move an end by a few seconds, either way,
 set them again:
 
 - **Counted on the longer recording,** the times that were seen at the check:
-  `uv run kit set SERMON bounds '{"start": 1680, "end": 4372}'`.
+  `uv run kit set SERMON sermon_bounds '{"start": 1680, "end": 4372}'`.
 - **Counted on the sermon as it is now,** to trim more off it: the same with `--further`.
 
 Where the longer recording is still in `work/`, it is cut again from that. Nothing is transcribed
@@ -398,7 +416,7 @@ asked again: `uv run kit next SERMON` puts the question, and `uv run kit go` cut
 are then made again, so sound takes seconds, and a video as long as it took the first time. What the
 summary says is left as it is.
 
-To say no to a move after all, before it is cut: `uv run kit unset SERMON bounds`. The sermon stays
+To say no to a move after all, before it is cut: `uv run kit unset SERMON sermon_bounds`. The sermon stays
 as it is cut now, and nobody is asked again.
 
 Where the longer recording is gone from `work/`, the kit says where to put it back. With the same
@@ -439,38 +457,21 @@ that is not on it.
 - **New topics.** When no topic fits, the reader may add one to a group called "Other".
   To stop that, set `new_topics = false` in `config/read-transcript.toml`.
 
-## Check, then send the correction
+## Check, then save
 
 ```sh
 uv run kit check
+uv run kit save "Correct the speaker of The Good Shepherd"
 ```
 
-It changes nothing. It reads the settings, every sermon, every transcript, the flows and
-the tools, and says what is wrong in plain words. An error is something that would break
-the website; GitHub runs the same check before it publishes, and does not publish while
-there is one.
-
-Then send the change. In a flow that ends by pushing, do that step again:
-
-```sh
-uv run kit do SERMON publish --again
-```
-
-Or with git, by hand:
-
-```sh
-git add data
-git commit -m "Correct the speaker of The Good Shepherd"
-git push
-```
+`check` reads everything, changes nothing, and says what is wrong in plain words. `save` runs it too, and sends
+nothing while it finds an error.
 
 ## Editing a record by hand
 
-`uv run kit set` and `uv run kit unset` are the safe way, because they keep the rules
-and check the shape. A record is still a plain file, `data/sermons/<id>.json`, and can be
-edited in any editor. If you do:
+`uv run kit set` and `uv run kit unset` keep the rules and check the shape. A record is still a plain file
+([the data format](data-format.md)), and can be edited in any editor. If you do:
 
-- Never change `id`, or the file's name.
-- A piece a person changes by hand should lose its entry under `filled`, so the kit
-  knows it is now a person's word ([the data format](data-format.md#what-filled-each-piece)).
-- Run `uv run kit check` before sending it.
+- never change `id`, or the file's name;
+- take out the entry under `sources` for what you changed, so that the kit knows it is a person's word;
+- run `uv run kit check` before saving.

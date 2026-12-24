@@ -536,7 +536,9 @@ def command(args) -> int:
 
 def _say_which(reference: str, title: str, name: str, way: str | None) -> int:
     """Write down a person's word for which song a line of a service is."""
-    service = records.read(reference if "/" in reference else f"service/{reference}")
+    from .cli import _sermon
+
+    service = _sermon(reference if "/" in reference else f"service/{reference}")
     song = get(name)
     lines = [line for line in service.get("lines") or [] if services.song_name(line) == title]
     if not lines:

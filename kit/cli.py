@@ -1306,7 +1306,7 @@ def cmd_show(args) -> int:
     record = _sermon(args.sermon)
     print(f"{records.ref(record)}: {record.get('title') or record.get('name') or '(no title yet)'}")
     if (source := record.get("from")) and source.get("fetched"):
-        print(f"  a copy from {source['at']}, fetched {source['fetched']}. Changes are made there, and it is fetched again.")
+        print(f"  read from {source['at']} on {_day(source['fetched'])}. Read again, it takes what changed there, and keeps what a person gave here.")
 
     def by(key: str) -> str:
         held = records.source_of(record, key)
