@@ -1,0 +1,7 @@
+name = "service-from-a-person"
+task = "plan-a-service"
+kind = "agent"
+title = "Take an order of service from a person"
+about = "The agent writes down the order of service from whatever a person gives: words typed in the chat, a document, or a photo of a page."
+best = "A church that does not plan its services in a system the kit can read."
+cost = "The agent's own effort for one page."

@@ -64,7 +64,8 @@ def credits(song: dict) -> list[str]:
     """The lines that say whose a song is."""
     return [text for text in (
         song.get("composers"),
-        " ".join(filter(None, [song.get("copyright"), song.get("ccli") and f"CCLI Song No. {song['ccli']}"])),
+        song.get("copyright"),
+        song.get("ccli") and f"CCLI Song No. {song['ccli']}",
     ) if text]
 
 
