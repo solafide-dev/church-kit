@@ -105,8 +105,9 @@ def load_model(model_name: str, device: str):
     compute_type = "float16" if device == "cuda" else "int8"
     path = model_path(model_name) or get_model(model_name)
     print(f"loading {model_name} on {device} ({compute_type})", flush=True)
+    threads = min(16, os.cpu_count() or 4)  # faster-whisper uses 4 unless told; more than 16 was slower
     try:
-        model = WhisperModel(path, device=device, compute_type=compute_type)  # from disk: no requests
+        model = WhisperModel(path, device=device, compute_type=compute_type, cpu_threads=threads)  # from disk: no requests
     except Exception as failed:
         if chosen != "auto" or device == "cpu":
             raise
@@ -114,7 +115,7 @@ def load_model(model_name: str, device: str):
         # be used (its libraries are missing) works on the processor instead.
         print(f"the graphics card could not be used ({str(failed)[:160]}); loading on the processor instead", flush=True)
         device, compute_type = "cpu", "int8"
-        model = WhisperModel(path, device=device, compute_type=compute_type)
+        model = WhisperModel(path, device=device, compute_type=compute_type, cpu_threads=threads)
     return BatchedInferencePipeline(model), device
 
 

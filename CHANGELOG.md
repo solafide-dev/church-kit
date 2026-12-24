@@ -3,6 +3,27 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.6.10: faster transcribing on the processor (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses.
+2. **Take it in, then `uv run kit version --read`, and save** with
+   `uv run kit save "Take in ChurchKit 0.6.10"`.
+
+Nothing to migrate, and no setting to change.
+
+### For the church's agent
+
+Do now: nothing beyond taking it in. Without a graphics card, `transcribe` now uses the
+machine's processors, up to 16 threads, so a machine with more than four is likely to
+finish sooner. Leave alone: transcripts already made. They do not need doing again.
+
+### What changed
+
+- **`transcribe` chooses its number of threads:** one for each processor, up to 16.
+  Before, it used 4. The guide [Every tool](docs/tools.md) says how long it takes.
+
 ## 0.6.9: the agent is never the voice, and flags teaching outside the creeds (December 2026)
 
 ### What a church has to do

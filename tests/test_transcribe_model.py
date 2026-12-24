@@ -124,6 +124,17 @@ def test_the_setup_check_says_the_first_run_downloads_it_and_does_not_stop_a_run
     assert item["done"] is True and not item["itself"]
 
 
+@pytest.mark.parametrize("processors, threads", [(2, 2), (8, 8), (32, 16), (None, 4)])
+def test_the_processor_is_given_a_thread_each_up_to_sixteen(monkeypatch, processors, threads):
+    whisper = tool_file("transcribe", "whisper")
+    Hub(here="/cache/turbo").install(monkeypatch)
+    given = []
+    monkeypatch.setattr(sys.modules["faster_whisper"], "WhisperModel", lambda path, **how: given.append(how["cpu_threads"]))
+    monkeypatch.setattr(whisper.os, "cpu_count", lambda: processors)
+    whisper.load_model("large-v3-turbo", "cpu")
+    assert given == [threads]
+
+
 def test_auto_falls_back_to_the_processor_where_the_graphics_card_cannot_be_used(monkeypatch, capsys):
     """K8: the church's `device = "auto"` is the same on every machine. On one that reports
     a graphics card whose libraries are missing, the model is loaded on the processor."""
@@ -134,7 +145,7 @@ def test_auto_falls_back_to_the_processor_where_the_graphics_card_cannot_be_used
     tried = []
 
     class Picky:
-        def __init__(self, path, device, compute_type):
+        def __init__(self, path, device, compute_type, cpu_threads):
             tried.append(device)
             if device == "cuda":
                 raise RuntimeError("Library cublas64_12.dll is not found")
