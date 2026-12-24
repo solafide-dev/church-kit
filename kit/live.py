@@ -18,7 +18,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
-from . import ROOT, records, tools, version
+from . import CONFIG, DATA, ROOT, records, tools, version
 from .settings import settings
 
 MADE = "made.json"
@@ -49,14 +49,51 @@ def _shows(record: dict, piece: str):
 def page(record: dict) -> str:
     """A few letters that change when the sermon's page would."""
     held = {piece: _shows(record, piece) for piece in _pieces()}
+    if record.get("note"):  # the line under the transcript
+        held["note"] = record["note"]
     return hashlib.sha256(json.dumps(held, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
+
+
+def around() -> str:
+    """A few letters that change when something the whole website is made from does: the
+    church's settings and look, its topics, and the kit's own part."""
+    here = Path(__file__).resolve().parent.parent / "tools" / WEBSITE
+    files = [ROOT / "church.toml", CONFIG / f"{WEBSITE}.toml", DATA / "topics.json"]
+    files += [p for folder in (ROOT / "branding", here) if folder.is_dir() for p in sorted(folder.rglob("*")) if p.is_file() and p.suffix not in (".pyc", ".md")]
+    out = hashlib.sha256()
+    for path in files:
+        if path.is_file():
+            out.update(path.name.encode("utf-8") + b"\0" + path.read_bytes())
+    return out.hexdigest()[:12]
+
+
+def _now() -> dict:
+    return {r["id"]: {"as": page(r)} for r in records.every() if records.is_public(r)}
+
+
+def stale(folder: Path) -> bool:
+    """Whether the data, or what the website is made from beside it, has changed since the
+    website in this folder was made."""
+    said = _read((folder / MADE).read_text(encoding="utf-8"))
+    return said.get("of") != around() or {name: about.get("as") for name, about in said["sermons"].items()} != {name: about["as"] for name, about in _now().items()}
+
+
+def fewer(before: str, after: str) -> str:
+    """Why this website is not to be sent over the one that is there, or "": it has no
+    sermons, or fewer than half, which is more often a mistake than meant."""
+    was, now = (len(_read(text).get("sermons", {})) for text in (before, after))
+    if not was or now and (was - now < 3 or now * 2 >= was):
+        return ""
+    return (f"The website to be sent has {now or 'no'} sermon{'' if now == 1 else 's'}, and the one that is there has {was}, so nothing was sent. "
+            "Look at what is missing: `uv run kit check`. If it is meant to be so: uv run kit send website --fewer "
+            "(or, where GitHub sends it: the repository's page on GitHub, Actions, \"Make the website and send it\", Run workflow, and tick the box).")
 
 
 def mark(folder: Path, base: str) -> None:
     """Write what the website in this folder was made from into it."""
     commit = subprocess.run(["git", "rev-parse", "--short=10", "HEAD"], cwd=ROOT, capture_output=True, text=True)
     said = {"base": base, "kit": version.current(), "at": records.now(), "from": commit.stdout.strip() if commit.returncode == 0 else "",
-            "sermons": {r["id"]: {"as": page(r)} for r in records.every() if records.is_public(r)}}
+            "of": around(), "sermons": _now()}
     (folder / MADE).write_text(json.dumps(said, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 

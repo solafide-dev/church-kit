@@ -32,6 +32,7 @@ from .text import slugify
 
 ID = re.compile(r"\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*")
 MARKER = DATA / "kit.json"
+LEFT = "leave"  # what gave `public` when a sermon was taken off a flow that waited for a yes
 
 # The order keys are written in, so every record reads the same way. What is not named here
 # (the pieces of the other types, a church's own) comes before the last two.
@@ -101,26 +102,33 @@ def write_json(path: Path, obj) -> None:
 _judged: dict[tuple, bool] = {}
 
 
-def _old_ones() -> bool:
-    """Whether a sermon here is still in format 2, whatever the marker says. The marker is one
-    of the files the kit comes with, so taking a new kit in brings the new one with it, before
-    anything of the church's has been moved."""
-    if not SERMON_DIR.is_dir():
-        return False
-    key = (str(SERMON_DIR), SERMON_DIR.stat().st_mtime_ns)
-    if key not in _judged:
-        def old(path: Path) -> bool:
-            text = path.read_text(encoding="utf-8")
-            if '"type": "sermon"' in text[:400]:  # as the kit writes it
-                return False
-            try:
-                held = json.loads(text)
-            except ValueError:
-                return False  # `kit check` says what is wrong with it
-            return isinstance(held, dict) and "type" not in held and any(k in held for k in ("flow", "filled", "places"))
+def _old(path: Path) -> bool:
+    """Whether a file holds a record that is still in format 2."""
+    from . import format3
 
+    text = path.read_text(encoding="utf-8")
+    if '"type": "sermon"' in text[:400]:  # as the kit writes it, and format 2 had no such line
+        return False
+    try:
+        held = json.loads(text)
+    except ValueError:
+        return False  # `kit check` says what is wrong with it
+    return isinstance(held, dict) and (format3.is_old(held) if held.get("type") else any(k in held for k in ("flow", "filled", "places")))
+
+
+def _old_ones() -> bool:
+    """Whether anything the church saves is still in format 2, whatever the marker says: a
+    sermon, a record of another type, a run of a flow for the church as a whole. The marker is
+    one of the files the kit comes with, so taking a new kit in brings the new one with it,
+    before anything of the church's has been moved."""
+    others = [folder for kind in contracts.types().values() if kind.name != contracts.SERMON for folder in {DATA / kind.folder, DATA / kind.name}]
+    folders = [f for f in (SERMON_DIR, *others) if f.is_dir()]
+    if any((DATA / "flows").glob("*.json")):
+        return True
+    key = tuple((str(f), f.stat().st_mtime_ns) for f in folders)
+    if key not in _judged:
         _judged.clear()
-        _judged[key] = any(old(p) for p in SERMON_DIR.glob("*.json"))
+        _judged[key] = any(_old(p) for f in folders for p in f.glob("*.json"))
     return _judged[key]
 
 
@@ -460,16 +468,26 @@ def settle_public(record: dict) -> None:
     flow's approval lets it out, and so does a flow that asks for none. It is taken back
     only while the sermon is there to be read alone and what was approved has changed: one
     that plays somewhere is out already, and one that was there before stays. What a person
-    said of it stands."""
+    said of it stands. While a flow it is on cannot be read, nobody knows whether it asks for
+    a yes, and nothing is written. One that was taken off a flow while it waited for a yes
+    (`flows.leave`) stays off until there is one."""
     if not is_sermon(record) or "public" in record and given_by(record, "public") == "person":
         return
     from . import flows
 
+    if flows.unread(record) or left_waiting(record) and not flows.said_yes(record):
+        return
     waits, before = flows.unapproved(record), record.get("public")
     out = not waits or bool(before) and (bool(playable(record)) or not flows.approval_withdrawn(record, waits))
     if before != out:
         record["public"] = out
         history.set_source(record, "public", "tool", "approval" if out else "kit")
+
+
+def left_waiting(record: dict) -> bool:
+    """Whether it was taken off a flow while it waited for a yes there, and nobody has said
+    since that it may be shown."""
+    return not record.get("public") and history.source(record, "public").get("tool") == LEFT
 
 
 def is_public(record: dict, readable: bool | None = None) -> bool:

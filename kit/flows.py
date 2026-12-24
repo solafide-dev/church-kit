@@ -1043,6 +1043,23 @@ def unapproved(record: dict) -> str:
     return ""
 
 
+def unread(record: dict) -> list[str]:
+    """The flows it is on that are not in flows/, or whose file cannot be read as a flow: what
+    they ask for is not known."""
+    names = progress.flows(record)
+    found = every() if names else {}
+    return [n for n in names if n not in found or found[n].problems]
+
+
+def said_yes(record: dict) -> bool:
+    """Whether somebody has said yes to it at every pause that holds it back: in a flow it is
+    on, or in the last it finished since it was taken off one."""
+    if under := under_way(record):
+        return any(_holds_back(flow) for flow in under) and not unapproved(record)
+    line = history.finished(record)
+    return bool(line and line.get("approved") and line["at"] >= history.source(record, "public").get("at", ""))
+
+
 def approval_withdrawn(record: dict, pause: str) -> bool:
     """Whether that pause was passed, and what was approved has changed since, for a sermon
     that is on the website by that yes alone. One that was on it before (it has finished a
@@ -1150,6 +1167,8 @@ def _through(flow: Flow, record: dict, now: dict[str, dict]) -> bool:
     """Whether nothing is left to do. A pause nobody was ever asked at, with a step after it
     done already, was added to the flow since: it is not this one's to pass, once everything
     else is done. One whose question has been put waits for its answer."""
+    if flow.problems:  # a file that cannot be read has no steps, and nothing left to do in it is not everything done
+        return False
     held = ledger(flow, record)
     since = lambda s: (flow.steps[s].is_pause and not held.get(s)
                        and any("done" in (held.get(o) or {}) and s in ancestors(flow, o) for o in flow.steps))
@@ -1360,6 +1379,8 @@ def join(flow: Flow, record: dict) -> None:
     """Put it on a flow, from the beginning. The other flows it is on go on."""
     work, path = progress.of(record), records.work_folder(record) / LAST
     _forget_finished(flow, record)
+    if records.left_waiting(record):  # taken off another before anyone said yes to it: this one decides from here
+        history.set_source(record, "public", "tool", "kit")
     if not work.get("files") and path.exists():  # finished on this machine before, which still has its files
         kept = json.loads(path.read_text(encoding="utf-8"))
         work.update({key: kept[key] for key in ("files", "sources") if kept.get(key)})
@@ -1372,9 +1393,13 @@ def join(flow: Flow, record: dict) -> None:
 
 def leave(name: str, record: dict) -> bool:
     """Take it off a flow that it has not finished. What was done stays done, and what waited
-    for it no longer waits. Returns whether it was on it."""
+    for it no longer waits. A sermon that is off the website because it waited for a yes stays
+    off it. Returns whether it was on it."""
     if name not in progress.flows(record):
         return False
+    if records.is_sermon(record) and not record.get("public") and not records.hidden(record) and (unapproved(record) or unread(record)):
+        record["public"] = False
+        history.set_source(record, "public", "tool", records.LEFT)
     work = progress.of(record)  # the files and the words stay: another flow may want them
     del work["flows"][name]
     (work.get("finished") or {}).pop(name, None)

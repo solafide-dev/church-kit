@@ -435,7 +435,7 @@ def test_a_service_begins_from_a_saved_order(church, capsys):
     assert code == 1 and "no saved order yet" in said, said
     service = church.records.Record({**example("with-hymnals"), "id": "2027-01-10-morning-worship", "type": "service", "date": "2027-01-03"})
     church.records.save(service)
-    code, said = church.kit("save-order", "2027-01-10-morning-worship", "Sunday morning", "--bare", capsys=capsys)
+    code, said = church.kit("save-order", "service/latest", "Sunday morning", "--bare", capsys=capsys)
     assert code == 0 and "saved-order/sunday-morning: 9 lines" in said, said
     code, said = church.kit("start", "weekly", "--date", "2027-01-17", capsys=capsys)
     assert code == 0 and "1 new" in said, said

@@ -23,7 +23,7 @@ from string import Template
 from zoneinfo import ZoneInfo
 
 from . import DIST, WORK
-from . import contracts, copies, edges, flows, format2, history, locks, machine, media, progress, records, remade, sound, tools
+from . import contracts, copies, edges, flows, format2, history, locks, machine, media, private, progress, records, remade, sound, tools
 from .settings import settings as church_settings
 from .text import marked, slugify
 
@@ -177,9 +177,10 @@ class Job:
         service, action = self.tool.through.split(".", 1)
         try:
             return providers.call(self.provider, self.way, service, action, log=self.log, **what)
+        except private.NotSaved:  # the way in works, and what it was given is not to go
+            raise
         except (SystemExit, Exception) as failure:
             raise WayFailed(str(failure) or type(failure).__name__) from None
-
 
     def also(self, action: str, **what):
         """Have the provider do another action of the same service by the same way, when
@@ -605,9 +606,11 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
             return {"state": "not ready", "notes": [where["why"]]}
     elif in_flow and (first := [a for a in flows.ancestors(flow, step.id) if "again" in (flows.ledger(flow, record).get(a) or {}) and flow.steps[a].is_pause]):
         return {"state": "not ready", "notes": [f"after {', '.join(first)}, which must be asked again first: `uv run kit next {records.ref(record)}` says what to tell them"]}
-    if in_flow and again and flows.open_again(flow, record):  # finished before: its files and notes are taken up again for this
+    if in_flow and again:
         with _BOOKS:
-            records.save(record)
+            _freshen(record)
+            if flows.open_again(flow, record):  # finished before: its files and notes are taken up again for this
+                records.save(record)
     if step.is_pause:
         said = flows.put_question(flow, step, record)
         return {"state": "waiting", "notes": [f"a pause: {step.pause.strip()}", *said,

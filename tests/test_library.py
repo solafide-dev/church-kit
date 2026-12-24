@@ -225,3 +225,17 @@ def test_songs_read_again_with_nothing_new_are_not_taken_up_again(library, capsy
     read_in(library, capsys)
     after = song(library, "the-solid-rock")
     assert after.work == {} and [line["what"] for line in after["history"]] == [line["what"] for line in before["history"]]
+
+
+@pytest.mark.parametrize("words", ["rock", "rock-2"])
+def test_two_songs_joined_are_sung_as_each_service_had_them(church, capsys, words):
+    """Both had an arrangement called "main", and they are not the same."""
+    parts = [{"id": "v1", "kind": "verse", "number": 1, "lines": ["Rock of Ages, cleft for me"]}, {"id": "c", "kind": "chorus", "lines": ["Let me hide myself in Thee"]}]
+    for name, order, key in (("rock", ["v1", "c"], "D"), ("rock-2", ["v1"], "G")):
+        church.records.save(church.records.new("song", name, title="Rock of Ages", parts=parts, arrangements=[{"id": "main", "order": order, "key": key}]))
+        church.records.save(church.records.new("service", f"2026-03-08-{name}", date="2026-03-08", name=name,
+                                               lines=[{"label": "Rock of Ages", "kind": "song", "song": name, "arrangement": "main"}]))
+    assert church.kit("songs", "--same", "rock", "rock-2", "--words", words, capsys=capsys)[0] == 0
+    ways = {w["id"]: w["key"] for w in church.records.read("song/rock")["arrangements"]}
+    keys = [ways[church.records.read(f"service/2026-03-08-{name}")["lines"][0]["arrangement"]] for name in ("rock", "rock-2")]
+    assert keys == ["D", "G"]

@@ -34,16 +34,19 @@ def _put_here(folder: Path) -> dict[str, dict]:
         return {}
 
 
-def copy_delivery_send(settings: dict, file: Path, what: str = "", name: str = "", log=print, **_) -> str:
+def copy_delivery_send(settings: dict, file: Path, what: str = "", name: str = "", log=print, fewer: bool = False, **_) -> str:
     folder = _folder(settings)
     listed = _put_here(folder)
     file = Path(file)
     files = {p.relative_to(file).as_posix(): p for p in file.rglob("*") if p.is_file()} if file.is_dir() else {file.name: file}
     if what == "website":
-        from kit import live
+        from kit import live, private
 
         before = folder / "made.json"
-        stamped = live.carried_on(file, before.read_text(encoding="utf-8") if before.exists() and "made.json" in listed else "")
+        was = before.read_text(encoding="utf-8") if before.exists() and "made.json" in listed else ""
+        stamped = live.carried_on(file, was)
+        if not fewer and (why := live.fewer(was, stamped.decode("utf-8"))):
+            raise private.NotSaved(why)
         (file / "made.json").write_bytes(stamped)
     theirs = [rel for rel, source in files.items() if (there := folder / rel).exists() and _digest(there) != _digest(source)
               and _digest(there) != (listed.get(rel) or {}).get("as")]

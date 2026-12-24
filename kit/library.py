@@ -256,8 +256,9 @@ def join(keep: dict, other: dict, words: dict | None = None, note: str = "") -> 
     if beside.get("parts") and ids is None:
         said.append(f"The words of {text['id']} are used. Those of {beside['id']} that are not the same are not in the song any more; the repository's history has them.")
     ways = [dict(w) for w in text.get("arrangements") or []]
+    called = {text["id"]: {w["id"]: w["id"] for w in ways}, beside["id"]: {}}  # each song's arrangements, by what they are called now
     for way in beside.get("arrangements") or []:
-        way = dict(way)
+        way, was = dict(way), way["id"]
         if way.get("order"):
             if ids is None:
                 said.append(f"The order of {beside['id']}'s arrangement {way['id']!r} is not kept, because its words are not.")
@@ -267,9 +268,11 @@ def join(keep: dict, other: dict, words: dict | None = None, note: str = "") -> 
         same = next((w for w in ways if all(w.get(k) == v or w.get(k) is None for k, v in way.items() if k not in ("id", "name"))), None)
         if same is not None:
             same.update({k: v for k, v in way.items() if k not in ("id", "name") and same.get(k) is None})
+            called[beside["id"]][was] = same["id"]
         elif set(way) - {"id", "name"}:
             way["id"] = _free(way["id"], {w["id"] for w in ways})
             ways.append(way)
+            called[beside["id"]][was] = way["id"]
     before = {p: keep.get(p) for p in contracts.types()[KIND].pieces}
     source = lambda song, piece: history.source(song, piece) or {"by": "person", "at": at, "kit": history.kit()}
     if text is not keep and other.get("parts"):
@@ -307,8 +310,8 @@ def join(keep: dict, other: dict, words: dict | None = None, note: str = "") -> 
                 note=" ".join(filter(None, [f"Joined with {other['id']}{f' ({was_at})' if was_at else ''}.", note])))
     if wrong := songs.problems(keep):
         raise SystemExit("\n".join(["They were not joined:", *wrong]))
-    moved = _point(other["id"], keep["id"], {w["id"] for w in keep.get("arrangements") or []})
     records.save(keep)
+    moved = _point(other["id"], keep["id"], called)
     records.path_for(records.ref(other)).unlink(missing_ok=True)  # git keeps it, and the history says so
     progress.path_for(records.ref(other)).unlink(missing_ok=True)
     for song in every():
@@ -320,19 +323,28 @@ def join(keep: dict, other: dict, words: dict | None = None, note: str = "") -> 
     return said
 
 
-def _point(old: str, new: str, ways: set[str]) -> list[str]:
-    """Point every service and saved order from one song to another."""
+def _point(old: str, new: str, called: dict[str, dict[str, str]]) -> list[str]:
+    """Point every service and saved order from one song to another, and each line to the
+    arrangement it had: `called` says what each song's arrangements are called now. Returns
+    those that had the old one."""
     moved = []
     for kind in [k for k, t in contracts.types().items() if "lines" in t.pieces]:
         for record in records.every(on=kind):
-            hit = False
+            hit = had = False
             for entry in (*(record.get("lines") or []), *(record.get("songs") or {}).values()):
-                if entry.get("song") == old:
-                    entry["song"], hit = new, True
-                    if entry.get("arrangement") and entry["arrangement"] not in ways:
-                        del entry["arrangement"]
+                if entry.get("song") not in (old, new):
+                    continue
+                way = called[entry["song"]].get(entry.get("arrangement"))
+                if entry["song"] == new and way in (None, entry.get("arrangement")):
+                    continue
+                hit, had, entry["song"] = True, had or entry["song"] == old, new
+                if way:
+                    entry["arrangement"] = way
+                else:
+                    entry.pop("arrangement", None)
             if hit:
                 records.save(record)
+            if had:
                 moved.append(records.ref(record))
     return moved
 
@@ -458,7 +470,7 @@ def openlp_folder(folder, chosen: list[dict]) -> tuple[int, dict[str, int]]:
 def _row(song: dict) -> str:
     who = ", ".join(dict.fromkeys(a["name"] for a in song.get("authors") or []))
     ways = [w.get("name") or w["id"] for w in song.get("arrangements") or []]
-    told = [who, f"{len(song['parts'])} parts" if song.get("parts") else "no words", f"sung {len(ways)} ways: {', '.join(ways)}" if len(ways) > 1 else ""]
+    told = [who, f"{len(song['parts'])} part{'s' if len(song['parts']) > 1 else ''}" if song.get("parts") else "no words", f"sung {len(ways)} ways: {', '.join(ways)}" if len(ways) > 1 else ""]
     return f"{song['id']:<44} {song['title']}" + "".join(f" \u00b7 {t}" for t in told if t)
 
 

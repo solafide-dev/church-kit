@@ -55,7 +55,7 @@ def one_at_a_time(what: str) -> bool:
     return bool(contract and contract.single)
 
 
-def send(what: str, to: str, record: dict | None, way: str = "") -> None:
+def send(what: str, to: str, record: dict | None, way: str = "", fewer: bool = False) -> None:
     """Send what was made to a place, now."""
     from . import providers
 
@@ -71,7 +71,7 @@ def send(what: str, to: str, record: dict | None, way: str = "") -> None:
     if what != "website" and record is None:
         raise SystemExit(f"Say whose: uv run kit send {what} SERMON --to {to} (or service/..., for an order of service).")
     job = runner.make_job(flows.Step(id="send", tool="send", settings=values), record)
-    job.in_flow = False
+    job.in_flow, job.args = False, {"fewer": fewer}
     if way:
         job.way = job.provider.way(way)
         if job.way is None or not job.way.serves("delivery"):
