@@ -35,7 +35,7 @@ MARKER = DATA / "kit.json"
 KEYS = (
     "id", "type", "title", "name", "date", "speaker", "passage", "topical", "description", "summary",
     "topics", "sections", "duration", "published", "bounds", "recording", "video", "loudness",
-    "transcript", "picture", "subtitles", "places", "altered", "hidden", "note", "source", "flow", "filled",
+    "transcript", "picture", "subtitles", "places", "altered", "hidden", "note", "source", "flow", "filled", "sources", "history",
 )
 PLACE_KEYS = ("id", "url", "audio", "bytes", "offset", "at", "hidden", "title", "words")
 

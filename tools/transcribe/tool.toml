@@ -27,6 +27,10 @@ choices = ["auto", "cuda", "cpu"]
 about = "For a graphics card only: how many stretches of sound are worked on at once, such as 8. That is quicker there, but each stretch is read with nothing before it, so words are lost or misheard now and then where two meet, and full stops go astray. 0 reads the recording in order. A processor always does, since it gains no time the other way."
 default = 0
 
+[settings.much]
+about = "When a transcript is made again: how many words in 100 must have changed for the summary, topics and sections an agent wrote from the old one to be written again. With fewer they stay, unless 100 words or more changed in one place. What a person wrote always stays."
+default = 5
+
 [[setup]]
 what = "The Whisper program (faster-whisper) is installed"
 check = "python:faster_whisper"

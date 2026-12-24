@@ -23,7 +23,7 @@ from string import Template
 from zoneinfo import ZoneInfo
 
 from . import WORK
-from . import contracts, edges, flows, locks, machine, media, records, sound, tools
+from . import contracts, edges, flows, locks, machine, media, records, remade, sound, tools
 from .settings import settings as church_settings
 from .text import marked, slugify
 
@@ -182,6 +182,13 @@ def close(record: dict) -> bool:
     return flow is not None and flows.close(flow, record)
 
 
+def _asked_for(step: flows.Step, record: dict | None) -> tuple[str, ...]:
+    """The pieces a step is to hand back: all it gives, or, where it was opened again for some
+    of them only (kit.remade), those."""
+    only = (flows.ledger(record).get(step.id) or {}).get("only") if record is not None else None
+    return tuple(p for p in flows.gives(step) if not only or p in only)
+
+
 def make_job(step: flows.Step, record: dict | None, args: dict | None = None) -> Job:
     tool = tools.get(step.tool)
     task = tool.contract
@@ -193,7 +200,7 @@ def make_job(step: flows.Step, record: dict | None, args: dict | None = None) ->
             if value is not None:
                 needs[piece] = value
     job = Job(tool=tool, settings=settings, church=church_settings(), record=record,
-              needs=needs, gives=flows.gives(step), args=args or {}, step=step.id, at=records.now(),
+              needs=needs, gives=_asked_for(step, record), args=args or {}, step=step.id, at=records.now(),
               batch=[record] if record is not None else [])
     if record is not None and task is not None and task.single:
         job.showed = flows.shown(None, step, record)
@@ -257,6 +264,8 @@ def _write_down(job: Job, output: dict, by: str, model: str, in_flow: bool) -> l
     undated = flows.undated(flow, record, step)
     before = flows.out_of_date(flow, record) if step else {}
     notes = []
+    # A transcript in place of another one; a cut one is the same transcript, and shorter.
+    replaced = records.read_transcript(record) if output.get("transcript") and "transcript" in job.gives and record.get("transcript") else None
     for piece in dict.fromkeys([*job.gives, *task.changes, *output]):
         value = output.get(piece)
         if piece not in output and piece in task.changes:
@@ -271,6 +280,8 @@ def _write_down(job: Job, output: dict, by: str, model: str, in_flow: bool) -> l
             "none": f"{title}: not found",
             "cleared": f"{title}: cleared",
         }[outcome])
+        if piece == "transcript" and outcome == "set" and replaced and records.words_fingerprint(replaced) != records.words_fingerprint(value):
+            notes += remade.follow(record, flow, replaced, value, by, job.tool.name, at)
     owed = [p for p in task.gives if p in job.gives and task.single and not records.has(record, p, job.settings)]
     flows.mark_old(record, undated)
     if in_flow and job.step and not owed:
@@ -620,6 +631,7 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
                     _freshen(record)
                     record.setdefault("flow", {}).setdefault("steps", {})[step.id] = {"again": records.now()}
                     records.save(record)
+                job.gives = flows.gives(step)  # asked for by name: all of it
             path = write_job(job, prepare(job))
             return {"state": "waiting", "job": str(path),
                     "notes": [f"this one is the agent's. The job is written in {path}"]}

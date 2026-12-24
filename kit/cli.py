@@ -1394,10 +1394,11 @@ def commands() -> argparse.ArgumentParser:
     p.set_defaults(run=cmd_edges)
     p = sub.add_parser("transcripts", help="find transcripts missing what was said, or with lines Whisper made up, and put them right")
     p.add_argument("sermons", nargs="*", metavar="SERMON", help="only these sermons; every sermon with a transcript when left out")
+    p.add_argument("--again", action="store_true", help="transcribe the sermons named again, whatever is known of their transcripts, but for one a person corrected")
     p.add_argument("--fix", action="store_true", help="transcribe again each one that is missing words, and take out lines Whisper made up")
     p.add_argument("--limit", type=int, help="measure at most this many this time")
     p.add_argument("--replace", action="store_true",
-                   help="with --fix: replace these even where a person may have corrected the transcript (ask the church first)")
+                   help="with --fix or --again: replace these even where a person may have corrected the transcript (ask the church first)")
     p.add_argument("--put-back", nargs="?", const="", metavar="LINE",
                    help="list the lines left out of a sermon's transcript as made up; with a line's words or its time "
                         "(12:34), put that one back")

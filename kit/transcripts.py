@@ -3,6 +3,7 @@
     uv run kit transcripts                 # find the transcripts that may be missing words, and list them
     uv run kit transcripts SERMON ...      # only these sermons
     uv run kit transcripts --fix           # and transcribe again each one that is missing words, and take made-up lines out
+    uv run kit transcripts --again SERMON  # transcribe these again, whatever is known of them, and compare
     uv run kit transcripts --hint SERMON   # transcribe a sermon with the church's hint (or --words) and without, and compare
     uv run kit transcripts --corrected SERMON   # a person has corrected this transcript by hand: it is theirs
     uv run kit transcripts SERMON --put-back    # the lines left out as made up; SERMON --put-back "LINE" puts one back
@@ -499,6 +500,11 @@ def main(args) -> int:
         return 0
 
     _clear()
+    if getattr(args, "again", False):
+        if not args.sermons:
+            print("Name the sermons to transcribe again: uv run kit transcripts --again SERMON ...")
+            return 1
+        return _again(chosen, args.replace)
     versions = made_in()
     flagged, unmeasured, known, measured_now, theirs = [], [], 0, 0, []
     made_up: list[tuple[dict, str]] = []  # well-known made-up lines, to be taken out (when not transcribed again)
@@ -587,29 +593,34 @@ def main(args) -> int:
               "Each is kept in the transcript's `invented`, with its times.")
         if not flagged:
             return 0
+    return _again([record for record, _ in flagged], args.replace, done_now)
+
+
+def _again(chosen: list[dict], replace: bool, done_now: dict | None = None) -> int:
+    """Transcribe each again, but for one a person gave or corrected. `done_now` are done already."""
     failed, held = 0, []
-    for record, _ in flagged:
+    for record in chosen:
         ok, why = may_replace(record)
-        if not ok and not args.replace:
+        if not ok and not replace:
             held.append((record["id"], why))
             continue
-        if record["id"] in done_now:
+        if done_now and record["id"] in done_now:
             done, notes = done_now[record["id"]]
         else:
             print(f"\n{record['id']}: transcribing again", flush=True)
-            done, notes = transcribe_again(record, replace=args.replace)
+            done, notes = transcribe_again(record, replace=replace)
         for note in notes:
             print(f"  {note}")
         failed += not done
-    tried = len(flagged) - len(held)
+    tried = len(chosen) - len(held)
     print(f"\ntranscribed {tried - failed} again" + (f", {failed} did not finish" if failed else "") + ".")
     if tried > failed:
-        print("A summary, sections, subtitles or a post made from an earlier transcript stay as they were. "
-              "docs/fixing-things.md says when to do those steps again.")
+        print("Where much changed, the summary, topics and sections are to be written again, and `uv run kit next` lists them. "
+              "Subtitles, and a post that is up, stay as they were: docs/fixing-things.md says when to do those steps again.")
     if held:
         print(f"\n{len(held)} not transcribed again, so that what a person wrote is not lost:")
         for sermon_id, why in held:
             print(f"  {sermon_id}: {why}")
         print("Ask the church before replacing one; a person's corrections would have to be made again. "
-              "To replace them: uv run kit transcripts --fix --replace " + " ".join(s for s, _ in held))
+              "To replace them: uv run kit transcripts --again --replace " + " ".join(s for s, _ in held))
     return 1 if failed else 0
