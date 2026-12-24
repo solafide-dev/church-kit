@@ -124,15 +124,56 @@ def test_the_setup_check_says_the_first_run_downloads_it_and_does_not_stop_a_run
     assert item["done"] is True and not item["itself"]
 
 
-@pytest.mark.parametrize("processors, threads", [(2, 2), (8, 8), (32, 16), (None, 4)])
-def test_the_processor_is_given_a_thread_each_up_to_sixteen(monkeypatch, processors, threads):
+def threads_given(monkeypatch, tmp_path, processors, files=None, affinity=None) -> int:
+    """The threads the model is loaded with, on a machine made up of `processors`, the
+    cgroup `files` and, where `affinity` is given, the processors the process may run on."""
     whisper = tool_file("transcribe", "whisper")
     Hub(here="/cache/turbo").install(monkeypatch)
     given = []
     monkeypatch.setattr(sys.modules["faster_whisper"], "WhisperModel", lambda path, **how: given.append(how["cpu_threads"]))
     monkeypatch.setattr(whisper.os, "cpu_count", lambda: processors)
+    if affinity is None:
+        monkeypatch.delattr(whisper.os, "sched_getaffinity", raising=False)
+    else:
+        monkeypatch.setattr(whisper.os, "sched_getaffinity", lambda _: set(range(affinity)), raising=False)
+    cgroup = tmp_path / "cgroup"
+    for name, text in (files or {}).items():
+        (cgroup / name).parent.mkdir(parents=True, exist_ok=True)
+        (cgroup / name).write_text(text)
+    monkeypatch.setattr(whisper, "CGROUP", cgroup)
     whisper.load_model("large-v3-turbo", "cpu")
-    assert given == [threads]
+    return given[0]
+
+
+@pytest.mark.parametrize("processors, threads", [(2, 2), (8, 8), (32, 16), (None, 4)])
+def test_the_processor_is_given_a_thread_each_up_to_sixteen(monkeypatch, tmp_path, processors, threads):
+    assert threads_given(monkeypatch, tmp_path, processors) == threads
+
+
+V1 = ("cpu/cpu.cfs_quota_us", "cpu/cpu.cfs_period_us")
+
+
+@pytest.mark.parametrize("files, threads", [
+    ({"cpu.max": "200000 100000\n"}, 2),
+    ({"cpu.max": "150000 100000\n"}, 2),  # rounded up
+    ({"cpu.max": "50000 100000\n"}, 1),
+    ({"cpu.max": "max 100000\n"}, 16),
+    ({V1[0]: "200000\n", V1[1]: "100000\n"}, 2),
+    ({V1[0]: "-1\n", V1[1]: "100000\n"}, 16),
+    ({V1[0]: "200000\n"}, 16),
+    ({"cpu.max": "nonsense\n"}, 16),
+    ({"cpu.max": ""}, 16),
+    ({"cpu.max": "200000 0\n"}, 16),
+    ({"cpu.max/in-the-way": ""}, 16),  # cannot be read
+])
+def test_a_containers_quota_limits_the_threads(monkeypatch, tmp_path, files, threads):
+    assert threads_given(monkeypatch, tmp_path, 64, files) == threads
+
+
+@pytest.mark.parametrize("affinity, quota, threads", [(3, None, 3), (3, "200000 100000", 2), (3, "800000 100000", 3)])
+def test_only_the_processors_it_may_run_on_are_counted(monkeypatch, tmp_path, affinity, quota, threads):
+    files = {"cpu.max": quota} if quota else None
+    assert threads_given(monkeypatch, tmp_path, 64, files, affinity) == threads
 
 
 def test_auto_falls_back_to_the_processor_where_the_graphics_card_cannot_be_used(monkeypatch, capsys):
