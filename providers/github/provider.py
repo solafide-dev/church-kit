@@ -316,6 +316,8 @@ def git_push_repository_send(settings: dict, message: str = "", log=print, **_) 
     else:
         git("commit", "-m", message or "Saved from the church's folder")
     git("pull", "--rebase=merges", "--autostash")  # a merge of the kit's newer version stays a merge
+    if quiet.returncode == 0 and not git("rev-list", "@{upstream}..HEAD").strip():
+        return ""  # nothing new here, and nothing left from before to push
     git("push")
     log("pushed")
     return git("rev-parse", "HEAD").strip()

@@ -309,6 +309,23 @@ def test_when_github_cannot_be_asked_the_work_is_saved_and_it_says_nobody_looked
     assert code == 0 and "nobody looked" in said and git(church.remote, "log", "-1", "--format=%s") == "One", said
 
 
+@pytest.mark.parametrize("way", ["token", "git-push"])
+def test_a_save_with_nothing_to_save_does_not_say_saved(sending, capsys, way):
+    church = sending
+    church.write("config/make-website.toml", 'title = "T"\nurl = "https://sermons.gracechapel.example"\n')
+    reached(church, way)
+    code, said = church.kit("save", "One", capsys=capsys)
+    assert code == 0 and "Saved. GitHub now makes the website" in said, said
+    code, said = church.kit("save", "Two", capsys=capsys)
+    assert code == 0 and "nothing has changed" in said and "Saved" not in said and "pushed" not in said, said
+    # A change kept here that never reached GitHub still goes, with nothing new beside it.
+    church.write("agent/notes.md", "One\n")
+    git(church.home, "add", "-A")
+    git(church.home, "commit", "-qm", "By hand")
+    code, said = church.kit("save", "Three", capsys=capsys)
+    assert code == 0 and "Saved" in said and git(church.remote, "show", "main:agent/notes.md") == "One", said
+
+
 def test_what_came_from_elsewhere_never_writes_over_a_file_git_does_not_keep(sending, tmp_path, capsys):
     church = sending
     save(elsewhere(church, tmp_path), agent__a_dot_txt="theirs")
