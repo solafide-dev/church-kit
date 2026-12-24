@@ -2,7 +2,7 @@
 
 # An order of service, printed and shown
 
-The order of service is read from the system the church plans its services in. The words of its songs and passages are added, and a bulletin and a presentation are made from it. The church looks at both and says yes.
+The order of service is read from the system the church plans its services in. The words of its songs, from the church's library, and of its passages are added, and a bulletin and a presentation are made from it. The church looks at both and says yes.
 
 **What starts it:** When the service is planned, run `uv run kit start service --date 2026-12-27`, with its own date. If the plan changes, run it again: the service is read afresh, and what was made from it is made again. Then `uv run kit go` and `uv run kit next`.
 
@@ -11,17 +11,19 @@ The order of service is read from the system the church plans its services in. T
 ```mermaid
 flowchart TD
   read["Take an order of service from the church's planning system"]:::agent
-  songs["Add the words of the songs"]:::agent
+  songs["Find the songs in the library"]:::code
   passages["Add the words of the passages"]:::code
   bulletin["Make the bulletin"]:::code
   presentation["Make the presentation"]:::code
   approve{{"Pause: Someone from the church looks at the bulletin and the pre..."}}:::person
+  sung["Keep what was sung"]:::code
   read --> songs
   songs --> passages
   passages --> bulletin
   passages --> presentation
   bulletin --> approve
   presentation --> approve
+  approve --> sung
   classDef code fill:#dbeafe,stroke:#2563eb,color:#0f172a
   classDef agent fill:#fef3c7,stroke:#d97706,color:#0f172a
   classDef person fill:#d1fae5,stroke:#059669,color:#0f172a
@@ -37,19 +39,19 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** nothing.
 - **Gives:** date, name, lines.
-- **Gives when it is there to be found:** time, place, season, theme, notes.
+- **Gives when it is there to be found:** time, also at, place, season, theme, serving, notes.
 
 For a church with no planning system, use the tool `service-from-a-person` here: the agent writes the order down from what it is given.
 
-### 2. Add the words of the songs
+### 2. Find the songs in the library
 
-- **Tool:** `songs-from-planner`. Reads the words of each song in the service, with its composers, copyright and CCLI number, from the song library of the system the church plans its services in.
-- **Who:** the agent does it, following the tool's description.
-- **Needs:** date, name, lines (and uses, when there: time).
-- **Gives when it is there to be found:** words of the songs.
+- **Tool:** `songs-from-library`. Says which song of the church's library each song in the order of service is, by its title, so that the bulletin and the presentation have its words, its writers and its place in the hymnal. A title that two songs have is asked about, never guessed.
+- **Who:** code runs it.
+- **Needs:** date, name, lines (and uses, when there: songs from the library).
+- **Gives when it is there to be found:** songs from the library.
 - **Comes after:** Take an order of service from the church's planning system.
 
-Leave this step out if the words of the songs are not kept in the planning system.
+The church's songs are read into its library by the flow `songs`. A church that keeps no library here can use the tool `songs-from-planner`: the agent reads the words of this service's songs from the planning system each week. With neither, leave this step out.
 
 ### 3. Add the words of the passages
 
@@ -57,13 +59,13 @@ Leave this step out if the words of the songs are not kept in the planning syste
 - **Who:** code runs it.
 - **Needs:** lines.
 - **Gives when it is there to be found:** words of the passages.
-- **Comes after:** Add the words of the songs.
+- **Comes after:** Find the songs in the library.
 
 ### 4. Make the bulletin
 
-- **Tool:** `make-bulletin`. Makes a PDF of the order of service, ready to print in black on white: each line in order, with what the leader says and what everyone says told apart. Songs are printed by title. Notes are never printed.
+- **Tool:** `make-bulletin`. Makes a PDF to print, flat or folded, from the blocks the church lists: a cover, its own standing words, the order of service, who serves, room for notes. A design sets the look, and either can be the church's own. Notes for those who serve are never printed.
 - **Who:** code runs it.
-- **Needs:** date, name, lines (and uses, when there: time, place, season, theme, words of the passages, words of the songs).
+- **Needs:** date, name, lines (and uses, when there: time, also at, place, season, theme, serving, words of the passages, songs from the library, words of the songs).
 - **Gives:** bulletin.
 - **Comes after:** Add the words of the passages.
 
@@ -71,7 +73,7 @@ Leave this step out if the words of the songs are not kept in the planning syste
 
 - **Tool:** `make-presentation`. Makes a PowerPoint file of the service in the church's colours: slides for each verse of a song in the order it is sung, for each passage, and for each response with what everyone says standing out. A line with no words has one slide, with its name. Any program that opens PowerPoint files can show it.
 - **Who:** code runs it.
-- **Needs:** date, name, lines (and uses, when there: time, season, theme, words of the passages, words of the songs).
+- **Needs:** date, name, lines (and uses, when there: time, also at, season, theme, words of the passages, songs from the library, words of the songs).
 - **Gives:** presentation.
 - **Comes after:** Add the words of the passages.
 
@@ -81,3 +83,13 @@ Someone from the church looks at the bulletin and the presentation, and says the
 
 - **Who:** a person. Nothing after this step happens until someone records that it is done.
 - **Comes after:** Make the bulletin, Make the presentation.
+
+### 7. Keep what was sung
+
+- **Tool:** `keep-what-was-sung`. The day after a service, writes down what was sung at it: each song's parts in order, and its key, as they were planned by then. A song that is changed later does not change what was sung. If something else was sung on the day, say so first, or set it afterwards.
+- **Who:** code runs it.
+- **Needs:** date, lines (and uses, when there: songs from the library).
+- **Changes:** songs from the library.
+- **Comes after:** Pause: Someone from the church looks at the bulletin and the pre....
+
+Done the day after the service. Leave it out if the church does not want to know what it sang, and when.

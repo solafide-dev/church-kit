@@ -20,11 +20,12 @@ from functools import lru_cache
 from jsonschema import Draft202012Validator, FormatChecker
 
 from . import CONFIG, CONTRACTS, CUSTOM, CUSTOM_PREFIX
-from .bible import passage_refs, read_passage
+from .bible import NotCarried, read_passage
 from .settings import ConfigError
 
 
 WIDER = ("start", "collection", "church")  # the scopes that are not one thing at a time
+ANY = "any"  # `on` for a task that works on many at once, whatever they are: saving, sending
 SERMON = "sermon"  # the type a flow, a task or a church's own piece is for when it does not say
 
 
@@ -106,7 +107,15 @@ def _is_time(value) -> bool:
 
 @_formats.checks("scripture")
 def _is_scripture(value) -> bool:
-    return not isinstance(value, str) or bool(passage_refs(value))
+    if not isinstance(value, str):
+        return True
+    try:
+        read_passage(value)
+    except NotCarried:  # a reference like any other, whose words are not here
+        return True
+    except ValueError:
+        return False
+    return True
 
 
 _TYPE_KEYS = ("name", "title", "about", "told_by", "pieces", "kept", "folder", "told_apart")
@@ -319,8 +328,8 @@ def problems() -> list[str]:
             found.append(f"{spot}: needs a 'schema' that says what shape the piece has, such as {{\"type\": \"string\"}}.")
     for task in jobs.values():
         spot = where(task.name, "tasks")
-        if not task.single and task.on not in kinds:
-            found.append(f"{spot}: 'on' is {task.on!r}, which is not a type. The types: {kinds_known}.")
+        if not task.single and task.on not in kinds and not (task.on == ANY and task.scope == "collection"):
+            found.append(f"{spot}: 'on' is {task.on!r}, which is not a type. The types: {kinds_known}; or \"any\", for a task that works on many at once, whatever they are.")
         for group in (task.needs, task.uses, task.can_give, task.changes, task.follows, tuple(s.partition(".")[0] for s in task.shows)):
             for name in group:
                 if name not in known:
@@ -360,6 +369,8 @@ def _plain(err) -> str:
     if kind == "required":
         missing = [name for name in want if name not in got]
         return "is missing " + ", ".join(f"'{name}'" for name in missing)
+    if kind == "anyOf" and all(set(one) == {"required"} for one in want):
+        return "needs " + " or ".join(f"'{name}'" for one in want for name in one["required"])
     if kind == "additionalProperties" and want is False:
         extra = [name for name in got if name not in err.schema.get("properties", {})]
         return "has what the kit does not know: " + ", ".join(f"'{name}'" for name in extra)
@@ -412,13 +423,14 @@ def together(record: dict) -> list[str]:
     for post in record.get("posts") or []:
         if post.get("media") and post["media"] not in ids:
             out.append(f"posts: the post at {post['at']} says it carried {post['media']!r}, and `media` has no copy called that.")
-    on = (record.get("transcript") or {}).get("timed_on")
+    transcript = record.get("transcript")
+    on = transcript.get("timed_on") if isinstance(transcript, dict) else None
     if on and on != "recording" and on not in ids:
         out.append(f"transcript: it is timed on {on!r}, and `media` has no copy called that.")
-    parts = {p["id"] for p in record.get("parts") or []}
-    for way in record.get("arrangements") or []:
-        out += [f"arrangements: {way['id']!r} names the part {name!r}, and `parts` has none called that."
-                for name in dict.fromkeys(way.get("order") or []) if name not in parts]
+    if record.get("type") == "song":
+        from .songs import problems as wrong_song
+
+        out += wrong_song(record)
     return out
 
 

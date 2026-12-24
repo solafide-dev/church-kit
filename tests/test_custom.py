@@ -1,5 +1,5 @@
 """What a church makes for itself, in custom/: pieces of sermon data, tasks, tools, checks
-and products, each called with "custom-" in front; and the three ways it shapes what an
+each called with "custom-" in front; and the three ways it shapes what an
 agent is asked."""
 
 import json
@@ -79,7 +79,7 @@ def test_migrate_moves_a_churchs_tools_into_custom(church, capsys):
     church.write("tools/my-slide/tool.py", SLIDE_CODE)
     church.write("tools/mover/move.py", "print('moved')\n")  # code with no tool.toml yet
     church.write("tools/sermon-index/.venv/pyvenv.cfg", "home = somewhere\n")  # left behind by the earlier layout
-    church.write("config/sermon-index.toml", 'title = "Grace Chapel Sermons"\nurl = "https://sermons.example.org"\n')
+    church.write("config/make-website.toml", 'title = "Grace Chapel Sermons"\nurl = "https://sermons.example.org"\n')
     church.write("config/my-slide.toml", 'host = "https://pictures.example.org"\n')
     church.write("resources/my-slide/logo.txt", "A logo.\n")
     church.write("flows/week.toml", 'title = "Week"\nexpects = ["title", "transcript"]\n\n[steps.slide]\ntool = "my-slide"\n\n[steps.subtitles]\ntool = "make-subtitles"\n')
@@ -95,7 +95,7 @@ def test_migrate_moves_a_churchs_tools_into_custom(church, capsys):
     assert (home / "custom/tools/my-slide/tool.py").exists() and (home / "custom/tools/mover/move.py").exists()
     assert not (home / "tools/my-slide").exists() and not (home / "tools/mover").exists()
     assert (home / "config/custom-my-slide.toml").exists() and not (home / "config/my-slide.toml").exists()
-    assert (home / "config/sermon-index.toml").exists() and not (home / "custom/tools/sermon-index").exists()  # the website is not the church's tool
+    assert (home / "config/make-website.toml").exists() and not (home / "custom/tools/sermon-index").exists()  # the website is not the church's tool
     assert (home / "resources/custom-my-slide/logo.txt").exists()
     flow = (home / "flows/week.toml").read_text(encoding="utf-8")
     assert 'tool = "custom-my-slide"' in flow and 'tool = "make-subtitles"' in flow
@@ -178,7 +178,10 @@ def test_a_church_shapes_what_an_agent_is_asked_three_ways(church, capsys):
 
 # Products -----------------------------------------------------------------------------
 
-LIST = '''title = "A plain list"
+LIST = '''name = "make-list"
+task = "custom-list"
+kind = "program"
+title = "A plain list"
 about = "Every sermon's title in a text file."
 reads = ["title", "date"]
 
@@ -189,23 +192,24 @@ default = "Sermons"
 LIST_CODE = '''
 from kit import records
 
-def build(job):
+def run_all(job):
     job.out.mkdir(parents=True, exist_ok=True)
     lines = [job.settings["heading"], *(r["title"] for r in records.every() if records.is_public(r))]
     (job.out / "list.txt").write_text("\\n".join(lines), encoding="utf-8")
+    return {}
 '''
 
 
 def test_a_block_shows_a_churchs_piece_on_the_sermons_page(church, capsys):
     make(church)
-    church.write("config/sermon-index.toml", SITE + '\n[[blocks]]\ntitle = "For small groups"\npiece = "custom-questions"\nafter = "summary"\n\n'
+    church.write("config/make-website.toml", SITE + '\n[[blocks]]\ntitle = "For small groups"\npiece = "custom-questions"\nafter = "summary"\n\n'
                  '[[blocks]]\ntitle = "The handout"\npiece = "custom-handout"\n')
     church.write("custom/pieces/handout.json", json.dumps({"title": "Handout", "about": "The printed handout.", "schema": {
         "type": "object", "required": ["url"], "properties": {"url": {"type": "string"}, "label": {"type": "string"}}}}))
     church.sermon(places=PLACES, summary="Jesus knows his sheep.", **{"custom-questions": ["What did you hear?"],
                   "custom-handout": {"url": "https://example.org/handout.pdf", "label": "This week's handout"}})
     church.sermon("2026-03-15-the-vine", places=PLACES)  # has neither piece
-    code, said = church.kit("build", "--no-pagefind", capsys=capsys)
+    code, said = church.kit("make", "website", "--quick", capsys=capsys)
     assert code == 0, said
     page = (church.home / "dist/sermon/2026-03-08-the-good-shepherd/index.html").read_text(encoding="utf-8")
     assert "For small groups" in page and "<li>What did you hear?</li>" in page
@@ -215,27 +219,30 @@ def test_a_block_shows_a_churchs_piece_on_the_sermons_page(church, capsys):
     import conftest
 
     conftest._forget_the_kit()
-    church.write("config/sermon-index.toml", SITE + '\n[[blocks]]\ntitle = "Odd"\npiece = "no-such-piece"\n')
-    code, said = church.kit("build", "--no-pagefind", capsys=capsys)
+    church.write("config/make-website.toml", SITE + '\n[[blocks]]\ntitle = "Odd"\npiece = "no-such-piece"\n')
+    code, said = church.kit("make", "website", "--quick", capsys=capsys)
     assert code != 0 and "no-such-piece" in said
 
 
-def test_a_church_makes_a_product_of_its_own(church, capsys):
-    church.write("config/sermon-index.toml", SITE)
-    church.write("custom/products/list/product.toml", LIST)
-    church.write("custom/products/list/product.py", LIST_CODE)
-    church.write("config/custom-list.toml", 'heading = "Preached here"\n')
+def test_a_church_makes_something_of_its_own_from_the_data(church, capsys):
+    church.write("custom/tasks/list.json", '{"name": "list", "title": "List", "about": "A list.", "scope": "collection"}')
+    church.write("custom/tools/make-list/tool.toml", LIST)
+    church.write("custom/tools/make-list/tool.py", LIST_CODE)
+    church.write("config/custom-make-list.toml", 'heading = "Preached here"\n')
     church.sermon(places=PLACES)
-    code, said = church.kit("products", capsys=capsys)
-    assert code == 0 and "sermon-index" in said and "custom-list" in said
+    code, said = church.kit("make", capsys=capsys)
+    assert code == 0 and "website" in said and "custom-list" in said
     assert church.check.check().errors == []
-    code, said = church.kit("build", "custom-list", capsys=capsys)
+    code, said = church.kit("make", "list", capsys=capsys)
     assert code == 0, said
     assert (church.home / "dist/list.txt").read_text(encoding="utf-8") == "Preached here\nThe Good Shepherd"
-    code, said = church.kit("build", "--no-pagefind", capsys=capsys)  # every product, the website first
-    assert code == 0 and (church.home / "dist/index.html").exists() and (church.home / "dist/list.txt").exists()
-    record = church.records.read("2026-03-08-the-good-shepherd")
-    assert "flow" not in record  # building is not a step of any flow
+    assert "flow" not in church.records.read("2026-03-08-the-good-shepherd")
+    code, said = church.kit("make", "cake", capsys=capsys)
+    assert code != 0 and "no tool that makes 'cake'" in said and "website" in said
+    # Where a church still has the folder this used to live in, it is told what became of it.
+    church.write("custom/products/list/product.toml", "title = 'x'\n")
+    assert any("custom/products" in e and "custom/tools/" in e for e in church.check.check().errors)
+
 
 
 # The kit's own checks ----------------------------------------------------------------

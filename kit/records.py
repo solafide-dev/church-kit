@@ -477,10 +477,10 @@ def to_read_only(record: dict) -> bool:
 def shown_to_read() -> bool:
     """The website's setting `readable`: whether a sermon with a transcript and nowhere to
     play is shown, to be read. On unless the church turned it off."""
-    from . import products
+    from . import tools
 
     try:
-        return bool(products.settings_for("sermon-index").get("readable", True))
+        return bool(tools.settings_for(tools.get("make-website")).get("readable", True))
     except Exception:  # no website, or its settings cannot be read: the default
         return True
 
@@ -495,15 +495,16 @@ def _file(record: dict, piece: str) -> dict:
         return {}
     held = progress.file(record, piece)
     if held is None and not record.work and history.finished(record):
-        held = _kept_work(record).get(piece)
+        held = (_kept_work(record).get("files") or {}).get(piece)
     return held if isinstance(held, dict) else {}
 
 
 def _kept_work(record: dict) -> dict:
+    """The whole of the work on a sermon that has finished, as this machine kept it."""
     from . import flows
 
     path = work_folder(record) / flows.LAST
-    return json.loads(path.read_text(encoding="utf-8")).get("files") or {} if path.exists() else {}
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
 def recording_path(record: dict) -> Path | None:
@@ -525,6 +526,16 @@ def recordings(record: dict) -> list[dict]:
 def work_files() -> list[str]:
     """The pieces kept as files in work/, which git never holds."""
     return [p.name for p in contracts.pieces().values() if p.kept == "work"]
+
+
+def file_of(record: dict, piece: str) -> Path | None:
+    """Where a piece that is a file is on this machine, or None when it is not here."""
+    kept = contracts.pieces()[piece].kept
+    held = _file(record, piece) if kept == "work" else record.get(piece)
+    if not isinstance(held, dict) or not held.get("file"):
+        return None
+    path = (work_folder(record) if kept == "work" else DATA) / held["file"]
+    return path if path.is_file() else None
 
 
 def elsewhere(record: dict) -> dict[str, str]:
@@ -645,7 +656,7 @@ def source_of(record: dict, piece: str) -> dict:
         return (history.source(work, f"{WORKING}.sermon_bounds") if on == WORKING
                 else history.source(record, f"media.{on}.sermon_bounds" if on else "transcript.sermon_bounds"))
     if name in IN_THE_WORK or name in work_files():
-        return history.source(work, piece)
+        return history.source(work, piece) or (history.source(_kept_work(record), piece) if not work and history.finished(record) else {})
     return history.source(record, piece)
 
 

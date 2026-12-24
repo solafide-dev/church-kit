@@ -109,7 +109,7 @@ def test_a_step_whose_ffmpeg_hangs_fails_in_plain_words(church, an_ffmpeg, capsy
 
 
 def test_the_kit_runs_ffmpeg_in_one_place_and_never_asks_for_aac_without_its_coder():
-    for folder in ("kit", "tools", "providers", "products"):
+    for folder in ("kit", "tools", "providers"):
         for file in (ROOT / folder).rglob("*.py"):
             code = file.read_text(encoding="utf-8")
             if file != ROOT / "kit" / "media.py":

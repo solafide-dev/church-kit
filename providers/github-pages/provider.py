@@ -1,0 +1,222 @@
+"""GitHub Pages: putting the finished website in the public repository it is served from.
+
+All three ways are git, told how to get in: with a key, with a token, or as the machine is
+signed in. The website is laid down as one saved change with nothing before it, in place of
+the one that was there. The key and the token are never in an address, an argument or a
+message: the key is in a file only this run can read, gone when it ends, and git asks a
+small script for the token.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import urllib.request
+from pathlib import Path
+
+from kit import live
+from kit.settings import secret
+
+SITE = "https://github.com/"
+SSH = "ssh://git@github.com/"
+META = "https://api.github.com/meta"
+OURS = ("made.json", "latest.json")  # one of these is in every website the kit has made
+BESIDE = {"README.md", ".nojekyll", "CNAME", "LICENSE", ".gitignore"}  # what a repository may have before its first website
+README = """# {title}
+
+The finished pages of {url}, made by [ChurchKit](https://solafide.dev/church-kit/) from the
+church's own records. Nothing here is written by hand: each new website replaces the last.
+"""
+
+
+class Place:
+    """The public repository, reached one way, from a folder of its own that is gone afterwards."""
+
+    def __init__(self, settings: dict, way: str):
+        self.name, self.branch, self.way = _repository(settings), settings.get("branch") or "main", way
+        self.folder = Path(tempfile.mkdtemp(prefix="kit-website-"))
+        self.env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1"}
+        for role in ("AUTHOR", "COMMITTER"):
+            self.env[f"GIT_{role}_NAME"] = "ChurchKit"
+            self.env[f"GIT_{role}_EMAIL"] = "41898282+github-actions[bot]@users.noreply.github.com"
+        self.how: list[str] = []
+        self.address = f"{SITE}{self.name}.git"
+        try:
+            getattr(self, "_by_" + way.replace("-", "_"))()
+            self.git("init", "--quiet", "--bare", str(self.folder / "git"), at=self.folder)
+        except BaseException:
+            self.close()
+            raise
+
+    def close(self) -> None:
+        shutil.rmtree(self.folder, ignore_errors=True)
+
+    def _by_git_push(self) -> None:
+        pass
+
+    def _by_token(self) -> None:
+        token = secret("WEBSITE_TOKEN") or secret("GITHUB_TOKEN")
+        if not token:
+            raise SystemExit("There is no token for the website's repository. Put one in this machine's .env as WEBSITE_TOKEN "
+                             "(docs/providers/github-pages.md says how to make it).")
+        ask = self.folder / "ask"
+        ask.write_text('#!/bin/sh\ncase "$1" in Username*) echo x-access-token;; *) printf \'%s\\n\' "$KIT_WEBSITE_TOKEN";; esac\n',
+                       encoding="ascii", newline="\n")
+        ask.chmod(0o700)
+        self.env.update(GIT_ASKPASS=str(ask), KIT_WEBSITE_TOKEN=token)
+        self.how = ["-c", "credential.helper="]
+
+    def _by_key(self) -> None:
+        key = secret("WEBSITE_DEPLOY_KEY")
+        if not key:
+            raise SystemExit("There is no key for the website's repository: WEBSITE_DEPLOY_KEY is not set. In the church's repository on "
+                             "GitHub it is a secret the Action is given; `uv run kit setup website` makes it.")
+        file = self.folder / "key"
+        with os.fdopen(os.open(file, os.O_WRONLY | os.O_CREAT, 0o600), "w", encoding="ascii", newline="\n") as to:
+            to.write(key.replace("\\n", "\n").replace("\r", "").strip() + "\n")  # .env keeps it on one line
+        known = self.folder / "known"
+        known.write_text("".join(f"github.com {line}\n" for line in _githubs_keys()), encoding="ascii")
+        self.address = f"{SSH}{self.name}.git"
+        self.env["GIT_SSH_COMMAND"] = (f'ssh -i "{file.as_posix()}" -o IdentitiesOnly=yes -o BatchMode=yes '
+                                       f'-o UserKnownHostsFile="{known.as_posix()}" -o StrictHostKeyChecking=yes')
+
+    def git(self, *args: str, at: Path | None = None, check: bool = True, given: bytes | None = None, **more) -> str:
+        done = subprocess.run(["git", *self.how, *args], cwd=at or self.folder / "git", env={**self.env, **more}, input=given, capture_output=True)
+        if check and done.returncode != 0:
+            said = (done.stderr or done.stdout).decode(errors="replace").strip()[-400:]
+            raise SystemExit(f"git could not reach {self.name} ({args[0]}): {said}")
+        return done.stdout.decode(errors="replace") if done.returncode == 0 else ""
+
+    def there(self) -> str:
+        """The saved change that is there now, brought here, or "" for an empty repository."""
+        listed = self.git("ls-remote", self.address, f"refs/heads/{self.branch}").split()
+        if not listed:
+            return ""
+        self.git("fetch", "--quiet", "--depth", "1", self.address, f"refs/heads/{self.branch}")
+        return listed[0]
+
+    def files(self, tree: str) -> dict[str, str]:
+        out = {}
+        for line in self.git("ls-tree", "-r", "-z", tree).split("\0"):
+            if line:
+                about, _, path = line.partition("\t")
+                out[path] = about.split(" ")[2]
+        return out
+
+    def lay_down(self, folder: Path, extra: dict[str, bytes]) -> str:
+        """The website as git keeps it: the folder's files, and `extra` in place of or beside them."""
+        index = {"GIT_INDEX_FILE": str(self.folder / "index")}
+        plain = ("-c", "core.autocrlf=false", "-c", "core.excludesFile=", f"--work-tree={folder}")
+        self.git(*plain, "add", "--all", "--force", ".", at=self.folder / "git", GIT_DIR=str(self.folder / "git"), **index)
+        for path, content in extra.items():
+            name = self.git("hash-object", "-w", "--stdin", given=content).strip()
+            self.git("update-index", "--add", "--cacheinfo", f"100644,{name},{path}", **index)
+        return self.git("write-tree", **index).strip()
+
+
+def _githubs_keys() -> list[str]:
+    """The keys GitHub's own machines answer with, from GitHub, so that the church's key is shown to no one else."""
+    from kit.web import trust
+
+    request = urllib.request.Request(META, headers={"User-Agent": "church-kit"})
+    if token := os.environ.get("GITHUB_TOKEN"):  # in an Action GitHub refuses the question without it
+        request.add_header("Authorization", f"Bearer {token}")
+    try:
+        with urllib.request.urlopen(request, timeout=30, context=trust() if META.startswith("https:") else None) as answer:
+            return json.loads(answer.read())["ssh_keys"]
+    except (OSError, ValueError, KeyError) as err:
+        raise SystemExit(f"GitHub did not say which keys its machines answer with ({err}), so the church's key was shown to no one. Nothing was sent.") from None
+
+
+def _repository(settings: dict) -> str:
+    from kit import providers
+
+    name = str(settings.get("repository") or "")
+    if not name:
+        raise SystemExit("The website has no repository of its own yet. Run `uv run kit setup website`, which makes one and writes "
+                         "its name in config/github-pages.toml.")
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", name):
+        raise SystemExit(f"config/github-pages.toml: 'repository' is {name!r}. It is written owner/name.")
+    try:
+        github = providers.get("github")
+        own = providers.module(github).repository(providers.settings_for(github))
+    except (SystemExit, Exception):
+        own = ""
+    if own.lower() == name.lower():
+        raise SystemExit(f"config/github-pages.toml: {name} is the church's own repository, with everything in it. The website goes to one "
+                         "that holds nothing else, since what is there is replaced. Nothing was sent.")
+    return name
+
+
+def _send(settings: dict, way: str, file: Path, what: str = "website", log=print) -> str:
+    if what != "website":
+        raise SystemExit(f"GitHub Pages takes the website, and {what!r} is not that. Nothing was sent.")
+    from kit import tools
+
+    site = tools.settings_for(tools.get("make-website"))
+    place = Place(settings, way)
+    try:
+        now = place.there()
+        old = place.files(now) if now else {}
+        if old and not any(name in old for name in OURS) and set(old) - BESIDE:
+            raise SystemExit(f"{place.name} holds something that is not a website the kit made ({', '.join(sorted(set(old) - BESIDE)[:3])}), and "
+                             "sending would replace it. Nothing was sent. Give the website a repository of its own.")
+        before = place.git("cat-file", "blob", old["made.json"]) if "made.json" in old else ""
+        extra = {"made.json": live.carried_on(file, before), ".nojekyll": b"",
+                 "README.md": README.format(title=site["title"], url=site["url"]).encode()}
+        if host := live.own_address(site["url"]):
+            extra["CNAME"] = f"{host}\n".encode()
+        tree = place.lay_down(file, extra)
+        new = place.files(tree)
+        different = [p for p in {*old, *new} if old.get(p) != new.get(p) and p != "made.json" and not p.startswith("pagefind/")]
+        if now and not different and live.same(before, extra["made.json"].decode()):
+            log("the website is as it was, so nothing was sent")
+            return now
+        commit = place.git("commit-tree", tree, "-m", "The website").strip()
+        # In place of what was seen there, and of nothing that came since.
+        place.git("push", "--quiet", f"--force-with-lease=refs/heads/{place.branch}:{now}", place.address, f"{commit}:refs/heads/{place.branch}")
+        log(f"sent the website to {place.name}: {len(different)} file(s) are different, besides the search index. GitHub shows it at "
+            f"{site['url']} within a few minutes")
+        return commit
+    finally:
+        place.close()
+
+
+def _check(settings: dict, way: str) -> str:
+    place = Place(settings, way)
+    try:
+        now = place.there()
+        empty = place.git("mktree", given=b"").strip()
+        commit = place.git("commit-tree", empty, "-m", "Would this be taken?").strip()
+        place.git("push", "--quiet", "--dry-run", "--force", place.address, f"{commit}:refs/heads/{place.branch}")
+        return f"repository: {place.name}\nthere now: {now[:7] or 'nothing yet'}\na website would be taken (nothing was sent)"
+    finally:
+        place.close()
+
+
+def key_delivery_send(settings, file, what="website", name="", log=print, **_):
+    return _send(settings, "key", file, what, log)
+
+
+def token_delivery_send(settings, file, what="website", name="", log=print, **_):
+    return _send(settings, "token", file, what, log)
+
+
+def git_push_delivery_send(settings, file, what="website", name="", log=print, **_):
+    return _send(settings, "git-push", file, what, log)
+
+
+def key_check(settings):
+    return _check(settings, "key")
+
+
+def token_check(settings):
+    return _check(settings, "token")
+
+
+def git_push_check(settings):
+    return _check(settings, "git-push")

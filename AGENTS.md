@@ -27,8 +27,8 @@ the overview. (The kit was called Sermon Kit until version 0.5.)
 | `resources/` | Files a tool's settings point at, and `resources/<provider>/notes.md`: your own notes on getting in to each provider. | Yes. |
 | `branding/` | The church's logo, icons, stylesheet and page templates. | Yes, when the church asks. |
 | `agent/` | What you know about doing this church's work; `agent/kit-version`, the version of the kit the church has taken in; and `agent/decisions-read`, which entries of `agent/decisions.md` you have read. | Yes. You write it. Leave `agent/README.md` alone, and write `agent/kit-version` and `agent/decisions-read` only with `uv run kit version --read`. |
-| `custom/` | What the church has made for itself: types and pieces of data, tasks, tools, providers, checks and products, each called with `custom-` in front of its name. | Yes. This is where anything you build goes. See `docs/custom.md`. |
-| `tools/`, `providers/`, `checks/`, `products/` | The kit's tools, its providers (the outside systems and the ways in to each), the checks a church can turn on (`docs/checks.md`), and what is made from the sermon data (the website is `products/sermon-index/`). | No. See "Leave the kit alone". |
+| `custom/` | What the church has made for itself: types and pieces of data, tasks, tools, providers and checks, each called with `custom-` in front of its name. | Yes. This is where anything you build goes. See `docs/custom.md`. |
+| `tools/`, `providers/`, `checks/` | The kit's tools, its providers (the outside systems and the ways in to each), the checks a church can turn on (`docs/checks.md`). The website is the tool `tools/make-website/`. | No. See "Leave the kit alone". |
 | `kit/`, `contracts/`, `docs/` | The kit's code, its contracts and its guides. | No. |
 | `.github/workflows/site.yml` | Checks the data and publishes the website on every push. | No. A schedule of the church's own goes in another file there (`docs/on-a-schedule.md`). |
 | `work/` | Recordings and working files, and every order of service. Never committed. A recording taken in is the church's own copy here; nothing outside changes it. | Yes. It is yours to work in. |
@@ -54,9 +54,9 @@ the overview. (The kit was called Sermon Kit until version 0.5.)
 | Change a tool's settings, or what you are asked to do in one of the kit's jobs | `docs/settings.md`, `uv run kit tool NAME` |
 | Correct a title, speaker, passage or summary; hide a sermon; do a step again | `docs/fixing-things.md` |
 | Bring in old sermons | `docs/old-recordings.md`, `docs/website-from-posts.md`, `docs/fill-the-gaps.md` |
-| Change how the website looks, what it plays, or what is on a sermon's page | `products/sermon-index/README.md` and the guides in `products/sermon-index/docs/` |
+| Change how the website looks, what it plays, or what is on a sermon's page | `tools/make-website/README.md` and the guides in `tools/make-website/docs/` |
 | Start the work without being asked | `docs/on-a-schedule.md` |
-| Make something the kit does not have: a tool, a provider for a system the church uses, a task, a type or a piece of data, a rule every sermon must pass, another product | `docs/custom.md` |
+| Make something the kit does not have: a tool, a provider for a system the church uses, a task, a type or a piece of data, a rule every sermon must pass | `docs/custom.md` |
 | See what changed in the kit since the church last took a version in, and what it asks of you | `uv run kit version` (every command also says it first, until it is done) |
 | Update to a newer version of the kit | `uv run kit update`, `docs/updating.md` and `CHANGELOG.md` |
 | Read or write sermon files from a program of your own | `docs/data-format.md` |
@@ -348,8 +348,8 @@ sermon from recording to website without asking you anything.
 
 ## Leave the kit alone
 
-Do not edit anything in `kit/`, `contracts/`, `tools/`, `providers/`, `checks/`,
-`products/` or `docs/`. An update replaces those files, and your change would be lost or
+Do not edit anything in `kit/`, `contracts/`, `tools/`, `providers/`, `checks/`
+or `docs/`. An update replaces those files, and your change would be lost or
 would block the update.
 
 - To change how a tool behaves, change its settings in `config/<tool>.toml`.
@@ -360,7 +360,7 @@ would block the update.
   church's own in `config/<tool>.prompt.md`. `docs/settings.md`, "Shaping what an agent
   is asked", says when to use each.
 - To change how the site looks, use `church.toml`, `branding/` and
-  `config/sermon-index.toml`.
+  `config/make-website.toml`.
 - If a tool or a provider is wrong, tell a person, with the command you ran and what it
   printed.
 
@@ -461,7 +461,6 @@ checked by the kit, named in the flow, and there for the next agent.
 - **A check** for a rule every sermon must pass before the website is published. Reach
   for one when the church says "this must never go out without...", or after a mistake
   that should not happen twice: `custom/checks/<name>.toml`.
-- **A product** for something else made from the sermon data: `custom/products/<name>/`.
 
 Each is called with `custom-` in front of its name: the tool in
 `custom/tools/slide-church/` is `custom-slide-church` in a flow, on the command line and

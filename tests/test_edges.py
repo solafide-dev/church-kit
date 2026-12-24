@@ -196,13 +196,13 @@ def test_an_end_inside_a_sentence_is_heard_again_or_said_to_be_a_guess(cutting, 
 def test_a_pause_that_only_lets_a_cut_through_is_not_asked_again_for_a_speaker(church, capsys):
     """And one with no pause after it is, since what it lets out names the speaker."""
     later = ('[steps.approve]\npause = "All of it."\nafter = ["level"]\n[steps.post]\ntool = "post"\nafter = ["approve"]\nwith = { place = "youtube" }\n'
-             '[steps.publish]\ntool = "send"\nafter = ["post"]\n')
+             '[steps.publish]\ntool = "save"\nafter = ["post"]\n')
     cut = ('title = "S"\nexpects = ["title", "date", "bounds", "recording"]\n[steps.check]\npause = "Where."\n[steps.cut]\ntool = "cut-recording"\nafter = ["check"]\n'
            '[steps.level]\ntool = "level-audio"\nafter = ["cut"]\n')
     own = cut.replace('tool = "level-audio"', 'tool = "custom-tellall"')
     # The approval beside the check, after the posts and not after the cut; and two that both let the cut through.
     beside = ('[steps.slide]\ntool = "slide-plain"\n[steps.approve]\npause = "All of it."\nafter = ["slide"]\n[steps.post]\ntool = "post"\n'
-              'after = ["approve", "level"]\nwith = { place = "youtube" }\n[steps.publish]\ntool = "send"\nafter = ["post"]\n')
+              'after = ["approve", "level"]\nwith = { place = "youtube" }\n[steps.publish]\ntool = "save"\nafter = ["post"]\n')
     both = beside.replace('[steps.post]', '[steps.trim]\ntool = "cut-recording"\nafter = ["approve"]\n[steps.post]')
     church.own_tool("tellall", 'task = "level-the-audio"\nkind = "program"\ntitle = "T"\nabout = "T."\n', "def run(job):\n    return {}\n")
     flows = church.flows
@@ -221,7 +221,7 @@ def test_a_pause_that_only_lets_a_cut_through_is_not_asked_again_for_a_speaker(c
 def test_the_name_and_the_yes_to_the_cut_in_one_message(cutting, capsys):
     """With the approval beside the cut, whichever is answered first: the approval is asked again, and nothing goes out before it."""
     church, sermon = cutting, cutting.id
-    beside = ('[steps.look]\npause = "All of it."\nafter = ["read"]\n[steps.publish]\ntool = "send"\nafter = ["look", "level", "subtitles"]\n')
+    beside = ('[steps.look]\npause = "All of it."\nafter = ["read"]\n[steps.publish]\ntool = "save"\nafter = ["look", "level", "subtitles"]\n')
     flow = church.flow("cutting", FLOW.replace('[steps.propose]\ntool = "custom-propose"\nafter = ["read"]\n', "").replace('["propose"]', '["read"]') + beside)
     states = lambda: {s: w["state"] for s, w in church.flows.state(flow, church.records.read(sermon)).items()}
     church.kit("next", capsys=capsys)
@@ -362,7 +362,7 @@ def test_on_a_posted_sermon_the_saving_waits_for_the_cut_and_its_yes(church):
     flows = church.flows
     flow = church.flow("posted", 'title = "P"\nexpects = ["title", "date", "bounds", "recording", "transcript", "wording"]\n'
                        '[steps.check]\npause = "Where."\n[steps.cut]\ntool = "cut-recording"\nafter = ["check"]\n'
-                       '[steps.post]\ntool = "post"\nafter = ["cut"]\nwith = { place = "youtube" }\n[steps.publish]\ntool = "send"\nafter = ["post"]\n')
+                       '[steps.post]\ntool = "post"\nafter = ["cut"]\nwith = { place = "youtube" }\n[steps.publish]\ntool = "save"\nafter = ["post"]\n')
     record = church.sermon(flow="posted", transcript=True)
     steps(record).update({s: {"done": "2026-03-08T00:00:00+00:00", "by": "x", **({} if s == "check" else {"tool": "x"})} for s in flow.steps})
     end(record, "2026-03-09T00:00:00+00:00")

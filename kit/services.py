@@ -32,8 +32,14 @@ def clock(time: str) -> str:
     return f"{hour % 12 or 12}:{minute:02} {'am' if hour < 12 else 'pm'}"
 
 
+def times(service: dict) -> str:
+    """When it begins, each time it is held: "9:00 am and 10:30 am"."""
+    at = [clock(t) for t in sorted({service.get("time"), *(service.get("also_at") or [])} - {None})]
+    return " and ".join(filter(None, [", ".join(at[:-1]), at[-1]])) if at else ""
+
+
 def when(service: dict) -> str:
-    return ", ".join([long_date(service["date"]), *([clock(service["time"])] if service.get("time") else [])])
+    return ", ".join(filter(None, [long_date(service["date"]), times(service)]))
 
 
 def detail(line: dict) -> str:
@@ -59,32 +65,54 @@ def known(line: dict) -> dict:
     return song if isinstance(song, dict) else {}
 
 
+def in_hymnals(line: dict, book: str = "") -> str:
+    """Where a song is in the hymnals the people hold, with its tune, as it is printed:
+    "Trinity Hymnal 100 (NICAEA)". Its line's own come before the library's; `book` names the
+    one hymnal the church uses, for a song that is in several."""
+    song = line.get("sings") or {}
+    held = line.get("hymnals") or song.get("hymnals") or []
+    held = [h for h in held if h["book"].casefold() == book.strip().casefold()] or held if book.strip() else held
+    tune = (line.get("tune") or song.get("tune") or {}).get("name", "")
+    return " ".join(filter(None, [", ".join(f"{h['book']} {h['number']}" for h in held), f"({tune})" if tune else ""]))
+
+
 def part_name(name: str) -> str:
     """The heading of a part of a song, written one way: "VERSE 1" is "Verse 1"."""
     name = " ".join(name.split())
     return re.sub(r"[^\W\d_][\w'\u2019]*", lambda word: word[0].capitalize(), name) if name.isupper() or name.islower() else name
 
 
-def sung(song: dict) -> list[tuple[dict, bool]]:
-    """A song's parts in the order they are sung, each with whether it has come before."""
-    verses = [{**v, "name": part_name(v["name"])} for v in song.get("verses") or []]
-    named = {v["name"].casefold(): v for v in verses}
-    order = [named[key] for name in song.get("order") or [] if (key := part_name(name).casefold()) in named] or verses
-    return [(verse, any(verse is before for before in order[:n])) for n, verse in enumerate(order)]
+def sings(line: dict, library: dict[str, dict] | None = None) -> dict:
+    """What is sung at a line, wherever its song is kept: `parts`, in the order they are
+    sung, each with whether it has come before; `credits`, whose it is; and its `copyright`,
+    `ccli`, `hymnals` and `tune`. {} for a line with nothing known of a song. A song of the
+    library is `song` on the line (its id), with the arrangement of the day."""
+    from . import songs
 
-
-def credits(song: dict) -> list[str]:
-    """The lines that say whose a song is."""
-    return [text for text in (
-        song.get("composers"),
-        song.get("copyright"),
-        song.get("ccli") and f"CCLI Song No. {song['ccli']}",
-    ) if text]
+    if isinstance(line.get("song"), str):
+        held = (library or {}).get(line["song"])
+        if held is None:
+            return {}
+        day = line.get("sung") or {}
+        try:
+            way = songs.arrangement(held, day.get("arrangement") or line.get("arrangement"))
+        except ValueError:  # `problems` has said so
+            way = songs.arrangement(held)
+        order = day.get("order") or way.get("order")
+        return {"parts": songs.sung(held, order), "credits": songs.credits(held), "key": day.get("key") or line.get("key") or way.get("key", ""),
+                **{k: held[k] for k in ("copyright", "ccli", "hymnals", "tune") if held.get(k)}}
+    song = known(line)
+    if not song:
+        return {}
+    parts = [{"id": part_name(v["name"]).casefold(), "label": part_name(v["name"]), "lines": v["text"].strip().splitlines()} for v in song.get("verses") or []]
+    credits = [text for text in (song.get("composers"), song.get("copyright"), song.get("ccli") and f"CCLI Song No. {song['ccli']}") if text]
+    return {"parts": songs.sung({"parts": parts}, [part_name(n).casefold() for n in song.get("order") or []]), "credits": credits,
+            **{k: song[k] for k in ("copyright", "ccli", "key") if song.get(k)}}
 
 
 def licence(service: dict, number: str) -> str:
     """The church's licence line, when a song here is under one."""
-    under = any(known(line).get("ccli") for line in service["lines"])
+    under = any((line.get("sings") or {}).get("ccli") for line in service["lines"])
     return f"CCLI Licence No. {number}" if number and under else ""
 
 
@@ -95,7 +123,8 @@ def translations(lines: list[dict]) -> list[str]:
 
 
 def problems(lines: list[dict]) -> list[str]:
-    """What is wrong with lines that fit their shape."""
+    """What is wrong with lines that fit their shape. Whether a song they name is in the
+    library is another matter: see `not_in_library`."""
     out = []
     for n, line in enumerate(lines, 1):
         spot = f"line {n} ({line['label']})"
@@ -112,17 +141,35 @@ def problems(lines: list[dict]) -> list[str]:
     return out
 
 
+def not_in_library(service: dict, library: dict[str, dict]) -> list[str]:
+    """The songs and arrangements a service names and the library does not have."""
+    out = []
+    for name, entry in (*((song_name(line), line) for line in service.get("lines") or []), *(service.get("songs") or {}).items()):
+        song = entry.get("song")
+        if not isinstance(song, str):
+            continue
+        ways = [w["id"] for w in library[song].get("arrangements") or []] if song in library else []
+        if song not in library:
+            out.append(f"{name}: the library has no song {song!r}. `uv run kit songs` lists them")
+        for way in (entry.get("arrangement"), (entry.get("sung") or {}).get("arrangement")):
+            if song in library and way and way not in ways:
+                out.append(f"{name}: {song} has no arrangement {way!r}. It has: {', '.join(ways) or 'none'}")
+        if song in library and (missing := [i for i in (entry.get("sung") or {}).get("order") or [] if i not in [p["id"] for p in library[song].get("parts") or []]]):
+            out.append(f"{name}: what was sung names {', '.join(map(repr, dict.fromkeys(missing)))}, and {song} has no such part")
+    return out
+
+
 def gaps(service: dict, songs: bool = True) -> list[str]:
     """What a person may still want to give, in plain words. `songs` is whether the words of
     the songs are shown, so that a song without any is a gap."""
     out = []
     for line in service.get("lines") or []:
-        label, kind, song = line["label"], line.get("kind"), known(line)
+        label, kind, song = line["label"], line.get("kind"), line.get("sings") or sings(line)
         if kind == "sermon":
             missing = [word for key, word in (("title", "title"), ("passage", "passage"), ("led_by", "preacher")) if not line.get(key)]
             if missing:
                 out.append(f"{label} has no {' or '.join(missing)}")
-        elif kind == "song" and not song.get("verses"):
+        elif kind == "song" and not song.get("parts"):
             if songs:
                 out.append(f"The song \"{song_name(line)}\" has no words, so only its title is shown. The church can add its words "
                            "where it keeps its songs and have the service read again, give them to you, or leave it as it is")
@@ -136,7 +183,7 @@ def gaps(service: dict, songs: bool = True) -> list[str]:
 def rights(service: dict, number: str, setting: str) -> list[str]:
     """What the slides or pages that show the words of songs do not say about whose they
     are. `number` is the church's licence number, and `setting` where it would be written."""
-    shown = {song_name(line): known(line) for line in service["lines"] if known(line).get("verses")}
+    shown = {song_name(line): line["sings"] for line in service["lines"] if (line.get("sings") or {}).get("parts")}
     out = []
     if unsaid := [f'"{name}"' for name, song in shown.items() if not song.get("copyright")]:
         out.append(f"No copyright line is shown with {', '.join(unsaid)}, because none is known. The church can add it where it keeps "
@@ -168,18 +215,38 @@ def find_words(lines: list[dict], version: str) -> tuple[dict, list[str]]:
     return found, list(dict.fromkeys(said))
 
 
-def whole(service: dict) -> dict:
-    """The service with the words that were found put into its lines. Words a line has of
-    its own always stand."""
-    passages, songs = service.get("passage_words") or {}, service.get("song_words") or {}
+def whole(service: dict, library: dict[str, dict] | None = None) -> dict:
+    """The service with what was found put into its lines: the words of its passages, and
+    under `sings` what is sung at each (`sings`), from the church's library of songs when its
+    song is there. Words a line has of its own always stand."""
+    passages, songs, linked = (service.get(k) or {} for k in ("passage_words", "song_words", "songs"))
     lines = []
     for line in service["lines"]:
         if not line.get("words") and line.get("kind") != "sermon" and line.get("passage") in passages:
             line = {**line, **passages[line["passage"]]}
-        if line.get("kind") == "song" and song_name(line) in songs:
-            line = {**line, "song": {**songs[song_name(line)], **known(line)}}
+        name = song_name(line)
+        song = is_song(line)
+        if song and name in linked and line.get("song") in (None, linked[name]["song"], known(line)):
+            its = {k: known(line)[k] for k in ("key",) if known(line).get(k)}  # what the plan said of it that day
+            line = {**linked[name], **its, **line, "song": linked[name]["song"]}
+        if song and name in songs and not isinstance(line.get("song"), str):
+            line = {**line, "song": {**songs[name], **known(line)}}
+        if held := sings(line, library):
+            line = {**line, "sings": held}
         lines.append(line)
     return {**service, "lines": lines}
+
+
+def is_song(line: dict) -> bool:
+    return line.get("kind") == "song" or any(k in line for k in ("song", "hymnals", "tune"))
+
+
+def library_for(service: dict) -> dict[str, dict]:
+    """The songs of the library that a service names, by id."""
+    from . import records
+
+    wanted = {entry["song"] for entry in (*(service.get("lines") or []), *(service.get("songs") or {}).values()) if isinstance(entry.get("song"), str)}
+    return {s["id"]: s for s in records.every(on="song") if s["id"] in wanted} if wanted else {}
 
 
 def sermons(service: dict) -> list[dict]:
@@ -205,3 +272,26 @@ def logo(church: dict, given: str) -> tuple[Path | None, str]:
     if path.suffix.lower() not in (".png", ".jpg", ".jpeg"):
         return None, f"no logo: {name} is not a PNG or JPG. Put one in {path.parent.name}/ and name it in the setting 'logo'"
     return path, ""
+
+
+# An order to begin others from --------------------------------------------------------------
+
+
+def to_save(service: dict, bare: bool = False) -> dict:
+    """What of a service is worth keeping to begin others from: its lines, without what was
+    of that day (the sermon's title and passage, notes, what was sung). `bare` leaves out its
+    songs and readings as well, where the line has a name of its own."""
+    lines = []
+    for line in service["lines"]:
+        gone = {"notes", "sung", "sermon"}
+        if line.get("kind") == "sermon":
+            gone |= {"title", "passage", "led_by"}
+        elif bare and line["label"] not in (line.get("title"), line.get("passage")):
+            gone |= {"title", "passage", "song", "arrangement", "key", "hymnals", "tune", "led_by"} if is_song(line) or line.get("passage") else set()
+        lines.append({k: v for k, v in line.items() if k not in gone})
+    return {**{k: service[k] for k in ("time", "also_at", "place") if service.get(k)}, "lines": lines}
+
+
+def begun_from(saved: dict, day: str, name: str = "") -> dict:
+    """The pieces of a new service, from a saved order."""
+    return {"date": day, "name": name or saved["name"], **{k: saved[k] for k in ("time", "also_at", "place", "notes", "lines") if saved.get(k)}}

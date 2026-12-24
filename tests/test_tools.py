@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 import conftest
-from conftest import file, gave, loudness, needs_ffmpeg, places, put_file, put_places, steps, tool, tool_file
+from conftest import file, gave, git, loudness, needs_ffmpeg, needs_git, places, put_file, put_places, steps, tool, tool_file
 
 
 # --- Subtitles ---------------------------------------------------------------------------
@@ -253,36 +253,10 @@ PUSH = '''title = "Push"
 expects = ["summary"]
 
 [steps.publish]
-tool = "send"
+tool = "save"
 '''
 
 
-def git(where, *args) -> str:
-    done = subprocess.run(["git", *args], cwd=where, capture_output=True, text=True, encoding="utf-8")
-    assert done.returncode == 0, done.stderr
-    return done.stdout.strip()
-
-
-@pytest.fixture
-def pushed(church, tmp_path):
-    """The church's folder as a git repository, with somewhere on this machine to push to."""
-    remote = tmp_path / "remote.git"
-    subprocess.run(["git", "init", "--bare", "-b", "main", str(remote)], check=True, capture_output=True)
-    church.write(".gitignore", "work/\ndist/\n.env\n")
-    git(church.home, "init", "-b", "main")
-    git(church.home, "config", "user.name", "A Test")
-    git(church.home, "config", "user.email", "test@example.org")
-    git(church.home, "config", "commit.gpgsign", "false")
-    git(church.home, "add", "-A")
-    git(church.home, "commit", "-m", "The church's folder")
-    git(church.home, "remote", "add", "origin", str(remote))
-    git(church.home, "push", "-u", "origin", "main")
-    church.write("config/github.toml", "way = \"git-push\"\n\n[setup]\ncan_push = true\n")
-    church.remote = remote
-    return church
-
-
-needs_git = pytest.mark.skipif(__import__("shutil").which("git") is None, reason="git is not installed")
 
 
 @needs_git
@@ -377,113 +351,9 @@ def test_a_folder_of_old_recordings_is_taken_in(church, capsys, tmp_path):
 SEND = PUSH
 
 
-class GitHub:
-    """GitHub's web address, stood in for by a clone of the church's repository: what the
-    tool asks for is done there with git, so what arrives can be looked at."""
-
-    def __init__(self, remote, scratch):
-        self.remote, self.clone, self.blobs, self.trees, self.asked = remote, scratch / "github", {}, {}, []
-        subprocess.run(["git", "-c", "core.autocrlf=false", "clone", "-q", str(remote), str(self.clone)], check=True, capture_output=True)
-        for key, value in (("user.name", "A Test"), ("user.email", "test@example.org"), ("commit.gpgsign", "false"), ("core.autocrlf", "false")):
-            git(self.clone, "config", key, value)
-
-    def call(self, settings, method, path, payload=None):
-        import base64
-
-        self.asked.append(f"{method} {path}")
-        if path.startswith("/git/ref/heads/"):
-            return {"object": {"sha": git(self.remote, "rev-parse", path.rsplit("/", 1)[1])}}
-        if method == "GET" and path.startswith("/git/commits/"):
-            return {"tree": {"sha": git(self.remote, "rev-parse", path.rsplit("/", 1)[1] + "^{tree}")}}
-        if path == "/git/blobs":
-            self.blobs[name := f"blob{len(self.blobs)}"] = base64.b64decode(payload["content"])
-            return {"sha": name}
-        if path == "/git/trees":
-            self.trees[name := f"tree{len(self.trees)}"] = payload["tree"]
-            return {"sha": name}
-        if path == "/git/commits":
-            git(self.clone, "pull", "-q")
-            for entry in self.trees[payload["tree"]]:
-                file = self.clone / entry["path"]
-                if entry["sha"] is None:
-                    file.unlink()
-                else:
-                    file.parent.mkdir(parents=True, exist_ok=True)
-                    file.write_bytes(self.blobs[entry["sha"]])
-            git(self.clone, "add", "-A")
-            git(self.clone, "commit", "-q", "-m", payload["message"])
-            return {"sha": git(self.clone, "rev-parse", "HEAD")}
-        if method == "PATCH":
-            git(self.clone, "push", "-q")
-            return {}
-        raise AssertionError(f"not expected: {method} {path}")
-
-
 def github(church):
     """The GitHub provider's own code."""
     return church.providers.module(church.providers.get("github"))
-
-
-@pytest.fixture
-def sending(pushed, tmp_path, monkeypatch):
-    church = pushed
-    church.write("config/github.toml", "way = \"token\"\n\n[setup]\ncan_send = true\n")
-    conftest._forget_the_kit()
-    church.github = GitHub(church.remote, tmp_path)
-    monkeypatch.setattr(github(church), "call", church.github.call)
-    return church
-
-
-@needs_git
-def test_the_data_is_sent_without_git_push_and_the_folder_is_left_level(sending, capsys):
-    church = sending
-    flow = church.flow("send", SEND)
-    church.sermon(flow="send", summary="Jesus knows his sheep.")
-    church.write("custom/tools/our own/read me.md", "A name with spaces in it.\n")
-    (church.home / "branding").mkdir(exist_ok=True)
-    (church.home / "branding" / "mark.png").write_bytes(bytes(range(256)))
-    church.write("work/recording.txt", "never sent")
-    code, said = church.kit("go", capsys=capsys)
-    assert code == 0, said
-    assert git(church.remote, "log", "-1", "--format=%s") == "Sermon data: The Good Shepherd"
-    sent = json.loads(git(church.remote, "show", "main:data/sermons/2026-03-08-the-good-shepherd.json"))
-    assert "publish" in sent["history"][-1]["steps"]  # what was sent already says so
-    assert (church.github.clone / "branding" / "mark.png").read_bytes() == bytes(range(256))  # a picture arrives whole
-    assert (church.github.clone / "custom" / "tools" / "our own" / "read me.md").exists()
-    assert "work" not in git(church.remote, "ls-tree", "--name-only", "main").split()
-    assert git(church.home, "status", "--porcelain") == ""  # git here knows what was sent
-    assert git(church.home, "rev-parse", "HEAD") == git(church.remote, "rev-parse", "main")
-    assert church.flows.finished(flow, church.records.read("2026-03-08-the-good-shepherd"))
-
-    # A file removed, and one renamed, go the same way.
-    (church.home / "custom" / "tools" / "our own" / "read me.md").unlink()
-    git(church.home, "mv", "branding/mark.png", "branding/logo.png")
-    church.sermon("2026-03-15-the-vine", flow="send", summary="Abide in him.")
-    assert church.kit("go", capsys=capsys)[0] == 0
-    there = git(church.remote, "ls-tree", "-r", "--name-only", "main")
-    assert "branding/logo.png" in there and "branding/mark.png" not in there and "read me.md" not in there
-    assert git(church.home, "status", "--porcelain") == ""
-
-    # Nothing changed: nothing is asked of GitHub.
-    before = len(church.github.asked)
-    assert github(church).send(church.providers.settings_for(church.providers.get("github")), "Again") == ""
-    assert len(church.github.asked) == before
-
-
-@needs_git
-def test_nothing_is_sent_when_github_has_changes_this_folder_does_not(sending, capsys):
-    church = sending
-    flow = church.flow("send", SEND)
-    (church.github.clone / "elsewhere.txt").write_text("someone else's change")
-    git(church.github.clone, "add", "-A")
-    git(church.github.clone, "commit", "-q", "-m", "Elsewhere")
-    git(church.github.clone, "push", "-q")
-    church.sermon(flow="send", summary="Jesus knows his sheep.")
-    code, said = church.kit("go", capsys=capsys)
-    assert "GitHub has changes this folder does not" in said and "git pull" in said
-    assert git(church.remote, "log", "-1", "--format=%s") == "Elsewhere"
-    record = church.records.read("2026-03-08-the-good-shepherd")
-    assert "publish" not in steps(record) and not church.flows.finished(flow, record)
 
 
 @needs_git
@@ -516,52 +386,13 @@ def test_the_token_comes_from_the_environment_and_goes_nowhere_but_github(pushed
         tool.authorise(request, shared)  # an agent's store, on a machine without one or a key of its own
 
 
-@needs_git
-def test_when_the_way_in_fails_the_agent_is_given_the_next_way_and_does_the_work(sending, capsys):
-    """The church chose the token and set up its agent's own connection to fall back on.
-    The token fails: the step becomes the agent's, with the fallback's instructions and
-    this church's notes; the agent does it and hands it in, and the step is done."""
-    church = sending
-    church.write("config/github.toml", 'way = "token"\nfallback = ["built-in"]\n\n[setup]\ncan_send = true\n')
-    church.write("resources/github/notes.md", "The connection is under Settings, then Apps.\n")
-    conftest._forget_the_kit()
-
-    def refused(*args, **kwargs):
-        raise SystemExit("GitHub answered 401 to GET /git/ref/heads/main. The token was refused.")
-
-    church.sermon(flow="send", summary="Jesus knows his sheep.")
-    flow = church.flow("send", SEND)
-    import pytest as _pytest
-
-    patch = _pytest.MonkeyPatch()
-    patch.setattr(github(church), "call", refused)
-    try:
-        code, said = church.kit("go", capsys=capsys)
-    finally:
-        patch.undo()
-    assert "The token was refused" in said
-    record = church.records.read("2026-03-08-the-good-shepherd")
-    assert "publish" not in steps(record)
-    job = (church.home / "work" / record["id"] / "publish" / "job.md").read_text(encoding="utf-8")
-    assert 'the way "token" failed' in job and "The token was refused" in job
-    assert "fall back" in job and 'Getting in to GitHub: the way "built-in"' in job
-    assert "The connection is under Settings, then Apps." in job  # this church's notes
-    assert "never do it twice" in job and "costs money" in job and "uv run kit tell" in job
-    # The agent did it by the other way, and hands it in.
-    (church.home / "work" / record["id"] / "publish" / "answer.json").write_text("{}", encoding="utf-8")
-    code, said = church.kit("do", record["id"], "publish", capsys=capsys)
-    assert code == 0, said
-    record = church.records.read("2026-03-08-the-good-shepherd")
-    assert steps(record)["publish"]["by"] == "agent" and church.flows.finished(flow, record)
-
-
 def test_a_provider_is_described_and_its_settings_are_checked(church, capsys):
     code, said = church.kit("providers", capsys=capsys)
-    assert code == 0 and "github" in said and "no way in chosen" in said and "repository (send)" in said
+    assert code == 0 and "github" in said and "no way in chosen" in said and "repository (send, fetch)" in said
     code, said = church.kit("provider", "github", capsys=capsys)
     assert "git-push (a program)" in said and "built-in (instructions for the agent" in said and "No way is chosen" in said
     assert church.check.check().errors == []
-    flow = church.flow("save", 'title = "Save"\n[steps.publish]\ntool = "send"\n')
+    flow = church.flow("save", 'title = "Save"\n[steps.publish]\ntool = "save"\n')
     assert any("Choose how this church gets in to GitHub" in line for line in church.flows.unready(flow))
 
     church.write("config/github.toml", 'way = "carrier-pigeon"\nfallback = ["token", "smoke"]\ncolour = "red"\n')
@@ -1372,110 +1203,6 @@ def test_a_place_that_takes_wide_pictures_gets_the_slide_as_it_is(church, capsys
     church.records.save(record)
     church.kit("do", record["id"], "youtube", capsys=capsys)
     assert "picture-square" not in (work / "youtube" / "job.md").read_text(encoding="utf-8")
-
-
-# --- Updating the kit (K1, K2) ------------------------------------------------------------
-
-
-class ForkOnGitHub(GitHub):
-    """GitHub, for a fork: a commit may have the kit's commits as parents, as a fork shares
-    them with the repository it was forked from."""
-
-    def __init__(self, remote, scratch, upstream):
-        super().__init__(remote, scratch)
-        self.upstream, self.parents = upstream, []
-
-    def call(self, settings, method, path, payload=None):
-        if path != "/git/commits" or method != "POST":
-            return super().call(settings, method, path, payload)
-        self.asked.append(f"{method} {path}")
-        self.parents.append(payload["parents"])
-        git(self.clone, "fetch", "-q", str(self.upstream), "main")
-        git(self.clone, "pull", "-q")
-        for entry in self.trees[payload["tree"]]:
-            file = self.clone / entry["path"]
-            if entry["sha"] is None:
-                file.unlink()
-            else:
-                file.parent.mkdir(parents=True, exist_ok=True)
-                file.write_bytes(self.blobs[entry["sha"]])
-        git(self.clone, "add", "-A")
-        tree = git(self.clone, "write-tree")
-        sha = git(self.clone, "commit-tree", tree, *[a for p in payload["parents"] for a in ("-p", p)], "-m", payload["message"])
-        git(self.clone, "reset", "-q", "--hard", sha)
-        return {"sha": sha}
-
-
-@pytest.fixture
-def forked(sending, tmp_path, monkeypatch):
-    """The kit's own repository, which the church's was forked from, with a newer version."""
-    church = sending
-    upstream = tmp_path / "upstream"
-    subprocess.run(["git", "clone", "-q", str(church.remote), str(upstream)], check=True, capture_output=True)
-    for key, value in (("user.name", "The Kit"), ("user.email", "kit@example.org"), ("commit.gpgsign", "false")):
-        git(upstream, "config", key, value)
-    church.write("config/github.toml", f'way = "token"\nupstream = "{upstream.as_posix()}"\n\n[setup]\ncan_send = true\n')
-    git(church.home, "add", "-A")
-    git(church.home, "commit", "-q", "-m", "The church's settings")
-    git(church.home, "push", "-q", "origin", "main")
-    church.github = ForkOnGitHub(church.remote, tmp_path / "gh", upstream)
-    monkeypatch.setattr(github(church), "call", church.github.call)
-    church.upstream = upstream
-    return church
-
-
-@needs_git
-def test_an_update_is_merged_here_and_sent_as_one_change_that_keeps_the_kits_history(forked, capsys):
-    church, upstream = forked, forked.upstream
-    (upstream / "kit-new.txt").write_text("a new file of the kit's\n", encoding="utf-8")
-    (upstream / "church.toml").write_text("# the kit's sample, changed\n", encoding="utf-8")  # the church's: kept
-    (upstream / "flows" / "examples").mkdir(parents=True, exist_ok=True)
-    (upstream / "flows" / "examples" / "x.md").write_text("the kit's\n", encoding="utf-8")
-    git(upstream, "add", "-A")
-    git(upstream, "commit", "-q", "-m", "ChurchKit 9.9.9")
-    kit_head = git(upstream, "rev-parse", "HEAD")
-    (church.home / "church.toml").write_text((church.home / "church.toml").read_text(encoding="utf-8") + "\n# ours\n", encoding="utf-8")
-    church.write("flows/examples/x.md", "changed here by flows write\n")
-    git(church.home, "add", "-A")
-    git(church.home, "commit", "-q", "-m", "Church changes")
-    git(church.home, "push", "-q", "origin", "main")
-
-    code, said = church.kit("update", capsys=capsys)
-    assert code == 0 and "church.toml (church's)" in said and "flows/examples/x.md (kit's)" in said, said
-    assert (church.home / "kit-new.txt").exists() and "# ours" in (church.home / "church.toml").read_text(encoding="utf-8")
-    assert (church.home / "flows" / "examples" / "x.md").read_text(encoding="utf-8") == "the kit's\n"
-    assert git(church.remote, "rev-parse", "main") != git(church.home, "rev-parse", "HEAD")  # nothing sent yet
-
-    church.write("agent/kit-version", "9.9.9\n")  # what the update asked of the church
-    code, said = church.kit("save", "Take in ChurchKit 9.9.9", capsys=capsys)
-    assert code == 0 and "with the kit's history" in said, said
-    assert len(church.github.parents) == 1 and church.github.parents[0][1] == kit_head  # one change, the kit's commit a parent
-    assert git(church.remote, "merge-base", "--is-ancestor", kit_head, "main") == ""  # the history is on GitHub
-    sent = git(church.remote, "ls-tree", "-r", "--name-only", "main").split()
-    assert "kit-new.txt" in sent and "agent/kit-version" in sent
-    assert git(church.home, "status", "--porcelain") == "" and git(church.home, "rev-parse", "HEAD") == git(church.remote, "rev-parse", "main")
-
-    code, said = church.kit("update", capsys=capsys)
-    assert "already has the kit's newest version" in said
-
-
-@needs_git
-def test_an_update_waits_for_the_churchs_unsaved_changes(forked, capsys):
-    church = forked
-    church.write("church.toml", (church.home / "church.toml").read_text(encoding="utf-8") + "\n# not saved\n")
-    code, said = church.kit("update", capsys=capsys)
-    assert code != 0 and "not saved yet" in said
-
-
-def test_whose_each_file_is():
-    from kit.update import whose
-
-    church = ["church.toml", "config/youtube.toml", "data/sermons/a.json", "flows/weekly.toml", "flows/weekly.md",
-              "flows/README.md", "agent/decisions.md", "custom/tools/x/tool.py", ".github/workflows/weekly.yml"]
-    kit = ["kit/cli.py", "docs/updating.md", "flows/examples/from-a-file.md", "config/README.md", "agent/README.md",
-           ".github/workflows/site.yml", "pyproject.toml", "tools/post/tool.py"]
-    assert {p: whose(p) for p in church} == {p: "church" for p in church}
-    assert {p: whose(p) for p in kit} == {p: "kit" for p in kit}
 
 
 @pytest.mark.parametrize("name, title", [("github", "GitHub"), ("facebook", "Facebook")])

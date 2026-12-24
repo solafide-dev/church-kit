@@ -88,7 +88,7 @@ def old(church):
                                           "anchor": "John 10:11-18", "title": "A Title The Reader Wrote", "sermon": {"start": 10, "end": 900}})
     put("data/overrides.json", {SECOND: {"title": "Good Shepherd (corrected)"}, "2020-01-01-gone": {"hidden": True}})
     # What merging the newer kit brings with it: the kit's example settings for the website.
-    church.write("config/sermon-index.toml", 'title = "Grace Community Church Sermons"\nurl = "https://sermons.example.org"\n'
+    church.write("config/make-website.toml", 'title = "Grace Community Church Sermons"\nurl = "https://sermons.example.org"\n'
                                              'listen_url = "https://open.spotify.com/show/your-show-id"\n')
     church.write("agent/flow.md", "# How the work is done\n")
     church.write("agent/tools/post.py", "print('posted')\n")
@@ -111,7 +111,7 @@ def test_a_dry_run_says_what_would_change_and_changes_nothing(old, capsys):
     before = {p: p.read_bytes() for p in old.home.rglob("*") if p.is_file()}
     code, said = old.kit("migrate", "--dry-run", capsys=capsys)
     assert code == 0
-    assert "would: replace config/sermon-index.toml, which holds the kit's examples" in said and "would: write config/import-podcast.toml" in said
+    assert "would: replace config/make-website.toml, which holds the kit's examples" in said and "would: write config/import-podcast.toml" in said
     assert "would: move 3 sermon records to the new format (2 with their summary folded in)" in said
     assert "would: rewrite 2 transcripts" in said and "Nothing was changed." in said
     assert {p: p.read_bytes() for p in old.home.rglob("*") if p.is_file()} == before
@@ -143,9 +143,9 @@ def test_a_church_is_moved(old, capsys, monkeypatch):
     moved = tomllib.loads(text)
     assert moved["schema"] == 2 and set(moved) == {"schema", "church", "branding"}
     assert "# Who the church is." in text and "# How the site looks." in text and "weekly" not in text
-    assert moved["branding"]["templates"] == "products/sermon-index/templates/"
+    assert moved["branding"]["templates"] == "tools/make-website/templates/"
     config = lambda tool: tomllib.loads((home / "config" / f"{tool}.toml").read_text(encoding="utf-8"))  # noqa: E731
-    assert config("sermon-index") == {
+    assert config("make-website") == {
         "title": "Grace Chapel Sermons", "url": "https://sermons.example.org", "listen_label": "Spotify",
         "listen_url": "https://open.spotify.com/show/abc",
         "bible": {"display": "kjv", "link": {"label": "ESV", "url": "https://www.esv.org/{ref}/"}},
@@ -158,7 +158,7 @@ def test_a_church_is_moved(old, capsys, monkeypatch):
 
     # The job the church was doing is a flow, with its page.
     flow = church.flows.get("website")
-    assert [step.tool for step in flow.steps.values()] == ["import-podcast", "fetch-recording", "transcribe", "read-transcript", "send"]
+    assert [step.tool for step in flow.steps.values()] == ["import-podcast", "fetch-recording", "transcribe", "read-transcript", "save"]
     assert (home / "flows" / "website.md").exists() and (home / "flows" / "README.md").exists()
 
     # Data: summaries folded in, corrections applied as a person's word, the old files gone.
@@ -247,10 +247,10 @@ def test_the_settings_file_the_kit_comes_with_is_known_as_its_example(church):
     """The migration replaces that file with the church's own settings, and no other."""
     from kit import KIT, migrate
 
-    assert migrate.is_example("sermon-index", KIT / "config" / "sermon-index.toml")
-    church.write("config/sermon-index.toml", 'title = "Grace Chapel Sermons"\nurl = "https://sermons.example.org"\n')
-    assert not migrate.is_example("sermon-index", church.home / "config" / "sermon-index.toml")
-    assert not migrate.is_example("import-podcast", church.home / "config" / "sermon-index.toml")
+    assert migrate.is_example("make-website", KIT / "config" / "make-website.toml")
+    church.write("config/make-website.toml", 'title = "Grace Chapel Sermons"\nurl = "https://sermons.example.org"\n')
+    assert not migrate.is_example("make-website", church.home / "config" / "make-website.toml")
+    assert not migrate.is_example("import-podcast", church.home / "config" / "make-website.toml")
 
 
 def test_a_youtube_church_is_moved(old, capsys):
@@ -268,8 +268,8 @@ def test_a_youtube_church_is_moved(old, capsys):
     config = lambda tool: tomllib.loads((church.home / "config" / f"{tool}.toml").read_text(encoding="utf-8"))  # noqa: E731
     assert config("import-youtube") == {"speaker": "John Smith"}
     assert config("youtube") == {"import_from": "https://www.youtube.com/playlist?list=PLabc123"}  # the provider's now
-    assert config("sermon-index")["listen_label"] == "YouTube"
-    assert config("sermon-index")["listen_url"] == "https://www.youtube.com/playlist?list=PLabc123"
+    assert config("make-website")["listen_label"] == "YouTube"
+    assert config("make-website")["listen_url"] == "https://www.youtube.com/playlist?list=PLabc123"
     assert config("read-transcript") == {"preacher": "as Pastor John", "whole_service": True}
     moved = church.records.read(SECOND)
     assert places(moved) == {"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678", "at": "2026-03-08T17:30:00+00:00"}}
@@ -311,7 +311,7 @@ after = ["youtube", "podcast"]
                "places": {"podcast": {"title": "T", "words": "W"}}}
     church.write(f"data/sermons/{waiting['id']}.json", json.dumps(waiting))
     errors = "\n".join(church.check.check().errors)
-    assert "names the tool 'post-youtube', which does not exist. Posting and saving work through providers now: run `uv run kit migrate`" in errors
+    assert "names the tool 'post-youtube', which does not exist. It has another name now: run `uv run kit migrate`" in errors
 
     church.write("data/kit.json", '{"format": 2}')
     code, said = church.kit("migrate", "--dry-run", capsys=capsys)
@@ -323,13 +323,13 @@ after = ["youtube", "podcast"]
     assert church.flows.problems(flow) == []
     assert [(s.tool, s.settings) for s in flow.steps.values()] == [
         ("write-posts", {"places": ["youtube", "spotify"]}), ("post", {"place": "youtube"}),
-        ("post", {"place": "spotify"}), ("send", {})]
+        ("post", {"place": "spotify"}), ("save", {})]
     assert flow.steps["podcast"].after == ("posts",)  # the step keeps its name, so a sermon half way through carries on
     read = lambda name: tomllib.loads((church.home / "config" / name).read_text(encoding="utf-8"))
     assert read("youtube.toml") == {"way": "website", "visibility": "unlisted", "setup": {"trial_post": True}}
     assert read("spotify.toml") == {"way": "website", "send": "video"}
     assert read("github.toml") == {"way": "token", "credential": "custom.github-sermons", "setup": {"can_send": True}}
-    assert read("send.toml") == {"message": "Saved: {title}"}
+    assert read("save.toml") == {"message": "Saved: {title}"}
     assert read("write-posts.toml") == {"places": ["youtube", "spotify"], "per_place": {"spotify": {"title": "{title}"}}}
     for gone in ("post-youtube", "post-podcast", "send-to-github"):
         assert not (church.home / "config" / f"{gone}.toml").exists()

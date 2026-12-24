@@ -420,6 +420,11 @@ class Passage:
     notes: tuple[str, ...] = ()  # what the reference does not settle, in plain words
 
 
+class NotCarried(ValueError):
+    """A passage from a book that some churches read and the kit's Bibles do not have: right
+    as a reference, and with no words to be found."""
+
+
 class _Reader:
     """Reads one passage from its first letter to its last. What it does not know stops it:
     nothing of a reference is passed over."""
@@ -454,7 +459,7 @@ class _Reader:
     def a_book(self) -> bool:
         """Read a book's name, if one begins here."""
         if refused := _NOT_CARRIED.match(self.text, self.at):
-            raise self.fail(f"names {refused.group().strip()}, which is not in the Bibles the kit carries. Write the words in the line itself")
+            raise NotCarried(f"{self.given!r} names {refused.group().strip()}, which is not in the Bibles the kit carries. To print its words, write them in the line itself")
         found = _BOOK_AT.match(self.text, self.at)
         if not found:
             return False
@@ -718,7 +723,7 @@ def written(refs) -> str:
 
 # The translations the kit carries. All are free to print and to show.
 VERSIONS = {"bsb": "Berean Standard Bible", "kjv": "King James Version", "asv": "American Standard Version"}
-BIBLES = KIT / "products" / "sermon-index" / "bible"
+BIBLES = KIT / "tools" / "make-website" / "bible"
 
 
 @lru_cache(maxsize=None)

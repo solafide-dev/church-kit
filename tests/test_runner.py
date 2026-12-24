@@ -28,7 +28,7 @@ kind = "agent"
 title = "Fake posts"
 about = "Writes the posts."
 '''
-PUSH = '''task = "publish-the-data"
+PUSH = '''task = "save-the-work"
 kind = "program"
 title = "Fake push"
 about = "Notes which sermons it was run for."

@@ -61,5 +61,5 @@ tool = "hide-stream"
 after = ["post"]
 
 [steps.publish]
-tool = "send"
+tool = "save"
 after = ["hide"]

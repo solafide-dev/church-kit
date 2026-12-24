@@ -1,0 +1,17 @@
+name = "service-from-saved-order"
+task = "plan-a-service"
+kind = "program"
+title = "Begin a service from a saved order"
+about = "Begins an order of service from one the church has saved, with the lines that are the same every week. What is of the day (the songs, the readings, the sermon's title) is then put in. `uv run kit save-order` saves one from a service."
+best = "A church whose services have the same order week after week, and that plans them here."
+cost = "Free. Instant."
+
+[takes.date]
+about = "The day of the service, as YYYY-MM-DD."
+required = true
+
+[takes.order]
+about = "Which saved order, by its name. Not needed when the church has one."
+
+[takes.name]
+about = "What this service is called, when that is not the saved order's name."

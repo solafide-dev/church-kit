@@ -6,7 +6,7 @@ A tool does one [task](tasks.md). Every tool has a name of its own, and a flow's
 
 A tool's settings have defaults. A church changes one by writing it in `config/<tool>.toml`, and a flow's step can change it again for that step alone with `with = { ... }`. Files a tool needs from the church (a logo, a font, a design) go in `resources/<tool>/`. [Settings](settings.md) explains all three.
 
-A tool changes a sermon's data. What is made from the data for people to use, such as the website, is a **product**: `uv run kit products` lists them, and [how it works](how-it-works.md#a-product-is-made-from-the-data) says more.
+Most tools change a sermon's data. One called `make-...` reads it and makes something, such as the website, and `send` takes what was made to where it is needed: `uv run kit make website` and `uv run kit send website` do the same by hand.
 
 A church can make tools of its own in `custom/tools/`, called with `custom-` in front of their names: [make your own](custom.md).
 
@@ -23,20 +23,28 @@ A church can make tools of its own in `custom/tools/`, called with `custom-` in 
 | [import-archive](#import-archive) | Import a folder of old recordings | code |
 | [import-podcast](#import-podcast) | Import from a podcast feed | code or the agent, by the provider's way in |
 | [import-youtube](#import-youtube) | Import from YouTube | code or the agent, by the provider's way in |
+| [keep-what-was-sung](#keep-what-was-sung) | Keep what was sung | code |
 | [level-audio](#level-audio) | Level the audio | code |
+| [library-from-openlp](#library-from-openlp) | Take in songs from OpenLP | code |
+| [library-from-planner](#library-from-planner) | Take in songs from the planning system | code or the agent, by the provider's way in |
 | [make-bulletin](#make-bulletin) | Make the bulletin | code |
+| [make-openlp](#make-openlp) | Make a song file for OpenLP | code |
 | [make-presentation](#make-presentation) | Make the presentation | code |
 | [make-subtitles](#make-subtitles) | Make subtitles from the transcript | code |
 | [make-video](#make-video) | Make a video from the audio and the picture | code |
+| [make-website](#make-website) | Sermon Indexer: the website | code |
 | [plan](#plan) | Plan a sermon | a person |
 | [post](#post) | Post the sermon to a place | code or the agent, by the provider's way in |
 | [read-picture](#read-picture) | Read the sermon's details from its picture | the agent |
 | [read-transcript](#read-transcript) | Read the transcript | the agent |
-| [send](#send) | Save the church's work to its repository | code or the agent, by the provider's way in |
+| [save](#save) | Save the church's work to its repository | code or the agent, by the provider's way in |
+| [send](#send) | Send what was made to where it is needed | code or the agent, by the provider's way in |
 | [service-from-a-person](#service-from-a-person) | Take an order of service from a person | the agent |
 | [service-from-planner](#service-from-planner) | Take an order of service from the church's planning system | code or the agent, by the provider's way in |
+| [service-from-saved-order](#service-from-saved-order) | Begin a service from a saved order | code |
 | [slide-designed](#slide-designed) | Make a designed slide | the agent |
 | [slide-plain](#slide-plain) | Make a plain slide | code |
+| [songs-from-library](#songs-from-library) | Find the songs in the library | code |
 | [songs-from-planner](#songs-from-planner) | Add the words of the songs | code or the agent, by the provider's way in |
 | [take-from-storage](#take-from-storage) | Take in the newest recording from the church's storage | code or the agent, by the provider's way in |
 | [take-in](#take-in) | Take in a recording | a person |
@@ -126,6 +134,14 @@ Set-up:
 
 - ffmpeg is installed (it tells the kit what kind of file each recording is). Install ffmpeg from ffmpeg.org, or with the machine's package manager (`winget install ffmpeg`, `brew install ffmpeg`, `apt install ffmpeg`).
 
+### <a id="keep-what-was-sung"></a>Keep what was sung
+
+`keep-what-was-sung`. The day after a service, writes down what was sung at it: each song's parts in order, and its key, as they were planned by then. A song that is changed later does not change what was sung. If something else was sung on the day, say so first, or set it afterwards.
+
+- **Task:** [Keep what was sung](tasks.md#keep-what-was-sung).
+- **Works best for:** A church that wants to know what it sang, and when.
+- **Cost:** Free. Instant.
+
 ### <a id="level-audio"></a>Level the audio
 
 `level-audio`. Brings the recording's loudness to a steady, standard level, so quiet and loud sermons play alike. Measures first, then corrects in a second pass. A video keeps its picture untouched.
@@ -147,9 +163,21 @@ Set-up:
 
 - ffmpeg is installed. Install ffmpeg from ffmpeg.org, or with the machine's package manager (`winget install ffmpeg`, `brew install ffmpeg`, `apt install ffmpeg`).
 
+### <a id="library-from-openlp"></a>Take in songs from OpenLP
+
+`library-from-openlp`. Reads songs from files that OpenLP exported (OpenLyrics), into the church's library: the words in their parts, the order, the chords, the authors, the hymnals. Read again, it finds the same songs and takes only what is new. A song that was made here and sent to OpenLP comes back to itself.
+
+- **Task:** [Take in songs](tasks.md#take-in-songs).
+- **Works best for:** A church whose songs are in OpenLP, or in any program that writes OpenLyrics.
+- **Cost:** Free. Seconds for a few hundred songs.
+
+Given when a sermon is begun (`uv run kit start FLOW --name value`):
+
+- `--folder` (required): The folder the songs were exported to, or one file. In OpenLP: File, Export, Song.
+
 ### <a id="make-bulletin"></a>Make the bulletin
 
-`make-bulletin`. Makes a PDF of the order of service, ready to print in black on white: each line in order, with what the leader says and what everyone says told apart. Songs are printed by title. Notes are never printed.
+`make-bulletin`. Makes a PDF to print, flat or folded, from the blocks the church lists: a cover, its own standing words, the order of service, who serves, room for notes. A design sets the look, and either can be the church's own. Notes for those who serve are never printed.
 
 - **Task:** [Make a bulletin](tasks.md#make-a-bulletin).
 - **Works best for:** Any church that hands out a printed order of service.
@@ -161,17 +189,36 @@ Settings (the church's go in `config/make-bulletin.toml`):
 | --- | --- | --- |
 | `layout` | "flat": full pages, one after another. "folded": a booklet, two pages to a side, in the order that comes right when it is printed on both sides (flipped on the short edge) and folded in half. | `"flat"` |
 | `paper` | The paper it is printed on. | `"letter"` |
-| `lyrics` | Whether the words of the songs are printed. Printing the words of a song still in copyright needs a licence. | `false` |
-| `passages` | Whether the words of the Scripture passages are printed. When false, a passage read by one person is printed as a reference; one with a part for everyone is always printed whole. | `true` |
+| `design` | The look: "classic" (a book's letters, spaced capitals, dots to each title) or "modern" (clean letters, set from the left, in the church's colour). One of the church's own is a file in custom/designs/, called with "custom-" in front of its name. | `"classic"` |
+| `blocks` | What is printed, in order: each begins with [[blocks]] and says its `block`. "cover", "text" (the church's own words, as many as it wants), "order", "serving" and "notes" come with the kit; one of the church's own is a file in custom/blocks/. `title` puts a heading over any of them, and `page` = "new" or "back" puts it on a page of its own or at the back. | `[{"block": "cover"}, {"block": "order"}]` |
+| `songs` | How songs are printed: "title"; "number", the title with its place in the hymnal and its tune, where they are known; or "words", with all its words as well. Printing the words of a song still in copyright needs a licence. | `"number"` |
+| `hymnal` | The hymnal the people hold, for songs that are in several: "Trinity Hymnal". Leave empty to print every one that is known. | `""` |
+| `readings` | How Scripture passages are printed: "words", or "reference" alone. A passage with a part for everyone is always printed whole. | `"words"` |
 | `leaders` | Whether the name of who leads each line is printed. The preacher's name always is. | `false` |
+| `posture` | How the people are asked to stand, sit or kneel: "words" after the line's name, a "star" at each line to stand for, with what it means at the end, or "none". | `"words"` |
+| `postures` | The words for it, in the church's own language: `stand`, `sit`, `kneel`, and `star`, what the star means. | see `uv run kit tool make-bulletin` |
 | `ccli_licence` | The church's CCLI licence number, printed when a song's words are and the song has a CCLI number. Leave empty for none. | `""` |
 | `logo` | The logo at the top: a PNG or JPG in the church's branding folder. It is printed on white, so choose a dark one. Leave empty to use the website's logo, when that is a PNG or JPG that shows on white. | `""` |
-| `font` | A font file (.ttf) for the words, as a file name in resources/make-bulletin/. Leave empty for the built-in one, which has the letters of western European languages only. | `""` |
-| `font_bold` | A font file (.ttf) for headings and for what everyone says, as a file name in resources/make-bulletin/. Give one whenever 'font' is given. | `""` |
+| `font` | A font file (.ttf) for the words, as a file name in resources/make-bulletin/. Leave empty for the design's own. The one of "classic" has Latin, Greek and Cyrillic letters; the one of "modern", Latin. | `""` |
+| `font_bold` | A font file (.ttf) for headings and what everyone says, as a file name in resources/make-bulletin/. Give one whenever 'font' is given. | `""` |
 
 Set-up:
 
 - The program that writes PDF files is installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
+
+### <a id="make-openlp"></a>Make a song file for OpenLP
+
+`make-openlp`. Makes a file of a song that OpenLP takes in (File, Import, Song, OpenLyrics), with its words, order, chords, authors and hymnals. It carries the song's id in its comments, so that a file OpenLP exports later is known for the same song. What OpenLP has no place for is said.
+
+- **Task:** [Make a song file for OpenLP](tasks.md#make-a-song-file-for-openlp).
+- **Works best for:** A church that shows its songs with OpenLP, or any program that reads OpenLyrics.
+- **Cost:** Free. Instant.
+
+Settings (the church's go in `config/make-openlp.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `arrangement` | Which of the song's arrangements the file has, by its id. Empty: its first. `uv run kit songs --openlp FOLDER` writes a file for each. | `""` |
 
 ### <a id="make-presentation"></a>Make the presentation
 
@@ -233,6 +280,44 @@ Set-up:
 
 - ffmpeg is installed. Install ffmpeg from ffmpeg.org, or with the machine's package manager (`winget install ffmpeg`, `brew install ffmpeg`, `apt install ffmpeg`).
 
+### <a id="make-website"></a>Sermon Indexer: the website
+
+`make-website`. Builds the church's sermon website from its sermon data: a page for every sermon with its player, summary, topics and full transcript, search across every word preached, a Scripture index of every passage preached from or mentioned, and pages by topic and speaker. Recordings are never stored; they play from where the church posted them.
+
+- **Task:** [Make the website](tasks.md#make-the-website).
+- **Works best for:** Every church. GitHub makes it and serves it for free each time what it is made from changes.
+- **Cost:** Free. From a few seconds to a minute or two.
+
+Settings (the church's go in `config/make-website.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `title` | The website's name, shown in the browser tab and in link previews. | none: the church gives it |
+| `url` | The website's full address, such as https://sermons.example.org. | none: the church gives it |
+| `made_by` | Who makes the website and sends it: "github" (a GitHub Action in the church's own repository, each time something the website is made from is saved) or "agent" (the church's agent, with the steps `make-website` and `send` in a flow, or the commands `uv run kit make website` and `uv run kit send website`). One of the two, so that they never overwrite each other: with "agent" the Action does nothing. | `"github"` |
+| `readable` | Show a sermon that has a title, a date and a transcript but nowhere to play yet, as something to read: its page has the transcript, the Scripture, the summary and the topics, and no player, and it is in the lists, search, topics and Scripture pages like any other. It waits for any pause in its flow to be passed. When a place to play is added later, its page gains the player and keeps its address. Set it to false to show only sermons that can be played. | `true` |
+| `player` | For a sermon that can be both listened to and watched, which the page shows first: "audio" or "video". | `"audio"` |
+| `switch` | For a sermon that can be both listened to and watched, offer a button that changes to the other. | `true` |
+| `listen_label` | The name of where people follow the church's sermons, such as "Spotify" or "YouTube". Shown as "Listen on ..." in the footer and "Open on ..." beside a sermon's audio player. | `""` |
+| `listen_url` | The address that goes with listen_label. Leave empty to hide the footer link. | `""` |
+| `credit` | Show the line "Created with the Sermon Indexer tool from solafide.dev" in the footer. | `true` |
+| `bible` | The Bible shown on the site, and the ones used to spot Scripture read aloud. 'display' names a file in tools/make-website/bible/ and must be public domain or licensed for this use (never the ESV); 'display_name', 'display_abbreviation', 'display_url' and 'display_license' credit it; 'match' lists the translations compared with the transcript, which are never shown; 'link' is an optional link to read a passage elsewhere, with 'label', 'url' ({ref} becomes the reference, like "John+3:16") and 'note'. | see `uv run kit tool make-website` |
+| `blocks` | Sections of the church's own on each sermon's page, each showing one piece of the sermon's data. Each is a table with 'title' (the heading), 'piece' (the piece it shows: text, a list, a link as {url, label}, or a list of links) and 'after' (the part of the page it follows: "player", "scripture", "summary" or "transcript"; "summary" when left out). A sermon without the piece does not get the section. | `[]` |
+
+### <a id="service-from-saved-order"></a>Begin a service from a saved order
+
+`service-from-saved-order`. Begins an order of service from one the church has saved, with the lines that are the same every week. What is of the day (the songs, the readings, the sermon's title) is then put in. `uv run kit save-order` saves one from a service.
+
+- **Task:** [Take an order of service](tasks.md#take-an-order-of-service).
+- **Works best for:** A church whose services have the same order week after week, and that plans them here.
+- **Cost:** Free. Instant.
+
+Given when a sermon is begun (`uv run kit start FLOW --name value`):
+
+- `--date` (required): The day of the service, as YYYY-MM-DD.
+- `--order`: Which saved order, by its name. Not needed when the church has one.
+- `--name`: What this service is called, when that is not the saved order's name.
+
 ### <a id="slide-plain"></a>Make a plain slide
 
 `slide-plain`. Draws the sermon's picture from its details: the title large, with the passage, the speaker and the date, on the church's colour or on a background picture of the church's. The words are always in a colour that can be read on the background, whether the church's colours are light or dark. The same layout every week, with no one's judgement in it.
@@ -256,6 +341,14 @@ Settings (the church's go in `config/slide-plain.toml`):
 | `logo` | A logo to put in the corner, as a file name in resources/slide-plain/ (a PNG with a clear background works best). Leave empty for none. | `""` |
 | `width` | The slide's width in pixels. | `1920` |
 | `height` | The slide's height in pixels. | `1080` |
+
+### <a id="songs-from-library"></a>Find the songs in the library
+
+`songs-from-library`. Says which song of the church's library each song in the order of service is, by its title, so that the bulletin and the presentation have its words, its writers and its place in the hymnal. A title that two songs have is asked about, never guessed.
+
+- **Task:** [Find the songs of a service in the library](tasks.md#find-the-songs-of-a-service-in-the-library).
+- **Works best for:** A church that keeps its songs in the library here.
+- **Cost:** Free. Instant.
 
 ### <a id="transcribe"></a>Transcribe with Whisper
 
@@ -580,6 +673,26 @@ Settings (the church's go in `config/import-youtube.toml`):
 | `since` | Leave out anything posted before this day, written like "2026-12-01". For a church that wants this done only for what it posts from now on. Leave empty to bring in everything that is there. | `""` |
 | `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
 
+### <a id="library-from-planner"></a>Take in songs from the planning system
+
+`library-from-planner`. Reads songs from the song library of the system the church plans its services in, such as ChurchTrac, into the church's library here. What is handed back is each song as it is typed there; the kit divides the words into their parts and reads the order. Read again, it finds the same songs and takes only what is new.
+
+- **Task:** [Take in songs](tasks.md#take-in-songs).
+- **Works best for:** A church that keeps its songs in its planning system.
+- **Cost:** The agent's own effort where the way in is the website: about a page for each song.
+
+Given when a sermon is begun (`uv run kit start FLOW --name value`):
+
+- `--titles`: Only the songs with these titles, with "; " between. Every song in the library, when left out.
+- `--file`: What was read, as a JSON file: how the agent hands the songs over.
+
+Settings (the church's go in `config/library-from-planner.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `provider` | The provider this is done through. Left empty, it is the provider named like the place, or the only one that offers what the tool needs. | `""` |
+| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
+
 ### <a id="post"></a>Post the sermon to a place
 
 `post`. Puts the sermon up in one place with the title and words written for that place, and brings back the link. A flow uses it once for each place: YouTube, Spotify, Facebook, or any other the church has a provider for. How the place is reached is the provider's, by the way in the church chose.
@@ -596,20 +709,37 @@ Settings (the church's go in `config/post.toml`):
 | `place` | The place this step posts to, as it is named in a sermon's record: "youtube", "spotify", "facebook", or the name of another the church has a provider for. Each step that posts says its own: with = { place = "youtube" }. | none: the church gives it |
 | `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
 
-### <a id="send"></a>Save the church's work to its repository
+### <a id="save"></a>Save the church's work to its repository
 
-`send`. Sends what has changed in the church's folder (the sermon data, flows, settings, resources, branding, the agent's notes and everything in custom/) to the church's repository, as one saved change. The website is then rebuilt from it. How it gets there is the repository provider's: by `git push`, by a token, or by the agent's own connection.
+`save`. Sends what has changed in the church's folder (the sermon data, flows, settings, resources, branding, the agent's notes and everything in custom/) to the church's repository, as one saved change. The website is made from it afterwards, by GitHub or by the agent. How it gets there is the repository provider's: by `git push`, by a token, or by the agent's own connection.
 
-- **Task:** [Publish the data](tasks.md#publish-the-data).
+- **Task:** [Save the work](tasks.md#save-the-work).
 - **Works best for:** Every church. It is the last step of a flow.
 - **Cost:** Free. Seconds to a minute.
 
-Settings (the church's go in `config/send.toml`):
+Settings (the church's go in `config/save.toml`):
 
 | Setting | What it is | Default |
 | --- | --- | --- |
 | `provider` | The provider that holds the church's repository. | `"github"` |
 | `message` | The note saved with the change. {title} stands for the sermon's title, or "12 sermons" when several go at once. | `"Sermon data: {title}"` |
+| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
+
+### <a id="send"></a>Send what was made to where it is needed
+
+`send`. Takes one thing the kit made from the church's data (`what`: the website, a bulletin, a presentation, a video, any other piece that is a file) to one place (`to`). It changes nothing in the data. How it gets there is the place's own: its provider's way in.
+
+- **Task:** [Send what was made](tasks.md#send-what-was-made).
+- **Works best for:** The website, in a church whose agent sends it; and anything made each week that has to be somewhere else.
+- **Cost:** Free. From a few seconds to a few minutes.
+
+Settings (the church's go in `config/send.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `provider` | The provider this is done through. Left empty, it is the provider named like the place, or the only one that offers what the tool needs. | `""` |
+| `what` | What is sent: "website" (what `uv run kit make website` made), or the name of a piece that is a file, such as "bulletin". `uv run kit pieces` lists them. | none: the church gives it |
+| `to` | Where it is sent: a provider that takes what was made, such as "github-pages", "folder", "drive" or "email". `uv run kit providers` lists them. | none: the church gives it |
 | `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
 
 ### <a id="service-from-planner"></a>Take an order of service from the church's planning system

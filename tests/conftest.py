@@ -13,6 +13,7 @@ from __future__ import annotations
 import importlib
 import json
 import shutil
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -46,7 +47,7 @@ SEGMENTS = [
 
 
 def _forget_the_kit() -> None:
-    for name in [n for n in sys.modules if n == "kit" or n.startswith(("kit.", "kit_tool_", "kit_product_", "kit_check_", "kit_provider_"))]:
+    for name in [n for n in sys.modules if n == "kit" or n.startswith(("kit.", "kit_tool_", "kit_check_", "kit_provider_", "kit_block_"))]:
         del sys.modules[name]
 
 
@@ -58,15 +59,8 @@ def tool(name: str):
 
 
 def tool_file(name: str, file: str):
-    """Another code file of a tool or a product, beside its tool.py or product.py:
-    tool_file("sermon-index", "build")."""
-    from kit import products
-
-    if name in products.every():
-        package = products.module(products.get(name)).__name__
-    else:
-        package = tool(name).__name__
-    return importlib.import_module(f"{package}.{file}")
+    """Another code file of a tool, beside its tool.py: tool_file("make-website", "build")."""
+    return importlib.import_module(f"{tool(name).__name__}.{file}")
 
 
 # What a test reads of the work on a record, from the record in hand.
@@ -264,3 +258,54 @@ def church(tmp_path, monkeypatch):
 
 needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None,
                                   reason="ffmpeg is not installed")
+
+
+needs_git = pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
+
+
+@pytest.fixture
+def pushed(church, tmp_path):
+    """The church's folder as a git repository, with somewhere on this machine to push to."""
+    remote = tmp_path / "remote.git"
+    begin(remote, "--bare")
+    church.write(".gitignore", "work/\ndist/\n.env\n")
+    begin(church.home)
+    git(church.home, "config", "user.name", "A Test")
+    git(church.home, "config", "user.email", "test@example.org")
+    git(church.home, "config", "commit.gpgsign", "false")
+    git(church.home, "add", "-A")
+    git(church.home, "commit", "-m", "The church's folder")
+    git(church.home, "remote", "add", "origin", str(remote))
+    git(church.home, "push", "-u", "origin", "main")
+    church.write("config/github.toml", "way = \"git-push\"\n\n[setup]\ncan_push = true\n")
+    church.remote = remote
+    return church
+
+
+@pytest.fixture
+def sending(pushed, monkeypatch):
+    """The same church, saving by a token to `church.github`, a GitHub on this machine."""
+    from github_here import TOKEN, GitHubHere
+
+    church = pushed
+    church.write("config/github.toml", 'way = "token"\nrepository = "grace-chapel/sermons"\n\n[setup]\ncan_send = true\n')
+    monkeypatch.setenv("GITHUB_TOKEN", TOKEN)
+    _forget_the_kit()
+    church.github = GitHubHere(church.remote)
+    code = church.providers.module(church.providers.get("github"))
+    monkeypatch.setattr(code, "API", church.github.address)
+    monkeypatch.setattr(code, "SITE", church.github.address)
+    yield church
+    church.github.close()
+
+
+def begin(where, *how) -> None:
+    """A new repository on the branch main, in a way every git can make one."""
+    subprocess.run(["git", "init", "-q", *how, str(where)], check=True, capture_output=True)
+    git(where, "symbolic-ref", "HEAD", "refs/heads/main")
+
+
+def git(where, *args) -> str:
+    done = subprocess.run(["git", *args], cwd=where, capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0, done.stderr
+    return done.stdout.strip()

@@ -105,7 +105,7 @@ def config_text(tool: str, values: dict) -> str:
 # The settings files the kit itself comes with, by what marks each as still the example.
 # A church that updates from the earlier layout gets them in the merge, before its own
 # settings have been moved out of church.toml.
-EXAMPLES = {"sermon-index": {"title": "Grace Community Church Sermons", "url": "https://sermons.example.org"}}
+EXAMPLES = {"make-website": {"title": "Grace Community Church Sermons", "url": "https://sermons.example.org"}}
 
 
 def is_example(tool: str, path: Path) -> bool:
@@ -149,7 +149,7 @@ def configs(old: dict) -> dict[str, dict]:
         bible["link"] = link
     if bible:
         site["bible"] = bible
-    out["sermon-index"] = site
+    out["make-website"] = site
 
     speaker = {"speaker": source["speaker"]} if source.get("speaker") else {}
     if youtube:
@@ -215,8 +215,8 @@ def church_text(text: str) -> str:
         if name.split(".")[0] not in MOVED:
             kept.append("\n".join(lines[first:last]).rstrip("\n") + "\n")
     out = "\n".join(kept).rstrip("\n") + "\n"
-    out = out.replace("tools/sermon-index/sermons/templates/", "products/sermon-index/templates/")
-    out = out.replace("tools/sermon-index/sermons/static/", "products/sermon-index/static/")
+    out = out.replace("tools/sermon-index/sermons/templates/", "tools/make-website/templates/")
+    out = out.replace("tools/sermon-index/sermons/static/", "tools/make-website/static/")
     return re.sub(r"\n{3,}", "\n\n", out)
 
 
@@ -412,16 +412,16 @@ def move_custom(dry_run: bool) -> bool:
         print(("would: " if dry_run else "") + line)
 
     did = False
-    stale = ROOT / "tools" / "sermon-index"  # the website is a product now; only caches are left behind
+    stale = ROOT / "tools" / "sermon-index"  # the website was called this once; only caches are left behind
     if stale.is_dir() and _only_cache(stale) and not dry_run:
         shutil.rmtree(stale)
-    for name in ("church.toml", "config/sermon-index.toml"):
+    for name in ("church.toml", "config/make-website.toml"):
         path = ROOT / name
         if path.exists() and "tools/sermon-index/" in (text := path.read_text(encoding="utf-8")):
             did = True
-            say(f"point {name} at products/sermon-index/, where the website's files now are")
+            say(f"point {name} at tools/make-website/, where the website's files now are")
             if not dry_run:
-                path.write_text(text.replace("tools/sermon-index/", "products/sermon-index/"), encoding="utf-8", newline="\n")
+                path.write_text(text.replace("tools/sermon-index/", "tools/make-website/"), encoding="utf-8", newline="\n")
     moved = own_tools()
     for folder in moved:
         did = True
@@ -519,7 +519,7 @@ def _flow_to_providers(text: str) -> tuple[str, set[str], dict]:
         old = tool.group(3)
         if old in WAS_SAVING:
             named.add(old)
-            block = block[:tool.start()] + f'{tool.group(1)}"send"' + block[tool.end():]
+            block = block[:tool.start()] + f'{tool.group(1)}"save"' + block[tool.end():]
         elif old in WAS_POSTING:
             named.add(old)
             place = WAS_POSTING[old]
@@ -794,6 +794,57 @@ def to_sources(dry_run: bool) -> bool:
     return did
 
 
+# From 0.7: making and sending ----------------------------------------------------------
+
+
+def to_make_and_send(dry_run: bool) -> bool:
+    """The website is made by the tool `make-website`, and the church's work is saved by
+    `save`, which was `send`. Rename each where the church names it. Returns whether there
+    was anything to do."""
+    def say(line: str) -> None:
+        print(("would: " if dry_run else "") + line)
+
+    did = False
+    for was, now in (("sermon-index.toml", "make-website.toml"), ("send.toml", "save.toml"), ("send.prompt.md", "save.prompt.md")):
+        old, new = CONFIG / was, CONFIG / now
+        if not old.exists():
+            continue
+        if old.suffix == ".toml" and was == "send.toml" and {"what", "to"} & {*tomllib.loads(old.read_text(encoding="utf-8"))}:
+            continue  # settings for the tool that is called `send` now
+        if new.exists() and not is_example(new.stem, new):
+            print(f"note: config/{was} and config/{now} are both there. config/{now} is the one that is read from now on. Put into it what is "
+                  f"only in config/{was}, and delete that one.")
+            continue
+        did = True
+        say(f"rename config/{was} to config/{now}")
+        if not dry_run:
+            old.replace(new)
+    for path in (ROOT / "church.toml", CONFIG / "make-website.toml", CONFIG / "sermon-index.toml"):
+        if path.exists() and "products/sermon-index/" in (text := path.read_text(encoding="utf-8")):
+            did = True
+            say(f"point {path.relative_to(ROOT).as_posix()} at tools/make-website/, where the website's files now are")
+            if not dry_run:
+                path.write_text(text.replace("products/sermon-index/", "tools/make-website/"), encoding="utf-8", newline="\n")
+    for path in sorted(FLOWS.glob("*.toml")):
+        text = new_text = path.read_text(encoding="utf-8")
+        try:
+            steps = tomllib.loads(text).get("steps", {})
+        except tomllib.TOMLDecodeError:
+            continue
+        for start, end, step_id in reversed(_step_blocks(text)):
+            step = steps.get(step_id.strip("\"'")) or {}
+            if step.get("tool") != "send" or {"what", "to"} & {*step, *(step.get("with") or {})}:
+                continue
+            block = re.sub(r'^(\s*tool\s*=\s*)(["\'])send\2', r"\1\2save\2", new_text[start:end], count=1, flags=re.M)
+            new_text = new_text[:start] + block + new_text[end:]
+        if new_text != text:
+            did = True
+            say(f"flows/{path.name}: the step that saves the church's work names the tool `save`, which was `send`")
+            if not dry_run:
+                path.write_text(new_text, encoding="utf-8", newline="\n")
+    return did
+
+
 # The whole move ----------------------------------------------------------------------
 
 
@@ -811,6 +862,7 @@ def main(dry_run: bool = False) -> int:
         did = move_custom(dry_run)
         did = to_providers(dry_run) or did
         did = to_sources(dry_run) or did
+        did = to_make_and_send(dry_run) or did
         did = moving.move(dry_run, lambda line: print(("would: " if dry_run else "") + line)) or did
         if not did and dry_run:
             print("Nothing to move: this church is already in the new layout.")
@@ -825,7 +877,7 @@ def main(dry_run: bool = False) -> int:
             print("Nothing was changed. Run `uv run kit migrate` to do it.")
         else:
             _write_pages()
-            print("Done. Now run `uv run kit check`, then `uv run kit build` and look at the site before pushing.")
+            print("Done. Now run `uv run kit check`, then `uv run kit make website` and look at the site before pushing.")
         return 0
 
     def say(line: str) -> None:
@@ -939,6 +991,7 @@ def main(dry_run: bool = False) -> int:
     move_custom(dry_run)
     to_providers(dry_run)
     to_sources(dry_run)
+    to_make_and_send(dry_run)
     if dry_run:
         say("move the data on from there to data format 3")
         print("Nothing was changed. Run `uv run kit migrate` to do it.")
@@ -946,7 +999,7 @@ def main(dry_run: bool = False) -> int:
     _forget()
     moving.move(False, say)
     _write_pages()
-    print("Done. Now run `uv run kit check`, then `uv run kit build` and look at the site before pushing.")
+    print("Done. Now run `uv run kit check`, then `uv run kit make website` and look at the site before pushing.")
     return 0
 
 

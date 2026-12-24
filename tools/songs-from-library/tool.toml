@@ -1,0 +1,7 @@
+name = "songs-from-library"
+task = "find-the-songs"
+kind = "program"
+title = "Find the songs in the library"
+about = "Says which song of the church's library each song in the order of service is, by its title, so that the bulletin and the presentation have its words, its writers and its place in the hymnal. A title that two songs have is asked about, never guessed."
+best = "A church that keeps its songs in the library here."
+cost = "Free. Instant."

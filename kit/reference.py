@@ -1,13 +1,13 @@
 """Write the reference guides that are read straight off the kit: `docs/tasks.md` (the
 pieces of sermon data and the task contracts), `docs/tools.md` (every tool),
 `docs/providers.md` (the providers, by what they give) with a page for each provider in
-`docs/providers/`, and each product's `docs/settings.md` (every setting it takes).
+`docs/providers/`, and `docs/settings.md` beside the website's tool (every setting it takes).
 
     uv run kit reference            write the pages
     uv run kit reference --check    say whether they are up to date, and change nothing
 
 They are written from `contracts/`, each tool's `tool.toml`, each provider's
-`provider.toml` and `guide.md`, and each product's `product.toml`, so they cannot drift
+`provider.toml` and `guide.md`, so they cannot drift
 from what the kit does. A test fails when they are stale. Of what a church made for
 itself in `custom/`, only a provider with a `guide.md` gets a page, written as `README.md`
 in its folder; the rest is shown by `uv run kit tools`, `uv run kit tasks` and
@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import json
 
-from . import KIT, contracts, products, tools
+from . import KIT, contracts, tools
 
 KEPT = {
     "record": "In the sermon's record.",
@@ -173,8 +173,8 @@ def tools_page() -> str:
         "it again for that step alone with `with = { ... }`. Files a tool needs from the church (a logo, a font, a design) go in "
         "`resources/<tool>/`. [Settings](settings.md) explains all three.",
         "",
-        "A tool changes a sermon's data. What is made from the data for people to use, such as the website, is a "
-        "**product**: `uv run kit products` lists them, and [how it works](how-it-works.md#a-product-is-made-from-the-data) says more.",
+        "Most tools change a sermon's data. One called `make-...` reads it and makes something, such as the website, and `send` takes "
+        "what was made to where it is needed: `uv run kit make website` and `uv run kit send website` do the same by hand.",
         "",
         "A church can make tools of its own in `custom/tools/`, called with `custom-` in front of their names: "
         "[make your own](custom.md).",
@@ -205,10 +205,10 @@ def _default(spec: dict, name: str) -> str:
     return shown if len(shown) <= 80 else f"see `uv run kit tool {name}`"
 
 
-def product_page(product: products.Product) -> str:
+def website_page(product: tools.Tool) -> str:
     pieces = contracts.pieces()
     out = [
-        "<!-- Written by `uv run kit reference` from this product's product.toml. Do not edit this page: change product.toml and run that again. -->",
+        "<!-- Written by `uv run kit reference` from this tool's tool.toml. Do not edit this page: change tool.toml and run that again. -->",
         "",
         "# Every setting",
         "",
@@ -240,7 +240,7 @@ def product_page(product: products.Product) -> str:
 
 
 # The order services are shown in, the one a church meets them in. Any other is shown after, by its title.
-SERVICE_ORDER = ["posting", "importing", "storage", "repository", "notify", "answering"]
+SERVICE_ORDER = ["posting", "importing", "storage", "repository", "delivery", "notify", "answering"]
 
 
 def _by_service(every: list) -> list:
@@ -364,9 +364,9 @@ def pages(kit: bool = True) -> dict:
             continue
         if kit or provider.custom:
             found[page_path(provider)] = provider_page(provider)
-    for product in products.every().values() if kit else ():
-        if not product.custom and not product.problems:
-            found[product.folder / "docs" / "settings.md"] = product_page(product)
+    if kit:  # the website has guides of its own, and its settings are in them
+        website = tools.get("make-website")
+        found[website.folder / "docs" / "settings.md"] = website_page(website)
     return found
 
 

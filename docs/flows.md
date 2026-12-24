@@ -46,7 +46,7 @@ pause = "The pastor watches the video, and says it can go out."
 after = ["video"]
 
 [steps.publish]
-tool = "send"
+tool = "save"
 after = ["approve"]
 ```
 
@@ -314,7 +314,7 @@ uv run kit pass latest approve --by "the pastor" --seen
 ```
 
 **A sermon nobody has approved is not on the website.** While a pause that comes before the
-step that publishes (`send`) is not passed, or is to be passed again, a sermon that cannot
+step that publishes (`save`, or the `send` that sends the website) is not passed, or is to be passed again, a sermon that cannot
 be played anywhere yet stays off the site, even with a title and a transcript, and even
 when something else is saved. A pause that comes after it, such as "look at the page",
 keeps nothing off. In a flow that has no such step, every pause counts. A sermon that is

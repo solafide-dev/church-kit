@@ -153,7 +153,7 @@ and that place is not hidden.
 **A sermon is on the website** once it has a title, a date, and somewhere to play or a
 transcript to read, and is not hidden. A sermon with a transcript and nowhere to play is
 shown to be read, with no player, unless the website's setting `readable` is turned off
-([Settings](../products/sermon-index/docs/settings.md)), or its flow has a pause that nobody
+([Settings](../tools/make-website/docs/settings.md)), or its flow has a pause that nobody
 has passed yet, or that is to be passed again ([Flows](flows.md#pauses)).
 
 ### Other keys

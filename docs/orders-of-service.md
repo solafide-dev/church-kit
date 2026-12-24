@@ -20,11 +20,12 @@ This is the example flow `service`.
 | Step | What it does | Who |
 | --- | --- | --- |
 | `read` | Reads the service from the system the church plans it in. | The agent |
-| `songs` | Adds the words of each song from the church's own song library. | The agent |
+| `songs` | Finds each song in the church's library. | Code |
 | `passages` | Adds the words of each Scripture passage, from a free translation. | Code |
 | `bulletin` | Makes a PDF to print. | Code |
 | `presentation` | Makes a PowerPoint file, which any slide program opens. | Code |
 | `approve` | Someone looks at both and says yes. | A person |
+| `sung` | The day after, writes down what was sung. | Code |
 
 ## Doing it
 
@@ -128,29 +129,96 @@ sermon's passage is left as a reference.
 
 **The ESV's words are never used.** Its publisher does not allow them to be kept or worked
 on by a program. A church that reads from the ESV can print references alone:
-`passages = false` in `config/make-bulletin.toml`.
+`readings = "reference"` in `config/make-bulletin.toml`.
 
 ## The bulletin
 
-A PDF in black on white. What everyone says is in bold, with who says it at the left.
+A PDF to print, put together from **blocks**, in the look of a **design**. The church lists
+the blocks it wants, in order:
 
 ```toml
 # config/make-bulletin.toml
 layout = "folded"
-lyrics = true
-ccli_licence = "1234567"
+design = "classic"
+songs = "number"
+
+[[blocks]]
+block = "cover"
+size = "page"
+
+[[blocks]]
+block = "text"
+title = "Welcome"
+file = "welcome.md"
+page = "new"
+
+[[blocks]]
+block = "order"
+page = "new"
+
+[[blocks]]
+block = "notes"
+title = "Notes"
+
+[[blocks]]
+block = "text"
+title = "Contact"
+text = "**Grace Chapel**, 12 Example Street"
+page = "back"
 ```
 
+| Block | What it prints | Its own settings |
+| --- | --- | --- |
+| `cover` | The logo, the church, the service, its date and times, place, season and theme. | `size`: `head` of the first page, or a `page` of its own; `logo`; `picture`; `text` |
+| `text` | The church's own words, as many of these as it wants. `**bold**`, `*italic*`, `- ` for a list and `# ` for a small heading. | `text`, or `file` in `resources/make-bulletin/`; `picture`, such as a code to scan |
+| `order` | The order of service. | `songs`, `readings`; `before` and `after`, the headings over what is outside the service; `outside` |
+| `serving` | Who serves that day. | |
+| `notes` | Lines to write on, under the sermon's title. In a folded bulletin they fill a page that would be empty. | `sermon`, `lines` |
+
+Any block takes a `title`, which is printed over it, and `page`: `new` begins a page, and
+`back` is the last page of all. With no blocks listed, it is the head of a page and the order.
+
+- **`design`:** `classic` has a book's letters, in black. `modern` is set from the left, with
+  the church's own colour. They are in `tools/make-bulletin/designs/`.
 - **`layout`:** `flat` is full pages. `folded` is a booklet: print it on both sides,
   flipped on the short edge, and fold it in half.
-- **`lyrics`:** songs are printed by title unless this is `true`. Printing the words of a
-  song still in copyright needs a licence.
+- **`songs`:** `title`; `number`, with the hymnal's number and the tune where they are known; or
+  `words`. Printing the words of a song still in copyright needs a licence.
+- **`readings`:** `words` or `reference`.
 - **`leaders`:** the names of those who lead are left out unless this is `true`. The
   preacher's is always printed.
-- **`font`, `font_bold`:** the built-in font has the letters of western European languages.
-  For any other, put a font in `resources/make-bulletin/` and name it here.
+- **`posture`:** `words` ("stand"), a `star`, or `none`.
 
-The size of the type is chosen to use the least paper.
+**A design of the church's own** is a file, `custom/designs/ours.toml`, chosen as
+`design = "custom-ours"`. It says what is different from the one it is `like`:
+
+```toml
+title = "Ours"
+like = "modern"
+
+[colours]
+accent = "#8a2f2f"
+
+[looks]
+section = { font = "bold", size = 1.3, before = 2 }
+```
+
+**A block of the church's own** is a file, `custom/blocks/news.py`, listed as `custom-news`. It
+says what is printed, and the design says how it looks:
+
+```python
+TITLE = "News"
+ABOUT = "What is coming up."
+SETTINGS = {"many": {"default": 3, "about": "How many events."}}
+
+def draw(page, service, settings, job):
+    page.heading(settings["title"])
+    page.item("Work day", "Saturday, 9:00 am")
+```
+
+`page` has `heading`, `section`, `item`, `spoken`, `sung`, `paragraph`, `line`, `picture`, `small`
+and `lines_to_write_on` (`tools/make-bulletin/page.py`). The size of the type is chosen to use
+the least paper.
 
 ## The presentation
 

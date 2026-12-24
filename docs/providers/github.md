@@ -78,10 +78,8 @@ For the agent:
 4. **Check:** `uv run kit provider github --check`. It reads the repository back, says
    whether the token can write and what is waiting, and changes nothing. When it passes,
    write `can_send = true` under `[setup]` in `config/github.toml`.
-5. **Switch on what GitHub runs** if the copy is new or a fork: the **Actions** tab, and
-   the button that enables workflows; then **Settings**, **Pages**, **Source**: **GitHub
-   Actions**. A fork has workflows off until someone does this, so nothing rebuilds the
-   website.
+5. **Give the website a repository of its own:** `uv run kit setup website`
+   ([GitHub Pages](github-pages.md)).
 
 ## What only a person can do
 
@@ -107,7 +105,8 @@ For the agent:
 - **"Resource not accessible by integration"** from a built-in connection: it is not
   installed on the church's organisation with the repository chosen.
 - **GitHub has a change this folder does not.** The `token` way refuses to send, and says
-  to run `git pull` first.
+  to run `uv run kit pull` first. A private repository cannot be read by plain `git pull` on a
+  machine that has only the token.
 - **The token's end date.** Saving stops on that day. Write it in `agent/setup.md` and
   tell the person before it comes.
 
@@ -119,18 +118,19 @@ The provider is `github`. Where the church's repository is kept: its sermon data
 
 ### What it gives
 
-**Repository** (`repository`). The church's own copy of its files, kept where others can read it and where its history is held.
+**Repository** (`repository`). The church's own copy of its files, kept where those the church lets in can read it and where its history is held.
 
 - **`repository.send`:** Send what has changed in the church's folder as one saved change. Hands back: The name of the saved change (the commit), or nothing when nothing had changed.
+- **`repository.fetch`:** Bring in what someone else, or another machine, has saved there since, keeping what was changed here. Hands back: The name of the saved change this folder is then at.
 
 ### Ways in
 
 In the order they are preferred. The church chooses one, as `way` in `config/github.toml`, and may list others it has set up and checked as `fallback`.
 
-- **`git-push`** (a program). git itself commits what changed and pushes it. *Needs:* A machine where `git push` to the church's repository works: a person's own computer signed in to GitHub, or a machine that has been given the church's token for git.
+- **`git-push`** (a program). git itself commits what changed and pushes it, and brings in what others have saved. *Needs:* A machine where `git push` to the church's repository works: a person's own computer signed in to GitHub, or a machine that has been given the church's token for git.
   - Set-up: git is installed. Install git from git-scm.com.
   - Set-up: `git push` to the church's repository works from this machine. Run `uv run kit provider github --check`. It asks GitHub whether a push would be accepted, and pushes nothing.
-- **`token`** (a program). The changed files go to GitHub's own web address with a token, as one saved change: text, pictures, removals and renames. git is used only on the machine itself, to see what has changed. *Needs:* A fine-grained token for the church's repository alone, with Contents set to read and write. For a machine where git cannot be given the token, such as an agent that keeps it in a secure store of its own.
+- **`token`** (a program). The changed files go to GitHub's own web address with a token, as one saved change: text, pictures, removals and renames. What others have saved is read the same way, so the repository can be private. git is used only on the machine itself. *Needs:* A fine-grained token for the church's repository alone, with Contents set to read and write. For a machine where git cannot be given the token, such as an agent that keeps it in a secure store of its own.
   - Set-up: git is installed (it is only used to see what has changed). Install git from git-scm.com.
   - Set-up: The token can write to the church's repository. Make the token, keep it as docs/saving.md says, and run `uv run kit provider github --check`. It reads the repository back and changes nothing.
 - **`built-in`** (instructions for the agent, in `providers/github/built-in.md`). The agent sends the changed files through a connection to GitHub that its own product gives it. *Needs:* An agent whose built-in connection to GitHub can send every changed file, pictures and removals included. Many cannot; try the check before choosing it.
@@ -147,3 +147,5 @@ In `config/github.toml`, beside `way` and `fallback`:
 | `branch` | The branch the website is built from. | `"main"` |
 | `upstream` | Where `uv run kit update` takes the kit's newer versions from: the kit's own repository unless the church names another. | `"https://github.com/solafide-dev/church-kit.git"` |
 | `credential` | For the way "token", on an agent that keeps the token in a secure store of its own: the name the token has there. A store that puts the token on each request itself names it like custom.github-sermons. Left empty, the token is read from GITHUB_TOKEN in the machine's environment. | `""` |
+| `look_for_updates` | Whether `uv run kit next` says, in one line, that a newer version of the kit is out. It asks at most once a day, and all that leaves the machine is a request for the kit's public list of versions. It never updates anything by itself. | `true` |
+| `hold` | A version of the kit to stay at, such as "0.8.0". `uv run kit update` goes no further than that, and nothing is said about newer ones. Left empty, the church is not held. | `""` |

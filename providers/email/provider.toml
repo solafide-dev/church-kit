@@ -16,6 +16,13 @@ hands_back = "What was answered, who answered, and when."
 [services.notify.actions.requests]
 about = "Take what the church's people ask for by email."
 
+[services.delivery]
+title = "Sending what was made"
+about = "Taking something the kit made to where it is needed."
+
+[services.delivery.actions.send]
+about = "Email a file the kit made to those the church named."
+
 [[ways]]
 name = "built-in"
 kind = "agent"
@@ -28,7 +35,7 @@ check = "confirm:round_trip"
 how = "Send the person a short test, have them reply, and read the reply back to them in the chat."
 
 [settings.to]
-about = "Who is written to, in words and by role: \"the pastor\", \"the church mailbox\". Never an address: the repository is public."
+about = "Who is written to, in words and by role: \"the pastor\", \"the church mailbox\". Never an address: addresses stay in the agent's own settings."
 default = ""
 
 [settings.answers_from]
@@ -38,3 +45,8 @@ default = ""
 [settings.subject]
 about = "How the subject line begins, so the church can find these emails."
 default = "Sermons"
+
+[settings.made_to]
+about = "Who is sent what the kit makes (a bulletin, a presentation), in words and by role: \"the church office\". Never an address."
+default = ""
+needed_for = ["delivery.send"]

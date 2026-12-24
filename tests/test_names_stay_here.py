@@ -23,7 +23,7 @@ tool = "slide-plain"
 pause = "The pastor looks."
 after = ["slide"]
 [steps.send]
-tool = "send"
+tool = "save"
 after = ["approve"]
 '''
 SERVICE = '''title = "Service"
@@ -39,7 +39,7 @@ after = ["check"]
 
 def planted(schema: dict, name: str, made: list):
     """A value for a piece's shape with a name nobody else has in every field that takes words."""
-    if "anyOf" in schema:
+    if "anyOf" in schema and "type" not in schema:
         return planted(schema["anyOf"][-1], name, made)
     if "enum" in schema:
         return schema["enum"][0]
@@ -66,7 +66,7 @@ def home(church, tmp_path, capsys):
     git("config", "user.name", "T")
     church.git = git
     church.write(".gitignore", (REPO / ".gitignore").read_text(encoding="utf-8"))
-    church.write("config/sermon-index.toml", SITE)
+    church.write("config/make-website.toml", SITE)
     church.write("config/github.toml", 'way = "git-push"\n')
     church.write("custom/tasks/look.json", json.dumps({"title": "L", "about": "L.", "scope": "service", "needs": ["lines"]}))
     church.own_tool("look", 'task = "custom-look"\nkind = "program"\ntitle = "L"\nabout = "L."\n',
@@ -149,7 +149,7 @@ def test_a_name_in_a_service_reaches_nothing_but_its_own_sermon(home, capsys):
     for said in printed:
         assert not re.search("Quillfern|Nahum", said.replace("Farewell of Quillfern-in-the-name", "")), said
 
-    code, said = home.kit("build", "--no-pagefind", capsys=capsys)
+    code, said = home.kit("make", "website", "--quick", capsys=capsys)
     assert code == 0, said + home.err
     built = [p for p in (home.home / "dist").rglob("*") if p.is_file()]
     assert any(b"Our Preacher" in p.read_bytes() for p in built)

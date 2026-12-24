@@ -1,0 +1,15 @@
+{
+ "name": "apart",
+ "title": "Not the same song as",
+ "about": "The songs a person has said are not this one, though they look like it, so that nobody is asked again.",
+ "on": "song",
+ "kept": "record",
+ "on_record": "A list of ids under `apart`.",
+ "schema": {
+  "type": "array",
+  "items": {
+   "type": "string",
+   "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+  }
+ }
+}

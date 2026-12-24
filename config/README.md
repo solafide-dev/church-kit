@@ -1,6 +1,6 @@
 # config/
 
-This church's settings, one file for each tool, provider or product that the church sets
+This church's settings, one file for each tool or provider that the church sets
 differently from its defaults:
 
 - **A tool's:** `config/<tool>.toml`. A tool the church made for itself is called with
@@ -9,7 +9,7 @@ differently from its defaults:
   `config/drive.toml`. It holds the way in the church chose (`way`), any ways to fall
   back on (`fallback`), the provider's own settings (such as the playlist or feed
   sermons are brought in from), and under `[setup]` what only a person can vouch for.
-- **The website's:** `config/sermon-index.toml`.
+- **The website's:** `config/make-website.toml`.
 - **Telling and asking the church:** `config/notify.toml`, and who may ask the agent for
   what, `config/requests.toml`.
 

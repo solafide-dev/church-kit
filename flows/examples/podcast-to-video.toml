@@ -42,5 +42,5 @@ with = { place = "youtube" }
 after = ["video", "subtitles", "posts"]
 
 [steps.publish]
-tool = "send"
+tool = "save"
 after = ["post"]

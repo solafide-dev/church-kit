@@ -26,7 +26,7 @@ SERVICE = [
 
 @pytest.fixture
 def site(church):
-    church.write("config/sermon-index.toml", SITE)
+    church.write("config/make-website.toml", SITE)
     records = church.records
 
     def add(sermon_id, title, segments, **pieces):
@@ -64,7 +64,7 @@ def players(html: str) -> list[tuple[str, bool]]:
 
 
 def test_the_site_is_built(site, capsys):
-    code, said = site.kit("build", "--base", "/sermons/", "--no-pagefind", capsys=capsys)
+    code, said = site.kit("make", "website", "--base", "/sermons/", "--quick", capsys=capsys)
     assert code == 0, said
     dist = site.home / "dist"
     for where in ("index.html", "all/index.html", "scripture/index.html", "scripture/john/index.html", "topics/index.html",
@@ -110,15 +110,15 @@ def test_the_site_is_built(site, capsys):
 
 
 def test_the_church_chooses_which_player_comes_first(site, capsys):
-    site.write("config/sermon-index.toml", SITE + 'player = "video"\n')
-    assert site.kit("build", "--no-pagefind", capsys=capsys)[0] == 0
+    site.write("config/make-website.toml", SITE + 'player = "video"\n')
+    assert site.kit("make", "website", "--quick", capsys=capsys)[0] == 0
     assert players(page(site, f"sermon/{AUDIO}/index.html")) == [("youtube", False), ("audio", True)]
     assert 'href="/sermon/2026-03-15-the-vine/"' in page(site, "index.html")  # served from the top of a domain
 
 
 def test_the_switch_can_be_turned_off(site, capsys):
-    site.write("config/sermon-index.toml", SITE + "switch = false\n")
-    assert site.kit("build", "--no-pagefind", capsys=capsys)[0] == 0
+    site.write("config/make-website.toml", SITE + "switch = false\n")
+    assert site.kit("make", "website", "--quick", capsys=capsys)[0] == 0
     sermon = page(site, f"sermon/{AUDIO}/index.html")
     assert players(sermon) == [("audio", False)] and "Watch the video" not in sermon
 
@@ -129,7 +129,7 @@ def test_a_place_holding_a_longer_recording_plays_from_its_offset(site, capsys):
     record["transcript"]["sermon_bounds"] = {"start": 0, "end": 900}
     record["transcript"].pop("timed_on", None)
     site.records.save(record)
-    assert site.kit("build", "--no-pagefind", capsys=capsys)[0] == 0
+    assert site.kit("make", "website", "--quick", capsys=capsys)[0] == 0
     assert 'data-player="youtube" data-offset="600"' in page(site, f"sermon/{AUDIO}/index.html")
 
 
@@ -141,7 +141,7 @@ def test_a_sermon_with_a_transcript_and_nowhere_to_play_is_shown_to_read(site, c
                                                 summary="Jesus is the door.", topics=["Grace"]),
                      "transcript", {"model": "test", "duration": 204.0, "segments": SHEPHERD}, by="tool", tool="transcribe")
     site.records.save(record)
-    assert site.kit("build", "--no-pagefind", capsys=capsys)[0] == 0
+    assert site.kit("make", "website", "--quick", capsys=capsys)[0] == 0
     sermon = page(site, f"sermon/{READ}/index.html")
     assert players(sermon) == [] and "<audio" not in sermon and "data-video" not in sermon
     assert "This sermon is here to read. It has no recording to play." in sermon
@@ -160,7 +160,7 @@ def test_a_sermon_with_a_transcript_and_nowhere_to_play_is_shown_to_read(site, c
     record = site.records.read(READ)
     put_places(record, {"youtube": {"id": "doo12345678", "url": "https://www.youtube.com/watch?v=doo12345678"}})
     site.records.save(record)
-    assert site.kit("build", "--no-pagefind", capsys=capsys)[0] == 0
+    assert site.kit("make", "website", "--quick", capsys=capsys)[0] == 0
     sermon = page(site, f"sermon/{READ}/index.html")
     assert players(sermon) == [("youtube", False)] and "here to read" not in sermon
 
@@ -175,7 +175,7 @@ def test_a_sermon_nobody_has_approved_is_not_on_the_website(site, capsys):
     site.records.save(record)
     shown = lambda: site.records.is_public(site.records.read(READ))
     assert not shown() and "on the website: not yet, not before someone says yes at 'approve'" in site.kit("show", READ, capsys=capsys)[1]
-    assert site.kit("build", "--no-pagefind", capsys=capsys)[0] == 0
+    assert site.kit("make", "website", "--quick", capsys=capsys)[0] == 0
     assert not (site.home / "dist" / "sermon" / READ).exists() and "The Door" not in page(site, "all/index.html")
 
     site.flow("sunday", flow)  # no pause: shown as soon as it can be read
@@ -228,16 +228,16 @@ def test_the_church_can_show_only_sermons_that_play(site, capsys):
     site.records.put(record := site.records.new("sermon", READ, title="The Door", date="2026-04-05"),
                      "transcript", {"model": "test", "duration": 204.0, "segments": SHEPHERD}, by="tool", tool="transcribe")
     site.records.save(record)
-    site.write("config/sermon-index.toml", SITE + "readable = false\n")
-    assert site.kit("build", "--no-pagefind", capsys=capsys)[0] == 0
+    site.write("config/make-website.toml", SITE + "readable = false\n")
+    assert site.kit("make", "website", "--quick", capsys=capsys)[0] == 0
     assert not (site.home / "dist" / "sermon" / READ).exists()
 
 
 def test_with_no_sermon_ready_the_site_is_still_built(church, capsys):
-    church.write("config/sermon-index.toml", SITE)
+    church.write("config/make-website.toml", SITE)
     church.write("church.toml", church.home.joinpath("church.toml").read_text(encoding="utf-8") + 'url = "https://grace.example.org"\n')
     church.sermon()  # a title and a date, and nowhere to play or read
-    code, said = church.kit("build", "--no-pagefind", capsys=capsys)
+    code, said = church.kit("make", "website", "--quick", capsys=capsys)
     assert code == 0 and "No sermon is ready for the website yet" in said and "the site was built" in said.lower()
     home = page(church, "index.html")
     assert "Sermons from Grace Chapel will appear here" in home and 'href="https://grace.example.org"' in home
@@ -256,17 +256,17 @@ def test_with_no_sermon_ready_the_site_is_still_built(church, capsys):
 
 def test_the_website_needs_its_title_and_address(church, capsys):
     church.sermon(places={"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}})
-    code, said = church.kit("build", "--no-pagefind", capsys=capsys)
-    assert code == 1 and "config/sermon-index.toml" in said and "missing 'title'" in said
+    code, said = church.kit("make", "website", "--quick", capsys=capsys)
+    assert code == 1 and "config/make-website.toml" in said and "'title' is filled in" in said
 
 
 def test_a_sermon_with_no_speaker_names_no_one(church, capsys):
-    church.write("config/sermon-index.toml", SITE)
+    church.write("config/make-website.toml", SITE)
     record = church.format3.convert({"id": AUDIO, "title": "The Good Shepherd", "date": AUDIO[:10], "passage": "John 10:1-18",
               "places": {"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}}})
     church.records.put(record, "transcript", {"model": "test", "duration": 204.0, "segments": SHEPHERD}, by="tool", tool="transcribe")
     church.records.save(record)
-    code, said = church.kit("build", "--no-pagefind", capsys=capsys)
+    code, said = church.kit("make", "website", "--quick", capsys=capsys)
     assert code == 0, said
     html = page(church, f"sermon/{AUDIO}/index.html")
     assert '<meta property="og:title" content="The Good Shepherd · John 10:1-18">' in html
@@ -277,11 +277,11 @@ def test_a_sermon_with_no_speaker_names_no_one(church, capsys):
 
 
 def test_a_passage_of_several_ranges_has_them_all_and_one_that_is_not_read_is_still_shown(site, capsys):
-    for sermon_id, passage in ((AUDIO, "Isaiah 54:7-8, 10"), (STREAM, "Sirach 27:30-28:7")):
+    for sermon_id, passage in ((AUDIO, "Isaiah 54:7-8, 10"), (STREAM, "Philippians 2:5ff")):
         record = site.records.read(sermon_id)
         record["passage"] = passage
         site.records.save(record)
-    code, said = site.kit("build", "--no-pagefind", capsys=capsys)
+    code, said = site.kit("make", "website", "--quick", capsys=capsys)
     assert code == 0, said
     sermon = page(site, f"sermon/{AUDIO}/index.html")
     assert "Isaiah 54:7-8</a>" in sermon and "Isaiah 54:10</a>" in sermon
@@ -289,6 +289,6 @@ def test_a_passage_of_several_ranges_has_them_all_and_one_that_is_not_read_is_st
     assert "Isaiah 54:7-8, 10" in isaiah and "1 preached" in isaiah  # one sermon, once in the chapter
     preached = json.loads(page(site, "refs/isaiah.json"))["54"]["preached"]
     assert [entry["v"] for entry in preached] == [[7, 8], [10, 10]]
-    assert '<span class="pill" data-pagefind-meta="passage">Sirach 27:30-28:7</span>' in page(site, f"sermon/{STREAM}/index.html")
+    assert '<span class="pill" data-pagefind-meta="passage">Philippians 2:5ff</span>' in page(site, f"sermon/{STREAM}/index.html")
     code, said = site.kit("check", capsys=capsys)
-    assert "names Sirach, which is not in the Bibles the kit carries" in said and "0 errors" in said, said
+    assert "does not say where it stops" in said and "0 errors" in said, said

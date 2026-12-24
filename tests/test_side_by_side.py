@@ -188,8 +188,8 @@ def slow(church, name, task, code):
 
 @pytest.mark.parametrize("name, task, code", [
     ("reply", "custom-reply", "def run(job):\n    wait()\n    raise runner.NotYet('nobody has answered')\n"),
-    ("push", "publish-the-data", "def run_all(job):\n    job.mark_done()\n    wait()\n    return {}\n"),
-    ("broken", "publish-the-data", "def run_all(job):\n    job.mark_done()\n    wait()\n    job.unmark()\n    raise SystemExit('no')\n"),
+    ("push", "save-the-work", "def run_all(job):\n    job.mark_done()\n    wait()\n    return {}\n"),
+    ("broken", "save-the-work", "def run_all(job):\n    job.mark_done()\n    wait()\n    job.unmark()\n    raise SystemExit('no')\n"),
 ])
 def test_what_a_person_sets_in_another_window_is_never_written_over(church, capsys, name, task, code):
     """A step that says "not yet", or sends, writes only its own entry, on the record as it is then."""
@@ -259,7 +259,7 @@ def test_two_runs_at_once_never_do_a_step_twice(church, capsys, together):
     """The second says that it is being done elsewhere, and goes on with the rest."""
     log = "    with open(ROOT / 'did.txt', 'a') as log:\n        log.write(job.step + '\\n')\n"
     if together:
-        slow(church, "post", "publish-the-data", f"def run_all(job):\n{log}    wait()\n    return {{}}\n")
+        slow(church, "post", "save-the-work", f"def run_all(job):\n{log}    wait()\n    return {{}}\n")
     else:
         church.write("custom/tasks/post.json", json.dumps({"title": "P", "about": "P.", "needs": ["date"]}))
         slow(church, "post", "custom-post", f"def run(job):\n{log}    wait()\n    return {{}}\n")

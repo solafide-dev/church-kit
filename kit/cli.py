@@ -1,7 +1,9 @@
 """The kit's commands. Run them from the top of the church's folder:
 
     uv run kit check                  check the settings, the data, the tools and the flows
-    uv run kit build                  build the website into dist/
+    uv run kit make website           make the website, in dist/; a bulletin or a video is made the same way
+    uv run kit send website           send what was made to where it is needed
+    uv run kit setup website          give the website a public repository of its own; it asks first
     uv run kit flows                  list the church's flows and whether each is ready
     uv run kit flows write            write each flow's page, and flows/README.md
     uv run kit start FLOW ...         begin sermons on a flow (take in a recording, plan one, or import)
@@ -32,7 +34,8 @@
     uv run kit plan ...               draft a flow from what the church wants
     uv run kit migrate                bring a church from the earlier layout to this one
     uv run kit version                the kit's version, what changed since the church last took one in, and what to do
-    uv run kit update                 merge the kit's newest version in, here; `kit save` then sends it
+    uv run kit pull                   bring in what was saved to the church's repository by someone else
+    uv run kit update [--to VERSION]  bring in the kit's newest version, or that one; `kit save` then sends it
 """
 
 from __future__ import annotations
@@ -161,7 +164,7 @@ def _print_result(result: dict) -> int:
 
 
 def cmd_version(args) -> int:
-    from . import version
+    from . import newer, update, version
 
     now = version.current()
     if args.read:
@@ -173,6 +176,10 @@ def cmd_version(args) -> int:
     was = version.seen()
     print(f"ChurchKit {now}")
     print(f"This church has taken in: {was or 'nothing is recorded'}")
+    if (kit := update.recorded()) and kit.get("version") == now:
+        print(f"The kit's own commit here: {kit['commit'][:10]} (agent/kit.json)")
+    if line := newer.newer():  # as last read by `kit next`; nothing is asked now
+        print(line)
     unseen = version.decisions_unread()
     if unseen:
         decided = "\nIn agent/decisions.md, not yet marked as read:\n\n" + "\n\n".join(text for _, text in unseen)
@@ -215,13 +222,45 @@ def cmd_check(args) -> int:
     return check.main()
 
 
-def cmd_build(args) -> int:
-    from . import products
+def cmd_make(args) -> int:
+    from . import making
 
-    # The website first: it empties dist/, and anything else is built into it.
-    names = [args.product] if args.product else sorted(products.every(), key=lambda n: n != "sermon-index")
-    for name in names:
-        products.build(name, base=args.base, search=not args.no_pagefind)
+    if not args.what:
+        for what, tool in making.makers().items():
+            print(f"{what:20} {tool.title}")
+        print("`uv run kit make website` puts it in dist/. What is made for one sermon, or one order of service, takes its name: "
+              "uv run kit make video SERMON")
+        return 0
+    if making.one_at_a_time(args.what):
+        if not args.sermon:
+            raise SystemExit(f"Say for which: uv run kit make {args.what} SERMON (or service/..., for an order of service).")
+        args.tool, args.rest = making._maker(args.what).name, []
+        return cmd_use(args)
+    if args.sermon:
+        raise SystemExit(f"{args.what} is made from everything the church has, and not from one sermon: uv run kit make {args.what}")
+    making.make(args.what, {k: v for k, v in (("base", args.base), ("quick", args.quick)) if v})
+    return 0
+
+
+def cmd_build(args) -> int:
+    """What `kit make website` was called before 0.8, for a script that still says so."""
+    from . import making
+
+    print("note: `uv run kit build` is `uv run kit make website` since version 0.8.", file=sys.stderr)
+    making.make("website", {k: v for k, v in (("base", args.base), ("quick", args.quick)) if v})
+    return 0
+
+
+def cmd_setup(args) -> int:
+    from . import setup_website
+
+    return setup_website.main(args.repository or "", args.address or "", yes=args.yes, by_hand=args.by_hand)
+
+
+def cmd_send(args) -> int:
+    from . import making
+
+    making.send(args.what, args.to or "", _sermon(args.sermon) if args.sermon else None, way=args.way or "")
     return 0
 
 
@@ -235,43 +274,86 @@ def _not_sent(errors: list[str]) -> str:
 def cmd_save(args) -> int:
     """Save the church's work to its repository now, outside any flow: after a change to
     a flow, a setting or the agent's notes."""
-    from . import ROOT, providers
+    from . import making, private, providers
     from .check import before_sending
 
-    tool = tools.get("send")
+    tool = tools.get("save")
     provider = tools.provider_of(tool)
     if provider is None:
-        raise SystemExit("; ".join(tools.provider_problems(tool, tools.settings_for(tool), "config/send.toml")))
+        raise SystemExit("; ".join(tools.provider_problems(tool, tools.settings_for(tool), "config/save.toml")))
     if lacking := providers.lacking(provider, service="repository"):
         raise SystemExit("\n".join(lacking))
     if errors := before_sending():
         raise SystemExit(_not_sent(errors))
     way = providers.chosen(provider, "repository")
+    private.make_sure(provider, way, on_purpose=args.still_public)
     message = " ".join(args.message)
     for line in runner.only_here():
         print(f"note: {line}")
     if way.kind == "program":
-        providers.call(provider, way, "repository", "send", message=message, log=print)
+        if providers.call(provider, way, "repository", "send", message=message, log=print) and (said := making.the_website_is_made()):
+            print(said)
         return 0
     print(f"# Save the church's work\n\nSend what has changed, as one saved change, with this note:\n\n    {message}\n\n"
           + providers.instructions(provider, way, "repository", "send"))
     return 0
 
 
+def cmd_pull(args) -> int:
+    """Bring in what was saved to the church's repository since, or make a fresh copy of it."""
+    from . import providers
+
+    tool = tools.get("save")
+    provider = tools.provider_of(tool)
+    if provider is None:
+        raise SystemExit("; ".join(tools.provider_problems(tool, tools.settings_for(tool), "config/save.toml")))
+    if args.new:
+        return _copy(provider, args)
+    if args.repository or args.credential or args.history:
+        raise SystemExit("--repository, --credential and --history are for a fresh copy: uv run kit pull --new FOLDER")
+    if lacking := providers.lacking(provider, service="repository"):
+        raise SystemExit("\n".join(lacking))
+    if not provider.offers("repository", "fetch"):
+        raise SystemExit(f"{provider.title} has no way to bring in what was saved there: it offers no `repository.fetch` ({provider.where}/provider.toml).")
+    way = providers.chosen(provider, "repository")
+    if way.kind == "program":
+        providers.call(provider, way, "repository", "fetch", log=print)
+        return 0
+    print("# Bring in what was saved to the church's repository\n\n" + providers.instructions(provider, way, "repository", "fetch"))
+    return 0
+
+
+def _copy(provider, args) -> int:
+    from . import providers
+
+    code, folder = providers.module(provider), Path(args.new).resolve()
+    if code is None or not hasattr(code, "copy"):
+        raise SystemExit(f"{provider.title} has no program that makes a fresh copy.")
+    if folder.exists() and (not folder.is_dir() or any(folder.iterdir())):
+        raise SystemExit(f"{folder} is there already, and has something in it. Name a new folder. Nothing was changed.")
+    settings = {**providers.settings_for(provider), **{k: v for k, v in (("repository", args.repository), ("credential", args.credential)) if v}}
+    commit = code.copy(settings, folder, whole=args.history)
+    print(f"{folder} is a copy of the church's repository, at {commit[:7]}.\n"
+          "  Recordings and keys are never in the repository. Put `.env` and `work/` there from the old folder, if there is one;\n"
+          "  agent/setup.md says how each key was made.\n"
+          "  Then, in that folder: uv sync (with the extras the church uses), and uv run kit check")
+    return 0
+
+
 def cmd_update(args) -> int:
-    """Merge the kit's newest version into the church's folder, here. Sends nothing."""
+    """Bring a newer version of the kit into the church's folder, here. Sends nothing."""
     from . import update
 
-    result = update.update(branch=args.branch)
+    result = update.update(to=args.to or "", branch=args.branch or "")
     if not result["merged"]:
         return 0
-    print("\nThe kit's new version is merged here, and nothing has been sent yet. Now, in this order:\n"
+    print("\nThe kit's new version is here, and nothing has been sent yet. Now, in this order:\n"
           "  uv sync                      (with the extras the church uses, such as --extra transcribe)\n"
           "  uv run kit version           read every entry, and do each one's part \"For the church's agent\", oldest first\n"
           "  uv run kit flows write\n"
           "  uv run kit check             0 errors before anything is sent\n"
           "  uv run kit version --read\n"
-          "  uv run kit save \"Take in ChurchKit ...\"   the update and the church's changes go as one saved change")
+          f"  uv run kit save \"Take in ChurchKit {result['version'] or '...'}\"   the update and the church's changes go as one saved change")
     return 0
 
 
@@ -402,15 +484,6 @@ def cmd_provider(args) -> int:
     return 0
 
 
-def cmd_products(args) -> int:
-    from . import products
-
-    for product in products.every().values():
-        state = "has problems" if product.problems else "set up" if tools.ready(product) else "needs set-up"
-        print(f"{product.name:24} {state:13} {product.title}")
-    return 0
-
-
 def cmd_checks(args) -> int:
     from . import rules
 
@@ -469,28 +542,20 @@ def cmd_tools(args) -> int:
 
 
 def cmd_tool(args) -> int:
-    from . import products
-
-    if args.name in products.every():
-        tool, task = products.get(args.name), None
-        if args.prompt:
-            raise SystemExit(f"{tool.name} is a product, and has no prompt.")
-        print(f"{tool.title} ({tool.name})\n{tool.about}\n")
-        print(f"A product: it reads the sermon data and never changes it.    In: {tool.where}/")
-        print(f"Reads: {', '.join(tool.reads) or 'nothing declared'}")
-    else:
-        tool = tools.get(args.name)
-        task = tool.contract
-        if args.prompt:
-            if tool.kind not in ("agent", "provider"):
-                raise SystemExit(f"{tool.name} is not done by an agent, so it has no prompt.")
-            print(tools.prompt(tool).rstrip())
-            more = str(tools.settings_for(tool).get("instructions") or "").strip()
-            if more:
-                print(f"\n### For this church\n\n{more}")
-            return 0
-        print(f"{tool.title} ({tool.name})\n{tool.about}\n")
-        print(f"Fulfils: {task.title if task else tool.task}    Kind: {tool.kind}    In: {tool.where}/")
+    tool = tools.get(args.name)
+    task = tool.contract
+    if args.prompt:
+        if tool.kind not in ("agent", "provider"):
+            raise SystemExit(f"{tool.name} is not done by an agent, so it has no prompt.")
+        print(tools.prompt(tool).rstrip())
+        more = str(tools.settings_for(tool).get("instructions") or "").strip()
+        if more:
+            print(f"\n### For this church\n\n{more}")
+        return 0
+    print(f"{tool.title} ({tool.name})\n{tool.about}\n")
+    print(f"Fulfils: {task.title if task else tool.task}    Kind: {tool.kind}    In: {tool.where}/")
+    if tool.reads:
+        print(f"Reads, and never changes: {', '.join(tool.reads)}")
     for label, value in (("Works best", tool.best), ("Cost", tool.cost)):
         print(f"{label}: {value}")
     for problem in tool.problems:
@@ -696,6 +761,16 @@ def _sermons_to_begin() -> list[str]:
 
 
 def cmd_next(args) -> int:
+    from . import newer
+
+    look = newer.Look()
+    code = _next(args)
+    if line := look.line():
+        print(f"\n{line}", file=sys.stderr)
+    return code
+
+
+def _next(args) -> int:
     if args.sermon:
         chosen = [_sermon(args.sermon)]
     else:
@@ -720,7 +795,9 @@ def cmd_next(args) -> int:
                 print("\n".join(["  every step is done", *lines] if done else lines))
                 shown += 1
     if not args.sermon and not args.flow:
-        for line in _sermons_to_begin():
+        from . import library
+
+        for line in (*_sermons_to_begin(), *library.to_ask()):
             print(line)
             shown += 1
     if not shown:
@@ -1142,6 +1219,9 @@ def _unset(record: dict, args) -> int:
         raise SystemExit(f"{args.piece!r} is not a piece that can be taken off. `uv run kit pieces` lists them.")
     else:
         wanted = [piece]
+    if piece in records.work_files():  # of one that has finished, its files are taken up again
+        for flow in _flows_of(record):
+            flows.open_again(flow, record)
     was = {w: record.get(w) for w in wanted}
     gone = [w for w in wanted if records.take_off(record, w)]
     if not gone:
@@ -1250,7 +1330,7 @@ def cmd_show(args) -> int:
             continue
         value = records.get(record, piece.name) if piece.kept in ("work", "progress") or piece.name == "sermon_bounds" else record.get(piece.name)
         if piece.kept == "work":
-            value = {**progress.file(record, piece.name)}
+            value = records._file(record, piece.name)
         if piece.name == "summary" and isinstance(value, str) and len(value) > 90:
             value = value[:87] + "..."
         if piece.name in ("sections", "topics") and isinstance(value, list):
@@ -1274,6 +1354,10 @@ def cmd_show(args) -> int:
             shown = ("no, a person has said that it is not to be shown" if records.hidden(record)
                      else "not yet" + (f", not before someone says yes at '{pause}'" if pause else ""))
         print(f"  on the website: {shown}")
+        from . import live
+
+        if (records.is_public(record) or shown.startswith("no")) and (said := live.said(record)):
+            print(f"  live: {said}")
     _show_steps(record)
     _show_history(record)
     return 0
@@ -1351,6 +1435,31 @@ def cmd_leave(args) -> int:
     return 0
 
 
+def cmd_save_order(args) -> int:
+    from . import services
+    from .text import slugify
+
+    with records.BOOKS:
+        service = records.read(args.service if "/" in args.service else f"service/{args.service}")
+        if service.get("type") != "service":
+            raise SystemExit(f"{args.service} is not an order of service.")
+        held = next((s for s in records.every(on="saved-order") if s["name"].casefold() == args.name.casefold()), None)
+        order = held or records.new("saved-order", slugify(args.name), name=args.name)
+        for piece, value in services.to_save(service, args.bare).items():
+            records.put(order, piece, value, by="person")
+        records.save(order)
+    print(f"{records.ref(order)}: {len(order['lines'])} lines, from {records.ref(service)}. A service begins from it in a flow whose first step is the tool "
+          f"`service-from-saved-order`. To change a line: uv run kit set {records.ref(order)} lines '[...]'")
+    return 0
+
+
+def cmd_songs(args) -> int:
+    from . import library
+
+    with records.BOOKS:
+        return library.command(args)
+
+
 def cmd_use(args) -> int:
     record = _sermon(args.sermon)
     step = flows.Step(id=args.tool, tool=args.tool, settings=_pairs(args.rest))
@@ -1394,10 +1503,28 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--read", action="store_true", help="record that the church has taken this version in, and read every entry of agent/decisions.md")
     p.add_argument("--since", metavar="VERSION", help="print every entry after this version, whatever is recorded")
     p.set_defaults(run=cmd_version)
-    p = sub.add_parser("build", help="build the website, and any other product, into dist/")
-    p.add_argument("product", nargs="?", help="one product's name; every product when left out")
-    p.add_argument("--base", default="/", help="URL path the site is served from, e.g. /sermons/")
-    p.add_argument("--no-pagefind", action="store_true", help="skip the search index (faster, for a look)")
+    p = sub.add_parser("make", help="make something from the church's data: the website, a bulletin, a video")
+    p.add_argument("what", nargs="?", help="what to make; left out, it lists what can be made")
+    p.add_argument("sermon", nargs="?", help="for what is made for one sermon, or one order of service")
+    p.add_argument("--base", help="for the website: the path it is served under, such as /sermons/, when it is not that of its address")
+    p.add_argument("--quick", "--no-pagefind", action="store_true", help="for the website: leave out the search index, for a look")
+    p.set_defaults(run=cmd_make)
+    p = sub.add_parser("send", help="send what was made to where it is needed: the website, a bulletin")
+    p.add_argument("what", help="\"website\", or a piece that is a file, such as bulletin")
+    p.add_argument("sermon", nargs="?", help="for a piece: whose, a sermon or service/...")
+    p.add_argument("--to", metavar="PLACE", help="github-pages, folder, drive, email, or a provider of the church's own")
+    p.add_argument("--way", help="another way in to that place than the one the church chose, this once")
+    p.set_defaults(run=cmd_send)
+    p = sub.add_parser("setup", help="give the website a public repository of its own, its key, GitHub Pages and its address")
+    p.add_argument("what", choices=["website"])
+    p.add_argument("--repository", metavar="OWNER/NAME", help="what the public repository is to be called; <the church>/sermons when left out")
+    p.add_argument("--address", metavar="URL", help="the website's address, when it is not the one in config/make-website.toml")
+    p.add_argument("--yes", action="store_true", help="do it; without this it only says what it would do")
+    p.add_argument("--by-hand", action="store_true", help="print the steps for a person, in a browser")
+    p.set_defaults(run=cmd_setup)
+    p = sub.add_parser("build")  # what it was called before 0.8: it says so
+    p.add_argument("--base")
+    p.add_argument("--quick", "--no-pagefind", action="store_true")
     p.set_defaults(run=cmd_build)
     p = sub.add_parser("migrate", help="bring a church from the earlier layout to this one")
     p.add_argument("--dry-run", action="store_true", help="say what would change and change nothing")
@@ -1410,17 +1537,24 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--schema", action="store_true", help="print the JSON Schema of the task's input and output")
     p.set_defaults(run=cmd_tasks)
     sub.add_parser("tools", help="every tool, and whether it is set up").set_defaults(run=cmd_tools)
-    p = sub.add_parser("tool", help="one tool or product: what it does, its settings and its set-up")
+    p = sub.add_parser("tool", help="one tool: what it does, its settings and its set-up")
     p.add_argument("name")
     p.add_argument("--prompt", action="store_true", help="print what an agent's tool asks, as this church has it")
     p.set_defaults(run=cmd_tool)
-    sub.add_parser("products", help="every product made from the sermon data").set_defaults(run=cmd_products)
     sub.add_parser("providers", help="every outside system the work reaches, and the way in chosen").set_defaults(run=cmd_providers)
     p = sub.add_parser("save", help="save the church's work to its repository now, outside any flow")
     p.add_argument("message", nargs="+", help="the note saved with the change")
+    p.add_argument("--still-public", action="store_true", help="save this once though anyone can read the repository, on the way to making it private")
     p.set_defaults(run=cmd_save)
-    p = sub.add_parser("update", help="merge the kit's newest version into the church's folder, here; sends nothing")
-    p.add_argument("--branch", default="main", help="the kit's branch to take (main)")
+    p = sub.add_parser("pull", help="bring in what was saved to the church's repository by someone else, or another machine")
+    p.add_argument("--new", metavar="FOLDER", help="make a fresh copy of the repository in a new folder, by the token alone")
+    p.add_argument("--repository", metavar="OWNER/NAME", help="with --new: which repository, when it is not this folder's")
+    p.add_argument("--credential", metavar="NAME", help="with --new: the token's name in the agent's secure store")
+    p.add_argument("--history", action="store_true", help="with --new: every saved change there ever was, and not only how it is now")
+    p.set_defaults(run=cmd_pull)
+    p = sub.add_parser("update", help="bring a newer version of the kit into the church's folder, here; sends nothing")
+    p.add_argument("--to", metavar="VERSION", help="the version to take; the newest when left out")
+    p.add_argument("--branch", help="a branch of the kit's in place of a version, for those who work on the kit")
     p.set_defaults(run=cmd_update)
     p = sub.add_parser("tell", help="tell the church something, in the way it chose to be told")
     p.add_argument("message", nargs="+")
@@ -1515,6 +1649,22 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--missing", nargs="+", metavar="PIECE", help="every sermon that lacks any of these pieces")
     p.add_argument("--instead", action="store_true", help="take them off the other flows they are on")
     p.set_defaults(run=cmd_join)
+    p = sub.add_parser("save-order", help="keep a service's order to begin others from")
+    p.add_argument("service")
+    p.add_argument("name", help="what to call it: \"Sunday morning\"")
+    p.add_argument("--bare", action="store_true", help="leave out that day's songs and readings too")
+    p.set_defaults(run=cmd_save_order)
+    p = sub.add_parser("songs", help="the church's library of songs: list it, find a song, join two that are one, write files for OpenLP")
+    p.add_argument("words_to_find", nargs="*", metavar="WORDS", help="only the songs with these words in the title, a writer's name, the hymnal's number or the song")
+    p.add_argument("--alike", action="store_true", help="the pairs that may be one song, with how they differ")
+    p.add_argument("--same", nargs=2, metavar=("KEEP", "OTHER"), help="a person said they are one song: make them one, under the first")
+    p.add_argument("--words", metavar="SONG", help="with --same: whose words are used, when they differ")
+    p.add_argument("--note", help="with --same: why, for the song's history")
+    p.add_argument("--apart", nargs=2, metavar=("SONG", "OTHER"), help="a person said they are two songs: ask no more")
+    p.add_argument("--for", dest="service", nargs=3, metavar=("SERVICE", "TITLE", "SONG"), help="a person said which song a line of a service is")
+    p.add_argument("--arrangement", help="with --for: which of its arrangements is sung")
+    p.add_argument("--openlp", metavar="FOLDER", help="write these songs, or all of them, as files for OpenLP")
+    p.set_defaults(run=cmd_songs)
     p = sub.add_parser("use", help="run one tool on one sermon, outside any flow")
     p.add_argument("tool")
     p.add_argument("sermon")

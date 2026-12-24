@@ -97,6 +97,7 @@ class Tool:
     at_approval: str = ""  # what to do with what the church says at the next pause
     settings: dict = field(default_factory=dict)
     takes: dict = field(default_factory=dict)
+    reads: tuple[str, ...] = ()  # for one that makes something: the pieces it reads
     setup: list = field(default_factory=list)
     problems: list = field(default_factory=list)
 
@@ -167,6 +168,8 @@ def _read(folder: Path, prefix: str = "") -> Tool:
     for item in setup:
         if not isinstance(item, dict) or not item.get("what") or not item.get("check"):
             problems.append("each [[setup]] item needs 'what' and 'check'.")
+    reads = tuple(raw.get("reads", ()))
+    problems += [f"reads a piece {piece!r} that is not a piece of data. `uv run kit pieces` lists them." for piece in reads if piece not in contracts.pieces()]
     if kind in ("program", "person") and not (folder / "tool.py").exists():
         problems.append("a program needs a tool.py beside its tool.toml.")
     if kind == "agent" and not (folder / "prompt.md").exists():
@@ -179,7 +182,7 @@ def _read(folder: Path, prefix: str = "") -> Tool:
         title=raw.get("title", folder.name), about=raw.get("about", ""), best=raw.get("best", ""),
         cost=raw.get("cost", ""), answer=raw.get("answer", "json"),
         service=bool(raw.get("service")), place=raw.get("place", ""), through=through, provider_by=provider_by, settings=settings,
-        at_approval=str(raw.get("at_approval", "")).strip(),
+        at_approval=str(raw.get("at_approval", "")).strip(), reads=reads,
         takes=takes, setup=setup, problems=problems,
     )
 
@@ -214,16 +217,40 @@ def config_path(name: str) -> Path:
     return CONFIG / f"{name}.toml"
 
 
+# What a tool was called before 0.8. A church's flows and settings may go on saying the old
+# name until its data is moved (`uv run kit migrate`), so that it can save the update that
+# brought the new one.
+WAS = {"make-website": "sermon-index", "save": "send"}
+
+
+def now_called(name: str, given: dict) -> str:
+    """A step's tool by the name it has now. `send` saved the church's work until 0.8."""
+    from . import private
+
+    return "save" if name == "send" and "what" not in given and "to" not in given and not private.moved() else name
+
+
+def _file(name: str) -> Path:
+    from . import private
+
+    old = config_path(WAS[name]) if name in WAS else None
+    if old is not None and old.exists() and not private.moved() and (name != "save" or not config_path(name).exists()):
+        return old
+    return config_path(name)
+
+
 @lru_cache(maxsize=None)
 def config(name: str) -> dict:
     """The church's settings file for one tool, or {} when it has none."""
-    path = config_path(name)
+    path = _file(name)
+    if name == "send" and path.exists() and _file("save") == path:
+        return {}  # it is about saving
     if not path.exists():
         return {}
     try:
         return tomllib.loads(path.read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError as err:
-        raise ConfigError(f"not valid TOML: {err}", f"config/{name}.toml") from None
+        raise ConfigError(f"not valid TOML: {err}", f"config/{path.name}") from None
 
 
 def _fits(spec: dict, value) -> str:
@@ -277,7 +304,7 @@ def provider_of(tool: Tool, values: dict | None = None):
     named = values.get("provider") or ""
     if named:
         return providers.every().get(named)
-    place = values.get("place") or ""
+    place = values.get("place") or values.get("to") or ""
     found = providers.every()
     for guess in (place, CUSTOM_PREFIX + place):
         if guess and guess in found and found[guess].offers(service, action):
@@ -293,8 +320,11 @@ def provider_problems(tool: Tool, values: dict, where: str) -> list[str]:
     if tool.kind != "provider" or "." not in tool.through:
         return []
     service, action = tool.through.split(".", 1)
-    named = values.get("provider") or ""
+    named, to = values.get("provider") or "", values.get("to") or ""
     provider = provider_of(tool, values)
+    if to and (provider is None or not provider.offers(service, action) or to not in (provider.name, provider.name.removeprefix(CUSTOM_PREFIX))):
+        able = ", ".join(p.name for p in providers.offering(service, action)) or "none"
+        return [f"{where}: 'to' is {to!r}, which is not a place anything can be sent to. The places: {able}."]
     able = ", ".join(p.name for p in providers.offering(service, action)) or "none"
     if provider is None and named:
         return [f"{where}: 'provider' is {named!r}, which is not a provider. Those that offer {tool.through}: {able}."]

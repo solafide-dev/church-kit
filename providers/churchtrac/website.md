@@ -67,6 +67,20 @@ If your browser lets you read the page's code, each line is an element with `dat
 6. A song with no lyrics there has no `verses` in your answer, and still has its composers,
    copyright and CCLI number.
 
+## service-planning.library
+
+1. Open **Worship**, then its song library. The job says which songs are asked for.
+2. Open one song and copy its fields as they stand: the title, the lyrics exactly as they are
+   typed (headings, blank lines, and an order such as "V1, C, V2" at the top), the key, the
+   tempo, the composers, the copyright, the CCLI number, the memo, the tags, the links, and the
+   name of each attached file. Do not download the files, and leave its list of past dates.
+3. Note the song's own number in ChurchTrac, which the page's code has as `song_id`. It is how
+   the kit knows the same song again after it is renamed.
+4. **Leave the song by reloading the page, never by Close.** Then open the next one.
+5. If your browser lets you read the page's code, read the fields there: `song-title`,
+   `song-lyrics`, `song-key`, `bpm`, `song-composers`, `song-copyright`, `song-ccli-number`,
+   `song-tags` and `song-memo`. Run nothing that sends anything.
+
 ## Check
 
 Open **Worship**. You are in if you see the church's name and its list of planned

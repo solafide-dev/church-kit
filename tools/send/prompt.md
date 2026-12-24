@@ -1,14 +1,10 @@
-Save this church's work to its repository.
+Send something the kit made for this church to where it is needed.
 
-First run `uv run kit check`. If it reports an error, stop and hand back nothing: what
-is wrong must be put right before anything is sent. Nothing private may be sent: the
-repository is public.
+- **What:** $what
+- **To:** $to
 
-Send what has changed, as one saved change, with this note:
+Its files are named under "The material". Send those, as they are, and nothing else. Do not
+change, rename or convert a file. Look at the place first: if what is there already is the
+same, it was sent earlier, and that counts. Never send it twice.
 
-    $message
-
-(`{title}` in it stands for the sermon's title, or the number of sermons when several
-go at once.)
-
-When it is sent, `git status` in this folder must show nothing waiting.
+If a file is not on this machine, stop and say so.

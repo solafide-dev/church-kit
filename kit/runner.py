@@ -22,7 +22,7 @@ from pathlib import Path
 from string import Template
 from zoneinfo import ZoneInfo
 
-from . import WORK
+from . import DIST, WORK
 from . import contracts, copies, edges, flows, format2, history, locks, machine, media, progress, records, tools
 from .settings import settings as church_settings
 from .text import marked, slugify
@@ -137,6 +137,11 @@ class Job:
         folder = self.work / name
         folder.mkdir(parents=True, exist_ok=True)
         return folder
+
+    @property
+    def out(self) -> Path:
+        """Where what is made from everything the church has is put, such as the website."""
+        return DIST
 
     @property
     def resources(self) -> Path:
@@ -960,6 +965,14 @@ def _start(flow: flows.Flow, step: flows.Step, args: dict | None) -> dict:
                        f"so this is now the agent's. What to do is written in {path}"]) from None
     kept = ([f"The answer is still there. Correct it in {job.folder / 'answer.json'}, and run the same command again."]
             if not own and any(item.get("taken") for item in found) else [])
+    if flow.on == "song":
+        from . import library
+
+        try:
+            with _BOOKS:
+                return library.take_in(found, tool.name)
+        except ValueError as wrong:
+            raise Refused([*str(wrong).splitlines(), "Nothing was taken in."]) from None
     if flow.on != contracts.SERMON:
         try:
             return take_things(flow, found, tool=tool, step=step)

@@ -24,7 +24,7 @@ STEP_IDS = {
     "fetch-recording": "fetch", "read-transcript": "read", "read-picture": "details",
     "slide-plain": "slide", "slide-designed": "slide", "grab-frame": "frame",
     "make-video": "video", "make-subtitles": "subtitles", "level-audio": "level",
-    "cut-recording": "cut", "write-posts": "posts", "send": "publish",
+    "cut-recording": "cut", "write-posts": "posts", "save": "publish",
     "hide-stream": "hide",
 }
 # Where several tools give a piece, the one a draft starts with. A church picks another
@@ -231,11 +231,11 @@ class Planner:
         outward = [i for i, s in self.steps.items() if self.task_of(i).name in ("post-to-a-place", "retire-a-posting")]
         if website:
             ends = [i for i in self.steps if not any(i in s["after"] for s in self.steps.values())]
-            push = self.add(self.tool("send"))
+            push = self.add(self.tool("save"))
             for step_id in [i for i in ends if i != push and self.task_of(i).scope != "start"] or list(self.steps)[:1]:
                 self.link(step_id, push)
         if approve:
-            gate = outward or ([STEP_IDS["send"]] if website else [])
+            gate = outward or ([STEP_IDS["save"]] if website else [])
             if not gate:
                 self.said.append("No pause was added: nothing in this flow posts or pushes, so there is nothing for it to hold back.")
             else:
