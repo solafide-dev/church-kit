@@ -1154,10 +1154,7 @@ def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
     kind = contracts.types()[record["type"]]
     if piece not in kind.pieces:
         raise SystemExit(f"{piece!r} is not something {contracts.one(kind.name)} has. It has: {', '.join(kind.pieces)}.")
-    source = record.get("from")
-    if source and source.get("tool") and records.source_of(record, piece).get("tool") == source["tool"]:
-        raise SystemExit(f"The {contracts.pieces()[piece].title.lower()} comes from {source['at']}, and this is a copy. Change it there, then "
-                         f"fetch it again: uv run kit start {next(iter(flows.names_on(record)), 'FLOW')}")
+    copied = (record.get("from") or {}).get("at") if piece in ((record.get("from") or {}).get("seen") or {}) else ""
     try:
         value = json.loads(text)
     except json.JSONDecodeError:
@@ -1174,6 +1171,8 @@ def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
     flows.mark_old(record, undated)
     records.save(record)
     print(f"{records.ref(record)}: {piece} {outcome}")
+    if copied:
+        print(f"  It was read from {copied}. What you gave stands here, also when it is read again; when it is changed there, you are told.")
     _say_what_follows(record, before)
     return 0
 

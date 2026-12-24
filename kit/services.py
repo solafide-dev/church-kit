@@ -194,6 +194,22 @@ def rights(service: dict, number: str, setting: str) -> list[str]:
     return out
 
 
+def lines_apart(here: list[dict], there: list[dict], place: str) -> str:
+    """How two orders differ, line by line, in the words of their labels."""
+    from difflib import SequenceMatcher
+
+    names = lambda lines: ", ".join(f'"{line["label"]}"' for line in lines)
+    out = []
+    for what, a, b, c, d in SequenceMatcher(None, [x["label"] for x in here], [x["label"] for x in there], autojunk=False).get_opcodes():
+        if what == "equal":
+            if other := [x for x, y in zip(here[a:b], there[c:d]) if x != y]:
+                out.append(f"not the same in {names(other)}")
+            continue
+        out += [f"only here: {names(here[a:b])}"] if b > a else []
+        out += [f"only at {place}: {names(there[c:d])}"] if d > c else []
+    return "; ".join(out)
+
+
 def song_name(line: dict) -> str:
     """What a song's words are kept under: its title, or its label when it has none."""
     return line.get("title") or line["label"]
