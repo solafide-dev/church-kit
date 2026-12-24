@@ -1378,6 +1378,16 @@ def _show_steps(record: dict) -> None:
             print(line)
 
 
+def _day(at: str) -> str:
+    """The day of a time, where the church is."""
+    from .settings import settings as church
+
+    try:
+        return datetime.fromisoformat(at).astimezone(ZoneInfo(church()["church"]["timezone"])).date().isoformat()
+    except ValueError:
+        return at[:10]
+
+
 def _show_history(record: dict) -> None:
     held = record.get("history") or []
     if not held:
@@ -1387,9 +1397,9 @@ def _show_history(record: dict) -> None:
         who = ", ".join(filter(None, [line.get("by", ""), line.get("tool", "")]))
         what = line["what"] + (f" the flow {line['flow']}" if line.get("flow") else "") + (f": {', '.join(line['parts'])}" if line.get("parts") else "")
         was = "; ".join(f"it was {json.dumps(v, ensure_ascii=False)}" for v in (line.get("was") or {}).values())
-        yes = "; ".join(f"{a['step']} passed by {a.get('by', 'a person')} on {a['at'][:10]}" for a in line.get("approved") or [])
+        yes = "; ".join(f"{a['step']} passed by {a.get('by', 'a person')} on {_day(a['at'])}" for a in line.get("approved") or [])
         more = ". ".join(filter(None, [was, yes, line.get("note", "").rstrip(".")]))
-        print(f"    {line['at'][:10]}  {what}{f' ({who})' if who else ''}{f', kit {line['kit']}' if line.get('kit') else ''}{'. ' + more if more else ''}")
+        print(f"    {_day(line['at'])}  {what}{f' ({who})' if who else ''}{f', kit {line['kit']}' if line.get('kit') else ''}{'. ' + more if more else ''}")
 
 
 def cmd_join(args) -> int:

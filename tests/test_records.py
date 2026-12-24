@@ -173,3 +173,12 @@ def test_a_tool_that_works_on_one_place_is_given_the_wording_for_that_place(chur
 
     step = church.flows.Step(id="youtube", tool="post", settings={"place": "youtube"})
     assert church.runner.make_job(step, record).needs["wording"] == {"youtube": {"title": "T", "words": "W"}}
+
+
+def test_the_history_is_told_by_the_churchs_own_days(church, capsys):
+    record = church.sermon()
+    church.history.add(record, "noted", note="Late on Sunday.", at="2026-03-09T02:00:00+00:00")
+    church.history.add(record, "noted", note="After it.", at="2026-03-08T21:30:00-05:00")
+    church.records.save(record)
+    said = church.kit("show", record["id"], capsys=capsys)[1]
+    assert "2026-03-08  noted" in said and "2026-03-09" not in said, said
