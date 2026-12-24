@@ -1,0 +1,60 @@
+{
+ "for": "sermon/2026-11-29-faith-alone",
+ "files": {
+  "recording": {
+   "file": "leveled.mp3",
+   "original": "Sunday.mp3",
+   "kind": "audio",
+   "duration": 1531.7,
+   "sermon_bounds": {
+    "start": 0,
+    "end": 1531.7
+   }
+  },
+  "video": {
+   "file": "video.mp4"
+  },
+  "subtitles": {
+   "file": "subtitles.srt"
+  }
+ },
+ "words": {
+  "facebook": {
+   "title": "Faith Alone",
+   "words": "New sermon up."
+  }
+ },
+ "flows": {
+  "weekly": {
+   "transcribe": {
+    "done": "2026-12-19T00:53:22+00:00",
+    "tool": "transcribe",
+    "by": "tool"
+   },
+   "approve": {
+    "done": "2026-12-24T04:13:07+00:00",
+    "by": "the church's owner"
+   }
+  },
+  "midweek": {
+   "look": {
+    "waits_for": "a person",
+    "asked": "2026-12-24T09:00:00+00:00"
+   }
+  }
+ },
+ "sources": {
+  "recording": {
+   "by": "tool",
+   "tool": "level-audio",
+   "at": "2026-12-19T00:40:00+00:00",
+   "kit": "0.8.0"
+  },
+  "words.facebook": {
+   "by": "agent",
+   "tool": "write-posts",
+   "at": "2026-12-19T01:00:00+00:00",
+   "kit": "0.8.0"
+  }
+ }
+}

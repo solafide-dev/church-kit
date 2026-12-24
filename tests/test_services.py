@@ -476,7 +476,7 @@ def test_a_changed_sermon_line_changes_the_sermon_until_it_is_posted_or_finished
     assert states() == {"details": "done", "slide": "done", "approve": "ready", "done": "waiting"}
 
     # On a machine that does not have the service, nothing is out of date.
-    kept, away = church.home / "work/service", church.home / "elsewhere"
+    kept, away = church.home / "data/services", church.home / "elsewhere"
     shutil.move(kept, away)
     assert states()["details"] == "done"
     shutil.move(away, kept)

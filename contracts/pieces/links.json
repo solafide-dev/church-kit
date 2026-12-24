@@ -1,0 +1,29 @@
+{
+ "name": "links",
+ "title": "Links",
+ "about": "Addresses that go with the song: a recording to learn it from.",
+ "kept": "record",
+ "on_record": "A list under `links`, each with `url` and `title`.",
+ "schema": {
+  "type": "array",
+  "items": {
+   "type": "object",
+   "required": [
+    "url"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "url": {
+     "type": "string",
+     "pattern": "^https?://"
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 200
+    }
+   }
+  }
+ }
+}

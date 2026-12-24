@@ -1,0 +1,116 @@
+{
+ "id": "2027-01-03-morning-worship",
+ "type": "service",
+ "date": "2027-01-03",
+ "name": "Morning Worship",
+ "time": "10:30",
+ "also_at": [
+  "08:00"
+ ],
+ "serving": [
+  {
+   "role": "Greeters",
+   "names": [
+    "Jane Doe",
+    "John Doe"
+   ]
+  }
+ ],
+ "from": {
+  "at": "churchtrac",
+  "id": "1234",
+  "tool": "service-from-planner",
+  "fetched": "2026-12-31T15:00:00+00:00"
+ },
+ "lines": [
+  {
+   "label": "Prelude",
+   "kind": "music",
+   "when": "before"
+  },
+  {
+   "label": "Call to worship",
+   "kind": "response",
+   "posture": "stand",
+   "words": [
+    {
+     "who": "leader",
+     "text": "Our help is in the name of the LORD,"
+    },
+    {
+     "who": "all",
+     "text": "who made heaven and earth."
+    }
+   ]
+  },
+  {
+   "label": "Holy, Holy, Holy",
+   "kind": "song",
+   "led_by": "Jane Doe",
+   "song": "holy-holy-holy",
+   "arrangement": "sunday",
+   "key": "D",
+   "hymnals": [
+    {
+     "book": "Example Hymnal",
+     "number": "64"
+    }
+   ],
+   "tune": {
+    "name": "NICAEA"
+   },
+   "sung": {
+    "order": [
+     "v1"
+    ],
+    "key": "C"
+   }
+  },
+  {
+   "label": "Reading",
+   "kind": "scripture",
+   "passage": "Isaiah 55:1-7",
+   "version": "BSB",
+   "direction": "Please stand.",
+   "after": [
+    {
+     "who": "leader",
+     "text": "The word of the Lord."
+    },
+    {
+     "who": "all",
+     "text": "Thanks be to God."
+    }
+   ]
+  },
+  {
+   "label": "Sermon",
+   "kind": "sermon",
+   "title": "Rest for Your Souls",
+   "passage": "Matthew 11:28-30",
+   "sermon": "2027-01-03-rest-for-your-souls"
+  },
+  {
+   "label": "Prayer",
+   "kind": "prayer",
+   "notes": "Private: never printed or shown."
+  }
+ ],
+ "sources": {
+  "lines": {
+   "by": "agent",
+   "tool": "service-from-planner",
+   "at": "2026-12-31T15:00:00+00:00",
+   "kit": "0.8.0"
+  }
+ },
+ "history": [
+  {
+   "at": "2026-12-31T15:00:00+00:00",
+   "kit": "0.8.0",
+   "what": "made",
+   "by": "agent",
+   "tool": "service-from-planner"
+  }
+ ]
+}

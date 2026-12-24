@@ -1,0 +1,10 @@
+{
+ "name": "ai_content",
+ "title": "AI-made or altered",
+ "about": "True when the recording is AI-generated or altered: a voice, a face or a scene made or changed so that it seems real. A real sermon, recorded as it was preached, does not have it. Posting answers YouTube's question about altered or synthetic content from it.",
+ "kept": "record",
+ "on_record": "true or false under `ai_content`.",
+ "schema": {
+  "type": "boolean"
+ }
+}

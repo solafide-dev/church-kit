@@ -1,0 +1,13 @@
+{
+ "name": "copyright",
+ "title": "Copyright",
+ "about": "The copyright line as its owner words it, or \"Public domain\".",
+ "kept": "record",
+ "on_record": "A string under `copyright`.",
+ "schema": {
+  "type": "string",
+  "minLength": 1,
+  "pattern": "\\S",
+  "maxLength": 400
+ }
+}

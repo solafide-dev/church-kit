@@ -1,0 +1,103 @@
+{
+ "id": "holy-holy-holy",
+ "type": "song",
+ "title": "Holy, Holy, Holy",
+ "other_titles": [
+  "Holy, Holy, Holy! Lord God Almighty"
+ ],
+ "authors": [
+  {
+   "name": "Reginald Heber",
+   "role": "words"
+  },
+  {
+   "name": "John B. Dykes",
+   "role": "music"
+  }
+ ],
+ "copyright": "Public domain",
+ "hymnals": [
+  {
+   "book": "Example Hymnal",
+   "number": "64"
+  }
+ ],
+ "tune": {
+  "name": "NICAEA",
+  "meter": "11.12.12.10"
+ },
+ "themes": [
+  "The Trinity"
+ ],
+ "scripture": [
+  "Revelation 4:8"
+ ],
+ "language": "en",
+ "parts": [
+  {
+   "id": "v1",
+   "kind": "verse",
+   "number": 1,
+   "lines": [
+    "Holy, holy, holy! Lord God Almighty!",
+    "Early in the morning our song shall rise to Thee;"
+   ]
+  },
+  {
+   "id": "v2",
+   "kind": "verse",
+   "number": 2,
+   "lines": [
+    "Holy, holy, holy! All the saints adore Thee,",
+    "Casting down their golden crowns around the glassy sea;"
+   ]
+  }
+ ],
+ "arrangements": [
+  {
+   "id": "sunday",
+   "name": "Sunday",
+   "order": [
+    "v1",
+    "v2"
+   ],
+   "key": "D",
+   "tempo": 72
+  },
+  {
+   "id": "short",
+   "name": "Short",
+   "order": [
+    "v1"
+   ],
+   "key": "D"
+  }
+ ],
+ "copies": [
+  {
+   "at": "openlp",
+   "id": "12"
+  },
+  {
+   "at": "churchtrac",
+   "id": "345"
+  }
+ ],
+ "sources": {
+  "parts": {
+   "by": "tool",
+   "tool": "custom-read-songs",
+   "at": "2026-12-31T15:00:00+00:00",
+   "kit": "0.8.0"
+  }
+ },
+ "history": [
+  {
+   "at": "2026-12-31T15:00:00+00:00",
+   "kit": "0.8.0",
+   "what": "made",
+   "by": "tool",
+   "tool": "custom-read-songs"
+  }
+ ]
+}
