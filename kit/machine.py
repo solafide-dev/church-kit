@@ -11,7 +11,8 @@ from pathlib import Path
 from .settings import settings
 
 CGROUP = Path("/sys/fs/cgroup")  # where a container's limits are written, on Linux
-_here = threading.local()  # of the step this thread is doing: its name, and how many run beside it
+_here = threading.local()  # the name of the step this thread is doing, when it is done beside others
+_doing: list[str] = []  # the steps being done side by side just now
 
 
 def _quota() -> int | None:
@@ -43,20 +44,26 @@ def at_once() -> int:
     return settings()["work"]["at_once"] or (2 if processors() >= 4 else 1)
 
 
-def threads() -> int:
+def threads(most: bool = False) -> int:
     """The threads one program is given: a processor each, up to sixteen (more was slower),
-    leaving one for each step being done beside this one."""
-    return max(1, min(16, processors()) - getattr(_here, "beside", 0))
+    shared with the steps being done just now beside this one. `most` is for the one that
+    takes far the longest (transcribing): it leaves each of the others one."""
+    others = max(0, len(_doing) - 1)
+    if most:
+        return max(1, min(16, processors() - others))
+    return max(1, min(16, processors() // (others + 1)))
 
 
 @contextmanager
-def doing(step: str, beside: int):
+def doing(step: str):
     """While a thread does a step beside others: what it says begins with the step's name."""
-    _here.step, _here.beside = step, beside
+    _here.step = step
+    _doing.append(step)
     try:
         yield
     finally:
-        _here.step, _here.beside = "", 0
+        _here.step = ""
+        _doing.remove(step)
 
 
 def say(message: str) -> None:

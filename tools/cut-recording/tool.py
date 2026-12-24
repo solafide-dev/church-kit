@@ -36,9 +36,10 @@ def run(job) -> dict:
     if job.settings["copy"]:
         codecs = ["-c", "copy"]
     elif recording["kind"] == "video":
-        codecs = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"]
+        codecs = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", *media.AAC_CODER,
+                  "-b:a", "192k", "-movflags", "+faststart"]
     else:
-        codecs = []  # ffmpeg picks the usual codec for the kind of file
+        codecs = media.AAC_CODER  # ffmpeg picks the usual codec for the kind of file; for .m4a that is AAC
     media.ffmpeg("-ss", f"{start:.2f}", "-i", source, "-t", f"{end - start:.2f}", *codecs, target)
     info = media.probe(target)
     # A copied video starts at the key frame before the cut, so it runs a little long at the front.

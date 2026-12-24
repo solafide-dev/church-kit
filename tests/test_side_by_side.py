@@ -111,10 +111,10 @@ def test_what_a_person_gives_meanwhile_is_kept(two, capsys):
     from kit import records
 
     def level(job):
-        two.met.wait()
         other = records.read(two.id)  # another window: a person corrects the title
         records.put(other, "title", "The Vine", by="person")
         records.save(other)
+        two.met.wait()  # the transcribing has begun, and neither has handed in
         return {"loudness": -16.0, "recording": {"file": job.needs["recording"]["file"], "kind": "audio", "duration": 60.0}}
 
     two.does["level"] = level
@@ -143,8 +143,8 @@ def test_how_many_at_once_is_the_machines_unless_the_church_says(church, monkeyp
 
     monkeypatch.setattr(machine, "processors", lambda: 4)
     assert (machine.at_once(), machine.threads()) == (2, 4)
-    with machine.doing("level", 1):
-        assert machine.threads() == 3
+    with machine.doing("level"), machine.doing("transcribe"):
+        assert (machine.threads(), machine.threads(most=True)) == (2, 3)
     monkeypatch.setattr(machine, "processors", lambda: 3)
     assert machine.at_once() == 1
     toml = church.home / "church.toml"
@@ -154,3 +154,20 @@ def test_how_many_at_once_is_the_machines_unless_the_church_says(church, monkeyp
     toml.write_text(toml.read_text().replace("at_once = 3", "at_once = 0"))
     with pytest.raises(SystemExit, match="a whole number such as 1 or 2"):
         settings.load(toml)
+
+
+def test_ffmpeg_is_given_its_share_of_the_processors_and_no_more(church, monkeypatch, tmp_path):
+    import subprocess
+
+    from kit import machine, media
+
+    told = []
+    real = subprocess.Popen
+    monkeypatch.setattr(media, "need", lambda name: name)
+    monkeypatch.setattr(media.subprocess, "Popen", lambda args, **how: told.append(args) or real(["true"], **how))
+    monkeypatch.setattr(machine, "processors", lambda: 6)
+    media.run_ffmpeg("-i", "a.mp3", str(tmp_path / "b.mp3"))
+    with machine.doing("level"), machine.doing("video"):
+        media.run_ffmpeg("-i", "a.mp3", str(tmp_path / "b.mp3"))
+    for args, share in zip(told, ("6", "3"), strict=True):
+        assert args[args.index("-filter_threads") + 1] == share and args[-3:] == ["-threads", share, str(tmp_path / "b.mp3")]

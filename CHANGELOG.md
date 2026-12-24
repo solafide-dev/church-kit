@@ -3,6 +3,56 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.6.12: a video that never finished (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update` (on 0.6.2 or earlier, which has no `kit update`, merge
+   by hand the first time: [Updating](docs/updating.md)), then `uv sync` with the extras
+   the church uses.
+2. **If a video, a cut or a levelling is stuck now,** stop it and run the step again: the
+   next part says how.
+3. **Take it in, then `uv run kit version --read`, and save** with
+   `uv run kit save "Take in ChurchKit 0.6.12"`.
+
+Nothing to migrate, and no setting to change.
+
+### For the church's agent
+
+With ffmpeg 9.1, `make-video`, `cut-recording` and `level-audio` could run for ever on
+some recordings when they wrote AAC sound, the kind in a video or an `.m4a`. ffmpeg kept a
+processor busy, wrote almost nothing and gave no message.
+
+Do now: see whether an ffmpeg started by the kit is still running from before this update
+(`ps aux | grep ffmpeg`). It is stuck if the file it writes, the last name on its line, has
+stayed the same size for several minutes. Stop that one, and only that one: `kill` and its
+number, then `kill -9` and its number if it is still there, since a stuck ffmpeg may ignore
+the first. Then run the step again: `uv run kit do SERMON STEP`. If you moved to another
+version of ffmpeg, or worked round this in some other way, you can go back to the kit's
+own step.
+
+Check: anything in `custom/` that runs ffmpeg. If it writes AAC, add `*media.AAC_CODER`
+after `"-c:a", "aac"`, and run it with `media.ffmpeg(...)`, which stops an ffmpeg that is
+stuck.
+
+From now on, when a step says "ffmpeg got stuck", it has been stopped and what it left
+half made is gone. Run the step once more. If it says so again, install another version
+of ffmpeg, and tell the church what you did. An ffmpeg that is only slow is left to finish.
+
+Leave alone: recordings and videos already made. They do not need making again.
+
+### What changed
+
+- **`make-video`, `cut-recording` and `level-audio` ask ffmpeg for AAC in a way that
+  always finishes** (`-aac_coder fast`). The bitrates are as they were.
+- **The kit stops an ffmpeg that has got stuck:** one that is still running but has got no
+  further for two minutes, by its own report and by the file it writes. The half-made file
+  is removed, and the step fails with a message that names the version of ffmpeg.
+- **When ffmpeg fails or a recording cannot be read,** the step says why, without the lines
+  of Python that used to follow.
+- The guide [Make your own](docs/custom.md) says how a tool of the church's own
+  runs ffmpeg.
+
 ## 0.6.11: transcribing keeps to a container's processors (December 2026)
 
 ### What a church has to do

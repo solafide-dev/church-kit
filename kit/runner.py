@@ -1065,8 +1065,8 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
             show(f"  {step.id} has now been done three times in this run, because what it works from keeps changing. It is left "
                  "as it is. Look at which later step changes it.")
 
-    def beside(step: flows.Step, record: dict, others: int) -> dict:
-        with machine.doing(step.id, others):
+    def beside(step: flows.Step, record: dict) -> dict:
+        with machine.doing(step.id):
             return do(flow, step, record)
 
     def next_one() -> bool:
@@ -1084,7 +1084,7 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
                     continue
                 show(f"{records.ref(current[index])}: {flows._label(step)}")
                 if side:
-                    running[pool.submit(beside, step, copy.deepcopy(current[index]), len(running))] = (index, step)
+                    running[pool.submit(beside, step, copy.deepcopy(current[index]))] = (index, step)
                 else:
                     finish(index, step, do(flow, step, current[index]), named=False)
                 return True

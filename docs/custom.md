@@ -373,8 +373,10 @@ The rules a program keeps:
   write it to a file.
 
 `from kit import media` has helpers for recordings: `media.probe(path)` says what a file
-is, `media.ffmpeg(...)` runs ffmpeg, `media.download(url, path)` fetches a file. Code may
-be split across files in the tool's folder (`from . import helper`).
+is, `media.ffmpeg(...)` runs ffmpeg and stops it if it gets stuck, `media.download(url,
+path)` fetches a file. Where ffmpeg is to write AAC sound, give it `"-c:a", "aac",
+*media.AAC_CODER`: left to itself, one version of ffmpeg never finishes on some
+recordings. Code may be split across files in the tool's folder (`from . import helper`).
 
 ### A tool that begins sermons
 

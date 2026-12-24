@@ -8,8 +8,9 @@ from pathlib import Path
 
 from kit import media
 
-_SOUND = {".mp3": ["-c:a", "libmp3lame"], ".m4a": ["-c:a", "aac"], ".mp4": ["-c:a", "aac"], ".mov": ["-c:a", "aac"],
-          ".m4v": ["-c:a", "aac"], ".mkv": ["-c:a", "aac"], ".aac": ["-c:a", "aac"], ".ogg": ["-c:a", "libvorbis"],
+_AAC = ["-c:a", "aac", *media.AAC_CODER]
+_SOUND = {".mp3": ["-c:a", "libmp3lame"], ".m4a": _AAC, ".mp4": _AAC, ".mov": _AAC,
+          ".m4v": _AAC, ".mkv": _AAC, ".aac": _AAC, ".ogg": ["-c:a", "libvorbis"],
           ".webm": ["-c:a", "libopus"], ".opus": ["-c:a", "libopus"]}
 
 

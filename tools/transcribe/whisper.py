@@ -105,7 +105,7 @@ def load_model(model_name: str, device: str):
     compute_type = "float16" if device == "cuda" else "int8"
     path = model_path(model_name) or get_model(model_name)
     machine.say(f"loading {model_name} on {device} ({compute_type})")
-    threads = machine.threads()  # faster-whisper uses 4 unless told
+    threads = machine.threads(most=True)  # faster-whisper uses 4 unless told
     try:
         model = WhisperModel(path, device=device, compute_type=compute_type, cpu_threads=threads)  # from disk: no requests
     except Exception as failed:
