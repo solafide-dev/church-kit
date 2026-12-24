@@ -1,0 +1,67 @@
+{
+ "name": "songs",
+ "title": "Songs from the library",
+ "about": "Which song of the church's library each song in the service is, by its title as its line has it (its label, when it has no title), how it is sung that day, and, once the day is past, what was really sung. They stand beside the lines, which stay as the church wrote them.",
+ "on": "service",
+ "kept": "record",
+ "on_record": "A table under `songs`: `{\"Holy, Holy, Holy\": {\"song\": \"holy-holy-holy\", \"arrangement\": \"sunday\"}}`.",
+ "schema": {
+  "type": "object",
+  "minProperties": 1,
+  "propertyNames": {
+   "minLength": 1
+  },
+  "additionalProperties": {
+   "type": "object",
+   "required": [
+    "song"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "song": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+     "description": "The song's id in the church's library."
+    },
+    "arrangement": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+     "description": "Which of the song's arrangements is sung. Its first, when left out."
+    },
+    "key": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 20,
+     "description": "The key it is sung in on the day, where that is not the arrangement's."
+    },
+    "sung": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "description": "What was really sung, once the day is past.",
+     "properties": {
+      "order": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+       }
+      },
+      "key": {
+       "type": "string",
+       "minLength": 1,
+       "pattern": "\\S",
+       "maxLength": 20
+      },
+      "arrangement": {
+       "type": "string",
+       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
+     }
+    }
+   }
+  }
+ }
+}

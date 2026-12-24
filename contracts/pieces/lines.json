@@ -108,9 +108,6 @@
      "description": "The words said, in order, in parts: a new part each time the voice changes. Sung words go under song.",
      "items": {
       "type": "object",
-      "required": [
-       "text"
-      ],
       "additionalProperties": false,
       "properties": {
        "who": {
@@ -131,8 +128,27 @@
         "pattern": "\\S",
         "maxLength": 20000,
         "description": "The words, with a line break wherever the church breaks the line."
+       },
+       "direction": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "maxLength": 300,
+        "description": "In place of words: what the people are asked to do at this point, such as \"All bow\"."
        }
-      }
+      },
+      "anyOf": [
+       {
+        "required": [
+         "text"
+        ]
+       },
+       {
+        "required": [
+         "direction"
+        ]
+       }
+      ]
      }
     },
     "after": {
@@ -141,9 +157,6 @@
      "description": "What is said after the passage is read, in the same parts as `words`: \"The word of the Lord.\" \"Thanks be to God.\"",
      "items": {
       "type": "object",
-      "required": [
-       "text"
-      ],
       "additionalProperties": false,
       "properties": {
        "who": {
@@ -164,8 +177,27 @@
         "pattern": "\\S",
         "maxLength": 20000,
         "description": "The words, with a line break wherever the church breaks the line."
+       },
+       "direction": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S",
+        "maxLength": 300,
+        "description": "In place of words: what the people are asked to do at this point, such as \"All bow\"."
        }
-      }
+      },
+      "anyOf": [
+       {
+        "required": [
+         "text"
+        ]
+       },
+       {
+        "required": [
+         "direction"
+        ]
+       }
+      ]
      }
     },
     "song": {

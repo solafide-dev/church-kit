@@ -389,10 +389,10 @@ def together(record: dict) -> list[str]:
     on = (record.get("transcript") or {}).get("timed_on")
     if on and on != "recording" and on not in ids:
         out.append(f"transcript: it is timed on {on!r}, and `media` has no copy called that.")
-    parts = {p["id"] for p in record.get("parts") or []}
-    for way in record.get("arrangements") or []:
-        out += [f"arrangements: {way['id']!r} names the part {name!r}, and `parts` has none called that."
-                for name in dict.fromkeys(way.get("order") or []) if name not in parts]
+    if record.get("type") == "song":
+        from .songs import problems as wrong_song
+
+        out += wrong_song(record)
     return out
 
 
