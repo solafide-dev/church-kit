@@ -30,6 +30,14 @@ def test_no_word_is_left_in_a_silence_and_a_silence_after_a_full_stop_ends_a_sen
     assert whisper.place(SAID, []) == SAID
 
 
+def test_a_preachers_pause_inside_a_sentence_does_not_divide_it():
+    whisper = tool_file("transcribe", "whisper")
+    grace = [(0.0, 0.3, " It"), (0.3, 0.5, " is"), (0.5, 0.7, " by"), (0.7, 1.2, " grace"), (1.2, 1.5, " you")]
+    for pause in (4, 12):
+        saved = [(1.5 + pause, 1.8 + pause, " have"), (1.8 + pause, 2.0 + pause, " been"), (2.0 + pause, 2.6 + pause, " saved.")]
+        assert whisper.sentences(grace + saved) == [[0.0, round(2.6 + pause, 2), "It is by grace you have been saved."]]
+
+
 def test_a_sentence_is_divided_by_the_times_of_its_words(church):
     from kit import edges
 
@@ -203,3 +211,113 @@ def test_a_pause_that_only_lets_a_cut_through_is_not_asked_again_for_a_speaker(c
         if "approve" in flow.steps:
             showed = flows.shown(flow, flow.steps["approve"], record)
             assert {"title", "speaker", "passage", "date", "recording"} <= set(showed)
+
+
+@pytest.fixture
+def cut(cutting, capsys):
+    """The same, cut once: words 20 to 149."""
+    (cutting.work / "propose/answer.json").write_text('{"custom-proposed": "yes"}')
+    cutting.kit("do", cutting.id, "propose", capsys=capsys)
+    _yes(cutting, capsys)
+    return cutting
+
+
+def _asks(church, capsys, start, end, *more):
+    return church.kit("set", church.id, "bounds", json.dumps({"start": start, "end": end}), *more, capsys=capsys)
+
+
+@needs_ffmpeg
+def test_a_move_is_not_lost_to_a_cut_that_is_running_and_can_be_taken_back(cut, capsys, monkeypatch):
+    from kit import locks, runner
+
+    church, sermon = cut, cut.id
+    was = church.records.read(sermon)
+    assert _asks(church, capsys, 22, 146)[0] == 0
+    asked = church.records.read(sermon)
+    running = locks.take(sermon, "cut")
+    for more in ((), ("--further",)):
+        code, said = _asks(church, capsys, 5, 90, *more)
+        assert code == 1 and "is being cut just now. Nothing was set" in said, said
+    code, said = church.kit("unset", sermon, "bounds", capsys=capsys)
+    assert code == 1 and "being cut just now. Nothing was taken off" in said, said
+    locks.let_go(running)
+    assert church.records.read(sermon) == asked
+
+    # No to the move: all is as it was, and nobody is asked again.
+    said = church.kit("unset", sermon, "bounds", capsys=capsys)[1]
+    assert "the sermon stays as it is cut now" in said and church.records.read(sermon) == was, said
+    church.kit("go", capsys=capsys)
+    assert church.records.read(sermon) == was
+
+    # A cut that was made and not written down leaves nothing behind for the next one.
+    _asks(church, capsys, 30, 159.5)
+    real = runner.accept
+    monkeypatch.setattr(runner, "accept", lambda job, *a, **k: (_ for _ in ()).throw(SystemExit("the disk is full")) if job.step == "cut" else real(job, *a, **k))
+    church.kit("next", capsys=capsys)
+    church.kit("pass", sermon, "check", "--by", "the pastor", capsys=capsys)
+    assert "the disk is full" in church.kit("go", capsys=capsys)[1]
+    monkeypatch.setattr(runner, "accept", real)
+    church.kit("go", capsys=capsys)
+    segments = church.records.get(church.records.read(sermon), "transcript")["segments"]
+    assert segments[0] == [0.0, 9.5, SEGMENTS[3][2]] and segments[-1][2].endswith("w159")
+    assert not (church.work / "cut-aside.json").exists()
+
+
+@needs_ffmpeg
+def test_what_a_person_gave_after_the_cut_is_not_dropped_for_the_old_one(cut, capsys, tmp_path):
+    from kit import edges
+
+    church, sermon = cut, cut.id
+    transcript = church.records.get(church.records.read(sermon), "transcript")
+    record = church.records.read(sermon)
+    given = {**transcript, "segments": [[a, b, t.replace("w", "x")] for a, b, t in transcript["segments"]]}
+    church.records.put(record, "transcript", given, by="person")
+    assert "transcript is not the one the cut left" in edges.whole(record)[1]
+    church.records.put(record, "transcript", transcript, by="person")
+    assert edges.whole(record)[0]
+
+    # Its video: it would go out with the ends it has.
+    clip = tmp_path / "clip.mp4"
+    clip.write_bytes(b"x")
+    record = church.records.read(sermon)
+    church.records.put(record, "video", {"file": str(clip)}, by="person")
+    church.records.save(record)
+    for more in ((), ("--further",)):
+        code, said = _asks(church, capsys, 1, 120, *more)
+        assert code == 1 and "a person gave its video" in said and f"uv run kit unset {sermon} video" in said, said
+    church.kit("unset", sermon, "video", capsys=capsys)
+
+    # Its recording, as long as the one before: a move waiting is said to be impossible, and a trim is of the new one.
+    better = tmp_path / "better.mp3"
+    ffmpeg("-f", "lavfi", "-i", "sine=frequency=3000:duration=129.5", "-c:a", "libmp3lame", better)
+    assert _asks(church, capsys, 22, 146)[0] == 0
+    church.kit("set", sermon, "recording", better, capsys=capsys)
+    said = church.kit("next", capsys=capsys)[1]
+    assert "it cannot be cut as was asked. Its recording is not the one the cut left" in said, said
+    church.kit("unset", sermon, "bounds", capsys=capsys)
+    code, said = _asks(church, capsys, 22, 146)
+    assert code == 1 and "Its recording is not the one the cut left" in said and "--further" in said and "Nothing was set" in said, said
+    code, said = _asks(church, capsys, 0, 120, "--further")
+    assert code == 0 and "Its recording is not the one" in said and church.records.read(sermon)["bounds"] == {"start": 0, "end": 120}, said
+    _yes(church, capsys)
+    assert json.loads((church.work / "cut.json").read_text())["recording"]["file"] == "better.mp3"
+
+
+def test_on_a_posted_sermon_the_saving_waits_for_the_cut_and_its_yes(church):
+    flows = church.flows
+    flow = church.flow("posted", 'title = "P"\nexpects = ["title", "date", "bounds", "recording", "transcript", "wording"]\n'
+                       '[steps.check]\npause = "Where."\n[steps.cut]\ntool = "cut-recording"\nafter = ["check"]\n'
+                       '[steps.post]\ntool = "post"\nafter = ["cut"]\nwith = { place = "youtube" }\n[steps.publish]\ntool = "send"\nafter = ["post"]\n')
+    record = church.sermon(flow="posted", transcript=True)
+    record["flow"].update(finished="2026-03-09T00:00:00+00:00", steps={s: {"at": "2026-03-08T00:00:00+00:00"} for s in flow.steps})
+    before = json.dumps(record["flow"], sort_keys=True)
+    assert flows.cut_again(flow, record, flow.steps["cut"], "moved") == ["check"]
+    record["bounds"] = {"start": 1, "end": 90, "of": "whole"}
+    states = lambda: {s: w["state"] for s, w in flows.state(flow, record).items()}
+    assert states() == {"check": "ready", "cut": "waiting", "post": "done", "publish": "waiting"}
+    record["flow"]["steps"]["check"].pop("again")
+    assert states()["publish"] == "waiting"
+    record["flow"]["steps"]["cut"].pop("again")
+    assert states()["publish"] != "waiting"
+    flows.cut_stays(record)
+    assert json.dumps(record["flow"], sort_keys=True) == before

@@ -395,14 +395,31 @@ asked again, and `uv run kit go` cuts it after the new yes. The level, the subti
 are then made again, so sound takes seconds, and a video as long as it took the first time. What the
 summary says is left as it is.
 
-Where the longer recording is gone from `work/`, the kit says where to put it back, and putting
-the same file there is enough. Without it, the sermon can still be trimmed with `--further`, but
-what was cut away cannot come back. For a sermon cut by a version before 0.7.2, or on another
-machine, the kit lists the commands that put the whole recording through the flow afresh, which
-transcribes it again.
+To say no to a move after all, before it is cut: `uv run kit unset SERMON bounds`. The sermon stays
+as it is cut now, and nobody is asked again.
+
+Where the longer recording is gone from `work/`, the kit says where to put it back. With the same
+file there, an end can be moved as above. Without it, the sermon can still be trimmed with
+`--further`, but what was cut away cannot come back, and once it has been trimmed that way,
+putting the file back no longer helps.
+
+The longer recording is not cut again either when someone has since given another recording or
+transcript of the sermon, since that would be lost: `--further` then trims the one they gave. A
+video or subtitles that a person gave have to be taken off first, because the kit does not make
+them again.
+
+In those cases, and for a sermon cut by a version before 0.7.2 or on another machine, the kit lists
+the commands that put the whole recording through the flow afresh, which transcribes it again.
 
 A sermon that has been posted is not cut again unless you say `--further`, and what is posted
 stays as it is.
+
+**Words that were cut off and are still in the transcript.** A version before 0.7.2 left them there
+when an end fell inside a sentence. `uv run kit edges SERMON` prints the words that are in the first
+and last seconds. Take the others out of the first or last line of `data/transcripts/<id>.json`
+([a wrong word in the transcript](#a-wrong-word-in-the-transcript)), then make the subtitles again:
+`uv run kit do SERMON subtitles --again`, with the name that step has in the church's flow. Where
+the sermon is posted, the subtitles there are changed by hand.
 
 ## Topics
 

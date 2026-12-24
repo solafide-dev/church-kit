@@ -5,9 +5,9 @@ A transcript has a time for each sentence only. Two files in the sermon's folder
 on the machine that did the work and never sent anywhere, say more:
 
 - `words.json`: when each word was said, as the transcriber heard it (`keep_words`);
-- `cut.json`: what the last cut left out, and which file it was cut from, so that the
-  sermon can be cut again a few seconds longer or shorter without being transcribed or read
-  again (`whole`).
+- `cut.json`: what the last cut left out, which file it was cut from, and which recording and
+  transcript it left, so that the sermon can be cut again a few seconds longer or shorter
+  without being transcribed or read again (`whole`).
 
 Neither is needed. Without the times of the words, the words around an end can be heard
 again (`uv run kit edges SERMON`), a few seconds of the recording and not all of it.
@@ -26,6 +26,7 @@ from .punctuation import plain
 from .text import clock
 
 WORDS, CUT = "words.json", "cut.json"
+ASIDE = "cut-aside.json"  # both of a cut just made, until the record says that it was
 SHOWN = 12  # words said on each side of an end
 AROUND = 12.0  # seconds heard again on each side of an end
 KNOWN = 0.5  # how much of a sentence must be found among the words heard for their times to be its own
@@ -135,19 +136,38 @@ def keep_cut(folder: Path, held: dict) -> None:
     records.write_json(folder / CUT, held)
 
 
+def set_aside(folder: Path, held: dict, words: list[list]) -> None:
+    """What a cut left out and the words of the sermon it made, until `cut_is_written`."""
+    records.write_json(folder / ASIDE, {"cut": held, "words": words})
+
+
+def cut_is_written(record: dict) -> None:
+    """The record has the cut that was just made: what was set aside is now what holds."""
+    folder = records.work_folder(record)
+    if new := _read(folder / ASIDE):
+        keep_cut(folder, new["cut"])
+        keep_words(folder, new["words"])
+        (folder / ASIDE).unlink()
+
+
 def whole(record: dict) -> tuple[dict | None, str]:
     """What the sermon was last cut from, with the file's full path in `path`; or None, and
-    where the file has to be put back when that is all that is missing."""
+    why it cannot be cut from that again, in a sentence."""
     folder = records.work_folder(record)
     held = _read(folder / CUT)
-    now = record.get("transcript") or record.get("recording") or {}
-    if not held or abs((now.get("duration") or 0) - (held["end"] - held["start"])) > 2:
-        return None, ""  # never cut here, or something else is in its place since
+    if not held:
+        return None, "What it was cut from is not known on this machine."
+    # A cut and a levelled copy keep the fingerprint of the recording they come from.
+    if (record.get("recording") or {}).get("fingerprint") != held["of"]:
+        return None, "Its recording is not the one the cut left: another was given since, and cutting the longer recording again would drop it."
+    if (record.get("transcript") or {}).get("made") != held["made"]:
+        return None, "Its transcript is not the one the cut left: another was given or made since, and cutting the longer recording again would drop it."
     path = folder / held["recording"]["file"]
     if not path.is_file():
-        return None, f"work/{records.ref(record)}/{held['recording']['file']}"
+        return None, (f"The longer recording is gone from work/. If someone has it, the same file, put it back at "
+                      f"work/{records.ref(record)}/{held['recording']['file']}: nothing is then transcribed or read again.")
     if path.stat().st_size != held["size"]:
-        return None, ""  # written over since
+        return None, f"The longer recording, work/{records.ref(record)}/{held['recording']['file']}, was written over since."
     return {**held, "path": str(path)}, ""
 
 
@@ -161,7 +181,7 @@ def put_back(segments: list[list], held: dict) -> list[list]:
     again."""
     out: list[list] = []
     for part, joins in ((held["before"], False), (moved(segments, held["start"]), held["divided"][0]), (held["after"], held["divided"][1])):
-        if joins and out and part and part[0][0] - out[-1][1] < 3:
+        if joins and out and part:
             out[-1], part = [out[-1][0], part[0][1], f"{out[-1][2]} {part[0][2]}"], part[1:]
         out += part
     return out
@@ -248,6 +268,8 @@ def said(record: dict) -> list[str]:
     """`lines` for a sermon as it stands. Empty when nothing is to be cut and nothing was."""
     held = around(record)
     if not held:
+        if (record.get("bounds") or {}).get("of") == "whole" and (why := whole(record)[1]):
+            return [f"it cannot be cut as was asked. {why} `uv run kit unset {records.ref(record)} bounds` leaves the sermon as it is cut now"]
         return []
     out = lines(held["segments"], held["words"], held["start"], held["end"], held["file"])
     if held["to_come"] and any("only guessed" in line for line in out):

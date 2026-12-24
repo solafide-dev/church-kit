@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from kit import edges, media
+from kit import edges, media, records
 
 
 STRETCHES = ("filled", "unheard", "invented")  # stretches measured on the longer recording
@@ -57,9 +57,9 @@ def run(job) -> dict:
     transcript, sections, places = job.needs.get("transcript"), job.needs.get("sections") or [], job.needs.get("places") or {}
     words = edges.words_in(job.work)
     if bounds.get("of") == "whole":  # cut again, from what the last cut was made from
-        held, missing = edges.whole(job.record)
+        held, why = edges.whole(job.record)
         if held is None:
-            raise SystemExit("The longer recording this sermon was cut from is not on this machine" + (f": put it back at {missing}, and run this again." if missing else "."))
+            raise SystemExit(f"Nothing was cut. {why} To leave the sermon as it is cut now: uv run kit unset {job.record['id']} bounds")
         recording, words = {**held["recording"], "file": held["path"]}, held["words"]
         transcript, sections, places = from_the_whole(job, held)
     source = Path(recording["file"])
@@ -109,7 +109,9 @@ def run(job) -> dict:
         out["places"] = {name: {"offset": round(entry.get("offset", 0) + start, 2)} for name, entry in places.items()}
     said = transcript["segments"] if transcript else []
     before, _, after = edges.divided(said, start, end, words)
-    edges.keep_cut(job.work, {
+    edges.set_aside(job.work, {
+        "of": (job.record.get("recording") or {}).get("fingerprint"),
+        "made": records.words_fingerprint(out["transcript"]) if transcript else None,
         "start": round(start, 2), "end": round(end, 2), "length": length or end, "size": source.stat().st_size,
         "recording": {"file": str(source.relative_to(job.work)) if source.is_relative_to(job.work) else str(source),
                       "original": recording.get("original") or source.name, "kind": recording["kind"], "duration": length},
@@ -117,7 +119,6 @@ def run(job) -> dict:
         "divided": [bool(before) and before[-1] not in said, bool(after) and after[0] not in said],
         "sections": [s for s in sections if s["start"] < start or s["end"] > end],
         "stretches": {key: [s for s in transcript[key] if s[1] <= start or s[0] >= end] for key in STRETCHES if key in transcript} if transcript else {},
-    })
-    edges.keep_words(job.work, edges.moved([w for w in words if start <= (w[0] + w[1]) / 2 < end], -start))
+    }, edges.moved([w for w in words if start <= (w[0] + w[1]) / 2 < end], -start))
     job.log(f"cut to {info['duration'] / 60:.1f} minutes, starting {start / 60:.1f} minutes into the recording")
     return out

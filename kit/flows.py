@@ -706,7 +706,7 @@ def still_old(flow: Flow, record: dict) -> list[str]:
     out, over = [], closed(record)
     for step in order(flow):
         entry = ledger(record).get(step.id) or {}
-        if step.is_pause or "at" not in entry or not (different := changed(step, record, entry) or _old(record, entry, settings(step))):
+        if step.is_pause or "at" not in entry or "again" in entry or not (different := changed(step, record, entry) or _old(record, entry, settings(step))):
             continue
         said = _changed_words(different, "it was " + ("posted" if _posts(step) else "made"))
         name = f"{records.ref(record)} {step.id}"
@@ -794,7 +794,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
                         held_by.update(redo)
                         out[step.id] = {"state": "waiting", "why": f"after {', '.join(redo)}, being done again"}
                         continue
-        if again and not over:
+        if again:
             remade[step.id] = (*gives(step), *changes(step))
         if over and not again and step.id not in done:
             out[step.id] = {"state": "skipped", "why": f"{_it(flow)} had finished this flow without it"}
@@ -1054,14 +1054,14 @@ def cut_again(flow: Flow, record: dict, step: Step, why: str) -> list[str]:
     changed: their yes no longer counts, and the cut waits for the new one. What is made
     from the recording after it (its level, the subtitles, the video) is opened with it, and
     so is the saving of the data, whether or not the sermon had finished its flow: they are
-    all still of the cut before. Nothing that posts is opened. Returns the pauses. The caller
-    saves."""
+    all still of the cut before. Nothing that posts is opened. Each keeps the note of when it
+    was done, for `cut_stays`. Returns the pauses. The caller saves."""
     held = ledger(record)
     pauses = [a for a in ancestors(flow, step.id) if flow.steps[a].is_pause and "at" in held.get(a, {})]
     pauses = [a for a in pauses if any(p in shown(flow, flow.steps[a], record) for p in changes(step))] or pauses
     for pause in pauses:
         held[pause]["again"] = why
-    held[step.id] = {"again": records.now()}
+    held[step.id] = {**held.get(step.id, {}), "again": records.now()}
     kept, cut = contracts.pieces(), {*gives(step), *changes(step)}
     for other in flow.steps.values():
         if step.id not in ancestors(flow, other.id) or "at" not in held.get(other.id, {}) or other.is_pause or _posts(other):
@@ -1071,8 +1071,23 @@ def cut_again(flow: Flow, record: dict, step: Step, why: str) -> list[str]:
             continue
         makes_a_file = any(p in kept and kept[p].kept == "work" for p in made) and cut & {*needs(other), *task.uses}
         if makes_a_file or task.name == "publish-the-data":
-            held[other.id] = {"again": records.now()}
+            held[other.id]["again"] = records.now()
     return pauses
+
+
+def moving(flow: Flow | None, record: dict) -> bool:
+    """Whether a cut that was made is open to be made again, with a new start and stop."""
+    return bool(flow and record.get("bounds") and any("bounds" in changes(s) and {"at", "again"} <= {*ledger(record).get(s.id, {})}
+                                                      for s in flow.steps.values()))
+
+
+def cut_stays(record: dict) -> None:
+    """Take back `cut_again`: what it opened is done, as it was. The caller saves."""
+    record.pop("bounds", None)
+    (record.get("filled") or {}).pop("bounds", None)
+    for entry in ledger(record).values():
+        if "at" in entry:
+            entry.pop("again", None)
 
 
 def closed(record: dict) -> bool:

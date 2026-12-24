@@ -287,6 +287,8 @@ def _write_down(job: Job, output: dict, by: str, model: str, in_flow: bool) -> l
     if renamed := settle_id(record):
         notes.append(renamed)
     records.save(record)
+    if "bounds" in task.changes:
+        edges.cut_is_written(record)
     if owed:
         names = ", ".join(contracts.pieces()[p].title.lower() for p in owed)
         raise NotDone(notes + [f"Not done: nothing came back for the {names}, which this step is there to give. "

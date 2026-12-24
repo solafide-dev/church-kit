@@ -922,6 +922,17 @@ def _set(record: dict, args) -> int:
     return 0
 
 
+def _being_cut(flow: flows.Flow, record: dict) -> str:
+    """That the recording is being cut at this moment, or ""."""
+    ref = records.ref(record)
+    for step in flow.steps.values():
+        if "bounds" in flows.changes(step):
+            if (held := locks.take(ref, step.id)) is None:
+                return f"{ref}: the recording is being cut just now."
+            locks.let_go(held)
+    return ""
+
+
 def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> str:
     """For a new start and stop of a recording that is cut already: open the cut again, and
     say what they are counted on. Where the longer recording is still in work/, that is
@@ -929,19 +940,24 @@ def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> 
     how to begin again from the whole recording."""
     from . import edges
 
+    if busy := _being_cut(flow, record):
+        return f"{busy} Nothing was set. Run this again when that is done: it then says what to do."
     ref, now, bounds = records.ref(record), flows.state(flow, record), json.dumps(value)
     again = (record.get("bounds") or {}).get("of") == "whole"  # set before, and not yet cut
     cut = next((s for s in flow.steps.values() if "bounds" in flows.changes(s) and (again or now[s.id]["state"] == "done")), None)
     if cut is None:
-        cutting = [s.id for s in flow.steps.values() if "bounds" in flows.changes(s)]
-        for step_id in cutting:
-            if (held := locks.take(ref, step_id)) is None:
-                return f"{ref}: the recording is being cut just now. Nothing was set. Run this again when that is done: it then says what to do."
-            locks.let_go(held)
         return ""
     places = record.get("places") or {}
     posted = [flows._label(s) for s in flow.steps.values() if flows.is_posting(s) and "at" in (flows.ledger(record).get(s.id) or {})]
-    held, missing = edges.whole(record)
+    held, why = edges.whole(record)
+    # A video or subtitles a person gave are not made again, and would go out with the ends they have.
+    given = [p for p in ("video", "subtitles") if records.has(record, p) and records.filled_by(record, p) == "person"]
+    if given and (further or not posted):
+        return "\n  ".join([f"{ref}: a person gave its {' and its '.join(given)}, which would stay as cut now. Nothing was set.",
+                             "Ask the person. To have the kit make it again from the new cut, take it off, then set the start and stop again:",
+                             *(f"uv run kit unset {ref} {p}" for p in given),
+                             "If they will give another, cut as they want it, take this one off all the same, and hand that in after the cut "
+                             f"(`uv run kit set {ref} {given[0]} PATH`)."])
     if held and (further or not posted):
         before, after = edges.lead(flow)
         was = (round(held["start"] + before, 2), round(held["end"] - after, 2))
@@ -957,6 +973,7 @@ def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> 
               + ". Then `uv run kit go` cuts it." if pauses else "  `uv run kit go` cuts it.")
         return ""
     if further:
+        print(f"  {why}")
         if pauses := flows.cut_again(flow, record, cut, "a new start and stop were set since"):
             print(f"  counted on the cut recording. Ask first: `uv run kit next {ref}` says what to tell them. When they have said yes, "
                   + "; ".join(f"uv run kit pass {ref} {p} --by WHO" for p in pauses) + ". Then `uv run kit go` trims it.")
@@ -974,9 +991,7 @@ def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> 
     lines += [] if fetched else [f"uv run kit set {ref} recording PATH     (the whole recording, as it was before the cut)"]
     lines += ["uv run kit go", f"uv run kit next {ref}     (do the steps that are yours, and `kit go` again, until it asks about the cut)",
               f"uv run kit set {ref} bounds '{bounds}'"]
-    back = ([f"If someone has the whole recording, the same file, put it back at {missing} and run this again: nothing is then transcribed or read again."]
-            if missing else [])
-    return "\n  ".join([said, *back, f"If this only trims it further, counted on the recording as it is now: uv run kit set {ref} bounds '{bounds}' --further",
+    return "\n  ".join([said, why, f"If this only trims it further, counted on the recording as it is now: uv run kit set {ref} bounds '{bounds}' --further",
                           "To cut it again from the whole recording, which is transcribed and read afresh:", *lines])
 
 
@@ -1015,8 +1030,16 @@ def cmd_unset(args) -> int:
     is then missing, so a tool can fill it; a person's word no longer stands in the way."""
     with records.BOOKS:
         record = _sermon(args.sermon)
+        flow = flows.every().get((record.get("flow") or {}).get("name") or "")
+        if args.piece == "bounds" and flow and (busy := _being_cut(flow, record)):
+            raise SystemExit(f"{busy} Nothing was taken off. Run this again when that is done.")
+        if args.piece == "bounds" and flows.moving(flow, record):  # no to a move: the sermon stays as it is cut
+            flows.cut_stays(record)
+            records.save(record)
+            print(f"{records.ref(record)}: the new start and stop are taken back, and the sermon stays as it is cut now")
+            return 0
         page = _page(record)
-        flows.note_waiting(flows.every().get((record.get("flow") or {}).get("name") or ""), record)
+        flows.note_waiting(flow, record)
         flows.keep_page(record)
         code = _unset(record, args)
     _say_of_the_page(page, record)

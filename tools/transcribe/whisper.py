@@ -119,18 +119,18 @@ def load_model(model_name: str, device: str):
     return BatchedInferencePipeline(model), device
 
 
-PAUSE = 3.0  # seconds between two words that end a segment, sentence or not
+PAUSE = 30.0  # seconds between two words that end a segment, sentence or not: a song, and not a preacher's pause
 SILENCE = 1.5  # seconds after a full stop that end a segment, however short: an "Amen." and the next speaker are two
 QUIET = 1.0  # seconds with no sound that no word is said in
 OPENING = "Good morning, everyone. Let's begin."  # punctuated text to read on from, when nothing comes before
 
 
 def sentences(words: list[tuple[float, float, str]], max_chars: int = 400) -> list[list]:
-    """Regroup word timings into sentence-sized segments: [start, end, text]. A pause of
-    `PAUSE` seconds ends one too, so that a word said before a long song and the words
-    after it are not timed as one sentence across the song, and so does one of `SILENCE`
-    seconds after a full stop, so that a sermon can end at its "Amen." and not after the
-    thanks of whoever speaks next."""
+    """Regroup word timings into sentence-sized segments: [start, end, text]. A silence of
+    `SILENCE` seconds after a full stop ends one, so that a sermon can end at its "Amen." and
+    not after the thanks of whoever speaks next. A pause inside a sentence does not, however
+    a preacher pauses: a cut there goes by the times of the words. Only `PAUSE` seconds do, so
+    that a word said before a long song and the words after it are not one sentence."""
     rows: list[list] = []
     current: list[tuple[float, float, str]] = []
 
