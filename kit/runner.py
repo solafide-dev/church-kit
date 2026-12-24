@@ -515,6 +515,8 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
             return {"state": "done", "already": True, "notes": [f"already {where['state']}" + (f": {where['why']}" if where["why"] else "")]}
         if where["state"] != "ready":
             return {"state": "not ready", "notes": [where["why"]]}
+    elif in_flow and (first := [a for a in flows.ancestors(flow, step.id) if "again" in flows.ledger(record).get(a, {}) and flow.steps[a].is_pause]):
+        return {"state": "not ready", "notes": [f"after {', '.join(first)}, which must be asked again first: `uv run kit next {records.ref(record)}` says what to tell them"]}
     if step.is_pause:
         said = flows.put_question(flow, step, record)
         return {"state": "waiting", "notes": [f"a pause: {step.pause.strip()}", *said,
@@ -718,11 +720,13 @@ def _begun(known: list[dict], item: dict, pieces: dict, flow: flows.Flow, which:
     """The sermon that what was found belongs to, when its day has one begun already; or
     why that cannot be told, for a person to say. (None, "") begins a new sermon."""
     again = bool((item.get("match") or {}).get("planned"))
-    if another or not again and "recording" not in pieces or not which and not pieces.get("date"):
+    guessed = bool((item.get("match") or {}).get("guessed"))  # nothing says the day: a person says which sermon it is
+    if another or not again and "recording" not in pieces or not which and not pieces.get("date") and not guessed:
         return None, ""
-    guessed = bool((item.get("match") or {}).get("guessed"))  # the day is the tool's guess: a person says which sermon it is
     day = "" if guessed and which else pieces.get("date", "")
-    there = _planned(known, day, again)
+    there = _planned(known, day, again) if day or which else []
+    if guessed and not which:  # it may be any sermon's that is begun and has no recording, whatever its day
+        there += [r for r in _planned(known, "", again) if r not in there and (r.get("flow") or {}).get("name") and not flows.closed(r)]
     if which:
         there = [r for r in there if which in (r["id"], *(r.get("flow") or {}).get("was", []))] or [r for r in there if which in r["id"]]
         if len(there) != 1:
@@ -734,11 +738,12 @@ def _begun(known: list[dict], item: dict, pieces: dict, flow: flows.Flow, which:
         there = [r for r in there if title and _plain(r.get("title")) == _plain(title)] or there
     named = lambda r: f"{r['id']} ({json.dumps(r['title'], ensure_ascii=False) if r.get('title') else 'no title yet'})"
     if guessed and not which:
-        return None, (f"Nothing says what day this recording is from, so {day} is a guess, and a sermon is begun for that day: "
+        return None, (f"Nothing says what day this recording is from{f', so {day} is a guess' if day else ''}. "
+                      f"{'A sermon is' if len(there) == 1 else f'{len(there)} sermons are'} begun and waiting for a recording: "
                       f"{', '.join(map(named, there))}. Nothing was taken in. Ask which sermon it is, and run the same command again with one of these:\n"
                       + "\n".join(f"  --for {r['id']}" for r in there)
                       + ("\n  --date YYYY-MM-DD if it is from another day" if can_date else "")
-                      + f"\n  --another to begin another sermon on {day}")
+                      + f"\n  --another to begin another sermon{f' on {day}' if day else ', with no date yet'}")
     if len(there) > 1:
         return None, (f"{day} has {len(there)} sermons this may be: {', '.join(map(named, there))}. Nothing was taken in. "
                       "Run the same command again and say which:\n"
@@ -928,6 +933,9 @@ def _take_in(flow: flows.Flow, step: flows.Step, job: Job, found: list[dict], wh
                       "flow": {"name": flow.name, "steps": {step.id: {"at": at, "tool": tool.name, "by": "tool"}}}}
             if not pieces.get("title") or not pieces.get("date"):
                 record["flow"]["stand_in_id"] = True
+            if (item.get("match") or {}).get("guessed"):
+                guess = f"{pieces['date']} is a guess. If it is another day" if pieces.get("date") else "it has no date yet. When you know it"
+                said.append(f"nothing says what day the recording of {record['id']} is from: {guess}: uv run kit set {record['id']} date YYYY-MM-DD")
             used.add(record["id"])
             job.records.append(record)
         before = json.dumps(record, sort_keys=True)

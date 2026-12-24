@@ -1,10 +1,11 @@
 # ChurchKit
 
 A free kit that lets an AI agent do the work around a church's ministry that nobody has
-the hours for, and do it the same way every week. It begins with the sermon: take in
-the recording, level the sound, transcribe it, summarize it, make a slide and a video,
-post it where the church posts, and build a searchable website of every sermon the
-church has.
+the hours for, and do it the same way every week. For the sermon: take in the recording,
+level the sound, transcribe it, summarize it, make a slide and a video, post it where the
+church posts, and build a searchable website of every sermon the church has. For the
+service: keep its order of songs, readings and prayers, and make the bulletin and the
+presentation from it.
 
 It is designed for an AI agent to run. It runs just as well from a person's keyboard or
 a schedule, and it works for one part of the week or all of it. Everything the church's
@@ -18,8 +19,9 @@ Sermon Kit until version 0.5. It has three parts:
   and the **providers**, which are the outside systems the work reaches (GitHub,
   YouTube, Spotify, Facebook, Google Drive, email, a language model, a church
   management system) and every way of getting in to each.
-- **Sermons**: the first, and so far the only, set of data the kit keeps. The tasks and
-  tools that take a sermon from a recording to everywhere it goes.
+- **What the kit keeps**, and the tasks and tools that work on it: **sermons**, taken from
+  a recording to everywhere they go; **orders of service**; and anything of the church's own
+  that it does the same work for each time.
 - **Products** made from that data. The first is the
   **[Sermon Indexer](products/sermon-index/README.md)**, the sermon website, which has
   guides of its own.
@@ -101,6 +103,14 @@ sermon, a rule every sermon must pass.
 
 Read [Make your own](docs/custom.md).
 
+### "I want the bulletin and the slides for Sunday's service made for me."
+
+The order of service is read from ChurchTrac, or given by a person, and the bulletin and the
+presentation are made from it. The sermon's title, passage and
+speaker can be taken from it too.
+
+Read [Orders of service](docs/orders-of-service.md).
+
 ### "There is other work I want my agent to do for the church."
 
 A reminder to whoever preaches next, a rota, a change to the church's own website when
@@ -130,7 +140,7 @@ Read [Providers and ways in](docs/providers-and-ways-in.md) and [Flows](docs/flo
 - **The sermon's data is the heart of the sermon work.** Each sermon has one small file
   that holds everything known about it: its title, date, speaker and passage, its
   summary and topics, where it is posted, and a note of what filled in each of those.
-  A task is one job done on a sermon, with a contract: what it needs and what it hands
+  A task is one job done on a sermon, or on another thing the kit keeps, with a contract: what it needs and what it hands
   back.
 - **A product is made from the data.** Tools change a sermon's data; a product only
   reads it, and makes something for people to use. The website is a product.
@@ -233,7 +243,7 @@ A church forks this repository. Its copy holds:
 | `church.toml` | Who the church is, and how its pages and pictures look. |
 | `config/` | The church's settings: one small file for each tool and each provider it uses. |
 | `flows/` | The church's flows, and the examples that come with the kit. |
-| `data/` | What the kit keeps in the repository: one record for each sermon, with transcripts and pictures beside them. |
+| `data/` | What the kit keeps in the repository: one record for each sermon, with transcripts and pictures beside them, and records of the church's own types. |
 | `resources/` | Files a tool's settings point at, such as a slide background, and the agent's own notes on each provider. |
 | `branding/` | The church's logo, icons and any styling of its own for the website. |
 | `agent/` | What the church's AI agent has learned and decided, so another agent can take over. |
@@ -247,8 +257,8 @@ A church forks this repository. Its copy holds:
 | `AGENTS.md` | Standing instructions for an AI agent working in the repository. |
 | `CHANGELOG.md` | What changed in each version, and what to do when updating. |
 
-Recordings are never kept in the repository. They stay in `work/` on the machine doing
-the work, and play from wherever the church posted them. Nothing private is kept in it
+Recordings and orders of service are never kept in the repository. They stay in `work/` on
+the machine doing the work, and a recording plays from wherever the church posted it. Nothing private is kept in it
 either: it is public.
 
 ## What it costs

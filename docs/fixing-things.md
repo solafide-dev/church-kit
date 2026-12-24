@@ -370,8 +370,9 @@ cut, the bounds are gone, because the recording is now the sermon and every time
 transcript has moved with it.
 
 So bounds set on a cut recording are refused, and the kit says what to do instead. To trim it
-further, set them measured on the cut recording, with `--further`, and do the cutting step
-again. That cannot bring back what was cut away. Getting that back needs the whole recording
+further, set them measured on the cut recording, with `--further`. Where the flow has a pause
+before the cut, that pause is asked again, and the recording is trimmed only after a new yes;
+otherwise do the cutting step again. That cannot bring back what was cut away. Getting that back needs the whole recording
 again: the kit lists the commands that take off what was cut and put the whole recording
 through the flow afresh.
 

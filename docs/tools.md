@@ -218,7 +218,7 @@ Settings (the church's go in `config/make-subtitles.toml`):
 
 - **Task:** [Make a video](tasks.md#make-a-video).
 - **Works best for:** A church that records audio only and wants its sermons on YouTube or Facebook as well.
-- **Cost:** Free. From about 10 to 25 minutes for an hour of audio, depending on the machine, and longer on a slow one.
+- **Cost:** Free. From about 10 to 40 minutes for an hour of audio, depending on the machine, and longer on a slow one.
 
 Settings (the church's go in `config/make-video.toml`):
 

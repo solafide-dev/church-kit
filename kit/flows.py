@@ -789,6 +789,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
         waiting_on = [a for a in step.after if out.get(a, {}).get("state") not in ("done", "skipped")]
         if step.is_pause:
             out[step.id] = ({"state": "waiting", "why": f"after {', '.join(waiting_on)}"} if waiting_on
+                            else {"state": "ready", "why": f"{entry['again']}, so it needs passing again", "again": entry["again"]} if again
                             else {"state": "ready", "why": step.pause})
             continue
         if tool is None or tool.contract is None:
@@ -1020,6 +1021,20 @@ def reopen(flow: Flow, record: dict, piece: str) -> list[str]:
     if opened:
         (record.get("flow") or {}).pop("finished", None)
     return opened
+
+
+def ask_first(flow: Flow, record: dict, step: Step, why: str) -> list[str]:
+    """Open a step that is done again, behind the pauses before it that were about what has
+    changed: their yes no longer counts, and the step waits for the new one. Returns the
+    pauses; with none, nothing is changed. The caller saves."""
+    held = ledger(record)
+    pauses = [a for a in ancestors(flow, step.id) if flow.steps[a].is_pause and "at" in held.get(a, {})]
+    pauses = [a for a in pauses if any(p in shown(flow, flow.steps[a], record) for p in changes(step))] or pauses
+    for pause in pauses:
+        held[pause]["again"] = why
+    if pauses:
+        held[step.id] = {"again": records.now()}
+    return pauses
 
 
 def closed(record: dict) -> bool:

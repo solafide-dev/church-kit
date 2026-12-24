@@ -76,7 +76,8 @@ Nothing of it is on the website until the church has said yes at `approve`, what
 been made by then ([Flows](flows.md#pauses)).
 
 **A recording that comes with no date** in its name, and none given, never joins a sermon by
-a guess. The kit asks which sermon it is, and `--for SERMON` says so.
+a guess. When any sermon is begun and waiting for its recording, on whatever day, the kit asks
+which sermon it is, and `--for SERMON` says so.
 
 **Show the church where things stand** at any time, with a picture made for a phone:
 

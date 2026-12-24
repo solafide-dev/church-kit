@@ -218,7 +218,7 @@ def test_a_guessed_date_never_joins_a_sermon_that_is_begun(church, tmp_path, cap
     start = ("start", "weekly", "--file", str(handed))
     assert church.kit("start", "planned", "--date", today, "--title", "Joy", capsys=capsys)[0] == 0
     code, said = church.kit(*start, capsys=capsys)
-    assert code == 1 and f"so {today} is a guess, and a sermon is begun for that day: {today}-joy" in said, said
+    assert code == 1 and f"so {today} is a guess. A sermon is begun and waiting for a recording: {today}-joy" in said, said
     assert all(f"  {way}" in said for way in (f"--for {today}-joy", "--date YYYY-MM-DD", "--another")), said
     (record,) = church.records.every()
     assert "recording" not in record
@@ -231,3 +231,39 @@ def test_a_guessed_date_never_joins_a_sermon_that_is_begun(church, tmp_path, cap
     handed.write_bytes(b"three")
     code, said = church.kit(*start, "--for", f"{today}-joy", capsys=capsys)
     assert code == 0 and "the recording joins" in said and church.records.read(f"{today}-joy")["recording"], said
+
+
+@pytest.mark.parametrize("when_missing", ["ask", "last-sunday"])
+def test_an_undated_recording_is_asked_about_when_a_sermon_of_another_day_waits(church, tmp_path, capsys, monkeypatch, when_missing):
+    from kit import media, tools
+
+    monkeypatch.setattr(media, "probe", lambda path: {"kind": "audio", "duration": 60.0})
+    monkeypatch.setattr(tools, "lacking", lambda *a, **k: [])
+    church.flow("planned", 'title = "P"\n[steps.plan]\ntool = "plan"\n[steps.slide]\ntool = "slide-plain"\n')
+    church.flow("weekly", f'title = "W"\n[steps.take-in]\ntool = "take-in"\nwith = {{ date_when_missing = "{when_missing}" }}\n')
+    handed = tmp_path / "sunday-sermon.mp3"
+    handed.write_bytes(b"one")
+    start = ("start", "weekly", "--file", str(handed))
+
+    # Nobody waits for one: it begins a sermon, and says what is not known.
+    code, said = church.kit(*start, capsys=capsys)
+    (first,) = church.records.every()
+    assert code == 0 and "nothing says what day the recording of" in said and f"uv run kit set {first['id']} date YYYY-MM-DD" in said, said
+    assert ("is a guess" in said) == bool(first.get("date")) == (when_missing != "ask"), said
+    code, said = church.kit(*start, capsys=capsys)  # the same one again is the same sermon
+    assert code == 0 and "0 new" in said and "nothing says" not in said, said
+
+    for day, title in (("2031-01-05", "Joy"), ("2031-01-26", "Peace")):
+        assert church.kit("start", "planned", "--date", day, "--title", title, capsys=capsys)[0] == 0
+    handed.write_bytes(b"two")
+    code, said = church.kit(*start, capsys=capsys)
+    assert code == 1 and "2 sermons are begun and waiting for a recording" in said and "Nothing was taken in" in said, said
+    assert all(f"  {way}" in said for way in ("--for 2031-01-05-joy", "--for 2031-01-26-peace", "--date YYYY-MM-DD", "--another")), said
+    assert len(church.records.every()) == 3
+    code, said = church.kit(*start, "--for", "2031-01-26-peace", capsys=capsys)
+    joined = church.records.read("2031-01-26-peace")
+    assert code == 0 and joined["recording"] and joined["date"] == "2031-01-26", said
+    # One that says its day is not asked about.
+    handed.write_bytes(b"three")
+    code, said = church.kit(*start, "--date", "2031-02-02", capsys=capsys)
+    assert code == 0 and "nothing says" not in said and len(church.records.every()) == 4, said

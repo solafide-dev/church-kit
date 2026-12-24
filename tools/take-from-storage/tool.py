@@ -76,8 +76,8 @@ def start(job) -> list[dict]:
             spent()
             raise SystemExit(f"{original} is the recording of {record['id']}, taken in already. Nothing was begun twice.")
     day = date_in(original)
-    guessed = not day and job.settings["date_when_missing"] != "ask"
-    if guessed:
+    guessed = not day  # nothing says it: the kit asks which sermon it is, when one is waiting for its recording
+    if guessed and job.settings["date_when_missing"] != "ask":
         today = datetime.now(ZoneInfo(job.church["church"]["timezone"])).date()
         if job.settings["date_when_missing"] == "last-sunday":
             today -= timedelta(days=(today.weekday() + 1) % 7)

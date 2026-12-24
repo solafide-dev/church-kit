@@ -365,7 +365,7 @@ A program's `tool.py` has one function. Which one depends on the task:
 
 A tool that takes many minutes may have a second function, `minutes_for_an_hour(job)`. It
 returns the least and the most minutes it takes for an hour of the recording, such as
-`(10, 25)`, or `None` when this one is quick. The kit says so before the step begins, so that
+`(10, 40)`, or `None` when this one is quick. The kit says so before the step begins, so that
 no agent gives it a time limit.
 
 `job` holds everything the tool may use:

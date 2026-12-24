@@ -10,6 +10,7 @@ from string import Template
 from kit import ROOT, tools
 
 NOTHING = "Nothing yet."
+ELSEWHERE = "Nothing in this part. What the church has said is in the other one."
 
 
 def _first(family: str) -> str:
@@ -17,15 +18,17 @@ def _first(family: str) -> str:
     return family.split(",")[0].strip().strip("\"'") if family else ""
 
 
-def brief_from_branding(church: dict) -> str:
+def brief_from_branding(church: dict, said: bool = False) -> str:
     """A starting design language, from [branding] in church.toml and the files in the
     church's branding folder: enough for a first slide that looks like the church."""
     branding = church.get("branding", {})
     colors, fonts = branding.get("colors", {}), branding.get("fonts", {})
     dark = colors.get("dark") or {}
     name = " ".join(p for p in (branding.get("wordmark_bold"), branding.get("wordmark_plain")) if p) or church["church"]["name"]
-    lines = [f"Nobody has written this church's design language yet. Start from its branding, as {name} shows itself "
-             "on its website, and keep it simple: one strong title, plenty of space, the church's colours."]
+    first = ("This church's design language is what it has said about its slides, in the two parts below: follow that. "
+             "Where it says nothing, go by" if said else "Nobody has written this church's design language yet. Start from")
+    lines = [f"{first} its branding, as {name} shows itself on its website, and keep it simple: one strong title, plenty "
+             "of space, the church's colours."]
     if branding.get("theme"):
         lines.append(f"- The website's look is the theme \"{branding['theme']}\".")
     named = [(label, colors.get(key)) for label, key in (("background", "band"), ("words", "band-text"),
@@ -69,10 +72,11 @@ def prepare(job) -> dict:
                 "First choose the church's look with the person (docs/start.md, Stage 6, \"The church's look\"), "
                 "or write the design they agreed in config/slide-designed.toml.")
     values = {k: (", ".join(map(str, v)) if isinstance(v, list) else v) for k, v in settings.items()}
+    brief, learned = _read(job.resources / "brief.md"), _read(job.resources / "learned.md")
     values.update(
-        design=settings["design"].strip() or brief_from_branding(job.church),
-        brief=_read(job.resources / "brief.md") or NOTHING,
-        learned=_read(job.resources / "learned.md") or NOTHING,
+        design=settings["design"].strip() or brief_from_branding(job.church, bool(brief or learned)),
+        brief=brief or (ELSEWHERE if learned else NOTHING),
+        learned=learned or (ELSEWHERE if brief else NOTHING),
         resources=str(job.resources),
         church=job.church["church"]["name"],
     )

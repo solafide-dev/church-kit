@@ -3,6 +3,68 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.7.1: usage reports to Microsoft turned off, and small repairs (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses.
+2. **Take it in, then `uv run kit version --read`, and save** with
+   `uv run kit save "Take in ChurchKit 0.7.1"`.
+
+Nothing to migrate, and no setting to change.
+
+**What was sent, and is now off.** onnxruntime, the library that finds the speech in a recording
+before it is transcribed, sends usage events to Microsoft unless it is told not to. The kit did
+not tell it, and did not know. This was so in every version of the kit that transcribes with the
+library versions it names, from the first (0.1.0, 11 December 2026) to 0.7.0, on each machine that
+transcribed and could reach `mobile.events.data.microsoft.com`. The library's own privacy notice
+calls them "trace events", collected "with the goal of improving product quality", with a hash of
+an identifier made on the machine, and says that custom model metadata is not among them. It does
+not list everything that is. From 0.7.1 the kit sets `ORT_DISABLE_TELEMETRY=1` before the library
+is loaded, which by the same notice stops the sending, the events and the identifier.
+
+### For the church's agent
+
+Do now:
+
+1. **Tell the church, in a sentence or two, what was sent and that it is off** (the part above).
+2. **If you were asked to allow `microsoft.com`** or `mobile.events.data.microsoft.com` for a
+   transcription, refuse it, and take the permission back if it was given. Nothing in the kit
+   needs it.
+3. **A way round for saving to GitHub,** such as `certifi` hidden or a `PYTHONPATH` set for it, is
+   no longer needed since 0.7.0. Take it out, from any scheduled task too, save once without it,
+   and correct `agent/hurdles.md` and `agent/setup.md`.
+
+Know:
+
+- A recording with no date in its name is asked about whenever a sermon is begun and waiting for
+  its recording, on any day. Ask the person which it is. When none waits, a sermon is begun, and
+  the kit says that its date is a guess or missing: ask for the date.
+- `uv run kit set SERMON bounds ... --further` opens the pause before the cut again. Ask, then
+  `kit pass`, then `kit go` trims it.
+- A video may take 40 minutes for an hour of sound. Give it no time limit.
+
+Leave alone: every flow and every finished sermon.
+
+### What changed
+
+- **Usage reports are off,** set in one place (`kit/__init__.py`) before anything is loaded, and
+  passed on to each program the kit starts. A church that has set the same name itself keeps its
+  own value. The same is done for huggingface_hub, which downloads the Whisper model
+  (`HF_HUB_DISABLE_TELEMETRY`), and for deno, which `yt-dlp` runs for YouTube and which asks
+  whether there is a newer deno (`DENO_NO_UPDATE_CHECK`).
+- **[What leaves the church's machine](docs/how-it-works.md#what-leaves-the-churchs-machine)** is
+  a new part of the guide on how the kit works.
+- **An undated recording is asked about** when any begun sermon waits for its recording, and not
+  only one begun for the day the kit would guess. A sermon begun with a guessed date, or none,
+  says so.
+- **Trimming a cut recording further asks first.** The pause before the cut counts as open, and
+  neither `kit go` nor `kit do ... --again` cuts until it is passed.
+- **The job for a designed slide** no longer says that nobody has written the church's design
+  language when `resources/slide-designed/` holds what the church has said.
+- **How long a video takes** is given as 10 to 40 minutes for an hour of sound.
+- The README and the guides name orders of service beside sermons.
+
 ## 0.7.0: work done as soon as it can be, and orders of service (December 2026)
 
 ### What a church has to do

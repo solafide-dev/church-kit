@@ -148,7 +148,7 @@ machine that made them.
 
 ## A task is one job, with a contract
 
-A **task** is one job done on a sermon: "transcribe", "level the audio", "make a slide",
+A **task** is one job done on a sermon, or on another thing the kit keeps: "transcribe", "level the audio", "make a slide",
 "post to a place". Its **contract** says:
 
 - what it **needs** before it can run (transcribing needs a recording);
@@ -240,6 +240,31 @@ So a church can run the same flow in different ways:
 An agent is not required to manage the kit. It is the easiest way to do the steps that
 need judgement or a signed-in browser, and for someone who is not technical it is the
 easiest way to do all of it.
+
+## What leaves the church's machine
+
+The kit has no server, and reports to nobody. A recording is transcribed on the machine
+itself. What a step sends goes to the provider that step is for: a post to the place it is
+posted, the data to the church's repository, and, where the church chose Gemini for a thinking
+step, that step's material to Google. The agent that runs the kit is a product of its own: what
+it reads, it reads under its own maker's terms.
+
+Some things are fetched: the kit's programs when they are installed, the Whisper model once, a
+recording or a feed that a step asks for. A site that is asked for something sees the request.
+`uv`, which installs the programs, says in it which `uv`, Python, operating system and
+processor are asking, and has no setting we know of to leave that out.
+
+Three programs the kit uses would also send something of their own accord. The kit turns each
+off before it is loaded, unless the church has set the same name itself:
+
+| Program | What it would do | Turned off by |
+| --- | --- | --- |
+| onnxruntime, which finds the speech in a recording | Send usage events to Microsoft | `ORT_DISABLE_TELEMETRY=1` |
+| huggingface_hub, which downloads the Whisper model | Name the AI agent that is running it in each request, and let Hugging Face's libraries send usage data | `HF_HUB_DISABLE_TELEMETRY=1` |
+| deno, which `yt-dlp` runs for YouTube | Ask deno.land whether there is a newer deno | `DENO_NO_UPDATE_CHECK=1` |
+
+This holds for what the kit runs. A program run by itself, outside the kit, has only what is
+set on the machine.
 
 ## The commands
 

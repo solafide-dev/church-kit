@@ -920,7 +920,11 @@ def _cut_already(flow: flows.Flow, record: dict, bounds: str, further: bool) -> 
             locks.let_go(held)
         return ""
     if further:
-        print(f"  counted on the cut recording. To trim it: uv run kit do {ref} {cut.id} --again")
+        if pauses := flows.ask_first(flow, record, cut, "a new start and stop were set since"):
+            print(f"  counted on the cut recording. Ask first: `uv run kit next {ref}` says what to tell them. When they have said yes, "
+                  + "; ".join(f"uv run kit pass {ref} {p} --by WHO" for p in pauses) + ". Then `uv run kit go` trims it.")
+        else:
+            print(f"  counted on the cut recording. To trim it: uv run kit do {ref} {cut.id} --again")
         return ""
     said = f"{ref}: its recording is already cut (step '{cut.id}'), so a new start and stop would change nothing. Nothing was set."
     places = record.get("places") or {}

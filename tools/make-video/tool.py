@@ -8,7 +8,7 @@ from kit import media
 
 
 def minutes_for_an_hour(job) -> tuple | None:
-    return None if job.needs["recording"]["kind"] == "video" else (10, 25)
+    return None if job.needs["recording"]["kind"] == "video" else (10, 40)
 
 
 def run(job) -> dict:

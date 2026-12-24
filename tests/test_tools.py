@@ -1273,6 +1273,15 @@ def test_a_designed_slide_starts_from_the_branding_and_learns(tmp_path):
     (tmp_path / "learned.md").write_text("2026-12-20: the title was too small.", encoding="utf-8")
     told = designed.prepare(_designed_job(tmp_path, _chosen_branding()))["instructions"]
     assert "stone textures" in told and "the title was too small" in told and "Nothing yet." not in told
+    # What the church has said in either place is pointed to, and never denied.
+    for there, gone in (("learned.md", "brief.md"), ("brief.md", "learned.md")):
+        (tmp_path / "brief.md").write_text("Plain stone.", encoding="utf-8")
+        (tmp_path / "learned.md").write_text("Plain stone.", encoding="utf-8")
+        (tmp_path / gone).unlink()
+        told = designed.prepare(_designed_job(tmp_path, _chosen_branding()))["instructions"]
+        assert "Plain stone." in told and "is what it has said about its slides, in the two parts below" in told, told
+        assert "What the church has said is in the other one." in told, told
+        assert "Nobody has written" not in told and "Nothing yet." not in told, told
 
 
 def test_what_the_church_says_at_approval_is_written_back(church, capsys):
@@ -1516,7 +1525,7 @@ def test_a_redirect_is_named_and_never_followed(church, monkeypatch, name, title
 
 
 @pytest.mark.parametrize("name, kind, settings, says", [
-    ("make-video", "audio", {}, "from about 4 to 10 for this recording"), ("make-video", "video", {}, ""),
+    ("make-video", "audio", {}, "from about 4 to 17 for this recording"), ("make-video", "video", {}, ""),
     ("transcribe", "audio", {}, "from about 1 to 25 for this recording"),
     ("cut-recording", "video", {"copy": False}, "from about 1 to 12 for this recording"), ("cut-recording", "video", {"copy": True}, ""),
     ("cut-recording", "audio", {"copy": False}, "")])
@@ -1684,6 +1693,30 @@ def test_a_new_start_on_a_cut_recording_is_refused_with_what_puts_it_right(churc
     assert "bounds" not in second and second["recording"]["duration"] == pytest.approx(130, abs=2), said
     assert second["places"]["stream"]["offset"] == 20 and second["sections"][0]["start"] == 40, second
     assert church.records.get(second, "transcript")["segments"][0] == [0.0, 4.0, "At 20."]
+
+    # Trimmed further: the pause before the cut is asked again, and nothing is cut before the yes.
+    for finished, long in ((True, 110), (False, 90)):
+        now = church.records.read(sermon)
+        assert church.flows.closed(now)
+        if not finished:
+            now["flow"].pop("finished")
+            church.records.save(now)
+        code, said = church.kit("set", sermon, "bounds", json.dumps({"start": 10, "end": 10 + long}), "--further", capsys=capsys)
+        assert code == 0 and "Ask first" in said and f"uv run kit pass {sermon} check --by WHO" in said and "--again" not in said, said
+        before = church.records.read(sermon)["recording"]
+        code, said = church.kit("do", sermon, "cut", "--again", capsys=capsys)
+        assert "check, which must be asked again first" in said, said
+        church.kit("go", capsys=capsys)
+        assert church.records.read(sermon)["recording"] == before
+        code, said = church.kit("pass", sermon, "check", "--by", "the pastor", capsys=capsys)
+        assert code == 1 and "not passed" in said, said  # nobody has been asked about the new start and stop
+        said = church.kit("next", capsys=capsys)[1]
+        assert "ready   check" in said and "a new start and stop were set since. That yes does not count" in said, said
+        assert church.kit("pass", sermon, "check", "--by", "the pastor", capsys=capsys)[0] == 0
+        said = church.kit("go", capsys=capsys)[1]
+        second = church.records.read(sermon)
+        assert "bounds" not in second and second["recording"]["duration"] == pytest.approx(long, abs=2), said
+        assert church.flows.finished(church.flows.get("recut"), second), said
 
     second["flow"]["steps"]["post"] = {"at": "2026-03-08T19:00:00+00:00", "by": "agent"}  # posted since
     church.flow("recut", RECUT + '[steps.post]\ntool = "post"\nafter = ["level"]\nwith = { place = "youtube" }\n')

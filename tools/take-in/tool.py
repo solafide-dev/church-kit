@@ -18,8 +18,8 @@ def start(job) -> list[dict]:
     info = media.probe(file)
     fingerprint = media.fingerprint(file)
     day = str(args.get("date") or "") or date_in(file.name)
-    guessed = not day and job.settings["date_when_missing"] != "ask"
-    if guessed:
+    guessed = not day  # nothing says it: the kit asks which sermon it is, when one is waiting for its recording
+    if guessed and job.settings["date_when_missing"] != "ask":
         today = datetime.now(ZoneInfo(job.church["church"]["timezone"])).date()
         if job.settings["date_when_missing"] == "last-sunday":
             today -= timedelta(days=(today.weekday() + 1) % 7)

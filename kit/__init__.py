@@ -1,10 +1,22 @@
-"""Sermon Kit: one church's sermon data, and the tasks, tools and flows that work on it.
+"""ChurchKit: one church's data, and the tasks, tools and flows that work on it.
 
-Paths only. Everything else asks for them from here.
+Paths only, and what the programs the kit uses may not send. Everything else asks for
+them from here, and nothing of the kit runs before this does.
 """
 
 import os
 from pathlib import Path
+
+# What the libraries and programs the kit uses would send of their own accord, turned off.
+# It is set here, before any of them is loaded, and in the environment, so that a program
+# the kit starts has it too. What a church has set itself stands.
+QUIET = {
+    "ORT_DISABLE_TELEMETRY": "1",  # onnxruntime, which finds the speech in a recording: usage events to Microsoft
+    "HF_HUB_DISABLE_TELEMETRY": "1",  # huggingface_hub, which downloads the Whisper model: usage data, and which agent runs it
+    "DENO_NO_UPDATE_CHECK": "1",  # deno, which yt-dlp runs for YouTube: a look for a newer deno
+}
+for _name, _value in QUIET.items():
+    os.environ.setdefault(_name, _value)
 
 # The copy of the kit this code is in: contracts/, tools/ and the code itself.
 KIT = Path(__file__).resolve().parent.parent
