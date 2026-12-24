@@ -46,6 +46,8 @@ repositories**, the website's alone, with **Contents: Read and write**. Keep it 
 
 ## Traps
 
+- **The Action says GitHub did not take the key.** `uv run kit setup website --new-key --yes` makes a new
+  one, in place of the old, and keeps it as the secret.
 - **Deploy keys turned off.** GitHub turns them off in new organisations. `uv run kit setup
   website` turns them on, when an owner is signed in, and says so before it does.
 - **The address is in use by the old repository.** GitHub serves an address from one repository at

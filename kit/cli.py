@@ -254,7 +254,7 @@ def cmd_build(args) -> int:
 def cmd_setup(args) -> int:
     from . import setup_website
 
-    return setup_website.main(args.repository or "", args.address or "", yes=args.yes, by_hand=args.by_hand)
+    return setup_website.main(args.repository or "", args.address or "", yes=args.yes, by_hand=args.by_hand, new_key=args.new_key)
 
 
 def cmd_send(args) -> int:
@@ -1530,6 +1530,7 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--repository", metavar="OWNER/NAME", help="what the public repository is to be called; <the church>/sermons when left out")
     p.add_argument("--address", metavar="URL", help="the website's address, when it is not the one in config/make-website.toml")
     p.add_argument("--yes", action="store_true", help="do it; without this it only says what it would do")
+    p.add_argument("--new-key", action="store_true", help="make a new key in place of the one there is, when GitHub no longer takes it")
     p.add_argument("--by-hand", action="store_true", help="print the steps for a person, in a browser")
     p.set_defaults(run=cmd_setup)
     p = sub.add_parser("build")  # what it was called before 0.8: it says so

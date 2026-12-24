@@ -94,6 +94,26 @@ def test_an_update_is_one_ordinary_change_and_the_churchs_edits_stay(apart, caps
     assert code == 0 and "already has the kit's newest version, 1.2.0" in said, said
 
 
+def test_the_churchs_data_is_never_said_to_be_moved_by_an_update(apart, capsys):
+    """The kit's own data/kit.json says the newest format. A church that has the one it began with
+    has not changed that file, and its data is still in the format it says."""
+    church, kit = apart, apart.upstream
+    church.write("data/kit.json", '{"format": 3}')
+    git(church.home, "commit", "-qam", "As it began", "--allow-empty")
+    (kit / "data").mkdir(exist_ok=True)
+    (kit / "data/kit.json").write_text('{"format": 3}')
+    git(kit, "add", "-A")
+    git(kit, "commit", "-qm", "Three")
+    base = git(kit, "rev-parse", "HEAD")
+    release(kit, "2.0.0", data__kit_dot_json='{"format": 4}')
+    church.write("agent/kit.json", json.dumps({"version": "1.0.0", "commit": base}))
+    git(church.home, "add", "-A")
+    git(church.home, "commit", "-qm", "Recorded")
+    code, said = church.kit("update", capsys=capsys)
+    assert code == 0 and "2.0.0" in said, said
+    assert church.read("data/kit.json") == '{"format": 3}'
+
+
 def test_a_church_is_held_and_never_taken_back(apart, capsys):
     church = apart
     church.write("config/github.toml", church.read("config/github.toml").replace("\n\n[setup]", '\nhold = "1.1.0"\n\n[setup]'))

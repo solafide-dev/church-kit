@@ -28,7 +28,7 @@ how = "It comes with git for Windows, and with almost every other system. Otherw
 [[ways.setup]]
 what = "The key is here as WEBSITE_DEPLOY_KEY"
 check = "secret:WEBSITE_DEPLOY_KEY"
-how = "It is a secret of the church's repository on GitHub, for the Action, and cannot be read from there. To send from this machine, choose the way \"token\" or \"git-push\"."
+how = "For the GitHub Action it is a secret of the church's repository: `uv run kit setup website --new-key --yes`, where an owner is signed in to GitHub, makes a new one and puts it where the Action finds it. It cannot be read from there: to send from this machine, choose the way \"token\" or \"git-push\"."
 
 [[ways]]
 name = "token"

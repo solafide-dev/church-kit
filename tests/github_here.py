@@ -28,6 +28,7 @@ class GitHubHere:
         self.parents: list[list[str]] = []
         self.workflows = True  # whether the token may change .github/workflows
         self.down = False
+        self.garbles = False  # whether what arrives is not what was sent
         self.lock = threading.Lock()
         here = self
 
@@ -99,6 +100,8 @@ class GitHubHere:
                     files[name] = about
             for entry in payload["tree"]:
                 files.pop(entry["path"], None)
+                if "content" in entry:  # text, given with the folder it goes in
+                    entry["sha"] = git(at, "hash-object", "-w", "--stdin", given=(entry["content"] + "x" * self.garbles).encode())
                 if entry["sha"]:
                     files[entry["path"]] = f"{entry['mode']} blob {entry['sha']}"
             return 201, {"sha": self.folder(files)}

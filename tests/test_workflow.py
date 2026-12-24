@@ -20,7 +20,7 @@ def test_the_site_is_built_and_published_in_separate_jobs():
     # In one job, a publish that failed could not be run again: the build ran again
     # too and uploaded a second site, and GitHub refuses to choose between two.
     found = jobs()
-    assert list(found) == ["look", "website", "build", "publish"]
+    assert list(found) == ["website", "build", "publish"]
     assert "upload-pages-artifact" in found["build"]
     assert "deploy-pages" not in found["build"]
     assert "deploy-pages" in found["publish"]
@@ -41,4 +41,13 @@ def test_it_runs_on_a_push_or_by_hand_and_on_no_clock():
 
 
 def test_the_starter_itself_builds_nothing():
-    assert "github.repository != 'solafide-dev/sermon-kit'" in jobs()["look"]
+    assert "github.repository != 'solafide-dev/sermon-kit'" in jobs()["website"]
+
+
+def test_a_private_church_is_charged_for_one_job_and_nothing_is_installed_when_there_is_nothing_to_do():
+    # GitHub rounds each job up to a minute; a job that only looked cost as much as the website.
+    website = jobs()["website"]
+    assert "needs:" not in website and "needs: website" in jobs()["build"]
+    steps = website.split("\n      - ")[1:]
+    at = next(n for n, step in enumerate(steps) if "for_github.py" in step)
+    assert all("if: steps.look.outputs.how == 'send'" in step for step in steps[at + 1:]) and len(steps) == at + 6

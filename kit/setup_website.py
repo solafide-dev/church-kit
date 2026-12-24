@@ -55,7 +55,7 @@ class Site:
             self.url = self.githubs_address
         if not self.url.startswith("https://"):
             raise SystemExit(f"The website's address is {self.url!r}. It begins with https://.")
-        self.token = ""
+        self.token, self.new_key, self.church_is_public = "", False, False
 
     @property
     def githubs_address(self) -> str:
@@ -94,7 +94,9 @@ class Site:
 
     def steps(self) -> list[Step]:
         out: list[Step] = []
-        if self.find(f"/repos/{self.church}") is None:
+        own = self.find(f"/repos/{self.church}")
+        self.church_is_public = bool(own) and own.get("private") is False
+        if own is None:
             raise SystemExit(f"Whoever is signed in here cannot see {self.church}. Sign in as an owner: `gh auth login`.")
         there = self.find(f"/repos/{self.name}")
         people = self.find(f"/users/{self.owner}")
@@ -116,7 +118,7 @@ class Site:
                                 lambda: self.ask("PATCH", f"/orgs/{self.owner}", {"deploy_keys_enabled_for_repositories": True})))
         keys = (self.find(f"/repos/{self.name}/keys") or []) if there else []
         ours = [k for k in keys if k.get("title") == TITLE and not k.get("read_only")]
-        if not ours or self.find(f"/repos/{self.church}/actions/secrets/{SECRET}") is None:
+        if self.new_key or not ours or self.find(f"/repos/{self.church}/actions/secrets/{SECRET}") is None:
             out.append(Step(f"make a key that opens {self.name} and nothing else, and keep it as the secret {SECRET} of {self.church}, "
                             "for the Action alone", lambda: self.key(ours)))
         if self.unwritten():
@@ -211,7 +213,7 @@ def _write(path: Path, key: str, value: str, head: str) -> None:
     path.write_text(top + rest, encoding="utf-8", newline="\n")
 
 
-def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bool = False) -> int:
+def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bool = False, new_key: bool = False) -> int:
     site = Site(repository, address)
     if by_hand:
         text = (providers.get("github-pages").folder / "by-hand.md").read_text(encoding="utf-8")
@@ -220,6 +222,7 @@ def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bo
                                              secret=SECRET, title=TITLE))
         return 0
     site.signed_in()
+    site.new_key = new_key
     steps = site.steps()
     if not yes:
         print(f"The website, at {site.url}, from a repository of its own: {site.name}.\n\nStill to be done:")
@@ -237,6 +240,7 @@ def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bo
                              "it does what is left. `uv run kit setup website --by-hand` prints the steps for a person.") from None
     print(f"\nDone. {site.url} answers within some minutes. Then:\n"
           '  uv run kit save "The website has a repository of its own"\n'
-          "Write in agent/setup.md that the key was made by `uv run kit setup website --yes`, which makes it again too.\n"
-          f"If {site.church} is still public, docs/updating.md says how it is made private, once the new website answers.")
+          "Write in agent/setup.md that the key was made by `uv run kit setup website --yes`, which makes it again too.")
+    if site.church_is_public:
+        print(f"{site.church} is still public. docs/updating.md says how it is made private, once the new website answers.")
     return 0
