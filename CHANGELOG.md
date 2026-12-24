@@ -30,8 +30,9 @@ Know:
 - **After `uv run kit set SERMON bounds` on a sermon that is cut, run `uv run kit next SERMON` and
   ask with what it says.** Only that puts the question.
 - **On the "Sermon:" line, both times are where a sentence begins.** For the last sentence too, give
-  the time in front of it, not the time it ends. An answer with another time is refused, and the
-  nearest sentences are named.
+  the time in front of it, not the time it ends. Your answer is refused with another time, and the
+  nearest sentences are named. From a program that reads the sermon (Gemini), the rest of the answer
+  is taken: the kit names them too, and where the sermon is has to be given by hand.
 - **A sermon under five minutes is not taken from an answer.** The kit says so, with the command
   that gives it by hand.
 - **Subtitles or a video from a person are not taken in while a move of an end waits.** Give them

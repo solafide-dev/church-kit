@@ -113,6 +113,32 @@ def test_a_whole_service_is_cut_at_the_sentence(church, capsys):
     assert cut[0][2] == "Turn with me to John 10." and cut[-1] == [413.2, 414.4, "Amen."]
 
 
+def test_a_wrong_time_from_a_program_costs_only_the_time(church, capsys, monkeypatch):
+    """The agent corrects its answer (above). A program is not asked the same again."""
+    church.flow("read", 'title = "Read"\nexpects = ["transcript", "recording"]\n[steps.read]\ntool = "read-transcript"\nwith = { whole_service = true }\n'
+                '[steps.check]\npause = "Where."\nafter = ["read"]\n[steps.cut]\ntool = "cut-recording"\nafter = ["check"]\n')
+    church.write("config/read-transcript.toml", 'answered_by = "gemini"\n')
+    church.write("config/gemini.toml", 'way = "key"\n')
+    record = church.sermon(flow="read")
+    church.records.put(record, "transcript", {"model": "test", "duration": 441.0, "segments": a_service()}, by="tool", tool="transcribe")
+    church.records.save(record)
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    asked = []
+    text = "In this sermon we see the shepherd.\n\nMain: Grace\nSermon: 0:16 | 7:10\n"
+    monkeypatch.setattr(church.providers, "call", lambda *a, **k: asked.append(1) or {"text": text, "model": "m"})
+    said = church.kit("go", capsys=capsys)[1]
+    assert "no sentence begins at 7:10" in said and '7:09 "Amen."' in said, said
+    assert f"uv run kit set {record['id']} bounds '{{\"start\": START, \"end\": END}}'" in said and "the rest was" in said, said
+    church.kit("go", capsys=capsys)
+    record = church.records.read(record["id"])
+    assert len(asked) == 1 and record["summary"] == "In this sermon we see the shepherd." and record["topics"] and "bounds" not in record
+    states = lambda: {s: w["state"] for s, w in church.flows.state(church.flows.get("read"), church.records.read(record["id"])).items()}
+    assert states() == {"read": "done", "check": "ready", "cut": "waiting"}
+    church.kit("set", record["id"], "bounds", '{"start": 16, "end": 430.4}', capsys=capsys)
+    church.kit("go", capsys=capsys)
+    assert len(asked) == 1 and states()["check"] == "ready"
+
+
 def test_a_sermon_under_five_minutes_is_not_taken_and_the_kit_says_why(church, capsys):
     church.flow("read", 'title = "Read"\nexpects = ["transcript"]\n[steps.read]\ntool = "read-transcript"\nwith = { whole_service = true }\n')
     record = church.sermon(flow="read")

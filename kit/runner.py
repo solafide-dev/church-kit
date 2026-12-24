@@ -76,6 +76,7 @@ class Job:
     afresh: bool = False  # whether the record is read again before the answer is written to it, outside a flow too
     showed: dict = field(default_factory=dict)  # a digest of each piece that shows in what is made, as it was when the work began
     told: list = field(default_factory=list)  # what `tell` was given
+    by_program: bool = False  # whether the answer is a program's, which cannot correct it and hand it in again
     work_in: Path | None = None  # a working folder of the caller's, in place of the sermon's own
 
     def mark_done(self) -> None:
@@ -606,6 +607,7 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
                 path = write_job(job, asked)
                 return {"state": "waiting", "job": str(path),
                         "notes": [f"{title} failed: {said}", f"so this one is now the agent's. The job is written in {path}"]}
+            job.by_program = True
             notes = accept(job, parse_answer(job, handed["text"]), by="agent", model=handed.get("model") or "", in_flow=in_flow)
             return {"state": "done", "notes": notes}
         text = "{}" if done else read_answer(job)

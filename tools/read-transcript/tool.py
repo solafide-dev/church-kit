@@ -203,13 +203,19 @@ def _nearest(part: str, segments: list[list]) -> str:
 
 
 def find_bounds(job, text: str, segments: list[list]) -> dict | None:
-    """Where the sermon is by the answer, and, when that is not taken, why."""
+    """Where the sermon is by the answer, and, when that is not taken, why. For a wrong time an
+    agent's answer is refused, so that it can put it right. The rest of a program's is taken: it
+    would only be asked the same again."""
     ref = records.ref(job.record)
     by_hand = lambda start, end: f"uv run kit set {ref} bounds '{{\"start\": {start}, \"end\": {end}}}'"
     try:
         bounds = sermon_bounds(text, segments, job.needs.get("duration") or job.needs["transcript"]["duration"])
     except Refused as refused:
         if job.record.get("bounds") and records.filled_by(job.record, "bounds") == "person":  # it is known already
+            return None
+        if job.by_program:
+            job.log("\n  ".join(["where the sermon is was not taken from the answer; the rest was.", *refused.reasons,
+                                 f"Give it by hand, in seconds of the recording: {by_hand('START', 'END')}"]))
             return None
         raise Refused([*refused.reasons, f"Or a person gives it, in seconds of the recording, and the answer is then taken without it: {by_hand('START', 'END')}"]) from None
     if bounds is None:
