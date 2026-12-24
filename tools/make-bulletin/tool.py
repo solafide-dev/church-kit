@@ -249,6 +249,7 @@ def lay_out(service: dict, church: str, settings: dict, fonts: dict, picture: Pa
     if settings["lyrics"]:
         last += filter(None, [services.licence(service, settings["ccli_licence"])])
     if last:
+        page.rows[-1].keep = True  # never alone on a page
         page.add(page.flow([("\n".join(last), "plain", size * 0.72, 0)], before=size * 1.6))
     return page.rows
 

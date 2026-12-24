@@ -9,6 +9,10 @@ it: a **bulletin** to print and a **presentation** to show.
 A service is a thing of its own, beside a sermon. A hymn sing has an order of service and
 no sermon. A Sunday has both, and the date links them.
 
+![The first page of a folded bulletin: the church's name, the service, its date, and the words of the first hymn](pictures/bulletin.png)
+
+![Six slides: the service's name, a hymn's title, two of its verses, a psalm, and the sermon with its passage and preacher](pictures/presentation.png)
+
 ## What happens, and who does it
 
 This is the example flow `service`.
@@ -22,6 +26,28 @@ This is the example flow `service`.
 | `presentation` | Makes a PowerPoint file, which any slide program opens. | Code |
 | `approve` | Someone looks at both and says yes. | A person |
 
+## Doing it
+
+Copy the example into your own flows, once:
+
+```sh
+cp flows/examples/service.toml flows/service.toml
+uv run kit flows write
+```
+
+Then, for each service:
+
+```sh
+uv run kit start service --date 2026-12-27    # writes the agent's job: read this service
+uv run kit start service --date 2026-12-27    # the same again, once the answer is written: takes it in
+uv run kit go                                 # does each step that is code
+uv run kit next                               # what is waiting, and for whom
+```
+
+The first command says where the job is: `work/_kit/read/job.md`. The agent writes its
+answer beside it, in `answer.json`. After that a service is named by its type and its id,
+as in `uv run kit show service/2026-12-27-morning-worship`.
+
 ## What you need
 
 - **The programs that make the files:** `uv sync --extra services`. Add any other extra
@@ -33,13 +59,18 @@ This is the example flow `service`.
 A church with no planning system uses the tool `service-from-a-person` for the first
 step. Someone gives the agent the order in any form: typed in the chat, a document, a
 photo of a page. The agent writes it down line by line and says what is missing. Leave
-out the `songs` step then, and give the words of the songs with the order.
+out the `songs` step then, let `passages` come after `read`, and give the words of the
+songs with the order.
 
 ## Where the truth is
 
 **The planning system holds the service. The kit holds a copy.** To change the service,
-change it there and read it again; never edit the copy. When something in it has changed,
-the bulletin and the presentation are made again, and approval is asked for again.
+change it there and read it again; `uv run kit set` refuses to edit the copy. It is read
+again, too, before work goes on with a copy from an earlier day. When something in it has
+changed, the bulletin and the presentation are made again, and approval is asked for again.
+
+An order that a person gave is the church's own word, and is changed here:
+`uv run kit set SERVICE time "10:00"`, or hand the whole order in again.
 
 **The copy stays on this machine.** An order of service names volunteers and holds the
 words of songs, and a church's repository is public. The kit never sends a service, a
@@ -86,9 +117,10 @@ A reading with a response:
 
 ## The words of passages
 
-The tool `words-for-service` adds them from the Berean Standard Bible, or from the King
-James or American Standard Version (its setting `version`). It never writes over words
-that are there, so a psalm the church has divided between leader and people stays so. The
+The tool `words-for-service` finds them in the Berean Standard Bible, or from the King
+James or American Standard Version (its setting `version`). They are kept beside the
+lines, as `passage_words`, and the songs' words as `song_words`, so the lines stay as they
+were written. Words that a line has of its own are the ones used, so a psalm the church has divided between leader and people stays so. The
 sermon's passage is left as a reference.
 
 **The ESV's words are never used.** Its publisher does not allow them to be kept or worked
@@ -137,7 +169,13 @@ for them: the tool `details-from-service` puts them on the sermon of that date. 
 ChurchTrac they go in the line's **Led by** and **memo**. A detail a person gave the sermon
 is never replaced.
 
-If two services that day have a sermon, the kit asks which.
+If two services that day have different sermons, the kit asks which. A church whose
+sermons are always from the same service names it once:
+
+```toml
+# config/details-from-service.toml
+service = "Morning worship"
+```
 
 ## What to ask your agent to do
 

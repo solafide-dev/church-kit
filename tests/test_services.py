@@ -164,6 +164,7 @@ def test_what_is_said_together_is_not_split_over_two_pages_when_it_fits_on_one()
         pages = [words(page) for page in maker.paginate(rows, height)]
         for first, last in (("The Apostles", "Life everlasting"), ("Confession of sin", "thy holy Name. Amen"), ("Collect", "Jesus Christ. Amen")):
             assert next(p for p in pages if first in p) == next(p for p in pages if last in p), height
+        assert len(pages[-1]) > 1, height  # the last page is never the translation's name alone
     # One longer than a page is split, and fills the page it begins on.
     _, rows = _text(maker, LONG)
     pages = maker.paginate(rows, 200)
