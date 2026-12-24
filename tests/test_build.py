@@ -245,3 +245,21 @@ def test_a_sermon_with_no_speaker_names_no_one(church, capsys):
     assert "speakers/" not in html and not re.search(r"\b[Bb]y\s*<", html)
     latest = json.loads((church.home / "dist" / "latest.json").read_text(encoding="utf-8"))
     assert latest.get("speaker", "") == "" and latest["plays"] == "video" and latest["action"] == "Watch"
+
+
+def test_a_passage_of_several_ranges_has_them_all_and_one_that_is_not_read_is_still_shown(site, capsys):
+    for sermon_id, passage in ((AUDIO, "Isaiah 54:7-8, 10"), (STREAM, "Sirach 27:30-28:7")):
+        record = site.records.read(sermon_id)
+        record["passage"] = passage
+        site.records.save(record)
+    code, said = site.kit("build", "--no-pagefind", capsys=capsys)
+    assert code == 0, said
+    sermon = page(site, f"sermon/{AUDIO}/index.html")
+    assert "Isaiah 54:7-8</a>" in sermon and "Isaiah 54:10</a>" in sermon
+    isaiah = page(site, "scripture/isaiah/index.html")
+    assert "Isaiah 54:7-8, 10" in isaiah and "1 preached" in isaiah  # one sermon, once in the chapter
+    preached = json.loads(page(site, "refs/isaiah.json"))["54"]["preached"]
+    assert [entry["v"] for entry in preached] == [[7, 8], [10, 10]]
+    assert '<span class="pill" data-pagefind-meta="passage">Sirach 27:30-28:7</span>' in page(site, f"sermon/{STREAM}/index.html")
+    code, said = site.kit("check", capsys=capsys)
+    assert "names Sirach, which is not in the Bibles the kit carries" in said and "0 errors" in said, said
