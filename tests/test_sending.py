@@ -169,7 +169,7 @@ sys.exit(subprocess.run(["sh", "-c", args[-1]]).returncode)
     monkeypatch.setenv("PATH", f"{stand_in.parent}{os.pathsep}{os.environ['PATH']}")
     code, said = church.kit("make", "website", "--quick", capsys=capsys)
     code, said = church.kit("send", "website", "--to", "github-pages", "--way", "key", capsys=capsys)
-    assert code != 0 and "WEBSITE_DEPLOY_KEY" in said
+    assert code != 0 and "WEBSITE_DEPLOY_KEY" in said and "kit setup website --new-key --yes" in said  # what the Action prints with no secret
     key = "-----BEGIN MADE-UP KEY-----\nabc\n-----END MADE-UP KEY-----\n"
     monkeypatch.setenv("WEBSITE_DEPLOY_KEY", key.strip())  # a secret loses its last line's end
     code, said = church.kit("send", "website", "--to", "github-pages", "--way", "key", capsys=capsys)
@@ -177,6 +177,12 @@ sys.exit(subprocess.run(["sh", "-c", args[-1]]).returncode)
     given = json.loads(log.read_text())
     assert given["key"] == key and given["mode"] == 0o600 and given["known"] == "github.com ssh-ed25519 AAAAgithubs\n"
     assert "StrictHostKeyChecking=yes" in given["args"] and "abc" not in " ".join(given["args"]) and not Path(given["where"]).exists()
+    # A key GitHub does not take, in GitHub's own words (the trial of 2026-12-24): what to do about it is said.
+    works = stand_in.read_text()
+    stand_in.write_text("#!/bin/sh\necho 'git@github.com: Permission denied (publickey).' >&2\nexit 255\n")
+    code, said = church.kit("send", "website", "--way", "key", capsys=capsys)
+    assert code != 0 and "did not take the key" in said and "kit setup website --new-key --yes" in said, said
+    stand_in.write_text(works)
     # GitHub does not say which keys are its own: the church's key is shown to nobody.
     log.unlink()
     monkeypatch.setattr(church.pages, "META", (tmp_path / "gone").as_uri())
@@ -473,6 +479,14 @@ def test_the_website_is_set_up_only_on_a_yes_and_twice_does_no_harm(account, cap
     old = site["keys"][0]["id"]
     assert church.kit("setup", "website", "--yes", capsys=capsys)[0] == 0
     assert len(there.repos["grace-chapel/sermons"]["keys"]) == 1 and there.repos["grace-chapel/sermons"]["keys"][0]["id"] != old
+    # The secret is there, and is not the right one, which GitHub never tells: a new key is made when asked for.
+    there.secrets.add(("grace-chapel/church-kit", "WEBSITE_DEPLOY_KEY"))
+    old, secret = there.repos["grace-chapel/sermons"]["keys"][0]["id"], (tmp_path / "secret").read_text()
+    code, said = church.kit("setup", "website", "--new-key", "--yes", capsys=capsys)
+    assert code == 0 and [k["id"] for k in there.repos["grace-chapel/sermons"]["keys"]] != [old] and (tmp_path / "secret").read_text() != secret
+    assert "still public" in said
+    there.repos["grace-chapel/church-kit"]["private"] = True
+    assert "still public" not in church.kit("setup", "website", "--yes", capsys=capsys)[1]
 
 
 def test_nothing_that_exists_is_made_public_or_replaced(account, capsys, monkeypatch):
