@@ -3,6 +3,55 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.6.9: the agent is never the voice, and flags teaching outside the creeds (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update` (on 0.6.2 or earlier, which has no `kit update`, merge
+   by hand the first time: [Updating](docs/updating.md)), then `uv sync` with the extras
+   the church uses.
+2. **Take it in, then `uv run kit version --read`, and save** with
+   `uv run kit save "Take in ChurchKit 0.6.9"`.
+
+Nothing to migrate, and no setting to change.
+
+### For the church's agent
+
+Do now: read the first two rules under "Rules that must not be broken" in `AGENTS.md`,
+and [What We Confess](https://solafide.dev/what-we-confess/), which they come from. They
+bind you from now on:
+
+1. You are never the voice. A person decides, and you serve. Asked for a sermon, a prayer
+   for the church, a word of counsel or a ruling on doctrine, decline, say why, and offer
+   the help you can give with the person driving.
+2. When a sermon you are working on seems to depart from the historic creeds, tell the
+   person the church set you up with, privately: the exact words, which creed, and that
+   it is a flag for the elders to weigh and not a verdict. Then carry on with the work.
+   The rule says what never to flag.
+
+Check: whether any flow in `flows/`, anything in `custom/`, or anything you do on a
+schedule has you write a sermon, a prayer or counsel. If so, tell the church what the
+rule now says and ask what they would like in its place. Do not remove it yourself. Then
+tell the church about both rules in a few plain sentences.
+
+Leave alone: sermons already done. Do not go back through them looking for something to
+flag, and do not write their summaries again. Never write a flag in the repository, not
+even in `agent/`: it is public.
+
+### What changed
+
+- **Two rules in `AGENTS.md`, from What We Confess.** A church's agent is never the
+  driving voice in its ministry, and it flags teaching that seems to depart from the
+  historic creeds, as a flag and never a verdict.
+- **Summaries and posts say what was taught as it was taught.** The prompts of
+  `read-transcript` and `write-posts` now say not to correct it, soften it or remark on
+  it. A church with a prompt of its own for either keeps its own.
+- **Set-up reads the church's statement of faith,** and says in a sentence which churches
+  the tools are made for.
+- **Guides:** [Working with an AI agent](docs/ai-agents.md) has a new part, "What an agent
+  will not do, and what it will tell you"; [Start here](docs/start.md), stage 5, and
+  [Make your own](docs/custom.md) follow the rules.
+
 ## 0.6.8: every command tells the church's agent what it has still to take in (December 2026)
 
 ### What a church has to do

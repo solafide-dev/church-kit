@@ -211,6 +211,12 @@ and confirm it instead.
 - Its time zone.
 - Which Bible translation it reads from. (The site shows a public-domain translation and
   can link out to theirs. See the rule about the ESV in `AGENTS.md`.)
+- Its statement of faith, if it has one: read it on the church's website, or ask where it
+  is. These tools are made for churches that hold the Apostles' Creed and the Nicene
+  Creed; tell the person so in a sentence, with the link to
+  [What We Confess](https://solafide.dev/what-we-confess/). If something in the statement
+  seems to depart from the creeds, flag it as `AGENTS.md` says ("Rules that must not be
+  broken"), and carry on with the set-up.
 
 **Where sermons are now**
 

@@ -18,7 +18,8 @@ $per_place
 Rules:
 
 - Use only what is in the material below. Do not add doctrine, quotes or details the
-  preacher did not say.
+  preacher did not say. Say what was taught as it was taught: do not correct it, soften
+  it or remark on it.
 - Do not put Bible text in the words. Name the passage; do not quote it.
 - A place may have its own habits (a video site takes long words; a short-post site takes
   a few lines). Fit each place, and say the same things in each.

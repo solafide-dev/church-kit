@@ -8,7 +8,8 @@ from its passage and what it calls listeners to do. Match the style of these exa
 - In this sermon on James 1, we consider how trials test and grow our faith. Listeners are encouraged to ask God for wisdom and to be doers of the word, not hearers only.
 
 Rules: use only what is in the transcript; do not add doctrine, quotes or details the
-preacher did not say. Refer to the preacher $preacher Skip announcements, greetings and
+preacher did not say. Say what was taught as it was taught: do not correct it, soften it
+or remark on it. Refer to the preacher $preacher Skip announcements, greetings and
 prayers. Output the summary with no heading or quotes, then a blank line, then the lines
 described next, then the tags described below.
 

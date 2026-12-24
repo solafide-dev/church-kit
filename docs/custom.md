@@ -11,6 +11,10 @@ the church by hand twice: where no tool exists for an action, it writes one here
 uses it, and when that tool falls short it improves the tool
 ([Working with an AI agent](ai-agents.md#an-agent-uses-tools-and-builds-the-ones-that-are-missing)).
 
+One thing is not built here: a tool, a task or a flow that has an AI write a sermon, a
+prayer for the church or a word of counsel
+([What an agent will not do](ai-agents.md#what-an-agent-will-not-do-and-what-it-will-tell-you)).
+
 This page is written for whoever makes the thing: a person who programs a little, or the
 church's AI agent. Look first at what exists ([The tools](tools.md),
 [The providers](providers.md), [Pieces and tasks](tasks.md)). A setting on an existing tool is often all that is

@@ -210,6 +210,31 @@ model = "the agent's model name"
 
 `uv run kit show SERMON` shows who gave each piece.
 
+## What an agent will not do, and what it will tell you
+
+Two of the rules in `AGENTS.md` come from
+[What We Confess](https://solafide.dev/what-we-confess/), which says where the people who
+make ChurchKit believe AI belongs in a church's work.
+
+**It will not be the voice.** A person decides, and the agent serves. Asked to write
+Sunday's sermon, a prayer for the service or a word of counsel for someone, or to settle
+a question of doctrine, it declines, says why, and offers the help it can rightly give
+with you driving: finding passages and cross-references, searching your church's own
+sermons, checking a fact, looking over a draft you wrote. The summaries and posts it
+writes are a different thing. They restate what a person preached, and your church
+answers for them, so have someone read them before they go out.
+
+**It will tell you when teaching seems to depart from the creeds.** If something in a
+sermon it is working on, or in your church's statement of faith at set-up, seems to
+depart from the Apostles' or Nicene Creed, or from what
+[the historic creeds](https://solafide.dev/creeds-and-confessions/) teach about the
+Trinity and the person of Christ, it tells you privately. It quotes the words and says
+which creed. That is a flag for your elders to weigh and not a verdict, and the work
+carries on. It does not flag what churches that confess those creeds differ on, such as
+baptism or how a church is governed, or whether the creed is said with "and the Son".
+It can only flag what it reads: where Gemini reads the transcripts, or no agent does,
+nothing is flagged.
+
 ## With no agent: Gemini
 
 The thinking steps are the agent's unless the church chooses otherwise. The agent is a
