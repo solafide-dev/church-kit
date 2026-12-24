@@ -42,8 +42,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import DATA, FLOWS, ROOT
-from . import contracts, flows, records, runner, tools
-from .settings import ConfigError
+from . import contracts, flows, locks, records, runner, tools
 
 
 def _sermon(text: str) -> dict:
@@ -893,6 +892,9 @@ def _set(record: dict, args) -> int:
         print("\n".join(problems))
         return 1
     flow = flows.every().get((record.get("flow") or {}).get("name") or "")
+    if args.piece == "bounds" and flow and (refused := _cut_already(flow, record, args.value, args.further)):
+        print(refused)
+        return 1
     undated = flows.undated(flow, record)
     outcome = records.put(record, args.piece, value, by="person")
     flows.mark_old(record, undated)
@@ -903,6 +905,38 @@ def _set(record: dict, args) -> int:
         print(f"  {renamed}")
     _say_what_follows(record, before)
     return 0
+
+
+def _cut_already(flow: flows.Flow, record: dict, bounds: str, further: bool) -> str:
+    """Why a new start and stop cannot be taken: the recording has been cut, so nothing
+    would come of them. With how to cut it again, from the whole recording."""
+    ref, now = records.ref(record), flows.state(flow, record)
+    cut = next((s for s in flow.steps.values() if "bounds" in flows.changes(s) and now[s.id]["state"] == "done"), None)
+    if cut is None:
+        cutting = [s.id for s in flow.steps.values() if "bounds" in flows.changes(s)]
+        for step_id in cutting:
+            if (held := locks.take(ref, step_id)) is None:
+                return f"{ref}: the recording is being cut just now. Nothing was set. Run this again when that is done: it then says what to do."
+            locks.let_go(held)
+        return ""
+    if further:
+        print(f"  counted on the cut recording. To trim it: uv run kit do {ref} {cut.id} --again")
+        return ""
+    said = f"{ref}: its recording is already cut (step '{cut.id}'), so a new start and stop would change nothing. Nothing was set."
+    places = record.get("places") or {}
+    posted = [flows._label(s) for s in flow.steps.values() if flows.is_posting(s) and "at" in (flows.ledger(record).get(s.id) or {})]
+    if posted:
+        return f"{said}\n  It has been posted as it is ({', '.join(posted)}). Tell the person, and ask what they want done."
+    fetched = any(flows.doer(flow.steps[a]) == "code" and "recording" in flows.gives(flow.steps[a]) and not flows._begins(flow.steps[a])
+                  for a in flows.ancestors(flow, cut.id))
+    whole = {p: {"offset": 0} for p, e in places.items() if e.get("offset")}
+    lines = [f"uv run kit unset {ref} {p}" for p in ("recording", "transcript", "sections") if records.has(record, p)]
+    lines += [f"uv run kit set {ref} places '{json.dumps(whole)}'"] if whole else []
+    lines += [] if fetched else [f"uv run kit set {ref} recording PATH     (the whole recording, as it was before the cut)"]
+    lines += ["uv run kit go", f"uv run kit next {ref}     (do the steps that are yours, and `kit go` again, until it asks about the cut)",
+              f"uv run kit set {ref} bounds '{bounds}'"]
+    return "\n  ".join([said, f"If this only trims it further, counted on the recording as it is now: uv run kit set {ref} bounds '{bounds}' --further",
+                          "To cut it again from the whole recording, which is transcribed and read afresh:", *lines])
 
 
 def _set_on_a_thing(record: dict, piece: str, text: str) -> int:
@@ -1063,8 +1097,7 @@ def _join(args) -> int:
         raise SystemExit(f"The flow {flow.name!r} is for {contracts.one(flow.on)}, and {wrong[0]} is not one.")
     for record in chosen:
         page = _page(record)
-        flows.keep_page(record)
-        record["flow"] = {"name": flow.name, "steps": {}, **({"page": True} if page == "on" or (record.get("flow") or {}).get("page") else {})}
+        record["flow"] = {"name": flow.name, "steps": {}, **({"page": True} if flows.page_stays(record) else {})}
         records.save(record)
         _say_of_the_page(page, record, f"{records.ref(record)}: ")
     print(f"{len(chosen)} {'sermons' if flow.on == contracts.SERMON else 'records'} are now on the flow {flow.name!r}.")
@@ -1192,6 +1225,7 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("sermon")
     p.add_argument("piece")
     p.add_argument("value")
+    p.add_argument("--further", action="store_true", help="for bounds on a recording that is cut: trim it more, counted on it as it is now")
     p.set_defaults(run=cmd_set)
     p = sub.add_parser("unset", help="take a piece off a sermon, so that it can be filled again")
     p.add_argument("sermon")
@@ -1261,10 +1295,10 @@ def main(argv: list[str] | None = None) -> None:
     args = commands().parse_args(argv)
     if args.command not in ("version", "update"):  # `kit version` says it all itself
         _what_to_take_in()
-    try:
+    from .media import ending_ffmpeg
+
+    with ending_ffmpeg():
         code = args.run(args)
-    except ConfigError:
-        raise
     raise SystemExit(code or 0)
 
 

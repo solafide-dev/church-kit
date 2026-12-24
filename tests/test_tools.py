@@ -180,7 +180,7 @@ def test_a_video_recording_is_cut_levelled_and_given_a_picture_and_subtitles(chu
     assert {s["codec_type"] for s in probe(work / "leveled.mp4")["streams"]} == {"audio", "video"}
 
     # Cut again, with bounds measured on the cut recording: it is trimmed further.
-    assert church.kit("set", sermon, "bounds", '{"start": 2, "end": 66}', capsys=capsys)[0] == 0
+    assert church.kit("set", sermon, "bounds", '{"start": 2, "end": 66}', "--further", capsys=capsys)[0] == 0
     code, said = church.kit("do", sermon, "cut", "--again", capsys=capsys)
     assert code == 0 and "Done." in said, said
     again = church.records.read(sermon)
@@ -1588,3 +1588,105 @@ def test_the_machines_certificates_and_certifis_are_both_trusted(church, monkeyp
     assert [reached(n) for n in ("machine", "listed", "nobodys")] == [True, True, False]
     monkeypatch.setitem(sys.modules, "certifi", None)  # not installed
     assert [reached(n) for n in ("machine", "listed", "nobodys")] == [True, False, False]
+
+
+def test_a_function_of_a_churchs_own_never_stops_its_tool(church, capsys):
+    church.write("custom/tasks/job.json", json.dumps({"title": "J", "about": "J.", "needs": ["date"], "may_give": ["description"]}))
+    church.own_tool("job", 'task = "custom-job"\nkind = "program"\ntitle = "J"\nabout = "J."\n',
+                    "def minutes(seconds):\n    return seconds // 60\ndef minutes_for_an_hour(job):\n    return job.nothing\n"
+                    "def run(job):\n    return {'description': str(minutes(120))}\n")
+    church.flow("s", 'title = "S"\nexpects = ["date"]\n[steps.it]\ntool = "custom-job"\n')
+    sermon = church.sermon(flow="s")["id"]
+    code, said = church.kit("go", capsys=capsys)
+    assert code == 0 and church.records.read(sermon)["description"] == "2", said
+
+
+@pytest.mark.parametrize("to", ["ftp://hidden.example/hidden?hidden", "http://[hidden", None])
+def test_a_redirect_to_what_is_not_a_web_address_is_refused_without_printing_it(church, to):
+    import urllib.request
+
+    from kit.web import NoRedirect
+
+    for method, unsure in (("GET", False), ("POST", True), ("PATCH", True)):
+        request = urllib.request.Request("https://api.github.com/a?hidden", method=method)
+        with pytest.raises(SystemExit) as stop:
+            NoRedirect("GitHub", ["api.github.com"]).http_error_302(request, None, 302, "Found", {"Location": to})
+        said = str(stop.value)
+        assert "something that is not a web address" in said and "hidden" not in said and "renamed" not in said
+        assert ("may not have been done" in said) == unsure and "was not done" not in said
+
+
+RECUT = """title = "Recut"
+[steps.take-in]
+tool = "take-in"
+[steps.transcribe]
+tool = "custom-hear"
+after = ["take-in"]
+[steps.read]
+tool = "custom-reader"
+after = ["transcribe"]
+[steps.check]
+pause = "Where it starts and stops."
+after = ["read"]
+[steps.cut]
+tool = "cut-recording"
+after = ["check"]
+[steps.level]
+tool = "level-audio"
+after = ["cut"]
+"""
+
+
+@needs_ffmpeg
+def test_a_new_start_on_a_cut_recording_is_refused_with_what_puts_it_right(church, capsys, tmp_path):
+    sound = tmp_path / "2026-03-08 service.mp3"
+    ffmpeg("-f", "lavfi", "-i", "sine=frequency=330:duration=180", "-c:a", "libmp3lame", "-b:a", "64k", sound)
+    church.own_tool("hear", 'task = "transcribe"\nkind = "program"\ntitle = "H"\nabout = "H."\n',
+                    "def run(job):\n    long = job.needs['recording']['duration']\n    return {'transcript': {'model': 't', 'duration': long, "
+                    "'segments': [[float(t), t + 4.0, f'At {t}.'] for t in range(0, int(long) - 5, 10)]}}\n")
+    church.own_tool("reader", 'task = "read-the-transcript"\nkind = "program"\ntitle = "R"\nabout = "R."\n',
+                    "def run(job):\n    return {'summary': 'S', 'topics': [], 'bounds': {'start': 50, 'end': 150}, "
+                    "'sections': [{'topic': 'Grace', 'start': 60, 'end': 140, 'note': ''}]}\n")
+    assert church.flows.problems(church.flow("recut", RECUT)) == []
+    church.kit("start", "recut", "--file", sound, "--title", "The Good Shepherd", capsys=capsys)
+    sermon = "2026-03-08-the-good-shepherd"
+    record = church.records.read(sermon)
+    church.records.put(record, "places", {"stream": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}}, by="tool", tool="import-youtube")
+    church.records.save(record)
+
+    def through():
+        church.kit("go", capsys=capsys)
+        assert "ready   check" in church.kit("next", capsys=capsys)[1]
+        church.kit("pass", sermon, "check", "--by", "the pastor", capsys=capsys)
+        said = church.kit("go", capsys=capsys)[1]
+        return church.records.read(sermon), said
+
+    first, said = through()
+    assert first["recording"]["duration"] == pytest.approx(100, abs=2) and first["places"]["stream"]["offset"] == 50, said
+
+    bounds = '{"start": 20, "end": 150}'
+    code, said = church.kit("set", sermon, "bounds", bounds, capsys=capsys)
+    assert code == 1 and "already cut (step 'cut')" in said and "Nothing was set" in said and "--further" in said, said
+    assert church.records.read(sermon) == first
+    # What it says to do does put it right.
+    import shlex
+
+    for line in said[said.index("To cut it again"):].splitlines()[1:]:
+        if "kit go" in line or "kit next" in line:
+            continue
+        asked = shlex.split(line.split("     (")[0].replace("PATH", shlex.quote(str(sound))))[3:]
+        if asked[2] == "bounds":
+            church.kit("go", capsys=capsys)
+            church.kit("next", capsys=capsys)
+        code, answer = church.kit(*asked, capsys=capsys)
+        assert code == 0, (line, answer)
+    second, said = through()
+    assert "bounds" not in second and second["recording"]["duration"] == pytest.approx(130, abs=2), said
+    assert second["places"]["stream"]["offset"] == 20 and second["sections"][0]["start"] == 40, second
+    assert church.records.get(second, "transcript")["segments"][0] == [0.0, 4.0, "At 20."]
+
+    second["flow"]["steps"]["post"] = {"at": "2026-03-08T19:00:00+00:00", "by": "agent"}  # posted since
+    church.flow("recut", RECUT + '[steps.post]\ntool = "post"\nafter = ["level"]\nwith = { place = "youtube" }\n')
+    church.records.save(second)
+    code, said = church.kit("set", sermon, "bounds", bounds, capsys=capsys)
+    assert code == 1 and "It has been posted as it is" in said and "unset" not in said, said

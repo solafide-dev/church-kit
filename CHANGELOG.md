@@ -13,10 +13,11 @@ when updating. See `docs/updating.md` for how to update.
 2. **Take it in, then `uv run kit version --read`, and save** with
    `uv run kit save "Take in ChurchKit 0.7.0"`.
 
-Nothing to migrate, and no setting to change. Every flow, record and tool the church has
-carries on as it is, and a sermon that has finished stays finished. One thing may look
-different: a sermon that waits for approval and can only be read is off the website until
-someone says yes.
+Nothing to migrate, and no setting to change, and a sermon that has finished stays finished.
+Two things may look different. An approval is asked again when what was approved changes. And
+a sermon that waits for approval and can only be read is off the website until someone says
+yes; in a flow with no step that publishes, an approved one is off it until every later pause,
+such as "file the paper", is passed as well.
 
 To have the kit make its bulletin and its slides for the screen, a church sets up the flow
 `service` with its agent: [Orders of service](docs/orders-of-service.md). It needs
@@ -91,8 +92,11 @@ Leave alone: finished sermons, unless the church asks, and every `after` in its 
   somewhere. A sermon that can be played, one that has finished its flow, and one whose flow
   has no pause are shown as before. A page that is there stays when its sermon is opened again,
   and a command that takes one off says so.
-- **Two runs of the kit at once are safe:** a schedule and an agent never do the same step
-  twice, so nothing is posted twice, and neither writes over what the other wrote.
+- **Two runs of the kit at once, on one machine, are safe:** a schedule and an agent never do
+  the same step twice, so nothing is posted twice, and neither writes over what the other
+  wrote. After a run that was stopped, no half-made sound or video is taken for a whole one.
+- **`uv run kit set SERMON bounds` on a recording that is already cut is refused,** with how
+  to cut it again. `--further` trims the cut recording more, as before.
 - **A step that may take many minutes says so as it begins,** with roughly how long, so that
   no agent puts a time limit on it.
 - **A redirect in place of GitHub's or Facebook's answer** is named with where it pointed.

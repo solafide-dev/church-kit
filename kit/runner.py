@@ -485,14 +485,17 @@ def do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool = Fa
 
 def say_how_long(job: Job) -> None:
     """Before a step that may take many minutes begins: that it may, and that it must be left
-    to finish. A tool says so with a `minutes` function, which returns the least and the most
-    it takes for an hour of the recording, or None when this one is quick."""
-    module = tools.module(job.tool)
-    each = module.minutes(job) if hasattr(module, "minutes") else None
-    if not each:
+    to finish. A tool says so with a function `minutes_for_an_hour`, which returns the least
+    and the most it takes for an hour of the recording, or None when this one is quick. It is
+    only a word beforehand: whatever goes wrong with it, the step is done."""
+    try:
+        each = tools.module(job.tool).minutes_for_an_hour(job)
+        if not each:
+            return
+        hours = float((job.needs.get("recording") or {}).get("duration") or 0) / 3600
+        low, high = (max(round(n * hours), 1) for n in each)
+    except (Exception, SystemExit):  # most tools have none
         return
-    hours = float((job.needs.get("recording") or {}).get("duration") or 0) / 3600
-    low, high = (max(round(n * hours), 1) for n in each)
     if hours and high < 2:
         return
     long = f": from about {low} to {high} for this recording, by the machine, and longer on a slow one" if hours else ""

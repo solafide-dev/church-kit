@@ -472,13 +472,17 @@ def digest(record: dict, what: str, values: dict | None = None) -> str:
     return hashlib.sha256(json.dumps(held, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:10]
 
 
+def _details(flow: Flow) -> list[str]:
+    """What every pause is about, whatever is before it."""
+    kind = contracts.types().get(flow.on)
+    return list(dict.fromkeys((*(p for p in ("title", "passage", "speaker", "date") if p in kind.pieces), *kind.told_by))) if kind else []
+
+
 def shown(flow: Flow | None, step: Step, record: dict) -> dict[str, str]:
     """The digests a step keeps when it is done: of the pieces that show in what it made,
     or, for a pause, of what was looked at: the details, and what the steps before it gave."""
     if step.is_pause:
-        kind = contracts.types().get(flow.on)
-        pieces = [p for p in ("title", "passage", "speaker", "date") if kind and p in kind.pieces]
-        pieces += [p for p in (kind.told_by if kind else ()) if p not in pieces]
+        pieces = _details(flow)
         for a in ancestors(flow, step.id):
             pieces += [p for p in (*gives(flow.steps[a]), *changes(flow.steps[a])) if p not in pieces and p not in _NOT_LOOKED_AT]
         return {p: digest(record, p) for p in pieces}
@@ -508,6 +512,10 @@ def _posts(step: Step) -> bool:
     return "places" in gives(step)
 
 
+def is_posting(step: Step) -> bool:
+    return bool((tool := tool_of(step)) and tool.contract and tool.contract.name == "post-to-a-place")
+
+
 def _persons(step: Step, record: dict) -> bool:
     """Whether everything a step made has since been replaced by a person's own: there is
     then nothing of the step's to make again."""
@@ -528,12 +536,15 @@ def _and(names) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
-def spared(flow: Flow, step: Step, other: Step) -> bool:
+def spared(flow: Flow, step: Step, other: Step, piece: str = "") -> bool:
     """Whether what `step` hands back leaves `other` as it is, though it shows in it. The
     cut and the levelling an approval lets through, being after it, are not a change to
-    what was approved, nor to anything that was done before the approval."""
+    what was approved, nor to anything that was done before the approval. A step beside a
+    pause, neither before it nor after it, changes what was approved only by a detail: the
+    pause does not wait for its picture or its file, so the person was not shown them."""
     if other.is_pause:
-        return other.id in ancestors(flow, step.id)
+        beside = step.id not in ancestors(flow, other.id)
+        return other.id in ancestors(flow, step.id) or beside and piece not in _details(flow)
     return any(flow.steps[p].is_pause and other.id in ancestors(flow, p) for p in ancestors(flow, step.id))
 
 
@@ -550,12 +561,10 @@ def level(flow: Flow, step: Step, record: dict, before: dict[str, list[str]]) ->
     hands = {*gives(step), *changes(step)}
     asked = records.noted(record, "asked")
     for other in flow.steps.values():
-        if not spared(flow, step, other):
-            continue
         for held, name in ((ledger(record).get(other.id) or {}, other.id), (asked.get(other.id) or {}, f"asked {other.id}")):
             showed = held.get("showed") or {}
             for piece in showed:
-                if piece.partition(".")[0] in hands and piece not in before.get(name, ()):
+                if piece.partition(".")[0] in hands and piece not in before.get(name, ()) and spared(flow, step, other, piece):
                     showed[piece] = digest(record, piece, {} if other.is_pause else settings(other))
         if other.id in asked:
             records.note(record, "asked", other.id, asked[other.id])
@@ -617,8 +626,10 @@ def note_waiting(flow: Flow | None, record: dict) -> None:
     """Keep what each pause that waits for its first yes is about, unless that is kept already."""
     if flow is None or not any(s.is_pause for s in flow.steps.values()):
         return
-    asked = records.noted(record, "asked")
-    for step_id, where in state(flow, record).items():
+    asked, now = records.noted(record, "asked"), state(flow, record)
+    if _through(flow, record, now):  # but for a pause added since, which is not asked
+        return
+    for step_id, where in now.items():
         if flow.steps[step_id].is_pause and where["state"] == "ready" and "again" not in where and step_id not in asked:
             _put(flow, flow.steps[step_id], record)
 
@@ -870,11 +881,17 @@ def unapproved(record: dict) -> str:
     return next((s for s in now if s in pauses and now[s]["state"] not in ("done", "skipped")), "")
 
 
+def page_stays(record: dict) -> bool:
+    """Whether a sermon that is about to be opened again keeps its page on the website, so
+    that links to it go on working: it is there now, and has finished its flow or is there
+    to be read. (`page`, beside `finished`.)"""
+    if (record.get("flow") or {}).get("page"):
+        return True
+    return not record.get("type") and records.is_public(record) and (closed(record) or not records.playable(record))
+
+
 def keep_page(record: dict) -> None:
-    """Note on a sermon that is about to be opened again that its page stays on the website,
-    where it has one, so that links to it go on working: one that has finished its flow, or
-    is there to be read. (`page`, beside `finished`.)"""
-    if not record.get("type") and record.get("flow") and (closed(record) or records.is_public(record) and not records.playable(record)):
+    if record.get("flow") and page_stays(record):
         record["flow"]["page"] = True
 
 
@@ -969,9 +986,9 @@ def finished(flow: Flow, record: dict) -> bool:
 def _through(flow: Flow, record: dict, now: dict[str, dict]) -> bool:
     """Whether nothing is left to do. A pause nobody was ever asked at, with a step after it
     done already, was added to the flow since: it is not this one's to pass, once everything
-    else is done."""
-    held = ledger(record)
-    since = lambda s: (flow.steps[s].is_pause and s not in held
+    else is done. One whose question has been put waits for its answer."""
+    held, asked = ledger(record), records.noted(record, "asked")
+    since = lambda s: (flow.steps[s].is_pause and s not in held and s not in asked
                        and any("at" in (held.get(o) or {}) and s in ancestors(flow, o) for o in flow.steps))
     return all(w["state"] in ("done", "skipped") or since(s) for s, w in now.items())
 

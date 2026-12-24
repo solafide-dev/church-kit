@@ -222,3 +222,59 @@ def test_a_pause_added_after_everything_was_done_is_not_asked(church, capsys):
     assert church.records.read(ID)["flow"]["finished"] and "Nothing is waiting" in church.kit("next", capsys=capsys)[1]
     shown = read_only(church, "read")  # one part-way through is asked
     assert not shown()
+
+
+def test_a_step_beside_a_pause_opens_it_again_for_a_detail_only(sunday, capsys):  # noqa: F811
+    """What it draws, the person was not shown: the pause does not wait for it."""
+    from test_changes import own
+
+    own(sunday, "redraw", "from PIL import Image\ndef run(job):\n    file = job.folder / 's.png'\n"
+        "    Image.new('RGB', (64, 36), (1, 2, 3)).save(file)\n    return {'picture': {'file': str(file)}}\n", needs=["title"], changes=["picture"])
+    sunday.flow("sunday", 'title = "S"\nexpects = ["title", "recording"]\n[steps.slide]\ntool = "custom-slide"\n[steps.check]\npause = "The slide."\n'
+                'after = ["slide"]\n[steps.redraw]\ntool = "custom-redraw"\nafter = ["slide"]\n[steps.words]\ntool = "custom-words"\nafter = ["check"]\n')
+    sunday.kit("do", ID, "slide", capsys=capsys)
+    if_asked_first = sunday.records.read(ID)
+    sunday.kit("next", capsys=capsys)
+    assert "picture: saved" in sunday.kit("do", ID, "redraw", capsys=capsys)[1]
+    code, said = sunday.kit("pass", ID, "check", "--by", "the pastor", capsys=capsys)  # asked before it, answered after
+    assert code == 0, said
+    sunday.records.save(if_asked_first)
+    (sunday.home / "work" / ID / "notes.json").unlink()
+    sunday.kit("do", ID, "slide", "--again", capsys=capsys)
+    sunday.kit("next", capsys=capsys)
+    sunday.kit("pass", ID, "check", "--by", "the pastor", capsys=capsys)
+    assert "picture: saved" in sunday.kit("do", ID, "redraw", capsys=capsys)[1]  # done after the yes
+    assert where(sunday)["check"] == "done"
+    sunday.kit("do", ID, "slide", "--again", capsys=capsys)  # a step before it opens it again, as ever
+    assert where(sunday)["check"] == "ready"
+
+
+def test_a_page_is_kept_only_by_a_sermon_that_has_one(church, capsys):
+    church.flow("old", 'title = "O"\nexpects = ["title", "date"]\n[steps.slide]\ntool = "slide-plain"\n')
+    church.flow("site", SITE % (APPROVE, "approve"))
+    church.sermon(flow="old")
+    record = church.records.read(ID)
+    record["flow"]["finished"] = "2026-03-08T19:00:00+00:00"
+    church.records.save(record)
+    assert not church.records.is_public(record)  # nothing to play or to read
+    church.kit("join", "site", ID, capsys=capsys)
+    assert "page" not in church.records.read(ID)["flow"]
+    words = json.dumps({"model": "t", "duration": 9.0, "segments": [[0.0, 4.0, "Good morning."]]})
+    assert "held back" in church.kit("set", ID, "transcript", words, capsys=capsys)[1]
+    assert not church.records.is_public(church.records.read(ID))
+
+
+def test_a_question_that_was_put_keeps_the_sermon_open(church, capsys):
+    church.flow("site", SITE % (APPROVE, "approve"))
+    read_only(church, "publish")  # the reading is still to do when the pause is added
+    flow = church.flows.get("site")
+    record = church.records.read(ID)
+    church.flows.put_question(flow, flow.steps["approve"], record)
+    record["flow"]["steps"]["read"] = {"at": "2026-03-08T18:00:00+00:00", "by": "agent"}
+    church.records.save(record)
+    church.kit("go", capsys=capsys)
+    assert "finished" not in church.records.read(ID)["flow"]
+    assert "ready   approve" in church.kit("next", capsys=capsys)[1]
+    assert church.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)[0] == 0
+    church.kit("go", capsys=capsys)
+    assert church.records.read(ID)["flow"]["finished"]

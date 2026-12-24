@@ -5,12 +5,15 @@ by itself:** there is no timer in it, and the workflow that comes with it only p
 the website when something is pushed. What starts the work is the church's choice, and
 this page has the ways we know.
 
-Whatever starts it, it runs the same commands:
+Whatever starts it, it runs the same command:
 
 ```sh
 uv run kit go --start     # look for new sermons, then do every step a program can do
-uv run kit next           # what is left, and for whom
 ```
+
+A schedule with nobody reading what it prints runs that and no more. `uv run kit next` (what
+is left, and for whom) is for whoever will ask the person: it puts a question that has changed
+anew, and counts it as asked.
 
 ## What a timer can and cannot do
 

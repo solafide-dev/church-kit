@@ -30,12 +30,21 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def __init__(self, name: str, hosts: list[str], moved: str = ""):
         self.name, self.hosts, self.moved = name, hosts, moved
 
-    def redirect_request(self, request, answer, status, message, headers, address):
-        asked, to = urllib.parse.urlsplit(request.full_url), urllib.parse.urlsplit(address)
-        if to.hostname in self.hosts:
+    def http_error_302(self, request, answer, status, message, headers):
+        asked, method = urllib.parse.urlsplit(request.full_url), request.get_method()
+        try:
+            to = urllib.parse.urlsplit(urllib.parse.urljoin(request.full_url, headers["Location"] or "none:"))
+            web = to.scheme in ("http", "https") and to.hostname
+        except ValueError:
+            web = None
+        if web and to.hostname in self.hosts:
             look = self.moved
         else:
             look = (f"That is not {self.name}'s address: something between this machine and {self.name} answered. Look at the "
                     "agent's own connection, or the token it has stored; the church's settings are not the cause.")
-        raise SystemExit(f"{request.get_method()} {asked.hostname}{asked.path} was answered with a redirect ({status}) to "
-                         f"{to.hostname}{to.path}. It was not followed, so the key went no further and this was not done. {look}".strip())
+        done = "." if method in ("GET", "HEAD") else f", and this may not have been done: look at {self.name} before it is tried again."
+        raise SystemExit(f"{method} {asked.hostname}{asked.path} was answered with a redirect ({status}) to "
+                         f"{to.hostname + to.path if web else 'something that is not a web address'}. It was not followed, so the key went no "
+                         f"further{done} {look}".strip())
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302

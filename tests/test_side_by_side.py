@@ -177,7 +177,7 @@ def test_ffmpeg_is_given_its_share_of_the_processors_and_no_more(church, monkeyp
     with machine.doing("level"), machine.doing("video"):
         media.run_ffmpeg("-i", "a.mp3", str(tmp_path / "b.mp3"))
     for args, share in zip(told, ("6", "3"), strict=True):
-        assert args[args.index("-filter_threads") + 1] == share and args[-3:] == ["-threads", share, str(tmp_path / "b.mp3")]
+        assert args[args.index("-filter_threads") + 1] == share and args[-3:-1] == ["-threads", share] and args[-1].endswith(".mp3")
 
 
 def slow(church, name, task, code):
@@ -348,3 +348,30 @@ def test_two_people_setting_two_pieces_at_once_both_count(church):
     said = [p.communicate(timeout=60)[0] for p in [kit_process(church, "-m", "kit", "set", sermon, k, v) for k, v in pieces.items()]]
     record = church.records.read(sermon)
     assert {k: record.get(k) for k in pieces} == pieces, said
+
+
+def test_a_long_wait_says_what_it_waits_for(church, monkeypatch, capsys):
+    from kit import locks
+
+    monkeypatch.setattr(locks, "SAYS", 0.2)
+    held = locks.take("the records", "books")
+    other = threading.Timer(1.0, locks.let_go, [held])
+    other.start()
+    locks.let_go(locks.wait("the records", "books"))
+    said = capsys.readouterr().err
+    assert 2 <= said.count("Waiting for the records") <= 4 and "end it" in said
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="flock")
+def test_a_disk_whose_locks_fail_in_a_way_not_known_is_gone_on_without(church, monkeypatch, capsys):
+    import errno
+
+    from kit import locks
+
+    def fails(*_):
+        raise OSError(errno.EINVAL, "Invalid argument")
+
+    monkeypatch.setattr(locks.fcntl, "flock", fails)
+    for _ in range(3):
+        locks.let_go(locks.wait("the records", "books"))
+    assert capsys.readouterr().err.count("locks do not work here") == 1

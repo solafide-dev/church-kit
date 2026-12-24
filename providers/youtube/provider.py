@@ -229,6 +229,13 @@ def yt_dlp_importing_fetch(settings: dict, url: str = "", want: str = "audio", h
     options = {"format": wanted, "outtmpl": str(Path(folder) / "recording.%(ext)s"), "retries": 3, "overwrites": True}
     if want == "video":
         options["merge_output_format"] = "mp4"
+    # yt-dlp has an ffmpeg join picture and sound under this name. One that a stopped run left
+    # behind may still be writing: with its file gone, it cannot write into this run's.
+    for left in Path(folder).glob("recording.temp.*"):
+        try:
+            left.unlink()
+        except OSError:
+            raise SystemExit("An earlier download is still being put together. Run this step again in a few minutes.") from None
     with ydl(**options) as reader:
         info = reader.extract_info(url, download=True)
         downloads = info.get("requested_downloads") or [{}]

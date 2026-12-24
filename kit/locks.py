@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import errno
 import hashlib
+import sys
 import time
 
 from . import WORK
@@ -21,7 +22,11 @@ except ImportError:  # Windows
 
 FOLDER = WORK / "_kit" / "locks"
 _TAKEN = {errno.EACCES, errno.EAGAIN, errno.EWOULDBLOCK, errno.EDEADLK, 36}  # 36: Windows' "would deadlock"
+_told: list = []  # the error that was told of, once
 _NONE_HERE = {errno.ENOLCK, errno.ENOSYS, getattr(errno, "ENOTSUP", errno.ENOSYS), errno.EOPNOTSUPP}
+
+
+SAYS = 10  # seconds before a wait is spoken of
 
 
 def _file(name: str, part: str):
@@ -38,12 +43,13 @@ def _take(path):
             held.seek(0)
             msvcrt.locking(held.fileno(), msvcrt.LK_NBLCK, 1)
     except OSError as err:
-        if err.errno in _NONE_HERE:  # a disk that has no locks: the work goes on without
-            return held
-        held.close()
         if err.errno in _TAKEN:
+            held.close()
             return None
-        raise
+        if err.errno not in _NONE_HERE and not _told:
+            _told.append(err)
+            print(f"The kit's locks do not work here ({err}), so it goes on without. Run it once at a time.", file=sys.stderr, flush=True)
+        return held  # a disk that has no locks: the work goes on without
     return held
 
 
@@ -53,8 +59,13 @@ def take(name: str, part: str):
 
 
 def wait(name: str, part: str):
-    """The same, once whoever has it lets go."""
+    """The same, once whoever has it lets go. Says what it waits for when that is long."""
+    began, says = time.monotonic(), SAYS
     while (held := take(name, part)) is None:
+        if time.monotonic() - began >= says:
+            print(f"Waiting for {name}: another run of the kit has had them for {says:.0f} seconds, and lets go when it goes on or ends. "
+                  f"If one is stuck, end it. (The lock is {_file(name, part)}.)", file=sys.stderr, flush=True)
+            says += max(SAYS, 60) if says >= 60 else SAYS * 2
         time.sleep(0.02)
     return held
 

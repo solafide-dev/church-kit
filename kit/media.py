@@ -4,16 +4,20 @@ downloading."""
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
+import signal
 import subprocess
 import tempfile
+import threading
 import time
 import urllib.request
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 
-from . import machine
+from . import locks, machine
 from .web import trust
 
 AGENT = "church-kit/1.0"
@@ -110,7 +114,80 @@ def run_ffmpeg(*args: str) -> subprocess.CompletedProcess:
     running for ever with nothing more written, and only a kill it cannot refuse ends it."""
     program = need("ffmpeg")
     args = [str(a) for a in args]
-    target = None if args[-1] == "-" else Path(args[-1])
+    target = Path(args[-1])
+    # "-", an address and a device are written to as they are; so is a pattern ("frame-%03d.jpg").
+    if target.name.startswith("-") or ":" in target.name or "%" in target.name or args[-1] == os.devnull or target.exists() and not target.is_file():
+        return _run_ffmpeg(program, args, None if args[-1] == "-" else target)
+    # A run that was stopped may have left an ffmpeg behind that is still writing. So each
+    # writes to a name of its own, which becomes the target only once it is whole.
+    with _own(target) as part:
+        done = _run_ffmpeg(program, [*args[:-1], str(part)], part)
+        if done.returncode == 0 and part.exists():
+            part.replace(target)
+        return done
+
+
+@contextmanager
+def _own(target: Path):
+    """A name beside `target` that no other run of the kit has, with the same ending. What
+    runs that are gone left under such names is cleared away."""
+    held = mine = None
+    try:
+        for n in range(100):
+            part = target.with_name(f"{target.stem}.part{n}{target.suffix}")
+            if mine and not part.exists():
+                break
+            if (lock := locks.take(str(target.resolve()), f"part{n}")) is None:
+                continue
+            try:
+                part.unlink(missing_ok=True)
+            except OSError:  # Windows, while the ffmpeg that was left behind has it open
+                locks.let_go(lock)
+                continue
+            if mine:
+                locks.let_go(lock)
+            else:
+                held, mine = lock, part
+        if mine is None:
+            raise MediaError(f"no file could be begun beside {target}: every name for one is in use.")
+        yield mine
+    finally:
+        if held:
+            try:
+                mine.unlink(missing_ok=True)
+            except OSError:
+                pass
+            locks.let_go(held)
+
+
+_running: set[subprocess.Popen] = set()  # every ffmpeg this process has started and not seen end
+
+
+@contextmanager
+def ending_ffmpeg():
+    """While the kit runs a command: when it is told to stop, stop its ffmpeg first."""
+    def stop(told, frame):
+        for each in list(_running):
+            each.kill()
+        if told == signal.SIGINT:
+            signal.default_int_handler(told, frame)
+        signal.signal(told, signal.SIG_DFL)
+        os.kill(os.getpid(), told)
+
+    before = {}
+    if threading.current_thread() is threading.main_thread():
+        for name in ("SIGTERM", "SIGHUP", "SIGINT"):
+            told = getattr(signal, name, None)
+            if told and signal.getsignal(told) in (signal.SIG_DFL, signal.default_int_handler):  # not where it is ignored (nohup)
+                before[told] = signal.signal(told, stop)
+    try:
+        yield
+    finally:
+        for told, was in before.items():
+            signal.signal(told, was)
+
+
+def _run_ffmpeg(program: str, args: list[str], target: Path | None) -> subprocess.CompletedProcess:
     # Left to itself ffmpeg takes a thread for every processor the host has, whatever this
     # container may use and whatever is being done beside it. Said for reading, for the
     # filters, and for writing.
@@ -122,6 +199,7 @@ def run_ffmpeg(*args: str) -> subprocess.CompletedProcess:
         with out.open("wb") as to_out, err.open("wb") as to_err:
             running = subprocess.Popen([program, "-hide_banner", "-nostdin", "-y", "-progress", str(told), *args],
                                        stdout=to_out, stderr=to_err)
+            _running.add(running)
             try:
                 reached, still = None, 0
                 while True:
@@ -143,6 +221,7 @@ def run_ffmpeg(*args: str) -> subprocess.CompletedProcess:
                 if stuck:
                     running.kill()
                     running.wait()
+                _running.discard(running)
         if stuck:
             removed = target is not None and _stamp(target) not in (None, before)
             if removed:

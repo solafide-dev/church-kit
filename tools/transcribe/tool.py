@@ -19,7 +19,7 @@ def hint(job) -> str:
     return str(job.settings.get("hint") or "").strip()
 
 
-def minutes(job) -> tuple:
+def minutes_for_an_hour(job) -> tuple:
     return 1, 60  # with a graphics card, and on a small hosted machine
 
 

@@ -116,3 +116,81 @@ def test_the_kit_runs_ffmpeg_in_one_place_and_never_asks_for_aac_without_its_cod
                 assert 'need("ffmpeg")' not in code, f"{file} runs ffmpeg by itself; use media.run_ffmpeg"
             for asked in re.finditer(r'"-c:a", "aac"', code):
                 assert code[asked.end():].startswith(", *media.AAC_CODER"), f"{file} asks for AAC without media.AAC_CODER"
+
+
+HALF = "open(target, 'wb').write(b'half'); say(1, 4, 1); time.sleep(60)"
+
+
+def begun(folder):
+    for _ in range(400):
+        if parts := [p for p in folder.glob("*.part*") if p.stat().st_size]:
+            return parts
+        time.sleep(0.05)
+    raise AssertionError("nothing was begun")
+
+
+@pretend
+def test_a_file_has_its_name_only_when_it_is_whole(an_ffmpeg, tmp_path):
+    an_ffmpeg("import os; assert target.endswith('.mp4') and os.path.basename(target) != 'video.mp4'\n"
+              "open(target, 'wb').write(b'half'); sys.exit(int(sys.argv[-1].count('bad')))")
+    media.ffmpeg("-i", "a.mp3", tmp_path / "video.mp4")
+    assert (tmp_path / "video.mp4").read_bytes() == b"half"
+    (tmp_path / "bad.mp4").write_bytes(b"last week's")
+    with pytest.raises(media.MediaError):
+        media.ffmpeg("-i", "a.mp3", tmp_path / "bad.mp4")
+    assert (tmp_path / "bad.mp4").read_bytes() == b"last week's"
+    assert sorted(p.name for p in tmp_path.glob("*.mp4")) == ["bad.mp4", "video.mp4"]
+
+
+@pretend
+@pytest.mark.parametrize("told", ["SIGTERM", "SIGINT", "SIGKILL"])
+def test_a_stopped_kit_spoils_nothing_for_the_next(an_ffmpeg, tmp_path, monkeypatch, told):
+    import os
+    import signal
+    import subprocess
+
+    an_ffmpeg("import os; open(sys.argv[0] + '.pids', 'a').write(str(os.getpid()) + ' ')\n" + HALF)
+    target = tmp_path / "video.mp4"
+    code = ("import sys, threading\nfrom kit import media\nwith media.ending_ffmpeg():\n"
+            "    t = threading.Thread(target=media.run_ffmpeg, args=('-i', 'a.mp3', sys.argv[1])); t.start(); t.join()\n")
+    kit = subprocess.Popen([sys.executable, "-c", code, str(target)], cwd=ROOT, env={**os.environ, "KIT_HOME": str(tmp_path)},
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    left = begun(tmp_path)
+    pid = int((tmp_path / "bin" / "ffmpeg.pids").read_text())
+    kit.send_signal(getattr(signal, told))
+    kit.communicate(timeout=30)
+
+    def alive():
+        try:
+            return Path(f"/proc/{pid}/stat").read_text().split()[2] != "Z" if Path("/proc/self").exists() else os.kill(pid, 0) is None
+        except OSError:
+            return False
+
+    try:
+        for _ in range(100):
+            if told == "SIGKILL" or not alive():
+                break
+            time.sleep(0.05)
+        assert alive() == (told == "SIGKILL") and not target.exists()
+        (tmp_path / "bin" / "ffmpeg").write_text(SCRIPT.format(python=sys.executable, body="open(target, 'wb').write(b'whole')"))
+        monkeypatch.setattr(media.locks, "FOLDER", tmp_path / "work" / "_kit" / "locks")
+        media.ffmpeg("-i", "a.mp3", target)  # while the one left behind goes on
+        assert target.read_bytes() == b"whole" and not any(p.exists() for p in left)
+    finally:
+        if alive():
+            os.kill(pid, signal.SIGKILL)
+
+
+@pretend
+def test_another_runs_half_made_file_is_left_alone(an_ffmpeg, tmp_path, monkeypatch):
+    monkeypatch.setattr(media.locks, "FOLDER", tmp_path / "locks")
+    an_ffmpeg("open(target, 'wb').write(b'whole')")
+    target = tmp_path / "video.mp4"
+    with media._own(target) as other:
+        other.write_bytes(b"half")
+        (tmp_path / "video.part2.mp4").write_bytes(b"left behind")
+        media.ffmpeg("-i", "a.mp3", target)
+        assert other.read_bytes() == b"half" and target.read_bytes() == b"whole"
+    assert [p.name for p in tmp_path.glob("*.part*")] in ([], ["video.part2.mp4"])
+    media.ffmpeg("-i", "a.mp3", tmp_path / "frame-%03d.jpg")  # a pattern is ffmpeg's own to fill in
+    assert (tmp_path / "frame-%03d.jpg").exists()

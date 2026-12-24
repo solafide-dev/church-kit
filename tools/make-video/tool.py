@@ -7,7 +7,7 @@ from pathlib import Path
 from kit import media
 
 
-def minutes(job) -> tuple | None:
+def minutes_for_an_hour(job) -> tuple | None:
     return None if job.needs["recording"]["kind"] == "video" else (10, 25)
 
 

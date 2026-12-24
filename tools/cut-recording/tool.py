@@ -22,7 +22,7 @@ def shifted(transcript: dict, start: float, end: float) -> dict:
     return out
 
 
-def minutes(job) -> tuple | None:
+def minutes_for_an_hour(job) -> tuple | None:
     return (3, 30) if job.needs["recording"]["kind"] == "video" and not job.settings["copy"] else None
 
 

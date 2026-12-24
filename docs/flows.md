@@ -347,7 +347,8 @@ sermon has finished its flow, the pause has to be passed again, and nothing afte
 out until it is. The yes that was given does not count for what is there now, and the kit
 says so, and why, wherever it shows the pause. What a step after the pause changes, such
 as the cut that the yes let through, does not ask for it again, and does nothing before the
-pause again.
+pause again. A step beside the pause, neither before it nor after it, asks for it again only
+when it changes the title, the passage, the speaker or the date.
 
 `uv run kit set` says at once what is to be done again because of it.
 
