@@ -517,8 +517,10 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
     (`shows` in its task's contract), and a pause is asked again when anything that was
     looked at has. Three things are never made again by themselves: what is posted, a piece
     a person gave, and what was made before the kit kept digests (`still_old` says what
-    is left as it was). `remake` in a step's entry marks one that was done and is open
-    again; what comes after it waits for it, so nothing goes out half old."""
+    is left as it was). What comes after a step that is open again waits for it, so nothing
+    goes out half old.
+
+    A step whose tool said "not yet" is ready, with that reason under `not_yet`."""
     done = ledger(record)
     over = closed(record)
     out: dict[str, dict] = {}
@@ -552,7 +554,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
         if again and not over:
             remade[step.id] = (*gives(step), *changes(step))
         if over and not again and step.id not in done:
-            out[step.id] = {"state": "skipped", "why": "the sermon had finished this flow without it"}
+            out[step.id] = {"state": "skipped", "why": f"{_it(flow)} had finished this flow without it"}
             continue
         if step.id in done and not again:
             entry = done[step.id]
@@ -584,10 +586,10 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
         betters = any(p in gives(flow.steps[a]) for a in ancestors(flow, step.id) for p in wanted)
         if (task.single and wanted and not betters and not again
                 and all(records.has(record, p, values) for p in wanted)):
-            out[step.id] = {"state": "skipped", "why": "the sermon already has what this gives"}
+            out[step.id] = {"state": "skipped", "why": f"{_it(flow)} already has what this gives"}
             continue
         if task.scope == "start":
-            out[step.id] = {"state": "done", "why": "the sermon's record exists"}
+            out[step.id] = {"state": "done", "why": f"{_it(flow)}'s record exists"}
             continue
         if waiting_on:
             out[step.id] = {"state": "waiting", "why": f"after {', '.join(waiting_on)}"}
@@ -611,13 +613,15 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
             out[step.id] = {"state": "blocked", "why": f"needs {names}, {records.AWAY}"}
         elif missing:
             names = ", ".join(contracts.pieces()[p].title.lower() for p in missing)
-            out[step.id] = {"state": "blocked", "why": f"needs the {names}, which this {contracts.types()[flow.on].title.lower()} does not have"}
+            out[step.id] = {"state": "blocked", "why": f"needs the {names}, which {_it(flow)} does not have"}
         elif unset:
             out[step.id] = {"state": "blocked", "why": f"{tool.name} is not set up. {unset[0]}"}
         elif old := stale_copy(flow, record):
             out[step.id] = {"state": "blocked", "why": old}
         else:
             out[step.id] = {"state": "ready", "why": why_again}
+            if later := ((record.get("flow") or {}).get("not_yet") or {}).get(step.id):
+                out[step.id]["not_yet"] = later
     # A step that gives only working files (a recording, subtitles) is a means to the
     # steps after it. When those are all done or skipped, it has nothing left to do.
     for step in reversed(order(flow)):
@@ -635,6 +639,12 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
         if after_it and all(out[s]["state"] in ("done", "skipped") for s in after_it):
             out[step.id] = {"state": "skipped", "why": "nothing after it still needs doing"}
     return out
+
+
+def _it(flow: Flow) -> str:
+    """What a flow works on, in a sentence: "the sermon", "the order of service"."""
+    kind = contracts.types().get(flow.on)
+    return f"the {kind.title.lower()}" if kind else "this run"
 
 
 def stale_copy(flow: Flow, record: dict) -> str:

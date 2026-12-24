@@ -34,6 +34,12 @@ class AgentsJob(Exception):
     the exception carries what the agent is to hand back. The runner writes the job."""
 
 
+class NotYet(Exception):
+    """Raised by a tool that is a program when what it works from is not there yet, with
+    the reason: the recording has not arrived, nobody has answered. It is no failure. The
+    step waits, says why, and is tried again on the next run."""
+
+
 class Refused(Exception):
     """An answer did not fit its contract. `reasons` says why, one line each."""
 
@@ -239,6 +245,9 @@ def accept(job: Job, output: dict, by: str, model: str = "", in_flow: bool = Tru
         # A task that works on many sermons at once is done for every one it was run for.
         for each in (job.batch if task.scope == "collection" else [record]):
             each.setdefault("flow", {}).setdefault("steps", {})[job.step] = {"at": at, "tool": job.tool.name, "by": by, **_showed(job)}
+            each["flow"].get("not_yet", {}).pop(job.step, None)
+            if not each["flow"].get("not_yet"):
+                each["flow"].pop("not_yet", None)
         _keep_pauses_level(job)
         for each in (job.batch if task.scope == "collection" else [record]):
             close(each)
@@ -515,6 +524,11 @@ def do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool = Fa
         return {"state": "done", "notes": notes}
     except Refused as refused:
         return {"state": "refused", "notes": refused.reasons}
+    except NotYet as later:
+        if in_flow:
+            record["flow"].setdefault("not_yet", {})[step.id] = str(later)
+            records.save(record)
+        return {"state": "waiting", "notes": [f"not yet: {later}"]}
     except NotDone as short:
         for name in ("answer.md", "answer.json"):  # that answer is spent; the next run asks afresh
             answer = job.folder / name
@@ -775,6 +789,8 @@ def take_things(flow: flows.Flow, found: list[dict], tool: tools.Tool | None = N
         for piece, value in pieces.items():
             if records.put(record, piece, value, by=by, tool=name, at=at) == "set":
                 changed.append(piece)
+        if changed:  # what shows the change is made again, and asked about again
+            record["flow"].pop("finished", None)
         records.save(record)
         result["records"].append(record)
         result["added"] += fresh
@@ -963,6 +979,8 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
                 who = "code (it did not finish)" if flows.doer(step) == "code" and where["state"] == "ready" else flows._DOERS[flows.doer(step)]
                 if where["state"] == "ready" and step_id in held:
                     who = held[step_id]
+                elif where.get("not_yet"):
+                    who = f"not yet: {where['not_yet']}"
                 waiting.append((records.ref(record), step_id, where["why"] if where["state"] == "blocked" else who))
     return {"ran": ran, "failed": failed, "waiting": waiting}
 
