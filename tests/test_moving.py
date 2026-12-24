@@ -201,7 +201,9 @@ def test_what_one_machine_kept_of_a_question_is_taken_in_where_another_moved_the
     assert church.flows.asked(church.flows.get("sunday"), church.records.read(MOVED)) == {}
     for name, held in notes.items():
         (church.home / "work" / name / "notes.json").write_bytes(held)
+    assert any("this machine noted what was asked" in n and "uv run kit migrate" in n for n in church.check.check().notes)
     church = moved(church, capsys)
+    assert not any("this machine noted" in n for n in church.check.check().notes)
     church.kit("go", MOVED, capsys=capsys)
     code, said = church.kit("pass", MOVED, "approve", "--by", "the pastor", capsys=capsys)
     assert code == 1 and "changed since the question was put" in said, said
@@ -245,3 +247,15 @@ def test_a_churchs_own_tools_and_words_from_before_go_on_working(week, capsys):
     assert church.records.read(HALF)["ai_content"] is True
     church.kit("use", "custom-file", CUT, capsys=capsys)
     assert json.loads((church.home / "got.json").read_text())["bounds"] == {"start": 10, "end": 50}
+
+
+def test_the_marker_that_comes_with_a_new_kit_is_not_taken_for_the_move(week, capsys):
+    """Taking the kit in brings its own data/kit.json, which says format 3, before anything is moved."""
+    week.write("data/kit.json", '{\n "format": 3\n}\n')
+    for command in (("next",), ("go",), ("start", "sunday")):
+        code, said = week.kit(*command, capsys=capsys)
+        assert code == 1 and "uv run kit migrate" in said, said
+    assert any("says format 2" in e and "uv run kit migrate" in e for e in week.check.check().errors) and not week.private.moved()
+    church = moved(week, capsys)
+    assert church.records.data_format() == 3 and church.private.moved() and church.check.check().errors == []
+    assert church.records.is_public(church.records.read(FINISHED))

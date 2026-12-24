@@ -589,6 +589,11 @@ def check(report: Report | None = None) -> Report:
         none_ready = False  # a record that cannot be read is reported above
     if none_ready:
         report.notes.append(records.NONE_READY + " The website is still built, with a home page that says sermons will appear there.")
+    from .moving import notes_here
+
+    if kept := notes_here():
+        report.notes.append(f"this machine noted what was asked and said about {len(kept)} sermon{'s' if len(kept) > 1 else ''} before the data was moved "
+                            "to format 3 on another. To take it in: uv run kit migrate")
     if unmeasured:
         report.notes.append(f"{unmeasured} transcript{' was' if unmeasured == 1 else 's were'} made before 0.6 and "
                             f"{'has' if unmeasured == 1 else 'have'} not been measured for short stretches of words left out. "

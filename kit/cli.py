@@ -257,7 +257,7 @@ def cmd_build(args) -> int:
 def cmd_setup(args) -> int:
     from . import setup_website
 
-    return setup_website.main(args.repository or "", args.address or "", yes=args.yes, by_hand=args.by_hand)
+    return setup_website.main(args.repository or "", args.address or "", yes=args.yes, by_hand=args.by_hand, new_key=args.new_key)
 
 
 def cmd_send(args) -> int:
@@ -1380,6 +1380,16 @@ def _show_steps(record: dict) -> None:
             print(line)
 
 
+def _day(at: str) -> str:
+    """The day of a time, where the church is."""
+    from .settings import settings as church
+
+    try:
+        return datetime.fromisoformat(at).astimezone(ZoneInfo(church()["church"]["timezone"])).date().isoformat()
+    except ValueError:
+        return at[:10]
+
+
 def _show_history(record: dict) -> None:
     held = record.get("history") or []
     if not held:
@@ -1389,9 +1399,9 @@ def _show_history(record: dict) -> None:
         who = ", ".join(filter(None, [line.get("by", ""), line.get("tool", "")]))
         what = line["what"] + (f" the flow {line['flow']}" if line.get("flow") else "") + (f": {', '.join(line['parts'])}" if line.get("parts") else "")
         was = "; ".join(f"it was {json.dumps(v, ensure_ascii=False)}" for v in (line.get("was") or {}).values())
-        yes = "; ".join(f"{a['step']} passed by {a.get('by', 'a person')} on {a['at'][:10]}" for a in line.get("approved") or [])
+        yes = "; ".join(f"{a['step']} passed by {a.get('by', 'a person')} on {_day(a['at'])}" for a in line.get("approved") or [])
         more = ". ".join(filter(None, [was, yes, line.get("note", "").rstrip(".")]))
-        print(f"    {line['at'][:10]}  {what}{f' ({who})' if who else ''}{f', kit {line['kit']}' if line.get('kit') else ''}{'. ' + more if more else ''}")
+        print(f"    {_day(line['at'])}  {what}{f' ({who})' if who else ''}{f', kit {line['kit']}' if line.get('kit') else ''}{'. ' + more if more else ''}")
 
 
 def cmd_join(args) -> int:
@@ -1523,6 +1533,7 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--repository", metavar="OWNER/NAME", help="what the public repository is to be called; <the church>/sermons when left out")
     p.add_argument("--address", metavar="URL", help="the website's address, when it is not the one in config/make-website.toml")
     p.add_argument("--yes", action="store_true", help="do it; without this it only says what it would do")
+    p.add_argument("--new-key", action="store_true", help="make a new key in place of the one there is, when GitHub no longer takes it")
     p.add_argument("--by-hand", action="store_true", help="print the steps for a person, in a browser")
     p.set_defaults(run=cmd_setup)
     p = sub.add_parser("build")  # what it was called before 0.8: it says so

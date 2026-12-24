@@ -97,14 +97,20 @@ def _fold_notes(record: records.Record, notes: dict) -> bool:
     return did
 
 
+def notes_here() -> list[Path]:
+    """What this machine kept beside the working files of sermons that are in format 3
+    already: another machine moved them, and did not have it."""
+    kept = [p for p in WORK.glob(f"*/{NOTES}") if (SERMON_DIR / f"{p.parent.name}.json").exists()] if WORK.is_dir() else []
+    return [p for p in sorted(kept) if not format3.is_old(_read(SERMON_DIR / f"{p.parent.name}.json"))]
+
+
 def move(dry_run: bool, say) -> bool:
     """Move everything that is in format 2. Returns whether there was anything to do."""
     marker = records.data_format()
     old = [(kind, path, record) for kind, path in _old_files() if format3.is_old(record := _read(path))]
     runs = sorted(RUNS.glob("*.json")) if RUNS.is_dir() else []
     misplaced = [(kind, p) for kind in contracts.types() if kind != contracts.SERMON for p in records.misplaced(kind) if not any(p == q for _, q, _ in old)]
-    noted = [p for p in WORK.glob(f"*/{NOTES}") if (SERMON_DIR / f"{p.parent.name}.json").exists()] if WORK.is_dir() else []
-    noted = [p for p in noted if not any(q.stem == p.parent.name for _, q, _ in old)]
+    noted = notes_here()
     if not old and not runs and not misplaced and not noted and marker == FORMAT:
         return False
 

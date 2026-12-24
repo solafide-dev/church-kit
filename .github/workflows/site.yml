@@ -44,44 +44,44 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # What this church has chosen, before anything is installed.
-  look:
+  # One job, since GitHub charges a private repository for each job by the whole minute.
+  website:
     # The starter repository itself has no church to make a website for.
     if: github.repository != 'solafide-dev/church-kit' && github.repository != 'solafide-dev/sermon-kit'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 30
     outputs:
       how: ${{ steps.look.outputs.how }}
     steps:
       - uses: actions/checkout@v4
+
+      # What this church has chosen, before anything is installed.
       - id: look
+        name: See what is to be done
         env:
           PRIVATE: ${{ github.event.repository.private }}
         run: python3 kit/for_github.py
 
-  website:
-    needs: look
-    if: needs.look.outputs.how == 'send'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-
       - uses: astral-sh/setup-uv@v5
+        if: steps.look.outputs.how == 'send'
         with:
           enable-cache: true
 
       # Only what checking and making need. Transcribing and YouTube are extras.
       - run: uv sync --locked
+        if: steps.look.outputs.how == 'send'
 
       # Stops here, leaving the website as it was, if a file is broken.
       - name: Check the data
+        if: steps.look.outputs.how == 'send'
         run: uv run kit check
 
       - name: Make the website
+        if: steps.look.outputs.how == 'send'
         run: uv run kit make website
 
       - name: Send it
+        if: steps.look.outputs.how == 'send'
         env:
           WEBSITE_DEPLOY_KEY: ${{ secrets.WEBSITE_DEPLOY_KEY }}  # opens the website's repository and no other
           GITHUB_TOKEN: ${{ github.token }}  # to ask GitHub which keys its machines answer with
@@ -90,8 +90,8 @@ jobs:
   # Until the website has a repository of its own (`uv run kit setup website`), it is served
   # from this one, as it was before version 0.8.
   build:
-    needs: look
-    if: needs.look.outputs.how == 'here'
+    needs: website
+    if: needs.website.outputs.how == 'here'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

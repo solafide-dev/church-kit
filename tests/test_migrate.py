@@ -310,8 +310,9 @@ after = ["youtube", "podcast"]
     waiting = {"id": "2026-03-08-the-good-shepherd", "title": "The Good Shepherd", "date": "2026-03-08", "flow": {"name": "weekly", "steps": {}},
                "places": {"podcast": {"title": "T", "words": "W"}}}
     church.write(f"data/sermons/{waiting['id']}.json", json.dumps(waiting))
-    errors = "\n".join(church.check.check().errors)
-    assert "names the tool 'post-youtube', which does not exist. It has another name now: run `uv run kit migrate`" in errors
+    assert "uv run kit migrate" in "\n".join(church.check.check().errors)
+    wrong = "\n".join(church.flows.problems(church.flows.get("weekly")))
+    assert "names the tool 'post-youtube', which does not exist. It has another name now: run `uv run kit migrate`" in wrong
 
     church.write("data/kit.json", '{"format": 2}')
     code, said = church.kit("migrate", "--dry-run", capsys=capsys)
