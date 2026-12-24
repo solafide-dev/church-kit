@@ -774,6 +774,10 @@ def cmd_next(args) -> int:
 
 
 def _next(args) -> int:
+    for flow in flows.every().values():
+        if not args.flow or flow.name == args.flow:
+            for line in runner.take_up_changed(flow):
+                print(line)
     if args.sermon:
         chosen = [_sermon(args.sermon)]
     else:
@@ -857,6 +861,10 @@ def _go(args, asked: list[str]) -> int:
     if args.sermons:
         chosen = [_sermon(s) for s in args.sermons]
         by_flow: dict[str, list[dict]] = {}
+        for flow in dict.fromkeys(f.name for record in chosen for f in _flows_of(record)):
+            for line in runner.take_up_changed(flows.get(flow)):
+                print(line)
+        chosen = [runner._reread(record) for record in chosen]
         for record in chosen:
             _flow_of(record)
             for flow in _flows_of(record):
@@ -875,6 +883,8 @@ def _go(args, asked: list[str]) -> int:
                     print(f"{step.tool}: " + "\n  ".join(refused.reasons))
                 except runner.NotYet as later:
                     print(f"{step.tool}: not yet: {later}")
+            for line in runner.take_up_changed(flow):
+                print(line)
             todo = []
             for record in runner.on_flow(flow):
                 if not flows.finished(flow, record):
@@ -1081,6 +1091,8 @@ def _set(record: dict, args) -> int:
         for line in edges.said(record):
             print(f"  {line}")
     _say_what_follows(record, before)
+    for line in runner.shown_elsewhere(records.kind_of(record)):
+        print(f"  {line}")
     return 0
 
 
@@ -1179,6 +1191,8 @@ def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
     if copied:
         print(f"  It was read from {copied}. What you gave stands here, also when it is read again; when it is changed there, you are told.")
     _say_what_follows(record, before)
+    for line in runner.shown_elsewhere(records.kind_of(record)):
+        print(f"  {line}")
     return 0
 
 

@@ -178,7 +178,7 @@ of = "sermon"
 `piece` is any piece of the service, the kit's or [the church's own](custom.md#a-piece-of-sermon-data); with
 `of = "sermon"`, of the sermon preached at it. Text, a list, a link and a list of links look as they do on the
 website. For a table, `label` and `detail` say what stands where: `label = "{role}"`, `detail = "{names}"`. In a week without the piece,
-the block is not there. When a piece of the service that a block shows changes, the flow makes the bulletin again.
+the block is not there.
 
 A list of [records of any type](data-types.md) the church keeps, its events say:
 
@@ -193,8 +193,11 @@ many = 5
 ```
 
 `words` is printed under each. `by` is the piece they are put in order by, the date unless it says another. `days` counts from the day of the service; `-7` is the week
-before. Dates and times are written out. A flow does not make a bulletin again when one of these
-changes: `uv run kit do SERVICE STEP --again` does.
+before. Dates and times are written out.
+
+**What a block shows counts.** When an event it prints is moved, or the sermon's questions change, or the church's
+own words in a block, the bulletin is out of date like it is when the service changes: `uv run kit go` makes it again, and the yes is
+asked for again, until the day of the service is over.
 
 The notes for those who serve, on a service or on a line, are never given to a block.
 
