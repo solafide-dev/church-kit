@@ -3,6 +3,126 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.7.0: work done as soon as it can be, and orders of service (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update` (on 0.6.2 or earlier, which has no `kit update`, merge
+   by hand the first time: [Updating](docs/updating.md)), then `uv sync` with the extras
+   the church uses.
+2. **Take it in, then `uv run kit version --read`, and save** with
+   `uv run kit save "Take in ChurchKit 0.7.0"`.
+
+Nothing to migrate, and no setting to change. Every flow, record and tool the church has
+carries on as it is, and a sermon that has finished stays finished.
+
+To have the kit make its bulletin and its slides for the screen, a church sets up the flow
+`service` with its agent: [Orders of service](docs/orders-of-service.md). It needs
+`uv sync --extra services`, with the other extras the church uses in the same command.
+
+### For the church's agent
+
+Do now:
+
+1. **`uv run kit flows`, then `uv run kit flows write`.** A line that begins "look at this"
+   is about an order that matters and is not written. Put it right with the church.
+2. **A church with a `service-planning` provider of its own:** its service's title must be
+   "Service planning", and each tool that uses it must name it (`provider = "custom-..."` in
+   `config/<tool>.toml`), because the kit now has one too. `uv run kit check` says.
+3. **`whole_service = true` on a `read` step:** the `Sermon:` line now takes the sermon's
+   first sentence and its last, not the start of what comes after. Read the job afresh.
+
+Offer the church:
+
+- **Beginning a sermon at its date,** when its title is known before Sunday
+  ([Early in the week](docs/early-in-the-week.md)), and `needs` for what must be on every
+  slide.
+- **A bulletin and slides from its order of service,** and the sermon's title, passage and
+  speaker taken from it ([Orders of service](docs/orders-of-service.md)).
+- **A picture of a sermon's progress:** `uv run kit map SERMON`.
+
+Know:
+
+- `uv run kit next` begins with what to ask people for. Ask for that, and no more.
+- When a detail is changed, what shows it is made again, and a pause is asked again. Ask
+  again. Nothing is posted twice: where a place has the old words, put them right there.
+- A recording joins the sermon begun for its day. When the kit asks which sermon is meant,
+  ask the person.
+- `at_once = 1` under `[work]` in `church.toml`, if two steps together are too much for the
+  machine.
+- An order of service has names and the words of songs in it. It stays in `work/`: never
+  copy it elsewhere. Never write a song's words from memory, or use the ESV's.
+
+Leave alone: finished sermons, unless the church asks, and every `after` in its flows.
+
+### What changed
+
+**Flows**
+
+- **A step is done as soon as what it needs is there,** and the kit works out most of the
+  order. `after` can be left out where a step needs a piece that another step gives. An
+  `after` that is written holds as before.
+- **`needs` on a step** says what the church insists on beyond what the tool needs.
+- **`uv run kit next` begins with what to ask people for,** in a sentence that can be sent,
+  with what waits for each thing and the command that puts it in.
+  `uv run kit ask --missing SERMON` asks in the way the church chose.
+- **What shows an old detail is made again.** When a title, a passage, a speaker, a date or
+  the recording changes before a sermon has finished, the slide, the video and whatever
+  else shows it are made again, and an approval of the old one is asked for again. A post is
+  never made twice, a person's own work is not replaced, and for a finished sermon
+  `uv run kit show` says what still has the old words.
+- **A sermon begins at its date.** A recording taken in for that day joins it. The same day
+  planned again fills in what is missing. `--another` begins a second sermon that day, and
+  `--for SERMON` says which one is meant.
+- **`uv run kit map`** makes a picture, for a phone, of a flow or of where a sermon stands
+  in it.
+- **`uv run kit go` does two steps side by side** where they are the kit's own programs and
+  work on this machine only, such as levelling and transcribing.
+- **The example flow `sunday`** begins a sermon before it is preached.
+
+**Types of data**
+
+- **A flow can work on something other than a sermon:** an order of service, or a type of
+  the church's own in `custom/types/`. [Data types](docs/data-types.md) shows how.
+
+**Orders of service**
+
+- **A service** is told by its date and its name, with its lines in order. The example flow
+  `service` takes one in, adds the words of its songs and passages, makes a bulletin and a
+  presentation, and asks for one approval. When the plan changes, both are made and
+  approved again.
+- **`make-bulletin`** makes a PDF, flat or as a folded booklet. What everyone says is in
+  bold. A creed, confession or prayer said together is kept on one page when it fits on
+  one.
+- **`make-presentation`** makes a PowerPoint file in the church's colours: a slide or more
+  for each verse, reading and response, with each song's writers and copyright.
+- **`words-for-service`** finds the words of passages in the Berean Standard Bible, or the
+  King James or American Standard Version.
+- **`service-from-planner`, `songs-from-planner` and the provider `churchtrac`** read a
+  service and its songs' words from ChurchTrac through its website, and change nothing
+  there. **`service-from-a-person`** takes an order of service in any form.
+- **`details-from-service`** gives a sermon its title, passage and speaker from the service
+  on its date, and gives them again when the service's Sermon line changes. A person's word
+  stands, and a sermon that is posted or finished is left as it is.
+- **`uv run kit next` mentions a service still to come** that has a sermon in it, when no
+  sermon is begun for its date.
+- **New libraries,** only with the extra `services`: ReportLab (BSD) and python-pptx (MIT).
+
+**Put right**
+
+- **A sermon is cut out of a whole service at the sentence.** The reader could only mark
+  the start of a paragraph, up to a minute away, so the closing prayer could be cut short
+  or the notices left in. The website divides a whole service at the sentence too.
+- **`import-archive` no longer takes a verse or a hyphened word for a speaker.** A file whose
+  name does not fit the pattern gets no speaker, and is listed.
+
+**For a church's own tools and tasks**
+
+- A task's contract can say what `shows` in the thing it makes. Left out, it is what the task
+  needs, so a church's own step is done again when that changes; `"shows": []` turns that off.
+- A program can say "not yet" (`runner.NotYet`) when what it works from has not come.
+- A task's `scope` can be a type, and a task that begins records says which type with `on`.
+
 ## 0.6.12: a video that never finished (December 2026)
 
 ### What a church has to do

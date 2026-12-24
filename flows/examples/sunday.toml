@@ -1,0 +1,60 @@
+title = "Sunday, begun days before"
+about = "A sermon begins at its date, before it is preached. Each job is done as soon as what it needs is there: the slide when the title is known, the transcript and the video when the recording arrives. The church says yes once, and it goes up everywhere the church posts, and onto the website."
+starts = "As soon as the church knows of a Sunday, run `uv run kit start sunday --date 2027-01-03`, with whatever else is known. Whenever something new is known or handed over, `uv run kit go` does what can now be done, and `uv run kit next` says what is still to be asked for."
+ask = ["title", "passage", "speaker"]
+
+[steps.plan]
+tool = "plan"
+
+[steps.slide]
+tool = "slide-plain"
+needs = ["passage", "speaker"]
+note = "A slide can be made from a title alone. This church wants the passage and the speaker on every slide, so it waits for them. Take a piece out of `needs` if a sermon may go without it."
+
+[steps.recording]
+tool = "hand-over"
+
+[steps.level]
+tool = "level-audio"
+
+[steps.transcribe]
+tool = "transcribe"
+
+[steps.read]
+tool = "read-transcript"
+
+[steps.subtitles]
+tool = "make-subtitles"
+
+[steps.video]
+tool = "make-video"
+after = ["level"]
+note = "The levelling changes the recording, so the video is told to come after it. It waits for the slide by itself, because it needs a picture."
+
+[steps.posts]
+tool = "write-posts"
+after = ["read"]
+with = { places = ["youtube", "spotify", "facebook"] }
+
+[steps.approve]
+pause = "Someone from the church looks at the title, the summary, the slide and the posts, and says they can go out."
+after = ["slide", "posts"]
+
+[steps.youtube]
+tool = "post"
+with = { place = "youtube" }
+after = ["approve", "video", "subtitles"]
+
+[steps.spotify]
+tool = "post"
+with = { place = "spotify" }
+after = ["approve", "level"]
+
+[steps.facebook]
+tool = "post"
+with = { place = "facebook" }
+after = ["approve", "video", "subtitles"]
+
+[steps.publish]
+tool = "send"
+after = ["youtube", "spotify", "facebook"]

@@ -27,7 +27,7 @@ def test_the_example_flows_have_no_problems():
     from kit import FLOWS, flows
 
     examples = flows.every(FLOWS / "examples")
-    assert set(examples) == {"weekly", "from-drive", "website", "live-stream", "podcast-to-video", "service", "archive", "fill-gaps", "from-a-file"}
+    assert set(examples) == {"sunday", "weekly", "from-drive", "website", "live-stream", "podcast-to-video", "service", "archive", "fill-gaps", "from-a-file"}
     for flow in examples.values():
         assert flows.problems(flow) == [], flow.name
     assert flows.stale() == []  # every written page matches its flow

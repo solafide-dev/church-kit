@@ -820,6 +820,8 @@ def page(flow: Flow) -> str:
         lines += [f"**What starts it:** {flow.starts.strip()}", ""]
     if flow.expects:
         lines += [f"**A sermon joins this flow already having:** {_words(flow.expects)}.", ""]
+    if flow.ask:
+        lines += [f"**A person is asked for:** {_words(flow.ask)}.", ""]
     if flow.on not in ("church", contracts.SERMON):
         lines += [f"**This flow works on {contracts.one(flow.on)}, and not on a sermon.**", ""]
     if flow.on == "church":
@@ -866,6 +868,8 @@ def page(flow: Flow) -> str:
                 always = [p for p in asked if p in task.gives or step.gives is not None]
                 found = [p for p in asked if p not in always]
                 lines.append(f"- **Needs:** {needs}.")
+                if step.needs:
+                    lines.append(f"- **This church also insists on:** {_words(step.needs)}.")
                 if always:
                     lines.append(f"- **Gives:** {_words(always)}.")
                 if found:

@@ -247,6 +247,7 @@ Read a way's guide before you offer it.
 | What they say | The way to start from |
 | --- | --- |
 | "Take the recording and do everything." | [Automate the whole week](automate-the-week.md) |
+| "We know the title days before. Begin then." | [Early in the week](early-in-the-week.md) |
 | "The recording goes in our Google Drive." | [The week from a Drive folder](from-drive.md) |
 | "All we have is the recording, nothing written down." | [One recording, with nothing else known](from-a-file.md) |
 | "We already post them. I just want the website." | [A website from what you already post](website-from-posts.md) |

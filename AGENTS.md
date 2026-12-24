@@ -9,13 +9,13 @@ have not read, see to that first ("Know which version you are on").
 ## What this repository is
 
 One church's work, kept as plain files, and the kit that does it: the flows that say
-what is done in what order, the church's sermons, and the ways in to every outside
-system the work reaches. There is no server and no database. `docs/how-it-works.md` is
+what is done and what each step waits for, the church's sermons, and the ways in to every
+outside system the work reaches. There is no server and no database. `docs/how-it-works.md` is
 the overview. (The kit was called Sermon Kit until version 0.5.)
 
 | Path | What it is | May you change it? |
 | --- | --- | --- |
-| `church.toml` | Who the church is, and how its pages and pictures look. | Yes, when the church asks. |
+| `church.toml` | Who the church is, how its pages and pictures look, and how many steps are done at once. | Yes, when the church asks. |
 | `config/` | The church's settings: `config/<tool>.toml` for a tool, `config/<provider>.toml` for how the church gets in to a provider, `config/notify.toml` and `config/requests.toml` for how the church is told and who may ask. One of the kit's checks is turned on in `config/<check>.toml`. A prompt of the church's own for a tool you do: `config/<tool>.prompt.md`. | Yes. See `docs/settings.md`. |
 | `flows/*.toml` | The church's flows: its jobs, step by step. | Yes, with the church. Then run `uv run kit flows write`. |
 | `flows/*.md`, `flows/README.md` | Each flow's page, written by `uv run kit flows write`. | No. Change the `.toml` and run that again. |
@@ -23,14 +23,15 @@ the overview. (The kit was called Sermon Kit until version 0.5.)
 | `data/sermons/`, `data/transcripts/`, `data/pictures/` | The sermons. | Through the kit's commands (`uv run kit set`, `uv run kit unset`, `uv run kit do`). By hand only where `docs/fixing-things.md` says so. |
 | `data/topics.json` | The church's list of topics. | Yes, when the church asks. |
 | `data/flows/` | Where a flow that runs for the church as a whole keeps its current run. | Through the kit's commands. |
+| `data/custom-<type>/` | Records of a type of the church's own that is kept in the repository (`docs/data-types.md`). | Through the kit's commands. |
 | `resources/` | Files a tool's settings point at, and `resources/<provider>/notes.md`: your own notes on getting in to each provider. | Yes. |
 | `branding/` | The church's logo, icons, stylesheet and page templates. | Yes, when the church asks. |
 | `agent/` | What you know about doing this church's work; `agent/kit-version`, the version of the kit the church has taken in; and `agent/decisions-read`, which entries of `agent/decisions.md` you have read. | Yes. You write it. Leave `agent/README.md` alone, and write `agent/kit-version` and `agent/decisions-read` only with `uv run kit version --read`. |
-| `custom/` | What the church has made for itself: pieces of sermon data, tasks, tools, providers, checks and products, each called with `custom-` in front of its name. | Yes. This is where anything you build goes. See `docs/custom.md`. |
+| `custom/` | What the church has made for itself: types and pieces of data, tasks, tools, providers, checks and products, each called with `custom-` in front of its name. | Yes. This is where anything you build goes. See `docs/custom.md`. |
 | `tools/`, `providers/`, `checks/`, `products/` | The kit's tools, its providers (the outside systems and the ways in to each), the checks a church can turn on (`docs/checks.md`), and what is made from the sermon data (the website is `products/sermon-index/`). | No. See "Leave the kit alone". |
 | `kit/`, `contracts/`, `docs/` | The kit's code, its contracts and its guides. | No. |
 | `.github/workflows/site.yml` | Checks the data and publishes the website on every push. | No. A schedule of the church's own goes in another file there (`docs/on-a-schedule.md`). |
-| `work/` | Recordings and working files. Never committed. A recording taken in is the church's own copy here; nothing outside changes it. | Yes. It is yours to work in. |
+| `work/` | Recordings and working files, and every order of service. Never committed. A recording taken in is the church's own copy here; nothing outside changes it. | Yes. It is yours to work in. |
 | `README.md`, `CHANGELOG.md`, `LICENSE`, `pyproject.toml`, `uv.lock` | The project's own files. | No. |
 
 ## What you can do here
@@ -40,6 +41,8 @@ the overview. (The kit was called Sermon Kit until version 0.5.)
 | Understand the kit | `docs/how-it-works.md` |
 | Set the church up from nothing, with a person who is not technical | `docs/start.md` |
 | Do this week's sermon | `uv run kit next`, and the flow's page in `flows/` |
+| Begin a sermon before it is preached, and ask for what is missing | `docs/early-in-the-week.md` |
+| Show someone where a sermon stands, or what a flow does | `uv run kit map SERMON`, `uv run kit map FLOW`: a picture for a phone |
 | Do one of the kit's jobs yourself (summarize, write posts, read a slide) | `docs/ai-agents.md` |
 | Get in to an outside system, choose a way in, or fall back when one fails | `docs/providers-and-ways-in.md`, the provider's own page in `docs/providers/`, `uv run kit provider NAME` |
 | Post a sermon to YouTube, Spotify or Facebook | `docs/publishing.md`, and the place's page in `docs/providers/` |
@@ -47,12 +50,13 @@ the overview. (The kit was called Sermon Kit until version 0.5.)
 | Save the church's work to its repository | `docs/saving.md` |
 | Tell the church something, ask it something, or take a request from one of its people | `uv run kit tell`, `uv run kit ask`, `uv run kit requests`, and `docs/providers-and-ways-in.md` |
 | Change how the church's work is done | `docs/your-own-flow.md`, `docs/flows.md` |
+| Keep, and do work on, something that is not a sermon | `docs/data-types.md` |
 | Change a tool's settings, or what you are asked to do in one of the kit's jobs | `docs/settings.md`, `uv run kit tool NAME` |
 | Correct a title, speaker, passage or summary; hide a sermon; do a step again | `docs/fixing-things.md` |
 | Bring in old sermons | `docs/old-recordings.md`, `docs/website-from-posts.md`, `docs/fill-the-gaps.md` |
 | Change how the website looks, what it plays, or what is on a sermon's page | `products/sermon-index/README.md` and the guides in `products/sermon-index/docs/` |
 | Start the work without being asked | `docs/on-a-schedule.md` |
-| Make something the kit does not have: a tool, a provider for a system the church uses, a task, a piece of sermon data, a rule every sermon must pass, another product | `docs/custom.md` |
+| Make something the kit does not have: a tool, a provider for a system the church uses, a task, a type or a piece of data, a rule every sermon must pass, another product | `docs/custom.md` |
 | See what changed in the kit since the church last took a version in, and what it asks of you | `uv run kit version` (every command also says it first, until it is done) |
 | Update to a newer version of the kit | `uv run kit update`, `docs/updating.md` and `CHANGELOG.md` |
 | Read or write sermon files from a program of your own | `docs/data-format.md` |
@@ -60,19 +64,26 @@ the overview. (The kit was called Sermon Kit until version 0.5.)
 ## How the work is done
 
 **The flow is the job.** How this church's work is done is written in
-`flows/<name>.toml`: each step, the tool that does it, and what it comes after. Each flow
-has a page beside it (`flows/<name>.md`) with a picture and every step in words. There is
-no other description of the steps, and you do not keep one of your own. To change how
-the work is done, change the flow, with the church.
+`flows/<name>.toml`: each step, the tool that does it, and what it needs or comes after.
+Each flow has a page beside it (`flows/<name>.md`) with a drawing and every step in words.
+There is no other description of the steps, and you do not keep one of your own. To change
+how the work is done, change the flow, with the church.
 
-Most flows work on a sermon: each sermon goes through the steps. A flow that says
-`on = "church"` runs for the church as a whole, on no sermon (a reminder, a rota).
+**A step is done as soon as what it needs is there.** No step belongs to a day. When a
+title, a passage or a recording comes, put it in and run `uv run kit go`: what was waiting
+for it is done. You do not switch anything on.
+
+Most flows work on a sermon: each sermon goes through the steps. One that says
+`on = "service"` works on orders of service, and a church may have types of its own. One
+that says `on = "church"` runs for the church as a whole (a reminder, a rota).
 
 Run every command from the top of the repository.
 
 ```sh
 uv run kit flows                 # the church's flows, and whether each is ready to run
-uv run kit next                  # what is waiting, for every sermon, and for whom
+uv run kit start FLOW --date 2027-01-03           # begin a sermon at its date, or as the flow's page says
+uv run kit next                  # what to ask people for, what is waiting, and for whom
+uv run kit map SERMON            # a picture of its progress, to send to someone
 uv run kit go                    # do every step that a program can do
 uv run kit do SERMON STEP        # do one step; for a step of yours, get the job or hand in the answer
 uv run kit pass SERMON STEP --by "the pastor"     # record that a person has said yes at a pause
@@ -84,6 +95,7 @@ uv run kit providers             # every outside system the work reaches, and th
 uv run kit save "..."            # save the church's work to its repository now, with that note
 uv run kit tell "..."            # tell the church something, in the way it chose
 uv run kit ask "..."             # ask the church something, in the way it chose
+uv run kit ask --missing SERMON  # ask for what that sermon still needs a person to give
 uv run kit check                 # check everything; changes nothing
 uv run kit transcripts --fix     # find transcripts missing words or full stops, or with made-up lines, and put them right
 uv run kit version               # the kit's version, what changed since the church last took one in, and what to do
@@ -91,7 +103,8 @@ uv run kit update                # merge the kit's newest version in, here; `kit
 ```
 
 `SERMON` is a sermon's id, any part of its id that no other sermon shares, or `latest`.
-For a flow that runs for the church as a whole, it is the flow's name.
+For a flow that runs for the church as a whole, it is the flow's name. Anything that is
+not a sermon is called by its type and its id: `service/2026-12-27-morning-worship`.
 
 **Nothing in the kit calls you.** You call the kit. `uv run kit go` runs every step that
 is a program and leaves the ones that are yours or a person's. `uv run kit next` tells
@@ -109,8 +122,22 @@ an example.
 chose (`uv run kit ask "..."` says how), and run `uv run kit pass` only when they have
 said yes. Never pass a pause on your own word.
 
-**When a step is a person's to hand over** (a recording for a sermon that was planned
+**When a step is a person's to hand over** (a recording for a sermon that was begun
 before it was preached), `uv run kit do SERMON STEP --file PATH` files it.
+
+**When something is missing,** `uv run kit next` begins with an `ask` line. Send it to
+whoever the church said would know, once, and put the answer in with the command under it.
+Do not ask for what is not on that list.
+
+**When the kit asks which sermon you mean** (a day with two, or a title that is not the one
+already there), do not choose. Ask the person, and run the command again as it says:
+`--for SERMON`, `--another`, or `uv run kit set`.
+
+**When something is changed,** what was made from it is made again. `uv run kit set` says
+which steps are open again, `uv run kit go` does those that are code, and `next` shows the
+ones that are yours. When a pause is asked again, ask again: the yes was to something
+else. A post is never made twice. Where the kit says a place still has the old words, put
+them right there, or ask a person to.
 
 ## Getting in to outside systems: providers
 
@@ -301,8 +328,9 @@ sermon from recording to website without asking you anything.
   their role unless the church has said names may be written. What a church management
   system holds about people (names, rotas, addresses) and the words of songs are read
   where they are and never copied here. An order of service holds both, which is why the
-  kit keeps it in `work/`, on this machine only: never move one elsewhere. If something private is saved, tell a person at
-  once; a password, key or code that was saved must be changed.
+  kit keeps it in `work/`, on this machine only: never move one elsewhere. If something
+  private is saved, tell a person at once; a password, key or code that was saved must be
+  changed.
 - **Check before you save.** Run `uv run kit check`, and save only when it reports 0
   errors. It checks the settings, the data, the tools, the providers and the flows, and
   it reads `agent/`, `config/`, `custom/`, `flows/` and `resources/` for the obvious
@@ -417,7 +445,9 @@ checked by the kit, named in the flow, and there for the next agent.
   `custom/providers/<name>/`. It can begin as instructions alone.
 - **A task** when the kit has none for the job (filing the recording away, say):
   `custom/tasks/<name>.json`, and a tool that does it. A task whose scope is `church`
-  is for work that is not a sermon's.
+  is for work about no one thing the kit keeps.
+- **A type of data** for something other than a sermon that the church does the same work
+  for each time: `custom/types/<name>.json` (`docs/data-types.md`).
 - **A piece of sermon data** for something the church keeps about each sermon that the
   kit does not: `custom/pieces/<name>.json`.
 - **A check** for a rule every sermon must pass before the website is published. Reach

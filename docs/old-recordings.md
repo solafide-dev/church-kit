@@ -76,8 +76,11 @@ speaker = "John Smith"        # for files that name no one
 
 Underscores are read as spaces. A file name cannot hold a colon, so `Luke 24.1-12` and
 `Luke 24_1-12` are read as Luke 24:1-12. A file that does not fit the pattern is still
-taken in if its name holds a date written year first; its title is then left for the
-reading step or for a person.
+taken in if its name holds a date written year first, with what can be read of its title.
+It is never given a speaker, not even the one in `speaker`, and `start` lists it, so that a
+person can say who preached: `uv run kit set SERMON speaker "..."`. Spaces round a hyphen
+matter: ` - ` divides the parts of a name, and the hyphen in "Spirit-Filled" or "24.1-12"
+does not.
 
 **Choose the way in to the place,** as in
 [Automate the whole week](automate-the-week.md): `way` in `config/youtube.toml`.

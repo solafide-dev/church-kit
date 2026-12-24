@@ -1,9 +1,12 @@
 # Flows
 
 A flow is a church's job, written down: every step, the tool that does it, and what it
-comes after. It is one file, `flows/<name>.toml`. An agent or a person reads it to know
-what to do, and the kit reads it to check it, to run the steps that are programs, to say
-what is next for each sermon, and to draw it.
+needs before it can be done. It is one file, `flows/<name>.toml`. An agent or a person
+reads it to know what to do. The kit reads it to check it, to run the steps that are
+programs, to say what is next and what to ask for, and to draw it.
+
+Nothing in a flow says when. A step is done as soon as what it needs is there, whether
+that is on Tuesday or on Sunday night.
 
 A church can have several flows: one for each week's sermon, another for working through
 old recordings. Each sermon is on one flow at a time.
@@ -11,35 +14,44 @@ old recordings. Each sermon is on one flow at a time.
 For changing a flow or drafting a new one, read [Your own flow](your-own-flow.md) first.
 This page is the reference.
 
+![A flow drawn from the top down: the sermon is planned; the slide and the recording come next, side by side; and so on down to the posts and the website](pictures/flow.png)
+
 ## The file
 
 ```toml
-title = "Website from what is already posted"
-about = "The church already posts each sermon to a podcast. Every sermon there gets a transcript, a summary and topics, and a page on the website."
-starts = "Whenever a new sermon has been posted, run `uv run kit go --start`."
+title = "Sunday"
+about = "A sermon begins at its date. Each job is done as soon as what it needs is there."
+starts = "As soon as a Sunday is known, run `uv run kit start sunday --date 2027-01-03`."
+ask = ["title", "passage", "speaker"]
 
-[steps.import]
-tool = "import-podcast"
+[steps.plan]
+tool = "plan"
 
-[steps.fetch]
-tool = "fetch-recording"
-after = ["import"]
+[steps.slide]
+tool = "slide-plain"
+needs = ["passage"]
 
-[steps.transcribe]
-tool = "transcribe"
-after = ["fetch"]
+[steps.recording]
+tool = "hand-over"
 
-[steps.read]
-tool = "read-transcript"
-after = ["transcribe"]
+[steps.level]
+tool = "level-audio"
+
+[steps.video]
+tool = "make-video"
+after = ["level"]
+
+[steps.approve]
+pause = "The pastor watches the video, and says it can go out."
+after = ["video"]
 
 [steps.publish]
 tool = "send"
-after = ["read"]
+after = ["approve"]
 ```
 
 The file's name is the flow's name: lower-case words joined by hyphens, such as
-`weekly.toml` or `old-recordings.toml`.
+`sunday.toml` or `old-recordings.toml`.
 
 ### At the top
 
@@ -47,8 +59,9 @@ The file's name is the flow's name: lower-case words joined by hyphens, such as
 | --- | --- |
 | `title` | Required. The flow's name in words. |
 | `about` | What the flow is for, in a sentence or two. |
-| `on` | What the flow works on. `"sermon"`, the usual, when left out: each sermon goes through the steps. `"church"`: the flow runs for the church as a whole, on no sermon ([below](#a-flow-that-runs-for-the-church-as-a-whole)). |
 | `starts` | What starts it, and the command to run. This is a note for people and agents; the kit does not act on it. |
+| `ask` | What a person is asked for, early: `["title", "speaker"]`. `uv run kit next` begins with whichever of them are missing. |
+| `on` | What the flow works on. `"sermon"` when left out. Another [type of data](data-types.md), such as `"service"`. Or `"church"`: the flow runs for the church as a whole ([below](#a-flow-that-runs-for-the-church-as-a-whole)). |
 | `expects` | For a flow that sermons join part-way: the pieces a sermon already has when it joins, such as `["title", "date", "places"]`. |
 
 ### Each step
@@ -60,43 +73,81 @@ by hyphens. It is what you type in `uv run kit do SERMON <id>`.
 | --- | --- |
 | `tool` | The tool that does the step, by name. `uv run kit tools` lists them. |
 | `pause` | Instead of a tool: a sentence saying what a person looks at or decides. Everything after the step waits until someone runs `uv run kit pass`. |
-| `after` | The steps this one waits for, by id. Leave it out for a step that can run at once. |
+| `needs` | Pieces this church insists on, on top of what the tool's task needs: `needs = ["passage"]`. The step waits until they are there. |
+| `after` | The steps this one waits for, by id. It can often be left out ([below](#what-a-step-waits-for)). |
 | `with` | Settings for the tool, for this step alone: `with = { places = ["youtube"] }`. See [Settings](settings.md). |
 | `gives` | Only some of what the tool's task can give: `gives = ["bounds"]`. Leave it out to ask for everything. |
 | `note` | Anything a reader should know about this step. It is printed on the flow's page. |
 
 A step has either `tool` or `pause`, never both.
 
-Steps whose `after` are all done can run in any order, or side by side. In the weekly
-example, levelling and transcribing both come after the recording is taken in, and
-neither waits for the other.
+## What a step waits for
 
-## The flow's page
+A step waits for two things: the **pieces** it needs, and the **steps** it comes after.
+
+**The pieces.** Each tool does a task, and the task says what it cannot be done without
+([Pieces and tasks](tasks.md)). A slide needs a title. A video needs a recording and a
+picture. `needs` adds what the church insists on: with `needs = ["passage"]`, a slide is
+not made for a sermon with no passage yet.
+
+**The steps.** Most of the time the pieces say it all, and `after` can be left out. When a
+step needs a piece and nothing it already comes after gives it, the kit puts it after the
+step that does. In the flow above, `level` needs a recording, so it comes after
+`recording`; nobody had to write it. The flow's page and its picture show what the kit
+worked out.
+
+Write `after` where the pieces cannot say it:
+
+- **A pause, and everything that waits for it.** What a person looks at, and what goes out
+  once they say yes, are the church's to decide. `after` on a pause is required.
+- **A step that sends work out,** such as the one that publishes. It needs nothing the
+  other steps give, so without `after` it would be done first. `uv run kit flows` says so
+  when a flow with a pause has a step that posts without waiting for it.
+- **A step that changes a piece another step works from.** Levelling changes the
+  recording, and the video is made from the recording. Either order is possible, so the
+  kit does not choose: it warns, and you write which comes first.
+
+An `after` that is written always holds.
+
+Steps that do not wait for each other may be done side by side
+([below](#two-at-once)).
+
+## The flow's page, and its picture
 
 ```sh
 uv run kit flows write
 ```
 
-writes `flows/<name>.md` for each flow: a picture of it, and each step in words, with
+writes `flows/<name>.md` for each flow: a drawing of it, and each step in words, with
 what the step needs, what it gives and how it is set. It also writes `flows/README.md`,
-the list of the church's flows. GitHub draws the picture when you open the page there.
-Run it after any change to a flow, and never edit the pages by hand. `uv run kit check`
-warns when a page no longer matches its flow.
+the list of the church's flows. GitHub draws it when you open the page there. Run it
+after any change to a flow, and never edit the pages by hand. `uv run kit check` warns
+when a page no longer matches its flow. On the page, blue steps are done by code, yellow
+steps by the agent, and green steps wait for a person.
 
-In the picture, blue steps are done by code, yellow steps by the agent, and green steps
-wait for a person.
+```sh
+uv run kit map sunday      # the flow
+uv run kit map latest      # where one sermon stands in it
+```
+
+makes a picture to look at on a phone or send to someone. A sermon's picture says in each
+box whether the step is done, can be done now, comes later, or is waiting for a person,
+and for what.
+
+![The same flow for one sermon. Plan is done. The slide is waiting for a person to give the passage, and the recording step for the recording. The rest come later](pictures/sermon.png)
 
 ## What the kit checks
 
 `uv run kit flows` lists each flow with one of three words.
 
 - **has problems:** the flow cannot be the job it says it is. The line under it says
-  why. For example, a step's tool needs a piece that no earlier step gives:
+  why. For example, a step's tool needs a piece that no step gives:
 
   ```
   step 'video': make-video needs the picture (picture), and no step before it gives
   that. Tools that give it: grab-frame, import-podcast, import-youtube, slide-designed,
-  slide-plain. Or list it in 'expects' if a sermon already has it when it joins.
+  slide-plain. Or list it in 'ask' if a person gives it, or in 'expects' if a sermon
+  already has it when it joins.
   ```
 
   Other problems: a tool that does not exist, a step that comes after one that is not in
@@ -106,6 +157,10 @@ wait for a person.
   program is not installed, or a setting only the church can give is empty. Each line
   says what is needed and how to do it.
 - **ready.**
+
+A line that begins "look at this" is about a flow that is sound and may still not be what
+you mean: two steps whose order matters and is not written, or something sent out before
+the pause.
 
 `uv run kit check` runs the same checks with everything else.
 
@@ -119,19 +174,36 @@ and by what. From that, the kit works out where every step stands:
 | done | The step was done for this sermon. |
 | skipped | The sermon already has what the step is for, so there is nothing to do. |
 | ready | Everything it comes after is done, and it has what it needs. `next` shows the command. |
-| later | It is waiting for an earlier step. |
-| blocked | It cannot run: the sermon lacks a piece it needs, or its tool is not set up. The line says which. |
+| later | It is waiting for an earlier step, or its tool said "not yet" and will be tried again. |
+| blocked | It cannot run: a piece it needs is missing, or its tool is not set up. The line says which. |
 
-`uv run kit next` prints the steps that are ready, blocked or later, for every sermon
-that has not finished its flow:
+Nothing has to be switched on when something arrives. A step that was blocked for want of
+a title is ready as soon as there is one.
+
+### What to ask for
+
+`uv run kit next` begins, for each sermon, with what a person still has to give:
 
 ```
-2026-03-08-the-good-shepherd  (flow: weekly)
-  ready   read: Read the transcript (the agent)
-            uv run kit do 2026-03-08-the-good-shepherd read
-  later   slide: Make a plain slide (code), after read
-  later   posts: Write the posts (the agent), after read
+2027-01-03-saved-by-grace  (flow: sunday)
+  ask     For the sermon "Saved by Grace" on Sunday 3 January, please send the passage and the recording.
+            passage: slide waits for it. uv run kit set 2027-01-03-saved-by-grace passage "..."
+            recording: level, video wait for it. uv run kit do 2027-01-03-saved-by-grace recording --file PATH
+  ready   recording: Hand over the recording (a person)
+            uv run kit do 2027-01-03-saved-by-grace recording
+  blocked slide: Make a plain slide: needs the passage, which the sermon does not have
 ```
+
+The first line can be sent to the person as it is. Under it is what waits for each thing,
+and the command that puts the answer in. The list holds the pieces in `ask` that are
+missing, and any piece a step needs that no step still to do can give. Where a later step
+could fill a piece in, the line says so.
+
+```sh
+uv run kit ask --missing latest
+```
+
+asks for the same things in the way the church chose to be asked.
 
 ### Skipping
 
@@ -151,10 +223,11 @@ Two finer points:
 
 ### Starting
 
-A flow whose first step is a tool that begins sermons (`take-in`, `import-podcast`,
-`import-youtube`, `import-archive`) is started with that tool's own arguments:
+A flow whose first step is a tool that begins sermons is started with that tool's own
+arguments:
 
 ```sh
+uv run kit start sunday --date 2027-01-03 --title "Saved by Grace"
 uv run kit start weekly --file "C:\Recordings\2026-03-08.wav" --speaker "John Smith"
 uv run kit start website --limit 5
 uv run kit start archive --folder "D:\Sermons" --limit 10
@@ -164,15 +237,25 @@ uv run kit start archive --folder "D:\Sermons" --limit 10
 any time: it adds what is new and leaves the rest alone. `uv run kit go --start` runs
 each flow's import and then every step a program can do.
 
+**A sermon begins at its date.** `plan` needs only the day; the rest can come later.
+
+- **The same day planned again** is the same sermon. What was empty is filled in, and
+  what is there is left. If the title given is another one, the kit stops and says both
+  ways on: change that sermon's title, or begin another sermon that day with `--another`.
+- **A recording taken in for a day with a sermon begun** and no recording joins that
+  sermon, whichever flow took it in. If two sermons are waiting for one that day, the kit
+  stops and asks which: `--for SERMON`, or `--another`.
+
+**An id made from the date.** A sermon with no title yet is called
+`2027-01-03-sermon`. When it gets its title it takes its real id, and the kit says so. The
+old id still finds it until it is public.
+
 **A church with more than one flow that begins sermons** should name the flow:
 `uv run kit go --start --flow weekly`. Without `--flow`, every flow's starting step is
 run. If one flow takes in Sunday's recording and posts it, and another imports from the
 podcast that recording was posted to, the import can begin a second record for the same
 sermon before the first has been posted. Keep the importing flow for the back catalogue
 and give its import a `since` date, or leave it out of the weekly run.
-
-A recording taken in with no title gets a stand-in id made from the date. When the
-sermon gets its title, and before it is public, it takes its real id.
 
 A flow with no starting step works on sermons that are already in the data. Put them on
 it with `join`:
@@ -195,9 +278,17 @@ uv run kit do latest read          # one step
 ```
 
 `go` keeps going until nothing more can run without an agent or a person, then lists what
-is waiting. A step that fails is reported and left for next time, and the other sermons
-carry on. A step that works on many sermons at once, such as pushing to GitHub, runs
-once for all the sermons that are ready for it.
+is waiting. A step that fails is reported and left for next time, and the other steps and
+sermons carry on. A step that works on many sermons at once, such as pushing to GitHub,
+runs once for all the sermons that are ready for it.
+
+<a id="two-at-once"></a>
+**Two at once.** `go` does steps side by side when they are the kit's own programs and work
+on this machine only: levelling while transcribing, say. Each line then begins with the
+name of its step. Anything that reaches outside (posting, saving, fetching), and any
+program of the church's own, is done by itself. Two are done at once on a machine with
+four processors or more, and otherwise one; `at_once` in
+[`church.toml`](settings.md#churchtoml) changes that.
 
 ### Pauses
 
@@ -207,13 +298,39 @@ A pause holds everything after it. When the person has looked and said yes:
 uv run kit pass latest approve --by "the pastor" --note "by email"
 ```
 
-`--by` is who said yes, by role. If a step before the pause is done again afterwards
-(the summary was rewritten), the pause has to be passed again.
+`--by` is who said yes, by role.
 
 A tool before the pause may ask for what the person said to be kept: `slide-designed`
 has their words about the slide written in `resources/slide-designed/learned.md`, so the
 next slide is closer to what they like. `uv run kit next` shows that with the pause, and
 `uv run kit pass` says it again once the pause is passed.
+
+### When something changes
+
+A title is corrected after the slide was made. The preacher sends another passage. Nobody
+has to remember what was made from it.
+
+**What shows the old one is made again.** Each step keeps a note of what showed in what it
+made: for a slide, the title, the passage, the speaker and the date. When one of them is
+different, the step is open again, and says why: "the title changed since this was done".
+What is made from that is made again after it: the video, because the slide changed.
+
+**What was approved is asked again.** A pause keeps a note of what was looked at: the
+sermon's details, and what the steps before it gave. When any of that changes before the
+sermon has finished its flow, the pause has to be passed again, and nothing after it goes
+out until it is.
+
+`uv run kit set` says at once what is to be done again because of it.
+
+Some things are never made again by themselves:
+
+| | What happens |
+| --- | --- |
+| A post | Nothing is posted twice. The kit says which place has the old words, for you to put right there. |
+| A piece a person gave | It stays. If a person drew the slide, the kit says it may show the old title. |
+| A sermon that has finished its flow | It stays finished. `uv run kit show` says what still shows the old words, and the command that makes each again. |
+| A summary, when the transcript is corrected | It stays. Do the step again if the correction matters to it. |
+| Anything made before the kit kept these notes (0.7.0) | It is taken to be right. |
 
 ### Doing a step again
 
@@ -250,10 +367,17 @@ is.
 A sermon marked hidden (`uv run kit set SERMON hidden true`) is left out of `go` and
 `next`, and off the website.
 
+## A flow for something other than a sermon
+
+A flow that says `on = "service"` works on orders of service, and each one goes through the
+steps as a sermon does: the same states, the same pauses, the same list of what to ask
+for. A church can make a type of its own. [Data types](data-types.md) explains them.
+
 ## A flow that runs for the church as a whole
 
-Some work is not a sermon's: a reminder to whoever preaches next, a rota read from the
-church's management system and sent round. A flow for it says `on = "church"`:
+Some work is about no one thing the kit keeps: a reminder to whoever preaches next, a rota
+read from the church's management system and sent round. A flow for it says
+`on = "church"`:
 
 ```toml
 title = "Saturday: ask the preacher"
@@ -269,10 +393,10 @@ after = ["remind"]
 ```
 
 Its steps are pauses, and tools whose task has the scope `"church"`: such a task works
-on no sermon and names no pieces of sermon data. The kit comes with none, because this
-work differs from church to church; a church makes its own, usually as a job for the
-agent that reaches a provider ([Make your own](custom.md)). A sermon's tool has no place
-in such a flow, and the kit says so.
+on no sermon and names no pieces. The kit comes with none, because this work differs from
+church to church; a church makes its own, usually as a job for the agent that reaches a
+provider ([Make your own](custom.md)). A sermon's tool has no place in such a flow, and
+the kit says so.
 
 There is no sermon to carry the flow's progress, so the flow keeps its own:
 
@@ -288,23 +412,25 @@ A run is kept in `data/flows/<flow>.json`. `uv run kit run` begins a fresh one e
 the work comes round, and keeps the run before it beside it. It refuses while the last
 run is unfinished, unless told `--again`.
 
-Work that leads to a sermon is better begun as one. A sermon can be planned before it
-is preached, so that its slide is ready on the day
-([Your own flow](your-own-flow.md#begin-a-sermon-before-it-is-preached)).
+Work that leads to a sermon is better begun as one: begin the sermon at its date, and
+`uv run kit ask --missing` asks for the rest.
 
 ## The examples
 
-Seven flows come with the kit, in `flows/examples/`. Each has a page with its picture.
+These come with the kit, in `flows/examples/`. Each has a page with its drawing.
 
 | Example | Guide |
 | --- | --- |
+| `sunday` | [Early in the week](early-in-the-week.md) |
 | `weekly` | [Automate the whole week](automate-the-week.md) |
+| `from-drive` | [The week from a Drive folder](from-drive.md) |
 | `from-a-file` | [One recording, with nothing else known](from-a-file.md) |
 | `website` | [A website from what you already post](website-from-posts.md) |
 | `live-stream` | [A sermon video out of the live stream](from-a-live-stream.md) |
 | `podcast-to-video` | [A podcast that posts video too](podcast-to-video.md) |
 | `archive` | [Years of old recordings, put online](old-recordings.md) |
 | `fill-gaps` | [Fill the gaps](fill-the-gaps.md) |
+| `service` | [Orders of service](orders-of-service.md) |
 
 To use one, copy its `.toml` into `flows/`, change it to fit, and run
 `uv run kit flows write`. The examples are the kit's own files and are replaced by an

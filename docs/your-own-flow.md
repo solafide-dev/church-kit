@@ -2,10 +2,10 @@
 
 > "And so much more."
 
-The six ways on the front page are starting points. A flow is a short file that lists
-steps, and every step names a tool. Yours can take a piece from each example or be
-something none of them is. This page shows how to change a flow, how to have the kit
-draft one, and how to tell whether what you have will work.
+The examples are starting points. A flow is a short file that lists steps, and every step
+names a tool. The kit works out most of the order from what each step needs. Yours can take
+a piece from each example or be something none of them is. This page shows how to change a
+flow, how to have the kit draft one, and how to tell whether what you have will work.
 
 [Flows](flows.md) is the reference for the file itself. [The tools](tools.md) lists
 everything a step can name.
@@ -13,7 +13,7 @@ everything a step can name.
 ## Start from the nearest example
 
 ```sh
-cp flows/examples/weekly.toml flows/sunday.toml
+cp flows/examples/sunday.toml flows/sunday.toml
 ```
 
 The file's name is the flow's name. The copy is the church's from then on: the examples
@@ -27,28 +27,58 @@ uv run kit flows          # is it sound, and is every tool in it set up?
 uv run kit flows write    # write its page again, with the picture
 ```
 
-Open `flows/sunday.md` on GitHub to see the picture. It is the quickest way to check
-that the flow says what you meant, and to show it to someone who will never read the
-file.
+Then look at it: `uv run kit map sunday` makes a picture, readable on a phone. It is the
+quickest way to check that the flow says what you meant, and to show it to someone who will
+never read the file. The flow's page, `flows/sunday.md`, has a drawing too, on GitHub.
 
 ## Changing a flow
+
+### Put a step in
+
+Add a table. Give it an id and name the tool:
+
+```toml
+[steps.subtitles]
+tool = "make-subtitles"
+```
+
+That can be all. Subtitles need a transcript, so the kit puts the step after the one that
+gives it. If a later step should wait for this one, add its id to that step's `after`:
+`after = ["approve", "video", "subtitles"]`.
 
 ### Take a step out
 
 Delete its table, and take its name out of every `after` that lists it. If something
 later needed what it gave, `uv run kit flows` says so.
 
-### Put a step in
+### Say what your church insists on
 
-Add a table. Give it an id, name the tool, and say what it comes after:
+A tool asks for the least it can work with. A slide can be made from a title alone. If
+yours should never go out without the passage, say so on the step:
 
 ```toml
-[steps.subtitles]
-tool = "make-subtitles"
-after = ["transcribe"]
+[steps.slide]
+tool = "slide-plain"
+needs = ["passage"]
 ```
 
-Then add its id to the `after` of any step that should wait for it.
+The step then waits until there is one, and `uv run kit next` says who has to give it.
+
+### Say what to ask people for
+
+```toml
+ask = ["title", "passage", "speaker"]
+```
+
+at the top of the flow. `uv run kit next` begins with the ones that are missing, as a
+sentence you can send, and `uv run kit ask --missing SERMON` asks for them.
+
+### Say what comes after what
+
+Where a step needs a piece, the kit works the order out. Write `after` for the rest: a
+pause, a step that waits for a yes, a step that sends work out, and a step that should
+work from what another one changes. `uv run kit flows` tells you when an order that
+matters is not written ([Flows](flows.md#what-a-step-waits-for)).
 
 ### Use a different tool for the same job
 
@@ -57,7 +87,6 @@ Two tools can do one task in different ways. Change the name:
 ```toml
 [steps.slide]
 tool = "slide-designed"      # was "slide-plain"
-after = ["read"]
 ```
 
 `uv run kit tasks` lists each task with the tools that do it, and `uv run kit tool NAME`
@@ -70,7 +99,6 @@ them for the church and gives the church the choice
 ```toml
 [steps.read]
 tool = "read-transcript"
-after = ["transcribe"]
 with = { whole_service = true, title_when_missing = "write" }
 ```
 
@@ -98,11 +126,8 @@ Everything that comes after the pause waits until someone runs
 public will see, at least until the church trusts the result. A flow can have several:
 one to check where a recording was cut, another before posting.
 
-### Do two things at once
-
-Steps that do not list each other in `after` do not wait for each other. In the weekly
-example, levelling and transcribing both come after `take-in`, and `go` does whichever
-it reaches first.
+If the title or the slide changes after the yes, the kit asks again. You do not need a
+second pause for that.
 
 ### Leave a note
 
@@ -162,7 +187,7 @@ set the posting tool's `visibility` to `"unlisted"` or `"private"` for the trial
 - **A sermon that has finished stays finished.** A step you add is for sermons from now
   on. To put an older sermon through the new step, join it again:
   `uv run kit join sunday SERMON`. Steps whose result it already has are skipped.
-- **A sermon part-way through takes up the flow as it now is.**
+- **A sermon part-way through takes up the flow as it now is.** What it has done stays done.
 - **Renaming a step's id** makes the kit forget that sermons part-way through had done
   it. Choose ids once and keep them.
 
@@ -176,9 +201,8 @@ sermons through another.
 
 ## Begin a sermon before it is preached
 
-A sermon's record usually begins when its recording arrives. It can begin earlier, from
-what a person says will be preached, so that the slide and the wording are ready before
-the service:
+Start the flow with `plan`, which needs only a date, and take the recording with
+`hand-over`, which waits for one:
 
 ```toml
 [steps.plan]
@@ -186,36 +210,22 @@ tool = "plan"
 
 [steps.slide]
 tool = "slide-plain"
-after = ["plan"]
 
 [steps.recording]
 tool = "hand-over"
-after = ["plan"]
 
 [steps.transcribe]
 tool = "transcribe"
-after = ["recording"]
 ```
 
-```sh
-uv run kit start sunday --date 2026-03-08 --title "The Good Shepherd" --passage "John 10:1-18"
-```
+The slide is made when the title is known, and the transcript when the recording is handed
+over, in whichever order they come. [Early in the week](early-in-the-week.md) goes
+through a whole flow made this way.
 
-That begins the record with no recording. What was given is a person's word, and no
-tool replaces it. Planned again for the same day, it is the same sermon, with whatever
-is now known filled in. The `slide` step can be done at once.
+## A flow for something else
 
-The `recording` step is a person's: it waits, and everything after it waits with it,
-until the recording is handed over:
-
-```sh
-uv run kit do 2026-03-08-the-good-shepherd recording --file "C:\Recordings\sunday.mp3"
-```
-
-An agent can do the asking. A flow that runs for the church as a whole
-([Flows](flows.md#a-flow-that-runs-for-the-church-as-a-whole)) can write to whoever
-preaches next on a Saturday, and the agent runs `uv run kit start` with what they
-answer.
+A flow need not be about sermons. `on = "service"` works on orders of service, and a church
+can have a type of its own ([Data types](data-types.md)).
 
 ## When no tool does what you need
 

@@ -4,7 +4,7 @@ A church's settings are in a few places, each for one kind of thing:
 
 | Where | What it holds |
 | --- | --- |
-| `church.toml` | Who the church is, and how its pages and pictures look. |
+| `church.toml` | Who the church is, how its pages and pictures look, and how many steps are done at once. |
 | `config/<tool>.toml` | The church's settings for one tool, or for one product such as the website. One file each. |
 | `config/<tool>.prompt.md` | A prompt of the church's own for a tool an agent does, in place of the tool's. Most churches have none. |
 | `resources/<tool>/` | Files a tool's settings point at: a font, a background, example slides. |
@@ -39,6 +39,10 @@ theme = "classic"
 - `[branding]` is the look of the website, and the colours a plain slide is drawn in.
   [Making it look like your church](../products/sermon-index/docs/look.md) goes through
   it.
+- `[work]` is optional and holds one setting, `at_once`: how many steps `uv run kit go`
+  does at the same time, where they are programs that work on this machine only. Left out,
+  it is 2 on a machine with four processors or more, and otherwise 1. Set it to 1 on a
+  machine that is short of memory or has other work to do.
 - `schema` is the version of the file's layout. Leave it alone.
 
 Nothing about any one tool belongs here. The kit stops with a plain message if it finds

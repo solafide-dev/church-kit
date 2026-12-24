@@ -80,9 +80,16 @@ Each sermon gets only what it lacks. Nothing that is already there is done again
 
 Read [Fill the gaps](docs/fill-the-gaps.md).
 
+### "We know on Tuesday who is preaching. Why wait for the recording?"
+
+A sermon begins at its date. The slide is made when the title comes, the transcript when the
+recording does, and the kit says what is still to be asked for.
+
+Read [Early in the week](docs/early-in-the-week.md).
+
 ### And so much more.
 
-Those six are starting points, not a menu. Each is a short file that lists steps, and
+Those are starting points, not a menu. Each is a short file that lists steps, and
 every step names a tool. Take a step out, put one in, add a pause for a person, or tell
 the kit what you want to end with and have it draft the steps for you.
 
@@ -107,9 +114,10 @@ Read [Providers and ways in](docs/providers-and-ways-in.md) and [Flows](docs/flo
 ## How it works, in a minute
 
 - **A flow is the church's job, written down.** It is one file a person can read and a
-  program can follow, with each step, the tool that does it and what it comes after.
-  The kit draws a picture of it. Most flows work on a sermon; a flow can also run for
-  the church as a whole.
+  program can follow, with each step and the tool that does it. A step is done as soon as
+  what it needs is there, on whatever day that is, and done again when what it shows has
+  changed. The kit draws a picture of it. Most flows work on a sermon; a flow can also work
+  on an order of service, or run for the church as a whole.
 - **A tool does one step.** Some tools are programs. Some are jobs for the agent,
   written out so that any agent does them the same way. Some are a person handing
   something over.
@@ -126,7 +134,7 @@ Read [Providers and ways in](docs/providers-and-ways-in.md) and [Flows](docs/flo
   back.
 - **A product is made from the data.** Tools change a sermon's data; a product only
   reads it, and makes something for people to use. The website is a product.
-- **A church makes its own.** Pieces, tasks, tools, providers and checks of the
+- **A church makes its own.** Types, pieces, tasks, tools, providers and checks of the
   church's own live in `custom/`, beside the kit's and in the same formats.
 
 Nothing in the kit runs by itself. An agent, a person or a schedule runs
@@ -153,13 +161,14 @@ the [Sermon Indexer's](products/sermon-index/README.md), published at
 | Guide | What it covers |
 | --- | --- |
 | [How it fits together](docs/how-it-works.md) | Flows, tools, providers, the sermon data and products, who does which work, and the commands. |
-| [Flows](docs/flows.md) | The flow file, every key in it, how a sermon moves through one, and flows that run for the church as a whole. |
+| [Flows](docs/flows.md) | The flow file, every key in it, what a step waits for, what happens when something changes, and flows that run for the church as a whole. |
+| [Data types](docs/data-types.md) | What a flow can work on: sermons, orders of service, and something of the church's own. |
 | [Providers and ways in](docs/providers-and-ways-in.md) | The outside systems the work reaches, choosing a way in to each, what happens when one fails, telling and asking the church, and who may ask the agent for what. |
 | [Saving the church's work](docs/saving.md) | Getting what changed to the church's repository: by `git push`, by a token, or by the agent's own connection. |
 | [Settings](docs/settings.md) | `church.toml`, each tool's and provider's settings in `config/`, shaping what an agent is asked, files in `resources/`, and keys. |
 | [Working with an AI agent](docs/ai-agents.md) | Which work needs an agent, how an agent does one of the kit's jobs, and what to ask of it. |
 | [Running it on a schedule](docs/on-a-schedule.md) | Starting the work with GitHub, a scheduler on your own computer, or an agent's own schedule. |
-| [Make your own](docs/custom.md) | Pieces of sermon data, tasks, tools, providers, checks and products of the church's own, for what the kit does not do or does differently from how your church needs it. |
+| [Make your own](docs/custom.md) | Types and pieces of data, tasks, tools, providers, checks and products of the church's own, for what the kit does not do or does differently from how your church needs it. |
 | [Updating](docs/updating.md) | Picking up a newer version of the kit, and moving a church from an earlier one. |
 
 ### What the kit connects to
@@ -194,6 +203,7 @@ person can do.
 | Guide | What it covers |
 | --- | --- |
 | [Automate the whole week](docs/automate-the-week.md) | One recording handed over; everything else done, approved and posted. |
+| [Early in the week](docs/early-in-the-week.md) | Beginning a sermon at its date, so that each job is done as soon as what it needs is there, and what to ask people for. |
 | [The week from a Drive folder](docs/from-drive.md) | The same week, starting from the newest recording in the church's Google Drive folder and ending by moving it to the done folder. |
 | [One recording, with nothing else known](docs/from-a-file.md) | A single file with no title, speaker or passage: the kit works them out, and it is approved and posted. Sermons with no speaker. |
 | [A website from what you already post](docs/website-from-posts.md) | A searchable sermon website from a podcast feed or a YouTube playlist, with nothing about your posting changed. |
@@ -207,7 +217,7 @@ person can do.
 
 | Guide | What it covers |
 | --- | --- |
-| [Pieces and tasks](docs/tasks.md) | Every piece of sermon data and every task's contract. |
+| [Pieces and tasks](docs/tasks.md) | Every piece of data and every task's contract. |
 | [The tools](docs/tools.md) | Every tool: what it does, where it works best, what it costs, its settings and its set-up. |
 | [Posting to places](docs/publishing.md) | Posting a sermon to YouTube, Spotify and Facebook through their providers, the trial post, and approval before anything goes out. |
 | [The data format](docs/data-format.md) | The sermon files, for anyone writing a tool or an agent that reads or adds to them. |
@@ -223,11 +233,11 @@ A church forks this repository. Its copy holds:
 | `church.toml` | Who the church is, and how its pages and pictures look. |
 | `config/` | The church's settings: one small file for each tool and each provider it uses. |
 | `flows/` | The church's flows, and the examples that come with the kit. |
-| `data/` | What the kit keeps. So far, the sermons: one record each, with transcripts and pictures beside them. |
+| `data/` | What the kit keeps in the repository: one record for each sermon, with transcripts and pictures beside them. |
 | `resources/` | Files a tool's settings point at, such as a slide background, and the agent's own notes on each provider. |
 | `branding/` | The church's logo, icons and any styling of its own for the website. |
 | `agent/` | What the church's AI agent has learned and decided, so another agent can take over. |
-| `custom/` | What the church has made for itself: pieces, tasks, tools, providers, checks and products. |
+| `custom/` | What the church has made for itself: types, pieces, tasks, tools, providers, checks and products. |
 | `tools/` | The kit's tools. |
 | `providers/` | The kit's providers: the outside systems, and the ways in to each. |
 | `checks/` | The kit's checks: rules a church can turn on. |

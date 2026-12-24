@@ -51,6 +51,24 @@ def _cell(text) -> str:
     return str(text).replace("|", "\\|").replace("\n", " ")
 
 
+def _kept_about(piece: str) -> str:
+    return " and ".join(f"a{'n' if t.title[0] in 'AEIOU' else ''} {t.title.lower()}" for t in contracts.types().values()
+                        if piece in t.pieces and not contracts.is_custom(t.name))
+
+
+def _where(piece: contracts.Piece) -> str:
+    """A piece of a type that is kept on one machine is kept there too, whatever it is."""
+    of = [t for t in contracts.types().values() if piece.name in t.pieces and not contracts.is_custom(t.name)]
+    if of and all(t.kept == "here" for t in of):
+        return f"On this machine only, in `work/{of[0].name}/`. Never in the repository."
+    return KEPT[piece.kept]
+
+
+def _shows(task: contracts.Task) -> str:
+    parts = {"recording.fingerprint": "[recording](#recording) (another one, not the same one levelled or cut)"}
+    return ", ".join(parts.get(p) or _names([p]) for p in task.shows)
+
+
 def tasks_page() -> str:
     pieces = {n: p for n, p in contracts.pieces().items() if not contracts.is_custom(n)}
     tasks = {n: t for n, t in contracts.tasks().items() if not contracts.is_custom(n)}
@@ -60,8 +78,8 @@ def tasks_page() -> str:
         "# Pieces and tasks",
         "",
         "Everything the kit knows about a sermon is a **piece**: its title, its transcript, its picture, where it is posted. "
-        "Each piece has one fixed shape. A **task** is one job done on a sermon, and its **contract** says which pieces it needs "
-        "before it can run, which it uses when the sermon has them, and which it hands back. A **tool** does a task "
+        "So is everything it knows about an order of service. Each piece has one fixed shape. A **task** is one job done on one of them, "
+        "and its **contract** says which pieces it needs before it can run, which it uses when they are there, and which it hands back. A **tool** does a task "
         "([the tools](tools.md)), and a **flow** puts tools in order ([flows](flows.md)).",
         "",
         "Three rules hold for every task:",
@@ -73,13 +91,15 @@ def tasks_page() -> str:
         "This page is written from the files in `contracts/`. `uv run kit pieces` and `uv run kit tasks` print the same lists, "
         "with any pieces and tasks the church has made for itself: [make your own](custom.md).",
         "",
-        "## The pieces of sermon data",
+        "## The pieces",
         "",
-        "| Piece | Its name | What it is | Where it is kept |",
-        "| --- | --- | --- | --- |",
+        "A sermon and an order of service are two [types of data](data-types.md). Each has its own pieces, and some belong to both.",
+        "",
+        "| Piece | Its name | Kept about | What it is | Where it is kept |",
+        "| --- | --- | --- | --- | --- |",
     ]
     for piece in pieces.values():
-        out.append(f"| <a id=\"{piece.name}\"></a>{_cell(piece.title)} | `{piece.name}` | {_cell(piece.about)} | {_cell(KEPT[piece.kept])} |")
+        out.append(f"| <a id=\"{piece.name}\"></a>{_cell(piece.title)} | `{piece.name}` | {_kept_about(piece.name)} | {_cell(piece.about)} | {_cell(_where(piece))} |")
     out += [
         "",
         "The exact shape of each piece is in `contracts/pieces/<name>.json`, and [the data format](data-format.md) shows a whole record.",
@@ -99,6 +119,9 @@ def tasks_page() -> str:
             out.append(f"- **Gives when it is there to be found:** {_names(task.may_give)}.")
         if task.changes:
             out.append(f"- **Changes:** {_names(task.changes)}.")
+        if task.single and task.shows:
+            out.append(f"- **When these change,** the kit says the post is out of date, and does not post again: {_shows(task)}." if "places" in task.can_give
+                       else f"- **Done again when these change:** {_shows(task)}.")
         out.append(f"- **Tools that do it:** {doers}.")
     return "\n".join(out) + "\n"
 

@@ -48,6 +48,13 @@ The kit checks what you give and refuses what does not fit, in plain words
 that is more than a word or a line (a list of topics, the sections, the bounds) is
 written as JSON inside single quotes, as in the last line above.
 
+**What was made from it is made again.** On a sermon still going through its flow, a new
+title means a new slide, and a new video after it. The kit says which steps are to be done
+again, and `uv run kit go` does those that are code. If someone had already said yes, they
+are asked again. For a sermon that has finished its flow, the kit says what still shows the
+old words and the command that makes each again, and does nothing by itself
+([Flows](flows.md#when-something-changes)).
+
 Three things a correction does not do:
 
 - **It does not change the sermon's id.** The id is the last part of the sermon's
@@ -55,7 +62,7 @@ Three things a correction does not do:
   the title or the date is corrected. Links to the page keep working.
 - **It does not change what is already posted.** A title corrected here is still the old
   title on YouTube, in the podcast and on Facebook. Correct it there too, by hand or by
-  asking the agent that posts.
+  asking the agent that posts. The kit says which places have the old one.
 - **It does not publish itself.** See "Send the correction" below.
 
 ## Hand a piece back to the tools

@@ -1,6 +1,6 @@
 # Make your own
 
-The kit comes with pieces of sermon data, tasks, tools, providers and a website. When your church
+The kit comes with types of data, pieces, tasks, tools, providers and a website. When your church
 needs something they do not cover, or needs it done its own way, make it. What a church
 makes for itself is built in the same formats as the kit's own, lives in one folder,
 `custom/`, and is as much a part of the church's kit as anything that came with it: a
@@ -25,6 +25,7 @@ needed, and so is a change to what an agent is asked, which needs no new tool at
 
 | What | For | Where it goes | What it is called |
 | --- | --- | --- | --- |
+| [A type of data](data-types.md) | Something other than a sermon that the church does the same work for each time: a retreat, a class, a baptism. | `custom/types/<name>.json` | `custom-<name>` |
 | [A piece of sermon data](#a-piece-of-sermon-data) | Something your church keeps about each sermon that the kit does not: questions for small groups, the songs sung, a link to the handout. | `custom/pieces/<name>.json` | `custom-<name>` |
 | [A task](#a-task) | A job the kit has no task for: filing the recording away, emailing the preacher the transcript. | `custom/tasks/<name>.json` | `custom-<name>` |
 | [A tool](#a-tool) | A way of doing a task, the kit's or your own: a program, a job for the agent, or a person handing something over. | `custom/tools/<name>/` | `custom-<name>` |
@@ -80,6 +81,7 @@ kept in the sermon's record, under its name, beside the kit's pieces.
 | --- | --- |
 | `title` | A word or two for lists. |
 | `about` | What the piece is, in a sentence. A tool's author and an agent both read this. |
+| `on` | The type of data it belongs to, when that is one of the kit's other than a sermon: `"service"`. A type of your own lists its pieces itself. |
 | `schema` | The piece's shape, as [JSON Schema](https://json-schema.org/understanding-json-schema/). Required. |
 
 Some shapes to start from:
@@ -142,7 +144,8 @@ a tool.
 | `gives` | What the job is there to hand back. If a tool hands back nothing for one of these, the step is not done. |
 | `may_give` | What it may also hand back, when it is there to be found. |
 | `changes` | Pieces it takes and hands back altered. |
-| `scope` | `"sermon"` (the default): one sermon at a time. `"start"`: it begins sermons. `"collection"`: every sermon that is ready, at once. `"church"`: work for the church as a whole, on no sermon; such a task names no pieces, and its tools go in a flow that says `on = "church"` ([Flows](flows.md)). |
+| `shows` | The pieces that can be seen in what it makes: `["title", "speaker"]`. When one of them changes, the step is done again ([Flows](flows.md#when-something-changes)). Left out, it is what the task needs. Write `[]` for a job that need not be done again whatever changes, such as filing something away. |
+| `scope` | `"sermon"` (the default): one sermon at a time. The name of another type, such as `"service"`: one of those at a time. `"start"`: it begins sermons, or, with `"on": "service"` beside it, records of that type. `"collection"`: every sermon that is ready, at once. `"church"`: work for the church as a whole, on no sermon; such a task names no pieces, and its tools go in a flow that says `on = "church"` ([Flows](flows.md)). |
 
 A piece is named as `uv run kit pieces` prints it: the kit's plainly, your own with
 `custom-` in front. A task may give nothing at all, when the job is done for its own
@@ -364,6 +367,11 @@ The rules a program keeps:
 - **Never guess.** Return `None` for a piece that could not be found or made.
 - **Stop in plain words.** `raise SystemExit("The recording is silent, so there is nothing to level.")`
   is shown to whoever ran the step, and the step stays to be done.
+- **Say "not yet" when that is all it is.** When what the job works from has simply not come,
+  `from kit import runner`, then `raise runner.NotYet("the form has not been sent back")`. The
+  step waits and says so, nothing counts as failed, and the next `uv run kit go` tries again.
+- **Expect company.** `job.folder` is this step's alone. `job.work` is shared with the
+  sermon's other steps, so give a file you write there a name of its own.
 - **Keep large files in `job.work`.** Hand back the file's path. The kit keeps recordings,
   videos and subtitles out of the repository, and compresses a picture to fit.
 - **Do nothing twice.** A step may be run again. Write over your own earlier file; do
@@ -393,8 +401,9 @@ def start(job) -> list[dict]:
 ```
 
 `match` is `{"place": name, "id": the place's own id}` for something found where it is
-posted, or `{"original": file name}` for a recording handed over. A sermon that is
-already known is refreshed, and only in the pieces this same tool gave it; a person's
+posted, or `{"original": file name}` for a recording handed over. A recording for a day that
+has a sermon begun and no recording yet joins that sermon: the kit does this from the date,
+and asks when it cannot tell which. A sermon that is already known is refreshed, and only in the pieces this same tool gave it; a person's
 word and other tools' work are left alone. `tools/import-podcast/` and `tools/take-in/`
 are the ones to read.
 
@@ -475,9 +484,9 @@ The first version of a provider is often what the agent found on its first visit
 written down in order. That is already worth having: the next visit starts from it.
 
 ```toml
-# custom/providers/churchtrac/provider.toml
-title = "ChurchTrac"
-about = "The church's management system: who is serving when, and the plan for each service."
+# custom/providers/office-calendar/provider.toml
+title = "The office calendar"
+about = "The calendar the church office keeps: who is serving when, and which rooms are taken."
 
 [services.rota]
 title = "Rota"
@@ -490,7 +499,7 @@ hands_back = "Each role and who has it, by role only."
 [[ways]]
 name = "website"
 kind = "agent"
-about = "The agent reads it in a browser, signed in to the church's ChurchTrac account."
+about = "The agent reads it in a browser, signed in to the church office's account."
 needs = "A browser the agent can use that stays signed in."
 
 [[ways.setup]]
@@ -504,8 +513,8 @@ default = ""
 ```
 
 ```markdown
-<!-- custom/providers/churchtrac/website.md -->
-Work in a browser, signed in to the church's ChurchTrac account: $account. If you are
+<!-- custom/providers/office-calendar/website.md -->
+Work in a browser, signed in to the church office's account: $account. If you are
 asked to sign in, stop and tell a person.
 
 What this system holds about people is private. Read what the job asks for and no
@@ -513,12 +522,12 @@ more. Never copy a name, an address or a phone number into the repository.
 
 ## rota.read
 
-1. Open **Scheduling**, then the calendar, and choose the day.
-2. Each team is a box: the role, then who has it.
+1. Open the calendar named **Serving**, and choose the day.
+2. Each entry is a role, then who has it.
 
 ## Check
 
-Open the calendar. You are in if the church's name is at the top left. Change nothing.
+Open the calendar. You are in if the calendar named **Serving** is in the list. Change nothing.
 ```
 
 What goes where:
@@ -526,7 +535,7 @@ What goes where:
 | In `provider.toml` | What it is |
 | --- | --- |
 | `title`, `about` | What the system is, in a sentence. |
-| `[services.<name>]` | Something it offers, with a short `title` and an `about`. Use a name the kit already has where one fits (`repository`, `posting`, `importing`, `notify`, `storage`, `answering`), with the same title as the kit's providers give it (`uv run kit check` says when two differ), so the kit's tools can use your provider. |
+| `[services.<name>]` | Something it offers, with a short `title` and an `about`. Use a name the kit already has where one fits (`repository`, `posting`, `importing`, `notify`, `storage`, `answering`, `service-planning`), with the same title as the kit's providers give it (`uv run kit check` says when two differ), so the kit's tools can use your provider. |
 | `[services.<name>.actions.<action>]` | One thing that can be asked of it: `about`, and `hands_back` in words. On `posting.post`, `picture = "square"` says the place crops art to a square: the kit then hands over a square copy of the sermon's picture. |
 | `[[ways]]` | A way in: `name`, `kind` (`"agent"` for instructions, `"program"` for code), `about`, and `needs`, which says what a church must have for it. List them in the order you would prefer them. A way for only some of the services lists them: `services = ["importing"]`. |
 | `[[ways.setup]]` | What must be true before that way is used: `what`, `check` and `how`, as for a tool. |
@@ -541,9 +550,9 @@ will refuse this sermon (a video too long, a picture it will not take); the kit 
 at the top of the agent's job, before anything is done. `$name` in the
 file is filled from the provider's settings.
 
-The provider is then `custom-churchtrac`: its settings are
-`config/custom-churchtrac.toml`, the agent's notes are
-`resources/custom-churchtrac/notes.md`, and `uv run kit provider custom-churchtrac`
+The provider is then `custom-office-calendar`: its settings are
+`config/custom-office-calendar.toml`, the agent's notes are
+`resources/custom-office-calendar/notes.md`, and `uv run kit provider custom-office-calendar`
 shows all of it. With no tool that uses it, the agent still reads it there before it
 goes in. A tool that does use it is a job for the agent that says, in its `prompt.md`,
 to read the rota through the provider.
