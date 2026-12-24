@@ -56,7 +56,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from . import TRANSCRIPT_DIR, WORK, flows, invented, punctuation, records, runner, tools, unheard
+from . import TRANSCRIPT_DIR, WORK, flows, history, invented, punctuation, records, runner, tools, unheard
 
 FETCHED = WORK / "_kit" / "transcripts"  # recordings fetched for this command, removed when done
 RETRY_AFTER = 5.0  # seconds before a failed download is tried once more
@@ -271,13 +271,13 @@ def plain_model(name: str) -> bool:
 def persons(record: dict) -> bool:
     """The transcript is a person's: they gave it, or corrected the kit's since it was
     written (`kit transcripts --corrected` says so for one made before 0.6.4)."""
-    return records.filled_by(record, "transcript") == "person" or bool(records.corrected(record))
+    return records.who_gave(record, "transcript") == "person" or bool(records.corrected(record))
 
 
 def may_replace(record: dict) -> tuple[bool, str]:
     """May the kit put a new transcript in place of this one without asking? Not when a
     person gave it or corrected it since, nor when the kit cannot tell that they did not."""
-    if records.filled_by(record, "transcript") == "person":
+    if records.who_gave(record, "transcript") == "person":
         return False, "a person gave this transcript"
     changed = records.corrected(record)
     if changed:
@@ -290,12 +290,11 @@ def may_replace(record: dict) -> tuple[bool, str]:
     return True, ""
 
 
-def transcribe_again(record: dict, replace: bool = False, got: tuple | None = None) -> tuple[bool, list[str]]:
+def transcribe_again(record: dict, replace: bool = False, got: tuple | None = None, note: str = "") -> tuple[bool, list[str]]:
     """Transcribe the sermon again with the tool `transcribe`, outside its flow, fetching
     the recording when it is not here (or using `got`, from `_recording`, which the caller
-    removes). Only the transcript changes on the record."""
-    places = record.get("places") or {}
-    if records.recording_path(record) is None and any(entry.get("offset") for entry in places.values()):
+    removes). Only the transcript changes on the record, and its history says why, in `note`."""
+    if records.recording_path(record) is None and any(way["offset"] for way in records.playable(record)):
         return False, ["its recording was cut from a longer one. Do the flow's steps that fetch and cut the "
                        "recording again, then `uv run kit do SERMON STEP --again` for the transcribing step."]
     step = flows.Step(id="transcribe", tool="transcribe")
@@ -325,7 +324,8 @@ def transcribe_again(record: dict, replace: bool = False, got: tuple | None = No
         runner._freshen(record)  # as it is now: the transcribing took a while
         if replace:  # asked for by name: the new transcript is the kit's from here on
             (record.setdefault("transcript", {})).pop("made", None)
-            record.setdefault("filled", {})["transcript"] = {"by": "tool", "tool": "transcribe", "at": records.now()}
+            history.set_source(record, "transcript", "tool", "transcribe")
+        job.what, job.note = "repaired", note or "Transcribed again."
         notes = runner.accept(job, output or {}, by="tool", in_flow=False)
     return not any("not changed" in note for note in notes), notes
 
@@ -401,15 +401,15 @@ def made_up_why(lines: list[tuple[int, str]], transcript: dict) -> str:
     return f"{len(lines)} line{'s' if len(lines) != 1 else ''}: {shown}" + (" and more" if len(lines) > 4 else "")
 
 
-def take_out_made_up(record: dict) -> list[list]:
+def take_out_made_up(record: dict, note: str = "") -> list[list]:
     """Take the well-known made-up lines out of a sermon's transcript (kit.invented), and
     keep the record's fingerprint of it, so it is still the kit's. Returns what was taken out."""
     with records.BOOKS:
         runner._freshen(record)
-        return _take_out_made_up(record)
+        return _take_out_made_up(record, note)
 
 
-def _take_out_made_up(record: dict) -> list[list]:
+def _take_out_made_up(record: dict, note: str) -> list[list]:
     transcript = records.read_transcript(record)
     new, removed = invented.take_out(transcript)
     if not removed:
@@ -418,7 +418,10 @@ def _take_out_made_up(record: dict) -> list[list]:
     pointer = record.get("transcript")
     if isinstance(pointer, dict) and pointer.get("made"):
         pointer["made"] = records.words_fingerprint(new)
-        records.save(record)
+    many = len(removed)
+    history.changed(record, "transcript", by="tool", tool="transcripts", at=records.now(), what="repaired",
+                    note=note or f"{many} line{'s' if many != 1 else ''} Whisper made up, taken out.")
+    records.save(record)
     return removed
 
 
@@ -451,13 +454,17 @@ def _put_back(record: dict, line: str) -> tuple[int, list[str]]:
     pointer = record.get("transcript")
     if isinstance(pointer, dict) and pointer.get("made"):
         pointer["made"] = records.words_fingerprint(new)
-        records.save(record)
+    history.changed(record, "transcript", by="person", tool="transcripts", at=records.now(), what="repaired",
+                    note="A line that had been left out as made up was said, and is put back.")
+    records.save(record)
     return 0, [f"{record['id']}: put back \"{back[2]}\" at {unheard.clock(back[0])}. The transcript is still the "
                "kit's, and the line is not taken out again."]
 
 
 def main(args) -> int:
     from .cli import _sermon
+
+    args.note = getattr(args, "note", "") or ""
 
     chosen = [_sermon(s) for s in args.sermons] if args.sermons else records.every()
     if not getattr(args, "hint", False):
@@ -479,7 +486,8 @@ def main(args) -> int:
         for record in chosen:
             with records.BOOKS:
                 runner._freshen(record)
-                (record.get("filled") or {}).pop("transcript", None)  # no note means a person gave it
+                history.set_source(record, "transcript", "person")
+                history.changed(record, "transcript", by="person", at=records.now(), note=args.note or "A person has corrected it by hand.")
                 records.save(record)
             print(f"{record['id']}: the transcript is a person's now. The kit will not measure it or put another in its place "
                   "unless asked by name (--fix --replace).")
@@ -538,7 +546,7 @@ def main(args) -> int:
                 print(f"{record['id']}: measured" + (f", missing words: {unheard.describe(stretches)}" if stretches else ", nothing missing"), flush=True)
                 if args.fix and stretches and (args.replace or may_replace(record)[0]):
                     print(f"{record['id']}: transcribing again, from the same download", flush=True)
-                    done_now[record["id"]] = transcribe_again(record, replace=args.replace, got=got)
+                    done_now[record["id"]] = transcribe_again(record, replace=args.replace, got=got, note=args.note or "Transcribed again: it was missing words where the recording has sound.")
             finally:
                 _remove(got[0], got[1])
         if stretches:
@@ -580,7 +588,7 @@ def main(args) -> int:
             if not ok and not args.replace:
                 print(f"  {record['id']}: left as it is, as {why}")
                 continue
-            removed = take_out_made_up(record)
+            removed = take_out_made_up(record, args.note)
             taken += len(removed)
             print(f"  {record['id']}: took out " + "; ".join(f'"{text}"' for _a, _b, text in removed))
         print(f"\ntook out {taken} made-up line{'s' if taken != 1 else ''}; every other word is as it was. "
@@ -588,7 +596,7 @@ def main(args) -> int:
         if not flagged:
             return 0
     failed, held = 0, []
-    for record, _ in flagged:
+    for record, reason in flagged:
         ok, why = may_replace(record)
         if not ok and not args.replace:
             held.append((record["id"], why))
@@ -597,7 +605,7 @@ def main(args) -> int:
             done, notes = done_now[record["id"]]
         else:
             print(f"\n{record['id']}: transcribing again", flush=True)
-            done, notes = transcribe_again(record, replace=args.replace)
+            done, notes = transcribe_again(record, replace=args.replace, note=args.note or f"Transcribed again: {reason}.")
         for note in notes:
             print(f"  {note}")
         failed += not done

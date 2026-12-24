@@ -24,7 +24,7 @@ STEP_IDS = {
     "fetch-recording": "fetch", "read-transcript": "read", "read-picture": "details",
     "slide-plain": "slide", "slide-designed": "slide", "grab-frame": "frame",
     "make-video": "video", "make-subtitles": "subtitles", "level-audio": "level",
-    "cut-recording": "cut", "write-posts": "posts", "send": "publish",
+    "cut-recording": "cut", "write-posts": "posts", "save": "publish",
     "hide-stream": "hide",
 }
 # Where several tools give a piece, the one a draft starts with. A church picks another
@@ -32,7 +32,7 @@ STEP_IDS = {
 FIRST_CHOICE = {"picture": "slide-plain"}
 VIDEO_PLACES = ("youtube", "facebook")
 EXISTING = "existing"
-HAS_ALREADY = ("title", "date", "places")  # what a sermon that is already in the data has
+HAS_ALREADY = ("title", "date", "media", "posts")  # what a sermon that is already in the data has
 
 
 class Planner:
@@ -65,7 +65,7 @@ class Planner:
 
     def has(self, piece: str) -> bool:
         have = {*self.expects, *self.gives}
-        return piece in have or (piece == "plays_at" and "places" in have)
+        return piece in have
 
     def pool(self, piece: str, sure: bool = False) -> list[tools.Tool]:
         """The tools that can give a piece: the ones whose task always gives it, or, when
@@ -96,8 +96,9 @@ class Planner:
 
     def need(self, piece: str) -> str | None:
         """Make sure something gives a piece; returns the step that does, if a step does."""
-        if piece == "plays_at":
-            piece = "places"
+        piece = contracts.called_now(piece) or piece
+        if piece == "media" and piece not in self.gives and piece not in self.expects:
+            piece = "posts"  # what is posted is somewhere to play
         if piece in self.gives:
             return self.gives[piece]
         if piece in self.expects:
@@ -130,7 +131,7 @@ class Planner:
             earlier = self.need(piece)
             if earlier:
                 self.link(earlier, step_id)
-        for piece in task.gives:
+        for piece in (*task.gives, *task.follows):
             self.gives.setdefault(piece, step_id)
         if task.scope == "start":
             self.maybe.update(task.may_give)
@@ -146,7 +147,7 @@ class Planner:
             self.add(self.tool("post"), place=goal)
         elif goal in every:
             self.add(self.tool(goal))
-        elif goal in contracts.pieces():
+        elif (goal := contracts.called_now(goal) or goal) in contracts.pieces():
             if goal in self.maybe and goal not in self.gives and self.pool(goal, sure=True):
                 # The first step gives it only when it is there to be found, and the church
                 # is counting on it: add the tool that gives it for every sermon.
@@ -159,10 +160,10 @@ class Planner:
             step_id = self.need(goal)
             if step_id and goal not in self.task_of(step_id).gives:
                 step = self.steps[step_id]  # a piece the task may give: this flow counts on it
-                if goal == "bounds":
+                if goal == "sermon_bounds":
                     step["with"]["whole_service"] = True
         else:
-            pieces = ", ".join(p.name for p in contracts.pieces().values() if p.kept != "derived")
+            pieces = ", ".join(p.name for p in contracts.pieces().values())
             raise SystemExit(f"'{goal}' is not something a flow can end with. It can be a piece of sermon data ({pieces}), "
                              f"a place ({', '.join(by_place)}), a tool's name, or 'website'.")
 
@@ -195,14 +196,14 @@ class Planner:
             for step_id in self.steps:
                 for piece in getattr(task[step_id], kind):
                     for other_id in self.steps:
-                        if task[other_id].single and piece in task[other_id].can_give and piece != "places":
+                        if task[other_id].single and piece in task[other_id].can_give and piece not in ("posts", "media"):
                             self.link(other_id, step_id)
         # A step that changes a piece (a cut, a levelling) comes before the other steps that
         # work from that piece, except the ones it depends on itself. The step that changes
         # the most goes first, so that the rest work on what it leaves: cut, then level.
         changers = sorted((i for i in self.steps if task[i].changes), key=lambda i: -len(task[i].changes))
         for changer in changers:
-            changed = set(task[changer].changes) - {"places"}
+            changed = set(task[changer].changes) - {"media"}
             for step_id in self.steps:
                 works_from = {*task[step_id].needs, *task[step_id].uses, *task[step_id].changes}
                 if step_id != changer and changed & works_from:
@@ -230,11 +231,11 @@ class Planner:
         outward = [i for i, s in self.steps.items() if self.task_of(i).name in ("post-to-a-place", "retire-a-posting")]
         if website:
             ends = [i for i in self.steps if not any(i in s["after"] for s in self.steps.values())]
-            push = self.add(self.tool("send"))
+            push = self.add(self.tool("save"))
             for step_id in [i for i in ends if i != push and self.task_of(i).scope != "start"] or list(self.steps)[:1]:
                 self.link(step_id, push)
         if approve:
-            gate = outward or ([STEP_IDS["send"]] if website else [])
+            gate = outward or ([STEP_IDS["save"]] if website else [])
             if not gate:
                 self.said.append("No pause was added: nothing in this flow posts or pushes, so there is nothing for it to hold back.")
             else:
@@ -322,7 +323,7 @@ def draft(name: str, start: str, goals: list[str], prefer: list[str] | None = No
     if takes_video and "video" not in planner.gives and start != "import-youtube":  # what YouTube holds is video already
         said.append(f"{_words(takes_video)} {'takes' if len(takes_video) == 1 else 'take'} video. If the church records audio only, add `video` to --want, "
                     "so a video is made from the audio and the sermon's picture.")
-    if "website" in goals and not planner.has("places"):
+    if "website" in goals and not planner.has("media"):
         said.append("Nothing in this flow gives a sermon somewhere to play, and the website shows a sermon only once it has a "
                     "title, a date and somewhere to play. Add a place it is posted to (such as `youtube` or `podcast`).")
     return planner.text(name, start, goals), said

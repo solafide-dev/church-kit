@@ -7,10 +7,12 @@ file is not used: the agent is given `prompt.md`.
 
 from __future__ import annotations
 
+from kit import copies
+
 
 def run(job) -> dict:
     place = job.settings["place"]
-    if ((job.record.get("places") or {}).get(place) or {}).get("url"):
+    if copies.posted(job.record, place):
         return {}  # the record has it already
     wording = (job.needs.get("wording") or {}).get(place) or {}
     handed = job.through(
@@ -21,4 +23,4 @@ def run(job) -> dict:
     )
     if handed:
         job.log(f"found in {place}: {handed.get('url')}")
-    return {"places": {place: handed} if handed else None}
+    return {"posts": [{"at": place, **{k: handed[old] for k, old in (("when", "at"), ("url", "url"), ("id_there", "id")) if handed.get(old)}}] if handed else None}

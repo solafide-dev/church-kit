@@ -81,7 +81,7 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 
 - **Tool:** `read-transcript`. Reads the sermon's transcript and writes a short summary, tags it with topics from the church's list, marks the stretches that teach on a topic, names the passage it is preached from, and tidies the title. For a recording of a whole service it also finds where the sermon starts and stops. Everything comes from the transcript; nothing is guessed.
 - **Who:** the agent does it, following the tool's description.
-- **Needs:** transcript (and uses, when there: title, speaker, passage, length, picture).
+- **Needs:** transcript (and uses, when there: title, speaker, passage, picture).
 - **Gives:** summary.
 - **Gives when it is there to be found:** topics, sections, passage, topical, title, where the sermon is.
 - **Set for this step:** `title_when_missing` = `write`.
@@ -134,7 +134,7 @@ Someone from the church looks at the title, the summary, the slide and the posts
 - **Tool:** `post`. Puts the sermon up in one place with the title and words written for that place, and brings back the link. A flow uses it once for each place: YouTube, Spotify, Facebook, or any other the church has a provider for. How the place is reached is the provider's, by the way in the church chose.
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** recording, wording (and uses, when there: video, picture, subtitles, title, date, altered or ai-made).
-- **Gives:** places.
+- **Gives:** posts.
 - **Set for this step:** `place` = `youtube`.
 - **Comes after:** Pause: Someone from the church looks at the title, the summary,..., Make a video from the audio and the picture, Make subtitles from the transcript.
 
@@ -143,7 +143,7 @@ Someone from the church looks at the title, the summary, the slide and the posts
 - **Tool:** `post`. Puts the sermon up in one place with the title and words written for that place, and brings back the link. A flow uses it once for each place: YouTube, Spotify, Facebook, or any other the church has a provider for. How the place is reached is the provider's, by the way in the church chose.
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** recording, wording (and uses, when there: video, picture, subtitles, title, date, altered or ai-made).
-- **Gives:** places.
+- **Gives:** posts.
 - **Set for this step:** `place` = `spotify`.
 - **Comes after:** Pause: Someone from the church looks at the title, the summary,..., Level the audio.
 
@@ -152,7 +152,7 @@ Someone from the church looks at the title, the summary, the slide and the posts
 - **Tool:** `post`. Puts the sermon up in one place with the title and words written for that place, and brings back the link. A flow uses it once for each place: YouTube, Spotify, Facebook, or any other the church has a provider for. How the place is reached is the provider's, by the way in the church chose.
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** recording, wording (and uses, when there: video, picture, subtitles, title, date, altered or ai-made).
-- **Gives:** places.
+- **Gives:** posts.
 - **Set for this step:** `place` = `facebook`.
 - **Comes after:** Pause: Someone from the church looks at the title, the summary,..., Make a video from the audio and the picture, Make subtitles from the transcript.
 

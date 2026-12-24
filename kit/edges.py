@@ -21,7 +21,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from . import flows, media, records, tools, unheard
+from . import flows, media, progress, records, tools, unheard
 from .punctuation import plain
 from .text import clock
 
@@ -154,7 +154,7 @@ def _take_up(record: dict) -> None:
     """What a cut set aside and was stopped before it could put in place, when the record has
     that very cut: the time of the run is on its step, and the transcript is the one it made."""
     new = _read(records.work_folder(record) / ASIDE)
-    if (new and any(new["cut"].get("at") == entry.get("at", "") for entry in flows.ledger(record).values())
+    if (new and any(new["cut"].get("at") == entry.get("done", "") for name in progress.flows(record) for entry in progress.steps(record, name).values())
             and new["cut"]["made"] == (record.get("transcript") or {}).get("made")):
         cut_is_written(record)
 
@@ -168,7 +168,7 @@ def whole(record: dict) -> tuple[dict | None, str]:
     if not held:
         return None, "What it was cut from is not known on this machine."
     # A cut and a levelled copy keep the fingerprint of the recording they come from.
-    if (record.get("recording") or {}).get("fingerprint") != held["of"]:
+    if next(iter(records.recordings(record)), {}).get("fingerprint") != held["of"]:
         return None, "Its recording is not the one the cut left: another was given since, and cutting the longer recording again would drop it."
     if (record.get("transcript") or {}).get("made") != held["made"]:
         return None, "Its transcript is not the one the cut left: another was given or made since, and cutting the longer recording again would drop it."
@@ -201,7 +201,7 @@ def put_back(segments: list[list], held: dict) -> list[list]:
 
 
 def _cut_step(flow: flows.Flow | None) -> flows.Step | None:
-    return next((s for s in flow.steps.values() if "bounds" in flows.changes(s)), None) if flow else None
+    return next((s for s in flow.steps.values() if "sermon_bounds" in flows.changes(s)), None) if flow else None
 
 
 def lead(flow: flows.Flow | None) -> tuple[float, float]:
@@ -211,13 +211,20 @@ def lead(flow: flows.Flow | None) -> tuple[float, float]:
     return float(values.get("lead_in") or 0), float(values.get("lead_out") or 0)
 
 
+def cutting(record: dict) -> flows.Flow | None:
+    """The flow it is on that cuts its recording, or the first it is on."""
+    known = flows.every()
+    mine = [known[n] for n in flows.names_on(record) if n in known]
+    return next((f for f in mine if _cut_step(f)), mine[0] if mine else None)
+
+
 def around(record: dict) -> dict | None:
     """What is needed to say what is at each end of a sermon: the sentences and the words of
     the longer recording, the file, and the ends. For a cut that is to come, and, when there
     is none, for the one that was made."""
-    flow = flows.every().get((record.get("flow") or {}).get("name") or "")
-    bounds, transcript = record.get("bounds"), records.get(record, "transcript")
-    if record.get("type") or not transcript:
+    flow = cutting(record)
+    bounds, transcript = records.get(record, "sermon_bounds"), records.get(record, "transcript")
+    if not records.is_sermon(record) or not transcript:
         return None
     folder = records.work_folder(record)
     if bounds and bounds.get("of") != "whole":
@@ -278,8 +285,8 @@ def said(record: dict) -> list[str]:
     """`lines` for a sermon as it stands. Empty when nothing is to be cut and nothing was."""
     held = around(record)
     if not held:
-        if (record.get("bounds") or {}).get("of") == "whole" and (why := whole(record)[1]):
-            return [f"it cannot be cut as was asked. {why} `uv run kit unset {records.ref(record)} bounds` leaves the sermon as it is cut now"]
+        if (records.get(record, "sermon_bounds") or {}).get("of") == "whole" and (why := whole(record)[1]):
+            return [f"it cannot be cut as was asked. {why} `uv run kit unset {records.ref(record)} sermon_bounds` leaves the sermon as it is cut now"]
         return []
     out = lines(held["segments"], held["words"], held["start"], held["end"], held["file"])
     if held["to_come"] and any("only guessed" in line for line in out):
@@ -291,12 +298,13 @@ def to_tell(flow: flows.Flow, step: flows.Step, record: dict) -> list[str]:
     """What a person is told at a pause about the cut: at each pause before it, and at the
     pauses after it when none comes before."""
     cut = _cut_step(flow)
-    if cut is None or flows.closed(record) and not record.get("bounds"):
+    given = records.has(record, "sermon_bounds")
+    if cut is None or flows.closed(flow, record) and not given:
         return []
     pauses = [a for a in flows.ancestors(flow, cut.id) if flow.steps[a].is_pause]
     if step.id in pauses:
-        return said(record) if record.get("bounds") else []
-    return said(record) if not pauses and cut.id in flows.ancestors(flow, step.id) and not record.get("bounds") else []
+        return said(record) if given else []
+    return said(record) if not pauses and cut.id in flows.ancestors(flow, step.id) and not given else []
 
 
 # Hearing the ends again -----------------------------------------------------------------
@@ -352,12 +360,12 @@ def main(record: dict) -> int:
         for begin, stop, new in found:
             # A word at the very edge of what was heard may be half a word: what was there stays.
             words = with_heard(words, [w for w in new if begin + 0.5 <= _middle(w) < stop - 0.5], begin + 0.5, stop - 0.5)
-        if (record.get("bounds") or {}).get("of") == "whole":
+        if records.get(record, "sermon_bounds").get("of") == "whole":
             keep_cut(held["folder"], {**_read(held["folder"] / CUT), "words": words})
         else:
             keep_words(held["folder"], words)
         for line in said(record):
             print(f"  {line}")
-        now = {end: round(record["bounds"][end], 1) for end in ("start", "end")}
-        print(f"  To move an end: uv run kit set {ref} bounds '{json.dumps(now)}', with the seconds you want.")
+        now = {end: round(records.get(record, "sermon_bounds")[end], 1) for end in ("start", "end")}
+        print(f"  To move an end: uv run kit set {ref} sermon_bounds '{json.dumps(now)}', with the seconds you want.")
     return 0

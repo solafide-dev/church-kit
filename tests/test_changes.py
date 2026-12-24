@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from conftest import REPO
+from conftest import says, REPO, ended, file, gave, put_file, steps
 
 SLIDE = '''task = "make-a-slide"
 kind = "program"
@@ -97,7 +97,7 @@ def sunday(church):
     work.mkdir(parents=True)
     (work / "a.mp3").write_bytes(b"sound")
     record = church.records.read(ID)
-    record["recording"] = {"file": "a.mp3", "original": "a.mp3", "kind": "audio", "fingerprint": "sha256:1"}
+    put_file(record, "recording", {"file": "a.mp3", "original": "a.mp3", "kind": "audio", "fingerprint": "sha256:1"})
     church.records.save(record)
     return church
 
@@ -120,7 +120,7 @@ def test_a_change_before_approval_makes_the_slide_again_and_nothing_else(sunday,
     sunday.kit("go", capsys=capsys)
     first = sunday.records.read(ID)
     assert where(sunday)["slide"] == "done" and where(sunday)["approve"] == "ready"
-    assert set(first["flow"]["steps"]["slide"]["showed"]) == {"title", "passage", "speaker", "date"}
+    assert set(steps(first)["slide"]["showed"]) == {"title", "passage", "speaker", "date"}
     code, said = sunday.kit("set", ID, "title", "The Vine", capsys=capsys)
     assert "to be done again: slide, words" in said, said
     assert where(sunday)["slide"] == "ready" and where(sunday)["approve"] == "waiting"
@@ -163,11 +163,11 @@ def test_what_an_approval_lets_through_does_not_ask_for_it_again(sunday, capsys)
     import sys
     sys.modules.pop("kit_tool_custom_level", None)
     code, said = sunday.kit("go", capsys=capsys)  # levels again after the approval, which looked at the recording
-    assert sunday.records.read(ID)["recording"]["file"] == "cut.mp3"
+    assert file(sunday.records.read(ID), "recording")["file"] == "cut.mp3"
     assert where(sunday)["approve"] == "done" and len(posted(sunday)) == 2, said
     # The same change by a person's hand is not something the approval let through.
     record = sunday.records.read(ID)
-    record["recording"]["fingerprint"] = "sha256:2"
+    file(record, "recording")["fingerprint"] = "sha256:2"
     sunday.records.save(record)
     assert where(sunday)["approve"] == "waiting" and where(sunday)["level"] == "ready"
 
@@ -210,13 +210,13 @@ def through(church, capsys):
     church.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
     church.kit("go", capsys=capsys)
     church.kit("pass", ID, "last", "--by", "the office", capsys=capsys)
-    assert church.records.read(ID)["flow"]["finished"]
+    assert ended(church.records.read(ID))
 
 
 def test_a_finished_sermon_stays_finished_and_the_kit_says_what_is_old(sunday, capsys):
     through(sunday, capsys)
     code, said = sunday.kit("set", ID, "title", "The Vine", capsys=capsys)
-    assert set(where(sunday).values()) == {"done"} and sunday.records.read(ID)["flow"]["finished"]
+    assert set(where(sunday).values()) == {"done"} and ended(sunday.records.read(ID))
     assert "slide is as it was" in said and "youtube still has it" in said and f"uv run kit do {ID} slide --again" in said, said
     assert "ran 0 steps" in sunday.kit("go", capsys=capsys)[1]
     assert "Nothing is waiting" in sunday.kit("next", capsys=capsys)[1]
@@ -246,7 +246,7 @@ def test_an_old_record_with_no_digests_is_never_out_of_date(sunday, capsys):
     sunday.kit("go", capsys=capsys)
     sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
     record = sunday.records.read(ID)
-    for entry in record["flow"]["steps"].values():
+    for entry in steps(record).values():
         entry.pop("showed", None)
     record["title"] = "The Vine"
     sunday.records.save(record)
@@ -264,12 +264,13 @@ tool = "read-transcript"
 ''')
     assert flow.steps["read"].after == ("transcribe",)
     record = church.sermon(flow="f", transcript=True, summary="S")
-    record["filled"] = {"summary": {"by": "agent"}, "transcript": {"by": "tool", "tool": "transcribe"}}
-    record["recording"] = {"file": "a.mp3", "fingerprint": "sha256:1"}
+    says(record, "summary", "agent")
+    says(record, "transcript", "tool", "transcribe")
+    put_file(record, "recording", {"file": "a.mp3", "fingerprint": "sha256:1"})
     for step in ("transcribe", "read"):
-        record["flow"]["steps"][step] = {"at": "2026-03-08T18:00:00+00:00", "showed": church.flows.shown(flow, flow.steps[step], record)}
+        steps(record)[step] = {"done": "2026-03-08T18:00:00+00:00", "showed": church.flows.shown(flow, flow.steps[step], record)}
     ok = lambda: {s: w["state"] for s, w in church.flows.state(flow, record).items()}
-    record["recording"]["file"] = "leveled.mp3"
+    file(record, "recording")["file"] = "leveled.mp3"
     record["title"] = "Another"
     assert ok() == {"transcribe": "done", "read": "done"}
     # A corrected transcript does not write the summary again.
@@ -277,7 +278,7 @@ tool = "read-transcript"
     words["segments"][0][2] = "Good evening, church."
     church.records.write_transcript(record["id"], words)
     assert ok() == {"transcribe": "done", "read": "done"}
-    record["recording"]["fingerprint"] = "sha256:2"
+    file(record, "recording")["fingerprint"] = "sha256:2"
     assert ok()["transcribe"] != "done" and ok()["read"] == "waiting"
 
 
@@ -331,13 +332,14 @@ def test_what_an_approval_lets_through_opens_nothing_before_it(sunday, capsys, s
                        .replace('tool = "custom-level"\nafter = ["approve"]', 'tool = "custom-level"\nafter = ["cut"]\n[steps.cut]\ntool = "custom-cut"\nafter = ["approve"]'))
     assert sunday.flows.problems(flow) == []
     record = sunday.records.read(ID)
-    record.update(bounds={"start": 10, "end": 50}, sections=[{"start": 10, "end": 30, "topic": "A"}])
+    record.update(sections=[{"start": 10, "end": 30, "topic": "A"}])
     sunday.records.put(record, "transcript", {"model": "t", "duration": 60.0, "segments": [[0.0, 4.0, "Good morning."]]}, by="tool", tool="transcribe")
+    sunday.records.put(record, "sermon_bounds", {"start": 10, "end": 50}, by="person")
     sunday.records.save(record)
     sunday.kit("go", capsys=capsys)
     assert sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)[0] == 0
     code, said = sunday.kit("go", capsys=capsys)
-    assert "bounds" not in sunday.records.read(ID) and where(sunday)["last"] == "ready", said
+    assert not sunday.records.has(sunday.records.read(ID), "sermon_bounds") and where(sunday)["last"] == "ready", said
     assert len(posted(sunday)) == 2 and (sunday.home / "mail.txt").read_text() == "propose: The Good Shepherd\n"
 
 
@@ -357,7 +359,7 @@ def test_a_file_is_known_by_what_is_in_it_not_by_its_name(sunday, capsys, tmp_pa
     assert where(sunday)["approve"] == "ready" and why(sunday, "approve").startswith("the video changed")
     # A record from before the kit noted this is not changed by being read.
     record = sunday.records.read(ID)
-    del record["filled"]["video"]
+    del record.work["sources"]["video"]
     before = sunday.flows.digest(record, "video")
     assert before and sunday.flows.digest(record, "video") == before
 

@@ -72,7 +72,8 @@ def flows(record: dict) -> list[str]:
 def steps(record: dict, flow: str) -> dict:
     """What is noted of each step of one flow, by the step's id. A step is done when it has
     `done`, and is to be done over when it has `again`. {} when it is not on that flow."""
-    return (of(record).get("flows") or {}).get(flow) or {}
+    held = (of(record).get("flows") or {}).get(flow)
+    return {} if held is None else held
 
 
 def step(record: dict, flow: str, step_id: str) -> dict:

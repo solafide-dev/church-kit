@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 import conftest
-from conftest import git, needs_ffmpeg, needs_git, tool, tool_file
+from conftest import file, gave, git, loudness, needs_ffmpeg, needs_git, places, put_file, put_places, steps, tool, tool_file
 
 
 # --- Subtitles ---------------------------------------------------------------------------
@@ -132,13 +132,13 @@ def test_a_video_recording_is_cut_levelled_and_given_a_picture_and_subtitles(chu
     assert code == 0, said
     sermon = "2026-03-08-the-good-shepherd"  # the date was read from the file's name
     record = church.records.read(sermon)
-    assert record["recording"]["kind"] == "video" and record["recording"]["original"] == "service 2026-03-08.mp4"
+    assert file(record, "recording")["kind"] == "video" and file(record, "recording")["original"] == "service 2026-03-08.mp4"
     church.records.put(record, "transcript", {"model": "test", "duration": 90.0, "segments": [
         [5.0, 8.0, "Welcome, everyone."], [20.0, 24.0, "Turn with me to John 10."], [50.0, 55.0, "The shepherd knows his sheep."],
         [85.0, 88.0, "Go in peace."]]}, by="tool", tool="transcribe")
-    church.records.put(record, "bounds", {"start": 10, "end": 80}, by="person")
+    church.records.put(record, "sermon_bounds", {"start": 10, "end": 80}, by="person")
     church.records.put(record, "sections", [{"topic": "Grace", "start": 50, "end": 80, "note": ""}], by="agent", tool="read-transcript")
-    church.records.put(record, "places", {"stream": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}}, by="tool", tool="import-youtube")
+    put_places(record, {"stream": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}}, by="tool", tool="import-youtube")
     church.records.save(record)
 
     code, said = church.kit("go", capsys=capsys)
@@ -147,17 +147,17 @@ def test_a_video_recording_is_cut_levelled_and_given_a_picture_and_subtitles(chu
     work = church.home / "work" / sermon
 
     # Cut: the recording is the sermon now, and every time measured on the service has moved with it.
-    assert "bounds" not in record
-    assert record["recording"]["original"] == "service 2026-03-08.mp4" and record["recording"]["kind"] == "video"
-    assert record["recording"]["duration"] == pytest.approx(70, abs=1.5)
+    assert not church.records.has(record, "sermon_bounds")
+    assert file(record, "recording")["original"] == "service 2026-03-08.mp4" and file(record, "recording")["kind"] == "video"
+    assert file(record, "recording")["duration"] == pytest.approx(70, abs=1.5)
     assert church.records.get(record, "transcript")["segments"] == [[10.0, 14.0, "Turn with me to John 10."], [40.0, 45.0, "The shepherd knows his sheep."]]
     assert record["sections"] == [{"topic": "Grace", "start": 40, "end": 70, "note": ""}]
-    assert record["places"]["stream"]["offset"] == 10  # the stream still holds the whole service
-    assert church.records.filled_by(record, "bounds") == "person"
+    assert places(record)["stream"]["offset"] == 10  # the stream still holds the whole service
+    assert church.copies.length(record) == file(record, "recording")["duration"]  # and is as long as the file
 
     # Levelled: quiet sound brought up to the target, the picture untouched.
-    assert -18.5 < record["loudness"] < -13.5
-    assert record["recording"]["file"] == "leveled.mp4"
+    assert -18.5 < loudness(record) < -13.5
+    assert file(record, "recording")["file"] == "leveled.mp4"
     streams = {s["codec_type"] for s in probe(work / "leveled.mp4")["streams"]}
     assert streams == {"audio", "video"}
 
@@ -166,7 +166,7 @@ def test_a_video_recording_is_cut_levelled_and_given_a_picture_and_subtitles(chu
     assert record["picture"]["file"] == f"pictures/{sermon}.jpg" and 0 < picture.stat().st_size <= 400_000
 
     # A recording that is already a video is the sermon's video as it stands.
-    assert record["video"] == {"file": "leveled.mp4"}
+    assert file(record, "video") == {"file": "leveled.mp4"}
     assert (work / "subtitles.srt").read_text(encoding="utf-8").startswith("1\n00:00:10,000 --> 00:00:14,000\nTurn with me to John 10.")
     assert church.flows.finished(flow, record)
     assert church.kit("check", capsys=capsys)[0] == 0
@@ -175,17 +175,17 @@ def test_a_video_recording_is_cut_levelled_and_given_a_picture_and_subtitles(chu
     code, said = church.kit("do", sermon, "level", "--again", capsys=capsys)
     assert code == 0 and "Done." in said, said
     again = church.records.read(sermon)
-    assert again["recording"]["file"] == "leveled.mp4" and -18.5 < again["loudness"] < -13.5
+    assert file(again, "recording")["file"] == "leveled.mp4" and -18.5 < loudness(again) < -13.5
     assert not (work / "leveling.mp4").exists()
     assert {s["codec_type"] for s in probe(work / "leveled.mp4")["streams"]} == {"audio", "video"}
 
     # Cut again, with bounds measured on the cut recording: it is trimmed further.
-    assert church.kit("set", sermon, "bounds", '{"start": 2, "end": 66}', "--further", capsys=capsys)[0] == 0
+    assert church.kit("set", sermon, "sermon_bounds", '{"start": 2, "end": 66}', "--further", capsys=capsys)[0] == 0
     code, said = church.kit("go", capsys=capsys)
     assert code == 0, said
     again = church.records.read(sermon)
-    assert "bounds" not in again and again["recording"]["duration"] == pytest.approx(64, abs=1.5)
-    assert again["recording"]["file"] == "leveled.mp4"  # what was made from the cut before is made again
+    assert not church.records.has(again, "sermon_bounds") and file(again, "recording")["duration"] == pytest.approx(64, abs=1.5)
+    assert file(again, "recording")["file"] == "leveled.mp4"  # what was made from the cut before is made again
     assert church.records.get(again, "transcript")["segments"] == [[8.0, 12.0, "Turn with me to John 10."], [38.0, 43.0, "The shepherd knows his sheep."]]
 
 
@@ -204,13 +204,13 @@ def test_an_audio_recording_gets_a_slide_and_a_video(church, capsys, tmp_path):
 
     with Image.open(church.home / "data" / record["picture"]["file"]) as slide:
         assert slide.size == (1920, 1080)
-    assert record["filled"]["picture"]["tool"] == "slide-plain"
-    video = church.home / "work" / record["id"] / record["video"]["file"]
+    assert gave(record, "picture")["tool"] == "slide-plain"
+    video = church.home / "work" / record["id"] / file(record, "video")["file"]
     info = probe(video)
     picture = next(s for s in info["streams"] if s["codec_type"] == "video")
     assert (picture["width"], picture["height"]) == (640, 360)
     assert float(info["format"]["duration"]) == pytest.approx(12, abs=0.6)  # as long as the sound, and no longer
-    assert record["recording"]["kind"] == "audio"  # the audio is kept as it is
+    assert file(record, "recording")["kind"] == "audio"  # the audio is kept as it is
     assert church.flows.finished(flow, record)
 
 
@@ -232,18 +232,18 @@ def test_an_audio_recording_is_cut_to_the_sermon(church, capsys, tmp_path):
     church.kit("start", "cut", "--file", sound, "--title", "The Good Shepherd", capsys=capsys)
     sermon = "2026-03-08-the-good-shepherd"
     record = church.records.read(sermon)
-    church.records.put(record, "bounds", {"start": 15, "end": 45}, by="agent", tool="read-transcript")
+    church.records.put(record, "sermon_bounds", {"start": 15, "end": 45}, by="agent", tool="read-transcript")
     church.records.save(record)
     code, said = church.kit("go", capsys=capsys)
     assert code == 1 and "leave only 30 seconds. Nothing was cut." in said  # too short to be a sermon: a mistake
-    church.kit("set", sermon, "bounds", '{"start": 15, "end": 105}', capsys=capsys)
+    church.kit("set", sermon, "sermon_bounds", '{"start": 15, "end": 105}', capsys=capsys)
     code, said = church.kit("go", capsys=capsys)
     assert code == 0, said
     record = church.records.read(sermon)
-    cut = church.home / "work" / sermon / record["recording"]["file"]
-    assert record["recording"]["kind"] == "audio" and record["recording"]["original"] == "2026-03-08 service.mp3"
+    cut = church.home / "work" / sermon / file(record, "recording")["file"]
+    assert file(record, "recording")["kind"] == "audio" and file(record, "recording")["original"] == "2026-03-08 service.mp3"
     assert float(probe(cut)["format"]["duration"]) == pytest.approx(90, abs=1.0)
-    assert "bounds" not in record  # the recording is the sermon now
+    assert not church.records.has(record, "sermon_bounds")  # the recording is the sermon now
     assert (church.home / "work" / sermon / "2026-03-08 service.mp3").exists()  # what was handed over is kept
 
 
@@ -270,7 +270,7 @@ def test_the_data_is_committed_and_pushed_with_the_step_already_marked_done(push
     assert git(church.home, "status", "--porcelain") == ""  # nothing is left changed after the push
     assert git(church.remote, "log", "-1", "--format=%s") == "Sermon data: 2 sermons"  # one commit for both
     sent = json.loads(git(church.remote, "show", "main:data/sermons/2026-03-08-the-good-shepherd.json"))
-    assert sent["flow"]["steps"]["publish"]["tool"] == "save"  # what was sent already says so
+    assert "publish" in sent["history"][-1]["steps"]  # what was sent already says so
     assert church.flows.finished(flow, church.records.read("2026-03-15-the-vine"))
     assert "work" not in git(church.remote, "ls-tree", "--name-only", "main").split()
 
@@ -291,7 +291,7 @@ def test_a_push_that_fails_leaves_the_step_to_be_done(pushed, capsys):
     code, said = church.kit("go", capsys=capsys)
     assert 'GitHub, the way "git-push", failed: git' in said and "so this one is now the agent's" in said
     record = church.records.read("2026-03-08-the-good-shepherd")
-    assert "publish" not in record["flow"]["steps"] and not church.flows.finished(flow, record)
+    assert "publish" not in steps(record) and not church.flows.finished(flow, record)
     # The work still has to be done: the agent is told what failed, to repair it, and
     # that this church has set up no other way.
     job = (church.home / "work" / record["id"] / "publish" / "job.md").read_text(encoding="utf-8")
@@ -333,9 +333,9 @@ def test_a_folder_of_old_recordings_is_taken_in(church, capsys, tmp_path):
     assert sorted(found) == ["2019-03-10-the-good-shepherd", "2019-03-17-romans-8-28-30"]
     shepherd, romans = found["2019-03-10-the-good-shepherd"], found["2019-03-17-romans-8-28-30"]
     assert shepherd["title"] == "The Good Shepherd" and shepherd["date"] == "2019-03-10" and shepherd["speaker"] == "John Smith"
-    assert shepherd["recording"]["original"] == "2019-03-10 - The Good Shepherd.mp3" and shepherd["recording"]["kind"] == "audio"
+    assert file(shepherd, "recording")["original"] == "2019-03-10 - The Good Shepherd.mp3" and file(shepherd, "recording")["kind"] == "audio"
     assert romans["passage"] == "Romans 8:28-30"  # a reference written in the name
-    taken = church.home / "work" / shepherd["id"] / shepherd["recording"]["file"]
+    taken = church.home / "work" / shepherd["id"] / file(shepherd, "recording")["file"]
     assert taken.is_file()
     assert (archive / names[0]).is_file()  # the church's own copy is never moved
     assert taken.stat().st_nlink == 1 and not taken.samefile(archive / names[0])  # copied, not linked
@@ -441,7 +441,7 @@ with = { place = "spotify" }
     work = church.home / "work" / record["id"]
     work.mkdir(parents=True)
     (work / "a.mp4").write_bytes(b"video")
-    record["recording"] = {"file": "a.mp4", "original": "a.mp4", "kind": "video"}
+    put_file(record, "recording", {"file": "a.mp4", "original": "a.mp4", "kind": "video"})
     church.records.put(record, "wording", {"spotify": {"title": "The Good Shepherd", "words": "John 10."}}, by="agent", tool="write-posts")
     church.records.save(record)
     code, said = church.kit("do", record["id"], "spotify", capsys=capsys)
@@ -458,8 +458,8 @@ with = { place = "spotify" }
         "podcast": {"id": "guid-1", "url": "https://example.org/e/1", "audio": "https://example.org/e/1.mp3"}}}), encoding="utf-8")
     code, said = church.kit("do", record["id"], "spotify", capsys=capsys)
     assert code == 0, said
-    places = church.records.read(record["id"])["places"]
-    assert places["spotify"]["id"] == "abc123" and places["podcast"]["audio"] == "https://example.org/e/1.mp3"
+    held = places(church.records.read(record["id"]))
+    assert held["spotify"]["id"] == "abc123" and held["podcast"]["audio"] == "https://example.org/e/1.mp3"
 
 
 FACEBOOK = '''title = "Post"
@@ -480,8 +480,8 @@ def facebook_sermon(church):
     work.mkdir(parents=True)
     (work / "a.mp4").write_bytes(b"0123456789" * 3)
     (work / "a.srt").write_text("1\n00:00:00,000 --> 00:00:01,000\nHello.\n", encoding="utf-8")
-    record["recording"] = {"file": "a.mp4", "original": "a.mp4", "kind": "video"}
-    record["subtitles"] = {"file": "a.srt"}
+    put_file(record, "recording", {"file": "a.mp4", "original": "a.mp4", "kind": "video"})
+    put_file(record, "subtitles", {"file": "a.srt"})
     church.records.put(record, "wording", {"facebook": {"title": "The Good Shepherd", "words": "Jesus knows his sheep. John 10."}}, by="agent", tool="write-posts")
     church.records.save(record)
     return record, church.providers.module(church.providers.get("facebook"))
@@ -529,8 +529,8 @@ def test_a_sermon_goes_up_on_facebook_by_the_page_token(church, capsys, monkeypa
     captions = [body for _, path, body in there.asked if path == "777/captions"][0]
     assert b'filename="a.en_US.srt"' in captions and b"Hello." in captions
     record = church.records.read(record["id"])
-    assert record["places"]["facebook"]["url"] == "https://www.facebook.com/1234567890/videos/777/"
-    assert record["places"]["facebook"]["id"] == "777" and record["flow"]["steps"]["facebook"]["by"] == "tool"
+    assert places(record)["facebook"]["url"] == "https://www.facebook.com/1234567890/videos/777/"
+    assert places(record)["facebook"]["id"] == "777" and steps(record)["facebook"]["by"] == "tool"
     # A second run never posts twice.
     code, said = church.kit("do", record["id"], "facebook", "--again", capsys=capsys)
     assert "already posted to facebook" in said and "Nothing was posted" in said
@@ -544,7 +544,7 @@ def test_a_sermon_already_on_the_page_is_handed_back_and_not_posted_again(church
     code, said = church.kit("do", record["id"], "facebook", capsys=capsys)
     assert code == 0 and "already in facebook, so it was not posted again" in said  # the post tool looked first
     assert not any(method == "POST" for method, _, _ in there.asked)
-    place = church.records.read(record["id"])["places"]["facebook"]
+    place = places(church.records.read(record["id"]))["facebook"]
     assert place["id"] == "555" and place["at"] == "2026-03-08T19:00:00+00:00"
 
 
@@ -566,7 +566,7 @@ def test_a_look_at_the_new_video_that_fails_in_passing_is_tried_again_and_the_ca
     code, said = church.kit("do", record["id"], "facebook", capsys=capsys)
     assert code == 0 and "trying again" in said, said
     assert any(path == "777/captions" for _, path, _ in there.asked)
-    assert church.records.read(record["id"])["places"]["facebook"]["id"] == "777"
+    assert places(church.records.read(record["id"]))["facebook"]["id"] == "777"
 
 
 def test_a_refusal_that_is_not_in_passing_still_stops_the_wait(church, monkeypatch):
@@ -614,7 +614,7 @@ def test_kit_go_posts_nothing_by_a_program_until_the_trial_post_is_confirmed(chu
     code, said = church.kit("next", capsys=capsys)
     assert "held for the trial" in said
     code, said = church.kit("do", record["id"], "facebook", capsys=capsys)  # the trial, on purpose
-    assert code == 0 and "url" in church.records.read(record["id"])["places"]["facebook"], said
+    assert code == 0 and "url" in places(church.records.read(record["id"]))["facebook"], said
 
 
 FIND = '''title = "Posted by hand"
@@ -629,7 +629,7 @@ def test_a_post_made_by_hand_is_found_and_its_link_kept(church, capsys, monkeypa
     """`find-post` puts nothing up: it waits until the post is there, then keeps its link."""
     record, code_of = facebook_sermon(church)
     church.flow("hand", FIND)
-    record["flow"] = {"name": "hand", "steps": {}}
+    record.work["flows"] = {"hand": {}}
     church.records.save(record)
     nothing = Facebook()
     monkeypatch.setattr(code_of, "send", nothing)
@@ -642,7 +642,7 @@ def test_a_post_made_by_hand_is_found_and_its_link_kept(church, capsys, monkeypa
     code, said = church.kit("do", record["id"], "facebook", capsys=capsys)
     assert code == 0 and "found in facebook" in said
     record = church.records.read(record["id"])
-    assert record["places"]["facebook"]["id"] == "777" and church.flows.finished(church.flows.get("hand"), record)
+    assert places(record)["facebook"]["id"] == "777" and church.flows.finished(church.flows.get("hand"), record)
 
 
 def test_looking_for_a_post_by_the_website_is_the_agents_job(church, capsys):
@@ -663,7 +663,7 @@ def test_a_posting_job_includes_how_to_look_first(church, capsys):
     work = church.home / "work" / record["id"]
     work.mkdir(parents=True)
     (work / "a.mp4").write_bytes(b"video")
-    record["recording"] = {"file": "a.mp4", "original": "a.mp4", "kind": "video"}
+    put_file(record, "recording", {"file": "a.mp4", "original": "a.mp4", "kind": "video"})
     church.records.put(record, "wording", {"facebook": {"title": "T", "words": "W"}}, by="agent", tool="write-posts")
     church.records.save(record)
     church.kit("do", record["id"], "facebook", capsys=capsys)
@@ -679,7 +679,7 @@ def test_when_the_page_token_fails_the_step_becomes_the_agents(church, capsys, m
     assert "The token was refused" in said and "this one is now the agent's" in said
     job = (church.home / "work" / record["id"] / "facebook" / "job.md").read_text(encoding="utf-8")
     assert 'the way "token" failed' in job and "uv run kit provider facebook --check" in job
-    assert "facebook" not in (church.records.read(record["id"]).get("places") or {}) or "url" not in church.records.read(record["id"])["places"]["facebook"]
+    assert "facebook" not in (church.records.read(record["id"]).get("places") or {}) or "url" not in places(church.records.read(record["id"]))["facebook"]
 
 
 def test_the_page_token_is_checked_by_reading_the_page(church, capsys, monkeypatch):
@@ -782,7 +782,7 @@ after = ["recording"]
     assert code == 0 and "1 new" in said
     record = church.records.every()[0]
     assert record["title"] == "The Good Shepherd" and "recording" not in record
-    assert church.records.filled_by(record, "title") == "person"  # a person's word; no tool replaces it
+    assert church.records.who_gave(record, "title") == "person"  # a person's word; no tool replaces it
     where = church.flows.state(flow, record)
     assert where["slide"]["state"] == "ready" and where["recording"]["state"] == "ready"
     assert church.flows.doer(flow.steps["recording"]) == "person"
@@ -802,7 +802,7 @@ after = ["recording"]
     code, said = church.kit("do", record["id"], "recording", "--file", sound, capsys=capsys)
     assert code == 0, said
     record = church.records.read(record["id"])
-    assert record["recording"]["kind"] == "audio" and record["flow"]["steps"]["recording"]["tool"] == "hand-over"
+    assert file(record, "recording")["kind"] == "audio" and steps(record)["recording"]["tool"] == "hand-over"
     assert len(church.records.every()) == 1
 
 
@@ -834,7 +834,7 @@ after = ["remind"]
     assert code == 0, said
     assert (church.home / "work" / "reminded.txt").read_text() == "flow-saturday"
     run = church.records.run_of("saturday")
-    assert run["flow"]["steps"]["remind"]["tool"] == "custom-remind" and not (church.home / "data" / "sermons" / "flow-saturday.json").exists()
+    assert steps(run)["remind"]["tool"] == "custom-remind" and not (church.home / "data" / "sermons" / "flow-saturday.json").exists()
     code, said = church.kit("next", capsys=capsys)
     assert "flow-saturday" in said and "answered: a pause for a person" in said
     code, said = church.kit("run", "saturday", capsys=capsys)
@@ -845,7 +845,7 @@ after = ["remind"]
     # The next week: a fresh run, with the last one kept beside it.
     code, said = church.kit("run", "saturday", capsys=capsys)
     run = church.records.run_of("saturday")
-    assert code == 0 and run["flow"]["steps"] == {} and "remind" in run["last"]["steps"]
+    assert code == 0 and steps(run) == {} and "remind" in run.work["last"]["steps"]
     assert church.check.check().errors == []
 
     # A sermon's tool has no place in such a flow, nor such a tool in a sermon's flow.
@@ -1020,8 +1020,8 @@ def test_youtube_is_told_about_an_altered_recording_and_a_real_one_is_left_alone
 
     youtube = providers.get("youtube")
     assert youtube.settings["altered"]["default"] is False
-    assert "altered" in contracts.tasks()["post-to-a-place"].uses
-    assert contracts.validate("altered", True) == [] and contracts.validate("altered", "yes") != []
+    assert "ai_content" in contracts.tasks()["post-to-a-place"].uses
+    assert contracts.validate("ai_content", True) == [] and contracts.validate("ai_content", "yes") != []
     for way in ("website", "built-in"):
         text = (conftest.REPO / "providers" / "youtube" / f"{way}.md").read_text(encoding="utf-8")
         assert "$altered_note" in text and "Altered or AI-made" in text and "add nothing" in text
@@ -1123,8 +1123,8 @@ def test_what_the_church_says_at_approval_is_written_back(church, capsys):
     assert lines == ["slide: write what the person said about the slide, good or bad, as a dated line at the top of "
                      "resources/slide-designed/learned.md, and copy the slide they chose into resources/slide-designed/ "
                      "as an example."]
-    record = {"id": "2026-03-08-t", "title": "T", "date": "2026-03-08",
-              "flow": {"name": "designed", "steps": {"slide": {"at": "2026-03-08T10:00:00+00:00", "tool": "slide-designed", "by": "agent"}}}}
+    record = church.records.new("sermon", "2026-03-08-t", title="T", date="2026-03-08")
+    record.work["flows"] = {"designed": {"slide": {"done": "2026-03-08T10:00:00+00:00", "tool": "slide-designed", "by": "agent"}}}
     church.records.save(record)
     code, said = church.kit("next", capsys=capsys)
     assert "learned.md" in said
@@ -1141,7 +1141,7 @@ def test_a_youtube_job_says_before_anything_is_uploaded_what_an_unverified_chann
     work = church.home / "work" / record["id"]
     work.mkdir(parents=True)
     (work / "a.mp4").write_bytes(b"video")
-    record["recording"] = {"file": "a.mp4", "original": "a.mp4", "kind": "video", "duration": 1530.0}
+    put_file(record, "recording", {"file": "a.mp4", "original": "a.mp4", "kind": "video", "duration": 1530.0})
     record["picture"] = {"file": "pictures/x.jpg"}
     church.records.put(record, "wording", {"youtube": {"title": "T", "words": "W"}}, by="agent", tool="write-posts")
     church.records.save(record)
@@ -1174,7 +1174,7 @@ def test_spotify_is_given_a_square_copy_of_the_wide_slide(church, capsys, tmp_pa
     slide.paste((20, 20, 20), (200, 500, 1720, 580))  # the title, wide across the middle
     slide.save(tmp_path / "slide.jpg")
     church.records.put(record, "picture", {"file": str(tmp_path / "slide.jpg")}, by="agent", tool="slide-designed")
-    record["recording"] = {"file": "a.mp3", "original": "a.mp3", "kind": "audio"}
+    put_file(record, "recording", {"file": "a.mp3", "original": "a.mp3", "kind": "audio"})
     church.records.put(record, "wording", {"spotify": {"title": "T", "words": "W"}}, by="agent", tool="write-posts")
     church.records.save(record)
     church.kit("do", record["id"], "spotify", capsys=capsys)
@@ -1198,7 +1198,7 @@ def test_a_place_that_takes_wide_pictures_gets_the_slide_as_it_is(church, capsys
 
     Image.new("RGB", (1920, 1080), (0, 0, 0)).save(tmp_path / "slide.jpg")
     church.records.put(record, "picture", {"file": str(tmp_path / "slide.jpg")}, by="agent", tool="slide-designed")
-    record["recording"] = {"file": "a.mp4", "original": "a.mp4", "kind": "video"}
+    put_file(record, "recording", {"file": "a.mp4", "original": "a.mp4", "kind": "video"})
     church.records.put(record, "wording", {"youtube": {"title": "T", "words": "W"}}, by="agent", tool="write-posts")
     church.records.save(record)
     church.kit("do", record["id"], "youtube", capsys=capsys)
@@ -1388,7 +1388,7 @@ def test_a_new_start_on_a_cut_recording_is_refused_with_what_puts_it_right(churc
     church.kit("start", "recut", "--file", sound, "--title", "The Good Shepherd", capsys=capsys)
     sermon = "2026-03-08-the-good-shepherd"
     record = church.records.read(sermon)
-    church.records.put(record, "places", {"stream": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}}, by="tool", tool="import-youtube")
+    put_places(record, {"stream": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}}, by="tool", tool="import-youtube")
     church.records.save(record)
 
     def through():
@@ -1399,12 +1399,12 @@ def test_a_new_start_on_a_cut_recording_is_refused_with_what_puts_it_right(churc
         return church.records.read(sermon), said
 
     first, said = through()
-    assert first["recording"]["duration"] == pytest.approx(100, abs=2) and first["places"]["stream"]["offset"] == 50, said
+    assert file(first, "recording")["duration"] == pytest.approx(100, abs=2) and places(first)["stream"]["offset"] == 50, said
 
     # Cut by a version before 0.7.2, which kept nothing to cut it again from.
     (church.home / "work" / sermon / "cut.json").unlink()
     bounds = '{"start": 20, "end": 150}'
-    code, said = church.kit("set", sermon, "bounds", bounds, capsys=capsys)
+    code, said = church.kit("set", sermon, "sermon_bounds", bounds, capsys=capsys)
     assert code == 1 and "already cut (step 'cut')" in said and "Nothing was set" in said and "--further" in said, said
     assert church.records.read(sermon) == first
     # What it says to do does put it right.
@@ -1414,30 +1414,31 @@ def test_a_new_start_on_a_cut_recording_is_refused_with_what_puts_it_right(churc
         if "kit go" in line or "kit next" in line:
             continue
         asked = shlex.split(line.split("     (")[0].replace("PATH", shlex.quote(str(sound))))[3:]
-        if asked[2] == "bounds":
+        if asked[2] == "sermon_bounds":
             church.kit("go", capsys=capsys)
             church.kit("next", capsys=capsys)
         code, answer = church.kit(*asked, capsys=capsys)
         assert code == 0, (line, answer)
     second, said = through()
-    assert "bounds" not in second and second["recording"]["duration"] == pytest.approx(130, abs=2), said
-    assert second["places"]["stream"]["offset"] == 20 and second["sections"][0]["start"] == 40, second
+    assert not church.records.has(second, "sermon_bounds") and file(second, "recording")["duration"] == pytest.approx(130, abs=2), said
+    assert places(second)["stream"]["offset"] == 20 and second["sections"][0]["start"] == 40, second
     assert church.records.get(second, "transcript")["segments"][0] == [0.0, 4.0, "At 20."]
 
     # Trimmed further: the pause before the cut is asked again, and nothing is cut before the yes.
     for finished, long in ((True, 110), (False, 90)):
         now = church.records.read(sermon)
-        assert church.flows.closed(now)
+        assert church.flows.closed("recut", now)
         if not finished:
-            now["flow"].pop("finished")
+            church.flows.open_again(church.flows.get("recut"), now)
+            church.flows.goes_on(church.flows.get("recut"), now)
             church.records.save(now)
-        code, said = church.kit("set", sermon, "bounds", json.dumps({"start": 10, "end": 10 + long}), "--further", capsys=capsys)
+        code, said = church.kit("set", sermon, "sermon_bounds", json.dumps({"start": 10, "end": 10 + long}), "--further", capsys=capsys)
         assert code == 0 and "Ask first" in said and f"uv run kit pass {sermon} check --by WHO" in said and "--again" not in said, said
-        before = church.records.read(sermon)["recording"]
+        before = file(church.records.read(sermon), "recording")
         code, said = church.kit("do", sermon, "cut", "--again", capsys=capsys)
         assert "check, which must be asked again first" in said, said
         church.kit("go", capsys=capsys)
-        assert church.records.read(sermon)["recording"] == before
+        assert file(church.records.read(sermon), "recording") == before
         code, said = church.kit("pass", sermon, "check", "--by", "the pastor", capsys=capsys)
         assert code == 1 and "not passed" in said, said  # nobody has been asked about the new start and stop
         said = church.kit("next", capsys=capsys)[1]
@@ -1445,11 +1446,12 @@ def test_a_new_start_on_a_cut_recording_is_refused_with_what_puts_it_right(churc
         assert church.kit("pass", sermon, "check", "--by", "the pastor", capsys=capsys)[0] == 0
         said = church.kit("go", capsys=capsys)[1]
         second = church.records.read(sermon)
-        assert "bounds" not in second and second["recording"]["duration"] == pytest.approx(long, abs=2), said
+        assert not church.records.has(second, "sermon_bounds") and file(second, "recording")["duration"] == pytest.approx(long, abs=2), said
         assert church.flows.finished(church.flows.get("recut"), second), said
 
-    second["flow"]["steps"]["post"] = {"at": "2026-03-08T19:00:00+00:00", "by": "agent"}  # posted since
+    church.flows.open_again(church.flows.get("recut"), second)
+    steps(second)["post"] = {"done": "2026-03-08T19:00:00+00:00", "tool": "post", "by": "agent"}  # posted since
     church.flow("recut", RECUT + '[steps.post]\ntool = "post"\nafter = ["level"]\nwith = { place = "youtube" }\n')
     church.records.save(second)
-    code, said = church.kit("set", sermon, "bounds", bounds, capsys=capsys)
+    code, said = church.kit("set", sermon, "sermon_bounds", bounds, capsys=capsys)
     assert code == 1 and "It has been posted as it is" in said and "unset" not in said, said

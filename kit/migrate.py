@@ -1,4 +1,4 @@
-"""Bring a church from the earlier layout to this one.
+"""Bring a church from an earlier version's layout to this one.
 
     uv run kit migrate --dry-run     say what would change, and change nothing
     uv run kit migrate               do it
@@ -15,6 +15,9 @@ of what filled each piece. This one keeps:
 - a flow in flows/ that is the job the church was already doing, with each sermon's
   record noting the steps that were done before the move.
 
+That is the move to data format 2. The move from there to format 3, which puts the work on a
+sermon in a file of its own, comes after it (kit.moving).
+
 It can be run again safely: a record that is already in the new format is left alone.
 """
 
@@ -27,7 +30,7 @@ import tomllib
 from pathlib import Path
 
 from . import CONFIG, DATA, FLOWS, ROOT, SERMON_DIR, TRANSCRIPT_DIR
-from . import records
+from . import moving, records
 from .bible import narrows
 from .details import https
 from .settings import CHURCH_TOML, MOVED, merge
@@ -367,7 +370,7 @@ def convert(old: dict, stored: dict, corrected: set[str], transcript: dict | Non
         new["flow"]["finished"] = at
     new["filled"] = filled
     new.update({key: value for key, value in old.items() if key not in OLD_RECORD_KEYS})
-    return records.ordered(new)
+    return new
 
 
 def old_transcript(path: Path) -> bool:
@@ -452,14 +455,15 @@ def move_custom(dry_run: bool) -> bool:
         touched = 0
         for path in sorted(SERMON_DIR.glob("*.json")):
             record = json.loads(path.read_text(encoding="utf-8"))
-            notes = [*(record.get("filled") or {}).values(), *((record.get("flow") or {}).get("steps") or {}).values()]
+            notes = [*(record.get("filled") or {}).values(), *((record.get("flow") or {}).get("steps") or {}).values(),
+                     *(record.get("sources") or {}).values(), *(record.get("history") or [])]
             mine = [n for n in notes if isinstance(n, dict) and n.get("tool") in names]
             for note in mine:
                 note["tool"] = CUSTOM_PREFIX + note["tool"]
             if mine:
                 touched += 1
                 if not dry_run:
-                    records.save(record)
+                    records.write_json(path, record)
         if touched:
             say(f"name them so in {touched} sermons' records")
     return did
@@ -643,16 +647,17 @@ def to_providers(dry_run: bool) -> bool:
         waiting = 0
         for path in sorted(SERMON_DIR.glob("*.json")):
             record = json.loads(path.read_text(encoding="utf-8"))
-            wording = record.get("wording")
-            if (isinstance(wording, dict) and "podcast" in wording and "spotify" not in wording
-                    and not (record.get("flow") or {}).get("finished") and "spotify" not in (record.get("places") or {})):
-                waiting += 1
-                if not dry_run:
-                    wording["spotify"] = wording["podcast"]
-                    filled = record.get("filled") or {}
-                    if "wording.podcast" in filled:
-                        filled["wording.spotify"] = filled["wording.podcast"]
-                    records.save(record)
+            there = record.get("places") if isinstance(record.get("places"), dict) else {}
+            written = {k: v for k, v in (there.get("podcast") or {}).items() if k in ("title", "words")}
+            if "type" in record or not written.get("words") or (record.get("flow") or {}).get("finished") or "spotify" in there or there["podcast"].get("id"):
+                continue
+            waiting += 1
+            if not dry_run:
+                there["spotify"] = written
+                filled = record.get("filled") or {}
+                if "wording.podcast" in filled:
+                    filled["wording.spotify"] = filled["wording.podcast"]
+                records.write_json(path, record)
         if waiting:
             did = True
             say(f"{waiting} sermon(s) not yet through their flow have wording written for the podcast: copy it for \"spotify\"")
@@ -886,10 +891,7 @@ def main(dry_run: bool = False) -> int:
         did = to_sources(dry_run) or did
         did = to_make_and_send(dry_run) or did
         did = to_blocks(dry_run) or did
-        if records.data_format() is None:
-            if not dry_run:
-                records.mark_format()
-            print("Marked the data as format 2.")
+        did = moving.move(dry_run, lambda line: print(("would: " if dry_run else "") + line)) or did
         if not did and dry_run:
             print("Nothing to move: this church is already in the new layout.")
         elif not did:
@@ -975,7 +977,7 @@ def main(dry_run: bool = False) -> int:
         new = convert(record, stored, set(correction), transcript, ctx)
         moved, folded = moved + 1, folded + bool(stored)
         if not dry_run:
-            records.save(new)
+            records.write_json(path, new)
     for path in old_transcripts:
         rewritten += 1
         if not dry_run:
@@ -995,7 +997,7 @@ def main(dry_run: bool = False) -> int:
         if SUMMARY_DIR.is_dir():
             shutil.rmtree(SUMMARY_DIR)
         OVERRIDES.unlink(missing_ok=True)
-        records.mark_format()
+        records.write_json(records.MARKER, {"format": 2})
 
     # 3. church.toml last, so a run that stops early can be run again.
     if old_settings:
@@ -1019,17 +1021,19 @@ def main(dry_run: bool = False) -> int:
     to_sources(dry_run)
     to_make_and_send(dry_run)
     to_blocks(dry_run)
-
     if dry_run:
+        say("move the data on from there to data format 3")
         print("Nothing was changed. Run `uv run kit migrate` to do it.")
         return 0
+    _forget()
+    moving.move(False, say)
     _write_pages()
     print("Done. Now run `uv run kit check`, then `uv run kit make website` and look at the site before pushing.")
     return 0
 
 
-def _write_pages() -> None:
-    """Write the flows' pages with the new settings and names in force."""
+def _forget() -> None:
+    """Read the settings, the tools and the contracts afresh: they were changed just now."""
     from . import contracts, flows, settings, tools
 
     settings.settings.cache_clear()
@@ -1040,5 +1044,12 @@ def _write_pages() -> None:
     for cached in (getattr(flows, "every", None), getattr(flows, "get", None)):
         if hasattr(cached, "cache_clear"):
             cached.cache_clear()
+
+
+def _write_pages() -> None:
+    """Write the flows' pages with the new settings and names in force."""
+    from . import flows
+
+    _forget()
     for path in flows.write_pages():
         print(f"wrote {flows.name_of(path)}")

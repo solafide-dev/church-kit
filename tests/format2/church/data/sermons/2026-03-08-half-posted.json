@@ -1,0 +1,52 @@
+{
+ "id": "2026-03-08-half-posted",
+ "title": "Half Posted",
+ "date": "2026-03-08",
+ "passage": "John 10",
+ "recording": {
+  "file": "leveled.mp3",
+  "original": "2026-03-08.mp3",
+  "kind": "audio",
+  "duration": 60.0,
+  "fingerprint": "sha256:0808080808080808080808080808080808080808080808080808080808080808"
+ },
+ "video": {
+  "file": "video.mp4"
+ },
+ "loudness": -16.0,
+ "picture": {
+  "file": "pictures/2026-03-08-half-posted.jpg"
+ },
+ "places": {
+  "youtube": {
+   "id": "2026-03-08-half-posted",
+   "url": "https://example.org/youtube",
+   "title": "Half Posted",
+   "words": "Hear Half Posted"
+  },
+  "facebook": {
+   "title": "Half Posted",
+   "words": "Hear Half Posted"
+  }
+ },
+ "flow": {
+  "name": "sunday",
+  "steps": {
+   "slide": {"at": "2026-12-24T21:40:15+00:00", "tool": "custom-slide", "by": "tool", "showed": {"title": "cf0f1cf04f", "passage": "0d436e24e8", "speaker": "", "date": "97089a7c34"}},
+   "words": {"at": "2026-12-24T21:40:15+00:00", "tool": "custom-words", "by": "tool", "showed": {"title": "cf0f1cf04f", "passage": "0d436e24e8", "speaker": "", "summary": ""}},
+   "approve": {"at": "2026-12-24T21:40:15+00:00", "by": "the pastor", "showed": {"title": "cf0f1cf04f", "passage": "0d436e24e8", "speaker": "", "date": "97089a7c34", "wording": "e5ca7d0dac", "picture": "9b40902469"}, "note": "by email"},
+   "level": {"at": "2026-12-24T21:40:16+00:00", "tool": "custom-level", "by": "tool", "showed": {"recording.fingerprint": "57bc261d8d"}},
+   "video": {"at": "2026-12-24T21:40:16+00:00", "tool": "custom-video", "by": "tool", "showed": {"recording": "5c7db4bf2c", "picture": "9b40902469"}},
+   "youtube": {"at": "2026-12-24T21:40:16+00:00", "tool": "custom-post", "by": "tool", "showed": {"title": "cf0f1cf04f", "wording": "bfa7ff9526", "picture": "9b40902469", "recording.fingerprint": "57bc261d8d"}}
+  }
+ },
+ "filled": {
+  "picture": {"by": "tool", "tool": "custom-slide", "at": "2026-12-24T21:40:15+00:00"},
+  "wording.youtube": {"by": "tool", "tool": "custom-words", "at": "2026-12-24T21:40:15+00:00"},
+  "wording.facebook": {"by": "tool", "tool": "custom-words", "at": "2026-12-24T21:40:15+00:00"},
+  "loudness": {"by": "tool", "tool": "custom-level", "at": "2026-12-24T21:40:16+00:00"},
+  "recording": {"by": "person", "tool": "", "at": "2026-12-24T21:40:16+00:00", "of": "0081779c287d567d"},
+  "video": {"by": "tool", "tool": "custom-video", "at": "2026-12-24T21:40:16+00:00", "of": "80e07b154417eef3"},
+  "places.youtube": {"by": "tool", "tool": "custom-post", "at": "2026-12-24T21:40:16+00:00"}
+ }
+}

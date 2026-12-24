@@ -15,8 +15,11 @@
     uv run kit pass SERMON STEP       record that a pause has happened
     uv run kit set SERMON PIECE VALUE a person's word for one piece of a sermon
     uv run kit unset SERMON PIECE     take a piece off a sermon, so that it can be filled again
-    uv run kit show SERMON            what a sermon has
+    uv run kit show SERMON            what a sermon has, and what has happened to it
+    uv run kit note SERMON "..."      add a note to a sermon's history
+    uv run kit find --part ... --before ...   the sermons whose part was made by an older version of the kit
     uv run kit join FLOW SERMON...    put sermons that already exist on a flow
+    uv run kit leave FLOW SERMON      take a sermon off a flow it has not finished
     uv run kit use TOOL SERMON        run one tool on one sermon, outside any flow
     uv run kit transcripts [--fix]    find transcripts missing what was said, or with lines Whisper made up; --fix puts them right; --hint tries a hint
     uv run kit tools                  every tool, and whether it is set up
@@ -45,7 +48,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import DATA, FLOWS, ROOT
-from . import contracts, flows, locks, records, runner, tools
+from . import contracts, copies, flows, history, locks, progress, records, runner, tools
 
 
 def _sermon(text: str) -> dict:
@@ -84,14 +87,41 @@ def _sermon(text: str) -> dict:
         raise SystemExit(f"No {contracts.types()[kind].title.lower()}'s id contains {text!r}.")
     if not close:
         raise SystemExit(f"No sermon's id contains {text!r}.")
-    raise SystemExit(f"{len(close)} {'records' if kind or close[0].get('type') else 'sermons'} match {text!r}: " + ", ".join(records.ref(r) for r in close[:8]))
+    raise SystemExit(f"{len(close)} {'records' if kind or not records.is_sermon(close[0]) else 'sermons'} match {text!r}: " + ", ".join(records.ref(r) for r in close[:8]))
 
 
-def _flow_of(record: dict, name: str | None = None) -> flows.Flow:
-    name = name or (record.get("flow") or {}).get("name")
-    if not name:
+def _flow_of(record: dict) -> flows.Flow:
+    """The flow it is on, or the last it finished. The first, when it is on several."""
+    names = flows.names_on(record)
+    if not names:
         raise SystemExit(f"{records.ref(record)} is not on a flow. Put it on one with `uv run kit join FLOW {records.ref(record)}`.")
-    return flows.get(name)
+    return flows.get(names[0])
+
+
+def _flows_of(record: dict) -> list[flows.Flow]:
+    """The flows it is on that are in flows/, or, when it is on none, the last it finished."""
+    found = flows.every()
+    return [found[n] for n in flows.names_on(record) if n in found]
+
+
+def _step_of(record: dict, text: str) -> tuple[flows.Flow, flows.Step]:
+    """A step by its id, in the flow it is on that has it. When two flows it is on have a step
+    called that, it is the one that is still to do, or the flow is named: "weekly.approve"."""
+    name, _, step_id = text.rpartition(".")
+    _flow_of(record)
+    mine = [f for f in _flows_of(record) if not name or f.name == name]
+    if name and not mine and name in flows.every() and flows.closed(name, record):
+        mine = [flows.get(name)]
+    having = [f for f in mine if step_id in f.steps]
+    if len(having) > 1:
+        having = [f for f in having if flows.state(f, record)[step_id]["state"] not in ("done", "skipped")] or having
+    if len(having) > 1:
+        raise SystemExit(f"{records.ref(record)} is on {len(having)} flows with a step '{step_id}'. Say which: "
+                         + " or ".join(f"{f.name}.{step_id}" for f in having) + ".")
+    if having:
+        return having[0], having[0].steps[step_id]
+    known = "; ".join(f"{f.name}: {', '.join(f.steps)}" for f in mine or _flows_of(record))
+    raise SystemExit(f"No flow that {records.ref(record)} is on has a step '{step_id}'. Its steps: {known}.")
 
 
 def _pairs(items: list[str]) -> dict:
@@ -333,7 +363,8 @@ def cmd_tell(args) -> int:
     message = " ".join(args.message)
     if getattr(args, "missing", None):
         record = _sermon(args.missing)
-        message = " ".join(filter(None, [flows.ask_line(_flow_of(record), record), message]))
+        _flow_of(record)
+        message = " ".join(filter(None, [*dict.fromkeys(flows.ask_line(flow, record) for flow in _flows_of(record)), message]))
         if not message:
             print(f"{records.ref(record)}: nobody has to be asked for anything. What the steps still to do need is there, or a step gives it.")
             return 0
@@ -602,7 +633,7 @@ def cmd_run(args) -> int:
     if problems := flows.problems(flow):
         raise SystemExit(f"flows/{flow.name}.toml has problems:\n  " + "\n  ".join(problems))
     before = records.run_of(flow.name)
-    if before and not flows.closed(before) and before["flow"]["steps"] and not args.again:
+    if before and not flows.closed(flow, before) and progress.steps(before, flow.name) and not args.again:
         raise SystemExit(f"The last run of {flow.name!r} is not finished (`uv run kit next {flow.name}` says what is left). "
                          "To leave it and begin afresh, add --again.")
     with records.BOOKS:
@@ -656,6 +687,13 @@ def _begin(flow: flows.Flow, given: dict) -> int:
     return 0
 
 
+def _typed(flow: flows.Flow, step_id: str, record: dict) -> str:
+    """A step as it is typed: with its flow's name in front, when it is on another that has
+    a step called the same."""
+    shared = any(f.name != flow.name and step_id in f.steps for f in _flows_of(record))
+    return f"{flow.name}.{step_id}" if shared else step_id
+
+
 def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
     """What is waiting, to be printed: each pause's question is put by saying it here."""
     lines = []
@@ -676,17 +714,17 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
         if where["state"] == "ready" and step.is_pause:
             lines.append(f"  ready   {step_id}: a pause for a person. {step.pause.strip()}\n"
                          + "".join(f"            {line}\n" for line in flows.put_question(flow, step, record))
-                         + f"            when it has happened: uv run kit pass {records.ref(record)} {step_id} --by WHO"
+                         + f"            when it has happened: uv run kit pass {records.ref(record)} {_typed(flow, step_id, record)} --by WHO"
                          + "".join(f"\n            and with what they say, {line}" for line in flows.at_approval(flow, step_id)))
         elif where["state"] == "ready" and (trial := runner.awaiting_trial(step)):
             lines.append(f"  ready   {step_id}: {label} ({who}), held for the trial: {trial}\n"
-                         f"            uv run kit do {records.ref(record)} {step_id}")
+                         f"            uv run kit do {records.ref(record)} {_typed(flow, step_id, record)}")
         elif where.get("left"):
             lines.append(f"  later   {step_id}: {label} ({who}), {flows.LEFT}")
         elif where.get("not_yet"):
             lines.append(f"  later   {step_id}: {label} ({who}), not yet: {where['not_yet']}")
         elif where["state"] == "ready":
-            lines.append(f"  ready   {step_id}: {label} ({who}){f', again: {where['why']}' if where['why'] else ''}\n            uv run kit do {records.ref(record)} {step_id}")
+            lines.append(f"  ready   {step_id}: {label} ({who}){f', again: {where['why']}' if where['why'] else ''}\n            uv run kit do {records.ref(record)} {_typed(flow, step_id, record)}")
         elif where["state"] == "blocked":
             lines.append(f"  blocked {step_id}: {label}: {where['why']}")
         elif where["state"] == "waiting":
@@ -737,27 +775,25 @@ def _next(args) -> int:
         chosen = [_sermon(args.sermon)]
     else:
         chosen = [r for on in contracts.types() for r in records.every(include_hidden=False, on=on)
-                  if (r.get("flow") or {}).get("name") and (not args.flow or r["flow"]["name"] == args.flow)]
+                  if progress.flows(r) and (not args.flow or args.flow in progress.flows(r))]
         chosen += [run for name, flow in flows.every().items() if flow.on == "church" and (not args.flow or name == args.flow)
                    for run in [records.run_of(name)] if run]
     shown = 0
     for record in sorted(chosen, key=records.sort_key, reverse=True):
-        name = (record.get("flow") or {}).get("name")
-        if name not in flows.every():
-            if args.sermon:
-                _flow_of(record)
-            continue
-        flow = flows.get(name)
-        lines = _next_lines(flow, record)
-        done = not lines
-        if runner.missing_from_feed(record):
-            lines.append("  later   podcast: posted to Spotify, and not yet found in the show's feed, so its page has no sound "
-                         "to play. `uv run kit go` adds the feed's entry once the feed shows the episode.")
-        if args.sermon or lines:
-            lines += _old_lines(flow, record)
-            print(f"{records.ref(record)}  (flow: {flow.name})")
-            print("\n".join(["  every step is done", *lines] if done else lines))
-            shown += 1
+        if args.sermon:
+            _flow_of(record)
+        mine = [f for f in _flows_of(record) if not args.flow or f.name == args.flow]
+        for n, flow in enumerate(mine):
+            lines = _next_lines(flow, record)
+            done = not lines
+            if n == len(mine) - 1 and runner.missing_from_feed(record):
+                lines.append("  later   podcast: posted to Spotify, and not yet found in the show's feed, so its page has no sound "
+                             "to play. `uv run kit go` adds the feed's entry once the feed shows the episode.")
+            if args.sermon or lines:
+                lines += _old_lines(flow, record)
+                print(f"{records.ref(record)}  (flow: {flow.name})")
+                print("\n".join(["  every step is done", *lines] if done else lines))
+                shown += 1
     if not args.sermon and not args.flow:
         from . import library
 
@@ -789,22 +825,19 @@ def cmd_map(args) -> int:
 
 def _done(record: dict, do) -> int:
     """Do one step, print how it went, and say it if a page comes off the website by it."""
-    flow = flows.every().get((record.get("flow") or {}).get("name") or "")
     before = _page(record)
-    flows.note_waiting(flow, record)
+    flows.note_all_waiting(record)
     code = _print_result(do())
     now = runner._reread(record)
-    flows.note_waiting(flow, now)
+    flows.note_all_waiting(now)
     _say_of_the_page(before, now)
     return code
 
 
 def cmd_do(args) -> int:
     record = _sermon(args.sermon)
-    flow = _flow_of(record)
-    if args.step not in flow.steps:
-        raise SystemExit(f"The flow {flow.name!r} has no step '{args.step}'. Its steps: {', '.join(flow.steps)}.")
-    return _done(record, lambda: runner.do(flow, flow.steps[args.step], record, again=args.again, done=args.done,
+    flow, step = _step_of(record, args.step)
+    return _done(record, lambda: runner.do(flow, step, record, again=args.again, done=args.done, note=args.note,
                                            args={"file": args.file} if args.file else None))
 
 
@@ -822,7 +855,9 @@ def _go(args, asked: list[str]) -> int:
         chosen = [_sermon(s) for s in args.sermons]
         by_flow: dict[str, list[dict]] = {}
         for record in chosen:
-            by_flow.setdefault(_flow_of(record).name, []).append(record)
+            _flow_of(record)
+            for flow in _flows_of(record):
+                by_flow.setdefault(flow.name, []).append(record)
     else:
         names = [args.flow] if args.flow else list(flows.every())
         by_flow = {}
@@ -841,6 +876,10 @@ def _go(args, asked: list[str]) -> int:
             for record in runner.on_flow(flow):
                 if not flows.finished(flow, record):
                     todo.append(record)
+                    allowed = record.get("public")  # the flow may have been changed since: with no pause left, say
+                    records.settle_public(record)
+                    if record.get("public") != allowed:
+                        records.save(record)
                 else:
                     with records.BOOKS:
                         runner._freshen(record)
@@ -854,6 +893,7 @@ def _go(args, asked: list[str]) -> int:
         flow = flows.get(name)
         if problems := flows.problems(flow):
             raise SystemExit(f"flows/{flow.name}.toml has problems:\n  " + "\n  ".join(problems))
+        sermons = [runner._reread(record) for record in sermons]  # another flow it is on may have done something for it
         pages = [_page(record) for record in sermons]
         result = runner.go(flow, sermons)
         moved += [(before, records.ref(now), now) for before, record in zip(pages, sermons) if _page(now := runner._reread(record)) != before]
@@ -881,11 +921,15 @@ def cmd_pass(args) -> int:
 
 def _pass(args) -> int:
     record = _sermon(args.sermon)
-    flow = _flow_of(record)
-    step = flow.steps.get(args.step)
-    if step is None or not step.is_pause:
-        pauses = ", ".join(s.id for s in flow.steps.values() if s.is_pause) or "none"
-        raise SystemExit(f"'{args.step}' is not a pause in the flow {flow.name!r}. Its pauses: {pauses}.")
+    _flow_of(record)
+    mine = _flows_of(record)
+    pauses = {f.name: [s.id for s in f.steps.values() if s.is_pause] for f in mine}
+    if not any(args.step.rpartition(".")[2] in ids for ids in pauses.values()):
+        raise SystemExit(f"'{args.step}' is not a pause in the flow {_and_flows(mine)}. Its pauses: "
+                         f"{', '.join(i for ids in pauses.values() for i in ids) or 'none'}.")
+    flow, step = _step_of(record, args.step)
+    if not step.is_pause:
+        raise SystemExit(f"'{args.step}' is not a pause in the flow {flow.name!r}. Its pauses: {', '.join(pauses[flow.name]) or 'none'}.")
     outcome = runner.pass_pause(flow, step, record, args.by, args.note, args.seen)
     print(f"{records.ref(record)} {step.id}: {outcome}")
     if outcome == "passed":
@@ -894,9 +938,13 @@ def _pass(args) -> int:
     return 0 if outcome in ("passed", "already passed") else 1
 
 
+def _and_flows(found: list) -> str:
+    return " or ".join(repr(f.name) for f in found)
+
+
 def _page(record: dict) -> str:
     """Where a sermon's page stands: "on" the website, the pause that alone holds it back, or ""."""
-    if record.get("type") or "run" in record:
+    if not records.is_sermon(record):
         return ""
     return "on" if records.is_public(record) else records.held_back(record)
 
@@ -906,34 +954,34 @@ def _say_of_the_page(before: str, record: dict, name: str = "") -> None:
     now = _page(record)
     if now == before or now == "on" or not now and before != "on":
         return
-    until = f" until someone says yes at '{now}'" if now else (", because it is hidden" if record.get("hidden") else
+    until = f" until someone says yes at '{now}'" if now else (", because it is hidden" if records.hidden(record) else
                                                                " until it has a title, a date, and something to play or to read")
     print(f"  {name}its page {'comes off the website' if before == 'on' else 'is held back from the website'}{until}")
 
 
 def _states(record: dict) -> dict:
-    name = (record.get("flow") or {}).get("name")
-    return flows.state(flows.get(name), record) if name in flows.every() else {}
+    """Where each step stands, by flow."""
+    return {flow.name: flows.state(flow, record) for flow in _flows_of(record)}
 
 
 def _say_what_follows(record: dict, before: dict) -> None:
     """After a piece was changed: what is to be done again because of it, and what still
     shows it as it was."""
-    now = _states(record)
-    if not now:
-        return
-    flow = flows.get(record["flow"]["name"])
-    opened = [s for s, w in now.items() if before.get(s, {}).get("state") == "done" and w["state"] != "done"]
-    again = [s for s in opened if not flow.steps[s].is_pause]
-    if again:
-        print(f"  to be done again: {', '.join(again)}. `uv run kit go` does what code can; `uv run kit next` says the rest.")
-    if asked := [s for s in opened if flow.steps[s].is_pause]:
-        print(f"  to be asked again, since what was approved has changed: {', '.join(asked)}. The yes that was given does not count for it.")
-    for step_id, held in records.noted(record, "asked").items():
-        if step_id in now and now[step_id]["state"] != "done" and (different := flows.changed(flow.steps[step_id], record, held)):
-            print(f"  the question at '{step_id}' is out, and the {flows.names(different)} changed since it was put. It must be asked afresh, "
-                  "about what is there now. A yes to the old one does not count.")
-    for line in flows.still_old(flow, record):
+    old: list[str] = []
+    for flow in _flows_of(record):
+        now, was = flows.state(flow, record), before.get(flow.name, {})
+        opened = [s for s, w in now.items() if was.get(s, {}).get("state") == "done" and w["state"] != "done"]
+        again = [s for s in opened if not flow.steps[s].is_pause]
+        if again:
+            print(f"  to be done again: {', '.join(again)}. `uv run kit go` does what code can; `uv run kit next` says the rest.")
+        if asked := [s for s in opened if flow.steps[s].is_pause]:
+            print(f"  to be asked again, since what was approved has changed: {', '.join(asked)}. The yes that was given does not count for it.")
+        for step_id, held in flows.asked(flow, record).items():
+            if now[step_id]["state"] != "done" and (different := flows.changed(flow.steps[step_id], record, held)):
+                print(f"  the question at '{step_id}' is out, and the {flows.names(different)} changed since it was put. It must be asked afresh, "
+                      "about what is there now. A yes to the old one does not count.")
+        old += [line for line in flows.still_old(flow, record) if line not in old]
+    for line in old:
         print(f"  {line}")
 
 
@@ -941,7 +989,7 @@ def cmd_set(args) -> int:
     with records.BOOKS:
         record = _sermon(args.sermon)
         page = _page(record)
-        flows.note_waiting(flows.every().get((record.get("flow") or {}).get("name") or ""), record)
+        flows.note_all_waiting(record)
         code = _set(record, args)
     _say_of_the_page(page, record)
     return code
@@ -949,19 +997,42 @@ def cmd_set(args) -> int:
 
 def _set(record: dict, args) -> int:
     before = _states(record)
-    if record.get("type"):
-        return _set_on_a_thing(record, args.piece, args.value)
-    if args.piece == "hidden":
-        record["hidden"] = args.value.lower() in ("true", "yes", "1")
+    if not records.is_sermon(record):
+        return _set_on_a_thing(record, args.piece, args.value, args.note)
+    if args.piece in ("public", "hidden"):
+        yes = args.value.strip().lower() in ("true", "yes", "1")
+        shown = yes if args.piece == "public" else not yes
+        record["public"] = shown
+        if args.piece == "hidden" and shown:  # no longer kept back: its flow decides again
+            history.set_source(record, "public", "tool", "kit")
+            record["public"] = bool(history.finished(record)) or None
+        else:
+            history.set_source(record, "public", "person")
+        history.changed(record, "public", by="person", at=records.now(), note=args.note)
         records.save(record)
-        print(f"{records.ref(record)}: hidden = {record['hidden']}")
+        print(f"{records.ref(record)}: public = {str(record['public']).lower()}")
         return 0
     if args.piece == "note":  # a line shown under the transcript
-        record.pop("note", None) if not args.value.strip() else record.update(note=args.value.strip())
+        was = record.pop("note", None)
+        if args.value.strip():
+            record["note"] = args.value.strip()
+        if records.kept_history(record) and record.get("note") != was:
+            history.changed(record, "note", was, by="person", at=records.now(), note=args.note)
         records.save(record)
         print(f"{records.ref(record)}: note saved")
         return 0
-    if args.piece not in contracts.pieces() or contracts.pieces()[args.piece].kept == "derived":
+    if args.piece in contracts.WAS_CALLED:
+        now = contracts.called_now(args.piece)
+        if args.piece in ("bounds", "altered"):
+            print(f"({args.piece} is called {now} since 0.8)")
+            args.piece = now
+        elif args.piece == "duration":
+            raise SystemExit("How long a sermon is, is no piece of its own: it is worked out from where the sermon starts and ends. "
+                             f"To say that: uv run kit set {records.ref(record)} sermon_bounds '{{\"start\": 0, \"end\": 1800}}'")
+        else:
+            raise SystemExit(f"{args.piece!r} is no piece since 0.8. Where the recording exists is `media`, and what was put out is `posts`: "
+                             f"uv run kit set {records.ref(record)} media '[{{\"at\": \"youtube\", \"url\": \"https://...\"}}]'. `uv run kit pieces` lists them.")
+    if args.piece not in contracts.pieces():
         raise SystemExit(f"{args.piece!r} is not a piece that can be set. `uv run kit pieces` lists them.")
     try:
         value = json.loads(args.value)
@@ -974,29 +1045,32 @@ def _set(record: dict, args) -> int:
 
         value = {**media.probe(Path(value["file"])), "fingerprint": media.fingerprint(Path(value["file"])), **value}
         value = {k: value[k] for k in ("file", "kind", "duration", "original", "fingerprint") if k in value}
-    problems = contracts.validate(args.piece, value)
+    problems = contracts.validate(args.piece, [value] if args.piece in ("media", "posts") and isinstance(value, dict) else value)
     if problems:
         print("\n".join(problems))
         return 1
-    flow = flows.every().get((record.get("flow") or {}).get("name") or "")
-    if args.piece == "bounds" and flow and (refused := _cut_already(flow, record, value, args.further)):
+    if args.piece in ("media", "posts") and isinstance(value, dict):
+        value = [value]
+    mine = _flows_of(record)
+    flow = next((f for f in mine if any("sermon_bounds" in flows.changes(s) for s in f.steps.values())), mine[0] if mine else None)
+    if args.piece == "sermon_bounds" and flow and (refused := _cut_already(flow, record, value, args.further)):
         print(refused)
         return 1
     if args.piece in ("video", "subtitles") and flows.moving(flow, record):
         ref = records.ref(record)
         print(f"{ref}: its start or stop is being moved, and what is given now would keep the ends it has. Nothing was set.\n"
               f"  Give it once the new cut is made (`uv run kit next {ref}` says what that waits for), made for the sermon as it is then.\n"
-              f"  If the sermon is to stay as it is cut now: uv run kit unset {ref} bounds. Then give it.")
+              f"  If the sermon is to stay as it is cut now: uv run kit unset {ref} sermon_bounds. Then give it.")
         return 1
-    undated = flows.undated(flow, record)
-    outcome = records.put(record, args.piece, value, by="person")
+    undated = [each for f in mine or [None] for each in flows.undated(f, record)]
+    outcome = records.put(record, args.piece, value, by="person", note=args.note)
     flows.mark_old(record, undated)
     renamed = runner.settle_id(record)  # a sermon taken in with no title takes its real id once it has one
     records.save(record)
     print(f"{records.ref(record)}: {args.piece} {outcome}")
     if renamed:
         print(f"  {renamed}")
-    if args.piece == "bounds":
+    if args.piece == "sermon_bounds":
         from . import edges
 
         for line in edges.said(record):
@@ -1009,7 +1083,7 @@ def _being_cut(flow: flows.Flow, record: dict) -> str:
     """That the recording is being cut at this moment, or ""."""
     ref = records.ref(record)
     for step in flow.steps.values():
-        if "bounds" in flows.changes(step):
+        if "sermon_bounds" in flows.changes(step):
             if (held := locks.take(ref, step.id)) is None:
                 return f"{ref}: the recording is being cut just now."
             locks.let_go(held)
@@ -1026,16 +1100,16 @@ def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> 
     if busy := _being_cut(flow, record):
         return f"{busy} Nothing was set. Run this again when that is done: it then says what to do."
     ref, now, bounds = records.ref(record), flows.state(flow, record), json.dumps(value)
-    again = (record.get("bounds") or {}).get("of") == "whole"  # set before, and not yet cut
-    cut = next((s for s in flow.steps.values() if "bounds" in flows.changes(s) and (again or now[s.id]["state"] == "done")), None)
+    again = (records.get(record, "sermon_bounds") or {}).get("of") == "whole"  # set before, and not yet cut
+    cut = next((s for s in flow.steps.values() if "sermon_bounds" in flows.changes(s) and (again or now[s.id]["state"] == "done")), None)
     if cut is None:
         return ""
-    places = record.get("places") or {}
-    posted = [flows._label(s) for s in flow.steps.values() if flows.is_posting(s) and "at" in (flows.ledger(record).get(s.id) or {})]
+    posted = [flows._label(s) for s in flow.steps.values() if flows.is_posting(s) and "done" in (flows.ledger(flow, record).get(s.id) or {})]
+    flows.open_again(flow, record)  # its files, when it had finished on this machine
     held, why = edges.whole(record)
     opened = None  # the pauses to be asked again, once the cut is open
     # A video or subtitles a person gave are not made again, and would go out with the ends they have.
-    given = [p for p in ("video", "subtitles") if records.has(record, p) and records.filled_by(record, p) == "person"]
+    given = [p for p in ("video", "subtitles") if records.has(record, p) and records.who_gave(record, p) == "person"]
     if given and (further or not posted):
         return "\n  ".join([f"{ref}: a person gave its {' and its '.join(given)}, which would stay as cut now. Nothing was set.",
                              "Ask the person. To have the kit make it again from the new cut, take it off, then set the start and stop again:",
@@ -1066,26 +1140,24 @@ def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> 
         return f"{said}\n  It has been posted as it is ({', '.join(posted)}). Tell the person, and ask what they want done."
     fetched = any(flows.doer(flow.steps[a]) == "code" and "recording" in flows.gives(flow.steps[a]) and not flows._begins(flow.steps[a])
                   for a in flows.ancestors(flow, cut.id))
-    whole = {p: {"offset": 0} for p, e in places.items() if e.get("offset")}
     lines = [f"uv run kit unset {ref} {p}" for p in ("recording", "transcript", "sections") if records.has(record, p)]
-    lines += [f"uv run kit set {ref} places '{json.dumps(whole)}'"] if whole else []
     lines += [] if fetched else [f"uv run kit set {ref} recording PATH     (the whole recording, as it was before the cut)"]
     lines += ["uv run kit go", f"uv run kit next {ref}     (do the steps that are yours, and `kit go` again, until it asks about the cut)",
-              f"uv run kit set {ref} bounds '{bounds}'"]
-    return "\n  ".join([said, why, f"If this only trims it further, counted on the recording as it is now: uv run kit set {ref} bounds '{bounds}' --further",
+              f"uv run kit set {ref} sermon_bounds '{bounds}'"]
+    return "\n  ".join([said, why, f"If this only trims it further, counted on the recording as it is now: uv run kit set {ref} sermon_bounds '{bounds}' --further",
                           "To cut it again from the whole recording, which is transcribed and read afresh:", *lines])
 
 
-def _set_on_a_thing(record: dict, piece: str, text: str) -> int:
+def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
     """`kit set` for a record of a type that is not a sermon."""
     before = _states(record)
     kind = contracts.types()[record["type"]]
     if piece not in kind.pieces:
         raise SystemExit(f"{piece!r} is not something {contracts.one(kind.name)} has. It has: {', '.join(kind.pieces)}.")
-    source = record.get("source")
-    if source and (record.get("filled") or {}).get(piece, {}).get("tool") == source.get("tool"):
-        raise SystemExit(f"The {contracts.pieces()[piece].title.lower()} comes from {source['from']}, and this is a copy. Change it there, then "
-                         f"fetch it again: uv run kit start {(record.get('flow') or {}).get('name', 'FLOW')}")
+    source = record.get("from")
+    if source and source.get("tool") and records.source_of(record, piece).get("tool") == source["tool"]:
+        raise SystemExit(f"The {contracts.pieces()[piece].title.lower()} comes from {source['at']}, and this is a copy. Change it there, then "
+                         f"fetch it again: uv run kit start {next(iter(flows.names_on(record)), 'FLOW')}")
     try:
         value = json.loads(text)
     except json.JSONDecodeError:
@@ -1097,8 +1169,8 @@ def _set_on_a_thing(record: dict, piece: str, text: str) -> int:
     if problems := contracts.validate(piece, value):
         print("\n".join(problems))
         return 1
-    undated = flows.undated(flows.every().get((record.get("flow") or {}).get("name") or ""), record)
-    outcome = records.put(record, piece, value, by="person")
+    undated = [each for f in _flows_of(record) for each in flows.undated(f, record)]
+    outcome = records.put(record, piece, value, by="person", note=note)
     flows.mark_old(record, undated)
     records.save(record)
     print(f"{records.ref(record)}: {piece} {outcome}")
@@ -1111,16 +1183,17 @@ def cmd_unset(args) -> int:
     is then missing, so a tool can fill it; a person's word no longer stands in the way."""
     with records.BOOKS:
         record = _sermon(args.sermon)
-        flow = flows.every().get((record.get("flow") or {}).get("name") or "")
-        if args.piece == "bounds" and flow and (busy := _being_cut(flow, record)):
-            raise SystemExit(f"{busy} Nothing was taken off. Run this again when that is done.")
-        if args.piece == "bounds" and flows.moving(flow, record):  # no to a move: the sermon stays as it is cut
-            flows.cut_stays(record)
-            records.save(record)
-            print(f"{records.ref(record)}: the new start and stop are taken back, and the sermon stays as it is cut now")
-            return 0
+        args.piece = {"bounds": "sermon_bounds", "altered": "ai_content"}.get(args.piece, args.piece)
+        for flow in _flows_of(record) if args.piece == "sermon_bounds" else ():
+            if busy := _being_cut(flow, record):
+                raise SystemExit(f"{busy} Nothing was taken off. Run this again when that is done.")
+            if flows.moving(flow, record):  # no to a move: the sermon stays as it is cut
+                flows.cut_stays(flow, record)
+                records.save(record)
+                print(f"{records.ref(record)}: the new start and stop are taken back, and the sermon stays as it is cut now")
+                return 0
         page = _page(record)
-        flows.note_waiting(flow, record)
+        flows.note_all_waiting(record)
         flows.keep_page(record)
         code = _unset(record, args)
     _say_of_the_page(page, record)
@@ -1128,110 +1201,195 @@ def cmd_unset(args) -> int:
 
 
 def _unset(record: dict, args) -> int:
-    piece, _, place = args.piece.partition(".")
-    filled = record.get("filled") or {}
-    if piece in ("places", "wording"):
-        entries = record.get("places") or {}
-        if not place:
-            raise SystemExit(f"Say which place: `{piece}.youtube`. This sermon has: {', '.join(entries) or 'none'}.")
-        if place not in entries:
-            raise SystemExit(f"{records.ref(record)} has nothing for the place {place!r}. It has: {', '.join(entries) or 'none'}.")
-        words = ("title", "words")
-        entries[place] = {k: v for k, v in entries[place].items() if (k in words) != (piece == "wording")}
-        if not entries[place]:
-            del entries[place]
-        if not entries:
-            record.pop("places", None)
-        filled.pop(args.piece, None)
-    elif piece not in contracts.pieces() or contracts.pieces()[piece].kept == "derived" or place:
+    piece, _, which = args.piece.partition(".")
+    ref, at = records.ref(record), records.now()
+    if piece in ("media", "posts", "wording", "places"):
+        there = {"media": [m["id"] for m in copies.media(record)], "posts": [p["at"] for p in copies.posts(record)],
+                 "wording": list(progress.words(record))}
+        there["places"] = list(dict.fromkeys([*there["media"], *there["posts"]]))
+        named = ", ".join(dict.fromkeys(there[piece])) or "none"
+        if not which:
+            raise SystemExit(f"Say which: `{piece}.youtube`. This sermon has: {named}.")
+        if which not in there[piece]:
+            raise SystemExit(f"{ref} has no {piece} called {which!r}. It has: {named}.")
+        # `places.NAME` is what it was called before 0.8: the post there, and the copy it carried.
+        wanted = [f"posts.{which}", f"media.{which}"] if piece == "places" else [args.piece]
+        piece = "posts" if piece == "places" else piece
+    elif piece not in contracts.pieces() or which:
         raise SystemExit(f"{args.piece!r} is not a piece that can be taken off. `uv run kit pieces` lists them.")
-    elif piece not in record:
-        print(f"{records.ref(record)}: has no {piece}")
-        return 0
     else:
-        value = record.pop(piece)
-        filled.pop(piece, None)
-        if piece in ("transcript", "picture") and isinstance(value, dict) and value.get("file"):
-            kept = DATA / value["file"]  # its own file in data/ goes with it
-            if kept.is_file():
-                kept.unlink()
-    if not filled:
-        record.pop("filled", None)
-    name = (record.get("flow") or {}).get("name")
-    opened = flows.reopen(flows.get(name), record, piece) if name in flows.every() else []
+        wanted = [piece]
+    if piece in records.work_files():  # of one that has finished, its files are taken up again
+        for flow in _flows_of(record):
+            flows.open_again(flow, record)
+    was = {w: record.get(w) for w in wanted}
+    gone = [w for w in wanted if records.take_off(record, w)]
+    if not gone:
+        print(f"{ref}: has no {args.piece}")
+        return 0
+    if records.kept_history(record) or args.note:
+        for w in gone:
+            if w.partition(".")[0] not in records.IN_THE_WORK:
+                history.changed(record, w, was[w], by="person", at=at, note=args.note or "Taken off.")
+    opened = [s for flow in _flows_of(record) for s in flows.reopen(flow, record, piece)]
     records.save(record)
-    print(f"{records.ref(record)}: {args.piece} taken off")
+    print(f"{ref}: {args.piece} taken off")
     if opened:
         print(f"  opened again, to be done afresh: {', '.join(opened)}. `uv run kit next` says what comes next.")
+    return 0
+
+
+def cmd_note(args) -> int:
+    """Add a note to a record's history."""
+    text = " ".join(args.text).strip()
+    if not text:
+        raise SystemExit(f'Say what to note: uv run kit note {args.sermon} "..."')
+    with records.BOOKS:
+        record = _sermon(args.sermon)
+        if records.is_run(record):
+            raise SystemExit(f"{args.sermon} is a run of a flow that works for the church as a whole, and has no history.")
+        parts = [args.part] if args.part else []
+        history.add(record, "noted", by=args.by, parts=parts, note=text)
+        records.save(record)
+    print(f"{records.ref(record)}: noted")
+    return 0
+
+
+def _version_order(text: str) -> tuple[int, ...]:
+    from .version import _order
+
+    return _order(text)
+
+
+def cmd_find(args) -> int:
+    """List the records whose part was made by a version of the kit older, or not older, than
+    one: where a repair begins."""
+    kind = args.type
+    if kind not in contracts.types():
+        raise SystemExit(f"There is no type {kind!r}. The types: {', '.join(contracts.types())}.")
+    part = contracts.called_now(args.part) if args.part in ("bounds", "altered") else args.part
+    base = part.partition(".")[0]
+    if base not in contracts.types()[kind].pieces:
+        raise SystemExit(f"{args.part!r} is not something {contracts.one(kind)} has. It has: {', '.join(contracts.types()[kind].pieces)}.")
+    for given in (args.before, args.since):
+        if given and not _version_order(given):
+            raise SystemExit(f"{given!r} is not a version of the kit, such as 0.7.1.")
+    found, unknown = [], 0
+    for record in records.every(on=kind):
+        if not records.has(record, base) and not records.source_of(record, part):
+            continue
+        held = records.source_of(record, part)
+        for piece, entry in ([(part, held)] if held or "." in part or base not in ("media", "posts") else
+                             [(k, v) for k, v in (record.get("sources") or {}).items() if k.startswith(base + ".") and k.count(".") == 1]):
+            if args.tool and entry.get("tool") != args.tool or args.by and entry.get("by", "person") != args.by:
+                continue
+            made = entry.get("kit", "")
+            if (args.before or args.since) and not made:
+                unknown += entry.get("by", "person") != "person"
+                continue
+            if args.before and not _version_order(made) < _version_order(args.before) or args.since and _version_order(made) < _version_order(args.since):
+                continue
+            found.append((record, piece, entry))
+    for record, piece, entry in found:
+        who = entry.get("by", "person") + (f", {entry['tool']}" if entry.get("tool") else "")
+        print(f"{records.ref(record):44} {piece}: {who}, by {entry.get('kit') or 'a version that is not known'}{', ' + entry['at'][:10] if entry.get('at') else ''}")
+    many = "sermons" if kind == contracts.SERMON else "records"
+    print(f"{len({records.ref(r) for r, _, _ in found})} {many}" + (f"; {unknown} more were made by a version that is not known" if unknown else ""))
     return 0
 
 
 def cmd_show(args) -> int:
     record = _sermon(args.sermon)
     print(f"{records.ref(record)}: {record.get('title') or record.get('name') or '(no title yet)'}")
-    if source := record.get("source"):
-        print(f"  a copy from {source['from']}, fetched {source['fetched']}. Changes are made there, and it is fetched again.")
-    filled = record.get("filled") or {}
+    if (source := record.get("from")) and source.get("fetched"):
+        print(f"  a copy from {source['at']}, fetched {source['fetched']}. Changes are made there, and it is fetched again.")
 
     def by(key: str) -> str:
-        tool = filled.get(key, {}).get("tool", "")
-        return f"[{records.filled_by(record, key)}{', ' + tool if tool else ''}]"
+        held = records.source_of(record, key)
+        return "[" + ", ".join(filter(None, [held.get("by", "person"), held.get("tool", ""), held.get("kit") and f"kit {held['kit']}"])) + "]"
 
-    kind = contracts.types()[record.get("type") or contracts.SERMON]
-    for piece in [contracts.pieces()[p] for p in kind.pieces]:
-        if piece.name == "places":  # one line for each place, since each is filled apart
-            for place, entry in (record.get("places") or {}).items():
-                link = entry.get("url") or entry.get("audio") or (f"id {entry['id']}" if entry.get("id") else "")
-                if link:
-                    extra = "  (hidden)" if entry.get("hidden") else f"  (starts {entry['offset']:+g}s in)" if entry.get("offset") else ""
-                    print(f"  {'places':12} {place}: {link}{extra}   {by('places.' + place)}")
-                else:
-                    print(f"  {'places':12} {place}: not posted yet")
+    kind = contracts.types()[records.kind_of(record)] if not records.is_run(record) else None
+    for piece in [contracts.pieces()[p] for p in kind.pieces] if kind else []:
+        if piece.name == "media":  # one line for each copy, since each is filled apart
+            for m in copies.media(record):
+                held = m.get("sermon_bounds")
+                where = f", the sermon from {_clock(held['start'])} to {_clock(held['end'])}" if held and not copies.measured_only(record, m["id"]) else ""
+                long = f", {_clock(m['duration'])} long" if m.get("duration") else ""
+                print(f"  {'media':13} {m['id']}: {m.get('url') or m.get('file_url') or m['at']}{long}{where}"
+                      f"{'  (not played)' if m.get('play') is False else ''}   {by('media.' + m['id'])}")
+            continue
+        if piece.name == "posts":
+            for p in copies.posts(record):
+                print(f"  {'posts':13} {p['at']}: {copies.link(record, p) or 'out'}{', ' + p['when'][:16].replace('T', ' ') if p.get('when') else ''}   {by('posts.' + p['at'])}")
             continue
         if piece.name == "wording":
-            for place, entry in (record.get("places") or {}).items():
-                if entry.get("words"):
-                    print(f"  {'wording':12} {place}: {entry.get('title') or entry['words'][:60]}   {by('wording.' + place)}")
+            for place, w in progress.words(record).items():
+                print(f"  {'wording':13} {place}, not posted yet: {w.get('title') or (w.get('words') or '')[:60]}   {by('wording.' + place)}")
             continue
-        if piece.kept == "derived" or not records.has(record, piece.name):
+        if not records.has(record, piece.name):
             continue
-        value = record.get(piece.name)
+        value = records.get(record, piece.name) if piece.kept in ("work", "progress") or piece.name == "sermon_bounds" else record.get(piece.name)
+        if piece.kept == "work":
+            value = records._file(record, piece.name)
         if piece.name == "summary" and isinstance(value, str) and len(value) > 90:
             value = value[:87] + "..."
         if piece.name in ("sections", "topics") and isinstance(value, list):
             value = f"{len(value)}: " + ", ".join(v["topic"] if isinstance(v, dict) else v for v in value)
-        print(f"  {piece.name:12} {json.dumps(value, ensure_ascii=False) if not isinstance(value, str) else value}"
+        print(f"  {piece.name:13} {json.dumps(value, ensure_ascii=False) if not isinstance(value, str) else value}"
               f"   {by(piece.name)}")
-    if record.get("type"):
-        _show_steps(record)
-        return 0
-    if record.get("bounds"):
-        from . import edges
+    if records.is_sermon(record):
+        if records.has(record, "sermon_bounds"):
+            from . import edges
 
-        for line in edges.said(record):
-            print(f"  {line}")
-    plays = ", ".join(f"{p['kind']} ({p['place']})" for p in records.playable(record))
-    print(f"  plays from: {plays or 'nowhere yet'}")
-    if records.is_public(record):
-        shown = "yes, to read (nowhere to play yet)" if records.to_read_only(record) else "yes"
-    else:
-        pause = "" if records.playable(record) or record.get("hidden") else flows.unapproved(record)
-        shown = "not yet" + (f", not before someone says yes at '{pause}'" if pause else "")
-    print(f"  on the website: {shown}")
-    from . import live
+            for line in edges.said(record):
+                print(f"  {line}")
+        if seconds := copies.length(record):
+            print(f"  the sermon is {_clock(seconds)} long")
+        plays = ", ".join(f"{p['kind']} ({p['media']})" for p in records.playable(record))
+        print(f"  plays from: {plays or 'nowhere yet'}")
+        if records.is_public(record):
+            shown = "yes, to read (nowhere to play yet)" if records.to_read_only(record) else "yes"
+        else:
+            pause = "" if records.hidden(record) or record.get("public") else flows.unapproved(record)
+            shown = ("no, a person has said that it is not to be shown" if records.hidden(record)
+                     else "not yet" + (f", not before someone says yes at '{pause}'" if pause else ""))
+        print(f"  on the website: {shown}")
+        from . import live
 
-    if (records.is_public(record) or shown.startswith("no")) and (said := live.said(record)):
-        print(f"  live: {said}")
+        if (records.is_public(record) or shown.startswith("no")) and (said := live.said(record)):
+            print(f"  live: {said}")
     _show_steps(record)
+    _show_history(record)
     return 0
 
 
+def _clock(seconds: float) -> str:
+    from .text import clock
+
+    return clock(seconds)
+
+
 def _show_steps(record: dict) -> None:
-    name = (record.get("flow") or {}).get("name")
-    if name in flows.every():
-        print("\n".join(_next_lines(flows.get(name), record)) or "  every step of its flow is done")
-        for line in _old_lines(flows.get(name), record):
+    for flow in _flows_of(record):
+        lines = _next_lines(flow, record)
+        many = len(_flows_of(record)) > 1
+        print((f"  flow {flow.name}:\n" if many else "") + ("\n".join(lines) or "  every step of its flow is done"))
+        for line in _old_lines(flow, record):
             print(line)
+
+
+def _show_history(record: dict) -> None:
+    held = record.get("history") or []
+    if not held:
+        return
+    print("  history:")
+    for line in held:
+        who = ", ".join(filter(None, [line.get("by", ""), line.get("tool", "")]))
+        what = line["what"] + (f" the flow {line['flow']}" if line.get("flow") else "") + (f": {', '.join(line['parts'])}" if line.get("parts") else "")
+        was = "; ".join(f"it was {json.dumps(v, ensure_ascii=False)}" for v in (line.get("was") or {}).values())
+        yes = "; ".join(f"{a['step']} passed by {a.get('by', 'a person')} on {a['at'][:10]}" for a in line.get("approved") or [])
+        more = ". ".join(filter(None, [was, yes, line.get("note", "").rstrip(".")]))
+        print(f"    {line['at'][:10]}  {what}{f' ({who})' if who else ''}{f', kit {line['kit']}' if line.get('kit') else ''}{'. ' + more if more else ''}")
 
 
 def cmd_join(args) -> int:
@@ -1247,14 +1405,33 @@ def _join(args) -> int:
         chosen = records.every(on=flow.on)
     else:
         chosen = [_sermon(s) for s in args.sermons]
-    if wrong := [records.ref(r) for r in chosen if (r.get("type") or contracts.SERMON) != flow.on]:
+    if wrong := [records.ref(r) for r in chosen if records.kind_of(r) != flow.on]:
         raise SystemExit(f"The flow {flow.name!r} is for {contracts.one(flow.on)}, and {wrong[0]} is not one.")
     for record in chosen:
         page = _page(record)
-        record["flow"] = {"name": flow.name, "steps": {}, **({"page": True} if flows.page_stays(record) else {})}
+        others = [n for n in progress.flows(record) if n != flow.name]
+        for name in others if args.instead else ():
+            flows.leave(name, record)
+        flows.join(flow, record)
         records.save(record)
+        if others and args.sermons:
+            print(f"{records.ref(record)}: " + (f"taken off {' and '.join(others)}" if args.instead
+                                                 else f"still on {' and '.join(others)} as well. To take it off: uv run kit leave {others[0]} {records.ref(record)}"))
         _say_of_the_page(page, record, f"{records.ref(record)}: ")
     print(f"{len(chosen)} {'sermons' if flow.on == contracts.SERMON else 'records'} are now on the flow {flow.name!r}.")
+    return 0
+
+
+def cmd_leave(args) -> int:
+    with records.BOOKS:
+        for text in args.sermons:
+            record = _sermon(text)
+            page = _page(record)
+            if not flows.leave(args.flow, record):
+                raise SystemExit(f"{records.ref(record)} is not on the flow {args.flow!r}. It is on: {', '.join(progress.flows(record)) or 'none'}.")
+            records.save(record)
+            print(f"{records.ref(record)}: taken off the flow {args.flow}. What was done stays done.")
+            _say_of_the_page(page, record)
     return 0
 
 
@@ -1418,6 +1595,7 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--again", action="store_true", help="do it even though it is done")
     p.add_argument("--done", action="store_true", help="for an agent's step with nothing to hand back: record it as done")
     p.add_argument("--file", help="for a step where a person hands over a file: the file")
+    p.add_argument("--note", default="", help="why it is done again: kept in the sermon's history")
     p.set_defaults(run=cmd_do)
     p = sub.add_parser("go", help="do every next step that code can do")
     p.add_argument("sermons", nargs="*")
@@ -1436,13 +1614,33 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("sermon")
     p.add_argument("piece")
     p.add_argument("value")
-    p.add_argument("--further", action="store_true", help="for bounds on a recording that is cut: trim it more, counted on it as it is now")
+    p.add_argument("--note", default="", help="why: kept in the sermon's history")
+    p.add_argument("--further", action="store_true", help="for sermon_bounds on a recording that is cut: trim it more, counted on it as it is now")
     p.set_defaults(run=cmd_set)
     p = sub.add_parser("unset", help="take a piece off a sermon, so that it can be filled again")
     p.add_argument("sermon")
-    p.add_argument("piece", help="a piece's name; for one place, places.NAME or wording.NAME")
+    p.add_argument("piece", help="a piece's name; for one copy, media.NAME; for one place, posts.NAME or wording.NAME")
+    p.add_argument("--note", default="", help="why: kept in the sermon's history")
     p.set_defaults(run=cmd_unset)
-    p = sub.add_parser("show", help="what a sermon has")
+    p = sub.add_parser("note", help="add a note to a sermon's history")
+    p.add_argument("sermon")
+    p.add_argument("text", nargs="+")
+    p.add_argument("--part", default="", help="the part it is about, such as transcript")
+    p.add_argument("--by", choices=history.BY, default="agent", help="who says it (agent)")
+    p.set_defaults(run=cmd_note)
+    p = sub.add_parser("find", help="the sermons whose part was made by an older version of the kit, or by one tool")
+    p.add_argument("--part", required=True, help="a piece's name, such as transcript")
+    p.add_argument("--before", metavar="VERSION", help="made by a version older than this")
+    p.add_argument("--since", metavar="VERSION", help="made by this version or a newer one")
+    p.add_argument("--tool", help="made by this tool")
+    p.add_argument("--by", choices=history.BY, help="given by a person, an agent or a tool")
+    p.add_argument("--type", default=contracts.SERMON, help="another type than a sermon, such as song")
+    p.set_defaults(run=cmd_find)
+    p = sub.add_parser("leave", help="take a sermon off a flow it has not finished")
+    p.add_argument("flow")
+    p.add_argument("sermons", nargs="+")
+    p.set_defaults(run=cmd_leave)
+    p = sub.add_parser("show", help="what a sermon has, and what has happened to it")
     p.add_argument("sermon")
     p.set_defaults(run=cmd_show)
     p = sub.add_parser("join", help="put sermons that already exist on a flow")
@@ -1450,6 +1648,7 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("sermons", nargs="*")
     p.add_argument("--all", action="store_true")
     p.add_argument("--missing", nargs="+", metavar="PIECE", help="every sermon that lacks any of these pieces")
+    p.add_argument("--instead", action="store_true", help="take them off the other flows they are on")
     p.set_defaults(run=cmd_join)
     p = sub.add_parser("save-order", help="keep a service's order to begin others from")
     p.add_argument("service")
@@ -1479,6 +1678,7 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("sermons", nargs="*", metavar="SERMON", help="only these sermons; every sermon with a transcript when left out")
     p.add_argument("--fix", action="store_true", help="transcribe again each one that is missing words, and take out lines Whisper made up")
     p.add_argument("--limit", type=int, help="measure at most this many this time")
+    p.add_argument("--note", default="", help="why it is done: kept in each sermon's history")
     p.add_argument("--replace", action="store_true",
                    help="with --fix: replace these even where a person may have corrected the transcript (ask the church first)")
     p.add_argument("--put-back", nargs="?", const="", metavar="LINE",
@@ -1518,6 +1718,25 @@ def _what_to_take_in() -> None:
         print(said + "\n", file=sys.stderr, flush=True)
 
 
+# The commands that read or write records. None of them runs on data in another format: a
+# sermon would not be known again, and would be brought in or posted a second time.
+WORKS_ON_DATA = ("build", "start", "run", "map", "next", "do", "go", "pass", "set", "unset", "show", "note", "find", "join", "leave", "use", "edges",
+                 "transcripts", "ask")
+
+
+def _not_moved() -> str:
+    """Why nothing can be done with the data yet, or ""."""
+    from . import FORMAT, SERMON_DIR
+
+    now = records.data_format()
+    if now == FORMAT or now is None and not any(SERMON_DIR.glob("*.json")):
+        return ""
+    if now is not None and now > FORMAT:
+        return f"The data is in format {now}, and this version of the kit reads format {FORMAT}. Take in the newest version: uv run kit update"
+    return (f"The data is in format {now or 1}, and this version of the kit reads format {FORMAT}. Nothing was done.\n"
+            "  uv run kit migrate --dry-run   says what would be moved\n  uv run kit migrate             moves it, and posts and asks nothing")
+
+
 def main(argv: list[str] | None = None) -> None:
     for stream in (sys.stdout, sys.stderr):  # sermon titles are not always plain ASCII
         if hasattr(stream, "reconfigure"):
@@ -1525,6 +1744,8 @@ def main(argv: list[str] | None = None) -> None:
     args = commands().parse_args(argv)
     if args.command not in ("version", "update"):  # `kit version` says it all itself
         _what_to_take_in()
+    if args.command in WORKS_ON_DATA and (stop := _not_moved()):
+        raise SystemExit(stop)
     from .media import ending_ffmpeg
 
     with ending_ffmpeg():

@@ -9,6 +9,8 @@ import json
 
 from test_runner import BEGIN, BEGIN_CODE
 
+from conftest import places
+
 POSTS = '''task = "write-the-posts"
 kind = "agent"
 service = true
@@ -72,7 +74,7 @@ def test_gemini_answers_in_the_agents_place(church, capsys, monkeypatch):
     assert sent["path"] == "/gemini-4-hydrogen:generateContent"  # the provider's own model setting
     assert "Write what Grace Chapel posts" in sent["body"]["systemInstruction"]["parts"][0]["text"]
     record = church.records.read(SERMON)
-    assert record["places"]["youtube"] == {"title": "T", "words": "W"}
+    assert places(record)["youtube"] == {"title": "T", "words": "W"}
     assert church.flows.state(flow, record)["posts"]["state"] == "done"
 
     # A tool's own `model` is asked instead of the provider's.

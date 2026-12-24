@@ -4,7 +4,7 @@ one to be written."""
 
 import pytest
 
-from conftest import SEGMENTS, tool
+from conftest import SEGMENTS, gave, tool
 
 rt = tool("read-transcript")
 details_from_output, split_tags, sermon_bounds = rt.details_from_output, rt.split_tags, rt.sermon_bounds
@@ -100,14 +100,14 @@ def test_a_whole_service_is_cut_at_the_sentence(church, capsys):
     # The time the last sentence ends, where the job shows when it begins: nothing is saved, and the right one is named.
     answer("0:16 | 7:10")
     code, said = church.kit("do", record["id"], "read", capsys=capsys)
-    assert code == 1 and '7:09 "Amen."' in said and "bounds '{" in said and not church.records.read(record["id"]).get("summary"), said
+    assert code == 1 and '7:09 "Amen."' in said and "sermon_bounds '{" in said and not church.records.read(record["id"]).get("summary"), said
     job.with_name("answer.md").write_text(f"In this sermon we see the shepherd.\n\nMain: Grace\nSermon: 0:16 | 7:09\n"
                                           f"Section: Prayer | {marker} | 7:00 | how to pray\n", encoding="utf-8")
     code, said = church.kit("do", record["id"], "read", capsys=capsys)
     assert code == 0, said
     record = church.records.read(record["id"])
-    assert record["bounds"] == {"start": 16, "end": 430.4}
-    sermon = church.text.paragraphs(a_service(), church.text.within(a_service(), record["bounds"]))
+    assert church.records.get(record, "sermon_bounds") == {"start": 16, "end": 430.4}
+    sermon = church.text.paragraphs(a_service(), church.text.within(a_service(), church.records.get(record, "sermon_bounds")))
     assert record["sections"][0]["start"] in [p["t"] for p in sermon]  # so the website shows it there
     cut = church.tool("cut-recording").shifted({"model": "test", "segments": a_service()}, 16, 430.4)["segments"]
     assert cut[0][2] == "Turn with me to John 10." and cut[-1] == [413.2, 414.4, "Amen."]
@@ -123,18 +123,19 @@ def test_a_wrong_time_from_a_program_costs_only_the_time(church, capsys, monkeyp
     church.records.put(record, "transcript", {"model": "test", "duration": 441.0, "segments": a_service()}, by="tool", tool="transcribe")
     church.records.save(record)
     monkeypatch.setenv("GEMINI_API_KEY", "test")
+    church.tools._lacking.cache_clear()
     asked = []
     text = "In this sermon we see the shepherd.\n\nMain: Grace\nSermon: 0:16 | 7:10\n"
     monkeypatch.setattr(church.providers, "call", lambda *a, **k: asked.append(1) or {"text": text, "model": "m"})
     said = church.kit("go", capsys=capsys)[1]
     assert "no sentence begins at 7:10" in said and '7:09 "Amen."' in said, said
-    assert f"uv run kit set {record['id']} bounds '{{\"start\": START, \"end\": END}}'" in said and "the rest was" in said, said
+    assert f"uv run kit set {record['id']} sermon_bounds '{{\"start\": START, \"end\": END}}'" in said and "the rest was" in said, said
     church.kit("go", capsys=capsys)
     record = church.records.read(record["id"])
-    assert len(asked) == 1 and record["summary"] == "In this sermon we see the shepherd." and record["topics"] and "bounds" not in record
+    assert len(asked) == 1 and record["summary"] == "In this sermon we see the shepherd." and record["topics"] and not church.records.has(record, "sermon_bounds")
     states = lambda: {s: w["state"] for s, w in church.flows.state(church.flows.get("read"), church.records.read(record["id"])).items()}
     assert states() == {"read": "done", "check": "ready", "cut": "waiting"}
-    church.kit("set", record["id"], "bounds", '{"start": 16, "end": 430.4}', capsys=capsys)
+    church.kit("set", record["id"], "sermon_bounds", '{"start": 16, "end": 430.4}', capsys=capsys)
     church.kit("go", capsys=capsys)
     assert len(asked) == 1 and states()["check"] == "ready"
 
@@ -148,14 +149,14 @@ def test_a_sermon_under_five_minutes_is_not_taken_and_the_kit_says_why(church, c
     church.kit("do", record["id"], "read", capsys=capsys)
     answer.write_text("In this sermon we see the shepherd.\n\nMain: Grace\nSermon: 0:16 | 0:20\n", encoding="utf-8")
     code, said = church.kit("do", record["id"], "read", capsys=capsys)
-    by_hand = f"uv run kit set {record['id']} bounds '{{\"start\": 16, \"end\": 27.5}}'"
-    assert code == 0 and "under 5 minutes" in said and by_hand in said and "bounds" not in church.records.read(record["id"]), said
+    by_hand = f"uv run kit set {record['id']} sermon_bounds '{{\"start\": 16, \"end\": 27.5}}'"
+    assert code == 0 and "under 5 minutes" in said and by_hand in said and not church.records.has(church.records.read(record["id"]), "sermon_bounds"), said
     # Once a person has given it, a wrong time in an answer stops nothing.
-    church.kit("set", record["id"], "bounds", '{"start": 16, "end": 27.5}', capsys=capsys)
+    church.kit("set", record["id"], "sermon_bounds", '{"start": 16, "end": 27.5}', capsys=capsys)
     church.kit("do", record["id"], "read", "--again", capsys=capsys)
     answer.write_text("In this sermon we see him.\n\nMain: Grace\nSermon: 0:16 | 0:26\n", encoding="utf-8")
     assert church.kit("do", record["id"], "read", capsys=capsys)[0] == 0
-    assert church.records.read(record["id"])["bounds"] == {"start": 16, "end": 27.5}
+    assert church.records.get(church.records.read(record["id"]), "sermon_bounds") == {"start": 16, "end": 27.5}
 
 
 def test_without_a_whole_service_only_paragraphs_have_times(church):
@@ -190,5 +191,5 @@ def test_the_whole_job_through_the_kit(church, capsys):
     assert record["topics"] == ["Grace"]
     assert record["passage"] == "John 10"  # a person gave it; the reader's narrower one does not replace a person's word
     assert record["title"] == "The Good Shepherd (John 10)"  # likewise
-    assert record["filled"]["summary"]["by"] == "agent" and "title" not in record["filled"]
+    assert gave(record, "summary")["by"] == "agent" and "title" not in record["sources"]
     assert church.flows.state(church.flows.get("read"), record)["read"]["state"] == "done"

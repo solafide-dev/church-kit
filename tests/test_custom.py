@@ -4,6 +4,8 @@ agent is asked."""
 
 import json
 
+from conftest import gave
+
 QUESTIONS = {"title": "Questions", "about": "Questions for small groups to talk over.",
              "schema": {"type": "array", "items": {"type": "string"}, "minItems": 1}}
 WRITE = {"title": "Write the questions", "about": "Write questions for small groups from the sermon.",
@@ -38,7 +40,7 @@ def test_a_church_makes_a_piece_a_task_and_a_tool_of_its_own(church, capsys):
     assert code == 0, said
     saved = church.records.read(record["id"])
     assert saved["custom-questions"] == ["What did you hear?", "What will you do?"]
-    assert saved["filled"]["custom-questions"]["tool"] == "custom-ask"
+    assert gave(saved, "custom-questions")["tool"] == "custom-ask"
     assert church.check.check().errors == []
     for command, name in (("pieces", "custom-questions"), ("tasks", "custom-write-questions"), ("tools", "custom-ask")):
         assert name in church.kit(command, capsys=capsys)[1]
@@ -97,7 +99,7 @@ def test_migrate_moves_a_churchs_tools_into_custom(church, capsys):
     assert (home / "resources/custom-my-slide/logo.txt").exists()
     flow = (home / "flows/week.toml").read_text(encoding="utf-8")
     assert 'tool = "custom-my-slide"' in flow and 'tool = "make-subtitles"' in flow
-    assert json.loads((home / "data/sermons" / f"{record['id']}.json").read_text(encoding="utf-8"))["filled"]["picture"]["tool"] == "custom-my-slide"
+    assert gave(church.records.read(record["id"]), "picture")["tool"] == "custom-my-slide"
     import conftest
 
     conftest._forget_the_kit()

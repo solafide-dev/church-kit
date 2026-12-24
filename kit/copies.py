@@ -21,6 +21,7 @@ from . import history, progress
 WORKING = "recording"  # `timed_on`, for a transcript of the recording in work/
 MEASURED = "measure"  # the tool a source names, when a copy was only measured
 CARRIED = "shift"  # and when where the sermon is was worked out from another copy
+SOUND = ("spotify", "podcast")  # places that take sound and no picture
 APART = 2.0  # seconds two copies may differ in length before it is worth saying
 
 _YOUTUBE = re.compile(r"^https://(?:www\.|m\.)?(?:youtube\.com/|youtu\.be/)")
@@ -48,7 +49,11 @@ def one(record: dict, media_id: str) -> dict | None:
 
 def known_there(record: dict, place: str, id_there: str) -> bool:
     """Whether this is the sermon a place knows by this id of its own."""
-    return bool(id_there) and any(e.get("at") == place and e.get("id_there") == id_there for e in (*media(record), *posts(record)))
+    return bool(id_there) and any(place in (e.get("at"), e.get("id")) and e.get("id_there") == id_there for e in (*media(record), *posts(record)))
+
+
+def on_youtube(url: str) -> bool:
+    return bool(_YOUTUBE.match(url or ""))
 
 
 def youtube_id(entry: dict) -> str:
@@ -118,14 +123,15 @@ def add_media(record: dict, entry: dict, *, by: str, tool: str = "", model: str 
 def measured_only(record: dict, media_id: str) -> bool:
     """Whether where the sermon is in a copy is only the length of the file: nobody has said."""
     if media_id == WORKING:
-        return history.source(progress.of(record), f"{WORKING}.sermon_bounds").get("tool", MEASURED) == MEASURED
+        gave = history.source(progress.of(record), f"{WORKING}.sermon_bounds")
+        return not gave or gave.get("tool") == MEASURED
     return history.source(record, f"media.{media_id}.sermon_bounds").get("tool") == MEASURED
 
 
 # Where the sermon is, and how long --------------------------------------------------------
 
 
-def _clock(record: dict) -> dict:
+def timed_by(record: dict) -> dict:
     """What the transcript's times are counted on: a copy, the working recording, or, when
     that is kept nowhere, the transcript's own note of where the sermon is."""
     transcript = record.get("transcript") or {}
@@ -138,13 +144,13 @@ def _clock(record: dict) -> dict:
 def bounds(record: dict) -> dict | None:
     """Where the sermon is, in seconds of the transcript: {"start", "end"}. None when no file
     of it has been measured."""
-    return _clock(record).get("sermon_bounds") or None
+    return timed_by(record).get("sermon_bounds") or None
 
 
 def trims(record: dict) -> dict | None:
     """The same, only when it leaves something of the recording out: before or after the
     sermon there is more of the file, by more than a second."""
-    held, clock = bounds(record), _clock(record)
+    held, clock = bounds(record), timed_by(record)
     if not held:
         return None
     length = clock.get("duration") or (record.get("transcript") or {}).get("duration") or 0
@@ -156,7 +162,7 @@ def shift(record: dict, media_id: str) -> float:
     entry = one(record, media_id) or {}
     if "shift" in entry:
         return entry["shift"]
-    clock = _clock(record)
+    clock = timed_by(record)
     if clock is entry or not clock.get("sermon_bounds") or not entry.get("sermon_bounds"):
         return 0
     return round(entry["sermon_bounds"]["start"] - clock["sermon_bounds"]["start"], 2)
@@ -165,7 +171,7 @@ def shift(record: dict, media_id: str) -> float:
 def length(record: dict) -> float:
     """How long the sermon is, in seconds: end less start of the copy its transcript is timed
     on, or of the first that has been measured. 0 when none has."""
-    for held in (_clock(record), *media(record)):
+    for held in (timed_by(record), *media(record)):
         if b := held.get("sermon_bounds"):
             return round(b["end"] - b["start"], 2)
     return 0
@@ -177,38 +183,131 @@ def lengths_differ(record: dict) -> list[tuple[str, float]]:
     return found if found and max(n for _, n in found) - min(n for _, n in found) > APART else []
 
 
+def _keep_apart(record: dict, entry: dict, apart: float) -> None:
+    """See that a time in the transcript still falls on the same words of this copy: where
+    the two starts do not say how far apart they are, it is written down."""
+    entry.pop("shift", None)
+    if shift(record, entry["id"]) != apart:
+        entry["shift"] = apart
+
+
+def _carry(record: dict, entry: dict, start: float, end: float, at: str) -> None:
+    """Say where the sermon is in one copy, as another tells it, unless a person has."""
+    spot = f"media.{entry['id']}.sermon_bounds"
+    if "sermon_bounds" in entry and history.given_by(record, spot) == "person":
+        return
+    if entry.get("duration"):
+        end = min(end, entry["duration"])
+    if end > max(start, 0):
+        entry["sermon_bounds"] = {"start": round(max(start, 0), 2), "end": round(end, 2)}
+        history.set_source(record, spot, "tool", CARRIED, at=at)
+
+
 def set_bounds(record: dict, new: dict, *, by: str, tool: str = "", model: str = "", at: str = "") -> None:
     """Say where the sermon is, in seconds of the transcript. It is the same sermon in every
     copy, so where it is in the others moves with it, but for one a person has given."""
-    clock, transcript = _clock(record), record.get("transcript") or {}
+    clock, transcript = timed_by(record), record.get("transcript") or {}
     apart = {m["id"]: shift(record, m["id"]) for m in media(record)}
     if not clock and transcript:
         clock = transcript
-    if not clock:
-        raise SystemExit(f"{record['id']} has no recording and no transcript yet, so there is nothing to say where the sermon is in.")
+    if not clock:  # said before there is a recording: it is of the one to come
+        clock = progress.of(record).setdefault("files", {}).setdefault(WORKING, {})
     clock["sermon_bounds"] = {"start": new["start"], "end": new["end"]}
     for m in media(record):
-        spot = f"media.{m['id']}.sermon_bounds"
         if m is clock:
-            history.set_source(record, spot, by, tool, model, at)
-            continue
-        by_hand = "sermon_bounds" in m and history.given_by(record, spot) == "person"
-        if not by_hand:
-            start, end = new["start"] + apart[m["id"]], new["end"] + apart[m["id"]]
-            if m.get("duration"):
-                end = min(end, m["duration"])
-            if end <= max(start, 0):
-                m["shift"] = apart[m["id"]]
-                continue
-            m["sermon_bounds"] = {"start": round(max(start, 0), 2), "end": round(end, 2)}
-            history.set_source(record, spot, "tool", CARRIED, at=at)
-        m.pop("shift", None)
-        if shift(record, m["id"]) != apart[m["id"]]:  # it begins later than the sermon does, so its start does not say it
-            m["shift"] = apart[m["id"]]
+            history.set_source(record, f"media.{m['id']}.sermon_bounds", by, tool, model, at)
+        else:
+            _carry(record, m, new["start"] + apart[m["id"]], new["end"] + apart[m["id"]], at)
+            _keep_apart(record, m, apart[m["id"]])
     if clock is transcript:
         history.set_source(record, "transcript.sermon_bounds", by, tool, model, at)
     elif hasattr(record, "work") and clock is progress.file(record, WORKING):
         history.set_source(progress.of(record), f"{WORKING}.sermon_bounds", by, tool, model, at)
+
+
+def cut_to(record: dict, start: float, end: float, *, at: str = "") -> None:
+    """The working recording is cut to these seconds of the transcript as it was. Every other
+    copy still holds what it held, so the sermon is that much further into it. The transcript
+    is timed on the cut recording from here on."""
+    apart = {m["id"]: round(shift(record, m["id"]) + start, 2) for m in media(record)}
+    if record.get("transcript"):
+        record["transcript"]["timed_on"] = WORKING
+        record["transcript"].pop("sermon_bounds", None)
+        history.drop_source(record, "transcript.sermon_bounds")
+    held = progress.of(record).setdefault("files", {}).setdefault(WORKING, {})
+    held["sermon_bounds"] = whole_file(round(end - start, 2))
+    for m in media(record):
+        _carry(record, m, apart[m["id"]], apart[m["id"]] + end - start, at)
+        _keep_apart(record, m, apart[m["id"]])
+
+
+def forget_bounds(record: dict) -> None:
+    """Take back what was said of where the sermon is: each copy is measured again."""
+    apart, clock = {m["id"]: shift(record, m["id"]) for m in media(record)}, timed_by(record)
+    on = (record.get("transcript") or {}).get("timed_on", "")
+    length = clock.get("duration") or (record.get("transcript") or {}).get("duration")
+    if length:
+        clock["sermon_bounds"] = whole_file(length)
+    else:
+        clock.pop("sermon_bounds", None)
+    if clock is record.get("transcript"):
+        history.set_source(record, "transcript.sermon_bounds", "tool", MEASURED)
+    elif on and on != WORKING:
+        history.set_source(record, f"media.{on}.sermon_bounds", "tool", MEASURED)
+    else:
+        history.set_source(progress.of(record), f"{WORKING}.sermon_bounds", "tool", MEASURED)
+    for m in media(record):
+        if m is clock:
+            continue
+        spot = f"media.{m['id']}.sermon_bounds"
+        if history.given_by(record, spot) != "person" and m.get("duration"):
+            m["sermon_bounds"] = whole_file(m["duration"])
+            history.set_source(record, spot, "tool", MEASURED)
+        _keep_apart(record, m, apart[m["id"]])
+
+
+def forget_carried(record: dict) -> None:
+    """The recording that said where the sermon is in the other copies is taken away, to be
+    given again: what was worked out from it no longer holds, and each is measured again."""
+    for m in media(record):
+        spot = f"media.{m['id']}.sermon_bounds"
+        if history.source(record, spot).get("tool") != CARRIED:
+            continue
+        m.pop("shift", None)
+        m.pop("sermon_bounds", None)
+        history.drop_source(record, spot)
+        if m.get("duration"):
+            m["sermon_bounds"] = whole_file(m["duration"])
+            history.set_source(record, spot, "tool", MEASURED)
+
+
+def untie(record: dict, was: dict) -> None:
+    """The copy the transcript was timed on is gone from the record: the transcript keeps
+    where the sermon is itself, so that the times in the other copies still hold."""
+    transcript = record["transcript"]
+    transcript.pop("timed_on", None)
+    if was.get("sermon_bounds"):
+        transcript["sermon_bounds"] = was["sermon_bounds"]
+
+
+def settle_clock(record: dict) -> None:
+    """The working recording is no longer kept with the record. Its transcript is timed from
+    here on by a copy that begins and ends as it did, one that plays before one that does
+    not; where there is none, the transcript keeps where the sermon is itself."""
+    transcript = record.get("transcript") or {}
+    if transcript.get("timed_on") != WORKING:
+        return
+    held = progress.file(record, WORKING) or {}
+    same = [m for m in media(record) if m.get("sermon_bounds") and shift(record, m["id"]) == 0
+            and (not m.get("duration") or not held.get("duration") or abs(m["duration"] - held["duration"]) <= 1)]
+    same.sort(key=lambda m: (m.get("play") is False, not m.get("file_url"), not youtube_id(m)))
+    if same:
+        transcript["timed_on"] = same[0]["id"]
+        return
+    gave = history.source(progress.of(record), f"{WORKING}.sermon_bounds")
+    untie(record, held)
+    if gave and "sermon_bounds" in transcript:
+        record.setdefault("sources", {})["transcript.sermon_bounds"] = gave
 
 
 # Posts ---------------------------------------------------------------------------------

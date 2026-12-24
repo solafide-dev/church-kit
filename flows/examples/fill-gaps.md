@@ -6,7 +6,7 @@ Sermons that are already in the data, where some lack a transcript, a summary or
 
 **What starts it:** Run `uv run kit join fill-gaps --missing transcript summary picture` to put every sermon that lacks one of those on this flow. Then `uv run kit go` does every step code can do, and `uv run kit next` says what is left.
 
-**A sermon joins this flow already having:** title, date, places.
+**A sermon joins this flow already having:** title, date, media.
 
 ```mermaid
 flowchart TD
@@ -33,7 +33,7 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 
 - **Tool:** `fetch-recording`. Downloads a sermon's recording from a place it is already posted into the working folder, so other steps can work on it. A YouTube video is fetched through the provider `youtube` (by the program yt-dlp, with no account), a podcast episode's audio through `podcast`, and any other place through the provider named like it. An address that belongs to no provider, such as an audio file on the church's own site, is downloaded directly. It says which it did.
 - **Who:** code runs it.
-- **Needs:** somewhere to play it.
+- **Needs:** media.
 - **Gives:** recording.
 
 Skipped for a sermon that already has its transcript: nothing after it needs the recording.
@@ -50,7 +50,7 @@ Skipped for a sermon that already has its transcript: nothing after it needs the
 
 - **Tool:** `read-transcript`. Reads the sermon's transcript and writes a short summary, tags it with topics from the church's list, marks the stretches that teach on a topic, names the passage it is preached from, and tidies the title. For a recording of a whole service it also finds where the sermon starts and stops. Everything comes from the transcript; nothing is guessed.
 - **Who:** the agent does it, following the tool's description.
-- **Needs:** transcript (and uses, when there: title, speaker, passage, length, picture).
+- **Needs:** transcript (and uses, when there: title, speaker, passage, picture).
 - **Gives:** summary.
 - **Gives when it is there to be found:** topics, sections, passage, topical, title, where the sermon is.
 - **Comes after:** Transcribe with Whisper.

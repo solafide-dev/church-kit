@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from kit import ROOT, WORK, media, runner, tools
+from kit import ROOT, WORK, media, records, runner, tools
 from kit.media import date_in
 
 FOLDER = WORK / "from-storage"
@@ -43,7 +43,7 @@ def _taken(job) -> list[str]:
     """The names to leave out in the arrivals folder: recordings taken in and not yet
     filed away. One that was filed is no longer in that folder, so a new recording that
     arrives under the same name (every week's "Sunday service.mp3") is a new sermon."""
-    return sorted({str((r.get("recording") or {}).get("original") or "") for r in job.records if not r.get("filed")} - {""})
+    return sorted({str(held.get("original") or "") for r in job.records for held in records.recordings(r) if not held.get("filed")} - {""})
 
 
 def start(job) -> list[dict]:
@@ -72,7 +72,7 @@ def start(job) -> list[dict]:
     fingerprint = media.fingerprint(file)
     match = {"original": original, "fingerprint": fingerprint, "duration": info["duration"]}
     for record in job.records:
-        if runner.same_recording(record.get("recording") or {}, match):
+        if any(runner.same_recording(held, match) for held in records.recordings(record)):
             spent()
             raise SystemExit(f"{original} is the recording of {record['id']}, taken in already. Nothing was begun twice.")
     day = date_in(original)

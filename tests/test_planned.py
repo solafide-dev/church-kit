@@ -6,6 +6,8 @@ import pytest
 
 from tests.test_tools import ffmpeg, needs_ffmpeg
 
+from conftest import file as work_file, put_places
+
 SUNDAY = '''title = "Sunday"
 ask = ["title", "speaker"]
 [steps.plan]
@@ -78,7 +80,7 @@ def test_a_recording_joins_the_one_sermon_begun_for_its_day_and_asks_where_there
     code, said = planned.kit("start", "weekly", "--file", file, "--date", "2027-01-03", capsys=capsys)
     assert code == 0 and "the recording joins the sermon begun for 2027-01-03" in said and "is on weekly from here on" in said, said
     record = planned.records.read("2027-01-03-saved-by-grace")
-    assert ids(planned) == [record["id"]] and record["recording"] and planned.records.filled_by(record, "title") == "person"
+    assert ids(planned) == [record["id"]] and work_file(record, "recording") and planned.records.who_gave(record, "title") == "person"
     # Handed over again it is the same recording; another that day is another sermon, as before.
     assert "0 new, 0 updated" in planned.kit("start", "weekly", "--file", file, "--date", "2027-01-03", capsys=capsys)[1]
     assert "1 new" in planned.kit("start", "weekly", "--file", sound(tmp_path, "b.mp3", 440), "--date", "2027-01-03", capsys=capsys)[1]
@@ -89,7 +91,7 @@ def test_a_recording_joins_the_one_sermon_begun_for_its_day_and_asks_where_there
     code, said = planned.kit("start", "weekly", "--file", third, "--date", "2027-01-10", capsys=capsys)
     assert code == 1 and "Nothing was taken in" in said and "--for 2027-01-10-evening" in said, said
     assert planned.kit("start", "weekly", "--file", third, "--for", "2027-01-10-evening", capsys=capsys)[0] == 0
-    assert planned.records.read("2027-01-10-evening")["recording"] and "recording" not in planned.records.read("2027-01-10-morning")
+    assert work_file(planned.records.read("2027-01-10-evening"), "recording") and "recording" not in planned.records.read("2027-01-10-morning")
 
 
 @needs_ffmpeg
@@ -116,7 +118,7 @@ def start(job):
     result = planned.runner.start(flow, flow.steps["fetch"], {})
     assert result["asked"] and (storage / "fetched.json").exists()
     result = planned.runner.start(flow, flow.steps["fetch"], {"for": "2027-01-10-morning"})
-    assert not result["asked"] and planned.records.read("2027-01-10-morning")["recording"] and not (storage / "fetched.json").exists()
+    assert not result["asked"] and work_file(planned.records.read("2027-01-10-morning"), "recording") and not (storage / "fetched.json").exists()
 
 
 @needs_ffmpeg
@@ -126,9 +128,9 @@ def test_an_id_that_changes_is_said_and_the_old_one_finds_the_sermon_until_it_is
     code, said = planned.kit("set", "2027-01-03-sermon", "title", "Saved by Grace", capsys=capsys)
     assert "its id is now 2027-01-03-saved-by-grace. It was 2027-01-03-sermon" in said, said
     code, said = planned.kit("do", "2027-01-03-sermon", "recording", "--file", sound(tmp_path), capsys=capsys)
-    assert code == 0 and planned.records.read("2027-01-03-saved-by-grace")["recording"], said
+    assert code == 0 and work_file(planned.records.read("2027-01-03-saved-by-grace"), "recording"), said
     record = planned.records.read("2027-01-03-saved-by-grace")
-    record["places"] = {"youtube": {"id": "abcdefghijk", "url": "https://www.youtube.com/watch?v=abcdefghijk"}}
+    put_places(record, {"youtube": {"id": "abcdefghijk", "url": "https://www.youtube.com/watch?v=abcdefghijk"}})
     planned.records.save(record)
     assert planned.records.is_public(record)
     assert "No sermon's id contains" in planned.kit("show", "2027-01-03-sermon", capsys=capsys)[1]

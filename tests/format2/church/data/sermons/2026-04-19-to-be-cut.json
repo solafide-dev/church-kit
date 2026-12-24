@@ -1,0 +1,45 @@
+{
+ "id": "2026-04-19-to-be-cut",
+ "title": "To Be Cut",
+ "date": "2026-04-19",
+ "passage": "John 10",
+ "bounds": {
+  "start": 10,
+  "end": 50
+ },
+ "recording": {
+  "file": "a.mp3",
+  "original": "2026-04-19.mp3",
+  "kind": "audio",
+  "duration": 60.0,
+  "fingerprint": "sha256:1919191919191919191919191919191919191919191919191919191919191919"
+ },
+ "transcript": {
+  "file": "transcripts/2026-04-19-to-be-cut.json",
+  "model": "test",
+  "duration": 60.0,
+  "made": "sha256:96e39c09c81391fc3136c80b06657aa91801ac51a88a5b94ad8384c5b6928ca0"
+ },
+ "picture": {
+  "file": "pictures/2026-04-19-to-be-cut.jpg"
+ },
+ "places": {
+  "stream": {
+   "id": "abc12345678",
+   "url": "https://www.youtube.com/watch?v=abc12345678",
+   "at": "2026-04-19T10:00:00-05:00"
+  }
+ },
+ "flow": {
+  "name": "cutting",
+  "steps": {
+   "slide": {"at": "2026-12-24T21:40:22+00:00", "tool": "custom-slide", "by": "tool", "showed": {"title": "7574468116", "passage": "0d436e24e8", "speaker": "", "date": "ef2d34f68c"}}
+  }
+ },
+ "filled": {
+  "picture": {"by": "tool", "tool": "custom-slide", "at": "2026-12-24T21:40:22+00:00"},
+  "transcript": {"by": "tool", "tool": "transcribe", "at": "2026-12-24T21:40:22+00:00"},
+  "places.stream": {"by": "tool", "tool": "import-youtube", "at": "2026-12-24T21:40:22+00:00"},
+  "bounds": {"by": "agent", "tool": "read-transcript", "at": "2026-12-24T21:40:22+00:00"}
+ }
+}

@@ -3,7 +3,7 @@
   "title": "Video",
   "about": "A video of the sermon made for places that only take video: the sermon's picture over its audio. For a sermon recorded on video it is the recording itself.",
   "kept": "work",
-  "on_record": "`video` holds `file`, its name in work/<id>/. The file is never put in the repository.",
+  "on_record": "In the work's file, under `files`: its name in the working folder. The file is never put in the repository.",
   "schema": {
     "type": "object",
     "required": [

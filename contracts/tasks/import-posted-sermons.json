@@ -8,14 +8,13 @@
   "gives": [
     "title",
     "date",
-    "places"
+    "media",
+    "posts"
   ],
   "may_give": [
     "speaker",
     "passage",
     "description",
-    "duration",
-    "published",
     "picture"
   ],
   "changes": []

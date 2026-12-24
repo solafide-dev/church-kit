@@ -8,10 +8,12 @@ fails, the runner gives the agent a job: repair the way in, or fall back.
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
+from datetime import datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from kit import contracts, copies
 from kit.details import https, parse_description, since_day
 
 ITUNES = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
@@ -40,7 +42,8 @@ def parse_feed(xml: bytes, timezone: str, place: str = "podcast", speaker: str =
         image = item.find(f"{ITUNES}image")
         guid = (item.findtext("guid") or enclosure.get("url")).strip()
         described = parse_description(item.findtext("description") or "")
-        entry = {"id": guid, "audio": https(enclosure.get("url")), "at": published.isoformat()}
+        entry = {"id": contracts.slug(place), "at": place, "kind": "audio", "id_there": guid, "file_url": https(enclosure.get("url")),
+                 "duration": _duration(item.findtext(f"{ITUNES}duration")) or None}
         if link := https(item.findtext("link") or ""):
             entry["url"] = link
         if size := int(enclosure.get("length") or 0):
@@ -51,16 +54,19 @@ def parse_feed(xml: bytes, timezone: str, place: str = "podcast", speaker: str =
             "pieces": {
                 "title": (item.findtext("title") or "").strip(),
                 "date": published.astimezone(tz).date().isoformat(),
-                "published": published.isoformat(),
                 "speaker": described["speaker"] or speaker,
                 "passage": described["passage"],
                 "description": described["description"],
-                "duration": _duration(item.findtext(f"{ITUNES}duration")),
                 "picture": {"url": picture} if picture.startswith("https://") else None,
-                "places": {place: entry},
+                "media": [{k: v for k, v in entry.items() if v is not None}],
+                "posts": [{"at": place, "when": published.isoformat(), "media": entry["id"]}],
             },
         })
     return found
+
+
+def _when(found: dict) -> float:
+    return datetime.fromisoformat(found["pieces"]["posts"][0]["when"]).timestamp()
 
 
 def start(job) -> list[dict]:
@@ -68,7 +74,7 @@ def start(job) -> list[dict]:
     place = settings["place"]
     xml = Path(args["feed_file"]).read_bytes() if args.get("feed_file") else job.through()
     found = parse_feed(xml, job.church["church"]["timezone"], place, settings["speaker"])
-    known = {(r.get("places") or {}).get(place, {}).get("id") for r in job.records}
+    known = {f["match"]["id"] for f in found if any(copies.known_there(r, place, f["match"]["id"]) for r in job.records)}
     if since := since_day(settings["since"], "config/import-podcast.toml"):
         # What is already recorded is still refreshed; nothing older is begun.
         early = [f for f in found if f["match"]["id"] not in known and f["pieces"]["date"] < since]
@@ -78,8 +84,8 @@ def start(job) -> list[dict]:
     limit = args.get("limit")
     if limit is not None:
         # Keep what is already recorded, and only the newest `limit` of the rest.
-        new = sorted((f for f in found if f["match"]["id"] not in known), key=lambda f: f["pieces"]["published"], reverse=True)
+        new = sorted((f for f in found if f["match"]["id"] not in known), key=_when, reverse=True)
         keep = {f["match"]["id"] for f in new[: int(limit)]}
         found = [f for f in found if f["match"]["id"] in known or f["match"]["id"] in keep]
     # Oldest first, so two sermons with one title get the same ids on every run.
-    return sorted(found, key=lambda f: f["pieces"]["published"])
+    return sorted(found, key=_when)

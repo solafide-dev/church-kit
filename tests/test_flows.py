@@ -2,8 +2,10 @@
 
 import pytest
 
+from conftest import end, says, ended, put_file, steps
+
 WEBSITE = '''title = "Website"
-expects = ["title", "date", "places"]
+expects = ["title", "date", "media"]
 
 [steps.fetch]
 tool = "fetch-recording"
@@ -80,11 +82,11 @@ tool = "slide-plain"
 after = ["frame"]
 ''')
     record = church.sermon(flow="better", picture={"url": "https://example.org/thumb.jpg"})
-    record["flow"]["steps"]["frame"] = {"at": "2026-03-08T18:00:00+00:00", "tool": "grab-frame", "by": "tool"}
-    record["filled"] = {"picture": {"by": "tool", "tool": "grab-frame", "at": "2026-03-08T18:00:00+00:00"}}
+    steps(record)["frame"] = {"done": "2026-03-08T18:00:00+00:00", "tool": "grab-frame", "by": "tool"}
+    says(record, "picture", "tool", "grab-frame")
     # The sermon has a picture, but the slide comes after the frame to replace it.
     assert states(church, flow, record) == {"frame": "done", "slide": "ready"}
-    del record["filled"]  # a person's picture: there is nothing for the slide to give
+    del record["sources"]  # a person's picture: there is nothing for the slide to give
     assert states(church, flow, record) == {"frame": "done", "slide": "skipped"}
 
 
@@ -93,7 +95,7 @@ def test_a_step_waits_for_what_comes_before_and_is_blocked_without_what_it_needs
     assert states(church, flow, church.sermon(flow="website", places=PODCAST)) == {"fetch": "ready", "transcribe": "waiting", "read": "waiting"}
     record = church.sermon("2026-03-15-nowhere", flow="website")
     where = church.flows.state(flow, record)["fetch"]
-    assert where["state"] == "blocked" and "somewhere to play it" in where["why"]
+    assert where["state"] == "blocked" and "needs somewhere to play it, which" in where["why"]
 
 
 def test_a_step_whose_tool_lacks_set_up_is_blocked(church):
@@ -107,7 +109,7 @@ with = { place = "youtube" }
     work = church.home / "work" / record["id"]
     work.mkdir(parents=True)
     (work / "a.mp3").write_bytes(b"sound")
-    record["recording"] = {"file": "a.mp3", "original": "a.mp3", "kind": "audio"}
+    put_file(record, "recording", {"file": "a.mp3", "original": "a.mp3", "kind": "audio"})
     where = church.flows.state(flow, record)["youtube"]
     # The church has not chosen how it gets in to YouTube.
     assert where["state"] == "blocked" and "Choose how this church gets in to YouTube" in where["why"] and "config/youtube.toml" in where["why"]
@@ -140,13 +142,13 @@ after = ["approve"]
     record = church.sermon(flow="approve")
     assert states(church, flow, record) == {"slide": "ready", "approve": "waiting", "publish": "waiting"}
     record["picture"] = {"url": "https://example.org/slide.jpg"}
-    record["flow"]["steps"]["slide"] = {"at": "2026-03-08T18:00:00+00:00", "tool": "slide-plain", "by": "tool"}
+    steps(record)["slide"] = {"done": "2026-03-08T18:00:00+00:00", "tool": "slide-plain", "by": "tool"}
     assert states(church, flow, record) == {"slide": "done", "approve": "ready", "publish": "waiting"}
     assert church.runner.pass_pause(flow, flow.steps["approve"], record, by="the pastor", note="by email") == "passed"
     assert states(church, flow, record) == {"slide": "done", "approve": "done", "publish": "ready"}
-    assert record["flow"]["steps"]["approve"]["by"] == "the pastor"
+    assert steps(record)["approve"]["by"] == "the pastor"
     # The slide is made again afterwards, so the church has not seen what would go out.
-    record["flow"]["steps"]["slide"]["at"] = "2999-01-01T00:00:00+00:00"
+    steps(record)["slide"]["done"] = "2999-01-01T00:00:00+00:00"
     where = church.flows.state(flow, record)
     assert where["approve"]["state"] == "ready" and "needs passing again" in where["approve"]["why"]
     assert where["publish"]["state"] == "waiting"
@@ -187,17 +189,17 @@ def test_taking_a_piece_off_opens_its_step_again_and_the_files_made_from_it(chur
     church.flow("slide", SLIDE_FLOW)
     record = church.sermon(flow="slide", recording={"file": "a.mp4", "kind": "video"})
     church.records.put(record, "picture", {"url": "https://example.org/a.jpg"}, by="agent", tool="slide-designed")
-    record["video"] = {"file": "video.mp4"}
+    put_file(record, "video", {"file": "video.mp4"})
     at = "2026-03-09T10:00:00+00:00"
-    record["flow"]["steps"] = {s: {"at": at, "tool": "x", "by": "tool"} for s in ("slide", "video", "approve", "youtube")}
-    record["flow"]["finished"] = at
+    steps(record).update({s: {"done": at, "by": "x", **({} if s == "approve" else {"tool": "x"})} for s in ("slide", "video", "approve", "youtube")})
+    end(record, at)
     church.records.save(record)
 
     code, said = church.kit("unset", record["id"], "picture", capsys=capsys)
     assert code == 0 and "opened again, to be done afresh: slide, video" in said, said
     record = church.records.read(record["id"])
-    assert "again" in record["flow"]["steps"]["slide"] and "again" in record["flow"]["steps"]["video"]
-    assert "again" not in record["flow"]["steps"]["youtube"] and "finished" not in record["flow"]
+    assert "again" in steps(record)["slide"] and "again" in steps(record)["video"]
+    assert "again" not in steps(record)["youtube"] and not ended(record)
     state = church.flows.state(church.flows.get("slide"), record)
     assert state["slide"]["state"] == "ready" and state["youtube"]["state"] == "done"
 
@@ -229,11 +231,11 @@ def test_a_sermons_files_on_another_machine_are_named_and_never_stood_in_for(chu
     work.mkdir(parents=True)
     for name in ("a.mp4", "video.mp4"):
         (work / name).write_bytes(b"x")
-    record["recording"] = {"file": "a.mp4", "kind": "video"}
-    record["video"] = {"file": "video.mp4"}
+    put_file(record, "recording", {"file": "a.mp4", "kind": "video"})
+    put_file(record, "video", {"file": "video.mp4"})
     church.records.put(record, "wording", {"youtube": {"title": "T", "words": "W"}}, by="agent", tool="write-posts")
     at = "2026-03-09T10:00:00+00:00"
-    record["flow"]["steps"] = {s: {"at": at, "tool": "x", "by": "tool"} for s in ("slide", "video", "approve")}
+    steps(record).update({s: {"done": at, "by": "x", **({} if s == "approve" else {"tool": "x"})} for s in ("slide", "video", "approve")})
     church.records.save(record)
     lines = church.runner.only_here()
     assert len(lines) == 1 and "work/2026-03-08-the-good-shepherd/video.mp4" in lines[0] and "youtube" in lines[0]

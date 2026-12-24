@@ -6,6 +6,8 @@ adds a tool the kit does not ship.
 
 import json
 
+from conftest import ended, gave, places, steps
+
 SLIDE = '''task = "make-a-slide"
 kind = "program"
 title = "Fake slide"
@@ -33,6 +35,7 @@ about = "Notes which sermons it was run for."
 '''
 PUSH_CODE = '''
 from kit import ROOT
+
 
 def run_all(job):
     job.mark_done()
@@ -118,16 +121,16 @@ def test_a_sermon_with_no_title_gets_a_stand_in_id_until_it_has_one(church, caps
     code, said = church.kit("start", "test", "--name", "sunday.mp3", capsys=capsys)
     assert code == 0
     (record,) = church.records.every()
-    assert record["id"] == "2026-03-08-sermon" and record["flow"]["stand_in_id"] is True
+    assert record["id"] == "2026-03-08-sermon" and record.work["stand_in_id"] is True
     assert (church.home / "work" / record["id"] / "sunday.mp3").read_bytes() == b"sound"
-    assert record["filled"]["recording"] == {"by": "person", "tool": "custom-fake-begin", "at": record["filled"]["recording"]["at"],
-                                             "of": record["filled"]["recording"]["of"]}
+    assert gave(record, "recording") == {"by": "person", "tool": "custom-fake-begin", "at": gave(record, "recording")["at"], "kit": church.history.kit(),
+                                             "of": gave(record, "recording")["of"]}
     # The slide needs the title, so it is blocked; a person gives the title and the id settles.
     assert state(church, flow, record["id"])["slide"] == "blocked"
     code, said = church.kit("set", record["id"], "title", "The Good Shepherd", capsys=capsys)
     assert code == 0
     (record,) = church.records.every()
-    assert record["id"] == "2026-03-08-the-good-shepherd" and "stand_in_id" not in record["flow"]
+    assert record["id"] == "2026-03-08-the-good-shepherd" and "stand_in_id" not in record.work
     assert (church.home / "work" / record["id"] / "sunday.mp3").exists()
     assert state(church, flow, record["id"])["slide"] == "ready"
 
@@ -140,7 +143,7 @@ def test_go_runs_code_and_leaves_the_agents_work_waiting(church, capsys):
     assert code == 0 and "ran 1 steps" in said and f"{sermon}  posts: the agent" in said
     record = church.records.read(sermon)
     assert record["picture"] == {"url": f"https://example.org/{sermon}.jpg"}
-    assert record["filled"]["picture"]["tool"] == "custom-fake-slide"
+    assert gave(record, "picture")["tool"] == "custom-fake-slide"
     assert state(church, flow, sermon) == {"begin": "done", "slide": "done", "posts": "ready", "push": "waiting"}
 
 
@@ -171,8 +174,8 @@ def test_an_agents_job_and_its_answer(church, capsys):
     code, said = church.kit("do", sermon, "posts", capsys=capsys)
     assert code == 0 and "wording: saved" in said
     record = church.records.read(sermon)
-    assert record["places"]["youtube"] == {"title": "T", "words": "W"}
-    assert record["filled"]["wording.youtube"]["by"] == "agent"
+    assert places(record)["youtube"] == {"title": "T", "words": "W"}
+    assert gave(record, "wording.youtube")["by"] == "agent"
     assert state(church, flow, sermon)["posts"] == "done"
     assert not (folder / "answer.json").exists() and (folder / "accepted-answer.json").exists()
 
@@ -242,7 +245,7 @@ def finish(church, capsys, name="a.mp3", title="The Good Shepherd"):
 def test_a_sermon_that_has_finished_its_flow_stays_finished_when_the_flow_grows(church, capsys):
     flow = set_up(church)
     sermon = finish(church, capsys)
-    assert church.records.read(sermon)["flow"]["finished"]  # noted when its last step was done
+    assert ended(church.records.read(sermon))  # noted when its last step was done
 
     # The church adds a step. It is not this sermon's to do: the sermon was already through.
     church.own_tool("fake-extra", POSTS.replace("Fake posts", "Fake extra"), prompt="Write more.")
@@ -259,7 +262,7 @@ def test_a_sermon_that_has_finished_its_flow_stays_finished_when_the_flow_grows(
     # Joining the flow again is how the older sermon is put through the newer step.
     church.kit("join", "test", sermon, capsys=capsys)
     record = church.records.read(sermon)
-    assert "finished" not in record["flow"]
+    assert not ended(record)
     assert state(church, flow, sermon)["extra"] in ("ready", "waiting")
 
 
@@ -274,7 +277,7 @@ def test_a_step_done_again_on_a_finished_sermon_opens_only_that_step(church, cap
     code, said = church.kit("do", sermon, "posts", capsys=capsys)
     assert code == 0
     record = church.records.read(sermon)
-    assert record["places"]["facebook"]["words"] == "W2" and record["flow"]["finished"]
+    assert places(record)["facebook"]["words"] == "W2" and ended(record)
     assert church.flows.finished(flow, record)
 
 
@@ -288,4 +291,4 @@ def test_a_push_that_fails_does_not_leave_the_sermon_marked_finished(church, cap
     code, said = church.kit("go", capsys=capsys)
     assert code == 1 and "the network is down" in said
     record = church.records.read("2026-03-08-one")
-    assert "finished" not in record["flow"] and "push" not in record["flow"]["steps"]
+    assert not ended(record) and "push" not in steps(record)

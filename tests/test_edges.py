@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from conftest import tool_file
+from conftest import end, file, steps, tool_file
 from test_tools import ffmpeg, needs_ffmpeg
 
 # What Whisper wrote as one sentence across a silence (12.0 to 16.0 here), with the time of
@@ -120,7 +120,7 @@ def _yes(church, capsys):
     words = " ".join(s[2] for s in church.records.get(record, "transcript")["segments"]).split()
     subtitles = [w for w in (church.work / "subtitles.srt").read_text().split() if w.startswith("w")]
     assert subtitles == words, said
-    assert record["recording"]["file"].startswith("leveled"), said
+    assert file(record, "recording")["file"].startswith("leveled"), said
     return record, words
 
 
@@ -139,20 +139,20 @@ def test_the_words_at_each_end_are_said_before_a_cut_and_it_is_cut_again_without
     record, words = _yes(church, capsys)
     assert (words[0], words[-1], len(words)) == ("w20", "w149", 130)
     # Trimmed on the cut recording, inside a sentence: the words cut off go from everything.
-    code, said = church.kit("set", sermon, "bounds", '{"start": 3, "end": 126}', "--further", capsys=capsys)
+    code, said = church.kit("set", sermon, "sermon_bounds", '{"start": 3, "end": 126}', "--further", capsys=capsys)
     assert code == 0 and "nothing is transcribed or read again" in said and "is to be 23 to 146" in said and "w145\", until" in said, said
-    assert church.records.read(sermon)["bounds"] == {"start": 23.0, "end": 146.0, "of": "whole"}
+    assert church.records.get(church.records.read(sermon), "sermon_bounds") == {"start": 23.0, "end": 146.0, "of": "whole"}
     record, words = _yes(church, capsys)
     assert (words[0], words[-1]) == ("w23", "w145") and record["sections"][0]["start"] == 7
 
     # A word put right by a person, then two words more at each end than the first time.
     path = church.home / "data" / record["transcript"]["file"]
     path.write_text(path.read_text().replace("w100 ", "wHundred "))
-    code, said = church.kit("set", sermon, "bounds", '{"start": 18, "end": 152}', capsys=capsys)
+    code, said = church.kit("set", sermon, "sermon_bounds", '{"start": 18, "end": 152}', capsys=capsys)
     assert code == 0 and "the sermon was 23 to 146 seconds, and is to be 18 to 152" in said, said
     record, words = _yes(church, capsys)
     assert (words[0], words[-1], len(words)) == ("w18", "w151", 134) and "wHundred" in words
-    assert media.probe(church.work / record["recording"]["file"])["duration"] == pytest.approx(134, abs=1)
+    assert media.probe(church.work / file(record, "recording")["file"])["duration"] == pytest.approx(134, abs=1)
     segments = church.records.get(record, "transcript")["segments"]
     assert segments[1][2].startswith("w20 w21 w22 w23") and segments[1][0] == 2.0  # one sentence again
     assert record["sections"] == [{"topic": "Grace", "start": 12, "end": 102, "note": ""}]
@@ -161,10 +161,10 @@ def test_the_words_at_each_end_are_said_before_a_cut_and_it_is_cut_again_without
     # Without the longer recording: where to put it back, and it is still trimmed from what is here.
     whole = next(church.work.glob("2026-03-08*.mp3"))
     away = whole.rename(church.home / "away.mp3")
-    code, said = church.kit("set", sermon, "bounds", '{"start": 17, "end": 152}', capsys=capsys)
+    code, said = church.kit("set", sermon, "sermon_bounds", '{"start": 17, "end": 152}', capsys=capsys)
     assert code == 1 and f"put it back at work/{sermon}/{whole.name}" in said and "--further" in said, said
-    church.kit("set", sermon, "bounds", '{"start": 0, "end": 130}', "--further", capsys=capsys)
-    assert church.records.read(sermon)["bounds"] == {"start": 0, "end": 130}
+    church.kit("set", sermon, "sermon_bounds", '{"start": 0, "end": 130}', "--further", capsys=capsys)
+    assert church.records.get(church.records.read(sermon), "sermon_bounds") == {"start": 0, "end": 130}
     record, words = _yes(church, capsys)
     assert (words[0], words[-1]) == ("w18", "w147")
     assert away.exists()
@@ -176,7 +176,7 @@ def test_an_end_inside_a_sentence_is_heard_again_or_said_to_be_a_guess(cutting, 
 
     church, sermon = cutting, cutting.id
     (church.work / "words.json").unlink()  # transcribed by a version before 0.7.2
-    code, said = church.kit("set", sermon, "bounds", '{"start": 20, "end": 145}', capsys=capsys)
+    code, said = church.kit("set", sermon, "sermon_bounds", '{"start": 20, "end": 145}', capsys=capsys)
     assert "only guessed" in said and f"uv run kit edges {sermon}" in said, said
     with pytest.raises(SystemExit, match="not set up on this machine"):
         edges.main(church.records.read(sermon))
@@ -248,7 +248,7 @@ def cut(cutting, capsys):
 
 
 def _asks(church, capsys, start, end, *more):
-    return church.kit("set", church.id, "bounds", json.dumps({"start": start, "end": end}), *more, capsys=capsys)
+    return church.kit("set", church.id, "sermon_bounds", json.dumps({"start": start, "end": end}), *more, capsys=capsys)
 
 
 @needs_ffmpeg
@@ -266,13 +266,13 @@ def test_a_move_is_not_lost_to_a_cut_that_is_running_and_can_be_taken_back(cut, 
     for more in ((), ("--further",)):
         code, said = _asks(church, capsys, 5, 90, *more)
         assert code == 1 and "is being cut just now. Nothing was set" in said, said
-    code, said = church.kit("unset", sermon, "bounds", capsys=capsys)
+    code, said = church.kit("unset", sermon, "sermon_bounds", capsys=capsys)
     assert code == 1 and "being cut just now. Nothing was taken off" in said, said
     locks.let_go(running)
     assert church.records.read(sermon) == asked
 
     # No to the move: all is as it was, and nobody is asked again.
-    said = church.kit("unset", sermon, "bounds", capsys=capsys)[1]
+    said = church.kit("unset", sermon, "sermon_bounds", capsys=capsys)[1]
     assert "the sermon stays as it is cut now" in said and church.records.read(sermon) == was, said
     church.kit("go", capsys=capsys)
     assert church.records.read(sermon) == was
@@ -337,8 +337,8 @@ def test_what_a_person_gave_after_the_cut_is_not_dropped_for_the_old_one(cut, ca
         assert _asks(church, capsys, 1 if more else 22, 120, *more)[0] == 0
         for piece in ("subtitles", "video"):
             code, said = church.kit("set", sermon, piece, clip, capsys=capsys)
-            assert code == 1 and "is being moved" in said and "Nothing was set" in said and f"unset {sermon} bounds" in said, said
-        church.kit("unset", sermon, "bounds", capsys=capsys)
+            assert code == 1 and "is being moved" in said and "Nothing was set" in said and f"unset {sermon} sermon_bounds" in said, said
+        church.kit("unset", sermon, "sermon_bounds", capsys=capsys)
     assert church.kit("set", sermon, "video", clip, capsys=capsys)[0] == 0
     church.kit("unset", sermon, "video", capsys=capsys)
 
@@ -349,11 +349,11 @@ def test_what_a_person_gave_after_the_cut_is_not_dropped_for_the_old_one(cut, ca
     church.kit("set", sermon, "recording", better, capsys=capsys)
     said = church.kit("next", capsys=capsys)[1]
     assert "it cannot be cut as was asked. Its recording is not the one the cut left" in said, said
-    church.kit("unset", sermon, "bounds", capsys=capsys)
+    church.kit("unset", sermon, "sermon_bounds", capsys=capsys)
     code, said = _asks(church, capsys, 22, 146)
     assert code == 1 and "Its recording is not the one the cut left" in said and "--further" in said and "Nothing was set" in said, said
     code, said = _asks(church, capsys, 0, 120, "--further")
-    assert code == 0 and "Its recording is not the one" in said and church.records.read(sermon)["bounds"] == {"start": 0, "end": 120}, said
+    assert code == 0 and "Its recording is not the one" in said and church.records.get(church.records.read(sermon), "sermon_bounds") == {"start": 0, "end": 120}, said
     _yes(church, capsys)
     assert json.loads((church.work / "cut.json").read_text())["recording"]["file"] == "better.mp3"
 
@@ -364,15 +364,17 @@ def test_on_a_posted_sermon_the_saving_waits_for_the_cut_and_its_yes(church):
                        '[steps.check]\npause = "Where."\n[steps.cut]\ntool = "cut-recording"\nafter = ["check"]\n'
                        '[steps.post]\ntool = "post"\nafter = ["cut"]\nwith = { place = "youtube" }\n[steps.publish]\ntool = "save"\nafter = ["post"]\n')
     record = church.sermon(flow="posted", transcript=True)
-    record["flow"].update(finished="2026-03-09T00:00:00+00:00", steps={s: {"at": "2026-03-08T00:00:00+00:00"} for s in flow.steps})
-    before = json.dumps(record["flow"], sort_keys=True)
+    steps(record).update({s: {"done": "2026-03-08T00:00:00+00:00", "by": "x", **({} if s == "check" else {"tool": "x"})} for s in flow.steps})
+    end(record, "2026-03-09T00:00:00+00:00")
+    before = json.dumps([record, record.work], sort_keys=True)
     assert flows.cut_again(flow, record, flow.steps["cut"], "moved") == ["check"]
-    record["bounds"] = {"start": 1, "end": 90, "of": "whole"}
+    church.records.put(record, "sermon_bounds", {"start": 1, "end": 90, "of": "whole"}, by="person")
     states = lambda: {s: w["state"] for s, w in flows.state(flow, record).items()}
     assert states() == {"check": "ready", "cut": "waiting", "post": "done", "publish": "waiting"}
-    record["flow"]["steps"]["check"].pop("again")
+    steps(record)["check"].pop("again")
     assert states()["publish"] == "waiting"
-    record["flow"]["steps"]["cut"].pop("again")
+    steps(record)["cut"].pop("again")
     assert states()["publish"] != "waiting"
-    flows.cut_stays(record)
-    assert json.dumps(record["flow"], sort_keys=True) == before
+    flows.cut_stays(flow, record)
+    record["history"] = record["history"][:1]  # but for the line that says what was asked for
+    assert json.dumps([record, record.work], sort_keys=True) == before

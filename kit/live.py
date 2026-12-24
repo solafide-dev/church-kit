@@ -39,12 +39,10 @@ def _shows(record: dict, piece: str):
     """What the page shows of one piece."""
     from .flows import digest
 
-    if piece == "plays_at":
-        return ""
     if piece == "media":  # never one the church keeps to itself
         return [copy for copy in record.get("media") or [] if copy.get("play") is not False]
-    if piece == "places":  # what is played, and not the words of a post
-        return {name: {k: v for k, v in entry.items() if k not in ("title", "words")} for name, entry in (record.get("places") or {}).items()}
+    if piece == "transcript":  # and which copy its times are counted on
+        return [digest(record, piece), (record.get("transcript") or {}).get("timed_on")]
     return digest(record, piece)
 
 

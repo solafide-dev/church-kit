@@ -1,0 +1,32 @@
+{
+ "id": "2026-03-08-morning-worship",
+ "type": "service",
+ "name": "Morning worship",
+ "date": "2026-03-08",
+ "source": {
+  "from": "planner",
+  "id": "7",
+  "tool": "service-from-planner",
+  "fetched": "2026-12-24T21:40:24+00:00"
+ },
+ "flow": {
+  "name": "service",
+  "steps": {
+   "note": {"at": "2026-12-24T21:40:24+00:00", "tool": "custom-note", "by": "tool", "showed": {"name": "b9586ac53c", "lines": "accc0ab140"}}
+  }
+ },
+ "filled": {
+  "theme": {"by": "tool", "tool": "x", "at": "2026-12-24T21:40:24+00:00"}
+ },
+ "lines": [
+  {
+   "label": "Welcome"
+  },
+  {
+   "label": "Sermon",
+   "kind": "sermon",
+   "title": "Half Posted"
+  }
+ ],
+ "theme": "Light"
+}

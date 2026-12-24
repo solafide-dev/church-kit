@@ -4,6 +4,8 @@ import json
 
 import pytest
 
+from conftest import ended, gave
+
 RETREAT = {"title": "Retreat", "about": "A weekend away.", "told_by": ["title"], "pieces": ["title", "date", "speaker", "custom-packing"],
            "kept": "repository"}
 PACKING = {"title": "Packing list", "about": "What to bring.", "schema": {"type": "string"}}
@@ -148,7 +150,7 @@ def test_a_copy_of_an_outside_record_is_fetched_again_and_never_edited_here(chur
     assert code == 0 and "1 new" in said, said
     church.kit("go", capsys=capsys)
     (record,) = church.records.every(on="service")
-    assert record["source"]["from"] == "planner" and record["custom-checked"] == "Morning worship"
+    assert record["from"]["at"] == "planner" and record["custom-checked"] == "Morning worship"
     code, said = church.kit("set", "morning", "custom-theme", "Dark", capsys=capsys)
     assert code == 1 and "Change it there" in said
     # The planner renamed it and dropped the theme: the same record, known by its id there.
@@ -158,8 +160,8 @@ def test_a_copy_of_an_outside_record_is_fetched_again_and_never_edited_here(chur
     assert record["name"] == "Lessons and carols" and "custom-theme" not in record
     assert record["custom-checked"]  # what our own steps made stays with it
     # A copy from an earlier day is fetched again before it is worked from.
-    record["source"]["fetched"] = "2020-01-01T12:00:00+00:00"
-    record["flow"] = {"name": "services", "steps": {}}
+    record["from"]["fetched"] = "2020-01-01T12:00:00+00:00"
+    record.work["flows"] = {"services": {}}
     del record["custom-checked"]
     where = church.flows.state(flow, record)["theme"]
     assert where["state"] == "blocked" and 'uv run kit start services --date "2026-12-27"' in where["why"]
@@ -211,7 +213,7 @@ def test_a_starting_tool_may_be_the_agents_and_its_answer_is_taken_by_the_same_c
     code, said = church.kit(*given, capsys=capsys)
     assert code == 0 and "1 new" in said, said
     (record,) = church.records.on_date("service", "2026-12-27")
-    assert record["filled"]["name"]["by"] == "agent" and "source" not in record
+    assert gave(record, "name")["by"] == "agent" and "from" not in record
     assert church.records.on_date("service", "2026-12-28") == []
 
 
@@ -245,7 +247,7 @@ about = "By hand."
         assert code == 0 and ("1 new" if turn == 0 else "0 new, 1 updated") in said, said
         church.kit("go", capsys=capsys)
     (record,) = church.records.every(on="service")
-    assert record["name"] == "Lessons and carols" and record["source"]["from"] == "custom-planner" and record["custom-checked"]
+    assert record["name"] == "Lessons and carols" and record["from"]["at"] == "custom-planner" and record["custom-checked"]
 
 
 def test_a_finished_service_that_changed_at_its_source_is_open_again_and_an_unchanged_one_is_not(church, capsys):
@@ -254,16 +256,16 @@ def test_a_finished_service_that_changed_at_its_source_is_open_again_and_an_unch
     church.write("planner.json", json.dumps({"date": "2026-12-27", "name": "Morning worship"}))
     church.kit("start", "services", "--date", "2026-12-27", capsys=capsys)
     church.kit("go", capsys=capsys)
-    assert church.records.read(ref)["flow"]["finished"] and church.records.read(ref)["custom-checked"] == "Morning worship"
+    assert ended(church.records.read(ref)) and church.records.read(ref)["custom-checked"] == "Morning worship"
     church.kit("start", "services", "--date", "2026-12-27", capsys=capsys)
-    assert church.records.read(ref)["flow"]["finished"]  # nothing changed
+    assert ended(church.records.read(ref))  # nothing changed
     church.write("planner.json", json.dumps({"date": "2026-12-27", "name": "Lessons and carols"}))
     church.kit("start", "services", "--date", "2026-12-27", capsys=capsys)
-    assert "finished" not in church.records.read(ref)["flow"]
+    assert not ended(church.records.read(ref))
     assert "the name changed" in church.kit("next", capsys=capsys)[1]
     church.kit("go", capsys=capsys)
     record = church.records.read(ref)
-    assert record["custom-checked"] == "Lessons and carols" and record["flow"]["finished"]
+    assert record["custom-checked"] == "Lessons and carols" and ended(record)
 
 
 def test_a_tool_may_say_not_yet_and_is_tried_again_and_it_is_no_failure(church, capsys):
@@ -284,7 +286,7 @@ def test_next_says_which_service_to_come_has_a_sermon_nobody_has_begun(church, c
     church.flow("sunday", 'title = "S"\n[steps.plan]\ntool = "plan"\n')
     line = {"label": "Sermon", "kind": "sermon"}
     for day, lines in (("2099-01-04", [line]), ("2099-01-11", [{"label": "Hymn", "kind": "song"}]), ("2020-01-05", [line])):
-        church.records.save({"id": f"{day}-morning", "type": "service", "date": day, "name": "Morning", "lines": lines})
+        church.records.save(church.records.new("service", f"{day}-morning", date=day, name="Morning", lines=lines))
     said = church.kit("next", capsys=capsys)[1]
     assert "uv run kit start sunday --date 2099-01-04" in said and "2099-01-11" not in said and "2020-01-05" not in said, said
     church.kit("start", "sunday", "--date", "2099-01-04", capsys=capsys)

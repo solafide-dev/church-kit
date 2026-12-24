@@ -1,0 +1,132 @@
+{
+ "states": {
+  "2026-03-01-asked": {
+   "slide": "done",
+   "words": "done",
+   "approve": "ready",
+   "level": "waiting",
+   "video": "waiting",
+   "youtube": "waiting",
+   "facebook": "waiting",
+   "last": "waiting"
+  },
+  "2026-03-08-half-posted": {
+   "slide": "done",
+   "words": "done",
+   "approve": "done",
+   "level": "done",
+   "video": "done",
+   "youtube": "done",
+   "facebook": "ready",
+   "last": "waiting"
+  },
+  "2026-03-15-changed-since": {
+   "slide": "done",
+   "words": "done",
+   "approve": "ready",
+   "level": "waiting",
+   "video": "waiting",
+   "youtube": "waiting",
+   "facebook": "waiting",
+   "last": "waiting"
+  },
+  "2026-03-22-changed-while-asked": {
+   "slide": "ready",
+   "words": "ready",
+   "approve": "waiting",
+   "level": "waiting",
+   "video": "waiting",
+   "youtube": "waiting",
+   "facebook": "waiting",
+   "last": "waiting"
+  },
+  "2026-03-29-finished": {
+   "slide": "done",
+   "words": "done",
+   "approve": "done",
+   "level": "done",
+   "video": "done",
+   "youtube": "done",
+   "facebook": "done",
+   "last": "done"
+  },
+  "2026-04-05-hidden": {
+   "slide": "ready",
+   "words": "ready",
+   "approve": "waiting",
+   "level": "waiting",
+   "video": "waiting",
+   "youtube": "waiting",
+   "facebook": "waiting",
+   "last": "waiting"
+  },
+  "2026-04-12-sermon": {
+   "slide": "blocked",
+   "words": "blocked",
+   "approve": "waiting",
+   "level": "waiting",
+   "video": "waiting",
+   "youtube": "waiting",
+   "facebook": "waiting",
+   "last": "waiting"
+  },
+  "2026-04-19-to-be-cut": {
+   "slide": "done",
+   "check": "ready",
+   "cut": "waiting"
+  },
+  "2026-04-26-cut-from-a-stream": {
+   "slide": "done",
+   "words": "ready",
+   "approve": "waiting",
+   "level": "waiting",
+   "video": "waiting",
+   "youtube": "waiting",
+   "facebook": "waiting",
+   "last": "waiting"
+  },
+  "service/2026-03-08-morning-worship": {
+   "note": "done",
+   "look": "ready"
+  },
+  "flow-saturday": {
+   "remind": "done",
+   "heard": "ready"
+  }
+ },
+ "public": {
+  "2026-03-01-asked": false,
+  "2026-03-08-half-posted": true,
+  "2026-03-15-changed-since": false,
+  "2026-03-22-changed-while-asked": false,
+  "2026-03-29-finished": true,
+  "2026-04-05-hidden": false,
+  "2026-04-12-sermon": false,
+  "2026-04-19-to-be-cut": true,
+  "2026-04-26-cut-from-a-stream": true
+ },
+ "held": {
+  "2026-03-01-asked": "approve",
+  "2026-03-08-half-posted": "last",
+  "2026-03-15-changed-since": "approve",
+  "2026-03-22-changed-while-asked": "approve",
+  "2026-03-29-finished": "",
+  "2026-04-05-hidden": "approve",
+  "2026-04-12-sermon": "approve",
+  "2026-04-19-to-be-cut": "check",
+  "2026-04-26-cut-from-a-stream": "approve"
+ },
+ "next": {
+  "2026-03-01-asked": "2026-03-01-asked  (flow: sunday)\n  ready   approve: a pause for a person. The pastor looks.\n            when it has happened: uv run kit pass 2026-03-01-asked approve --by WHO\n  later   level: Level (code), after approve\n  later   video: Video (code), after level\n  later   youtube: Post (code), after approve, video\n  later   facebook: Post (code), after youtube\n  later   last: Pause: The office files the paper (a person), after facebook\n",
+  "2026-03-08-half-posted": "2026-03-08-half-posted  (flow: sunday)\n  ready   facebook: Post (code)\n            uv run kit do 2026-03-08-half-posted facebook\n  later   last: Pause: The office files the paper (a person), after facebook\n",
+  "2026-03-15-changed-since": "2026-03-15-changed-since  (flow: sunday)\n  ready   approve: a pause for a person. The pastor looks.\n            It was passed before, and the title, wording and picture changed since. That yes does not count: ask again.\n            when it has happened: uv run kit pass 2026-03-15-changed-since approve --by WHO\n  later   level: Level (code), after approve\n  later   video: Video (code), after level\n  later   youtube: Post (code), after approve, video\n  later   facebook: Post (code), after youtube\n  later   last: Pause: The office files the paper (a person), after facebook\n",
+  "2026-03-22-changed-while-asked": "2026-03-22-changed-while-asked  (flow: sunday)\n  ready   slide: Slide (code), again: the title changed since this was done\n            uv run kit do 2026-03-22-changed-while-asked slide\n  ready   words: Words (code), again: the title changed since this was done\n            uv run kit do 2026-03-22-changed-while-asked words\n  later   approve: Pause: The pastor looks (a person), after slide, words\n  later   level: Level (code), after approve\n  later   video: Video (code), after level\n  later   youtube: Post (code), after approve, video\n  later   facebook: Post (code), after youtube\n  later   last: Pause: The office files the paper (a person), after facebook\n",
+  "2026-03-29-finished": "2026-03-29-finished  (flow: sunday)\n  every step is done\n",
+  "2026-04-05-hidden": "2026-04-05-hidden  (flow: sunday)\n  ready   slide: Slide (code)\n            uv run kit do 2026-04-05-hidden slide\n  ready   words: Words (code)\n            uv run kit do 2026-04-05-hidden words\n  later   approve: Pause: The pastor looks (a person), after slide, words\n  later   level: Level (code), after approve\n  later   video: Video (code), after level\n  later   youtube: Post (code), after approve, video\n  later   facebook: Post (code), after youtube\n  later   last: Pause: The office files the paper (a person), after facebook\n",
+  "2026-04-12-sermon": "2026-04-12-sermon  (flow: sunday)\n  ask     For the sermon on Sunday 12 April, please send the title and the recording.\n            title: slide, words wait for it. uv run kit set 2026-04-12-sermon title \"...\"\n            recording: level, video, youtube, facebook wait for it. uv run kit set 2026-04-12-sermon recording PATH\n  blocked slide: Slide: needs the title, which the sermon does not have\n  blocked words: Words: needs the title, which the sermon does not have\n  later   approve: Pause: The pastor looks (a person), after slide, words\n  later   level: Level (code), after approve\n  later   video: Video (code), after level\n  later   youtube: Post (code), after approve, video\n  later   facebook: Post (code), after youtube\n  later   last: Pause: The office files the paper (a person), after facebook\n",
+  "2026-04-19-to-be-cut": "2026-04-19-to-be-cut  (flow: cutting)\n  ready   check: a pause for a person. Where the sermon is.\n            tell them as you ask: the sermon starts at 0:10 (10.0 s). First words kept: \"Turn to John 10. He knows his sheep.\", from 0:10 (10.0 s). Last words left out before them: \"Good morning.\", until 0:04 (4.0 s).\n            tell them as you ask: it ends at 0:50 (50.0 s). Last words kept: \"Turn to John 10. He knows his sheep.\", until 0:44 (44.0 s). First words left out after them: \"Go in peace.\", from 0:55 (55.0 s).\n            when it has happened: uv run kit pass 2026-04-19-to-be-cut check --by WHO\n  later   cut: Cut the recording to the sermon (code), after check\n",
+  "2026-04-26-cut-from-a-stream": "2026-04-26-cut-from-a-stream  (flow: sunday)\n  ready   words: Words (code)\n            uv run kit do 2026-04-26-cut-from-a-stream words\n  later   approve: Pause: The pastor looks (a person), after words\n  later   level: Level (code), after approve\n  later   video: Video (code), after level\n  later   youtube: Post (code), after approve, video\n  later   facebook: Post (code), after youtube\n  later   last: Pause: The office files the paper (a person), after facebook\n",
+  "service/2026-03-08-morning-worship": "service/2026-03-08-morning-worship  (flow: service)\n  ready   look: a pause for a person. Someone looks.\n            tell them as you ask: the band has no music for one song\n            when it has happened: uv run kit pass service/2026-03-08-morning-worship look --by WHO\n",
+  "flow-saturday": "flow-saturday  (flow: saturday)\n  ready   heard: a pause for a person. The preacher answers.\n            when it has happened: uv run kit pass flow-saturday heard --by WHO\n"
+ }
+}

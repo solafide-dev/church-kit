@@ -3,7 +3,7 @@
   "title": "Subtitles",
   "about": "A subtitle file made from the transcript.",
   "kept": "work",
-  "on_record": "`subtitles` holds `file`, its name in work/<id>/.",
+  "on_record": "In the work's file, under `files`: its name in the working folder. The file is never put in the repository.",
   "schema": {
     "type": "object",
     "required": [

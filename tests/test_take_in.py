@@ -1,7 +1,7 @@
 """Taking in a recording: two recordings are told apart by what is in them, never by
 the name they arrive with."""
 
-from conftest import needs_ffmpeg  # noqa: F401  (the probe is replaced here)
+from conftest import file, needs_ffmpeg  # noqa: F401  (the probe is replaced here)
 
 FLOW = '''title = "From a file"
 
@@ -30,14 +30,14 @@ def test_a_second_recording_with_the_same_name_begins_a_sermon_of_its_own(church
     code, said = hand(church, capsys, tmp_path / "a", b"first week", "--date", "2026-11-22")
     assert code == 0 and "1 new" in said, said
     first = church.records.every()[0]
-    assert first["recording"]["fingerprint"].startswith("sha256:")
+    assert file(first, "recording")["fingerprint"].startswith("sha256:")
 
     code, said = hand(church, capsys, tmp_path / "b", b"second week", "--date", "2026-12-06")
     assert code == 0 and "1 new, 0 updated" in said, said
     by_date = {r["date"]: r for r in church.records.every()}
     assert set(by_date) == {"2026-11-22", "2026-12-06"}
-    assert by_date["2026-11-22"]["recording"]["duration"] == 1500.0  # last week's is untouched
-    assert by_date["2026-12-06"]["recording"]["duration"] == 699.0
+    assert file(by_date["2026-11-22"], "recording")["duration"] == 1500.0  # last week's is untouched
+    assert file(by_date["2026-12-06"], "recording")["duration"] == 699.0
     code, said = church.kit("check", capsys=capsys)
     assert "recorded twice" not in said
 
@@ -66,4 +66,4 @@ def test_a_kept_copy_keeps_the_fingerprint_of_the_recording_as_it_arrived(church
     church.records.put(record, "recording", {"file": "a.mp3", "original": "a.mp3", "kind": "audio",
                                              "fingerprint": "sha256:" + "0" * 64}, by="tool", tool="take-in")
     church.records.put(record, "recording", {"file": "leveled.mp3", "kind": "audio"}, by="tool", tool="level-audio", change=True)
-    assert record["recording"]["fingerprint"] == "sha256:" + "0" * 64 and record["recording"]["file"] == "leveled.mp3"
+    assert file(record, "recording")["fingerprint"] == "sha256:" + "0" * 64 and file(record, "recording")["file"] == "leveled.mp3"

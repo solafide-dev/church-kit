@@ -2,8 +2,8 @@
   "name": "loudness",
   "title": "Loudness",
   "about": "The measured loudness of the recording, in LUFS.",
-  "kept": "record",
-  "on_record": "A number under `loudness`.",
+  "kept": "progress",
+  "on_record": "In the work's file, on the recording: `files.recording.loudness`.",
   "schema": {
     "type": "number"
   }

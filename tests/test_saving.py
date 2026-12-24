@@ -9,7 +9,7 @@ import time
 import pytest
 
 import conftest
-from conftest import git, needs_git
+from conftest import git, needs_git, steps
 from github_here import TOKEN, GitHubHere
 
 pytestmark = needs_git
@@ -67,7 +67,7 @@ def test_the_data_is_sent_without_git_push_and_the_folder_is_left_level(cut_off,
     assert code == 0, said
     assert git(church.remote, "log", "-1", "--format=%s") == "Sermon data: The Good Shepherd"
     sent = json.loads(git(church.remote, "show", "main:data/sermons/2026-03-08-the-good-shepherd.json"))
-    assert sent["flow"]["steps"]["publish"]["tool"] == "save"  # what was sent already says so
+    assert "publish" in sent["history"][-1]["steps"]  # what was sent already says so
     picture = subprocess.run(["git", "show", "main:branding/mark.png"], cwd=church.remote, capture_output=True).stdout
     assert picture == bytes(range(256))  # a picture arrives whole
     assert git(church.remote, "show", "main:custom/tools/our own/read me.md") == "A name with spaces in it."
@@ -202,7 +202,7 @@ def test_nothing_is_sent_when_github_has_changes_this_folder_does_not(cut_off, t
     assert "GitHub has changes this folder does not" in said and "uv run kit pull" in said
     assert git(church.remote, "log", "-1", "--format=%s") == "Elsewhere"
     record = church.records.read("2026-03-08-the-good-shepherd")
-    assert "publish" not in record["flow"]["steps"] and not church.flows.finished(flow, record)
+    assert "publish" not in steps(record) and not church.flows.finished(flow, record)
     assert church.kit("pull", capsys=capsys)[0] == 0 and church.kit("save", "Both", capsys=capsys)[0] == 0
     assert {"elsewhere.txt", "flows"} <= set(git(church.remote, "ls-tree", "--name-only", "main").split())
 
@@ -272,7 +272,7 @@ def test_when_the_way_in_fails_the_agent_is_given_the_next_way_and_does_the_work
     code, said = church.kit("go", capsys=capsys)
     assert "GitHub answered 404" in said and "Look" not in said, said
     record = church.records.read("2026-03-08-the-good-shepherd")
-    assert "publish" not in record["flow"]["steps"]
+    assert "publish" not in steps(record)
     job = (church.home / "work" / record["id"] / "publish" / "job.md").read_text(encoding="utf-8")
     assert 'the way "token" failed' in job and "GitHub answered 404" in job
     assert "If it says Public beside its name, send nothing" in job
@@ -284,7 +284,7 @@ def test_when_the_way_in_fails_the_agent_is_given_the_next_way_and_does_the_work
     code, said = church.kit("do", record["id"], "publish", capsys=capsys)
     assert code == 0, said
     record = church.records.read("2026-03-08-the-good-shepherd")
-    assert record["flow"]["steps"]["publish"]["by"] == "agent" and church.flows.finished(flow, record)
+    assert steps(record)["publish"]["by"] == "agent" and church.flows.finished(flow, record)
 
 
 # --- Private, or not saved -----------------------------------------------------------------
@@ -300,13 +300,14 @@ def reached(church, way: str):
 @pytest.mark.parametrize("way", ["token", "git-push", "built-in"])
 def test_nothing_is_saved_where_the_public_can_read_it_but_on_purpose(sending, capsys, way):
     church = sending
+    church.write("data/kit.json", '{"format": 2}')
     reached(church, way)
     church.github.private = False
     church.write("agent/notes.md", "One\n")
-    code, said = church.kit("save", "One", capsys=capsys)  # until its data has moved, a church is let through
-    assert code == 0 and "anyone can read grace-chapel/sermons" in said, said
+    code, said = church.kit("save", "One", capsys=capsys)  # the kit is newer than the data: the data is moved first, and then saved
+    assert code != 0 and "uv run kit migrate" in said, said
 
-    church.private.SINCE = 2
+    church.write("data/kit.json", '{"format": 3}')
     before = git(church.remote, "rev-parse", "main")
     church.write("agent/notes.md", "Two\n")
     code, said = church.kit("save", "Two", capsys=capsys)
@@ -330,7 +331,7 @@ def test_when_github_cannot_be_asked_the_work_is_saved_and_it_says_nobody_looked
     church = sending
     reached(church, "git-push")
     provider(church).API = provider(church).SITE = "http://127.0.0.1:1"  # git reaches the repository, the question does not
-    church.private.SINCE = 2
+    church.write("data/kit.json", '{"format": 3}')
     church.write("agent/notes.md", "One\n")
     code, said = church.kit("save", "One", capsys=capsys)
     assert code == 0 and "nobody looked" in said and git(church.remote, "log", "-1", "--format=%s") == "One", said

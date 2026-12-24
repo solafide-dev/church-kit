@@ -7,7 +7,7 @@ import subprocess
 
 import pytest
 
-from conftest import REPO, SEGMENTS
+from conftest import REPO, SEGMENTS, steps
 from test_build import SITE
 
 DAY = "2026-12-27"
@@ -116,7 +116,8 @@ def test_a_name_in_a_service_reaches_nothing_but_its_own_sermon(home, capsys):
     sermon = lambda: home.records.every()[0]["id"]
     kit("go", "--flow", "sunday")
     said = kit("next", sermon())[1]
-    assert "Morning worship, Farewell of Quillfern-in-the-name" in said or "Farewell of Quillfern-in-the-name, Morning worship" in said, said
+    assert "have different sermons" in said and "Quillfern" not in said, said  # which they are is said as the step is done, and not kept
+    assert "Farewell of Quillfern-in-the-name" in "".join(printed)
     kit("show", sermon()), kit("do", sermon(), "details"), kit("map", sermon())
     home.kit("go", "--flow", "service", capsys=capsys)  # it says who is on the service, on this machine only
     assert "Quillfern" in home.kit("next", "--flow", "service", capsys=capsys)[1]
@@ -134,7 +135,7 @@ def test_a_name_in_a_service_reaches_nothing_but_its_own_sermon(home, capsys):
 
     kit("use", "details-from-service", sermon(), "--service", "Morning worship")
     kit("go", "--flow", "sunday"), kit("next", sermon()), kit("show", sermon())
-    assert (record := home.records.read(sermon()))["speaker"] == "Our Preacher" and "service" in json.dumps(record["flow"]["steps"]["details"])
+    assert (record := home.records.read(sermon()))["speaker"] == "Our Preacher" and "service" in json.dumps(steps(record)["details"])
     record = home.records.read(sermon())
     home.records.put(record, "transcript", {"model": "test", "duration": 204.0, "segments": SEGMENTS}, by="tool", tool="transcribe")
     home.records.save(record)

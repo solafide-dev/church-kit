@@ -2,8 +2,8 @@
   "name": "filed",
   "title": "Filed",
   "about": "When the original recording was moved into the folder for recordings that are done, in the church's storage.",
-  "kept": "record",
-  "on_record": "`filed` holds `at`, the time the move was confirmed, such as 2026-03-08T14:05:00-06:00.",
+  "kept": "progress",
+  "on_record": "In the work's file, under `filed`: `at`, the time the move was confirmed, such as 2026-03-08T14:05:00-06:00.",
   "schema": {
     "type": "object",
     "required": [

@@ -2,8 +2,8 @@
   "name": "wording",
   "title": "Wording",
   "about": "The title and words to post in each place, written from the transcript.",
-  "kept": "record",
-  "on_record": "Kept inside `places`: each place's entry holds `title` and `words`.",
+  "kept": "progress",
+  "on_record": "In the work's file, under `words`, by place, until the post is out. They are then the post's own, in `posts`.",
   "schema": {
     "type": "object",
     "minProperties": 1,

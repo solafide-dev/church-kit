@@ -1,0 +1,38 @@
+{
+ "id": "2026-03-22-changed-while-asked",
+ "title": "Second",
+ "date": "2026-03-22",
+ "passage": "John 10",
+ "recording": {
+  "file": "a.mp3",
+  "original": "2026-03-22.mp3",
+  "kind": "audio",
+  "duration": 60.0,
+  "fingerprint": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+ },
+ "picture": {
+  "file": "pictures/2026-03-22-changed-while-asked.jpg"
+ },
+ "places": {
+  "youtube": {
+   "title": "First",
+   "words": "Hear First"
+  },
+  "facebook": {
+   "title": "First",
+   "words": "Hear First"
+  }
+ },
+ "flow": {
+  "name": "sunday",
+  "steps": {
+   "slide": {"at": "2026-12-24T21:40:19+00:00", "tool": "custom-slide", "by": "tool", "showed": {"title": "81c9759ddb", "passage": "0d436e24e8", "speaker": "", "date": "9d57edc0df"}},
+   "words": {"at": "2026-12-24T21:40:19+00:00", "tool": "custom-words", "by": "tool", "showed": {"title": "81c9759ddb", "passage": "0d436e24e8", "speaker": "", "summary": ""}}
+  }
+ },
+ "filled": {
+  "picture": {"by": "tool", "tool": "custom-slide", "at": "2026-12-24T21:40:19+00:00"},
+  "wording.youtube": {"by": "tool", "tool": "custom-words", "at": "2026-12-24T21:40:19+00:00"},
+  "wording.facebook": {"by": "tool", "tool": "custom-words", "at": "2026-12-24T21:40:19+00:00"}
+ }
+}

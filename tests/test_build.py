@@ -5,6 +5,8 @@ import re
 
 import pytest
 
+from conftest import end, put_places, places
+
 AUDIO, STREAM, HIDDEN, UNREADY = "2026-03-08-the-good-shepherd", "2026-03-15-the-vine", "2026-03-22-hidden", "2026-03-29-not-yet"
 SITE = 'title = "Grace Chapel Sermons"\nurl = "https://sermons.example.org"\nlisten_label = "Spotify"\nlisten_url = "https://open.spotify.com/show/abc"\n'
 SHEPHERD = [
@@ -28,7 +30,7 @@ def site(church):
     records = church.records
 
     def add(sermon_id, title, segments, **pieces):
-        record = {"id": sermon_id, "title": title, "date": sermon_id[:10], **pieces}
+        record = church.format3.convert({"id": sermon_id, "title": title, "date": sermon_id[:10], **pieces})
         if segments:
             records.put(record, "transcript", {"model": "test", "duration": segments[-1][1], "segments": segments}, by="tool", tool="transcribe")
         records.save(record)
@@ -123,7 +125,9 @@ def test_the_switch_can_be_turned_off(site, capsys):
 
 def test_a_place_holding_a_longer_recording_plays_from_its_offset(site, capsys):
     record = site.records.read(AUDIO)
-    record["places"]["youtube"]["offset"] = 600
+    record["media"][1]["sermon_bounds"] = {"start": 600, "end": 1500}
+    record["transcript"]["sermon_bounds"] = {"start": 0, "end": 900}
+    record["transcript"].pop("timed_on", None)
     site.records.save(record)
     assert site.kit("make", "website", "--quick", capsys=capsys)[0] == 0
     assert 'data-player="youtube" data-offset="600"' in page(site, f"sermon/{AUDIO}/index.html")
@@ -133,8 +137,8 @@ READ = "2026-04-05-the-door"
 
 
 def test_a_sermon_with_a_transcript_and_nowhere_to_play_is_shown_to_read(site, capsys):
-    site.records.put(record := {"id": READ, "title": "The Door", "date": "2026-04-05", "passage": "John 10:1-10",
-                                "summary": "Jesus is the door.", "topics": ["Grace"]},
+    site.records.put(record := site.records.new("sermon", READ, title="The Door", date="2026-04-05", passage="John 10:1-10",
+                                                summary="Jesus is the door.", topics=["Grace"]),
                      "transcript", {"model": "test", "duration": 204.0, "segments": SHEPHERD}, by="tool", tool="transcribe")
     site.records.save(record)
     assert site.kit("make", "website", "--quick", capsys=capsys)[0] == 0
@@ -154,7 +158,7 @@ def test_a_sermon_with_a_transcript_and_nowhere_to_play_is_shown_to_read(site, c
 
     # A place to play arrives: the same address, now with the player.
     record = site.records.read(READ)
-    record["places"] = {"youtube": {"id": "doo12345678", "url": "https://www.youtube.com/watch?v=doo12345678"}}
+    put_places(record, {"youtube": {"id": "doo12345678", "url": "https://www.youtube.com/watch?v=doo12345678"}})
     site.records.save(record)
     assert site.kit("make", "website", "--quick", capsys=capsys)[0] == 0
     sermon = page(site, f"sermon/{READ}/index.html")
@@ -165,9 +169,9 @@ def test_a_sermon_nobody_has_approved_is_not_on_the_website(site, capsys):
     pause = '[steps.approve]\npause = "Yes?"\nafter = ["read"]\n'
     flow = 'title = "S"\nexpects = ["transcript"]\n[steps.read]\ntool = "read-transcript"\n'
     site.flow("sunday", flow + pause)
-    site.records.put(record := {"id": READ, "title": "The Door", "date": "2026-04-05", "summary": "Jesus is the door.",
-                                "flow": {"name": "sunday", "steps": {}}},
-                     "transcript", {"model": "test", "duration": 204.0, "segments": SHEPHERD}, by="tool", tool="transcribe")
+    record = site.records.new("sermon", READ, title="The Door", date="2026-04-05", summary="Jesus is the door.")
+    site.progress.of(record)["flows"] = {"sunday": {}}
+    site.records.put(record, "transcript", {"model": "test", "duration": 204.0, "segments": SHEPHERD}, by="tool", tool="transcribe")
     site.records.save(record)
     shown = lambda: site.records.is_public(site.records.read(READ))
     assert not shown() and "on the website: not yet, not before someone says yes at 'approve'" in site.kit("show", READ, capsys=capsys)[1]
@@ -175,28 +179,53 @@ def test_a_sermon_nobody_has_approved_is_not_on_the_website(site, capsys):
     assert not (site.home / "dist" / "sermon" / READ).exists() and "The Door" not in page(site, "all/index.html")
 
     site.flow("sunday", flow)  # no pause: shown as soon as it can be read
+    site.records.save(site.records.read(READ))  # as with anything that is done for it
     assert shown()
     site.flow("sunday", flow + pause)
+    site.records.save(site.records.read(READ))
     assert site.kit("pass", READ, "approve", "--by", "the pastor", capsys=capsys)[0] == 0
     assert shown()
 
     # Asked again: off, unless it can be played. Finished: a later pause is not its to pass.
     record = site.records.read(READ)
-    record["flow"].pop("finished", None)
+    site.flows.open_again(site.flows.get("sunday"), record)
+    site.flows.goes_on(site.flows.get("sunday"), record)
+    record["history"] = []
     record["title"] = "I Am the Door"
     site.records.save(record)
     assert site.flows.unapproved(record) == "approve" and not shown()
-    record["places"] = {"youtube": {"id": "doo12345678", "url": "https://www.youtube.com/watch?v=doo12345678"}}
+    put_places(record, {"youtube": {"id": "doo12345678", "url": "https://www.youtube.com/watch?v=doo12345678"}})
+    site.records.save(record)
+    assert not shown()  # the yes decides, of one that plays as well
+    site.kit("next", capsys=capsys)
+    assert site.kit("pass", READ, "approve", "--by", "the pastor", capsys=capsys)[0] == 0 and shown()
+    record = site.records.read(READ)
+    assert site.flows.closed("sunday", record)  # finished: a later pause is not its to pass
+    site.flow("sunday", flow + pause + '[steps.more]\npause = "And this?"\nafter = ["approve"]\n')
     site.records.save(record)
     assert shown()
-    del record["places"]
-    record["flow"]["finished"] = "2026-04-06T12:00:00+00:00"
-    site.records.save(record)
-    assert shown()
+
+
+def test_a_sermon_that_is_out_and_plays_stays_though_its_words_are_to_be_approved_again(church, capsys):
+    church.flow("sunday", 'title = "S"\nexpects = ["transcript"]\n[steps.read]\ntool = "read-transcript"\n[steps.approve]\npause = "Yes?"\nafter = ["read"]\n'
+                '[steps.more]\npause = "And this?"\nafter = ["approve"]\n')
+    record = church.sermon(flow="sunday", transcript=True, summary="S", places={"youtube": {"id": "doo12345678", "url": "https://www.youtube.com/watch?v=doo12345678"}})
+    shown = lambda: church.records.is_public(church.records.read(record["id"]))
+    assert not shown()
+    for pause in ("approve", "more"):
+        church.kit("next", capsys=capsys)
+        if pause == "more":
+            break
+        assert church.kit("pass", record["id"], pause, "--by", "the pastor", capsys=capsys)[0] == 0
+    now = church.records.read(record["id"])
+    now["public"] = True  # both are before nothing that publishes, so the second would hold it: it was let out
+    church.records.save(now)
+    church.kit("set", record["id"], "title", "Another", capsys=capsys)
+    assert shown() and church.flows.unapproved(church.records.read(record["id"])) == "approve"
 
 
 def test_the_church_can_show_only_sermons_that_play(site, capsys):
-    site.records.put(record := {"id": READ, "title": "The Door", "date": "2026-04-05"},
+    site.records.put(record := site.records.new("sermon", READ, title="The Door", date="2026-04-05"),
                      "transcript", {"model": "test", "duration": 204.0, "segments": SHEPHERD}, by="tool", tool="transcribe")
     site.records.save(record)
     site.write("config/make-website.toml", SITE + "readable = false\n")
@@ -233,8 +262,8 @@ def test_the_website_needs_its_title_and_address(church, capsys):
 
 def test_a_sermon_with_no_speaker_names_no_one(church, capsys):
     church.write("config/make-website.toml", SITE)
-    record = {"id": AUDIO, "title": "The Good Shepherd", "date": AUDIO[:10], "passage": "John 10:1-18",
-              "places": {"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}}}
+    record = church.format3.convert({"id": AUDIO, "title": "The Good Shepherd", "date": AUDIO[:10], "passage": "John 10:1-18",
+              "places": {"youtube": {"id": "abc12345678", "url": "https://www.youtube.com/watch?v=abc12345678"}}})
     church.records.put(record, "transcript", {"model": "test", "duration": 204.0, "segments": SHEPHERD}, by="tool", tool="transcribe")
     church.records.save(record)
     code, said = church.kit("make", "website", "--quick", capsys=capsys)
