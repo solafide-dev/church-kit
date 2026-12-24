@@ -14,7 +14,7 @@ import re
 from string import Template
 
 from kit import edges, media, records, tools, topics
-from kit.bible import find_refs, narrows
+from kit.bible import find_refs, narrows, written
 from kit.runner import Refused
 from kit.text import clock, marked, paragraphs, seconds, within
 
@@ -153,7 +153,7 @@ def details_from_output(text: str, given_title: str, with_picture: bool = False,
             else:
                 refs = find_refs(value, strict=True)
                 if refs:
-                    out["anchor"] = "; ".join(r.label for r in refs)
+                    out["anchor"] = written(refs)
     if "picture" in out:
         out["title"], out["title_from"] = out.pop("picture"), "picture"
     return out

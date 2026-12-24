@@ -16,7 +16,7 @@ from markupsafe import Markup, escape
 
 from kit import DATA, DIST, ROOT
 from kit import contracts, products, records, topics
-from kit.bible import BOOK_NAMES, CHAPTERS, TESTAMENT, Ref, book_aliases, find_refs, slug
+from kit.bible import BOOK_NAMES, CHAPTERS, TESTAMENT, Ref, book_aliases, find_refs, passage_refs, slug, written
 from kit.settings import ConfigError, settings
 from kit.text import clock, paragraphs, within
 from kit.themes import style_variables
@@ -299,7 +299,7 @@ def load() -> list[dict]:
         s["duration_text"] = clock(s["duration"]) if s["duration"] else ""
         # A sermon with no summary written from its transcript shows the church's own words.
         s["summary"] = s.get("summary") or s.get("description") or ""
-        s["passage_refs"] = find_refs(s["passage"], strict=True)
+        s["passage_refs"] = passage_refs(s["passage"])
         s["books"] = list(dict.fromkeys(r.book for r in s["passage_refs"]))
         s["topics"] = [t for t in s.get("topics") or [] if t in valid_topics]
         s["sections"] = [
@@ -361,8 +361,11 @@ def scripture_index(sermons: list[dict]) -> dict:
             if ref.chapter is None:
                 index[ref.book]["whole"].append({"sermon": s, "ref": ref})
             for ch in ref.chapters:
+                if (ref.book, ch) in primary_chapters:
+                    continue  # another range in the same chapter: one entry names them all
                 primary_chapters.add((ref.book, ch))
-                index[ref.book]["chapters"][ch]["primary"].append({"sermon": s, "ref": ref})
+                here = list(dict.fromkeys(r for r in s["passage_refs"] if r.book == ref.book and ch in r.chapters))
+                index[ref.book]["chapters"][ch]["primary"].append({"sermon": s, "ref": ref, "refs": here, "label": written(here)})
         by_chapter: dict[tuple, list] = defaultdict(list)
         for m in s["mentions"]:
             for ch in m["ref"].chapters:
@@ -398,7 +401,7 @@ def chapter_refs(entry: dict) -> dict:
     out = {}
     for n, ch in entry["chapters"].items():
         out[n] = {
-            "preached": [{**who(e["sermon"]), "label": e["ref"].label, "v": span(e["ref"], n)} for e in ch["primary"]],
+            "preached": [{**who(e["sermon"]), "label": e["label"], "v": span(ref, n)} for e in ch["primary"] for ref in e["refs"]],
             "mentioned": [
                 {**who(e["sermon"]), "label": m["ref"].label, "v": span(m["ref"], n), "t": m["t"]}
                 for e in ch["mentions"]

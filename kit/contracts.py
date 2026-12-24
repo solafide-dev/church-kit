@@ -19,7 +19,7 @@ from functools import lru_cache
 from jsonschema import Draft202012Validator, FormatChecker
 
 from . import CONTRACTS, CUSTOM, CUSTOM_PREFIX
-from .bible import find_refs
+from .bible import passage_refs, read_passage
 
 
 WIDER = ("start", "collection", "church")  # the scopes that are not one thing at a time
@@ -99,7 +99,7 @@ def _is_time(value) -> bool:
 
 @_formats.checks("scripture")
 def _is_scripture(value) -> bool:
-    return not isinstance(value, str) or bool(find_refs(value, strict=True))
+    return not isinstance(value, str) or bool(passage_refs(value))
 
 
 _TYPE_KEYS = ("name", "title", "about", "told_by", "pieces", "kept")
@@ -295,7 +295,10 @@ def validate(piece: str, value) -> list[str]:
     for err in sorted(validator.iter_errors(value), key=lambda e: list(e.absolute_path)):
         where = "".join(f"[{p!r}]" for p in err.absolute_path)
         if err.validator == "format" and err.validator_value == "scripture":
-            out.append(f"{piece}{where}: {value!r} is not read as a Scripture reference.")
+            try:
+                read_passage(err.instance)
+            except ValueError as why:
+                out.append(f"{piece}{where} is not read as a Scripture reference: {why}.")
         elif err.validator == "format":
             out.append(f"{piece}{where}: {err.instance!r} is not a {err.validator_value}.")
         else:
