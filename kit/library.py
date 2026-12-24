@@ -12,10 +12,11 @@ from __future__ import annotations
 import hashlib
 import json
 
-from . import contracts, history, openlyrics, records, songs
+from . import contracts, history, openlyrics, progress, records, services, songs
 from .text import slugify
 
 KIND = "song"
+MANY = 10  # pairs asked about as songs are read in; the rest are a command away
 KEPT = ("copies", "apart")  # what the library writes for itself
 
 
@@ -137,7 +138,7 @@ def take_in(found: list[dict], tool: str, by: str = "tool") -> dict:
         if reasons:
             raise ValueError("\n".join([*reasons, *(f"{spot}: {p}" for p in songs.problems(item["pieces"]))]))
     held, at = by_id(), history.now()
-    result: dict = {"added": 0, "updated": 0, "records": [], "changed": {}, "said": [], "asked": []}
+    result: dict = {"added": 0, "updated": 0, "records": [], "changed": {}, "said": []}
     added = []
     for item in found:
         pieces, source = item["pieces"], item["copy"]
@@ -198,12 +199,15 @@ def take_in(found: list[dict], tool: str, by: str = "tool") -> dict:
             if changed:
                 copy["fetched"] = at
             records.save(song)
-        result["records"].append(song)
         if changed:
+            result["records"].append(song)
             result["updated"] += 1
             result["changed"][records.ref(song)] = changed
     if added:
-        result["asked"] = [question(a, b, why) for a, b, why in songs.alike(list(held.values()), added)]
+        pairs = songs.alike(list(held.values()), added)
+        result["said"] += [question(a, b, why) for a, b, why in pairs[:MANY]]
+        if len(pairs) > MANY:
+            result["said"].append(f"{len(pairs) - MANY} more pairs may be one song. `uv run kit songs --alike` lists them all, with how they differ")
     return result
 
 
@@ -220,6 +224,12 @@ def question(a: dict, b: dict, why: str) -> str:
     told = "; ".join(songs.differences(a, b))
     return (f"{a['title']} ({a['id']}) and {b['title']} ({b['id']}) may be one song: {why}." + (f" They differ in {told}." if told else "")
             + f" If they are one: uv run kit songs --same {a['id']} {b['id']}. If not: uv run kit songs --apart {a['id']} {b['id']}")
+
+
+def to_ask() -> list[str]:
+    """What `kit next` says of the library: that pairs wait for a person's word."""
+    many = len(songs.alike(every()))
+    return [f"songs: {many} pair{'s' if many > 1 else ''} in the library may be one song, and a person says. `uv run kit songs --alike` lists them, with a command for each answer."] if many else []
 
 
 def _matched(keep: dict, other: dict) -> dict[str, str] | None:
@@ -299,7 +309,8 @@ def join(keep: dict, other: dict, words: dict | None = None, note: str = "") -> 
         raise SystemExit("\n".join(["They were not joined:", *wrong]))
     moved = _point(other["id"], keep["id"], {w["id"] for w in keep.get("arrangements") or []})
     records.save(keep)
-    records.remove(other)
+    records.path_for(records.ref(other)).unlink(missing_ok=True)  # git keeps it, and the history says so
+    progress.path_for(records.ref(other)).unlink(missing_ok=True)
     for song in every():
         if other["id"] in (song.get("apart") or []):
             song["apart"] = sorted({keep["id"] if i == other["id"] else i for i in song["apart"]} - {song["id"]})
@@ -343,3 +354,178 @@ def sung_on(song_id: str) -> list[tuple[str, dict]]:
             if entry.get("song") == song_id:
                 out.append((service.get("date", ""), {**entry, "service": records.ref(service), "name": service.get("name", "")}))
     return sorted(out, key=lambda o: o[0], reverse=True)
+
+
+# A service's songs ------------------------------------------------------------------------------
+
+
+def find_for(lines: list[dict], before: dict | None, held: list[dict]) -> tuple[dict, list[str]]:
+    """Which song of the library each song in an order of service is, by its title there, and
+    what a person should know. A title that more than one song has is asked about."""
+    out: dict[str, dict] = {}
+    said: list[str] = []
+    ids = {s["id"] for s in held}
+    for line in lines:
+        name = services.song_name(line)
+        if not services.is_song(line) or name in out:
+            continue
+        had = (before or {}).get(name) or {}
+        if isinstance(line.get("song"), str):
+            out[name] = {**{k: line[k] for k in ("song", "arrangement", "key") if line.get(k)}, **({"sung": had["sung"]} if had.get("sung") and had["song"] == line["song"] else {})}
+            continue
+        if had.get("chosen") and had["song"] in ids:
+            out[name] = had
+            continue
+        alike = [s for s in held if songs.plain_title(name) in songs.titles(s)]
+        exact = [s for s in alike if songs.plain(name) == songs.plain(s["title"])]
+        one = exact if len(exact) == 1 else alike
+        if len(one) == 1:
+            day = {"key": services.known(line)["key"]} if services.known(line).get("key") else {}
+            out[name] = {**(had if had.get("song") == one[0]["id"] else {}), "song": one[0]["id"], **day}
+        elif one:
+            said.append(f"The library has {len(one)} songs called {name!r}: {', '.join(s['id'] for s in one)}. Ask which is sung, then: "
+                        f"uv run kit songs --for SERVICE \"{name}\" ID")
+        elif not services.known(line).get("verses"):
+            said.append(f"The song {name!r} is not in the library, so only what the order says of it is used. To add it, read it in "
+                        "(uv run kit start songs), or say which song it is, if it has another title there: "
+                        f"uv run kit songs --for SERVICE \"{name}\" ID")
+    return out, said
+
+
+def as_sung(line_songs: dict, held: dict[str, dict]) -> dict:
+    """The songs of a service with what was sung written down in each that does not have it."""
+    out = {}
+    for name, entry in line_songs.items():
+        song = held.get(entry["song"])
+        if song and not entry.get("sung"):
+            way = next((w for w in song.get("arrangements") or [] if w["id"] == entry.get("arrangement")), songs.arrangement(song))
+            sung = {k: v for k, v in (("arrangement", way.get("id")), ("order", way.get("order") or [p["id"] for p in song.get("parts") or []]),
+                                      ("key", entry.get("key") or way.get("key"))) if v}
+            entry = {**entry, **({"sung": sung} if sung else {})}
+        out[name] = entry
+    return out
+
+
+def marks(held: dict | list) -> dict[str, str]:
+    """A mark for each song of the library that a service names, which changes when what is
+    printed or shown of the song does."""
+    wanted = sorted({e["song"] for e in (held.values() if isinstance(held, dict) else held) if isinstance(e, dict) and isinstance(e.get("song"), str)})
+    if not wanted:
+        return {}
+    out = {}
+    for name in wanted:
+        path = records.path_for(f"{KIND}/{name}")
+        if path.exists():
+            song = records.read(f"{KIND}/{name}")
+            out[name] = _digest([song.get(p) for p in ("title", "authors", "copyright", "ccli", "hymnals", "tune", "parts", "arrangements")])
+    return out
+
+
+# OpenLP -----------------------------------------------------------------------------------------
+
+
+def write_openlp(song: dict, folder, wanted: str | None = None):
+    """Write a song's file for OpenLP in a folder. Returns its path, and what the song has
+    that the file, or OpenLP, does not keep."""
+    way = songs.arrangement(song, wanted)
+    first = not way or way == songs.arrangement(song)
+    when = (history.lines(song) or [{}])[-1].get("at") or history.now()
+    path = folder / f"{song['id']}{'' if first else '--' + way['id']}.xml"
+    folder.mkdir(parents=True, exist_ok=True)
+    path.write_text(openlyrics.write(song, way.get("id"), when=when, program=f"ChurchKit {history.kit()}"), encoding="utf-8", newline="\n")
+    said = {**openlyrics.NOT_IN_A_FILE, **openlyrics.NOT_KEPT_BY_OPENLP}
+    return path, [said[name] for name in openlyrics.left_out(song, way.get("id"))]
+
+
+def openlp_folder(folder, chosen: list[dict]) -> tuple[int, dict[str, int]]:
+    """Write a file for every arrangement of these songs. Returns how many files, and for how
+    many songs each thing is left out."""
+    count, left = 0, {}
+    for song in chosen:
+        lost: set[str] = set()
+        for way in song.get("arrangements") or [{}]:
+            _, out = write_openlp(song, folder, way.get("id"))
+            count += 1
+            lost.update(out)
+        for name in lost - {openlyrics.NOT_IN_A_FILE["arrangements"]}:
+            left[name] = left.get(name, 0) + 1
+    return count, left
+
+
+# The command ---------------------------------------------------------------------------------------
+
+
+def _row(song: dict) -> str:
+    who = ", ".join(dict.fromkeys(a["name"] for a in song.get("authors") or []))
+    ways = [w.get("name") or w["id"] for w in song.get("arrangements") or []]
+    told = [who, f"{len(song['parts'])} parts" if song.get("parts") else "no words", f"sung {len(ways)} ways: {', '.join(ways)}" if len(ways) > 1 else ""]
+    return f"{song['id']:<44} {song['title']}" + "".join(f" \u00b7 {t}" for t in told if t)
+
+
+def command(args) -> int:
+    """`uv run kit songs`: list them, find one, and answer what is asked of two that may be one."""
+    if args.same:
+        a, b = map(get, args.same)
+        words = get(args.words) if args.words else None
+        if words is not None and words["id"] not in (a["id"], b["id"]):
+            raise SystemExit("--words names one of the two: the one whose words are used.")
+        told = [d for d in songs.differences(a, b) if d.startswith("words: ") and "only" not in d]
+        if told and words is None:
+            raise SystemExit(f"Their words are not the same ({told[0].removeprefix('words: ')}). Say whose are used, with --words {a['id']} or --words {b['id']}. "
+                             f"`uv run kit show song/{a['id']}` shows one of them.")
+        print("\n".join(join(a, b, (b if words is not None and words["id"] == b["id"] else a), args.note or "")))
+        return 0
+    if args.apart:
+        a, b = map(get, args.apart)
+        apart(a, b)
+        print(f"{a['id']} and {b['id']} are two songs. Nobody is asked about them again.")
+        return 0
+    if args.alike:
+        pairs = songs.alike(every())
+        for a, b, why in pairs:
+            print(f"- {question(a, b, why)}")
+        print(f"{len(pairs)} pair{'s' if len(pairs) != 1 else ''} may be one song. A person says." if pairs else "No two songs look like one.")
+        return 0
+    if args.service:
+        reference, title, name = args.service
+        return _say_which(reference, title, name, args.arrangement)
+    chosen = search(" ".join(args.words_to_find)) if args.words_to_find else every()
+    if args.openlp:
+        from pathlib import Path
+
+        folder = Path(args.openlp).expanduser().resolve()
+        count, left = openlp_folder(folder, chosen)
+        print(f"{count} file{'s' if count != 1 else ''} for {len(chosen)} song{'s' if len(chosen) != 1 else ''} in {folder}. In OpenLP: File, Import, Song, OpenLyrics.")
+        for name, many in sorted(left.items(), key=lambda i: -i[1]):
+            print(f"  not in the files, or not kept by OpenLP, for {many}: {name}")
+        return 0
+    if len(chosen) == 1 and args.words_to_find:
+        song = chosen[0]
+        print(_row(song))
+        for day, line in sung_on(song["id"]):
+            key = (line.get("sung") or {}).get("key") or line.get("key")
+            print(f"  {day}  {line['name']}{f', in {key}' if key else ''}")
+        return 0
+    for song in sorted(chosen, key=lambda s: songs.plain_title(s["title"])):
+        print(_row(song))
+    print(f"{len(chosen)} song{'s' if len(chosen) != 1 else ''}." if chosen else "No song in the library has that." if args.words_to_find else
+          "The library has no songs yet. To read some in, copy flows/examples/songs.toml to flows/, and run `uv run kit start songs`.")
+    return 0
+
+
+def _say_which(reference: str, title: str, name: str, way: str | None) -> int:
+    """Write down a person's word for which song a line of a service is."""
+    service = records.read(reference if "/" in reference else f"service/{reference}")
+    song = get(name)
+    lines = [line for line in service.get("lines") or [] if services.song_name(line) == title]
+    if not lines:
+        there = ", ".join(repr(services.song_name(line)) for line in service.get("lines") or [] if services.is_song(line))
+        raise SystemExit(f"{records.ref(service)} has no line called {title!r}. Its songs: {there or 'none'}.")
+    if way and way not in [w["id"] for w in song.get("arrangements") or []]:
+        raise SystemExit(f"{song['id']} has no arrangement {way!r}. It has: {', '.join(w['id'] for w in song.get('arrangements') or []) or 'none'}.")
+    entry = {"song": song["id"], **({"arrangement": way} if way else {}), "chosen": True}
+    service["songs"] = {**(service.get("songs") or {}), title: entry}
+    history.set_source(service, "songs", "tool", "songs-from-library")
+    records.save(service)
+    print(f"{records.ref(service)}: {title!r} is {song['title']} ({song['id']}){f', {way}' if way else ''}. `uv run kit go` makes again what shows it.")
+    return 0

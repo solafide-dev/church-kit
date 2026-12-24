@@ -34,3 +34,5 @@ def draw(page, service, settings, job):
         page.line(settings["text"], "theme")
     if whole:
         page.new_page()
+    else:
+        page.space(0.8)

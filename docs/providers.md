@@ -63,11 +63,11 @@ Each provider offers one or more **services**, and a service is the same thing w
 
 ### Service planning
 
-`service-planning`. Where the church plans its services: the order of each one, and the words of its songs. Its actions: `read`, `songs`.
+`service-planning`. Where the church plans its services: the order of each one, and the words of its songs. Its actions: `library`, `read`, `songs`.
 
 | Provider | What it is | Its actions here |
 | --- | --- | --- |
-| [ChurchTrac](providers/churchtrac.md) | The church management system where the church plans its services: the order of service, who leads each line, and the song library with the words of the songs. The kit only reads it. | `service-planning.read`, `service-planning.songs` |
+| [ChurchTrac](providers/churchtrac.md) | The church management system where the church plans its services: the order of service, who leads each line, and the song library with the words of the songs. The kit only reads it. | `service-planning.read`, `service-planning.songs`, `service-planning.library` |
 
 ## A provider of the church's own
 

@@ -55,6 +55,7 @@ section = { align = "centre", size = 0.88, upper = true, track = 0.14, before = 
 subheading = { font = "bold", before = 0.7 }
 label = { font = "bold", before = 0.75 }
 detail = { font = "italic" }
+beside = { }
 note = { font = "italic", size = 0.88, colour = "quiet" }
 direction = { font = "italic", before = 0.3 }
 people = { font = "bold" }

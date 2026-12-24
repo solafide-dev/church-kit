@@ -379,7 +379,7 @@ def differences(a: dict, b: dict) -> list[str]:
     texts = lambda s: {plain(" ".join(p["lines"])): p for p in s.get("parts") or []}
     ta, tb = texts(a), texts(b)
     if ta and tb:
-        only_a, only_b = [part_name(p) for t, p in ta.items() if t not in tb], [part_name(p) for t, p in tb.items() if t not in ta]
+        only_a, only_b = [part_name(p) or p["id"] for t, p in ta.items() if t not in tb], [part_name(p) or p["id"] for t, p in tb.items() if t not in ta]
         if only_a or only_b:
             out.append(f"words: {', '.join(only_a) or 'none'} of {a['id']} and {', '.join(only_b) or 'none'} of {b['id']} are not the same in the other")
     elif ta or tb:
@@ -446,7 +446,7 @@ def problems(song: dict) -> list[str]:
         out.append(f"arrangements: two have the id {', '.join(twice)}. Give each its own.")
     for way in song.get("arrangements") or []:
         if missing := [i for i in dict.fromkeys(way.get("order") or []) if i not in ids]:
-            out.append(f"arrangements: {way['id']!r} names {', '.join(map(repr, missing))}, and the song has no such part. It has: {', '.join(ids) or 'none'}.")
+            out.append(f"arrangements: {way['id']!r} names the part {', '.join(map(repr, missing))}, and `parts` has none called that. It has: {', '.join(ids) or 'none'}.")
     for part in song.get("parts") or []:
         if part.get("chords") and len(part["chords"]) != len(part["lines"]):
             out.append(f"parts: {part['id']!r} has {len(part['lines'])} lines and {len(part['chords'])} lines with chords. They should be the same lines.")

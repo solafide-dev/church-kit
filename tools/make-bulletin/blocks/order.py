@@ -28,17 +28,18 @@ def draw(page, service, settings, job):
             elif now == "before" and settings["before"] and line.get("kind") != "section":
                 page.ornament()
             now = when
-        detail = services.detail(line)
         if line.get("kind") == "section":
-            page.section(line["label"], detail)
+            page.section(line["label"], services.detail(line))
             if line.get("direction"):
                 page.direction(line["direction"])
             continue
         song = line.get("sings") or {}
-        if how != "title" and (where := services.in_hymnals(line, job.settings["hymnal"])):
-            detail = "\n".join(filter(None, [detail, where])) if page.column else ", ".join(filter(None, [detail, where]))
-        named = line.get("led_by") if job.settings["leaders"] or line.get("kind") == "sermon" else ""
-        detail = (("\n" if page.column else " \u2013 ") if detail and named else "").join(filter(None, [detail, named]))
+        said = [v for v in (line.get("title"), line.get("passage")) if v and v.casefold() not in line["label"].casefold()]
+        beside = said[1:]
+        if how != "title":
+            beside.append(services.in_hymnals(line, job.settings["hymnal"]))
+        if job.settings["leaders"] or line.get("kind") == "sermon":
+            beside.append(line.get("led_by"))
         note, posture = "", line.get("posture")
         if posture and job.settings["posture"] == "words":
             note = f"({job.settings['postures'].get(posture, posture)})"
@@ -48,14 +49,14 @@ def draw(page, service, settings, job):
         words = line.get("words") or []
         show_words = words and (readings == "words" or not line.get("passage") or any(services.peoples(p) for p in words))
         after = line.get("after") or []
-        page.item(line["label"], detail, note, more=bool(show_song or show_words or after or line.get("direction")))
+        page.item(line["label"], "".join(said[:1]), note, " \u00b7 ".join(filter(None, beside)), more=bool(show_song or show_words or after or line.get("direction")))
         if line.get("direction"):
             page.direction(line["direction"])
         if show_words:
             page.spoken(words, together=line.get("kind") in TOGETHER and any(services.peoples(p) for p in words))
             printed.append(line)
         if after:
-            page.spoken(after)
+            page.spoken(after, together=True)
         if show_song:
             page.sung(song["parts"], songs.part_name)
             if song.get("credits"):

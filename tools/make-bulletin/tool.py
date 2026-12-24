@@ -184,6 +184,7 @@ def bulletin(service: dict, church: dict, settings: dict, resources: Path, targe
         rows, segment = pages[n]
         if segment.frame and design["cover"]["frame"] != "none":
             frame(canvas, design["cover"]["frame"], design["colours"]["rule"], x, paper)
+            x += 10 if design["cover"]["frame"] == "band" else 0
         spare = max(height + FOOT - tall(rows), 0) if segment.down else 0
         draw(canvas, rows, x + margin, paper[1] - margin - spare * segment.down)
         if len(pages) > 1 and segment.number and design["page"]["number"] != "none":

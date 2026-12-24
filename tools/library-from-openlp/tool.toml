@@ -1,0 +1,11 @@
+name = "library-from-openlp"
+task = "take-in-songs"
+kind = "program"
+title = "Take in songs from OpenLP"
+about = "Reads songs from files that OpenLP exported (OpenLyrics), into the church's library: the words in their parts, the order, the chords, the authors, the hymnals. Read again, it finds the same songs and takes only what is new. A song that was made here and sent to OpenLP comes back to itself."
+best = "A church whose songs are in OpenLP, or in any program that writes OpenLyrics."
+cost = "Free. Seconds for a few hundred songs."
+
+[takes.folder]
+about = "The folder the songs were exported to, or one file. In OpenLP: File, Export, Song."
+required = true

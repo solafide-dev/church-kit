@@ -23,8 +23,12 @@ A church can make tools of its own in `custom/tools/`, called with `custom-` in 
 | [import-archive](#import-archive) | Import a folder of old recordings | code |
 | [import-podcast](#import-podcast) | Import from a podcast feed | code or the agent, by the provider's way in |
 | [import-youtube](#import-youtube) | Import from YouTube | code or the agent, by the provider's way in |
+| [keep-what-was-sung](#keep-what-was-sung) | Keep what was sung | code |
 | [level-audio](#level-audio) | Level the audio | code |
+| [library-from-openlp](#library-from-openlp) | Take in songs from OpenLP | code |
+| [library-from-planner](#library-from-planner) | Take in songs from the planning system | code or the agent, by the provider's way in |
 | [make-bulletin](#make-bulletin) | Make the bulletin | code |
+| [make-openlp](#make-openlp) | Make a song's file for OpenLP | code |
 | [make-presentation](#make-presentation) | Make the presentation | code |
 | [make-subtitles](#make-subtitles) | Make subtitles from the transcript | code |
 | [make-video](#make-video) | Make a video from the audio and the picture | code |
@@ -37,6 +41,7 @@ A church can make tools of its own in `custom/tools/`, called with `custom-` in 
 | [service-from-planner](#service-from-planner) | Take an order of service from the church's planning system | code or the agent, by the provider's way in |
 | [slide-designed](#slide-designed) | Make a designed slide | the agent |
 | [slide-plain](#slide-plain) | Make a plain slide | code |
+| [songs-from-library](#songs-from-library) | Find the songs in the library | code |
 | [songs-from-planner](#songs-from-planner) | Add the words of the songs | code or the agent, by the provider's way in |
 | [take-from-storage](#take-from-storage) | Take in the newest recording from the church's storage | code or the agent, by the provider's way in |
 | [take-in](#take-in) | Take in a recording | a person |
@@ -126,6 +131,14 @@ Set-up:
 
 - ffmpeg is installed (it tells the kit what kind of file each recording is). Install ffmpeg from ffmpeg.org, or with the machine's package manager (`winget install ffmpeg`, `brew install ffmpeg`, `apt install ffmpeg`).
 
+### <a id="keep-what-was-sung"></a>Keep what was sung
+
+`keep-what-was-sung`. The day after a service, writes down what was sung at it: each song's parts in order, and its key, as they were planned by then. A song that is changed later does not change what was sung. If something else was sung on the day, say so first, or set it afterwards.
+
+- **Task:** [Keep what was sung](tasks.md#keep-what-was-sung).
+- **Works best for:** A church that wants to know what it sang, and when.
+- **Cost:** Free. Instant.
+
 ### <a id="level-audio"></a>Level the audio
 
 `level-audio`. Brings the recording's loudness to a steady, standard level, so quiet and loud sermons play alike. Measures first, then corrects in a second pass. A video keeps its picture untouched.
@@ -147,9 +160,21 @@ Set-up:
 
 - ffmpeg is installed. Install ffmpeg from ffmpeg.org, or with the machine's package manager (`winget install ffmpeg`, `brew install ffmpeg`, `apt install ffmpeg`).
 
+### <a id="library-from-openlp"></a>Take in songs from OpenLP
+
+`library-from-openlp`. Reads songs from files that OpenLP exported (OpenLyrics), into the church's library: the words in their parts, the order, the chords, the authors, the hymnals. Read again, it finds the same songs and takes only what is new. A song that was made here and sent to OpenLP comes back to itself.
+
+- **Task:** [Take in songs](tasks.md#take-in-songs).
+- **Works best for:** A church whose songs are in OpenLP, or in any program that writes OpenLyrics.
+- **Cost:** Free. Seconds for a few hundred songs.
+
+Given when a sermon is begun (`uv run kit start FLOW --name value`):
+
+- `--folder` (required): The folder the songs were exported to, or one file. In OpenLP: File, Export, Song.
+
 ### <a id="make-bulletin"></a>Make the bulletin
 
-`make-bulletin`. Makes a PDF of the order of service, ready to print in black on white: each line in order, with what the leader says and what everyone says told apart. Songs are printed by title. Notes are never printed.
+`make-bulletin`. Makes a PDF to print, flat or folded, from the blocks the church lists: a cover, its own standing words, the order of service, who serves, room for notes. A design sets the look, and either can be the church's own. Notes for those who serve are never printed.
 
 - **Task:** [Make a bulletin](tasks.md#make-a-bulletin).
 - **Works best for:** Any church that hands out a printed order of service.
@@ -161,17 +186,36 @@ Settings (the church's go in `config/make-bulletin.toml`):
 | --- | --- | --- |
 | `layout` | "flat": full pages, one after another. "folded": a booklet, two pages to a side, in the order that comes right when it is printed on both sides (flipped on the short edge) and folded in half. | `"flat"` |
 | `paper` | The paper it is printed on. | `"letter"` |
-| `lyrics` | Whether the words of the songs are printed. Printing the words of a song still in copyright needs a licence. | `false` |
-| `passages` | Whether the words of the Scripture passages are printed. When false, a passage read by one person is printed as a reference; one with a part for everyone is always printed whole. | `true` |
+| `design` | The look: "classic" (a book's letters, spaced capitals, dots to each title) or "modern" (clean letters, set from the left, in the church's colour). One of the church's own is a file in custom/designs/, called with "custom-" in front of its name. | `"classic"` |
+| `blocks` | What is printed, in order: each begins with [[blocks]] and says its `block`. "cover", "text" (the church's own words, as many as it wants), "order", "serving" and "notes" come with the kit; one of the church's own is a file in custom/blocks/. `title` puts a heading over any of them, and `page` = "new" or "back" says where it stands. | `[{"block": "cover"}, {"block": "order"}]` |
+| `songs` | How songs are printed: "title"; "number", the title with its place in the hymnal and its tune, where they are known; or "words", with all its words as well. Printing the words of a song still in copyright needs a licence. | `"number"` |
+| `hymnal` | The hymnal the people hold, for songs that are in several: "Trinity Hymnal". Leave empty to print every one that is known. | `""` |
+| `readings` | How Scripture passages are printed: "words", or "reference" alone. A passage with a part for everyone is always printed whole. | `"words"` |
 | `leaders` | Whether the name of who leads each line is printed. The preacher's name always is. | `false` |
+| `posture` | How the people are asked to stand, sit or kneel: "words" after the line's name, a "star" at each line to stand for, with what it means at the end, or "none". | `"words"` |
+| `postures` | The words for it, in the church's own language: `stand`, `sit`, `kneel`, and `star`, what the star means. | see `uv run kit tool make-bulletin` |
 | `ccli_licence` | The church's CCLI licence number, printed when a song's words are and the song has a CCLI number. Leave empty for none. | `""` |
 | `logo` | The logo at the top: a PNG or JPG in the church's branding folder. It is printed on white, so choose a dark one. Leave empty to use the website's logo, when that is a PNG or JPG that shows on white. | `""` |
-| `font` | A font file (.ttf) for the words, as a file name in resources/make-bulletin/. Leave empty for the built-in one, which has the letters of western European languages only. | `""` |
-| `font_bold` | A font file (.ttf) for headings and for what everyone says, as a file name in resources/make-bulletin/. Give one whenever 'font' is given. | `""` |
+| `font` | A font file (.ttf) for the words, as a file name in resources/make-bulletin/. Leave empty for the design's own. The one of "classic" has Latin, Greek and Cyrillic letters; the one of "modern", Latin. | `""` |
+| `font_bold` | A font file (.ttf) for headings and what everyone says, as a file name in resources/make-bulletin/. Give one whenever 'font' is given. | `""` |
 
 Set-up:
 
 - The program that writes PDF files is installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
+
+### <a id="make-openlp"></a>Make a song's file for OpenLP
+
+`make-openlp`. Makes a file of a song that OpenLP takes in (File, Import, Song, OpenLyrics), with its words, order, chords, authors and hymnals. It carries the song's id in its comments, so that a file OpenLP exports later is known for the same song. What OpenLP has no place for is said.
+
+- **Task:** [Make a song's file for OpenLP](tasks.md#make-a-song's-file-for-openlp).
+- **Works best for:** A church that shows its songs with OpenLP, or any program that reads OpenLyrics.
+- **Cost:** Free. Instant.
+
+Settings (the church's go in `config/make-openlp.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `arrangement` | Which of the song's arrangements the file has, by its id. Empty: its first. `uv run kit songs --openlp FOLDER` writes a file for each. | `""` |
 
 ### <a id="make-presentation"></a>Make the presentation
 
@@ -256,6 +300,14 @@ Settings (the church's go in `config/slide-plain.toml`):
 | `logo` | A logo to put in the corner, as a file name in resources/slide-plain/ (a PNG with a clear background works best). Leave empty for none. | `""` |
 | `width` | The slide's width in pixels. | `1920` |
 | `height` | The slide's height in pixels. | `1080` |
+
+### <a id="songs-from-library"></a>Find the songs in the library
+
+`songs-from-library`. Says which song of the church's library each song in the order of service is, by its title, so that the bulletin and the presentation have its words, its writers and its place in the hymnal. A title that two songs have is asked about, never guessed.
+
+- **Task:** [Find the service's songs in the library](tasks.md#find-the-service's-songs-in-the-library).
+- **Works best for:** A church that keeps its songs in the library here.
+- **Cost:** Free. Instant.
 
 ### <a id="transcribe"></a>Transcribe with Whisper
 
@@ -578,6 +630,26 @@ Settings (the church's go in `config/import-youtube.toml`):
 | `place` | The name this place has in a sermon's record. | `"youtube"` |
 | `speaker` | Who preached, for a video whose description names no one. For a church with one regular preacher. Leave empty for none. | `""` |
 | `since` | Leave out anything posted before this day, written like "2026-12-01". For a church that wants this done only for what it posts from now on. Leave empty to bring in everything that is there. | `""` |
+| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
+
+### <a id="library-from-planner"></a>Take in songs from the planning system
+
+`library-from-planner`. Reads songs from the song library of the system the church plans its services in, such as ChurchTrac, into the church's library here. What is handed back is each song as it is typed there; the kit divides the words into their parts and reads the order. Read again, it finds the same songs and takes only what is new.
+
+- **Task:** [Take in songs](tasks.md#take-in-songs).
+- **Works best for:** A church that keeps its songs in its planning system.
+- **Cost:** The agent's own effort where the way in is the website: about a page for each song.
+
+Given when a sermon is begun (`uv run kit start FLOW --name value`):
+
+- `--titles`: Only the songs with these titles, with "; " between. Every song in the library, when left out.
+- `--file`: What was read, as a JSON file: how the agent hands the songs over.
+
+Settings (the church's go in `config/library-from-planner.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `provider` | The provider this is done through. Left empty, it is the provider named like the place, or the only one that offers what the tool needs. | `""` |
 | `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
 
 ### <a id="post"></a>Post the sermon to a place

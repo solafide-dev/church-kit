@@ -47,7 +47,7 @@ SEGMENTS = [
 
 
 def _forget_the_kit() -> None:
-    for name in [n for n in sys.modules if n == "kit" or n.startswith(("kit.", "kit_tool_", "kit_product_", "kit_check_", "kit_provider_"))]:
+    for name in [n for n in sys.modules if n == "kit" or n.startswith(("kit.", "kit_tool_", "kit_product_", "kit_check_", "kit_provider_", "kit_block_"))]:
         del sys.modules[name]
 
 

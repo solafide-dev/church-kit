@@ -21,6 +21,7 @@ VERSION = "0.8"
 # The letters OpenLP knows a part by. A tag is an ending there: it has no letter of its own.
 LETTERS = {"verse": "v", "chorus": "c", "pre-chorus": "p", "bridge": "b", "tag": "e", "ending": "e", "other": "o"}
 KINDS = {"v": "verse", "c": "chorus", "p": "pre-chorus", "b": "bridge", "e": "ending", "o": "other", "i": "other"}
+NOBODY = "Author Unknown"  # what OpenLP writes for a song that has no author
 INTRO = "intro"  # OpenLP's "i": a part of the kind "other", with this heading
 
 NOT_IN_A_FILE = {
@@ -90,6 +91,8 @@ def _mixed(element, said: set) -> str:
         kind = _tag(child)
         if kind == "br":
             out += "\n"
+        elif kind == "chord" and re.fullmatch(r"[A-Z]?[a-z]{4,}.*", _chord(child)):  # "[Refrain]", which OpenLP took for one
+            out += f"[{_chord(child)}]" + _mixed(child, said)
         elif kind == "chord":
             out += f"{OPEN}{_chord(child)}{CLOSE}" + _mixed(child, said)
         elif kind == "p":
@@ -201,7 +204,7 @@ def read(source: bytes | str) -> dict:
         song["other_titles"] = others
     roles = ("words", "music", "translation", "arrangement")
     if authors := [{"name": _tidy(a.text), "role": a.get("type") if a.get("type") in roles else "unknown"}
-                   for a in _texts(properties, "authors", "author")]:
+                   for a in _texts(properties, "authors", "author") if _tidy(a.text) != NOBODY]:
         song["authors"] = authors
     if one.get("copyright"):
         song["copyright"] = one["copyright"]

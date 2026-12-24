@@ -248,7 +248,7 @@ def test_a_sermon_with_no_speaker_names_no_one(church, capsys):
 
 
 def test_a_passage_of_several_ranges_has_them_all_and_one_that_is_not_read_is_still_shown(site, capsys):
-    for sermon_id, passage in ((AUDIO, "Isaiah 54:7-8, 10"), (STREAM, "Sirach 27:30-28:7")):
+    for sermon_id, passage in ((AUDIO, "Isaiah 54:7-8, 10"), (STREAM, "Philippians 2:5ff")):
         record = site.records.read(sermon_id)
         record["passage"] = passage
         site.records.save(record)
@@ -260,6 +260,6 @@ def test_a_passage_of_several_ranges_has_them_all_and_one_that_is_not_read_is_st
     assert "Isaiah 54:7-8, 10" in isaiah and "1 preached" in isaiah  # one sermon, once in the chapter
     preached = json.loads(page(site, "refs/isaiah.json"))["54"]["preached"]
     assert [entry["v"] for entry in preached] == [[7, 8], [10, 10]]
-    assert '<span class="pill" data-pagefind-meta="passage">Sirach 27:30-28:7</span>' in page(site, f"sermon/{STREAM}/index.html")
+    assert '<span class="pill" data-pagefind-meta="passage">Philippians 2:5ff</span>' in page(site, f"sermon/{STREAM}/index.html")
     code, said = site.kit("check", capsys=capsys)
-    assert "names Sirach, which is not in the Bibles the kit carries" in said and "0 errors" in said, said
+    assert "does not say where it stops" in said and "0 errors" in said, said

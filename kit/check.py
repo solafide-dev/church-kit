@@ -23,7 +23,7 @@ import subprocess
 from pathlib import Path
 
 from . import CONFIG, CUSTOM_PREFIX, DATA, FLOWS, FORMAT, KIT, PICTURE_DIR, RESOURCES, ROOT, SERMON_DIR, TRANSCRIPT_DIR
-from . import contracts, flows, notify, products, providers, records, rules, tools, unheard, version
+from . import bulletins, contracts, flows, notify, products, providers, records, rules, services, tools, unheard, version
 from .settings import CHURCH_TOML, settings
 
 # Pieces that sit on the record under their own name, in the shape the contract gives.
@@ -210,10 +210,21 @@ def check_things(known_flows: dict, report: Report) -> None:
             name = (record.get("flow") or {}).get("name")
             if name and name not in known_flows and not record["flow"].get("finished"):
                 report.warn(path, f"is on the flow {name!r}, which is not in flows/.")
-            told = tuple(str(record.get(p)).casefold() for p in kind.told_by)
-            if told in seen:
-                report.error(path, f"has the same {' and '.join(kind.told_by)} as {seen[told]}, so one is recorded twice.")
-            seen[told] = records.ref(record)
+            for problem in contracts.together(record):
+                report.error(path, problem)
+            if kind.told_apart == "source":  # two songs may share a title, and none the place they were read from
+                for copy in record.get("copies") or []:
+                    if (held := (copy.get("at"), copy.get("id"))) in seen:
+                        report.error(path, f"was read from {held[0]} {held[1]}, and so was {seen[held]}. One song is recorded twice.")
+                    seen[held] = records.ref(record)
+            else:
+                told = tuple(str(record.get(p)).casefold() for p in kind.told_by)
+                if told in seen:
+                    report.error(path, f"has the same {' and '.join(kind.told_by)} as {seen[told]}, so one is recorded twice.")
+                seen[told] = records.ref(record)
+            if "lines" in kind.pieces and record.get("lines"):
+                for problem in services.not_in_library(record, services.library_for(record)):
+                    report.warn(path, f"{problem}.")
         if contracts.kept(kind.name) == "machine" and paths:
             ignored = subprocess.run(["git", "check-ignore", "-q", str(paths[0])], cwd=ROOT, capture_output=True).returncode
             tracked = subprocess.run(["git", "ls-files", "--", str(paths[0].parent.parent)], cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -373,6 +384,9 @@ def check_tools(report: Report) -> None:
                 continue
             for problem in tools.settings_problems(tool, tools.config(tool.name), _name(path)):
                 report.errors.append(problem)
+            if tool.name == "make-bulletin":
+                for problem in bulletins.problems(tools.settings_for(tool)):
+                    report.error(path, f"{problem}.")
         for path in sorted(p for p in CONFIG.iterdir() if p.is_file() and p.suffix != ".toml" and p.name != "README.md"):
             if path.name.endswith(".prompt.md"):
                 tool = tools.every().get(path.name[: -len(".prompt.md")])

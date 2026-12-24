@@ -60,6 +60,10 @@
        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
       }
      }
+    },
+    "chosen": {
+     "type": "boolean",
+     "description": "Whether a person said which song it is, so that no tool says otherwise."
     }
    }
   }

@@ -1,0 +1,11 @@
+name = "make-openlp"
+task = "make-an-openlp-file"
+kind = "program"
+title = "Make a song's file for OpenLP"
+about = "Makes a file of a song that OpenLP takes in (File, Import, Song, OpenLyrics), with its words, order, chords, authors and hymnals. It carries the song's id in its comments, so that a file OpenLP exports later is known for the same song. What OpenLP has no place for is said."
+best = "A church that shows its songs with OpenLP, or any program that reads OpenLyrics."
+cost = "Free. Instant."
+
+[settings.arrangement]
+about = "Which of the song's arrangements the file has, by its id. Empty: its first. `uv run kit songs --openlp FOLDER` writes a file for each."
+default = ""

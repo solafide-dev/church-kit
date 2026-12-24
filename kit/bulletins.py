@@ -10,6 +10,7 @@ says what is wrong with what a church wrote; drawing them is the tool's.
 from __future__ import annotations
 
 import importlib.util
+import re
 import sys
 import tomllib
 from dataclasses import dataclass
@@ -112,7 +113,8 @@ def block_problems(settings: dict) -> list[str]:
 
 
 def design(name: str) -> dict:
-    """A design by its name, whole: what a church's own leaves out is as in "classic".
+    """A design by its name, whole: what a church's own leaves out is as in the one it is
+    `like` ("classic", when it does not say). A look it gives is taken as it is written.
     Raises ValueError, in plain words."""
     known = designs()
     if name not in known:
@@ -121,7 +123,7 @@ def design(name: str) -> dict:
     try:
         said = read(known[name])
         begins = said.pop("like", "classic")
-        if begins not in known or begins == name:
+        if name != "classic" and (begins not in known or begins == name):
             raise ValueError(f"{_where(known[name])}: `like` names {begins!r}. The designs: {', '.join(k for k in known if k != name)}")
         base = {} if name == "classic" else design(begins) if begins != "classic" else read(known["classic"])
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as err:
@@ -131,7 +133,7 @@ def design(name: str) -> dict:
         if base and key not in base:
             raise ValueError(f"{_where(known[name])}: '{key}' is not part of a design. Its parts: {', '.join(base)}")
         if key == "looks" and base:
-            out["looks"] = {**base["looks"], **{look: {**base["looks"].get(look, {}), **v} for look, v in value.items()}}
+            out["looks"] = {**base["looks"], **value}  # a look it gives is whole
         else:
             out[key] = {**out[key], **value} if isinstance(value, dict) and isinstance(out.get(key), dict) else value
     choices = {("cover", "frame"): ("none", "double", "single", "band"), ("item", "layout"): ("line", "column"), ("page", "number"): ("middle", "outside", "none"),
@@ -157,3 +159,27 @@ def problems(settings: dict) -> list[str]:
     except ValueError as err:
         out.append(str(err))
     return out
+
+
+# From 0.7 ---------------------------------------------------------------------------------------
+
+
+def moved(text: str) -> tuple[str, list[str]]:
+    """The settings of 0.7 in a file (config/make-bulletin.toml, or a flow that has a step
+    with the tool), in the words of 0.8, and what was moved. What the church chose is kept:
+    the words of its songs, and references alone."""
+    said = []
+
+    def lyrics(m) -> str:
+        value = "words" if m[2] == "true" else "title"
+        said.append(f"`lyrics = {m[2]}` is now `songs = \"{value}\"`")
+        return f'{m[1]}songs = "{value}"'
+
+    def passages(m) -> str:
+        value = "words" if m[2] == "true" else "reference"
+        said.append(f"`passages = {m[2]}` is now `readings = \"{value}\"`")
+        return f'{m[1]}readings = "{value}"'
+
+    text = re.sub(r"(?m)(^[ \t]*|[{,][ \t]*)lyrics[ \t]*=[ \t]*(true|false)", lyrics, text)
+    text = re.sub(r"(?m)(^[ \t]*|[{,][ \t]*)passages[ \t]*=[ \t]*(true|false)", passages, text)
+    return text, said

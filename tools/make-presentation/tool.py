@@ -12,7 +12,7 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Pt
 from reportlab.pdfbase.pdfmetrics import stringWidth
 
-from kit import services
+from kit import services, songs
 from kit.colours import READABLE, colours, readable
 
 WIDE, TALL = 960, 540  # points: a 16:9 slide
@@ -31,7 +31,7 @@ SPARE = 0.94  # of the width: another computer's font may run a little wider
 
 def wide(text: str, look: str, size: float) -> float:
     """Measured in Helvetica, whose letters are as wide as Arial's."""
-    size = size * 0.6 if look == "verse" else size
+    size = size * 0.6 if look == "verse" else size * 0.7 if look == "direction" else size
     return stringWidth(text, "Helvetica-Bold" if look in ("people", "who") else "Helvetica", size)
 
 
@@ -119,7 +119,7 @@ def arrange(pieces: list[tuple], size: float) -> list[list]:
 def song_size(song: dict) -> int:
     """The words' size, or a little less when every sung line then stays on one row. A song
     with a line too long even for that has the full size, and its long lines broken."""
-    lines = [line.strip() for verse in song["verses"] for line in verse["text"].splitlines()]
+    lines = [line.strip() for part, _ in song["parts"] for line in part["lines"]]
     return next((s for s in range(SIZE, SMALLEST - 1, -2) if all(wide(line, "text", s) <= ROOM * SPARE for line in lines)), SIZE)
 
 
@@ -162,11 +162,32 @@ def sung(text: str, size: int) -> list[list]:
     return [sum(lines[a:b], []) for a, b in zip([0, *cuts], [*cuts, len(lines)])] if lines else []
 
 
+def sung_part(part: dict, size: int) -> list[list]:
+    """The slides of one part of a song. One too long for a slide is divided where the song
+    says a slide may end, when it says so, and otherwise as evenly as it can be."""
+    lines, cuts = part["lines"], [b for b in part.get("breaks") or [] if 0 < b < len(part["lines"])]
+    whole = sung("\n".join(lines), size)
+    if len(whole) < 2 or not cuts:
+        return whole
+    out: list[list] = []
+    for a, b in zip([0, *cuts], [*cuts, len(lines)]):
+        here = sung("\n".join(lines[a:b]), size)
+        if out and len(here) == 1 and height(out[-1] + here[0], size) <= most_rows(size):
+            out[-1] = out[-1] + here[0]
+        else:
+            out += here
+    return out
+
+
 def spoken(words: list[dict]) -> list[tuple]:
     """The pieces of a line's words: verses by one voice run on, a new voice or a line
     break begins a new paragraph, and each voice is named where it begins."""
     pieces, before = [], None
     for part in words:
+        if part.get("direction"):
+            pieces.append((False, [(part["direction"], "direction")]))
+            before = None
+            continue
         look = "people" if services.peoples(part) else "text"
         voice = services.who(part)
         runs_on = bool(before and part.get("verse") and before.get("verse") and services.who(before) == voice)
@@ -190,7 +211,7 @@ class Deck:
         chosen = colours(settings, colors, self.behind)
         dark = colors.get("dark") or {}
         heading = readable(self.behind, [settings["accent"], colors.get("accent"), dark.get("accent"), chosen["text"]], READABLE)
-        self.colour = {"text": chosen["text"], "people": chosen["text"], "who": heading, "verse": heading}
+        self.colour = {"text": chosen["text"], "people": chosen["text"], "who": heading, "verse": heading, "direction": heading}
 
     def slide(self):
         slide = self.file.slides.add_slide(self.file.slide_layouts[6])
@@ -213,6 +234,8 @@ class Deck:
                 run.text = text
                 run.font.name, run.font.size = self.font, Pt(size)
                 run.font.bold = look in ("people", "who")
+                if look == "direction":
+                    run.font.italic, run.font.size = True, Pt(size * 0.7)
                 run.font.color.rgb = RGBColor.from_string(self.colour[look].lstrip("#").upper())
                 if look == "verse":
                     run.font._element.set("baseline", "30000")
@@ -255,25 +278,29 @@ def presentation(service: dict, church: dict, settings: dict, target: Path, log=
     under = "\n".join([services.when(service), *(service[k] for k in ("season", "theme") if service.get(k))])
     deck.title(service["name"], church["church"]["name"], under, logo=logo)
     for line in service["lines"]:
-        label, detail, song = line["label"], services.detail(line), line.get("song") or {}
+        label, detail, song = line["label"], services.detail(line), line.get("sings") or {}
         stand = {"stand": "Please stand", "sit": "Please be seated", "kneel": "Please kneel"}.get(line.get("posture"), "")
+        asked = "\n".join(filter(None, [line.get("direction"), stand]))
         words = line.get("words")
         if not words:
             preacher = line.get("led_by", "") if line.get("kind") == "sermon" else ""
             passage = line.get("passage", "") if line.get("title") else ""
             main = line.get("title") or line.get("passage") or label
-            whose = services.credits(song)
+            whose = list(song.get("credits") or [])
             if song.get("ccli") and settings["ccli_licence"]:
                 whose.append(f"CCLI Licence No. {settings['ccli_licence']}")
-            deck.title(main, label if main != label else "", "\n".join(filter(None, [passage, preacher, stand])), "\n".join(whose))
+            deck.title(main, label if main != label else "", "\n".join(filter(None, [passage, preacher, asked])), "\n".join(whose))
         else:
             version = f"({line['version']})" if line.get("version") else ""
             head = " \u00b7 ".join(filter(None, [label, " ".join(filter(None, [detail, version])), stand]))
-            deck.words(arrange(spoken(words), SIZE), SIZE, head)
-        if song.get("verses"):
+            deck.words(arrange(spoken([*([{"direction": line["direction"]}] if line.get("direction") else []), *words]), SIZE), SIZE, head)
+        if line.get("after"):
+            deck.words(arrange(spoken(line["after"]), SIZE), SIZE, label)
+        if song.get("parts"):
             size = song_size(song)
-            for verse, _ in services.sung(song):
-                deck.words(sung(verse["text"], size), size, f"{line.get('title') or label} \u00b7 {verse['name']}", True)
+            for part, _ in song["parts"]:
+                called = songs.part_name(part)
+                deck.words(sung_part(part, size), size, " \u00b7 ".join(filter(None, [line.get("title") or label, called])), True)
     deck.file.core_properties.title = f"{service['name']}, {services.long_date(service['date'])}"
     deck.file.core_properties.author = church["church"]["name"]
     deck.file.save(str(target))
@@ -283,8 +310,9 @@ def presentation(service: dict, church: dict, settings: dict, target: Path, log=
 
 def run(job) -> dict:
     target = job.folder / "presentation.pptx"
-    service = services.whole(job.needs)
+    library = services.library_for(job.needs)
+    service = services.whole(job.needs, library)
     presentation(service, job.church, job.settings, target, job.log)
-    for line in (*services.gaps(service), *services.rights(service, job.settings["ccli_licence"], "config/make-presentation.toml")):
+    for line in (*services.not_in_library(job.needs, library), *services.gaps(service), *services.rights(service, job.settings["ccli_licence"], "config/make-presentation.toml")):
         job.tell(line)
     return {"presentation": {"file": str(target)}}

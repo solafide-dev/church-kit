@@ -20,7 +20,7 @@ from functools import lru_cache
 from jsonschema import Draft202012Validator, FormatChecker
 
 from . import CONFIG, CONTRACTS, CUSTOM, CUSTOM_PREFIX
-from .bible import passage_refs, read_passage
+from .bible import NotCarried, read_passage
 from .settings import ConfigError
 
 
@@ -103,7 +103,15 @@ def _is_time(value) -> bool:
 
 @_formats.checks("scripture")
 def _is_scripture(value) -> bool:
-    return not isinstance(value, str) or bool(passage_refs(value))
+    if not isinstance(value, str):
+        return True
+    try:
+        read_passage(value)
+    except NotCarried:  # a reference like any other, whose words are not here
+        return True
+    except ValueError:
+        return False
+    return True
 
 
 _TYPE_KEYS = ("name", "title", "about", "told_by", "pieces", "kept", "folder", "told_apart")

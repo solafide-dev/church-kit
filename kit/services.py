@@ -225,15 +225,20 @@ def whole(service: dict, library: dict[str, dict] | None = None) -> dict:
         if not line.get("words") and line.get("kind") != "sermon" and line.get("passage") in passages:
             line = {**line, **passages[line["passage"]]}
         name = song_name(line)
-        song = line.get("kind") == "song" or any(k in line for k in ("song", "hymnals", "tune"))
-        if song and "song" not in line and name in linked:
-            line = {**linked[name], **line}
+        song = is_song(line)
+        if song and name in linked and line.get("song") in (None, linked[name]["song"], known(line)):
+            its = {k: known(line)[k] for k in ("key",) if known(line).get(k)}  # what the plan said of it that day
+            line = {**linked[name], **its, **line, "song": linked[name]["song"]}
         if song and name in songs and not isinstance(line.get("song"), str):
             line = {**line, "song": {**songs[name], **known(line)}}
         if held := sings(line, library):
             line = {**line, "sings": held}
         lines.append(line)
     return {**service, "lines": lines}
+
+
+def is_song(line: dict) -> bool:
+    return line.get("kind") == "song" or any(k in line for k in ("song", "hymnals", "tune"))
 
 
 def library_for(service: dict) -> dict[str, dict]:

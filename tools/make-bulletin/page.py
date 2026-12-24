@@ -194,51 +194,60 @@ class Page:
             row.marks = [("line", (self.width - wide) / 2, size * 0.55, wide, 0.6, colour)]
         self.rows.append(row)
 
-    def item(self, label: str, detail: str = "", note: str = "", more: bool = False) -> None:
-        """A line of the order: what it is, what stands beside it, and a small word after
-        the label, such as "(stand)". `more` says that its words come next."""
+    def item(self, label: str, detail: str = "", note: str = "", beside: str = "", more: bool = False) -> None:
+        """A line of the order: what it is, what stands beside it (a song's title, a
+        passage), a small word after the label, such as "(stand)", and what is said of the
+        detail: where it is in the hymnal, who preaches. `more` says that its words come next."""
         left = [(label, "label"), *([("  " + note, "note")] if note else [])]
+        right = [*([(detail, "detail")] if detail else []), *([(("\n" if self.column else "   ") * bool(detail) + beside, "beside")] if beside else [])]
         before = self.look("label").before
+        self._beside = 0
         if self.column:
             rows = self.flow(left, width=self.column - self.size, before=before)
-            beside = self.flow([(detail, "detail")], x=self.column, before=0) if detail else []
-            for n, row in enumerate(beside):  # the first line of both stands on one height
+            for n, row in enumerate(self.flow(right, x=self.column, before=0) if right else []):  # the first line of both stands on one height
                 if n < len(rows):
                     rows[n].pieces += row.pieces
                     rows[n].height = max(rows[n].height, row.height)
                 else:
                     rows.append(row)
-            self._beside = len(rows) if not detail else 0
+            self._beside = len(rows) if not right else 0
             self.add(rows, keep_next=more)
             return
         rows = self.flow(left, before=before)
-        look = self.look("detail")
-        wide, used = look.wide(detail), rows[0].pieces[-1][0] + rows[0].pieces[-1][1].wide(rows[0].pieces[-1][2]) if rows[0].pieces else 0
-        if detail and len(rows) == 1 and "\n" not in detail and used + wide + self.size * 2 <= self.width:
-            rows[0].pieces.append((self.width - wide, look, detail))
+        wide = sum(self.look(name).wide(text) for text, name in right)
+        used = rows[0].pieces[-1][0] + rows[0].pieces[-1][1].wide(rows[0].pieces[-1][2]) if rows[0].pieces else 0
+        if right and len(rows) == 1 and used + wide + self.size * 2 <= self.width:
+            at = self.width - wide
+            for text, name in right:
+                rows[0].pieces.append((at, self.look(name), text))
+                at += self.look(name).wide(text)
             if self.design["item"].get("dots"):
                 rows[0].marks.append(("dots", used + self.size * 0.6, self.look("label").size * 0.93, self.width - wide - used - self.size * 1.2, 0, self.design["colours"]["quiet"]))
-        elif detail:
-            rows += self.flow([(detail, "detail")], x=self.size * 1.5, before=0)
+        elif right:
+            rows += self.flow(right, x=self.size * 1.5, before=0)
         self.add(rows, keep_next=more)
 
     def _body(self, rows: list[Row]) -> list[Row]:
         """The first words under a label that has a column of its own begin beside it, and
         not below it."""
-        if self.column and getattr(self, "_beside", 0) and self.rows:
-            taken, self._beside = self._beside, 0
-            for n, row in enumerate(self.rows[-taken:]):
-                if n < len(rows):
-                    row.pieces += rows[n].pieces
-                    row.marks += rows[n].marks
-                    row.height = max(row.height, rows[n].height)
-                    row.keep, row.whole = True, rows[n].whole
-            return rows[taken:]
-        return rows
+        free = getattr(self, "_beside", 0)
+        if not self.column or not free:
+            return rows
+        for n, row in enumerate(self.rows[-free:]):
+            if n >= len(rows):
+                self._beside = free - n
+                return []
+            row.pieces += rows[n].pieces
+            row.marks += rows[n].marks
+            row.height = max(row.height, rows[n].height)
+            row.before = max(row.before, rows[n].before)
+            row.keep, row.whole = True, rows[n].whole
+        self._beside = 0
+        return rows[free:]
 
-    def direction(self, text: str) -> None:
+    def direction(self, text: str, x: float = 0) -> None:
         """What the people are asked to do: "All bow"."""
-        self._put(self.flow([(text, "direction")], x=self.column))
+        self._put(self.flow([(text, "direction")], x=self.column + x))
 
     def _put(self, rows: list[Row], keep_next: bool = False) -> None:
         if left := self._body(rows):
@@ -259,7 +268,7 @@ class Page:
         n = 0
         while n < len(words):  # verses that one voice reads run on in one paragraph
             if words[n].get("direction"):
-                self.direction(words[n]["direction"])
+                self.direction(words[n]["direction"], gutter)
                 n += 1
                 continue
             last = n + 1
@@ -270,7 +279,8 @@ class Page:
                 if part.get("verse"):
                     runs.append((part["verse"] + "\u00a0", "people-verse" if style == "people" else "verse"))
                 runs.append((part["text"].strip() + ("" if part is words[last - 1] else " "), style))
-            rows = self.flow(runs, x=self.column + gutter, before=self.size * 0.35)
+            broken = any("\n" in p["text"].strip() for p in words[n:last])  # said line by line: what runs over is set in
+            rows = self.flow(runs, x=self.column + gutter, before=self.size * 0.35, hang=self.size * 0.9 if broken else 0)
             if voices[n] and (n == 0 or voices[n] != voices[n - 1]):
                 for k, row in enumerate(self.flow([(voices[n], "who")], x=self.column, width=gutter - self.size * 0.4)):
                     if k < len(rows):

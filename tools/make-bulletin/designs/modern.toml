@@ -44,7 +44,7 @@ number = "outside"
 [looks]
 text = { }
 church = { font = "bold", size = 1.0, colour = "accent" }
-name = { font = "bold", size = 2.5, before = 0.2 }
+name = { font = "bold", size = 2.4, before = 0.2 }
 date = { size = 1.1, before = 0.1 }
 theme = { size = 1.15, colour = "quiet", before = 0.5 }
 cover-church = { font = "bold", size = 1.35, colour = "accent", before = 1.6 }
@@ -55,6 +55,7 @@ section = { font = "bold", size = 1.12, colour = "accent", before = 1.9 }
 subheading = { font = "bold", size = 1.05, before = 0.8 }
 label = { font = "bold", size = 0.96, before = 0.95 }
 detail = { }
+beside = { colour = "quiet" }
 note = { size = 0.84, colour = "quiet" }
 direction = { font = "italic", colour = "quiet", before = 0.3 }
 people = { font = "bold" }

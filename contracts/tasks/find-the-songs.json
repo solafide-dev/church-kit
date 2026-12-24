@@ -1,0 +1,22 @@
+{
+  "name": "find-the-songs",
+  "title": "Find the service's songs in the library",
+  "about": "Say which song of the church's library each song in the order of service is.",
+  "scope": "service",
+  "needs": [
+    "date",
+    "name",
+    "lines"
+  ],
+  "uses": [
+    "songs"
+  ],
+  "gives": [],
+  "may_give": [
+    "songs"
+  ],
+  "changes": [],
+  "shows": [
+    "lines"
+  ]
+}

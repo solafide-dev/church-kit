@@ -125,14 +125,14 @@ FROM_OPENLP = """<?xml version='1.0' encoding='UTF-8'?>
     <titles><title>Doxology</title></titles>
     <verseOrder>v1 c v2 %s</verseOrder>
     <released>1674</released>
-    <authors><author>Thomas Ken</author><author type="words"> </author></authors>
+    <authors><author>Thomas Ken</author><author type="words"> </author><author>Author Unknown</author></authors>
   </properties>
   <lyrics>
     <verse name="v1a"><lines>Praise God, from <tag name="it">whom</tag> all blessings flow;<br/><p style="page-break-after: always;"/><br/>Praise
       Him, all creatures here below;</lines></verse>
     <verse name="v1b"><lines break="optional">Praise Him above,</lines><lines>ye heavenly host;</lines></verse>
     <verse name="c1"><lines><chord name="G"/>Praise <chord name="D/F#"/>Father, <chord name="Em"/> Son</lines></verse>
-    <verse name="v2"><lines part="men">Amen<comment>twice</comment></lines></verse>
+    <verse name="v2"><lines part="men">Amen <chord name="Refrain"/><comment>twice</comment></lines></verse>
     <verse name="v2" lang="la"><lines>Amen</lines></verse>
   </lyrics>
 </song>"""
@@ -142,7 +142,8 @@ def test_what_openlp_writes_is_read():
     got = openlyrics.read((FROM_OPENLP % "").encode())
     song = got["song"]
     assert [p["id"] for p in song["parts"]] == ["v1a", "v1b", "c1", "v2"]
-    first, second, chorus, _ = song["parts"]
+    first, second, chorus, last = song["parts"]
+    assert last["lines"] == ["Amen [Refrain]"] and "chords" not in last  # OpenLP takes any word in brackets for a chord
     assert first["lines"] == ["Praise God, from whom all blessings flow;", "Praise Him, all creatures here below;"] and first["breaks"] == [1]
     assert second["lines"] == ["Praise Him above,", "ye heavenly host;"] and second["breaks"] == [1]
     assert chorus == {"id": "c1", "kind": "chorus", "lines": ["Praise Father, Son"], "chords": ["[G]Praise [D/F#]Father, [Em] Son"]}

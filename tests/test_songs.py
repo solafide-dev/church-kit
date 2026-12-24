@@ -133,4 +133,4 @@ def test_how_a_song_is_sung_and_whose_it_is():
 def test_an_order_that_names_no_part_is_a_problem():
     rock = song("a", "A", ONE, arrangements=[{"id": "main", "order": ["v1", "c"]}, {"id": "main"}])
     said = " ".join(songs.problems(rock))
-    assert "two have the id main" in said and "names 'c', and the song has no such part. It has: v1" in said
+    assert "two have the id main" in said and "names the part 'c', and `parts` has none called that. It has: v1" in said

@@ -61,9 +61,9 @@ Leave this step out if the words of the songs are not kept in the planning syste
 
 ### 4. Make the bulletin
 
-- **Tool:** `make-bulletin`. Makes a PDF of the order of service, ready to print in black on white: each line in order, with what the leader says and what everyone says told apart. Songs are printed by title. Notes are never printed.
+- **Tool:** `make-bulletin`. Makes a PDF to print, flat or folded, from the blocks the church lists: a cover, its own standing words, the order of service, who serves, room for notes. A design sets the look, and either can be the church's own. Notes for those who serve are never printed.
 - **Who:** code runs it.
-- **Needs:** date, name, lines (and uses, when there: time, place, season, theme, words of the passages, words of the songs).
+- **Needs:** date, name, lines (and uses, when there: time, also at, place, season, theme, serving, words of the passages, songs from the library, words of the songs).
 - **Gives:** bulletin.
 - **Comes after:** Add the words of the passages.
 
@@ -71,7 +71,7 @@ Leave this step out if the words of the songs are not kept in the planning syste
 
 - **Tool:** `make-presentation`. Makes a PowerPoint file of the service in the church's colours: slides for each verse of a song in the order it is sung, for each passage, and for each response with what everyone says standing out. A line with no words has one slide, with its name. Any program that opens PowerPoint files can show it.
 - **Who:** code runs it.
-- **Needs:** date, name, lines (and uses, when there: time, season, theme, words of the passages, words of the songs).
+- **Needs:** date, name, lines (and uses, when there: time, also at, season, theme, words of the passages, songs from the library, words of the songs).
 - **Gives:** presentation.
 - **Comes after:** Add the words of the passages.
 
