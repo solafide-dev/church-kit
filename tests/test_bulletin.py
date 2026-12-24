@@ -211,3 +211,14 @@ def test_the_settings_of_0_7_are_moved_and_none_is_lost():
     assert bulletins.moved(text) == (text, [])
     assert bulletins.problems(settings(**tomllib.loads(text))) == []
     assert 'with = { songs = "title", layout' in bulletins.moved('with = { lyrics = false, layout = "flat" }')[0]
+
+
+def test_migrate_moves_the_bulletins_settings_once(church, capsys):
+    church.write("config/make-bulletin.toml", 'layout = "folded"\nlyrics = true\n')
+    church.write("flows/service.toml", 'title = "S"\non = "service"\n[steps.read]\ntool = "service-from-a-person"\n[steps.b]\ntool = "make-bulletin"\nwith = { passages = false }\n')
+    assert "would: config/make-bulletin.toml" in church.kit("migrate", "--dry-run", capsys=capsys)[1] and "lyrics" in church.read("config/make-bulletin.toml")
+    code, said = church.kit("migrate", capsys=capsys)
+    assert code == 0 and church.read("config/make-bulletin.toml") == 'layout = "folded"\nsongs = "words"\n', said
+    assert 'with = { readings = "reference" }' in church.read("flows/service.toml")
+    assert church.kit("check", capsys=capsys)[0] == 0
+    assert "Nothing to move" in church.kit("migrate", capsys=capsys)[1]
