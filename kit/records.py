@@ -1,4 +1,9 @@
-"""The sermon record: reading it, writing it, and the rules for filling it.
+"""The records: reading them, writing them, and the rules for filling them.
+
+Most of this is about sermons, the first type of thing the kit kept. A record of any
+other type (contracts/types/) says its `type`, and is kept in data/<type>/<id>.json, or
+in work/<type>/<id>/record.json for a type that stays on this machine. Its reference,
+which every command takes and prints, is "<type>/<id>"; a sermon's is its id.
 
 A record (data/sermons/<id>.json) holds everything about one sermon, or points to the
 file that does: the transcript in data/transcripts/, the picture in data/pictures/, the
@@ -18,6 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import DATA, FORMAT, PICTURE_DIR, SERMON_DIR, TRANSCRIPT_DIR, WORK
+from . import contracts
 from .text import slugify
 
 ID = re.compile(r"\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -25,9 +31,9 @@ MARKER = DATA / "kit.json"
 
 # The order keys are written in, so every record reads the same way.
 KEYS = (
-    "id", "title", "date", "speaker", "passage", "topical", "description", "summary",
+    "id", "type", "title", "name", "date", "speaker", "passage", "topical", "description", "summary",
     "topics", "sections", "duration", "published", "bounds", "recording", "video", "loudness",
-    "transcript", "picture", "subtitles", "places", "altered", "hidden", "note", "flow", "filled",
+    "transcript", "picture", "subtitles", "places", "altered", "hidden", "note", "source", "flow", "filled",
 )
 PLACE_KEYS = ("id", "url", "audio", "bytes", "offset", "at", "hidden", "title", "words")
 
@@ -70,7 +76,26 @@ RUNS = DATA / "flows"
 RUN_ID = "flow-"
 
 
+def ref(record: dict) -> str:
+    """What a record is called on the command line: a sermon's id, or "service/<id>"."""
+    return f"{record['type']}/{record['id']}" if record.get("type") else record["id"]
+
+
+def called(record: dict) -> str:
+    """What a person calls it: its title, or its name."""
+    return record.get("title") or record.get("name") or record.get("id", "")
+
+
+def work_folder(record: dict) -> Path:
+    return WORK / ref(record)
+
+
 def path_for(sermon_id: str) -> Path:
+    """The file a record is kept in, by its reference."""
+    kind, _, name = sermon_id.rpartition("/")
+    if kind:
+        known = contracts.types().get(kind)
+        return DATA / kind / f"{name}.json" if known and known.kept == "repository" else WORK / kind / name / "record.json"
     if sermon_id.startswith(RUN_ID) and (RUNS / f"{sermon_id[len(RUN_ID):]}.json").exists():
         return RUNS / f"{sermon_id[len(RUN_ID):]}.json"
     return SERMON_DIR / f"{sermon_id}.json"
@@ -98,14 +123,28 @@ def begin_run(flow_name: str, title: str = "") -> dict:
 def read(sermon_id: str) -> dict:
     path = path_for(sermon_id)
     if not path.exists():
-        raise SystemExit(f"There is no sermon with the id {sermon_id!r} in data/sermons/.")
+        raise SystemExit(f"There is no sermon with the id {sermon_id!r} in data/sermons/." if "/" not in sermon_id
+                         else f"There is no record {sermon_id!r}.")
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def every(include_hidden: bool = True) -> list[dict]:
-    """Every sermon record, oldest id first."""
-    sermons = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(SERMON_DIR.glob("*.json"))]
+def files(on: str) -> list[Path]:
+    """Every record's file, of one type."""
+    if on == contracts.SERMON:
+        return sorted(SERMON_DIR.glob("*.json"))
+    kind = contracts.types()[on]
+    return sorted((DATA / on).glob("*.json") if kind.kept == "repository" else (WORK / on).glob("*/record.json"))
+
+
+def every(include_hidden: bool = True, on: str = contracts.SERMON) -> list[dict]:
+    """Every sermon's record, or every record of another type, oldest id first."""
+    sermons = [json.loads(p.read_text(encoding="utf-8")) for p in files(on)]
     return [s for s in sermons if include_hidden or not s.get("hidden")]
+
+
+def on_date(on: str, day: str) -> list[dict]:
+    """The records of one type with this date: the services on a sermon's day."""
+    return [r for r in every(include_hidden=False, on=on) if day and r.get("date") == day]
 
 
 def ordered(record: dict) -> dict:
@@ -145,7 +184,7 @@ def record_text(record: dict) -> str:
 
 
 def save(record: dict) -> None:
-    path = path_for(record["id"])
+    path = path_for(ref(record))
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     text = json.dumps(record, ensure_ascii=False, indent=1) + "\n" if "run" in record else record_text(record)
@@ -298,11 +337,13 @@ def recording_path(record: dict) -> Path | None:
     held = record.get("recording")
     if not isinstance(held, dict) or not held.get("file"):
         return None
-    path = WORK / record["id"] / held["file"]
+    path = work_folder(record) / held["file"]
     return path if path.exists() else None
 
 
-WORK_FILES = ("recording", "video", "subtitles")  # pieces kept as files in work/, which git never holds
+def work_files() -> list[str]:
+    """The pieces kept as files in work/, which git never holds."""
+    return [p.name for p in contracts.pieces().values() if p.kept == "work"]
 
 
 def elsewhere(record: dict) -> dict[str, str]:
@@ -310,20 +351,20 @@ def elsewhere(record: dict) -> dict[str, str]:
     {piece: "work/<id>/<file>"}. Made on another machine, they stay there: work/ is never
     saved to the repository."""
     out = {}
-    for piece in WORK_FILES:
+    for piece in work_files():
         pointer = record.get(piece)
-        if isinstance(pointer, dict) and pointer.get("file") and not (WORK / record["id"] / pointer["file"]).exists():
-            out[piece] = f"work/{record['id']}/{pointer['file']}"
+        if isinstance(pointer, dict) and pointer.get("file") and not (work_folder(record) / pointer["file"]).exists():
+            out[piece] = f"work/{ref(record)}/{pointer['file']}"
     return out
 
 
 def here(record: dict) -> dict[str, str]:
     """The sermon's working files that are on this machine: {piece: "work/<id>/<file>"}."""
     out = {}
-    for piece in WORK_FILES:
+    for piece in work_files():
         pointer = record.get(piece)
-        if isinstance(pointer, dict) and pointer.get("file") and (WORK / record["id"] / pointer["file"]).exists():
-            out[piece] = f"work/{record['id']}/{pointer['file']}"
+        if isinstance(pointer, dict) and pointer.get("file") and (work_folder(record) / pointer["file"]).exists():
+            out[piece] = f"work/{ref(record)}/{pointer['file']}"
     return out
 
 
@@ -351,9 +392,9 @@ def has(record: dict, piece: str, settings: dict | None = None) -> bool:
     if piece == "transcript":
         pointer = record.get("transcript")
         return isinstance(pointer, dict) and (DATA / pointer.get("file", "-")).exists()
-    if piece in ("subtitles", "video"):
+    if piece in work_files():
         pointer = record.get(piece)
-        return isinstance(pointer, dict) and (WORK / record["id"] / pointer.get("file", "-")).exists()
+        return isinstance(pointer, dict) and (work_folder(record) / pointer.get("file", "-")).exists()
     if piece == "topical":
         return "topical" in record
     value = record.get(piece)
@@ -376,8 +417,8 @@ def get(record: dict, piece: str, settings: dict | None = None):
     if piece == "picture":
         picture = record["picture"]
         return {"file": str(DATA / picture["file"])} if picture.get("file") else dict(picture)
-    if piece in ("subtitles", "video"):
-        return {"file": str(WORK / record["id"] / record[piece]["file"])}
+    if piece in work_files():
+        return {"file": str(work_folder(record) / record[piece]["file"])}
     if piece == "wording":
         only = (settings or {}).get("place")
         return {
@@ -509,7 +550,7 @@ def put(record: dict, piece: str, value, *, by: str, tool: str = "", model: str 
         stored = store_picture(sermon_id, Path(value["file"])) if value.get("file") else {"url": value["url"]}
     elif piece == "recording":
         source = Path(value["file"])
-        folder = WORK / sermon_id
+        folder = work_folder(record)
         if source.is_absolute() and source.parent.resolve() != folder.resolve():
             folder.mkdir(parents=True, exist_ok=True)
             _bring(source, folder / source.name)
@@ -521,8 +562,8 @@ def put(record: dict, piece: str, value, *, by: str, tool: str = "", model: str 
         # The fingerprint is the recording as it arrived: a levelled or cut copy keeps it.
         if fingerprint := value.get("fingerprint") or old.get("fingerprint"):
             stored["fingerprint"] = fingerprint
-    elif piece in ("subtitles", "video"):
-        source, folder = Path(value["file"]), WORK / sermon_id
+    elif piece in work_files():
+        source, folder = Path(value["file"]), work_folder(record)
         if source.is_absolute() and source.parent.resolve() != folder.resolve():
             folder.mkdir(parents=True, exist_ok=True)
             _bring(source, folder / source.name)
@@ -532,7 +573,7 @@ def put(record: dict, piece: str, value, *, by: str, tool: str = "", model: str 
 
     was = record.get(piece)
     # A file can be new under the same name, so a piece kept as a file is always written.
-    in_a_file = piece in ("transcript", "video", "subtitles") or (piece == "picture" and "file" in stored)
+    in_a_file = piece == "transcript" or piece in work_files() and piece != "recording" or (piece == "picture" and "file" in stored)
     if was == stored and not in_a_file:
         return "same"
     record[piece] = stored

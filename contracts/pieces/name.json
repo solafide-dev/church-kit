@@ -1,0 +1,8 @@
+{
+ "name": "name",
+ "title": "Name",
+ "about": "What a service is called, as the church words it: \"Morning worship\", \"Christmas Eve hymn sing\".",
+ "kept": "record",
+ "on_record": "A string under `name`.",
+ "schema": {"type": "string", "minLength": 1, "pattern": "\\S", "maxLength": 200}
+}

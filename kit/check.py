@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 from pathlib import Path
 
 from . import CONFIG, CUSTOM_PREFIX, DATA, FLOWS, FORMAT, KIT, PICTURE_DIR, RESOURCES, ROOT, SERMON_DIR, TRANSCRIPT_DIR
@@ -180,6 +181,45 @@ def check_record(path: Path, known_topics: set[str], known_flows: dict, report: 
         if key not in records.KEYS and not key.startswith(CUSTOM_PREFIX):
             report.warn(path, f"has a key '{key}' that the kit does not know.")
     return record
+
+
+def check_things(known_flows: dict, report: Report) -> None:
+    """The records of every type that is not a sermon."""
+    for kind in contracts.types().values():
+        if kind.name == contracts.SERMON:
+            continue
+        seen: dict[tuple, str] = {}
+        paths = records.files(kind.name)
+        for path in paths:
+            record = _read(path, report)
+            if record is None:
+                continue
+            if record.get("type") != kind.name or records.path_for(records.ref(record)) != path:
+                report.error(path, "its 'type' and 'id' should match where it is kept.")
+                continue
+            for piece in kind.told_by:
+                if not record.get(piece):
+                    report.error(path, f"has no {piece}, which {contracts.one(kind.name)} is told by.")
+            for piece in record:
+                if piece in kind.pieces and contracts.pieces()[piece].kept == "record":
+                    for problem in contracts.validate(piece, record[piece]):
+                        report.error(path, problem)
+                elif piece not in kind.pieces and piece not in ("id", "type", "source", "flow", "filled"):
+                    report.warn(path, f"has '{piece}', which {contracts.one(kind.name)} does not have.")
+            name = (record.get("flow") or {}).get("name")
+            if name and name not in known_flows and not record["flow"].get("finished"):
+                report.warn(path, f"is on the flow {name!r}, which is not in flows/.")
+            told = tuple(str(record.get(p)).casefold() for p in kind.told_by)
+            if told in seen:
+                report.error(path, f"has the same {' and '.join(kind.told_by)} as {seen[told]}, so one is recorded twice.")
+            seen[told] = records.ref(record)
+        if kind.kept == "here" and paths:
+            ignored = subprocess.run(["git", "check-ignore", "-q", str(paths[0])], cwd=ROOT, capture_output=True).returncode
+            tracked = subprocess.run(["git", "ls-files", "--", str(paths[0].parent.parent)], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+            if ignored == 1 or tracked:
+                report.error(paths[0].parent.parent, f"holds {contracts.one(kind.name)}, which stays on this machine and is never sent, and git "
+                             "would send it. Put the line `work/` back in .gitignore, and take these files out of git with "
+                             f"`git rm -r --cached work/{kind.name}`.")
 
 
 def check_transcript(path: Path, report: Report) -> None:
@@ -434,6 +474,7 @@ def check(report: Report | None = None) -> Report:
                 seen[key] = sermon_id
 
     check_rules(found, report)
+    check_things(known_flows, report)
 
     pointed = {(r.get("transcript") or {}).get("file") for r in found.values() if isinstance(r.get("transcript"), dict)}
     for path in sorted(TRANSCRIPT_DIR.glob("*.json")):

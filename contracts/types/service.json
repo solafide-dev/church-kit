@@ -1,0 +1,8 @@
+{
+ "name": "service",
+ "title": "Order of service",
+ "about": "One service of the church, in order: what is sung, read, prayed and said, and who leads it.",
+ "told_by": ["date", "name"],
+ "pieces": ["date", "name"],
+ "kept": "here"
+}

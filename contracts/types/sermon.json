@@ -1,0 +1,10 @@
+{
+ "name": "sermon",
+ "title": "Sermon",
+ "about": "One sermon a church preached, or is going to preach.",
+ "told_by": ["date", "title"],
+ "pieces": ["title", "date", "speaker", "passage", "topical", "description", "summary", "topics", "sections",
+            "duration", "published", "bounds", "recording", "video", "loudness", "transcript", "picture",
+            "subtitles", "places", "plays_at", "wording", "altered", "filed"],
+ "kept": "repository"
+}
