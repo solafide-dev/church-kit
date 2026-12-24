@@ -905,6 +905,12 @@ def _set(record: dict, args) -> int:
     if args.piece == "bounds" and flow and (refused := _cut_already(flow, record, value, args.further)):
         print(refused)
         return 1
+    if args.piece in ("video", "subtitles") and flows.moving(flow, record):
+        ref = records.ref(record)
+        print(f"{ref}: its start or stop is being moved, and what is given now would keep the ends it has. Nothing was set.\n"
+              f"  Give it once the new cut is made (`uv run kit next {ref}` says what that waits for), made for the sermon as it is then.\n"
+              f"  If the sermon is to stay as it is cut now: uv run kit unset {ref} bounds. Then give it.")
+        return 1
     undated = flows.undated(flow, record)
     outcome = records.put(record, args.piece, value, by="person")
     flows.mark_old(record, undated)
@@ -950,6 +956,7 @@ def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> 
     places = record.get("places") or {}
     posted = [flows._label(s) for s in flow.steps.values() if flows.is_posting(s) and "at" in (flows.ledger(record).get(s.id) or {})]
     held, why = edges.whole(record)
+    opened = None  # the pauses to be asked again, once the cut is open
     # A video or subtitles a person gave are not made again, and would go out with the ends they have.
     given = [p for p in ("video", "subtitles") if records.has(record, p) and records.filled_by(record, p) == "person"]
     if given and (further or not posted):
@@ -966,19 +973,16 @@ def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> 
         value.update(end=round(min(value["end"], held["length"]), 2), of="whole")
         if value["end"] <= value["start"]:
             return f"{ref}: the longer recording is {held['length']:.0f} seconds long. Nothing was set."
-        pauses = flows.cut_again(flow, record, cut, "a new start and stop were set since")
+        opened = flows.cut_again(flow, record, cut, "a new start and stop were set since")
         print(f"  the longer recording is still here, so it is cut again from that, and nothing is transcribed or read again. Counted in the longer "
               f"recording, the sermon was {was[0]:g} to {was[1]:g} seconds, and is to be {value['start']:g} to {value['end']:g}.")
-        print("  Ask first, with the words below. When they have said yes, " + "; ".join(f"uv run kit pass {ref} {p} --by WHO" for p in pauses)
-              + ". Then `uv run kit go` cuts it." if pauses else "  `uv run kit go` cuts it.")
-        return ""
-    if further:
-        print(f"  {why}")
-        if pauses := flows.cut_again(flow, record, cut, "a new start and stop were set since"):
-            print(f"  counted on the cut recording. Ask first: `uv run kit next {ref}` says what to tell them. When they have said yes, "
-                  + "; ".join(f"uv run kit pass {ref} {p} --by WHO" for p in pauses) + ". Then `uv run kit go` trims it.")
-        else:
-            print("  counted on the cut recording. `uv run kit go` trims it.")
+    elif further:
+        print(f"  {why}\n  The new start and stop are counted on the cut recording.")
+        opened = flows.cut_again(flow, record, cut, "a new start and stop were set since")
+    if opened is not None:
+        print(f"  Ask first. Run `uv run kit next {ref}`: it puts the question, and says all there is to tell them. When they have said yes, "
+              + "; ".join(f"uv run kit pass {ref} {p} --by WHO" for p in opened) + ". Then `uv run kit go` cuts it."
+              if opened else "  `uv run kit go` cuts it.")
         return ""
     said = f"{ref}: its recording is already cut (step '{cut.id}'), so a new start and stop would change nothing. Nothing was set."
     if posted:

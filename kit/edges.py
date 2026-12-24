@@ -147,12 +147,22 @@ def cut_is_written(record: dict) -> None:
     if new := _read(folder / ASIDE):
         keep_cut(folder, new["cut"])
         keep_words(folder, new["words"])
-        (folder / ASIDE).unlink()
+        (folder / ASIDE).unlink(missing_ok=True)
+
+
+def _take_up(record: dict) -> None:
+    """What a cut set aside and was stopped before it could put in place, when the record has
+    that very cut: the time of the run is on its step, and the transcript is the one it made."""
+    new = _read(records.work_folder(record) / ASIDE)
+    if (new and any(new["cut"].get("at") == entry.get("at", "") for entry in flows.ledger(record).values())
+            and new["cut"]["made"] == (record.get("transcript") or {}).get("made")):
+        cut_is_written(record)
 
 
 def whole(record: dict) -> tuple[dict | None, str]:
     """What the sermon was last cut from, with the file's full path in `path`; or None, and
     why it cannot be cut from that again, in a sentence."""
+    _take_up(record)
     folder = records.work_folder(record)
     held = _read(folder / CUT)
     if not held:

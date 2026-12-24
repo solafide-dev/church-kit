@@ -372,6 +372,9 @@ those words, and not the times alone: a time does not show that a sermon ends wi
 whoever speaks next. An end may fall anywhere, inside a sentence too: the sentence is divided
 there, and the rest of it is left out. The best place is a silence.
 
+A reader's answer is not taken when the sermon in it is under five minutes, which is more often a
+song or a reading. The kit says so, and the command above gives it by hand.
+
 When the kit says that it only guessed which words are kept, have it listen:
 
 ```sh
@@ -391,7 +394,7 @@ set them again:
 
 Where the longer recording is still in `work/`, it is cut again from that. Nothing is transcribed
 or read again, and a correction made to the transcript since is kept. The pause before the cut is
-asked again, and `uv run kit go` cuts it after the new yes. The level, the subtitles and the video
+asked again: `uv run kit next SERMON` puts the question, and `uv run kit go` cuts it after the new yes. The level, the subtitles and the video
 are then made again, so sound takes seconds, and a video as long as it took the first time. What the
 summary says is left as it is.
 
@@ -406,7 +409,7 @@ putting the file back no longer helps.
 The longer recording is not cut again either when someone has since given another recording or
 transcript of the sermon, since that would be lost: `--further` then trims the one they gave. A
 video or subtitles that a person gave have to be taken off first, because the kit does not make
-them again.
+them again. While a move waits for its yes, none are taken in either: give them after the cut.
 
 In those cases, and for a sermon cut by a version before 0.7.2 or on another machine, the kit lists
 the commands that put the whole recording through the flow afresh, which transcribes it again.

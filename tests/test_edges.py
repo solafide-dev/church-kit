@@ -200,17 +200,42 @@ def test_a_pause_that_only_lets_a_cut_through_is_not_asked_again_for_a_speaker(c
     cut = ('title = "S"\nexpects = ["title", "date", "bounds", "recording"]\n[steps.check]\npause = "Where."\n[steps.cut]\ntool = "cut-recording"\nafter = ["check"]\n'
            '[steps.level]\ntool = "level-audio"\nafter = ["cut"]\n')
     own = cut.replace('tool = "level-audio"', 'tool = "custom-tellall"')
+    # The approval beside the check, after the posts and not after the cut; and two that both let the cut through.
+    beside = ('[steps.slide]\ntool = "slide-plain"\n[steps.approve]\npause = "All of it."\nafter = ["slide"]\n[steps.post]\ntool = "post"\n'
+              'after = ["approve", "level"]\nwith = { place = "youtube" }\n[steps.publish]\ntool = "send"\nafter = ["post"]\n')
+    both = beside.replace('[steps.post]', '[steps.trim]\ntool = "cut-recording"\nafter = ["approve"]\n[steps.post]')
     church.own_tool("tellall", 'task = "level-the-audio"\nkind = "program"\ntitle = "T"\nabout = "T."\n', "def run(job):\n    return {}\n")
     flows = church.flows
     for name, text, about in (("two", cut + later, False), ("one", cut + later.replace('[steps.approve]\npause = "All of it."\nafter = ["level"]\n', "").replace('"approve"', '"level"'), True),
-                              ("bare", cut, True), ("own", own + later, True)):
+                              ("bare", cut, True), ("own", own + later, True), ("beside", cut + beside, False), ("both", cut + both, True)):
         flow = church.flow(name, text)
         record = church.sermon(id=f"2026-01-04-{name}", flow=name, title="T", date="2026-01-04")
         showed = flows.shown(flow, flow.steps["check"], record)
         assert ("speaker" in showed, "title" in showed) == (about, about), name
         if "approve" in flow.steps:
             showed = flows.shown(flow, flow.steps["approve"], record)
-            assert {"title", "speaker", "passage", "date", "recording"} <= set(showed)
+            assert {"title", "speaker", "passage", "date", "picture" if name in ("beside", "both") else "recording"} <= set(showed)
+
+
+@needs_ffmpeg
+def test_the_name_and_the_yes_to_the_cut_in_one_message(cutting, capsys):
+    """With the approval beside the cut, whichever is answered first: the approval is asked again, and nothing goes out before it."""
+    church, sermon = cutting, cutting.id
+    beside = ('[steps.look]\npause = "All of it."\nafter = ["read"]\n[steps.publish]\ntool = "send"\nafter = ["look", "level", "subtitles"]\n')
+    flow = church.flow("cutting", FLOW.replace('[steps.propose]\ntool = "custom-propose"\nafter = ["read"]\n', "").replace('["propose"]', '["read"]') + beside)
+    states = lambda: {s: w["state"] for s, w in church.flows.state(flow, church.records.read(sermon)).items()}
+    church.kit("next", capsys=capsys)
+    assert church.kit("pass", sermon, "look", "--by", "the pastor", capsys=capsys)[0] == 0
+    church.kit("set", sermon, "speaker", "John Smith", capsys=capsys)
+    code, said = church.kit("pass", sermon, "check", "--by", "the pastor", capsys=capsys)
+    assert code == 0 and states()["look"] == "ready", said
+    code, said = church.kit("pass", sermon, "look", "--by", "the pastor", capsys=capsys)
+    assert code == 1 and "speaker changed" in said, said
+    for step in ("cut", "level", "subtitles"):
+        church.kit("do", sermon, step, capsys=capsys)
+    assert states() == {**dict.fromkeys(flow.steps, "done"), "look": "ready", "publish": "waiting"}
+    church.kit("set", sermon, "title", "Another", capsys=capsys)
+    assert states()["check"] == "done"
 
 
 @pytest.fixture
@@ -228,12 +253,15 @@ def _asks(church, capsys, start, end, *more):
 
 @needs_ffmpeg
 def test_a_move_is_not_lost_to_a_cut_that_is_running_and_can_be_taken_back(cut, capsys, monkeypatch):
-    from kit import locks, runner
+    from kit import edges, locks, runner
 
     church, sermon = cut, cut.id
     was = church.records.read(sermon)
-    assert _asks(church, capsys, 22, 146)[0] == 0
+    code, said = _asks(church, capsys, 22, 146)
+    assert code == 0 and f"Ask first. Run `uv run kit next {sermon}`" in said, said
     asked = church.records.read(sermon)
+    # What was printed is not all there is to tell them: the question is put by `next`.
+    assert church.kit("pass", sermon, "check", "--by", "the pastor", capsys=capsys)[0] == 1
     running = locks.take(sermon, "cut")
     for more in ((), ("--further",)):
         code, said = _asks(church, capsys, 5, 90, *more)
@@ -262,6 +290,23 @@ def test_a_move_is_not_lost_to_a_cut_that_is_running_and_can_be_taken_back(cut, 
     assert segments[0] == [0.0, 9.5, SEGMENTS[3][2]] and segments[-1][2].endswith("w159")
     assert not (church.work / "cut-aside.json").exists()
 
+    # Stopped when the record had it, and before what was left out was put in its place: the next move finds it.
+    _asks(church, capsys, 40, 139.5)
+    was = church.records.read(sermon)
+    with monkeypatch.context() as stopped:
+        stopped.setattr(edges, "cut_is_written", lambda record: (_ for _ in ()).throw(KeyboardInterrupt()))
+        church.kit("next", capsys=capsys)
+        church.kit("pass", sermon, "check", "--by", "the pastor", capsys=capsys)
+        with pytest.raises(KeyboardInterrupt):
+            church.kit("go", capsys=capsys)
+    assert edges.whole(was)[0]["start"] == 30  # not taken up for the sermon as it was before that cut
+    assert (church.work / "cut-aside.json").exists()
+    code, said = _asks(church, capsys, 35, 149.5)
+    assert code == 0 and "the sermon was 40 to 139.5 seconds" in said, said
+    assert not (church.work / "cut-aside.json").exists()
+    record, words = _yes(church, capsys)
+    assert (words[0], words[-1]) == ("w35", "w149")
+
 
 @needs_ffmpeg
 def test_what_a_person_gave_after_the_cut_is_not_dropped_for_the_old_one(cut, capsys, tmp_path):
@@ -285,6 +330,16 @@ def test_what_a_person_gave_after_the_cut_is_not_dropped_for_the_old_one(cut, ca
     for more in ((), ("--further",)):
         code, said = _asks(church, capsys, 1, 120, *more)
         assert code == 1 and "a person gave its video" in said and f"uv run kit unset {sermon} video" in said, said
+    church.kit("unset", sermon, "video", capsys=capsys)
+
+    # Nor is one taken while a move waits: it would keep the ends the sermon has now.
+    for more in ((), ("--further",)):
+        assert _asks(church, capsys, 1 if more else 22, 120, *more)[0] == 0
+        for piece in ("subtitles", "video"):
+            code, said = church.kit("set", sermon, piece, clip, capsys=capsys)
+            assert code == 1 and "is being moved" in said and "Nothing was set" in said and f"unset {sermon} bounds" in said, said
+        church.kit("unset", sermon, "bounds", capsys=capsys)
+    assert church.kit("set", sermon, "video", clip, capsys=capsys)[0] == 0
     church.kit("unset", sermon, "video", capsys=capsys)
 
     # Its recording, as long as the one before: a move waiting is said to be impossible, and a trim is of the new one.

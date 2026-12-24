@@ -480,15 +480,18 @@ def _details(flow: Flow) -> list[str]:
 
 def _asked_later(flow: Flow, pause: Step) -> set[str]:
     """The details a pause before a cut need not be asked about again for: those that nothing
-    it lets through takes, before another pause asks about them. None where that is not
-    certain: with no later pause before what is posted or published, or with a tool of the
+    it lets through takes, before another pause asks about them. That one may come after this
+    one or stand beside it: a new detail opens it again wherever it is. It is never a pause
+    before a cut itself, so two pauses do not excuse each other. None where that is not
+    certain: with no such pause before what is posted or published, or with a tool of the
     church's own let through, which may show anything."""
     after = [s for s in flow.steps.values() if pause.id in ancestors(flow, s.id)]
-    later = [s.id for s in after if s.is_pause]
+    cuts = [s for s in flow.steps.values() if "bounds" in changes(s)]
+    others = [s.id for s in flow.steps.values() if s.is_pause and s.id != pause.id and not any(s.id in ancestors(flow, c.id) for c in cuts)]
     sends = [s for s in flow.steps.values() if (tool := tool_of(s)) and tool.contract and tool.contract.name == "publish-the-data"]
-    if not any(all(q in ancestors(flow, s.id) for s in sends) for q in later):
+    if not any(all(q in ancestors(flow, s.id) for s in sends) for q in others):
         return set()  # its yes also lets the sermon's page out
-    through = [s for s in after if not s.is_pause and not set(later) & set(ancestors(flow, s.id))]
+    through = [s for s in after if not s.is_pause and not set(others) & set(ancestors(flow, s.id))]
     if not any("bounds" in changes(s) for s in through):
         return set()
     taken: set[str] = set()

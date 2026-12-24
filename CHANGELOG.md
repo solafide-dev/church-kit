@@ -3,6 +3,56 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.7.3: small repairs to asking about a cut (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses.
+2. **Take it in, then `uv run kit version --read`, and save** with
+   `uv run kit save "Take in ChurchKit 0.7.3"`.
+
+Nothing to migrate, and no setting to change.
+
+### For the church's agent
+
+This is about a sermon cut out of a longer recording. If the church cuts none, only take it in.
+
+Do now: nothing, unless `agent/hurdles.md` or your notes say to pass the pause before a cut with
+`--seen` after a new name was given. Take that out if everything that is posted or published also
+waits for another pause, one that is not before a cut. A question put before the update is still
+refused once; `uv run kit next` puts it again.
+
+Know:
+
+- **A new title, passage, speaker or date and the yes to the cut can come in one message,** also
+  when the last approval stands beside the cut and not after it. That approval is then asked again.
+  Where one pause is all there is, it is still asked again itself.
+- **After `uv run kit set SERMON bounds` on a sermon that is cut, run `uv run kit next SERMON` and
+  ask with what it says.** Only that puts the question.
+- **On the "Sermon:" line, both times are where a sentence begins.** For the last sentence too, give
+  the time in front of it, not the time it ends. An answer with another time is refused, and the
+  nearest sentences are named.
+- **A sermon under five minutes is not taken from an answer.** The kit says so, with the command
+  that gives it by hand.
+- **Subtitles or a video from a person are not taken in while a move of an end waits.** Give them
+  after the cut.
+
+Leave alone: every flow and every finished sermon that nobody has asked about.
+
+### What changed
+
+- **The yes to a cut is not refused for a new name when another pause asks about it.** Before, that
+  other pause had to come after the cut. Now it may stand beside it. Everything that is posted or
+  published must wait for it, and two pauses that both let a cut through do not count for each other.
+- **`uv run kit set SERMON bounds` no longer says to pass the pause with the words it prints,** which
+  `uv run kit pass` then refused. It says to run `uv run kit next` first.
+- **The kit says why a reader's answer about where the sermon is was not taken.** Before, it said
+  only "not found".
+- **A cut stopped just after it was recorded no longer blocks the next move of an end.** The next
+  move was refused with "another was given or made since", which was not so.
+- **Subtitles or a video given while a move waits are refused.** They would have gone out with the
+  old ends.
+
 ## 0.7.2: where a sermon is cut, in words (December 2026)
 
 ### What a church has to do

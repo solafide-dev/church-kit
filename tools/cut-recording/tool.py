@@ -110,6 +110,7 @@ def run(job) -> dict:
     said = transcript["segments"] if transcript else []
     before, _, after = edges.divided(said, start, end, words)
     edges.set_aside(job.work, {
+        "at": job.at,
         "of": (job.record.get("recording") or {}).get("fingerprint"),
         "made": records.words_fingerprint(out["transcript"]) if transcript else None,
         "start": round(start, 2), "end": round(end, 2), "length": length or end, "size": source.stat().st_size,

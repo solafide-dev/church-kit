@@ -2,6 +2,8 @@
 a time must be one that was shown, and a new title is kept only when the church asked for
 one to be written."""
 
+import pytest
+
 from conftest import SEGMENTS, tool
 
 rt = tool("read-transcript")
@@ -64,9 +66,14 @@ def test_sermon_bounds_must_be_times_that_were_shown():
     assert sermon_bounds("Anchor: topical\nSermon: 28:04 | 1:12:53", said, 5079) == {"start": 1684, "end": 4380.4}
     assert sermon_bounds("Sermon: [28:04] | end", said, 5079.4) == {"start": 1684, "end": 5079}
     assert sermon_bounds("Sermon: (28:04) | (1:12:53).", said, 5079) == {"start": 1684, "end": 4380.4}
-    assert sermon_bounds("Sermon: 28:05 | 1:12:53", said, 5079) is None  # not the time of a sentence
-    assert sermon_bounds("Sermon: 28:04 | 1:12:54", said, 5079) is None
-    assert sermon_bounds("Sermon: 0:00 | 1:35", said, 5079) is None  # too short to be a sermon
+    assert sermon_bounds("Sermon: 0:00 | 1:35", said, 5079) == {"start": 0, "end": 99.0}
+    assert sermon_bounds("Sermon: none", said, 5079) is None
+    for line, why in (("28:05 | 1:12:53", 'no sentence begins at 28:05. The nearest: 1:35 "b"; 3:20 "c"; 28:04 "d".'), ("28:04 | 1:13:00", 'no sentence begins at 1:13:00'),
+                      ("1:12:53 | 28:04", "end before it begins"), ("28:04", "two times"), ("28:04 | the end", "not a time such as"),
+                      ("28:05 | end", "no sentence begins at 28:05")):
+        with pytest.raises(rt.Refused) as refused:
+            sermon_bounds(f"Sermon: {line}", said, 5079)
+        assert why in " ".join(refused.value.reasons)
     assert sermon_bounds("Main: Prayer", said, 5079) is None
 
 
@@ -89,6 +96,11 @@ def test_a_whole_service_is_cut_at_the_sentence(church, capsys):
     text = job.read_text(encoding="utf-8")
     assert "[0:00] Good morning and welcome." in text and "(0:16) Turn with me to John 10." in text and "(7:09) Amen." in text
     marker = church.text.clock(church.text.paragraphs(a_service())[1]["t"])
+    answer = lambda line: job.with_name("answer.md").write_text(f"In this sermon we see the shepherd.\n\nMain: Grace\nSermon: {line}\n", encoding="utf-8")
+    # The time the last sentence ends, where the job shows when it begins: nothing is saved, and the right one is named.
+    answer("0:16 | 7:10")
+    code, said = church.kit("do", record["id"], "read", capsys=capsys)
+    assert code == 1 and '7:09 "Amen."' in said and "bounds '{" in said and not church.records.read(record["id"]).get("summary"), said
     job.with_name("answer.md").write_text(f"In this sermon we see the shepherd.\n\nMain: Grace\nSermon: 0:16 | 7:09\n"
                                           f"Section: Prayer | {marker} | 7:00 | how to pray\n", encoding="utf-8")
     code, said = church.kit("do", record["id"], "read", capsys=capsys)
@@ -99,6 +111,25 @@ def test_a_whole_service_is_cut_at_the_sentence(church, capsys):
     assert record["sections"][0]["start"] in [p["t"] for p in sermon]  # so the website shows it there
     cut = church.tool("cut-recording").shifted({"model": "test", "segments": a_service()}, 16, 430.4)["segments"]
     assert cut[0][2] == "Turn with me to John 10." and cut[-1] == [413.2, 414.4, "Amen."]
+
+
+def test_a_sermon_under_five_minutes_is_not_taken_and_the_kit_says_why(church, capsys):
+    church.flow("read", 'title = "Read"\nexpects = ["transcript"]\n[steps.read]\ntool = "read-transcript"\nwith = { whole_service = true }\n')
+    record = church.sermon(flow="read")
+    church.records.put(record, "transcript", {"model": "test", "duration": 441.0, "segments": a_service()}, by="tool", tool="transcribe")
+    church.records.save(record)
+    answer = church.home / "work" / record["id"] / "read" / "answer.md"
+    church.kit("do", record["id"], "read", capsys=capsys)
+    answer.write_text("In this sermon we see the shepherd.\n\nMain: Grace\nSermon: 0:16 | 0:20\n", encoding="utf-8")
+    code, said = church.kit("do", record["id"], "read", capsys=capsys)
+    by_hand = f"uv run kit set {record['id']} bounds '{{\"start\": 16, \"end\": 27.5}}'"
+    assert code == 0 and "under 5 minutes" in said and by_hand in said and "bounds" not in church.records.read(record["id"]), said
+    # Once a person has given it, a wrong time in an answer stops nothing.
+    church.kit("set", record["id"], "bounds", '{"start": 16, "end": 27.5}', capsys=capsys)
+    church.kit("do", record["id"], "read", "--again", capsys=capsys)
+    answer.write_text("In this sermon we see him.\n\nMain: Grace\nSermon: 0:16 | 0:26\n", encoding="utf-8")
+    assert church.kit("do", record["id"], "read", capsys=capsys)[0] == 0
+    assert church.records.read(record["id"])["bounds"] == {"start": 16, "end": 27.5}
 
 
 def test_without_a_whole_service_only_paragraphs_have_times(church):

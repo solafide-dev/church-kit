@@ -350,6 +350,12 @@ as the cut that the yes let through, does not ask for it again, and does nothing
 pause again. A step beside the pause, neither before it nor after it, asks for it again only
 when it changes the title, the passage, the speaker or the date.
 
+**Two pauses, one of them for the cut.** Where a pause only lets a cut through, and everything that
+is posted or published also waits for another pause that is not before a cut, the first is about
+where the sermon starts and stops, and not about the title, the passage, the speaker or the date.
+So a new name and the yes to the cut can come in one message. The other pause is asked again
+about the name, whether it comes after the cut or stands beside it.
+
 `uv run kit set` says at once what is to be done again because of it.
 
 Some things are never made again by themselves:

@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 from string import Template
 
-from kit import edges, media, tools, topics
+from kit import edges, media, records, tools, topics
 from kit.bible import find_refs, narrows
 from kit.runner import Refused
 from kit.text import clock, marked, paragraphs, seconds, within
@@ -159,33 +159,67 @@ def details_from_output(text: str, given_title: str, with_picture: bool = False,
     return out
 
 
+SHORTEST = 300  # seconds: less than this is more often a song or a reading, taken for the sermon
+
+
 def sermon_bounds(text: str, segments: list[list], duration: float) -> dict | None:
-    """The Sermon: line as {"start", "end"} in seconds, or None. Both times must be those of
-    sentences that were shown (or "end"), and the sermon at least five minutes long. The end
-    is where the last sentence stops, so its words are not clipped."""
-    for line in text.splitlines():
-        line = line.strip().lstrip("-* ").replace("**", "")
-        if not line.lower().startswith("sermon:"):
-            continue
-        parts = [p.strip(" .[]()") for p in line[7:].split("|")]
-        if len(parts) != 2:
-            return None
-        start = seconds(parts[0])
-        if parts[1].lower() == "end":
-            end = int(duration)
-        else:
-            last = [i for i, seg in enumerate(segments) if int(seg[0]) == seconds(parts[1])]
-            if not last:
-                return None
-            after = segments[last[-1] + 1][0] if last[-1] + 1 < len(segments) else duration
-            end = min(segments[last[-1]][1], after)
-        first = next((i for i, seg in enumerate(segments) if int(seg[0]) == start), None)
-        if first is not None and end - start >= 300:
-            if first and segments[first - 1][1] > start:  # the sentence before ends in the same second: none of it is kept
-                start = round(min(segments[first - 1][1], segments[first][0]), 2)
-            return {"start": start, "end": end}
+    """The Sermon: line as {"start", "end"} in seconds, or None when the answer gives no time.
+    Refused when a time is not that of a sentence that was shown (or "end"). The end is where
+    the last sentence stops, so its words are not clipped."""
+    lines = [line.strip().lstrip("-* ").replace("**", "") for line in text.splitlines()]
+    line = next((line for line in lines if line.lower().startswith("sermon:")), "")
+    if not re.search(r"\d", line):
         return None
-    return None
+    parts = [p.strip(" .[]()") for p in line[7:].split("|")]
+    if len(parts) != 2:
+        raise Refused([f'"{line}" should have two times, as "Sermon: 28:04 | 1:12:53".'])
+    first, last = ([i for i, seg in enumerate(segments) if int(seg[0]) == seconds(part)] for part in parts)
+    to_the_end = parts[1].lower() == "end"
+    wrong = [part for part, found in ((parts[0], first), (parts[1], last or to_the_end)) if not found]
+    if wrong:
+        raise Refused([f'"{line}": {_nearest(part, segments)}' for part in wrong]
+                      + ["Each of the two is the time in front of a sentence, where it begins: the sermon's first sentence, and its last."])
+    start = int(segments[first[0]][0])
+    if to_the_end:
+        end = int(duration)
+    else:
+        after = segments[last[-1] + 1][0] if last[-1] + 1 < len(segments) else duration
+        end = min(segments[last[-1]][1], after)
+    if end <= start:
+        raise Refused([f'"{line}": the sermon would end before it begins.'])
+    if first[0] and segments[first[0] - 1][1] > start:  # the sentence before ends in the same second: none of it is kept
+        start = round(min(segments[first[0] - 1][1], segments[first[0]][0]), 2)
+    return {"start": start, "end": end}
+
+
+def _nearest(part: str, segments: list[list]) -> str:
+    """What is wrong with a time that no sentence begins at, with the sentences around it."""
+    at = seconds(part)
+    if at is None:
+        return f"{part!r} is not a time such as 28:04."
+    near = sorted(sorted(segments, key=lambda seg: abs(seg[0] - at))[:3], key=lambda seg: seg[0])
+    return f"no sentence begins at {part}. The nearest: " + "; ".join(
+        f'{clock(seg[0])} "{seg[2] if len(seg[2]) <= 60 else seg[2][:57].rstrip() + "..."}"' for seg in near) + "."
+
+
+def find_bounds(job, text: str, segments: list[list]) -> dict | None:
+    """Where the sermon is by the answer, and, when that is not taken, why."""
+    ref = records.ref(job.record)
+    by_hand = lambda start, end: f"uv run kit set {ref} bounds '{{\"start\": {start}, \"end\": {end}}}'"
+    try:
+        bounds = sermon_bounds(text, segments, job.needs.get("duration") or job.needs["transcript"]["duration"])
+    except Refused as refused:
+        if job.record.get("bounds") and records.filled_by(job.record, "bounds") == "person":  # it is known already
+            return None
+        raise Refused([*refused.reasons, f"Or a person gives it, in seconds of the recording, and the answer is then taken without it: {by_hand('START', 'END')}"]) from None
+    if bounds is None:
+        job.log("the answer does not say where the sermon is (no times on a \"Sermon:\" line)")
+    elif bounds["end"] - bounds["start"] < SHORTEST:
+        job.log(f"the answer has the sermon from {clock(bounds['start'])} to {clock(bounds['end'])}, {bounds['end'] - bounds['start']:.0f} seconds. "
+                f"That was not taken: under {SHORTEST // 60} minutes, it is more often a song or a reading than the sermon. "
+                f"If it is right, give it by hand: {by_hand(bounds['start'], bounds['end'])}")
+        return None
+    return bounds
 
 
 def in_the_sermon(sections: list[dict], segments: list[list], bounds: dict) -> list[dict]:
@@ -209,7 +243,7 @@ def finish(job, text: str) -> dict:
     details = details_from_output(tag_text, given_title, wants_picture(job), writes_title(job))
     tags = topics.tags_from_output(tag_text, starts, add_new=bool(job.settings["new_topics"]))
 
-    bounds = sermon_bounds(tag_text, segments, needs.get("duration") or needs["transcript"]["duration"]) if wants_bounds(job) else None
+    bounds = find_bounds(job, tag_text, segments) if wants_bounds(job) else None
     if bounds:
         tags["sections"] = in_the_sermon(tags["sections"], segments, bounds)
         for line in edges.lines(segments, edges.words_in(job.work), bounds["start"], bounds["end"]):
