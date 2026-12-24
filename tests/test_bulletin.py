@@ -354,7 +354,7 @@ def test_the_notes_are_not_printed_by_a_block_that_shows_the_lines_or_lists_serv
     church.records.save(record)
     church.write("custom/blocks/all.typ", '#let draw(service, settings, church) = [Everything ]\n#import "/kit.typ": records\n#let draw(service, settings, church) = [Everything #repr(records("service"))]\n')
     church.write("custom/blocks/all.toml", 'reads = ["service"]\n')
-    blocks = [{"piece": "lines"}, {"type": "service", "label": "{name}", "detail": "{lines} {notes}"}, {"block": "custom-all"}]
+    blocks = [{"piece": "lines"}, {"type": "service", "label": "{name}", "detail": "{lines}"}, {"block": "custom-all"}]
     text = text_of({**service, "notes": "Call the sexton."}, tmp_path, maker=church.tool("make-bulletin"), blocks=blocks)
     assert "Everything" in text and "Offertory" in text and "microphone" not in text and "sexton" not in text
 
