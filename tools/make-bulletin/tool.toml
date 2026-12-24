@@ -1,0 +1,50 @@
+name = "make-bulletin"
+task = "make-a-bulletin"
+kind = "program"
+title = "Make the bulletin"
+about = "Makes a PDF of the order of service, ready to print in black on white: each line in order, with what the leader says and what everyone says told apart. Songs are printed by title. Notes are never printed."
+best = "Any church that hands out a printed order of service."
+cost = "Free. A few seconds."
+
+[settings.layout]
+about = "\"flat\": full pages, one after another. \"folded\": a booklet, two pages to a side, in the order that comes right when it is printed on both sides (flipped on the short edge) and folded in half."
+default = "flat"
+choices = ["flat", "folded"]
+
+[settings.paper]
+about = "The paper it is printed on."
+default = "letter"
+choices = ["letter", "a4"]
+
+[settings.lyrics]
+about = "Whether the words of the songs are printed. Printing the words of a song still in copyright needs a licence."
+default = false
+
+[settings.passages]
+about = "Whether the words of the Scripture passages are printed. When false, a passage read by one person is printed as a reference; one with a part for everyone is always printed whole."
+default = true
+
+[settings.leaders]
+about = "Whether the name of who leads each line is printed. The preacher's name always is."
+default = false
+
+[settings.ccli_licence]
+about = "The church's CCLI licence number, printed when a song's words are and the song has a CCLI number. Leave empty for none."
+default = ""
+
+[settings.logo]
+about = "The logo at the top: a PNG or JPG in the church's branding folder. It is printed on white, so choose a dark one. Leave empty to use the website's logo, when that is a PNG or JPG that shows on white."
+default = ""
+
+[settings.font]
+about = "A font file (.ttf) for the words, as a file name in resources/make-bulletin/. Leave empty for the built-in one, which has the letters of western European languages only."
+default = ""
+
+[settings.font_bold]
+about = "A font file (.ttf) for headings and for what everyone says, as a file name in resources/make-bulletin/. Give one whenever 'font' is given."
+default = ""
+
+[[setup]]
+what = "The program that writes PDF files is installed"
+check = "python:reportlab"
+how = "Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`)."

@@ -1,0 +1,13 @@
+{
+  "name": "name",
+  "title": "Name",
+  "about": "What the church calls the service, such as \"Morning worship\" or \"Christmas Eve hymn sing\". Two services on one day are told apart by it.",
+  "kept": "record",
+  "on_record": "A string under `name`.",
+  "schema": {
+    "type": "string",
+    "minLength": 1,
+    "pattern": "\\S",
+    "maxLength": 120
+  }
+}

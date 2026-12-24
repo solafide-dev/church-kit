@@ -1,0 +1,131 @@
+{
+ "date": "2026-03-08",
+ "time": "10:30",
+ "name": "Morning worship",
+ "notes": "Projector is on loan this week.",
+ "lines": [
+  {
+   "label": "Adoration",
+   "kind": "section"
+  },
+  {
+   "label": "Song",
+   "kind": "song",
+   "title": "Holy, Holy, Holy",
+   "song": {
+    "verses": [
+     {
+      "name": "Verse 1",
+      "text": "Holy, holy, holy! Lord God Almighty!\nEarly in the morning our song shall rise to Thee;\nHoly, holy, holy, merciful and mighty!\nGod in three Persons, blessed Trinity!"
+     },
+     {
+      "name": "Verse 2",
+      "text": "Holy, holy, holy! All the saints adore Thee,\nCasting down their golden crowns around the glassy sea;\nCherubim and seraphim falling down before Thee,\nWhich wert, and art, and evermore shalt be."
+     },
+     {
+      "name": "Verse 3",
+      "text": "Holy, holy, holy! Though the darkness hide Thee,\nThough the eye of sinful man Thy glory may not see;\nOnly Thou art holy; there is none beside Thee,\nPerfect in power, in love, and purity."
+     },
+     {
+      "name": "Verse 4",
+      "text": "Holy, holy, holy! Lord God Almighty!\nAll Thy works shall praise Thy name, in earth, and sky, and sea;\nHoly, holy, holy; merciful and mighty!\nGod in three Persons, blessed Trinity!"
+     }
+    ],
+    "composers": "Reginald Heber; John B. Dykes",
+    "copyright": "Public domain",
+    "key": "D",
+    "tempo": 100
+   }
+  },
+  {
+   "label": "Scripture/Prayer",
+   "kind": "scripture",
+   "passage": "Psalm 100",
+   "led_by": "Ana Bell",
+   "notes": "Use the lectern."
+  },
+  {
+   "label": "Song",
+   "kind": "song",
+   "title": "My Hope Is Built on Nothing Less",
+   "song": {
+    "verses": [
+     {
+      "name": "Verse 1",
+      "text": "My hope is built on nothing less\nThan Jesus’ blood and righteousness;\nI dare not trust the sweetest frame,\nBut wholly lean on Jesus’ name."
+     },
+     {
+      "name": "Chorus",
+      "text": "On Christ, the solid Rock, I stand;\nAll other ground is sinking sand,\nAll other ground is sinking sand."
+     },
+     {
+      "name": "Verse 2",
+      "text": "When darkness veils His lovely face,\nI rest on His unchanging grace;\nIn every high and stormy gale,\nMy anchor holds within the veil."
+     },
+     {
+      "name": "Verse 3",
+      "text": "When He shall come with trumpet sound,\nOh, may I then in Him be found;\nDressed in His righteousness alone,\nFaultless to stand before the throne."
+     }
+    ],
+    "composers": "Edward Mote; William B. Bradbury",
+    "copyright": "Public domain",
+    "order": [
+     "Verse 1",
+     "Chorus",
+     "Verse 2",
+     "Chorus",
+     "Verse 3",
+     "Chorus"
+    ]
+   }
+  },
+  {
+   "label": "Scripture/Prayer",
+   "kind": "scripture",
+   "passage": "Romans 5:1-11",
+   "led_by": "Tom Reed / Ana Bell"
+  },
+  {
+   "label": "Thanksgiving/Offering",
+   "kind": "offering",
+   "led_by": "Congregational"
+  },
+  {
+   "label": "Sermon",
+   "kind": "sermon"
+  },
+  {
+   "label": "Response",
+   "kind": "song",
+   "title": "And Can It Be",
+   "song": {
+    "verses": [
+     {
+      "name": "Verse 1",
+      "text": "And can it be that I should gain\nAn interest in the Savior’s blood?\nDied He for me, who caused His pain?\nFor me, who Him to death pursued?\nAmazing love! how can it be\nThat Thou, my God, shouldst die for me?"
+     },
+     {
+      "name": "Verse 4",
+      "text": "Long my imprisoned spirit lay\nFast bound in sin and nature’s night;\nThine eye diffused a quickening ray,\nI woke, the dungeon flamed with light;\nMy chains fell off, my heart was free,\nI rose, went forth and followed Thee."
+     },
+     {
+      "name": "Chorus",
+      "text": "Amazing love! how can it be\nThat Thou, my God, shouldst die for me!"
+     }
+    ],
+    "composers": "Charles Wesley; Thomas Campbell",
+    "copyright": "Public domain",
+    "order": [
+     "Verse 1",
+     "Chorus",
+     "Verse 4",
+     "Chorus"
+    ]
+   }
+  },
+  {
+   "label": "Memory Verse",
+   "kind": "scripture"
+  }
+ ]
+}

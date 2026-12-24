@@ -1,0 +1,265 @@
+"""Show an order of service: a PowerPoint file, with words large enough for the back of a room."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from PIL import Image
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.util import Pt
+from reportlab.pdfbase.pdfmetrics import stringWidth
+
+from kit import services
+from kit.colours import READABLE, colours, readable
+
+WIDE, TALL = 960, 540  # points: a 16:9 slide
+SIDE = 54
+ROOM = WIDE - 2 * SIDE
+TOP, BOTTOM = 84, 42  # above and below the words
+LARGEST, SMALLEST = 48, 36  # the words' size, never smaller than can be read from the back
+SPACING = 1.15
+SPARE = 0.94  # of the width: another computer's font may run a little wider
+
+# A run is (text, look); a look is "text", "people", "who" or "verse". A paragraph is a
+# list of runs, and a slide's words are a list of paragraphs.
+
+
+def wide(text: str, look: str, size: float) -> float:
+    """Measured in Helvetica, whose letters are as wide as Arial's."""
+    size = size * 0.6 if look == "verse" else size
+    return stringWidth(text, "Helvetica-Bold" if look in ("people", "who") else "Helvetica", size)
+
+
+def rows_of(paragraph: list, size: float) -> list[list]:
+    """A paragraph's runs, broken into the rows they will take on the slide."""
+    rows, at = [[]], 0.0
+    for text, look in paragraph:
+        for token in re.findall(r"[ \n\t]+|[^ \n\t]+", text):
+            width = wide(token, look, size)
+            if token.strip() and at and at + width > ROOM * SPARE:
+                rows.append([])
+                at = 0.0
+            if token.strip() or rows[-1]:
+                rows[-1].append((token, look))
+                at += width
+    return rows
+
+
+def height(paragraphs: list, size: float) -> int:
+    return sum(len(rows_of(p, size)) for p in paragraphs)
+
+
+def most_rows(size: float) -> int:
+    return int((TALL - TOP - BOTTOM) / (size * SPACING * 1.05))
+
+
+def split(piece: tuple, size: float, most: int) -> list[tuple]:
+    """A piece too long for one slide, cut after a sentence where one ends, and by rows
+    where none does."""
+    joined, runs = piece
+    if height([runs], size) <= most:
+        return [piece]
+    head, (text, look) = runs[:-1], runs[-1]
+    parts = re.findall(r".+?(?:[.!?;:][\u201d\u2019\"')]*(?=\s)\s*|$)", text, re.S)
+    if len(parts) > 1:
+        out = []
+        for n, part in enumerate(parts):
+            out += split((joined if not n else True, [*(head if not n else []), (part, look)]), size, most)
+        return out
+    rows = rows_of(runs, size)
+    return [(joined if not n else True, _together(sum(rows[n:n + most], []))) for n in range(0, len(rows), most)]
+
+
+def _together(tokens: list) -> list:
+    out = []
+    for text, look in tokens:
+        if out and out[-1][1] == look:
+            out[-1] = (out[-1][0] + text, look)
+        else:
+            out.append((text, look))
+    return out
+
+
+def fill(pieces: list[tuple], size: float, most: int) -> list[list]:
+    """Pieces onto slides. A piece is (joined, runs): `joined` runs on from the one before
+    it in the same paragraph. A new slide begins where the next piece does not fit."""
+    slides, here = [], []
+    for joined, runs in pieces:
+        trial = [*here[:-1], here[-1] + runs] if joined and here else [*here, list(runs)]
+        if here and height(trial, size) > most:
+            slides.append(here)
+            here = [[(runs[0][0].lstrip(" "), runs[0][1]), *runs[1:]]]
+        else:
+            here = trial
+    return [*slides, here] if here else slides
+
+
+def arrange(pieces: list[tuple], size: float) -> list[list]:
+    """The fewest slides that hold the pieces, filled as evenly as that allows, so none is
+    left with one last line."""
+    most = most_rows(size)
+    pieces = [part for piece in pieces for part in split(piece, size, most)]
+    best = fill(pieces, size, most)
+    for fewer in range(most - 1, 0, -1):
+        trial = fill(pieces, size, fewer)
+        if len(trial) > len(best) or any(height(s, size) > fewer for s in trial):
+            break
+        best = trial
+    return best
+
+
+def song_size(song: dict) -> int:
+    """The largest size at which every sung line stays on one row, down to the smallest."""
+    lines = [line.strip() for verse in song["verses"] for line in verse["text"].splitlines()]
+    return next((s for s in range(LARGEST, SMALLEST, -2) if all(wide(line, "text", s) <= ROOM * SPARE for line in lines)), SMALLEST)
+
+
+def sung(text: str, size: int) -> list[list]:
+    """A verse's slides. A line too long for one row is broken near its middle, and a verse
+    too long for one slide after an even number of lines, where a couplet ends."""
+    lines = []
+    for line in filter(None, map(str.strip, text.splitlines())):
+        rows = [line]
+        if wide(line, "text", size) > ROOM * SPARE:
+            gaps = [m.start() for m in re.finditer(" ", line)]
+            fits = [g for g in gaps if max(wide(line[:g], "text", size), wide(line[g + 1:], "text", size)) <= ROOM * SPARE]
+            if fits:
+                cut = min(fits, key=lambda g: abs(g - len(line) / 2) - (8 if line[g - 1] in ",;:" else 0))
+                rows = [line[:cut], line[cut + 1:]]
+        lines.append([[(row, "text")] for row in rows])
+    most = most_rows(size)
+    count = -(-sum(len(rows_of(row, size)) for line in lines for row in line) // most)
+    each = -(-len(lines) // count)
+    each += each % 2 if count > 1 else 0
+    slides = [sum(lines[n:n + each], []) for n in range(0, len(lines), each)]
+    if any(height(slide, size) > most for slide in slides):
+        return arrange([(False, row) for line in lines for row in line], size)
+    return slides
+
+
+def spoken(words: list[dict]) -> list[tuple]:
+    """The pieces of a line's words: verses by one voice run on, a new voice or a line
+    break begins a new paragraph, and each voice is named where it begins."""
+    pieces, before = [], None
+    for part in words:
+        look = "people" if services.peoples(part) else "text"
+        voice = services.who(part)
+        runs_on = bool(before and part.get("verse") and before.get("verse") and services.who(before) == voice)
+        for n, line in enumerate(filter(str.strip, part["text"].splitlines())):
+            runs = []
+            if voice and not n and not runs_on:
+                runs.append((f"{voice}: ", "who"))
+            if part.get("verse") and not n:
+                runs.append(((" " if runs_on else "") + part["verse"] + "\u00a0", "verse"))
+            pieces.append((runs_on and not n, [*runs, (line.strip(), look)]))
+        before = part
+    return pieces
+
+
+class Deck:
+    def __init__(self, settings: dict, colors: dict):
+        self.file = Presentation()
+        self.file.slide_width, self.file.slide_height = Pt(WIDE), Pt(TALL)
+        self.font = settings["font"]
+        self.behind = settings["background"] or colors.get("band") or "#0a0a0b"
+        chosen = colours(settings, colors, self.behind)
+        dark = colors.get("dark") or {}
+        heading = readable(self.behind, [settings["accent"], colors.get("accent"), dark.get("accent"), chosen["text"]], READABLE)
+        self.colour = {"text": chosen["text"], "people": chosen["text"], "who": heading, "verse": heading}
+
+    def slide(self):
+        slide = self.file.slides.add_slide(self.file.slide_layouts[6])
+        slide.background.fill.solid()
+        slide.background.fill.fore_color.rgb = RGBColor.from_string(self.behind.lstrip("#").upper())
+        return slide
+
+    def write(self, slide, paragraphs: list, size: float, top: float, tall: float, centre: bool = False, anchor=MSO_ANCHOR.MIDDLE) -> None:
+        frame = slide.shapes.add_textbox(Pt(SIDE), Pt(top), Pt(ROOM), Pt(tall)).text_frame
+        frame.margin_left = frame.margin_right = frame.margin_top = frame.margin_bottom = 0
+        frame.word_wrap, frame.vertical_anchor = True, anchor
+        for n, runs in enumerate(paragraphs):
+            paragraph = frame.paragraphs[0] if not n else frame.add_paragraph()
+            paragraph.alignment = PP_ALIGN.CENTER if centre else PP_ALIGN.LEFT
+            paragraph.line_spacing = SPACING * 0.9
+            for text, look in runs:
+                run = paragraph.add_run()
+                run.text = text
+                run.font.name, run.font.size = self.font, Pt(size)
+                run.font.bold = look in ("people", "who")
+                run.font.color.rgb = RGBColor.from_string(self.colour[look].lstrip("#").upper())
+                if look == "verse":
+                    run.font._element.set("baseline", "30000")
+
+    def small(self, slide, text: str, top: float, tall: float, size: float = 24, look: str = "who", anchor=MSO_ANCHOR.TOP, centre=False) -> None:
+        if text:
+            self.write(slide, [[(line, look)] for line in text.splitlines()], size, top, tall, centre, anchor)
+
+    def title(self, title: str, over: str = "", under: str = "", foot: str = "", logo: Path | None = None) -> None:
+        """A slide with one thing said large."""
+        slide = self.slide()
+        size = next((s for s in range(66, 34, -4) if height([[(title, "people")]], s) <= 3), 36)
+        rows = height([[(title, "people")]], size)
+        tall = rows * size * 1.2
+        top = (TALL - tall) / 2
+        if logo:
+            with Image.open(logo) as image:
+                share = min(ROOM * 0.5 / image.width, 100 / image.height)
+                w, h = image.width * share, image.height * share
+            slide.shapes.add_picture(str(logo), Pt((WIDE - w) / 2), Pt(36), Pt(w), Pt(h))
+            top += 40
+        self.small(slide, over, top - 62, 50, 28, anchor=MSO_ANCHOR.BOTTOM, centre=True)
+        self.write(slide, [[(title, "people")]], size, top, tall, True)
+        self.small(slide, under, top + tall + 14, 110, 28, "text", centre=True)
+        self.small(slide, foot, TALL - 92, 70, 16, "text", MSO_ANCHOR.BOTTOM, True)
+
+    def words(self, slides: list[list], size: float, head: str, centre: bool = False) -> None:
+        for paragraphs in slides:
+            slide = self.slide()
+            self.small(slide, head, 26, 32)
+            self.write(slide, paragraphs, size, TOP, TALL - TOP - BOTTOM, centre, MSO_ANCHOR.MIDDLE if centre else MSO_ANCHOR.TOP)
+
+
+def presentation(service: dict, church: dict, settings: dict, target: Path, log=print) -> Path:
+    """Write the service's slides to `target`."""
+    deck = Deck(settings, church.get("branding", {}).get("colors", {}))
+    logo, said = services.logo(church, settings["logo"])
+    if said:
+        log(said)
+    under = "\n".join([services.when(service), *(service[k] for k in ("season", "theme") if service.get(k))])
+    deck.title(service["name"], church["church"]["name"], under, logo=logo)
+    for line in service["lines"]:
+        label, detail, song = line["label"], services.detail(line), line.get("song") or {}
+        stand = {"stand": "Please stand", "sit": "Please be seated", "kneel": "Please kneel"}.get(line.get("posture"), "")
+        words = line.get("words")
+        if not words:
+            preacher = line.get("led_by", "") if line.get("kind") == "sermon" else ""
+            passage = line.get("passage", "") if line.get("title") else ""
+            main = line.get("title") or line.get("passage") or label
+            whose = services.credits(song)
+            if song.get("ccli") and settings["ccli_licence"]:
+                whose.append(f"CCLI Licence No. {settings['ccli_licence']}")
+            deck.title(main, label if main != label else "", "\n".join(filter(None, [passage, preacher, stand])), "\n".join(whose))
+        else:
+            version = f"({line['version']})" if line.get("version") else ""
+            head = " \u00b7 ".join(filter(None, [label, " ".join(filter(None, [detail, version])), stand]))
+            pieces = spoken(words)
+            size = next((s for s in (44, 40) if len(arrange(pieces, s)) == 1), SMALLEST)
+            deck.words(arrange(pieces, size), size, head)
+        if song.get("verses"):
+            size = song_size(song)
+            for verse, _ in services.sung(song):
+                deck.words(sung(verse["text"], size), size, f"{line.get('title') or label} \u00b7 {verse['name']}", True)
+    deck.file.core_properties.title = f"{service['name']}, {services.long_date(service['date'])}"
+    deck.file.core_properties.author = church["church"]["name"]
+    deck.file.save(str(target))
+    log(f"{len(deck.file.slides)} slides")
+    return target
+
+
+def run(job) -> dict:
+    target = job.folder / "presentation.pptx"
+    presentation(job.record | job.needs, job.church, job.settings, target, job.log)
+    return {"presentation": {"file": str(target)}}

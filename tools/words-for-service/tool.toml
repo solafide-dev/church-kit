@@ -1,0 +1,12 @@
+name = "words-for-service"
+task = "add-the-words-of-passages"
+kind = "program"
+title = "Add the words of the passages"
+about = "Puts the words of each Scripture passage in the order of service, from a free translation the kit carries. Words that are there already are never written over. The sermon's passage is left as a reference."
+best = "Any church that prints or shows the passages it reads."
+cost = "Free. Instant."
+
+[settings.version]
+about = "The translation: \"bsb\" (Berean Standard Bible), \"kjv\" (King James Version) or \"asv\" (American Standard Version)."
+default = "bsb"
+choices = ["bsb", "kjv", "asv"]

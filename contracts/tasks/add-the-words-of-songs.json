@@ -1,0 +1,19 @@
+{
+  "name": "add-the-words-of-songs",
+  "title": "Add the words of the songs",
+  "about": "Put the words of each song in the order of service, from where the church keeps them. Words that are there are left as they are.",
+  "scope": "service",
+  "needs": [
+    "date",
+    "name",
+    "lines"
+  ],
+  "uses": [
+    "time"
+  ],
+  "gives": [],
+  "may_give": [],
+  "changes": [
+    "lines"
+  ]
+}

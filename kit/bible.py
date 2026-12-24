@@ -10,8 +10,12 @@ Two modes:
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
+from functools import lru_cache
+
+from . import KIT
 
 # (name, chapters, testament, extra full-name aliases, abbreviations)
 _BOOKS = [
@@ -344,3 +348,47 @@ def narrows(exact: str, given: str) -> bool:
         )
 
     return all(inside(r) for r in close)
+
+
+# The words of a passage ---------------------------------------------------------------
+
+# The translations the kit carries. All are free to print and to show.
+VERSIONS = {"bsb": "Berean Standard Bible", "kjv": "King James Version", "asv": "American Standard Version"}
+BIBLES = KIT / "products" / "sermon-index" / "bible"
+
+
+@lru_cache(maxsize=None)
+def _bible(version: str) -> dict:
+    return json.loads((BIBLES / f"{version}.json").read_text(encoding="utf-8"))
+
+
+def passage_words(passage: str, version: str = "bsb") -> list[dict]:
+    """The words of a passage, a part for each verse: [{"verse": "1", "text": "..."}]. A
+    verse is numbered "2:1" where a chapter begins, or where another passage does. Raises
+    ValueError, in plain words, when the passage is not one the translation has."""
+    refs = find_refs(passage, strict=True)
+    if not refs:
+        raise ValueError(f"{passage!r} is not read as a Scripture reference")
+    out = []
+    for n, ref in enumerate(refs):
+        chapters = _bible(version)[ref.book]
+        if ref.chapter is None and len(chapters) > 1:
+            raise ValueError(f"{ref.label} names a whole book; say which chapter and verses")
+        first, last = ref.chapter or 1, ref.end_chapter or ref.chapter or 1
+        if last > len(chapters):
+            raise ValueError(f"{ref.book} has {len(chapters)} chapters")
+        for chapter in range(first, last + 1):
+            verses = chapters[chapter - 1]
+            begin = ref.verse if ref.verse and chapter == first else 1
+            end = len(verses)
+            if ref.verse and chapter == last:
+                end = ref.end_verse or (ref.verse if not ref.end_chapter else end)
+            if max(begin, end) > len(verses):
+                raise ValueError(f"{ref.book} {chapter} has {len(verses)} verses")
+            for verse in range(begin, end + 1):
+                if verses[verse - 1]:  # a few verses are not in every translation
+                    new = verse == begin and (n or chapter > first)
+                    out.append({"verse": f"{chapter}:{verse}" if new else str(verse), "text": verses[verse - 1]})
+    if not out:
+        raise ValueError(f"{passage} is not in the {VERSIONS[version]}")
+    return out

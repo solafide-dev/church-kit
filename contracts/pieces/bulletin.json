@@ -1,0 +1,20 @@
+{
+  "name": "bulletin",
+  "title": "Bulletin",
+  "about": "The printed order of service, as a PDF ready to print.",
+  "kept": "work",
+  "on_record": "`bulletin` holds `file`, its name in the service's working folder. The file is never put in the repository.",
+  "schema": {
+    "type": "object",
+    "required": [
+      "file"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "file": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

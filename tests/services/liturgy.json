@@ -1,0 +1,232 @@
+{
+ "date": "2026-12-06",
+ "time": "09:00",
+ "name": "The Lord’s Day service",
+ "season": "Second Sunday of Advent",
+ "theme": "Prepare the way of the Lord",
+ "lines": [
+  {
+   "label": "Gathering",
+   "kind": "section"
+  },
+  {
+   "label": "Call to worship",
+   "kind": "response",
+   "passage": "Psalm 124:8",
+   "posture": "stand",
+   "words": [
+    {
+     "who": "leader",
+     "text": "Our help is in the name of the LORD,"
+    },
+    {
+     "who": "all",
+     "text": "who made heaven and earth."
+    },
+    {
+     "who": "leader",
+     "text": "The Lord be with you."
+    },
+    {
+     "who": "all",
+     "text": "And also with you."
+    }
+   ]
+  },
+  {
+   "label": "Hymn",
+   "kind": "song",
+   "title": "Holy, Holy, Holy",
+   "song": {
+    "verses": [
+     {
+      "name": "Verse 1",
+      "text": "Holy, holy, holy! Lord God Almighty!\nEarly in the morning our song shall rise to Thee;\nHoly, holy, holy, merciful and mighty!\nGod in three Persons, blessed Trinity!"
+     },
+     {
+      "name": "Verse 2",
+      "text": "Holy, holy, holy! All the saints adore Thee,\nCasting down their golden crowns around the glassy sea;\nCherubim and seraphim falling down before Thee,\nWhich wert, and art, and evermore shalt be."
+     },
+     {
+      "name": "Verse 3",
+      "text": "Holy, holy, holy! Though the darkness hide Thee,\nThough the eye of sinful man Thy glory may not see;\nOnly Thou art holy; there is none beside Thee,\nPerfect in power, in love, and purity."
+     },
+     {
+      "name": "Verse 4",
+      "text": "Holy, holy, holy! Lord God Almighty!\nAll Thy works shall praise Thy name, in earth, and sky, and sea;\nHoly, holy, holy; merciful and mighty!\nGod in three Persons, blessed Trinity!"
+     }
+    ],
+    "composers": "Reginald Heber; John B. Dykes",
+    "copyright": "Public domain",
+    "key": "D",
+    "tempo": 100
+   },
+   "posture": "stand"
+  },
+  {
+   "label": "Collect for the day",
+   "kind": "prayer",
+   "posture": "stand",
+   "words": [
+    {
+     "who": "leader",
+     "text": "Let us pray."
+    },
+    {
+     "who": "all",
+     "text": "Blessed Lord, who hast caused all holy Scriptures to be written for our learning: Grant that we may in such wise hear them, read, mark, learn, and inwardly digest them, that by patience and comfort of thy holy Word, we may embrace, and ever hold fast, the blessed hope of everlasting life, which thou hast given us in our Saviour Jesus Christ. Amen."
+    }
+   ]
+  },
+  {
+   "label": "Confession and assurance",
+   "kind": "section"
+  },
+  {
+   "label": "Confession of sin",
+   "kind": "confession",
+   "posture": "kneel",
+   "words": [
+    {
+     "who": "leader",
+     "text": "Let us humbly confess our sins unto Almighty God."
+    },
+    {
+     "who": "all",
+     "text": "Almighty and most merciful Father; We have erred, and strayed from thy ways like lost sheep. We have followed too much the devices and desires of our own hearts. We have offended against thy holy laws. We have left undone those things which we ought to have done; And we have done those things which we ought not to have done; And there is no health in us. But thou, O Lord, have mercy upon us, miserable offenders. Spare thou them, O God, which confess their faults. Restore thou them that are penitent; According to thy promises declared unto mankind in Christ Jesu our Lord. And grant, O most merciful Father, for his sake; That we may hereafter live a godly, righteous, and sober life, To the glory of thy holy Name. Amen."
+    }
+   ]
+  },
+  {
+   "label": "Assurance of pardon",
+   "kind": "scripture",
+   "passage": "1 John 1:8-9",
+   "posture": "stand"
+  },
+  {
+   "label": "The Word",
+   "kind": "section"
+  },
+  {
+   "label": "Psalm, read responsively",
+   "kind": "scripture",
+   "passage": "Psalm 85:8-13",
+   "version": "KJV",
+   "posture": "sit",
+   "words": [
+    {
+     "who": "leader",
+     "verse": "8",
+     "text": "I will hear what God the LORD will speak: for he will speak peace unto his people, and to his saints: but let them not turn again to folly."
+    },
+    {
+     "who": "all",
+     "verse": "9",
+     "text": "Surely his salvation is nigh them that fear him; that glory may dwell in our land."
+    },
+    {
+     "who": "leader",
+     "verse": "10",
+     "text": "Mercy and truth are met together; righteousness and peace have kissed each other."
+    },
+    {
+     "who": "all",
+     "verse": "11",
+     "text": "Truth shall spring out of the earth; and righteousness shall look down from heaven."
+    },
+    {
+     "who": "leader",
+     "verse": "12",
+     "text": "Yea, the LORD shall give that which is good; and our land shall yield her increase."
+    },
+    {
+     "who": "all",
+     "verse": "13",
+     "text": "Righteousness shall go before him; and shall set us in the way of his steps."
+    }
+   ]
+  },
+  {
+   "label": "Gospel reading",
+   "kind": "reading",
+   "passage": "Mark 1:1-8",
+   "led_by": "Ruth Cole",
+   "posture": "stand"
+  },
+  {
+   "label": "Sermon",
+   "kind": "sermon",
+   "title": "The Beginning of the Gospel",
+   "passage": "Mark 1:1-8",
+   "led_by": "Sam Lee",
+   "posture": "sit"
+  },
+  {
+   "label": "The Apostles’ Creed",
+   "kind": "creed",
+   "posture": "stand",
+   "words": [
+    {
+     "who": "leader",
+     "text": "Christian, what do you believe?"
+    },
+    {
+     "who": "all",
+     "text": "I believe in God the Father Almighty,\nMaker of heaven and earth:\nAnd in Jesus Christ his only Son our Lord,\nWho was conceived by the Holy Ghost,\nBorn of the Virgin Mary,\nSuffered under Pontius Pilate,\nWas crucified, dead, and buried:\nHe descended into hell;\nThe third day he rose again from the dead;\nHe ascended into heaven,\nAnd sitteth on the right hand of God the Father Almighty;\nFrom thence he shall come to judge the quick and the dead.\nI believe in the Holy Ghost;\nThe holy Catholic Church;\nThe Communion of Saints;\nThe Forgiveness of sins;\nThe Resurrection of the body,\nAnd the Life everlasting. Amen."
+    }
+   ]
+  },
+  {
+   "label": "The Table",
+   "kind": "section"
+  },
+  {
+   "label": "Offering",
+   "kind": "offering"
+  },
+  {
+   "label": "Doxology",
+   "kind": "song",
+   "title": "Praise God, from Whom All Blessings Flow",
+   "song": {
+    "verses": [
+     {
+      "name": "Verse 1",
+      "text": "Praise God, from whom all blessings flow;\nPraise Him, all creatures here below;\nPraise Him above, ye heavenly host;\nPraise Father, Son, and Holy Ghost."
+     }
+    ],
+    "composers": "Thomas Ken; Louis Bourgeois",
+    "copyright": "Public domain"
+   },
+   "posture": "stand"
+  },
+  {
+   "label": "Communion",
+   "kind": "communion",
+   "words": [
+    {
+     "who": "leader",
+     "text": "Lift up your hearts."
+    },
+    {
+     "who": "all",
+     "text": "We lift them up unto the Lord."
+    },
+    {
+     "who": "leader",
+     "text": "Let us give thanks unto our Lord God."
+    },
+    {
+     "who": "all",
+     "text": "It is meet and right so to do."
+    }
+   ]
+  },
+  {
+   "label": "Benediction",
+   "kind": "scripture",
+   "passage": "2 Corinthians 13:14",
+   "posture": "stand"
+  }
+ ]
+}

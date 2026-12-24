@@ -1,0 +1,21 @@
+{
+  "name": "make-a-presentation",
+  "title": "Make a presentation",
+  "about": "Make the slides shown during the service.",
+  "scope": "service",
+  "needs": [
+    "date",
+    "name",
+    "lines"
+  ],
+  "uses": [
+    "time",
+    "season",
+    "theme"
+  ],
+  "gives": [
+    "presentation"
+  ],
+  "may_give": [],
+  "changes": []
+}

@@ -1,0 +1,13 @@
+{
+  "name": "theme",
+  "title": "Theme",
+  "about": "What the service is about, in the church's own words.",
+  "kept": "record",
+  "on_record": "A string under `theme`.",
+  "schema": {
+    "type": "string",
+    "minLength": 1,
+    "pattern": "\\S",
+    "maxLength": 200
+  }
+}

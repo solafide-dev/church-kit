@@ -24,6 +24,11 @@ transcribe = [
 youtube = [
     "yt-dlp[default,deno]>=2026.12.6",
 ]
+# Printing a bulletin and making a presentation: `uv sync --extra services`.
+services = [
+    "python-pptx>=1.0.2",
+    "reportlab>=4.4",
+]
 # CUDA runtime libraries for transcribing on a graphics card.
 gpu = [
     "nvidia-cublas-cu12",

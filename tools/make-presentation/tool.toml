@@ -1,0 +1,36 @@
+name = "make-presentation"
+task = "make-a-presentation"
+kind = "program"
+title = "Make the presentation"
+about = "Makes a PowerPoint file of the service in the church's colours: slides for each verse of a song in the order it is sung, for each passage, and for each response with what everyone says standing out. A line with no words has one slide, with its name. Any program that opens PowerPoint files can show it."
+best = "Any church that shows words on a screen."
+cost = "Free. A few seconds."
+
+[settings.background]
+about = "The background colour, such as \"#0a0a0b\". Leave empty to use the band colour from [branding.colors] in church.toml."
+default = ""
+
+[settings.text]
+about = "The colour of the words. Leave empty to use the band-text colour from [branding.colors] in church.toml. A colour that could not be read on the background is passed over."
+default = ""
+
+[settings.accent]
+about = "The colour of the headings and of who says each part. Leave empty to use the accent colour from [branding.colors] in church.toml. A colour that could not be read on the background is passed over."
+default = ""
+
+[settings.font]
+about = "The font of the words, by its name. It must be on the computer that shows the slides."
+default = "Arial"
+
+[settings.logo]
+about = "The logo on the first slide: a PNG or JPG in the church's branding folder. Leave empty to use the website's logo, when that is a PNG or JPG."
+default = ""
+
+[settings.ccli_licence]
+about = "The church's CCLI licence number, shown with each song that has a CCLI number. Leave empty for none."
+default = ""
+
+[[setup]]
+what = "The programs that write PowerPoint files and measure words are installed"
+check = "python:pptx"
+how = "Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`)."

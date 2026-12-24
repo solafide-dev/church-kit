@@ -1,0 +1,15 @@
+{
+  "name": "add-the-words-of-passages",
+  "title": "Add the words of the passages",
+  "about": "Put the words of each Scripture passage in the order of service, from a free translation. Words that are there are left as they are.",
+  "scope": "service",
+  "needs": [
+    "lines"
+  ],
+  "uses": [],
+  "gives": [],
+  "may_give": [],
+  "changes": [
+    "lines"
+  ]
+}

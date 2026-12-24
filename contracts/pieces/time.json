@@ -1,0 +1,11 @@
+{
+  "name": "time",
+  "title": "Time",
+  "about": "When the service begins, by the clock where the church is, as 24-hour time.",
+  "kept": "record",
+  "on_record": "A string under `time`, such as \"10:30\" or \"18:00\".",
+  "schema": {
+    "type": "string",
+    "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+  }
+}
