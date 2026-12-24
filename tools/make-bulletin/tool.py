@@ -13,7 +13,7 @@ from . import prepare, press
 
 
 def _file(resources: Path, name: str) -> Path:
-    if not (resources / name).is_file():
+    if not (resources / name).is_file() or not (resources / name).resolve().is_relative_to(resources.resolve()):
         raise SystemExit(f"there is no file {name!r} in resources/make-bulletin/")
     return resources / name
 
@@ -25,10 +25,11 @@ def _given(block: bulletins.Block, given: dict, service: dict, settings: dict, c
     for key, spec in block.settings.items():
         if spec.get("is") == "file" and given[key]:
             path = _file(resources, given[key])
-            extra[f"files/{path.name}"] = path.read_bytes()
-            out[key] = f"/files/{path.name}"
+            name = "files/" + given[key].replace("\\", "/").removeprefix("./")
+            extra[name] = path.read_bytes()
+            out[key] = f"/{name}"
         elif spec.get("is") == "qr" and given[key]:
-            name = f"files/code-{len(extra)}.svg"
+            name = f"made/code-{len(extra)}.svg"
             extra[name] = press.code(given[key])
             out[key] = f"/{name}"
     if block.name == "text":
@@ -109,7 +110,7 @@ def bulletin(service: dict, church: dict, settings: dict, resources: Path, targe
     if said:
         log(said)
     if picture:
-        extra["files/logo" + picture.suffix.lower()] = picture.read_bytes()
+        extra["made/logo" + picture.suffix.lower()] = picture.read_bytes()
 
     ready, versions = [], {}
     for block, given in blocks:
@@ -124,9 +125,9 @@ def bulletin(service: dict, church: dict, settings: dict, resources: Path, targe
     segments = _segments(blocks, style["columns"])
     paths = [bulletins._where(templates.get(block.name, block.template)) for block, _ in blocks]
     title = f"{service['name']}, {services.long_date(service['date'])}"
-    reads = {kind: [dict(r) for r in records.every(on=kind)] for block, _ in blocks for kind in block.reads}
+    reads = {kind: [prepare.without_notes(dict(r)) for r in records.every(on=kind)] for block, _ in blocks for kind in block.reads}
     data = {"title": title, "service": prepared[0], "services": prepared, "blocks": ready, "records": reads, "page": page,
-            "church": {**{k: v for k, v in church["church"].items() if isinstance(v, (str, int, float, bool))}, "logo": f"/files/logo{picture.suffix.lower()}" if picture else ""},
+            "church": {**{k: v for k, v in church["church"].items() if isinstance(v, (str, int, float, bool))}, "logo": f"/made/logo{picture.suffix.lower()}" if picture else ""},
             "settings": {k: v for k, v in settings.items() if k not in ("blocks", *bulletins.PARTS)},
             "design": {"colors": colours, "style": style, "looks": design["looks"]}, "fonts": fonts, "letters": press.ranges(letters) if bulletins.own(settings) else ""}
     text = {k: press.writable(data[k], letters) for k in ("title", "church", "service", "services", "blocks", "records")}

@@ -187,6 +187,8 @@ def _data_problems(name: str, given: dict) -> list[str]:
         if kind not in kinds:
             return [f"`type` is {kind!r}, which is not a type of data. The types: {', '.join(kinds)}"]
         fields = [f for key in ("label", "detail", "words") for f in re.findall(r"\{([^{}]*)\}", str(given.get(key, "")))] + [v for v in [given.get("by")] if v]
+        if any(f.partition(".")[0] == "notes" for f in fields):
+            return ["the notes are for those who prepare it, and are never printed"]
         if unknown := [f for f in fields if f.partition(".")[0] not in kinds[kind].pieces and f != "id"]:
             return [f"{contracts.one(kind)} has no {unknown[0]!r}. It has: {', '.join(kinds[kind].pieces)}"]
         if not given.get("label"):

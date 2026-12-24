@@ -266,6 +266,7 @@ def test_a_font_of_the_churchs_own(tmp_path):
     ([{"piece": "notes"}], "are never printed"),
     ([{"type": "custom-event"}], "`type` is 'custom-event', which is not a type of data. The types: "),
     ([{"type": "sermon"}], "it does not say what is printed of each. For example: label = \"{"),
+    ([{"type": "service", "label": "{name}", "detail": "{notes}"}], "are never printed"),
     ([{"type": "sermon", "label": "{titel}"}], "a sermon has no 'titel'. It has: "),
     ([], "no blocks are listed"),
 ])
@@ -344,6 +345,29 @@ def test_pieces_and_records_are_shown_without_code(church, tmp_path):
     assert "What did you hear?" in text and re.search(r"Readers[ .]*Ana Bell, Tom Reed", text) and re.search(r"Adults[ .]*80", text)
     none = text_of({k: v for k, v in service.items() if k != "serving"}, tmp_path, maker=church.tool("make-bulletin"), blocks=[{"piece": "serving", "title": "Serving"}, {"block": "order"}])
     assert "SERVING" not in none  # no such piece that week, and no heading over nothing
+
+
+def test_the_notes_are_not_printed_by_a_block_that_shows_the_lines_or_lists_services(church, tmp_path):
+    service = whole(example("full-liturgy"))  # one of its lines has a note on a microphone
+    record = church.records.new("service", "2027-01-03-holy-communion")
+    record.update({k: example("full-liturgy")[k] for k in ("date", "name", "lines")} | {"notes": "Call the sexton."})
+    church.records.save(record)
+    church.write("custom/blocks/all.typ", '#let draw(service, settings, church) = [Everything ]\n#import "/kit.typ": records\n#let draw(service, settings, church) = [Everything #repr(records("service"))]\n')
+    church.write("custom/blocks/all.toml", 'reads = ["service"]\n')
+    blocks = [{"piece": "lines"}, {"type": "service", "label": "{name}", "detail": "{lines} {notes}"}, {"block": "custom-all"}]
+    text = text_of({**service, "notes": "Call the sexton."}, tmp_path, maker=church.tool("make-bulletin"), blocks=blocks)
+    assert "Everything" in text and "Offertory" in text and "microphone" not in text and "sexton" not in text
+
+
+def test_two_pictures_of_one_name_in_two_folders_are_two_pictures(tmp_path):
+    from PIL import Image
+
+    for folder, wide in (("a", 40), ("b", 80)):
+        (tmp_path / folder).mkdir()
+        Image.new("RGB", (wide, 40), "#336699").save(tmp_path / folder / "x.png")
+    pdf, _, _ = make(example("plain-sunday"), tmp_path, blocks=[{"block": "text", "picture": "a/x.png"}, {"block": "text", "picture": "b/x.png"}])
+    shapes = [round((r - left) / (t - b), 1) for o in pdf[0].get_objects() if o.type == pdfium.raw.FPDF_PAGEOBJ_IMAGE for left, b, r, t in [o.get_bounds()]]
+    assert sorted(shapes) == [1.0, 2.0]
 
 
 def test_what_is_left_out_of_a_pattern_takes_its_commas_with_it():

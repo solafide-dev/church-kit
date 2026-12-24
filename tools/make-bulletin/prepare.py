@@ -58,6 +58,14 @@ def service_for(service: dict, settings: dict, how: str = "", readings: str = ""
             "lines": lines, "sermons": [line for line in lines if line["kind"] == "sermon"], "small": small}
 
 
+def without_notes(value):
+    """What the church keeps, without the notes for those who prepare and serve, wherever they
+    are in it: they are private, and never printed."""
+    if isinstance(value, dict):
+        return {k: without_notes(v) for k, v in value.items() if k != "notes"}
+    return [without_notes(v) for v in value] if isinstance(value, list) else value
+
+
 # Data shown without code ----------------------------------------------------------------------------
 
 
@@ -102,7 +110,7 @@ def _link(value) -> dict | None:
 
 def piece(given: dict, holder: dict | None) -> list[dict]:
     """What a block with `piece` shows: the same shapes as on the website, and tables."""
-    value = (holder or {}).get(given["piece"])
+    value = without_notes(holder or {}).get(given["piece"])
     if value in (None, "", [], {}):
         return []
     if _link(value):
@@ -125,7 +133,7 @@ def piece(given: dict, holder: dict | None) -> list[dict]:
 def rows(given: dict, day: str, held: list[dict]) -> list[dict]:
     """What a block with `type` lists: the records of that type, in order."""
     by = given["by"]
-    chosen = [r for r in held if not r.get("hidden")]
+    chosen = [without_notes(dict(r)) for r in held if not r.get("hidden")]
     if given["days"]:
         begin, end = sorted((date.fromisoformat(day), date.fromisoformat(day) + timedelta(days=given["days"])))
         chosen = [r for r in chosen if re.fullmatch(r"\d{4}-\d\d-\d\d", str(r.get(by, ""))) and begin <= date.fromisoformat(r[by]) <= end]

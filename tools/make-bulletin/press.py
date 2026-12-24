@@ -163,7 +163,11 @@ def code(address: str) -> bytes:
     import segno
 
     out = io.BytesIO()
-    segno.make(address, micro=False, error="m").save(out, kind="svg", border=2, xmldecl=False, svgns=True, scale=4)
+    try:
+        drawn = segno.make(address, micro=False, error="m")
+    except ValueError:
+        raise SystemExit(f"the address {address[:60]!r}... is too long for a code to scan. Use a shorter one") from None
+    drawn.save(out, kind="svg", border=2, xmldecl=False, svgns=True, scale=4)
     return out.getvalue()
 
 
