@@ -1,0 +1,18 @@
+{
+ "date": "2027-01-10",
+ "name": "Morning Worship",
+ "time": "10:30",
+ "also_at": ["09:00"],
+ "place": "The Meeting House",
+ "lines": [
+  {"label": "Welcome and Announcements"},
+  {"label": "Call to Worship", "kind": "scripture", "passage": "Psalm 100", "led_by": "Tom Reed"},
+  {"label": "Hymn of Praise", "kind": "song", "title": "Holy, Holy, Holy", "posture": "stand", "song": "holy-holy-holy", "arrangement": "sunday"},
+  {"label": "Prayer", "kind": "prayer", "led_by": "Ana Bell", "notes": "For those who are ill."},
+  {"label": "Hymn", "kind": "song", "title": "My Hope Is Built", "posture": "stand", "song": "my-hope-is-built", "hymnals": [{"book": "Example Hymnal", "number": "521"}]},
+  {"label": "Offering", "kind": "offering"},
+  {"label": "Sermon", "kind": "sermon", "title": "The Good Shepherd", "passage": "John 10:1-18", "led_by": "Sam Lee"},
+  {"label": "Hymn of Response", "kind": "song", "title": "Doxology", "posture": "stand", "hymnals": [{"book": "Example Hymnal", "number": "815"}], "tune": {"name": "OLD HUNDREDTH"}},
+  {"label": "Benediction", "kind": "scripture", "passage": "Numbers 6:24-26", "posture": "stand"}
+ ]
+}

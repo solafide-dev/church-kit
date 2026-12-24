@@ -142,6 +142,6 @@ def test_history_says_what_one_piece_of_work_changed_in_one_line(church):
 def test_an_arrangement_names_parts_that_are_there(church):
     song = shape("song")
     song["arrangements"][0]["order"].append("c")
-    assert church.contracts.together(song) == ["arrangements: 'sunday' names the part 'c', and `parts` has none called that."]
+    assert church.contracts.together(song) == ["arrangements: 'sunday' names the part 'c', and `parts` has none called that. It has: v1, v2."]
     song["parts"].append(dict(song["parts"][0]))
     assert church.contracts.validate("parts", song["parts"]) == ["parts: two are called 'v1'. Give each an id of its own."]

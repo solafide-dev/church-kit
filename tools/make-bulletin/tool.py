@@ -1,302 +1,48 @@
-"""Print an order of service: a PDF, flat or as a folded booklet, in black on white."""
+"""Print an order of service: a PDF, flat or as a folded booklet, put together from the
+blocks the church lists, in the look of the design it chose."""
 
 from __future__ import annotations
 
-import re
-import unicodedata
-from dataclasses import dataclass, field
 from pathlib import Path
+from types import SimpleNamespace
 
 from PIL import Image, ImageStat
+from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4, letter
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
-from kit import services
-from kit.colours import contrast
+from kit import bulletins, services
+from kit.colours import READABLE, contrast, readable
 
-BUILT_IN = {"plain": "Times-Roman", "bold": "Times-Bold", "italic": "Times-Italic"}
-SIZES = {"flat": (12, 11.5, 11, 10.5), "folded": (11, 10.5, 10, 9.5)}
-LEADING = 1.25
-TOGETHER = ("creed", "confession", "prayer")  # kept on one page from the leader's first word, when they fit on one
+from .page import Page, Row, Segment, booklet, filled, paginate, tall, writable  # noqa: F401
 
-
-@dataclass
-class Row:
-    """One printed row: pieces of text at their places, and what it asks of the page."""
-    pieces: list = field(default_factory=list)  # (x, font, size, rise, text)
-    height: float = 0
-    before: float = 0  # white space above, left out at the top of a page
-    keep: bool = False  # stays on the page of the row after it
-    whole: bool = False  # stays with the row after it too, unless that is more than a page
-    rule: bool = False  # a thin line above
-    picture: tuple | None = None  # (path, x, width, height)
+FOOT = 20  # room under the words for the page's number
 
 
-class Setting:
-    """One try at laying the service out: a column's width and a size of type."""
-
-    def __init__(self, fonts: dict, width: float, size: float):
-        self.fonts, self.width, self.size = fonts, width, size
-        self.rows: list[Row] = []
-
-    def wide(self, text: str, style: str, size: float) -> float:
-        return pdfmetrics.stringWidth(text, self.fonts[style], size)
-
-    def flow(self, runs: list[tuple], x: float = 0, width: float | None = None, before: float = 0,
-             centre: bool = False, hang: float = 0) -> list[Row]:
-        """Runs of (text, style, size, rise) broken into rows. A line break in the text is kept."""
-        width = self.width - x if width is None else width
-        rows, current, at = [], [], 0.0
-
-        def end() -> None:
-            nonlocal current, at
-            while current and not current[-1][4].strip():
-                at -= self.wide(current[-1][4], current[-1][1], current[-1][2])
-                current.pop()
-            shift = x + (width - at) / 2 if centre else x
-            tall = max((p[2] for p in current), default=self.size) * LEADING
-            rows.append(Row([(px + shift, self.fonts[style], size, rise, text) for px, style, size, rise, text in current], tall))
-            current, at = [], hang
-
-        for text, style, size, rise in runs:
-            for token in re.findall(r"\n|[ \t]+|[^ \t\n]+", text):
-                if token == "\n":
-                    end()
-                    at = 0.0
-                    continue
-                wide = self.wide(token, style, size)
-                if token.strip() and at + wide > width and at > hang:
-                    number = current.pop() if current[-1][3] else None  # a verse's number goes with its first word
-                    if number:
-                        at = number[0]
-                    if current:
-                        end()
-                    if number:
-                        current.append((at, *number[1:]))
-                        at += self.wide(number[4], number[1], number[2])
-                while at + wide > width and len(token) > 1:  # one word wider than the column
-                    cut = max(next((n for n in range(len(token), 0, -1) if at + self.wide(token[:n], style, size) <= width), 1), 1)
-                    current.append((at, style, size, rise, token[:cut]))
-                    end()
-                    token = token[cut:]
-                    wide = self.wide(token, style, size)
-                if token.strip() or current:
-                    current.append((at, style, size, rise, token))
-                    at += wide
-        end()
-        rows[0].before = before
-        return rows
-
-    def add(self, rows: list[Row], keep_next: bool = False) -> None:
-        """Rows that belong together: a short block is never split, and a long one leaves
-        at least two rows on each page."""
-        for n, row in enumerate(rows[:-1]):
-            row.keep = row.keep or len(rows) <= 4 or n == 0 or n == len(rows) - 2
-        rows[-1].keep = keep_next
-        self.rows += rows
-
-
-def fonts_for(job) -> dict:
-    if not job.settings["font"]:
-        return dict(BUILT_IN)
+def fonts_for(design: dict, settings: dict, resources: Path) -> dict:
+    """The design's fonts, or the church's own in their place, ready to be drawn with."""
+    named = dict(design["fonts"])
+    if settings["font"]:
+        named = {name: settings["font"] for name in named} | {"bold": settings["font_bold"] or settings["font"]}
     out = {}
-    for style, name in (("plain", job.settings["font"]), ("bold", job.settings["font_bold"] or job.settings["font"])):
-        path = job.resources / name
-        if not path.is_file():
-            raise SystemExit(f"config/make-bulletin.toml names the font {name!r}, which is not in {job.resources}.")
-        pdfmetrics.registerFont(TTFont(f"church-{style}", str(path)))
-        out[style] = f"church-{style}"
-    return {**out, "italic": out["plain"]}
+    for style, name in named.items():
+        path = next((p for p in (resources / name, bulletins.FONTS / name) if p.is_file()), None)
+        if path is None:
+            raise SystemExit(f"The bulletin's font {name!r} is not in {resources}." + (" It is named in config/make-bulletin.toml." if settings["font"] else " The design names it."))
+        out[style] = f"bulletin-{path.stem}"
+        pdfmetrics.registerFont(TTFont(out[style], str(path)))
+    return out
 
 
-def writable(value, fonts: dict):
-    """The service with every letter one the font can print: an accent the font lacks is
-    left off, and a letter it lacks stops the bulletin, with what to do."""
-    if isinstance(value, dict):
-        return {k: writable(v, fonts) for k, v in value.items()}
-    if isinstance(value, list):
-        return [writable(v, fonts) for v in value]
-    if not isinstance(value, str):
-        return value
-    face = pdfmetrics.getFont(fonts["plain"]).face
-
-    def has(letter: str) -> bool:
-        if letter in "\n ":
-            return True
-        if hasattr(face, "charToGlyph"):
-            return ord(letter) in face.charToGlyph
-        try:
-            return bool(letter.encode("cp1252"))
-        except UnicodeEncodeError:
-            return False
-
-    out = []
-    for letter in value.replace("\r\n", "\n").replace("\t", " ").replace("\u00a0", " "):
-        if not has(letter):
-            plain = "".join(c for c in unicodedata.normalize("NFKD", letter) if not unicodedata.combining(c))
-            if not all(has(c) for c in plain):
-                raise SystemExit(f"The bulletin's font cannot print {letter!r}. Put a font that has it (a .ttf file, and its bold) in "
-                                 "resources/make-bulletin/, and name them as `font` and `font_bold` in config/make-bulletin.toml.")
-            letter = plain
-        out.append(letter)
-    return "".join(out)
-
-
-def heading(page: Setting, service: dict, church: str, picture: Path | None) -> None:
-    size = page.size
-    if picture:
-        with Image.open(picture) as image:
-            tall = size * 4.5
-            wide = image.width * tall / image.height
-            if wide > page.width * 0.7:
-                wide, tall = page.width * 0.7, image.height * page.width * 0.7 / image.width
-        page.rows.append(Row(height=tall + size * 0.6, keep=True, picture=(picture, (page.width - wide) / 2, wide, tall)))
-    page.add(page.flow([(church, "plain", size * 1.15, 0)], centre=True), keep_next=True)
-    page.add(page.flow([(service["name"], "bold", size * 1.9, 0)], centre=True, before=size * 0.2), keep_next=True)
-    about = [services.when(service), *(service[k] for k in ("place", "season") if service.get(k))]
-    for n, text in enumerate(about):
-        page.add(page.flow([(text, "plain", size, 0)], centre=True, before=size * 0.3 if not n else 0), keep_next=True)
-    if service.get("theme"):
-        page.add(page.flow([(service["theme"], "italic", size * 1.15, 0)], centre=True, before=size * 0.4), keep_next=True)
-
-
-def spoken(page: Setting, words: list[dict]) -> None:
-    """The words of a line. Each voice is named at the left, and what everyone says is bold."""
-    size = page.size
-    voices = [services.who(p) for p in words]
-    gutter = min(max((page.wide(v, "italic", size * 0.9) for v in voices), default=0) + size * 0.9, page.width * 0.24) if any(voices) else 0
-    n = 0
-    while n < len(words):  # verses that one voice reads run on in one paragraph
-        last = n + 1
-        while last < len(words) and words[last].get("verse") and words[last - 1].get("verse") and voices[last] == voices[n]:
-            last += 1
-        style = "bold" if services.peoples(words[n]) else "plain"
-        runs = []
-        for part in words[n:last]:
-            if part.get("verse"):
-                runs.append((part["verse"] + "\u00a0", style, size * 0.62, size * 0.3))
-            runs.append((part["text"].strip() + ("" if part is words[last - 1] else " "), style, size, 0))
-        rows = page.flow(runs, x=gutter, before=size * 0.35)
-        if voices[n] and (n == 0 or voices[n] != voices[n - 1]):
-            named = page.flow([(voices[n], "italic", size * 0.9, 0)], width=gutter - size * 0.4)
-            for k, row in enumerate(named):
-                if k < len(rows):
-                    rows[k].pieces += row.pieces
-                else:
-                    rows.append(row)
-        page.add(rows)
-        if services.peoples(words[n]):  # what everyone says together is not split over two pages
-            for row in rows[:-1]:
-                row.whole = True
-        n = last
-
-
-def lyrics(page: Setting, song: dict) -> None:
-    size = page.size
-    for verse, again in services.sung(song):
-        if again:
-            page.add(page.flow([(f"({verse['name']})", "italic", size * 0.9, 0)], x=size * 1.5, before=size * 0.4))
-            continue
-        page.add(page.flow([(verse["name"], "italic", size * 0.85, 0)], x=size * 1.5, before=size * 0.45), keep_next=True)
-        page.add(page.flow([(verse["text"].strip(), "plain", size, 0)], x=size * 1.5, hang=size))
-
-
-def lay_out(service: dict, church: str, settings: dict, fonts: dict, picture: Path | None, width: float, size: float) -> list[Row]:
-    page = Setting(fonts, width, size)
-    heading(page, service, church, picture)
-    printed = []  # the lines whose words are printed
-    for line in service["lines"]:
-        detail = services.detail(line)
-        if line.get("kind") == "section":
-            rows = page.flow([(line["label"].upper(), "bold", size * 0.95, 0)] + ([("   " + detail, "plain", size, 0)] if detail else []), before=size * 1.5)
-            rows[0].rule = True
-            page.add(rows, keep_next=True)
-        else:
-            left = [(line["label"], "bold", size, 0)]
-            if line.get("posture"):
-                left.append((f"  ({line['posture']})", "italic", size * 0.9, 0))
-            named = line.get("led_by") if settings["leaders"] or line.get("kind") == "sermon" else ""
-            right = " \u2013 ".join(filter(None, [detail, named]))
-            rows = page.flow(left, before=size * 0.85)
-            wide = page.wide(right, "plain", size)
-            used = sum(page.wide(*run[:3]) for run in left)
-            if right and len(rows) == 1 and used + wide + size * 2 <= width:
-                rows[0].pieces.append((width - wide, fonts["plain"], size, 0, right))
-            elif right:
-                rows += page.flow([(right, "plain", size, 0)], x=size * 1.5)
-            song = line.get("song") or {}
-            show_song = settings["lyrics"] and song.get("verses")
-            words = line.get("words") or []
-            show_words = words and (settings["passages"] or not line.get("passage") or any(services.peoples(p) for p in words))
-            page.add(rows, keep_next=bool(show_song or show_words))
-            if show_words:
-                begin = len(page.rows)
-                spoken(page, words)
-                if line.get("kind") in TOGETHER and any(services.peoples(p) for p in words):
-                    for row in page.rows[begin:-1]:
-                        row.whole = True
-                printed.append(line)
-            if show_song:
-                lyrics(page, song)
-                if whose := services.credits(song):
-                    page.rows[-1].keep = True
-                    page.add(page.flow([("\n".join(whose), "plain", size * 0.72, 0)], x=size * 1.5, before=size * 0.4))
-    named = services.translations(printed)
-    last = [f"Scripture is from the {' and the '.join(named)}."] if named else []
-    if settings["lyrics"]:
-        last += filter(None, [services.licence(service, settings["ccli_licence"])])
-    if last:
-        page.rows[-1].keep = True  # never alone on a page
-        page.add(page.flow([("\n".join(last), "plain", size * 0.72, 0)], before=size * 1.6))
-    return page.rows
-
-
-def paginate(rows: list[Row], height: float) -> list[list[Row]]:
-    """Rows onto pages. Rows that must stay together move to the next page together."""
-    pages, page, used, n = [], [], 0.0, 0
-    split = 0  # rows before this one are in a part longer than a page, which has to be split
-    while n < len(rows):
-        last = n
-        while (rows[last].keep or rows[last].whole) and last + 1 < len(rows):
-            last += 1
-        if n < split or sum(r.height + r.before for r in rows[n:last + 1]) - rows[n].before > height:
-            split = max(split, last + 1)
-            last = n
-            while rows[last].keep and last + 1 < len(rows):
-                last += 1
-        group = rows[n:last + 1]
-        need = sum(r.height + r.before for r in group) - (0 if page else group[0].before)
-        if page and used + need > height:
-            pages.append(page)
-            page, used = [], 0.0
-            need -= group[0].before
-        if need > height:  # more than a page even by itself: let it break where it must
-            group = group[:1]
-            need = group[0].height + (group[0].before if page else 0)
-        page += group
-        used += need
-        n += len(group)
-    return [*pages, page] if page else pages
-
-
-def draw(canvas: Canvas, page: list[Row], x: float, top: float, width: float) -> None:
-    y = top
-    for n, row in enumerate(page):
-        y -= row.before if n else 0
-        if row.rule:
-            canvas.setLineWidth(0.6)
-            canvas.line(x, y + 3, x + width, y + 3)
-        if row.picture:
-            path, px, wide, tall = row.picture
-            canvas.drawImage(ImageReader(str(path)), x + px, y - tall, wide, tall, mask="auto")
-        tallest = max((p[2] for p in row.pieces), default=0)
-        for px, font, size, rise, text in row.pieces:
-            canvas.setFont(font, size)
-            canvas.drawString(x + px, y - tallest + rise, text)
-        y -= row.height
+def colours_for(design: dict, church: dict) -> dict:
+    """The design's colours, with the church's own where it says "church": the accent of its
+    website, when that can be read on white paper."""
+    own = church.get("branding", {}).get("colors", {})
+    said = readable("#ffffff", [own.get("accent"), (own.get("dark") or {}).get("accent"), own.get("band")], READABLE)
+    return {name: said if colour == "church" else colour for name, colour in design["colours"].items()}
 
 
 def shows_on_white(path: Path) -> bool:
@@ -306,47 +52,148 @@ def shows_on_white(path: Path) -> bool:
         return contrast(tuple(round(v) for v in ImageStat.Stat(image.convert("RGB"), image.getchannel("A")).mean), "#ffffff") >= 1.6
 
 
-def booklet(count: int) -> list[tuple[int, int]]:
-    """The pages on each side of each sheet, left and right, for a booklet of `count` pages."""
-    count += -count % 4
-    sides = []
-    for n in range(count // 2):
-        outer, inner = count - 1 - n, n
-        sides.append((outer, inner) if n % 2 == 0 else (inner, outer))
-    return sides
+def lay_out(service: dict, blocks: list, job, design: dict, fonts: dict, width: float, size: float) -> list[Segment]:
+    """Every block's rows, in one width and one size of type."""
+    page = Page(design, fonts, width, size, design["sizes"]["leading"])
+    for block, given in blocks:
+        if given["page"]:
+            page.new_page(place="back" if given["page"] == "back" else "next")
+        try:
+            block.draw(page, service, given, job)
+        except (SystemExit, Exception) as err:
+            if isinstance(err, SystemExit) or block.name.startswith("custom-"):
+                raise SystemExit(f"The bulletin's block {block.name!r}: {err}") from None
+            raise
+        if given["page"] == "back":
+            page.new_page()
+    return [s for s in page.segments if s.rows]
 
 
-def bulletin(service: dict, church: dict, settings: dict, fonts: dict, target: Path, log=print) -> Path:
+def pages_of(segments: list[Segment], height: float, folded: bool) -> list[tuple[list[Row], Segment]]:
+    """The pages, in the order they are read. In a folded bulletin the back page is the last
+    of its sheet, and a page that would be empty is given to the lines to write on."""
+    front = [(page, s) for s in segments if s.place != "back" for page in paginate(s.rows, height)]
+    back = [(page, s) for s in segments if s.place == "back" for page in paginate(s.rows, height)]
+    if folded:
+        empty = -(len(front) + len(back)) % 4
+        write = next((n for n in range(len(front) - 1, -1, -1) if any(r.grow for r in front[n][0])), None)
+        if write is not None:
+            row = next(r for r in front[write][0] if r.grow)
+            front[write + 1:write + 1] = [([row], Segment())] * empty
+        elif back:
+            front += [([], Segment(number=False))] * empty
+    return [(filled(page, height), s) for page, s in (*front, *back)]
+
+
+def draw(canvas: Canvas, page: list[Row], x: float, top: float) -> None:
+    y = top
+    for n, row in enumerate(page):
+        y -= row.before if n else 0
+        for kind, mx, down, wide, weight, colour in row.marks:
+            canvas.setStrokeColor(HexColor(colour))
+            canvas.setFillColor(HexColor(colour))
+            at = y - down
+            if kind == "line":
+                canvas.setLineWidth(weight)
+                canvas.line(x + mx, at, x + mx + wide, at)
+            elif kind == "box":
+                canvas.rect(x + mx, at - weight, wide, weight, stroke=0, fill=1)
+            elif kind == "diamond":
+                shape = canvas.beginPath()
+                shape.moveTo(x + mx - wide, at)
+                for px, py in ((mx, at + weight), (mx + wide, at), (mx, at - weight)):
+                    shape.lineTo(x + px, py)
+                shape.close()
+                canvas.drawPath(shape, stroke=0, fill=1)
+            elif kind == "dots" and wide > 6:
+                canvas.setLineWidth(0.9)
+                canvas.setLineCap(1)
+                canvas.setDash([0, 5])
+                # The dots of every line stand under one another.
+                begin = (mx // 5 + 1) * 5
+                canvas.line(x + begin, at, x + mx + wide, at)
+                canvas.setDash()
+                canvas.setLineCap(0)
+        if row.picture:
+            path, px, wide, high = row.picture
+            canvas.drawImage(ImageReader(str(path)), x + px, y - high, wide, high, mask="auto")
+        tallest = max((look.size for _, look, _ in row.pieces), default=0)
+        for px, look, text in row.pieces:
+            words = canvas.beginText(x + px, y - tallest + look.rise)
+            words.setFont(look.font, look.size)
+            words.setFillColor(HexColor(look.colour))
+            words.setCharSpace(look.track)
+            words.textOut(text)
+            canvas.drawText(words)
+        y -= row.height
+
+
+def frame(canvas: Canvas, kind: str, colour: str, x: float, paper: tuple[float, float]) -> None:
+    """What a design puts round, or across, a page by itself."""
+    canvas.setStrokeColor(HexColor(colour))
+    canvas.setFillColor(HexColor(colour))
+    if kind in ("double", "single"):
+        for inset, weight in ((26, 1.1), (30, 0.4)) if kind == "double" else ((26, 0.8),):
+            canvas.setLineWidth(weight)
+            canvas.rect(x + inset, inset, paper[0] - 2 * inset, paper[1] - 2 * inset, stroke=1, fill=0)
+    elif kind == "band":  # inside what an office printer can reach
+        canvas.rect(x + 18, 18, 7, paper[1] - 36, stroke=0, fill=1)
+
+
+def bulletin(service: dict, church: dict, settings: dict, resources: Path, target: Path, log=print) -> Path:
     """Write the service's bulletin to `target`."""
+    try:
+        design, blocks = bulletins.design(settings["design"]), bulletins.listed(settings)
+    except ValueError as err:
+        raise SystemExit(f"config/make-bulletin.toml: {err}") from None
+    fonts = fonts_for(design, settings, resources)
+    design = {**design, "colours": colours_for(design, church)}
     name = church["church"]["name"]
-    service, name = writable(service, fonts), writable(name, fonts)
     picture, said = services.logo(church, settings["logo"])
     if picture and not shows_on_white(picture):
         picture, said = None, f"no logo: {picture.name} is too light to show on white paper. Put a dark one in the branding folder and name it in the setting 'logo'"
     if said:
         log(said)
+
+    def file(name: str) -> Path:
+        if not (resources / name).is_file():
+            raise SystemExit(f"there is no file {name!r} in {resources}")
+        return resources / name
+
+    job = SimpleNamespace(settings=writable(settings, fonts), church=writable(name, fonts), logo=picture, file=file, printable=lambda text: writable(text, fonts), log=log)
+    shown = writable(service, fonts)
+    blocks = [(block, {k: v if k in ("file", "picture") else writable(v, fonts) for k, v in given.items()}) for block, given in blocks]
     folded = settings["layout"] == "folded"
     sheet = letter if settings["paper"] == "letter" else A4
     paper = (sheet[1] / 2, sheet[0]) if folded else sheet
-    margin = 36 if folded else 60
-    foot = 16
-    width, height = paper[0] - 2 * margin, paper[1] - 2 * margin - foot
-    tries = [paginate(lay_out(service, name, settings, fonts, picture, width, size), height) for size in SIZES[settings["layout"]]]
+    margin = design["margins"][settings["layout"]]
+    width, height = paper[0] - 2 * margin, paper[1] - 2 * margin - FOOT
+    tries = [(size, pages_of(lay_out(shown, blocks, job, design, fonts, width, size), height, folded)) for size in design["sizes"][settings["layout"]]]
     sheets = lambda pages: -(-len(pages) // (4 if folded else 1))
-    fewest = min(map(sheets, tries))
-    pages = next(t for t in tries if sheets(t) == fewest)  # the largest type that takes no more paper
+    fewest = min(sheets(pages) for _, pages in tries)
+    size, pages = next(t for t in tries if sheets(t[1]) == fewest)  # the largest type that takes no more paper
 
     canvas = Canvas(str(target), pagesize=(sheet[1], sheet[0]) if folded else sheet)
     canvas.setTitle(f"{service['name']}, {services.long_date(service['date'])}")
     canvas.setAuthor(name)
+    look = design["looks"]["number"]
 
     def one(n: int, x: float) -> None:
         if n >= len(pages):
             return
-        draw(canvas, pages[n], x + margin, paper[1] - margin, width)
-        if len(pages) > 1:
-            canvas.setFont(fonts["plain"], 9)
-            canvas.drawCentredString(x + paper[0] / 2, margin - 6, str(n + 1))
+        rows, segment = pages[n]
+        if segment.frame and design["cover"]["frame"] != "none":
+            frame(canvas, design["cover"]["frame"], design["colours"]["rule"], x, paper)
+            x += 10 if design["cover"]["frame"] == "band" else 0
+        spare = max(height + FOOT - tall(rows), 0) if segment.down else 0
+        draw(canvas, rows, x + margin, paper[1] - margin - spare * segment.down)
+        if len(pages) > 1 and segment.number and design["page"]["number"] != "none":
+            font, small = fonts[look.get("font", "plain")], size * look.get("size", 0.85)
+            canvas.setFont(font, small)
+            canvas.setFillColor(HexColor(design["colours"][look.get("colour", "text")]))
+            text, at = str(n + 1), {"middle": x + paper[0] / 2}.get(design["page"]["number"])
+            at = at if at is not None else x + paper[0] - margin if n % 2 == 0 or not folded else x + margin
+            {True: canvas.drawCentredString, False: canvas.drawRightString if n % 2 == 0 or not folded else canvas.drawString}[design["page"]["number"] == "middle"](at, margin - 8, text)
 
     if folded:
         for left, right in booklet(len(pages)):
@@ -362,10 +209,17 @@ def bulletin(service: dict, church: dict, settings: dict, fonts: dict, target: P
     return target
 
 
+def prints_songs(settings: dict) -> bool:
+    """Whether any block prints the words of the songs."""
+    return any(given["block"] == "order" and (given.get("songs") or settings["songs"]) == "words" for given in settings["blocks"])
+
+
 def run(job) -> dict:
     target = job.folder / "bulletin.pdf"
-    service, lyrics = services.whole(job.needs), job.settings["lyrics"]
-    bulletin(service, job.church, job.settings, fonts_for(job), target, job.log)
-    for line in (*services.gaps(service, songs=lyrics), *(services.rights(service, job.settings["ccli_licence"], "config/make-bulletin.toml") if lyrics else ())):
+    service = services.whole(job.needs, services.library_for(job.needs))
+    lyrics = prints_songs(job.settings)
+    bulletin(service, job.church, job.settings, job.resources, target, job.log)
+    for line in (*services.not_in_library(job.needs, services.library_for(job.needs)), *services.gaps(service, songs=lyrics),
+                 *(services.rights(service, job.settings["ccli_licence"], "config/make-bulletin.toml") if lyrics else ())):
         job.tell(line)
     return {"bulletin": {"file": str(target)}}

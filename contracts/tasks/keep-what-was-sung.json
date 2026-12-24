@@ -1,0 +1,19 @@
+{
+  "name": "keep-what-was-sung",
+  "title": "Keep what was sung",
+  "about": "Once the day is past, write down in the service what was sung: each song's parts in order, and its key.",
+  "scope": "service",
+  "needs": [
+    "date",
+    "lines"
+  ],
+  "uses": [
+    "songs"
+  ],
+  "gives": [],
+  "may_give": [],
+  "changes": [
+    "songs"
+  ],
+  "shows": []
+}

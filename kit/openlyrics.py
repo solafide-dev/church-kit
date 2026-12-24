@@ -21,6 +21,7 @@ VERSION = "0.8"
 # The letters OpenLP knows a part by. A tag is an ending there: it has no letter of its own.
 LETTERS = {"verse": "v", "chorus": "c", "pre-chorus": "p", "bridge": "b", "tag": "e", "ending": "e", "other": "o"}
 KINDS = {"v": "verse", "c": "chorus", "p": "pre-chorus", "b": "bridge", "e": "ending", "o": "other", "i": "other"}
+NOBODY = "Author Unknown"  # what OpenLP writes for a song that has no author
 INTRO = "intro"  # OpenLP's "i": a part of the kind "other", with this heading
 
 NOT_IN_A_FILE = {
@@ -79,20 +80,21 @@ def _chord(element) -> str:
     return root + re.sub(r"^min", "m", structure) + (f"/{bass}" if bass else "")
 
 
-BREAK = "\f"
+BREAK, OPEN, CLOSE = "\f", "\x0e", "\x0f"  # a slide's end, and what stands round a chord until the line is whole
 
 
 def _mixed(element, said: set) -> str:
-    """What is inside <lines>, with chords in ChordPro, "\\n" for a new line and a form feed
-    for a slide's end. A new line in the file itself is only layout."""
+    """What is inside <lines>, with "\\n" for a new line and a form feed for a slide's end. A new line in the file itself is only layout."""
     flat = lambda text: re.sub(r"\s+", " ", text or "")
     out = flat(element.text)
     for child in element:
         kind = _tag(child)
         if kind == "br":
             out += "\n"
-        elif kind == "chord":
+        elif kind == "chord" and re.fullmatch(r"[A-Z]?[a-z]{4,}.*", _chord(child)):  # "[Refrain]", which OpenLP took for one
             out += f"[{_chord(child)}]" + _mixed(child, said)
+        elif kind == "chord":
+            out += f"{OPEN}{_chord(child)}{CLOSE}" + _mixed(child, said)
         elif kind == "p":
             out += BREAK + _mixed(child, said)
         elif kind == "comment":
@@ -128,8 +130,11 @@ def _part_lines(verse, said: set) -> tuple[list[str], list[int], list[str] | Non
     last = next((n for n in range(len(rows), 0, -1) if rows[n - 1]), 0)
     rows = rows[first:last]
     breaks = sorted({b - first for b in breaks if 0 < b - first < len(rows)})
-    bare = [plain(row) for row in rows]
-    return bare, breaks, rows if bare != rows else None
+    if not any(OPEN in row for row in rows):
+        return rows, breaks, None  # "[Refrain]" is words here
+    # Where there are chords, "[/]" and "[(G/B)]" are more of them, as OpenLP lets them be typed.
+    rows = [row.replace(OPEN, "[").replace(CLOSE, "]") for row in rows]
+    return [plain(row) for row in rows], breaks, rows
 
 
 def plain(line: str) -> str:
@@ -199,7 +204,7 @@ def read(source: bytes | str) -> dict:
         song["other_titles"] = others
     roles = ("words", "music", "translation", "arrangement")
     if authors := [{"name": _tidy(a.text), "role": a.get("type") if a.get("type") in roles else "unknown"}
-                   for a in _texts(properties, "authors", "author")]:
+                   for a in _texts(properties, "authors", "author") if _tidy(a.text) != NOBODY]:
         song["authors"] = authors
     if one.get("copyright"):
         song["copyright"] = one["copyright"]

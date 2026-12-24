@@ -1,0 +1,21 @@
+{
+ "name": "openlp",
+ "title": "File for OpenLP",
+ "about": "The song as a file in OpenLyrics, which OpenLP takes in.",
+ "on": "song",
+ "kept": "work",
+ "on_record": "`openlp` holds `file`, its name in the song's working folder.",
+ "schema": {
+  "type": "object",
+  "required": [
+   "file"
+  ],
+  "additionalProperties": false,
+  "properties": {
+   "file": {
+    "type": "string",
+    "minLength": 1
+   }
+  }
+ }
+}

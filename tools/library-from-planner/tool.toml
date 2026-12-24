@@ -1,0 +1,14 @@
+name = "library-from-planner"
+task = "take-in-songs"
+kind = "provider"
+through = "service-planning.library"
+title = "Take in songs from the planning system"
+about = "Reads songs from the song library of the system the church plans its services in, such as ChurchTrac, into the church's library here. What is handed back is each song as it is typed there; the kit divides the words into their parts and reads the order. Read again, it finds the same songs and takes only what is new."
+best = "A church that keeps its songs in its planning system."
+cost = "The agent's own effort where the way in is the website: about a page for each song."
+
+[takes.titles]
+about = "Only the songs with these titles, with \"; \" between. Every song in the library, when left out."
+
+[takes.file]
+about = "What was read, as a JSON file: how the agent hands the songs over."

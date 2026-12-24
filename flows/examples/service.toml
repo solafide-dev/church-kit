@@ -1,5 +1,5 @@
 title = "An order of service, printed and shown"
-about = "The order of service is read from the system the church plans its services in. The words of its songs and passages are added, and a bulletin and a presentation are made from it. The church looks at both and says yes."
+about = "The order of service is read from the system the church plans its services in. The words of its songs, from the church's library, and of its passages are added, and a bulletin and a presentation are made from it. The church looks at both and says yes."
 starts = "When the service is planned, run `uv run kit start service --date 2026-12-27`, with its own date. If the plan changes, run it again: the service is read afresh, and what was made from it is made again. Then `uv run kit go` and `uv run kit next`."
 on = "service"
 
@@ -8,9 +8,9 @@ tool = "service-from-planner"
 note = "For a church with no planning system, use the tool `service-from-a-person` here: the agent writes the order down from what it is given."
 
 [steps.songs]
-tool = "songs-from-planner"
+tool = "songs-from-library"
 after = ["read"]
-note = "Leave this step out if the words of the songs are not kept in the planning system."
+note = "The church's songs are read into its library by the flow `songs`. A church that keeps no library here can use the tool `songs-from-planner`: the agent reads the words of this service's songs from the planning system each week. With neither, leave this step out."
 
 [steps.passages]
 tool = "words-for-service"
@@ -27,3 +27,8 @@ after = ["passages"]
 [steps.approve]
 pause = "Someone from the church looks at the bulletin and the presentation, and says they are right."
 after = ["bulletin", "presentation"]
+
+[steps.sung]
+tool = "keep-what-was-sung"
+after = ["approve"]
+note = "Done the day after the service. Leave it out if the church does not want to know what it sang, and when."

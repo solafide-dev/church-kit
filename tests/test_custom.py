@@ -226,22 +226,19 @@ def test_a_church_makes_something_of_its_own_from_the_data(church, capsys):
     church.write("custom/tasks/list.json", '{"name": "list", "title": "List", "about": "A list.", "scope": "collection"}')
     church.write("custom/tools/make-list/tool.toml", LIST)
     church.write("custom/tools/make-list/tool.py", LIST_CODE)
-    church.write("config/custom-make-list.toml", 'heading = "Preached here"
-')
+    church.write("config/custom-make-list.toml", 'heading = "Preached here"\n')
     church.sermon(places=PLACES)
     code, said = church.kit("make", capsys=capsys)
     assert code == 0 and "website" in said and "custom-list" in said
     assert church.check.check().errors == []
     code, said = church.kit("make", "list", capsys=capsys)
     assert code == 0, said
-    assert (church.home / "dist/list.txt").read_text(encoding="utf-8") == "Preached here
-The Good Shepherd"
+    assert (church.home / "dist/list.txt").read_text(encoding="utf-8") == "Preached here\nThe Good Shepherd"
     assert "flow" not in church.records.read("2026-03-08-the-good-shepherd")
     code, said = church.kit("make", "cake", capsys=capsys)
     assert code != 0 and "no tool that makes 'cake'" in said and "website" in said
     # Where a church still has the folder this used to live in, it is told what became of it.
-    church.write("custom/products/list/product.toml", "title = 'x'
-")
+    church.write("custom/products/list/product.toml", "title = 'x'\n")
     assert any("custom/products" in e and "custom/tools/" in e for e in church.check.check().errors)
 
 

@@ -1,0 +1,72 @@
+title = "Classic"
+about = "A book's letters, headings in spaced capitals between two fine lines, and a row of dots from each item to what it is. All in black."
+
+[fonts]
+plain = "EBGaramond-Regular.ttf"
+bold = "EBGaramond-Bold.ttf"
+italic = "EBGaramond-Italic.ttf"
+
+[sizes]
+flat = [13.5, 13, 12.5, 12]
+folded = [12, 11.5, 11, 10.5]
+leading = 1.2
+
+[margins]
+flat = 66
+folded = 38
+
+[colours]
+text = "#000000"
+quiet = "#555555"
+accent = "#000000"
+rule = "#000000"
+faint = "#999999"
+
+[cover]
+down = 0.36
+frame = "double"
+ornament = true
+
+[item]
+layout = "line"
+column = 0
+dots = true
+
+[rules]
+heading = "sides"
+section = "sides"
+weight = 0.5
+ornament = "diamond"
+
+[page]
+number = "middle"
+
+[looks]
+text = { }
+church = { align = "centre", size = 1.0, upper = true, track = 0.14 }
+name = { align = "centre", size = 2.1, before = 0.25 }
+date = { align = "centre", size = 1.05, before = 0.15 }
+theme = { align = "centre", font = "italic", size = 1.15, before = 0.5 }
+cover-church = { align = "centre", size = 1.15, upper = true, track = 0.16, before = 1.0 }
+cover-name = { align = "centre", size = 3.0, before = 0.8 }
+cover-date = { align = "centre", size = 1.25, before = 0.9 }
+heading = { align = "centre", size = 0.92, upper = true, track = 0.14, before = 1.7 }
+section = { align = "centre", size = 0.88, upper = true, track = 0.14, before = 1.5 }
+subheading = { font = "bold", before = 0.7 }
+label = { font = "bold", before = 0.75 }
+detail = { font = "italic" }
+beside = { }
+note = { font = "italic", size = 0.88, colour = "quiet" }
+direction = { font = "italic", before = 0.3 }
+people = { font = "bold" }
+people-verse = { font = "bold", size = 0.6, rise = 0.32 }
+verse = { size = 0.62, rise = 0.32 }
+who = { font = "italic", size = 0.92 }
+part = { font = "italic", size = 0.88, colour = "quiet" }
+again = { font = "italic", size = 0.92, colour = "quiet" }
+sung = { }
+small = { size = 0.76, colour = "quiet" }
+standing = { }
+strong = { font = "bold" }
+soft = { font = "italic" }
+number = { size = 0.85 }

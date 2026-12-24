@@ -45,7 +45,9 @@ def test_the_examples_fit_the_shape(service):
 def test_only_a_label_is_needed_and_a_wrong_line_is_said_plainly():
     assert contracts.validate("lines", [{"label": "Welcome"}]) == []
     assert "is missing 'label'" in contracts.validate("lines", [{"title": "Holy, Holy, Holy"}])[0]
+    assert "needs 'text' or 'direction'" in contracts.validate("lines", [{"label": "Creed", "words": [{"who": "all"}]}])[0]
     assert "does not know: 'leader'" in contracts.validate("lines", [{"label": "Hymn", "leader": "Ana"}])[0]
+    assert contracts.validate("lines", [{"label": "Lesson", "passage": "Sirach 27:30-28:7"}]) == []  # some churches read it
     assert "Scripture reference: 'the usual' does not begin with a book" in contracts.validate("lines", [{"label": "Reading", "passage": "the usual"}])[0]
 
 
@@ -53,17 +55,17 @@ def test_a_songs_parts_are_headed_one_way():
     assert [services.part_name(n) for n in ("VERSE 1", "PRE-CHORUS", "chorus", "Verse 2 ", "THE LORD'S PRAYER")] == [
         "Verse 1", "Pre-Chorus", "Chorus", "Verse 2", "The Lord's Prayer"]
     song = {"verses": [{"name": "VERSE 1", "text": "La"}, {"name": "Chorus", "text": "Lo"}], "order": ["Verse 1", "CHORUS", "verse 1"]}
-    assert [(v["name"], again) for v, again in services.sung(song)] == [("Verse 1", False), ("Chorus", False), ("Verse 1", True)]
+    assert [(v["label"], again) for v, again in services.sings({"song": song})["parts"]] == [("Verse 1", False), ("Chorus", False), ("Verse 1", True)]
     assert services.problems([{"label": "Song", "song": song}]) == []
 
 
 def test_what_is_not_known_of_whose_a_song_is():
     song = lambda title, **more: {"label": title, "kind": "song", "title": title, "song": {"verses": [{"name": "Verse 1", "text": "La"}], **more}}
-    service = {"lines": [song("Old", copyright="Public domain"), song("New", copyright="2020 A Publisher")]}
+    service = services.whole({"lines": [song("Old", copyright="Public domain"), song("New", copyright="2020 A Publisher")]})
     assert services.rights(service, "1234567", "x") == []
     assert ["No licence number" in line for line in services.rights(service, "", "config/make-presentation.toml")] == [True]
-    assert services.rights({"lines": [song("Old", copyright="Public Domain")]}, "", "x") == []  # none is needed
-    service["lines"] += [song("Unsaid"), {"label": "Wordless", "kind": "song"}]
+    assert services.rights(services.whole({"lines": [song("Old", copyright="Public Domain")]}), "", "x") == []  # none is needed
+    service = services.whole({"lines": [*service["lines"], song("Unsaid"), {"label": "Wordless", "kind": "song"}]})
     said = services.rights(service, "1234567", "x")
     assert len(said) == 1 and '"Unsaid"' in said[0] and "Wordless" not in said[0] and "New" not in said[0]
 
@@ -128,91 +130,6 @@ def test_a_songs_own_words_stand_over_those_found():
     assert a["song"] == {"key": "G", **song("found")} and b["song"] == song("ours")
 
 
-# --- The bulletin ----------------------------------------------------------------------
-
-
-def _bulletin(tmp_path, service, church=CHURCH, **given):
-    pytest.importorskip("reportlab")
-    maker = tool("make-bulletin")
-    target, said = tmp_path / "b.pdf", []
-    maker.bulletin(service, church, settings("make-bulletin", **given), dict(maker.BUILT_IN), target, said.append)
-    return target.read_bytes(), said
-
-
-def _text(maker, service, **given) -> tuple[str, list]:
-    rows = maker.lay_out(service, "Grace Chapel", settings("make-bulletin", **given), dict(maker.BUILT_IN), None, 480, 11)
-    return "\n".join("".join(p[4] for p in row.pieces) for row in rows), rows
-
-
-@pytest.mark.parametrize("layout", ["flat", "folded"])
-@pytest.mark.parametrize("service", every(), ids=lambda s: f"{s['date']} {s['name']}")
-def test_a_bulletin_is_made_and_nothing_runs_off_it(service, layout, tmp_path):
-    made, said = _bulletin(tmp_path, filled(service), layout=layout, lyrics=True, leaders=True)
-    assert made.startswith(b"%PDF") and "page" in said[-1]
-    maker = tool("make-bulletin")
-    _, rows = _text(maker, filled(service), lyrics=True, leaders=True)
-    page = maker.Setting(dict(maker.BUILT_IN), 480, 11)
-    names = {font: style for style, font in maker.BUILT_IN.items()}
-    assert all(x + page.wide(text.rstrip(), names[font], size) <= 480.5 for row in rows for x, font, size, _, text in row.pieces)
-    pages = maker.paginate(rows, 400)
-    assert [row for page in pages for row in page] == rows  # nothing lost, nothing twice
-    assert all(sum(r.height + (r.before if n else 0) for n, r in enumerate(page)) <= 400.1 for page in pages)
-
-
-def test_what_a_bulletin_prints_and_what_it_leaves_out():
-    pytest.importorskip("reportlab")
-    maker, service = tool("make-bulletin"), filled(example("sunday-with-sermon"))
-    plain, _ = _text(maker, service)
-    assert "Holy, Holy, Holy" in plain and "Early in the morning" not in plain  # songs by title
-    assert "Sam Lee" in plain and "Ana Bell" not in plain  # the preacher, and no one else
-    assert "lectern" not in plain and "Projector" not in plain  # notes are never printed
-    assert "Serve the LORD" in plain and "Berean Standard Bible" in plain
-    full, _ = _text(maker, service, lyrics=True, leaders=True, passages=False)
-    assert "Early in the morning" in full and "Ana Bell" in full and "Serve the LORD" not in full
-    assert full.count("On Christ, the solid Rock") == 1 and full.count("(Chorus)") == 3  # a chorus is printed once
-
-
-def test_what_everyone_says_is_bold():
-    pytest.importorskip("reportlab")
-    maker = tool("make-bulletin")
-    _, rows = _text(maker, example("liturgy"))
-    fonts = {text.strip(): font for row in rows for _, font, _, _, text in row.pieces}
-    assert fonts["Leader"] == fonts["All"] == "Times-Italic"
-    said = lambda words: {p[1] for row in rows for p in row.pieces if words in "".join(q[4] for q in row.pieces) and p[1] != "Times-Italic"}
-    assert said("who made heaven and earth.") == {"Times-Bold"} and said("Our help is in") == {"Times-Roman"}
-
-
-def test_what_is_said_together_is_not_split_over_two_pages_when_it_fits_on_one():
-    pytest.importorskip("reportlab")
-    maker = tool("make-bulletin")
-    words = lambda page: " ".join("".join(p[4] for p in row.pieces) for row in page)
-    _, rows = _text(maker, filled(example("liturgy")))
-    for height in range(330, 700, 10):  # wherever the page happens to end
-        pages = [words(page) for page in maker.paginate(rows, height)]
-        for first, last in (("The Apostles", "Life everlasting"), ("Confession of sin", "thy holy Name. Amen"), ("Collect", "Jesus Christ. Amen")):
-            assert next(p for p in pages if first in p) == next(p for p in pages if last in p), height
-        assert len(pages[-1]) > 1, height  # the last page is never the translation's name alone
-    # One longer than a page is split, and fills the page it begins on.
-    _, rows = _text(maker, LONG)
-    pages = maker.paginate(rows, 200)
-    assert len(pages) > 2 and sum(r.height + r.before for r in pages[0]) > 170
-
-
-def test_a_booklets_pages_come_right_when_it_is_folded():
-    pytest.importorskip("reportlab")
-    maker = tool("make-bulletin")
-    assert maker.booklet(3) == [(3, 0), (1, 2)]
-    assert maker.booklet(8) == [(7, 0), (1, 6), (5, 2), (3, 4)]
-
-
-def test_a_letter_the_font_lacks_is_never_a_blank_box():
-    pytest.importorskip("reportlab")
-    maker = tool("make-bulletin")
-    assert maker.writable("Dvořák – “São”", dict(maker.BUILT_IN)) == "Dvorák – “São”"
-    with pytest.raises(SystemExit, match="cannot print"):
-        maker.writable("Κύριε", dict(maker.BUILT_IN))
-
-
 # --- The presentation -------------------------------------------------------------------
 
 
@@ -244,7 +161,7 @@ def test_a_presentation_opens_and_no_words_run_off_a_slide(service, tmp_path):
     shown = " ".join(p.text for frames in slides for frame in frames for p in frame.paragraphs)
     for line in filled(service)["lines"]:
         for part in line.get("words", []):
-            assert part["text"].split()[-1] in shown
+            assert (part.get("text") or part["direction"]).split()[-1] in shown
 
 
 def test_a_sentence_longer_than_a_slide_is_cut_at_a_comma(tmp_path):
@@ -265,7 +182,7 @@ def test_a_verse_is_divided_evenly():
 
 
 def test_a_songs_slides_follow_the_order_it_is_sung_in(tmp_path):
-    _, slides = _slides(tmp_path, example("sunday-with-sermon"))
+    _, slides = _slides(tmp_path, filled(example("sunday-with-sermon")))
     heads = [frames[0].text for frames in slides]
     of = [h.split(" · ")[1] for h in heads if h.startswith("My Hope Is Built") and " · " in h]
     assert of == ["Verse 1", "Chorus", "Verse 2", "Chorus", "Verse 3", "Chorus"]
@@ -274,7 +191,7 @@ def test_a_songs_slides_follow_the_order_it_is_sung_in(tmp_path):
 def test_the_licence_line_is_with_a_song_that_has_a_number(tmp_path):
     service = {"date": "2026-03-08", "name": "Test", "lines": [
         {"label": "Song", "title": "One", "song": {"ccli": "123", "copyright": "© 2001 Someone"}}, {"label": "Song", "title": "Two"}]}
-    _, slides = _slides(tmp_path, service, ccli_licence="777")
+    _, slides = _slides(tmp_path, services.whole(service), ccli_licence="777")
     assert "CCLI Song No. 123\nCCLI Licence No. 777" in "\n".join(f.text for f in slides[1])
     assert "777" not in "\n".join(f.text for f in slides[2])
 
@@ -304,6 +221,7 @@ def begin(church, capsys, service: dict, flow: str = "service", *more: str) -> t
 def set_up(church, flow: str = "service", source: str = "planner") -> None:
     church.write(".gitignore", "work/\n")
     text = (REPO / "flows/examples/service.toml").read_text(encoding="utf-8")
+    text = text.replace('tool = "songs-from-library"', 'tool = "songs-from-planner"').split("[steps.sung]")[0]  # a church with no library here
     if source == "person":  # as the note on its first step says
         head, tail = text.split("[steps.songs]")
         text = head.replace("service-from-planner", "service-from-a-person") + "[steps.passages]" + tail.split("[steps.passages]")[1].replace('after = ["songs"]', 'after = ["read"]')
@@ -508,3 +426,23 @@ def test_a_changed_sermon_line_changes_the_sermon_until_it_is_posted_or_finished
     assert states()["details"] == "done" and "finished its flow" in church.kit("show", "2026-03-08", capsys=capsys)[1]
     church.kit("go", capsys=capsys)
     assert sermon()["speaker"] == "Ana Bell"
+
+
+def test_a_service_begins_from_a_saved_order(church, capsys):
+    church.flow("weekly", 'title = "S"\non = "service"\n[steps.begin]\ntool = "service-from-saved-order"\n')
+    code, said = church.kit("start", "weekly", "--date", "2027-01-10", capsys=capsys)
+    assert code == 1 and "no saved order yet" in said, said
+    service = {**example("with-hymnals"), "id": "2027-01-10-morning-worship", "type": "service", "date": "2027-01-03"}
+    church.records.save(service)
+    code, said = church.kit("save-order", "2027-01-10-morning-worship", "Sunday morning", "--bare", capsys=capsys)
+    assert code == 0 and "saved-order/sunday-morning: 9 lines" in said, said
+    code, said = church.kit("start", "weekly", "--date", "2027-01-17", capsys=capsys)
+    assert code == 0 and "1 new" in said, said
+    new = church.records.read("service/2027-01-17-sunday-morning")
+    assert (new["time"], new["also_at"], new["place"]) == ("10:30", ["09:00"], "The Meeting House")
+    by = {line["label"]: line for line in new["lines"]}
+    assert by["Sermon"] == {"label": "Sermon", "kind": "sermon"} and by["Hymn of Praise"] == {"label": "Hymn of Praise", "kind": "song", "posture": "stand"}
+    assert "notes" not in by["Prayer"]
+    code, said = church.kit("start", "weekly", "--date", "2027-01-17", capsys=capsys)
+    assert code == 1 and "begun already" in said, said  # what was put in since is not written over
+    assert church.kit("check", capsys=capsys)[0] == 0

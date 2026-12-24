@@ -1,0 +1,31 @@
+{
+  "name": "take-in-songs",
+  "title": "Take in songs",
+  "about": "Songs are read in from where the church keeps them, into its library. One that was read from there before is found again, and what is new there is taken.",
+  "scope": "start",
+  "on": "song",
+  "needs": [],
+  "uses": [],
+  "gives": [
+    "title"
+  ],
+  "may_give": [
+    "other_titles",
+    "authors",
+    "performers",
+    "copyright",
+    "ccli",
+    "hymnals",
+    "tune",
+    "themes",
+    "scripture",
+    "language",
+    "parts",
+    "arrangements",
+    "links",
+    "files",
+    "notes"
+  ],
+  "changes": [],
+  "shows": []
+}

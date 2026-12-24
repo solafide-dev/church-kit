@@ -10,9 +10,11 @@
   ],
   "uses": [
     "time",
+    "also_at",
     "season",
     "theme",
     "passage_words",
+    "songs",
     "song_words"
   ],
   "gives": [
@@ -24,10 +26,12 @@
     "date",
     "name",
     "time",
+    "also_at",
     "season",
     "theme",
     "lines",
     "passage_words",
+    "songs",
     "song_words"
   ]
 }
