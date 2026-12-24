@@ -13,7 +13,6 @@ words, is taken to cover at most n * `PER_WORD` + 0.5 seconds, ending where it e
 from __future__ import annotations
 
 import math
-import subprocess
 from pathlib import Path
 
 from . import media
@@ -32,13 +31,12 @@ PER_WORD = 0.6  # seconds of speech allowed for each word; a sentence of n words
 def loudness(path: Path | str) -> list[float]:
     """The recording's loudness in decibels, one value for each `HOP` seconds."""
     samples = int(16000 * HOP)
-    done = subprocess.run(
-        [media.need("ffmpeg"), "-hide_banner", "-nostdin", "-v", "error", "-i", str(path), "-vn", "-ac", "1",
-         "-af", f"aresample=16000,asetnsamples=n={samples}:p=0,"
-                "astats=metadata=1:reset=1:measure_overall=RMS_level:measure_perchannel=none,"
-                "ametadata=mode=print:key=lavfi.astats.Overall.RMS_level:file=-",
-         "-f", "null", "-"],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    done = media.run_ffmpeg(
+        "-v", "error", "-i", str(path), "-vn", "-ac", "1",
+        "-af", f"aresample=16000,asetnsamples=n={samples}:p=0,"
+               "astats=metadata=1:reset=1:measure_overall=RMS_level:measure_perchannel=none,"
+               "ametadata=mode=print:key=lavfi.astats.Overall.RMS_level:file=-",
+        "-f", "null", "-",
     )
     if done.returncode != 0:
         raise media.MediaError(f"ffmpeg could not measure {Path(path).name}: {done.stderr.strip()[-300:]}")

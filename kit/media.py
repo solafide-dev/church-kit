@@ -7,12 +7,20 @@ import json
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 import urllib.request
 from datetime import date
 from pathlib import Path
 
 AGENT = "church-kit/1.0"
+
+# Given wherever ffmpeg may write AAC. In ffmpeg 9.1 both other ways of choosing how each
+# moment is coded ("nmr", its own choice, and "twoloop", the one before that) can search for
+# ever on some recordings. "fast" always ends, and every version has it. Where the sound is
+# not AAC, ffmpeg passes over it.
+AAC_CODER = ["-aac_coder", "fast"]
+STUCK = 120  # seconds with no progress at all after which ffmpeg is stopped
 
 
 class MediaError(RuntimeError):
@@ -87,13 +95,88 @@ def fingerprint(path: Path) -> str:
 def ffmpeg(*args: str) -> str:
     """Run ffmpeg, replacing any file it is told to write. Returns what it printed, which
     some filters report their measurements in."""
-    done = subprocess.run(
-        [need("ffmpeg"), "-hide_banner", "-nostdin", "-y", *map(str, args)],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
-    )
+    done = run_ffmpeg(*args)
     if done.returncode != 0:
         raise MediaError(f"ffmpeg failed: {done.stderr.strip()[-600:]}")
     return done.stderr
+
+
+def run_ffmpeg(*args: str) -> subprocess.CompletedProcess:
+    """Run ffmpeg to its end, however long that takes, unless it stops getting anywhere.
+    Every run of ffmpeg in the kit goes through here. A fault in ffmpeg can leave it
+    running for ever with nothing more written, and only a kill it cannot refuse ends it."""
+    program = need("ffmpeg")
+    args = [str(a) for a in args]
+    target = None if args[-1] == "-" else Path(args[-1])
+    before = _stamp(target)
+    with tempfile.TemporaryDirectory(prefix="kit-ffmpeg-") as folder:
+        told, out, err = (Path(folder) / name for name in ("progress", "out", "err"))
+        with out.open("wb") as to_out, err.open("wb") as to_err:
+            running = subprocess.Popen([program, "-hide_banner", "-nostdin", "-y", "-progress", str(told), *args],
+                                       stdout=to_out, stderr=to_err)
+            try:
+                reached, still = None, 0
+                while True:
+                    try:
+                        running.wait(timeout=1)
+                        break
+                    except subprocess.TimeoutExpired:
+                        pass
+                    # The file counts too: at the end of a video ffmpeg moves its index to
+                    # the front, and says nothing while it does.
+                    now = (_reached(told), _stamp(target))
+                    # Seconds are counted here, not read from a clock, so that a machine
+                    # that slept does not look like an ffmpeg that stopped.
+                    reached, still = (now, 0) if now != reached else (reached, still + 1)
+                    if still >= STUCK:
+                        break
+            finally:
+                stuck = running.poll() is None
+                if stuck:
+                    running.kill()
+                    running.wait()
+        if stuck:
+            removed = target is not None and _stamp(target) not in (None, before)
+            if removed:
+                target.unlink()
+            raise MediaError(
+                f"ffmpeg got stuck: it was still running, but had got no further for {STUCK} seconds, so it was stopped"
+                f"{' and its half-made file removed' if removed else ''}. This machine has {ffmpeg_version()}. "
+                "Run the step again. If it gets stuck again, install another version of ffmpeg (ffmpeg.org).")
+        return subprocess.CompletedProcess(running.args, running.returncode, *(
+            said.read_text(encoding="utf-8", errors="replace") for said in (out, err)))
+
+
+def _stamp(path: Path | None) -> tuple | None:
+    """What changes about a file when it is written to, or None when there is no file."""
+    try:
+        about = path.stat() if path else None
+    except OSError:
+        return None
+    return (about.st_size, about.st_mtime_ns) if about else None
+
+
+def _reached(told: Path) -> dict:
+    """How far ffmpeg last said it had got. It goes on writing its progress while it is
+    stuck, so only the figures that move with the work are kept, not its speed."""
+    try:
+        with told.open("rb") as source:
+            source.seek(max(source.seek(0, 2) - 4000, 0))
+            lines = source.read().decode("utf-8", "replace").splitlines()
+    except OSError:
+        return {}
+    pairs = (line.partition("=") for line in lines[:-1])  # the last may be half written
+    return {key: value.strip() for key, _, value in pairs if key in ("frame", "out_time", "total_size")}
+
+
+def ffmpeg_version() -> str:
+    """'ffmpeg version 9.1', as ffmpeg names itself."""
+    try:
+        done = subprocess.run([need("ffmpeg"), "-version"], capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=20)
+        return done.stdout.splitlines()[0].partition(" Copyright")[0].strip()
+    except (OSError, subprocess.TimeoutExpired, IndexError):
+        return "an ffmpeg that does not say its version"
 
 
 def download(url: str, dest: Path) -> None:

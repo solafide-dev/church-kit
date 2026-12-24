@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo
 
 from . import WORK
 from . import contracts, flows, records, tools
+from .media import MediaError
 from .settings import settings as church_settings
 from .text import marked
 
@@ -492,7 +493,7 @@ def do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool = Fa
             if answer.exists():
                 answer.replace(job.folder / f"accepted-{name}")
         return {"state": "failed", "notes": short.notes}
-    except SystemExit as stop:
+    except (SystemExit, MediaError) as stop:
         return {"state": "failed", "notes": [str(stop)]}
     except Exception as exc:  # a tool failed; say so and let the caller go on to other work
         return {"state": "failed", "notes": [f"{type(exc).__name__}: {exc}", traceback.format_exc(limit=3)]}
