@@ -140,7 +140,9 @@ uv run kit flows write
 Make the posting steps fit the church as
 [Automate the whole week](automate-the-week.md#set-it-up) says. The first step takes a
 sermon's date from the file's name when it holds one (`2026-03-08 Sunday.mp3`), and
-otherwise from `date_when_missing`, which the example sets to the Sunday just gone. For
+otherwise from `date_when_missing`, which the example sets to the Sunday just gone. When a
+sermon is already begun for that Sunday, the kit asks rather than guess that it is the same
+one. For
 a church with one regular preacher, `speaker` in `config/take-from-storage.toml` names
 them on every recording taken in; a person can still give another with `uv run kit set`.
 

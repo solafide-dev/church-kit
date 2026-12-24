@@ -56,7 +56,11 @@ def standing(flow: flows.Flow, record: dict | None) -> dict[str, tuple[str, str]
         elif state == "skipped":
             out[step_id] = ("done", "Not needed")
         elif state == "ready" and step.is_pause:
-            out[step_id] = ("person", "Waiting for a person's yes")
+            different = flows.changed(step, record, records.noted(record, "asked").get(step_id) or {})
+            again = f"{where['again']} the last yes" if where.get("again") else (f"the {flows.names(different)} changed since the question was put" if different else "")
+            out[step_id] = ("person", "Waiting for a person's yes" + (f", asked afresh: {again}" if again else ""))
+        elif state == "ready" and where.get("left"):
+            out[step_id] = ("stopped", "Left as it is: what it works from kept changing")
         elif state == "ready" and where.get("not_yet"):
             out[step_id] = ("later", f"Not yet: {where['not_yet']}")
         elif state == "ready" and flows.doer(step) == "person":

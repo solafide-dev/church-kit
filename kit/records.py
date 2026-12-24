@@ -90,6 +90,44 @@ def work_folder(record: dict) -> Path:
     return WORK / ref(record)
 
 
+# What only the machine doing the work needs to know of a record is kept in its working
+# folder, and never in the record, which may be saved where anyone can read it: why a tool
+# says "not yet" (`not_yet`), what a question at a pause was asked about (`asked`), and a
+# step that `kit go` leaves alone (`left`). Each is by step.
+
+
+def noted(record: dict, kind: str) -> dict:
+    path = work_folder(record) / "notes.json"
+    return json.loads(path.read_text(encoding="utf-8")).get(kind, {}) if path.exists() else {}
+
+
+def note(record: dict, kind: str, step: str, value) -> None:
+    """Keep one of these notes, or take it away with None."""
+    path = work_folder(record) / "notes.json"
+    held = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if held.get(kind, {}).get(step) == value:
+        return
+    held.setdefault(kind, {})[step] = value
+    if value is None:
+        del held[kind][step]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_json(path, held)
+
+
+def sealed(reference: str) -> str:
+    """Another record's reference as a sermon's record may keep it. An order of service is
+    named in its own ("Funeral of ..."), so the name is made into letters that say nothing."""
+    import hashlib
+
+    kind, _, name = reference.rpartition("/")
+    return f"{kind}/{hashlib.sha256(name.encode('utf-8')).hexdigest()[:12]}"
+
+
+def unsealed(kept: str) -> dict | None:
+    """The record a sealed reference is of, when it is on this machine."""
+    return next((r for r in every(on=kept.partition("/")[0]) if sealed(ref(r)) == kept), None)
+
+
 def path_for(sermon_id: str) -> Path:
     """The file a record is kept in, by its reference."""
     kind, _, name = sermon_id.rpartition("/")
@@ -532,6 +570,8 @@ def put(record: dict, piece: str, value, *, by: str, tool: str = "", model: str 
             keys = ("title", "words") if piece == "wording" else [k for k in given if k not in ("title", "words")]
             changes = {k: given[k] for k in keys if k in given and given[k] is not None and entry.get(k) != given[k]}
             if not changes:
+                if by == "person" and filled_by(record, f"{prefix}.{place}") == "person":
+                    _note(record, f"{prefix}.{place}", by, tool, model, at)  # looked at, and right as they are
                 continue
             persons = _stands(record, f"{prefix}.{place}", any(entry.get(k) for k in changes), by)
             if persons and not change:
@@ -583,13 +623,21 @@ def put(record: dict, piece: str, value, *, by: str, tool: str = "", model: str 
         stored = value
 
     was = record.get(piece)
+    held_of = (record.get("filled") or {}).get(piece, {}).get("of", "")
+    of = ""
+    if piece in work_files() and (work_folder(record) / stored["file"]).is_file():
+        from . import media
+
+        of = media.fingerprint(work_folder(record) / stored["file"])[7:23]
     # A file can be new under the same name, so a piece kept as a file is always written.
     in_a_file = piece == "transcript" or piece in work_files() and piece != "recording" or (piece == "picture" and "file" in stored)
-    if was == stored and not in_a_file:
+    if was == stored and not in_a_file and (not held_of or of == held_of):
         return "same"
     record[piece] = stored
     if not persons:
         _note(record, piece, by, tool, model, at, was=was if by != "person" else None)
+    if of:  # what is in the file: another one may come under the same name
+        record.setdefault("filled", {}).setdefault(piece, {"by": "person", "tool": "", "at": at})["of"] = of
     return "set"
 
 

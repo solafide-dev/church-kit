@@ -13,8 +13,10 @@ import copy
 import json
 import re
 import threading
+import time
 import traceback
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
@@ -71,8 +73,8 @@ class Job:
     way: object = None
     at: str = ""  # when this run began: the time written beside everything it saves
     in_flow: bool = True
+    afresh: bool = False  # whether the record is read again before the answer is written to it, outside a flow too
     showed: dict = field(default_factory=dict)  # a digest of each piece that shows in what is made, as it was when the work began
-    before: dict = field(default_factory=dict)  # and of each piece it hands back, before it did
     told: list = field(default_factory=list)  # what `tell` was given
     work_in: Path | None = None  # a working folder of the caller's, in place of the sermon's own
 
@@ -83,22 +85,26 @@ class Job:
         if not (self.in_flow and self.step):
             return
         self._before = []
-        for record in self.batch:
-            was = copy.deepcopy((record.get("flow") or {}).get("steps", {}).get(self.step))
-            record.setdefault("flow", {}).setdefault("steps", {})[self.step] = {"at": self.at, "tool": self.tool.name, "by": "tool"}
-            self._before.append((record, was, close(record)))
-            records.save(record)
+        with _BOOKS:
+            for record in self.batch:
+                _freshen(record)
+                was = copy.deepcopy((record.get("flow") or {}).get("steps", {}).get(self.step))
+                record.setdefault("flow", {}).setdefault("steps", {})[self.step] = {"at": self.at, "tool": self.tool.name, "by": "tool"}
+                self._before.append((record, was, close(record)))
+                records.save(record)
 
     def unmark(self) -> None:
-        for record, entry, closed_here in getattr(self, "_before", []):
-            steps = record.setdefault("flow", {}).setdefault("steps", {})
-            if entry is None:
-                steps.pop(self.step, None)
-            else:
-                steps[self.step] = entry
-            if closed_here:
-                record["flow"].pop("finished", None)
-            records.save(record)
+        with _BOOKS:
+            for record, entry, closed_here in getattr(self, "_before", []):
+                _freshen(record)
+                steps = record.setdefault("flow", {}).setdefault("steps", {})
+                if entry is None:
+                    steps.pop(self.step, None)
+                else:
+                    steps[self.step] = entry
+                if closed_here:
+                    record["flow"].pop("finished", None)
+                records.save(record)
         self._before = []
 
     @property
@@ -124,7 +130,7 @@ class Job:
 
     def tell(self, message: str) -> None:
         """Say something a person should know before they approve what is being made. It is
-        printed now, and again with the next pause."""
+        printed now, and again with the next pause. It is kept in work/, never in the record."""
         self.log(message)
         self.told.append(message)
 
@@ -190,7 +196,6 @@ def make_job(step: flows.Step, record: dict | None, args: dict | None = None) ->
               batch=[record] if record is not None else [])
     if record is not None and task is not None and task.single:
         job.showed = flows.shown(None, step, record)
-        job.before = {p: flows.digest(record, p) for p in (*job.gives, *task.changes)}
     if tool.kind == "provider":
         from . import providers
 
@@ -237,17 +242,19 @@ def accept(job: Job, output: dict, by: str, model: str = "", in_flow: bool = Tru
     if reasons:
         raise Refused(reasons)
     with _BOOKS:
-        if in_flow and task.single:  # another step, or a person, may have written to it since this one began
-            fresh = _reread(record)
-            if fresh is not record:
-                record.clear()
-                record.update(fresh)
+        if in_flow or job.afresh:  # another step, or a person, may have written to them since this one began
+            for each in {id(r): r for r in (record, *job.batch) if r is not None}.values():
+                _freshen(each)
         return _write_down(job, output, by, model, in_flow)
 
 
 def _write_down(job: Job, output: dict, by: str, model: str, in_flow: bool) -> list[str]:
     task, record = job.tool.contract, job.record
     at = job.at or records.now()
+    flow = flows.every().get((record.get("flow") or {}).get("name") or "")
+    step = flow.steps.get(job.step) if flow and in_flow and task.single else None
+    undated = flows.undated(flow, record, step)
+    before = flows.out_of_date(flow, record) if step else {}
     notes = []
     for piece in dict.fromkeys([*job.gives, *task.changes, *output]):
         value = output.get(piece)
@@ -264,15 +271,15 @@ def _write_down(job: Job, output: dict, by: str, model: str, in_flow: bool) -> l
             "cleared": f"{title}: cleared",
         }[outcome])
     owed = [p for p in task.gives if p in job.gives and task.single and not records.has(record, p, job.settings)]
+    flows.mark_old(record, undated)
     if in_flow and job.step and not owed:
         # A task that works on many sermons at once is done for every one it was run for.
         for each in (job.batch if task.scope == "collection" else [record]):
-            each.setdefault("flow", {}).setdefault("steps", {})[job.step] = {"at": at, "tool": job.tool.name, "by": by, **_showed(job),
-                                                                           **({"told": job.told} if job.told else {})}
-            each["flow"].get("not_yet", {}).pop(job.step, None)
-            if not each["flow"].get("not_yet"):
-                each["flow"].pop("not_yet", None)
-        _keep_pauses_level(job)
+            each.setdefault("flow", {}).setdefault("steps", {})[job.step] = {"at": at, "tool": job.tool.name, "by": by, **_showed(job)}
+            for kind, value in (("told", job.told or None), ("not_yet", None), ("left", None)):
+                records.note(each, kind, job.step, value)
+        if step:
+            flows.level(flow, step, record, before)
         for each in (job.batch if task.scope == "collection" else [record]):
             close(each)
             if each is not record:
@@ -298,18 +305,39 @@ def _showed(job: Job) -> dict:
     return {"showed": {p: flows.digest(job.record, p, job.settings) if p in own else was for p, was in job.showed.items()}}
 
 
-def _keep_pauses_level(job: Job) -> None:
-    flow = flows.every().get(((job.record or {}).get("flow") or {}).get("name") or "")
-    if flow is not None and job.step in flow.steps and job.before:
-        flows.looked_at(flow, flow.steps[job.step], job.record, job.before)
+@contextmanager
+def _at_work(step: flows.Step, record: dict, said: list[str]):
+    """While a step works on a sermon with a stand-in id, its folder keeps its name: a file
+    there, "working-<step>", says so to every other step and command. The sermon takes its
+    real id when the last of them is done. `said` is given the line that says so."""
+    if not (record.get("flow") or {}).get("stand_in_id"):
+        yield
+        return
+    with _BOOKS:
+        _freshen(record)
+        mark = records.work_folder(record) / f"working-{step.id}"
+        mark.parent.mkdir(parents=True, exist_ok=True)
+        mark.touch()
+    try:
+        yield
+    finally:
+        with _BOOKS:
+            mark.unlink(missing_ok=True)
+            _freshen(record)
+            if renamed := settle_id(record):
+                said.append(renamed)
 
 
 def settle_id(record: dict) -> str:
     """A sermon taken in before its title was known got a stand-in id. Once it has a
-    title, and before it is public, it takes its real one. Returns a line saying so, or "".
-    The old id goes on finding the sermon until it is public."""
+    title, and before it is public, it takes its real one, but not while a step works in
+    its folder. Returns a line saying so, or "". The old id goes on finding the sermon
+    until it is public."""
     flow = record.get("flow") or {}
     if not flow.get("stand_in_id") or not record.get("title") or not record.get("date"):
+        return ""
+    # A mark a day old was left by a step that was stopped.
+    if any(time.time() - mark.stat().st_mtime < 86400 for mark in records.work_folder(record).glob("working-*")):
         return ""
     old = record["id"]
     used = {r["id"] for r in records.every()} - {record["id"]}
@@ -442,6 +470,15 @@ def parse_answer(job: Job, text: str) -> dict:
 
 def do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool = False, done: bool = False,
        batch: list[dict] | None = None, args: dict | None = None) -> dict:
+    """Do one step for one sermon, as `_do` says, and give it its real id if it can have it."""
+    said: list[str] = []
+    with _at_work(step, record, said):
+        result = _do(flow, step, record, again, done, batch, args)
+    result["notes"] += said
+    return result
+
+
+def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, done: bool, batch: list[dict] | None, args: dict | None) -> dict:
     """Do one step for one sermon. Returns {"state": "done" | "waiting" | "refused" |
     "failed" | "not ready", "notes": [...], "job": path of an agent's job file}.
 
@@ -455,13 +492,14 @@ def do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool = Fa
         if where["state"] != "ready":
             return {"state": "not ready", "notes": [where["why"]]}
     if step.is_pause:
-        return {"state": "waiting", "notes": [f"a pause: {step.pause.strip()}",
-                                               *(f"tell them as you ask: {line}" for line in flows.told(flow, step.id, record)),
+        said = flows.at_the_question(flow, step, record)
+        flows.put_question(flow, step, record)
+        return {"state": "waiting", "notes": [f"a pause: {step.pause.strip()}", *said,
                                                "to ask the church, in the way it chose: uv run kit ask \"...\"",
                                                f"when it has happened: uv run kit pass {records.ref(record)} {step.id} --by WHO",
                                                *(f"and with what they say, {line}" for line in flows.at_approval(flow, step.id))]}
     job = make_job(step, record, args)
-    job.in_flow = in_flow
+    job.in_flow, job.afresh = in_flow, True
     if batch:
         job.batch = batch
     tool, task = job.tool, job.tool.contract
@@ -540,8 +578,10 @@ def do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool = Fa
         text = "{}" if done else read_answer(job)
         if text is None:
             if in_flow and again:  # reopen the step, so it waits for the new answer
-                record.setdefault("flow", {}).setdefault("steps", {})[step.id] = {"again": records.now()}
-                records.save(record)
+                with _BOOKS:
+                    _freshen(record)
+                    record.setdefault("flow", {}).setdefault("steps", {})[step.id] = {"again": records.now()}
+                    records.save(record)
             path = write_job(job, prepare(job))
             return {"state": "waiting", "job": str(path),
                     "notes": [f"this one is the agent's. The job is written in {path}"]}
@@ -558,9 +598,11 @@ def do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool = Fa
     except Refused as refused:
         return {"state": "refused", "notes": refused.reasons}
     except NotYet as later:
-        if in_flow:
-            record["flow"].setdefault("not_yet", {})[step.id] = str(later)
-            records.save(record)
+        if in_flow:  # kept in work/: what a tool says may name people, and the record may be public
+            with _BOOKS:
+                for each in job.batch:
+                    _freshen(each)
+                    records.note(each, "not_yet", step.id, str(later))
         return {"state": "waiting", "notes": [f"not yet: {later}"]}
     except NotDone as short:
         for name in ("answer.md", "answer.json"):  # that answer is spent; the next run asks afresh
@@ -574,18 +616,26 @@ def do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool = Fa
         return {"state": "failed", "notes": [f"{type(exc).__name__}: {exc}", traceback.format_exc(limit=3)]}
 
 
-def pass_pause(flow: flows.Flow, step: flows.Step, record: dict, by: str, note: str = "") -> str:
+def pass_pause(flow: flows.Flow, step: flows.Step, record: dict, by: str, note: str = "", seen: bool = False) -> str:
+    """Record a person's yes. Refused once when something changed since the question was put,
+    unless `seen` says that the person has seen it as it is now."""
     where = flows.state(flow, record)[step.id]
     if where["state"] == "done":
         return "already passed"
     if where["state"] != "ready":
         return f"not reached yet: {where['why']}"
+    if not seen and (different := flows.since_asked(step, record)):
+        since = "the question was put" if step.id in records.noted(record, "asked") else "it was passed before, and that yes does not count for what is there now"
+        flows.put_question(flow, step, record, afresh=True)
+        return (f"not passed. The {flows.names(different)} changed since {since}. Show the person what is there now and ask again. When they "
+                f"have seen it and said yes: uv run kit pass {records.ref(record)} {step.id} --by {json.dumps(by, ensure_ascii=False)} --seen")
     entry = {"at": records.now(), "by": by, "showed": flows.shown(flow, step, record)}
     if note:
         entry["note"] = note
     record.setdefault("flow", {}).setdefault("steps", {})[step.id] = entry
     flows.close(flow, record)
     records.save(record)
+    records.note(record, "asked", step.id, None)
     return "passed"
 
 
@@ -639,13 +689,15 @@ def _planned(known: list[dict], day: str, again: bool) -> list[dict]:
         or again and (r.get("filled") or {}).get("date", {}).get("tool") == "plan")]
 
 
-def _begun(known: list[dict], item: dict, pieces: dict, flow: flows.Flow, which: str, another: bool) -> tuple[dict | None, str]:
+def _begun(known: list[dict], item: dict, pieces: dict, flow: flows.Flow, which: str, another: bool,
+           can_date: bool = False) -> tuple[dict | None, str]:
     """The sermon that what was found belongs to, when its day has one begun already; or
     why that cannot be told, for a person to say. (None, "") begins a new sermon."""
     again = bool((item.get("match") or {}).get("planned"))
     if another or not again and "recording" not in pieces or not which and not pieces.get("date"):
         return None, ""
-    day = pieces.get("date", "")
+    guessed = bool((item.get("match") or {}).get("guessed"))  # the day is the tool's guess: a person says which sermon it is
+    day = "" if guessed and which else pieces.get("date", "")
     there = _planned(known, day, again)
     if which:
         there = [r for r in there if which in (r["id"], *(r.get("flow") or {}).get("was", []))] or [r for r in there if which in r["id"]]
@@ -657,6 +709,12 @@ def _begun(known: list[dict], item: dict, pieces: dict, flow: flows.Flow, which:
     if len(there) > 1:
         there = [r for r in there if title and _plain(r.get("title")) == _plain(title)] or there
     named = lambda r: f"{r['id']} ({json.dumps(r['title'], ensure_ascii=False) if r.get('title') else 'no title yet'})"
+    if guessed and not which:
+        return None, (f"Nothing says what day this recording is from, so {day} is a guess, and a sermon is begun for that day: "
+                      f"{', '.join(map(named, there))}. Nothing was taken in. Ask which sermon it is, and run the same command again with one of these:\n"
+                      + "\n".join(f"  --for {r['id']}" for r in there)
+                      + ("\n  --date YYYY-MM-DD if it is from another day" if can_date else "")
+                      + f"\n  --another to begin another sermon on {day}")
     if len(there) > 1:
         return None, (f"{day} has {len(there)} sermons this may be: {', '.join(map(named, there))}. Nothing was taken in. "
                       "Run the same command again and say which:\n"
@@ -723,8 +781,6 @@ def _handed_back(flow: flows.Flow, job: Job) -> list[dict]:
             if (job.folder / name).exists():
                 (job.folder / name).replace(job.folder / f"accepted-{name}")
 
-    if handed and flow.on != contracts.SERMON:
-        spent()
     found = []
     for pieces in output:
         if not isinstance(pieces, dict):
@@ -784,8 +840,13 @@ def start(flow: flows.Flow, step: flows.Step, args: dict | None = None) -> dict:
                           hand_back(job) if hand_back else "")
         raise Refused([f"{job.provider.title}, the way \"{job.way.name}\", failed: {job.failure}",
                        f"so this is now the agent's. What to do is written in {path}"]) from None
+    kept = ([f"The answer is still there. Correct it in {job.folder / 'answer.json'}, and run the same command again."]
+            if not own and any(item.get("taken") for item in found) else [])
     if flow.on != contracts.SERMON:
-        return take_things(flow, found, tool=tool, step=step)
+        try:
+            return take_things(flow, found, tool=tool, step=step)
+        except Refused as refused:
+            raise Refused([*refused.reasons, *kept]) from None
     used = {r["id"] for r in job.records}
     added = updated = 0
     touched: list[dict] = []
@@ -797,14 +858,16 @@ def start(flow: flows.Flow, step: flows.Step, args: dict | None = None) -> dict:
         pieces = {k: v for k, v in item["pieces"].items() if v not in (None, "", [], {})}
         reasons = check_output(task, task.gives, pieces)
         if reasons:
-            raise Refused([f"{tool.name}: {r}" for r in reasons])
+            raise Refused([*(f"{tool.name}: {r}" for r in reasons), *kept])
         record, joined = _find(job.records, item.get("match")), False
         if record is None:
-            record, unsure = _begun(job.records, item, pieces, flow, which, another)
+            record, unsure = _begun(job.records, item, pieces, flow, which, another, can_date="date" in tool.takes)
             if unsure:
                 asked.append(unsure)
                 continue
             joined = record is not None
+            if joined and (item.get("match") or {}).get("guessed"):
+                pieces.pop("date", None)  # it has its own, and this was a guess
         fresh = record is None
         if joined and (record.get("flow") or {}).get("name") != flow.name:
             before_it = (record.get("flow") or {}).get("name")
@@ -910,6 +973,9 @@ def take_things(flow: flows.Flow, found: list[dict], tool: tools.Tool | None = N
         result["updated"] += not fresh and bool(changed)
         if changed and not fresh:
             result["changed"][records.ref(record)] = changed
+    for item in found:
+        if item.get("taken"):
+            item["taken"]()  # an answer is spent only once it is in: one that was refused is still there to correct
     return result
 
 
@@ -1055,7 +1121,7 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
             record = current[index] = _reread(current[index])
             where = flows.state(flow, record)
         return [flow.steps[s] for s, w in where.items()
-                if w["state"] == "ready" and (index, s) not in stuck and s not in held and flows.doer(flow.steps[s]) == "code"
+                if w["state"] == "ready" and not w.get("left") and (index, s) not in stuck and s not in held and flows.doer(flow.steps[s]) == "code"
                 and (flows.tool_of(flow.steps[s]).contract.scope == "collection") == together]
 
     def finish(index: int, step: flows.Step, result: dict, named: bool) -> None:
@@ -1069,10 +1135,10 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
             return
         ran += 1
         turns[index, step.id] = turns.get((index, step.id), 0) + 1
-        if turns[index, step.id] == 3:  # two steps that each change what the other shows
+        if turns[index, step.id] == 3:  # steps that each change what another of them shows
             stuck.add((index, step.id))
             show(f"  {step.id} has now been done three times in this run, because what it works from keeps changing. It is left "
-                 "as it is. Look at which later step changes it.")
+                 "as it is until something else changes. `uv run kit check` says which steps keep changing it.")
 
     def beside(step: flows.Step, record: dict) -> dict:
         with machine.doing(step.id):
@@ -1128,8 +1194,13 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
             stuck.update((i, step_id) for i in chosen)
             failed += result["state"] in ("failed", "refused")
     pool.shutdown()
+    for (index, step_id), times in turns.items():
+        if times >= 3:
+            record = current[index] = _reread(current[index])
+            records.note(record, "left", step_id, flows.shown(flow, flow.steps[step_id], record))
     waiting: list[tuple[str, str, str]] = []
-    for record in current:
+    for index, record in enumerate(current):
+        record = current[index] = _reread(record)
         for step_id, where in flows.state(flow, record).items():
             if where["state"] in ("ready", "blocked"):
                 step = flow.steps[step_id]
@@ -1138,8 +1209,20 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
                     who = held[step_id]
                 elif where.get("not_yet"):
                     who = f"not yet: {where['not_yet']}"
+                elif where.get("left"):
+                    who = flows.LEFT
+                elif where["state"] == "ready" and step.is_pause and (again := flows.asked_again(flow, step, record)):
+                    who += f". {again}"
                 waiting.append((records.ref(record), step_id, where["why"] if where["state"] == "blocked" else who))
     return {"ran": ran, "failed": failed, "waiting": waiting}
+
+
+def _freshen(record: dict) -> None:
+    """Make a record in hand what it is on disk now, so that only what a step made is added to it."""
+    fresh = _reread(record)
+    if fresh is not record:
+        record.clear()
+        record.update(fresh)
 
 
 def _reread(record: dict) -> dict:

@@ -174,17 +174,6 @@ def pieces() -> dict[str, Piece]:
     return out
 
 
-def _shown_unsaid(needs: tuple[str, ...]) -> list[str]:
-    """What shows in what a church's own task makes, when it does not say: what it needs.
-    A recording that is levelled, or a transcript that is corrected, is the same sermon's,
-    so only another recording counts; and where a sermon is posted shows in nothing."""
-    out = []
-    for piece in needs:
-        if piece not in ("places", "plays_at"):
-            out.append("recording.fingerprint" if piece in ("recording", "transcript") else piece)
-    return list(dict.fromkeys(out))
-
-
 @lru_cache(maxsize=1)
 def tasks() -> dict[str, Task]:
     out = {}
@@ -195,9 +184,8 @@ def tasks() -> dict[str, Task]:
                 _broken.append(f"{where(t['name'], 'tasks')}: write the type it works on as its 'scope'. 'on' is for a task that begins them.")
             t["on"] = t["scope"]
         t.setdefault("on", SERMON)
-        for key in ("needs", "uses", "gives", "may_give", "changes"):
+        for key in ("needs", "uses", "gives", "may_give", "changes", "shows"):  # one that says nothing of `shows` is done once
             t[key] = tuple(t.get(key, ()))
-        t["shows"] = tuple(_shown_unsaid(t["needs"]) if "shows" not in t else t["shows"])
         out[t["name"]] = Task(**t)
     return out
 

@@ -4,6 +4,8 @@ import json
 
 import pytest
 
+from conftest import REPO
+
 SLIDE = '''task = "make-a-slide"
 kind = "program"
 title = "Slide"
@@ -143,7 +145,9 @@ def test_a_change_after_approval_asks_again_and_nothing_goes_out_meanwhile(sunda
     assert [where(sunday)[s] for s in ("slide", "approve", "level", "youtube")] == ["ready", "waiting", "waiting", "waiting"]
     sunday.kit("go", capsys=capsys)
     assert where(sunday)["approve"] == "ready" and posted(sunday) == []
-    sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
+    code, said = sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
+    assert code == 1 and "The title, wording and picture changed since it was passed before, and that yes does not count" in said, said
+    sunday.kit("pass", ID, "approve", "--by", "the pastor", "--seen", capsys=capsys)
     sunday.kit("go", capsys=capsys)
     assert posted(sunday) == ["youtube: The Vine", "facebook: The Vine"]
 
@@ -196,7 +200,7 @@ def test_after_one_place_is_posted_it_is_never_posted_again_and_the_kit_says_it_
     (sunday.home / "up").write_text("")
     sunday.kit("go", capsys=capsys)
     assert posted(sunday) == ["youtube: The Good Shepherd"]  # facebook waits for the new approval
-    sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
+    sunday.kit("pass", ID, "approve", "--by", "the pastor", "--seen", capsys=capsys)
     sunday.kit("go", capsys=capsys)
     assert posted(sunday) == ["youtube: The Good Shepherd", "facebook: The Vine"]
 
@@ -277,8 +281,111 @@ tool = "read-transcript"
     assert ok()["transcribe"] != "done" and ok()["read"] == "waiting"
 
 
-def test_what_a_churchs_own_task_shows_is_what_it_needs_unless_it_says(church):
-    church.write("custom/tasks/a.json", json.dumps({"title": "A", "about": "A.", "needs": ["title", "recording", "places"]}))
-    church.write("custom/tasks/b.json", json.dumps({"title": "B", "about": "B.", "needs": ["title"], "shows": []}))
-    tasks = church.contracts.tasks()
-    assert tasks["custom-a"].shows == ("title", "recording.fingerprint") and tasks["custom-b"].shows == ()
+MAIL = '''
+from kit import ROOT
+def run(job):
+    with open(ROOT / "mail.txt", "a") as log:
+        log.write(job.step + ": " + job.needs["title"] + "\\n")
+    return {}
+'''
+
+
+def own(church, name, code=MAIL, **task):
+    church.write(f"custom/tasks/{name}.json", json.dumps({"title": name, "about": "A.", "scope": "sermon", **task}))
+    church.own_tool(name, f'task = "custom-{name}"\nkind = "program"\ntitle = "{name}"\nabout = "A."\n', code)
+
+
+def test_a_churchs_own_task_that_says_nothing_of_shows_is_done_once(sunday, capsys):
+    own(sunday, "announce", needs=["title", "places"])
+    own(sunday, "programme", needs=["title"], shows=["title"])
+    sunday.flow("sunday", FLOW.replace("[steps.last]", '[steps.programme]\ntool = "custom-programme"\n[steps.announce]\ntool = "custom-announce"\n'
+                                       'after = ["facebook"]\n[steps.last]'))
+    sunday.kit("go", capsys=capsys)
+    sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
+    sunday.kit("go", capsys=capsys)
+    sunday.kit("set", ID, "title", "The Vine", capsys=capsys)
+    sunday.kit("go", capsys=capsys)
+    sunday.kit("pass", ID, "approve", "--by", "the pastor", "--seen", capsys=capsys)
+    sunday.kit("go", capsys=capsys)
+    assert (sunday.home / "mail.txt").read_text().splitlines() == [
+        "programme: The Good Shepherd", "announce: The Good Shepherd", "programme: The Vine"]
+
+
+CUT_CODE = '''
+def run(job):
+    file = job.work / "cut.mp3"
+    file.write_bytes(b"cut")
+    words = {**job.needs["transcript"], "segments": [[1.0, 4.0, "Good morning."]]}
+    return {"recording": {"file": str(file), "kind": "audio", "duration": 60.0}, "bounds": None,
+            "sections": [{"start": 0, "end": 20, "topic": "A"}], "transcript": words}
+'''
+
+
+@pytest.mark.parametrize("shows", [["title", "bounds"], ["picture", "sections"], ["recording", "transcript"], ["wording"]])
+def test_what_an_approval_lets_through_opens_nothing_before_it(sunday, capsys, shows):
+    own(sunday, "propose", needs=["title", "bounds"], shows=shows)
+    sunday.own_tool("cut", 'task = "cut-the-recording"\nkind = "program"\ntitle = "Cut"\nabout = "Cuts."\n', CUT_CODE)
+    flow = sunday.flow("sunday", FLOW.replace('ask = ["title", "recording"]', 'ask = ["title", "recording"]\nexpects = ["bounds", "sections", "transcript"]')
+                       .replace("[steps.approve]", '[steps.propose]\ntool = "custom-propose"\nafter = ["slide", "words"]\n[steps.approve]')
+                       .replace('pause = "The pastor looks."\nafter = ["slide", "words"]', 'pause = "The pastor looks."\nafter = ["propose"]')
+                       .replace('tool = "custom-level"\nafter = ["approve"]', 'tool = "custom-level"\nafter = ["cut"]\n[steps.cut]\ntool = "custom-cut"\nafter = ["approve"]'))
+    assert sunday.flows.problems(flow) == []
+    record = sunday.records.read(ID)
+    record.update(bounds={"start": 10, "end": 50}, sections=[{"start": 10, "end": 30, "topic": "A"}])
+    sunday.records.put(record, "transcript", {"model": "t", "duration": 60.0, "segments": [[0.0, 4.0, "Good morning."]]}, by="tool", tool="transcribe")
+    sunday.records.save(record)
+    sunday.kit("go", capsys=capsys)
+    assert sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)[0] == 0
+    code, said = sunday.kit("go", capsys=capsys)
+    assert "bounds" not in sunday.records.read(ID) and where(sunday)["last"] == "ready", said
+    assert len(posted(sunday)) == 2 and (sunday.home / "mail.txt").read_text() == "propose: The Good Shepherd\n"
+
+
+def test_a_file_is_known_by_what_is_in_it_not_by_its_name(sunday, capsys, tmp_path):
+    sunday.flow("sunday", FLOW.replace('after = ["slide", "words"]', 'after = ["slide", "words", "video"]').replace('after = ["approve"]', "")
+                .replace('after = ["approve", "video"]', 'after = ["approve"]'))
+    sunday.kit("go", capsys=capsys)
+    video = tmp_path / "final.mp4"
+    video.write_bytes(b"one")
+    sunday.kit("set", ID, "video", str(video), capsys=capsys)
+    sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
+    sunday.kit("set", ID, "video", str(video), capsys=capsys)
+    assert where(sunday)["approve"] == "done"  # the same file again
+    video.write_bytes(b"two")
+    sunday.kit("set", ID, "video", str(video), capsys=capsys)
+    assert where(sunday)["approve"] == "ready" and why(sunday, "approve").startswith("the video changed")
+    # A record from before the kit noted this is not changed by being read.
+    record = sunday.records.read(ID)
+    del record["filled"]["video"]
+    before = sunday.flows.digest(record, "video")
+    assert before and sunday.flows.digest(record, "video") == before
+
+
+def test_steps_that_keep_opening_one_another_are_warned_of_and_left_until_something_changes(sunday, capsys):
+    own(sunday, "one", 'def run(job):\n    return {"description": job.needs["title"] + "."}\n', needs=["title"], changes=["description"], shows=["title"])
+    own(sunday, "two", 'def run(job):\n    return {"title": job.needs["description"] + "."}\n', needs=["description"], changes=["title"], shows=["description"])
+    sunday.flow("sunday", 'title = "S"\nexpects = ["title", "description", "recording"]\n[steps.one]\ntool = "custom-one"\n[steps.two]\ntool = "custom-two"\nafter = ["one"]\n')
+    sunday.kit("set", ID, "description", "D", capsys=capsys)
+    for command in ("flows", "check"):
+        assert "'one' and 'two' each change what another of them works from" in sunday.kit(command, capsys=capsys)[1]
+    assert "three times" in sunday.kit("go", capsys=capsys)[1]
+    for _ in range(2):
+        code, said = sunday.kit("go", capsys=capsys)
+        assert "ran 0 steps" in said and "left as it is" in said, said
+    assert "left as it is" in sunday.kit("next", capsys=capsys)[1]
+    sunday.kit("set", ID, "title", "Another", capsys=capsys)
+    assert "ran 0 steps" not in sunday.kit("go", capsys=capsys)[1]
+
+
+def test_the_kits_own_flows_have_no_loop(church):
+    for flow in church.flows.every(REPO / "flows" / "examples").values():
+        assert church.flows.loops(flow) == [], flow.name
+
+
+def test_a_step_that_gives_only_what_a_person_gave_is_skipped(church, capsys):
+    church.flow("s", 'title = "S"\nexpects = ["date"]\n[steps.details]\ntool = "details-from-service"\n')
+    church.sermon(flow="s", passage="John 10")
+    state = lambda: church.flows.state(church.flows.get("s"), church.records.read(ID))["details"]["state"]
+    assert state() == "ready"  # the speaker may still come from the service
+    church.kit("set", ID, "speaker", "The pastor", capsys=capsys)
+    assert state() == "skipped" and "Nothing is waiting" in church.kit("next", capsys=capsys)[1]

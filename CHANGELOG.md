@@ -46,17 +46,16 @@ Offer the church:
 Know:
 
 - `uv run kit next` begins with what to ask people for. Ask for that, and no more.
-- When a detail is changed, what shows it is made again, and a pause is asked again. Ask
-  again. Nothing is posted twice: where a place has the old words, put them right there.
+- When a detail is changed, what shows it is made again, and a pause is asked again. The old
+  yes does not count: show what is there now, and add `--seen` to `kit pass`. Nothing is posted twice: where a place has the old words, put them right there.
 - A recording joins the sermon begun for its day. When the kit asks which sermon is meant,
   ask the person.
 - `at_once = 1` under `[work]` in `church.toml`, if two steps together are too much for the
   machine.
 - An order of service has names and the words of songs in it. It stays in `work/`: never
   copy it elsewhere. Never write a song's words from memory, or use the ESV's.
-
-- A sermon that can only be read is not on the website until every pause of its flow is
-  passed. `uv run kit show SERMON` says when that is what it waits for.
+- A sermon that can only be read is not on the website until each pause before the step that
+  publishes is passed. `uv run kit show SERMON` says when that is what it waits for.
 
 Leave alone: finished sermons, unless the church asks, and every `after` in its flows.
 
@@ -76,12 +75,18 @@ Leave alone: finished sermons, unless the church asks, and every `after` in its 
   else shows it are made again, and an approval of the old one is asked for again. A post is
   never made twice, a person's own work is not replaced, and for a finished sermon
   `uv run kit show` says what still has the old words.
+- **A yes counts for what was seen.** The kit says why an approval is asked again. When
+  something changes while the question is out, `uv run kit pass` refuses once and names what
+  changed, unless `--seen` says that the person has seen it. Words a person wrote, and a
+  slide or posts made before 0.7.0, are named with the approval when a new title leaves them
+  with the old one.
 - **A sermon begins at its date.** A recording taken in for that day joins it. The same day
   planned again fills in what is missing. `--another` begins a second sermon that day, and
-  `--for SERMON` says which one is meant.
+  `--for SERMON` says which one is meant. A recording whose day is only a guess joins nothing:
+  the kit asks.
 - **A sermon nobody has approved is not on the website.** Before, one with a title and a
-  transcript was shown to be read as soon as anything was saved. Now, while its flow has a
-  pause that is not passed, or is to be passed again, it is left off until it can be played
+  transcript was shown to be read as soon as anything was saved. Now, while a pause
+  before the step that publishes is not passed, or is to be passed again, it is left off until it can be played
   somewhere. A sermon that can be played, one that has finished its flow, and one whose flow
   has no pause are shown as before.
 - **`uv run kit map`** makes a picture, for a phone, of a flow or of where a sermon stands
@@ -131,9 +136,11 @@ Leave alone: finished sermons, unless the church asks, and every `after` in its 
 
 **For a church's own tools and tasks**
 
-- A task's contract can say what `shows` in the thing it makes. Left out, it is what the task
-  needs, so a church's own step is done again when that changes; `"shows": []` turns that off.
-- A program can say "not yet" (`runner.NotYet`) when what it works from has not come.
+- A task's contract can say what `shows` in the thing it makes. Left out, a church's
+  own step is done once, as before; with `shows`, it is done again when one of those pieces
+  changes ([Make your own](docs/custom.md#done-again-when-something-changes)).
+- A program can say "not yet" (`runner.NotYet`) when what it works from has not come. The reason stays
+  in `work/`.
 - A task's `scope` can be a type, and a task that begins records says which type with `on`.
 
 ## 0.6.12: a video that never finished (December 2026)

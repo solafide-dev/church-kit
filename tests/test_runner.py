@@ -120,7 +120,8 @@ def test_a_sermon_with_no_title_gets_a_stand_in_id_until_it_has_one(church, caps
     (record,) = church.records.every()
     assert record["id"] == "2026-03-08-sermon" and record["flow"]["stand_in_id"] is True
     assert (church.home / "work" / record["id"] / "sunday.mp3").read_bytes() == b"sound"
-    assert record["filled"]["recording"] == {"by": "person", "tool": "custom-fake-begin", "at": record["filled"]["recording"]["at"]}
+    assert record["filled"]["recording"] == {"by": "person", "tool": "custom-fake-begin", "at": record["filled"]["recording"]["at"],
+                                             "of": record["filled"]["recording"]["of"]}
     # The slide needs the title, so it is blocked; a person gives the title and the id settles.
     assert state(church, flow, record["id"])["slide"] == "blocked"
     code, said = church.kit("set", record["id"], "title", "The Good Shepherd", capsys=capsys)
@@ -232,7 +233,7 @@ def finish(church, capsys, name="a.mp3", title="The Good Shepherd"):
     church.kit("start", "test", "--name", name, "--title", title, capsys=capsys)
     sermon = church.records.every()[-1]["id"]
     record = church.records.read(sermon)
-    church.records.put(record, "wording", {"youtube": {"title": "T", "words": "W"}}, by="person")
+    church.records.put(record, "wording", {"youtube": {"title": "T", "words": "W"}}, by="agent", tool="custom-fake-posts")
     church.records.save(record)
     church.kit("go", capsys=capsys)
     return sermon

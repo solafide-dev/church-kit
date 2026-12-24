@@ -1,10 +1,17 @@
 """Steps done at the same time: both land, one failing does not lose the other, and what
 reaches outside is done by itself."""
 
+import json
+import os
 import re
+import subprocess
+import sys
 import threading
+import time
 
 import pytest
+
+from conftest import REPO
 
 FLOW = '''title = "S"
 expects = ["title", "recording", "picture"]
@@ -171,3 +178,65 @@ def test_ffmpeg_is_given_its_share_of_the_processors_and_no_more(church, monkeyp
         media.run_ffmpeg("-i", "a.mp3", str(tmp_path / "b.mp3"))
     for args, share in zip(told, ("6", "3"), strict=True):
         assert args[args.index("-filter_threads") + 1] == share and args[-3:] == ["-threads", share, str(tmp_path / "b.mp3")]
+
+
+def slow(church, name, task, code):
+    church.own_tool(name, f'task = "{task}"\nkind = "program"\ntitle = "{name}"\nabout = "A."\n',
+                    "import time\nfrom kit import ROOT, runner\ndef wait():\n    (ROOT / 'began').write_text('')\n"
+                    "    for _ in range(400):\n        if (ROOT / 'set').exists():\n            return\n        time.sleep(0.05)\n" + code)
+
+
+@pytest.mark.parametrize("name, task, code", [
+    ("reply", "custom-reply", "def run(job):\n    wait()\n    raise runner.NotYet('nobody has answered')\n"),
+    ("push", "publish-the-data", "def run_all(job):\n    job.mark_done()\n    wait()\n    return {}\n"),
+    ("broken", "publish-the-data", "def run_all(job):\n    job.mark_done()\n    wait()\n    job.unmark()\n    raise SystemExit('no')\n"),
+])
+def test_what_a_person_sets_in_another_window_is_never_written_over(church, capsys, name, task, code):
+    """A step that says "not yet", or sends, writes only its own entry, on the record as it is then."""
+    church.write("custom/tasks/reply.json", json.dumps({"title": "R", "about": "R.", "needs": ["date"], "may_give": ["description"]}))
+    slow(church, name, task, code)
+    church.flow("s", f'title = "S"\nexpects = ["date"]\n[steps.it]\ntool = "custom-{name}"\n')
+    sermon = church.sermon(flow="s")["id"]
+    going = subprocess.Popen([sys.executable, "-m", "kit", "go"], cwd=REPO, env={**os.environ, "KIT_HOME": str(church.home), "PYTHONPATH": str(REPO)},
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    try:
+        for _ in range(400):
+            if (church.home / "began").exists() or going.poll() is not None:
+                break
+            time.sleep(0.05)
+        assert church.kit("set", sermon, "title", "The Vine", capsys=capsys)[0] == 0
+    finally:
+        (church.home / "set").write_text("")
+        said = going.communicate(timeout=30)[0]
+    record = church.records.read(sermon)
+    assert record["title"] == "The Vine", said
+    assert ("it" in record["flow"]["steps"]) == (name == "push"), said
+    assert ("nobody has answered" in church.kit("next", capsys=capsys)[1]) == (name == "reply")
+
+
+def test_a_sermon_is_not_renamed_while_a_step_works_in_its_folder(two, capsys):
+    record = two.records.read(two.id)
+    record["flow"]["stand_in_id"] = True
+    del record["title"]
+    two.records.save(record)
+
+    def level(job):
+        two.met.wait()
+        for _ in range(200):  # the transcribing has been written down
+            if "transcript" in two.records.read(two.id):
+                break
+            time.sleep(0.05)
+        code, said = two.kit("set", two.id, "title", "The Vine")
+        assert code == 0 and job.work.is_dir()
+        file = job.work / "leveled.mp3"
+        file.write_bytes(b"level")
+        return {"loudness": -16.0, "recording": {"file": str(file), "kind": "audio", "duration": 60.0}}
+
+    two.does.update(level=level)
+    code, said = two.kit("go", capsys=capsys)
+    assert code == 0, said
+    (record,) = two.records.every()
+    assert record["id"] == "2026-03-08-the-vine" and record["flow"]["was"] == [two.id] and "its id is now" in said, said
+    assert [p.name for p in (two.home / "work").iterdir()] == [record["id"]]
+    assert not list((two.home / "work" / record["id"]).glob("working-*"))
+    assert two.records.recording_path(record) and two.records.has(record, "transcript") and two.records.has(record, "video")

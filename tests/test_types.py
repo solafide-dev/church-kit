@@ -65,7 +65,7 @@ def services(church):
     church.write("custom/pieces/theme.json", json.dumps({"title": "Theme", "about": "The theme.", "on": "service", "schema": {"type": "string"}}))
     church.write("custom/pieces/checked.json", json.dumps({"title": "Checked", "about": "Checked.", "on": "service", "schema": {"type": "string"}}))
     church.write("custom/tasks/fetch.json", json.dumps(FETCH))
-    church.write("custom/tasks/check-it.json", json.dumps({"title": "Check", "about": "Check.", "scope": "service", "needs": ["name"], "gives": ["custom-checked"]}))
+    church.write("custom/tasks/check-it.json", json.dumps({"title": "Check", "about": "Check.", "scope": "service", "needs": ["name"], "gives": ["custom-checked"], "shows": ["name"]}))
     church.own_tool("fetch-it", FETCH_TOOL, FETCH_CODE)
     church.own_tool("check-it", 'task = "custom-check-it"\nkind = "program"\ntitle = "C"\nabout = "C."\n',
                     'def run(job):\n    return {"custom-checked": job.needs["name"]}\n')
@@ -272,9 +272,10 @@ def test_a_tool_may_say_not_yet_and_is_tried_again_and_it_is_no_failure(church, 
     code, said = church.kit("go", capsys=capsys)
     assert code == 0 and "not yet: the list has not come" in said and "did not finish" not in said and "ran 0 steps" in said, said
     assert "later   write" in (said := church.kit("next", capsys=capsys)[1]) and "not yet: the list has not come" in said
+    assert "has not come" not in church.records.path_for("custom-retreat/spring").read_text()  # said in work/, never in the record
     church.write("came", "")
     assert "ran 1 steps" in church.kit("go", capsys=capsys)[1]
-    assert "not_yet" not in church.records.read("custom-retreat/spring")["flow"]
+    assert "later" not in church.kit("next", capsys=capsys)[1]
 
 
 def test_next_says_which_service_to_come_has_a_sermon_nobody_has_begun(church, capsys):

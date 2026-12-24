@@ -182,7 +182,9 @@ ChurchTrac they go in the line's **Led by** and **memo**. A detail a person gave
 is never replaced. When the service's Sermon line changes, the sermon takes the new details
 by itself, and what was made from the old ones is made and approved again. A sermon that
 has finished its flow, or is posted anywhere, is left as it is, and `uv run kit show` says
-so. Add it to the sermon's own flow, before the steps that need the details:
+so. When the services of a day have different sermons, the kit names the services and asks
+which one this is. Those three details are all that leaves this machine: the sermon's
+record never names the service or anyone else in it. Add it to the sermon's own flow, before the steps that need the details:
 
 ```toml
 [steps.details]

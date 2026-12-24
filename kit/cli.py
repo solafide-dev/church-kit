@@ -606,12 +606,15 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
         label, who = flows._label(step), flows._DOERS[flows.doer(step)]
         if where["state"] == "ready" and step.is_pause:
             lines.append(f"  ready   {step_id}: a pause for a person. {step.pause.strip()}\n"
-                         + "".join(f"            tell them as you ask: {line}\n" for line in flows.told(flow, step_id, record))
+                         + "".join(f"            {line}\n" for line in flows.at_the_question(flow, step, record))
                          + f"            when it has happened: uv run kit pass {records.ref(record)} {step_id} --by WHO"
                          + "".join(f"\n            and with what they say, {line}" for line in flows.at_approval(flow, step_id)))
+            flows.put_question(flow, step, record)
         elif where["state"] == "ready" and (trial := runner.awaiting_trial(step)):
             lines.append(f"  ready   {step_id}: {label} ({who}), held for the trial: {trial}\n"
                          f"            uv run kit do {records.ref(record)} {step_id}")
+        elif where.get("left"):
+            lines.append(f"  later   {step_id}: {label} ({who}), {flows.LEFT}")
         elif where.get("not_yet"):
             lines.append(f"  later   {step_id}: {label} ({who}), not yet: {where['not_yet']}")
         elif where["state"] == "ready":
@@ -621,6 +624,13 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
         elif where["state"] == "waiting":
             lines.append(f"  later   {step_id}: {label} ({who}), {where['why']}")
     return lines
+
+
+def _old_lines(flow: flows.Flow, record: dict) -> list[str]:
+    """What still shows how it was, unless a pause that waits has just said so."""
+    if any(flow.steps[s].is_pause and w["state"] == "ready" for s, w in flows.state(flow, record).items()):
+        return []
+    return [f"  note    {line}" for line in flows.still_old(flow, record)]
 
 
 def _sermons_to_begin() -> list[str]:
@@ -665,7 +675,7 @@ def cmd_next(args) -> int:
             lines.append("  later   podcast: posted to Spotify, and not yet found in the show's feed, so its page has no sound "
                          "to play. `uv run kit go` adds the feed's entry once the feed shows the episode.")
         if args.sermon or lines:
-            lines += [f"  note    {line}" for line in flows.still_old(flow, record)]
+            lines += _old_lines(flow, record)
             print(f"{records.ref(record)}  (flow: {flow.name})")
             print("\n".join(lines) if _next_lines(flow, record) else "\n".join(["  every step is done", *lines]))
             shown += 1
@@ -757,7 +767,7 @@ def cmd_pass(args) -> int:
     if step is None or not step.is_pause:
         pauses = ", ".join(s.id for s in flow.steps.values() if s.is_pause) or "none"
         raise SystemExit(f"'{args.step}' is not a pause in the flow {flow.name!r}. Its pauses: {pauses}.")
-    outcome = runner.pass_pause(flow, step, record, args.by, args.note)
+    outcome = runner.pass_pause(flow, step, record, args.by, args.note, args.seen)
     print(f"{records.ref(record)} {step.id}: {outcome}")
     if outcome == "passed":
         for line in flows.at_approval(flow, step.id):
@@ -782,7 +792,11 @@ def _say_what_follows(record: dict, before: dict) -> None:
     if again:
         print(f"  to be done again: {', '.join(again)}. `uv run kit go` does what code can; `uv run kit next` says the rest.")
     if asked := [s for s in opened if flow.steps[s].is_pause]:
-        print(f"  to be asked again, since what was approved has changed: {', '.join(asked)}")
+        print(f"  to be asked again, since what was approved has changed: {', '.join(asked)}. The yes that was given does not count for it.")
+    for step_id, held in records.noted(record, "asked").items():
+        if step_id in now and now[step_id]["state"] != "done" and (different := flows.changed(flow.steps[step_id], record, held)):
+            print(f"  the question at '{step_id}' is out, and the {flows.names(different)} changed since it was put. It must be asked afresh, "
+                  "about what is there now. A yes to the old one does not count.")
     for line in flows.still_old(flow, record):
         print(f"  {line}")
 
@@ -819,7 +833,10 @@ def cmd_set(args) -> int:
     if problems:
         print("\n".join(problems))
         return 1
+    flow = flows.every().get((record.get("flow") or {}).get("name") or "")
+    undated = flows.undated(flow, record)
     outcome = records.put(record, args.piece, value, by="person")
+    flows.mark_old(record, undated)
     renamed = runner.settle_id(record)  # a sermon taken in with no title takes its real id once it has one
     records.save(record)
     print(f"{records.ref(record)}: {args.piece} {outcome}")
@@ -850,7 +867,9 @@ def _set_on_a_thing(record: dict, piece: str, text: str) -> int:
     if problems := contracts.validate(piece, value):
         print("\n".join(problems))
         return 1
+    undated = flows.undated(flows.every().get((record.get("flow") or {}).get("name") or ""), record)
     outcome = records.put(record, piece, value, by="person")
+    flows.mark_old(record, undated)
     records.save(record)
     print(f"{records.ref(record)}: {piece} {outcome}")
     _say_what_follows(record, before)
@@ -954,8 +973,8 @@ def _show_steps(record: dict) -> None:
     name = (record.get("flow") or {}).get("name")
     if name in flows.every():
         print("\n".join(_next_lines(flows.get(name), record)) or "  every step of its flow is done")
-        for line in flows.still_old(flows.get(name), record):
-            print(f"  note    {line}")
+        for line in _old_lines(flows.get(name), record):
+            print(line)
 
 
 def cmd_join(args) -> int:
@@ -1090,6 +1109,7 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("step")
     p.add_argument("--by", required=True, help="who said yes, by role: \"the pastor\"")
     p.add_argument("--note", default="")
+    p.add_argument("--seen", action="store_true", help="the person has seen what changed since they were asked")
     p.set_defaults(run=cmd_pass)
     p = sub.add_parser("set", help="a person's word for one piece of a sermon")
     p.add_argument("sermon")

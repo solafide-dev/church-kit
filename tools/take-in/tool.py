@@ -18,7 +18,8 @@ def start(job) -> list[dict]:
     info = media.probe(file)
     fingerprint = media.fingerprint(file)
     day = str(args.get("date") or "") or date_in(file.name)
-    if not day and job.settings["date_when_missing"] != "ask":
+    guessed = not day and job.settings["date_when_missing"] != "ask"
+    if guessed:
         today = datetime.now(ZoneInfo(job.church["church"]["timezone"])).date()
         if job.settings["date_when_missing"] == "last-sunday":
             today -= timedelta(days=(today.weekday() + 1) % 7)
@@ -33,4 +34,4 @@ def start(job) -> list[dict]:
     }
     # The same recording handed over again (by any name) updates its sermon; another
     # recording with the same name begins a sermon of its own.
-    return [{"pieces": pieces, "match": {"original": file.name, "fingerprint": fingerprint, "duration": info["duration"]}}]
+    return [{"pieces": pieces, "match": {"original": file.name, "fingerprint": fingerprint, "duration": info["duration"], "guessed": guessed}}]

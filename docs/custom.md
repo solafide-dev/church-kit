@@ -144,7 +144,7 @@ a tool.
 | `gives` | What the job is there to hand back. If a tool hands back nothing for one of these, the step is not done. |
 | `may_give` | What it may also hand back, when it is there to be found. |
 | `changes` | Pieces it takes and hands back altered. |
-| `shows` | The pieces that can be seen in what it makes: `["title", "speaker"]`. When one of them changes, the step is done again ([Flows](flows.md#when-something-changes)). Left out, it is what the task needs. Write `[]` for a job that need not be done again whatever changes, such as filing something away. |
+| `shows` | The pieces that can be seen in what it makes: `["title", "speaker"]`. When one of them changes, the step is done again ([Flows](flows.md#when-something-changes)). Left out, the step is done once, whatever changes afterwards. See [Done again when something changes](#done-again-when-something-changes). |
 | `scope` | `"sermon"` (the default): one sermon at a time. The name of another type, such as `"service"`: one of those at a time. `"start"`: it begins sermons, or, with `"on": "service"` beside it, records of that type. `"collection"`: every sermon that is ready, at once. `"church"`: work for the church as a whole, on no sermon; such a task names no pieces, and its tools go in a flow that says `on = "church"` ([Flows](flows.md)). |
 
 A piece is named as `uv run kit pieces` prints it: the kit's plainly, your own with
@@ -154,6 +154,26 @@ one.
 
 The task is `custom-write-questions`. `uv run kit tasks custom-write-questions` shows
 its contract, and a tool does it.
+
+### Done again when something changes
+
+A task of your own is done once, unless its contract says what `shows` in the thing it
+makes. A handout with the sermon's title on it is out of date when the title is corrected,
+so its task says so:
+
+```json
+"needs": ["title", "sections"],
+"shows": ["title"]
+```
+
+Now a new title makes the handout again. Name only what can be seen in the result. Leave
+`shows` out for anything that should happen once, such as sending an email, telling people
+or filing something away: with `shows`, a corrected title would send the email again.
+
+- What a step after an approval changes never does a step before that approval again.
+- Two tasks must not each change what the other shows, or each would open the other for
+  ever. `uv run kit check` and `uv run kit flows` warn of it, and `uv run kit go` stops after
+  three times.
 
 ## A tool
 
@@ -371,6 +391,7 @@ The rules a program keeps:
 - **Say "not yet" when that is all it is.** When what the job works from has simply not come,
   `from kit import runner`, then `raise runner.NotYet("the form has not been sent back")`. The
   step waits and says so, nothing counts as failed, and the next `uv run kit go` tries again.
+  The reason is kept in `work/`, on this machine, and so is what `job.tell` is given.
 - **Expect company.** `job.folder` is this step's alone. `job.work` is shared with the
   sermon's other steps, so give a file you write there a name of its own.
 - **Keep large files in `job.work`.** Hand back the file's path. The kit keeps recordings,

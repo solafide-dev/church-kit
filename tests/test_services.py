@@ -286,8 +286,9 @@ def test_words_can_be_read_on_any_churchs_colours(colors, tmp_path):
 def begin(church, capsys, service: dict, flow: str = "service", *more: str) -> tuple[int, str]:
     """Hand a service in the way an agent does: ask for the job, answer it, run it again."""
     given = ("start", flow, "--date", service["date"], *more)
-    code, said = church.kit(*given, capsys=capsys)
-    assert code == 1 and "the agent's" in said, said
+    if not (church.home / "work/_kit/read/answer.json").exists():  # one that was refused is still there to correct
+        code, said = church.kit(*given, capsys=capsys)
+        assert code == 1 and "the agent's" in said, said
     church.write("work/_kit/read/answer.json", json.dumps(service))
     return church.kit(*given, capsys=capsys)
 
@@ -385,7 +386,7 @@ def test_the_flow_from_a_person_and_a_wrong_line_is_refused(church, capsys):
     set_up(church, source="person")
     service = example("liturgy")
     code, said = begin(church, capsys, {**service, "lines": [{"title": "Holy, Holy, Holy"}]})
-    assert code == 1 and "is missing 'label'" in said and church.records.every(on="service") == []
+    assert code == 1 and "is missing 'label'" in said and "Correct it in" in said and church.records.every(on="service") == []
     code, said = begin(church, capsys, service)
     assert code == 0, said
     code, said = church.kit("go", capsys=capsys)
@@ -417,7 +418,7 @@ def test_a_sermons_details_come_from_the_service_on_its_date(church, capsys):
     put("Morning worship", line("The Good Shepherd"))
     put("Evening worship", line("The Door"))
     said = church.kit("do", "2026-03-08", "details", capsys=capsys)[1]
-    assert "Ask the church which" in said and "Morning worship: The Good Shepherd, John 10:1-18, Sam Lee" in said, said
+    assert "Evening worship, Morning worship. Ask the church which" in said and "Sam Lee" not in said and "The Door" not in said, said
     assert church.kit("use", "details-from-service", "2026-03-08", "--service", "Morning worship", capsys=capsys)[0] == 0
     assert church.kit("do", sermon()["id"], "details", capsys=capsys)[0] == 0
     record = sermon()

@@ -75,6 +75,9 @@ uv run kit go
 Nothing of it is on the website until the church has said yes at `approve`, whatever has
 been made by then ([Flows](flows.md#pauses)).
 
+**A recording that comes with no date** in its name, and none given, never joins a sermon by
+a guess. The kit asks which sermon it is, and `--for SERMON` says so.
+
 **Show the church where things stand** at any time, with a picture made for a phone:
 
 ```sh
@@ -91,7 +94,8 @@ uv run kit set 2027-01-03 title "Grace Alone"
 
 The kit says what is to be done again because of it, and `uv run kit go` makes the slide
 again, and the video if there was one. If the church had already said yes, it is asked
-again, because what it said yes to has changed. Nothing already posted is touched: the kit
+again, because what it said yes to has changed. The same holds when the title changes while
+the church is still looking: ask afresh, with the new slide. Nothing already posted is touched: the kit
 says which place still has the old title ([Flows](flows.md#when-something-changes)).
 
 ## Ways to use it early

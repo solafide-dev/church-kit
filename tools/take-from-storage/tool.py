@@ -76,11 +76,13 @@ def start(job) -> list[dict]:
             spent()
             raise SystemExit(f"{original} is the recording of {record['id']}, taken in already. Nothing was begun twice.")
     day = date_in(original)
-    if not day and job.settings["date_when_missing"] != "ask":
+    guessed = not day and job.settings["date_when_missing"] != "ask"
+    if guessed:
         today = datetime.now(ZoneInfo(job.church["church"]["timezone"])).date()
         if job.settings["date_when_missing"] == "last-sunday":
             today -= timedelta(days=(today.weekday() + 1) % 7)
         day = today.isoformat()
+    match["guessed"] = guessed
     pieces = {"recording": {"file": str(file), "original": original, "kind": info["kind"], "duration": info["duration"],
                             "fingerprint": fingerprint}, "date": day, "speaker": job.settings["speaker"].strip()}
     # The note is spent once the sermon has it: when the kit has to ask which sermon it is,

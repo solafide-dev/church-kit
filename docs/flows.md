@@ -300,11 +300,23 @@ uv run kit pass latest approve --by "the pastor" --note "by email"
 
 `--by` is who said yes, by role.
 
-**A sermon nobody has approved is not on the website.** While its flow has a pause that is
-not passed, or is to be passed again, a sermon that cannot be played anywhere yet stays off
-the site, even with a title and a transcript, and even when something else is saved. A
-sermon that is already posted somewhere it can be played stays on the site. In a flow with
-no pause, a sermon is on the site as soon as it can be read or played.
+**A yes counts for what the person saw.** `uv run kit next` puts the question, and the kit
+notes what it was about. If the title, the slide or anything else that was to be looked at
+changes before the answer comes, the kit says that the question must be asked afresh, and
+`uv run kit pass` refuses once, naming what changed. Show the person what is there now.
+When they have seen it and said yes, add `--seen`:
+
+```sh
+uv run kit pass latest approve --by "the pastor" --seen
+```
+
+**A sermon nobody has approved is not on the website.** While a pause that comes before the
+step that publishes (`send`) is not passed, or is to be passed again, a sermon that cannot
+be played anywhere yet stays off the site, even with a title and a transcript, and even
+when something else is saved. A pause that comes after it, such as "look at the page",
+keeps nothing off. In a flow that has no such step, every pause counts. A sermon that is
+already posted somewhere it can be played stays on the site, and in a flow with no pause, a
+sermon is on the site as soon as it can be read or played.
 
 A tool before the pause may ask for what the person said to be kept: `slide-designed`
 has their words about the slide written in `resources/slide-designed/learned.md`, so the
@@ -324,7 +336,10 @@ What is made from that is made again after it: the video, because the slide chan
 **What was approved is asked again.** A pause keeps a note of what was looked at: the
 sermon's details, and what the steps before it gave. When any of that changes before the
 sermon has finished its flow, the pause has to be passed again, and nothing after it goes
-out until it is.
+out until it is. The yes that was given does not count for what is there now, and the kit
+says so, and why, wherever it shows the pause. What a step after the pause changes, such
+as the cut that the yes let through, does not ask for it again, and does nothing before the
+pause again.
 
 `uv run kit set` says at once what is to be done again because of it.
 
@@ -333,10 +348,14 @@ Some things are never made again by themselves:
 | | What happens |
 | --- | --- |
 | A post | Nothing is posted twice. The kit says which place has the old words, for you to put right there. |
-| A piece a person gave | It stays. If a person drew the slide, the kit says it may show the old title. |
+| A piece a person gave | It stays. If a person drew the slide, or wrote the words for a place, the kit says that it may show the old title. |
 | A sermon that has finished its flow | It stays finished. `uv run kit show` says what still shows the old words, and the command that makes each again. |
 | A summary, when the transcript is corrected | It stays. Do the step again if the correction matters to it. |
-| Anything made before the kit kept these notes (0.7.0) | It is taken to be right. |
+| Anything made before the kit kept these notes (0.7.0) | It stays. When a detail it may show changes, the kit says so, with the command that makes it again. |
+| Two steps that each change what the other works from | They are done three times, and then left until something else changes. `uv run kit check` warns of them. |
+
+What a person wrote, or was made before 0.7.0, is named with the next approval, each with
+its command. Tell the person as you ask. It is theirs to decide, and stops nothing.
 
 ### Doing a step again
 

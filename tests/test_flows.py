@@ -81,8 +81,11 @@ after = ["frame"]
 ''')
     record = church.sermon(flow="better", picture={"url": "https://example.org/thumb.jpg"})
     record["flow"]["steps"]["frame"] = {"at": "2026-03-08T18:00:00+00:00", "tool": "grab-frame", "by": "tool"}
+    record["filled"] = {"picture": {"by": "tool", "tool": "grab-frame", "at": "2026-03-08T18:00:00+00:00"}}
     # The sermon has a picture, but the slide comes after the frame to replace it.
     assert states(church, flow, record) == {"frame": "done", "slide": "ready"}
+    del record["filled"]  # a person's picture: there is nothing for the slide to give
+    assert states(church, flow, record) == {"frame": "done", "slide": "skipped"}
 
 
 def test_a_step_waits_for_what_comes_before_and_is_blocked_without_what_it_needs(church):

@@ -136,7 +136,8 @@ already there), do not choose. Ask the person, and run the command again as it s
 **When something is changed,** what was made from it is made again. `uv run kit set` says
 which steps are open again, `uv run kit go` does those that are code, and `next` shows the
 ones that are yours. When a pause is asked again, ask again: the yes was to something
-else. A post is never made twice. Where the kit says a place still has the old words, put
+else. When `next` says something changed since the question was put, show the person what is
+there now, and add `--seen` to `kit pass` once they have seen it. A post is never made twice. Where the kit says a place still has the old words, put
 them right there, or ask a person to.
 
 ## Getting in to outside systems: providers

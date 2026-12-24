@@ -198,3 +198,36 @@ def test_files_uploaded_together_are_taken_in_a_set_order(church):
     files = [{"name": f"2026-11-{d} Sunday.mp3", "modified": at} for d in ("15", "29", "22")]
     assert drive.newest_of(files)["name"] == "2026-11-29 Sunday.mp3"
     assert drive.newest_of(list(reversed(files)))["name"] == "2026-11-29 Sunday.mp3"
+
+
+def test_a_guessed_date_never_joins_a_sermon_that_is_begun(church, tmp_path, capsys, monkeypatch):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    from kit import media
+
+    monkeypatch.setattr(media, "probe", lambda path: {"kind": "audio", "duration": 60.0})
+    from kit import tools
+
+    monkeypatch.setattr(tools, "lacking", lambda *a, **k: [])
+    church.flow("planned", 'title = "P"\nask = ["title"]\n[steps.plan]\ntool = "plan"\n[steps.slide]\ntool = "slide-plain"\n')
+    church.flow("weekly", 'title = "W"\n[steps.take-in]\ntool = "take-in"\nwith = { date_when_missing = "today" }\n')
+    today = datetime.now(ZoneInfo("America/Chicago")).date().isoformat()
+    handed = tmp_path / "bible study.mp3"
+    handed.write_bytes(b"one")
+    start = ("start", "weekly", "--file", str(handed))
+    assert church.kit("start", "planned", "--date", today, "--title", "Joy", capsys=capsys)[0] == 0
+    code, said = church.kit(*start, capsys=capsys)
+    assert code == 1 and f"so {today} is a guess, and a sermon is begun for that day: {today}-joy" in said, said
+    assert all(f"  {way}" in said for way in (f"--for {today}-joy", "--date YYYY-MM-DD", "--another")), said
+    (record,) = church.records.every()
+    assert "recording" not in record
+    # Another day, or another sermon that day: each begins one of its own.
+    assert church.kit(*start, "--date", "2026-01-07", capsys=capsys)[0] == 0
+    handed.write_bytes(b"two")
+    assert church.kit(*start, "--another", capsys=capsys)[0] == 0
+    assert len(church.records.every()) == 3 and "recording" not in church.records.read(f"{today}-joy")
+    # Told which, it joins; and with nothing begun for the day, a guess begins one as before.
+    handed.write_bytes(b"three")
+    code, said = church.kit(*start, "--for", f"{today}-joy", capsys=capsys)
+    assert code == 0 and "the recording joins" in said and church.records.read(f"{today}-joy")["recording"], said

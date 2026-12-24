@@ -7,7 +7,7 @@ from kit import flows, records, runner, services
 
 def run(job) -> dict:
     day, wanted = job.needs["date"], job.settings["service"].strip()
-    held = [(records.ref(service), service["name"], services.sermon_details(line)) for service in records.on_date("service", day) for line in services.sermons(service)]
+    held = [(records.sealed(records.ref(service)), service["name"], services.sermon_details(line)) for service in records.on_date("service", day) for line in services.sermons(service)]
     if wanted:
         held = [h for h in held if h[1].casefold() == wanted.casefold()]
     if not held:
@@ -21,9 +21,13 @@ def run(job) -> dict:
     agrees = [sum(bool(v) and v == job.record.get(piece) for piece, v in details.items()) for _, _, details in held]
     choices = {tuple(details.values()): (ref, name) for (ref, name, details), n in zip(held, agrees) if n == max(agrees)}
     if len(choices) > 1:
-        lines = "\n".join(f"  {name}: {', '.join(v for v in values if v) or 'no details'}" for values, (_, name) in choices.items())
-        raise runner.NotYet(f"the services on {day} have different sermons. Ask the church which this one is:\n{lines}\n"
-                            f'Then: uv run kit use details-from-service {job.record["id"]} --service "{next(iter(choices.values()))[1]}"')
+        # The services by name, and nothing they say of anyone.
+        names = list(dict.fromkeys(name for _, name in choices.values()))
+        if len(names) == 1:
+            raise runner.NotYet(f"{names[0]} on {day} has more than one sermon. Ask the church for this one's title, and give it as it is "
+                                f'written there: uv run kit set {job.record["id"]} title "..."')
+        raise runner.NotYet(f"the services on {day} have different sermons: {', '.join(names)}. Ask the church which this one is preached at. "
+                            f'Then: uv run kit use details-from-service {job.record["id"]} --service "{names[0]}"')
     (values, (ref, name)), = choices.items()
     job.showed[ref] = flows.digest(job.record, ref)  # so the details are taken again when that line changes
     job.log(f"from the order of service: {name}")
