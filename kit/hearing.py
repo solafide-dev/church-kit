@@ -175,6 +175,7 @@ def settle(word: tuple[float, float, str]) -> tuple[float, float, str]:
 # How often a run of so many words has to be said, one time straight after another, before it is
 # looked into: a preacher says a word five times over, and a sentence twice.
 OFTEN = ((1, 6), (4, 4), (40, 3))  # (words in the run, at most; times)
+NO_TIME = 0.05  # seconds for each word: nobody says one in less
 BACK = 400  # words looked back over for a loop
 
 
@@ -207,6 +208,15 @@ def _times(unit: list[str], tokens: list[str]) -> int:
     return count
 
 
+def echo(words: list, line: Line) -> bool:
+    """Whether a line only says over what was said just before it, in next to no time: a
+    program that is given the text before can begin with the end of it, and finds no sound for it."""
+    said = [p for w in line.words if (p := plain(w[2]))]
+    if len(said) < 2 or line.words[-1][1] - line.words[0][0] > NO_TIME * len(said):
+        return False
+    return [p for w in words[-2 * len(line.words):] if (p := plain(w[2]))][-len(said):] == said
+
+
 def in_order(reading: Reading) -> tuple[list, list, list]:
     """The words of a recording heard from its start to its end, each part given the text before
     it; the lines left out, each [start, end, text]; and each loop that was got out of, [start, end].
@@ -225,6 +235,9 @@ def in_order(reading: Reading) -> tuple[list, list, list]:
             if line.unsure:
                 if line.text.strip():
                     left_out.append([round(line.start, 2), round(line.end, 2), line.text.strip()])
+                continue
+            if echo(words, line):
+                left_out.append([round(line.start, 2), round(line.end, 2), line.text.strip()])
                 continue
             words.extend(line.words)
             since = max(judged, len(words) - BACK)

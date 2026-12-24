@@ -109,3 +109,14 @@ def test_a_word_of_whoever_speaks_after_a_song_goes_with_what_they_say():
     for before, after in ((" Amen.", " is"), (" this", " We"), (" one two three four", " is")):
         kept = [*amen, *((104.0 + i / 2, 104.3 + i / 2, f" {w}") for i, w in enumerate(before.split())), (366.0, 366.4, after)]
         assert hearing.with_the_next(kept) == kept
+
+
+def test_a_sentence_said_over_in_no_time_was_said_once():
+    first = line("That we might see who he is.", 10.0)
+    over = Line(13.0, 13.0, first.text, [(13.0, 13.0, w[2]) for w in first.words])
+    words, left_out, _ = hearing.in_order(Program([first, over, line("And worship him.", 14.0)]))
+    assert text(words) == "That we might see who he is. And worship him." and left_out == [[13.0, 13.0, first.text]]
+    # Said over in its own time it was said twice; and words that are new stay, however they are timed.
+    new = Line(13.0, 13.0, "And so we pray.", [(13.0, 13.0, f" {w}") for w in "And so we pray.".split()])
+    words, left_out, _ = hearing.in_order(Program([first, line(first.text, 14.0), new]))
+    assert text(words).count("That we might see") == 2 and "And so we pray." in text(words) and not left_out
