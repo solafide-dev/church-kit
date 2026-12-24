@@ -83,11 +83,11 @@ def _body(segments: list[dict], paths: list[str], paper: str) -> str:
     at = {path: n for n, path in enumerate(dict.fromkeys(paths))}
     call = lambda n, columns: f"_placed(_blocks.at({n}), {columns}, _t{at[paths[n]]}.draw(_data.services.at(_blocks.at({n}).service), _blocks.at({n}), church))"
     blanks = '#for _ in range(int(sys.inputs.at("blank", default: "0"))) { _segment(_paper, kind: "blank", []) }'
-    for s in segments:
+    for number, s in enumerate(segments, 1):
         if s["kind"] == "back" and blanks not in lines:
             lines.append(blanks)
         side = "none" if not s["side"] else "{ " + "; v(1.5 * size); ".join(call(n, 1) for n in s["side"]) + " }"
-        lines.append(f"#_segment(_paper, kind: \"{s['kind']}\", columns: {s['columns']}, side: {side}, {{\n  " + "\n  ".join(call(n, s["columns"]) for n in s["blocks"]) + "\n})")
+        lines.append(f"#_segment(_paper, n: {number}, kind: \"{s['kind']}\", columns: {s['columns']}, side: {side}, {{\n  " + "\n  ".join(call(n, s["columns"]) for n in s["blocks"]) + "\n})")
     return "\n".join(lines) + "\n"
 
 
@@ -167,13 +167,13 @@ def run(job) -> dict:
 # Looking at a design before there is a service -----------------------------------------------------------
 
 
-def made_up() -> dict:
-    """A service nobody held, with something of every sort in it."""
-    service = json.loads((Path(__file__).parent / "example.json").read_text(encoding="utf-8"))
+def made_up(which: str = "full") -> dict:
+    """A service nobody held: a full liturgy, with something of every sort in it, or a short one."""
+    service = json.loads((Path(__file__).parent / "examples" / f"{which}.json").read_text(encoding="utf-8"))
     return services.whole({**service, "passage_words": services.find_words(service["lines"], "bsb")[0]})
 
 
-def example(settings: dict, church: dict, log=print) -> list[Path]:
+def example(settings: dict, church: dict, which: str = "full", log=print) -> list[Path]:
     """`uv run kit make bulletin --example`: the bulletin of a made-up service, and a picture
     of each side of it."""
     from PIL import Image
@@ -182,7 +182,7 @@ def example(settings: dict, church: dict, log=print) -> list[Path]:
     folder.mkdir(parents=True, exist_ok=True)
     for old in folder.glob("bulletin*"):
         old.unlink()
-    target, told, printed = bulletin(made_up(), church, settings, RESOURCES / "make-bulletin", folder / "bulletin.pdf", log, made_up=True)
+    target, told, printed = bulletin(made_up(which), church, settings, RESOURCES / "make-bulletin", folder / "bulletin.pdf", log, made_up=True)
     page, _, _ = press.shape(bulletins.design(settings["design"], settings), settings)
     out = [target]
     for n, picture in enumerate(press.on_sheets(printed, settings, page, "Example", form="png"), 1):

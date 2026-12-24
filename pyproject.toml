@@ -41,7 +41,7 @@ gpu = [
 kit = "kit.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = ["pypdfium2>=4.30", "pytest>=8"]
 
 [build-system]
 requires = ["hatchling"]

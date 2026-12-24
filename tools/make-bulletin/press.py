@@ -25,8 +25,8 @@ HERE = Path(__file__).parent
 FOOT = 20  # room under the words for the page's number, in points
 FLAP = 4.5  # how much narrower the panel is that folds inside
 
-# How the paper is used: pages across a side of the sheet, and pages to a sheet.
-LAYOUTS = {"flat": (1, 1), "folded": (2, 4), "threefold": (3, 6), "half": (2, 1)}
+# How the paper is used: pages across a side of the sheet, and pages to a sheet (for flat ones, to a side).
+LAYOUTS = {"flat": (1, 1), "folded": (2, 4), "threefold": (3, 6), "half": (2, 2)}
 
 
 # Fonts --------------------------------------------------------------------------------------------
@@ -242,40 +242,62 @@ def print_pages(data: dict, body: str, extra: dict[str, bytes], templates: list[
     files |= {_named(p): p.read_bytes() for t in templates for p in t.parent.glob("*.typ")}
     _, to_sheet = LAYOUTS[layout]
     with folder_with(files, church=True) as folder:
-        press = typst.Compiler(str(folder / "main.typ"), root=str(folder), font_paths=fonts, ignore_system_fonts=True)
+        def press(size: float, more: dict) -> typst.Compiler:
+            return typst.Compiler(str(folder / "main.typ"), root=str(folder), font_paths=fonts, ignore_system_fonts=True, sys_inputs={"size": str(size), **more})
 
-        def run(size: float, **more):
-            try:
-                made, warned = press.compile_with_warnings(format="pdf", sys_inputs={"size": str(size), **more})
-                told = json.loads(press.query("<kit-told>", field="value"))
-            except typst.TypstError as err:
-                raise SystemExit("The bulletin could not be printed:\n" + _plainly(err, begins, folder)) from None
-            said = lambda what: [t for t in told if t["what"] == what]
-            return made, said("end"), [t["words"] for t in said("said")], bool(said("fill")), [w.message for w in warned]
+        def ask(size: float, **more) -> dict[str, list]:
+            """What the pages say of themselves, laid out so: where each run of them ends, and more."""
+            told = json.loads(press(size, more).query("<kit-told>", field="value"))
+            return {what: [t for t in told if t["what"] == what] for what in ("end", "said", "fill")}
 
-        return _best(run, sizes, to_sheet)
+        try:
+            return _best(ask, lambda size, more: press(size, more).compile_with_warnings(format="pdf"), sizes, to_sheet)
+        except typst.TypstError as err:
+            raise SystemExit("The bulletin could not be printed:\n" + _plainly(err, begins, folder)) from None
 
 
-def _best(run, sizes: list[float], to_sheet: int) -> Printed:
+def _best(ask, write, sizes: list[float], to_sheet: int) -> Printed:
+    """The largest type that takes no more sheets than the smallest does, with what would be an
+    empty page filled, and the columns level."""
+    pages = lambda told: told["end"][-1]["page"]
     tries = []
     for size in sizes:
-        tries.append((size, *run(size)))
-        if -(-tries[-1][2][-1]["page"] // to_sheet) == 1:
+        tries.append((size, ask(size)))
+        if -(-pages(tries[-1][1]) // to_sheet) == 1:
             break
-    sheets_of = lambda one: -(-one[2][-1]["page"] // to_sheet)
-    fewest = min(map(sheets_of, tries))
-    size, made, ends, said, fills, warned = next(t for t in tries if sheets_of(t) == fewest)
-    count = ends[-1]["page"]
-    empty = -count % to_sheet
-    if empty and (fills or ends[-1]["kind"] == "back"):
-        made, ends, said, _, warned = run(size, **{"empty" if fills else "blank": str(empty)})
-        count = ends[-1]["page"]
-    before = 0
-    for end in ends:
+    fewest = min(-(-pages(told) // to_sheet) for _, told in tries)
+    size, told = next((s, t) for s, t in tries if -(-pages(t) // to_sheet) == fewest)
+    empty, more = -pages(told) % to_sheet, {}
+    if empty and (told["fill"] or told["end"][-1]["kind"] == "back"):
+        more["empty" if told["fill"] else "blank"] = str(empty)
+        told = ask(size, **more)
+    if short := _level(ask, size, more, told):
+        more["short"] = json.dumps(short)
+        told = ask(size, **more)
+    made, warned = write(size, more)
+    said, before = [t["words"] for t in told["said"]], 0
+    for end in told["end"]:
         if end["kind"] == "cover" and end["page"] - before > 1:
             said.append("the cover has more on it than one page holds, so it runs on to the next. Give it fewer words or a smaller picture")
         before = end["page"]
-    return Printed(made, count, size, list(dict.fromkeys([*said, *warned])))
+    return Printed(made, pages(told), size, list(dict.fromkeys([*said, *(w.message for w in warned)])))
+
+
+def _level(ask, size: float, more: dict, told: dict) -> dict[str, float]:
+    """How much shorter to make each run of columns that is one page long, so that its columns
+    end level. A shorter page that spills on to another is too short."""
+    out: dict[str, float] = {}
+    ends, filled = told["end"], {t["page"] for t in told["fill"]}
+    for before, end in zip([{"page": 0}, *ends], ends):
+        if end["columns"] < 2 or end["page"] - before["page"] != 1 or end["page"] in filled or end["kind"] == "blank":
+            continue
+        fits, spills = 0.0, end["high"] - size * 4
+        while spills - fits > size:
+            half = (fits + spills) / 2
+            tried = ask(size, short=json.dumps({**out, str(end["n"]): half}), **more)["end"]
+            fits, spills = (half, spills) if tried[-1]["page"] == ends[-1]["page"] else (fits, half)
+        out[str(end["n"])] = fits
+    return out
 
 
 # Sheets -------------------------------------------------------------------------------------------------

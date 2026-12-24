@@ -88,7 +88,9 @@ def filled(pattern: str, held: dict) -> str:
         return written(value) if value not in (None, "", [], {}) else "\0"
 
     text = re.sub(r"\{([^{}]*)\}", one, pattern)
-    text = re.sub(r"[ ,;:\u00b7()\-]*\0(?:[ ,;:\u00b7()\-]*\0)*(?=[ ,;:\u00b7()\-]*$)|^\W*\0[ ,;:\u00b7()\-]*|\0[ ,;:\u00b7]*", "", text)
+    between = r"[ ,;:\u00b7\-]*"
+    text = re.sub(rf"(?:{between}\(?\0\)?)+{between}$|^(?:{between}\(?\0\)?)+{between}", "", text)
+    text = re.sub(rf"\(?\0\)?{between}", "", text)
     return text.replace("\0", "").strip()
 
 

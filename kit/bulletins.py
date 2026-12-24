@@ -420,7 +420,7 @@ def checked(settings: dict) -> tuple[list[str], list[str]]:
     from . import tools
 
     wrong, look = problems(settings)
-    if wrong or not own(settings):
+    if wrong or not (own(settings) or any(n.startswith(CUSTOM_PREFIX) for n in (*blocks(), *designs()))):
         return wrong, look
     if importlib.util.find_spec("typst") is None:
         return wrong, [*look, "what the church made for its bulletin was read and not tried, because the program that prints is not on this machine (uv sync --extra services)"]

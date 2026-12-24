@@ -292,7 +292,7 @@
   context { if _page.height * 1pt - _page.bottom * 1pt - here().position().y < 3 * row { colbreak(weak: true) } }
   fill
   context if _kind.get() == "page" {
-    [#metadata((what: "fill"))<kit-told>]
+    [#metadata((what: "fill", page: here().page()))<kit-told>]
     if query(selector(<kit-told>).after(here(), inclusive: false)).filter(m => m.value.what == "fill").len() == 0 { for _ in range(int(sys.inputs.at("empty", default: "0"))) { pagebreak(); fill } }
   }
 }
@@ -301,7 +301,10 @@
 
 #let _tell(words) = [#metadata((what: "said", words: words))<kit-told>]
 
-#let _segment(paper, kind: "page", columns: 1, side: none, body) = {
+// How much shorter each run of pages is made, so that its columns end level: found by trying.
+#let _short = json(bytes(sys.inputs.at("short", default: "{}")))
+
+#let _segment(paper, n: 0, kind: "page", columns: 1, side: none, body) = {
   let (w, h, m) = (_page.width * 1pt, _page.height * 1pt, _page.margin * 1pt)
   let shift = if kind == "cover" and style.cover_frame == "band" { calc.max(10pt, 35pt - m) } else { 0pt }
   let panel = if side == none { 0pt } else { w * style.side_width }
@@ -311,6 +314,7 @@
   let wide = w - margin.left - margin.right
   let column = (wide - (columns - 1) * style.column_gap * 1pt) / columns
   let high = h - margin.top - margin.bottom
+  margin.bottom += _short.at(str(n), default: 0) * 1pt
   page(columns: columns, margin: margin, background: {
     // The panel is on the page its words are on. A page after that keeps the room.
     if side != none { context if query(selector(<kit-side>).after(here())).any(m => m.location().page() == here().page()) { place(top + if on-left { left } else { right }, rect(width: panel, height: 100%, fill: colors.band, stroke: none)) } }
@@ -337,7 +341,7 @@
     }
     _width.update(column)
     body
-    context [#metadata((what: "end", kind: kind, page: here().page()))<kit-told>]
+    context [#metadata((what: "end", n: n, kind: kind, columns: columns, high: high.pt(), page: here().page()))<kit-told>]
   })
 }
 

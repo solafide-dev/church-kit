@@ -589,7 +589,8 @@ def shown(flow: Flow | None, step: Step, record: dict) -> dict[str, str]:
     if tool is None or tool.contract is None or not tool.contract.single:
         return {}
     values = settings(step)
-    return {p: digest(record, p, values) for p in tool.contract.shows}
+    named = [b["piece"] for b in values.get("blocks") or [] if isinstance(b, dict) and isinstance(b.get("piece"), str) and b.get("of", record.get("type")) == record.get("type")]
+    return {p: digest(record, p, values) for p in dict.fromkeys([*tool.contract.shows, *named])}  # a block the church lists shows its piece
 
 
 def changed(step: Step, record: dict, entry: dict) -> list[str]:
