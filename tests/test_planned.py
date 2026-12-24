@@ -172,3 +172,29 @@ def test_what_a_later_step_can_fill_is_said_to_be_so_only_when_it_is_set_to(plan
     assert "the title (if there is one; if not, it is filled in later) and the recording" in said and "If nobody gives it, read can." in said, said
     planned.flow("sunday", flow % "")
     assert "filled in later" not in planned.kit("next", capsys=capsys)[1]
+
+
+def test_what_a_step_waits_for_is_asked_for_plainly(planned, capsys):
+    """The slide insists on the passage, so "if not, it is filled in later" would hold it up."""
+    flow = '''title = "S"
+ask = ["title", "passage"]
+[steps.plan]
+tool = "plan"
+[steps.recording]
+tool = "hand-over"
+[steps.transcribe]
+tool = "transcribe"
+[steps.read]
+tool = "read-transcript"
+with = { title_when_missing = "write" }
+[steps.slide]
+tool = "slide-plain"
+after = ["read"]
+%s'''
+    planned.flow("sunday", flow % 'needs = ["passage"]\n')
+    planned.kit("start", "sunday", "--date", "2027-01-03", capsys=capsys)
+    assert "the title (if there is one; if not, it is filled in later), the passage and the recording" in planned.kit("next", capsys=capsys)[1]
+    planned.flow("sunday", flow % "")
+    assert "the passage (if there is one" in planned.kit("next", capsys=capsys)[1]
+    planned.flow("sunday", (flow % "").replace('after = ["read"]', 'after = ["plan"]'))  # the slide is made before the reading
+    assert "please send the title, the passage (if there is one" in planned.kit("next", capsys=capsys)[1]

@@ -47,7 +47,8 @@ already posts its sermons and you only want this, read
   site. An AI agent can set it up and run it, or a person with a terminal can.
 
 A sermon appears on the site as soon as it has a title, a date, and somewhere to play or
-a transcript to read.
+a transcript to read. One that can only be read also waits for any approval its flow asks
+for.
 The transcript, the summary, the topics and the Scripture index fill in as that data is
 made. [The data it reads](docs/data.md) says what each piece of data adds to a page.
 

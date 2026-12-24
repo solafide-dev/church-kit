@@ -161,6 +161,40 @@ def test_a_sermon_with_a_transcript_and_nowhere_to_play_is_shown_to_read(site, c
     assert players(sermon) == [("youtube", False)] and "here to read" not in sermon
 
 
+def test_a_sermon_nobody_has_approved_is_not_on_the_website(site, capsys):
+    pause = '[steps.approve]\npause = "Yes?"\nafter = ["read"]\n'
+    flow = 'title = "S"\nexpects = ["transcript"]\n[steps.read]\ntool = "read-transcript"\n'
+    site.flow("sunday", flow + pause)
+    site.records.put(record := {"id": READ, "title": "The Door", "date": "2026-04-05", "summary": "Jesus is the door.",
+                                "flow": {"name": "sunday", "steps": {}}},
+                     "transcript", {"model": "test", "duration": 204.0, "segments": SHEPHERD}, by="tool", tool="transcribe")
+    site.records.save(record)
+    shown = lambda: site.records.is_public(site.records.read(READ))
+    assert not shown() and "on the website: not yet, not before someone says yes at 'approve'" in site.kit("show", READ, capsys=capsys)[1]
+    assert site.kit("build", "--no-pagefind", capsys=capsys)[0] == 0
+    assert not (site.home / "dist" / "sermon" / READ).exists() and "The Door" not in page(site, "all/index.html")
+
+    site.flow("sunday", flow)  # no pause: shown as soon as it can be read
+    assert shown()
+    site.flow("sunday", flow + pause)
+    assert site.kit("pass", READ, "approve", "--by", "the pastor", capsys=capsys)[0] == 0
+    assert shown()
+
+    # Asked again: off, unless it can be played. Finished: a later pause is not its to pass.
+    record = site.records.read(READ)
+    record["flow"].pop("finished", None)
+    record["title"] = "I Am the Door"
+    site.records.save(record)
+    assert site.flows.unapproved(record) == "approve" and not shown()
+    record["places"] = {"youtube": {"id": "doo12345678", "url": "https://www.youtube.com/watch?v=doo12345678"}}
+    site.records.save(record)
+    assert shown()
+    del record["places"]
+    record["flow"]["finished"] = "2026-04-06T12:00:00+00:00"
+    site.records.save(record)
+    assert shown()
+
+
 def test_the_church_can_show_only_sermons_that_play(site, capsys):
     site.records.put(record := {"id": READ, "title": "The Door", "date": "2026-04-05"},
                      "transcript", {"model": "test", "duration": 204.0, "segments": SHEPHERD}, by="tool", tool="transcribe")

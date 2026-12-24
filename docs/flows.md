@@ -300,6 +300,12 @@ uv run kit pass latest approve --by "the pastor" --note "by email"
 
 `--by` is who said yes, by role.
 
+**A sermon nobody has approved is not on the website.** While its flow has a pause that is
+not passed, or is to be passed again, a sermon that cannot be played anywhere yet stays off
+the site, even with a title and a transcript, and even when something else is saved. A
+sermon that is already posted somewhere it can be played stays on the site. In a flow with
+no pause, a sermon is on the site as soon as it can be read or played.
+
 A tool before the pause may ask for what the person said to be kept: `slide-designed`
 has their words about the slide written in `resources/slide-designed/learned.md`, so the
 next slide is closer to what they like. `uv run kit next` shows that with the pause, and

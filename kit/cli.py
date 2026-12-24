@@ -939,7 +939,12 @@ def cmd_show(args) -> int:
         return 0
     plays = ", ".join(f"{p['kind']} ({p['place']})" for p in records.playable(record))
     print(f"  plays from: {plays or 'nowhere yet'}")
-    print(f"  on the website: {('yes, to read (nowhere to play yet)' if records.to_read_only(record) else 'yes') if records.is_public(record) else 'not yet'}")
+    if records.is_public(record):
+        shown = "yes, to read (nowhere to play yet)" if records.to_read_only(record) else "yes"
+    else:
+        pause = "" if records.playable(record) or record.get("hidden") else flows.unapproved(record)
+        shown = "not yet" + (f", not before someone says yes at '{pause}'" if pause else "")
+    print(f"  on the website: {shown}")
     _show_steps(record)
     return 0
 

@@ -69,3 +69,10 @@ def test_a_type_of_the_churchs_own_has_a_picture_too_and_many_steps_abreast_go_o
     flow = church.flow("long", LONG)
     assert [len([n for n in row if "|" not in n]) for row in draw.rows(flow)[0]] == [1, 3, 3, 1]
     assert draw.picture(flow).width == 1080
+
+
+def test_places_are_named_as_people_write_them(church):
+    from kit import draw
+
+    assert [draw._name(s) for s in ("youtube", "post-to-youtube", "spotify", "email-the-pastor", "take-in")] == \
+        ["YouTube", "Post to YouTube", "Spotify", "Email the pastor", "Take in"]

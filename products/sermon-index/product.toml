@@ -19,7 +19,7 @@ default = ""
 required = true
 
 [settings.readable]
-about = "Show a sermon that has a title, a date and a transcript but nowhere to play yet, as something to read: its page has the transcript, the Scripture, the summary and the topics, and no player, and it is in the lists, search, topics and Scripture pages like any other. When a place to play is added later, its page gains the player and keeps its address. Set it to false to show only sermons that can be played."
+about = "Show a sermon that has a title, a date and a transcript but nowhere to play yet, as something to read: its page has the transcript, the Scripture, the summary and the topics, and no player, and it is in the lists, search, topics and Scripture pages like any other. It waits for any pause in its flow to be passed. When a place to play is added later, its page gains the player and keeps its address. Set it to false to show only sermons that can be played."
 default = true
 
 [settings.player]

@@ -19,7 +19,8 @@ summary and the topics, with a line where the player would be, saying there is n
 recording to play. It is in the lists, search, the topics and the Scripture pages like
 any other. When it is posted, its page gains the player and keeps its address. A church
 that wants only sermons that can be played turns this off with `readable = false` in
-`config/sermon-index.toml`. Nothing has to be finished for the site to be worth looking
+`config/sermon-index.toml`. A sermon that can only be read waits for the church's yes: while
+its flow has a pause that is not passed, or is to be passed again, it has no page. Nothing has to be finished for the site to be worth looking
 at. `uv run kit show SERMON` says whether a sermon is on the website
 yet, and why not when it is not.
 

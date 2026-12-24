@@ -14,7 +14,9 @@ when updating. See `docs/updating.md` for how to update.
    `uv run kit save "Take in ChurchKit 0.7.0"`.
 
 Nothing to migrate, and no setting to change. Every flow, record and tool the church has
-carries on as it is, and a sermon that has finished stays finished.
+carries on as it is, and a sermon that has finished stays finished. One thing may look
+different: a sermon that waits for approval and can only be read is off the website until
+someone says yes.
 
 To have the kit make its bulletin and its slides for the screen, a church sets up the flow
 `service` with its agent: [Orders of service](docs/orders-of-service.md). It needs
@@ -53,6 +55,9 @@ Know:
 - An order of service has names and the words of songs in it. It stays in `work/`: never
   copy it elsewhere. Never write a song's words from memory, or use the ESV's.
 
+- A sermon that can only be read is not on the website until every pause of its flow is
+  passed. `uv run kit show SERMON` says when that is what it waits for.
+
 Leave alone: finished sermons, unless the church asks, and every `after` in its flows.
 
 ### What changed
@@ -74,6 +79,11 @@ Leave alone: finished sermons, unless the church asks, and every `after` in its 
 - **A sermon begins at its date.** A recording taken in for that day joins it. The same day
   planned again fills in what is missing. `--another` begins a second sermon that day, and
   `--for SERMON` says which one is meant.
+- **A sermon nobody has approved is not on the website.** Before, one with a title and a
+  transcript was shown to be read as soon as anything was saved. Now, while its flow has a
+  pause that is not passed, or is to be passed again, it is left off until it can be played
+  somewhere. A sermon that can be played, one that has finished its flow, and one whose flow
+  has no pause are shown as before.
 - **`uv run kit map`** makes a picture, for a phone, of a flow or of where a sermon stands
   in it.
 - **`uv run kit go` does two steps side by side** where they are the kit's own programs and

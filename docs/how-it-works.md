@@ -173,8 +173,8 @@ the data has changed.
 The kit comes with one product, the
 [Sermon Indexer](../products/sermon-index/README.md): the church's sermon website, with
 a page for every sermon that has a title, a date, and somewhere to play or a transcript
-to read, and search
-across every transcript. It lives in `products/sermon-index/`, and it has guides of its
+to read (once it is approved, where its flow has a pause), and search across every
+transcript. It lives in `products/sermon-index/`, and it has guides of its
 own, because a church may want the website and little else.
 
 Products ship inside the kit for a reason. A product depends on the exact shape of the

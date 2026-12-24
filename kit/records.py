@@ -305,20 +305,26 @@ def playable(record: dict) -> list[dict]:
 
 
 NONE_READY = ("No sermon is ready for the website yet. A sermon is shown once it has a title, a date, and "
-              "somewhere to play or a transcript to read. `uv run kit next` says what each one is waiting for.")
+              "somewhere to play or a transcript to read, and has been approved where its flow has a pause. "
+              "`uv run kit next` says what each one is waiting for.")
 
 
 def is_public(record: dict, readable: bool | None = None) -> bool:
     """A sermon is on the website once it has a title, a date, and somewhere to play or a
     transcript to read. A sermon with nowhere to play is shown to read unless the website's
-    setting `readable` is off; `readable` given here stands in for that setting."""
+    setting `readable` is off; `readable` given here stands in for that setting. While its
+    flow has a pause nobody has passed, or one to be passed again, it is not shown to read."""
     if record.get("hidden") or not (record.get("title") and record.get("date")):
         return False
     if playable(record):
         return True
     if readable is None:
         readable = shown_to_read()
-    return readable and has(record, "transcript")
+    if not (readable and has(record, "transcript")):
+        return False
+    from . import flows
+
+    return not flows.unapproved(record)
 
 
 def to_read_only(record: dict) -> bool:

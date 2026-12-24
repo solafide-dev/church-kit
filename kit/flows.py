@@ -661,6 +661,18 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
     return out
 
 
+def unapproved(record: dict) -> str:
+    """The pause of its flow that this sermon still waits at: not passed yet, or to be
+    passed again. "" when there is none, or the sermon has finished its flow."""
+    path = FLOWS / f"{(record.get('flow') or {}).get('name', '')}.toml"
+    if closed(record) or not path.is_file():
+        return ""
+    flow = load(path)
+    if not any(s.is_pause for s in flow.steps.values()):
+        return ""
+    return next((s for s, where in state(flow, record).items() if flow.steps[s].is_pause and where["state"] not in ("done", "skipped")), "")
+
+
 def to_ask(flow: Flow, record: dict) -> list[dict]:
     """What a person still has to give: the missing pieces the flow asks for (`ask`), and
     any piece a step still to do needs that no step left can give. Each is {"piece",
@@ -701,7 +713,9 @@ def ask_line(flow: Flow, record: dict) -> str:
     wanted = to_ask(flow, record)
     if not wanted:
         return ""
-    names = [the(w["piece"]) + (" (if there is one; if not, it is filled in later)" if w["later"] else "") for w in wanted]
+    # A step that insists on a piece, or comes before the one that could fill it, waits for the person.
+    held = lambda w: any(w["piece"] in flow.steps[s].needs or w["later"] not in ancestors(flow, s) for s in w["waits"])
+    names = [the(w["piece"]) + (" (if there is one; if not, it is filled in later)" if w["later"] and not held(w) else "") for w in wanted]
     day = record.get("date")
     what = "the sermon" if flow.on == contracts.SERMON else str(record.get("name") or record.get("title") or _it(flow))
     title = f" \"{record['title']}\"" if flow.on == contracts.SERMON and record.get("title") else ""

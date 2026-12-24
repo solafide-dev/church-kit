@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from . import flows, records, runner
+from . import flows, providers, records, runner
 
 WIDTH, EDGE = 1080, 36  # the width of a phone's screen, in its own pixels; and the margin
 ROW_GAP, GAP, LANE = 84, 24, 44  # between rows, between boxes, and for an arrow that passes a row by
@@ -31,6 +31,13 @@ def _and(names: list[str]) -> str:
 
 def _who(step: flows.Step) -> str:
     return {"person": "a person", "agent": "the agent", "code": "the kit"}[flows.doer(step)]
+
+
+def _name(step_id: str) -> str:
+    """A step's name in words, with an outside system as people write it: "YouTube"."""
+    known = {p.title.lower(): p.title for p in providers.every().values() if "notify" not in p.services}
+    words = " ".join(known.get(w, w) for w in step_id.split("-"))
+    return words[:1].upper() + words[1:]
 
 
 def standing(flow: flows.Flow, record: dict | None) -> dict[str, tuple[str, str]]:
@@ -165,7 +172,7 @@ def picture(flow: flows.Flow, record: dict | None = None) -> Image.Image:
         wide = min(620, (inside - lanes * LANE - (len(row) - 1) * GAP) // max(1, len(steps)))
         for n in steps:
             room = wide - 44 - 46  # the mark stands before the name
-            texts[n] = [(line, name, INK, 45) for line in _wrap(n.replace("-", " ")[:1].upper() + n.replace("-", " ")[1:], name, room, 2)]
+            texts[n] = [(line, name, INK, 45) for line in _wrap(_name(n), name, room, 2)]
             texts[n] += [(line, words, FAINT if says[n][0] in ("later", "plain") else LOOKS[says[n][0]][1], 37) for line in _wrap(says[n][1], words, wide - 44, 5)]
         tall = max((sum(step for *_, step in texts[n]) + 40 for n in steps), default=0)
         x = EDGE + (inside - wide * len(steps) - lanes * LANE - (len(row) - 1) * GAP) // 2

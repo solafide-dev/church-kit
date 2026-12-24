@@ -51,7 +51,7 @@ uv run kit next
 
 ```
 2027-01-03-sermon  (flow: sunday)
-  ask     For the sermon on Sunday 3 January, please send the title, the passage (if there is one; if not, it is filled in later), the speaker and the recording.
+  ask     For the sermon on Sunday 3 January, please send the title, the passage, the speaker and the recording.
 ```
 
 That line can be sent as it is. `uv run kit ask --missing 2027-01-03` puts it in the way
@@ -71,6 +71,9 @@ uv run kit do 2027-01-03 recording --file "C:\Recordings\sunday.mp3"
 ```sh
 uv run kit go
 ```
+
+Nothing of it is on the website until the church has said yes at `approve`, whatever has
+been made by then ([Flows](flows.md#pauses)).
 
 **Show the church where things stand** at any time, with a picture made for a phone:
 
