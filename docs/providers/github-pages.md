@@ -48,6 +48,8 @@ repositories**, the website's alone, with **Contents: Read and write**. Keep it 
 
 ## Traps
 
+- **The Action says GitHub did not take the key.** `uv run kit setup website --new-key --yes` makes a new
+  one, in place of the old, and keeps it as the secret.
 - **Deploy keys turned off.** GitHub turns them off in new organisations. `uv run kit setup
   website` turns them on, when an owner is signed in, and says so before it does.
 - **The address is in use by the old repository.** GitHub serves an address from one repository at
@@ -74,7 +76,7 @@ In the order they are preferred. The church chooses one, as `way` in `config/git
 - **`key`** (a program). git sends it with a key that opens the public repository and no other. This is the way the GitHub Action goes, with the key kept as a secret of the church's own repository. *Needs:* The key, as WEBSITE_DEPLOY_KEY. `uv run kit setup website` makes it and puts it where the Action finds it.
   - Set-up: git is installed. Install git from git-scm.com.
   - Set-up: The program ssh is installed. It comes with git for Windows, and with almost every other system. Otherwise install OpenSSH.
-  - Set-up: The key is here as WEBSITE_DEPLOY_KEY. It is a secret of the church's repository on GitHub, for the Action, and cannot be read from there. To send from this machine, choose the way "token" or "git-push".
+  - Set-up: The key is here as WEBSITE_DEPLOY_KEY. For the GitHub Action it is a secret of the church's repository: `uv run kit setup website --new-key --yes`, where an owner is signed in to GitHub, makes a new one and puts it where the Action finds it. It cannot be read from there: to send from this machine, choose the way "token" or "git-push".
 - **`token`** (a program). git sends it with a token, which git is handed for that one connection and does not keep. *Needs:* A fine-grained token with Contents set to read and write for the public repository, as WEBSITE_TOKEN; or GITHUB_TOKEN, where that token opens both repositories.
   - Set-up: git is installed. Install git from git-scm.com.
 - **`git-push`** (a program). git sends it as this machine is signed in. *Needs:* A machine where `git push` to the public repository works: a person's own computer signed in to GitHub.

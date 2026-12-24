@@ -88,8 +88,18 @@ class Place:
         done = subprocess.run(["git", *self.how, *args], cwd=at or self.folder / "git", env={**self.env, **more}, input=given, capture_output=True)
         if check and done.returncode != 0:
             said = (done.stderr or done.stdout).decode(errors="replace").strip()[-400:]
-            raise SystemExit(f"git could not reach {self.name} ({args[0]}): {said}")
+            raise SystemExit(f"git could not reach {self.name} ({args[0]}): {said}{self.what_to_do(said)}")
         return done.stdout.decode(errors="replace") if done.returncode == 0 else ""
+
+    def what_to_do(self, said: str) -> str:
+        """When it was the key or the token that was refused: how to get one that works."""
+        if self.way == "key" and re.search(r"Permission denied|read only|marked as read|Repository not found", said):
+            return (f"\nGitHub did not take the key for {self.name}, so nothing was sent. `uv run kit setup website --new-key --yes`, where an owner "
+                    "is signed in to GitHub, makes a new one, and puts it where the Action finds it. Then run the Action again.")
+        if self.way == "token" and re.search(r"Authentication failed|403|401|could not read|not found", said):
+            return (f"\nGitHub did not take the token for {self.name}, so nothing was sent. It may have run out, or not open this repository: "
+                    "docs/providers/github-pages.md says how to make one.")
+        return ""
 
     def there(self) -> str:
         """The saved change that is there now, brought here, or "" for an empty repository."""

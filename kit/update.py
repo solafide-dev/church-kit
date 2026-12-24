@@ -220,8 +220,8 @@ def lay_over(was: str, theirs: str, version: str) -> tuple[str, dict[str, str]]:
                 settled[path] = "kit"
         now = _index(at)
         for path in sorted({*before, *church, *kit, *now}):
-            if whose(path) != "church" or church.get(path) == before.get(path):
-                continue
+            if whose(path) != "church" or church.get(path) == before.get(path) and not (path.startswith("data/") and path in church):
+                continue  # but nothing in data/ is ever the kit's to change: data/kit.json says which format the church's data is in
             if now.get(path) != church.get(path):
                 _put(at, path, church.get(path))  # what a church wrote, or took away, is as it left it
             if kit.get(path) not in (before.get(path), church.get(path)):
