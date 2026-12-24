@@ -6,6 +6,7 @@ script that keeps two folders in memory.
 """
 
 import base64
+import shlex
 
 import pytest
 
@@ -219,7 +220,7 @@ def test_a_guessed_date_never_joins_a_sermon_that_is_begun(church, tmp_path, cap
     assert church.kit("start", "planned", "--date", today, "--title", "Joy", capsys=capsys)[0] == 0
     code, said = church.kit(*start, capsys=capsys)
     assert code == 1 and f"so {today} is a guess. A sermon is begun and waiting for a recording: {today}-joy" in said, said
-    assert all(f"  {way}" in said for way in (f"--for {today}-joy", "--date YYYY-MM-DD", "--another")), said
+    assert all(f" {way}\n" in said for way in (f"--for {today}-joy", "--date YYYY-MM-DD", "--another")), said
     (record,) = church.records.every()
     assert "recording" not in record
     # Another day, or another sermon that day: each begins one of its own.
@@ -258,7 +259,7 @@ def test_an_undated_recording_is_asked_about_when_a_sermon_of_another_day_waits(
     handed.write_bytes(b"two")
     code, said = church.kit(*start, capsys=capsys)
     assert code == 1 and "2 sermons are begun and waiting for a recording" in said and "Nothing was taken in" in said, said
-    assert all(f"  {way}" in said for way in ("--for 2031-01-05-joy", "--for 2031-01-26-peace", "--date YYYY-MM-DD", "--another")), said
+    assert all(f" {way}\n" in said for way in ("--for 2031-01-05-joy", "--for 2031-01-26-peace", "--date YYYY-MM-DD", "--another")), said
     assert len(church.records.every()) == 3
     code, said = church.kit(*start, "--for", "2031-01-26-peace", capsys=capsys)
     joined = church.records.read("2031-01-26-peace")
@@ -267,3 +268,51 @@ def test_an_undated_recording_is_asked_about_when_a_sermon_of_another_day_waits(
     handed.write_bytes(b"three")
     code, said = church.kit(*start, "--date", "2031-02-02", capsys=capsys)
     assert code == 0 and "nothing says" not in said and len(church.records.every()) == 4, said
+
+
+def _commands(said: str) -> list[list[str]]:
+    """Each command the question gives, as a shell reads it, without `uv run kit`."""
+    return [shlex.split(line[line.index("uv run kit"):])[3:] for line in said.splitlines() if "uv run kit start" in line]
+
+
+@pytest.mark.parametrize("day", ["", "2031-01-05 "])
+@pytest.mark.parametrize("tool, by", [("take-in", "start"), ("take-from-storage", "start"), ("take-from-storage", "go")])
+def test_each_answer_to_which_sermon_is_a_whole_command_that_works(church, tmp_path, capsys, monkeypatch, tool, by, day):
+    from kit import tools
+
+    name = f"{day}Peter's $5 talk.mp3"
+    _, script = set_up(church, monkeypatch, {name: b"zero"})
+    monkeypatch.setattr(tools, "lacking", lambda *a, **k: [])
+    church.flow("planned", 'title = "P"\n[steps.plan]\ntool = "plan"\n[steps.approve]\npause = "Look."\nafter = ["plan"]\n')
+    church.flow("drive", f'title = "D"\n[steps.take]\ntool = "{tool}"\nwith = {{ date_when_missing = "last-sunday" }}\n')
+    handed = tmp_path / name
+    given = ["--file", str(handed)] if tool == "take-in" else []
+    for number, answer in enumerate(("--for", "--another", *(("--date",) if tool == "take-in" and not day else ()))):
+        for record in church.records.every():  # as it was before any answer
+            church.records.path_for(record["id"]).unlink()
+        for title in ("Joy", "Peace"):
+            assert church.kit("start", "planned", "--date", "2031-01-05", "--title", title, "--another", capsys=capsys)[0] == 0
+        handed.write_bytes(b"talk %d" % number)
+        script.inbox = {"id-1": (name, b"talk %d" % number, "2026-03-01T12:00:00Z")}
+        code, said = church.kit(*(("go", "--start") if by == "go" else ("start", "drive", *given)), capsys=capsys)
+        assert code == (0 if by == "go" else 1) and "Nothing was taken in" in said, said
+        # The question is one piece, and the last thing printed.
+        last = said[said.index("2031-01-05 has 2 sermons" if day else "Nothing says what day"):].rstrip().splitlines()
+        assert "uv run kit start" in last[-1] and last[-1].endswith("--another") and "ran " not in "".join(last), said
+        assert len(last) == len(_commands(said)) + 1 == 4 + (tool == "take-in" and not day), said
+        command = next(c for c in _commands(said) if answer in c)
+        command = ["2031-02-02" if word == "YYYY-MM-DD" else word for word in command]
+        code, said = church.kit(*command, capsys=capsys)
+        assert code == 0, (command, said)
+        (taken,) = [r for r in church.records.every() if "recording" in r]
+        assert len(church.records.every()) == (2 if answer == "--for" else 3), said
+        if answer == "--for":
+            assert taken["id"] == command[-1], said
+        if answer == "--date":
+            assert taken["date"] == "2031-02-02", said
+
+
+def test_go_does_not_begin_what_a_person_hands_over(church, capsys):
+    church.flow("weekly", 'title = "W"\n[steps.take-in]\ntool = "take-in"\n')
+    code, said = church.kit("go", "--start", capsys=capsys)
+    assert code == 0 and "take-in" not in said, said

@@ -732,6 +732,15 @@ def cmd_do(args) -> int:
 
 
 def cmd_go(args) -> int:
+    asked: list[str] = []  # what a person must say before a recording can be taken in: printed last
+    try:
+        return _go(args, asked)
+    finally:
+        if asked:
+            print("\n" + "\n".join(asked))
+
+
+def _go(args, asked: list[str]) -> int:
     if args.sermons:
         chosen = [_sermon(s) for s in args.sermons]
         by_flow: dict[str, list[dict]] = {}
@@ -745,7 +754,8 @@ def cmd_go(args) -> int:
             if args.start and (step := runner.start_step(flow)) and flows.doer(step) == "code":
                 try:
                     result = runner.start(flow, step, {})
-                    print("\n".join([f"{step.tool}: {result['added']} new, {result['updated']} updated", *result.get("said", ()), *result.get("asked", ())]))
+                    print("\n".join([f"{step.tool}: {result['added']} new, {result['updated']} updated", *result.get("said", ())]))
+                    asked += result.get("asked", ())
                 except runner.Refused as refused:
                     print(f"{step.tool}: " + "\n  ".join(refused.reasons))
                 except runner.NotYet as later:

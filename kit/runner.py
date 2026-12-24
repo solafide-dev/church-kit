@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import re
+import shlex
 import traceback
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
@@ -716,9 +718,10 @@ def _planned(known: list[dict], day: str, again: bool) -> list[dict]:
 
 
 def _begun(known: list[dict], item: dict, pieces: dict, flow: flows.Flow, which: str, another: bool,
-           can_date: bool = False) -> tuple[dict | None, str]:
+           typed: str, can_date: bool = False) -> tuple[dict | None, str]:
     """The sermon that what was found belongs to, when its day has one begun already; or
-    why that cannot be told, for a person to say. (None, "") begins a new sermon."""
+    why that cannot be told, for a person to say, with each answer as the whole command to
+    type. `typed` is the command that begins it. (None, "") begins a new sermon."""
     again = bool((item.get("match") or {}).get("planned"))
     guessed = bool((item.get("match") or {}).get("guessed"))  # nothing says the day: a person says which sermon it is
     if another or not again and "recording" not in pieces or not which and not pieces.get("date") and not guessed:
@@ -740,21 +743,21 @@ def _begun(known: list[dict], item: dict, pieces: dict, flow: flows.Flow, which:
     if guessed and not which:
         return None, (f"Nothing says what day this recording is from{f', so {day} is a guess' if day else ''}. "
                       f"{'A sermon is' if len(there) == 1 else f'{len(there)} sermons are'} begun and waiting for a recording: "
-                      f"{', '.join(map(named, there))}. Nothing was taken in. Ask which sermon it is, and run the same command again with one of these:\n"
-                      + "\n".join(f"  --for {r['id']}" for r in there)
-                      + ("\n  --date YYYY-MM-DD if it is from another day" if can_date else "")
-                      + f"\n  --another to begin another sermon{f' on {day}' if day else ', with no date yet'}")
+                      f"{', '.join(map(named, there))}. Nothing was taken in. Ask which sermon it is, and run the command beside the answer:\n"
+                      + "\n".join(f"  {r['id']}: {typed} --for {r['id']}" for r in there)
+                      + (f"\n  a sermon of another day: {typed} --date YYYY-MM-DD" if can_date else "")
+                      + f"\n  another sermon{f' on {day}' if day else ', with no date yet'}: {typed} --another")
     if len(there) > 1:
         return None, (f"{day} has {len(there)} sermons this may be: {', '.join(map(named, there))}. Nothing was taken in. "
-                      "Run the same command again and say which:\n"
-                      + "\n".join(f"  --for {r['id']}" for r in there) + "\n  --another to begin another sermon that day")
+                      "Ask which sermon it is, and run the command beside the answer:\n"
+                      + "\n".join(f"  {r['id']}: {typed} --for {r['id']}" for r in there) + f"\n  another sermon that day: {typed} --another")
     record = there[0]
     if title and record.get("title") and _plain(title) != _plain(record["title"]):
         return None, (f"{day or record.get('date')} already has a sermon begun, {named(record)}, and this gives the title {json.dumps(title, ensure_ascii=False)}. "
                       "Nothing was changed.\n"
                       f"  If it is the same sermon under a new title: uv run kit set {record['id']} title {json.dumps(title, ensure_ascii=False)}"
-                      + ("" if again else ", then run the same command again") + "\n"
-                      "  If it is another sermon that day: run the same command again with --another")
+                      + ("" if again else f", then: {typed}") + "\n"
+                      f"  If it is another sermon that day: {typed} --another")
     return record, ""
 
 
@@ -768,7 +771,13 @@ def _start_job(flow: flows.Flow, job: Job, head: str, hand_back: str) -> Path:
 
 
 def _again(flow: flows.Flow, args: dict) -> str:
-    return " ".join([f"uv run kit start {flow.name}", *(f"--{k} {json.dumps(v, ensure_ascii=False)}" for k, v in args.items())])
+    """The command that begins it, as it is typed."""
+    def quoted(value) -> str:
+        text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+        special = '"$`!' + ("" if os.name == "nt" else "\\")
+        return shlex.quote(text) if any(c in text for c in special) else f'"{text}"'
+
+    return " ".join([f"uv run kit start {flow.name}", *(f"--{k} {quoted(v)}" for k, v in args.items())])
 
 
 def _ask_to_begin(flow: flows.Flow, job: Job) -> Path:
@@ -908,7 +917,7 @@ def _take_in(flow: flows.Flow, step: flows.Step, job: Job, found: list[dict], wh
             raise Refused([*(f"{tool.name}: {r}" for r in reasons), *kept])
         record, joined = _find(job.records, item.get("match")), False
         if record is None:
-            record, unsure = _begun(job.records, item, pieces, flow, which, another, can_date="date" in tool.takes)
+            record, unsure = _begun(job.records, item, pieces, flow, which, another, _again(flow, job.args), can_date="date" in tool.takes)
             if unsure:
                 asked.append(unsure)
                 continue

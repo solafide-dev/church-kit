@@ -255,7 +255,8 @@ recording or a feed that a step asks for. A site that is asked for something see
 processor are asking, and has no setting we know of to leave that out.
 
 Three programs the kit uses would also send something of their own accord. The kit turns each
-off before it is loaded, unless the church has set the same name itself:
+off before it is loaded, unless the church has set the same name itself in the machine's
+environment. One in `.env` does not count, since that file is for keys:
 
 | Program | What it would do | Turned off by |
 | --- | --- | --- |

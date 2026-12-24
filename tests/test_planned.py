@@ -74,7 +74,7 @@ def test_a_recording_joins_the_one_sermon_begun_for_its_day_and_asks_where_there
     file = sound(tmp_path)
     planned.kit("start", "sunday", "--date", "2027-01-03", "--title", "Saved by Grace", capsys=capsys)
     code, said = planned.kit("start", "weekly", "--file", file, "--date", "2027-01-03", "--title", "Rest", capsys=capsys)
-    assert code == 1 and "then run the same command again" in said and "recording" not in planned.records.every()[0]
+    assert code == 1 and "then: uv run kit start" in said and "recording" not in planned.records.every()[0]
     code, said = planned.kit("start", "weekly", "--file", file, "--date", "2027-01-03", capsys=capsys)
     assert code == 0 and "the recording joins the sermon begun for 2027-01-03" in said and "is on weekly from here on" in said, said
     record = planned.records.read("2027-01-03-saved-by-grace")

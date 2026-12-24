@@ -49,15 +49,16 @@ Leave alone: every flow and every finished sermon.
 ### What changed
 
 - **Usage reports are off,** set in one place (`kit/__init__.py`) before anything is loaded, and
-  passed on to each program the kit starts. A church that has set the same name itself keeps its
-  own value. The same is done for huggingface_hub, which downloads the Whisper model
+  passed on to each program the kit starts. A church that has set the same name itself, in
+  the machine's environment and not in `.env`, keeps its own value. The same is done for huggingface_hub, which downloads the Whisper model
   (`HF_HUB_DISABLE_TELEMETRY`), and for deno, which `yt-dlp` runs for YouTube and which asks
   whether there is a newer deno (`DENO_NO_UPDATE_CHECK`).
 - **[What leaves the church's machine](docs/how-it-works.md#what-leaves-the-churchs-machine)** is
   a new part of the guide on how the kit works.
 - **An undated recording is asked about** when any begun sermon waits for its recording, and not
   only one begun for the day the kit would guess. A sermon begun with a guessed date, or none,
-  says so.
+  says so. This question, and the one for a day with two sermons, gives each answer as the
+  whole command to type, and `kit go --start` prints it last.
 - **Trimming a cut recording further asks first.** The pause before the cut counts as open, and
   neither `kit go` nor `kit do ... --again` cuts until it is passed.
 - **The job for a designed slide** no longer says that nobody has written the church's design
