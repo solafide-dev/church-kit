@@ -420,6 +420,8 @@ def check_flows(report: Report) -> dict:
         for problem in flows.problems(flow):
             report.error(flow.path, problem)
     for flow in found.values():
+        for line in flows.cautions(flow) if not flows.problems(flow) else ():
+            report.warn(flow.path, line)
         for line in flows.unready(flow):
             report.warn(flow.path, line)
     for path in flows.stale():

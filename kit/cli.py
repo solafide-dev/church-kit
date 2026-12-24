@@ -507,6 +507,8 @@ def cmd_flows(args) -> int:
         print(f"{flow.name:20} {state:13} {flow.title}  ({len(runner.on_flow(flow))} {_many(flow)} on it)")
         for line in bad + ([] if bad else waiting):
             print(f"    {line}")
+        for line in [] if bad else flows.cautions(flow):
+            print(f"    look at this: {line}")
     return 0
 
 
@@ -581,7 +583,7 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
             lines.append(f"  ready   {step_id}: {label} ({who}), held for the trial: {trial}\n"
                          f"            uv run kit do {records.ref(record)} {step_id}")
         elif where["state"] == "ready":
-            lines.append(f"  ready   {step_id}: {label} ({who})\n            uv run kit do {records.ref(record)} {step_id}")
+            lines.append(f"  ready   {step_id}: {label} ({who}){f', again: {where['why']}' if where['why'] else ''}\n            uv run kit do {records.ref(record)} {step_id}")
         elif where["state"] == "blocked":
             lines.append(f"  blocked {step_id}: {label}: {where['why']}")
         elif where["state"] == "waiting":
@@ -609,9 +611,10 @@ def cmd_next(args) -> int:
         if runner.missing_from_feed(record):
             lines.append("  later   podcast: posted to Spotify, and not yet found in the show's feed, so its page has no sound "
                          "to play. `uv run kit go` adds the feed's entry once the feed shows the episode.")
-        if lines or args.sermon:
+        if args.sermon or lines:
+            lines += [f"  note    {line}" for line in flows.still_old(flow, record)]
             print(f"{records.ref(record)}  (flow: {flow.name})")
-            print("\n".join(lines) if lines else "  every step is done")
+            print("\n".join(lines) if _next_lines(flow, record) else "\n".join(["  every step is done", *lines]))
             shown += 1
     if not shown:
         print("Nothing is waiting: every sermon on a flow has finished it.")
@@ -687,8 +690,31 @@ def cmd_pass(args) -> int:
     return 0 if outcome in ("passed", "already passed") else 1
 
 
+def _states(record: dict) -> dict:
+    name = (record.get("flow") or {}).get("name")
+    return flows.state(flows.get(name), record) if name in flows.every() else {}
+
+
+def _say_what_follows(record: dict, before: dict) -> None:
+    """After a piece was changed: what is to be done again because of it, and what still
+    shows it as it was."""
+    now = _states(record)
+    if not now:
+        return
+    flow = flows.get(record["flow"]["name"])
+    opened = [s for s, w in now.items() if before.get(s, {}).get("state") == "done" and w["state"] != "done"]
+    again = [s for s in opened if not flow.steps[s].is_pause]
+    if again:
+        print(f"  to be done again: {', '.join(again)}. `uv run kit go` does what code can; `uv run kit next` says the rest.")
+    if asked := [s for s in opened if flow.steps[s].is_pause]:
+        print(f"  to be asked again, since what was approved has changed: {', '.join(asked)}")
+    for line in flows.still_old(flow, record):
+        print(f"  {line}")
+
+
 def cmd_set(args) -> int:
     record = _sermon(args.sermon)
+    before = _states(record)
     if record.get("type"):
         return _set_on_a_thing(record, args.piece, args.value)
     if args.piece == "hidden":
@@ -725,11 +751,13 @@ def cmd_set(args) -> int:
     if records.ref(record) != was:
         print(f"{was} is now {records.ref(record)}")
     print(f"{records.ref(record)}: {args.piece} {outcome}")
+    _say_what_follows(record, before)
     return 0
 
 
 def _set_on_a_thing(record: dict, piece: str, text: str) -> int:
     """`kit set` for a record of a type that is not a sermon."""
+    before = _states(record)
     kind = contracts.types()[record["type"]]
     if piece not in kind.pieces:
         raise SystemExit(f"{piece!r} is not something {contracts.one(kind.name)} has. It has: {', '.join(kind.pieces)}.")
@@ -751,6 +779,7 @@ def _set_on_a_thing(record: dict, piece: str, text: str) -> int:
     outcome = records.put(record, piece, value, by="person")
     records.save(record)
     print(f"{records.ref(record)}: {piece} {outcome}")
+    _say_what_follows(record, before)
     return 0
 
 
@@ -833,15 +862,21 @@ def cmd_show(args) -> int:
         print(f"  {piece.name:12} {json.dumps(value, ensure_ascii=False) if not isinstance(value, str) else value}"
               f"   {by(piece.name)}")
     if record.get("type"):
-        if (record.get("flow") or {}).get("name") in flows.every():
-            print("\n".join(_next_lines(flows.get(record["flow"]["name"]), record)) or "  every step of its flow is done")
+        _show_steps(record)
         return 0
     plays = ", ".join(f"{p['kind']} ({p['place']})" for p in records.playable(record))
     print(f"  plays from: {plays or 'nowhere yet'}")
     print(f"  on the website: {('yes, to read (nowhere to play yet)' if records.to_read_only(record) else 'yes') if records.is_public(record) else 'not yet'}")
-    if (record.get("flow") or {}).get("name") in flows.every():
-        print("\n".join(_next_lines(flows.get(record["flow"]["name"]), record)) or "  every step of its flow is done")
+    _show_steps(record)
     return 0
+
+
+def _show_steps(record: dict) -> None:
+    name = (record.get("flow") or {}).get("name")
+    if name in flows.every():
+        print("\n".join(_next_lines(flows.get(name), record)) or "  every step of its flow is done")
+        for line in flows.still_old(flows.get(name), record):
+            print(f"  note    {line}")
 
 
 def cmd_join(args) -> int:

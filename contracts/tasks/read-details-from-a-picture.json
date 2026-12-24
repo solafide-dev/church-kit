@@ -13,5 +13,6 @@
     "speaker",
     "passage"
   ],
-  "changes": []
+  "changes": [],
+  "shows": ["recording.fingerprint"]
 }

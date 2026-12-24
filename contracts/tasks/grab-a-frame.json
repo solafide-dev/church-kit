@@ -11,5 +11,6 @@
     "picture"
   ],
   "may_give": [],
-  "changes": []
+  "changes": [],
+  "shows": ["recording.fingerprint"]
 }

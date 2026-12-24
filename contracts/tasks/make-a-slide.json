@@ -15,5 +15,6 @@
     "picture"
   ],
   "may_give": [],
-  "changes": []
+  "changes": [],
+  "shows": ["title", "passage", "speaker", "date"]
 }

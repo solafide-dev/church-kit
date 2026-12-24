@@ -11,5 +11,6 @@
     "subtitles"
   ],
   "may_give": [],
-  "changes": []
+  "changes": [],
+  "shows": ["transcript"]
 }

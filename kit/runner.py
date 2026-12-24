@@ -60,6 +60,8 @@ class Job:
     way: object = None
     at: str = ""  # when this run began: the time written beside everything it saves
     in_flow: bool = True
+    showed: dict = field(default_factory=dict)  # a digest of each piece that shows in what is made, as it was when the work began
+    before: dict = field(default_factory=dict)  # and of each piece it hands back, before it did
     work_in: Path | None = None  # a working folder of the caller's, in place of the sermon's own
 
     def mark_done(self) -> None:
@@ -161,13 +163,16 @@ def make_job(step: flows.Step, record: dict | None, args: dict | None = None) ->
     settings = tools.settings_for(tool, step.settings)
     needs = {}
     if record is not None and task is not None:
-        for piece in (*task.needs, *task.uses):
+        for piece in dict.fromkeys((*flows.needs(step), *task.uses)):
             value = records.get(record, piece, settings)
             if value is not None:
                 needs[piece] = value
     job = Job(tool=tool, settings=settings, church=church_settings(), record=record,
               needs=needs, gives=flows.gives(step), args=args or {}, step=step.id, at=records.now(),
               batch=[record] if record is not None else [])
+    if record is not None and task is not None and task.single:
+        job.showed = flows.shown(None, step, record)
+        job.before = {p: flows.digest(record, p) for p in (*job.gives, *task.changes)}
     if tool.kind == "provider":
         from . import providers
 
@@ -233,7 +238,9 @@ def accept(job: Job, output: dict, by: str, model: str = "", in_flow: bool = Tru
     if in_flow and job.step and not owed:
         # A task that works on many sermons at once is done for every one it was run for.
         for each in (job.batch if task.scope == "collection" else [record]):
-            each.setdefault("flow", {}).setdefault("steps", {})[job.step] = {"at": at, "tool": job.tool.name, "by": by}
+            each.setdefault("flow", {}).setdefault("steps", {})[job.step] = {"at": at, "tool": job.tool.name, "by": by, **_showed(job)}
+        _keep_pauses_level(job)
+        for each in (job.batch if task.scope == "collection" else [record]):
             close(each)
             if each is not record:
                 records.save(each)
@@ -244,6 +251,23 @@ def accept(job: Job, output: dict, by: str, model: str = "", in_flow: bool = Tru
         raise NotDone(notes + [f"Not done: nothing came back for the {names}, which this step is there to give. "
                                "Put right what stopped it, then do the step again."])
     return notes
+
+
+def _showed(job: Job) -> dict:
+    """What a step's entry keeps of what showed in what it made. A piece the step itself
+    hands back is kept as it left it; the rest as they were when the work began, so a
+    change made while it was being done still counts."""
+    task = job.tool.contract
+    if not job.showed:
+        return {}
+    own = {p for p in job.showed if p.partition(".")[0] in (*job.gives, *task.changes) and "." not in p}
+    return {"showed": {p: flows.digest(job.record, p, job.settings) if p in own else was for p, was in job.showed.items()}}
+
+
+def _keep_pauses_level(job: Job) -> None:
+    flow = flows.every().get(((job.record or {}).get("flow") or {}).get("name") or "")
+    if flow is not None and job.step in flow.steps and job.before:
+        flows.looked_at(flow, flow.steps[job.step], job.record, job.before)
 
 
 def settle_id(record: dict) -> None:
@@ -346,6 +370,8 @@ def write_job(job: Job, asked: dict) -> Path:
     )
     path = job.folder / "job.md"
     path.write_text(text, encoding="utf-8", newline="\n")
+    # What the job was written from: something may change before the answer is handed in.
+    records.write_json(job.folder / "showed.json", job.showed)
     return path
 
 
@@ -399,10 +425,10 @@ def do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool = Fa
     tool, task = job.tool, job.tool.contract
     if tool.problems or task is None:
         return {"state": "failed", "notes": tool.problems or [f"{tool.name} has no task"]}
-    missing = [p for p in task.needs if p not in job.needs]
+    missing = [p for p in flows.needs(step) if p not in job.needs]
     # A file the record names that is on another machine: the step is not done here with
     # less (the recording posted in place of the video), but said plainly.
-    away = {p: f for p, f in records.elsewhere(record).items() if p in (*task.needs, *task.uses)} if record else {}
+    away = {p: f for p, f in records.elsewhere(record).items() if p in (*flows.needs(step), *task.uses)} if record else {}
     if away:
         return {"state": "not ready", "notes": [f"needs {', '.join(away.values())}, {records.AWAY}"]}
     if missing:
@@ -477,6 +503,9 @@ def do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool = Fa
             path = write_job(job, prepare(job))
             return {"state": "waiting", "job": str(path),
                     "notes": [f"this one is the agent's. The job is written in {path}"]}
+        written = job.folder / "showed.json"
+        if written.exists() and not done:
+            job.showed = json.loads(written.read_text(encoding="utf-8"))
         model = job.settings.get("model") or "agent"
         notes = accept(job, parse_answer(job, text), by="agent", model=model, in_flow=in_flow)
         for name in ("answer.md", "answer.json"):  # taken: a later run asks afresh
@@ -504,7 +533,7 @@ def pass_pause(flow: flows.Flow, step: flows.Step, record: dict, by: str, note: 
         return "already passed"
     if where["state"] != "ready":
         return f"not reached yet: {where['why']}"
-    entry = {"at": records.now(), "by": by}
+    entry = {"at": records.now(), "by": by, "showed": flows.shown(flow, step, record)}
     if note:
         entry["note"] = note
     record.setdefault("flow", {}).setdefault("steps", {})[step.id] = entry
@@ -868,6 +897,7 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
     (pushing them, building the website) runs once, for all that are ready for it.
     Returns what is left waiting."""
     ran = failed = 0
+    turns: dict[tuple[str, str], int] = {}  # how often each step has been done in this run
     stuck: set[tuple[str, str]] = set()  # (sermon, step) that did not finish in this run
     current = list(sermons)
     held = {step_id: why for step_id, step in flow.steps.items() if (why := awaiting_trial(step))}
@@ -898,6 +928,12 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
                     show(f"  {note}")
                 if result["state"] == "done":
                     ran += 1
+                    key = (records.ref(record), step.id)
+                    turns[key] = turns.get(key, 0) + 1
+                    if turns[key] == 3:  # two steps that each change what the other shows
+                        stuck.add(key)
+                        show(f"  {step.id} has now been done three times in this run, because what it works from keeps changing. It is left "
+                             "as it is. Look at which later step changes it.")
                 else:
                     stuck.add((records.ref(record), step.id))
                     failed += result["state"] in ("failed", "refused")

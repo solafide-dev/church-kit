@@ -17,5 +17,6 @@
     "wording"
   ],
   "may_give": [],
-  "changes": []
+  "changes": [],
+  "shows": ["title", "passage", "speaker", "summary"]
 }

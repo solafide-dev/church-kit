@@ -20,5 +20,6 @@
     "bounds",
     "sections",
     "places"
-  ]
+  ],
+  "shows": ["recording.fingerprint"]
 }

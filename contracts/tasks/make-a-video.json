@@ -12,5 +12,6 @@
     "video"
   ],
   "may_give": [],
-  "changes": []
+  "changes": [],
+  "shows": ["recording", "picture"]
 }
