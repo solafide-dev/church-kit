@@ -201,7 +201,9 @@ def test_what_one_machine_kept_of_a_question_is_taken_in_where_another_moved_the
     assert church.flows.asked(church.flows.get("sunday"), church.records.read(MOVED)) == {}
     for name, held in notes.items():
         (church.home / "work" / name / "notes.json").write_bytes(held)
+    assert any("this machine noted what was asked" in n and "uv run kit migrate" in n for n in church.check.check().notes)
     church = moved(church, capsys)
+    assert not any("this machine noted" in n for n in church.check.check().notes)
     church.kit("go", MOVED, capsys=capsys)
     code, said = church.kit("pass", MOVED, "approve", "--by", "the pastor", capsys=capsys)
     assert code == 1 and "changed since the question was put" in said, said
