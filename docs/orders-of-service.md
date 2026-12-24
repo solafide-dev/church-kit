@@ -7,7 +7,7 @@ the sermon. The kit keeps it, puts in the words of the songs and the passages, a
 service needs: a [bulletin](bulletin.md) to print and slides to show. It is there afterwards too: what
 was sung, and when, and who led.
 
-![Six slides: the service's name, a hymn's title, two of its verses, a psalm, and the sermon with its passage and preacher](pictures/presentation.png)
+![Six slides: the service's name, a call to worship with what everyone says, a hymn's title with who wrote it, its first verse, a psalm, and the sermon with its passage and preacher](pictures/presentation.png)
 
 ## Where the order comes from
 

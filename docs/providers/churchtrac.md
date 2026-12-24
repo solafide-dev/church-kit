@@ -69,7 +69,7 @@ services = ["Sunday Worship", "Christmas Eve"]
 
 This part is written from `providers/churchtrac/provider.toml` by `uv run kit reference`. `uv run kit provider churchtrac` prints the same, with the way in this church chose and what is still to set up.
 
-The provider is `churchtrac`. The church management system where the church plans its services: the order of service, who leads each line, and the song library with the words of the songs. The kit only reads it.
+The provider is `churchtrac`. The church management system where the church plans its services: the order of service, who leads each line, and the song library with the words of the songs.
 
 ### What it gives
 

@@ -121,7 +121,7 @@ Then, in order, with `uv run kit go` between them to let the programs run:
    post's words (`uv run kit show latest` lists them; the slide is
    `data/pictures/<id>.jpg`). A wrong title or speaker is put right with
    `uv run kit set latest title "..."`; `uv run kit go` then makes the slide and the video
-   again, and you show them the new ones. When they say yes:
+   again, `uv run kit next` says whether the words of the posts are to be written again too, and you show them the new ones. When they say yes:
 
    ```sh
    uv run kit pass latest approve --by "the pastor" --note "by email"
