@@ -16,7 +16,7 @@ If your old sermons are already on a podcast or YouTube, this is not the page: r
 
 | Step | What it does | Who |
 | --- | --- | --- |
-| `import` | Begins a record for each recording in the folder, reading the date, the title, and the speaker and passage where they are there, from each file's name. | Code |
+| `import` | Begins a sermon for each recording in the folder, reading the date, the title, and the speaker and passage where they are there, from each file's name. | Code |
 | `level` | Brings the sound to a steady, standard loudness. | Code |
 | `transcribe` | Turns the recording into a transcript of timed sentences. | Code |
 | `read` | Reads the transcript: a summary, topics, the passage, a tidy title. | The agent, or Gemini |
@@ -24,11 +24,12 @@ If your old sermons are already on a podcast or YouTube, this is not the page: r
 | `video` | Makes a video of the slide over the audio. | Code |
 | `posts` | Writes the title and description for where it is posted. | The agent, or Gemini |
 | `post` | Posts it to YouTube and brings back the link. | The agent |
-| `publish` | Sends the data to GitHub, which rebuilds the website. | Code |
+| `publish` | Saves the church's work, and the website shows the sermon some minutes later. | Code |
 
-**Why it is posted somewhere.** The website does not store recordings; it plays each
-sermon from where the church posted it. An old recording that is only transcribed is on
-the website to be read, with no player; posting it gives its page the player. The example posts to YouTube, which is free and has no limit on how
+**Why it is posted somewhere.** The website plays each sermon from where the church posted it. An old recording that
+is only transcribed is on the website to be read; posting it gives its page a player. A church that has its sound
+files on a server of its own can say that instead, and needs to post nothing:
+`uv run kit set SERMON media '{"at": "our-server", "kind": "audio", "file_url": "https://media.example.org/2019-04-21.mp3"}'`. The example posts to YouTube, which is free and has no limit on how
 much a channel holds. Spotify works as well: give the `post` step `place = "spotify"`,
 and write for the place `"spotify"` in the `posts` step.
 
@@ -101,7 +102,7 @@ uv run kit next
 
 - **`start`** lists what it took in, and any file it left alone because its name holds
   no date. Folders inside the folder are read too. Run it again for the next ten; a
-  recording that already has a record is not taken in twice.
+  recording that was taken in before is not taken in twice.
 - **`go`** levels and transcribes, and after the reading, draws the slides and makes the
   videos.
 - **The agent** reads each transcript, writes each post, and posts. With

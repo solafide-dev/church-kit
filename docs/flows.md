@@ -5,11 +5,12 @@ needs before it can be done. It is one file, `flows/<name>.toml`. An agent or a 
 reads it to know what to do. The kit reads it to check it, to run the steps that are
 programs, to say what is next and what to ask for, and to draw it.
 
-Nothing in a flow says when. A step is done as soon as what it needs is there, whether
-that is on Tuesday or on Sunday night.
+A step is done as soon as what it needs is there, whether that is on Tuesday or on Sunday
+night.
 
-A church can have several flows: one for each week's sermon, another for working through
-old recordings. Each sermon is on one flow at a time.
+A church can have several flows: one for each week's sermon, another for old recordings, another
+for the bulletin. One sermon can be on more than one of them at a time
+([below](#more-than-one-flow)).
 
 For changing a flow or drafting a new one, read [Your own flow](your-own-flow.md) first.
 This page is the reference.
@@ -62,7 +63,7 @@ The file's name is the flow's name: lower-case words joined by hyphens, such as
 | `starts` | What starts it, and the command to run. This is a note for people and agents; the kit does not act on it. |
 | `ask` | What a person is asked for, early: `["title", "speaker"]`. `uv run kit next` begins with whichever of them are missing. |
 | `on` | What the flow works on. `"sermon"` when left out. Another [type of data](data-types.md), such as `"service"`. Or `"church"`: the flow runs for the church as a whole ([below](#a-flow-that-runs-for-the-church-as-a-whole)). |
-| `expects` | For a flow that sermons join part-way: the pieces a sermon already has when it joins, such as `["title", "date", "places"]`. |
+| `expects` | For a flow that sermons join part-way: the pieces a sermon already has when it joins, such as `["title", "date", "media"]`. |
 
 ### Each step
 
@@ -76,7 +77,8 @@ by hyphens. It is what you type in `uv run kit do SERMON <id>`.
 | `needs` | Pieces this church insists on, on top of what the tool's task needs: `needs = ["passage"]`. The step waits until they are there. |
 | `after` | The steps this one waits for, by id. It can often be left out ([below](#what-a-step-waits-for)). |
 | `with` | Settings for the tool, for this step alone: `with = { places = ["youtube"] }`. See [Settings](settings.md). |
-| `gives` | Only some of what the tool's task can give: `gives = ["bounds"]`. Leave it out to ask for everything. |
+| `what`, `to` | For the tool `send`: what is sent, and to which provider. `what = "bulletin"`, `to = "folder"`. |
+| `gives` | Only some of what the tool's task can give: `gives = ["sermon_bounds"]`. Leave it out to ask for everything. |
 | `note` | Anything a reader should know about this step. It is printed on the flow's page. |
 
 A step has either `tool` or `pause`, never both.
@@ -166,8 +168,9 @@ the pause.
 
 ## How a sermon moves through a flow
 
-A sermon's record notes the flow it is on and each step that has been done, with when
-and by what. From that, the kit works out where every step stands:
+The kit notes, in `data/progress/sermon/<id>.json`, which flows a sermon is on and each step that has
+been done, with when and by what. It is saved with the rest, so another machine or another agent can go
+on. From that the kit works out where every step stands:
 
 | State | What it means |
 | --- | --- |
@@ -266,7 +269,22 @@ uv run kit join fill-gaps 2019-04-21-he-is-risen          # one sermon
 uv run kit join fill-gaps --all
 ```
 
-Joining a flow takes a sermon off the flow it was on.
+<a id="more-than-one-flow"></a>
+### More than one flow
+
+A sermon that joins a flow stays on those it is on already. Last Sunday's sermon can be waiting for a yes in
+`weekly` while `fill-gaps` gives it a picture.
+
+- `uv run kit next SERMON` lists each flow by itself. A step that two of them have is typed with its flow:
+  `uv run kit do SERMON weekly.read`.
+- What one flow has made, the other need not. A place that one has posted to is not posted to by the other.
+- Every flow's yes is asked for. The sermon is on the website once each pause that holds it back has been
+  passed.
+- `uv run kit leave FLOW SERMON` takes it off one it has not finished. What was done stays done.
+  `uv run kit join FLOW SERMON --instead` puts it on one and takes it off the others.
+
+A sermon that is taken off a flow before anyone said yes to it there stays off the website, and the kit says how
+to put it on.
 
 ### Doing the steps
 
@@ -313,18 +331,18 @@ it as it is already, `--seen` says so:
 uv run kit pass latest approve --by "the pastor" --seen
 ```
 
-**A sermon nobody has approved is not on the website.** While a pause that comes before the
-step that publishes (`save`, or the `send` that sends the website) is not passed, or is to be passed again, a sermon that cannot
-be played anywhere yet stays off the site, even with a title and a transcript, and even
-when something else is saved. A pause that comes after it, such as "look at the page",
-keeps nothing off. In a flow that has no such step, every pause counts. A sermon that is
-already posted somewhere it can be played stays on the site, and in a flow with no pause, a
-sermon is on the site as soon as it can be read or played.
+**A sermon nobody has approved is not on the website.** While a pause that comes before the step that
+publishes (`save`, or the `send` that sends the website) is still to be passed, the sermon has no page, even
+if it can be played somewhere already, and whatever else is saved meanwhile. A pause that comes after that
+step, such as "look at the page", keeps nothing off. In a flow with no such step every pause counts. In a flow
+with no pause, a sermon has its page as soon as it can be read or played.
 
-A sermon that has finished its flow, or whose page is there to be read, keeps its page when a
-piece is taken off or it is joined to a flow again, so that links to it go on working. Its
-steps and questions open again as usual. A command that does take a page off the site, or
-holds one back, says so.
+A sermon whose page is there keeps it when something is to be approved again, or when it joins another
+flow, so that links to it go on working. A sermon that could only be read, and was there by that yes alone, is
+taken off until the new yes. A command that takes a page off, or holds one back, says so.
+
+If a flow's file cannot be read, the kit does not guess whether it asks for a yes: nothing new goes on the
+website until the file is put right. `uv run kit flows` says what is wrong with it.
 
 A tool before the pause may ask for what the person said to be kept: `slide-designed`
 has their words about the slide written in `resources/slide-designed/learned.md`, so the
@@ -384,40 +402,36 @@ new answer. A piece a person gave is still not replaced.
 
 ### Finished stays finished
 
-When every step is done or skipped, the sermon has finished its flow, and its record
-notes when. From then on it stays finished. A pause added since, that nobody was asked at and
-that a step already done comes after, does not hold it open.
+When every step is done or skipped, the sermon has finished the flow. Its history gets a line that says so,
+with the steps that were done and who said yes, and the notes of each step go. `uv run kit show SERMON`
+prints it.
 
-That matters when a flow changes. If the church adds a step for posting to Facebook, the
-step is for the sermons that come after. It does not reach back to every sermon that
-went through the flow before, and nothing old is posted by surprise.
-
-To put an older sermon through the newer steps, join it to the flow again:
+A step that is added to the flow later is for the sermons that come after. Nothing old is posted by surprise.
+To put an older sermon through the new step, join it again:
 
 ```sh
 uv run kit join weekly 2026-03-08-the-good-shepherd
 ```
 
-It starts the flow afresh. Steps whose result it already has are skipped, so only what
-is new is done; a pause has to be passed again.
+It starts the flow from the beginning. Steps whose result it already has are skipped, so only what is new is
+done; a pause has to be passed again.
 
-A sermon still part-way through a flow when the flow changes takes up the flow as it now
-is.
+A sermon still part-way through when the flow changes takes up the flow as it now is.
 
 ### Hidden sermons
 
-A sermon marked hidden (`uv run kit set SERMON hidden true`) is left out of `go` and
-`next`, and off the website.
+`uv run kit set SERMON public false` keeps a sermon off the website, and out of `go` and `next`.
+`public true` puts it back.
 
 ## A flow for something other than a sermon
 
-A flow that says `on = "service"` works on orders of service, and each one goes through the
-steps as a sermon does: the same states, the same pauses, the same list of what to ask
-for. A church can make a type of its own. [Data types](data-types.md) explains them.
+A flow that says `on = "service"` works on orders of service, `on = "song"` on songs, and
+`on = "custom-..."` on a type of the church's own ([Data types](data-types.md)). Each one goes through the
+steps as a sermon does: the same states, the same pauses, the same list of what to ask for.
 
 ## A flow that runs for the church as a whole
 
-Some work is about no one thing the kit keeps: a reminder to whoever preaches next, a rota
+Some work is about no one thing that is kept: a reminder to whoever preaches next, a rota
 read from the church's management system and sent round. A flow for it says
 `on = "church"`:
 
@@ -435,10 +449,8 @@ after = ["remind"]
 ```
 
 Its steps are pauses, and tools whose task has the scope `"church"`: such a task works
-on no sermon and names no pieces. The kit comes with none, because this work differs from
-church to church; a church makes its own, usually as a job for the agent that reaches a
-provider ([Make your own](custom.md)). A sermon's tool has no place in such a flow, and
-the kit says so.
+on no sermon and names no pieces. This work differs from church to church, so a church makes them
+itself, often as a job for the agent that reaches a provider ([Make your own](custom.md)).
 
 There is no sermon to carry the flow's progress, so the flow keeps its own:
 
@@ -450,7 +462,7 @@ uv run kit do saturday remind    # one step
 uv run kit pass saturday answered --by "the pastor"
 ```
 
-A run is kept in `data/flows/<flow>.json`. `uv run kit run` begins a fresh one each time
+A run is kept in `data/progress/church/<flow>.json`. `uv run kit run` begins a fresh one each time
 the work comes round, and keeps the run before it beside it. It refuses while the last
 run is unfinished, unless told `--again`.
 
@@ -473,6 +485,7 @@ These come with the kit, in `flows/examples/`. Each has a page with its drawing.
 | `archive` | [Years of old recordings, put online](old-recordings.md) |
 | `fill-gaps` | [Fill the gaps](fill-the-gaps.md) |
 | `service` | [Orders of service](orders-of-service.md) |
+| `songs` | [Songs](songs.md) |
 
 To use one, copy its `.toml` into `flows/`, change it to fit, and run
 `uv run kit flows write`. The examples are the kit's own files and are replaced by an

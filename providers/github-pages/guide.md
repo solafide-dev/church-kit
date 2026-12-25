@@ -38,6 +38,15 @@ person.
 
 Say yes to making the website's repository public, and sign in to GitHub.
 
+## What is public, and what happens to a page that is taken down
+
+Everything in the website's repository can be read by anyone: the finished pages, the pictures, and `made.json`, which
+says which sermons are on the website, since when, and which version of the kit made it. Each new website takes the
+place of the last, so a sermon that is taken down is gone from the website and from the repository at once. GitHub may go
+on showing the old copy for a time to somebody who has its exact address.
+[Putting it online](../../tools/make-website/docs/online.md#taking-a-sermon-down) says what to do when something must
+vanish.
+
 ## The token
 
 For the way `token`: a fine-grained token whose **Repository access** is **Only select
@@ -52,5 +61,8 @@ repositories**, the website's alone, with **Contents: Read and write**. Keep it 
   website` turns them on, when an owner is signed in, and says so before it does.
 - **The address is in use by the old repository.** GitHub serves an address from one repository at
   a time. It is taken off the old one and put on the new one, and for a few minutes nothing answers.
+- **"The website to be sent has 2 sermons, and the one that is there has 40".** It was not sent, since something is
+  probably missing. If it is meant to be so: `uv run kit send website --fewer`, or on GitHub the Action's **Run workflow**, with
+  the box ticked.
 - **The church's own repository named here.** Everything in the place named is replaced, so the
   kit refuses it.

@@ -241,6 +241,13 @@ def test_two_songs_joined_are_sung_as_each_service_had_them(church, capsys, word
     assert keys == ["D", "G"]
 
 
+def test_a_service_is_named_as_everywhere_when_a_song_is_said_for_it(church, capsys):
+    church.records.save(church.records.new("song", "rock", title="Rock of Ages"))
+    church.records.save(church.records.new("service", "2026-12-27-morning-worship", date="2026-12-27", name="Morning worship", lines=[{"label": "Rock of Ages", "kind": "song"}]))
+    code, said = church.kit("songs", "--for", "service/2026-12-27", "Rock of Ages", "rock", capsys=capsys)
+    assert code == 0 and "service/2026-12-27-morning-worship" in said, said
+
+
 def test_two_files_of_one_name_are_two_songs(church):
     """Two exports, in two folders under the one given; and another folder another day."""
     def export(folder, title, words):

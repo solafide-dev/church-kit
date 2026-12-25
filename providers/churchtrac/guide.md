@@ -1,7 +1,7 @@
 ChurchTrac is where some churches plan their services: the order of each one, who leads
-each line, and a library of songs with their words. The kit reads a service from there
-and makes the bulletin and the presentation from it. It never changes anything in
-ChurchTrac: a change to the service is made there, and read again.
+each line, and a library of songs with their words. The kit reads services from there, to make the bulletin and the
+slides ([Orders of service](../orders-of-service.md)), and the songs, for the church's own library ([Songs](../songs.md)).
+Nothing in ChurchTrac is touched by it. What changes there is read again; what a person changes here stays.
 
 ## Which way in to choose
 
@@ -38,6 +38,9 @@ For the agent:
    line. When they say it is right, write `read_once = true` under `[setup]`.
 4. **Suggest the Sermon line** if it is empty, as above.
 
+5. **Read the songs,** if the church wants its library here: the flow `songs`, with the tool `library-from-planner`.
+   It takes about a page of reading for each song, once. Read again, only what changed is taken.
+
 ```toml
 # config/churchtrac.toml
 way = "website"
@@ -49,7 +52,6 @@ services = ["Sunday Worship", "Christmas Eve"]
 - Make the agent's account and choose what it may see.
 - Type the password into the sign-in page.
 - Say the service that was read is right.
-- Change anything in ChurchTrac.
 
 ## Traps
 

@@ -120,7 +120,7 @@ class GitHubHere:
                 meanwhile()
             now = git(at, "rev-parse", path.removeprefix("/git/")).strip()
             if payload["sha"] != now and now not in git(at, "rev-list", payload["sha"]).split():
-                return 422, {"message": "Update is not a fast forward"}
+                return 422, {"message": getattr(self, "refuses", "Update is not a fast forward")}
             git(at, "update-ref", path.removeprefix("/git/"), payload["sha"])
             return 200, {"object": {"sha": payload["sha"]}}
         return 404, {"message": f"not expected: {method} {path}"}

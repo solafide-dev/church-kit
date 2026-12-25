@@ -1,7 +1,7 @@
-GitHub keeps the church's repository: its sermon data, flows, settings and the agent's
-notes. Saving the church's work means sending what changed there, and GitHub then
-rebuilds and publishes the sermon website. [Saving the church's work](../saving.md) says
-how saving fits into a flow.
+GitHub keeps the church's own repository, private: its sermons, orders of service, songs, flows, settings and
+the agent's notes. Saving the church's work sends what changed there, and `uv run kit pull` brings in what others
+saved ([Saving the church's work](../saving.md)). The website is served from another repository, a public one
+([GitHub Pages](github-pages.md)).
 
 ## Which way in to choose
 
@@ -20,8 +20,8 @@ For an agent working with nobody watching, `token` is the one.
 ## What to have ready
 
 - **A GitHub account that belongs to the church,** made with the church's own mailbox,
-  and an organisation the church owns, with the church's copy of the kit in it
-  ([Start here](../start.md), stage 3). Signing up with the church's Google account
+  and an organisation the church owns, with the church's private repository in it, made from the kit's
+  template ([Start here](../start.md), stage 3). Signing up with the church's Google account
   ("Continue with Google") needs no GitHub password: GitHub emails a code to the church's
   mailbox instead.
 - That account must be an owner of the organisation, or have write access to the
@@ -100,6 +100,8 @@ For the agent:
   sign out of a personal one when the set-up is done.
 - **A built-in connection that asks every time.** Each save waits for a person to press
   approve, so a flow left to run by itself stops at its last step.
+- **A fork cannot be private.** A repository made with **Fork** has to leave the fork network first: its **Settings**,
+  at the bottom **Leave fork network**, then **Change visibility**. One made from the template is private from the start.
 - **"Resource not accessible by integration"** from a built-in connection: it is not
   installed on the church's organisation with the repository chosen.
 - **GitHub has a change this folder does not.** The `token` way refuses to send, and says

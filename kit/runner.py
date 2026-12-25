@@ -1132,8 +1132,11 @@ def _take_things(flow: flows.Flow, found: list[dict], tool: tools.Tool | None, s
             (r["from"].get("seen") or {}).get(p) == seen[p] for p in kind.told_by)
         same = lambda r: source and source.get("id") and any(c.get("at") == source["from"] and c.get("id") == source["id"]
                                                              for c in ([r["from"]] if r.get("from") else []) + (r.get("copies") or []))
-        record = next((r for r in known if same(r)), None) or next((r for r in known if told_apart(r, pieces)), None) \
-            or next((r for r in known if kind.told_apart != "source" and was_there(r)), None)
+        # By its id there; by what it was called there when it was read last, whatever a person calls it here; and
+        # by what it is called here, unless it is known to be another one there.
+        another = lambda r: source and (r.get("from") or {}).get("at") == source["from"] and bool(r["from"].get("seen")) and not was_there(r)
+        record = next((r for r in known if same(r)), None) or next((r for r in known if kind.told_apart != "source" and was_there(r)), None) \
+            or next((r for r in known if told_apart(r, pieces) and not another(r)), None)
         fresh = record is None
         if fresh:
             used = {r["id"] for r in known}

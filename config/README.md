@@ -12,6 +12,8 @@ differently from its defaults:
 - **The website's:** `config/make-website.toml`.
 - **Telling and asking the church:** `config/notify.toml`, and who may ask the agent for
   what, `config/requests.toml`.
+- **Where each kind of thing is kept:** `config/data.toml`, for a church that keeps its orders of service, say, on one
+  machine and not in the repository.
 
 A file named `config/<tool>.prompt.md` is a prompt of the church's own for a tool an
 agent does, used in place of the tool's. Most churches have none.
@@ -35,7 +37,7 @@ the church's own agent, unless it says otherwise.
 - `uv run kit providers` and `uv run kit provider NAME` do the same for providers.
 - `docs/settings.md` explains this folder and `church.toml`.
 
-Everything here is public once it is pushed. Never write a password, a key, a sign-in
+What is saved here stays in the repository's history. Never write a password, a key, a sign-in
 code, an email address, a phone number, a private link, or the address or id of a
 private file or folder in these files. Name a folder in words. Keys go in `.env` (which
-is never pushed), in the machine's own environment, or in the agent's own secure store.
+is never saved), in the machine's own environment, or in the agent's own secure store.

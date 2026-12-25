@@ -982,17 +982,19 @@ def _put_in_the_work(record: dict, piece: str, value, change: bool, *, by: str, 
 
 def _measure(record: dict, held: dict, stored: dict, cut: dict | None, change: bool, at: str) -> None:
     """Say where the sermon is in a recording that has just come: as it was, when the same
-    recording was only levelled; the whole of it, when it was cut (`cut` is where the new
-    file begins and ends, in seconds of the transcript as it was) or is another one. What a
-    person had said of the one before is then no longer so, and is kept as `before`, so that
-    they are told, and asked again (kit.edges)."""
+    recording was only levelled, or is handed over once more; the whole of it, when it was cut
+    (`cut` is where the new file begins and ends, in seconds of the transcript as it was) or is
+    another one. What a person had said of the one before is then no longer so, and is kept as
+    `before`, so that they are told, and asked again (kit.edges)."""
     if cut:
         copies.cut_to(record, cut["start"], cut["end"], at=at)
     spot = f"{WORKING}.sermon_bounds"
+    same = change or (held.get("fingerprint") and held["fingerprint"] == stored.get("fingerprint")  # handed over once more, and not cut since
+                      and abs((held.get("duration") or 0) - (stored.get("duration") or 0)) <= 1)
     persons = held.get("file") and held.get("sermon_bounds") and history.given_by(progress.of(record), spot) == "person"
-    if not cut and (said := held["sermon_bounds"] if persons and not change else held.get("before")):
+    if not cut and (said := held["sermon_bounds"] if persons and not same else held.get("before")):
         stored["before"] = said
-    if held.get("sermon_bounds") and not cut and (change or not held.get("file")):  # said already, before there was a file
+    if held.get("sermon_bounds") and not cut and (same or not held.get("file")):  # said already, before there was a file
         stored["sermon_bounds"] = held["sermon_bounds"]
         return
     history.drop_source(progress.of(record), spot)
