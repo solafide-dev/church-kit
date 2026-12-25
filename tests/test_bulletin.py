@@ -688,7 +688,9 @@ def dressed(printed, capsys):
     printed.write("branding/_shared.typ", "#let shade = red\n")
     printed.write("branding/bulletin.typ", '#import "/branding/_shared.typ": shade\n#show <label>: set text(shade)\n')
     printed.write("branding/bulletin/serving.typ", "// serving.typ, version 1\n#let draw(service, settings, church) = []\n")
-    printed.write("config/make-bulletin.toml", 'songs = "words"\nstylesheet = "bulletin.typ"\ntemplates = "branding/bulletin"\n' + printed.read("config/make-bulletin.toml"))
+    printed.write("config/make-bulletin.toml", 'songs = "words"\nstylesheet = "bulletin.typ"\ntemplates = "branding/bulletin"\n' + printed.read("config/make-bulletin.toml")
+                  + '[[blocks]]\nblock = "serving"\n')
+    printed.kit("set", "service/2099-01-04-morning", "serving", json.dumps([{"role": "Welcome", "names": ["Jane Doe"]}]), capsys=capsys)
     printed.kit("set", "service/2099-01-04-morning", "lines", json.dumps([{"label": "Welcome"}, {"label": "Doxology", "kind": "song", "song": "rock"}]), capsys=capsys)
     printed.kit("go", capsys=capsys)
     printed.kit("next", capsys=capsys)
@@ -697,6 +699,11 @@ def dressed(printed, capsys):
     printed.yes = lambda: printed.kit("pass", "service/2099-01-04-morning", "approve", "--by", "the elder", capsys=capsys)
     printed.last = lambda: printed.flow("service", SHOWN + '[steps.handed]\npause = "Handed out?"\nafter = ["approve"]\n')
     return printed
+
+
+def as_drawn(church) -> bytes:
+    """The bulletin without the time it was made, which alone makes two that are the same differ."""
+    return re.sub(rb"D:\d{14}[^)]*|<xmp:(\w+Date)>.*?</xmp:\1>|/ID\[.*?\]", b"", church.bulletin().read_bytes())
 
 
 def fresh(church) -> None:
@@ -713,7 +720,7 @@ def test_whatever_changes_what_is_printed_opens_the_yes_again(dressed, what, fin
         dressed.last()
     assert dressed.yes()[0] == 0
     assert "approve" not in dressed.kit("next", capsys=capsys)[1]
-    before = dressed.bulletin().read_bytes()
+    before = as_drawn(dressed)
     said = DESIGNED[what](dressed, lambda *a: dressed.kit(*a, capsys=capsys)[1])
     fresh(dressed)
     if what == "a song's words":
@@ -721,7 +728,7 @@ def test_whatever_changes_what_is_printed_opens_the_yes_again(dressed, what, fin
     if what == "a line":
         assert "nothing is done again by itself" not in said and ("makes it again, and the yes is asked for again" in said if finished else "to be done again: print" in said), said
     code, said = dressed.kit("go", capsys=capsys)
-    assert code == 0 and dressed.bulletin().read_bytes() != before, said
+    assert code == 0 and as_drawn(dressed) != before, said
     assert "ready   approve" in dressed.kit("next", capsys=capsys)[1]
 
 
