@@ -403,6 +403,9 @@ uv run kit edges SERMON
 It transcribes a few seconds around each end, not the whole recording, and prints when each word
 there begins. After a cut it hears the first and last seconds of the sermon as it is now.
 
+**When another recording is given before the cut,** the sermon is looked for in it afresh, since the times are others. What
+you had said of the one before is told to you with the question. The same recording handed over again changes nothing.
+
 **Once the recording has been cut,** it is the sermon alone, and every time in the transcript has moved with it. To move an end by a few seconds, either way,
 set them again:
 
