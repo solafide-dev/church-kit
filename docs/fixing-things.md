@@ -386,7 +386,7 @@ uv run kit set SERMON sermon_bounds '{"start": 1680, "end": 4370}'
 
 The kit answers with the words at each end: the last ones left out and the first ones kept at
 the start, the last kept and the first left out at the end, each with its time. It says them
-again at the pause before the cut and in every job that works from the bounds. Give the person
+again at the pause before the cut and in every job that works from them. Give the person
 those words, and not the times alone: a time does not show that a sermon ends with the thanks of
 whoever speaks next. An end may fall anywhere, inside a sentence too: the sentence is divided
 there, and the rest of it is left out. The best place is a silence.
@@ -403,8 +403,7 @@ uv run kit edges SERMON
 It transcribes a few seconds around each end, not the whole recording, and prints when each word
 there begins. After a cut it hears the first and last seconds of the sermon as it is now.
 
-**Once the recording has been cut,** the bounds count on the cut recording, because the recording is now the sermon
-and every time in the transcript has moved with it. To move an end by a few seconds, either way,
+**Once the recording has been cut,** it is the sermon alone, and every time in the transcript has moved with it. To move an end by a few seconds, either way,
 set them again:
 
 - **Counted on the longer recording,** the times that were seen at the check:

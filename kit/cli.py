@@ -1088,7 +1088,7 @@ def _set(record: dict, args) -> int:
     print(f"{records.ref(record)}: {args.piece} {outcome}")
     for m in copies.media(record) if args.piece == "media" else ():
         if m["id"] not in there and (others := [o["id"] for o in copies.media(record, m["at"]) if o["id"] != m["id"]]):
-            print(f"  it is another copy at {m['at']}, called {m['id']}, beside {', '.join(others)}. If it is there in place of one: "
+            print(f"  there are {len(others) + 1} copies at {m['at']} now: {', '.join([*others, m['id']])}. If the new one is there in place of the other: "
                   f"uv run kit unset {records.ref(record)} media.{others[0]}")
     if renamed:
         print(f"  {renamed}")
