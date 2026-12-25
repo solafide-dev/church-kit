@@ -134,7 +134,10 @@ def will_be_plain(flow, record: dict) -> list[str]:
     plain look and not the church's own, and why. The church hears it when the week's data
     is known, while there is still time to put the design or the week right."""
     from .. import flows, tools
+    from . import can_draw
 
+    if not can_draw():  # nothing is drawn on this machine, so nothing is foreseen here
+        return []
     out = []
     where = flows.state(flow, record)
     for step in flow.steps.values():

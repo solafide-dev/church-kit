@@ -26,7 +26,7 @@ band-line = "#2b4a78"
 
 [fonts]
 # The church's fonts, by family name: one for headings and one for other words. A program
-# can draw only in a font whose files are here: the kit's own (Figtree, EB Garamond) or the
+# can draw only in a font whose files are here: the kit's own (Figtree, EB Garamond, Bebas Neue, Anton) or the
 # church's, in design/fonts/ (`uv run kit design take` brings them in, `uv run kit design
 # fonts` lists them). The website loads them its own way: see [website.fonts].
 display = "EB Garamond"
@@ -94,6 +94,6 @@ sermon_list = "rows"
 # width = "normal"            # page width: "narrow", "normal" or "wide"
 
 [website.fonts]
-# How a web page gets the fonts. Left out, it uses the families under [fonts] above, where
-# the visitor's device has them. A stylesheet that loads them (such as one from Google
+# How a web page gets the fonts: it has to load them from somewhere, which [fonts] above does
+# not say. Left out, the website keeps its theme's fonts. A stylesheet that loads them (such as one from Google
 # Fonts) goes here: stylesheet = "https://..."

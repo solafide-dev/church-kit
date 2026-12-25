@@ -140,13 +140,35 @@ def _rel(path: Path) -> str:
 # [branding] -----------------------------------------------------------------------------------------
 
 
+def _lines(text: str):
+    """Each line of a TOML text, and whether it begins inside a text written over several
+    lines (three quotation marks): what looks like a table's name there is only words."""
+    inside = ""
+    for line in text.splitlines():
+        yield line, bool(inside)
+        rest = line
+        while rest:
+            if inside:
+                end = rest.find(inside)
+                if end < 0:
+                    break
+                rest, inside = rest[end + 3:], ""
+                continue
+            starts = [(rest.find(mark), mark) for mark in ('"""', "'''") if mark in rest]
+            hash_at = rest.find("#")
+            if not starts or 0 <= hash_at < min(starts)[0] and rest[:hash_at].count('"') % 2 == 0 and rest[:hash_at].count("'") % 2 == 0:
+                break
+            at, inside = min(starts)
+            rest = rest[at + 3:]
+
+
 def _without_tables(text: str, wanted) -> str:
     """A TOML file's text without the tables whose name `wanted` says yes to, and the remarks
     that stand directly over them."""
     out: list[str] = []
     dropping = False
-    for line in text.splitlines():
-        found = re.match(r"\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(#.*)?$", line)
+    for line, in_text in _lines(text):
+        found = None if in_text else re.match(r"\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(#.*)?$", line)
         if found:
             dropping = bool(wanted(found[1]))
             if dropping:
@@ -157,10 +179,25 @@ def _without_tables(text: str, wanted) -> str:
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).rstrip("\n") + "\n"
 
 
+def _only_tables(text: str, wanted) -> str:
+    """The tables themselves, as they were written, with every remark in them."""
+    out, keeping = [], False
+    for line, in_text in _lines(text):
+        found = None if in_text else re.match(r"\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(#.*)?$", line)
+        if found:
+            keeping = bool(wanted(found[1]))
+        if keeping:
+            out.append(line)
+    return "\n".join(out).rstrip("\n") + "\n"
+
+
 def _without_keys(text: str, keys) -> str:
     """A TOML file's text without these keys of its first part (before any table)."""
     out, top, skipping = [], True, False
-    for line in text.splitlines():
+    for line, in_text in _lines(text):
+        if in_text and not skipping:
+            out.append(line)
+            continue
         if re.match(r"\s*\[", line) and not skipping:
             top = False
         if skipping:  # the rest of a value written over several lines
@@ -190,8 +227,10 @@ def _design_text(branding: dict, card: dict | None = None) -> str:
     fonts = {**(theme.get("fonts") or {}), **(branding.get("fonts") or {})}
     named = {role: _first(fonts.get(role, "")) for role in ("display", "body") if _first(fonts.get(role, ""))}
     web = {k: branding[k] for k in ("wordmark_bold", "wordmark_plain", "logo", "theme", "stylesheet", "templates") if k in branding}
+    if branding.get("assets") and not _nobody_elses(ROOT / str(branding["assets"])) and (ROOT / str(branding["assets"])).resolve() != FOLDER.resolve() / "website":
+        web["assets"] = str(branding["assets"])  # not the website's alone: it stays where it is, and is read from there
     assets = str(branding.get("assets") or "").strip("/")
-    if assets and str(web.get("templates") or "").startswith(assets + "/"):
+    if assets and _nobody_elses(ROOT / assets) and str(web.get("templates") or "").startswith(assets + "/"):
         web["templates"] = "design/website/" + web["templates"][len(assets) + 1:]
     parts = ["# This church's look, said once, for everything the kit makes: the sermon's card, the\n"
              "# slides, the bulletin and the website. docs/design-language.md is the guide, and\n"
@@ -201,7 +240,12 @@ def _design_text(branding: dict, card: dict | None = None) -> str:
              "# Left empty, the website's own logo is used where it can be drawn.\nlogo = \"\"\n",
              _table("colors", colours, "The church's colours, by name. Every item draws with these names."),
              *([_table("colors.dark", dark, "The website in dark mode: the same names, where they differ.")] if dark else []),
-             _table("fonts", named or {"display": "Figtree", "body": "Figtree"},
+             _table("fonts", named,
+                    "The church's fonts, by family name. A program draws only in a font whose files it has: the\n"
+                    "kit's own, or the church's in design/fonts/ (`uv run kit design fonts` lists them, and\n"
+                    "`uv run kit design take` brings one in). The website loads them its own way: [website.fonts].\n"
+                    "Left unsaid, as here when the church never chose one: what is drawn is in the kit's Figtree, and the\n"
+                    "website keeps its theme's fonts." if not named else
                     "The church's fonts, by family name. A program draws only in a font whose files it has: the\n"
                     "kit's own, or the church's in design/fonts/ (`uv run kit design fonts` lists them, and\n"
                     "`uv run kit design take` brings one in). The website loads them its own way: [website.fonts]."),
@@ -216,6 +260,40 @@ def _design_text(branding: dict, card: dict | None = None) -> str:
     return "\n".join(parts)
 
 
+# The kit's own design/design.toml, for a new church: every one it has shipped, by its mark. An update brings it
+# into an older church's folder, where it is nobody's look: the church's own, from [branding], takes its place.
+# tests/test_design.py holds this list to the file: add the new mark when the file is changed, and take none out.
+SHIPPED = (
+    "bb255627c2881c3069dc3351bc46f60a097fd0e9afd5e1adf70a5a2271e3beb1",
+    "1fa60877a3471a8fe4402bf15b077f9ba2e754d87ec6a4ae6a1463f7d7fe026a",
+)
+
+
+def the_kits_own(path: Path) -> bool:
+    """Whether a design file is, to the letter, the example the kit ships."""
+    import hashlib
+
+    return path.is_file() and hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() in SHIPPED
+
+
+OTHERS = ("data", "config", "resources", "flows", "custom", "agent", "kit", "tools", "docs", "contracts", "providers", "checks", "tests", "work", "design", ".github", ".git")
+WEBSITE_FILES = ("favicon.svg", "favicon.ico", "apple-touch-icon.png", "share.png")
+
+
+def _nobody_elses(assets: Path) -> bool:
+    """Whether the folder [branding] named is the website's alone: not the church's whole
+    folder, and not one that holds, or is inside, something else of the church's or the kit's."""
+    here, root = assets.resolve(), ROOT.resolve()
+    if here == root or root not in here.parents:
+        return False
+    first = here.relative_to(root).parts[0]
+    return first not in OTHERS
+
+
+def _same_but(old: dict, new: dict, gone: tuple) -> bool:
+    return {k: v for k, v in old.items() if k not in gone and k != "schema"} == {k: v for k, v in new.items() if k != "schema"}
+
+
 def branding(move: Move, card: dict) -> None:
     """[branding] in church.toml, and the folder it names."""
     text = CHURCH.read_text(encoding="utf-8")
@@ -225,19 +303,51 @@ def branding(move: Move, card: dict) -> None:
         return
     old = old or {}
     assets = ROOT / str(old.get("assets") or "branding")
-    written = move.put(FOLDER / "design.toml", _design_text(old, card), "the church's colours, fonts and what the website has of its own, from [branding] in church.toml")
+    target = FOLDER / "design.toml"
+    if target.is_file() and not the_kits_own(target) and isinstance(_read(target).get("card"), dict):
+        card = _read(target)["card"]  # said already, here or on a run before this one
+    wanted = _design_text(old, card)
+    there = target.is_file() and target.read_text(encoding="utf-8") != wanted
+    if there and the_kits_own(target):
+        # The update brought the kit's example for a new church. It is not this church's look: its own takes its place.
+        move.say("design/design.toml was the kit's example for a new church, which the update brought: the church's own look takes its place")
+        if not move.dry:
+            target.write_text(wanted, encoding="utf-8", newline="\n")
+        there = False
+    elif there and old:
+        # A design folder was begun before the move. What the church had in [branding] is not laid over it, and
+        # not lost: church.toml keeps it, the website goes on reading it, and the kit says what to do.
+        aside = move.put(target, wanted, "the church's colours, fonts and what the website has of its own, from [branding] in church.toml")
+        move.note(f"design/design.toml was there already, so [branding] stays in church.toml and the website goes on reading it: nothing of the church's look has changed. "
+                  f"To finish: bring what the church wants from {_rel(aside)} into design/design.toml (or put that file in its place), then run `uv run kit migrate` again.")
+        return
+    if not there and not (target.is_file() and target.read_text(encoding="utf-8") == wanted) and not (move.dry and the_kits_own(target)):
+        move.put(target, wanted, "the church's colours, fonts and what the website has of its own, from [branding] in church.toml")
+    said = _only_tables(text, lambda name: name == "branding" or name.startswith("branding."))
+    if re.search(r"(?m)#", said):  # what the church wrote beside its settings is kept as it was written
+        move.put(MOVED / "branding-as-it-was.toml", said, "[branding] as the church wrote it, with its remarks, which a settings file made anew cannot carry: read them, and write beside the settings in design/design.toml what still holds")
     if FOLDER.resolve() not in (assets.resolve(), *assets.resolve().parents):
-        move.folder(assets / "bulletin", FOLDER / "bulletin")
-        move.folder(assets, FOLDER / "website")
+        if _nobody_elses(assets):
+            move.folder(assets / "bulletin", FOLDER / "bulletin")
+            move.folder(assets, FOLDER / "website")
+        elif assets.is_dir():
+            move.note(f"[branding] named `{str(old.get('assets'))}` as the folder of the website's files, and that folder holds other things as well: it was left where it is, "
+                      "and the website goes on reading it (`assets` under [website] in design/design.toml). Everything in it is published with the website, as before.")
     new = _without_tables(text, lambda name: name == "branding" or name.startswith("branding."))
     new = re.sub(r"(?m)^schema\s*=\s*\d+\s*$", "schema = 3", new, count=1) if re.search(r"(?m)^schema\s*=", new) else "schema = 3\n\n" + new
     new = new.replace("who the church is, and how its pages and pictures look.", "who the church is. How its pages and pictures look is in design/.")
     if new != text:
+        try:  # read back before it is written: everything but [branding] as it was
+            right = _same_but(raw, tomllib.loads(new), ("branding",)) and tomllib.loads(new).get("schema") == 3
+        except tomllib.TOMLDecodeError:
+            right = False
+        if not right:
+            move.note("church.toml: [branding] could not be taken out safely by a program. Take the tables [branding], [branding.colors], [branding.colors.dark], [branding.fonts] and "
+                      "[branding.style] out by hand, and write `schema = 3`: the look is in design/design.toml.")
+            return
         move.say("church.toml: [branding] is taken out, since it is in design/design.toml now, and `schema` is 3")
         if not move.dry:
             CHURCH.write_text(new, encoding="utf-8", newline="\n")
-    if written.parent == MOVED:
-        move.note(f"The church's look was not changed: design/design.toml stands as it was. Compare it with {_rel(written)}.")
 
 
 # The sermon's card ------------------------------------------------------------------------------------
@@ -300,6 +410,11 @@ def cards(move: Move, said: list[str]) -> None:
     for path in (old / "brief.md", old / "learned.md"):
         if path.is_file() and (FOLDER / "language.md").is_file() or move.dry:
             move.carry(path, MOVED / "slide-designed" / path.name)
+    move.folder(RESOURCES / "slide-plain", MOVED / "resources" / "slide-plain")  # what the plain slide's settings named: kept, for a design of the church's own
+    if not move.dry:
+        for left in (old, RESOURCES / "slide-plain"):  # a folder named for a tool that is gone, with nothing left in it
+            if left.is_dir() and not any(left.iterdir()):
+                left.rmdir()
     for path in (plain, designed, CONFIG / "slide-plain.prompt.md", CONFIG / "slide-designed.prompt.md"):
         if path.is_file():
             move.carry(path, MOVED / "config" / path.name)
@@ -309,15 +424,65 @@ def cards(move: Move, said: list[str]) -> None:
     for line in said:
         move.note(line)
     card = (_read(FOLDER / "design.toml").get("card") or {}) if not move.dry else card_settings()[0]
+    weekly = card.get("way", "weekly") == "weekly"
     for path, text in _flows().items():
-        new = text
-        if card.get("way", "weekly") == "weekly":  # a step that was a program stays one
-            new = re.sub(r'(?m)^(\s*)tool\s*=\s*"slide-plain"[ \t]*$', r'\1tool = "make-card"\n\1with = { way = "template" }', new)
-        new = re.sub(r'(?m)^(\s*tool\s*=\s*)"slide-(?:plain|designed)"', r'\1"make-card"', new)
-        if new != text:
-            move.say(f"{_rel(path)}: the step that makes the sermon's picture names the tool `make-card`, which makes it the way it was made")
-            if not move.dry:
-                path.write_text(new, encoding="utf-8", newline="\n")
+        try:
+            was = tomllib.loads(text)
+        except tomllib.TOMLDecodeError:
+            continue  # `kit check` says what is wrong with it
+        steps = {name: step for name, step in (was.get("steps") or {}).items() if isinstance(step, dict) and step.get("tool") in ("slide-plain", "slide-designed")}
+        if not steps:
+            continue
+        wanted, new, dropped = json.loads(json.dumps(was)), text, []
+        for name, step in steps.items():
+            given = step.get("with") if isinstance(step.get("with"), dict) else {}
+            now = {k: v for k, v in given.items() if k == "way"}
+            if step["tool"] == "slide-plain" and weekly:
+                now["way"] = "template"  # a step that was a program stays one
+            dropped += [f"{name}: {k} = {_emit(v)}" for k, v in given.items() if k != "way"]
+            wanted["steps"][name] = {**{k: v for k, v in step.items() if k != "with"}, "tool": "make-card", **({"with": now} if now else {})}
+            new = _step_renamed(new, name, step["tool"], now, bool(given))
+        try:
+            right = tomllib.loads(new) == wanted
+        except tomllib.TOMLDecodeError:
+            right = False
+        if not right:  # written in a way a program cannot change safely: it goes on working under the old name
+            move.note(f"{_rel(path)}: the step{'s' if len(steps) > 1 else ''} {', '.join(steps)} still name{'s' if len(steps) == 1 else ''} a tool that is gone, and the kit could not rewrite this file safely. "
+                      "It goes on working as it did. When you next change it, write: " + "; ".join(f"[steps.{n}] tool = \"make-card\"" + (f", with = {_emit(wanted['steps'][n]['with'])}" if wanted["steps"][n].get("with") else "") for n in steps))
+            continue
+        move.say(f"{_rel(path)}: the step that makes the sermon's picture names the tool `make-card`, which makes it the way it was made")
+        for line in dropped:
+            move.note(f"{_rel(path)}, step {line} was a setting of the old tool for that step alone, and the new one has none like it: the card's look is the church's design (design/). It was taken out.")
+        if not move.dry:
+            path.write_text(new, encoding="utf-8", newline="\n")
+
+
+def _step_renamed(text: str, name: str, tool: str, settings: dict, had: bool) -> str:
+    """A flow's text with one step's tool renamed and its `with` made what it is now. The
+    caller reads the result back, and keeps the file as it was when that is not what was meant."""
+    lines = text.splitlines(keepends=True)
+    begin = next((n for n, line in enumerate(lines) if re.match(rf"\s*\[\s*steps\.(\"{re.escape(name)}\"|{re.escape(name)})\s*\]", line)), None)
+    if begin is None:  # a step written in one line with the others
+        said = f'tool = "make-card"' + (f", with = {_emit(settings)}" if settings and not had else "")
+        return text.replace(f'tool = "{tool}"', said, 1) if text.count(f'tool = "{tool}"') == 1 and not had else text
+    end = next((n for n in range(begin + 1, len(lines)) if re.match(r"\s*\[", lines[n])), len(lines))
+    block = lines[begin:end]
+    for n, line in enumerate(block):
+        if re.match(rf"\s*tool\s*=\s*\"{re.escape(tool)}\"", line):
+            block[n] = re.sub(rf"\"{re.escape(tool)}\"", '"make-card"', line, count=1)
+    under = next((n for n in range(end, len(lines)) if re.match(rf"\s*\[\s*steps\.(\"{re.escape(name)}\"|{re.escape(name)})\.with\s*\]", lines[n])), None)
+    if under is not None:  # its settings written as a table of their own: they become one line of the step
+        stop = next((n for n in range(under + 1, len(lines)) if re.match(r"\s*\[", lines[n])), len(lines))
+        del lines[under:stop]
+        had = False
+    at = next((n for n, line in enumerate(block) if re.match(r"\s*with\s*=\s*\{.*\}\s*(#.*)?$", line)), None)
+    if at is not None:
+        indent = re.match(r"\s*", block[at])[0]
+        block[at:at + 1] = [f"{indent}with = {_emit(settings)}\n"] if settings else []
+    elif settings and not had:
+        tool_at = next(n for n, line in enumerate(block) if "make-card" in line)
+        block.insert(tool_at + 1, re.match(r"\s*", block[tool_at])[0] + f"with = {_emit(settings)}\n")
+    return "".join(lines[:begin] + block + lines[end:])
 
 
 # The bulletin and the slides ----------------------------------------------------------------------
@@ -496,6 +661,18 @@ def still_named(move: Move) -> None:
                   "`from kit import design; design.look()`); the tools slide-plain and slide-designed are one tool, make-card. Put each right before it is next used.")
 
 
+def _website_look() -> dict | None:
+    """The look as the website reads it now, whole (its theme's part included)."""
+    from ..settings import load, settings
+
+    try:
+        if hasattr(settings, "cache_clear"):
+            settings.cache_clear()
+        return json.loads(json.dumps(load(CHURCH)["branding"], sort_keys=True))
+    except (SystemExit, Exception):
+        return None
+
+
 def needed() -> bool:
     raw = _read(CHURCH)
     return ("branding" in raw or raw.get("schema") in (1, 2) or any(k in _read(CONFIG / "make-bulletin.toml") for k in BULLETIN_LOOK)
@@ -510,12 +687,23 @@ def move(dry_run: bool = False, say=None) -> bool:
     if not CHURCH.is_file() or not needed():
         return False
     move = Move(dry_run, say or (lambda line: print(("would: " if dry_run else "") + line)))
+    before = _website_look()
     card, said = card_settings()
     bulletin(move)  # while [branding] still says where the church's files are
     presentation(move)
     branding(move, card)
     cards(move, said)
     saved(move)
+    if move.did and not dry_run:
+        _forget()
+        after = _website_look()
+        if before is None or after is None:
+            move.note("The website's look could not be compared before and after the move: make the website (uv run kit make website) and look at it before anything is saved.")
+        elif differs := sorted(k for k in {*before, *after} if before.get(k) != after.get(k) and k != "assets"):
+            move.note("NOT THE SAME: the website's look is not what it was before the move, in: " + ", ".join(differs) + ". Nothing is saved yet. Do not save: tell the people who maintain "
+                      "ChurchKit what this says, and put church.toml and design/ back as git has them (git status shows what changed).")
+        else:
+            move.note("Compared: the website reads the same look as before the move, setting for setting.")
     if move.did:
         still_named(move)
     if not dry_run and move.did:

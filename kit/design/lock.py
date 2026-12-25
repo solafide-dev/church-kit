@@ -138,7 +138,9 @@ def across(shown: list[Shown]) -> list[str]:
     """What is wrong that only shows between one week and another."""
     from . import checks
 
-    return checks.labels_alone({s.name: s.read for s in shown if s.read is not None})
+    item = next((s.drawn.item for s in shown if s.drawn is not None), None)
+    worst = checks.worst_places(shown, engine.rules(item)) if item else []
+    return [*checks.labels_alone({s.name: s.read for s in shown if s.read is not None}), *worst]
 
 
 def weeks_for(item: str, at: Path | None = None, most: int = 3) -> dict[str, dict]:

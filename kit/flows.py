@@ -93,7 +93,7 @@ def load(path: Path) -> Flow:
             id=step_id, tool=tools.now_called(body.get("tool", ""), {**asked, **dict(body.get("with", {}))}), pause=body.get("pause", ""),
             after=tuple([after] if isinstance(after, str) else after),
             gives=_called_now(body["gives"], given=True) if "gives" in body else None,
-            settings={**tools.meant(body.get("tool", "")), **asked, **dict(body.get("with", {}))}, note=body.get("note", ""), needs=_called_now(body.get("needs", [])),
+            settings={**(was := tools.meant(body.get("tool", ""))), **asked, **{k: v for k, v in dict(body.get("with", {})).items() if not was or k == "way"}},  # the old tool's own settings went with it note=body.get("note", ""), needs=_called_now(body.get("needs", [])),
         )
     _work_out_after(flow)
     return flow
@@ -1634,12 +1634,16 @@ def _as_shipped():
         tools.config.cache_clear()
         tools._lacking.cache_clear()
 
+    from . import design
+
     providers.CONFIG = tools.CONFIG = nowhere
+    design.AS_SHIPPED = True  # nor the way this church chose to have its card, slides and bulletin made
     forget()
     try:
         yield
     finally:
         providers.CONFIG, tools.CONFIG = saved
+        design.AS_SHIPPED = False
         forget()
 
 

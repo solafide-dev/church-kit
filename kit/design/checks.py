@@ -516,6 +516,75 @@ def _once(lines: list[str]) -> list[str]:
     return list(dict.fromkeys(lines))
 
 
+def _root(joined: dict, kind):
+    while joined[kind] != kind:
+        kind = joined[kind]
+    return kind
+
+
+def worst_places(shown: list, rules: dict) -> list[str]:
+    """Across the samples: each kind of words measured over the brightest and the darkest
+    part of everywhere words of that kind are drawn, on the same background. A sample puts
+    a word where its week happens to; another week puts one like it somewhere else on the
+    same slide, and it has to be readable there too. So a design is refused for it on the
+    day it is made, and not on a Sunday. `shown` is what was drawn of each sample."""
+    checks = rules["checks"]
+    joined: dict = {}
+    areas: dict = {}  # (the background, the kind of words) -> where they are drawn, on which background, and one of them
+    for s in shown:
+        drawn, got = getattr(s, "drawn", None), getattr(s, "read", None)
+        if drawn is None or got is None or not drawn.grounds or drawn.item == "card":
+            continue  # a card is one picture: its samples are drawn over the lightest and the darkest picture instead
+        item = drawn.item
+        for page, ground in enumerate(drawn.grounds):
+            words = [w for w in got.words if w.page == page and not w.shadow and len(w.colour) > 3 and w.colour[3] >= 250]
+            if not words:
+                continue
+            small = np.asarray(ground.convert("RGB").resize((480, round(480 * ground.height / ground.width))))
+            if int(small.max()) - int(small.min()) < 24:
+                continue  # one colour behind everything: each word was measured where it stands, and that is everywhere
+            behind = (ground.size, (small // 8).tobytes())
+            by = small.shape[1] / (ground.width / drawn.scale)  # points to this small picture
+            kind_of = lambda word: (behind, tuple(int(c) for c in word.colour[:3]), round(word.size))
+            for word in words:
+                held = areas.setdefault(kind_of(word), {"mask": np.zeros(small.shape[:2], dtype=bool), "ground": small, "word": word.seen, "sample": s.name, "page": page, "item": item})
+                held["mask"][max(0, int(word.box[1] * by)):int(word.box[3] * by) + 1, max(0, int(word.box[0] * by)):int(word.box[2] * by) + 1] = True
+            for a, one in enumerate(words):  # words set in one line with others (a verse's number in a reading) may stand wherever those do
+                for two in words[a + 1:]:
+                    if kind_of(one) == kind_of(two):
+                        continue
+                    reach = min(one.size, two.size)
+                    level = min(one.box[3], two.box[3]) - max(one.box[1], two.box[1]) > 0.25 * reach  # on one line, as a raised number is
+                    near = -0.2 * reach < max(one.box[0], two.box[0]) - min(one.box[2], two.box[2]) < 0.7 * reach  # and a space apart
+                    if level and near:
+                        for kind in (kind_of(one), kind_of(two)):
+                            joined.setdefault(kind, kind)
+                        joined[_root(joined, kind_of(one))] = _root(joined, kind_of(two))
+    whole: dict = {}  # the kinds that are set in one line together, and all the room they take
+    for kind, held in areas.items():
+        root = _root(joined, kind) if kind in joined else kind
+        whole[root] = whole[root] | held["mask"] if root in whole else held["mask"].copy()
+    found: dict = {}  # each kind of words once, at its worst
+    for kind, held in areas.items():
+        _, colour, size = kind
+        lum = _luminance(held["ground"][whole[_root(joined, kind) if kind in joined else kind]].astype(np.float64))
+        ink = float(_luminance(np.array(colour, dtype=np.float64)[None, :])[0])
+        need = checks["contrast_large"] if size * (1 if held["item"] != "bulletin" else 4) >= 72 else checks["contrast"]
+        ends = {"brightest": float(lum.max()), "darkest": float(lum.min())}  # the picture is small already: a dot of it is a patch a small word could stand on
+        ratios = {name: (max(at, ink) + 0.05) / (min(at, ink) + 0.05) for name, at in ends.items()}
+        which = min(ratios, key=ratios.get)
+        if ratios[which] < need - 0.005 and ratios[which] < found.get((colour, size), (99,))[0]:
+            found[(colour, size)] = (ratios[which], which, need, held)
+    faults = []
+    for (colour, size), (ratio, which, need, held) in found.items():
+        thing = {"slides": "slide", "bulletin": "page"}[held["item"]]
+        unit = "pixels" if held["item"] != "bulletin" else "points"
+        faults.append(f"Words like \u201c{held['word']}\u201d ({'#%02x%02x%02x' % colour}, {size} {unit}; see {thing} {held['page'] + 1} of \u201c{held['sample']}\u201d) are {ratio:.{1 if round(ratio, 1) < need else 2}f} to 1 "
+                      f"over the {which} part of where words of that kind are drawn on that background, and they need {need:g} to 1. In these samples they may miss that part; "
+                      "another week's words will not. Make the background even behind the words (a panel, a darker wash), change that colour, or keep those words to a part where they can be read.")
+    return _once(faults)
+
+
 def labels_alone(reads: dict) -> list[str]:
     """Across the samples: words of the template's own that stand beside a piece of the data
     in one sample, and stand there alone in another, where the piece is missing. ("with",

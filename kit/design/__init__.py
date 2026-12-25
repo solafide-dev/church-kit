@@ -77,16 +77,17 @@ def branding(look: dict, at: Path | None = None) -> dict:
     from the design folder, so that every page comes out as it did."""
     web = look.get("website") or {}
     out = {k: web[k] for k in ("wordmark_bold", "wordmark_plain", "theme", "stylesheet", "templates", "style") if k in web}
-    if (folder(at) / "website").is_dir():
+    if web.get("assets"):  # a folder of the church's own choosing, which holds more than the website's files
+        out["assets"] = str(web["assets"])
+    elif (folder(at) / "website").is_dir():
         out["assets"] = "design/website"
-    if web.get("logo") or look.get("logo"):
-        out["logo"] = web.get("logo") or look["logo"]
+    if "logo" in web:  # the website's own, in its own folder; the logo for what is drawn (design/art/) is another file
+        out["logo"] = web["logo"]
     if look.get("colors"):
         out["colors"] = copy.deepcopy(look["colors"])
+    # A web page has to load a font from somewhere, which [fonts] does not say: so the website's fonts are
+    # [website.fonts] alone, and with none said it keeps its theme's.
     fonts = dict(web.get("fonts") or {})
-    for role in ("display", "body"):
-        if role not in fonts and (look.get("fonts") or {}).get(role):
-            fonts[role] = f'"{look["fonts"][role]}", "Segoe UI", system-ui, sans-serif'
     if fonts:
         out["fonts"] = fonts
     return out
@@ -117,11 +118,29 @@ def look(at: Path | None = None, church: dict | None = None, said: dict | None =
     return out
 
 
+def can_draw() -> bool:
+    """Whether the programs that draw and check are on this machine (`uv sync --extra services`).
+    The machine that only checks the data and makes the website has none of them, and nothing
+    it runs may need them."""
+    try:
+        import numpy  # noqa: F401
+        import pypdfium2  # noqa: F401
+        import typst  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
+AS_SHIPPED = False  # set while the kit's own pages are written: they say what the kit does out of the box, in every church's copy
+
+
 def way(item: str, at: Path | None = None) -> str:
     """How an item is made: "template", designed once and filled by code each week, or
     "weekly", made new each week by the agent."""
     if item == "website":
         return "template"
+    if AS_SHIPPED:
+        return WAY[item]
     return str((read(at).get(item) or {}).get("way") or WAY[item])
 
 
@@ -162,6 +181,8 @@ def by_code(item: str, at: Path | None = None) -> bool:
     card no picture that has to be found each week."""
     if way(item, at) != "template":
         return False
+    if AS_SHIPPED:
+        return True
     return item != "card" or look(at)["card"]["picture"] != "weekly"
 
 

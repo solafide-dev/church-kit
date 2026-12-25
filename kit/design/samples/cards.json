@@ -53,5 +53,27 @@
    "date": "2027-01-03",
    "series": ""
   }
+ },
+ {
+  "name": "over-white",
+  "art": "white.jpg",
+  "sermon": {
+   "title": "What Shall We Say to These Things? Suffering, Glory, and the Love That Will Not Let Us Go",
+   "passage": "Romans 8:18–39; 2 Corinthians 4:16–5:10",
+   "speaker": "The Rev. Dr. Bartholomew Featherstonehaugh III",
+   "date": "2027-11-21",
+   "series": "The Letter of Paul to the Romans"
+  }
+ },
+ {
+  "name": "over-black",
+  "art": "black.jpg",
+  "sermon": {
+   "title": "What Shall We Say to These Things? Suffering, Glory, and the Love That Will Not Let Us Go",
+   "passage": "Romans 8:18–39; 2 Corinthians 4:16–5:10",
+   "speaker": "The Rev. Dr. Bartholomew Featherstonehaugh III",
+   "date": "2027-11-21",
+   "series": "The Letter of Paul to the Romans"
+  }
  }
 ]

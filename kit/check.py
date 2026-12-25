@@ -513,10 +513,9 @@ def check_design(report: Report) -> None:
         report.error(path, line.removeprefix("design/design.toml: "))
     if not design.exists():
         return
-    try:
-        from .design import engine, lock
-    except ImportError:  # the programs that draw are not on this machine (the one that only builds the website)
+    if not design.can_draw():  # the programs that draw are not on this machine (the one that only makes the website): the fonts and the yes are checked where they are
         return
+    from .design import engine, lock
     used = {tool.item for flow in flows.every().values() for step in flow.steps.values() if (tool := flows.tool_of(step)) and tool.item}
     try:
         notes: list[str] = []

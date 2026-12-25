@@ -490,3 +490,320 @@ def test_the_move_says_where_a_churchs_own_tool_still_names_what_moved(old, caps
     assert code == 0 and "custom/tools/handout/make.py (line 1)" in said and "branding/ is design/website/ now" in said, said
     assert old.read("custom/tools/handout/make.py") == 'LOGO = "branding/mark.svg"\n'  # what the church made is not changed
     assert '"design"' in old.read("config/github.toml") and '"branding"' not in old.read("config/github.toml")
+
+
+# What the data worker found, following the guides -------------------------------------------------
+
+
+def test_the_move_leaves_no_folder_named_for_a_tool_that_is_gone(old, capsys):
+    old.write("resources/slide-plain/sanctuary.txt", "a note about the picture\n")
+    code, said = old.kit("migrate", capsys=capsys)
+    assert code == 0, said
+    assert not (old.home / "resources" / "slide-designed").exists() and not (old.home / "resources" / "slide-plain").exists()
+    assert old.read("design/moved-in-0.8/resources/slide-plain/sanctuary.txt") == "a note about the picture\n"
+    code, said = old.kit("check", capsys=capsys)
+    assert "slide-designed" not in said and "slide-plain" not in said, said
+
+
+def test_choosing_a_way_changes_no_page_that_is_the_kits_own(looked, capsys):
+    """The examples' pages are the kit's files: the same in every church's copy, whatever the
+    church chose, so that an update never collides with one."""
+    import shutil
+
+    shutil.copytree(conftest.REPO / "flows" / "examples", looked.home / "flows" / "examples")
+    looked.flow("c", CARD_FLOW)
+    before = {p.name: p.read_bytes() for p in (looked.home / "flows" / "examples").glob("*.md")}
+    looked.flows.write_pages()
+    before = {p.name: p.read_bytes() for p in (looked.home / "flows" / "examples").glob("*.md")}
+    assert before == {p.name: p.read_bytes() for p in (conftest.REPO / "flows" / "examples").glob("*.md")}  # as the kit ships them
+    for how in ("weekly", "template"):
+        for item in ("card", "slides", "bulletin"):
+            code, said = looked.kit("design", "way", item, how, capsys=capsys)
+            assert code == 0 and "flows/examples" not in said, said
+            assert {p.name: p.read_bytes() for p in (looked.home / "flows" / "examples").glob("*.md")} == before
+    assert looked.flows.stale() == []
+    assert "code" in looked.read("flows/c.md") or "program" in looked.read("flows/c.md")  # the church's own page does follow its choice
+
+
+def test_status_and_remark_say_what_is_there(church, capsys):
+    church.write("design/design.toml", DESIGN)
+    code, said = church.kit("design", "status", capsys=capsys)
+    assert code == 0 and "nothing yet of the look in words" in said and "the look in words in language.md" not in said, said
+    assert church.kit("design", "remark", "Nothing flashy.", "--by", "the pastor", capsys=capsys)[0] == 0
+    assert church.kit("design", "remark", "The title is too small.", "--by", "the pastor", "--about", "card", capsys=capsys)[0] == 0
+    text = church.read("design/language.md")
+    first, second = text.index("The title is too small."), text.index("Nothing flashy.")
+    assert first < second and "\n\n## Settled" in text[second:] and "flashy.\u201d\n\n## Settled" in text, text
+    assert "the look in words in language.md" in church.kit("design", "status", capsys=capsys)[1]
+
+
+def test_the_starters_design_file_names_every_font_the_kit_has():
+    from kit.design import engine
+
+    text = (conftest.REPO / "design" / "design.toml").read_text(encoding="utf-8")
+    comment = next(line for line in text.splitlines() if "the kit's own (" in line)
+    assert all(family in comment for family in ("Figtree", "EB Garamond", "Bebas Neue", "Anton"))
+    assert {"figtree", "ebgaramond", "bebasneue", "anton"} <= {name.replace(" ", "").casefold() for name in engine.families()}
+
+
+# The worst place a word can stand, found on the day of the design ---------------------------------
+
+
+def test_words_are_measured_over_the_worst_part_of_where_their_kind_is_drawn(looked, capsys):
+    """Emberfall, in the trial: a verse's number in the church's orange was 4.3 to 1 over the
+    brightest part of a drawn haze. No sample put a number there, so the design had its yes,
+    and a real week fell back to the plain deck for it. Now the design is refused that day."""
+    assert looked.kit("design", "start", "slides", capsys=capsys)[0] == 0
+    template = looked.read("design/templates/slides.typ")
+    patch = '    place(top + left, dx: 1150pt, dy: 300pt, rect(width: 600pt, height: 420pt, fill: rgb("#666666")))\n    let head = (slide.title, slide.part).filter(has).join'
+    was = ('text(size: 0.55em, fill: plain("accent"), baseline: -0.5em, u.verse)', "    let head = (slide.title, slide.part).filter(has).join")
+    assert all(part in template for part in was)
+    # A grey patch to the right, where the ends of lines come and a verse's number never has yet; and the numbers in a grey of their own.
+    looked.write("design/templates/slides.typ", template.replace(was[0], 'text(size: 0.55em, fill: rgb("#b0b0b0"), baseline: -0.5em, u.verse)').replace(was[1], patch))
+    lock, engine = design(looked).lock, design(looked).engine
+    shown = lock.show("slides", engine.samples("slides"))
+    assert not any(s.faults for s in shown), [s.faults for s in shown]  # where each sample's words happen to stand, all can be read
+    between = lock.across(shown)
+    assert len(between) == 1 and "#b0b0b0" in between[0] and "over the brightest part of where words of that kind are drawn" in between[0] and "they need 4.5 to 1" in between[0], between
+    code, said = looked.kit("design", "approve", "slides", "--by", "the pastor", capsys=capsys)
+    assert code != 0 and "over the brightest part" in said and "Not approved" in said, said
+    # Mended (the numbers in the colour of the words), it has its yes.
+    looked.write("design/templates/slides.typ", template.replace(was[0], 'text(size: 0.55em, fill: plain("words"), baseline: -0.5em, u.verse)').replace(was[1], patch))
+    code, said = looked.kit("design", "approve", "slides", "--by", "the pastor", capsys=capsys)
+    assert code == 0, said
+
+
+def test_a_card_is_tried_over_the_lightest_and_the_darkest_picture(looked):
+    """Next week's picture is not known on the day of the design: words set straight on it
+    are found out by a white one and a black one."""
+    lock, engine = design(looked).lock, design(looked).engine
+    weeks = {k: v for k, v in engine.samples("card").items() if k in ("over-white", "over-black")}
+    assert len(weeks) == 2
+    looked.write("design/design.toml", DESIGN.replace('picture = "none"', 'picture = "weekly"'))
+    assert not any(s.faults for s in lock.show("card", weeks))  # the plain card washes the picture
+    template = looked.read("design/templates/card.typ")
+    wash = "  place(rect(width: 100%, height: 100%, fill: plain(\"ground\").transparentize(15%)))\n"
+    assert wash in template
+    looked.write("design/templates/card.typ", template.replace(wash, ""))
+    faults = {s.name: s.faults for s in lock.show("card", weeks)}
+    assert any("cannot be read surely" in fault for fault in faults["over-white"]) and not faults["over-black"], faults
+
+
+# What the reviewer found (53 to 56): the move proves its own work ---------------------------------
+
+BARE = 'schema = 2\n\n[church]\nname = "Emberfall Chapel"\ntimezone = "America/Chicago"\n\n'
+LOOKS = {
+    "nothing said": "",
+    "a theme alone": '[branding]\ntheme = "classic"\n',
+    "another theme alone": '[branding]\ntheme = "midnight"\n',
+    "a theme and one colour": '[branding]\ntheme = "paper"\n[branding.colors]\naccent = "#b5532a"\n',
+    "a theme and one font": '[branding]\ntheme = "bold"\n[branding.fonts]\nbody = \'"Lora", serif\'\n',
+    "a font with no quotation marks": '[branding]\n[branding.fonts]\ndisplay = "Georgia, serif"\n',
+    "its files in a folder that holds other things": '[branding]\nassets = "resources"\nlogo = "mark.svg"\nstylesheet = "custom.css"\n',
+    "its files at the top of the repository": '[branding]\nassets = "."\nstylesheet = "custom.css"\n',
+}
+
+
+def _site(church, capsys) -> dict:
+    import hashlib
+
+    code, said = church.kit("make", "website", capsys=capsys)
+    assert code == 0, said
+    return {p.relative_to(church.home / "dist").as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted((church.home / "dist").rglob("*")) if p.is_file() and p.name != "made.json" and "pagefind" not in p.parts}
+
+
+@pytest.mark.parametrize("what", LOOKS)
+def test_the_website_is_the_same_after_the_move_whatever_the_church_had_said(church, capsys, what):
+    """A church that never chose a font has its theme's on the website, before and after;
+    one whose [branding] named a folder with other things in it keeps that folder whole."""
+    church.write("church.toml", BARE + LOOKS[what])
+    church.write("config/make-website.toml", 'title = "S"\nurl = "https://example.org"\n')
+    for where in ("resources", "."):
+        church.write(f"{where}/custom.css", "body { margin: 0 }\n")
+    church.write("resources/mark.svg", "<svg xmlns='http://www.w3.org/2000/svg'/>")
+    church.write("resources/transcribe/words.txt", "Emberfall\n")
+    church.settings.settings.cache_clear()
+    church.tools.config.cache_clear()
+    church.sermon(speaker="Ruth Okafor")
+    wide = "top of the repository" in what  # such a website copies the whole folder, itself included: it is not made twice here
+    before, here = {} if wide else _site(church, capsys), sorted(p.relative_to(church.home).as_posix() for p in church.home.rglob("*") if p.is_file() and "dist" not in p.parts and "work" not in p.parts)
+    code, said = church.kit("migrate", capsys=capsys)
+    assert code == 0, said
+    church.settings.settings.cache_clear()
+    after = {} if wide else _site(church, capsys)
+    assert "Compared: the website reads the same look as before the move" in said, said
+    assert {k for k in {*before, *after} if before.get(k) != after.get(k)} == set(), said
+    now = {p.relative_to(church.home).as_posix() for p in church.home.rglob("*") if p.is_file()}
+    assert "resources/transcribe/words.txt" in now and "church.toml" in now and "custom.css" in now  # nothing that is not the website's was moved
+    if "holds other things" in what or "top of the repository" in what:
+        assert all(path in now for path in here if not path.startswith("branding/")), sorted(set(here) - now)
+        assert "holds other things as well: it was left where it is" in said and not (church.home / "design" / "website").exists(), said
+    if what in ("nothing said", "a theme alone"):
+        assert "display" not in (church.design.read().get("fonts") or {}) and "fonts" not in (church.design.read().get("website") or {})
+
+
+def test_a_step_with_settings_of_its_own_is_still_a_flow_after_the_move(old, capsys):
+    """`with` is written once. Every flow the move writes is read back before it is written."""
+    import tomllib
+
+    old.write("config/slide-designed.toml", "options = 2\n")
+    old.write("flows/old.toml", 'title = "O"\nexpects = ["title", "date"]\n[steps.slide]\ntool = "slide-plain"\nwith = { show = ["passage"] }\nnote = "Ours."\n')
+    old.write("flows/inline.toml", 'title = "I"\nexpects = ["title", "date"]\nsteps = { slide = { tool = "slide-plain" } }\n')
+    old.write("flows/table.toml", 'title = "T"\nexpects = ["title", "date"]\n[steps.slide]\ntool = "slide-plain"\n[steps.slide.with]\nshow = ["passage"]\n')
+    code, said = old.kit("migrate", capsys=capsys)
+    assert code == 0, said
+    assert old.design.look()["card"]["way"] == "weekly"  # the church's own flow has the agent make it
+    for name in ("old", "inline", "weekly"):
+        held = tomllib.loads(old.read(f"flows/{name}.toml"))
+        assert held["steps"]["slide"]["tool"] == "make-card", (name, held)
+    assert tomllib.loads(old.read("flows/old.toml"))["steps"]["slide"] == {"tool": "make-card", "with": {"way": "template"}, "note": "Ours."}
+    assert tomllib.loads(old.read("flows/inline.toml"))["steps"]["slide"] == {"tool": "make-card", "with": {"way": "template"}}
+    assert "show = [\"passage\"] was a setting of the old tool" in said
+    assert tomllib.loads(old.read("flows/table.toml"))["steps"]["slide"] == {"tool": "make-card", "with": {"way": "template"}}
+    # One written in a way a program does not change is left whole, said, and goes on working.
+    old.write("flows/odd.toml", 'title = "D"\nexpects = ["title", "date"]\n[steps]\nslide.tool = "slide-plain"\nslide.with.show = ["passage"]\n')
+    code, said = old.kit("migrate", capsys=capsys)
+    assert code == 0 and "flows/odd.toml: the step slide still names a tool that is gone" in said and "slide-plain" in old.read("flows/odd.toml"), said
+    for name in ("old", "inline", "table", "odd"):
+        assert old.flows.doer(old.flows.get(name).steps["slide"]) == "code", name
+    assert old.kit("check", capsys=capsys)[1].count("error:") == 0
+
+
+def test_a_design_begun_before_the_move_takes_nothing_from_the_website(old, capsys):
+    code, said = old.kit("design", "start", capsys=capsys)
+    assert code != 0 and "uv run kit migrate" in said and not (old.home / "design").exists(), said
+    assert old.kit("design", "starts", capsys=capsys)[0] == 0  # looking is allowed
+    # One made by hand all the same: the church's look stays where it is, and the kit says the truth.
+    before = old.settings.load(old.home / "church.toml")["branding"]
+    old.write("design/design.toml", '[card]\nway = "template"\n')
+    code, said = old.kit("migrate", capsys=capsys)
+    assert code == 0 and "[branding] stays in church.toml and the website goes on reading it" in said, said
+    old.settings.settings.cache_clear()
+    assert old.settings.load(old.home / "church.toml")["branding"] == before and (old.home / "branding" / "custom.css").is_file()
+    assert 'accent = "#b5532a"' in old.read("design/moved-in-0.8/design.toml")
+    # Finished as it says, the move is made.
+    old.write("design/design.toml", old.read("design/moved-in-0.8/design.toml"))
+    code, said = old.kit("migrate", capsys=capsys)
+    old.settings.settings.cache_clear()
+    assert code == 0 and "[branding" not in old.read("church.toml") and old.settings.load(old.home / "church.toml")["branding"] == {**before, "assets": "design/website"}, said
+
+
+def test_what_the_church_wrote_beside_its_settings_is_kept_and_a_long_text_is_not_a_table(old, capsys):
+    import tomllib
+
+    text = OLD_CHURCH.replace('accent = "#b5532a"\nband', 'accent = "#b5532a"  # the elders chose this on 3 May: do not change\n# text = "#333333"  ask Ruth\nband', 1)
+    text = text.replace('timezone = "America/Chicago"', 'timezone = "America/Chicago"\nlocation = """\n[branding]\nTown"""')
+    old.write("church.toml", text)
+    before = tomllib.loads(text)
+    code, said = old.kit("migrate", capsys=capsys)
+    assert code == 0, said
+    after = tomllib.loads(old.read("church.toml"))
+    assert after["church"] == before["church"] and after["work"] == before["work"] and "branding" not in after and after["schema"] == 3
+    kept = old.read("design/moved-in-0.8/branding-as-it-was.toml")
+    assert "do not change" in kept and "ask Ruth" in kept and "branding-as-it-was.toml" in said
+
+
+# 63: the road a church takes. The update first, and then the move ----------------------------------
+
+from test_updating import apart, release  # noqa: E402, F401
+
+
+@conftest.needs_git
+@pytest.mark.parametrize("had", ["a look of its own", "nothing said"])
+def test_the_kits_example_that_an_update_brings_is_never_taken_for_the_churchs_look(apart, capsys, had):
+    """An older church updates: the kit's design/design.toml, which is there for a new church,
+    comes into its folder. The move must put the church's own look in its place, and the
+    website must read what it read before the update."""
+    church = apart
+    starter = (conftest.REPO / "design" / "design.toml").read_text(encoding="utf-8")
+    church.write("church.toml", OLD_CHURCH if had == "a look of its own" else BARE)
+    church.write("branding/custom.css", "body { margin: 0 }\n")
+    church.write("branding/mark.svg", "<svg xmlns='http://www.w3.org/2000/svg'/>")
+    conftest.git(church.home, "add", "-A")
+    conftest.git(church.home, "commit", "-q", "-m", "Ours")
+    church.settings.settings.cache_clear()
+    before = church.settings.load(church.home / "church.toml")["branding"]
+    release(church.upstream, "1.4.0", design__design_dot_toml=starter, design__website__README_dot_md="The kit's page.\n")
+    code, said = church.kit("update", "--to", "1.4.0", capsys=capsys)
+    assert code == 0, said
+    assert church.read("design/design.toml") == starter  # this is what the update does, and why the move has to know the kit's example
+    church.settings.settings.cache_clear()
+    assert church.settings.load(church.home / "church.toml")["branding"] == before  # and until the move, the website reads what it read
+    code, said = church.kit("migrate", capsys=capsys)
+    assert code == 0 and "design/design.toml was the kit's example for a new church" in said and "Compared: the website reads the same look as before the move" in said, said
+    church.settings.settings.cache_clear()
+    after = church.settings.load(church.home / "church.toml")["branding"]
+    assert {**after, "assets": before["assets"]} == before, {k: (before.get(k), after.get(k)) for k in {*before, *after} if before.get(k) != after.get(k)}
+    assert "Grace" not in church.read("design/design.toml") and not (church.home / "design" / "moved-in-0.8" / "design.toml").exists()
+    code, said = church.kit("check", capsys=capsys)
+    assert "starter's example" not in said or had == "nothing said", said
+    assert "Nothing to move" in church.kit("migrate", capsys=capsys)[1]
+
+
+def test_the_list_of_the_kits_examples_holds_the_one_it_ships():
+    """When design/design.toml is changed, its new mark is added to kit/design/move.py SHIPPED, and none is taken out:
+    a church may update from any version that shipped one."""
+    import hashlib
+
+    from kit.design import move
+
+    text = (conftest.REPO / "design" / "design.toml").read_bytes().replace(b"\r\n", b"\n")
+    assert hashlib.sha256(text).hexdigest() in move.SHIPPED and "bb255627c2881c3069dc3351bc46f60a097fd0e9afd5e1adf70a5a2271e3beb1" in move.SHIPPED
+
+
+# 64: a machine without the drawing programs ---------------------------------------------------------
+
+HIDE = '''
+import sys
+HIDDEN = {"typst", "pypdfium2", "numpy", "fontTools", "pptx", "reportlab", "segno", "faster_whisper", "av", "yt_dlp"}
+class Without:
+    def __init__(self, finder):
+        self.finder = finder
+    def find_spec(self, name, path=None, target=None):
+        return None if name.split(".")[0] in HIDDEN else self.finder.find_spec(name, path, target)
+    def invalidate_caches(self):
+        pass
+sys.meta_path[:] = [Without(finder) for finder in sys.meta_path]
+from kit.cli import main
+main(sys.argv[1:])
+'''
+
+
+@pytest.mark.parametrize("command", [("check",), ("next",), ("version",), ("flows",), ("make", "website", "--quick"), ("migrate", "--dry-run"), ("migrate",), ("design", "status")],
+                         ids=lambda c: " ".join(c))
+def test_a_machine_with_no_drawing_programs_runs_what_github_and_a_saving_machine_run(looked, command):
+    """GitHub runs `uv sync --locked` and `uv run kit check`, with no extras, before it makes
+    any church's website; `kit save` runs the same check. None of these may need the programs
+    that draw. Each is run here in a process of its own with those programs hidden."""
+    import os
+    import subprocess
+    import sys
+
+    church = looked  # it has a design folder, with a card of its own that has no yes
+    church.write("config/make-website.toml", 'title = "S"\nurl = "https://example.org"\n')
+    church.flow("c", CARD_FLOW)
+    church.sermon(flow="c", speaker="Ruth Okafor", passage="John 10:1-18")
+    env = {**os.environ, "KIT_HOME": str(church.home), "PYTHONPATH": str(conftest.REPO), "CI": ""}
+    done = subprocess.run([sys.executable, "-c", HIDE, *command], cwd=church.home, env=env, capture_output=True, text=True)
+    assert "Traceback" not in done.stderr and "ModuleNotFoundError" not in done.stderr, done.stderr[-1500:]
+    assert done.returncode in (0, 1), (done.returncode, done.stdout[-600:], done.stderr[-600:])
+    if command == ("check",):
+        assert "0 errors" in done.stdout, done.stdout
+    if command == ("make", "website", "--quick"):
+        assert (church.home / "dist" / "index.html").is_file()
+
+
+def test_the_logo_for_what_is_drawn_is_not_asked_of_the_website(church, capsys):
+    """A church names its logo for the card and the slides (a file in design/art/). The
+    website has its own, in its own folder, and is still made."""
+    church.write("church.toml", 'schema = 3\n\n[church]\nname = "Harbour Street Church"\ntimezone = "America/Chicago"\n')
+    church.write("design/design.toml", 'logo = "anchor.svg"\n' + DESIGN)
+    church.write("design/art/anchor.svg", "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><circle cx='5' cy='5' r='4'/></svg>")
+    church.write("config/make-website.toml", 'title = "S"\nurl = "https://example.org"\n')
+    church.settings.settings.cache_clear()
+    church.tools.config.cache_clear()
+    assert "logo" not in church.design.branding(church.design.read()) or church.design.branding(church.design.read())["logo"] != "anchor.svg"
+    church.sermon(speaker="Ruth Okafor")
+    code, said = church.kit("make", "website", "--quick", capsys=capsys)
+    assert code == 0, said

@@ -485,7 +485,8 @@ def cmd_status(args) -> int:
         print("This church has no design folder yet: everything is made in the kit's plain look. Begin: uv run kit design starts")
         return 0
     held = look()
-    print(f"design/: colours and fonts in design.toml (display {held['fonts']['display']}, body {held['fonts']['body']}), the look in words in language.md.\n")
+    words = "the look in words in language.md" if (FOLDER / "language.md").is_file() else "and nothing yet of the look in words (language.md: docs/design-language.md, \"The first talk\")"
+    print(f"design/: colours and fonts in design.toml (display {held['fonts']['display']}, body {held['fonts']['body']}), {words}.\n")
     for item in ITEMS:
         _, said = state(item)
         print(f"  {NAMES[item]}: {said}.")
@@ -512,9 +513,10 @@ def cmd_remark(args) -> int:
     rest = after.lstrip("\n")
     if rest.startswith("("):  # the line that says what goes here
         note, _, rest = rest.partition(")\n")
-        rest = f"{note})\n\n{line}\n{rest.lstrip(chr(10))}" if not rest.lstrip("\n").startswith("- ") else f"{note})\n\n{line}\n{rest.lstrip(chr(10))}"
+        rest = rest.lstrip("\n")
+        rest = f"{note})\n\n{line}\n{rest if rest.startswith('- ') else chr(10) + rest}"  # remarks stand together; a blank line before what comes after them
     else:
-        rest = f"{line}\n{rest}"
+        rest = f"{line}\n{rest if rest.startswith('- ') else chr(10) + rest}"
     FOLDER.mkdir(parents=True, exist_ok=True)
     path.write_text(f"{before}{head}\n\n{rest}", encoding="utf-8", newline="\n")
     print(f"Written in design/language.md: {line[2:]}")
@@ -728,8 +730,25 @@ def add(sub) -> None:
     p.add_argument("--option", type=int, default=1)
 
 
+def _before_the_move() -> None:
+    """A church whose look is still [branding] in church.toml has it moved first: a design
+    folder begun beside it would take the website's look from the church without a word."""
+    import tomllib
+
+    path = ROOT / "church.toml"
+    try:
+        held = tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError):
+        return  # `kit check` says what is wrong with it
+    if "branding" in held:
+        raise Stop("This church's look is still [branding] in church.toml, from before version 0.8. Move it to design/ first, which changes no page and asks nobody anything:\n"
+                   "  uv run kit migrate --dry-run   says what would be moved\n  uv run kit migrate             moves it\nThen run this again.")
+
+
 def run(args, find) -> int:
     try:
+        if args.part not in ("starts", "fonts", "status"):
+            _before_the_move()
         work = RUN[args.part]
         return work(args, find) if work in (cmd_show, cmd_picture, cmd_week, cmd_keep) else work(args)
     except Stop as stop:

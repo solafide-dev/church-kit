@@ -64,8 +64,8 @@ picture and its page match.
 `[fonts]` names the church's fonts by family, for everything. A web page loads a font from
 an address and names what to show while it loads, which a slide does not, so the website
 has `[website.fonts]` for that: the stylesheet that loads them (a Google Fonts link works)
-and the full list for headings and for the body. Left out, the website uses the families
-in `[fonts]`.
+and the full list for headings and for the body. Left out, the website keeps its
+theme's fonts: a page cannot show a font it was not told where to load.
 
 A card or a slide is drawn by a program, which needs the font's files on this machine
 (`design/fonts/`). A font the website loads from the web is not there until its files are
