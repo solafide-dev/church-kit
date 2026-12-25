@@ -506,7 +506,7 @@ Two optional functions in a `tool.py` beside the prompt change that:
 A tool that does the task `transcribe` with another program than Whisper need not copy what the kit does around it.
 `kit/hearing.py` finds and fills stretches without words, leaves out what the program says again and again, sets the times right
 and makes sentences. `kit/sound.py` measures the recording and makes a very quiet one louder in a copy. Your tool gives them the
-hearing alone: an object with the length of the recording (`length`) and three ways to hear it.
+hearing alone: an object with the length of the recording (`length`) and three ways to hear it, or four.
 
 ```python
 # custom/tools/hear-it/tool.py
@@ -547,7 +547,13 @@ def run(job):
 
 Each word is its start, its end and its text, with a space in front where a word begins, and all times are in seconds from the start of
 the recording. Where the program itself doubts that a line was said, give it `unsure=True`: it is left out, and noted in `invented`.
-`tools/transcribe/` is a whole one.
+
+A program that first looks for speech, and passes over what does not sound like it, misses what is said between songs. Give it a fourth
+way, `unfiltered(self, start, end)`: the lines in one stretch, songs and all, with nothing passed over. The kit asks for it where a long stretch
+still has no words, and keeps what was spoken. A program that passes over nothing leaves it out.
+
+`tools/transcribe/` is a whole one. It also transcribes one channel alone where two cancel each other (`sound.cancelling`,
+`sound.one_channel`).
 
 ## A provider
 

@@ -88,7 +88,10 @@ is `[website]`.
 for posters, Bebas Neue (tall, narrow capitals) and Anton (the same, heavy), come with the kit; `uv run kit design fonts` lists what is there, by the name a
 template uses. A font the church's website loads from the web is not on this machine until
 its files are in `design/fonts/`: until then the kit draws in its own and says so. Bring
-one in with `uv run kit design take`, when its licence allows (those of Google Fonts do).
+one in with `uv run kit design take`, when its licence allows (those of Google Fonts do). It needs a separate file for each weight, and
+Google mostly offers one file for all. `curl "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700"`, with
+the font's own name in it, prints the address of each separate file: take each with `--as`, such as
+`--as PlayfairDisplay-Bold.ttf`.
 
 ## The first talk
 

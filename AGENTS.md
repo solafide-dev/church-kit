@@ -143,7 +143,8 @@ an example.
 **When a step is a pause,** it waits for a person. Ask them in the way this church
 chose (`uv run kit ask "..."` says how), and run `uv run kit pass` only when they have
 said yes. Never pass a pause on your own word. Where `next` says "tell them as you ask", pass that on with the
-question, in plain words: a long silence, a recording that is far too quiet, an empty channel, the words at a cut. A `caution`
+question, in plain words: a long silence, a recording that is far too quiet, an empty channel, two
+channels that cancel each other, a transcript whose sentences are in bits, the words at a cut. A `caution`
 that is printed as a step runs is for them too. It stops nothing. They decide.
 
 **When a step is a person's to hand over** (a recording for a sermon that was begun

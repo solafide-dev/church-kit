@@ -204,7 +204,7 @@ more.
 | `unset SERMON PIECE` | Takes a piece off, so that a tool can give it again. |
 | `note SERMON "..."` | Adds a note to its history. |
 | `edges SERMON` | Hears the sermon's two ends again: which words are kept and which are left out. |
-| `transcripts` | Finds transcripts that miss words, or have lines the transcriber made up. `--fix` puts them right. `--again SERMON` transcribes that one again and says how much changed. `--put-back` puts back a line that was left out. |
+| `transcripts` | Finds transcripts that miss words or full stops, or have lines the transcriber made up. `--fix` puts them right. `--again SERMON` transcribes that one again and says how much changed. `--put-back` puts back a line that was left out. |
 | `find --part PIECE --before VERSION` | What an older version of the kit made. `--tool` and `--by` ask who gave it. |
 | `use TOOL SERMON` | Runs one tool on one sermon, outside any flow. |
 | `check` | Checks everything, and changes nothing. |
