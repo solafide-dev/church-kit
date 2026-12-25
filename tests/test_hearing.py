@@ -152,6 +152,14 @@ def test_what_a_preacher_says_twice_stays_twice():
     assert hearing.once(quick) == (quick, []) and hearing.once([]) == ([], [])
 
 
+def test_what_is_said_quickly_between_words_that_come_twice_is_not_lost():
+    """A few words that come twice, and between them what is said nowhere else: people do speak so quickly."""
+    walk = fast("I'm going to show you the road that", 10.0, 0.13) + said("I'm going to walk.", 11.04)
+    assert hearing.once(walk) == (walk, [])
+    ask = said("So what", 10.0) + fast("are we to do? How are we to", 11.0, 0.145) + said("go on from here?", 12.2)
+    assert hearing.once(ask) == (ask, [])
+
+
 def test_a_prayer_written_like_a_song_is_read_afresh_where_the_text_before_is_written_so_too():
     lines = ("Thank you Lord That you give us Our daily bread And we rest now " * 4).split()
     words = said("We pray.", 0.0) + said(" ".join(lines), 1.0)
