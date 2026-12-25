@@ -340,7 +340,7 @@ def own_words(item: str, week: dict, at: Path | None = None, **how) -> list[str]
     from . import checks
 
     made: set = set()
-    drawn = draw(item, week, at, scramble=made, **how)
+    drawn = draw(item, week, at, scramble=made, **{**how, "quick": True})  # the words alone: no picture of it is looked at
     out = []
     for word in checks.read(drawn.pdf).words:
         if not (word.text in made or word.text.isdigit() or checks._made_of(word.text, made) or word.shadow):
@@ -537,7 +537,7 @@ def _bulletin(week: dict, at: Path | None, plain: bool, scramble: set | None, se
         sheets = (Path(made) / "bulletin.pdf").read_bytes()
     never = [text for line in week["service"]["lines"] if (text := line.get("notes"))] + ([week["service"]["notes"]] if week["service"].get("notes") else [])
     data = {**kept["data"], "never": never}
-    scale, notes = 3.0, [t for t in told if t not in printed.warned]
+    scale, notes = 2.0, [t for t in told if t not in printed.warned]  # two dots to a point is enough to measure a word of 6 points, and a page is looked at no larger
     if scramble is not None or quick:
         return Drawn("bulletin", printed.pages, [], [], data, bulletin_must(data), scale, [], printed.size, notes, sheets)
     return Drawn("bulletin", printed.pages, pictures(printed.pages, scale), pictures(printed.ground, scale), data, bulletin_must(data), scale, list(printed.warned), printed.size, notes, sheets)

@@ -143,7 +143,7 @@ def show(item: str, weeks: dict[str, dict], at: Path | None = None, template: Pa
         result = checks.check(drawn, rules, places, approved=approved, own=own)
         return Shown(name, week, drawn, result["faults"], result["notes"], own, result["read"], result["pages"])
 
-    with ThreadPoolExecutor(3) as pool:
+    with ThreadPoolExecutor(max(1, min(len(weeks), 6))) as pool:  # side by side; reading a PDF is one at a time
         return list(pool.map(one, weeks.items()))
 
 
@@ -224,17 +224,58 @@ def _again(name: str, held: dict) -> dict | None:
     return out
 
 
-def write(item: str, by: str, shown: list[Shown], at: Path | None = None, note: str = "", settings: dict | None = None) -> dict:
-    """Write the lock from what was shown."""
+def state(item: str, weeks: dict[str, dict], at: Path | None = None) -> str:
+    """A mark of everything a showing hangs on: the design's files, the kit's part, the
+    tool's settings, and every week it is drawn over, with its picture."""
+    held = []
+    for name, week in sorted(weeks.items()):
+        art = Path(week["art"]) if week.get("art") else None
+        held.append([name, week.get("sermon"), week.get("raw") or week.get("service"), _sha(art.read_bytes()) if art and art.is_file() else ""])
+    return _sha(json.dumps([item, files(item, at), kit_mark(item), _settings(item), held], sort_keys=True, default=str).encode())
+
+
+def _shown_file(item: str, at: Path | None) -> Path:
+    return _cache(at) / f"shown-{item}.json"
+
+
+def keep_shown(item: str, weeks: dict[str, dict], shown: list[Shown], at: Path | None = None) -> None:
+    """Keep what a showing with no fault found, so that the yes that follows it does not
+    draw everything again: it is the same pictures, unless something changed since."""
+    file = _shown_file(item, at)
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(json.dumps({"state": state(item, weeks, at), "at": records_now(), "lock": _prepared(item, shown, at, _settings(item))}, ensure_ascii=False), encoding="utf-8")
+
+
+def kept_shown(item: str, weeks: dict[str, dict], at: Path | None = None) -> dict | None:
+    """What the last showing found, when nothing it hangs on has changed since; else None."""
+    try:
+        held = json.loads(_shown_file(item, at).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return held if held.get("state") == state(item, weeks, at) else None
+
+
+def records_now() -> str:
+    from datetime import datetime
+
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def _prepared(item: str, shown: list[Shown], at: Path | None, settings: dict | None) -> dict:
     from . import checks
 
     words = list(dict.fromkeys(w for s in shown for w in s.own))
-    lock = {"item": item, "by": by, "on": date.today().isoformat(), **({"note": note} if note else {}),
-            "files": files(item, at), "kit": kit_mark(item), "words": sorted({checks.fold(w) for w in words}), "words_as_drawn": words,
+    return {"item": item, "files": files(item, at), "kit": kit_mark(item), "words": sorted({checks.fold(w) for w in words}), "words_as_drawn": words,
             **({"settings": settings} if settings is not None else {}),
             "samples": {s.name: {**_kept(s.week), "marks": [_sha(p.tobytes()) for p in s.drawn.pages], "small": [_small(p) for p in s.drawn.pages]}
                         for s in shown if s.week.get("made_up") and s.drawn is not None},
             "ours": sorted(s.name.removeprefix("ours-") for s in shown if not s.week.get("made_up"))}
+
+
+def write(item: str, by: str, shown: list[Shown] | None, at: Path | None = None, note: str = "", settings: dict | None = None, prepared: dict | None = None) -> dict:
+    """Write the lock from what was shown: just now, or by the showing before it (`prepared`)."""
+    held = prepared if prepared is not None else _prepared(item, shown, at, settings)
+    lock = {"item": item, "by": by, "on": date.today().isoformat(), **({"note": note} if note else {}), **{k: v for k, v in held.items() if k != "item"}}
     path(item, at).parent.mkdir(parents=True, exist_ok=True)
     path(item, at).write_text(json.dumps(lock, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     _forget(item, at)

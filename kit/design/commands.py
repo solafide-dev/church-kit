@@ -413,6 +413,8 @@ def cmd_show(args, find) -> int:
     shown = lock.show(item, weeks, **how)
     faults = _said(shown, item, lock.across(shown) if not args.sample else [])
     _room(shown, item)
+    if not faults and not args.sample and not args.start:
+        lock.keep_shown(item, weeks, shown)  # the yes that follows does not draw it all again
     saved = _save(shown, out, item)
     words = list(dict.fromkeys(w for s in shown for w in s.own))
     if words and not args.start:
@@ -468,11 +470,17 @@ def cmd_approve(args) -> int:
         raise Stop(f"There is nothing to approve of {item!r}. The items: {', '.join(DRAWN)}.")
     if not lock.has_own(item):
         raise Stop(f"The church has no design of its own for {NAMES[item]}: the kit's plain one is used, and needs no yes. Begin one: uv run kit design start")
-    shown = lock.show(item, lock.weeks_for(item))
-    if _said(shown, item, lock.across(shown)):
-        raise Stop(f"\nNot approved: {NAMES[item]} has faults. Put them right, show the church the pictures again, and then record its yes.")
-    _room(shown, item)
-    held = lock.write(item, args.by, shown, note=args.note or "", settings=lock._settings(item))
+    weeks = lock.weeks_for(item)
+    if kept := lock.kept_shown(item, weeks):
+        # It was shown, with no fault, and nothing it hangs on has changed since: the yes is to those pictures.
+        print(f"As it was shown at {kept['at'][11:16]} on {kept['at'][:10]}, with no fault: nothing of the design, the kit or the weeks has changed since.")
+        held = lock.write(item, args.by, None, note=args.note or "", prepared=kept["lock"])
+    else:
+        shown = lock.show(item, weeks)
+        if _said(shown, item, lock.across(shown)):
+            raise Stop(f"\nNot approved: {NAMES[item]} has faults. Put them right, show the church the pictures again, and then record its yes.")
+        _room(shown, item)
+        held = lock.write(item, args.by, shown, note=args.note or "", settings=lock._settings(item))
     ours = held["ours"]
     print(f"\nApproved: {NAMES[item]}, by {args.by}, shown over {len(held['samples'])} made-up weeks" + (f" and {len(ours)} of the church's own ({', '.join(ours)})" if ours else "")
           + f". It is used from now on. The yes is in design/approved/{item}.json: save it with the design (uv run kit save).")
