@@ -27,3 +27,5 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Needs:** nothing.
 - **Gives:** title.
 - **Gives when it is there to be found:** other titles, authors, performers, copyright, ccli number, in hymnals, tune, themes, scripture, language, parts, arrangements, links, files, notes.
+
+For songs kept in ChurchTrac or another planning system the kit has a provider for, use the tool `library-from-planner` here. A church that keeps songs in both can have a flow for each.

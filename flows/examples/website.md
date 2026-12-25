@@ -34,6 +34,8 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Gives:** title, date, media, posts.
 - **Gives when it is there to be found:** speaker, passage, description, picture.
 
+For a church that posts to YouTube, name the tool `import-youtube` here instead.
+
 ### 2. Fetch the recording
 
 - **Tool:** `fetch-recording`. Downloads a sermon's recording from a place it is already posted into the working folder, so other steps can work on it. A YouTube video is fetched through the provider `youtube` (by the program yt-dlp, with no account), a podcast episode's audio through `podcast`, and any other place through the provider named like it. An address that belongs to no provider, such as an audio file on the church's own site, is downloaded directly. It says which it did.
@@ -65,3 +67,5 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** nothing (and uses, when there: title).
 - **Comes after:** Read the transcript.
+
+Leave this step out if someone commits and pushes the church's folder by hand.

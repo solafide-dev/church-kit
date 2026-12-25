@@ -41,6 +41,8 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Gives:** date, name, lines.
 - **Gives when it is there to be found:** time, also at, place, season, theme, serving, notes.
 
+For a church with no planning system, use the tool `service-from-a-person` here: the agent writes the order down from what it is given.
+
 ### 2. Find the songs in the library
 
 - **Tool:** `songs-from-library`. Says which song of the church's library each song in the order of service is, by its title, so that the bulletin and the presentation have its words, its writers and its place in the hymnal. A title that two songs have is asked about, never guessed.
@@ -48,6 +50,8 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Needs:** date, name, lines (and uses, when there: songs from the library).
 - **Gives when it is there to be found:** songs from the library.
 - **Comes after:** Take an order of service from the church's planning system.
+
+The church's songs are read into its library by the flow `songs`. A church that keeps no library here can use the tool `songs-from-planner`: the agent reads the words of this service's songs from the planning system each week. With neither, leave this step out.
 
 ### 3. Add the words of the passages
 
@@ -87,3 +91,5 @@ Someone from the church looks at the bulletin and the presentation, and says the
 - **Needs:** date, lines (and uses, when there: songs from the library).
 - **Changes:** songs from the library.
 - **Comes after:** Pause: Someone from the church looks at the bulletin and the pre....
+
+Done the day after the service. Leave it out if the church does not want to know what it sang, and when.

@@ -56,6 +56,8 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Gives when it is there to be found:** speaker, passage, description, picture.
 - **Set for this step:** `place` = `stream`.
 
+Set `import_from` in config/youtube.toml to the playlist of the church's live streams (or its channel), and set `since` in config/import-youtube.toml to the day to begin from, or every past stream is brought in. The stream is recorded as the place called "stream", so the sermon's own video can be the place called "youtube".
+
 ### 2. Fetch the recording
 
 - **Tool:** `fetch-recording`. Downloads a sermon's recording from a place it is already posted into the working folder, so other steps can work on it. A YouTube video is fetched through the provider `youtube` (by the program yt-dlp, with no account), a podcast episode's audio through `podcast`, and any other place through the provider named like it. An address that belongs to no provider, such as an audio file on the church's own site, is downloaded directly. It says which it did.
@@ -139,6 +141,8 @@ Someone is given the words at each end of the sermon, kept and left out, with th
 - **Needs:** recording, picture.
 - **Gives:** video.
 - **Comes after:** Level the audio, Make the sermon's card.
+
+The recording is a video already, so this only marks it as the sermon's video. It is here so the same flow works on a week when only audio was captured.
 
 ### 12. Post the sermon to a place
 

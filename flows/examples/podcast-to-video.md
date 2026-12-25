@@ -47,6 +47,8 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Gives:** title, date, media, posts.
 - **Gives when it is there to be found:** speaker, passage, description, picture.
 
+This brings in every episode in the feed. To make videos only for episodes posted from a certain day on, set `since` in config/import-podcast.toml before the first run.
+
 ### 2. Fetch the recording
 
 - **Tool:** `fetch-recording`. Downloads a sermon's recording from a place it is already posted into the working folder, so other steps can work on it. A YouTube video is fetched through the provider `youtube` (by the program yt-dlp, with no account), a podcast episode's audio through `podcast`, and any other place through the provider named like it. An address that belongs to no provider, such as an audio file on the church's own site, is downloaded directly. It says which it did.
@@ -80,6 +82,8 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Gives:** picture.
 - **Set for this step:** `way` = `template`.
 - **Comes after:** Read the transcript.
+
+The card comes after the reading so that it shows the tidied title and the exact passage.
 
 ### 6. Make a video from the audio and the picture
 
