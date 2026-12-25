@@ -132,6 +132,15 @@ Only what fits the church. The entry it came from says more.
 - **A design is checked by the kit and approved by a person, once.** After that code fills it each week. When a design was changed
   since the yes, or a week does not fit it, the kit's plain one is made in its place, and the church is told which it has, as soon as
   the week's words are known.
+- **What a yes is asked for has been measured.** Words are refused where they could not be read over the brightest or the darkest part of
+  where such words stand, and a card is tried over a white and a black picture. So are words that are shrunk, squeezed, cut off, upside
+  down or mirrored.
+- **Letters that no font here has,** such as Korean, Chinese or Arabic, are not drawn as empty boxes. The step stops and says which, and
+  `uv run kit check` warns beforehand.
+- **`ink("muted")` in a template** gives the church's colour for words where it can be read, and the nearest that can where not.
+  `uv run kit check` says which colours were passed over.
+- **How full the fullest slide is,** and how tall its words are, is said with `uv run kit design show slides` and at the yes, for the person
+  to judge. A yes right after a clean showing takes a moment.
 - **Any item can be made new each week instead,** by the agent, through the same checks, with that week's yes:
   `uv run kit design way ITEM weekly`. The card is made so out of the box.
 - **Six looks to begin from,** each a card, slides and a bulletin that go together: plain, classic, modern, magazine, side-panel and
@@ -139,7 +148,7 @@ Only what fits the church. The entry it came from says more.
 - **Slides are pictures in the church's design,** 1080, 1440 or 2160 high, as a folder of pictures, a PDF and a PowerPoint file. A
   word is mended in the data, and the slides are made again. The person who approves is told so the first time.
 - **The week's picture for a card** comes in by `uv run kit design picture`, which writes down its source and licence and checks its
-  size. The words over it are checked too. `--trim` cuts a frame off a picture.
+  size. The words over it are checked too. `--trim` cuts a frame off a picture, here and in `uv run kit design take`.
 - **`slide-plain` and `slide-designed` are one tool, `make-card`.** A flow with the old names goes on working. The card is saved as
   `card.png` in the step's folder, which was `slide.png`.
 - **Two more fonts come with the kit,** Bebas Neue and Anton, beside EB Garamond and Figtree.
@@ -173,6 +182,7 @@ Only what fits the church. The entry it came from says more.
 - **The bulletin is put together from blocks,** in one of two designs or the church's own, on any paper, flat, folded or
   cut, with templates that can be replaced one at a time. `lyrics` and `passages` in its settings are `songs` and
   `readings`; `kit migrate` moves them.
+- **A hymn by its number and first line,** as on a hymn board: `songs = "first-line"`. The kit says which pages of a bulletin come out empty.
 - **Hymnal numbers, tunes, directions, responses, several times, who serves,** and what comes before and after a service
   are printed.
 - **What was made from an order of service and approved,** the bulletin, the slides or what a tool of your own makes, is made

@@ -64,6 +64,7 @@ body = "Figtree"
 way = "weekly"             # or "template"
 picture = "weekly"         # or "none", or one file in design/art/ for every week
 options = 1                # how many cards the church chooses from each week
+show = ["passage", "speaker"]  # the details beside the title; left out, both
 
 [slides]
 way = "template"
@@ -88,16 +89,14 @@ is `[website]`.
 for posters, Bebas Neue (tall, narrow capitals) and Anton (the same, heavy), come with the kit; `uv run kit design fonts` lists what is there, by the name a
 template uses. A font the church's website loads from the web is not on this machine until
 its files are in `design/fonts/`: until then the kit draws in its own and says so. Bring
-one in with `uv run kit design take`, when its licence allows (those of Google Fonts do). It needs a separate file for each weight, and
-Google mostly offers one file for all. `curl "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700"`, with
-the font's own name in it, prints the address of each separate file: take each with `--as`, such as
-`--as PlayfairDisplay-Bold.ttf`.
+one in with `uv run kit design take`, when its licence allows (those of Google Fonts do).
 
 A font from Google Fonts often comes as one file for every weight (a variable font, with
-`[wght]` in its name), and the kit draws only the plain weight of such a file. The download
-of the family has a folder `static/` beside it with a separate file for each weight, and so
-does the font's folder in Google's own repository (`ofl/<family>/static/`): bring in the
-regular, the bold and the italic from there, each with `uv run kit design take`.
+`[wght]` in its name), and the kit draws only the plain weight of such a file. Bring in a
+separate file for each weight. `curl "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400"`,
+with the font's own name in it, prints the address of the regular, the bold and the italic:
+take each with `--as`, such as `--as PlayfairDisplay-Bold.ttf`. By hand: the family's download
+from fonts.google.com often has them in a folder `static/`.
 
 ## The first talk
 

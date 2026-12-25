@@ -143,7 +143,8 @@ uv sync
 
 Give `uv sync` the extras this machine uses (`--extra transcribe`, `--extra youtube`), and `--extra services` with them where it
 makes sermons' pictures, bulletins or slides: a sermon's picture, now called its card, is drawn by the same programs as the bulletin. From here until step 3 is done every command says that the data has not been
-moved. That is expected.
+moved. That is expected. `design/design.toml` came with the update and is the kit's example for a new church. Leave it: step 3 puts the
+church's own look in its place, and the website reads the old settings until then.
 
 ### 3. Move the data
 
@@ -165,8 +166,23 @@ The first says what would be done and changes nothing. The second does it. Then:
 - **The church's look is in one folder now, `design/`:** its colours, fonts and logo, what the slide tools and the bulletin knew of it,
   and the website's own files. Run `uv run kit design status`. Read what `kit migrate` printed, and put right what it named: a tool or
   a prompt of the church's own that still says `branding/`, `slide-plain` or `slide-designed`, or a setting that has no place any more.
-  A font that `kit check` says has no file is brought in with `uv run kit design take`. The website looks as it did, the card is
+  A font that `kit check` says has no file is brought in with `uv run kit design take`. The card is
   made as it was, and nobody is asked again for a yes. [The church's look](design-language.md) is the guide.
+- **Look for the line about the website** near the end of what `kit migrate` printed. `Compared: the website reads the same look as
+  before the move, setting for setting.` is what you want: the website looks as it did. **At `NOT THE SAME`, stop.** It names what
+  differs. Save nothing, go no further, and tell the person, with that line. Where it says that the look could not be compared, run
+  `uv run kit make website` and look at the pages before you go on.
+
+What `kit migrate` could not do itself, it says, with what to do:
+
+- **`[branding]` stays in `church.toml`:** a design file of the church's own was there before the move. The website goes on as it was.
+  Bring the two together as it says, and run `uv run kit migrate` again.
+- **A flow or `church.toml` that it could not rewrite safely:** write by hand the lines it gives.
+- **A folder of the website's files that holds other things too** stays where it is, and `assets` under `[website]` in
+  `design/design.toml` names it.
+
+What the church had written in `[branding]`, with its remarks, is kept in `design/moved-in-0.8/branding-as-it-was.toml`. When
+`branding/` holds nothing but its `README.md`, it may be deleted.
 
 If `kit migrate` says "Nothing was moved", it names the file that stopped it and what is wrong.
 Put that right and run it again.
