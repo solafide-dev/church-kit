@@ -275,7 +275,8 @@ def church_fonts(folders: list) -> tuple[set, list[str], list[str]]:
                 names.add(fold(name))
         if "fvar" in font:
             wrong.append(f"design/fonts/{path.name} is a variable font (one file for every weight). Only its plain weight can be drawn, so bold words will be faked or missing. "
-                         "Put the font's separate files there instead: one for regular, one for bold (the `static` folder, where the font comes from Google Fonts).")
+                         "Put the font's separate files there instead: one for regular, one for bold (the `static` folder, where the font comes from Google Fonts). "
+                         "docs/design-language.md, \"Fonts\", says where a Google font's separate files are.")
     return names, families, wrong
 
 

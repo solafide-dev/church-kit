@@ -376,7 +376,7 @@ def _fonts_for(look: dict, at: Path | None, notes: list[str]) -> dict:
         found = plain.get(re.sub(r"[\s_-]", "", str(name)).casefold())
         if found is None:
             notes.append(f"the church's font {name} (`{role}` under [fonts] in design/design.toml) has no file in design/fonts/, so Figtree is drawn in its place. "
-                         "Bring its files in: uv run kit design take FILE-OR-ADDRESS")
+                         "Bring its files in: uv run kit design take FILE-OR-ADDRESS. docs/design-language.md, \"Fonts\", says where a Google font's separate files are")
         out[role] = found or "Figtree"
     return out
 

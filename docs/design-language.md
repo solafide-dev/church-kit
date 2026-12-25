@@ -93,6 +93,12 @@ Google mostly offers one file for all. `curl "https://fonts.googleapis.com/css2?
 the font's own name in it, prints the address of each separate file: take each with `--as`, such as
 `--as PlayfairDisplay-Bold.ttf`.
 
+A font from Google Fonts often comes as one file for every weight (a variable font, with
+`[wght]` in its name), and the kit draws only the plain weight of such a file. The download
+of the family has a folder `static/` beside it with a separate file for each weight, and so
+does the font's folder in Google's own repository (`ofl/<family>/static/`): bring in the
+regular, the bold and the italic from there, each with `uv run kit design take`.
+
 ## The first talk
 
 A church does not know what a design language is, and does not need to. Ask what a pastor
