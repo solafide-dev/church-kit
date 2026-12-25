@@ -286,9 +286,10 @@ def art_of(record: dict, option: int = 1) -> Path | None:
     return next((p for p in sorted(folder.glob(f"{stem}.*")) if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")), None)
 
 
-def _save(shown: list[lock.Shown], out: Path, item: str) -> list[Path]:
+def _save(shown: list[lock.Shown], out: Path, item: str, keep: bool = False) -> list[Path]:
+    """Save the pictures of what was shown. `keep`: leave what other weeks drew there."""
     out.mkdir(parents=True, exist_ok=True)
-    for old in out.glob("*.png"):
+    for old in ([] if keep else out.glob("*.png")):
         old.unlink()
     saved, small, names = [], [], []
     for s in shown:
@@ -355,7 +356,7 @@ def cmd_show(args, find) -> int:
                 waiting.append(lock.Shown(f"{s.name}-in-the-churchs-design", s.week, held, [], [], pages=len(held.pages)))
             except Stop:
                 pass
-        saved = _save([s for _, s in shown] + waiting, out / "week", item)
+        saved = _save([s for _, s in shown] + waiting, out / "week", item, keep=True)
         for made, s in shown:
             which = {"week": "this week's own design", "own": "the church's design", "plain": "the kit's plain one: the church has no design of its own for it",
                      "instead": "the kit's plain one, IN PLACE OF the church's design"}[made.which]
@@ -608,7 +609,7 @@ def cmd_picture(args, find) -> int:
         raise Stop("Say what the picture is with --is: made (the agent made it for this sermon), found (it is someone else's, used under a licence) or ours (the church's own).")
     if args.kind == "found" and not args.licence:
         raise Stop("A picture that was found needs what allows the church to use it: --licence \"CC0\" (or CC BY, with the name it must carry). One with no licence is not the church's to use.")
-    if faults := picture_faults(source, held["card"]["width"], held["card"]["height"]):
+    if not args.trim and (faults := picture_faults(source, held["card"]["width"], held["card"]["height"])):
         raise Stop("This picture cannot be the card's:\n" + "\n".join(f"  FAULT: {line}" for line in faults))
     folder = week_folder(record, "card")
     folder.mkdir(parents=True, exist_ok=True)
@@ -616,6 +617,11 @@ def cmd_picture(args, find) -> int:
     for old in folder.glob(f"{stem}.*"):
         old.unlink()
     shutil.copy(source, folder / f"{stem}{source.suffix.lower()}")
+    if args.trim:
+        _trim(folder / f"{stem}{source.suffix.lower()}", args.trim)
+        if faults := picture_faults(folder / f"{stem}{source.suffix.lower()}", held["card"]["width"], held["card"]["height"]):
+            (folder / f"{stem}{source.suffix.lower()}").unlink()
+            raise Stop("Cut so, this picture cannot be the card's:\n" + "\n".join(f"  FAULT: {line}" for line in faults))
     _source(f"the picture of {records.ref(record)}" + (f", option {args.option}" if args.option > 1 else ""), f"{KINDS[args.kind]}: {args.origin}" if args.origin else None, args.licence)
     print(f"Taken as the picture for {records.ref(record)}" + (f", option {args.option}" if args.option > 1 else "") + ", and where it is from is written in design/pictures.md.")
     print("The kit cannot read a picture: look at it yourself. No words, letters, logos or faces of people who did not agree to it; nothing the church said it never wants (design/language.md).")
@@ -712,6 +718,7 @@ def add(sub) -> None:
     p.add_argument("--from", dest="origin", required=True, help="what made it, where it was found, or who took it")
     p.add_argument("--licence", help="for one that was found: what allows the church to use it")
     p.add_argument("--option", type=int, default=1, help="when more than one card is made for the church to choose from: which")
+    p.add_argument("--trim", metavar="HUNDREDTHS", help="cut a frame or a border off its sides first: one number for all (5), or left,top,right,bottom (4,6,4,10)")
     p = sub.add_parser("keep", help="keep the card the church chose for a sermon in design/examples/, to learn from")
     p.add_argument("sermon")
     p.add_argument("--file", help="another picture than the sermon's own: one of the options")

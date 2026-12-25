@@ -8,8 +8,9 @@ from kit.design import weekly
 
 
 def _keep(job, made) -> dict:
-    target = job.folder / "slide.png"
+    target = job.folder / "card.png"
     made[0].drawn.pages[0].save(target)
+    job.log(f"the card: {target}")
     for old in job.folder.glob("option-*.png"):
         old.unlink()
     others = []

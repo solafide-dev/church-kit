@@ -53,6 +53,16 @@ def write(made, folder: Path) -> dict[str, Path]:
     return {name: folder / file for name, file in FORMS.items()}
 
 
+def _first_slides(job) -> bool:
+    """Whether this church has had no slides made for any other service yet."""
+    from kit import records
+
+    try:
+        return not any(r.get("id") != job.record.get("id") and records.get(r, "presentation") for r in records.every(on="service"))
+    except Exception:  # what cannot be read is said elsewhere; the reminder is then given
+        return True
+
+
 def _hand_on(job, made) -> dict:
     wanted = job.settings["hand_on"]
     if wanted not in FORMS:
@@ -62,8 +72,12 @@ def _hand_on(job, made) -> dict:
     service = services.whole(job.needs, library)
     high = made.drawn.pages[0].height
     job.log(f"{len(made.drawn.pages)} slides, each {made.drawn.pages[0].width} by {high}: the pictures in {job.folder / 'pictures'}, {files['pdf'].name} and {files['powerpoint'].name} beside them")
-    job.tell("the slides are pictures: a word cannot be changed in them at the desk. Put it right in the order of service or the song "
-             "(uv run kit set, docs/orders-of-service.md) and the slides are made again in seconds")
+    said = ("the slides are pictures: a word cannot be changed in them at the desk. Put it right in the order of service or the song "
+            "(uv run kit set, docs/orders-of-service.md) and the slides are made again in seconds")
+    if _first_slides(job):  # the person who approves hears it once, and not every week
+        job.tell(said)
+    else:
+        job.log(said)
     for line in (*services.not_in_library(job.needs, library), *services.gaps(service), *services.rights(service, job.settings["ccli_licence"], "config/make-presentation.toml")):
         job.tell(line)
     return {"presentation": {"file": str(files[wanted])}}

@@ -87,7 +87,10 @@ def prepare(job, item: str, prompt: str) -> dict:
                            if examples else "There are no examples yet: the church has not chosen any. What it says at approval is how they come."),
               "picture": {"weekly": "new each week", "none": "none: words alone"}.get(held["card"]["picture"], f"design/art/{held['card']['picture']}, every week"),
               "width": held["card"]["width"], "height": held["card"]["height"]}
-    return {"instructions": Template(prompt).safe_substitute(values), "material": runner._material(job)}
+    material = runner._material(job)
+    if item == "card" and (series := str(job.record.get("custom-series") or "")):
+        material = f"{material.rstrip()}\n\n## Series\n\n{series}\n"  # a piece of the church's own, which its card may show
+    return {"instructions": Template(prompt).safe_substitute(values), "material": material}
 
 
 def finish(job, item: str) -> list[lock.Made]:

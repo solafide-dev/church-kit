@@ -102,7 +102,7 @@ uv run kit design remark "Nothing flashy. People should be able to read it from 
 
 What to find out:
 
-- **What they have already.** "Could you send me a bulletin you were happy with, a photo of the screen on a Sunday, your logo, and a sermon picture you liked?" What exists is worth more than any description. Bring the files in (`uv run kit design take`), and look at them before you ask anything else.
+- **What they have already.** "Could you send me a bulletin you were happy with, a photo of the screen on a Sunday, your logo, and a sermon picture you liked?" What exists is worth more than any description. Bring the files in (`uv run kit design take`), and look at them before you ask anything else. When a file is not what the church said it was (a "photograph" that is a painting, a logo that is somebody else's), say so before anything is made from it, and write the doubt beside its source.
 - **How it should feel.** "If a visitor saw only this, what should they think of the church?" And its opposite: "Is there anything you have seen at another church that you would not want?"
 - **The colours and the letters.** "Do you have colours you always use? On the sign, the website, the letterhead?" If they do not know the names of fonts, the files they sent will say.
 - **The pictures.** "On the sermon picture: a painting or photograph for each sermon, the same picture every week, or no picture at all? If one is found or made for you, is there anything it must never show?" This is a question on which churches differ for reasons of conviction. Ask it, and write the answer under "Each week's picture" in `language.md`. Do not decide it.

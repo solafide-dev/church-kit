@@ -280,7 +280,7 @@ class Made:
         """For the person who approves: which one this is."""
         if self.which != "instead":
             return ""
-        return (f"this is the kit's plain version of {NAMES[item]}, and not the church's own design, because {'; '.join(self.why)}. "
+        return (f"this is the kit's plain version of {NAMES[item]}, and not the church's own design, because {'; '.join(line.rstrip('. ') for line in self.why)}. "
                 f"To use the church's own: put the design right, show the church (uv run kit design show {item}) and record its yes (uv run kit design approve {item} --by WHO)")
 
 
