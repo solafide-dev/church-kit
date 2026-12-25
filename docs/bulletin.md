@@ -260,8 +260,31 @@ Print all but `flat` on both sides, flipped on the short edge. `paper` is `lette
 `half-letter`, `a3`, `a4`, `a5`, or two sides: `"8.5in x 14in"`. Most office printers leave about a
 quarter of an inch white at the edges, whatever is printed there.
 
+### When pages come out empty
+
+A folded sheet has four pages, a booklet a multiple of four, and a short service does not fill them. The kit prints what
+there is and says which pages are empty, or hold nothing but lines to write on (`uv run kit design show bulletin`
+notes it for each sample and for the church's own weeks). It is no fault, and it is not what a church wants to hand
+out. Settle it when the bulletin is designed, by looking at the church's own shortest week, in this order:
+
+1. **A smaller sheet.** `layout = "half"` is one small page, front and back, cut from each sheet: most services with no
+   songs' words fit it. `layout = "flat"` is one full page. Ask whether the fold matters to the church before choosing.
+2. **More of what the people want anyway.** The words of what is said together (`readings = "words"`, a creed, a
+   prayer), the songs' first lines or words (`songs`), who serves (`serving`).
+3. **Something of the week's.** A `text` block for the announcements, a `records` block for the events of the
+   coming week, the sermon's questions in a `piece` block: each is there only in a week that has it.
+4. **The notes, on one page.** The `notes` block fills the page it is on with lines, and every page a fold would
+   leave empty. One page of lines is a kindness; two are a sign that the sheet is too large. `lines = 12` gives it a
+   fixed number and leaves the rest to something else.
+5. **A page of the church's own:** what it believes, when it meets, how to give, in a `text` block with
+   `page = "back"`. It is the same every week, and it is read by the visitor the bulletin is for.
+
 What the order says is in the other settings: `songs`, `hymnal`, `readings`, `leaders`, `posture`, `postures`,
 and `ccli_licence`. `uv run kit tool make-bulletin` explains each. The logo is the church's, from `design/design.toml`.
+
+A song is printed in one of four ways (`songs`): its `title`; its title with its `number` in the hymnal and its tune;
+its `first-line`, as a hymn board has it, for a church whose people hold a hymn book: the number in that book (name the
+book in `hymnal`) and the song's first line, taken from its own words; or all its `words`.
 
 ## 5. A stylesheet
 

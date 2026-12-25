@@ -174,6 +174,7 @@ anything, ask of each picture:
 - Does the long title look meant, or squeezed? Does the sermon with no speaker and no passage look finished, or like something is missing?
 - At 320 pixels wide, as in a list of sermons, can the title still be read?
 - Is anything there only because the template had it?
+- For a bulletin: is any page empty, or nothing but lines to write on? `show` notes it. Look at the church's shortest week and settle it now ([Make a bulletin](bulletin.md#when-pages-come-out-empty)), not when the printed sheets come back.
 - Is it different from the starting point in more than its colours? If the church asked for its own look and you changed two colours, you have not designed anything yet.
 
 Change it and look again. Show a person only what you would be glad to see on the

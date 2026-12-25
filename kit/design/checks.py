@@ -321,15 +321,23 @@ def check(drawn, rules: dict, fonts: list, approved: set | None = None, own: lis
     for text in drawn.told:
         faults.append(f"Typst warned: {text}")
 
-    if item == "bulletin":  # a page with nothing on it is no fault, and nobody means one
+    if item == "bulletin" and drawn.pages:  # a page with nothing on it is no fault, and nobody means one
+        count: dict = {}
+        for w in words:
+            count[w.page] = count.get(w.page, 0) + 1
+        empty, ruled = [], []
         for n, page in enumerate(drawn.pages):
-            low, high = page.convert("L").getextrema()
-            if high - low < 8 and 0 < n < len(drawn.pages) - 1 or high - low < 8 and len(drawn.pages) <= 2:
-                notes.append(f"Page {n + 1} is empty. On a folded sheet the pages come in fours: give this one something (the notes block fills a page; a block with `page = \"back\"` leaves what is before it empty), or choose a paper or a fold that needs fewer.")
-        if drawn.pages and len(drawn.pages) > 1:
-            low, high = drawn.pages[-1].convert("L").getextrema()
-            if high - low < 8:
-                notes.append(f"The last page, {len(drawn.pages)}, is empty.")
+            if count.get(n, 0) > 3:  # a page's number alone is not something to read
+                continue
+            spread = float(np.asarray(page.convert("L").resize((64, 64))).std())
+            (empty if spread < 0.8 else ruled if spread < 6 else []).append(n + 1)  # a picture that fills a page is neither
+        pages = lambda held: ("page " if len(held) == 1 else "pages ") + ", ".join(map(str, held))
+        if empty:
+            notes.append(f"{pages(empty).capitalize()} of {len(drawn.pages)} {'is' if len(empty) == 1 else 'are'} empty. A folded sheet has its pages in fours, and this service does not fill them: "
+                         "docs/bulletin.md, \"When pages come out empty\", has what to do (a smaller fold or paper, the notes on one page, something of the week's).")
+        if len(ruled) > 1 or ruled and len(drawn.pages) <= 4 and len(ruled) * 2 >= len(drawn.pages):
+            notes.append(f"{pages(ruled).capitalize()} of {len(drawn.pages)} {'has' if len(ruled) == 1 else 'have'} nothing but lines to write on: the notes fill what the service leaves. "
+                         "docs/bulletin.md, \"When pages come out empty\", has what to do.")
 
     # The right number of pages, of the right size.
     if item != "bulletin":

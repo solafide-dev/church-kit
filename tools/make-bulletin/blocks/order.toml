@@ -4,7 +4,7 @@ about = "Every line of the service in order, with what the leader says and what 
 [settings.songs]
 about = "How songs are printed in this block. Empty: as the tool's own setting `songs` says."
 default = ""
-choices = ["", "title", "number", "words"]
+choices = ["", "title", "number", "first-line", "words"]
 
 [settings.readings]
 about = "How readings are printed in this block. Empty: as the tool's own setting `readings` says."

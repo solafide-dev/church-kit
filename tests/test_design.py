@@ -956,3 +956,26 @@ def test_every_starting_point_can_be_read_in_any_churchs_colours(church, palette
     assert bool(faint) == (palette != "black and gold"), faint  # "bone and gold" is 4.4 to 1 in one place: what the review found
     if faint:
         assert all("the nearest to it that can be read" in line for line in faint)
+
+
+# Pages that come out empty --------------------------------------------------------------------------
+
+
+def test_show_names_the_pages_a_short_service_leaves_empty_and_says_where_the_answer_is(church, capsys):
+    """Linden, in the trial: one folded sheet, a short service, and two whole pages of ruled
+    lines. And a service that did not reach the last page at all."""
+    church.write("design/design.toml", DESIGN)
+    church.write("design/bulletin.toml", 'like = "classic"\n')
+    lock, engine = design(church).lock, design(church).engine
+    short = {"plain": engine.samples("bulletin")["plain"]}
+    church.write("config/make-bulletin.toml", 'layout = "folded"\nsongs = "title"\nreadings = "reference"\n[[blocks]]\nblock = "order"\n[[blocks]]\nblock = "notes"\n')
+    church.tools.config.cache_clear()
+    notes = [n for s in lock.show("bulletin", short) for n in s.notes]
+    assert any("nothing but lines to write on" in n and "When pages come out empty" in n for n in notes), notes
+    church.write("config/make-bulletin.toml", 'layout = "folded"\nsongs = "title"\nreadings = "reference"\n[[blocks]]\nblock = "order"\n[[blocks]]\nblock = "text"\ntext = "Give at the door."\npage = "back"\n')
+    church.tools.config.cache_clear()
+    notes = [n for s in lock.show("bulletin", short) for n in s.notes]
+    assert any(" empty. A folded sheet has its pages in fours" in n and "When pages come out empty" in n for n in notes), notes
+    guide = (conftest.REPO / "docs" / "bulletin.md").read_text(encoding="utf-8")
+    assert "### When pages come out empty" in guide and all(word in guide for word in ('layout = "half"', "notes` block fills", "announcements"))
+    assert "When pages come out empty" in (conftest.REPO / "tools" / "make-bulletin" / "prompt.md").read_text(encoding="utf-8")

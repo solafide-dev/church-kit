@@ -27,9 +27,9 @@ about = "What is printed, in order: each begins with [[blocks]] and says its `bl
 default = [{ block = "cover" }, { block = "order" }]
 
 [settings.songs]
-about = "How songs are printed: \"title\"; \"number\", the title with its place in the hymnal and its tune, where they are known; or \"words\", with all its words as well. Printing the words of a song still in copyright needs a licence."
+about = "How songs are printed: \"title\"; \"number\", the title with its place in the hymnal and its tune, where they are known; \"first-line\", as a hymn board has it, the song's number in the hymnal the people hold (name it in `hymnal`) and its first line, taken from its own words; or \"words\", with all its words as well. Printing the words of a song still in copyright needs a licence."
 default = "number"
-choices = ["title", "number", "words"]
+choices = ["title", "number", "first-line", "words"]
 
 [settings.hymnal]
 about = "The hymnal the people hold, for songs that are in several: \"Trinity Hymnal\". Leave empty to print every one that is known."
