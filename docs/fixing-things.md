@@ -375,6 +375,59 @@ church's storage (a private folder in the church's Drive does), or any other way
 machines share files. A sermon whose steps are all done needs its files nowhere: the
 website plays from where it was posted.
 
+## A machine saved to the website's repository
+
+The website is not sent, and the kit says that a machine is saving the church's work to the wrong repository. It names the commits. That
+machine was not told that the church's own repository has another name, and what it saved can be read by anyone. Do this soon, in an
+up-to-date copy of the church's folder on any machine. `OWNER/WEBSITE` is the website's repository, `BRANCH` and `COMMIT` are what the
+kit named.
+
+1. Stop whatever saves by itself on that machine.
+2. See what the church's own repository does not have. That machine may have pushed its whole history, and most of it is here already:
+
+   ```sh
+   uv run kit pull
+   git fetch https://github.com/OWNER/WEBSITE BRANCH
+   git log --oneline --reverse HEAD..FETCH_HEAD
+   ```
+
+   Leave out the ones called "The website". If nothing else is listed, there is nothing to bring home: go on with step 3. Otherwise,
+   for each one, in the order listed:
+
+   ```sh
+   git cherry-pick COMMIT
+   ```
+
+   Then:
+
+   ```sh
+   uv run kit migrate
+   uv run kit save "What was saved to the website's repository"
+   ```
+
+   If git says there is a conflict, run `git cherry-pick --abort`. `git show COMMIT` prints what was changed: put it in with
+   `uv run kit set` and the other commands.
+3. Take it out of the website's repository. This throws away what is there, so look first that step 2 has all of it. Where BRANCH is
+   `main` or `master`:
+
+   ```sh
+   git push https://github.com/OWNER/WEBSITE --delete BRANCH
+   ```
+
+   Where it is the branch the website is on, put it back to the website alone. `FIRST` is the commit before the first one named
+   (`git rev-parse COMMIT^`):
+
+   ```sh
+   git push --force https://github.com/OWNER/WEBSITE FIRST:refs/heads/BRANCH
+   ```
+
+4. Send the website: on GitHub, **Actions**, **Make the website and send it**, **Run workflow**; or `uv run kit make website` and
+   `uv run kit send website`.
+5. On the machine that was forgotten, make a fresh copy of the church's folder beside the old one
+   ([Start here](start.md#stage-4-get-it-onto-your-machine-and-read-its-rules)), and move `.env` and `work/` into it.
+6. Tell the church what could be read, and for how long. GitHub may still show a commit to someone who has its address. If a password or
+   a key was in it, it must be changed.
+
 ## The sermon starts or ends in the wrong place
 
 For a recording of a whole service, `sermon_bounds` is where the sermon is in it, in seconds

@@ -512,11 +512,12 @@ expected to be told. The kit tells you.
 
 **Every `kit` command begins with what you have still to take in,** until you have done
 it: the part "For the church's agent" of each version since the one this church took in
-(`agent/kit-version`), oldest first, and each entry of `agent/decisions.md` that is not
+(`agent/kit-version`), in the order they are to be done, and each entry of `agent/decisions.md` that is not
 yet marked as read (`agent/decisions-read`). The command then does its work as usual.
 When you see it, stop and see to it before the week's work:
 
-1. **Do what each version's part asks, in order, oldest first.** `uv run kit version`
+1. **Do what each version's part asks, in the order the notice gives.** Where two versions
+   disagree, the newer one holds. `uv run kit version`
    prints the whole of each entry, if you need what changed as well. When no version is
    recorded it can show only the newest and says so, with the entries before it listed:
    find the last version the church's work was looked over against (`agent/decisions.md`,

@@ -54,7 +54,11 @@ def example(what: str, which: str = "full") -> None:
     from .settings import settings
 
     tool = _maker(what)
-    module = tools.module(tool) if tool.kind == "program" else None
+    try:
+        module = tools.module(tool) if tool.kind == "program" else None
+    except ImportError:  # its code needs something that is not installed here, and its set-up says what
+        _ready(tool, tools.settings_for(tool))
+        raise
     if not hasattr(module, "example"):
         raise SystemExit(f"{tool.name} has no example to make. A bulletin has: uv run kit make bulletin --example")
     values = tools.settings_for(tool)

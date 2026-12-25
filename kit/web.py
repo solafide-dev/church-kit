@@ -22,6 +22,13 @@ def trust() -> ssl.SSLContext:
     return context
 
 
+class Redirected(SystemExit):
+    """A redirect that was not followed. `path` is where it pointed on the provider's own
+    address, or ""."""
+
+    path = ""
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     """Stops at a redirect, since a key must never follow one to another address, and says
     what was asked and where it pointed: never the query, a header or the key. `moved` is
@@ -43,8 +50,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
             look = (f"That is not {self.name}'s address: something between this machine and {self.name} answered. Look at the "
                     "agent's own connection, or the token it has stored; the church's settings are not the cause.")
         done = "." if method in ("GET", "HEAD") else f", and this may not have been done: look at {self.name} before it is tried again."
-        raise SystemExit(f"{method} {asked.hostname}{asked.path} was answered with a redirect ({status}) to "
+        stop = Redirected(f"{method} {asked.hostname}{asked.path} was answered with a redirect ({status}) to "
                          f"{to.hostname + to.path if web else 'something that is not a web address'}. It was not followed, so the key went no "
                          f"further{done} {look}".strip())
+        stop.path = to.path if web and to.hostname in self.hosts else ""
+        raise stop
 
     http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302

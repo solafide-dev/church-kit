@@ -511,3 +511,157 @@ def test_two_services_of_a_day_are_told_apart_by_what_they_are_called_there(chur
     church.records.save(record)
     assert read("Late", "X", "Y") == late and read("Early", "A", "B") == early
     assert [len(church.records.read(f"service/{i}")["lines"]) for i in (early, late)] == [2, 2]
+
+
+# The move, followed as a church's agent would -----------------------------------------------------
+
+
+def test_orders_of_service_do_not_go_where_anyone_can_read_on_one_word(sending, capsys):
+    church = sending
+    church.github.private = False
+    old = old_service()
+    old["lines"] = [{"label": "Prayer", "led_by": "Jane Doe", "notes": "Only for those who lead"}]
+    put(church, f"work/service/{SERVICE}/record.json", old)
+    church.sermon()
+    assert church.kit("migrate", capsys=capsys)[0] == 0
+    before = git(church.remote, "rev-parse", "main")
+    code, said = church.kit("save", "--still-public", "One", capsys=capsys)
+    assert code != 0 and "1 of the type 'order of service'" in said and "docs/updating.md" in said and git(church.remote, "rev-parse", "main") == before, said
+    # As the guide says for a church that cannot be private yet.
+    church.write("config/data.toml", '[kept]\nservice = "machine"\nsong = "machine"\nsaved-order = "machine"\n')
+    church.contracts._church_kept.cache_clear()  # each command is a process of its own
+    assert church.kit("migrate", capsys=capsys)[0] == 0
+    code, said = church.kit("save", "--still-public", "Two", capsys=capsys)
+    if code:  # only what the guide says may still be named
+        assert "of the type" not in said and "data/progress/" in said, said
+        code, said = church.kit("save", "--still-public", "--still-public", "Two", capsys=capsys)
+    there = git(church.remote, "log", "-p", "main")
+    assert code == 0 and "The Good Shepherd" in there and "Jane Doe" not in there and "Only for those" not in there, said
+    church.github.private = True
+    (church.home / "config/data.toml").unlink()
+    church.contracts._church_kept.cache_clear()
+    assert church.kit("migrate", capsys=capsys)[0] == 0 and church.kit("save", "Three", capsys=capsys)[0] == 0
+    assert "Jane Doe" in git(church.remote, "log", "-p", "main")
+
+
+def test_twice_said_everything_goes(sending, capsys):
+    church = sending
+    church.github.private = False
+    church.records.save(church.records.new("song", "rock", title="Rock of Ages"))
+    assert church.kit("save", "--still-public", "One", capsys=capsys)[0] != 0
+    assert church.kit("save", "--still-public", "--still-public", "One", capsys=capsys)[0] == 0
+
+
+@pytest.mark.parametrize("way", ["token", "git-push"])
+def test_the_websites_repository_is_not_taken_for_the_churchs_own(sending, tmp_path, capsys, way):
+    """The church's was renamed, the website's has its old name, and this machine was not told."""
+    church = sending
+    if way == "git-push":
+        church.write("config/github.toml", church.read("config/github.toml").replace('"token"', '"git-push"').replace("can_send", "can_push"))
+        church.providers.config.cache_clear()
+    site = tmp_path / "site"
+    from conftest import begin
+
+    begin(site)
+    (site / "index.html").write_text("The website")
+    (site / "made.json").write_text("{}")
+    git(site, "add", "-A")
+    git(site, "-c", "user.name=x", "-c", "user.email=x@example.org", "commit", "-qm", "The website")
+    git(site, "push", "-q", "--force", str(church.remote), "HEAD:main")
+    before = git(church.remote, "rev-parse", "main")
+    church.write("agent/setup.md", "Mine\n")
+    for command in (("pull",), ("save", "Mine")):
+        code, said = church.kit(*command, capsys=capsys)
+        assert code != 0 and ("nothing in common" in said or "uv run kit pull" in said), said
+    church.github.private = False  # as a website's repository is: it is not to be made private, and nothing goes on any word
+    for words in ((), ("--still-public",), ("--still-public", "--still-public")):
+        code, said = church.kit("save", *words, "Mine", capsys=capsys)
+        assert code != 0 and "website is served from" in said and "Change to private" not in said, said
+    assert not [a for a in church.github.asked if "/git/blobs/" in a]  # no page of it was brought here to find that out
+    # And as a website is kept since: on a branch that is not main.
+    git(church.remote, "branch", "-m", "main", "site")
+    git(church.remote, "symbolic-ref", "HEAD", "refs/heads/site")
+    code, said = church.kit("pull", capsys=capsys)
+    assert code != 0 and "website is served from" in said and "git remote set-url origin" in said, said
+    git(church.remote, "branch", "-m", "site", "main")
+    assert church.read("agent/setup.md") == "Mine\n" and not (church.home / "index.html").exists() and git(church.remote, "rev-parse", "main") == before
+
+
+def test_what_a_missing_program_stops_is_said_plainly(church, capsys, monkeypatch):
+    monkeypatch.setattr(church.tools, "lacking", lambda *a: ["Run `uv sync --extra services`."])
+    monkeypatch.setattr(church.tools, "module", lambda tool: (_ for _ in ()).throw(ModuleNotFoundError("No module named 'typst'")))
+    code, said = church.kit("make", "bulletin", "--example", capsys=capsys)
+    assert code == 1 and "uv sync --extra services" in said
+
+
+def test_what_people_were_told_and_the_notes_are_named_before_they_go(sending, capsys):
+    church = sending
+    church.github.private = False
+    church.flow("w", 'title = "W"\nexpects = ["date"]\n[steps.t]\ntool = "hand-over"\n[steps.a]\npause = "ok?"\nafter = ["t"]\n')
+    record = church.sermon(flow="w")
+    church.history.add(record, "noted", by="agent", note="He was ill that day")
+    church.records.save(record)
+    church.records.jot(record, "w", "t", told=["Jane Doe was told"])
+    code, said = church.kit("save", "--still-public", "One", capsys=capsys)
+    assert code != 0 and "1 work file(s) in data/progress/" in said and "the notes in the history of 1 sermon(s)" in said, said
+    there = git(church.remote, "log", "-p", "main")
+    assert "Jane Doe" not in there and "He was ill" not in there
+
+
+# The repository that is asked about is the one that is written to -----------------------------------
+
+
+def by_git(church, repository=None) -> None:
+    church.write("config/github.toml", 'way = "git-push"\n' + (f'repository = "{repository}"\n' if repository else "") + "[setup]\ncan_push = true\n")
+    church.providers.config.cache_clear()
+
+
+def test_a_push_address_of_its_own_stops_the_save(sending, capsys, tmp_path):
+    from conftest import begin
+
+    church, other = sending, tmp_path / "website.git"
+    begin(other, "--bare")
+    by_git(church)
+    provider = church.providers.module(church.providers.get("github"))
+    here, before = git(church.home, "rev-parse", "HEAD"), git(church.remote, "rev-parse", "main")
+    church.write("agent/log/x.md", "Only for us\n")
+    for how in (("remote", "set-url", "--push", "origin", str(other)), ("remote", "set-url", "--add", "--push", "origin", str(church.remote))):
+        git(church.home, *how)  # one address to push to, and then two, of which one is right
+        code, said = church.kit("save", "x", capsys=capsys)
+        assert code != 0 and "reads from" in said and "git remote set-url --push origin" in said, said
+        with pytest.raises(church.private.NotSaved):  # also by one that did not ask first
+            provider.git_push_repository_send(church.providers.settings_for(church.providers.get("github")), message="x")
+        with pytest.raises(church.private.NotSaved):
+            provider.git_push_check(church.providers.settings_for(church.providers.get("github")))
+        assert git(other, "for-each-ref") == "" and git(church.remote, "rev-parse", "main") == before and git(church.home, "rev-parse", "HEAD") == here
+        assert "a save from this folder would stop" in church.kit("pull", capsys=capsys)[1]
+    git(church.home, "config", "--unset-all", "remote.origin.pushurl")
+    assert church.kit("save", "x", capsys=capsys)[0] == 0 and git(church.remote, "rev-parse", "main") != before
+
+
+@pytest.mark.parametrize("way", ["git-push", "built-in"])
+def test_a_name_in_the_settings_that_git_does_not_push_to_stops_the_save(sending, capsys, way):
+    church = sending
+    by_git(church, "grace-chapel/church-kit")
+    church.write("config/github.toml", church.read("config/github.toml").replace("git-push", way).replace("can_push", "can_send"))
+    church.providers.config.cache_clear()
+    git(church.home, "remote", "set-url", "origin", "https://a-token@github.com/grace-chapel/sermons.git")
+    code, said = church.kit("save", "x", capsys=capsys)
+    assert code != 0 and "would push to grace-chapel/sermons" in said and "grace-chapel/church-kit" in said and "a-token" not in said, said
+    # The branch follows another remote than origin, which is the one that is asked about.
+    git(church.home, "remote", "set-url", "origin", "https://github.com/grace-chapel/church-kit.git")
+    git(church.home, "remote", "add", "old", "git@github.com:grace-chapel/sermons.git")
+    git(church.home, "config", "branch.main.remote", "old")
+    git(church.home, "update-ref", "refs/remotes/old/main", "HEAD")
+    code, said = church.kit("save", "x", capsys=capsys)
+    assert code != 0 and "would push to grace-chapel/sermons (old)" in said, said
+
+
+def test_githubs_address_is_known_however_it_is_written(church):
+    named = church.providers.module(church.providers.get("github")).named_in
+    for address in ("https://github.com/a-b/c.d.git", "https://x:secret@github.com/a-b/c.d", "git@github.com:a-b/c.d.git", "ssh://git@github.com/a-b/c.d.git",
+                    "ssh://git@ssh.github.com:443/a-b/c.d.git", "git@church:a-b/c.d.git", "https://github.com/a-b/c.d/"):
+        assert named(address) == "a-b/c.d", address
+    for address in ("https://gitlab.com/a/b.git", "/srv/a/b.git", "https://github.com.example.org/a/b", "C:/work/a/b", "git@gitlab.com:a/b.git", "../a/b",
+                    "https://host/repo.git", "ssh://nas/repo.git", "file:///a/b.git"):
+        assert named(address) == "", address

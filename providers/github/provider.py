@@ -18,6 +18,7 @@ import re
 import subprocess
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -37,14 +38,22 @@ def git(*args: str) -> str:
     return done.stdout
 
 
+def named_in(address: str) -> str:
+    """owner/name, where git's address is one of GitHub's, also by a name ssh was given for it
+    on this machine; "" for a place that is not GitHub."""
+    web = re.fullmatch(r"(?:https?|ssh|git)://(?:[^@/]*@)?(?:www\.|ssh\.)?github\.com(?::\d+)?/+([\w.-]+/[\w.-]+?)(?:\.git)?/?", address, re.I)
+    short = re.fullmatch(r"(?:[\w.-]+@)?(?:(?:ssh\.)?github\.com|[\w-]{2,}):/?([\w.-]+/[\w.-]+?)(?:\.git)?/?", address, re.I)
+    found = web or short
+    return found[1] if found else ""
+
+
 def repository(settings: dict) -> str:
     """owner/name, from the settings or from the folder's own origin."""
     named = settings.get("repository") or ""
     if not named:
-        found = re.search(r"github\.com[:/]+([^/\s]+)/([^/\s]+?)(?:\.git)?/?\s*$", git("remote", "get-url", "origin"))
-        if not found:
+        named = named_in(git("remote", "get-url", "origin").strip())
+        if not named:
             raise SystemExit("This folder's `origin` is not a GitHub repository. Write repository = \"owner/name\" in config/github.toml.")
-        named = f"{found[1]}/{found[2]}"
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", named):
         raise SystemExit(f"'repository' is {named!r}. It is written owner/name.")
     return named
@@ -83,7 +92,7 @@ def ask(method: str, address: str, payload: dict | None, sign, path: str = "") -
     if data:
         request.add_header("Content-Type", "application/json")
     sign(request)
-    moved = NoRedirect("GitHub", ["api.github.com"], "The repository was renamed or moved: put its new name in 'repository' in config/github.toml.")
+    moved = NoRedirect("GitHub", [urllib.parse.urlsplit(API).hostname], "The repository was renamed or moved: put its new name in 'repository' in config/github.toml.")
     opener = urllib.request.build_opener(moved, urllib.request.HTTPSHandler(context=trust()))
     try:
         for attempt in (1, 2, 3):
@@ -125,6 +134,56 @@ def is_private(settings: dict, way: str) -> bool | None:
         except OSError:
             pass  # not reached, or too slow: the other address may answer
     return None
+
+
+def saves_where_it_was_asked(settings: dict, way: str, log=print) -> None:
+    """Stop where git would save to another repository than the one the kit asks about. git
+    has an address it reads from, may have others it pushes to, and the settings name one
+    too: a repository that was renamed leaves the old name in any of them."""
+    from kit import private
+
+    if way == "token":  # it writes to the very address that is asked about
+        return
+    remote = (_where() or ("origin",))[0]
+    listed = subprocess.run(["git", "remote", "get-url", "--push", "--all", remote], cwd=ROOT, capture_output=True, text=True)
+    if listed.returncode != 0:  # there is no such remote, and what saves says so
+        return
+    read, pushes = git("remote", "get-url", remote).strip(), listed.stdout.split("\n")
+    try:
+        asked = repository(settings)
+    except SystemExit:
+        asked = ""
+    for address in dict.fromkeys(a.strip() for a in pushes if a.strip()):
+        name = named_in(address)
+        if address != read and (not name or name.lower() != named_in(read).lower()):
+            raise private.NotSaved(
+                f"Nothing was saved: this folder reads from {_told(read)} and would push to {_told(address)}. They have to be one repository, the "
+                "church's own. If it was renamed, one of them still has the old name, which the website's repository may have now, and anyone can "
+                f"read that. `git remote -v` shows both. Then, with the right address: git remote set-url {remote} ADDRESS, and "
+                f"git remote set-url --push {remote} ADDRESS. (More than one to push to: git config --unset-all remote.{remote}.pushurl)")
+        if name and name.lower() != asked.lower():
+            raise private.NotSaved(
+                f"Nothing was saved: git would push to {name} ({remote}), and " + (f"the church's repository is {asked} by config/github.toml or by origin"
+                if asked else "nothing says that this is the church's own") + ". Find on GitHub which one is the church's own. Then make both say it: "
+                f"git remote set-url {remote} https://github.com/OWNER/NAME.git, and `repository` in config/github.toml. {private.PUSHES}")
+        if not name and asked:
+            log(f"note: git saves to {_told(address)}, which is not on GitHub, so nobody looked whether others can read it")
+
+
+def _told(address: str) -> str:
+    """An address as it may be shown: a password or a token in it is left out."""
+    return named_in(address) or re.sub(r"(?<=://)[^@/]*@", "", address)
+
+
+def is_the_website(settings: dict) -> bool:
+    """Whether the repository named is one that holds the website the kit made: it may have
+    taken the name that the church's own had."""
+    request = urllib.request.Request(f"{API}/repos/{repository(settings)}/contents/made.json", headers={"User-Agent": "church-kit"})
+    try:
+        with urllib.request.urlopen(request, timeout=20, context=trust() if API.startswith("https:") else None):
+            return True
+    except OSError:
+        return False
 
 
 def cautions(through: str, settings: dict, confirmed: dict, needs: dict) -> list[str]:
@@ -321,11 +380,29 @@ def level(settings: dict, commit: str, branch: str, log=print) -> None:
         log(f"sent, but this folder could not be brought level with GitHub ({err}). Run `uv run kit pull` before the next save.")
 
 
+def _look_whose(settings: dict) -> None:
+    """Stop where the repository named is the website's."""
+    from kit import private
+
+    if is_the_website(settings):
+        raise SystemExit("Nothing was brought in or sent: " + private.the_websites(repository(settings)))
+
+
+def _head(settings: dict, branch: str) -> str:
+    """The saved change the branch is at on GitHub."""
+    try:
+        return call(settings, "GET", f"/git/ref/heads/{branch}")["object"]["sha"]
+    except Answered as said:
+        if said.status == 404:
+            _look_whose(settings)
+        raise
+
+
 def pull(settings: dict, log=print) -> str:
     """Bring in what was saved to GitHub since, through GitHub's web address. Returns the
     commit this folder is then at."""
     settings, branch = {**settings, "repository": repository(settings)}, settings.get("branch") or "main"
-    there = call(settings, "GET", f"/git/ref/heads/{branch}")["object"]["sha"]
+    there = _head(settings, branch)
     reading.bring(lambda path: call(settings, "GET", path), there, log=log)
     git("update-ref", f"refs/remotes/origin/{branch}", there)
     return reading.take_in(there, log=log)
@@ -366,7 +443,7 @@ def token_check(settings: dict) -> str:
     name = repository(settings)
     about = call(settings, "GET", "")
     branch = settings.get("branch") or "main"
-    head = call(settings, "GET", f"/git/ref/heads/{branch}")["object"]["sha"]
+    head = _head(settings, branch)
     files, removed = changed(list(settings["paths"]))
     can = (about.get("permissions") or {}).get("push")
     return (f"repository: {name} ({'private' if about.get('private') else 'public'})\n"
@@ -385,10 +462,17 @@ def _where() -> tuple[str, str] | None:
     return (remote, branch) if done.returncode == 0 and branch else None
 
 
-def _fetch(remote: str, branch: str) -> str:
+def _fetch(settings: dict, remote: str, branch: str) -> str:
     """What is saved there now, brought here and not yet into the folder."""
-    git("fetch", "--quiet", remote, branch)
+    try:
+        git("fetch", "--quiet", remote, branch)
+    except SystemExit as said:
+        if "remote ref" in str(said):  # there is no such branch, as in the website's repository
+            name = named_in(git("remote", "get-url", remote).strip())
+            _look_whose({**settings, "repository": name} if name else settings)
+        raise
     there = git("rev-parse", "FETCH_HEAD").strip()
+    reading.one_church(there)
     git("update-ref", f"refs/remotes/{remote}/{branch}", there)
     return there
 
@@ -396,9 +480,10 @@ def _fetch(remote: str, branch: str) -> str:
 def git_push_repository_send(settings: dict, message: str = "", log=print, **_) -> str:
     from kit import private
 
+    saves_where_it_was_asked(settings, "git-push", log)
     paths = [p for p in settings["paths"] if (ROOT / p).exists() or git("ls-files", "--", p).strip()]
     remote, branch = _where() or ("origin", settings.get("branch") or "main")
-    there = _fetch(remote, branch)
+    there = _fetch(settings, remote, branch)
     only_what_is_named(there, list(settings["paths"]))
     git("add", "--", *paths)
     staged = [n for n in git("diff", "--cached", "--name-only", "--no-renames", "-z").split("\0") if n]
@@ -423,11 +508,18 @@ def git_push_repository_send(settings: dict, message: str = "", log=print, **_) 
 
 
 def git_push_repository_fetch(settings: dict, log=print, **_) -> str:
-    return reading.take_in(_fetch(*(_where() or ("origin", settings.get("branch") or "main"))), log=log)
+    from kit import private
+
+    try:
+        saves_where_it_was_asked(settings, "git-push", log=lambda line: None)
+    except private.NotSaved as said:  # what is there can be read all the same
+        log(f"note: a save from this folder would stop. {said}")
+    return reading.take_in(_fetch(settings, *(_where() or ("origin", settings.get("branch") or "main"))), log=log)
 
 
 def git_push_check(settings: dict) -> str:
     """Ask GitHub whether a push would be accepted. Pushes nothing."""
-    branch = settings.get("branch") or "main"
-    git("push", "--dry-run", "origin", f"HEAD:{branch}")
-    return f"`git push` to {git('remote', 'get-url', 'origin').strip()} would be accepted (nothing was pushed)"
+    saves_where_it_was_asked(settings, "git-push", log=lambda line: None)
+    remote, branch = _where() or ("origin", settings.get("branch") or "main")
+    git("push", "--dry-run", remote, f"HEAD:refs/heads/{branch}")
+    return f"`git push` to {_told(git('remote', 'get-url', '--push', remote).strip())} would be accepted (nothing was pushed)"
