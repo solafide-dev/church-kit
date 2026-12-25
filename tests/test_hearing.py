@@ -172,3 +172,53 @@ def test_a_prayer_written_like_a_song_is_read_afresh_where_the_text_before_is_wr
     out, read = hearing.punctuate(words, reread)
     assert asked == ["We pray.", ""] and read == 1 and len(out) == len(words)
     assert "Thank you, Lord, that you give us our daily bread. And we rest now." in text(out)
+
+
+def held(text: str, start: float, each: float = 0.9, unsure: bool = False) -> Line:
+    """A line as it is sung: the words are held."""
+    words = said(text, start, each)
+    return Line(words[0][0], words[-1][1], text, words, unsure)
+
+
+SUNG = "Amazing grace! how sweet the sound, that saved a wretch like me!"
+BEFORE = "So this next song is a prayer. Let us ask him to open our eyes."
+AFTER = "And Father, that is what we ask of you. Help us now, we pray."
+
+
+def test_what_is_said_between_songs_comes_back_and_the_songs_stay_out():
+    """A program that looks for speech first finds none in some minutes of song, and what is said
+    before the last song and after it was lost with it."""
+    songs = [held(SUNG, 40.0 + i * 12) for i in range(4)] + [held(SUNG, 120.0 + i * 12) for i in range(4)]
+    program = Program([line("Welcome to you all this morning.", 5.0), line("Turn with me to Romans.", 200.0)])
+    asked = []
+
+    def unfiltered(start, end):
+        asked.append((start, end))
+        return sorted([*songs, line(BEFORE, 100.0), line(AFTER, 180.0), held("Thank you. " * 6, 172.0, 0.35, unsure=True)], key=lambda l: l.start)
+
+    program.length, program.unfiltered = 210.0, unfiltered
+    done, _words = hearing.transcribe(program, [True] * 2100)
+    whole = " ".join(t for _a, _b, t in done["segments"])
+    assert whole == f"Welcome to you all this morning. {BEFORE} {AFTER} Turn with me to Romans."
+    assert len(asked) == 1 and asked[0][0] < 10 and asked[0][1] > 199  # the long stretch, once
+    assert [round(a) for a, _b in done["filled"]] == [100, 180]  # where the words are, and not the songs
+    assert sum(seconds for _a, _b, seconds in done["unheard"]) > 150  # the songs are still told of
+
+
+def test_a_short_stretch_without_words_is_not_heard_for_a_song():
+    program = Program([line("Turn with me to Romans.", 0.0), line("Let us pray.", 18.0)])
+    program.length, program.unfiltered = 20.0, None
+    assert hearing.transcribe(program, [True] * 200)[0]["segments"]
+
+
+def test_speech_is_told_from_song_by_how_fast_the_words_come():
+    said_, sung = line(BEFORE, 100.0), held(SUNG, 40.0)
+    assert hearing.spoken([sung, said_]) == [said_]
+    assert hearing.spoken([line("Please be seated.", 100.0)]) == []  # too few words to tell by
+    crammed = Line(50.0, 50.5, BEFORE, said(BEFORE, 50.0, 0.03))
+    assert hearing.spoken([crammed]) == []  # more than anybody says in the time
+    assert hearing.spoken([line("I will give them a blessing.", i * 2.5) for i in range(6)]) == []  # a loop, or a chorus
+    # A short line goes with the speech it stands beside, and not with a song.
+    short = line("Yes, let us.", said_.end + 1)
+    assert hearing.spoken([sung, said_, short]) == [said_, short] and hearing.spoken([sung, short]) == []
+    assert hearing.spoken([]) == []

@@ -4,7 +4,8 @@ A program that hears (Whisper, in `tools/transcribe/`) is wrong in ways that can
 from the recording and from the text, and what is done about each is here and not in its tool,
 so that another such program can be a tool of its own without copying any of it:
 
-- it leaves sound without words: heard again on its own (`fill`);
+- it leaves sound without words: heard again on its own (`fill`), and a long stretch once more
+  for what is spoken in it, between songs or over music (`between_songs`);
 - it gives a word a time in a silence, or stretches one over speech it dropped (`place`, `settle`);
 - given its own text to read on from, it can say the same thing again and again (`in_order`);
 - it runs on without a full stop (`punctuate`);
@@ -13,7 +14,7 @@ so that another such program can be a tool of its own without copying any of it:
 
 How loud the recording is, and what is said to a person about it, is in kit.sound.
 
-A tool gives `transcribe` a `Reading`: one recording, open, and the three ways to hear it.
+A tool gives `transcribe` a `Reading`: one recording, open, and the ways to hear it.
 """
 
 from __future__ import annotations
@@ -57,6 +58,10 @@ class Reading(Protocol):
 
     def alone(self, start: float, end: float) -> list[Line]:
         """One stretch with nothing said of what comes before it."""
+
+    def unfiltered(self, start: float, end: float) -> list[Line]:
+        """One stretch, songs and all, with nothing passed over for not sounding like speech. Only
+        for a program that does pass something over; another leaves this out."""
 
     def again(self, start: float, end: float, before: str) -> list[str]:
         """One stretch read on from `before`, for its punctuation: its words, with no times. A
@@ -323,6 +328,65 @@ def fill(words: list, heard: list[bool], again) -> tuple[list, list, list]:
     return words, filled, unheard.find(words, heard)
 
 
+LONG = 20.0  # seconds without words, from which a stretch is heard once more for speech
+# Words a second, over so many words, that are spoken and not sung. Measured on 80 minutes of
+# three services in which nothing had been found to be speech.
+SPOKEN = 2.2
+IN_A_ROW = 10
+BESIDE = 3.0  # seconds between a line and the next of the same passage
+CRAMMED = 8.0  # words a second that nobody says: a made-up line is timed so
+
+
+def spoken(lines: list[Line]) -> list[Line]:
+    """Of what was heard in a stretch of songs and speech, the lines that were spoken. A singer
+    holds the words and a speaker does not, so it goes by how fast they come: `IN_A_ROW` words at
+    a speaker's pace, and the short lines at that pace right beside them. Lines the program was
+    unsure of are left aside first, and so is what is said again and again."""
+    sure = [line for line in lines if line.words and not line.unsure]
+    words = [(n, word) for n, line in enumerate(sure) for word in line.words]
+    quick = [False] * len(words)
+    for i in range(len(words) - IN_A_ROW + 1):
+        took = words[i + IN_A_ROW - 1][1][1] - words[i][1][0]
+        if IN_A_ROW / CRAMMED <= took <= IN_A_ROW / SPOKEN:
+            quick[i: i + IN_A_ROW] = [True] * IN_A_ROW
+    count = [0] * len(sure)
+    for (n, _word), is_quick in zip(words, quick):
+        count[n] += is_quick
+    kept = [count[n] * 2 > len(line.words) for n, line in enumerate(sure)]
+    beside = lambda n: sure[n].words[0][0] - sure[n - 1].words[-1][1] < BESIDE
+    paced = lambda line: len(line.words) >= SPOKEN * (line.words[-1][1] - line.words[0][0])
+    for n in range(1, len(sure)):
+        kept[n] = kept[n] or kept[n - 1] and beside(n) and paced(sure[n])
+    for n in range(len(sure) - 1, 0, -1):
+        kept[n - 1] = kept[n - 1] or kept[n] and beside(n) and paced(sure[n - 1])
+    passages: list[list[Line]] = []
+    for n, line in enumerate(sure):
+        if not kept[n]:
+            continue
+        if passages and kept[n - 1] and beside(n):
+            passages[-1].append(line)
+        else:
+            passages.append([line])
+    said = lambda passage: [w[2] for line in passage for w in line.words]
+    return [line for passage in passages if len(said(passage)) >= IN_A_ROW and not loop(said(passage)) for line in passage]
+
+
+def between_songs(words: list, heard: list[bool], unfiltered) -> tuple[list, list, list]:
+    """What is said in the long stretches that still have no words. Song before and after can
+    hide it from a program that first looks for speech: a word before the last song, a prayer after
+    it. What is sung stays out. Returns the words, the stretches filled, and what still has none."""
+    filled: list[list[float]] = []
+    for start, end, _seconds in unheard.find(words, heard, longest=LONG):
+        new = [w for line in spoken(unfiltered(start, end)) for w in line.words if start <= w[0] < end]
+        for w in new:
+            if filled and start <= filled[-1][0] and w[0] - filled[-1][1] < PAUSE / 2:
+                filled[-1][1] = round(min(w[1], end), 2)
+            else:
+                filled.append([round(w[0], 2), round(min(w[1], end), 2)])
+        words = sorted(words + new, key=lambda w: w[0])
+    return words, filled, unheard.find(words, heard)
+
+
 def punctuate(words: list, reread) -> tuple[list, int]:
     """Read again each run of `punctuation.AGAIN` words or more with no sentence end, and
     take the punctuation and capitals of that reading onto the words it shares with the
@@ -360,7 +424,8 @@ def transcribe(reading: Reading, heard: list[bool] | None = None) -> tuple[dict,
     of a second have sound (kit.unheard).
 
     The recording is heard in order. Then every stretch of sound that has no words is heard again
-    on its own and put in its place (`filled`); what still has none is `unheard`: music, or noise,
+    on its own and put in its place (`filled`), and a long one once more for what is spoken in it
+    between songs; what still has none is `unheard`: music, or noise,
     or speech that cannot be made out. A run of `punctuation.AGAIN` words or more with no sentence
     end is read again for its punctuation (`punctuated` says how long a run was looked for). Each
     line the program was unsure of, and each it said over though nobody did, is left out
@@ -382,6 +447,9 @@ def transcribe(reading: Reading, heard: list[bool] | None = None) -> tuple[dict,
     left: list = []
     if heard is not None:
         words, filled, left = fill(words, heard, alone)
+        if hasattr(reading, "unfiltered"):
+            words, more, left = between_songs(words, heard, reading.unfiltered)
+            filled = sorted(filled + more)
     words, _read = punctuate(words, reading.again)
     words = with_the_next(place(words, heard or []))
     out = {"duration": round(reading.length, 2), "segments": sentences(words), "filled": filled, "unheard": left,

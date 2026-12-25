@@ -9,7 +9,8 @@ import types
 
 import pytest
 
-from conftest import tool_file
+from conftest import needs_ffmpeg, tool, tool_file
+from test_tools import ffmpeg
 
 
 class Hub:
@@ -230,6 +231,14 @@ def test_it_reads_in_order_with_the_text_before_and_side_by_side_only_where_a_ca
     assert way == "side by side" and given["batch_size"] == 8 and given["initial_prompt"] == "Hakkore"
 
 
+def test_a_stretch_of_songs_is_heard_without_the_filter_that_looks_for_speech():
+    whisper, asked = tool_file("transcribe", "whisper"), []
+    model = types.SimpleNamespace(transcribe=lambda audio, **how: (asked.append(how) or [], None))
+    reading = whisper.Reading(types.SimpleNamespace(batch_size=0, pipeline=types.SimpleNamespace(model=model)), [0.0] * 16000, "en", "")
+    assert reading.unfiltered(0, 1) == [] and reading.alone(0, 1) == []
+    assert [how["vad_filter"] for how in asked] == [False, True]
+
+
 def test_whisper_is_given_the_words_before_and_not_their_time_marks():
     """Handed its own time marks, it came to write each word as a line between two of them, for
     the rest of the recording. With the library itself, so that a newer one that asks in
@@ -316,3 +325,37 @@ def test_a_long_recording_is_read_in_parts_and_nothing_is_lost_or_said_twice_whe
     assert [(line.text.strip(), line.start) for line in reading.on(0.0, "")] == [(text, a) for text, a, _ in lines], asked
     assert all(end - at <= whisper.PART for at, end, _ in asked) and all(a[0] < b[0] for a, b in zip(asked, asked[1:]))
     assert asked[1][2] == "One." if lines[0][0] == "One." else True
+
+
+@needs_ffmpeg
+def test_of_two_channels_that_cancel_each_other_one_is_transcribed(church, monkeypatch, tmp_path):
+    from kit import sound, unheard
+
+    code = tool("transcribe")
+    file, loud, told = tmp_path / "turned.wav", [], []
+    ffmpeg("-f", "lavfi", "-i", "sine=frequency=300:duration=5", "-af", "pan=stereo|c0=c0|c1=-1*c0", file)
+
+    class Stop(Exception):
+        pass
+
+    def reading(copy, *_):
+        loud.append(sound.loud(unheard.loudness(copy)))
+        raise Stop
+
+    monkeypatch.setattr(code, "_model", lambda _: types.SimpleNamespace(reading=reading))
+    job = types.SimpleNamespace(settings={"language": "en"}, needs={"recording": {"file": str(file)}}, work=tmp_path, log=told.append)
+    with pytest.raises(Stop):
+        code.run(job)
+    with pytest.raises(Stop):
+        code.words_in(job.settings, file)
+    assert len(loud) == 2 and min(loud) > -30, loud
+    assert "cancel each other" in told[0] and "channel alone is transcribed" in told[1], told
+
+
+def test_how_long_it_takes_is_said_by_the_processors_it_will_have(monkeypatch):
+    code = tool("transcribe")
+    job = types.SimpleNamespace(settings={"device": "cpu"})
+    for processors, took in ((4, 39), (12, 22)):  # minutes for an hour of sound, as measured
+        monkeypatch.setattr(code.machine, "threads", lambda most=False, n=processors: n)
+        least, most = code.minutes_for_an_hour(job)
+        assert least < took < most and most < 2 * took + 1, (processors, least, most)
