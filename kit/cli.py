@@ -1102,7 +1102,7 @@ def _set(record: dict, args) -> int:
         for line in edges.said(record):
             print(f"  {line}")
     _say_what_follows(record, before)
-    for line in runner.shown_elsewhere(records.kind_of(record)):
+    for line in runner.shown_elsewhere(record):
         print(f"  {line}")
     return 0
 
@@ -1202,7 +1202,7 @@ def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
     if copied:
         print(f"  It was read from {copied}. What you gave stands here, also when it is read again; when it is changed there, you are told.")
     _say_what_follows(record, before)
-    for line in runner.shown_elsewhere(records.kind_of(record)):
+    for line in runner.shown_elsewhere(record):
         print(f"  {line}")
     return 0
 

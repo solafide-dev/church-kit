@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 import tempfile
+import time
 import unicodedata
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -29,6 +30,23 @@ FLAP = 4.5  # how much narrower the panel is that folds inside
 LAYOUTS = {"flat": (1, 1), "folded": (2, 4), "threefold": (3, 6), "half": (2, 2)}
 
 
+def steady(work):
+    """Do something with Typst. A fault in what it was given is said as it is. Any other
+    failure is the program's own, or the machine's: a busy one may not give it the threads it
+    asks for, and it then stops in a way that is no ordinary Python exception. That is tried
+    once more, and then said in plain words, so that it is one failed step and no more."""
+    for last in (False, True):
+        try:
+            return work()
+        except (typst.TypstError, SystemExit, KeyboardInterrupt, GeneratorExit):
+            raise
+        except BaseException as err:
+            if last:
+                raise SystemExit(f"The program that prints the bulletin stopped twice, and not for anything in the bulletin: {str(err).strip()[:300] or type(err).__name__}. "
+                                 "A machine that is very busy, or short of memory, does this. Do the step again when it is less so.") from None
+            time.sleep(1)
+
+
 # Fonts --------------------------------------------------------------------------------------------
 
 
@@ -36,7 +54,7 @@ LAYOUTS = {"flat": (1, 1), "folded": (2, 4), "threefold": (3, 6), "half": (2, 2)
 def fonts_in(folder: Path) -> tuple[typst.Fonts, dict[str, list[Path]]]:
     """The kit's fonts and the church's own, and the files of each family."""
     places = [str(p) for p in (bulletins.FONTS, folder) if p.is_dir()]
-    found = typst.Fonts(include_system_fonts=False, include_embedded_fonts=False, font_paths=places)
+    found = steady(lambda: typst.Fonts(include_system_fonts=False, include_embedded_fonts=False, font_paths=places))
     out: dict[str, list[Path]] = {}
     for info in found.fonts():
         out.setdefault(info.family, []).append(Path(info.path))
@@ -145,7 +163,10 @@ def as_picture(path: Path) -> Image.Image:
     """Any picture Typst can print, small, with what is clear in it kept clear."""
     if path.suffix.lower() == ".svg":
         with folder_with({"it.svg": path.read_bytes(), "main.typ": b'#set page(width: auto, height: auto, margin: 0pt, fill: none)\n#image("/it.svg", width: 200pt)'}) as folder:
-            made = typst.compile(str(folder / "main.typ"), root=str(folder), format="png", ppi=72)
+            try:
+                made = steady(lambda: typst.compile(str(folder / "main.typ"), root=str(folder), format="png", ppi=72))
+            except typst.TypstError as err:
+                raise SystemExit(f"The picture {path.name} cannot be read: {err}") from None
         return Image.open(io.BytesIO(made)).convert("RGBA")
     with Image.open(path) as image:
         image = image.convert("RGBA")
@@ -267,15 +288,18 @@ def print_pages(data: dict, body: str, extra: dict[str, bytes], templates: list[
 
         def ask(size: float, **more) -> dict[str, list]:
             """What the pages say of themselves, laid out so: where each run of them ends, and more."""
-            try:
-                told = json.loads(press(size, more).query("<kit-told>", field="value"))
-            except RuntimeError:  # a question does not say where the fault is; printing does
-                press(size, more).compile()
-                raise
+            def question() -> str:
+                try:
+                    return press(size, more).query("<kit-told>", field="value")
+                except RuntimeError:  # a question does not say where the fault is; printing does
+                    press(size, more).compile()
+                    raise
+
+            told = json.loads(steady(question))
             return {what: [t for t in told if t["what"] == what] for what in ("end", "said", "fill", "lacks")}
 
         try:
-            return _best(ask, lambda size, more: press(size, more).compile_with_warnings(format="pdf"), sizes[-1:] if quick else sizes, to_sheet, quick)
+            return _best(ask, lambda size, more: steady(lambda: press(size, more).compile_with_warnings(format="pdf")), sizes[-1:] if quick else sizes, to_sheet, quick)
         except typst.TypstError as err:
             raise SystemExit("The bulletin could not be printed:\n" + _plainly(err, begins, folder)) from None
 
@@ -365,5 +389,5 @@ def on_sheets(printed: Printed, settings: dict, page: dict, title: str, form: st
                              f"image(\"/pages.pdf\", page: {number}, width: {page['width']}pt, height: {page['height']}pt))))")
             x += room
     with folder_with({"main.typ": "\n".join(lines).encode(), "pages.pdf": printed.pages}) as folder:
-        made = typst.compile(str(folder / "main.typ"), root=str(folder), ignore_system_fonts=True, format=form, ppi=ppi if form == "png" else None)
+        made = steady(lambda: typst.compile(str(folder / "main.typ"), root=str(folder), ignore_system_fonts=True, format=form, ppi=ppi if form == "png" else None))
     return [made] if form == "png" and isinstance(made, bytes) else made

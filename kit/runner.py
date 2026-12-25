@@ -1166,7 +1166,7 @@ def _take_things(flow: flows.Flow, found: list[dict], tool: tools.Tool | None, s
         if source:
             result["said"] += [f"{records.ref(record)}: its {contracts.pieces()[p].title.lower()} is no longer at {source['from']}. A person gave the one here, and it is kept."
                                for p in before if p not in pieces and record.get(p) not in (None, "", [], {})]
-        if changed:  # what shows the change is made again, and asked about again
+        if changed and not flows.day_is_over(flow, record):  # what shows the change is made again, and asked about again
             flows.goes_on(flow, record)
         else:
             flows.close(flow, record)
@@ -1216,11 +1216,11 @@ def on_flow(flow: flows.Flow) -> list[dict]:
 
 
 def take_up_changed(flow: flows.Flow) -> list[str]:
-    """Take up again each that has finished this flow and shows something that has changed
-    since on another record (an event in a bulletin), as when its own plan changes. Returns
-    what to say of each."""
+    """Take up again each that has finished this flow and whose bulletin shows something that
+    has changed since, whichever way: a line, a song's words, an event, a setting, the design.
+    Returns what to say of each."""
     out = []
-    if flow.on == "church" or not any(shown.others(flows.settings(s)) for s in flow.steps.values() if s.tool == "make-bulletin"):
+    if flow.on == "church" or not flows.prints(flow):
         return out
     with records.BOOKS:
         for record in records.every(include_hidden=False, on=flow.on):
@@ -1232,17 +1232,33 @@ def take_up_changed(flow: flows.Flow) -> list[str]:
     return out
 
 
-def shown_elsewhere(kind: str) -> list[str]:
-    """After a record of this type was changed: each order of service, or other thing, that was
-    made with what it said before, and what happens now."""
+def shown_elsewhere(other: dict) -> list[str]:
+    """After a record was changed: each order of service, or other thing, that was made with
+    what it said before, and what happens now."""
+    from . import library
+
+    kind = records.kind_of(other)
     out, what = [], f"{kind}/*"
+    if kind == library.KIND:  # a song's words are in the lines that name it
+        for flow in flows.every().values():
+            for record in records.every(include_hidden=False, on=flow.on) if flows.prints(flow) else ():
+                held = flows.ledger(flow, record) if flow.name in progress.flows(record) else {}
+                named = {**library.marks(record.get("lines") or []), **library.marks(record.get("songs") or {})}
+                if other["id"] in named and not flows.day_is_over(flow, record) and (flows.shows_the_old(flow, record) or any(
+                        flows.changed(flow.steps[s], record, held.get(s) or {}) for s in flows.prints(flow))):
+                    out.append(_printed_before(record))
+        return list(dict.fromkeys(out))
     for flow in flows.every().values():
         steps = [s for s in flow.steps.values() if s.tool == "make-bulletin" and what in shown.others(flows.settings(s))]
         for record in records.every(include_hidden=False, on=flow.on) if steps else ():
             held = flows.ledger(flow, record) if flow.name in progress.flows(record) else {}
-            if any(what in flows.changed(s, record, held.get(s.id) or {}) for s in steps) or what in flows.shows_the_old(flow, record):
-                out.append(f"{records.ref(record)} was printed with what this said before. `uv run kit go` makes it again, and the yes is asked for again.")
+            if not flows.day_is_over(flow, record) and any(what in flows.changed(s, record, held.get(s.id) or {}) for s in steps) or what in flows.shows_the_old(flow, record):
+                out.append(_printed_before(record))
     return list(dict.fromkeys(out))
+
+
+def _printed_before(record: dict) -> str:
+    return f"{records.ref(record)} was printed with what this said before. `uv run kit go` makes it again, and the yes is asked for again."
 
 
 def awaiting_trial(step: flows.Step) -> str:
