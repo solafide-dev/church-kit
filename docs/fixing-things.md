@@ -481,7 +481,8 @@ what the kit named.
    ```
 
    Where it is the branch the website is on, take it out with an ordinary change, in a copy of its own. Never force a push. `COMMIT` is the first one
-   named, and `COMMIT^` is the website as it was just before it:
+   named, and `COMMIT^` is the website as it was just before it. If `git config user.email` prints nothing on that machine,
+   [give git a name](updating.md#a-name-for-git) first:
 
    ```sh
    git clone --branch BRANCH https://github.com/OWNER/WEBSITE.git website-tidy

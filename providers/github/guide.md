@@ -93,7 +93,8 @@ There are two ways. Either is enough.
 **Workflows**, **Read and write**. Then save again. The token itself stays the same. It can from then on change what GitHub runs.
 
 **Send that one file ahead,** from a machine where an owner is signed in to GitHub. The token stays as it is, and this is done again for each
-version that changes the file. VERSION is the kit's version that you took in, such as `0.8.0`:
+version that changes the file. VERSION is the kit's version that you took in, such as `0.8.0`. If `git config user.email` prints nothing
+there, [give git a name](../updating.md#a-name-for-git) first:
 
 ```sh
 git clone https://github.com/OWNER/REPOSITORY.git workflow-ahead

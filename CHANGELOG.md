@@ -29,7 +29,7 @@ Do now:
 Know:
 
 - **`uv run kit pull` no longer refuses a file that is the same on both sides.** If `agent/hurdles.md` or your notes say to merge by hand
-  with git then, take that out. When it does refuse, it names the files that differ.
+  with git then, take that out. When it does refuse, it names files that differ: up to five, and how many more there are.
 - **`live: not known` says why.** Where it says that the website could not be reached, that is about your machine and not about the page:
   have it allowed to reach the website's address, or look in a browser.
 - **A save that is refused for a workflow** says two ways out: the token's permission, or that one file sent ahead by a machine where an owner is
@@ -45,7 +45,7 @@ Leave alone: everything the move did. Nothing of it is done again.
 - **What an older kit's update settled is not asked again.** The update of a kit older than 0.8 joins two histories. When something else had been
   saved to GitHub meanwhile, `kit pull` made that join a second time: it refused over a file that nobody had changed there, or could take the
   kit's copy of a file where the update had kept the church's. Now the join stays as it was made. The same holds for a save by `git-push`.
-- **A refusal of `kit pull` names every file that differs,** and only those.
+- **A refusal of `kit pull` names the files that differ,** and only those: up to five, and then how many more there are.
 - **`uv run kit show SERMON` tells apart** a website that this machine could not reach, one that did not let it in, an answer that is not the
   website's, and a page that is not there yet.
 - **A save refused for a workflow says so by `git-push` too,** with both ways out.

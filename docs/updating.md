@@ -273,7 +273,19 @@ only when both are there.
 
 Any computer will do where an owner can sign in to GitHub. It needs `git`, [uv](https://docs.astral.sh/uv/), GitHub's program
 [gh](https://cli.github.com) and `ssh-keygen`, which Windows, a Mac and most Linux machines have. It needs no recordings and no keys of
-yours. What you have done so far is not saved yet, so a fresh copy there takes in 0.8 and moves the data for itself:
+yours. What you have done so far is not saved yet, so a fresh copy there takes in 0.8 and moves the data for itself.
+
+<a id="a-name-for-git"></a>
+git needs a name and an address to put on what it saves, and a computer that never saved with git has none: the update then stops with
+"unable to auto-detect email address". If `git config user.email` prints nothing, give it both first:
+
+```sh
+git config --global user.name "NAME"
+git config --global user.email "ADDRESS"
+```
+
+Anyone who can read a repository can read the address too. GitHub has one for each account that gives nothing away: **Settings**, **Emails**,
+"Keep my email addresses private". Then:
 
 ```sh
 gh auth login
