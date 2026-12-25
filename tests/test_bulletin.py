@@ -616,7 +616,7 @@ CHANGES = [(("set", "custom-event/supper", "time", "19:00"), "event", "7:00 pm")
 @pytest.mark.parametrize("command, called, wanted", CHANGES, ids=["an event", "the sermon's piece"])
 def test_a_change_before_the_yes_is_printed_and_asked_about_again(printed, command, called, wanted, capsys):
     code, said = printed.kit(*command, capsys=capsys)
-    assert code == 0 and "was printed with what this said before" in said, said
+    assert code == 0 and "was made from it with what this said before" in said, said
     assert printed.step()["print"]["state"] == "ready" and f"the {called} changed since this was done" in printed.step()["print"]["why"]
     code, said = printed.kit("pass", "service/2099-01-04-morning", "approve", "--by", "the elder", capsys=capsys)
     assert code == 1, said  # a yes to what was there before does not count
@@ -639,7 +639,7 @@ def test_a_change_after_the_yes_opens_it_again(printed, command, called, wanted,
         import shutil
 
         shutil.rmtree(printed.home / "work/service")
-    assert "was printed with what this said before" in printed.kit(*command, capsys=capsys)[1]
+    assert "was made from it with what this said before" in printed.kit(*command, capsys=capsys)[1]
     code, said = printed.kit(by, capsys=capsys)
     assert f"the {called} changed since it was approved" in said, said
     printed.kit("go", capsys=capsys)
@@ -649,7 +649,7 @@ def test_a_change_after_the_yes_opens_it_again(printed, command, called, wanted,
 
 
 def test_what_no_block_prints_changes_nothing_and_the_blocks_own_words_do(printed, capsys):
-    assert "was printed" not in printed.kit("set", "custom-event/picnic", "time", "12:00", capsys=capsys)[1]  # not in that week
+    assert "was made from it" not in printed.kit("set", "custom-event/picnic", "time", "12:00", capsys=capsys)[1]  # not in that week
     assert printed.step()["print"]["state"] == "done"
     printed.write("resources/make-bulletin/giving.md", "By the font.")
     assert "the words of its blocks changed" in printed.step()["print"]["why"]
@@ -717,7 +717,7 @@ def test_whatever_changes_what_is_printed_opens_the_yes_again(dressed, what, fin
     said = DESIGNED[what](dressed, lambda *a: dressed.kit(*a, capsys=capsys)[1])
     fresh(dressed)
     if what == "a song's words":
-        assert "service/2099-01-04-morning was printed with what this said before" in said
+        assert "service/2099-01-04-morning: something was made from it with what this said before" in said
     if what == "a line":
         assert "nothing is done again by itself" not in said and ("makes it again, and the yes is asked for again" in said if finished else "to be done again: print" in said), said
     code, said = dressed.kit("go", capsys=capsys)

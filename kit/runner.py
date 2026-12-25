@@ -1213,49 +1213,52 @@ def on_flow(flow: flows.Flow) -> list[dict]:
 
 
 def take_up_changed(flow: flows.Flow) -> list[str]:
-    """Take up again each that has finished this flow and whose bulletin shows something that
-    has changed since, whichever way: a line, a song's words, an event, a setting, the design.
-    Returns what to say of each."""
+    """Take up again each that has finished this flow, and of which something that was made
+    (`flows.made`) shows what has changed since, whichever way: a line, a song's words, an
+    event, a setting, the design. Returns what to say of each."""
     out = []
-    if flow.on == "church" or not flows.prints(flow):
+    if not flows.made(flow):
         return out
     with records.BOOKS:
         for record in records.every(include_hidden=False, on=flow.on):
             if different := flows.shows_the_old(flow, record):
+                asked = bool((history.finished(record, flow.name) or {}).get("approved"))
                 flows.open_again(flow, record)
                 flows.goes_on(flow, record)
+                now = flows.state(flow, record)
+                if all(where["state"] in ("done", "skipped") for where in now.values()):
+                    continue  # what shows it is a person's own, which is never made again, and somebody has said yes to it since
+                anew = any(now[s]["state"] not in ("done", "skipped") for s in flows.made(flow))
                 records.save(record)
-                out.append(f"{records.ref(record)}: the {flows.names(different)} changed since it was approved. What shows it is made again, and asked about again.")
+                out.append(f"{records.ref(record)}: the {flows.names(different)} changed since it was {'approved' if asked else 'made'}. "
+                           + ("It is asked about again." if not anew else f"What shows it is made again{', and asked about again' if asked else ''}."))
     return out
 
 
 def shown_elsewhere(other: dict) -> list[str]:
-    """After a record was changed: each order of service, or other thing, that was made with
-    what it said before, and what happens now."""
+    """After a record was changed: each order of service that something was made from with what
+    it said before, and what happens now."""
     from . import library
 
-    kind = records.kind_of(other)
-    out, what = [], f"{kind}/*"
-    if kind == library.KIND:  # a song's words are in the lines that name it
-        for flow in flows.every().values():
-            for record in records.every(include_hidden=False, on=flow.on) if flows.prints(flow) else ():
-                held = flows.ledger(flow, record) if flow.name in progress.flows(record) else {}
-                named = {**library.marks(record.get("lines") or []), **library.marks(record.get("songs") or {})}
-                if other["id"] in named and not flows.day_is_over(flow, record) and (flows.shows_the_old(flow, record) or any(
-                        flows.changed(flow.steps[s], record, held.get(s) or {}) for s in flows.prints(flow))):
-                    out.append(_printed_before(record))
-        return list(dict.fromkeys(out))
+    out, kind = [], records.kind_of(other)
     for flow in flows.every().values():
-        steps = [s for s in flow.steps.values() if s.tool == "make-bulletin" and what in shown.others(flows.settings(s))]
-        for record in records.every(include_hidden=False, on=flow.on) if steps else ():
+        for record in records.every(include_hidden=False, on=flow.on) if flows.made(flow) else ():
+            if flows.day_is_over(flow, record):
+                continue
             held = flows.ledger(flow, record) if flow.name in progress.flows(record) else {}
-            if not flows.day_is_over(flow, record) and any(what in flows.changed(s, record, held.get(s.id) or {}) for s in steps) or what in flows.shows_the_old(flow, record):
+            different = {*flows.shows_the_old(flow, record), *(p for s in flows.made(flow) for p in flows.changed(flow.steps[s], record, held.get(s) or {}))}
+            if kind == library.KIND:  # a song's words are in the lines that name it
+                named = {**library.marks(record.get("lines") or []), **library.marks(record.get("songs") or {})}
+                hit = other["id"] in named and different & {"lines", "songs"}
+            else:
+                hit = f"{kind}/*" in different
+            if hit:
                 out.append(_printed_before(record))
     return list(dict.fromkeys(out))
 
 
 def _printed_before(record: dict) -> str:
-    return f"{records.ref(record)} was printed with what this said before. `uv run kit go` makes it again, and the yes is asked for again."
+    return f"{records.ref(record)}: something was made from it with what this said before. `uv run kit go` makes it again, and the yes is asked for again."
 
 
 def awaiting_trial(step: flows.Step) -> str:

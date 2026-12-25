@@ -499,7 +499,7 @@ def digest(record: dict, what: str, values: dict | None = None) -> str:
     file kept in work/, which may be on another machine, it is what the record says of it."""
     from . import shown as blocks
 
-    if what in blocks.OWN or what.endswith("/*"):
+    if blocks.is_own(what) or what.endswith("/*"):
         return blocks.digest(record, what, values or {})
     if "/" in what:
         from .services import sermon_details, sermons
@@ -596,7 +596,8 @@ def shown(flow: Flow | None, step: Step, record: dict) -> dict[str, str]:
     from . import shown as blocks
 
     named = [b["piece"] for b in values.get("blocks") or [] if isinstance(b, dict) and isinstance(b.get("piece"), str) and b.get("of", records.kind_of(record)) == records.kind_of(record)]
-    return {p: digest(record, p, values) for p in dict.fromkeys([*tool.contract.shows, *named, *(blocks.others(values) if "blocks" in values and tool.name == "make-bulletin" else ())])}
+    more = [*named, *(blocks.others(values) if tool.name == "make-bulletin" else ()), *(blocks.look_of(tool) if makes(step, records.kind_of(record)) else ())]
+    return {p: digest(record, p, values) for p in dict.fromkeys([*tool.contract.shows, *more])}
 
 
 def changed(step: Step, record: dict, entry: dict) -> list[str]:
@@ -606,7 +607,7 @@ def changed(step: Step, record: dict, entry: dict) -> list[str]:
     values = {} if step.is_pause else settings(step)
     from . import shown as blocks
 
-    here = lambda p: blocks.known(p) if p in blocks.OWN or p.endswith("/*") else "/" not in p or records.unsealed(p)
+    here = lambda p: blocks.known(p) if blocks.is_own(p) or p.endswith("/*") else "/" not in p or records.unsealed(p)
     return [p for p, was in (entry.get("showed") or {}).items() if here(p) and digest(record, p, values) != was]
 
 
@@ -635,7 +636,7 @@ def _persons(step: Step, record: dict) -> bool:
 
 
 def _changed_words(pieces: list[str], since: str) -> str:
-    names = list(dict.fromkeys(contracts.types()[p.partition("/")[0]].title.lower() if "/" in p else "words of its blocks" if p == "blocks" else "settings or the look of the bulletin" if p == "look" else p.partition(".")[0] for p in pieces))
+    names = list(dict.fromkeys(contracts.types()[p.partition("/")[0]].title.lower() if "/" in p else "words of its blocks" if p == "blocks" else "settings or the look of it" if p.startswith("look:") else p.partition(".")[0] for p in pieces))
     return f"the {_and(_words([n]) for n in names)} changed since {since}"
 
 
@@ -1319,7 +1320,7 @@ def end(name: str, record: dict, at: str = "", keep: bool = True, **more) -> dic
     line = history.add(record, "finished", at=at, flow=name,
                        approved=[{"step": s, **{k: v for k, v in (("by", e.get("by")), ("at", e["done"]), ("note", e.get("note"))) if v}} for s, e in pauses.items()],
                        steps=[s for s, e in held.items() if "done" in e],
-                       showed={s: e["showed"] for s, e in held.items() if e.get("showed") and flow and s in flow.steps and not flow.steps[s].is_pause} if flow and prints(flow) else None, **{**about, **more})
+                       showed={s: e["showed"] for s, e in held.items() if e.get("showed") and flow and s in flow.steps and not flow.steps[s].is_pause} if flow and made(flow) else None, **{**about, **more})
     _let_go(name, record, line["at"] if keep else "")
     return line
 
@@ -1387,28 +1388,37 @@ def take_up(flow: Flow, record: dict) -> None:
 
 
 def shows_the_old(flow: Flow, record: dict) -> list[str]:
-    """For one that has finished this flow and whose day is not over: what its bulletin shows
-    that has changed since it was made, whichever way it changed."""
+    """For one that has finished this flow and whose day is not over: what the things
+    made from it show that has changed since, whichever way it changed."""
     line = history.finished(record, flow.name)
     if line is None or flow.name in progress.flows(record) or not to_come(record):
         return []
-    return list(dict.fromkeys(p for s in prints(flow) for p in changed(flow.steps[s], record, {"showed": (line.get("showed") or {}).get(s)})))
+    return list(dict.fromkeys(p for s in made(flow) for p in changed(flow.steps[s], record, {"showed": (line.get("showed") or {}).get(s)})))
 
 
-def prints(flow: Flow) -> list[str]:
-    """The steps that print a bulletin. What was approved of one is made again, and asked about
-    again, for as long as it can be handed out: until its day is over."""
-    return [s.id for s in flow.steps.values() if s.tool == "make-bulletin"]
+def makes(step: Step, kind: str) -> bool:
+    """Whether a step makes something from an order of service: a bulletin, slides, whatever a
+    church's own tool makes. It does when its task says what `shows` in its work. A yes is for
+    what was seen, so what it made is made again when any of that changes, and asked about
+    again, also when the service has finished its flow. That ends with its day. This is the one
+    place that says which steps they are: `shown`, `shows_the_old` and `day_is_over` go by it."""
+    tool = tool_of(step)
+    return kind == "service" and bool(tool and tool.contract and tool.contract.single and tool.contract.shows) and not _posts(step)
+
+
+def made(flow: Flow) -> list[str]:
+    """The steps of a flow that make something from an order of service (`makes`)."""
+    return [s.id for s in flow.steps.values() if makes(s, flow.on)]
 
 
 def day_is_over(flow: Flow, record: dict) -> bool:
-    """Whether what was printed has been used: somebody has said yes to it, and its day is
+    """Whether what was made has been used: somebody has said yes to it, and its day is
     past. Nothing is then made again because something changed."""
-    printed = prints(flow)
-    if not printed or not record.get("date") or to_come(record):
+    steps = made(flow)
+    if not steps or not record.get("date") or to_come(record):
         return False
     held = ledger(flow, record)
-    return closed(flow, record) or any("done" in (held.get(p) or {}) and set(printed) & set(ancestors(flow, p)) for p, step in flow.steps.items() if step.is_pause)
+    return closed(flow, record) or any("done" in (held.get(p) or {}) and set(steps) & set(ancestors(flow, p)) for p, step in flow.steps.items() if step.is_pause)
 
 
 def to_come(record: dict) -> bool:

@@ -42,6 +42,9 @@ Once somebody has said yes to a bulletin, anything that changes what is printed 
 service, the words of a song, an event or the sermon in a block, the church's own words, a setting, the design, a stylesheet, a template.
 `uv run kit go` then makes it again, and the yes is asked for again, also when the service had finished its flow.
 
+The same holds for whatever else is made from the service: the slides, or what [a tool of the church's own](custom.md#done-again-when-something-changes)
+makes, when its task says what `shows` in it.
+
 That ends with the day of the service. After it nothing is made again by itself, and the kit says so, with the command that
 makes it again all the same. An update of the kit makes nothing again that was approved.
 

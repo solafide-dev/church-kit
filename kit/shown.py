@@ -11,7 +11,7 @@ from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
 
-from . import CUSTOM, CUSTOM_PREFIX, RESOURCES, ROOT, contracts, records, services
+from . import CONFIG, CUSTOM, CUSTOM_PREFIX, RESOURCES, ROOT, contracts, records, services
 
 
 def without_notes(value):
@@ -140,8 +140,18 @@ def sermon_of(service: dict) -> dict | None:
 # When it changes --------------------------------------------------------------------------------------
 
 WORDS = "blocks"  # the words, files and settings the church gave its blocks
-LOOK = "look"  # the tool's other settings, the design, and the church's own files that draw it
-OWN = (WORDS, LOOK)
+LOOK = "look:"  # and the tool's name: its settings, and what else of the church's own decides how it looks
+
+
+def is_own(what: str) -> bool:
+    """Whether a mark is of what the church chose, and of nothing that any record holds."""
+    return what == WORDS or what.startswith(LOOK)
+
+
+def look_of(tool) -> list[str]:
+    """What a step on a service notes of how the thing it makes looks: [] for a job the
+    agent does by the kit's own words, which has no look of its own."""
+    return [LOOK + tool.name] if tool.kind == "program" or tool.custom else []
 
 
 def _digest(held) -> str:
@@ -169,8 +179,8 @@ def _listed(blocks: str, *_stamp) -> list[tuple]:
 def others(values: dict) -> list[str]:
     """What the blocks of these settings show beside the service's own pieces, each as a step
     notes it: "custom-event/*" for records of a type, "sermon/*" for the sermon preached that
-    day, `WORDS` and `LOOK`."""
-    out = [WORDS, LOOK] if values.get("blocks") else []
+    day, and `WORDS`."""
+    out = [WORDS] if values.get("blocks") else []
     for block, given in _blocks(values):
         out += [f"{given['type']}/*"] if block.name == "records" else []
         out += ["sermon/*"] if block.name == "piece" and given["of"] == contracts.SERMON else []
@@ -188,8 +198,8 @@ def digest(service: dict, what: str, values: dict) -> str:
             paths = [RESOURCES / "make-bulletin" / name for name in files]
             held.append([{k: v for k, v in given.items() if v != block.settings[k]["default"]}, block.name, [_file(p) for p in paths]])
         return _digest(held) if held else ""
-    if what == LOOK:
-        return _digest(_look(values))
+    if what.startswith(LOOK):
+        return _digest(_look(what.removeprefix(LOOK), values))
     kind = what.partition("/")[0]
     for block, given in _blocks(values):
         if block.name == "piece" and given["of"] == contracts.SERMON == kind:
@@ -214,16 +224,39 @@ def _bytes(path: Path, when: int, size: int) -> str:
     return hashlib.sha256(held).hexdigest()[:16]
 
 
-def _look(values: dict) -> list:
-    """All that the church chose or made for how it is printed, but the blocks' own words. What
-    comes with the kit is not in it: an update makes nothing again that was approved."""
+def _look(name: str, values: dict) -> list:
+    """All that the church chose or made for how a tool's work looks, but the words of a
+    bulletin's blocks: the tool's settings, and, for one that makes a file or is the church's
+    own, the church's name, colours and logo, and its own files for it. What comes with the
+    kit is not in it: an update makes nothing again that was approved."""
     from . import bulletins, tools
     from .settings import settings as church
 
-    spec = tools.get("make-bulletin").settings
+    tool = tools.every().get(name)
+    if tool is None:
+        return [name]
+    spec = tool.settings
     chosen = {k: v for k, v in values.items() if k in spec and k != "blocks" and v != spec[k].get("default")}
+    known = contracts.pieces()
+    if not tool.custom and not any(known[p].kept == "work" for p in tool.contract.can_give if p in known):
+        return [chosen]  # it finds words, and nothing of the church's look is in them
     held = church()
     branding = held.get("branding") or {}
+    files = {bulletins._branding() / logo for logo in (values.get("logo") or branding.get("logo"),) if logo}
+    if name == "make-bulletin":
+        files |= _bulletins(values)
+    else:
+        folders = [RESOURCES / name, *([tool.folder] if tool.custom else [])]
+        files |= {CONFIG / f"{name}.prompt.md", *(p for f in folders if f.is_dir() for p in f.rglob("*") if p.is_file() and "__pycache__" not in p.parts)}
+    own = _with_what_they_read({p for p in files if p.is_relative_to(ROOT) and not p.is_relative_to(bulletins.TOOL)})
+    return [chosen, {k: v for k, v in (held.get("church") or {}).items() if k != "timezone"}, branding.get("colors") or {},
+            sorted((p.relative_to(ROOT).as_posix(), _file(p)) for p in own)]
+
+
+def _bulletins(values: dict) -> set[Path]:
+    """The files that draw a bulletin: its design, stylesheets, templates, blocks and fonts."""
+    from . import bulletins
+
     files: set[Path] = set()
     try:
         design = bulletins.design(values["design"], values)
@@ -231,14 +264,8 @@ def _look(values: dict) -> list:
         files |= {*bulletins.stylesheets(values, design), *bulletins.templates(values, design).values(), *(block.template for block, _ in _blocks(values))}
     except ValueError:  # `kit check` says what is wrong
         pass
-    for name in (values.get("logo") or branding.get("logo"),):
-        if name:
-            files.add(bulletins._branding() / name)
     fonts = RESOURCES / "make-bulletin"
-    files |= {p for p in fonts.glob("*") if p.suffix.lower() in (".ttf", ".otf", ".ttc", ".otc")} if fonts.is_dir() else set()
-    own = _with_what_they_read({p for p in files if p.is_relative_to(ROOT) and not p.is_relative_to(bulletins.TOOL)})
-    return [chosen, {k: v for k, v in (held.get("church") or {}).items() if k != "timezone"}, branding.get("colors") or {},
-            sorted((p.relative_to(ROOT).as_posix(), _file(p)) for p in own)]
+    return files | ({p for p in fonts.glob("*") if p.suffix.lower() in (".ttf", ".otf", ".ttc", ".otc")} if fonts.is_dir() else set())
 
 
 def _with_what_they_read(files: set[Path]) -> set[Path]:
@@ -261,4 +288,4 @@ def known(what: str) -> bool:
     """Whether what is on this machine can say that it changed. Records of a type that is kept
     on one machine alone are not here on another."""
     kind = what.partition("/")[0]
-    return what in OWN or contracts.kept(kind) == "repository" or bool(records.files(kind))
+    return is_own(what) or contracts.kept(kind) == "repository" or bool(records.files(kind))
