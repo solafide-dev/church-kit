@@ -11,9 +11,11 @@ with what a church wrote; printing is the tool's (tools/make-bulletin/).
 
 from __future__ import annotations
 
+import copy
 import re
 import tomllib
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 from . import CUSTOM, CUSTOM_PREFIX, KIT, ROOT, contracts
@@ -85,10 +87,17 @@ def _where(path: Path) -> str:
 
 
 def _toml(path: Path) -> dict:
+    """What a file says. It is read again only when it has changed; what is handed out is a copy."""
     try:
-        return tomllib.loads(path.read_text(encoding="utf-8"))
+        about = path.stat()
+        return copy.deepcopy(_read(path, about.st_mtime_ns, about.st_size))
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as err:
         raise ValueError(f"{_where(path)} cannot be read ({err})") from None
+
+
+@lru_cache(maxsize=64)
+def _read(path: Path, when: int, size: int) -> dict:
+    return tomllib.loads(path.read_text(encoding="utf-8"))
 
 
 # Blocks -----------------------------------------------------------------------------------------
@@ -180,6 +189,8 @@ def _data_problems(name: str, given: dict) -> list[str]:
             return ["it does not say which `piece` it shows. `uv run kit pieces` lists them"]
         if of in kinds and piece not in kinds[of].pieces:
             return [f"{contracts.one(of)} has no piece {piece!r}. It has: {', '.join(p for p in kinds[of].pieces if p != 'notes')}"]
+        if of == contracts.SERMON and not _of_a_sermon(piece):
+            return [f"a sermon's {piece} is not something the website shows, so a bulletin does not either"]
         if piece == "notes":
             return ["the notes are for those who prepare the service, and are never printed. To print something, keep it as a piece of the church's own (docs/custom.md)"]
     if name == "records":
@@ -191,9 +202,17 @@ def _data_problems(name: str, given: dict) -> list[str]:
             return ["the notes are for those who prepare it, and are never printed"]
         if unknown := [f for f in fields if f.partition(".")[0] not in kinds[kind].pieces and f != "id"]:
             return [f"{contracts.one(kind)} has no {unknown[0]!r}. It has: {', '.join(kinds[kind].pieces)}"]
+        if kind == contracts.SERMON and (private := [f for f in fields if f != "id" and not _of_a_sermon(f.partition(".")[0])]):
+            return [f"a sermon's {private[0]} is not something the website shows, so a bulletin does not either"]
         if not given.get("label"):
             return ["it does not say what is printed of each. For example: label = \"{" + kinds[kind].told_by[0] + "}\""]
     return []
+
+
+def _of_a_sermon(piece: str) -> bool:
+    from . import shown
+
+    return piece.startswith(CUSTOM_PREFIX) or piece in shown.of_a_sermon()
 
 
 # Designs ----------------------------------------------------------------------------------------
@@ -287,6 +306,15 @@ def design(name: str, settings: dict | None = None) -> dict:
     stylesheets, in the order they are laid on. Raises ValueError, in plain words."""
     out = _design(name, ())
     return _over(out, settings, "config/make-bulletin.toml") | {"folders": out["folders"], "sheets": out["sheets"]} if settings else out
+
+
+def designs_through(name: str) -> list[Path]:
+    """The files of a design and of each it is `like`, in turn."""
+    out, known = [], designs()
+    while name in known and known[name] not in out:
+        out.append(known[name])
+        name = _toml(known[name]).get("like", "" if known[name].is_relative_to(TOOL) else "classic")
+    return out
 
 
 def _design(name: str, through: tuple) -> dict:

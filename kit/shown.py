@@ -8,8 +8,10 @@ import hashlib
 import json
 import re
 from datetime import date, timedelta
+from functools import lru_cache
+from pathlib import Path
 
-from . import RESOURCES, contracts, records, services
+from . import CUSTOM, CUSTOM_PREFIX, RESOURCES, ROOT, contracts, records, services
 
 
 def without_notes(value):
@@ -62,9 +64,32 @@ def _link(value) -> dict | None:
     return None
 
 
+def seen(record: dict) -> dict:
+    """A record as a block may show it. Of a sermon that is what the website shows of it: never a
+    copy the church keeps to itself, nor what the kit notes for itself, and nothing at all of one
+    that a person has hidden. Of anything else, all but the notes."""
+    if not records.is_sermon(record):
+        return without_notes({k: v for k, v in record.items() if k not in ("sources", "history", "from")})
+    if records.hidden(record):
+        return {}
+    held = {k: v for k, v in record.items() if k == "id" or k in of_a_sermon() or k.startswith(CUSTOM_PREFIX)}
+    if "media" in held:
+        held["media"] = [copy for copy in held["media"] if copy.get("play") is not False]
+    return without_notes(held)
+
+
+def of_a_sermon() -> tuple[str, ...]:
+    """The kit's own pieces of a sermon that may be shown: those the website reads, and what
+    was posted for everyone."""
+    from . import tools
+
+    return (*tools.get("make-website").reads, "posts", "ai_content")
+
+
 def piece(given: dict, holder: dict | None) -> list[dict]:
     """What a block with `piece` shows: the same shapes as on the website, and tables."""
-    value = without_notes(holder or {}).get(given["piece"])
+    held = {} if not holder else seen(holder) if given["of"] == contracts.SERMON else without_notes(dict(holder))
+    value = held.get(given["piece"])
     if value in (None, "", [], {}):
         return []
     if _link(value):
@@ -87,7 +112,7 @@ def piece(given: dict, holder: dict | None) -> list[dict]:
 def rows(given: dict, day: str, held: list[dict]) -> list[dict]:
     """What a block with `type` lists: the records of that type, in order."""
     by = given["by"]
-    chosen = [without_notes(dict(r)) for r in held if not records.hidden(r)]
+    chosen = [seen(r) for r in held if not records.hidden(r)]
     if given["days"]:
         begin, end = sorted((date.fromisoformat(day), date.fromisoformat(day) + timedelta(days=given["days"])))
         chosen = [r for r in chosen if re.fullmatch(r"\d{4}-\d\d-\d\d", str(r.get(by, ""))) and begin <= date.fromisoformat(r[by]) <= end]
@@ -95,6 +120,11 @@ def rows(given: dict, day: str, held: list[dict]) -> list[dict]:
     chosen = chosen[:given["many"]] if given["many"] else chosen
     out = [{"label": filled(given["label"], r), "detail": filled(given["detail"], r), "words": filled(given["words"], r)} for r in chosen]
     return [{"kind": "rows", "rows": out}] if out else []
+
+
+def read(kind: str) -> list[dict]:
+    """The records of a type as a block's template has them (`reads`)."""
+    return [seen(r) for r in records.every(on=kind) if not records.hidden(r)]
 
 
 def sermon_of(service: dict) -> dict | None:
@@ -110,6 +140,8 @@ def sermon_of(service: dict) -> dict | None:
 # When it changes --------------------------------------------------------------------------------------
 
 WORDS = "blocks"  # the words, files and settings the church gave its blocks
+LOOK = "look"  # the tool's other settings, the design, and the church's own files that draw it
+OWN = (WORDS, LOOK)
 
 
 def _digest(held) -> str:
@@ -117,10 +149,19 @@ def _digest(held) -> str:
 
 
 def _blocks(values: dict) -> list[tuple]:
+    """The blocks of these settings, each with its own whole. A command asks this many times over,
+    so what was read is kept for as long as nothing it was read from changes."""
+    own = CUSTOM / "blocks"
+    stamp = tuple((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in sorted(own.glob("*.t*"))) if own.is_dir() else ()
+    return _listed(json.dumps(values.get("blocks") or [], sort_keys=True, default=str), stamp, id(contracts.types()), id(contracts.pieces()))
+
+
+@lru_cache(maxsize=16)
+def _listed(blocks: str, *_stamp) -> list[tuple]:
     from . import bulletins
 
     try:
-        return bulletins.listed(values)
+        return bulletins.listed({"blocks": json.loads(blocks)})
     except ValueError:  # `kit check` says what is wrong with them
         return []
 
@@ -128,8 +169,8 @@ def _blocks(values: dict) -> list[tuple]:
 def others(values: dict) -> list[str]:
     """What the blocks of these settings show beside the service's own pieces, each as a step
     notes it: "custom-event/*" for records of a type, "sermon/*" for the sermon preached that
-    day, and `WORDS`."""
-    out = [WORDS] if values.get("blocks") else []
+    day, `WORDS` and `LOOK`."""
+    out = [WORDS, LOOK] if values.get("blocks") else []
     for block, given in _blocks(values):
         out += [f"{given['type']}/*"] if block.name == "records" else []
         out += ["sermon/*"] if block.name == "piece" and given["of"] == contracts.SERMON else []
@@ -145,8 +186,10 @@ def digest(service: dict, what: str, values: dict) -> str:
         for block, given in _blocks(values):
             files = [given[key] for key, spec in block.settings.items() if given.get(key) and (spec.get("is") == "file" or block.name == "text" and key == "file")]
             paths = [RESOURCES / "make-bulletin" / name for name in files]
-            held.append([{k: v for k, v in given.items() if v != block.settings[k]["default"]}, block.name, [hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else "" for p in paths]])
+            held.append([{k: v for k, v in given.items() if v != block.settings[k]["default"]}, block.name, [_file(p) for p in paths]])
         return _digest(held) if held else ""
+    if what == LOOK:
+        return _digest(_look(values))
     kind = what.partition("/")[0]
     for block, given in _blocks(values):
         if block.name == "piece" and given["of"] == contracts.SERMON == kind:
@@ -154,17 +197,68 @@ def digest(service: dict, what: str, values: dict) -> str:
         elif block.name == "records" and given["type"] == kind:
             held.append(rows(given, service["date"], records.every(on=kind)) if service.get("date") else [])
         elif kind in block.reads:  # its template may print anything of them
-            held.append([without_notes({p: r[p] for p in ("id", *contracts.types()[kind].pieces) if p in r}) for r in records.every(on=kind)])
+            held.append([{p: r[p] for p in ("id", *contracts.types()[kind].pieces) if p in r} for r in read(kind)])
     return _digest(held) if any(held) else ""
 
 
-def of_others(showed: dict | None) -> dict:
-    """Of what a step noted that it showed, what is not on the record itself."""
-    return {p: d for p, d in (showed or {}).items() if p == WORDS or p.endswith("/*")}
+def _file(path: Path) -> str:
+    """A file as a few letters; "" for one that is not there."""
+    return _bytes(path, path.stat().st_mtime_ns, path.stat().st_size) if path.is_file() else ""
+
+
+@lru_cache(maxsize=256)
+def _bytes(path: Path, when: int, size: int) -> str:
+    held = path.read_bytes()
+    if path.suffix in (".typ", ".toml", ".md", ".txt", ".svg"):  # git may end its lines another way on another machine
+        held = held.replace(b"\r\n", b"\n")
+    return hashlib.sha256(held).hexdigest()[:16]
+
+
+def _look(values: dict) -> list:
+    """All that the church chose or made for how it is printed, but the blocks' own words. What
+    comes with the kit is not in it: an update makes nothing again that was approved."""
+    from . import bulletins, tools
+    from .settings import settings as church
+
+    spec = tools.get("make-bulletin").settings
+    chosen = {k: v for k, v in values.items() if k in spec and k != "blocks" and v != spec[k].get("default")}
+    held = church()
+    branding = held.get("branding") or {}
+    files: set[Path] = set()
+    try:
+        design = bulletins.design(values["design"], values)
+        files |= {p for p in bulletins.designs_through(values["design"])}
+        files |= {*bulletins.stylesheets(values, design), *bulletins.templates(values, design).values(), *(block.template for block, _ in _blocks(values))}
+    except ValueError:  # `kit check` says what is wrong
+        pass
+    for name in (values.get("logo") or branding.get("logo"),):
+        if name:
+            files.add(bulletins._branding() / name)
+    fonts = RESOURCES / "make-bulletin"
+    files |= {p for p in fonts.glob("*") if p.suffix.lower() in (".ttf", ".otf", ".ttc", ".otc")} if fonts.is_dir() else set()
+    own = _with_what_they_read({p for p in files if p.is_relative_to(ROOT) and not p.is_relative_to(bulletins.TOOL)})
+    return [chosen, {k: v for k, v in (held.get("church") or {}).items() if k != "timezone"}, branding.get("colors") or {},
+            sorted((p.relative_to(ROOT).as_posix(), _file(p)) for p in own)]
+
+
+def _with_what_they_read(files: set[Path]) -> set[Path]:
+    """The files, and each file that a template or a stylesheet among them names."""
+    out, new = set(), {p.resolve() for p in files}
+    while new:
+        path = new.pop()
+        out.add(path)
+        if path.suffix != ".typ" or not path.is_file():
+            continue
+        for name in re.findall(r'"([^"\n]+\.[A-Za-z0-9]{2,5})"', path.read_text(encoding="utf-8", errors="replace")):
+            other = (ROOT / name.lstrip("/") if name.startswith("/") else path.parent / name).resolve()
+            if other.is_file() and other.is_relative_to(ROOT.resolve()) and other not in out:
+                new.add(other)
+    root = ROOT.resolve()
+    return {ROOT / p.relative_to(root) for p in out if p.is_relative_to(root)}
 
 
 def known(what: str) -> bool:
     """Whether what is on this machine can say that it changed. Records of a type that is kept
     on one machine alone are not here on another."""
     kind = what.partition("/")[0]
-    return what == WORDS or contracts.kept(kind) == "repository" or bool(records.files(kind))
+    return what in OWN or contracts.kept(kind) == "repository" or bool(records.files(kind))

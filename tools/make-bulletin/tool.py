@@ -134,7 +134,7 @@ def bulletin(service: dict, church: dict, settings: dict, resources: Path, targe
     segments = _segments(blocks, style["columns"])
     paths = [bulletins._where(templates.get(block.name, block.template)) for block, _ in blocks]
     title = f"{service['name']}, {services.long_date(service['date'])}"
-    reads = {kind: [shown.without_notes(dict(r)) for r in records.every(on=kind)] for block, _ in blocks for kind in block.reads}
+    reads = {kind: shown.read(kind) for block, _ in blocks for kind in block.reads}
     data = {"title": title, "service": prepared[0], "services": prepared, "blocks": ready, "records": reads, "page": page,
             "church": {**{k: v for k, v in church["church"].items() if isinstance(v, (str, int, float, bool))}, "logo": f"/made/logo{picture.suffix.lower()}" if picture else ""},
             "settings": {k: v for k, v in settings.items() if k not in ("blocks", *bulletins.PARTS)},
