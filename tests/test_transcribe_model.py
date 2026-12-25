@@ -281,3 +281,38 @@ def test_a_whisper_stuck_in_lines_of_one_word_is_begun_afresh(again):
     said = "".join(line.text for line in reading.on(0.0, "")).strip()
     assert asked[1] == (10.0, "We have peace with God.")  # the text before, without the crumbs
     assert said == ("We have peace with God. read alone Let us pray." if again else "We have peace with God. Let us pray."), said
+
+
+@pytest.mark.parametrize("lines", [
+    [("One.", 0, 5), ("Two goes on over the end.", 595, 604), ("Three.", 606, 610), ("Four.", 1300, 1303)],
+    [("One.", 0, 5), ("After a very long song.", 1900, 1903)],
+    [("One.", 590, 597), ("Two.", 598.5, 599.9), ("Three.", 600.2, 602)],
+])
+def test_a_long_recording_is_read_in_parts_and_nothing_is_lost_or_said_twice_where_they_meet(lines):
+    """Prepared all at once, an hour and a half takes 4 GB beside the model."""
+    whisper = tool_file("transcribe", "whisper")
+    length, asked = 2000, []
+
+    def transcribe(audio, initial_prompt=None, **_):
+        at = audio.start / whisper.RATE
+        end = min(audio.stop / whisper.RATE, length)
+        asked.append((at, end, initial_prompt))
+        out = []
+        for text, a, b in lines:
+            if b > at and a < end:  # what is cut is heard as half of what it is
+                heard = text if a >= at and b <= end else text.split()[0] if b > end else text.split()[-1]
+                out.append(types.SimpleNamespace(start=max(a, at) - at, end=min(b, end) - at, text=f" {heard}", avg_logprob=-0.1, compression_ratio=1.0,
+                                                 words=[types.SimpleNamespace(start=max(a, at) - at, end=min(b, end) - at, word=f" {heard}", probability=0.9)]))
+        return out, None
+
+    class Sound:  # says which part was asked for
+        def __len__(self):
+            return length * whisper.RATE
+
+        def __getitem__(self, part):
+            return slice(part.start, part.stop if part.stop is not None else len(self))
+
+    reading = whisper.Reading(types.SimpleNamespace(batch_size=0, pipeline=types.SimpleNamespace(model=types.SimpleNamespace(transcribe=transcribe))), Sound(), "en", "")
+    assert [(line.text.strip(), line.start) for line in reading.on(0.0, "")] == [(text, a) for text, a, _ in lines], asked
+    assert all(end - at <= whisper.PART for at, end, _ in asked) and all(a[0] < b[0] for a, b in zip(asked, asked[1:]))
+    assert asked[1][2] == "One." if lines[0][0] == "One." else True

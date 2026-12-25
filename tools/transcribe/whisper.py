@@ -121,6 +121,7 @@ def load_model(model_name: str, device: str):
 
 
 OPENING = "Good morning, everyone. Let's begin."  # punctuated text to read on from, when nothing comes before
+PART = 600.0  # seconds read at a time: an hour and a half prepared at once takes 4 GB beside the model
 CRUMBS = 12  # lines one after another of a word or two each, after which it is taken to be stuck in that form
 RATE = 16000  # samples in a second, as Whisper takes them
 
@@ -178,36 +179,38 @@ class Reading:
             )
             yield from self._lines(segments, start)
             return
-        stuck_at = None
+        stuck_at, text = None, before.split()
         while start < self.length:
-            crumbs: list = []
-            text = before.split()
-            for line in self._in_order(start, " ".join(text[-50:])):
-                if len(line.words) <= 2:
-                    crumbs.append(line)
-                    if len(crumbs) == CRUMBS:
-                        break
-                    continue
-                for each in (*crumbs, line):
-                    text += each.text.split()
-                    yield each
-                crumbs = []
-            if len(crumbs) < CRUMBS:
-                yield from crumbs
-                return
-            # Stuck in the form of what it wrote: read on from there afresh. Where that comes to
-            # the same, half a minute is read with nothing before it, and it goes on after that.
-            start, before = crumbs[0].start, " ".join(text)
-            if stuck_at is not None and start < stuck_at + 1:
-                yield from self.alone(start, start + 30)
-                start, before = start + 30, ""
-            stuck_at = start
+            end = start + PART
+            held: list = []  # what is not given out yet: the last line, which the end of the part may cut, or crumbs
+            for line in self._in_order(start, end, " ".join(text[-50:])):
+                if held and not (len(line.words) <= 2 and all(len(each.words) <= 2 for each in held)):
+                    text += [w for each in held for w in each.text.split()]
+                    yield from held
+                    held = []
+                held.append(line)
+                if len(held) == CRUMBS:
+                    break
+            if len(held) == CRUMBS:
+                # Stuck in the form of what it wrote: read on from there afresh. Where that comes to
+                # the same, half a minute is read with nothing before it, and it goes on after that.
+                start = held[0].start
+                if stuck_at is not None and start < stuck_at + 1:
+                    yield from self.alone(start, start + 30)
+                    start, text = start + 30, []
+                stuck_at = start
+                continue
+            cut = end < self.length and held and held[-1].end > end - 2 and held[-1].start > start + 1
+            again = held.pop() if cut else None  # said across the end of the part: read whole with the next
+            text += [w for each in held for w in each.text.split()]
+            yield from held
+            start = again.start if again else max(end - 5, held[-1].end if held else 0) if end < self.length else end
 
-    def _in_order(self, start: float, before: str):
+    def _in_order(self, start: float, end: float, before: str):
         """The hint is said again with each window, since what is given once is soon pushed out
         by the text that comes after it."""
         segments, _ = self.whisper.pipeline.model.transcribe(
-            self._part(start), language=self.language, vad_filter=True, word_timestamps=True, condition_on_previous_text=True,
+            self._part(start, end), language=self.language, vad_filter=True, word_timestamps=True, condition_on_previous_text=True,
             initial_prompt=before or None, hotwords=self.hint or None,
         )
         return self._lines(segments, start)

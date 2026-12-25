@@ -982,6 +982,10 @@ def _states(record: dict) -> dict:
 def _say_what_follows(record: dict, before: dict) -> None:
     """After a piece was changed: what is to be done again because of it, and what still
     shows it as it was."""
+    from . import edges
+
+    for line in edges.said_of_another(record):
+        print(f"  {line}: uv run kit set {records.ref(record)} sermon_bounds '{{\"start\": START, \"end\": END}}'")
     old: list[str] = []
     for flow in _flows_of(record):
         now, was = flows.state(flow, record), before.get(flow.name, {})

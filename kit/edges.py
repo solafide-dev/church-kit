@@ -341,6 +341,13 @@ def said(record: dict) -> list[str]:
     return out
 
 
+def said_of_another(record: dict) -> list[str]:
+    """What a person said of where the sermon is, when another recording has come since."""
+    before = (progress.file(record, records.WORKING) or {}).get("before")
+    return [f"another recording has come since a person said where the sermon is. They said from {_at(before['start'])} to {_at(before['end'])}, "
+            "of the one before, and that is not taken for this one. Ask them where it is here"] if before else []
+
+
 def to_tell(flow: flows.Flow, step: flows.Step, record: dict) -> list[str]:
     """What a person is told at a pause about the cut: at each pause before it, and at the
     pauses after it when none comes before."""
@@ -350,7 +357,7 @@ def to_tell(flow: flows.Flow, step: flows.Step, record: dict) -> list[str]:
         return []
     pauses = [a for a in flows.ancestors(flow, cut.id) if flow.steps[a].is_pause]
     if step.id in pauses:
-        return said(record) if given else []
+        return [*said_of_another(record), *(said(record) if given else [])]
     return said(record) if not pauses and cut.id in flows.ancestors(flow, step.id) and not given else []
 
 

@@ -173,27 +173,28 @@ def settle(word: tuple[float, float, str]) -> tuple[float, float, str]:
 # In order, and out of a loop --------------------------------------------------------------
 
 # How often a run of so many words has to be said, one time straight after another, before it is
-# looked into: a preacher says a word five times over, and a sentence twice.
-OFTEN = ((1, 6), (4, 4), (40, 3))  # (words in the run, at most; times)
+# looked into. In 150 real sermons a run of five words or more was said twice 2.6 times in each,
+# and three times once in twelve; so it is a third time begun that is looked into.
+OFTEN = ((1, 6), (2, 4), (4, 3), (40, 2.5))  # (words in the run, at most; times)
+# Seconds for each word of a sentence said over: in less, it was said once. Heard again alone, 13
+# of 14 repeats quicker than this were said once, and most of the slower ones twice.
+NO_TIME = 0.15
 BACK = 400  # words looked back over for a loop
 
 
 def loop(tokens: list[str]) -> tuple[int, int, int] | None:
     """The first run of words that is said again and again in `tokens`: where it begins, where
-    the last of it ends, and how many words it is."""
+    the last of it ends, though that be half said, and how many words it is."""
     said = [plain(t) for t in tokens]
     for first in range(len(said)):
-        for size in range(1, OFTEN[-1][0] + 1):
-            unit = said[first: first + size]
-            if len(unit) < size or not any(unit):
-                break
-            if said[first + size: first + 2 * size] != unit:
+        for size in range(1, min(OFTEN[-1][0], (len(said) - first) // 2) + 1):
+            if said[first] != said[first + size] or not any(said[first: first + size]):
                 continue
-            times = 2
-            while said[first + times * size: first + (times + 1) * size] == unit:
-                times += 1
-            if times >= next(often for most, often in OFTEN if size <= most):
-                return first, first + times * size, size
+            last = first + size
+            while last < len(said) and said[last] == said[last - size]:
+                last += 1
+            if last - first >= size * next(often for most, often in OFTEN if size <= most):
+                return first, last, size
     return None
 
 
@@ -205,6 +206,16 @@ def _times(unit: list[str], tokens: list[str]) -> int:
         else:
             i += 1
     return count
+
+
+def echo(words: list, line: Line) -> int:
+    """How many words a line begins with that only say over what was said just before it, in no
+    time to say them in. A program that is given the text before can begin with the end of it."""
+    now, before = ([plain(w[2]) for w in some] for some in (line.words, words[-BACK:]))
+    for count in range(min(len(now), len(before)), 2, -1):
+        if now[:count] == before[-count:] and line.words[count - 1][1] - line.words[0][0] <= NO_TIME * count:
+            return count
+    return 0
 
 
 def in_order(reading: Reading) -> tuple[list, list, list]:
@@ -220,27 +231,36 @@ def in_order(reading: Reading) -> tuple[list, list, list]:
     left_out: list = []
     loops: list = []
     start, before, judged = 0.0, "", 0  # `judged`: the words up to there are looked into already
+    begins: list[int] = []  # the first word of each line
     while start < reading.length:
         for line in reading.on(start, before):
             if line.unsure:
                 if line.text.strip():
                     left_out.append([round(line.start, 2), round(line.end, 2), line.text.strip()])
                 continue
-            words.extend(line.words)
+            heard = line.words
+            if over := echo(words, line):
+                left_out.append([round(heard[0][0], 2), round(heard[over - 1][1], 2), "".join(w[2] for w in heard[:over]).strip()])
+                heard = heard[over:]
+                if not heard:
+                    continue
+            begins.append(len(words))
+            words.extend(heard)
             since = max(judged, len(words) - BACK)
             found = loop([w[2] for w in words[since:]])
             if not found:
                 continue
             first, last, size = since + found[0], since + found[1], found[2]
-            a, b = words[first][0], max(words[-1][1], words[first][0] + 1)
+            whole = max((i for i in begins if i <= first), default=first)  # from the start of its line, to be heard as a sentence
+            a, b = words[whole][0], max(words[-1][1], words[first][0] + 1)
             unit = [plain(w[2]) for w in words[first: first + size]]
             alone = [w for each in reading.alone(a, b) if not each.unsure for w in each.words]
             if _times(unit, [w[2] for w in alone]) >= 0.6 * (last - first) / size:
                 judged = last  # said there with nothing before it too
                 continue
-            loops.append([round(a, 2), round(b, 2)])
-            left_out.append([round(a, 2), round(words[last - 1][1], 2), "".join(w[2] for w in words[first:last]).strip()])
-            words = words[:first] + alone
+            loops.append([round(words[first][0], 2), round(b, 2)])
+            left_out.append([round(words[first][0], 2), round(words[last - 1][1], 2), "".join(w[2] for w in words[first:last]).strip()])
+            words, begins = words[:whole] + alone, [i for i in begins if i < whole]
             judged, start = len(words), b
             before = "".join(w[2] for w in words[-50:]).strip()
             break
