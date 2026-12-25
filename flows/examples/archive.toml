@@ -18,7 +18,8 @@ tool = "read-transcript"
 after = ["transcribe"]
 
 [steps.slide]
-tool = "slide-plain"
+tool = "make-card"
+with = { way = "template" }
 after = ["read"]
 
 [steps.video]

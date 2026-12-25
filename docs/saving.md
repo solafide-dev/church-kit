@@ -19,7 +19,7 @@ after = ["youtube", "spotify"]
 
 ## What is saved
 
-`data/`, `flows/`, `config/`, `resources/`, `branding/`, `custom/`, `agent/`, `church.toml`, and a schedule of your own in
+`data/`, `flows/`, `config/`, `resources/`, `design/`, `custom/`, `agent/`, `church.toml`, and a schedule of your own in
 `.github/workflows/`. That
 list is the setting `paths` in `config/github.toml`, and nothing outside it is ever sent. A file
 you leave beside those folders stays on your machine.

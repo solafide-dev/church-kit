@@ -29,7 +29,7 @@ from pathlib import Path, PurePosixPath
 from . import ROOT, signing
 
 UPSTREAM = "https://github.com/solafide-dev/church-kit.git"
-CHURCH_FOLDERS = ("config", "data", "resources", "branding", "custom", "agent")
+CHURCH_FOLDERS = ("config", "data", "resources", "design", "branding", "custom", "agent")  # branding/: a church that has not moved to design/ yet
 HAS = "agent/kit.json"  # which kit this folder has: {"version", "commit"}
 TAG = re.compile(r"refs/tags/v(\d+(?:\.\d+)+)(?:\^\{\})?$")
 

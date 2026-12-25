@@ -81,8 +81,8 @@ trial the church sees, and what the agent learns there it writes in the place's 
 [Posting to places](publishing.md) goes through all of it.
 
 Other settings worth a look, all optional: preachers' names as a hint for transcription
-(`config/transcribe.toml`), the slide's background, font and logo
-(`config/slide-plain.toml`), and how the summary refers to the preacher
+(`config/transcribe.toml`), how the sermon's card looks
+([The church's look](design-language.md)), and how the summary refers to the preacher
 (`config/read-transcript.toml`). `uv run kit tool NAME` shows each tool's settings.
 
 **See what is still missing:**
@@ -148,8 +148,9 @@ What to expect at each place is in [Posting to places](publishing.md).
 
 ## Make it yours
 
-- **A slide with its own artwork each week:** name `slide-designed` in the `slide` step
-  in place of `slide-plain`. It needs an agent that can make pictures, and the church's
+- **A card with its own artwork each week, or the same card every week:** the step `slide`
+  is the tool `make-card`, and the church chooses which with `uv run kit design way card weekly`
+  or `template` ([The church's look](design-language.md#both-ways-for-every-item)). A new one each week needs an agent that can make or find pictures, and the church's
   own look (set-up's first step). It starts from that look, makes two slides for the
   church to choose between at the pause, and writes down what is said about them, so
   each week's slide is closer to what the church likes.

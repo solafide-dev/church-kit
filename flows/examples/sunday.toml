@@ -7,7 +7,7 @@ ask = ["title", "passage", "speaker"]
 tool = "plan"
 
 [steps.slide]
-tool = "slide-plain"
+tool = "make-card"
 needs = ["passage", "speaker"]
 note = "A slide can be made from a title alone. This church wants the passage and the speaker on every slide, so it waits for them. Take a piece out of `needs` if a sermon may go without it."
 

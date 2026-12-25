@@ -80,14 +80,14 @@ A tool is a folder with a file that says what it does. There are four kinds:
 
 | Kind | Who does the work | Examples |
 | --- | --- | --- |
-| A program | Code, with nobody there. | `transcribe`, `level-audio`, `slide-plain`, `make-bulletin` |
-| The agent's | The agent, following the tool's written instructions. A few can be answered by a language model such as Gemini instead. | `read-transcript`, `write-posts`, `slide-designed` |
+| A program | Code, with nobody there. | `transcribe`, `level-audio`, `cut-recording`, `make-video` |
+| The agent's | The agent, following the tool's written instructions. A few can be answered by a language model such as Gemini instead. | `read-transcript`, `write-posts` |
 | A person's | Someone hands something over. | `take-in`, `plan` |
 | Through a provider | Code or the agent, by the way in the church chose. | `post`, `save`, `send`, `import-youtube` |
 
-More than one tool can do the same task: `slide-plain` draws the same clean slide every week, and
-`slide-designed` has the agent make each one in the church's own style. The flow names the one the
-church uses. Every tool comes with settings, which a church changes in `config/<tool>.toml`
+More than one tool can do the same task, and the flow names the one the church uses. What is drawn (the sermon's card, the slides,
+the bulletin) can be made in either of two ways by the same tool: by code, from a design the church approved once, or new
+each week by the agent ([The church's look](design-language.md)). Every tool comes with settings, which a church changes in `config/<tool>.toml`
 ([Settings](settings.md)). [The tools](tools.md) lists them all.
 
 ## Providers
@@ -255,7 +255,7 @@ which: `weekly.approve`.
 | `flows/` | The church's flows, each with a page the kit writes. `flows/examples/` are the kit's. |
 | `data/` | What is kept ([The data format](data-format.md)). |
 | `resources/` | Files that settings point at, and the agent's notes on each provider. |
-| `branding/` | The church's logo, icons and styling. |
+| `design/` | The church's look: its colours, fonts and logo, and a design for its card, slides, bulletin and website. |
 | `custom/` | What the church has made for itself. |
 | `agent/` | What the church's agent has learned and decided. |
 | `work/` | Recordings, working files, and what was made. On this machine only. |

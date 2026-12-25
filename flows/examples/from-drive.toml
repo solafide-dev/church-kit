@@ -21,7 +21,7 @@ with = { title_when_missing = "write" }
 note = "When nobody gave a title with the recording, the reader writes one here, and the church sees it at the pause before anything goes out. To change it: `uv run kit set SERMON title \"...\"`."
 
 [steps.slide]
-tool = "slide-plain"
+tool = "make-card"
 after = ["read"]
 
 [steps.subtitles]

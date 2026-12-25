@@ -133,76 +133,83 @@ def test_a_songs_own_words_stand_over_those_found():
 # --- The presentation -------------------------------------------------------------------
 
 
-def _slides(tmp_path, service, church=CHURCH, **given):
-    pptx = pytest.importorskip("pptx")
-    maker = tool("make-presentation")
-    target = maker.presentation(service, church, settings("make-presentation", **given), tmp_path / "p.pptx", lambda _: None)
-    return maker, [[shape.text_frame for shape in slide.shapes if shape.has_text_frame] for slide in pptx.Presentation(str(target)).slides]
+def _slides(service, **given):
+    """The slides of a service as the kit draws them in its plain design: what was made, and
+    the words of each slide in the order they are on it."""
+    pytest.importorskip("typst")
+    from kit.design import checks, lock
+
+    made = lock.make("slides", {"name": "test", "service": service}, settings=settings("make-presentation", **given))
+    got = checks.read(made.drawn.pdf)
+    slides = [[] for _ in got.sizes]
+    for word in got.words:
+        slides[word.page].append(word)
+    return made, [" ".join(w.seen for w in sorted(words, key=lambda w: w.at)) for words in slides]
+
+
+def bare(text: str) -> str:
+    """Words as they are read back from a slide: without the marks between them."""
+    return " ".join("".join(ch for ch in word if ch.isalnum()) for word in text.split()).strip()
 
 
 LONG = {"date": "2026-03-08", "name": "Long", "lines": [
-    {"label": "Prayer", "words": [{"who": "all", "text": "We come before you with thanksgiving " * 60}]},
+    {"label": "Prayer", "words": [{"who": "all", "text": "We come before you with thanksgiving. " * 60}]},
     {"label": "Hymn", "kind": "song", "song": {"verses": [{"name": "Verse 1", "text": "\n".join(["A long line that is sung slowly by everyone in the whole room"] * 11)}]}}]}
 
 
 @pytest.mark.parametrize("service", [*every(), LONG], ids=lambda s: f"{s['date']} {s['name']}")
-def test_a_presentation_opens_and_no_words_run_off_a_slide(service, tmp_path):
-    maker, slides = _slides(tmp_path, filled(service))
-    for frames in slides:
-        for frame in frames:
-            size = frame.paragraphs[0].runs[0].font.size.pt
-            if size < maker.SMALLEST:
-                continue  # headings and credits
-            look = lambda run: "verse" if run.font._element.get("baseline") else "people" if run.font.bold else "text"
-            rows = maker.height([[(r.text, look(r)) for r in p.runs] for p in frame.paragraphs], size)
-            assert rows <= max(maker.most_rows(size), 3)
-    assert maker.most_rows(maker.SIZE) == maker.most_rows(maker.SMALLEST) == 7
-    # Every word of the service is there, in order.
-    shown = " ".join(p.text for frames in slides for frame in frames for p in frame.paragraphs)
+def test_the_slides_are_drawn_and_no_words_run_off_one(service):
+    """The kit's own checks pass on every service: each word is there, none is off the slide
+    or over another, and none is smaller than can be read from the back."""
+    made, slides = _slides(filled(service))
+    assert made.which == "plain" and made.faults == [] and made.why == [], (made.faults, made.why)
+    assert all(page.size == (1920, 1080) for page in made.drawn.pages)
+    shown = " ".join(slides)
     for line in filled(service)["lines"]:
         for part in line.get("words", []):
-            assert (part.get("text") or part["direction"]).split()[-1] in shown
+            assert bare((part.get("text") or part["direction"]).split()[-1]) in shown
 
 
-def test_a_sentence_longer_than_a_slide_is_cut_at_a_comma(tmp_path):
-    _, slides = _slides(tmp_path, example("liturgy"))
-    collect = [frames[1].text for frames in slides if frames[0].text.startswith("Collect")]
-    assert len(collect) > 1 and all(text.rstrip()[-1] in ",:." for text in collect)
+def test_a_long_text_takes_more_slides_and_never_smaller_type():
+    from kit.design import checks
+
+    made, slides = _slides(services.whole(LONG))
+    prayer = [n for n, text in enumerate(slides) if "thanksgiving" in text]
+    hymn = [n for n, text in enumerate(slides) if "sung slowly" in text]
+    assert len(prayer) > 3 and len(hymn) > 1
+    sizes = {round(w.size) for w in checks.read(made.drawn.pdf).words if w.seen in ("thanksgiving", "slowly")}
+    assert len(sizes) == 1, sizes  # the same size on every one of them
+    # A line of a song is never cut in two, and a verse is divided evenly.
+    lines = [slides[n].count("A long line") for n in hymn]
+    assert sum(lines) == 11 and max(lines) - min(lines) <= 1 and all(text.rstrip().endswith("room") for text in (slides[n] for n in hymn)), lines
 
 
-def test_a_verse_is_divided_evenly():
-    pytest.importorskip("pptx")
-    maker = tool("make-presentation")
-    assert maker.evenly([1] * 4, 1, 7) == [] and maker.evenly([1] * 8, 2, 7) == [4]
-    assert maker.evenly([2, 2, 2, 1, 1], 2, 7) == [2]  # not seven rows and one
-    assert maker.evenly([2, 2, 1, 1, 2], 2, 7) == [2]  # where a couplet ends
-    assert maker.evenly([5, 5, 5], 2, 7) is None
-    slides = maker.sung("Holy, holy, holy! All the saints adore Thee,\n" * 2, maker.SIZE)
-    assert ["".join(t for t, _ in row) for row in slides[0]][:2] == ["Holy, holy, holy!", "All the saints adore Thee,"]
+def test_a_songs_slides_follow_the_order_it_is_sung_in():
+    _, slides = _slides(filled(example("sunday-with-sermon")))
+    of = [name for text in slides if "My Hope Is Built" in text for name in ("Verse 1", "Verse 2", "Verse 3", "Chorus") if name in text]
+    assert of == ["Verse 1", "Chorus", "Verse 2", "Chorus", "Verse 3", "Chorus"], of
 
 
-def test_a_songs_slides_follow_the_order_it_is_sung_in(tmp_path):
-    _, slides = _slides(tmp_path, filled(example("sunday-with-sermon")))
-    heads = [frames[0].text for frames in slides]
-    of = [h.split(" · ")[1] for h in heads if h.startswith("My Hope Is Built") and " · " in h]
-    assert of == ["Verse 1", "Chorus", "Verse 2", "Chorus", "Verse 3", "Chorus"]
-
-
-def test_the_licence_line_is_with_a_song_that_has_a_number(tmp_path):
+def test_the_licence_line_is_with_a_song_that_has_a_number():
     service = {"date": "2026-03-08", "name": "Test", "lines": [
-        {"label": "Song", "title": "One", "song": {"ccli": "123", "copyright": "© 2001 Someone"}}, {"label": "Song", "title": "Two"}]}
-    _, slides = _slides(tmp_path, services.whole(service), ccli_licence="777")
-    assert "CCLI Song No. 123\nCCLI Licence No. 777" in "\n".join(f.text for f in slides[1])
-    assert "777" not in "\n".join(f.text for f in slides[2])
+        {"label": "Song", "title": "One", "song": {"ccli": "123", "copyright": "\u00a9 2001 Someone", "verses": [{"name": "Verse 1", "text": "First words"}]}},
+        {"label": "Song", "title": "Two", "song": {"verses": [{"name": "Verse 1", "text": "Other words"}]}}]}
+    _, slides = _slides(services.whole(service), ccli_licence="777")
+    one = next(text for text in slides if "First words" in text)
+    two = next(text for text in slides if "Other words" in text)
+    assert "CCLI Song No 123" in one and "CCLI Licence No 777" in one and "777" not in two
 
 
-@pytest.mark.parametrize("colors", [{"band": "#ffffff", "band-text": "#1b1a18", "accent": "#8a3b12"}, {"band": "#7a1f1f", "accent": "#8a3b12"}, {}])
-def test_words_can_be_read_on_any_churchs_colours(colors, tmp_path):
-    pytest.importorskip("pptx")
-    from kit.colours import READABLE, contrast
+@pytest.mark.parametrize("colors", [{"band": "#ffffff", "band-text": "#1b1a18", "accent": "#8a3b12"}, {"band": "#7a1f1f", "accent": "#8a3b12"}, {"band": "#e8e4da", "band-text": "#ffffff"}])
+def test_words_can_be_read_on_any_churchs_colours(colors, church):
+    """The plain slides are drawn in the church's colours where they can be read, and the
+    kit's own measure of each word against what is behind it agrees."""
+    pytest.importorskip("typst")
+    from kit.design import lock
 
-    deck = tool("make-presentation").Deck(settings("make-presentation"), colors)
-    assert all(contrast(colour, deck.behind) >= READABLE for colour in deck.colour.values())
+    church.write("design/design.toml", "[colors]\n" + "".join(f'{k} = "{v}"\n' for k, v in colors.items()))
+    made = lock.make("slides", {"name": "test", "service": services.whole(example("sunday-with-sermon"))}, settings=settings("make-presentation"))
+    assert made.faults == [] and made.why == [], (made.faults, made.why)
 
 
 # --- From start to finish ---------------------------------------------------------------
@@ -259,9 +266,9 @@ def test_the_example_flow_from_the_planner_to_a_yes(church, capsys):
     folder = church.home / "work" / who
     assert (folder / file(record, "bulletin")["file"]).read_bytes()[:4] == b"%PDF"
     pptx = __import__("pptx").Presentation(folder / file(record, "presentation")["file"])
-    assert "From the library" in " ".join(s.text_frame.text for slide in pptx.slides for s in slide.shapes if s.has_text_frame)
-    shown = " ".join(s.text_frame.text for slide in pptx.slides for s in slide.shapes if s.has_text_frame)
-    assert "A Writer" in shown and "VERSE" not in shown
+    shown = " ".join(slide.notes_slide.notes_text_frame.text for slide in pptx.slides)  # each slide is a picture, with its words in its notes
+    assert "From the library" in shown
+    assert "VERSE" not in shown  # a part's name is written as the church writes it, not as the planner shouts it
     asked = church.kit("next", capsys=capsys)[1]
     for line in (f'tell them as you ask: The song "{wordless}" has no words', f'No copyright line is shown with "{title}"', "No licence number"):
         assert line in asked and line.removeprefix("tell them as you ask: ") in said, asked

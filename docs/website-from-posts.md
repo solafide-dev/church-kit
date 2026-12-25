@@ -177,7 +177,7 @@ you posted it is worth doing as well, so the two agree.
 
 ## Make it yours
 
-- **Pictures for sermons that have none:** add a `slide-plain` step after `read`, as in
+- **Pictures for sermons that have none:** add a `make-card` step after `read`, as in
   [Fill the gaps](fill-the-gaps.md).
 - **Titles like "Sunday Service, June 14":** when the real title is on the video's
   thumbnail, set `title_from = "picture"` in `config/read-transcript.toml`.

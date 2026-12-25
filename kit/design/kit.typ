@@ -1,21 +1,27 @@
-// kit.typ: what a church's template draws with. It is the kit's own file: a template
-// begins with `#import "/kit.typ": *` and never changes this file. Nothing here has a look.
-// It holds the week's data, the church's design language as a program reads it, and the
-// work that is the same for every church: how much goes on a slide, the largest type
-// that fits a box, a booklet's pages.
+// kit.typ: what a church's template for a card or for slides draws with. It is the kit's own
+// file: a template begins with `#import "/kit.typ": *` and never changes this file. Nothing
+// here has a look. It holds the week's data, the church's design as a program reads it, and
+// the work that is the same for every church: how much goes on a slide, the largest type
+// that fits a box.
 
 #let data = json("/data.json")
-#let item = data.item // "card", "slides" or "bulletin"
-#let church = data.church // church.toml of the design folder's church: its name, its standing words
-#let design = data.design // design/design.toml, as it is written
+#let item = data.item // "card" or "slides"
+#let church = data.church // who the church is: church.name, church.location, church.url
+#let design = data.design // design/design.toml, whole: design.colors, design.fonts, design.card, design.slides
 #let sermon = data.at("sermon", default: none) // a card's sermon: title, passage, speaker, day, date, series
-#let service = data.at("service", default: none) // a bulletin's or a deck's service
-#let art = data.at("art", default: none) // this week's picture: a path for image(), or none
-#let size = float(sys.inputs.at("size", default: "10")) * 1pt // a bulletin's type, on this try
+#let art = data.at("art", default: none) // the card's picture: a path for image(), or none
+// A picture the design uses every week is read from where it is kept: image("/design/art/NAME.png").
+#let logo = data.at("logo", default: none) // the church's logo: a path for image(), or none
 
-// A colour and a font of the church's, by the name design.toml gives it.
+// A colour and a font of the church's, by the name design/design.toml gives it. The names
+// every church has: bg, surface, text, muted, line, accent, accent-soft, band, band-text,
+// band-muted, band-line. A church may add any of its own.
 #let color(name) = rgb(design.colors.at(name))
 #let font(name) = design.fonts.at(name)
+
+// Four colours worked out from the church's own that can always be read together: a ground,
+// the words on it, an accent and a quiet one. The kit's plain templates use these.
+#let plain(name) = rgb(data.plain.at(name))
 
 // Whether a piece of the data is there. A piece that is not there is left off, with its
 // label and the room it would take.
@@ -26,13 +32,6 @@
   set page(width: 1920pt, height: 1080pt, margin: 0pt, fill: fill)
   set text(hyphenate: false, lang: "en")
   set par(justify: false)
-  body
-}
-
-// A bulletin's page, of the paper design.toml names.
-#let paper(margin: 0.5in, fill: white, body) = {
-  set page(width: data.paper.width * 1pt, height: data.paper.height * 1pt, margin: margin, fill: fill)
-  set text(size: size, hyphenate: false, lang: "en")
   body
 }
 
@@ -47,16 +46,6 @@
     }
   }
   block(width: width, draw(chosen))
-}
-
-// Pages added until a booklet has a number of pages that folds: 4, 8, 12. `body` is what
-// stands on each added page (room for notes, say). The kit counts the pages and says how
-// many are missing.
-#let pad-pages(body) = {
-  for i in range(int(sys.inputs.at("pad", default: "0"))) {
-    pagebreak()
-    body
-  }
 }
 
 // A deck -------------------------------------------------------------------------------------

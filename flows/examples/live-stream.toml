@@ -34,7 +34,7 @@ tool = "level-audio"
 after = ["cut"]
 
 [steps.slide]
-tool = "slide-plain"
+tool = "make-card"
 after = ["read"]
 
 [steps.subtitles]

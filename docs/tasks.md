@@ -228,7 +228,7 @@ The exact shape of each piece is in `contracts/pieces/<name>.json`, and [the dat
 - **Uses when the sermon has them:** [passage](#passage), [speaker](#speaker), [date](#date).
 - **Gives:** [picture](#picture).
 - **Done again when these change:** [title](#title), [passage](#passage), [speaker](#speaker), [date](#date).
-- **Tools that do it:** [slide-designed](tools.md#slide-designed), [slide-plain](tools.md#slide-plain).
+- **Tools that do it:** [make-card](tools.md#make-card).
 
 ### Make a video
 

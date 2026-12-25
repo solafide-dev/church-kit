@@ -27,9 +27,10 @@ A church can make tools of its own in `custom/tools/`, called with `custom-` in 
 | [level-audio](#level-audio) | Level the audio | code |
 | [library-from-openlp](#library-from-openlp) | Take in songs from OpenLP | code |
 | [library-from-planner](#library-from-planner) | Take in songs from the planning system | code or the agent, by the provider's way in |
-| [make-bulletin](#make-bulletin) | Make the bulletin | code |
+| [make-bulletin](#make-bulletin) | Make the bulletin | the agent |
+| [make-card](#make-card) | Make the sermon's card | the agent |
 | [make-openlp](#make-openlp) | Make a song file for OpenLP | code |
-| [make-presentation](#make-presentation) | Make the presentation | code |
+| [make-presentation](#make-presentation) | Make the slides | the agent |
 | [make-subtitles](#make-subtitles) | Make subtitles from the transcript | code |
 | [make-video](#make-video) | Make a video from the audio and the picture | code |
 | [make-website](#make-website) | Sermon Indexer: the website | code |
@@ -42,8 +43,6 @@ A church can make tools of its own in `custom/tools/`, called with `custom-` in 
 | [service-from-a-person](#service-from-a-person) | Take an order of service from a person | the agent |
 | [service-from-planner](#service-from-planner) | Take an order of service from the church's planning system | code or the agent, by the provider's way in |
 | [service-from-saved-order](#service-from-saved-order) | Begin a service from a saved order | code |
-| [slide-designed](#slide-designed) | Make a designed slide | the agent |
-| [slide-plain](#slide-plain) | Make a plain slide | code |
 | [songs-from-library](#songs-from-library) | Find the songs in the library | code |
 | [songs-from-planner](#songs-from-planner) | Add the words of the songs | code or the agent, by the provider's way in |
 | [take-from-storage](#take-from-storage) | Take in the newest recording from the church's storage | code or the agent, by the provider's way in |
@@ -175,42 +174,6 @@ Given when a sermon is begun (`uv run kit start FLOW --name value`):
 
 - `--folder` (required): The folder the songs were exported to, or one file. In OpenLP: File, Export, Song.
 
-### <a id="make-bulletin"></a>Make the bulletin
-
-`make-bulletin`. Makes a PDF to print, flat or folded, from the blocks the church lists: a cover, its own standing words, the order of service, who serves, anything else it keeps, room for notes. A design sets the look; a church changes as much of it as it wants, one step at a time, as on its website. Notes for those who serve are never printed.
-
-- **Task:** [Make a bulletin](tasks.md#make-a-bulletin).
-- **Works best for:** Any church that hands out a printed order of service.
-- **Cost:** Free. A few seconds.
-
-Settings (the church's go in `config/make-bulletin.toml`):
-
-| Setting | What it is | Default |
-| --- | --- | --- |
-| `layout` | How the paper is used. "flat": full pages, one after another. "folded": a booklet, two pages to a side. "threefold": one sheet folded twice, with three panels to a side. "half": the same small page twice on each sheet, to be cut in two. The pages are put in the order that comes right when both sides are printed, flipped on the short edge. | `"flat"` |
-| `paper` | The paper it is printed on: letter, legal, tabloid, half-letter, a3, a4, a5, or its two sides, such as "8.5in x 14in". | `"letter"` |
-| `design` | The look to begin from: "classic" (a book's letters, spaced capitals, dots to each title) or "modern" (clean letters, set from the left, in the church's colour). One of the church's own is a file in custom/designs/, called with "custom-" in front of its name. | `"classic"` |
-| `colors` | Colours in place of the design's: `accent`, `line`, `text`, `muted`, `band`, `band-text` and the others docs/bulletin.md lists. "#8a2f2f", or "church" for the website's own of that name. | `{}` |
-| `fonts` | Fonts in place of the design's: `body`, `display` for headings, and `bold` when the bold letters are a font apart. Each is a font's name, or a font file (.ttf or .otf) in resources/make-bulletin/. | `{}` |
-| `style` | The shape, in place of the design's: `columns`, `margin`, `size`, `heading_case`, `heading_rule`, `item`, `dots`, `cover_frame`, `page_number` and the others docs/bulletin.md lists. | `{}` |
-| `looks` | How one sort of words is printed, in place of the design's: `label = { italic = true }`. docs/bulletin.md lists them. | `{}` |
-| `stylesheet` | A stylesheet of the church's own, laid over the design: a file in the branding folder, such as "bulletin.typ". For anything the settings do not reach. | `""` |
-| `templates` | A folder of the church's own templates, such as "branding/bulletin". A file there with the same name as one in tools/make-bulletin/templates/ is used in its place. | `""` |
-| `blocks` | What is printed, in order: each begins with [[blocks]] and says its `block`. "cover", "text" (the church's own words, as many as it wants), "order", "serving" and "notes" come with the kit; one of the church's own is a file in custom/blocks/. One that shows a piece of the data says `piece` instead, and one that lists records of a type, `type`. `title` puts a heading over any of them, and `page` = "new", "back" or "side" says where it goes. | `[{"block": "cover"}, {"block": "order"}]` |
-| `songs` | How songs are printed: "title"; "number", the title with its place in the hymnal and its tune, where they are known; or "words", with all its words as well. Printing the words of a song still in copyright needs a licence. | `"number"` |
-| `hymnal` | The hymnal the people hold, for songs that are in several: "Trinity Hymnal". Leave empty to print every one that is known. | `""` |
-| `readings` | How Scripture passages are printed: "words", or "reference" alone. A passage with a part for everyone is always printed whole. | `"words"` |
-| `leaders` | Whether the name of who leads each line is printed. The preacher's name always is. | `false` |
-| `posture` | How the people are asked to stand, sit or kneel: "words" after the line's name, a "star" at each line to stand for, with what it means at the end, or "none". | `"words"` |
-| `postures` | The words for it, in the church's own language: `stand`, `sit`, `kneel`, and `star`, what the star means. | see `uv run kit tool make-bulletin` |
-| `ccli_licence` | The church's CCLI licence number, printed when a song's words are and the song has a CCLI number. Leave empty for none. | `""` |
-| `logo` | The logo: a picture (SVG, PNG or JPG) in the church's branding folder. It is printed on white, so choose a dark one. Leave empty to use the website's logo, when that shows on white. | `""` |
-
-Set-up:
-
-- The program that prints the bulletin is installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
-- The program that draws codes to scan is installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
-
 ### <a id="make-openlp"></a>Make a song file for OpenLP
 
 `make-openlp`. Makes a file of a song that OpenLP takes in (File, Import, Song, OpenLyrics), with its words, order, chords, authors and hymnals. It carries the song's id in its comments, so that a file OpenLP exports later is known for the same song. What OpenLP has no place for is said.
@@ -224,29 +187,6 @@ Settings (the church's go in `config/make-openlp.toml`):
 | Setting | What it is | Default |
 | --- | --- | --- |
 | `arrangement` | Which of the song's arrangements the file has, by its id. Empty: its first. `uv run kit songs --openlp FOLDER` writes a file for each. | `""` |
-
-### <a id="make-presentation"></a>Make the presentation
-
-`make-presentation`. Makes a PowerPoint file of the service in the church's colours: slides for each verse of a song in the order it is sung, for each passage, and for each response with what everyone says standing out. A line with no words has one slide, with its name. Any program that opens PowerPoint files can show it.
-
-- **Task:** [Make a presentation](tasks.md#make-a-presentation).
-- **Works best for:** Any church that shows words on a screen.
-- **Cost:** Free. A few seconds.
-
-Settings (the church's go in `config/make-presentation.toml`):
-
-| Setting | What it is | Default |
-| --- | --- | --- |
-| `background` | The background colour, such as "#0a0a0b". Leave empty to use the band colour from [branding.colors] in church.toml. | `""` |
-| `text` | The colour of the words. Leave empty to use the band-text colour from [branding.colors] in church.toml. A colour that could not be read on the background is passed over. | `""` |
-| `accent` | The colour of the headings and of who says each part. Leave empty to use the accent colour from [branding.colors] in church.toml. A colour that could not be read on the background is passed over. | `""` |
-| `font` | The font of the words, by its name. It must be on the computer that shows the slides. | `"Arial"` |
-| `logo` | The logo on the first slide: a PNG or JPG in the church's branding folder. Leave empty to use the website's logo, when that is a PNG or JPG. | `""` |
-| `ccli_licence` | The church's CCLI licence number, shown with each song that has a CCLI number. Leave empty for none. | `""` |
-
-Set-up:
-
-- The programs that write PowerPoint files and measure words are installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
 
 ### <a id="make-subtitles"></a>Make subtitles from the transcript
 
@@ -323,30 +263,6 @@ Given when a sermon is begun (`uv run kit start FLOW --name value`):
 - `--order`: Which saved order, by its name. Not needed when the church has one.
 - `--name`: What this service is called, when that is not the saved order's name.
 
-### <a id="slide-plain"></a>Make a plain slide
-
-`slide-plain`. Draws the sermon's picture from its details: the title large, with the passage, the speaker and the date, on the church's colour or on a background picture of the church's. The words are always in a colour that can be read on the background, whether the church's colours are light or dark. The same layout every week, with no one's judgement in it.
-
-- **Task:** [Make a slide](tasks.md#make-a-slide).
-- **Works best for:** A church that wants a clean, consistent picture for every sermon with nothing to set up. For slides with their own artwork each week, use slide-designed.
-- **Cost:** Free. Instant.
-
-Settings (the church's go in `config/slide-plain.toml`):
-
-| Setting | What it is | Default |
-| --- | --- | --- |
-| `background` | The background colour, such as "#0a0a0b". Leave empty to use the band colour from [branding.colors] in church.toml. | `""` |
-| `background_picture` | A picture to draw behind the words, as a file name in resources/slide-plain/. It is darkened so the words stay readable. Leave empty for a plain colour. | `""` |
-| `darken` | How much a background picture is darkened, from 0 (not at all) to 1 (black). | `0.55` |
-| `text` | The colour of the words. Leave empty to use the band-text colour from [branding.colors] in church.toml. Whatever is chosen, a colour that could not be read on the background is passed over for the church's other band-text colour, then for black or white. | `""` |
-| `accent` | The colour of the line under the title and of the passage. Leave empty to use the accent colour from [branding.colors] in church.toml. If it could not be read on the background, the dark-mode accent is tried, then the colour of the words. | `""` |
-| `show` | What is written under the title, in this order. Any of "passage", "speaker", "date". | `["passage", "speaker", "date"]` |
-| `font` | A font file (.ttf or .otf) for the words, as a file name in resources/slide-plain/. Leave empty for the built-in font. | `""` |
-| `font_bold` | A font file for the title, as a file name in resources/slide-plain/. Leave empty to use 'font'. | `""` |
-| `logo` | A logo to put in the corner, as a file name in resources/slide-plain/ (a PNG with a clear background works best). Leave empty for none. | `""` |
-| `width` | The slide's width in pixels. | `1920` |
-| `height` | The slide's height in pixels. | `1080` |
-
 ### <a id="songs-from-library"></a>Find the songs in the library
 
 `songs-from-library`. Says which song of the church's library each song in the order of service is, by its title, so that the bulletin and the presentation have its words, its writers and its place in the hymnal. A title that two songs have is asked about, never guessed.
@@ -418,6 +334,72 @@ Set-up:
 
 - The church has said that its live streams may be hidden once the sermon is posted. Ask the church. Some churches keep the whole service up on purpose.
 
+### <a id="make-bulletin"></a>Make the bulletin
+
+`make-bulletin`. Makes a PDF to print, flat or folded, from the blocks the church lists: a cover, its own standing words, the order of service, who serves, anything else it keeps, room for notes. Its look is the church's own, in its design folder (docs/design-language.md); this file says what is printed and on what paper. Notes for those who serve are never printed.
+
+- **Task:** [Make a bulletin](tasks.md#make-a-bulletin).
+- **Works best for:** Any church that hands out a printed order of service.
+- **Cost:** Free. A few seconds.
+
+Settings (the church's go in `config/make-bulletin.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `way` | Leave empty: the church's choice is in design/design.toml ([bulletin] way). "template" on a step has code make the bulletin there whatever the church chose. | `""` |
+| `layout` | How the paper is used. "flat": full pages, one after another. "folded": a booklet, two pages to a side. "threefold": one sheet folded twice, with three panels to a side. "half": the same small page twice on each sheet, to be cut in two. The pages are put in the order that comes right when both sides are printed, flipped on the short edge. | `"flat"` |
+| `paper` | The paper it is printed on: letter, legal, tabloid, half-letter, a3, a4, a5, or its two sides, such as "8.5in x 14in". | `"letter"` |
+| `blocks` | What is printed, in order: each begins with [[blocks]] and says its `block`. "cover", "text" (the church's own words, as many as it wants), "order", "serving" and "notes" come with the kit; one of the church's own is a file in custom/blocks/. One that shows a piece of the data says `piece` instead, and one that lists records of a type, `type`. `title` puts a heading over any of them, and `page` = "new", "back" or "side" says where it goes. | `[{"block": "cover"}, {"block": "order"}]` |
+| `songs` | How songs are printed: "title"; "number", the title with its place in the hymnal and its tune, where they are known; or "words", with all its words as well. Printing the words of a song still in copyright needs a licence. | `"number"` |
+| `hymnal` | The hymnal the people hold, for songs that are in several: "Trinity Hymnal". Leave empty to print every one that is known. | `""` |
+| `readings` | How Scripture passages are printed: "words", or "reference" alone. A passage with a part for everyone is always printed whole. | `"words"` |
+| `leaders` | Whether the name of who leads each line is printed. The preacher's name always is. | `false` |
+| `posture` | How the people are asked to stand, sit or kneel: "words" after the line's name, a "star" at each line to stand for, with what it means at the end, or "none". | `"words"` |
+| `postures` | The words for it, in the church's own language: `stand`, `sit`, `kneel`, and `star`, what the star means. | see `uv run kit tool make-bulletin` |
+| `ccli_licence` | The church's CCLI licence number, printed when a song's words are and the song has a CCLI number. Leave empty for none. | `""` |
+| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
+
+Set-up:
+
+- The program that prints the bulletin is installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
+- The program that draws codes to scan is installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
+
+### <a id="make-card"></a>Make the sermon's card
+
+`make-card`. Makes the picture that stands for one sermon on the website, on its video and in a post: its title, passage, speaker and date, in the church's look (design/). The church chooses the way in design/design.toml. New each week (the way it comes): the agent makes the card for this sermon, with a picture it made or found or one of the church's own, the kit checks that every word is there and can be read, and a person says yes to it. Designed once: code fills the church's card (design/templates/card.typ) each week, once a person has said yes to the design; when the design cannot be used the kit's plain card is made in its place, and the person who approves is told. `uv run kit design status` says which it is.
+
+- **Task:** [Make a slide](tasks.md#make-a-slide).
+- **Works best for:** Every church. A church with nobody to look at a card each week has it designed once: uv run kit design way card template.
+- **Cost:** Free by code. New each week: whatever the agent's picture-making costs, when it makes the picture.
+
+Settings (the church's go in `config/make-card.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `way` | Leave empty: the church's choice is in design/design.toml ([card] way). "template" on one step of a flow has code fill the church's card there whatever the church chose, with no picture of the week: for a flow that works through many old sermons. | `""` |
+| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
+
+### <a id="make-presentation"></a>Make the slides
+
+`make-presentation`. Makes the slides of a service in the church's look (design/): a slide for each verse of a song in the order it is sung, for each passage, and for each response with what everyone says standing out, with no more on a slide than can be read from the back of the room. Every slide is a picture, 16 wide to 9 high and as many pixels high as design/design.toml says ([slides] size: 1080, 1440 or 2160), and they are made in three forms beside each other: a folder of pictures, a PDF, and a PowerPoint file that holds the pictures, so that whatever the church shows them with takes one. The words are not in the slides to be changed: they stay with the order of service and the church's songs, so a word is put right there and the slides are made again in seconds. The church's slides (design/templates/slides.typ) are used once a person has said yes to them; until then, and whenever they cannot be used, the kit's plain slides are made, and the person who approves is told.
+
+- **Task:** [Make a presentation](tasks.md#make-a-presentation).
+- **Works best for:** Any church that shows words on a screen.
+- **Cost:** Free. A few seconds.
+
+Settings (the church's go in `config/make-presentation.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `way` | Leave empty: the church's choice is in design/design.toml ([slides] way). "template" on a step has code fill the church's slides there whatever the church chose. | `""` |
+| `hand_on` | Which form is the presentation that the flow's later steps send or hand over: "powerpoint" (a PowerPoint file that holds the pictures; PowerPoint, Keynote, Google Slides, ProPresenter and OpenLP all take it), "pdf", or "pictures" (the folder of pictures, as one zip file). All three are made every time, beside each other in the step's folder. | `"powerpoint"` |
+| `ccli_licence` | The church's CCLI licence number. A song that has a CCLI number may be shown only under a licence; with none written here the person who approves is told. Leave empty for none. | `""` |
+| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
+
+Set-up:
+
+- The program that writes PowerPoint files is installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
+
 ### <a id="read-picture"></a>Read the sermon's details from its picture
 
 `read-picture`. Looks at the sermon's picture (a title slide, a thumbnail, a frame of the video) and reads the title, the speaker and the passage that are written on it. What the picture does not show is left empty.
@@ -475,28 +457,6 @@ Settings (the church's go in `config/service-from-a-person.toml`):
 | Setting | What it is | Default |
 | --- | --- | --- |
 | `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
-
-### <a id="slide-designed"></a>Make a designed slide
-
-`slide-designed`. The agent makes the sermon's picture itself, in the church's design language: the style, the colours, where the words go, what kind of artwork suits a passage. It starts on the first Sunday from a brief the kit writes from the church's branding (colours, fonts, logo, share picture), adds what the church said it likes at set-up, and gets better each week: whatever the church says about the slide at approval is written down, and the slides it chose are kept as examples.
-
-- **Task:** [Make a slide](tasks.md#make-a-slide).
-- **Works best for:** A church that wants each sermon's picture to have its own artwork in a consistent style, and whose agent can make pictures.
-- **Cost:** Whatever the agent's picture-making costs for a few pictures a sermon.
-
-Settings (the church's go in `config/slide-designed.toml`):
-
-| Setting | What it is | Default |
-| --- | --- | --- |
-| `design` | The church's design language for slides, once it is agreed: style, colours, fonts, where the title, passage, speaker and date go, what artwork is wanted and what is never wanted. Leave empty to work from a brief the kit writes from [branding] in church.toml, with resources/slide-designed/brief.md and learned.md. | `""` |
-| `options` | How many different slides to make for each sermon. The first is the sermon's picture; the others are shown beside it at approval, so the church can choose and the agent can learn what it likes. 1 once the look is settled. | `2` |
-| `width` | The slide's width in pixels. | `1920` |
-| `height` | The slide's height in pixels. | `1080` |
-| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
-
-Set-up:
-
-- The agent can make pictures, and a slide it made has been shown to the church. Ask the church once for slides it likes and anything it never wants, and write that in resources/slide-designed/brief.md, with any example slides beside it. Make a slide for a recent sermon and show it. If the agent cannot make pictures, use slide-plain.
 
 ### <a id="write-posts"></a>Write the posts
 
@@ -717,7 +677,7 @@ Settings (the church's go in `config/post.toml`):
 
 ### <a id="save"></a>Save the church's work to its repository
 
-`save`. Sends what has changed in the church's folder (the sermon data, flows, settings, resources, branding, the agent's notes and everything in custom/) to the church's repository, as one saved change. The website is made from it afterwards, by GitHub or by the agent. How it gets there is the repository provider's: by `git push`, by a token, or by the agent's own connection.
+`save`. Sends what has changed in the church's folder (the sermon data, flows, settings, resources, the church's look in design/, the agent's notes and everything in custom/) to the church's repository, as one saved change. The website is made from it afterwards, by GitHub or by the agent. How it gets there is the repository provider's: by `git push`, by a token, or by the agent's own connection.
 
 - **Task:** [Save the work](tasks.md#save-the-work).
 - **Works best for:** Every church. It is the last step of a flow.

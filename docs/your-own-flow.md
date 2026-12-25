@@ -58,7 +58,7 @@ yours should never go out without the passage, say so on the step:
 
 ```toml
 [steps.slide]
-tool = "slide-plain"
+tool = "make-card"
 needs = ["passage"]
 ```
 
@@ -86,7 +86,7 @@ Two tools can do one task in different ways. Change the name:
 
 ```toml
 [steps.slide]
-tool = "slide-designed"      # was "slide-plain"
+tool = "grab-frame"      # was "make-card"
 ```
 
 `uv run kit tasks` lists each task with the tools that do it, and `uv run kit tool NAME`
@@ -153,15 +153,15 @@ uv run kit plan sunday --from take-in --want summary video subtitles youtube web
 | The name | What to call the flow. It is written to `flows/<name>.toml`. |
 | `--from` | How a sermon begins: `take-in`, `import-podcast`, `import-youtube`, `import-archive`, or `existing` for sermons already in the data. |
 | `--want` | What to end with. Pieces (`summary`, `picture`, `video`, `subtitles`, `transcript`), places (`youtube`, `spotify`, `facebook`), a tool's name, or `website`. |
-| `--use` | Where more than one tool can give a piece, the one to use: `--use slide-designed`. |
+| `--use` | Where more than one tool can give a piece, the one to use: `--use grab-frame`. |
 | `--approve` | Add a pause for the church before anything is posted or saved. |
 | `--print` | Print the draft and write nothing. |
 
 It prints what it chose and why:
 
 ```
-note: For the picture, slide-plain was chosen. It could also come from: grab-frame,
-slide-designed. To use another, add `--use NAME`. `uv run kit tool NAME` says what each
+note: For the picture, make-card was chosen. It could also come from: grab-frame.
+To use another, add `--use NAME`. `uv run kit tool NAME` says what each
 is best for.
 ```
 
@@ -210,7 +210,7 @@ Start the flow with `plan`, which needs only a date, and take the recording with
 tool = "plan"
 
 [steps.slide]
-tool = "slide-plain"
+tool = "make-card"
 
 [steps.recording]
 tool = "hand-over"

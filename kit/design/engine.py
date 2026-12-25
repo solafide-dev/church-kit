@@ -1,79 +1,134 @@
-"""Fill a church's template with a week's data, by code alone: a card, a deck of slides or a
-bulletin. The template is the church's (design/templates/<item>.typ); what goes into it is
-worked out here, the same way for every church, with a list of what has to be found on what
-comes out. Nothing here knows what anything looks like."""
+"""Draw an item for one week: a sermon's card, a service's slides, its bulletin. What draws
+it is the church's (its design folder), or the week's own when the church has it made new
+each week, or the kit's plain one. What goes into it is worked out here, the same way for
+every church, with a list of what has to be found on what comes out. Nothing here knows
+what anything looks like."""
 
 from __future__ import annotations
 
-import importlib.util
 import io
 import json
 import re
 import shutil
 import tempfile
+import threading
 import tomllib
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
-import typst
 from PIL import Image
 
-from kit import services, songs
+from .. import ROOT
+from . import DRAWN, HERE, KIT_FONTS, SIZES, Stop, folder, look as whole_look
 
-HERE = Path(__file__).parent
-ITEMS = ("card", "slides", "bulletin")
-PAPERS = {"half-letter": (396, 612), "letter": (612, 792), "a5": (419.53, 595.28), "a4": (595.28, 841.89), "legal": (612, 1008)}
+SAMPLES = HERE / "samples"
+STARTS = HERE / "starts"
+PLAIN = STARTS / "plain"
 MAIN = """#show text: it => if sys.inputs.at("ground", default: "") == "1" { hide(it) } else { it }
 #include "/design/templates/%s.typ"
 """
-
-
-class Stop(SystemExit):
-    """Something a person or an agent has to put right, said plainly."""
+THING = {"card": "card", "slides": "slide", "bulletin": "page"}
 
 
 def rules(item: str) -> dict:
     return tomllib.loads((HERE / "items" / f"{item}.toml").read_text(encoding="utf-8"))
 
 
-def _prepare():
-    """The bulletin's own working-out of a service's lines, which 0.8 has already."""
-    spec = importlib.util.spec_from_file_location("bulletin_prepare", HERE.parent.parent / "tools" / "make-bulletin" / "prepare.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def steady(work):
+    """Do something with Typst. A machine that is very busy may not give it the threads it
+    asks for, and it then stops in a way that is no fault of the template: try once more."""
+    import time
+
+    import typst
+
+    for last in (False, True):
+        try:
+            return work()
+        except (typst.TypstError, SystemExit, KeyboardInterrupt, GeneratorExit):
+            raise
+        except BaseException as err:
+            if last:
+                raise Stop(f"The program that draws stopped twice, and not for anything in the design: {str(err).strip()[:300] or type(err).__name__}. "
+                           "A machine that is very busy does this. Do it again when it is less so.") from None
+            time.sleep(1)
 
 
-def church(at: Path) -> dict:
-    return tomllib.loads((at / "church.toml").read_text(encoding="utf-8"))
+# A week -----------------------------------------------------------------------------------------------
+#
+# What an item is drawn from: {"name", "service": an order of service, whole; "sermon": a
+# sermon's details; "art": the picture for its card}.
 
 
-def design(at: Path) -> dict:
-    path = at / "design" / "design.toml"
-    if not path.exists():
-        raise Stop(f"There is no {path}. Begin with: ./kit design start")
-    try:
-        return tomllib.loads(path.read_text(encoding="utf-8"))
-    except tomllib.TOMLDecodeError as err:
-        raise Stop(f"design/design.toml cannot be read: {err}")
+def _service(service: dict) -> dict:
+    from .. import services
+
+    if "passage_words" not in service:
+        service = {**service, "passage_words": services.find_words(service["lines"], "bsb")[0]}
+    return services.whole(service)
 
 
 def week(path: Path) -> dict:
-    """A week as it is kept: {"service": an order of service, "sermon": a sermon's details,
-    "art": a picture for the card}. The words of its passages are found here."""
-    held = json.loads(path.read_text(encoding="utf-8"))
+    """A week kept as a file, as the kit's samples are."""
+    held = json.loads(Path(path).read_text(encoding="utf-8"))
     if held.get("service"):
-        service = held["service"]
-        service = {**service, "passage_words": services.find_words(service["lines"], "bsb")[0]}
-        held["service"] = services.whole(service)
+        held["raw"] = held["service"]  # as it was written down: what a lock keeps
+        held["service"] = _service(held["service"])
     if not held.get("sermon") and held.get("service"):
         line = next((l for l in held["service"]["lines"] if l.get("kind") == "sermon"), None)
         if line:
             held["sermon"] = {"title": line.get("title", ""), "passage": line.get("passage", ""), "speaker": line.get("led_by", ""),
                               "date": held["service"]["date"], "series": line.get("series", "")}
     if held.get("art"):
-        held["art"] = str((path.parent / held["art"]).resolve())
-    return held
+        held["art"] = str((Path(path).parent / held["art"]).resolve())
+    return {"name": Path(path).stem, "made_up": True, **held}
+
+
+@lru_cache(maxsize=4)
+def _samples(item: str) -> tuple:
+    if item == "card":
+        return tuple({"name": held["name"], "made_up": True, "sermon": held["sermon"], "art": str(SAMPLES / "art" / held["art"]) if held.get("art") else None}
+                     for held in json.loads((SAMPLES / "cards.json").read_text(encoding="utf-8")))
+    return tuple(week(SAMPLES / f"{name}.json") for name in ("plain", "full", "awkward"))
+
+
+def samples(item: str) -> dict[str, dict]:
+    """The kit's made-up weeks, some of them awkward on purpose."""
+    return {held["name"]: dict(held) for held in _samples(item)}
+
+
+def of_record(record: dict, item: str) -> dict:
+    """A week from what the church keeps: a sermon for a card, an order of service for the rest."""
+    from .. import records, services
+
+    if item == "card":
+        held = {k: records.get(record, k) or "" for k in ("title", "passage", "speaker", "date")}
+        return {"name": record["id"], "sermon": {**held, "series": str(record.get("custom-series") or "")}, "art": None}  # a series is a piece of the church's own
+    pieces = {k: v for k in ("date", "name", "time", "also_at", "place", "season", "theme", "serving", "lines", "passage_words", "songs", "song_words", "notes")
+              if (v := records.get(record, k)) is not None}
+    pieces |= {k: v for k, v in record.items() if k.startswith("custom-")}
+    return {"name": record["id"], "service": services.whole(pieces, services.library_for(pieces))}
+
+
+def past(item: str, most: int = 4) -> dict[str, dict]:
+    """The church's own last weeks, newest first: what its design really has to hold."""
+    from .. import contracts, records
+
+    kind = contracts.SERMON if item == "card" else "service"
+    if kind not in contracts.types():
+        return {}
+    out = {}
+    for record in sorted(records.every(on=kind), key=lambda r: str(r.get("date") or r.get("id")), reverse=True):
+        try:
+            held = of_record(record, item)
+        except (SystemExit, Exception):
+            continue
+        if item == "card" and not held["sermon"]["title"] or item != "card" and not held["service"].get("lines"):
+            continue
+        out[f"ours-{record['id']}"] = held
+        if len(out) >= most:
+            break
+    return out
 
 
 # What a template is given, and what must be found on what it draws --------------------------------
@@ -92,27 +147,47 @@ def _sentences(text: str) -> list[str]:
 
 
 def _unit(part: dict) -> dict:
+    from .. import services
+
     text = part.get("text", "").strip()
     return {"text": text, "who": services.who(part), "all": services.peoples(part), "verse": str(part.get("verse", "")),
             "direction": part.get("direction", ""), "sentences": _sentences(text), "more": False}
 
 
-def card(week: dict) -> tuple[dict, list[dict]]:
+def card(week: dict, look: dict | None = None) -> tuple[dict, list[dict]]:
+    from .. import services
+
     sermon = week.get("sermon")
     if not sermon or not sermon.get("title"):
-        raise Stop("A card needs a sermon with a title, and this week has none.")
+        raise Stop("A card needs a sermon with a title, and this one has none.")
     held = {k: sermon.get(k) or "" for k in ("title", "passage", "speaker", "date", "series")}
     held["day"] = services.long_date(held["date"]) if held["date"] else ""
     must: list[dict] = []
     _must(must, held["title"], "title", "the sermon's title")
-    _must(must, held["passage"], "detail", "the sermon's passage")
-    _must(must, held["speaker"], "detail", "the sermon's speaker")
+    shown = ((look or {}).get("card") or {}).get("show") or ("passage", "speaker")  # which details the church has on its card
+    if "passage" in shown:
+        _must(must, held["passage"], "detail", "the sermon's passage")
+    if "speaker" in shown:
+        _must(must, held["speaker"], "detail", "the sermon's speaker")
     return {"sermon": held}, must
 
 
-def slides(week: dict, look: dict) -> tuple[dict, list[dict]]:
+def _licence(settings: dict | None) -> str:
+    """The church's licence number for showing songs' words, from the slides' settings."""
+    if settings is None:
+        from .. import tools
+
+        tool = tools.every().get("make-presentation")
+        settings = tools.settings_for(tool) if tool else {}
+    return str(settings.get("ccli_licence") or "")
+
+
+def slides(week: dict, look: dict, settings: dict | None = None) -> tuple[dict, list[dict]]:
+    from .. import services, songs
+
     service = week["service"]
-    shown = (look.get("slides") or {}).get("readings", "words") == "words"
+    number = _licence(settings)
+    shown = look["slides"].get("readings", "words") == "words"
     blank = {"label": "", "title": "", "detail": "", "credits": [], "units": [], "parts": []}
     moments = [{**blank, "kind": "title", "title": service["name"], "detail": " \u00b7 ".join(filter(None, (services.long_date(service["date"]), service.get("season"))))}]
     must: list[dict] = []
@@ -126,6 +201,8 @@ def slides(week: dict, look: dict) -> tuple[dict, list[dict]]:
                 for text in part["lines"]:
                     _must(must, text, "words", f"a line of {line.get('title') or line['label']} ({name})", kind="sung", group=f"{n}.{p}", of=len(part["lines"]))
             credits = list(sings.get("credits") or [])
+            if number and sings.get("ccli"):  # the church's licence, with a song that is under one
+                credits.append(f"CCLI Licence No. {number}")
             for text in credits:
                 _must(must, text, "small", f"whose {line.get('title') or line['label']} is")
             moments.append({**blank, "kind": "song", "label": line["label"], "title": line.get("title") or line["label"], "credits": credits, "parts": parts})
@@ -142,6 +219,11 @@ def slides(week: dict, look: dict) -> tuple[dict, list[dict]]:
                 after = after if any(services.peoples(p) for p in after) else []
             said = [*read, *after]
             if not said:
+                # A line with nothing to show has a slide with its name, so that the words before it do not
+                # stay up through it; a church that would rather have none says so ([slides] lines = "words").
+                if look["slides"].get("lines", "all") == "all" and not line.get("when"):
+                    moments.append({**blank, "kind": "title", "label": line["label"], "title": line["label"], "detail": line.get("title") or line.get("passage") or ""})
+                    _must(must, line["label"], "small", "a line of the order of service")
                 continue
             units = [_unit(p) for p in said]
             for unit in units:
@@ -151,29 +233,25 @@ def slides(week: dict, look: dict) -> tuple[dict, list[dict]]:
     return {"moments": moments, "never": never}, must
 
 
-def bulletin(week: dict, look: dict) -> tuple[dict, list[dict]]:
-    given = {"songs": "words", "readings": "reference", "hymnal": "", "leaders": False, "posture": "words", "ccli_licence": "", "paper": "half-letter", "fold": True,
-             "postures": {"stand": "stand", "sit": "sit", "kneel": "kneel", "star": "Please stand, if you are able."}, **(look.get("bulletin") or {})}
-    if given["paper"] not in PAPERS:
-        raise Stop(f"design.toml names the paper {given['paper']!r}. There are: {', '.join(PAPERS)}.")
-    raw = week["service"]
-    service = _prepare().service_for(raw, given)
+def bulletin_must(data: dict) -> list[dict]:
+    """What a bulletin has to show, from what its templates were given."""
     must: list[dict] = []
-    _must(must, service["name"], "small", "the service's name")
-    _must(must, service["day"], "small", "the service's day")
+    orders = [block for block in data["blocks"] if block.get("is") == "order"]
+    if not orders:
+        return must  # it prints no order of service: a sheet of the church's own words
+    outside = any(block.get("outside", True) for block in orders)  # whether what is before and after the service is printed is the church's choice
+    service = data["services"][0]
     for n, line in enumerate(service["lines"]):
+        if line.get("when") and not outside:
+            continue
         _must(must, line["label"], "words", "a line of the order of service")
-        _must(must, line["detail"], "words", f"what {line['label']} is")
-        if line["kind"] == "sermon":
-            _must(must, line["led_by"], "words", "who preaches")
         for part in (*line["words"], *line["after"]):
-            _must(must, part["text"], "words", f"the words of {line['label']}", kind="said", everyone=part["all"], group=str(n))
+            # What one voice says or reads may run over a page; what everyone says is kept whole.
+            _must(must, part["text"], "words", f"the words of {line['label']}", kind="said", everyone=part["all"], group=str(n), breaks=not part["all"])
         for p, part in enumerate(line["parts"]):
             for text in part["lines"]:
                 _must(must, text, "words", f"a line of {line['title'] or line['label']} ({part['name']})", kind="sung", group=f"{n}.{p}", of=len(part["lines"]))
-    width, height = PAPERS[given["paper"]]
-    never = [text for line in raw["lines"] if (text := line.get("notes"))] + ([raw["notes"]] if raw.get("notes") else [])
-    return {"service": service, "paper": {"width": width, "height": height}, "fold": bool(given["fold"]), "never": never}, must
+    return must
 
 
 # Drawing ------------------------------------------------------------------------------------------------
@@ -190,10 +268,26 @@ class Drawn:
     scale: float  # pixels to a point, in the pictures
     told: list[str] = field(default_factory=list)  # what Typst warned of
     size: float | None = None
+    notes: list[str] = field(default_factory=list)  # what a person should know, and is no fault
+    sheets: bytes | None = None  # a bulletin on its sheets of paper, ready to print
 
 
-def fonts(at: Path) -> typst.Fonts:
-    return typst.Fonts(include_system_fonts=False, include_embedded_fonts=True, font_paths=[str(at / "design" / "fonts")])
+def font_places(at: Path | None = None) -> list[str]:
+    return [str(p) for p in (KIT_FONTS, folder(at) / "fonts") if p.is_dir()]
+
+
+def fonts(at: Path | None = None):
+    import typst
+
+    return steady(lambda: typst.Fonts(include_system_fonts=False, include_embedded_fonts=False, font_paths=font_places(at)))
+
+
+def families(at: Path | None = None) -> dict[str, set]:
+    """Each family there is to draw with, and the weights it has."""
+    held: dict = {}
+    for info in fonts(at).fonts():
+        held.setdefault(info.family, set()).add(f"{info.weight}{' italic' if 'talic' in str(info.style) else ''}")
+    return held
 
 
 def _plainly(err: Exception, root: Path) -> str:
@@ -201,7 +295,7 @@ def _plainly(err: Exception, root: Path) -> str:
     where = ""
     for diagnostic in (getattr(err, "diagnostic", None), err):
         text = str(diagnostic or "")
-        if (found := re.search(r"([\w./\\-]+\.typ):(\d+):(\d+)", text)):
+        if found := re.search(r"([\w./\\-]+\.typ):(\d+):(\d+)", text):
             path = found[1].replace("\\", "/")
             where = f" ({path[path.find('design/templates'):] if 'design/templates' in path else path.split('/')[-1]}, line {found[2]})"
             break
@@ -209,17 +303,21 @@ def _plainly(err: Exception, root: Path) -> str:
     return f"The template cannot be drawn{where}: {said}" + "".join(f"\n  hint: {h}" for h in hints)
 
 
-STRUCTURE = {"kind", "item", "art", "date", "when", "posture"}
+STRUCTURE = {"kind", "item", "art", "logo", "date", "when", "posture", "page", "block", "is", "size", "file", "picture", "picture_place", "qr", "service", "layout", "align", "id"}
+FREE = {"title", "text", "words", "label", "detail", "qr_words", "name", "note", "beside", "who", "direction", "day", "times", "place", "season", "theme", "credits", "lines", "shown",
+        "serving", "role", "people", "location", "led_by"}
 
 
-def scrambled(value, made: set, key: str = ""):
+def scrambled(value, made: set, key: str = "", free: bool = True):
     """The same data with every word replaced by one nobody would write, so that the words a
-    template draws of its own can be told from the week's."""
+    template draws of its own can be told from the week's. `free` false: only what is known
+    to be words is changed, in data that holds a template's own switches as well."""
     if isinstance(value, dict):
-        return {k: v if k in ("design", "paper") else scrambled(v, made, k) for k, v in value.items()}
+        return {k: v if k in ("design", "paper", "fonts", "letters", "plain", "page") and isinstance(v, (dict, str))
+                else scrambled(v, made, k, free and k not in ("settings", "blocks") or k in ("postures", "shown")) for k, v in value.items()}
     if isinstance(value, list):
-        return [scrambled(v, made, key) for v in value]
-    if not isinstance(value, str) or key in STRUCTURE:
+        return [scrambled(v, made, key, free) for v in value]
+    if not isinstance(value, str) or key in STRUCTURE or value.startswith("/") or not free and key not in FREE and " " not in value.strip():
         return value
 
     def one(found) -> str:
@@ -235,13 +333,13 @@ def scrambled(value, made: set, key: str = ""):
     return re.sub(r"[^\W\d_]+", one, value)
 
 
-def own_words(at: Path, item: str, week: dict) -> list[str]:
-    """The words the church's template draws that are not data: found by drawing it with
-    data in which every word is nonsense."""
+def own_words(item: str, week: dict, at: Path | None = None, **how) -> list[str]:
+    """The words the template draws that are not data: found by drawing it with data in
+    which every word is nonsense."""
     from . import checks
 
     made: set = set()
-    drawn = draw(at, item, week, scramble=made)
+    drawn = draw(item, week, at, scramble=made, **how)
     out = []
     for word in checks.read(drawn.pdf).words:
         if not (word.text in made or word.text.isdigit() or checks._made_of(word.text, made) or word.shadow):
@@ -249,72 +347,173 @@ def own_words(at: Path, item: str, week: dict) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-def draw(at: Path, item: str, week: dict, plain: bool = False, scramble: set | None = None) -> Drawn:
-    """One item for one week. `plain` draws the kit's own plain template in the church's
-    place: what goes out when the church's cannot."""
-    look = tomllib.loads((HERE / "plain" / "design.toml").read_text(encoding="utf-8")) if plain else design(at)
-    held, must = {"card": lambda: card(week), "slides": lambda: slides(week, look), "bulletin": lambda: bulletin(week, look)}[item]()
-    template = (HERE / "plain" if plain else at / "design" / "templates") / f"{item}.typ"
-    if not template.exists():
-        raise Stop(f"There is no design/templates/{item}.typ. Begin with: ./kit design start {item}")
+def _readable(look: dict) -> dict:
+    """Colours for the kit's plain items that can always be read, from the church's own."""
+    from ..colours import READABLE, readable
+
+    colours = look["colors"]
+    ground = colours["band"]
+    words = readable(ground, [colours.get("band-text")], READABLE)
+    return {"ground": ground, "words": words, "accent": readable(ground, [colours.get("accent"), (colours.get("dark") or {}).get("accent"), words], READABLE),
+            "quiet": readable(ground, [colours.get("band-muted"), words], READABLE)}
+
+
+def _church(at: Path | None) -> dict:
+    """Who the church is, for a template: its name, town and address."""
+    path = (at or ROOT) / "church.toml"
+    held = tomllib.loads(path.read_text(encoding="utf-8")).get("church", {}) if path.is_file() else {}
+    return {"name": "", "location": "", "url": "", **{k: v for k, v in held.items() if isinstance(v, (str, int, float, bool))}}
+
+
+def _fonts_for(look: dict, at: Path | None, notes: list[str]) -> dict:
+    """The church's fonts, each one that there are files for. One the website has and a
+    program has no file of is drawn in the kit's own, and that is said."""
+    have = families(at)
+    plain = {re.sub(r"[\s_-]", "", name).casefold(): name for name in have}
+    out = dict(look["fonts"])
+    for role, name in look["fonts"].items():
+        found = plain.get(re.sub(r"[\s_-]", "", str(name)).casefold())
+        if found is None:
+            notes.append(f"the church's font {name} (`{role}` under [fonts] in design/design.toml) has no file in design/fonts/, so Figtree is drawn in its place. "
+                         "Bring its files in: uv run kit design take FILE-OR-ADDRESS")
+        out[role] = found or "Figtree"
+    return out
+
+
+def template_of(item: str, at: Path | None = None) -> Path:
+    """The church's template for a card or the slides; the kit's plain one until it has one."""
+    own = folder(at) / "templates" / f"{item}.typ"
+    return own if own.is_file() else PLAIN / "templates" / f"{item}.typ"
+
+
+def draw(item: str, week: dict, at: Path | None = None, template: Path | None = None, plain: bool = False, scramble: set | None = None, look: dict | None = None,
+         settings: dict | None = None, quick: bool = False, resources: Path | None = None) -> Drawn:
+    """One item for one week. `template` draws with another file than the church's: the
+    week's own (for a bulletin, the week's own design folder). `plain` draws the kit's plain
+    one, in the church's colours: what goes out when the church's cannot. `quick` leaves out
+    the pictures."""
+    if item not in DRAWN:
+        raise Stop(f"There is nothing to draw of {item!r}. The items: {', '.join(DRAWN)}.")
+    if look is None:
+        look = whole_look(at)
+    if item == "bulletin":
+        return _bulletin(week, at, plain, scramble, settings, template, quick, resources, look if template is not None else None)
+    import typst
+
+    notes: list[str] = []
+    held, must = card(week, look) if item == "card" else slides(week, look, settings)
+    source = PLAIN / "templates" / f"{item}.typ" if plain else Path(template) if template else template_of(item, at)
+    if not source.is_file():
+        raise Stop(f"There is no {source}.")
     root = Path(tempfile.mkdtemp(prefix="design-"))
     try:
-        if plain:
-            (root / "design" / "templates").mkdir(parents=True)
-            shutil.copy(template, root / "design" / "templates" / template.name)
-            found = typst.Fonts(include_system_fonts=False, include_embedded_fonts=True, font_paths=[str(HERE.parent.parent / "tools" / "make-bulletin" / "fonts")])
-        else:
-            shutil.copytree(at / "design", root / "design", ignore=shutil.ignore_patterns("approved", "liked", "dropped", "*.md"))
-            found = fonts(at)
+        if folder(at).is_dir():
+            shutil.copytree(folder(at), root / "design", ignore=shutil.ignore_patterns("approved", "examples", "dropped", "website", "bulletin", "fonts", "*.md"))
+        (root / "design" / "templates").mkdir(parents=True, exist_ok=True)
+        if plain or template or not (folder(at) / "templates" / f"{item}.typ").is_file():
+            for beside in source.parent.glob("*.typ"):  # a template may import others beside it
+                if beside.stem not in DRAWN:
+                    shutil.copy(beside, root / "design" / "templates" / beside.name)
+            shutil.copy(source, root / "design" / "templates" / f"{item}.typ")
         shutil.copy(HERE / "kit.typ", root / "kit.typ")
         art = None
-        if item == "card" and week.get("art") and (look.get("card") or {}).get("art", "weekly") != "none":
-            source = Path(week["art"])
-            if not source.is_file():
-                raise Stop(f"This week's picture is not there: {source}")
+        wanted = look["card"].get("picture", "weekly")
+        picture = week.get("art") if item == "card" and wanted != "none" else None
+        if item == "card" and wanted not in ("weekly", "none"):
+            # One picture for every week: a made-up week is drawn over it too, and not over the kit's own.
+            picture = str(folder(at) / "art" / wanted)
+        if picture:
+            path = Path(picture)
+            if not path.is_file():
+                raise Stop(f"The card's picture is not there: {path}")
             (root / "week").mkdir()
-            shutil.copy(source, root / "week" / f"art{source.suffix.lower()}")
-            art = f"/week/art{source.suffix.lower()}"
-        data = {"item": item, "church": church(at), "design": look, "art": art, **held}
+            shutil.copy(path, root / "week" / f"art{path.suffix.lower()}")
+            art = f"/week/art{path.suffix.lower()}"
+        logo = look.get(item, {}).get("logo") or look.get("logo") or ""
+        logo = f"/design/art/{logo}" if logo and (root / "design" / "art" / logo).is_file() and Path(logo).suffix.lower() in (".svg", ".png", ".jpg", ".jpeg") else None
+        data = {"item": item, "church": _church(at), "design": {**look, "fonts": _fonts_for(look, at, notes)}, "plain": _readable(look), "art": art, "logo": logo, **held}
         if scramble is not None:
             data = scrambled(data, scramble)
         (root / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         (root / "main.typ").write_text(MAIN % item, encoding="utf-8")
-        screen = item != "bulletin"
-        scale = 1.0 if screen else 3.0
+        scale = SIZES.get(look["slides"].get("size", 1080), 1.0) if item == "slides" else look["card"].get("width", 1920) / 1920
+        found = fonts(at)
 
         def press(fmt: str, **inputs):
             compiler = typst.Compiler(str(root / "main.typ"), root=str(root), font_paths=found, ignore_system_fonts=True, sys_inputs={k: str(v) for k, v in inputs.items()})
             return compiler.compile_with_warnings(format=fmt, ppi=72 * scale if fmt == "png" else None)
 
         try:
-            size, more = None, {}
-            if not screen:
-                sizes = sorted((look.get("bulletin") or {}).get("sizes") or [10], reverse=True)
-                missing = lambda n: -n % 4 if data["fold"] else 0
-                counted = {s: len(_pages(press("pdf", size=s)[0])) for s in sizes}
-                fewest = min(n + missing(n) for n in counted.values())
-                size = next(s for s in sizes if counted[s] + missing(counted[s]) == fewest)
-                more = {"size": size, "pad": missing(counted[size])}
-            pdf, warned = press("pdf", **more)
-            if scramble is not None:
-                return Drawn(item, pdf, [], [], data, must, scale, [], size)
-            pages = press("png", **more)[0]
-            grounds = press("png", ground=1, **more)[0]
+            pdf, warned = steady(lambda: press("pdf"))
+            if scramble is not None or quick:
+                return Drawn(item, pdf, [], [], data, must, scale, [], None, notes)
+            pages = steady(lambda: press("png"))[0]
+            grounds = steady(lambda: press("png", ground=1))[0]
         except typst.TypstError as err:
-            raise Stop(_plainly(err, root))
+            raise Stop(_plainly(err, root)) from None
         as_list = lambda made: made if isinstance(made, list) else [made]
         told = list(dict.fromkeys(str(getattr(w, "message", w)) for w in warned or []))
         return Drawn(item, pdf, [Image.open(io.BytesIO(p)).convert("RGB") for p in as_list(pages)],
-                     [Image.open(io.BytesIO(p)).convert("RGB") for p in as_list(grounds)], data, must, scale, told, size)
+                     [Image.open(io.BytesIO(p)).convert("RGB") for p in as_list(grounds)], data, must, scale, told, None, notes)
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
 
-def _pages(pdf: bytes) -> list:
+_LOADING = threading.Lock()
+
+
+def pictures(pdf: bytes, scale: float) -> list:
+    """Each page of a PDF as a picture."""
     import pypdfium2
 
-    return list(range(len(pypdfium2.PdfDocument(pdf))))
+    from .checks import PDFIUM
+
+    with PDFIUM:
+        doc = pypdfium2.PdfDocument(pdf)
+        return [doc[n].render(scale=scale).to_pil().convert("RGB") for n in range(len(doc))]
+
+
+def _bulletin(week: dict, at: Path | None, plain: bool, scramble: set | None, settings: dict | None, design: Path | None, quick: bool, resources: Path | None = None,
+              look: dict | None = None) -> Drawn:
+    """The bulletin, by the tool that prints it, with what the checks need of it."""
+    from .. import RESOURCES, bulletins, tools
+    from ..settings import settings as church
+
+    if at is not None and Path(at).resolve() != ROOT.resolve():
+        raise Stop("A bulletin is drawn for the church this copy of the kit is working in.")
+    tool = tools.get("make-bulletin")
+    with _LOADING:  # several weeks are drawn at once, and a tool's code is loaded once
+        maker = tools.module(tool)
+    given = dict(settings or tools.settings_for(tool))
+    try:
+        if plain:
+            given["design"] = bulletins.design("classic")
+        elif design is not None:
+            given["design"] = bulletins.chosen(Path(design))
+    except ValueError as err:
+        raise Stop(str(err)) from None
+    kept: dict = {}
+    whose = church()
+    if look is not None:  # another look than the church's: a starting point seen in its own colours
+        whose = {**whose, "branding": {**(whose.get("branding") or {}), "colors": look["colors"]}}
+
+    def alter(data: dict) -> dict:
+        kept["data"] = scrambled(data, scramble, free=False) if scramble is not None else data
+        return kept["data"]
+
+    with tempfile.TemporaryDirectory(prefix="design-") as made:
+        try:
+            _, told, printed = maker.bulletin(week["service"], whose, given, resources or RESOURCES / "make-bulletin", Path(made) / "bulletin.pdf", lambda line: kept.setdefault("log", []).append(line),
+                                              made_up=bool(week.get("made_up")), alter=alter, ground=scramble is None and not quick)
+        except SystemExit as err:
+            raise Stop(str(err)) from None
+        sheets = (Path(made) / "bulletin.pdf").read_bytes()
+    never = [text for line in week["service"]["lines"] if (text := line.get("notes"))] + ([week["service"]["notes"]] if week["service"].get("notes") else [])
+    data = {**kept["data"], "never": never}
+    scale, notes = 3.0, [t for t in told if t not in printed.warned]
+    if scramble is not None or quick:
+        return Drawn("bulletin", printed.pages, [], [], data, bulletin_must(data), scale, [], printed.size, notes, sheets)
+    return Drawn("bulletin", printed.pages, pictures(printed.pages, scale), pictures(printed.ground, scale), data, bulletin_must(data), scale, list(printed.warned), printed.size, notes, sheets)
 
 
 def sheet(pictures: list, across: int, wide: int, names: list[str] | None = None) -> Image.Image:

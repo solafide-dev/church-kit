@@ -24,7 +24,7 @@ transcribe = [
 youtube = [
     "yt-dlp[default,deno]>=2026.12.6",
 ]
-# Printing a bulletin and making a presentation: `uv sync --extra services`.
+# Drawing a sermon's card, printing a bulletin and making slides: `uv sync --extra services`.
 services = [
     "fonttools>=4.55",
     "numpy>=2",

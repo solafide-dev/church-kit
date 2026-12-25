@@ -669,7 +669,7 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
                 return {"state": "waiting", "job": str(path),
                         "notes": [f"{job.provider.title}, the way \"{job.way.name}\", failed: {job.failure}",
                                   f"so this one is now the agent's. What to do is written in {path}"]}
-        if tool.kind in ("program", "person"):
+        if tool.kind in ("program", "person") or tools.by_design(tool, job.settings):
             say_how_long(job)
             output = module.run_all(job) if task.scope == "collection" else module.run(job)
             notes = accept(job, output or {}, by="tool", in_flow=in_flow)
@@ -1362,7 +1362,7 @@ def _beside(step: flows.Step) -> bool:
     """Whether a step may be done beside others: a program of the kit's that works on this
     machine only. A church's own program may reach outside, and the kit cannot tell."""
     tool = flows.tool_of(step)
-    return bool(tool and tool.kind == "program" and tool.contract and tool.contract.single and not contracts.is_custom(tool.name))
+    return bool(tool and (tool.kind == "program" or tools.by_design(tool, flows.settings(step))) and tool.contract and tool.contract.single and not contracts.is_custom(tool.name))
 
 
 def _in_the_way(one: flows.Step, other: flows.Step) -> bool:

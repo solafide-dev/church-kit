@@ -53,7 +53,7 @@ def steady(work):
 @lru_cache(maxsize=8)
 def fonts_in(folder: Path) -> tuple[typst.Fonts, dict[str, list[Path]]]:
     """The kit's fonts and the church's own, and the files of each family."""
-    places = [str(p) for p in (bulletins.FONTS, folder) if p.is_dir()]
+    places = [str(p) for p in (bulletins.FONTS, ROOT / "design" / "fonts", folder) if p.is_dir()]
     found = steady(lambda: typst.Fonts(include_system_fonts=False, include_embedded_fonts=False, font_paths=places))
     out: dict[str, list[Path]] = {}
     for info in found.fonts():
@@ -78,12 +78,12 @@ def families(chosen: dict, folder: Path) -> tuple[dict[str, list[str]], frozense
         if re.search(r"\.(ttf|otf|ttc|otc)$", name, re.I):
             family = next((f for f, files in held.items() if any(p.name == name for p in files)), None)
             if family is None:
-                raise SystemExit(f"The bulletin's font {name!r} is not in resources/make-bulletin/, or is not a font.")
+                raise SystemExit(f"The bulletin's font {name!r} is not in design/fonts/, or is not a font.")
         else:
             family = plain.get(re.sub(r"[\s_-]", "", name).casefold())
             if family is None:
                 raise SystemExit(f"The bulletin's font {name!r} (`{part}` in [fonts]) is not here. There are: {', '.join(sorted(held))}. To use another, put its files (.ttf or .otf: plain, "
-                                 "bold and italic) in resources/make-bulletin/, which the church may do with any font whose licence allows it, such as those of Google Fonts.")
+                                 "bold and italic) in design/fonts/ (`uv run kit design take FILE`), which the church may do with any font whose licence allows it, such as those of Google Fonts.")
         out[part] = family
     kit = [f for f in ("EBGaramond", "Figtree") if f in held]
     stand_in = [f for f in held if f not in kit] + kit
@@ -91,13 +91,13 @@ def families(chosen: dict, folder: Path) -> tuple[dict[str, list[str]], frozense
     for info in fonts_in(folder)[0].fonts():
         weights[info.family].add(info.weight)
     if "bold" not in out and max(weights[out["body"]]) < 600:
-        said.append(f"the font {out['body']} has no bold letters here, so what everyone says does not stand out. Put its bold file beside it, or name another font as `bold` in [fonts]")
+        said.append(f"the font {out['body']} has no bold letters here, so what everyone says does not stand out. Put its bold file beside it, or name another font as `bold` under [fonts] in design/bulletin.toml")
     letters = frozenset().union(*(letters_of(p) for files in held.values() for p in files))
     return {part: list(dict.fromkeys([family, *stand_in])) for part, family in out.items()}, letters, said
 
 
 def cannot_print(letter: str) -> str:
-    return (f"The bulletin's fonts cannot print {letter!r}. Put a font that has it (a .ttf or .otf file, and its bold) in resources/make-bulletin/: "
+    return (f"The bulletin's fonts cannot print {letter!r}. Put a font that has it (a .ttf or .otf file, and its bold) in design/fonts/: "
             "it is then used for the letters the others lack.")
 
 
@@ -142,21 +142,26 @@ def colours(design: dict, church: dict, settings: dict) -> tuple[dict, list[str]
     own = church.get("branding", {}).get("colors", {})
     dark = own.get("dark") or {}
     out = dict(design["colors"])
+    chose = {**(design.get("said_colors") or {}), **(settings.get("colors") or {})}  # what the church wrote for its bulletin itself
+    passed: list[str] = []
     paper = out["bg"] if out["bg"] != "church" else own.get("bg") or "#ffffff"
     for name in [n for n, v in out.items() if v == "church"]:
         if name in ("accent", "line", "text", "muted"):
             same = own.get("accent") if name == "line" else own.get(name)
             out[name] = readable(paper, [same, (dark.get("accent") if name in ("accent", "line") else None), own.get("band") if name in ("accent", "line") else None], READABLE)
+            if name != "line" and same and out[name].lower() != str(same).lower():
+                passed.append(f"the church's colour `{name}` ({same}) is hard to read on a page of {paper}, so {out[name]} is printed in its place. To print it all the same, "
+                              f"where it is large enough to be read, write the colour itself under [colors] in design/bulletin.toml: {name} = \"{same}\"")
         elif name == "band":
             out[name] = own.get("band") or own.get("accent") or "#1a1a1a"
         else:
             out[name] = own.get(name) or {"bg": "#ffffff", "band-text": "#ffffff"}.get(name, "#eeeeee")
-    if settings.get("colors", {}).get("band-text") in (None, "church"):
+    if chose.get("band-text") in (None, "church"):
         out["band-text"] = readable(out["band"], [out["band-text"], own.get("band-text")], READABLE)
-    said = [f"the colour `{name}` ({out[name]}) is hard to read on {behind}. Choose one that stands out more, in [colors]"
+    said = [f"the colour `{name}` ({out[name]}) is hard to read on {behind}. Choose one that stands out more, under [colors] in design/bulletin.toml"
             for name, behind in (("text", paper), ("accent", paper), ("muted", paper), ("band-text", out["band"]))
-            if settings.get("colors", {}).get(name) not in (None, "church") and contrast(out[name], behind) < 3]
-    return out, said
+            if chose.get(name) not in (None, "church") and contrast(out[name], behind) < 3]
+    return out, said + (passed if chose.get("accent") == "church" or chose.get("text") == "church" or chose.get("muted") == "church" else [])
 
 
 def as_picture(path: Path) -> Image.Image:
@@ -198,9 +203,9 @@ def folder_with(files: dict[str, bytes], church: bool = False):
     may read them, copies of the folders they live in. Nothing outside it can be read."""
     with tempfile.TemporaryDirectory(prefix="bulletin-", ignore_cleanup_errors=True) as made:
         folder = Path(made).resolve()
-        for place in ([bulletins._branding(), CUSTOM / "blocks", CUSTOM / "designs", RESOURCES / "make-bulletin"] if church else ()):
+        for place in ([ROOT / "design", CUSTOM / "blocks", RESOURCES / "make-bulletin"] if church else ()):
             if place.is_dir() and place.is_relative_to(ROOT):
-                shutil.copytree(place, folder / place.relative_to(ROOT), dirs_exist_ok=True)
+                shutil.copytree(place, folder / place.relative_to(ROOT), dirs_exist_ok=True, ignore=shutil.ignore_patterns("approved", "examples", "dropped", "*.md"))
         for name, held in files.items():
             (folder / name).parent.mkdir(parents=True, exist_ok=True)
             (folder / name).write_bytes(held)
@@ -227,7 +232,7 @@ def shape(design: dict, settings: dict) -> tuple[dict, list[float], dict]:
     sizes = of(style.pop("size"))
     margin = bulletins.length(of(style.pop("margin")))
     if margin * 2 > min(wide, high) - 72:
-        raise SystemExit(f"The bulletin's margin is {margin:g} points, which leaves no room for words on a page {wide / 72:.3g} by {high / 72:.3g} inches. Make `margin` in [style] smaller.")
+        raise SystemExit(f"The bulletin's margin is {margin:g} points, which leaves no room for words on a page {wide / 72:.3g} by {high / 72:.3g} inches. Make `margin` under [style] in design/bulletin.toml smaller.")
     style |= {k: bulletins.length(style[k]) for k in ("column_gap", "radius")}
     page = {"width": wide, "height": high, "margin": margin, "bottom": margin + (FOOT if style["page_number"] != "none" else 0), "folded": settings["layout"] in ("folded", "threefold")}
     return page, sorted(sizes if isinstance(sizes, list) else [sizes], reverse=True), style
@@ -239,6 +244,8 @@ class Printed:
     count: int
     size: float
     said: list
+    warned: list = ()  # what Typst itself warned of, among what is said
+    ground: bytes | None = None  # the same pages with no words on them: what is behind the words
 
 
 def _named(path: Path) -> str:
@@ -248,7 +255,7 @@ def _named(path: Path) -> str:
 def _main(sheets: list[Path]) -> tuple[str, list[tuple[int, str]]]:
     """The file Typst begins at: the kit's look, the stylesheets over it, and the pages. With
     the line each stylesheet begins at, so that a fault in one is said of the right line."""
-    text, begins = '#import "/kit.typ": *;#show: _base;', []
+    text, begins = '#import "/kit.typ": *;#show: _base;#show text: it => if sys.inputs.at("ground", default: "") == "1" { hide(it) } else { it };', []
     for sheet in sheets:
         begins.append((text.count("\n"), _named(sheet)))
         text += sheet.read_text(encoding="utf-8").replace("\r\n", "\n").rstrip() + "\n"
@@ -274,7 +281,7 @@ def _plainly(err: typst.TypstError, begins: list[tuple[int, str]], folder: Path)
     return "\n".join(out) + hints
 
 
-def print_pages(data: dict, body: str, extra: dict[str, bytes], templates: list[Path], sheets: list[Path], sizes: list[float], layout: str, fonts: typst.Fonts, quick: bool = False) -> Printed:
+def print_pages(data: dict, body: str, extra: dict[str, bytes], templates: list[Path], sheets: list[Path], sizes: list[float], layout: str, fonts: typst.Fonts, quick: bool = False, ground: bool = False) -> Printed:
     """Print the pages, in the largest type that takes no more paper than the smallest does."""
     main, begins = _main(sheets)
     files = {"main.typ": main.encode(), "kit.typ": (HERE / "kit.typ").read_bytes(), "pages.typ": body.encode(), "bulletin.json": json.dumps(data, ensure_ascii=False).encode(), **extra,
@@ -299,12 +306,12 @@ def print_pages(data: dict, body: str, extra: dict[str, bytes], templates: list[
             return {what: [t for t in told if t["what"] == what] for what in ("end", "said", "fill", "lacks")}
 
         try:
-            return _best(ask, lambda size, more: steady(lambda: press(size, more).compile_with_warnings(format="pdf")), sizes[-1:] if quick else sizes, to_sheet, quick)
+            return _best(ask, lambda size, more: steady(lambda: press(size, more).compile_with_warnings(format="pdf")), sizes[-1:] if quick else sizes, to_sheet, quick, ground)
         except typst.TypstError as err:
             raise SystemExit("The bulletin could not be printed:\n" + _plainly(err, begins, folder)) from None
 
 
-def _best(ask, write, sizes: list[float], to_sheet: int, quick: bool) -> Printed:
+def _best(ask, write, sizes: list[float], to_sheet: int, quick: bool, ground: bool = False) -> Printed:
     """The largest type that takes no more sheets than the smallest does, with what would be an
     empty page filled, and the columns level."""
     pages = lambda told: told["end"][-1]["page"]
@@ -330,7 +337,8 @@ def _best(ask, write, sizes: list[float], to_sheet: int, quick: bool) -> Printed
         if end["kind"] == "cover" and end["page"] - before > 1:
             said.append("the cover has more on it than one page holds, so it runs on to the next. Give it fewer words or a smaller picture")
         before = end["page"]
-    return Printed(made, pages(told), size, list(dict.fromkeys([*said, *(w.message for w in warned)])))
+    return Printed(made, pages(told), size, list(dict.fromkeys([*said, *(w.message for w in warned)])), [w.message for w in warned],
+                   write(size, {**more, "ground": "1"})[0] if ground else None)
 
 
 def _level(ask, size: float, more: dict, told: dict) -> dict[str, float]:

@@ -144,7 +144,7 @@ In `config/github.toml`, beside `way` and `fallback`:
 
 | Setting | What it is | Unless the church says otherwise |
 | --- | --- | --- |
-| `paths` | The folders and files that are sent. | `["data", "flows", "config", "resources", "agent", "branding", "custom", ".github/workflows", "church.toml"]` |
+| `paths` | The folders and files that are sent. | `["data", "flows", "config", "resources", "agent", "design", "branding", "custom", ".github/workflows", "church.toml"]` |
 | `repository` | The church's repository on GitHub, as owner/name. Left empty, it is read from the folder's own `origin`. | `""` |
 | `branch` | The branch the website is built from. | `"main"` |
 | `upstream` | Where `uv run kit update` takes the kit's newer versions from: the kit's own repository unless the church names another. | `"https://github.com/solafide-dev/church-kit.git"` |

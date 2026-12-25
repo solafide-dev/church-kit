@@ -1,36 +1,27 @@
 name = "make-presentation"
 task = "make-a-presentation"
-kind = "program"
-title = "Make the presentation"
-about = "Makes a PowerPoint file of the service in the church's colours: slides for each verse of a song in the order it is sung, for each passage, and for each response with what everyone says standing out. A line with no words has one slide, with its name. Any program that opens PowerPoint files can show it."
+kind = "agent"
+item = "slides"
+title = "Make the slides"
+about = "Makes the slides of a service in the church's look (design/): a slide for each verse of a song in the order it is sung, for each passage, and for each response with what everyone says standing out, with no more on a slide than can be read from the back of the room. Every slide is a picture, 16 wide to 9 high and as many pixels high as design/design.toml says ([slides] size: 1080, 1440 or 2160), and they are made in three forms beside each other: a folder of pictures, a PDF, and a PowerPoint file that holds the pictures, so that whatever the church shows them with takes one. The words are not in the slides to be changed: they stay with the order of service and the church's songs, so a word is put right there and the slides are made again in seconds. The church's slides (design/templates/slides.typ) are used once a person has said yes to them; until then, and whenever they cannot be used, the kit's plain slides are made, and the person who approves is told."
 best = "Any church that shows words on a screen."
 cost = "Free. A few seconds."
+answer = "text"
+at_approval = "write what the person said about the slides, good or bad, in design/language.md (uv run kit design remark \"...\" --by WHO --about slides)."
 
-[settings.background]
-about = "The background colour, such as \"#0a0a0b\". Leave empty to use the band colour from [branding.colors] in church.toml."
+[settings.way]
+about = "Leave empty: the church's choice is in design/design.toml ([slides] way). \"template\" on a step has code fill the church's slides there whatever the church chose."
 default = ""
 
-[settings.text]
-about = "The colour of the words. Leave empty to use the band-text colour from [branding.colors] in church.toml. A colour that could not be read on the background is passed over."
-default = ""
-
-[settings.accent]
-about = "The colour of the headings and of who says each part. Leave empty to use the accent colour from [branding.colors] in church.toml. A colour that could not be read on the background is passed over."
-default = ""
-
-[settings.font]
-about = "The font of the words, by its name. It must be on the computer that shows the slides."
-default = "Arial"
-
-[settings.logo]
-about = "The logo on the first slide: a PNG or JPG in the church's branding folder. Leave empty to use the website's logo, when that is a PNG or JPG."
-default = ""
+[settings.hand_on]
+about = "Which form is the presentation that the flow's later steps send or hand over: \"powerpoint\" (a PowerPoint file that holds the pictures; PowerPoint, Keynote, Google Slides, ProPresenter and OpenLP all take it), \"pdf\", or \"pictures\" (the folder of pictures, as one zip file). All three are made every time, beside each other in the step's folder."
+default = "powerpoint"
 
 [settings.ccli_licence]
-about = "The church's CCLI licence number, shown with each song that has a CCLI number. Leave empty for none."
+about = "The church's CCLI licence number. A song that has a CCLI number may be shown only under a licence; with none written here the person who approves is told. Leave empty for none."
 default = ""
 
 [[setup]]
-what = "The programs that write PowerPoint files and measure words are installed"
+what = "The program that writes PowerPoint files is installed"
 check = "python:pptx"
 how = "Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`)."

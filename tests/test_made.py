@@ -37,7 +37,7 @@ def slides(church) -> str:
     from pptx import Presentation
 
     deck = Presentation(str(next((church.home / "work/service").rglob("*.pptx"))))
-    return "\n".join(shape.text_frame.text for slide in deck.slides for shape in slide.shapes if shape.has_text_frame)
+    return "\n".join(slide.notes_slide.notes_text_frame.text for slide in deck.slides)  # each slide is a picture, with its words in its notes
 
 
 def handout(church) -> str:

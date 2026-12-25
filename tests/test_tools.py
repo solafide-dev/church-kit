@@ -205,7 +205,7 @@ def test_an_audio_recording_gets_a_slide_and_a_video(church, capsys, tmp_path):
 
     with Image.open(church.home / "data" / record["picture"]["file"]) as slide:
         assert slide.size == (1920, 1080)
-    assert gave(record, "picture")["tool"] == "slide-plain"
+    assert gave(record, "picture")["tool"] == "make-card"
     video = church.home / "work" / record["id"] / file(record, "video")["file"]
     info = probe(video)
     picture = next(s for s in info["streams"] if s["codec_type"] == "video")
@@ -881,12 +881,12 @@ def test_a_settings_file_that_cannot_be_read_is_not_sent(pushed, capsys):
     and the website's run failed on it twice. `kit save` now runs the whole check first."""
     church = pushed
     before = git(church.remote, "log", "-1", "--format=%H")
-    church.write("config/slide-designed.toml", 'options = 3\ndesign = Speaker names carry their office.\n"""\n')
+    church.write("config/write-posts.toml", 'instructions = Speaker names carry their office.\n"""\n')
     conftest._forget_the_kit()
     code, said = church.kit("save", "Speaker offices", capsys=capsys)
-    assert code != 0 and "Nothing was sent" in said and "config/slide-designed.toml: not valid TOML" in said
+    assert code != 0 and "Nothing was sent" in said and "config/write-posts.toml: not valid TOML" in said
     assert git(church.remote, "log", "-1", "--format=%H") == before
-    church.write("config/slide-designed.toml", 'options = 3\ndesign = """\nSpeaker names carry their office.\n"""\n')
+    church.write("config/write-posts.toml", 'instructions = """\nSpeaker names carry their office.\n"""\n')
     conftest._forget_the_kit()
     code, said = church.kit("save", "Speaker offices", capsys=capsys)
     assert code == 0, said
@@ -911,73 +911,40 @@ def test_a_recording_taken_in_is_the_churchs_own_copy(church, capsys, tmp_path):
     assert kept.exists()
 
 
-# --- The plain slide's colours -----------------------------------------------------------
-
-
-def _slide_settings(**changed) -> dict:
-    import tomllib
-
-    spec = tomllib.loads((conftest.REPO / "tools" / "slide-plain" / "tool.toml").read_text(encoding="utf-8"))
-    return {name: entry["default"] for name, entry in spec["settings"].items()} | changed
+# --- The plain look's colours --------------------------------------------------------------
 
 
 def _looks():
     """Each built-in theme's colours, light and dark, as a church would have them, and
-    a light church that set white words by mistake."""
+    a light church whose words on the band are too faint to read."""
     from kit import settings
     from kit.themes import THEMES
 
     for theme in THEMES:
-        merged = settings.merge(settings.merge(settings.DEFAULTS, {"branding": THEMES[theme]}),
-                                tomllib_church(theme))["branding"]["colors"]
-        yield f"{theme}-light", merged, {}
-        yield f"{theme}-dark", {**merged, **merged.get("dark", {}), "dark": {}}, {}
+        merged = settings.merge(settings.DEFAULTS, {"branding": THEMES[theme]})["branding"]["colors"]
+        yield f"{theme}-light", merged
+        yield f"{theme}-dark", {**merged, **merged.get("dark", {}), "dark": {}}
     bone = {"band": "#e8e4da", "band-text": "#070707", "accent": "#7d6019", "dark": {}}
-    yield "bone", bone, {}
-    yield "bone-white-words", bone, {"text": "#ffffff"}
+    yield "bone", bone
+    yield "bone-faint-words", {**bone, "band-text": "#ffffff", "band-muted": "#dddddd"}
 
 
-def tomllib_church(theme: str) -> dict:
-    """The starter's [branding.colors] for the classic theme (its colours are written
-    there), nothing for the others."""
-    if theme != "classic":
-        return {}
-    import tomllib
+@pytest.mark.parametrize("name,colors", list(_looks()))
+def test_the_plain_look_can_be_read_on_every_theme(name, colors):
+    """The kit's plain card and slides are what a church has before it has a design, and what
+    is made when its own cannot be: they are readable whatever colours the church has."""
+    from kit import colours
+    from kit.design import engine
 
-    return {"branding": {"colors": tomllib.loads((conftest.REPO / "church.toml").read_text(encoding="utf-8"))["branding"]["colors"]}}
+    from kit import design
 
-
-def _brightest_difference(slide, box) -> float:
-    plain = tool("slide-plain")
-    behind = slide.getpixel((5, 5))
-    return max(plain.contrast(behind, pixel) for _, pixel in slide.crop(box).getcolors(1 << 20))
-
-
-@pytest.mark.parametrize("name,colors,set_", list(_looks()))
-def test_the_plain_slide_can_be_read_on_every_theme(name, colors, set_, tmp_path):
-    plain = tool("slide-plain")
-    job = SimpleNamespace(settings=_slide_settings(**set_), church={"branding": {"colors": colors}},
-                          needs={"title": "Scripture Alone", "passage": "2 Timothy 3:14-17", "speaker": "",
-                                 "date": "2026-11-22"},
-                          resources=tmp_path)
-    slide = plain.draw_slide(job)
-    chosen = plain.colours(job.settings, colors, slide.getpixel((5, 5)))
-    behind = slide.getpixel((5, 5))
-    assert plain.contrast(chosen["text"], behind) >= plain.READABLE
-    assert plain.contrast(chosen["passage"], behind) >= plain.READABLE_LARGE
-    assert plain.contrast(chosen["rule"], behind) >= plain.READABLE_LARGE
-    # And on the picture itself: the title's letters stand out from the background.
-    assert _brightest_difference(slide, (140, 300, 1780, 700)) >= plain.READABLE
-    if name.endswith("-light") and colors.get("band-text"):
-        assert chosen["text"] == colors["band-text"]  # the church's own colour, where it can be read
-
-
-def test_the_plain_slide_keeps_a_colour_the_church_set_when_it_can_be_read():
-    plain = tool("slide-plain")
-    chosen = plain.colours(_slide_settings(text="#f1eee4", accent="#e9cf6b"), {}, (0, 0, 0))
-    assert chosen["text"] == "#f1eee4" and chosen["passage"] == "#e9cf6b"
-    on_bone = plain.colours(_slide_settings(text="#ffffff"), {"band-text": "#070707"}, (232, 228, 218))
-    assert on_bone["text"] == "#070707"
+    plain = engine._readable(design.look(said={"colors": colors}))
+    colors = design.look(said={"colors": colors})["colors"]
+    assert plain["ground"] == colors["band"]
+    for part in ("words", "accent", "quiet"):
+        assert colours.contrast(plain[part], plain["ground"]) >= colours.READABLE, (part, plain)
+    if colors.get("band-text") and colours.contrast(colors["band-text"], colors["band"]) >= colours.READABLE:
+        assert plain["words"] == colors["band-text"]  # the church's own colour, where it can be read
 
 
 # --- Sermons with no speaker -------------------------------------------------------------
@@ -1032,12 +999,9 @@ def test_youtube_is_told_about_an_altered_recording_and_a_real_one_is_left_alone
 
 
 def _starter_branding() -> dict:
-    import tomllib
-
     from kit import settings
 
-    given = tomllib.loads((conftest.REPO / "church.toml").read_text(encoding="utf-8"))
-    return settings.merge(settings.DEFAULTS, given)
+    return settings.load(conftest.REPO / "church.toml")
 
 
 def _chosen_branding() -> dict:
@@ -1071,66 +1035,30 @@ def test_the_starters_example_look_is_told_from_the_churchs_own():
 
 def test_kit_check_says_when_the_look_is_still_the_example(church, capsys):
     church.write("church.toml", (conftest.REPO / "church.toml").read_text(encoding="utf-8"))
+    church.write("design/design.toml", (conftest.REPO / "design" / "design.toml").read_text(encoding="utf-8"))
     church.settings.settings.cache_clear()
     report = church.check.check()
     assert any("starter's example" in w and "docs/start.md" in w for w in report.warnings)
 
 
-def _designed_job(tmp_path, cfg, design=""):
-    from kit import tools
-
-    return SimpleNamespace(settings={"design": design, "options": 2, "width": 1920, "height": 1080, "instructions": ""},
-                           church=cfg, resources=tmp_path, tool=tools.get("slide-designed"),
-                           needs={"title": "Scripture Alone", "passage": "2 Timothy 3:14-17", "date": "2026-11-22"})
-
-
-def test_a_designed_slide_waits_for_the_churchs_own_look(tmp_path):
-    designed = tool("slide-designed")
-    with pytest.raises(SystemExit, match="Stage 6"):
-        designed.prepare(_designed_job(tmp_path, _starter_branding()))
-    agreed = designed.prepare(_designed_job(tmp_path, _starter_branding(), design="Gold on black, a cross."))
-    assert "Gold on black, a cross." in agreed["instructions"]
-
-
-def test_a_designed_slide_starts_from_the_branding_and_learns(tmp_path):
-    designed = tool("slide-designed")
-    asked = designed.prepare(_designed_job(tmp_path, _chosen_branding()))
-    told = asked["instructions"]
-    assert "#e8e4da" in told and "#7d6019" in told and "Cormorant Garamond" in told and "Inter" in told
-    assert "Make 2 different slides" in told and told.count("Nothing yet.") == 2
-    assert "Scripture Alone" in asked["material"]
-    # The artwork guidance the Faith Alone run lacked: what to picture, and how loud.
-    assert "the passage's own main image" in told and "One subject, not a pattern" in told
-    assert "The title is always the loudest" in told and "320 pixels" in told
-    (tmp_path / "brief.md").write_text("We like plain stone textures. Never stock photos of people.", encoding="utf-8")
-    (tmp_path / "learned.md").write_text("2026-12-20: the title was too small.", encoding="utf-8")
-    told = designed.prepare(_designed_job(tmp_path, _chosen_branding()))["instructions"]
-    assert "stone textures" in told and "the title was too small" in told and "Nothing yet." not in told
-    # What the church has said in either place is pointed to, and never denied.
-    for there, gone in (("learned.md", "brief.md"), ("brief.md", "learned.md")):
-        (tmp_path / "brief.md").write_text("Plain stone.", encoding="utf-8")
-        (tmp_path / "learned.md").write_text("Plain stone.", encoding="utf-8")
-        (tmp_path / gone).unlink()
-        told = designed.prepare(_designed_job(tmp_path, _chosen_branding()))["instructions"]
-        assert "Plain stone." in told and "is what it has said about its slides, in the two parts below" in told, told
-        assert "What the church has said is in the other one." in told, told
-        assert "Nobody has written" not in told and "Nothing yet." not in told, told
-
-
 def test_what_the_church_says_at_approval_is_written_back(church, capsys):
+    """A card made new each week learns from each yes; one that code fills from a design
+    approved once has nothing to learn there. A flow that still names the tool by its old
+    name goes on as it did."""
     flow = church.flow("designed", 'title = "D"\n[steps.slide]\ntool = "slide-designed"\n'
                                    '[steps.approve]\npause = "Someone looks."\nafter = ["slide"]\n')
     lines = church.flows.at_approval(flow, "approve")
-    assert lines == ["slide: write what the person said about the slide, good or bad, as a dated line at the top of "
-                     "resources/slide-designed/learned.md, and copy the slide they chose into resources/slide-designed/ "
-                     "as an example."]
+    assert len(lines) == 1 and lines[0].startswith("slide: write what the person said about the card, good or bad, in design/language.md"), lines
+    assert "uv run kit design remark" in lines[0] and "uv run kit design keep" in lines[0]
     record = church.records.new("sermon", "2026-03-08-t", title="T", date="2026-03-08")
     record.work["flows"] = {"designed": {"slide": {"done": "2026-03-08T10:00:00+00:00", "tool": "slide-designed", "by": "agent"}}}
     church.records.save(record)
     code, said = church.kit("next", capsys=capsys)
-    assert "learned.md" in said
+    assert "design/language.md" in said
     code, said = church.kit("pass", "2026-03-08-t", "approve", "--by", "the pastor", capsys=capsys)
     assert code == 0 and "now, with what they said: slide: write what the person said" in said
+    by_code = church.flow("plain", 'title = "P"\n[steps.slide]\ntool = "slide-plain"\n[steps.approve]\npause = "Someone looks."\nafter = ["slide"]\n')
+    assert church.flows.at_approval(by_code, "approve") == []
 
 
 def test_a_youtube_job_says_before_anything_is_uploaded_what_an_unverified_channel_cannot_take(church, capsys):

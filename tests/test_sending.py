@@ -327,7 +327,7 @@ def test_the_old_names_go_on_until_the_data_is_moved_and_are_then_changed(church
     conftest._forget_the_kit()
     assert 'tool = "save"' in church.read("flows/weekly.toml") and 'note = "Ours."' in church.read("flows/weekly.toml")
     assert church.read("config/save.toml") == 'message = "Saved: {title}"\n' and church.read("config/make-website.toml") == SITE
-    assert "tools/make-website/templates" in church.read("church.toml") and not (church.home / "config/sermon-index.toml").exists()
+    assert "tools/make-website/templates" in church.read("design/design.toml") and not (church.home / "config/sermon-index.toml").exists()  # the look is in design/ since 0.8
     before = {p: p.read_bytes() for p in church.home.rglob("*") if p.is_file()}
     assert "Nothing to move" in church.kit("migrate", capsys=capsys)[1]
     assert {p: p.read_bytes() for p in church.home.rglob("*") if p.is_file()} == before

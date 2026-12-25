@@ -3,18 +3,25 @@
 > "Print this Sunday's order of service. I want it to look like us."
 
 The tool `make-bulletin` makes a PDF to print from an [order of service](orders-of-service.md).
-A church changes as much of it as it wants, one step at a time, in the same steps as its
-website ([Making it look like your church](../tools/make-website/docs/look.md)):
+Its look is part of the church's one look, in the folder `design/` ([The church's look](design-language.md)):
+the church's colours, fonts and logo are said there once, and the bulletin draws on them.
+A church changes as much of the rest as it wants, one step at a time:
 
-1. pick a design;
-2. change its colours, fonts, style and looks, in the settings;
+1. pick a design to begin from, or a [starting point](design-language.md#the-first-talk) that has a bulletin of its own;
+2. change its colours, fonts, style and looks;
 3. list the blocks it wants, and show any piece of its data in one, with no code;
 4. choose the paper and the fold;
 5. add a stylesheet;
 6. replace a template, and keep the rest;
-7. make blocks and whole designs of its own.
+7. make blocks of its own.
 
 Stop at the first step that gives what the church wants. An update of the kit keeps all of it.
+
+| What | Where it is |
+| --- | --- |
+| How it looks (steps 1, 2, 5 and 6) | `design/bulletin.toml`, and the folder `design/bulletin/` |
+| What is on it and on what paper (steps 3 and 4) | `config/make-bulletin.toml`, with the files its blocks name in `resources/make-bulletin/` |
+| Blocks of the church's own (step 7) | `custom/blocks/` |
 
 ![The two designs that come with the kit, Classic and Modern, with the same service](pictures/bulletin.png)
 
@@ -25,16 +32,31 @@ The kit's own part needs `uv sync --extra services`, with any other extra this m
 ## Look while you change it
 
 ```sh
+uv run kit design show bulletin             # made-up services and the church's own past ones; says what is wrong
 uv run kit make bulletin --example          # a made-up service: a full liturgy, with something of everything
 uv run kit make bulletin --example short    # a made-up service: a short, plain one
 uv run kit make bulletin service/2027-01-03-morning-worship    # a real one
 uv run kit check                            # what is wrong, and where
 ```
 
-The example goes to `work/_example/`: the PDF, and a picture of each side of the paper. A piece
-the church has not kept yet is made up there, so that its block can be seen. Look at every
-picture after each change. `uv run kit check` prints the church's own work with the same made-up service, and names the file and the line that is
-wrong.
+`show` draws the bulletin over a plain service, a full one and an awkward one, and over services the church has
+had, saves a picture of every side of the paper in `work/design/bulletin/`, and says what a program can find
+wrong: a line of the order that is not printed, words too near the edge for a printer, words too small or too
+faint to read, what everyone says together cut between two pages. Look at every picture after each change.
+A piece the church has not kept yet is made up in the example, so that its block can be seen.
+
+## The design's own yes
+
+A bulletin in the kit's design, with the church's colours and fonts, needs no yes for its design. One the church
+has made its own (anything in `design/bulletin.toml` or `design/bulletin/`) is used once a person has seen it and said yes:
+
+```sh
+uv run kit design approve bulletin --by "the pastor"
+```
+
+Until then, and whenever the design is changed afterwards, the kit's own is printed in its place and
+`uv run kit next` says so. The same happens for a week whose words do not fit the church's design: that week
+the kit's is printed, and the church is told which it has ([The church's look](design-language.md#when-a-week-does-not-fit)).
 
 ## A yes is for what was seen
 
@@ -52,8 +74,8 @@ makes it again all the same. An update of the kit makes nothing again that was a
 ## 1. A design
 
 ```toml
-# config/make-bulletin.toml
-design = "classic"
+# design/bulletin.toml
+like = "classic"
 ```
 
 | Design | Look |
@@ -61,11 +83,19 @@ design = "classic"
 | `classic` | A book's letters, headings in spaced capitals between two fine lines, a row of dots from each item to what it is. All in black. |
 | `modern` | Clean letters set from the left, each item's name in a column of its own, headings in the church's colour. |
 
+Everything else in that file is laid over the design it is `like`. A
+[starting point](design-language.md#the-first-talk) (`uv run kit design starts`) brings a bulletin that goes with its
+card and slides, some with a shape of their own: a magazine with a picture on its cover, a half sheet with a
+panel down the side, a sheet folded in three.
+
 ## 2. Changes over the design
 
 Say only what is different. The rest stays the design's.
 
 ```toml
+# design/bulletin.toml
+like = "modern"
+
 [colors]
 accent = "#2f5d50"
 
@@ -80,8 +110,9 @@ margin = "0.6in"
 section = { size = 1.3, bold = false }
 ```
 
-**`[colors]`** has the website's names. A colour is `"#2f5d50"`, or `"church"` for the one of that
-name in `church.toml`.
+**`[colors]`** has the names every item of the church's look has. A colour is `"#2f5d50"`, or `"church"` for the
+one of that name in `design/design.toml`. Paper is not a screen: a design says which of the church's colours
+it prints, so that a church with a dark website does not get a black page.
 
 | Colour | Where |
 | --- | --- |
@@ -92,9 +123,9 @@ name in `church.toml`.
 | `line`, `faint` | The lines, and the ones to write on. |
 | `band`, `band-text` | A side panel, or the panel on a cover's picture, and the words on it. |
 
-**`[fonts]`** has `body` and `display` (headings). EB Garamond and Figtree come with the kit. For
-another, put its files (`.ttf` or `.otf`: plain, bold, italic) in
-`resources/make-bulletin/` and write its name, or a file's name. `bold` is for a font whose bold letters are a font apart. A letter the
+**`[fonts]`** has `body` and `display` (headings). EB Garamond, Figtree, Bebas Neue and Anton come with the kit. For
+another, bring its files in (`.ttf` or `.otf`: plain, bold, italic) with `uv run kit design take FILE`, which puts
+them in `design/fonts/`, and write its name, or a file's name. `bold` is for a font whose bold letters are a font apart. A letter the
 chosen font lacks is taken from another font there. One that no font has stops the bulletin, and the
 kit says which.
 
@@ -167,7 +198,7 @@ page = "side"
 | `piece` | One piece of the church's data. | See below |
 | `records` | A list from the church's data. | See below |
 
-Files (`file`, `picture`) are in `resources/make-bulletin/`. Every block also takes:
+Files (`file`, `picture`) are in `resources/make-bulletin/`; a picture of the church's look in `design/art/` is found by its name as well. Every block also takes:
 
 | Key | What it does |
 | --- | --- |
@@ -230,16 +261,13 @@ Print all but `flat` on both sides, flipped on the short edge. `paper` is `lette
 quarter of an inch white at the edges, whatever is printed there.
 
 What the order says is in the other settings: `songs`, `hymnal`, `readings`, `leaders`, `posture`, `postures`,
-`ccli_licence` and `logo`. `uv run kit tool make-bulletin` explains each.
+and `ccli_licence`. `uv run kit tool make-bulletin` explains each. The logo is the church's, from `design/design.toml`.
 
 ## 5. A stylesheet
 
-For what the settings do not reach. It is written in [Typst](https://typst.app/docs), the language that prints the
-bulletin, and is laid over the design as a website's stylesheet is over a theme. Every look is a label:
-
-```toml
-stylesheet = "bulletin.typ"     # in the branding folder
-```
+For what the settings do not reach. It is `design/bulletin/style.typ`, written in [Typst](https://typst.app/docs), the
+language that prints the bulletin, and is laid over the design as a website's stylesheet is over a theme. Every look
+is a label:
 
 ```typst
 #show <section>: set text(fill: colors.accent, tracking: 0.05em)
@@ -248,18 +276,14 @@ stylesheet = "bulletin.typ"     # in the branding folder
 
 ## 6. A template in place of the kit's
 
-```toml
-templates = "branding/bulletin"
-```
-
-A file in that folder with the same name as one in `tools/make-bulletin/templates/` is used in its place: `cover.typ`,
-`order.typ`, `text.typ`, `serving.typ`, `notes.typ`, `piece.typ`, `records.typ`, and `page.typ`, which draws the frame and the page's
-number. Copy the kit's, and change the copy. A file that others import begins with `_`.
+A file in `design/bulletin/` with the same name as one in `tools/make-bulletin/templates/` is used in its place:
+`cover.typ`, `order.typ`, `text.typ`, `serving.typ`, `notes.typ`, `piece.typ`, `records.typ`, and `page.typ`, which
+draws the frame and the page's number. Copy the kit's, and change the copy. A file that others import begins with `_`.
 
 Keep its first line, `// order.typ, version 1`. When an update changes the kit's template, `uv run kit check`
 says so, with what changed. The church's stays in use.
 
-## 7. A block or a design of the church's own
+## 7. A block of the church's own
 
 **A block** is `custom/blocks/news.typ`, listed as `block = "custom-news"`:
 
@@ -315,19 +339,16 @@ is known.
 
 These names stay from one version of the kit to the next.
 
-**A design** is `custom/designs/ours.toml`, chosen with `design = "custom-ours"`. It says what is different from the
-one it is `like`, with the four tables of step 2:
+A design of the church's own is the folder `design/` itself: `bulletin.toml`, with the templates and the
+stylesheet in `bulletin/`. To give it to another church, give them those.
 
-```toml
-title = "Ours"
-like = "modern"
+## One bulletin made new, for one service
 
-[colors]
-accent = "#8a2f2f"
-```
-
-A folder beside it, `custom/designs/ours/`, may hold templates (step 6) and a stylesheet, `style.typ`. So a design
-can be given to another church whole.
+A church can have a bulletin made new by its agent for a service that is unlike the others (Christmas Eve, a
+wedding): `uv run kit design week bulletin SERVICE` puts a copy of the church's design in that service's
+working folder to change, and it goes through the same checks and that service's own yes. A church that wants
+every week's made so chooses it with `uv run kit design way bulletin weekly`
+([The church's look](design-language.md#both-ways-for-every-item)).
 
 ## What to ask your agent to do
 

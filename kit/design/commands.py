@@ -1,0 +1,729 @@
+"""`uv run kit design ...`: what an agent that designs for a church does, as commands: begin
+from a starting point, bring a font or a picture in, draw the design over many weeks and
+hear what is wrong, record the church's yes and what it says, and choose who makes each
+item each week."""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+from datetime import date
+from pathlib import Path
+
+from .. import ROOT
+from . import DRAWN, FOLDER, ITEMS, NAMES, WAYS, Stop, exists, look, way
+from . import engine, lock
+
+SHOWN = ROOT / "work" / "design"
+
+LANGUAGE = """# How this church looks
+
+For people and for models. Programs do not read this file: what a program needs is in
+design.toml and the templates. Keep it short enough to read every time.
+
+## In a few sentences
+
+(The look in words: what it should feel like, and what it must never be.)
+
+## What the church said
+
+(Newest first. Each with its date and who said it, in their own words where you can.
+`uv run kit design remark` writes here.)
+
+## Settled
+
+(What follows from that: colours, letters, where things go, what pictures suit. Name the
+colour and the font as design.toml does.)
+
+## Each week's picture
+
+(For whoever makes the card's picture: where it comes from, what it shows, in what manner,
+and what is never in it.)
+
+## Notes to myself
+
+(For the agent. What I tried, what the checks said, what I would do differently, how each
+template is put together. Newest first.)
+"""
+
+
+# Starting points --------------------------------------------------------------------------------------
+
+
+def starts() -> dict[str, dict]:
+    """The looks a church can begin from, each whole: a card, slides and a bulletin."""
+    import tomllib
+
+    out = {}
+    for path in sorted(engine.STARTS.glob("*/start.toml")):
+        out[path.parent.name] = {**tomllib.loads(path.read_text(encoding="utf-8")), "folder": path.parent}
+    return dict(sorted(out.items(), key=lambda pair: pair[1].get("order", 99)))
+
+
+def _parts(folder: Path) -> dict[str, list[Path]]:
+    """What a starting point has for each item."""
+    return {"card": [folder / "templates" / "card.typ"], "slides": [folder / "templates" / "slides.typ"],
+            "bulletin": [folder / "bulletin.toml", *sorted(p for p in (folder / "bulletin").rglob("*") if p.is_file())]}
+
+
+def _set_aside(path: Path) -> None:
+    """Nothing of a church's is deleted: what is replaced is kept in design/dropped/."""
+    kept = FOLDER / "dropped" / date.today().isoformat()
+    target = kept / path.relative_to(FOLDER)
+    n = 1
+    while target.exists():
+        n += 1
+        target = kept / path.relative_to(FOLDER).with_name(f"{path.stem}-{n}{path.suffix}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(path), str(target))
+
+
+def cmd_starts(args) -> int:
+    print("The looks a church can begin from. Each has a card, slides and a bulletin, and is the church's own once it is taken:\n")
+    for name, held in starts().items():
+        print(f"  {name}: {held.get('title', name)}. {held.get('about', '')}")
+    print("\nSee one before choosing: uv run kit design show card --from NAME (and slides, and bulletin)\nBegin from one:          uv run kit design start --from NAME")
+    return 0
+
+
+def cmd_start(args) -> int:
+    """Make the design folder, or bring one item's design in again from a starting point."""
+    found = starts()
+    if args.start not in found:
+        raise Stop(f"There is no starting point {args.start!r}. They are: {', '.join(found)}. `uv run kit design starts` says what each is.")
+    start = found[args.start]
+    items = args.items or list(DRAWN)
+    if wrong := [i for i in items if i not in DRAWN]:
+        raise Stop(f"{', '.join(wrong)}: there is nothing to design of that. The items: {', '.join(DRAWN)}.")
+    put, kept = [], []
+    for item in items:
+        mine = [FOLDER / p.relative_to(start["folder"]) for p in _parts(start["folder"])[item]]
+        have = [p for p in _parts(FOLDER)[item] if p.exists()]
+        if have and not args.again:
+            kept.append(item)
+            continue
+        for old in have:
+            _set_aside(old)
+        for source, target in zip(_parts(start["folder"])[item], mine):
+            if source.is_file():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(source, target)
+        put.append(item)
+        if lock.path(item).exists():
+            _set_aside(lock.path(item))
+    for beside in sorted((start["folder"] / "templates").glob("*.typ")):
+        if beside.stem not in DRAWN and not (FOLDER / "templates" / beside.name).exists() and {"card", "slides"} & set(put):
+            shutil.copy(beside, FOLDER / "templates" / beside.name)
+    for font in sorted((start["folder"] / "fonts").glob("*")) if put else []:
+        (FOLDER / "fonts").mkdir(parents=True, exist_ok=True)
+        if not (FOLDER / "fonts" / font.name).exists():
+            shutil.copy(font, FOLDER / "fonts" / font.name)
+    if not (FOLDER / "design.toml").exists():
+        FOLDER.mkdir(parents=True, exist_ok=True)
+        shutil.copy(start["folder"] / "design.toml", FOLDER / "design.toml")
+        put.append("design.toml, with the starting point's colours and fonts: make them the church's")
+    said = []
+    seed = start["folder"] / "make-bulletin.toml"
+    if "bulletin" in put and seed.is_file():
+        from .. import RESOURCES, tools
+
+        config = tools.config_path("make-bulletin")
+        if not config.exists():
+            config.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(seed, config)
+            for extra in sorted((start["folder"] / "resources").glob("*")):
+                (RESOURCES / "make-bulletin").mkdir(parents=True, exist_ok=True)
+                if not (RESOURCES / "make-bulletin" / extra.name).exists():
+                    shutil.copy(extra, RESOURCES / "make-bulletin" / extra.name)
+            put.append("config/make-bulletin.toml: how this bulletin is folded and what is on it")
+        else:
+            said.append(f"This starting point's bulletin is folded and laid out its own way, and the church has config/make-bulletin.toml already, which was left as it is. "
+                        f"What the starting point would have there is in {seed}: take from it what the church wants (`layout`, and its [[blocks]]).")
+    if not (FOLDER / "language.md").exists():
+        (FOLDER / "language.md").write_text(LANGUAGE, encoding="utf-8", newline="\n")
+    for name in ("art", "fonts", "examples"):
+        (FOLDER / name).mkdir(parents=True, exist_ok=True)
+    if put:
+        print(f"From the starting point \u201c{start.get('title', args.start)}\u201d, now in design/: {'; '.join(put)}.")
+    if kept:
+        print(f"Left as it is, since the church has one already: {', '.join(kept)}. To begin one again from a starting point (the one there is kept in design/dropped/): "
+              f"uv run kit design start --from {args.start} {kept[0]} --again")
+    for line in said:
+        print(line)
+    print(f"\nIt is the church's now: change anything in design/. docs/design-language.md is the guide.\nNext: uv run kit design show {(items or ['card'])[0]}")
+    return 0
+
+
+# Fonts and pictures -----------------------------------------------------------------------------------
+
+
+def _trim(path: Path, given: str) -> None:
+    """Cut a share off a picture's sides: a frame, a border, a scanner's edge."""
+    from PIL import Image
+
+    try:
+        parts = [float(p) for p in given.split(",")]
+        left, top, right, bottom = parts * 4 if len(parts) == 1 else parts
+        assert all(0 <= p < 45 for p in (left, top, right, bottom))
+    except (ValueError, AssertionError):
+        raise Stop("--trim is how much to cut off, in hundredths of the picture: one number for every side (--trim 5), or left,top,right,bottom (--trim 4,6,4,10).") from None
+    with Image.open(path) as picture:
+        wide, high = picture.size
+        cut = picture.crop((round(wide * left / 100), round(high * top / 100), round(wide * (1 - right / 100)), round(high * (1 - bottom / 100))))
+        cut.load()
+    cut.save(path, quality=92) if path.suffix.lower() in (".jpg", ".jpeg") else cut.save(path)
+    print(f"Cut to {cut.width} by {cut.height}.")
+
+
+def cmd_take(args) -> int:
+    """Bring a font or a picture into the design folder: from a file, or from an address."""
+    import urllib.request
+
+    source = args.source
+    name = args.name or source.rstrip("/").split("/")[-1].split("?")[0]
+    kind = "fonts" if name.lower().endswith((".ttf", ".otf")) or "licen" in name.lower() or name.upper().startswith("OFL") else "art"
+    if Path(name).name != name or not name or name.startswith("."):
+        raise Stop("Give the file a plain name with --as.")
+    target = FOLDER / kind / name
+    if kind == "art" and not args.origin:  # said before anything is brought in
+        _source(f"design/art/{name}", None, None)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if source.startswith(("http://", "https://")):
+        if not source.startswith("https://"):
+            raise Stop("Only an https address is fetched.")
+        try:
+            data = urllib.request.urlopen(urllib.request.Request(source, headers={"User-Agent": "church-kit"}), timeout=60).read()
+        except Exception as err:
+            raise Stop(f"That address could not be fetched: {err}") from None
+        target.write_bytes(data)
+    else:
+        path = Path(source).expanduser()
+        if not path.is_file():
+            raise Stop(f"There is no file {path}.")
+        shutil.copy(path, target)
+    if kind == "art" and args.trim:
+        _trim(target, args.trim)
+    if kind == "art":
+        _source(f"design/art/{name}", args.origin, args.licence, where=source if source.startswith("https://") else "")
+    print(f"Put in design/{kind}/{name}." + (" `uv run kit design fonts` says what it is called in a template. Keep its licence beside it." if kind == "fonts" else ""))
+    return 0
+
+
+def _source(what: str, origin: str | None, licence: str | None, where: str = "") -> None:
+    """Write down where a picture is from and what allows the church to use it."""
+    if not origin:
+        raise Stop("Say where the picture is from with --from: who made or took it, or where it was found. And for one that was found, what allows the church to use it: --licence \"CC0\".\n"
+                   "A picture nobody can say that of is not the church's to print.")
+    path = FOLDER / "pictures.md"
+    head = "# The church's pictures\n\nWhere each picture is from, and what allows the church to use it. `uv run kit design take` and `uv run kit design picture` write here.\n"
+    text = path.read_text(encoding="utf-8") if path.exists() else head
+    line = f"- {date.today().isoformat()}: `{what}`. From: {origin}{f' ({where})' if where and where not in origin else ''}. Licence: {licence or 'the church own it, or made it'}."
+    FOLDER.mkdir(parents=True, exist_ok=True)
+    text = "".join(old for old in text.splitlines(keepends=True) if not (old.startswith("- ") and f"`{what}`" in old))  # brought in again: one line for one picture
+    path.write_text(text.rstrip("\n") + "\n" + line + "\n", encoding="utf-8", newline="\n")
+
+
+def cmd_drop(args) -> int:
+    """Take a file out of the design folder. It is kept in design/dropped/, not deleted."""
+    path = (FOLDER / args.file.removeprefix("design/")).resolve()
+    if not path.is_file() or FOLDER.resolve() not in path.parents or path.relative_to(FOLDER.resolve()).parts[0] in ("approved", "dropped"):
+        raise Stop("Name a file of the design folder with the folder it is in: uv run kit design drop art/NAME.jpg, or fonts/NAME.ttf")
+    _set_aside(path)
+    listed, name = FOLDER / "pictures.md", path.relative_to(FOLDER.resolve()).as_posix()
+    if listed.is_file() and f"`design/{name}`" in (text := listed.read_text(encoding="utf-8")):
+        listed.write_text("".join(line for line in text.splitlines(keepends=True) if f"`design/{name}`" not in line), encoding="utf-8", newline="\n")
+    print(f"Taken out: {args.file}. It is kept in design/dropped/, which nothing reads.")
+    return 0
+
+
+def cmd_fonts(args) -> int:
+    from . import checks
+
+    _, _, wrong = checks.church_fonts(engine.font_places())
+    held = engine.families()
+    own = {info.family for info in _own_fonts()}
+    for family in sorted(held):
+        print(f'"{family}": {", ".join(sorted(held[family]))}' + ("" if family in own else "   (the kit's)"))
+    for line in wrong:
+        print(f"FAULT: {line}")
+    print("\nA design can draw in these and in no others. Bring another in: uv run kit design take FILE-OR-ADDRESS (a .ttf or .otf, and its licence).\n"
+          "Weights: 400 is regular, 700 is bold. Asking for a weight a font has no file for gives the nearest, or a faked bold.")
+    return 0
+
+
+def _own_fonts() -> list:
+    import typst
+
+    if not (FOLDER / "fonts").is_dir():
+        return []
+    return typst.Fonts(include_system_fonts=False, include_embedded_fonts=False, font_paths=[str(FOLDER / "fonts")]).fonts()
+
+
+# Showing, and the yes ---------------------------------------------------------------------------------
+
+
+def week_folder(record: dict, item: str) -> Path:
+    """Where one week's own design of an item is, and its picture."""
+    from .. import records
+
+    return records.work_folder(record) / "design" / item
+
+
+def weeks_own(record: dict, item: str, option: int = 1) -> Path | None:
+    """The week's own template (for a bulletin, its design folder), when it has one."""
+    folder = week_folder(record, item)
+    if item == "bulletin":
+        return folder if (folder / "bulletin.toml").is_file() or (folder / "bulletin").is_dir() else None
+    path = folder / (f"{item}.typ" if option == 1 else f"{item}-{option}.typ")
+    return path if path.is_file() else None
+
+
+def art_of(record: dict, option: int = 1) -> Path | None:
+    """The picture brought in for a sermon's card."""
+    folder = week_folder(record, "card")
+    stem = "art" if option == 1 else f"art-{option}"
+    return next((p for p in sorted(folder.glob(f"{stem}.*")) if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")), None)
+
+
+def _save(shown: list[lock.Shown], out: Path, item: str) -> list[Path]:
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.png"):
+        old.unlink()
+    saved, small, names = [], [], []
+    for s in shown:
+        for n, page in enumerate(s.drawn.pages if s.drawn else [], 1):
+            path = out / (f"{s.name}.png" if len(s.drawn.pages) == 1 else f"{s.name}-{n:02d}.png")
+            page.save(path)
+            saved.append(path)
+            small.append(page)
+            names.append(path.stem)
+    if item == "card" and small:  # as a list of sermons shows it: can the title still be read?
+        (out / "as-in-a-list").mkdir(exist_ok=True)
+        for name, page in zip(names, small):
+            page.resize((320, round(320 * page.height / page.width))).save(out / "as-in-a-list" / f"{name}.png")
+    if len(small) > 1:
+        wide = 420 if item != "bulletin" else 360
+        for n in range(0, len(small), 24):
+            sheet = out / ("all.png" if len(small) <= 24 else f"all-{n // 24 + 1}.png")
+            engine.sheet(small[n:n + 24], 4, wide, names[n:n + 24]).save(sheet)
+            saved.insert(n // 24, sheet)
+    return saved
+
+
+def _said(shown: list[lock.Shown], item: str, between: list[str]) -> int:
+    faults = 0
+    for s in shown:
+        made = f"{s.pages} {engine.THING[item]}{'s' if s.pages != 1 else ''}" if s.drawn else "not drawn"
+        print(f"\n{s.name}: {made}" + ("" if s.week.get("made_up") else "   (the church's own week)"))
+        for line in s.faults:
+            print(f"  FAULT: {line}")
+        for line in dict.fromkeys(s.notes):
+            print(f"  note: {line}")
+        faults += len(s.faults)
+    for line in between:
+        print(f"\nFAULT: {line}")
+    return faults + len(between)
+
+
+def cmd_show(args, find) -> int:
+    """Draw an item over the samples and the church's own weeks, or one week of the church's
+    as it would go out, and say everything a program can find wrong."""
+    item = args.item
+    if item not in DRAWN:
+        raise Stop(f"There is nothing to draw of {item!r}. The items: {', '.join(DRAWN)}." + (" The website is seen by making it: uv run kit make website" if item == "website" else ""))
+    out = SHOWN / item
+    if args.week:
+        record = find(args.week if item == "card" or "/" in args.week else f"service/{args.week}")
+        week = engine.of_record(record, item)
+        shown, n = [], 1
+        while n == 1 or weeks_own(record, item, n) or item == "card" and art_of(record, n):
+            if item == "card":
+                week = {**week, "art": str(art) if (art := art_of(record, n)) else None}
+            own = weeks_own(record, item, n)
+            if own is None and item == "card" and n > 1:
+                own = weeks_own(record, item)
+            made = lock.make(item, {**week, "name": week["name"] + (f"-option-{n}" if n > 1 else "")}, template=own)
+            shown.append((made, lock.Shown(made.drawn.data.get("name", "") or f"{week['name']}" + (f"-option-{n}" if n > 1 else ""), dict(week), made.drawn, made.faults, made.notes, pages=len(made.drawn.pages))))
+            n += 1
+        waiting = []
+        for made, s in shown:
+            if made.which != "instead":
+                continue
+            try:  # the church's own design over this week, though it is not used yet: what a person is shown before the yes
+                held = made.held_back or engine.draw(item, s.week)
+                waiting.append(lock.Shown(f"{s.name}-in-the-churchs-design", s.week, held, [], [], pages=len(held.pages)))
+            except Stop:
+                pass
+        saved = _save([s for _, s in shown] + waiting, out / "week", item)
+        for made, s in shown:
+            which = {"week": "this week's own design", "own": "the church's design", "plain": "the kit's plain one: the church has no design of its own for it",
+                     "instead": "the kit's plain one, IN PLACE OF the church's design"}[made.which]
+            print(f"{s.name}: {which}.")
+            for line in made.why:
+                print(f"  because {line}")
+            for line in made.faults:
+                print(f"  FAULT: {line}")
+            for line in dict.fromkeys(made.notes):
+                print(f"  note: {line}")
+        if not any(made.faults for made, _ in shown):
+            print("\nNo faults that a program can find. Whether it is good is for your eyes, and then the person's who approves.")
+        print("\nLook at each before anyone else does:")
+        for path in saved:
+            print(f"  {path}")
+        if waiting:
+            print("\nThe ones named `in-the-churchs-design` are this week in the church's own design, which is not used yet: it is what a person is shown before they say yes to the design.")
+        return 1 if any(made.faults for made, _ in shown) else 0
+    weeks = lock.weeks_for(item) if not args.start else engine.samples(item)
+    if args.sample:
+        if args.sample not in weeks:
+            raise Stop(f"There is no sample {args.sample!r}. They are: {', '.join(weeks)}.")
+        weeks = {args.sample: weeks[args.sample]}
+    how = {}
+    if args.start:
+        found = starts()
+        if args.start not in found:
+            raise Stop(f"There is no starting point {args.start!r}. They are: {', '.join(found)}.")
+        folder = found[args.start]["folder"]
+        how = {"template": folder if item == "bulletin" else folder / "templates" / f"{item}.typ"}
+        out = SHOWN / "starts" / args.start / item
+        theirs = _has_a_look()
+        if not theirs:  # the church has not chosen its colours yet: the starting point is seen in its own
+            import tomllib
+
+            how["look"] = look(said=tomllib.loads((folder / "design.toml").read_text(encoding="utf-8")))
+        if item == "bulletin":
+            how["settings"] = _bulletin_of(folder)
+            if (folder / "resources").is_dir() and not tools_config_exists():
+                how["resources"] = folder / "resources"
+    shown = lock.show(item, weeks, **how)
+    faults = _said(shown, item, lock.across(shown) if not args.sample else [])
+    saved = _save(shown, out, item)
+    words = list(dict.fromkeys(w for s in shown for w in s.own))
+    if words and not args.start:
+        print(f"\nWords the design draws of its own (the church's yes is to these too): {', '.join(words[:40])}" + (" ..." if len(words) > 40 else ""))
+    print(f"\n{len(saved)} pictures in {out}. Look at them, every one, before the church does:")
+    sheets = sorted(out.glob("all*.png"))
+    for path in sheets or saved[:3]:
+        print(f"  {path}" + ("   (a sheet of them all)" if sheets else ""))
+    if args.start:
+        print(f"\nThis is the starting point \u201c{args.start}\u201d " + ("in this church's colours and fonts" if theirs else "in its own colours and fonts, since this church has not chosen its own yet")
+              + f". Begin from it: uv run kit design start --from {args.start}")
+    elif faults:
+        print(f"\n{faults} fault{'s' if faults != 1 else ''}. A design with a fault cannot be approved, and is not used: the kit's plain one goes out in its place.")
+    else:
+        good, why = lock.holds(item) if lock.has_own(item) else (False, "")
+        print("\nNo faults that a program can find. Whether it is good is for your eyes, and then the church's."
+              + ("" if good or not lock.has_own(item) else f"\nShow the church these pictures. When a person has said yes: uv run kit design approve {item} --by \"WHO\""))
+    return 1 if faults else 0
+
+
+def _has_a_look() -> bool:
+    """Whether the church has chosen colours of its own, and not the starter's example."""
+    from ..settings import settings
+    from ..themes import unchosen
+
+    return exists() and not any("colours" in reason for reason in unchosen(settings()))
+
+
+def tools_config_exists() -> bool:
+    from .. import tools
+
+    return tools.config_path("make-bulletin").exists()
+
+
+def _bulletin_of(folder: Path) -> dict:
+    """The bulletin tool's settings as a starting point has them: how it is folded and what
+    is on it, laid over the church's own."""
+    import tomllib
+
+    from .. import tools
+
+    tool = tools.get("make-bulletin")
+    values = dict(tools.settings_for(tool))
+    path = folder / "make-bulletin.toml"
+    if path.is_file() and not tools.config_path("make-bulletin").exists():
+        values.update(tomllib.loads(path.read_text(encoding="utf-8")))
+    return values
+
+
+def cmd_approve(args) -> int:
+    item = args.item
+    if item not in DRAWN:
+        raise Stop(f"There is nothing to approve of {item!r}. The items: {', '.join(DRAWN)}.")
+    if not lock.has_own(item):
+        raise Stop(f"The church has no design of its own for {NAMES[item]}: the kit's plain one is used, and needs no yes. Begin one: uv run kit design start")
+    shown = lock.show(item, lock.weeks_for(item))
+    if _said(shown, item, lock.across(shown)):
+        raise Stop(f"\nNot approved: {NAMES[item]} has faults. Put them right, show the church the pictures again, and then record its yes.")
+    held = lock.write(item, args.by, shown, note=args.note or "", settings=lock._settings(item))
+    ours = held["ours"]
+    print(f"\nApproved: {NAMES[item]}, by {args.by}, shown over {len(held['samples'])} made-up weeks" + (f" and {len(ours)} of the church's own ({', '.join(ours)})" if ours else "")
+          + f". It is used from now on. The yes is in design/approved/{item}.json: save it with the design (uv run kit save).")
+    return 0
+
+
+def state(item: str) -> tuple[str, str]:
+    """Where an item stands: a word for it, and a sentence."""
+    how = way(item)
+    if item == "website":
+        return "template", "made by code from design/design.toml and design/website/ each time the site is built"
+    if how == "weekly":
+        return "weekly", "made new each week by the agent, checked as any design is, with that week's yes"
+    if not lock.has_own(item):
+        return "plain", "the kit's plain one, in the church's colours: the church has no design of its own for it"
+    good, why = lock.holds(item)
+    if good:
+        held = lock.read(item)
+        return "approved", f"the church's own design, approved by {held['by']} on {held['on']}"
+    return ("open" if lock.read(item) else "unapproved"), f"NOT USED: {why}. The kit's plain one goes out until it is shown and approved"
+
+
+def cmd_status(args) -> int:
+    if not exists():
+        print("This church has no design folder yet: everything is made in the kit's plain look. Begin: uv run kit design starts")
+        return 0
+    held = look()
+    print(f"design/: colours and fonts in design.toml (display {held['fonts']['display']}, body {held['fonts']['body']}), the look in words in language.md.\n")
+    for item in ITEMS:
+        _, said = state(item)
+        print(f"  {NAMES[item]}: {said}.")
+    card = held["card"]
+    print(f"\nThe card's picture: {'new each week' if card['picture'] == 'weekly' else 'none' if card['picture'] == 'none' else 'design/art/' + card['picture'] + ', every week'}."
+          f" Slides are {held['slides']['size']} pixels high.")
+    print("\nChange who makes one: uv run kit design way ITEM template|weekly")
+    return 0
+
+
+# What the church says, and who makes what ----------------------------------------------------------
+
+
+def cmd_remark(args) -> int:
+    """Write down what a person said about the look, where the next agent will read it."""
+    path = FOLDER / "language.md"
+    text = path.read_text(encoding="utf-8") if path.exists() else LANGUAGE
+    about = f" (about {NAMES.get(args.about, args.about)})" if args.about else ""
+    line = f"- {date.today().isoformat()}, {args.by}{about}: \u201c{args.words.strip()}\u201d"
+    head = "## What the church said"
+    if head not in text:
+        text = text.rstrip("\n") + f"\n\n{head}\n"
+    before, after = text.split(head, 1)
+    rest = after.lstrip("\n")
+    if rest.startswith("("):  # the line that says what goes here
+        note, _, rest = rest.partition(")\n")
+        rest = f"{note})\n\n{line}\n{rest.lstrip(chr(10))}" if not rest.lstrip("\n").startswith("- ") else f"{note})\n\n{line}\n{rest.lstrip(chr(10))}"
+    else:
+        rest = f"{line}\n{rest}"
+    FOLDER.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"{before}{head}\n\n{rest}", encoding="utf-8", newline="\n")
+    print(f"Written in design/language.md: {line[2:]}")
+    if args.about in DRAWN and way(args.about) == "template" and lock.has_own(args.about):
+        print(f"\nWhen it asks for a change to {NAMES[args.about]}: change the design, look at it (uv run kit design show {args.about}), show the person the pictures, "
+              f"and record their yes (uv run kit design approve {args.about} --by \"{args.by}\"). A design that was changed is not used until a person has seen it: the kit's plain one goes out.")
+    return 0
+
+
+def set_value(path: Path, table: str, key: str, value) -> None:
+    """Set one value of design.toml, and leave every other line as it is."""
+    said = json.dumps(value, ensure_ascii=False) if not isinstance(value, bool) else str(value).lower()
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    start = next((n for n, line in enumerate(lines) if line.strip() == f"[{table}]"), None)
+    if start is None:
+        lines += ["", f"[{table}]", f"{key} = {said}"]
+    else:
+        end = next((n for n in range(start + 1, len(lines)) if lines[n].lstrip().startswith("[")), len(lines))
+        at = next((n for n in range(start + 1, end) if re.match(rf"\s*{re.escape(key)}\s*=", lines[n])), None)
+        if at is None:
+            lines.insert(start + 1, f"{key} = {said}")
+        else:
+            lines[at] = f"{key} = {said}"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
+def cmd_way(args) -> int:
+    item, how = args.item, args.how
+    if item not in DRAWN:
+        raise Stop(f"{item!r}: the items whose way can be chosen are {', '.join(DRAWN)}. The website is always made by code from the design folder.")
+    if how not in WAYS:
+        raise Stop(f"The ways: template (designed once, approved once, filled by code each week) or weekly (made new each week by the agent, with that week's yes).")
+    set_value(FOLDER / "design.toml", item, "way", how)
+    print(f"{NAMES[item].capitalize()}: {'designed once and filled by code each week' if how == 'template' else 'made new each week by the agent'}, from now on.")
+    if how == "template" and not lock.has_own(item):
+        print(f"There is no design of the church's own for it yet, so the kit's plain one is used. Begin one: uv run kit design start {item}")
+    elif how == "template" and not lock.holds(item)[0]:
+        print(f"Its design has no yes that holds, so the kit's plain one goes out until it has: uv run kit design show {item}, then approve.")
+    from .. import flows, tools
+
+    tools.every.cache_clear()
+    for path in flows.write_pages():  # the flows' pages say who does each step
+        print(f"wrote {flows.name_of(path)}")
+    print("What was made already stays as it is. A decision like this belongs in agent/decisions.md.")
+    return 0
+
+
+# The weekly picture -----------------------------------------------------------------------------------
+
+KINDS = {"made": "made for this sermon", "found": "found", "ours": "the church's own"}
+
+
+def picture_faults(path: Path, wide: int, high: int) -> list[str]:
+    """What a program can say is wrong with a picture for a card, with no taste in it."""
+    from PIL import Image
+
+    try:
+        with Image.open(path) as picture:
+            picture.load()
+            size, mode = picture.size, picture.mode
+    except Exception:
+        return [f"{path.name} is not a picture that can be read. A JPEG or a PNG is."]
+    faults = []
+    if size[0] < wide or size[1] < high:
+        faults.append(f"it is {size[0]} by {size[1]}, and the card is {wide} by {high}: stretched to fill it, it would be soft. Bring a larger one.")
+    shape, wanted = size[0] / size[1], wide / high
+    if shape < wanted * 0.6 or shape > wanted * 1.8:
+        faults.append(f"it is {'tall' if shape < wanted else 'very wide'}, and the card is wide: most of it would be cut away. Crop it to what should be seen, or bring another.")
+    if mode in ("RGBA", "LA", "P") and path.suffix.lower() == ".png":
+        with Image.open(path) as picture:
+            if "A" in picture.convert("RGBA").getbands() and picture.convert("RGBA").getextrema()[3][0] < 250:
+                faults.append("part of it is see-through. A card's picture covers the whole card.")
+    return faults
+
+
+def cmd_picture(args, find) -> int:
+    """Bring this week's picture in for a sermon's card, and write down where it is from."""
+    from .. import records
+
+    record = find(args.sermon)
+    held = look()
+    if held["card"]["picture"] != "weekly":
+        raise Stop("This church's card has " + ("no picture" if held["card"]["picture"] == "none" else f"the same picture every week (design/art/{held['card']['picture']})")
+                   + ". To have one new each week, write picture = \"weekly\" under [card] in design/design.toml.")
+    source = Path(args.file).expanduser()
+    if not source.is_file():
+        raise Stop(f"There is no file {source}.")
+    if source.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
+        raise Stop("A card's picture is a JPEG, a PNG or a WebP.")
+    if args.kind not in KINDS:
+        raise Stop("Say what the picture is with --is: made (the agent made it for this sermon), found (it is someone else's, used under a licence) or ours (the church's own).")
+    if args.kind == "found" and not args.licence:
+        raise Stop("A picture that was found needs what allows the church to use it: --licence \"CC0\" (or CC BY, with the name it must carry). One with no licence is not the church's to use.")
+    if faults := picture_faults(source, held["card"]["width"], held["card"]["height"]):
+        raise Stop("This picture cannot be the card's:\n" + "\n".join(f"  FAULT: {line}" for line in faults))
+    folder = week_folder(record, "card")
+    folder.mkdir(parents=True, exist_ok=True)
+    stem = "art" if args.option == 1 else f"art-{args.option}"
+    for old in folder.glob(f"{stem}.*"):
+        old.unlink()
+    shutil.copy(source, folder / f"{stem}{source.suffix.lower()}")
+    _source(f"the picture of {records.ref(record)}" + (f", option {args.option}" if args.option > 1 else ""), f"{KINDS[args.kind]}: {args.origin}" if args.origin else None, args.licence)
+    print(f"Taken as the picture for {records.ref(record)}" + (f", option {args.option}" if args.option > 1 else "") + ", and where it is from is written in design/pictures.md.")
+    print("The kit cannot read a picture: look at it yourself. No words, letters, logos or faces of people who did not agree to it; nothing the church said it never wants (design/language.md).")
+    print(f"See the card with it, and what the checks say of the words over it: uv run kit design show card --week {record['id']}")
+    return 0
+
+
+def cmd_week(args, find) -> int:
+    """Begin this week's own design of an item: a copy of the church's, to change for the week."""
+    from .. import records
+
+    item = args.item
+    if item not in DRAWN:
+        raise Stop(f"The items: {', '.join(DRAWN)}.")
+    record = find(args.record if item == "card" or "/" in args.record else f"service/{args.record}")
+    folder = week_folder(record, item)
+    folder.mkdir(parents=True, exist_ok=True)
+    if item == "bulletin":
+        for source in _parts(FOLDER if lock.has_own(item) else engine.STARTS / "classic")[item]:
+            base = FOLDER if lock.has_own(item) else engine.STARTS / "classic"
+            target = folder / source.relative_to(base)
+            if source.is_file() and not target.exists():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(source, target)
+        made = folder
+    else:
+        made = folder / (f"{item}.typ" if args.option == 1 else f"{item}-{args.option}.typ")
+        if not made.exists():
+            shutil.copy(engine.template_of(item), made)
+    print(f"This week's own {NAMES[item].removeprefix('the ')} for {records.ref(record)}: {made}\nChange it for this week. The church's design in design/ is not touched.\n"
+          f"See it, and what is wrong with it: uv run kit design show {item} --week {record['id']}")
+    return 0
+
+
+def cmd_keep(args, find) -> int:
+    """Keep the card the church chose as an example to learn from."""
+    from .. import records
+
+    record = find(args.sermon)
+    held = records.get(record, "picture") or {}
+    source = Path(args.file).expanduser() if args.file else Path(held["file"]) if isinstance(held, dict) and held.get("file") else None
+    if source is None or not source.is_file():
+        raise Stop(f"{records.ref(record)} has no card on this machine to keep. Name the file: uv run kit design keep {record['id']} --file PATH")
+    target = FOLDER / "examples" / f"{record['id']}{source.suffix.lower()}"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(source, target)
+    kept = sorted((p for p in target.parent.glob("*") if p.suffix.lower() in (".png", ".jpg", ".jpeg")), key=lambda p: p.name)
+    print(f"Kept as an example: design/examples/{target.name}. There are {len(kept)}; the agent looks at them before it makes a card."
+          + (" That is many to look at each week: take the oldest out with `uv run kit design drop examples/NAME`." if len(kept) > 12 else ""))
+    return 0
+
+
+RUN = {"keep": cmd_keep, "starts": cmd_starts, "start": cmd_start, "take": cmd_take, "drop": cmd_drop, "fonts": cmd_fonts, "show": cmd_show, "approve": cmd_approve, "status": cmd_status,
+       "remark": cmd_remark, "way": cmd_way, "picture": cmd_picture, "week": cmd_week}
+
+
+def add(sub) -> None:
+    """The parts of `kit design`, for the command line."""
+    p = sub.add_parser("status", help="where each item stands: whose design it is made in, and whether the church's yes holds")
+    p = sub.add_parser("starts", help="the looks a church can begin from")
+    p = sub.add_parser("start", help="make the design folder from a starting point, or bring one item in again from one")
+    p.add_argument("items", nargs="*", metavar="ITEM", help="card, slides, bulletin; all three when none is named")
+    p.add_argument("--from", dest="start", default="plain", metavar="NAME", help="which starting point (`uv run kit design starts` lists them)")
+    p.add_argument("--again", action="store_true", help="replace the design the church has for these items; the old one is kept in design/dropped/")
+    p = sub.add_parser("show", help="draw an item over made-up weeks and the church's own, save the pictures, and say what is wrong")
+    p.add_argument("item", help="card, slides or bulletin")
+    p.add_argument("--sample", help="one made-up week only")
+    p.add_argument("--week", metavar="SERMON-OR-SERVICE", help="one week of the church's, as it would go out; with this week's own design and picture, when it has them")
+    p.add_argument("--from", dest="start", metavar="NAME", help="a starting point as it would look for this church, before taking it")
+    p = sub.add_parser("approve", help="record that a person of the church said yes to an item's design")
+    p.add_argument("item")
+    p.add_argument("--by", required=True, help="who said yes: \"the pastor\"")
+    p.add_argument("--note", help="anything they said with it")
+    p = sub.add_parser("remark", help="write down what a person said about the look, in design/language.md")
+    p.add_argument("words", help="what they said, in their words")
+    p.add_argument("--by", required=True, help="who said it")
+    p.add_argument("--about", help="card, slides, bulletin or website, when it is about one")
+    p = sub.add_parser("way", help="choose who makes an item each week: code, from a design approved once; or the agent, new each week")
+    p.add_argument("item")
+    p.add_argument("how", help="template or weekly")
+    p = sub.add_parser("take", help="bring a font or a picture into the design folder, from a file or an https address")
+    p.add_argument("source", metavar="FILE-OR-ADDRESS")
+    p.add_argument("--as", dest="name", help="the name to give it")
+    p.add_argument("--from", dest="origin", help="for a picture: who made or took it, or where it was found")
+    p.add_argument("--licence", help="for a picture that is someone else's: what allows the church to use it")
+    p.add_argument("--trim", metavar="HUNDREDTHS", help="for a picture: cut a frame or a border off its sides, one number for all (5) or left,top,right,bottom (4,6,4,10)")
+    p = sub.add_parser("drop", help="take a file out of the design folder; it is kept in design/dropped/")
+    p.add_argument("file", help="fonts/NAME.ttf, art/NAME.jpg")
+    p = sub.add_parser("fonts", help="the fonts a design can draw in, as a template names them")
+    p = sub.add_parser("picture", help="bring in this week's picture for a sermon's card, and write down where it is from")
+    p.add_argument("file")
+    p.add_argument("--for", dest="sermon", required=True, metavar="SERMON")
+    p.add_argument("--is", dest="kind", required=True, metavar="KIND", help="made, found or ours")
+    p.add_argument("--from", dest="origin", required=True, help="what made it, where it was found, or who took it")
+    p.add_argument("--licence", help="for one that was found: what allows the church to use it")
+    p.add_argument("--option", type=int, default=1, help="when more than one card is made for the church to choose from: which")
+    p = sub.add_parser("keep", help="keep the card the church chose for a sermon in design/examples/, to learn from")
+    p.add_argument("sermon")
+    p.add_argument("--file", help="another picture than the sermon's own: one of the options")
+    p = sub.add_parser("week", help="begin this week's own design of an item, for a church that has it made new each week")
+    p.add_argument("item")
+    p.add_argument("record", metavar="SERMON-OR-SERVICE")
+    p.add_argument("--option", type=int, default=1)
+
+
+def run(args, find) -> int:
+    try:
+        work = RUN[args.part]
+        return work(args, find) if work in (cmd_show, cmd_picture, cmd_week, cmd_keep) else work(args)
+    except Stop as stop:
+        raise SystemExit(str(stop.code if isinstance(stop.code, str) else stop)) from None

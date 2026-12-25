@@ -117,6 +117,7 @@ The same guides are published at [solafide.dev/church-kit](https://solafide.dev/
 | Guide | What it covers |
 | --- | --- |
 | [Orders of service](docs/orders-of-service.md) | A service's songs, readings and prayers, from a planning system, a page or last week's order; the slides; and changing it. |
+| [The church's look](docs/design-language.md) | One folder for how the sermon's card, the slides, the bulletin and the website look: settled with the church, checked by the kit, approved by a person. |
 | [Make a bulletin](docs/bulletin.md) | From settings alone to templates of your own, on any paper, flat, folded or cut. |
 | [Songs](docs/songs.md) | The church's library of songs, to and from OpenLP, and what was sung when. |
 
@@ -172,7 +173,7 @@ It is made from this one as a template, and is private.
 
 | Path | What it is |
 | --- | --- |
-| `church.toml`, `config/`, `branding/`, `resources/` | Who the church is, its settings, its look, and the files they use. |
+| `church.toml`, `config/`, `design/`, `resources/` | Who the church is, its settings, its look, and the files they use. |
 | `flows/` | The church's jobs, and the examples that come with the kit. |
 | `data/` | What it keeps: sermons, transcripts, services, songs, and the work in hand. |
 | `custom/` | What it has made for itself. |

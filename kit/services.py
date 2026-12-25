@@ -275,18 +275,24 @@ def sermon_details(line: dict) -> dict:
     return {"title": line.get("title"), "passage": line.get("passage"), "speaker": line.get("led_by")}
 
 
-def logo(church: dict, given: str, kinds: tuple = (".png", ".jpg", ".jpeg")) -> tuple[Path | None, str]:
+def logo(church: dict, given: str, kinds: tuple = (".png", ".jpg", ".jpeg"), item: str = "") -> tuple[Path | None, str]:
     """The church's logo as a picture that can be drawn, and what to say when there is
-    none: the file named in the tool's settings, or the website's logo."""
+    none: the one the item's own part of design/design.toml names, or the church's. It is
+    looked for in design/art/, then among the website's files."""
+    from . import design
+
+    look = design.read() if design.exists() else {}
+    given = given or str((look.get(item) or {}).get("logo") or "")
     branding = church.get("branding", {})
-    name = given or branding.get("logo") or ""
-    path = ROOT / (branding.get("assets") or "branding") / name
+    name = given or look.get("logo") or branding.get("logo") or ""
+    places = [ROOT / "design" / "art", ROOT / (branding.get("assets") or "branding")]
+    path = next((p / name for p in places if name and (p / name).is_file()), places[0] / name)
     if not name or not given and not path.is_file():
         return None, ""  # no logo, or the starter's own, which is not the church's
     if not path.is_file():
-        raise SystemExit(f"The setting 'logo' names {given!r}, which is not in {path.parent}.")
+        raise SystemExit(f"The logo {given!r} is not in design/art/. Bring it in with `uv run kit design take FILE`.")
     if path.suffix.lower() not in kinds:
-        return None, f"no logo: {name} is not {'an SVG, ' if '.svg' in kinds else 'a '}PNG or JPG. Put one in {path.parent.name}/ and name it in the setting 'logo'"
+        return None, f"no logo: {name} is not {'an SVG, ' if '.svg' in kinds else 'a '}PNG or JPG. Put one in design/art/ and name it as `logo` in design/design.toml"
     return path, ""
 
 

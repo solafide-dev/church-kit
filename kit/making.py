@@ -42,7 +42,7 @@ def make(what: str, args: dict) -> None:
     """Make something from everything the church has: the website, or something of its own."""
     tool = _maker(what)
     _ready(tool, {})
-    if tool.kind != "program":
+    if tool.kind != "program" and not tools.by_design(tool, tools.settings_for(tool)):
         raise SystemExit(f"{tool.name} is not a program, so it is done as a step of a flow.")
     job = runner.make_job(flows.Step(id=tool.name, tool=tool.name), None, args)
     job.in_flow, job.batch = False, records.every(on=tool.contract.on)
@@ -54,7 +54,7 @@ def example(what: str, which: str = "full") -> None:
     from .settings import settings
 
     tool = _maker(what)
-    module = tools.module(tool) if tool.kind == "program" else None
+    module = tools.module(tool) if tool.kind == "program" or tool.item else None
     if not hasattr(module, "example"):
         raise SystemExit(f"{tool.name} has no example to make. A bulletin has: uv run kit make bulletin --example")
     values = tools.settings_for(tool)

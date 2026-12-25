@@ -14,7 +14,7 @@ from kit.cli import commands
 SETS = [KIT, KIT / "tools" / "make-website"]
 PAGES = sorted([
     *(KIT / name for name in ("README.md", "AGENTS.md", "CHANGELOG.md")),
-    *(KIT / folder / "README.md" for folder in ("agent", "branding", "config", "custom", "flows", "resources")),
+    *(KIT / folder / "README.md" for folder in ("agent", "config", "custom", "design/website", "flows", "resources")),
     *(KIT / "flows" / "examples").glob("*.md"),
     *(page for home in SETS for page in (home / "docs").rglob("*.md")),
     *(home / "README.md" for home in SETS[1:]),
@@ -97,6 +97,12 @@ def test_every_command_in_the_guides_is_one_the_kit_has():
                     wrong.append(f"{name_of(page)}: `uv run kit {command}` is not a command")
                     continue
                 flags = {flag for action in known[command]._actions for flag in action.option_strings}
+                parts = next((a.choices for a in known[command]._actions if isinstance(a.choices, dict)), None)  # a command with parts of its own: `kit design show`
+                if parts:
+                    part = (rest.split() or [""])[0]
+                    if part and re.fullmatch(r"[a-z]+", part) and part not in parts:
+                        wrong.append(f"{name_of(page)}: `uv run kit {command}` has no part `{part}`")
+                    flags |= {flag for action in (parts[part]._actions if part in parts else ()) for flag in action.option_strings}
                 for flag in re.findall(r"(?<![\w-])--[a-z][a-z-]*", rest):
                     if command not in free and flag not in flags:
                         wrong.append(f"{name_of(page)}: `uv run kit {command}` does not take {flag}")

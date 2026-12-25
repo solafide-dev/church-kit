@@ -151,7 +151,7 @@ def is_own(what: str) -> bool:
 def look_of(tool) -> list[str]:
     """What a step on a service notes of how the thing it makes looks: [] for a job the
     agent does by the kit's own words, which has no look of its own."""
-    return [LOOK + tool.name] if tool.kind == "program" or tool.custom else []
+    return [LOOK + tool.name] if tool.kind == "program" or tool.custom or tool.item else []
 
 
 def _digest(held) -> str:
@@ -195,7 +195,7 @@ def digest(service: dict, what: str, values: dict) -> str:
     if what == WORDS:
         for block, given in _blocks(values):
             files = [given[key] for key, spec in block.settings.items() if given.get(key) and (spec.get("is") == "file" or block.name == "text" and key == "file")]
-            paths = [RESOURCES / "make-bulletin" / name for name in files]
+            paths = [next((p for p in (RESOURCES / "make-bulletin" / name, ROOT / "design" / "art" / name) if p.is_file()), RESOURCES / "make-bulletin" / name) for name in files]
             held.append([{k: v for k, v in given.items() if v != block.settings[k]["default"]}, block.name, [_file(p) for p in paths]])
         return _digest(held) if held else ""
     if what.startswith(LOOK):
@@ -242,7 +242,16 @@ def _look(name: str, values: dict) -> list:
         return [chosen]  # it finds words, and nothing of the church's look is in them
     held = church()
     branding = held.get("branding") or {}
-    files = {bulletins._branding() / logo for logo in (values.get("logo") or branding.get("logo"),) if logo}
+    from . import design as look, services
+
+    item = look.item_of(name)
+    try:
+        logo = services.logo(held, values.get("logo") or "", (".svg", ".png", ".jpg", ".jpeg"), item)[0]
+    except SystemExit:
+        logo = None
+    files = {logo} if logo else set()
+    if item in ("card", "slides"):
+        files |= {look.folder() / "design.toml", look.folder() / "templates" / f"{item}.typ"}
     if name == "make-bulletin":
         files |= _bulletins(values)
     else:
@@ -259,13 +268,12 @@ def _bulletins(values: dict) -> set[Path]:
 
     files: set[Path] = set()
     try:
-        design = bulletins.design(values["design"], values)
-        files |= {p for p in bulletins.designs_through(values["design"])}
-        files |= {*bulletins.stylesheets(values, design), *bulletins.templates(values, design).values(), *(block.template for block, _ in _blocks(values))}
+        design = bulletins.design(values.get("design") or bulletins.chosen(), values)
+        files |= {ROOT / "design" / "bulletin.toml", *bulletins.stylesheets(values, design), *bulletins.templates(values, design).values(), *(block.template for block, _ in _blocks(values))}
     except ValueError:  # `kit check` says what is wrong
         pass
-    fonts = RESOURCES / "make-bulletin"
-    return files | ({p for p in fonts.glob("*") if p.suffix.lower() in (".ttf", ".otf", ".ttc", ".otc")} if fonts.is_dir() else set())
+    fonts = ROOT / "design" / "fonts"
+    return {p for p in files if p.is_file()} | ({p for p in fonts.glob("*") if p.suffix.lower() in (".ttf", ".otf", ".ttc", ".otc")} if fonts.is_dir() else set())
 
 
 def _with_what_they_read(files: set[Path]) -> set[Path]:

@@ -11,7 +11,7 @@ A sermon begins at its date, before it is preached. Each job is done as soon as 
 ```mermaid
 flowchart TD
   plan["Plan a sermon"]:::person
-  slide["Make a plain slide"]:::code
+  slide["Make the sermon's card"]:::agent
   recording["Hand over the recording"]:::person
   level["Level the audio"]:::code
   transcribe["Transcribe with Whisper"]:::code
@@ -63,10 +63,10 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Gives:** date.
 - **Gives when it is there to be found:** title, speaker, passage.
 
-### 2. Make a plain slide
+### 2. Make the sermon's card
 
-- **Tool:** `slide-plain`. Draws the sermon's picture from its details: the title large, with the passage, the speaker and the date, on the church's colour or on a background picture of the church's. The words are always in a colour that can be read on the background, whether the church's colours are light or dark. The same layout every week, with no one's judgement in it.
-- **Who:** code runs it.
+- **Tool:** `make-card`. Makes the picture that stands for one sermon on the website, on its video and in a post: its title, passage, speaker and date, in the church's look (design/). The church chooses the way in design/design.toml. New each week (the way it comes): the agent makes the card for this sermon, with a picture it made or found or one of the church's own, the kit checks that every word is there and can be read, and a person says yes to it. Designed once: code fills the church's card (design/templates/card.typ) each week, once a person has said yes to the design; when the design cannot be used the kit's plain card is made in its place, and the person who approves is told. `uv run kit design status` says which it is.
+- **Who:** the agent does it, following the tool's description.
 - **Needs:** title (and uses, when there: passage, speaker, date).
 - **This church also insists on:** passage, speaker.
 - **Gives:** picture.
@@ -122,7 +122,7 @@ A slide can be made from a title alone. This church wants the passage and the sp
 - **Who:** code runs it.
 - **Needs:** recording, picture.
 - **Gives:** video.
-- **Comes after:** Level the audio, Make a plain slide.
+- **Comes after:** Level the audio, Make the sermon's card.
 
 The levelling changes the recording, so the video is told to come after it. It waits for the slide by itself, because it needs a picture.
 
@@ -140,7 +140,7 @@ The levelling changes the recording, so the video is told to come after it. It w
 Someone from the church looks at the title, the summary, the slide and the posts, and says they can go out.
 
 - **Who:** a person. Nothing after this step happens until someone records that it is done.
-- **Comes after:** Make a plain slide, Write the posts.
+- **Comes after:** Make the sermon's card, Write the posts.
 
 ### 11. Post the sermon to a place
 
@@ -171,7 +171,7 @@ Someone from the church looks at the title, the summary, the slide and the posts
 
 ### 14. Save the church's work to its repository
 
-- **Tool:** `save`. Sends what has changed in the church's folder (the sermon data, flows, settings, resources, branding, the agent's notes and everything in custom/) to the church's repository, as one saved change. The website is made from it afterwards, by GitHub or by the agent. How it gets there is the repository provider's: by `git push`, by a token, or by the agent's own connection.
+- **Tool:** `save`. Sends what has changed in the church's folder (the sermon data, flows, settings, resources, the church's look in design/, the agent's notes and everything in custom/) to the church's repository, as one saved change. The website is made from it afterwards, by GitHub or by the agent. How it gets there is the repository provider's: by `git push`, by a token, or by the agent's own connection.
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** nothing (and uses, when there: title).
 - **Comes after:** Post the sermon to a place, Post the sermon to a place, Post the sermon to a place.

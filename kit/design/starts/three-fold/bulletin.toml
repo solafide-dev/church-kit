@@ -1,0 +1,18 @@
+# The bulletin's look: one sheet folded in three. Laid over the kit's classic design
+# (tools/make-bulletin/designs/classic.toml shows every setting there is; docs/bulletin.md
+# explains them). Its cover and its order of service are templates of its own, in
+# design/bulletin/, and design/bulletin/style.typ is laid over every page.
+title = "Three-fold"
+like = "classic"
+
+[colors]
+accent = "church"
+line = "church"
+band = "church"
+band-text = "church"
+bg = "#fffdf8"
+
+[style]
+size = [11, 10.5, 10, 9.5, 9]
+margin = "0.36in"
+page_number = "none"

@@ -1,0 +1,4 @@
+# The bulletin's look. What is said here is laid over the kit's classic bulletin
+# (tools/make-bulletin/designs/classic.toml shows every setting there is, and docs/bulletin.md
+# explains them). Nothing is said yet, so it is the classic one as it comes.
+title = "Plain"

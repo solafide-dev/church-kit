@@ -93,7 +93,7 @@ def load(path: Path) -> Flow:
             id=step_id, tool=tools.now_called(body.get("tool", ""), {**asked, **dict(body.get("with", {}))}), pause=body.get("pause", ""),
             after=tuple([after] if isinstance(after, str) else after),
             gives=_called_now(body["gives"], given=True) if "gives" in body else None,
-            settings={**asked, **dict(body.get("with", {}))}, note=body.get("note", ""), needs=_called_now(body.get("needs", [])),
+            settings={**tools.meant(body.get("tool", "")), **asked, **dict(body.get("with", {}))}, note=body.get("note", ""), needs=_called_now(body.get("needs", [])),
         )
     _work_out_after(flow)
     return flow
@@ -211,7 +211,7 @@ def doer(step: Step) -> str:
     if tool.kind == "agent":
         from . import providers
 
-        return "code" if providers.answers_by_program(tool, settings(step)) else "agent"
+        return "code" if tools.by_design(tool, settings(step)) or providers.answers_by_program(tool, settings(step)) else "agent"
     if tool.kind == "provider":
         return "agent" if tools.does(tool, settings(step)) == "agent" else "code"
     return "person" if tool.kind == "person" else "code"
@@ -231,11 +231,11 @@ def ancestors(flow: Flow, step_id: str) -> list[str]:
 
 def at_approval(flow: Flow, step_id: str) -> list[str]:
     """What the tools of the steps before a pause ask to be done with what the church says
-    there: a tool that learns from approval, such as slide-designed, writes it down."""
+    there: a tool that learns from approval, such as make-card, writes it down."""
     out = []
     for earlier in reversed(ancestors(flow, step_id)):
         tool = tool_of(flow.steps[earlier])
-        if tool is not None and tool.at_approval:
+        if tool is not None and tool.at_approval and doer(flow.steps[earlier]) != "code":
             out.append(f"{earlier}: {tool.at_approval.replace('$resources', f'resources/{tool.name}')}")
     return out
 
@@ -1564,7 +1564,9 @@ def page(flow: Flow) -> str:
             task = tool.contract
             who = {"code": "code runs it", "agent": "the agent does it, following the tool's description",
                    "person": "a person hands something over, and the kit files it"}[doer(step)]
-            if tool.kind == "agent" and doer(step) == "code":
+            if tools.by_design(tool, settings(step)):
+                who = "code runs it, filling the church's design (design/). When the church has it made new each week instead, the agent does it"
+            elif tool.kind == "agent" and doer(step) == "code":
                 who = f"code runs it, asking {settings(step).get('answered_by')}"
             lines.append(f"- **Tool:** `{tool.name}`. {tool.about.strip()}")
             lines.append(f"- **Who:** {who}.")

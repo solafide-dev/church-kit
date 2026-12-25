@@ -1,0 +1,99 @@
+# This church's look, said once, for everything the kit makes: the sermon's card, the
+# slides, the bulletin and the website. docs/design-language.md is the guide.
+# `uv run kit design status` says where each stands.
+
+# The logo: a file in design/art/ (SVG or PNG). Leave empty for none.
+logo = ""
+
+[colors]
+# The church's colours, by name. Every item draws with these names, so a colour changed
+# here changes everywhere. The names every church has:
+#   bg, surface, text, muted, line     a light page, a box on it, its words, quieter words, fine lines
+#   accent, accent-soft, on-accent     the church's colour, a pale wash of it, words set on it
+#   band, band-text, band-muted, band-line   a dark ground (the website's header, a slide), and what is on it
+# One left out has the kit's own value. Add any other name of your own for a template to use.
+bg = "#f4f5f6"
+surface = "#ffffff"
+text = "#101418"
+muted = "#5c6670"
+line = "#dfe3e7"
+accent = "#e4572e"
+accent-soft = "#fde8e1"
+band = "#101418"
+band-text = "#ffffff"
+band-muted = "#9aa4ae"
+band-line = "#2a3138"
+
+[fonts]
+# The church's fonts, by family name: one for headings and one for other words. A program
+# can draw only in a font whose files are here: the kit's own (Figtree, EB Garamond) or the
+# church's, in design/fonts/ (`uv run kit design take` brings them in, `uv run kit design
+# fonts` lists them). The website loads them its own way: see [website.fonts].
+display = "Bebas Neue"
+body = "Figtree"
+
+[card]
+# The sermon's card: the picture that stands for one sermon on the website and in a post.
+# way: "weekly", the agent makes it new for each sermon, and a person says yes to it each
+# week; or "template", designed once, approved once, and filled by code.
+way = "weekly"
+# Its picture: "weekly" (a new one each week: made, found, or the church's own),
+# "none" (words alone), or one file in design/art/ for every week.
+picture = "weekly"
+# How many cards to make each week for the church to choose from, when the way is "weekly".
+options = 1
+
+[slides]
+# The slides for a service. way: "template" or "weekly", as for the card.
+way = "template"
+# How many pixels high each slide is: 1080, 1440 or 2160. It is 16 wide to 9 high.
+size = 1080
+# Whether a Scripture reading's words are on the screen ("words") or only what is read ("reference").
+readings = "words"
+# Whether a line with nothing to show (a prayer, the offering) has a slide with its name ("all"), so that
+# the words before it do not stay up through it, or no slide at all ("words").
+lines = "all"
+
+[bulletin]
+# The printed bulletin. way: "template" or "weekly". Its shape is in design/bulletin.toml,
+# and what is on it in config/make-bulletin.toml (docs/bulletin.md).
+way = "template"
+
+[website]
+# What only the website has. It is always made by code, from this folder.
+# The name in the header: a bold part, then a plain part. Either can be empty.
+wordmark_bold = ""
+wordmark_plain = ""
+# Logo shown beside the name in the header: a built-in file ("mark.svg"), or one in
+# design/art/ or design/website/. Left out, it is the logo at the top of this file.
+logo = "mark.svg"
+# A ready-made look to start from. The colours above and the style below are laid over it.
+#   "classic"   black header, blue accent, rounded corners (the default)
+#   "midnight"  black and gold, dark on every device, engraved-style capitals
+#   "paper"     light header, warm background, serif headings
+#   "bold"      coloured header, square corners, condensed headings
+theme = "classic"
+# A stylesheet of your own in design/website/, loaded after the built-in one, for anything
+# the settings here don't cover. Leave empty for none.
+stylesheet = ""
+# A folder (from the top of the repository) of page templates of your own, such as
+# "design/website/templates". A file there with the same name as one in
+# tools/make-website/templates/ replaces it. Leave empty for none.
+templates = ""
+
+[website.style]
+# How lists of sermons are shown on the home page and the All sermons page:
+# "rows" (compact text) or "cards" (a grid with each sermon's card, good for YouTube).
+sermon_list = "rows"
+# Each of these is optional; the theme decides when one is left out.
+# radius = "12px"             # roundness of boxes; "0px" for square
+# pills = "round"             # passage and topic labels: "round" or "square"
+# wordmark_case = "upper"     # the name in the header: "upper" or "normal"
+# heading_case = "upper"      # section headings: "upper" or "normal"
+# logo_height = "2rem"        # height of the header logo
+# width = "normal"            # page width: "narrow", "normal" or "wide"
+
+[website.fonts]
+# How a web page gets the fonts. Left out, it uses the families under [fonts] above, where
+# the visitor's device has them. A stylesheet that loads them (such as one from Google
+# Fonts) goes here: stylesheet = "https://..."

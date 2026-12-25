@@ -9,13 +9,17 @@ from pathlib import Path
 
 from kit import RESOURCES, WORK, bulletins, records, services, shown
 
-from . import prepare, press
+from . import prepare as preparing, press
 
 
 def _file(resources: Path, name: str) -> Path:
-    if not (resources / name).is_file() or not (resources / name).resolve().is_relative_to(resources.resolve()):
-        raise SystemExit(f"there is no file {name!r} in resources/make-bulletin/")
-    return resources / name
+    """A file a block names: in resources/make-bulletin/, or a picture of the church's look in design/art/."""
+    from kit import ROOT
+
+    for folder in (resources, ROOT / "design" / "art"):
+        if (folder / name).is_file() and (folder / name).resolve().is_relative_to(folder.resolve()):
+            return folder / name
+    raise SystemExit(f"there is no file {name!r} in resources/make-bulletin/ or in design/art/")
 
 
 def _given(block: bulletins.Block, given: dict, service: dict, settings: dict, church: dict, resources: Path, extra: dict, made_up: bool) -> dict:
@@ -39,7 +43,7 @@ def _given(block: bulletins.Block, given: dict, service: dict, settings: dict, c
     if block.name == "piece":
         holder = service if given["of"] == "service" else shown.sermon_of(service)
         if made_up and not (holder or {}).get(given["piece"]):
-            holder = {given["piece"]: prepare.example(given["piece"])}
+            holder = {given["piece"]: preparing.example(given["piece"])}
         out["shown"] = shown.piece(given, holder)
     if block.name == "records":
         held = records.every(on=given["type"])
@@ -48,7 +52,7 @@ def _given(block: bulletins.Block, given: dict, service: dict, settings: dict, c
             from kit import contracts
 
             pieces = [p for p in contracts.types()[given["type"]].pieces if contracts.pieces()[p].schema]
-            out["shown"] = shown.rows({**given, "days": 0}, service["date"], [{p: prepare.example(p) for p in pieces}] * 2)
+            out["shown"] = shown.rows({**given, "days": 0}, service["date"], [{p: preparing.example(p) for p in pieces}] * 2)
     return out
 
 
@@ -92,21 +96,24 @@ def _body(segments: list[dict], paths: list[str], paper: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def bulletin(service: dict, church: dict, settings: dict, resources: Path, target: Path, log=print, made_up: bool = False, quick: bool = False) -> tuple[Path, list[str], press.Printed]:
-    """Write the service's bulletin to `target`. Hands back what a person should know of it."""
+def bulletin(service: dict, church: dict, settings: dict, resources: Path, target: Path, log=print, made_up: bool = False, quick: bool = False,
+             alter=None, ground: bool = False) -> tuple[Path, list[str], press.Printed]:
+    """Write the service's bulletin to `target`. Hands back what a person should know of it.
+    `alter` changes what the templates are given, and `ground` prints the pages a second time
+    without their words: both are for the checks of a design (kit/design/)."""
     try:
-        design, blocks = bulletins.design(settings["design"], settings), bulletins.listed(settings)
+        design, blocks = bulletins.design(settings.get("design") or bulletins.chosen(), settings), bulletins.listed(settings)
         sheets, templates = bulletins.stylesheets(settings, design), bulletins.templates(settings, design)
         page, sizes, style = press.shape(design, settings)
     except ValueError as err:
-        raise SystemExit(str(err) if str(err).startswith(("custom/", "config/")) else f"config/make-bulletin.toml: {err}") from None
+        raise SystemExit(str(err) if str(err).startswith(("custom/", "config/", "design/", "the bulletin")) else f"config/make-bulletin.toml: {err}") from None
     fonts, letters, told = press.families(design["fonts"], resources)
     colours, more = press.colours(design, church, settings)
     told += more
     extra: dict[str, bytes] = {}
-    picture, said = services.logo(church, settings["logo"], (".svg", ".png", ".jpg", ".jpeg"))
+    picture, said = services.logo(church, settings.get("logo") or "", (".svg", ".png", ".jpg", ".jpeg"), "bulletin")
     if picture and not press.shows_on_white(picture):
-        picture, said = None, f"no logo: {picture.name} is too light to show on white paper. Put a dark one in the branding folder and name it in the setting 'logo'"
+        picture, said = None, f"no logo: {picture.name} is too light to show on white paper. Put a dark one in design/art/ and name it as `logo` under [bulletin] in design/design.toml"
     if said:
         log(said)
     if picture:
@@ -126,22 +133,25 @@ def bulletin(service: dict, church: dict, settings: dict, resources: Path, targe
         kept.append((block, given))
         which = (given.get("songs", ""), given.get("readings", "")) if block.name == "order" else ("", "")
         versions.setdefault(which, len(versions))
-        ready.append({**laid, "service": versions[which]})
+        ready.append({**laid, "service": versions[which], "is": block.name})
     if not kept:
         raise SystemExit("The bulletin was not made: none of its blocks has anything to print for this service.")
     blocks = kept
-    prepared = [prepare.service_for(service, settings, *which) for which in versions or {("", ""): 0}]
+    prepared = [preparing.service_for(service, settings, *which) for which in versions or {("", ""): 0}]
     segments = _segments(blocks, style["columns"])
     paths = [bulletins._where(templates.get(block.name, block.template)) for block, _ in blocks]
     title = f"{service['name']}, {services.long_date(service['date'])}"
     reads = {kind: shown.read(kind) for block, _ in blocks for kind in block.reads}
     data = {"title": title, "service": prepared[0], "services": prepared, "blocks": ready, "records": reads, "page": page,
             "church": {**{k: v for k, v in church["church"].items() if isinstance(v, (str, int, float, bool))}, "logo": f"/made/logo{picture.suffix.lower()}" if picture else ""},
-            "settings": {k: v for k, v in settings.items() if k not in ("blocks", *bulletins.PARTS)},
+            "settings": {k: v for k, v in settings.items() if k not in ("blocks", "design", *bulletins.PARTS)},
             "design": {"colors": colours, "style": style, "looks": design["looks"]}, "fonts": fonts, "letters": press.ranges(letters) if bulletins.own(settings) else ""}
     text = {k: press.writable(data[k], letters) for k in ("title", "church", "service", "services", "blocks", "records")}
-    printed = press.print_pages({**data, **text}, _body(segments, paths, bulletins._where(templates["page"])), extra,
-                                [templates["page"], *(templates.get(b.name, b.template) for b, _ in blocks)], sheets, sizes, settings["layout"], press.fonts_in(resources)[0], quick)
+    whole = {**data, **text}
+    if alter is not None:
+        whole = alter(whole)
+    printed = press.print_pages(whole, _body(segments, paths, bulletins._where(templates["page"])), extra,
+                                [templates["page"], *(templates.get(b.name, b.template) for b, _ in blocks)], sheets, sizes, settings["layout"], press.fonts_in(resources)[0], quick, ground)
     count, (_, to_sheet) = printed.count, press.LAYOUTS[settings["layout"]]
     if settings["layout"] == "threefold" and count > 6:
         raise SystemExit(f"The bulletin's words take {count} panels, and a sheet folded in three has 6. Print fewer words (`songs = \"title\"`, `readings = \"reference\"`), leave out a block, "
@@ -162,13 +172,33 @@ def prints_songs(settings: dict) -> bool:
 
 
 def run(job) -> dict:
+    """By code: the church's design when its yes holds and the week fits it, else the kit's own."""
+    from kit.design import weekly
+
+    return _keep(job, weekly.by_code(job, "bulletin"))
+
+
+def prepare(job) -> dict:
+    from kit import tools
+    from kit.design import weekly
+
+    return weekly.prepare(job, "bulletin", tools.prompt(job.tool))
+
+
+def finish(job, text: str) -> dict:
+    from kit.design import weekly
+
+    return _keep(job, weekly.finish(job, "bulletin")[0])
+
+
+def _keep(job, made) -> dict:
     target = job.folder / "bulletin.pdf"
     # What a block shows of the church's own is on the record, whatever the task itself needs.
     held = {**{k: v for k, v in job.record.items() if k.startswith("custom-")}, **job.needs}
     service = services.whole(held, services.library_for(held))
     lyrics = prints_songs(job.settings)
-    _, told, _ = bulletin(service, job.church, job.settings, job.resources, target, job.log)
-    for line in (*told, *services.not_in_library(job.needs, services.library_for(job.needs)), *services.gaps(service, songs=lyrics),
+    target.write_bytes(made.drawn.sheets)
+    for line in (*services.not_in_library(job.needs, services.library_for(job.needs)), *services.gaps(service, songs=lyrics),
                  *(services.rights(service, job.settings["ccli_licence"], "config/make-bulletin.toml") if lyrics else ())):
         job.tell(line)
     return {"bulletin": {"file": str(target)}}
@@ -193,7 +223,7 @@ def example(settings: dict, church: dict, which: str = "full", log=print) -> lis
     for old in folder.glob("bulletin*"):
         old.unlink()
     target, told, printed = bulletin(made_up(which), church, settings, RESOURCES / "make-bulletin", folder / "bulletin.pdf", log, made_up=True)
-    page, _, _ = press.shape(bulletins.design(settings["design"], settings), settings)
+    page, _, _ = press.shape(bulletins.design(settings.get("design") or bulletins.chosen(), settings), settings)
     out = [target]
     for n, picture in enumerate(press.on_sheets(printed, settings, page, "Example", form="png"), 1):
         out.append(folder / f"bulletin-{n}.png")
@@ -211,8 +241,7 @@ def trial(settings: dict) -> list[str]:
     from kit.settings import settings as church
 
     used = {b.get("block") for b in settings["blocks"]}
-    ways = [settings, *({**settings, "blocks": [{"block": n}], "layout": "flat"} for n in bulletins.blocks() if n.startswith("custom-") and n not in used),
-            *({**settings, "design": n} for n in bulletins.designs() if n.startswith("custom-") and n != settings["design"])]
+    ways = [settings, *({**settings, "blocks": [{"block": n}], "layout": "flat"} for n in bulletins.blocks() if n.startswith("custom-") and n not in used)]
     said: list[str] = []
     with tempfile.TemporaryDirectory() as folder:
         for way in ways:

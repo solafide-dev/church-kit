@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import ctypes
 import re
+import threading
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -55,8 +56,16 @@ class Read:
     rows: list[list[int]] = field(default_factory=list)
 
 
+PDFIUM = threading.RLock()  # the program that reads a PDF is not safe in two threads at once: it crashes Python whole
+
+
 def read(pdf: bytes) -> Read:
     """Every word drawn, with where it is, how large, in which font and colour."""
+    with PDFIUM:
+        return _read(pdf)
+
+
+def _read(pdf: bytes) -> Read:
     doc = pypdfium2.PdfDocument(pdf)
     words: list[Word] = []
     stream: list[str] = []
@@ -184,7 +193,11 @@ def contrast(word: Word, full: np.ndarray, ground: np.ndarray, scale: float, oth
     colour = np.array(word.colour[:3], dtype=np.int16)
     body = drawn & (np.abs(here - colour).max(axis=2) <= 48)
     if word.colour[3] < 250 or (body & inside).sum() < 0.2 * (drawn & inside).sum():
-        colour = np.median(here[drawn & inside], axis=0).astype(np.int16)  # a colour of its own making: see what was drawn
+        # A colour of its own making, or letters so thin that no dot of them is whole: see what
+        # was drawn, where it is fullest (the middle of a stroke, and not its soft edge).
+        far = np.abs(here - behind).sum(axis=2)
+        fullest = drawn & inside & (far >= np.percentile(far[drawn & inside], 80))
+        colour = np.median(here[fullest], axis=0).astype(np.int16)
         body = drawn & (np.abs(here - colour).max(axis=2) <= 48)
     if not (body & inside).any():
         return None
@@ -192,7 +205,7 @@ def contrast(word: Word, full: np.ndarray, ground: np.ndarray, scale: float, oth
     span = (colour - behind).astype(np.float64)
     along = ((here - behind) * span).sum(axis=2) / np.maximum((span * span).sum(axis=2), 1)
     off = np.abs((here - behind) - along[..., None] * span).max(axis=2)
-    round_it &= ~(drawn & (along > 0.02) & (along < 1.05) & (off < 24))  # the soft edge of a letter: its colour thinned over the ground
+    round_it &= ~(drawn & (along > 0.02) & (off < 24))  # the soft edge of a letter, its colour thinned over the ground; and of thin letters, their darker middle
     if others is not None:
         theirs = others[top:bottom, left:right]
         round_it &= (theirs == 0) | (theirs == own)  # another word beside it is not what is behind it
@@ -204,20 +217,21 @@ def contrast(word: Word, full: np.ndarray, ground: np.ndarray, scale: float, oth
     return float(np.percentile(ratio, 12)), float(ratio.min())
 
 
-def church_fonts(folder: Path) -> tuple[set, list[str], list[str]]:
-    """The names a font of the church's may have in a PDF, its families, and what is wrong
-    with the files."""
+def church_fonts(folders: list) -> tuple[set, list[str], list[str]]:
+    """The names a font the church may draw with has in a PDF, the families, and what is
+    wrong with the files: the kit's own fonts, and the church's in design/fonts/."""
     from fontTools.ttLib import TTFont
 
     import typst
 
     names, families, wrong = set(), [], []
-    if folder.exists():
-        for info in typst.Fonts(include_system_fonts=False, include_embedded_fonts=False, font_paths=[str(folder)]).fonts():
+    folders = [Path(f) for f in folders if Path(f).is_dir()]
+    if folders:
+        for info in typst.Fonts(include_system_fonts=False, include_embedded_fonts=False, font_paths=[str(f) for f in folders]).fonts():
             names.add(fold(info.family))
             if info.family not in families:
                 families.append(info.family)
-    for path in sorted(folder.glob("*")) if folder.exists() else []:
+    for path in sorted(p for folder in folders for p in folder.glob("*")):
         if path.suffix.lower() not in (".ttf", ".otf"):
             continue
         try:
@@ -226,12 +240,27 @@ def church_fonts(folder: Path) -> tuple[set, list[str], list[str]]:
             wrong.append(f"design/fonts/{path.name} is not a font that can be read.")
             continue
         for number in (1, 4, 6, 16):
-            if (name := font["name"].getDebugName(number)):
+            if name := font["name"].getDebugName(number):
                 names.add(fold(name))
         if "fvar" in font:
             wrong.append(f"design/fonts/{path.name} is a variable font (one file for every weight). Only its plain weight can be drawn, so bold words will be faked or missing. "
                          "Put the font's separate files there instead: one for regular, one for bold (the `static` folder, where the font comes from Google Fonts).")
     return names, families, wrong
+
+
+def _broken(stream: str, needle: str, cursor: int) -> list:
+    """Where words that run over from one page to the next are: in two parts, with no more
+    between them than the foot of one page and the head of the next."""
+    low, high = 1, len(needle) - 1
+    while low < high:  # the longest beginning that is there
+        middle = (low + high + 1) // 2
+        low, high = (middle, high) if stream.find(needle[:middle], cursor) >= 0 or stream.find(needle[:middle]) >= 0 else (low, middle - 1)
+    at = stream.find(needle[:low], cursor)
+    at = at if at >= 0 else stream.find(needle[:low])
+    if at < 0 or low < 8:
+        return []
+    rest = stream.find(needle[low:], at + low)
+    return [(at, at + low), (rest, rest + len(needle) - low)] if 0 <= rest - (at + low) <= 120 else []
 
 
 def _named(words: list[str], most: int = 6) -> str:
@@ -244,20 +273,31 @@ def _short(text: str, most: int = 60) -> str:
     return text if len(text) <= most else text[:most - 1].rstrip() + "\u2026"
 
 
-def check(drawn, rules: dict, design_folder: Path, approved: set | None = None, own: list | None = None) -> dict:
-    """Everything wrong with what was drawn. `approved` is the words the church said yes to
-    that are not the week's data: given, any other word is a fault."""
+def check(drawn, rules: dict, fonts: list, approved: set | None = None, own: list | None = None) -> dict:
+    """Everything wrong with what was drawn. `fonts` are the folders of the fonts it may be
+    drawn in. `approved` is the words the church said yes to that are not the week's data:
+    given, any other word is a fault."""
     checks = rules["checks"]
     item = drawn.item
     page_name = {"card": "the card", "slides": "slide {n}", "bulletin": "page {n}"}[item]
     where = lambda page: page_name.format(n=page + 1)
     faults: list[str] = []
-    notes: list[str] = []
+    notes: list[str] = list(drawn.notes)
     got = read(drawn.pdf)
     words = got.words
     scale = drawn.scale
     for text in drawn.told:
         faults.append(f"Typst warned: {text}")
+
+    if item == "bulletin":  # a page with nothing on it is no fault, and nobody means one
+        for n, page in enumerate(drawn.pages):
+            low, high = page.convert("L").getextrema()
+            if high - low < 8 and 0 < n < len(drawn.pages) - 1 or high - low < 8 and len(drawn.pages) <= 2:
+                notes.append(f"Page {n + 1} is empty. On a folded sheet the pages come in fours: give this one something (the notes block fills a page; a block with `page = \"back\"` leaves what is before it empty), or choose a paper or a fold that needs fewer.")
+        if drawn.pages and len(drawn.pages) > 1:
+            low, high = drawn.pages[-1].convert("L").getextrema()
+            if high - low < 8:
+                notes.append(f"The last page, {len(drawn.pages)}, is empty.")
 
     # The right number of pages, of the right size.
     if item != "bulletin":
@@ -265,16 +305,9 @@ def check(drawn, rules: dict, design_folder: Path, approved: set | None = None, 
             faults.append("It is not 1920 by 1080. Begin the template with `#show: screen` and do not set the page's size.")
         if item == "card" and len(got.sizes) != 1:
             faults.append(f"A card is one picture, and this drew {len(got.sizes)} pages: something is too large for the page and ran on to the next.")
-    else:
-        most = (drawn.data["design"].get("bulletin") or {}).get("most_pages", 8)
-        if drawn.data["fold"] and len(got.sizes) % 4:
-            faults.append(f"It has {len(got.sizes)} pages, and a folded bulletin has 4, 8 or 12. End the template with pad-pages({ ... }), which adds the pages that are missing.")
-        if len(got.sizes) > most:
-            faults.append(f"It has {len(got.sizes)} pages at its smallest type ({drawn.size} points), and design.toml allows {most}. Make it tighter, print less "
-                          "(`songs` or `readings` in design.toml), or allow more pages.")
 
     # Fonts: every letter in one of the church's own.
-    names, families, wrong = church_fonts(design_folder / "fonts")
+    names, families, wrong = church_fonts(fonts)
     faults += wrong
     strangers: dict = {}
     for word in words:
@@ -283,7 +316,7 @@ def check(drawn, rules: dict, design_folder: Path, approved: set | None = None, 
                 strangers.setdefault(font, []).append(word.seen)
     for font, seen in strangers.items():
         faults.append(f"{_named(seen)} {'was' if len(set(seen)) == 1 else 'were'} drawn in {font}, which is not one of the church's fonts ({', '.join(families) or 'design/fonts/ is empty'}). "
-                      "Either the template names a font that is not in design/fonts/ (`./kit design fonts` lists them as they must be written), or the church's font lacks some of these letters: "
+                      "Either the template names a font that is not in design/fonts/ (`uv run kit design fonts` lists them as they must be written), or the church's font lacks some of these letters: "
                       "then use a font that has them, for those words or for all.")
 
     # Everything that must be there is there, spelled as given, and large enough.
@@ -313,6 +346,8 @@ def check(drawn, rules: dict, design_folder: Path, approved: set | None = None, 
                     break
                 runs.append((found, found + len(piece)))
                 start = found + len(piece)
+        if not runs and must.get("breaks"):
+            runs = _broken(got.stream, needle, cursor)
         if not runs:
             bare = lambda s: "".join(c for c in unicodedata.normalize("NFKD", s) if c.isalnum() and not unicodedata.combining(c))
             if bare(needle) in bare(got.stream):
@@ -412,7 +447,7 @@ def check(drawn, rules: dict, design_folder: Path, approved: set | None = None, 
     def gather(value) -> None:
         if isinstance(value, dict):
             for key, inner in value.items():
-                if key != "design":
+                if key not in ("design", "fonts", "letters", "plain"):
                     gather(inner)
         elif isinstance(value, list):
             for inner in value:
@@ -445,7 +480,7 @@ def check(drawn, rules: dict, design_folder: Path, approved: set | None = None, 
     for page, seen in tiny.items():
         faults.append(f"On {where(page)}, {_named(seen)} {'is' if len(set(seen)) == 1 else 'are'} smaller than {checks['small']:g} {unit}, the least that can be read.")
     weak: dict = {}
-    for page in range(len(got.sizes)):
+    for page in range(len(got.sizes) if drawn.pages else 0):  # with no pictures (a week tried before it is made), the words alone are checked
         full, ground = np.asarray(drawn.pages[page]), np.asarray(drawn.grounds[page])
         others = np.zeros(full.shape[:2], dtype=np.int32)
         for n, word in enumerate(words):

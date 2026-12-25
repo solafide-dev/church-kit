@@ -205,7 +205,7 @@ Make the sermon's picture from its details.
   always gives: picture
   gives when found: nothing
   changes: nothing
-  tools: slide-designed, slide-plain
+  tools: make-card
 ```
 
 The kit checks everything a tool hands back against the contract, and saves nothing that
@@ -303,7 +303,7 @@ uv run kit flows write
 | `service` | For an agent's tool: `true` lets the church choose the provider that offers `answering` to answer it: the church's agent (`agent`, the default) or a model asked in its place (such as `gemini`). The tool then also has the settings `answered_by` and `model`. |
 | `place` | For a tool of your own that posts to one place: the name that place has in the church's flows. |
 | `reads` | For a tool that makes something: the pieces it uses, so that a person can see what it depends on. |
-| `at_approval` | What to do with what the church says at the next pause after this tool's step, in a sentence. It is shown with the pause in `uv run kit next` and after `uv run kit pass`, so a tool can learn from approval: `slide-designed` has what the person said about the slide written down for next time. `$resources` is the tool's folder in `resources/`. |
+| `at_approval` | What to do with what the church says at the next pause after this tool's step, in a sentence. It is shown with the pause in `uv run kit next` and after `uv run kit pass`, so a tool can learn from approval: `make-card` has what the person said about the slide written down for next time. `$resources` is the tool's folder in `resources/`. |
 
 `title`, `about`, `task` and `kind` are required. `best` and `cost` are what a church
 reads when it chooses, so fill them in.

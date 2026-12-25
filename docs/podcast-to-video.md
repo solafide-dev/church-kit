@@ -68,22 +68,20 @@ a video for each.
 way = "website"            # or "built-in", where the agent's own connection can upload
 ```
 
-**Make the slide yours.** It works with nothing set, in the church's colours from
-`church.toml`, light or dark; the words are always in a colour that can be read on the
-background. A background picture, a font and a logo go in `resources/slide-plain/`
-and are named in `config/slide-plain.toml`:
+**Make the card yours.** It works with nothing set, in the church's colours from
+`design/design.toml`, light or dark; the words are always in a colour that can be read on the
+background. A card of the church's own, with a picture behind it, its fonts and its logo, is
+designed once and approved by a person ([The church's look](design-language.md)):
 
-```toml
-# config/slide-plain.toml
-background_picture = "sanctuary.jpg"
-logo = "logo.png"
-show = ["passage", "speaker"]
+```sh
+uv run kit design start card      # put the card's template in design/templates/ to change
+uv run kit design show card       # draw it over awkward weeks and the church's own, and say what is wrong
 ```
 
 Try it on one sermon and look at the result in `data/pictures/`:
 
 ```sh
-uv run kit use slide-plain latest
+uv run kit use make-card latest --way template
 ```
 
 **Choose what the website shows first,** in `config/make-website.toml`: `player = "audio"`
@@ -131,7 +129,7 @@ Do the first one with the person watching, and with `visibility = "unlisted"` in
 - **The church says yes first:** add a pause before `post`, as the weekly example does.
 - **Facebook as well:** add `"facebook"` to the places on the `posts` step, and a
   second `post` step with `place = "facebook"` beside the first.
-- **A slide with its own artwork:** name `slide-designed` in the `slide` step.
+- **A card with its own artwork each week:** take `with = { way = "template" }` off the `slide` step, and choose `uv run kit design way card weekly`.
 - **Uneven sound from week to week:** add a `level-audio` step after `fetch`, and make
   `video` come after it.
 - **Anything else:** [Your own flow](your-own-flow.md).

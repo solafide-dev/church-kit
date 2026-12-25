@@ -14,7 +14,7 @@ flowchart TD
   songs["Find the songs in the library"]:::code
   passages["Add the words of the passages"]:::code
   bulletin["Make the bulletin"]:::code
-  presentation["Make the presentation"]:::code
+  presentation["Make the slides"]:::code
   approve{{"Pause: Someone from the church looks at the bulletin and the pre..."}}:::person
   sung["Keep what was sung"]:::code
   read --> songs
@@ -63,16 +63,16 @@ The church's songs are read into its library by the flow `songs`. A church that 
 
 ### 4. Make the bulletin
 
-- **Tool:** `make-bulletin`. Makes a PDF to print, flat or folded, from the blocks the church lists: a cover, its own standing words, the order of service, who serves, anything else it keeps, room for notes. A design sets the look; a church changes as much of it as it wants, one step at a time, as on its website. Notes for those who serve are never printed.
-- **Who:** code runs it.
+- **Tool:** `make-bulletin`. Makes a PDF to print, flat or folded, from the blocks the church lists: a cover, its own standing words, the order of service, who serves, anything else it keeps, room for notes. Its look is the church's own, in its design folder (docs/design-language.md); this file says what is printed and on what paper. Notes for those who serve are never printed.
+- **Who:** code runs it, filling the church's design (design/). When the church has it made new each week instead, the agent does it.
 - **Needs:** date, name, lines (and uses, when there: time, also at, place, season, theme, serving, words of the passages, songs from the library, words of the songs).
 - **Gives:** bulletin.
 - **Comes after:** Add the words of the passages.
 
-### 5. Make the presentation
+### 5. Make the slides
 
-- **Tool:** `make-presentation`. Makes a PowerPoint file of the service in the church's colours: slides for each verse of a song in the order it is sung, for each passage, and for each response with what everyone says standing out. A line with no words has one slide, with its name. Any program that opens PowerPoint files can show it.
-- **Who:** code runs it.
+- **Tool:** `make-presentation`. Makes the slides of a service in the church's look (design/): a slide for each verse of a song in the order it is sung, for each passage, and for each response with what everyone says standing out, with no more on a slide than can be read from the back of the room. Every slide is a picture, 16 wide to 9 high and as many pixels high as design/design.toml says ([slides] size: 1080, 1440 or 2160), and they are made in three forms beside each other: a folder of pictures, a PDF, and a PowerPoint file that holds the pictures, so that whatever the church shows them with takes one. The words are not in the slides to be changed: they stay with the order of service and the church's songs, so a word is put right there and the slides are made again in seconds. The church's slides (design/templates/slides.typ) are used once a person has said yes to them; until then, and whenever they cannot be used, the kit's plain slides are made, and the person who approves is told.
+- **Who:** code runs it, filling the church's design (design/). When the church has it made new each week instead, the agent does it.
 - **Needs:** date, name, lines (and uses, when there: time, also at, season, theme, words of the passages, songs from the library, words of the songs).
 - **Gives:** presentation.
 - **Comes after:** Add the words of the passages.
@@ -82,7 +82,7 @@ The church's songs are read into its library by the flow `songs`. A church that 
 Someone from the church looks at the bulletin and the presentation, and says they are right.
 
 - **Who:** a person. Nothing after this step happens until someone records that it is done.
-- **Comes after:** Make the bulletin, Make the presentation.
+- **Comes after:** Make the bulletin, Make the slides.
 
 ### 7. Keep what was sung
 

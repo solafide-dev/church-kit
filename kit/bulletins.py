@@ -1,12 +1,12 @@
 """What a bulletin is put together from: the blocks a church lists, in order, the design that
 sets their look, and the templates that draw them.
 
-The steps are the website's. A church picks a design; changes its colours, fonts, style and
-looks in config/make-bulletin.toml, over the design; adds a stylesheet of its own; replaces
-a template, and keeps the rest; and makes blocks and whole designs in custom/, which are called
-with "custom-" in front of the name. Blocks, templates and stylesheets are written in Typst
-(https://typst.app/docs), which prints them. This finds all of it and says what is wrong
-with what a church wrote; printing is the tool's (tools/make-bulletin/).
+The design is the church's own, in its design folder: design/bulletin.toml says its colours,
+fonts, style and looks, over the kit's classic one; design/bulletin/ holds a stylesheet
+(style.typ) and any template the church has in place of the kit's. Blocks of its own are in
+custom/blocks/. Blocks, templates and stylesheets are written in Typst (https://typst.app/docs),
+which prints them. This finds all of it and says what is wrong with what a church wrote;
+printing is the tool's (tools/make-bulletin/).
 """
 
 from __future__ import annotations
@@ -219,7 +219,33 @@ def _of_a_sermon(piece: str) -> bool:
 
 
 def designs() -> dict[str, Path]:
-    return {**{p.stem: p for p in sorted((TOOL / "designs").glob("*.toml"))}, **{CUSTOM_PREFIX + p.stem: p for p in sorted((CUSTOM / "designs").glob("*.toml"))}}
+    """The designs that come with the kit, which a church's own begins from."""
+    return {p.stem: p for p in sorted((TOOL / "designs").glob("*.toml"))}
+
+
+def _folder() -> Path:
+    """Where the church's own design of its bulletin is."""
+    return ROOT / "design"
+
+
+def chosen(folder: Path | None = None) -> dict:
+    """The church's design, whole: design/bulletin.toml laid over one of the kit's (the one it
+    names with `like`, or the classic one), with its templates (design/bulletin/) and its
+    stylesheet (design/bulletin/style.typ). A church that has designed nothing has the classic one. `folder` is another design folder than the
+    church's: a week's own, or a starting point. Raises ValueError, in plain words."""
+    folder = folder or _folder()
+    path, own = folder / "bulletin.toml", folder / "bulletin"
+    out = _design("classic", ())
+    if path.is_file():
+        said = _toml(path)
+        if said.get("like", "classic") not in designs():
+            raise ValueError(f"{_where(path)}: `like` is {said['like']!r}. It names one of the kit's designs to lay this one over: {', '.join(designs())}")
+        out = _design(said.get("like", "classic"), ())
+        if unknown := [k for k in said if k not in (*PARTS, "title", "about", "like")]:
+            raise ValueError(f"{_where(path)}: {unknown[0]!r} is not part of a design. Its parts: {', '.join(PARTS)}")
+        out = _over(out, said, _where(path)) | {"title": said.get("title", "The church's own"), "about": said.get("about", ""), "said_colors": dict(said.get("colors") or {})}
+    sheet = own / "style.typ"
+    return out | {"folders": [own] if own.is_dir() else [], "sheets": [sheet] if sheet.is_file() else []}
 
 
 def length(value) -> float | None:
@@ -272,7 +298,7 @@ def _check(design: dict, where: str) -> None:
             raise ValueError(f"{where}: [colors] {name} is {colour!r}. A colour is written \"#8a2f2f\", or \"church\" for the website's own of that name")
     for key, value in design["fonts"].items():
         if not isinstance(value, str) or not value.strip():
-            raise ValueError(f"{where}: [fonts] {key} is {value!r}. It is a font's name, or a font file in resources/make-bulletin/")
+            raise ValueError(f"{where}: [fonts] {key} is {value!r}. It is a font's name, or a font file in design/fonts/")
     for key, value in design["style"].items():
         allowed = STYLE[key]
         if isinstance(allowed, tuple):
@@ -299,32 +325,23 @@ def _check(design: dict, where: str) -> None:
             raise ValueError(f"{where}: the look {look!r} has the colour {colour!r}. [colors] has: {', '.join(design['colors'])}")
 
 
-def design(name: str, settings: dict | None = None) -> dict:
-    """A design by its name, whole, with what the church's settings change over it. One of
-    a church's own says only what is different from the one it is `like` ("classic", when it
-    does not say). `folders` are where its templates are, the nearest first, and `sheets` its
-    stylesheets, in the order they are laid on. Raises ValueError, in plain words."""
-    out = _design(name, ())
-    return _over(out, settings, "config/make-bulletin.toml") | {"folders": out["folders"], "sheets": out["sheets"]} if settings else out
-
-
-def designs_through(name: str) -> list[Path]:
-    """The files of a design and of each it is `like`, in turn."""
-    out, known = [], designs()
-    while name in known and known[name] not in out:
-        out.append(known[name])
-        name = _toml(known[name]).get("like", "" if known[name].is_relative_to(TOOL) else "classic")
+def design(name, settings: dict | None = None) -> dict:
+    """A design whole: one of the kit's by its name, or one already put together (the
+    church's own, from `chosen`), with what `settings` changes over it. `folders` are where
+    its templates are and `sheets` its stylesheets. Raises ValueError, in plain words."""
+    out = dict(name) if isinstance(name, dict) else _design(name, ())
+    if settings and any(settings.get(part) for part in PARTS):
+        return _over(out, settings, "the bulletin's design") | {k: out[k] for k in ("folders", "sheets", "title", "about") if k in out}
     return out
 
 
 def _design(name: str, through: tuple) -> dict:
     known = designs()
     if name not in known:
-        hint = f" One of the church's own is called {CUSTOM_PREFIX + name!r}." if CUSTOM_PREFIX + name in known else ""
-        raise ValueError(f"there is no design {name!r}. The designs: {', '.join(known)}.{hint}")
+        raise ValueError(f"there is no design {name!r}. The designs: {', '.join(known)}.")
     path = known[name]
     where, said = _where(path), _toml(path)
-    begins = said.get("like", "" if path.is_relative_to(TOOL) else "classic")
+    begins = said.get("like", "")
     if unknown := [k for k in said if k not in (*PARTS, "title", "about", "like")]:
         raise ValueError(f"{where}: {unknown[0]!r} is not part of a design. Its parts: title, about, like, {', '.join(PARTS)}")
     if begins and (begins not in known or begins in (*through, name)):
@@ -345,31 +362,15 @@ def _design(name: str, through: tuple) -> dict:
 # Templates and the stylesheet -------------------------------------------------------------------
 
 
-def _branding() -> Path:
-    from .settings import settings as church
-
-    return ROOT / (church().get("branding", {}).get("assets") or "branding")
-
-
 def stylesheets(settings: dict, design: dict) -> list[Path]:
-    """The stylesheets, in the order they are laid on: the design's, then the church's."""
-    if not settings.get("stylesheet"):
-        return design["sheets"]
-    path = _branding() / settings["stylesheet"]
-    if not path.is_file():
-        raise ValueError(f"`stylesheet` names {settings['stylesheet']!r}, which is not in {_where(_branding())}/")
-    return [*design["sheets"], path]
+    """The stylesheets, in the order they are laid on."""
+    return list(design.get("sheets") or [])
 
 
 def templates(settings: dict, design: dict) -> dict[str, Path]:
     """The file that draws each block of the kit's, and the page itself: the church's own in
-    its folder of templates, or the design's, or the kit's."""
-    folders = list(design["folders"])
-    if settings.get("templates"):
-        folder = ROOT / settings["templates"]
-        if not folder.is_dir():
-            raise ValueError(f"`templates` names {settings['templates']!r}, and there is no such folder at the top of the church's copy")
-        folders.insert(0, folder)
+    design/bulletin/, or the kit's."""
+    folders = list(design.get("folders") or [])
     return {p.stem: next((f / p.name for f in folders if (f / p.name).is_file()), p) for p in sorted(TEMPLATES.glob("*.typ"))}
 
 
@@ -383,11 +384,10 @@ def template_problems(settings: dict, design: dict) -> tuple[list[str], list[str
     """What is wrong with the templates a church, or its design, puts in place of the kit's,
     and what is only to be looked at: one copied from an older version of the kit's."""
     wrong, look = [], []
-    folders = [*([ROOT / settings["templates"]] if settings.get("templates") else []), *design["folders"]]
-    for folder in folders:
+    for folder in design.get("folders") or []:
         for path in sorted(folder.glob("*.typ")):
             ours = TEMPLATES / path.name
-            if path.stem.startswith("_") or path.name == "style.typ" and folder in design["folders"]:
+            if path.stem.startswith("_") or path.name == "style.typ":
                 continue
             if not ours.is_file():
                 wrong.append(f"{_where(path)} is in place of nothing: the kit has no template {path.name}. Its templates: {', '.join(p.name for p in sorted(TEMPLATES.glob('*.typ')))}. "
@@ -404,8 +404,7 @@ def template_problems(settings: dict, design: dict) -> tuple[list[str], list[str
 
 def own(settings: dict) -> bool:
     """Whether anything of it is the church's own work, which only a trial can prove."""
-    return bool(settings.get("templates") or settings.get("stylesheet") or str(settings.get("design", "")).startswith(CUSTOM_PREFIX)
-                or any(settings.get(part) for part in PARTS)
+    return bool((_folder() / "bulletin.toml").is_file() or (_folder() / "bulletin").is_dir() or any(settings.get(part) for part in PARTS)
                 or any(isinstance(b, dict) and str(b.get("block", "")).startswith(CUSTOM_PREFIX) for b in settings.get("blocks") or []))
 
 
@@ -413,7 +412,7 @@ def problems(settings: dict) -> tuple[list[str], list[str]]:
     """What is wrong with the settings of a bulletin and what a church made for it, and what is
     to be looked at, for `kit check`."""
     wrong, look = block_problems(settings), []
-    # What nothing prints yet is read as well: a block or a design in custom/ is there to be used.
+    # What nothing prints yet is read as well: a block in custom/ is there to be used.
     used = {_named(b) for b in settings.get("blocks") or [] if isinstance(b, dict)}
     for name in blocks():
         if name.startswith(CUSTOM_PREFIX) and name not in used:
@@ -421,21 +420,13 @@ def problems(settings: dict) -> tuple[list[str], list[str]]:
                 block(name)
             except ValueError as err:
                 wrong.append(str(err))
-    for name in designs():
-        if name.startswith(CUSTOM_PREFIX) and name != settings.get("design"):
-            try:
-                design(name)
-            except ValueError as err:
-                wrong.append(str(err))
     try:
         paper(settings.get("paper", "letter"))
     except ValueError as err:
         wrong.append(str(err))
     try:
-        chosen = design(settings.get("design", "classic"), settings)
-        stylesheets(settings, chosen)
-        templates(settings, chosen)
-        more, look = template_problems(settings, chosen)
+        mine = design(settings.get("design") or chosen(), settings)
+        more, look = template_problems(settings, mine)
         wrong += more
     except ValueError as err:
         wrong.append(str(err))
@@ -450,7 +441,7 @@ def checked(settings: dict) -> tuple[list[str], list[str]]:
     from . import tools
 
     wrong, look = problems(settings)
-    if wrong or not (own(settings) or any(n.startswith(CUSTOM_PREFIX) for n in (*blocks(), *designs()))):
+    if wrong or not (own(settings) or any(n.startswith(CUSTOM_PREFIX) for n in blocks())):
         return wrong, look
     if importlib.util.find_spec("typst") is None:
         return wrong, [*look, "what the church made for its bulletin was read and not tried, because the program that prints is not on this machine (uv sync --extra services)"]

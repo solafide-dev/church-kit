@@ -137,12 +137,18 @@ that reads from it prints the references alone: `readings = "reference"` in `con
 
 ## The slides
 
-A PowerPoint file in the church's colours: each verse in the order it is sung, each passage, and each
-response with what everyone says standing out. A line with no words has one slide with its name. The
-first slide of a song has its writers, its copyright and, when `ccli_licence` is set in
-`config/make-presentation.toml`, the church's licence number. A long text takes more slides, not smaller type.
+The slides are drawn in the church's own design ([The church's look](design-language.md#slides)), or in the kit's plain
+one in the church's colours until it has one: each verse in the order it is sung, each passage, and each response with
+what everyone says standing out. A line with no words has one slide with its name. The first slide of a song has its
+writers, its copyright and, when `ccli_licence` is set in `config/make-presentation.toml`, the church's licence number.
+A long text takes more slides, not smaller type, and a line of a song is never cut in two.
 
-The font is Arial, or the one named in `font`, which must be on the computer that shows the slides.
+Each slide is a picture, 1920 by 1080 or larger, and they come in every form a church's program takes: a folder of
+pictures (`pictures/`, and `pictures.zip`), a PDF, and a PowerPoint file that holds the pictures, with each slide's
+words in its notes. `hand_on` in `config/make-presentation.toml` says which is handed on. Because they are pictures,
+the font does not have to be on the computer that shows them, and a word is not mended on the screen: it is mended in
+the service or the song (`uv run kit set`), and the slides are made again in seconds.
+
 `uv run kit tool make-presentation` lists every setting. A church that shows its songs with OpenLP can
 send the songs there instead ([Songs](songs.md#to-and-from-openlp)).
 

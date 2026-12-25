@@ -274,12 +274,12 @@ posting:
 - How will the recording and its details reach you each week? (Sent in the chat, put in a
   shared folder, a form.)
 - Which places should it be posted to? Who can sign in to each?
-- What should the sermon's picture look like? The kit can draw a plain, consistent slide
-  in the church's colours (the look is chosen in stage 6). If they want artwork of their
-  own each week, and you can make pictures, that is `slide-designed`: ask once for
-  slides they like and anything they never want, and write it in
-  `resources/slide-designed/brief.md`. From then on, what they say about each slide at
-  approval is written down, so the slides get closer to what they like.
+- What should the sermon's picture (its card) look like? The kit can fill the same card
+  every week by code, in the church's own design or its plain one, or you can make one new
+  each week with artwork of its own, if you can make or find pictures. Ask as
+  [The church's look](design-language.md#the-first-talk) says, with cards they like and
+  anything they never want, and write it in `design/language.md`. From then on, what they
+  say about each card at approval is written down, so the cards get closer to what they like.
 - How should the church's posts sound? Ask for a post they were pleased with.
 - Who says yes before something is posted? Begin with a person approving every sermon.
   They can drop that later.
@@ -307,8 +307,9 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
 2. **The church's look.** Do this before anything is drawn or shown to anyone. The copy
    begins with the starter's example look (a church called Grace Community Church, black
    and blue), and until it is replaced the website and every slide wear it;
-   `uv run kit check` says so. One walk-through, done once, gives the website, the plain
-   slide and the designed slide the same answers, so the person is asked once.
+   `uv run kit check` says so. One talk, done once, gives the website, the sermon's card, the
+   slides and the bulletin the same answers, so the person is asked once:
+   [The church's look](design-language.md#the-first-talk) has what to ask and how.
    - **Offer to take it from what they have first:** the address of the church's
      website, a logo file, a style guide or a printed bulletin. Read the colours, the
      fonts and the name from those, and ask only about what is missing.
@@ -317,13 +318,14 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
      its words, an accent), the fonts for headings and for other words, the logo, the
      small icons a browser shows (`favicon.svg`, `apple-touch-icon.png`), a picture for
      when a link is shared (`share.png`), and whether the look is light or dark.
-   - **Write it** in `[branding]` in `church.toml`, starting from the theme nearest to
-     it, and put the files in `branding/`. Each setting is in
+   - **Write it** in `design/design.toml`, starting from the theme nearest to
+     it for the website and from a starting point for the rest (`uv run kit design starts`), and bring
+     the files in (`uv run kit design take`; the website's own go in `design/website/`). Each of the website's settings is in
      [Making it look like your church](../tools/make-website/docs/look.md).
    - **Show the result:** build the website on this computer
-     (`uv run kit make website --quick`) and show them the home page, and make one slide
-     (`uv run kit use slide-plain latest` once there is a sermon, or the designed slide's
-     first draft). Change what they would change, and show again.
+     (`uv run kit make website --quick`) and show them the home page, and draw the card
+     (`uv run kit design show card`). Change what they would change, and show again. A design
+     of the church's own is used once a person has said yes to it (`uv run kit design approve`).
    - `uv run kit check` no longer warns about the example look once it is done.
 3. **The website.** In `config/make-website.toml`, set its `title`. Then give it a repository of its own,
    as [GitHub Pages](providers/github-pages.md) says: `uv run kit setup website` prints what it would do.
