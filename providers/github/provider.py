@@ -333,11 +333,29 @@ def level(settings: dict, commit: str, branch: str, log=print) -> None:
         log(f"sent, but this folder could not be brought level with GitHub ({err}). Run `uv run kit pull` before the next save.")
 
 
+def _look_whose(settings: dict) -> None:
+    """Stop where the repository named is the website's."""
+    from kit import private
+
+    if is_the_website(settings):
+        raise SystemExit("Nothing was brought in or sent: " + private.the_websites(repository(settings)))
+
+
+def _head(settings: dict, branch: str) -> str:
+    """The saved change the branch is at on GitHub."""
+    try:
+        return call(settings, "GET", f"/git/ref/heads/{branch}")["object"]["sha"]
+    except Answered as said:
+        if said.status == 404:
+            _look_whose(settings)
+        raise
+
+
 def pull(settings: dict, log=print) -> str:
     """Bring in what was saved to GitHub since, through GitHub's web address. Returns the
     commit this folder is then at."""
     settings, branch = {**settings, "repository": repository(settings)}, settings.get("branch") or "main"
-    there = call(settings, "GET", f"/git/ref/heads/{branch}")["object"]["sha"]
+    there = _head(settings, branch)
     reading.bring(lambda path: call(settings, "GET", path), there, log=log)
     git("update-ref", f"refs/remotes/origin/{branch}", there)
     return reading.take_in(there, log=log)
@@ -378,7 +396,7 @@ def token_check(settings: dict) -> str:
     name = repository(settings)
     about = call(settings, "GET", "")
     branch = settings.get("branch") or "main"
-    head = call(settings, "GET", f"/git/ref/heads/{branch}")["object"]["sha"]
+    head = _head(settings, branch)
     files, removed = changed(list(settings["paths"]))
     can = (about.get("permissions") or {}).get("push")
     return (f"repository: {name} ({'private' if about.get('private') else 'public'})\n"
@@ -397,9 +415,14 @@ def _where() -> tuple[str, str] | None:
     return (remote, branch) if done.returncode == 0 and branch else None
 
 
-def _fetch(remote: str, branch: str) -> str:
+def _fetch(settings: dict, remote: str, branch: str) -> str:
     """What is saved there now, brought here and not yet into the folder."""
-    git("fetch", "--quiet", remote, branch)
+    try:
+        git("fetch", "--quiet", remote, branch)
+    except SystemExit as said:
+        if "remote ref" in str(said):  # there is no such branch, as in the website's repository
+            _look_whose(settings)
+        raise
     there = git("rev-parse", "FETCH_HEAD").strip()
     reading.one_church(there)
     git("update-ref", f"refs/remotes/{remote}/{branch}", there)
@@ -411,7 +434,7 @@ def git_push_repository_send(settings: dict, message: str = "", log=print, **_) 
 
     paths = [p for p in settings["paths"] if (ROOT / p).exists() or git("ls-files", "--", p).strip()]
     remote, branch = _where() or ("origin", settings.get("branch") or "main")
-    there = _fetch(remote, branch)
+    there = _fetch(settings, remote, branch)
     only_what_is_named(there, list(settings["paths"]))
     git("add", "--", *paths)
     staged = [n for n in git("diff", "--cached", "--name-only", "--no-renames", "-z").split("\0") if n]
@@ -436,7 +459,7 @@ def git_push_repository_send(settings: dict, message: str = "", log=print, **_) 
 
 
 def git_push_repository_fetch(settings: dict, log=print, **_) -> str:
-    return reading.take_in(_fetch(*(_where() or ("origin", settings.get("branch") or "main"))), log=log)
+    return reading.take_in(_fetch(settings, *(_where() or ("origin", settings.get("branch") or "main"))), log=log)
 
 
 def git_push_check(settings: dict) -> str:

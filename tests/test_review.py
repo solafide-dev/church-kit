@@ -574,6 +574,13 @@ def test_the_websites_repository_is_not_taken_for_the_churchs_own(sending, tmp_p
     for words in ((), ("--still-public",), ("--still-public", "--still-public")):
         code, said = church.kit("save", *words, "Mine", capsys=capsys)
         assert code != 0 and "website is served from" in said and "Change to private" not in said, said
+    assert not [a for a in church.github.asked if "/git/blobs/" in a]  # no page of it was brought here to find that out
+    # And as a website is kept since: on a branch that is not main.
+    git(church.remote, "branch", "-m", "main", "site")
+    git(church.remote, "symbolic-ref", "HEAD", "refs/heads/site")
+    code, said = church.kit("pull", capsys=capsys)
+    assert code != 0 and "website is served from" in said and "git remote set-url origin" in said, said
+    git(church.remote, "branch", "-m", "site", "main")
     assert church.read("agent/setup.md") == "Mine\n" and not (church.home / "index.html").exists() and git(church.remote, "rev-parse", "main") == before
 
 
