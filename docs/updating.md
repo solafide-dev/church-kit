@@ -162,6 +162,15 @@ The first says what would be done and changes nothing. The second does it. Then:
 - Read `work/_kit/moved-to-format-3.md`. It lists what was left out and why. Under "Not expected"
   it should say "Nothing." If it names something, tell the church, and keep the file.
 - Run `uv run kit next`. It should say what it said before the update.
+- **If you save by a token,** look whether an earlier save sent a file that does not belong in the repository:
+
+  ```sh
+  git fetch -q https://github.com/solafide-dev/church-kit.git main
+  git diff --name-only --no-renames --diff-filter=A FETCH_HEAD HEAD | grep -vE '^(agent|branding|config|custom|data|design|flows|resources)/'
+  ```
+
+  It lists what is saved in the church's repository, is not the kit's, and is outside the church's folders. A page or a workflow the church
+  put there itself is in order. Show the person anything else. Deleting it does not take it out of the history: a password or a key in it must be changed.
 - `uv run kit check` should say 0 errors.
 - **The church's look is in one folder now, `design/`:** its colours, fonts and logo, what the slide tools and the bulletin knew of it,
   and the website's own files. Run `uv run kit design status`. Read what `kit migrate` printed, and put right what it named: a tool or
@@ -224,26 +233,82 @@ The name `church-kit` can be another: `uv run kit setup website --own-name NAME`
 uv run kit setup website --yes
 ```
 
-It needs an owner of the church's organisation to be signed in to GitHub on this machine, which
-`gh auth login` does in a browser. **If you have no such machine,** as when you work by a token
-alone, run `uv run kit setup website --by-hand`. It prints each step with its address. Do in your
-browser what you can, and give the owner the rest one step at a time: send one, wait until they say
-it is done, look for yourself where you can, and send the next.
+It needs an owner of the church's organisation to be signed in to GitHub on the machine it runs on, which
+`gh auth login` does in a browser. An address of the church's own moves only when the new website is made
+and served, so there is hardly a gap. Where the church's repository is renamed, the website is away for some minutes.
 
-**By hand, the church's repository is made private in the middle,** before the first save, since orders of service and notes are
-saved with it. From there until GitHub serves the new repository the website does not answer: about a quarter of an hour, if the
-steps are done one after another. Tell the church so. Steps 5 and 6 here are then done; go on with step 7 when the website answers.
+**If nobody can be signed in on your machine,** as when you work by a token alone, use the owner's own computer
+([below](#step-4-on-the-owners-computer)). The command does not say what it would do there, on yours. `--by-hand` only prints, and does
+nothing: it begins with whether the address stays, so read that for the message above. Only where no owner can run the command anywhere, go by hand:
 
-**If the church's repository was renamed,** this folder follows by itself (by hand: the two lines its step 0 gives). A token for
-that one repository goes on working, and so do its settings and secrets. The command names the church's own files that still say the
+```sh
+uv run kit setup website --by-hand
+```
+
+It prints each step with its address. Do in your browser what you can, and give the owner the rest one step at a time: send one,
+wait until they say it is done, look for yourself where you can, and send the next.
+
+- **By hand the website is away for a while.** The church's repository is made private in the middle, before the first save, since orders
+  of service and notes are saved with it. From there (from the renaming, if there is one) until GitHub serves the new repository the website does not answer: about a quarter of
+  an hour, if the steps are done one after another, and as long as it takes if the owner goes away in between. Tell the church so, and begin
+  only when the owner has the time to finish.
+- **GitHub asks the owner to confirm that it is them,** by a password or a code, before it takes a key. They type it on GitHub's page, and
+  never in the chat.
+- Steps 5 and 6 here are done with it. Go on with step 7 when the website answers.
+
+**If the church's repository was renamed,** the folder the command ran in follows by itself (by hand: the two lines its step 0 gives; on the
+owner's computer: as below). A token for that one repository goes on working, and so do its settings and secrets. The command names the church's own files that still say the
 old name.
 
 **Look before you go on.** Open the website at the address people use, and one sermon on it. Go on
 only when both are there.
 
+<a id="step-4-on-the-owners-computer"></a>
+#### Step 4 on the owner's computer
+
+Any computer will do where an owner can sign in to GitHub. It needs `git`, [uv](https://docs.astral.sh/uv/), GitHub's program
+[gh](https://cli.github.com) and `ssh-keygen`, which Windows, a Mac and most Linux machines have. It needs no recordings and no keys of
+yours. What you have done so far is not saved yet, so a fresh copy there takes in 0.8 and moves the data for itself:
+
+```sh
+gh auth login
+git clone https://github.com/OWNER/REPOSITORY.git website-move
+cd website-move
+uv run kit update
+uv sync
+uv run kit migrate
+uv run kit setup website
+```
+
+The last says what it would do. Compare it with what the church said yes to, and then:
+
+```sh
+uv run kit setup website --yes
+```
+
+**Nothing is saved from that copy.** It has served its purpose once the website answers, and the owner may delete it. What the command
+wrote in its settings, you write in your own folder, with the names it printed:
+
+```toml
+# config/github-pages.toml
+repository = "OWNER/sermons"
+```
+
+```toml
+# config/make-website.toml
+url = "https://sermons.yourchurch.org"
+```
+
+If it renamed the church's own repository, also run the `git remote set-url` command it printed, and where `config/github.toml` has a line
+`repository`, write the new name there. All of it is saved in step 6 with the rest.
+
 ### 5. Make the church's repository private
 
-Only an owner can do this, in GitHub's settings. Send these one at a time, and wait after each.
+This is for an owner, in GitHub's settings. (GitHub lets somebody with the role Admin on the repository make it private too, unless the
+organisation keeps that for its owners.) The order matters: GitHub offers "Leave fork network" only while the repository is public.
+Write down first what is under **Settings**, **Secrets and variables**, **Actions**, by name, and who has access.
+
+Send these one at a time, and wait after each.
 Put the church's own names in place of OWNER and REPOSITORY, the new one if it was renamed.
 
 > 1. Please open https://github.com/OWNER/REPOSITORY/settings and scroll to the bottom, to "Danger
@@ -251,8 +316,8 @@ Put the church's own names in place of OWNER and REPOSITORY, the new one if it w
 
 If yes:
 
-> 2. Press "Leave fork network" and follow what it asks. This only cuts the tie to the kit's own
->    repository, which we no longer need. It cannot be undone, and nothing of ours is lost. Tell me
+> 2. Press "Leave fork network" and follow what it asks. This cuts the tie to the kit's own
+>    repository, which we no longer need. It cannot be undone. Our files and all their history stay. Tell me
 >    when it is done.
 
 Then:
@@ -260,8 +325,14 @@ Then:
 > 3. In the same place press "Change visibility", then "Change to private", and follow what it asks.
 >    Tell me when it says Private beside the name.
 
-Leaving the fork network does lose the repository's stars, watchers, issues and pull requests, if
-there are any. Say so before step 2 if the church uses them.
+**What leaving the fork network loses.** GitHub keeps the files and every saved change. It does not keep issues, pull requests, the wiki,
+comments, stars and watchers, "or other metadata". Say so before 2 if the church uses any of them. GitHub does not say what
+becomes of the secrets, the keys and a token's access. So look afterwards whether what you wrote down is still there. If the secret
+`WEBSITE_DEPLOY_KEY` is gone, `uv run kit setup website --new-key --yes` makes the key again, where an owner is signed in. If your token
+no longer opens the repository, a person chooses the repository again in the token's settings.
+
+If "Leave fork network" is not offered though the page says that the repository is a fork, it is private already, larger than 1 GB, or
+has forks of its own. GitHub's support can cut the tie then.
 
 Then check it yourself:
 
@@ -278,6 +349,9 @@ uv run kit version --read
 uv run kit save "Move to ChurchKit 0.8"
 uv run kit show latest
 ```
+
+**If the save has to wait,** because step 5 does, let `uv run kit version --read` wait with it. It says that everything was done, and until it is, the
+notice at each command is right.
 
 If the save says that anyone can read the repository, step 5 is not done. Where the owner cannot do it for some days, see
 [If it cannot be private yet](#if-it-cannot-be-private-yet).

@@ -528,9 +528,10 @@ def test_the_steps_for_a_person_name_this_churchs_own_things(account, capsys, mo
     monkeypatch.setenv("PATH", "")  # no gh, and nobody signed in
     code, said = church.kit("setup", "website", "--by-hand", capsys=capsys)
     assert code == 0 and "https://github.com/grace-chapel/church-kit/settings/secrets/actions/new" in said and "$" not in said, said
+    assert said.index("The command is the better way") < said.index("1. **A public repository") and "confirm that it is you" in said
     assert URL in said and "Allow write access" in said and church.account.did == []
     code, said = church.kit("setup", "website", capsys=capsys)
-    assert code != 0 and "gh auth login" in said and "--by-hand" in said
+    assert code != 0 and "gh auth login" in said and "--by-hand" in said and "on their own computer" in said  # the way for an agent with only a token
 
 
 @pytest.fixture

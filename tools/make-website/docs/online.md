@@ -41,8 +41,8 @@ old name. It says so first. Where the address cannot be kept, it says from what 
 It makes the public repository, a key that opens it and nothing else, sends the first website, turns
 on GitHub Pages, and gives it the address. It can be run again at any time: it does what is still to
 be done. It needs an owner of the church's organisation signed in to GitHub on that computer
-(`gh auth login`). Where nobody can be, `uv run kit setup website --by-hand` prints each step for a
-browser. [GitHub Pages](../../../docs/providers/github-pages.md) has more.
+(`gh auth login`), which can be the owner's own and not the agent's. Where nobody can be, `uv run kit setup website --by-hand` prints each
+step for a browser; a website that is up already is then away until the last of them is done. [GitHub Pages](../../../docs/providers/github-pages.md) has more.
 
 A church with no sermon ready yet gets a website too: a home page in its look that says the sermons
 will appear there.

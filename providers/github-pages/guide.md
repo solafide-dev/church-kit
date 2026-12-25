@@ -16,8 +16,11 @@ uv run kit setup website
 
 It says what it will do, and does nothing until it is run again with `--yes`, because it makes
 something public. Every step may be done again safely. Where a step cannot be done by a
-command, it says what to press, and `uv run kit setup website --by-hand` prints every step for a
-person.
+command, it says what to press.
+
+**Where the agent's own machine has only a token,** the owner's computer can run the command
+([how](../updating.md#step-4-on-the-owners-computer)). `uv run kit setup website --by-hand` prints every step for a browser, and
+is for where that cannot be: for a church whose website is up already, it is away while the steps are done.
 
 **The address.** One of GitHub's own goes with the name of the repository that is served. So where the church's own repository serves the
 website today, the command gives that name to the website's new repository and renames the church's own, so that every link goes on
@@ -45,7 +48,8 @@ for `main` first and stops, so that nothing of the church's gets there. If somet
 
 ## What only a person can do
 
-Say yes to making the website's repository public, and sign in to GitHub.
+Say yes to making the website's repository public, and sign in to GitHub. By hand, GitHub also asks them to confirm that it is them, by a
+password or a code, before it takes a key.
 
 ## What is public, and what happens to a page that is taken down
 

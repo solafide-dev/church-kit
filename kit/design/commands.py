@@ -206,7 +206,11 @@ def cmd_take(args) -> int:
         _trim(target, args.trim)
     if kind == "art":
         _source(f"design/art/{name}", args.origin, args.licence, where=source if source.startswith("https://") else "")
-    print(f"Put in design/{kind}/{name}." + (" `uv run kit design fonts` says what it is called in a template. Keep its licence beside it." if kind == "fonts" else ""))
+    said = ""
+    if name.lower().endswith((".ttf", ".otf")):
+        said = (f" `uv run kit design fonts` says what it is called in a template.\nKeep its licence beside it: uv run kit design take FILE-OR-ADDRESS --as OFL-{re.split(r'[-_.]', name)[0]}.txt. "
+                "For a font from Google it is at https://raw.githubusercontent.com/google/fonts/main/ofl/NAME/OFL.txt, with the font's name in small letters and without spaces.")
+    print(f"Put in design/{kind}/{name}.{said}")
     return 0
 
 

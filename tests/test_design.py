@@ -970,7 +970,7 @@ def test_every_starting_point_can_be_read_in_any_churchs_colours(church, palette
     faint = church.design.inks(church.design.look())[1]
     assert bool(faint) == (palette != "black and gold"), faint  # "bone and gold" is 4.4 to 1 in one place: what the review found
     if faint:
-        assert all("the nearest to it that can be read" in line for line in faint)
+        assert all("the nearest to it that can be read. Nothing has to be done" in line for line in faint)
 
 
 # Pages that come out empty --------------------------------------------------------------------------
@@ -1210,3 +1210,14 @@ def test_every_starting_points_bulletin_can_be_approved_in_any_churchs_colours(c
         how = {"template": folder, "settings": commands._bulletin_of(folder), **({"resources": folder / "resources"} if (folder / "resources").is_dir() else {})}
         for shown in lock.show("bulletin", weeks, **how):
             assert not shown.faults, (name, shown.faults)
+
+
+def test_a_font_taken_in_says_where_its_licence_is_and_what_to_call_it(looked, capsys, tmp_path):
+    source = tmp_path / "PlayfairDisplay-Bold.ttf"
+    source.write_bytes(next(design(looked).KIT_FONTS.glob("*.ttf")).read_bytes())
+    code, said = looked.kit("design", "take", str(source), capsys=capsys)
+    assert code == 0 and "--as OFL-PlayfairDisplay.txt" in said and "google/fonts/main/ofl/" in said, said
+    licence = tmp_path / "OFL.txt"
+    licence.write_text("A licence.")
+    code, said = looked.kit("design", "take", str(licence), "--as", "OFL-PlayfairDisplay.txt", capsys=capsys)
+    assert code == 0 and "Put in design/fonts/OFL-PlayfairDisplay.txt." in said and "licence beside it" not in said, said

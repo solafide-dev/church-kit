@@ -98,6 +98,10 @@ with the font's own name in it, prints the address of the regular, the bold and 
 take each with `--as`, such as `--as PlayfairDisplay-Bold.ttf`. By hand: the family's download
 from fonts.google.com often has them in a folder `static/`.
 
+Keep the font's licence beside it, under a name that begins with `OFL` or has `licence` in it:
+`uv run kit design take https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplay/OFL.txt --as OFL-PlayfairDisplay.txt`,
+with the font's name in small letters and without spaces. (A few of Google's are under `apache/` in place of `ofl/`, with a `LICENSE.txt`.)
+
 ## The first talk
 
 A church does not know what a design language is, and does not need to. Ask what a pastor

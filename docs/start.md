@@ -331,7 +331,8 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
    as [GitHub Pages](providers/github-pages.md) says: `uv run kit setup website` prints what it would do.
    Show the person that, since it makes something public, and when they have said yes run it again
    with `--yes`. It needs an owner of the organisation signed in on your machine (`gh auth login`). Where
-   that cannot be, `uv run kit setup website --by-hand` prints each step for a browser.
+   that cannot be, they can run it on their own computer, in a copy of the repository. Failing that,
+   `uv run kit setup website --by-hand` prints each step for a browser.
    - The address is `https://OWNER.github.io/sermons` until the church has one of its own.
      `sermons.theirchurch.org` is free if the church owns its domain: whoever manages the domain adds one
      record, once ([Putting it online](../tools/make-website/docs/online.md#the-websites-address)). Ask now: an address is best

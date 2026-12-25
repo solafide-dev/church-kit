@@ -155,7 +155,7 @@ def inks(held: dict) -> tuple[dict, list[str]]:
             if name == "on-accent":
                 continue  # the kit's own starting points set no words on the accent, and the website's buttons are its own affair
             said.append(f"`{name}` ({own}) is {contrast(own, worst):.1f} to 1 on `{grounds[behind.index(worst)]}` ({worst}), and words need 4.5: where a design sets words in it with "
-                        f"ink(\"{name}\"), {near} is drawn, the nearest to it that can be read. To have the church's own colour there, make it darker or lighter under [colors] in design/design.toml")
+                        f"ink(\"{name}\"), {near} is drawn, the nearest to it that can be read. Nothing has to be done. Only if the church wants its own colour there, make it darker or lighter under [colors] in design/design.toml")
         except ValueError:  # not a colour: `problems` says so
             continue
     return out, said

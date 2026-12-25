@@ -24,7 +24,7 @@ own repository was renamed, tell git first: the guide says how.
 
 **If the church saves by a token** (`way = "token"` in `config/github.toml`): until now, the first save after an
 update could send any file lying in the church's folder that git did not know, also one outside the folders that are
-saved. Look on GitHub whether your repository has a file in it that should not be there. From 0.8 only what `paths` names is
+saved. Look whether your repository has a file in it that should not be there: step 3 of the guide has the command. From 0.8 only what `paths` names is
 sent.
 
 ### For the church's agent

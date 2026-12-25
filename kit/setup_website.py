@@ -27,6 +27,9 @@ from .web import Redirected
 TITLE = "ChurchKit: the website"  # what the key is called on GitHub
 SECRET = "WEBSITE_DEPLOY_KEY"
 EXAMPLE = "https://sermons.example.org"
+ELSEWHERE = ("On a machine that has only a token, that is not the way: a token for the church's repository cannot do this. The owner runs this command on their own "
+             "computer (docs/updating.md, \"Step 4 on the owner's computer\"). Only where that cannot be: `uv run kit setup website --by-hand` prints the steps "
+             "for a browser, and a website that is up already is away while they are done.")
 
 
 @dataclass
@@ -114,12 +117,12 @@ class Site:
     def signed_in(self) -> None:
         if shutil.which("gh") is None:
             raise SystemExit("This needs GitHub's own program, `gh`, signed in as an owner of the church's organisation: install it from "
-                             "https://cli.github.com, then `gh auth login`. Or `uv run kit setup website --by-hand` prints the steps for a person.")
+                             f"https://cli.github.com, then `gh auth login`. {ELSEWHERE}")
         done = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True)
         self.token = done.stdout.strip()
         if done.returncode != 0 or not self.token:
             raise SystemExit("Nobody is signed in to GitHub here. An owner of the church's organisation runs `gh auth login` and signs in in "
-                             "the browser. Or `uv run kit setup website --by-hand` prints the steps for a person.")
+                             f"the browser. {ELSEWHERE}")
 
     def ask(self, method: str, address: str, payload: dict | None = None) -> dict:
         return self.github.ask(method, address, payload, lambda request: request.add_header("Authorization", f"Bearer {self.token}"))
