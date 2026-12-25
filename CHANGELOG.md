@@ -10,8 +10,9 @@ when updating. See `docs/updating.md` for how to update.
 This version asks for a move, once. It takes about an hour, and [Updating](docs/updating.md#moving-from-07-to-08) has
 every step in order, for the church's agent to follow by itself:
 
-1. **Take 0.8 in** with the `uv run kit update` you have, and `uv sync` with the extras the church uses.
-2. **Move the data:** `uv run kit migrate --dry-run`, then `uv run kit migrate`, on the machine that has the
+1. **Take 0.8 in** with the `uv run kit update` you have, and `uv sync` with the extras the church uses, and `--extra services` with
+   them on the machine that makes the sermons' pictures.
+2. **Move the data, and the church's look:** `uv run kit migrate --dry-run`, then `uv run kit migrate`, on the machine that has the
    recordings. Until that is done nothing else works on the data. Nothing is posted again, and nobody is asked again.
 3. **Give the website a repository of its own:** `uv run kit setup website`. It says first whether the address stays as it is, or
    changes from what to what.
@@ -30,38 +31,37 @@ sent.
 
 Do now:
 
-1. **The move, step by step,** from [Updating](docs/updating.md#moving-from-07-to-08). Do it when nobody else is working
-   on a sermon. Two things are a person's: the yes to the website's new repository, and the owner's two settings on GitHub.
-   Give those one at a time.
-2. **Read `work/_kit/moved-to-format-3.md`.** Under "Not expected" it says "Nothing." If it does not, tell the church.
-3. **Read `AGENTS.md` again.** What you may change, where things are kept and what is private have changed.
-4. **A tool, a task or a flow of the church's own** that says `places`, `bounds`, `altered` or `published` goes on working.
-   Write the new names when you next change it: [Make your own](docs/custom.md).
-5. **If the church prints a bulletin:** it is made in another way and looks different. `uv sync --extra services` (with the other
-   extras), `uv run kit make bulletin --example`, look at the pictures, and show the church. A block of its own in Python is written again as a template
-   ([Make a bulletin](docs/bulletin.md)).
+1. **The move, step by step,** from [Updating](docs/updating.md#moving-from-07-to-08), when nobody else is working on a sermon. Two
+   things are a person's: the yes to the website's new repository, and the owner's two settings on GitHub. Give those one at a time.
+2. **`uv sync --extra services`,** with the machine's other extras, where sermons' pictures are made: the bulletin's programs draw them
+   now. A sermon's picture is called its card.
+3. **Read `work/_kit/moved-to-format-3.md`.** If anything stands under "Not expected", tell the church.
+4. **The church's look is in `design/` now.** Run `uv run kit design status`, read `docs/design-language.md`, and put right what
+   `kit migrate` named: a tool of the church's own that says `branding/` or `slide-plain`, a font with no file (`uv run kit design take`).
+5. **Read `AGENTS.md` again:** what you may change, where things are and what is private have changed.
+6. **What the church made itself** and says `places`, `bounds`, `altered` or `published` goes on working. Write the new names when you
+   next change it (`docs/custom.md`).
+7. **If it prints a bulletin,** that looks different. Run `uv run kit make bulletin --example`, and show the church. A block of its own
+   in Python is written again as a template (`docs/bulletin.md`).
 
 Offer the church:
 
-- **Its songs in a library here,** from OpenLP or its planning system ([Songs](docs/songs.md)).
-- **A bulletin in its own look,** on any paper.
-- **An order that services begin from,** where the same things come every week
-  ([Orders of service](docs/orders-of-service.md#the-same-order-every-week)).
-- **What was made sent where it is needed:** the bulletin in the office's folder each week, say (`kit send`).
+- A look of its own for its cards, slides and bulletin (`docs/design-language.md`).
+- Its songs in a library here (`docs/songs.md`), and an order that services begin from (`docs/orders-of-service.md`).
+- What was made sent where it is needed, such as the bulletin to the office's folder (`kit send`).
 
 Know:
 
-- Use `uv run kit pull` in place of `git pull`, at the start of a session and before you save.
-- No transcript is made again by itself. Consider `uv run kit transcripts --again SERMON` for one that was far too quiet. If the
-  church set `batch_size`, decide with it between quicker and more careful.
-- A sermon is on the website once its flow's yes is given, also one that can be played somewhere already.
-- `kit join` adds a flow and leaves the others. `--instead` does what it did before.
-- Orders of service and songs are saved too, and may be changed here (`uv run kit set`). What a person changed stays.
-- `uv run kit show SERMON` says whether its page is live, and what has happened. Say why you change something: `--note "..."`.
-- A sermon that is taken down leaves the website at once. When something must vanish altogether, see
-  [Putting it online](tools/make-website/docs/online.md#taking-a-sermon-down).
+- Use `uv run kit pull` in place of `git pull`, when you begin and before you save.
+- No transcript is made again by itself. For one that was far too quiet: `uv run kit transcripts --again SERMON`. If the church set
+  `batch_size`, decide with it between quicker and more careful.
+- A sermon is on the website once its flow's yes is given, also one that plays somewhere already. One taken down leaves at once; to
+  make it vanish: `tools/make-website/docs/online.md`.
+- `kit join` leaves a sermon's other flows. `--instead` does as before.
+- Orders of service and songs are saved too. Change them with `uv run kit set`: what a person changed stays.
+- `uv run kit show SERMON` says whether its page is live. Say why you change something: `--note "..."`.
 
-Leave alone: `data/progress/`, which the kit writes, and `agent/kit.json`.
+Leave alone: `data/progress/`, `design/approved/` and `agent/kit.json`.
 
 ### Still to be done from earlier versions
 
@@ -123,6 +123,27 @@ Only what fits the church. The entry it came from says more.
 - **Names:** the tool that saves the church's work is `save`, which was `send`; the website is the tool `make-website`, which was the
   product `sermon-index`; `kit build` is `kit make website`. `custom/products/` is no longer read: make a tool called
   `make-...`.
+
+**The church's look**
+
+- **One folder, `design/`, holds how everything looks,** and the sermon's card, the slides, the bulletin and the website all read it.
+  Colours, fonts and the logo are said once. `uv run kit migrate` moves `[branding]`, the bulletin's look and the slide tools'
+  settings there, and every page of the website comes out as it did. [The church's look](docs/design-language.md) is the guide.
+- **A design is checked by the kit and approved by a person, once.** After that code fills it each week. When a design was changed
+  since the yes, or a week does not fit it, the kit's plain one is made in its place, and the church is told which it has, as soon as
+  the week's words are known.
+- **Any item can be made new each week instead,** by the agent, through the same checks, with that week's yes:
+  `uv run kit design way ITEM weekly`. The card is made so out of the box.
+- **Six looks to begin from,** each a card, slides and a bulletin that go together: plain, classic, modern, magazine, side-panel and
+  three-fold (`uv run kit design starts`).
+- **Slides are pictures in the church's design,** 1080, 1440 or 2160 high, as a folder of pictures, a PDF and a PowerPoint file. A
+  word is mended in the data, and the slides are made again. The person who approves is told so the first time.
+- **The week's picture for a card** comes in by `uv run kit design picture`, which writes down its source and licence and checks its
+  size. The words over it are checked too. `--trim` cuts a frame off a picture.
+- **`slide-plain` and `slide-designed` are one tool, `make-card`.** A flow with the old names goes on working. The card is saved as
+  `card.png` in the step's folder, which was `slide.png`.
+- **Two more fonts come with the kit,** Bebas Neue and Anton, beside EB Garamond and Figtree.
+- **A series on the card** is a piece of the church's own, `custom-series`.
 
 **Transcripts, and the recording**
 

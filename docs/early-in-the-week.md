@@ -3,11 +3,11 @@
 > "We know on Tuesday who is preaching and on what. Why wait for the recording?"
 
 A sermon can begin at its date, days before it is preached. Each job is then done as soon
-as what it needs is there. The slide can be up on Sunday morning because the title came on
+as what it needs is there. The card can be up on Sunday morning because the title came on
 Thursday. The recording is levelled and transcribed when it is handed over, whether or not
 anyone has sent the title yet.
 
-![The flow for one Sunday, part-way through the week: the sermon is planned, the slide waits for the passage, the recording step waits for the recording, and the rest come later](pictures/sermon.png)
+![The flow for one Sunday, part-way through the week: the sermon is planned, the card waits for the passage, the recording step waits for the recording, and the rest come later](pictures/sermon.png)
 
 The kit says what is still missing, and what waits for it, on whatever day you ask.
 
@@ -18,10 +18,10 @@ This is the example flow `sunday`.
 | When this is known or handed over | This can be done | Who |
 | --- | --- | --- |
 | The date | The sermon is begun: `plan`. | Whoever knows it |
-| Its title, passage and speaker | `slide` | Code |
+| Its title, passage and speaker | `slide`: the sermon's card | The agent, or code from the church's own design |
 | The recording | `level`, `transcribe`, then `subtitles` | Code |
 | The transcript | `read`: the summary, topics and sections. Then `posts`: the words for each place. | The agent |
-| The slide and the levelled recording | `video` | Code |
+| The card and the levelled recording | `video` | Code |
 | Everything above | `approve`: someone looks and says yes, once. | A person |
 | The yes | It goes up everywhere the church posts: `youtube`, `spotify`, `facebook`. Then `publish`, onto the website. | The agent, or code |
 
@@ -86,25 +86,25 @@ uv run kit map 2027-01-03
 
 ## When something changes
 
-The preacher sends another title on Saturday, after the slide was made. Put it in:
+The preacher sends another title on Saturday, after the card was made. Put it in:
 
 ```sh
 uv run kit set 2027-01-03 title "Grace Alone"
 ```
 
-The kit says what is to be done again because of it, and `uv run kit go` makes the slide
+The kit says what is to be done again because of it, and the card is made
 again, and the video if there was one. If the church had already said yes, it is asked
 again, because what it said yes to has changed. The same holds when the title changes while
-the church is still looking: ask afresh, with the new slide. Nothing already posted is touched: the kit
+the church is still looking: ask afresh, with the new card. Nothing already posted is touched: the kit
 says which place still has the old title ([Flows](flows.md#when-something-changes)).
 
 ## Ways to use it early
 
 **The preacher says on Thursday.** Someone messages the agent: "Sunday is Ephesians 2, Saved
 by Grace." The agent begins the sermon, or fills in the one begun, and sends back the
-slide the same hour.
+card the same hour.
 
-**The slide for the screen.** The slide is made as soon as its pieces are there, so it can
+**The card on the screen.** The card is made as soon as its pieces are there, so it can
 be on the wall during the service, and the video later shows the same one.
 
 **A month at once.** Begin each Sunday of a series on the day the series is planned, with
@@ -126,7 +126,7 @@ and goes on in the flow that took it in.
 
 ## Make it yours
 
-- **What must be there before the slide is made:** `needs` on the `slide` step. The example
+- **What must be there before the card is made:** `needs` on the `slide` step. The example
   waits for the passage and the speaker. Take the speaker out if your sermons name no one.
 - **What people are asked for:** `ask` at the top of the flow. Leave out what nobody should
   be asked.
@@ -136,7 +136,7 @@ and goes on in the flow that took it in.
 ## What to ask your agent to do
 
 > Set up our week so that a sermon begins at its date, as the kit's guide says
-> (https://solafide.dev/church-kit/early-in-the-week/). Ask me what we want on every slide,
+> (https://solafide.dev/church-kit/early-in-the-week/). Ask me what we want on every card,
 > who tells you the title and the passage, and how you should ask for them. Begin this
 > Sunday, and send me the picture of it.
 
@@ -147,5 +147,5 @@ and goes on in the flow that took it in.
   its own. Do not import what this flow posts.
 - **A recording with no date.** The kit joins a recording to a sermon by its day. When the
   file's name holds none, give `--date`.
-- **Work on two machines.** The slide may have been made on one and the recording handed to
+- **Work on two machines.** The card may have been made on one and the recording handed to
   another. See [A sermon's files on another machine](fixing-things.md#a-sermons-files-on-another-machine).

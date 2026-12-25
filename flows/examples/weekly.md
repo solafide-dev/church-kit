@@ -2,7 +2,7 @@
 
 # The whole week, from a recording to everywhere
 
-Someone hands over Sunday's recording. It is levelled, transcribed and read; a slide, a video, subtitles and posts are made; the church says yes; and it goes up everywhere the church posts, and onto the website.
+Someone hands over Sunday's recording. It is levelled, transcribed and read; a card, a video, subtitles and posts are made; the church says yes; and it goes up everywhere the church posts, and onto the website.
 
 **What starts it:** When the recording is ready, run `uv run kit start weekly --file PATH`. Then `uv run kit go` does every step code can do, and `uv run kit next` says what is waiting for the agent or for a person.
 
@@ -124,7 +124,7 @@ When nobody gave a title with the recording, the reader writes one here, and the
 
 ### 9. Pause: Someone from the church looks at the title, the summary,...
 
-Someone from the church looks at the title, the summary, the slide and the posts, and says they can go out.
+Someone from the church looks at the title, the summary, the card and the posts, and says they can go out.
 
 - **Who:** a person. Nothing after this step happens until someone records that it is done.
 - **Comes after:** Make the sermon's card, Write the posts.

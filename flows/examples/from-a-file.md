@@ -2,7 +2,7 @@
 
 # One recording, with nothing else known
 
-Someone hands over a sermon's recording as a file, and nothing more: no title, no speaker, no passage. It is levelled, transcribed and read; the reader writes the title and finds the passage; a slide, a video and subtitles are made; the church says yes; it is posted to YouTube and the podcast, and goes onto the website.
+Someone hands over a sermon's recording as a file, and nothing more: no title, no speaker, no passage. It is levelled, transcribed and read; the reader writes the title and finds the passage; a card, a video and subtitles are made; the church says yes; it is posted to YouTube and the podcast, and goes onto the website.
 
 **What starts it:** Run `uv run kit start from-a-file --file PATH --date YYYY-MM-DD`. The date can be left out when the file's name holds one. Then `uv run kit go` does every step code can do, and `uv run kit next` says what is waiting for the agent or for a person.
 
@@ -120,7 +120,7 @@ Nobody gives a title with the recording; the reader writes one from the sermon a
 
 ### 9. Pause: Someone from the church looks at the title, the passage,...
 
-Someone from the church looks at the title, the passage, the summary, the slide and the posts, and says they can go out.
+Someone from the church looks at the title, the passage, the summary, the card and the posts, and says they can go out.
 
 - **Who:** a person. Nothing after this step happens until someone records that it is done.
 - **Comes after:** Make the sermon's card, Write the posts.

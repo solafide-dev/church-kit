@@ -17,7 +17,7 @@ This is the example flow `fill-gaps`. Its page, with a picture, is
 | `fetch` | Downloads the recording from where the sermon is posted. | The sermon already has its transcript, so nothing needs the recording. | Code |
 | `transcribe` | Turns the recording into a transcript. | The sermon has a transcript. | Code |
 | `read` | Reads the transcript: a summary, topics, the passage. | The sermon has a summary. | The agent, or Gemini |
-| `slide` | Draws the sermon's picture. | The sermon has a picture. | Code |
+| `slide` | Draws the sermon's card, the picture that stands for it. | The sermon has a picture. | Code |
 | `publish` | Saves the church's work, and the website follows. | | Code |
 
 Unlike the other examples, this flow has no step that begins sermons. It works on
@@ -35,7 +35,7 @@ sermons that exist, and expects each to have a title, a date and somewhere it pl
 
 ```sh
 cp flows/examples/fill-gaps.toml flows/fill-gaps.toml
-uv sync --extra transcribe        # only if transcripts are missing
+uv sync --extra services --extra transcribe      # the second only if transcripts are missing
 uv run kit flows write
 uv run kit check
 ```

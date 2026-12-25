@@ -47,7 +47,7 @@ its date, before anyone has recorded anything, and each job is done when the tit
 recording it waited for comes in.
 
 **When something changes, what was made from it is made again.** A title corrected on Saturday opens
-the slide again, then the video, and asks again for a yes that was given to the old one. What is
+the card again, then the video, and asks again for a yes that was given to the old one. What is
 posted is never posted twice.
 
 A sermon can be on more than one flow at a time: the week's, and one that fills in what old sermons
@@ -131,7 +131,7 @@ The website is made and sent by GitHub each time something it shows is saved
 
 ## What the church makes for itself
 
-Types, pieces, tasks, tools, providers, checks, designs and blocks of the church's own go in `custom/`,
+Types, pieces, tasks, tools, providers, checks and blocks of the church's own go in `custom/`,
 in the same formats as the kit's. Each is called with `custom-` in front of its name, so that it is never
 mistaken for the kit's, and an update leaves it alone. What comes with the kit is a beginning. What a
 church needs beyond it, the church or its agent makes ([Make your own](custom.md)).
@@ -226,6 +226,7 @@ more.
 | Command | What it does |
 | --- | --- |
 | `make WHAT [WHOSE]` | Makes the website, a bulletin, slides, a video. |
+| `design status`, `design show ITEM`, `design approve ITEM --by WHO` | The church's look: where each item stands, an item drawn over many weeks, and a person's yes to it. [The church's look](design-language.md) has the rest. |
 | `send WHAT [WHOSE] --to PLACE` | Sends what was made. |
 | `setup website` | Gives the website a public repository, a key and an address. It asks first. |
 | `save "..."` | Saves the church's work to its repository. |

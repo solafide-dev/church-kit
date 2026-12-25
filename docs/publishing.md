@@ -187,7 +187,7 @@ who is written to and whose reply counts, by role
 - **Do the work the way the flow says, then ask once.** Reach the pause with everything
   made. Do not send a question for each small choice.
 - **Send one email with everything needed to say yes:** the title, speaker and passage;
-  the summary; the slide; the wording for each place, in full; where the recording was
+  the summary; the card; the wording for each place, in full; where the recording was
   cut, if it was, and the sentences on each side; and anything you were unsure of. Say
   what you will do when they reply yes.
 - **The reply in that thread is the approval.** Post only what was approved. If they ask

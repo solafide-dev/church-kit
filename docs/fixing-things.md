@@ -54,7 +54,7 @@ The kit checks what you give, and refuses in plain words what does not fit. `uv 
 piece. A value that is more than a line is written as JSON inside single quotes, as the topics are.
 
 **What was made from it is made again.** On a sermon still going through its flow, a new title means a new
-slide, then a new video. The kit says which steps are to be done again, and `uv run kit go` does those that are
+card, then a new video. The kit says which steps are to be done again, and `uv run kit go` does those that are
 code. If someone had said yes, they are asked again. For a sermon that has finished, it says what still shows
 the old words and the command that makes each again ([Flows](flows.md#when-something-changes)).
 
@@ -109,7 +109,7 @@ uv run kit next SERMON
 
 `unset` takes the piece off and opens the step that gave it, so the next `uv run kit go` or `uv run kit do` makes it
 afresh. It says which steps it opened. A file made from the piece is made again too: taking off the picture opens
-the slide and the video made from it. What was written from it is left (a summary, from a transcript), and a step
+the card and the video made from it. What was written from it is left (a summary, from a transcript), and a step
 that posts is never opened. `wording.youtube` takes off the words written for a place and not posted yet.
 
 ## Do a step again

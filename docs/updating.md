@@ -44,7 +44,7 @@ and puts that into your folder as one ordinary change. It sends nothing: your ne
 `agent/kit.json` says which version you have; only `kit update` writes it.
 
 - **Your files are never changed:** `church.toml`; everything in `config/`, `data/`,
-  `resources/`, `branding/`, `custom/` and `agent/`; your flows in `flows/`; and a workflow of
+  `resources/`, `design/`, `custom/` and `agent/`; your flows in `flows/`; and a workflow of
   your own in `.github/workflows/`.
 - **The kit's files are replaced:** `kit/`, `tools/`, `providers/`, `contracts/`, `checks/`,
   `docs/`, `tests/`, `flows/examples/`, `.github/workflows/site.yml`, the files at the top (`AGENTS.md`,
@@ -141,8 +141,8 @@ uv run kit update
 uv sync
 ```
 
-Give `uv sync` the extras this machine uses (`--extra transcribe`, `--extra youtube`,
-`--extra services`). From here until step 3 is done every command says that the data has not been
+Give `uv sync` the extras this machine uses (`--extra transcribe`, `--extra youtube`), and `--extra services` with them where it
+makes sermons' pictures, bulletins or slides: a sermon's picture, now called its card, is drawn by the same programs as the bulletin. From here until step 3 is done every command says that the data has not been
 moved. That is expected.
 
 ### 3. Move the data
@@ -162,6 +162,11 @@ The first says what would be done and changes nothing. The second does it. Then:
   it should say "Nothing." If it names something, tell the church, and keep the file.
 - Run `uv run kit next`. It should say what it said before the update.
 - `uv run kit check` should say 0 errors.
+- **The church's look is in one folder now, `design/`:** its colours, fonts and logo, what the slide tools and the bulletin knew of it,
+  and the website's own files. Run `uv run kit design status`. Read what `kit migrate` printed, and put right what it named: a tool or
+  a prompt of the church's own that still says `branding/`, `slide-plain` or `slide-designed`, or a setting that has no place any more.
+  A font that `kit check` says has no file is brought in with `uv run kit design take`. The website looks as it did, the card is
+  made as it was, and nobody is asked again for a yes. [The church's look](design-language.md) is the guide.
 
 If `kit migrate` says "Nothing was moved", it names the file that stopped it and what is wrong.
 Put that right and run it again.
@@ -361,6 +366,11 @@ being given them.
 | `products/sermon-index/` | `tools/make-website/` |
 | `custom/products/` | A tool of your own called `make-...` ([Make your own](custom.md#a-tool-that-makes-something)) |
 | `data/flows/` | `data/progress/church/` |
+| `[branding]` in `church.toml`, and `branding/` | `design/design.toml`, and `design/website/` |
+| The tools `slide-plain` and `slide-designed` | `make-card`. `uv run kit design way card template` or `weekly` says how it is made. A flow with the old names goes on working. |
+| `resources/slide-designed/` | `design/language.md` and `design/examples/` |
+| `design`, `colors`, `fonts`, `style`, `looks`, `stylesheet`, `templates` and `logo` in `config/make-bulletin.toml`; `custom/designs/` | `design/bulletin.toml` and `design/bulletin/` ([Make a bulletin](bulletin.md)) |
+| `background`, `text`, `accent`, `font` and `logo` in `config/make-presentation.toml` | `design/design.toml` ([The church's look](design-language.md#slides)) |
 | Orders of service in `work/` | `data/services/`, saved with the rest. `config/data.toml` can keep them on the machine ([Settings](settings.md#where-each-kind-of-thing-is-kept)). |
 
 <a id="moving-from-05-to-06"></a>

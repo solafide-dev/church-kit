@@ -2,7 +2,7 @@
 
 # Sunday, begun days before
 
-A sermon begins at its date, before it is preached. Each job is done as soon as what it needs is there: the slide when the title is known, the transcript and the video when the recording arrives. The church says yes once, and it goes up everywhere the church posts, and onto the website.
+A sermon begins at its date, before it is preached. Each job is done as soon as what it needs is there: the card when the title is known, the transcript and the video when the recording arrives. The church says yes once, and it goes up everywhere the church posts, and onto the website.
 
 **What starts it:** As soon as the church knows of a Sunday, run `uv run kit start sunday --date 2027-01-03`, with whatever else is known. Whenever something new is known or handed over, `uv run kit go` does what can now be done, and `uv run kit next` says what is still to be asked for.
 
@@ -72,7 +72,7 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Gives:** picture.
 - **Comes after:** Plan a sermon.
 
-A slide can be made from a title alone. This church wants the passage and the speaker on every slide, so it waits for them. Take a piece out of `needs` if a sermon may go without it.
+A card can be made from a title alone. This church wants the passage and the speaker on every card, so it waits for them. Take a piece out of `needs` if a sermon may go without it.
 
 ### 3. Hand over the recording
 
@@ -124,7 +124,7 @@ A slide can be made from a title alone. This church wants the passage and the sp
 - **Gives:** video.
 - **Comes after:** Level the audio, Make the sermon's card.
 
-The levelling changes the recording, so the video is told to come after it. It waits for the slide by itself, because it needs a picture.
+The levelling changes the recording, so the video is told to come after it. It waits for the card by itself, because it needs a picture.
 
 ### 9. Write the posts
 
@@ -137,7 +137,7 @@ The levelling changes the recording, so the video is told to come after it. It w
 
 ### 10. Pause: Someone from the church looks at the title, the summary,...
 
-Someone from the church looks at the title, the summary, the slide and the posts, and says they can go out.
+Someone from the church looks at the title, the summary, the card and the posts, and says they can go out.
 
 - **Who:** a person. Nothing after this step happens until someone records that it is done.
 - **Comes after:** Make the sermon's card, Write the posts.
