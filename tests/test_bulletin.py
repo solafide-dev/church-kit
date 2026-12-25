@@ -703,7 +703,7 @@ def dressed(printed, capsys):
 
 def as_drawn(church) -> bytes:
     """The bulletin without the time it was made, which alone makes two that are the same differ."""
-    return re.sub(rb"D:\d{14}[^)]*|<xmp:(\w+Date)>.*?</xmp:\1>|/ID\[.*?\]", b"", church.bulletin().read_bytes())
+    return re.sub(rb"D:\d{14}[^)]*|<\?xpacket begin.*<\?xpacket end|/ID\[.*?\]", b"", church.bulletin().read_bytes(), flags=re.S)
 
 
 def fresh(church) -> None:
