@@ -369,8 +369,10 @@ def test_a_save_by_git_that_meets_anothers_change_leaves_the_files_whole(pushed,
     assert re.search(r"git merge [0-9a-f]{7}", said)
 
 
-def test_two_machines_that_save_at_one_moment(sending, tmp_path, capsys):
+@pytest.mark.parametrize("words", ["Update is not a fast forward", "Reference cannot be updated"])
+def test_two_machines_that_save_at_one_moment(sending, tmp_path, capsys, words):
     church = sending
+    church.github.refuses = words
     other = elsewhere(church, tmp_path)
     church.github.meanwhile = lambda: save(other, agent__theirs_dot_md="Theirs\n")
     church.write("agent/mine.md", "Mine\n")
@@ -378,3 +380,134 @@ def test_two_machines_that_save_at_one_moment(sending, tmp_path, capsys):
     assert code != 0 and "uv run kit pull" in said and "422" not in said, said
     assert church.kit("pull", capsys=capsys)[0] == 0 and church.kit("save", "Mine", capsys=capsys)[0] == 0
     assert {"agent/mine.md", "agent/theirs.md"} <= set(git(church.remote, "ls-tree", "-r", "--name-only", "main").split())
+
+
+def test_a_first_save_by_git_of_a_branch_that_was_never_pushed(pushed, capsys, monkeypatch):
+    church = pushed
+    monkeypatch.setattr(provider(church), "is_private", lambda *a: True)
+    git(church.home, "branch", "--unset-upstream")
+    church.sermon()
+    code, said = church.kit("save", "The first", capsys=capsys)
+    assert code == 0 and "pushed" in said and git(church.remote, "log", "-1", "--format=%s", "main") == "The first", said
+    assert git(church.home, "rev-parse", "--abbrev-ref", "@{upstream}") == "origin/main"
+
+
+def test_hidden_and_shown_again_is_no_yes(waiting, capsys):
+    church = waiting
+    church.kit("leave", "weekly", church.name, capsys=capsys)
+    church.kit("set", church.name, "hidden", "true", capsys=capsys)
+    code, said = church.kit("set", church.name, "hidden", "false", capsys=capsys)
+    assert not shown(church) and "public true" in said
+    church.kit("set", church.name, "public", "true", capsys=capsys)
+    assert shown(church)
+
+
+def test_another_address_is_another_copy_and_it_is_said(church, capsys):
+    name = church.sermon()["id"]
+    church.kit("set", name, "media", '{"at": "youtube", "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa"}', capsys=capsys)
+    code, said = church.kit("set", name, "media", '{"at": "youtube", "url": "https://www.youtube.com/watch?v=bbbbbbbbbbb"}', capsys=capsys)
+    assert f"uv run kit unset {name} media.youtube" in said
+    church.kit("unset", name, "media.youtube", capsys=capsys)
+    assert [m["url"][-1] for m in church.records.read(name)["media"]] == ["b"]
+
+
+CUT = '''title = "W"
+[steps.take]
+tool = "take-in"
+[steps.transcribe]
+tool = "transcribe"
+[steps.read]
+tool = "read-transcript"
+with = { whole_service = true }
+[steps.ok]
+pause = "Right?"
+after = ["read"]
+[steps.cut]
+tool = "cut-recording"
+after = ["ok"]
+'''
+
+
+@pytest.fixture
+def service_recorded(church, capsys):
+    """A whole service that was read, and waits for a word on where the sermon is."""
+    church.flow("weekly", CUT)
+    church.write("work/a.mp3", "sound")
+    record = church.sermon(flow="weekly")
+    church.name = record["id"]
+    sound = {"file": str(church.home / "work/a.mp3"), "kind": "audio", "duration": 600.0, "original": "a.mp3", "fingerprint": "sha256:a"}
+    church.records.put(record, "recording", sound, by="tool", tool="take-in")
+    church.records.put(record, "transcript", words(0), by="tool", tool="transcribe")
+    church.records.put(record, "summary", "S", by="agent", tool="read-transcript")
+    church.records.put(record, "sermon_bounds", {"start": 100, "end": 500}, by="agent", tool="read-transcript")
+    flow = church.flows.get("weekly")
+    for step in ("take", "transcribe", "read"):
+        church.progress.step(record, "weekly", step).update(done=church.records.now(), tool="x", by="tool", showed=church.flows.shown(flow, flow.steps[step], record))
+    church.records.save(record)
+    church.sound = sound
+    return church
+
+
+def words(changed):
+    return {"model": "m", "duration": 600.0, "segments": [[i * 10.0, i * 10 + 8.0, f"Sentence {i} of the morning" + (" is another." if i < changed else ".")] for i in range(60)]}
+
+
+@pytest.mark.parametrize("by, bounds", [("agent", {"start": 100, "end": 500}), ("person", {"start": 120, "end": 480})])
+def test_the_same_recording_handed_over_again_keeps_where_the_sermon_is(service_recorded, by, bounds):
+    church = service_recorded
+    record = church.records.read(church.name)
+    church.records.put(record, "sermon_bounds", bounds, by=by)
+    assert church.records.put(record, "recording", church.sound, by="tool", tool="take-in") == "same"
+    assert church.records.get(record, "sermon_bounds") == bounds and church.records.who_gave(record, "sermon_bounds") == by
+    church.write("work/b.mp3", "another")  # another one is another one
+    church.records.put(record, "recording", {**church.sound, "file": str(church.home / "work/b.mp3"), "fingerprint": "sha256:b"}, by="tool", tool="take-in")
+    assert church.records.get(record, "sermon_bounds") is None
+
+
+def test_a_better_recording_has_the_reader_find_the_sermon_in_it_again(service_recorded, capsys):
+    church = service_recorded
+    record, flow = church.records.read(church.name), church.flows.get("weekly")
+    church.write("work/b.mp3", "better")
+    church.records.put(record, "recording", {**church.sound, "file": str(church.home / "work/b.mp3"), "fingerprint": "sha256:b"}, by="person")
+    church.records.save(record)
+    job = church.runner.make_job(flow.steps["transcribe"], record, None, flow)
+    church.runner.accept(job, {"transcript": words(60)}, by="tool")
+    record = church.records.read(church.name)
+    assert church.flows.state(flow, record)["read"]["state"] == "ready"
+    assert "sermon_bounds" in church.runner.make_job(flow.steps["read"], record, None, flow).gives
+
+
+def test_the_website_somebody_said_yes_to_is_the_one_that_goes(folder, capsys):
+    church = folder
+    church.flow("site", 'title = "S"\n[steps.made]\ntool = "make-website"\n[steps.look]\npause = "Somebody looks at the website."\nafter = ["made"]\n'
+                        '[steps.live]\ntool = "send"\nwhat = "website"\nto = "folder"\nafter = ["look"]\n')
+    name = church.sermon("2026-03-08-new", title="New", date="2026-03-08", transcript=True, flow="site")["id"]
+    church.kit("go", capsys=capsys)
+    church.kit("next", capsys=capsys)
+    # Its own page comes on by the yes, which is no reason to ask again.
+    church.kit("set", "2026-03-02", "speaker", "Sam Lee", capsys=capsys)
+    assert church.kit("pass", name, "look", "--by", "the pastor", capsys=capsys)[0] == 0
+    code, said = church.kit("go", capsys=capsys)
+    assert "changed: Day 2" in said and "asks about it anew" in said and pages(church) == 0, said
+    said = church.kit("next", name, capsys=capsys)[1]
+    assert "website changed since" in said and "after the last yes: changed: Day 2" in said, said
+    church.kit("pass", name, "look", "--by", "the pastor", capsys=capsys)
+    code, said = church.kit("go", capsys=capsys)
+    assert code == 0 and pages(church) == 8, said
+    assert church.history.finished(church.records.read(name))
+
+
+def test_two_services_of_a_day_are_told_apart_by_what_they_are_called_there(church):
+    flow = church.flow("service", 'title = "S"\non = "service"\n[steps.read]\ntool = "service-from-planner"\n')
+    tool = church.tools.get("service-from-planner")
+
+    def read(name, *labels):
+        return church.runner.take_things(flow, [{"pieces": {"date": "2026-12-27", "name": name, "lines": [{"label": label} for label in labels]},
+                                                 "source": {"from": "churchtrac"}}], tool, flow.steps["read"])["records"][0]["id"]
+
+    early, late = read("Early", "A"), read("Late", "X")
+    record = church.records.read(f"service/{early}")
+    church.records.put(record, "name", "Late", by="person")
+    church.records.save(record)
+    assert read("Late", "X", "Y") == late and read("Early", "A", "B") == early
+    assert [len(church.records.read(f"service/{i}")["lines"]) for i in (early, late)] == [2, 2]

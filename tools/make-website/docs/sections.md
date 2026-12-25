@@ -89,7 +89,7 @@ as it does the kit's own pieces, so a page is never built from something malform
 
 ```sh
 uv run kit check
-uv run kit make website --no-pagefind
+uv run kit make website --quick
 uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ```
 

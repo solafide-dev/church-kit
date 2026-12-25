@@ -616,7 +616,7 @@ CHANGES = [(("set", "custom-event/supper", "time", "19:00"), "event", "7:00 pm")
 @pytest.mark.parametrize("command, called, wanted", CHANGES, ids=["an event", "the sermon's piece"])
 def test_a_change_before_the_yes_is_printed_and_asked_about_again(printed, command, called, wanted, capsys):
     code, said = printed.kit(*command, capsys=capsys)
-    assert code == 0 and "was printed with what this said before" in said, said
+    assert code == 0 and "was made from it with what this said before" in said, said
     assert printed.step()["print"]["state"] == "ready" and f"the {called} changed since this was done" in printed.step()["print"]["why"]
     code, said = printed.kit("pass", "service/2099-01-04-morning", "approve", "--by", "the elder", capsys=capsys)
     assert code == 1, said  # a yes to what was there before does not count
@@ -639,7 +639,7 @@ def test_a_change_after_the_yes_opens_it_again(printed, command, called, wanted,
         import shutil
 
         shutil.rmtree(printed.home / "work/service")
-    assert "was printed with what this said before" in printed.kit(*command, capsys=capsys)[1]
+    assert "was made from it with what this said before" in printed.kit(*command, capsys=capsys)[1]
     code, said = printed.kit(by, capsys=capsys)
     assert f"the {called} changed since it was approved" in said, said
     printed.kit("go", capsys=capsys)
@@ -649,7 +649,7 @@ def test_a_change_after_the_yes_opens_it_again(printed, command, called, wanted,
 
 
 def test_what_no_block_prints_changes_nothing_and_the_blocks_own_words_do(printed, capsys):
-    assert "was printed" not in printed.kit("set", "custom-event/picnic", "time", "12:00", capsys=capsys)[1]  # not in that week
+    assert "was made from it" not in printed.kit("set", "custom-event/picnic", "time", "12:00", capsys=capsys)[1]  # not in that week
     assert printed.step()["print"]["state"] == "done"
     printed.write("resources/make-bulletin/giving.md", "By the font.")
     assert "the words of its blocks changed" in printed.step()["print"]["why"]
@@ -662,3 +662,142 @@ def test_a_service_whose_day_is_over_is_left_as_it_was(printed, capsys, monkeypa
     monkeypatch.setattr(printed.flows, "to_come", lambda record: False)
     printed.kit("set", "custom-event/supper", "time", "19:00", capsys=capsys)
     assert "Nothing is waiting" in printed.kit("next", capsys=capsys)[1]
+
+
+# --- Any way that what is printed changes, after the yes -----------------------------------------------
+
+DESIGNED = {
+    "a line": lambda c, k: k("set", "service/2099-01-04-morning", "lines", json.dumps([{"label": "Welcome"}, {"label": "Doxology", "kind": "song", "song": "rock"}, {"label": "Baptism"}])),
+    "a song's words": lambda c, k: k("set", "song/rock", "parts", '[{"id": "v1", "kind": "verse", "lines": ["Cleft for me"]}]'),
+    "the tool's settings": lambda c, k: c.write("config/make-bulletin.toml", c.read("config/make-bulletin.toml").replace('songs = "words"', 'songs = "title"')),
+    "the design": lambda c, k: c.write("config/make-bulletin.toml", 'design = "modern"\n' + c.read("config/make-bulletin.toml")),
+    "a colour over it": lambda c, k: c.write("config/make-bulletin.toml", c.read("config/make-bulletin.toml") + '[colors]\ntext = "#224466"\n'),
+    "the stylesheet": lambda c, k: c.write("branding/bulletin.typ", "#show <label>: upper\n"),
+    "what the stylesheet imports": lambda c, k: c.write("branding/_shared.typ", "#let shade = blue\n"),
+    "a template": lambda c, k: c.write("branding/bulletin/serving.typ", "// serving.typ, version 1\n#let draw(service, settings, church) = [Thanks]\n"),
+    "the church's name": lambda c, k: c.write("church.toml", c.read("church.toml").replace("Grace Chapel", "Hope Chapel")),
+}
+
+
+@pytest.fixture
+def dressed(printed, capsys):
+    """The same church, with a song of its library and files of its own that draw the bulletin."""
+    song = printed.records.new("song", "rock")
+    song.update({"title": "Rock of Ages", "copyright": "Public domain", "parts": [{"id": "v1", "kind": "verse", "lines": ["Rock of ages"]}]})
+    printed.records.save(song)
+    printed.write("branding/_shared.typ", "#let shade = red\n")
+    printed.write("branding/bulletin.typ", '#import "/branding/_shared.typ": shade\n#show <label>: set text(shade)\n')
+    printed.write("branding/bulletin/serving.typ", "// serving.typ, version 1\n#let draw(service, settings, church) = []\n")
+    printed.write("config/make-bulletin.toml", 'songs = "words"\nstylesheet = "bulletin.typ"\ntemplates = "branding/bulletin"\n' + printed.read("config/make-bulletin.toml"))
+    printed.kit("set", "service/2099-01-04-morning", "lines", json.dumps([{"label": "Welcome"}, {"label": "Doxology", "kind": "song", "song": "rock"}]), capsys=capsys)
+    printed.kit("go", capsys=capsys)
+    printed.kit("next", capsys=capsys)
+    assert "Rock of ages" in printed.text()
+    printed.bulletin = lambda: next((printed.home / "work/service").glob("*/bulletin.pdf"))
+    printed.yes = lambda: printed.kit("pass", "service/2099-01-04-morning", "approve", "--by", "the elder", capsys=capsys)
+    printed.last = lambda: printed.flow("service", SHOWN + '[steps.handed]\npause = "Handed out?"\nafter = ["approve"]\n')
+    return printed
+
+
+def fresh(church) -> None:
+    """As the next command finds it: each reads the settings anew."""
+    church.tools.config.cache_clear()
+    for forget in (church.settings.settings, church.settings.load):
+        getattr(forget, "cache_clear", lambda: None)()
+
+
+@pytest.mark.parametrize("finished", [True, False], ids=["finished", "a step still open"])
+@pytest.mark.parametrize("what", DESIGNED)
+def test_whatever_changes_what_is_printed_opens_the_yes_again(dressed, what, finished, capsys):
+    if not finished:
+        dressed.last()
+    assert dressed.yes()[0] == 0
+    assert "approve" not in dressed.kit("next", capsys=capsys)[1]
+    before = dressed.bulletin().read_bytes()
+    said = DESIGNED[what](dressed, lambda *a: dressed.kit(*a, capsys=capsys)[1])
+    fresh(dressed)
+    if what == "a song's words":
+        assert "service/2099-01-04-morning: something was made from it with what this said before" in said
+    if what == "a line":
+        assert "nothing is done again by itself" not in said and ("makes it again, and the yes is asked for again" in said if finished else "to be done again: print" in said), said
+    code, said = dressed.kit("go", capsys=capsys)
+    assert code == 0 and dressed.bulletin().read_bytes() != before, said
+    assert "ready   approve" in dressed.kit("next", capsys=capsys)[1]
+
+
+def test_nothing_is_made_again_when_nothing_that_is_printed_changed(dressed, capsys):
+    assert dressed.yes()[0] == 0
+    before = dressed.bulletin().stat().st_mtime_ns
+    dressed.write("branding/other.svg", "<svg/>")
+    dressed.write("branding/bulletin.typ", dressed.read("branding/bulletin.typ").replace("\n", "\r\n"))  # as git writes it on Windows
+    fresh(dressed)
+    assert "Nothing is waiting" in dressed.kit("next", capsys=capsys)[1]
+    dressed.kit("go", capsys=capsys)
+    assert dressed.bulletin().stat().st_mtime_ns == before
+
+
+@pytest.mark.parametrize("finished", [True, False], ids=["finished", "a step still open"])
+def test_after_the_day_nothing_is_made_again_and_that_is_said(dressed, finished, capsys, monkeypatch):
+    if not finished:
+        dressed.last()
+    assert dressed.yes()[0] == 0
+    before = dressed.bulletin().stat().st_mtime_ns
+    monkeypatch.setattr(dressed.flows, "to_come", lambda record: False)
+    said = DESIGNED["a line"](dressed, lambda *a: dressed.kit(*a, capsys=capsys)[1])
+    assert "The day is over, so nothing is made again by itself. To make it again: uv run kit do service/2099-01-04-morning print --again" in said, said
+    DESIGNED["the design"](dressed, None)
+    fresh(dressed)
+    dressed.kit("go", capsys=capsys)
+    assert dressed.bulletin().stat().st_mtime_ns == before and "ready   approve" not in dressed.kit("next", capsys=capsys)[1]
+
+
+def test_a_block_shows_of_a_sermon_only_what_the_website_would(church, tmp_path):
+
+    record = church.sermon("2027-01-03-grace", date="2027-01-03", title="Grace")
+    record["media"] = [{"id": "o", "at": "drive", "kind": "audio", "url": "https://drive.example/PRIVATE", "play": False}, {"id": "y", "at": "youtube", "kind": "video", "url": "https://youtube.example/open"}]
+    church.records.save(record)
+    church.write("custom/blocks/all.typ", '#import "/kit.typ": records\n#let draw(service, settings, church) = [Everything #repr(records("sermon"))]\n')
+    church.write("custom/blocks/all.toml", 'reads = ["sermon"]\n')
+    blocks = [{"piece": "media", "of": "sermon"}, {"type": "sermon", "label": "{title}", "detail": "{media}"}, {"block": "custom-all"}, {"block": "order"}]
+    print_it = lambda: text_of(whole(example("full-liturgy")), tmp_path, maker=church.tool("make-bulletin"), blocks=blocks)
+    text = print_it()
+    assert "youtube.example/open" in text and "PRIVATE" not in text and "sources" not in text and "history" not in text
+    assert "is not something the website shows" in church.bulletins.problems(settings(blocks=[{"piece": "recording", "of": "sermon"}]))[0][0]
+    assert "is not something the website shows" in church.bulletins.problems(settings(blocks=[{"type": "sermon", "label": "{wording}"}]))[0][0]
+    record["public"] = False  # a person hides it
+    church.history.set_source(record, "public", "person")
+    church.records.save(record)
+    assert "youtube" not in print_it()
+
+
+class Panic(BaseException):
+    """What Typst raises when it panics: no ordinary exception."""
+
+
+def test_a_printing_program_that_stops_is_one_failed_step_with_plain_words(printed, capsys, monkeypatch):
+    press = printed.tool_file("make-bulletin", "press")
+    monkeypatch.setattr(press.time, "sleep", lambda s: None)
+    real, tries = press.typst.Compiler, []
+
+    def stops(*args, **more):
+        tries.append(1)
+        if len(tries) <= stops.times:
+            raise Panic("The global thread pool has not been initialized")
+        return real(*args, **more)
+
+    monkeypatch.setattr(press.typst, "Compiler", stops)
+    stops.times = 1  # once: it is tried again, and nobody hears of it
+    code, said = printed.kit("do", "service/2099-01-04-morning", "print", "--again", capsys=capsys)
+    assert code == 0 and "stopped" not in said and len(tries) > 1, said
+    tries.clear()
+    stops.times = 10 ** 6
+    printed.write("resources/make-bulletin/giving.md", "By the font.")
+    code, said = printed.kit("go", capsys=capsys)
+    assert code == 1 and "stopped twice, and not for anything in the bulletin: The global thread pool" in said and "Traceback" not in said, said
+    assert len(tries) == 2
+
+
+def test_a_picture_that_cannot_be_read_is_said(tmp_path):
+    (tmp_path / "logo.svg").write_text("not a picture", encoding="utf-8")
+    with pytest.raises(SystemExit, match="The picture logo.svg cannot be read"):
+        tool_file("make-bulletin", "press").as_picture(tmp_path / "logo.svg")

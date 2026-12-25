@@ -1,54 +1,60 @@
 # Data types
 
-A flow works on something. Most often it is a **sermon**. It can also be an **order of
-service**, which the kit has too, or something of the church's own: a retreat, a baptism,
-a class. Each of these is a **type** of data.
+> "We hold a retreat every spring. I want the kit to see that through as well."
 
-A type says three things: what is kept about each one, what tells one from another, and
-where it is kept. Everything else in the kit works the same for all of them: each has a
-record, goes through its flow, waits at a pause, and can be shown, asked about and drawn.
+What the kit keeps, it keeps as records: one small file for each sermon, each order of service, each
+song. A church can have records of anything else that it does the same work for each time: a retreat,
+a class, a baptism, a visit. Each kind is a **type**, and everything works the same for all of them:
+flows, pauses, what to ask people for, the history, the picture for a phone.
 
-## The types that come with the kit
-
-| Type | Told from another by | Where it is kept |
+| Type | What it is | How one is told from another |
 | --- | --- | --- |
-| `sermon` | Its id, from its date and title | `data/`, in the church's repository. |
-| `service` | Its date and its name | `work/`, on this machine only. An order of service names volunteers and holds the words of songs, and the repository is public. See [Orders of service](orders-of-service.md). |
+| `sermon` | A sermon ([the data format](data-format.md)). | Its date and title. |
+| `service` | An order of service ([Orders of service](orders-of-service.md)). | Its date and name. |
+| `song` | A song the church sings ([Songs](songs.md)). | Where it was read from, and its title. |
+| `saved-order` | An order that services begin from ([Orders of service](orders-of-service.md#the-same-order-every-week)). | Its name. |
+| `custom-...` | One of the church's own. | What you say. |
 
-A sermon and a service on one day are linked by the date.
-
-## Making one
-
-Make a type when the church does the same work each time for something that is not a sermon,
-and wants each one to be kept, checked and seen through to the end. For a job that keeps
-nothing, a flow for the church as a whole is lighter
+For a job that keeps nothing, such as a reminder, a flow for the church as a whole is lighter
 ([Flows](flows.md#a-flow-that-runs-for-the-church-as-a-whole)).
 
-Say the church holds retreats, and someone writes a packing list for each one.
+## Naming one
 
-**The type,** `custom/types/retreat.json`:
+A sermon is called by its id, or any part of it that no other shares. Everything else is called by its
+type and its id with a stroke between them:
+
+```sh
+uv run kit show service/2026-12-27-morning-worship
+uv run kit show song/holy-holy-holy
+uv run kit show custom-retreat/latest
+```
+
+## Making one of your own
+
+Say the church holds retreats, and someone writes a packing list for each.
+
+**1. The type,** `custom/types/retreat.json`:
 
 ```json
 {
   "title": "Retreat",
   "about": "A weekend away for part of the church.",
   "told_by": ["title"],
-  "pieces": ["title", "date", "speaker", "custom-packing"],
-  "kept": "repository"
+  "pieces": ["title", "date", "speaker", "custom-packing"]
 }
 ```
 
 | Key | What it holds |
 | --- | --- |
 | `title`, `about` | What it is, in words. |
-| `told_by` | The pieces that tell one from another. All of them must be given when one is begun, and the same ones again mean the same record. |
-| `pieces` | Everything kept about each one. The kit's pieces by their own names (`uv run kit pieces` lists them), the church's with `custom-` in front. |
-| `kept` | `"repository"`: in `data/custom-retreat/`, saved and public like a sermon. `"here"`: in `work/custom-retreat/`, on this machine only. Choose `"here"` if it will hold anyone's private details. The kit then never sends it, and refuses to save if git would. |
+| `told_by` | The pieces that tell one from another. All must be given when one is begun, and the same ones again mean the same record. |
+| `pieces` | Everything kept about each one: the kit's pieces by their own names (`uv run kit pieces`), the church's with `custom-` in front. |
+| `kept` | Where its records are kept. Left out, they are saved in the repository, in `data/custom-retreat/`. `"machine"` keeps them in `work/`, on this machine alone. |
 
-The type is `custom-retreat` from then on. A transcript, a picture, and what is worked out
-from a recording belong to sermons alone.
+It is `custom-retreat` from then on. A recording, a transcript and what is worked out from them go with
+a sermon: for a talk at the retreat, begin a sermon as well.
 
-**A piece of its own,** if the kit has none that fits, `custom/pieces/packing.json`:
+**2. A piece of its own,** where the kit has none that fits, `custom/pieces/packing.json`:
 
 ```json
 {
@@ -59,7 +65,7 @@ from a recording belong to sermons alone.
 }
 ```
 
-**A task on it,** `custom/tasks/write-packing.json`. Its `scope` is the type:
+**3. A task on it,** `custom/tasks/write-packing.json`. Its `scope` is the type:
 
 ```json
 {
@@ -71,9 +77,23 @@ from a recording belong to sermons alone.
 }
 ```
 
-and a tool that does the task, made like any other ([Make your own](custom.md#a-tool)).
+**4. A tool that does it.** This one is a job for the agent: `custom/tools/packing-list/tool.toml`
 
-**A flow,** `flows/retreats.toml`, with `on`:
+```toml
+task = "custom-write-packing"
+kind = "agent"
+title = "Write the packing list"
+about = "The agent writes what to bring, from where and when the retreat is."
+```
+
+and `custom/tools/packing-list/prompt.md`:
+
+```markdown
+Write a packing list for this retreat of $church: at most ten short lines, for the time of year it is
+held. Name nothing that has to be bought.
+```
+
+**5. A flow,** `flows/retreats.toml`, with `on`:
 
 ```toml
 title = "Retreats"
@@ -86,30 +106,31 @@ tool = "custom-packing-list"
 [steps.approve]
 pause = "Whoever runs the retreat reads the list, and says it can go out."
 after = ["packing"]
+
+[steps.keep]
+tool = "save"
+after = ["approve"]
 ```
 
-## Working with one
+**6. Use it:**
 
 ```sh
+uv run kit check
 uv run kit start retreats --title "Spring Retreat"
 uv run kit next
 uv run kit set custom-retreat/spring-retreat date 2027-05-01
-uv run kit go
+uv run kit do custom-retreat/spring-retreat packing
 uv run kit pass custom-retreat/spring-retreat approve --by "the organiser"
-uv run kit map custom-retreat/latest
 ```
 
-A record that is not a sermon is called by its type and its id, with a stroke between them:
-`service/2026-12-27-morning-worship`, `custom-retreat/latest`. Part of the id is enough when
-nothing else shares it, and the type can be left out when no sermon's id matches.
+`kit start` takes the pieces a person gives, by name. A flow on a type of your own needs no step that
+begins it. What a bulletin or the website shows of such records is a setting of theirs
+([Make a bulletin](bulletin.md)).
 
-A flow on a type of its own needs no starting step: `uv run kit start` takes the pieces a
-person gives, by name, and begins the record.
+## Reading them from another system
 
-## Bringing them in from an outside system
-
-A type can have a tool that begins its records, as sermons have imports. Its task has the
-scope `"start"`, and says which type it begins:
+A type can have a tool that begins its records, as sermons have imports. Its task has the scope
+`"start"`, and says which type it begins:
 
 ```json
 {
@@ -121,17 +142,10 @@ scope `"start"`, and says which type it begins:
 }
 ```
 
-The tool can be a program, or a job for the agent, or work through a provider. When it is
-the agent's, `uv run kit start` writes the job in `work/_kit/<step>/job.md`; the agent
-writes its answer beside it, and the same command, run again, takes it in.
+The tool can be a program, a job for the agent, or work through a provider
+([Make your own](custom.md#a-tool-that-begins-records)). Read again, it finds the same record, takes
+what changed there, and what was made from it is made again. What a person changed here stays, and
+you are told where the two differ.
 
-**What comes from an outside system is a copy.** The kit keeps where it came from and when.
-Then:
-
-- it is changed there, and read again: `uv run kit set` refuses to change the copy;
-- it is read again before work goes on with a copy from an earlier day;
-- when something in it has changed, what was made from it is made again, and a pause is
-  asked again, even if its flow had finished. A post is never made twice.
-
-A tool for one type can read another's records by their day, as `details-from-service` does
-to fill in a sermon from its service: `records.on_date("service", "2026-12-27")`.
+A tool for one type can look at another's by its day, as `details-from-service` does:
+`records.on_date("service", "2026-12-27")`.

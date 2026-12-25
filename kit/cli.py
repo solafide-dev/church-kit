@@ -1021,15 +1021,17 @@ def _set(record: dict, args) -> int:
     if args.piece in ("public", "hidden"):
         yes = args.value.strip().lower() in ("true", "yes", "1")
         shown = yes if args.piece == "public" else not yes
+        left = records.LEFT if records.left_waiting(record) else history.source(record, "public").get("was", "")
         record["public"] = shown
         if args.piece == "hidden" and shown:  # no longer kept back: its flow decides again
-            history.set_source(record, "public", "tool", "kit")
-            record["public"] = bool(history.finished(record)) or None
-        else:
-            history.set_source(record, "public", "person")
+            history.set_source(record, "public", "tool", left or "kit")
+            record["public"] = False if left else bool(history.finished(record)) or None
+        else:  # that nobody had said yes to it when it was taken off a flow is kept, for when it is no longer hidden
+            history.set_source(record, "public", "person", was="" if shown else left)
         history.changed(record, "public", by="person", at=records.now(), note=args.note)
         records.save(record)
         print(f"{records.ref(record)}: public = {str(record['public']).lower()}")
+        _say_left_waiting(record)
         return 0
     if args.piece == "note":  # a line shown under the transcript
         was = record.pop("note", None)
@@ -1082,11 +1084,16 @@ def _set(record: dict, args) -> int:
               f"  If the sermon is to stay as it is cut now: uv run kit unset {ref} sermon_bounds. Then give it.")
         return 1
     undated = [each for f in mine or [None] for each in flows.undated(f, record)]
+    there = {m["id"] for m in copies.media(record)}
     outcome = records.put(record, args.piece, value, by="person", note=args.note)
     flows.mark_old(record, undated)
     renamed = runner.settle_id(record)  # a sermon taken in with no title takes its real id once it has one
     records.save(record)
     print(f"{records.ref(record)}: {args.piece} {outcome}")
+    for m in copies.media(record) if args.piece == "media" else ():
+        if m["id"] not in there and (others := [o["id"] for o in copies.media(record, m["at"]) if o["id"] != m["id"]]):
+            print(f"  there are {len(others) + 1} copies at {m['at']} now: {', '.join([*others, m['id']])}. If the new one is there in place of the other: "
+                  f"uv run kit unset {records.ref(record)} media.{others[0]}")
     if renamed:
         print(f"  {renamed}")
     if args.piece == "sermon_bounds":
@@ -1095,7 +1102,7 @@ def _set(record: dict, args) -> int:
         for line in edges.said(record):
             print(f"  {line}")
     _say_what_follows(record, before)
-    for line in runner.shown_elsewhere(records.kind_of(record)):
+    for line in runner.shown_elsewhere(record):
         print(f"  {line}")
     return 0
 
@@ -1195,7 +1202,7 @@ def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
     if copied:
         print(f"  It was read from {copied}. What you gave stands here, also when it is read again; when it is changed there, you are told.")
     _say_what_follows(record, before)
-    for line in runner.shown_elsewhere(records.kind_of(record)):
+    for line in runner.shown_elsewhere(record):
         print(f"  {line}")
     return 0
 
@@ -1324,7 +1331,7 @@ def cmd_show(args) -> int:
     record = _sermon(args.sermon)
     print(f"{records.ref(record)}: {record.get('title') or record.get('name') or '(no title yet)'}")
     if (source := record.get("from")) and source.get("fetched"):
-        print(f"  a copy from {source['at']}, fetched {source['fetched']}. Changes are made there, and it is fetched again.")
+        print(f"  read from {source['at']} on {_day(source['fetched'])}. Read again, it takes what changed there, and keeps what a person gave here.")
 
     def by(key: str) -> str:
         held = records.source_of(record, key)
@@ -1513,7 +1520,20 @@ def cmd_use(args) -> int:
     tool = tools.get(args.tool)
     if problems := tools.settings_problems(tool, step.settings, "the settings given"):
         raise SystemExit("\n".join(problems))
-    return _done(record, lambda: runner.do(None, step, record, done=False))
+    with records.BOOKS:  # of one that has finished, this machine's files are taken up for it, and put back after
+        line = history.finished(record) if not progress.flows(record) else None
+        flow = flows.every().get((line or {}).get("flow", ""))
+        opened = flow is not None and flows.open_again(flow, record)
+        if opened:
+            records.save(record)
+    try:
+        return _done(record, lambda: runner.do(None, step, record, done=False))
+    finally:
+        if opened:
+            with records.BOOKS:
+                now = runner._reread(record)
+                flows.close(flow, now)
+                records.save(now)
 
 
 def cmd_transcripts(args) -> int:

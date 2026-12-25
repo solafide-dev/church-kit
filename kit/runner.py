@@ -1132,8 +1132,11 @@ def _take_things(flow: flows.Flow, found: list[dict], tool: tools.Tool | None, s
             (r["from"].get("seen") or {}).get(p) == seen[p] for p in kind.told_by)
         same = lambda r: source and source.get("id") and any(c.get("at") == source["from"] and c.get("id") == source["id"]
                                                              for c in ([r["from"]] if r.get("from") else []) + (r.get("copies") or []))
-        record = next((r for r in known if same(r)), None) or next((r for r in known if told_apart(r, pieces)), None) \
-            or next((r for r in known if kind.told_apart != "source" and was_there(r)), None)
+        # By its id there; by what it was called there when it was read last, whatever a person calls it here; and
+        # by what it is called here, unless it is known to be another one there.
+        another = lambda r: source and (r.get("from") or {}).get("at") == source["from"] and bool(r["from"].get("seen")) and not was_there(r)
+        record = next((r for r in known if same(r)), None) or next((r for r in known if kind.told_apart != "source" and was_there(r)), None) \
+            or next((r for r in known if told_apart(r, pieces) and not another(r)), None)
         fresh = record is None
         if fresh:
             used = {r["id"] for r in known}
@@ -1163,7 +1166,7 @@ def _take_things(flow: flows.Flow, found: list[dict], tool: tools.Tool | None, s
         if source:
             result["said"] += [f"{records.ref(record)}: its {contracts.pieces()[p].title.lower()} is no longer at {source['from']}. A person gave the one here, and it is kept."
                                for p in before if p not in pieces and record.get(p) not in (None, "", [], {})]
-        if changed:  # what shows the change is made again, and asked about again
+        if changed and not flows.day_is_over(flow, record):  # what shows the change is made again, and asked about again
             flows.goes_on(flow, record)
         else:
             flows.close(flow, record)
@@ -1213,33 +1216,52 @@ def on_flow(flow: flows.Flow) -> list[dict]:
 
 
 def take_up_changed(flow: flows.Flow) -> list[str]:
-    """Take up again each that has finished this flow and shows something that has changed
-    since on another record (an event in a bulletin), as when its own plan changes. Returns
-    what to say of each."""
+    """Take up again each that has finished this flow, and of which something that was made
+    (`flows.made`) shows what has changed since, whichever way: a line, a song's words, an
+    event, a setting, the design. Returns what to say of each."""
     out = []
-    if flow.on == "church" or not any(shown.others(flows.settings(s)) for s in flow.steps.values() if s.tool == "make-bulletin"):
+    if not flows.made(flow):
         return out
     with records.BOOKS:
         for record in records.every(include_hidden=False, on=flow.on):
             if different := flows.shows_the_old(flow, record):
+                asked = bool((history.finished(record, flow.name) or {}).get("approved"))
                 flows.open_again(flow, record)
                 flows.goes_on(flow, record)
+                now = flows.state(flow, record)
+                if all(where["state"] in ("done", "skipped") for where in now.values()):
+                    continue  # what shows it is a person's own, which is never made again, and somebody has said yes to it since
+                anew = any(now[s]["state"] not in ("done", "skipped") for s in flows.made(flow))
                 records.save(record)
-                out.append(f"{records.ref(record)}: the {flows.names(different)} changed since it was approved. What shows it is made again, and asked about again.")
+                out.append(f"{records.ref(record)}: the {flows.names(different)} changed since it was {'approved' if asked else 'made'}. "
+                           + ("It is asked about again." if not anew else f"What shows it is made again{', and asked about again' if asked else ''}."))
     return out
 
 
-def shown_elsewhere(kind: str) -> list[str]:
-    """After a record of this type was changed: each order of service, or other thing, that was
-    made with what it said before, and what happens now."""
-    out, what = [], f"{kind}/*"
+def shown_elsewhere(other: dict) -> list[str]:
+    """After a record was changed: each order of service that something was made from with what
+    it said before, and what happens now."""
+    from . import library
+
+    out, kind = [], records.kind_of(other)
     for flow in flows.every().values():
-        steps = [s for s in flow.steps.values() if s.tool == "make-bulletin" and what in shown.others(flows.settings(s))]
-        for record in records.every(include_hidden=False, on=flow.on) if steps else ():
+        for record in records.every(include_hidden=False, on=flow.on) if flows.made(flow) else ():
+            if flows.day_is_over(flow, record):
+                continue
             held = flows.ledger(flow, record) if flow.name in progress.flows(record) else {}
-            if any(what in flows.changed(s, record, held.get(s.id) or {}) for s in steps) or what in flows.shows_the_old(flow, record):
-                out.append(f"{records.ref(record)} was printed with what this said before. `uv run kit go` makes it again, and the yes is asked for again.")
+            different = {*flows.shows_the_old(flow, record), *(p for s in flows.made(flow) for p in flows.changed(flow.steps[s], record, held.get(s) or {}))}
+            if kind == library.KIND:  # a song's words are in the lines that name it
+                named = {**library.marks(record.get("lines") or []), **library.marks(record.get("songs") or {})}
+                hit = other["id"] in named and different & {"lines", "songs"}
+            else:
+                hit = f"{kind}/*" in different
+            if hit:
+                out.append(_printed_before(record))
     return list(dict.fromkeys(out))
+
+
+def _printed_before(record: dict) -> str:
+    return f"{records.ref(record)}: something was made from it with what this said before. `uv run kit go` makes it again, and the yes is asked for again."
 
 
 def awaiting_trial(step: flows.Step) -> str:

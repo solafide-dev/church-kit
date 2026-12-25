@@ -1,37 +1,34 @@
 # Make your own
 
-The kit comes with types of data, pieces, tasks, tools, providers and a website. When your church
-needs something they do not cover, or needs it done its own way, make it. What a church
-makes for itself is built in the same formats as the kit's own, lives in one folder,
-`custom/`, and is as much a part of the church's kit as anything that came with it: a
-flow names it, `uv run kit check` checks it, and an update never touches it.
+> "We need it to do something it does not do."
 
-For an AI agent this is how work is done, not a last resort. An agent does nothing for
-the church by hand twice: where no tool exists for an action, it writes one here and
-uses it, and when that tool falls short it improves the tool
-([Working with an AI agent](ai-agents.md#an-agent-uses-tools-and-builds-the-ones-that-are-missing)).
+What comes with the kit is where a church begins. Whatever else it needs done with its data, with a system
+it uses, or with work of its own, can be made here: a tool, a job for the agent, a way in to another system, a
+new kind of record, a rule. What a church makes is in the same formats as the kit's own and lives in one folder,
+`custom/`. A flow names it, `uv run kit check` checks it, and an update never touches it.
 
-One thing is not built here: a tool, a task or a flow that has an AI write a sermon, a
-prayer for the church or a word of counsel
-([What an agent will not do](ai-agents.md#what-an-agent-will-not-do-and-what-it-will-tell-you)).
+For an AI agent this is how work is done, and not a last resort: where no tool exists for something, it writes one
+here and uses it ([Working with an AI agent](ai-agents.md#an-agent-uses-tools-and-builds-the-ones-that-are-missing)).
 
-This page is written for whoever makes the thing: a person who programs a little, or the
-church's AI agent. Look first at what exists ([The tools](tools.md),
-[The providers](providers.md), [Pieces and tasks](tasks.md)). A setting on an existing tool is often all that is
-needed, and so is a change to what an agent is asked, which needs no new tool at all
-([Settings](settings.md#shaping-what-an-agent-is-asked)).
+One thing is not built here: a tool, a task or a flow that has an AI write a sermon, a prayer for the church or a
+word of counsel ([What an agent will not do](ai-agents.md#what-an-agent-will-not-do-and-what-it-will-tell-you)).
+
+This page is for whoever makes the thing: a person who programs a little, or the church's agent. Look first at what
+there is ([The tools](tools.md), [The providers](providers.md), [Pieces and tasks](tasks.md)). Often a setting is all
+that is needed, or a change to what an agent is asked ([Settings](settings.md#shaping-what-an-agent-is-asked)).
 
 ## What a church can make
 
 | What | For | Where it goes | What it is called |
 | --- | --- | --- | --- |
-| [A type of data](data-types.md) | Something other than a sermon that the church does the same work for each time: a retreat, a class, a baptism. | `custom/types/<name>.json` | `custom-<name>` |
-| [A piece of sermon data](#a-piece-of-sermon-data) | Something your church keeps about each sermon that the kit does not: questions for small groups, the songs sung, a link to the handout. | `custom/pieces/<name>.json` | `custom-<name>` |
+| [A type of data](data-types.md) | Something the church keeps, and does the same work for each time: a retreat, a class, a baptism. | `custom/types/<name>.json` | `custom-<name>` |
+| [A piece of data](#a-piece-of-sermon-data) | Something your church keeps about each sermon, service or song that the kit does not: questions for small groups, a link to the handout. | `custom/pieces/<name>.json` | `custom-<name>` |
 | [A task](#a-task) | A job the kit has no task for: filing the recording away, emailing the preacher the transcript. | `custom/tasks/<name>.json` | `custom-<name>` |
 | [A tool](#a-tool) | A way of doing a task, the kit's or your own: a program, a job for the agent, or a person handing something over. | `custom/tools/<name>/` | `custom-<name>` |
 | [A provider](#a-provider) | An outside system your church uses that the kit has no provider for: its church management system, another place to post, another way of being told things. | `custom/providers/<name>/` | `custom-<name>` |
 | [A check](#a-check) | A rule every sermon is held to before the website is published: "every sermon has a passage". | `custom/checks/<name>.toml` | `custom-<name>` |
-| [A maker](#a-tool-that-makes-something) | Something made from the church's data for people to use, beside the website. | `custom/tools/make-<name>/` | `custom-make-<name>` |
+| [A maker](#a-tool-that-makes-something) | Something made from the church's data for people to use: a printed index, a page of this term's sermons. | `custom/tools/make-<name>/` | `custom-make-<name>` |
+| [A block or a design of the bulletin](bulletin.md) | A part of the bulletin, or its whole look. | `custom/blocks/<name>.typ`, `custom/designs/<name>.toml` | `custom-<name>` |
 
 Three more things a church shapes are settings, with nothing to build: what an agent is
 asked ([Settings](settings.md#shaping-what-an-agent-is-asked)), the church's own flows
@@ -114,13 +111,12 @@ What can then be done with it:
 - the website can show it on each sermon's page
   ([Sections of your own](../tools/make-website/docs/sections.md)).
 
-Keep the piece small. Anything large (a document, a picture, a recording) belongs where
-it is already kept, with a link to it in the piece.
+Keep the piece small. For anything large (a document, a picture, a recording), keep a link to it in the piece.
 
 ## A task
 
-A task is one job done on a sermon, and its contract says what the job needs and what it
-hands back. Make a task when no task of the kit's describes the job
+A task is one job, done on a sermon, on another record, or for the church as a whole. Its contract says what the
+job needs and what it hands back. Make a task when no task of the kit's describes the job
 (`uv run kit tasks` lists them). To do one of the kit's tasks another way, you need only
 a tool.
 
@@ -305,7 +301,8 @@ uv run kit flows write
 | `cost` | What it costs to run, in money and time. |
 | `answer` | For an agent's tool: `"json"` (the default) or `"text"`, when the agent writes prose that the tool's code then reads. |
 | `service` | For an agent's tool: `true` lets the church choose the provider that offers `answering` to answer it: the church's agent (`agent`, the default) or a model asked in its place (such as `gemini`). The tool then also has the settings `answered_by` and `model`. |
-| `place` | For a tool that posts: the name the place has in a sermon's record. |
+| `place` | For a tool of your own that posts to one place: the name that place has in the church's flows. |
+| `reads` | For a tool that makes something: the pieces it uses, so that a person can see what it depends on. |
 | `at_approval` | What to do with what the church says at the next pause after this tool's step, in a sentence. It is shown with the pause in `uv run kit next` and after `uv run kit pass`, so a tool can learn from approval: `slide-designed` has what the person said about the slide written down for next time. `$resources` is the tool's folder in `resources/`. |
 
 `title`, `about`, `task` and `kind` are required. `best` and `cost` are what a church
@@ -372,12 +369,12 @@ no agent gives it a time limit.
 
 | | |
 | --- | --- |
-| `job.needs` | Each piece the task needs or uses, where the sermon has it. A recording, a video or a picture is `{"file": full path, ...}`. The transcript is `{"model", "duration", "segments"}`, each segment `[start, end, text]`. |
+| `job.needs` | Each piece the task needs or uses, where the sermon has it. A recording, a video or a picture is `{"file": full path, ...}`. The transcript is `{"model", "duration", "segments"}`, each segment `[start, end, text]`. `media` and `posts` are lists ([the data format](data-format.md#where-the-recording-exists-media)). |
 | `job.settings` | The settings in force. |
 | `job.church` | `church.toml`, as a dictionary. `job.church["church"]["name"]` is the church's name. |
-| `job.record` | The sermon's whole record, to read. Do not write to it; hand pieces back. |
+| `job.record` | The whole record, to read. Do not write to it; hand pieces back. `from kit import copies` has what is worked out from it: `copies.playable(job.record)`, `copies.length(job.record)`, `copies.posted(job.record, "youtube")`. |
 | `job.gives` | The pieces this run is asked for. |
-| `job.work` | The sermon's working folder, `work/<id>/`. Recordings and other large files go here. It is never pushed. |
+| `job.work` | The working folder, `work/<id>/`. Recordings and other large files go here. It stays on this machine. |
 | `job.folder` | This step's own folder inside it, for scratch files. |
 | `job.resources` | `resources/<tool>/`: the files the church keeps for this tool. |
 | `job.log("...")` | Print a line of progress. |
@@ -413,7 +410,8 @@ path)` fetches a file. Where ffmpeg is to write AAC sound, give it `"-c:a", "aac
 *media.AAC_CODER`: left to itself, one version of ffmpeg never finishes on some
 recordings. Code may be split across files in the tool's folder (`from . import helper`).
 
-### A tool that begins sermons
+<a id="a-tool-that-begins-sermons"></a>
+### A tool that begins records
 
 `start(job)` returns a list. Each entry has the pieces found for one sermon, and how to
 recognise that sermon if it already has a record:
@@ -422,17 +420,24 @@ recognise that sermon if it already has a record:
 def start(job) -> list[dict]:
     return [{
         "pieces": {"title": "The Good Shepherd", "date": "2026-03-08",
-                   "places": {"podcast": {"id": "episode-41", "audio": "https://example.org/41.mp3"}}},
+                   "media": [{"at": "podcast", "kind": "audio", "id_there": "episode-41", "url": "https://example.org/41",
+                              "file_url": "https://example.org/41.mp3", "duration": 2412}],
+                   "posts": [{"at": "podcast", "when": "2026-03-08T18:30:00+00:00"}]},
         "match": {"place": "podcast", "id": "episode-41"},
     }]
 ```
 
-`match` is `{"place": name, "id": the place's own id}` for something found where it is
+`media` says where the recording is, and `posts` that it was put out there: leave `posts` away for a copy that only
+exists. `match` is `{"place": name, "id": the place's own id}` for something found where it is
 posted, or `{"original": file name}` for a recording handed over. A recording for a day that
 has a sermon begun and no recording yet joins that sermon: the kit does this from the date,
 and asks when it cannot tell which. A sermon that is already known is refreshed, and only in the pieces this same tool gave it; a person's
 word and other tools' work are left alone. `tools/import-podcast/` and `tools/take-in/`
 are the ones to read.
+
+For another type (`"on": "service"` in the task), each entry has the `pieces`, and `source`:
+`{"from": "churchtrac", "id": its id there}`. The same thing read again is known by that, or by the pieces its type is
+told by. What changed there is taken; what a person changed here stays, and is said.
 
 A tool that begins sermons through a provider (`kind = "provider"`) calls
 `job.through(...)`. When the way in fails, the kit writes the agent a job to repair it
@@ -615,7 +620,7 @@ from kit.settings import secret
 def token_posting_post(settings: dict, log=print, title="", words="", file="", picture="", subtitles="", **what) -> dict:
     key = secret("VIMEO_TOKEN")
     ...  # look for it first: never post twice
-    return {"id": "...", "url": "https://vimeo.com/...", "at": "..."}
+    return {"id_there": "...", "url": "https://vimeo.com/...", "when": "2026-03-08T18:20:00+00:00"}
 
 
 def token_check(settings: dict) -> str:
@@ -649,8 +654,8 @@ A place to post is a provider that offers `posting.post`. The kit's one posting 
 
 1. Write the provider in `custom/providers/vimeo/`, offering
    `[services.posting.actions.post]`, with at least one way in. Its instructions say
-   what posting there involves, and what comes back: an `id`, a `url` that begins
-   `https://`, and `at`, the time it went up.
+   what posting there involves, and what comes back: `id_there`, the place's own id for the post; a `url` that begins
+   `https://`; and `when` it went up, with its zone.
 
    Offer `[services.posting.actions.find]` as well: how to look in the place for a
    sermon's post, made by hand or by an earlier try, and bring back the same three. A
@@ -677,10 +682,17 @@ Post one sermon as a trial and show the church before confirming it
 
 ### Somewhere else to keep the repository
 
-A provider that offers `repository.send` can stand in for `github`. Its `send` must
+A provider that offers `repository.send` and `repository.fetch` can stand in for `github`. Its `send` must
 send every changed file under the paths it is given, pictures included, and must be
-able to remove and rename a file, not only add one. Name it in `config/send.toml` as
+able to remove and rename a file, not only add one. `fetch` brings in what others saved, for
+`uv run kit pull`. Name it in `config/save.toml` as
 `provider`. The kit's own, `providers/github/provider.py`, is the model.
+
+### Somewhere else to send what is made
+
+A provider that offers `delivery.send` takes what the kit made: the website, a bulletin, anything of the church's own.
+The tool `send` then uses it (`to = "custom-office-printer"`). It is given `what` it is, its `name`, and `file`, the full path
+of the file, or of the folder for the website. `providers/folder/provider.py` is a short one to read.
 
 Write the steps that made any key in `agent/setup.md`, and why the provider exists in
 `agent/decisions.md` ([`agent/README.md`](../agent/README.md)).
@@ -712,7 +724,7 @@ needs = ["passage"]
 | `sermons` | `"public"` (the default): sermons that are on the website. `"all"`: every record. |
 | `since` | Only sermons dated on or after this day. Leave it out for every sermon. |
 | `needs` | Pieces each sermon must have. |
-| `places` | Places each sermon must be posted to, by the names they have in the records: `places = ["youtube", "podcast"]`. |
+| `places` | Places each sermon must be posted to, by the names they have in the church's flows: `places = ["youtube", "spotify"]`. |
 | `[shape.<piece>]` | More that a piece must fit, as JSON Schema, on top of the piece's own shape. |
 
 A rule about a piece's shape, saved as `custom/checks/short-title.toml`:
@@ -753,7 +765,7 @@ published until someone goes back and fixes it.
 
 ## A tool that makes something
 
-Most tools change a sermon's data. One called `make-...` only reads it, and gives files:
+Most tools add to what is kept. One called `make-...` reads it and gives files:
 the website ([the Sermon Indexer](../tools/make-website/README.md)), a bulletin, a video.
 A church's own might be a printed index for the church library, or a page of this term's
 sermons.
@@ -789,15 +801,14 @@ from kit import records
 def run_all(job) -> dict:
     lines = [job.settings["heading"]]
     lines += [f"{r['date']}  {r['title']}" for r in job.batch if records.is_public(r)]
-    (job.work / "titles.txt").write_text("
-".join(lines), encoding="utf-8")
+    (job.work / "titles.txt").write_text("\n".join(lines), encoding="utf-8")
     job.log(f"{len(lines) - 1} sermons listed")
     return {}
 ```
 
-`uv run kit make titles` makes it from everything the church has, and it can be a step of a
-flow. `reads` lists the pieces it uses, so that a person can see what it depends on. The one
-rule it keeps: **it reads and never writes** a sermon's data.
+`uv run kit make titles` makes it from everything the church has (here in `work/_kit/titles.txt`), and it can be a step of a
+flow. `job.batch` is every record of the type its task works on. `reads` lists the pieces it uses, so that a person can
+see what it depends on.
 
 ## Before you rely on it
 
@@ -815,8 +826,7 @@ Never change anything that came with the kit (`tools/`, `contracts/`,
 `kit/`): an update replaces it, and your change with it. To do what one of the kit's
 tools does differently, copy its folder into `custom/tools/` and change the copy.
 
-Everything in `custom/` is public once it is pushed. A key, a password or a private
-address never goes in it.
+Everything in `custom/` is saved in the church's repository. A key or a password never goes in it.
 
 ## Giving it back to the kit
 
@@ -831,7 +841,7 @@ so are fixes.
   that made it keeps its own copy under the old name for as long as it likes.
 - `uv sync`, then `uv run pytest` runs the tests, and `uv run kit check` checks the
   starter itself. A tool in the kit has a test in `tests/`.
-- After changing a contract, a `tool.toml` or a `product.toml`, run
+- After changing a contract or a `tool.toml`, run
   `uv run kit reference`, which writes the reference pages again, and
   `uv run kit flows write` for the example flows' pages.
 - Scripture text in the kit must be public domain or licensed for this use. Copyrighted

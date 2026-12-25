@@ -14,7 +14,7 @@ This is the example flow `podcast-to-video`. Its page, with a picture, is
 
 | Step | What it does | Who |
 | --- | --- | --- |
-| `import` | Reads the podcast feed and begins a record for each new episode. | Code |
+| `import` | Reads the podcast feed and begins a sermon for each new episode. | Code |
 | `fetch` | Downloads the episode's audio. | Code |
 | `transcribe` | Turns it into a transcript of timed sentences. | Code |
 | `read` | Reads the transcript: a summary, topics, the passage, a tidy title. | The agent, or Gemini |
@@ -23,7 +23,7 @@ This is the example flow `podcast-to-video`. Its page, with a picture, is
 | `subtitles` | Writes a subtitle file from the transcript. | Code |
 | `posts` | Writes the title and description for YouTube. | The agent, or Gemini |
 | `post` | Posts the video to YouTube and brings back the link. | The agent |
-| `publish` | Sends the data to GitHub, which rebuilds the website. | Code |
+| `publish` | Saves the church's work, and the website shows both some minutes later. | Code |
 
 The slide is drawn after the reading, so it shows the tidied title and the exact
 passage.
@@ -105,7 +105,7 @@ uv run kit next
 
 `go --start` finds the new episode, downloads it and transcribes it. The agent does the
 `read` step; `go` then draws the slide and makes the video and the subtitles; the agent
-writes the post and posts it; and a last `go` pushes. With `read-transcript` and
+writes the post and posts it; and a last `go` saves. With `read-transcript` and
 `write-posts` set to Gemini, only the posting is left for the agent.
 
 ## Episodes that are already out

@@ -287,3 +287,10 @@ def test_a_check_of_the_church_s_own_can_name_places(church):
     church.write("custom/checks/on-youtube.toml", 'title = "On YouTube"\nsermons = "all"\nplaces = ["youtube"]\n')
     church.sermon()
     assert any("is not posted to youtube (custom-on-youtube" in e for e in church.check.check().errors)
+
+
+def test_the_kits_own_pages_say_nothing_of_the_churchs_tools(church):
+    """`kit reference` in a church writes docs/ again, and an update would then meet a change there."""
+    before = {p: t for p, t in church.reference.pages().items() if "docs" in p.parts}
+    church.own_tool("slide-by-book", 'task = "make-a-slide"\nkind = "program"\ntitle = "T"\nabout = "A"\n', "def run(job):\n    return {}\n")
+    assert {p: t for p, t in church.reference.pages().items() if "docs" in p.parts} == before

@@ -496,10 +496,15 @@ _NOT_LOOKED_AT = ("media", "posts", "filed")  # where it was posted or moved to 
 
 def digest(record: dict, what: str, values: dict | None = None) -> str:
     """A piece as a few letters that change when it does; "" when it is not there. For a
-    file kept in work/, which may be on another machine, it is what the record says of it."""
+    file kept in work/, which may be on another machine, it is what the record says of it. The
+    website that was made here counts as one, for a pause where somebody looks at it."""
+    if what == "website":
+        from . import live
+
+        return live.made()
     from . import shown as blocks
 
-    if what == blocks.WORDS or what.endswith("/*"):
+    if blocks.is_own(what) or what.endswith("/*"):
         return blocks.digest(record, what, values or {})
     if "/" in what:
         from .services import sermon_details, sermons
@@ -588,7 +593,8 @@ def shown(flow: Flow | None, step: Step, record: dict) -> dict[str, str]:
         for a in ancestors(flow, step.id):
             pieces += [p for p in (*gives(flow.steps[a]), *changes(flow.steps[a])) if p not in pieces and p not in _NOT_LOOKED_AT]
         later = _asked_later(flow, step)
-        return {p: digest(record, p) for p in pieces if p not in later}
+        site = {"website": seen} if any(_makes_the_website(flow.steps[a]) for a in ancestors(flow, step.id)) and (seen := digest(record, "website")) else {}
+        return {**{p: digest(record, p) for p in pieces if p not in later}, **site}
     tool = tool_of(step)
     if tool is None or tool.contract is None or not tool.contract.single:
         return {}
@@ -596,7 +602,19 @@ def shown(flow: Flow | None, step: Step, record: dict) -> dict[str, str]:
     from . import shown as blocks
 
     named = [b["piece"] for b in values.get("blocks") or [] if isinstance(b, dict) and isinstance(b.get("piece"), str) and b.get("of", records.kind_of(record)) == records.kind_of(record)]
-    return {p: digest(record, p, values) for p in dict.fromkeys([*tool.contract.shows, *named, *(blocks.others(values) if "blocks" in values and tool.name == "make-bulletin" else ())])}
+    more = [*named, *(blocks.others(values) if tool.name == "make-bulletin" else ()), *(blocks.look_of(tool) if makes(step, records.kind_of(record)) else ())]
+    return {p: digest(record, p, values) for p in dict.fromkeys([*tool.contract.shows, *more])}
+
+
+def _makes_the_website(step: Step) -> bool:
+    return bool((tool := tool_of(step)) and tool.contract and tool.contract.name == "make-the-website")
+
+
+def looked_at(flow: Flow, step: Step) -> list[tuple[Step, Step]]:
+    """The pauses between making the website and this step, where somebody says yes to what
+    was made: each with the step that made it."""
+    return [(flow.steps[p], flow.steps[m]) for p in ancestors(flow, step.id) if flow.steps[p].is_pause
+            for m in ancestors(flow, p) if _makes_the_website(flow.steps[m])]
 
 
 def changed(step: Step, record: dict, entry: dict) -> list[str]:
@@ -606,7 +624,8 @@ def changed(step: Step, record: dict, entry: dict) -> list[str]:
     values = {} if step.is_pause else settings(step)
     from . import shown as blocks
 
-    here = lambda p: blocks.known(p) if p == blocks.WORDS or p.endswith("/*") else "/" not in p or records.unsealed(p)
+    here = lambda p: (bool(digest(record, p)) if p == "website" else blocks.known(p) if blocks.is_own(p) or p.endswith("/*")
+                      else "/" not in p or records.unsealed(p))
     return [p for p, was in (entry.get("showed") or {}).items() if here(p) and digest(record, p, values) != was]
 
 
@@ -635,7 +654,7 @@ def _persons(step: Step, record: dict) -> bool:
 
 
 def _changed_words(pieces: list[str], since: str) -> str:
-    names = list(dict.fromkeys(contracts.types()[p.partition("/")[0]].title.lower() if "/" in p else "words of its blocks" if p == "blocks" else p.partition(".")[0] for p in pieces))
+    names = list(dict.fromkeys(contracts.types()[p.partition("/")[0]].title.lower() if "/" in p else "words of its blocks" if p == "blocks" else "settings or the look of it" if p.startswith("look:") else p.partition(".")[0] for p in pieces))
     return f"the {_and(_words([n]) for n in names)} changed since {since}"
 
 
@@ -800,6 +819,7 @@ def still_old(flow: Flow, record: dict) -> list[str]:
     held = ledger(flow, record)
     since = _since_finished(flow, record) if over else {}
     kept = _kept(flow, record) if over else {}
+    past, taken = day_is_over(flow, record), bool(shows_the_old(flow, record))
     for step in order(flow):
         entry = held.get(step.id) or {}
         if step.is_pause or "done" not in entry or "again" in entry:
@@ -818,6 +838,10 @@ def still_old(flow: Flow, record: dict) -> list[str]:
                 continue  # said below, place by place
             made = _and(_words([p]) for p in gives(step) if records.has(record, p, settings(step)))
             out.append(f"the {made} a person gave is kept as it is, though {said.replace('it was made', 'then')}. If it shows the old one, give a new one.")
+        elif taken:
+            out.append(f"{step.id} is as it was: {said}. `uv run kit go` makes it again, and the yes is asked for again.")
+        elif past:
+            out.append(f"{step.id} is as it was: {said}. The day is over, so nothing is made again by itself. To make it again: uv run kit do {name} --again")
         elif over:
             out.append(f"{step.id} is as it was: {said}. This one has finished its flow, so nothing is done again by itself. "
                        f"To make it again: uv run kit do {name} --again")
@@ -907,6 +931,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
     was passed and is to be passed again says why under `again`."""
     done = ledger(flow, record)
     over = closed(flow, record)
+    stays = over or day_is_over(flow, record)
     out: dict[str, dict] = {}
     remade: dict[str, tuple[str, ...]] = {}  # the steps and pauses open again, with the pieces each will hand back
     held_by: set[str] = set()  # those of them that something waits for
@@ -914,7 +939,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
         entry = done.get(step.id, {})
         again = "again" in entry  # asked to be done again, and not yet done
         why_again = "asked to be done again" if again else ""
-        if not over and "done" in entry and not again:
+        if not stays and "done" in entry and not again:
             before = ancestors(flow, step.id)
             if step.is_pause:
                 redo = [a for a in before if a in remade]
@@ -926,6 +951,8 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
             elif not _posts(step):
                 if (different := changed(step, record, entry)) and not _persons(step, record) and not _stays(record, different):
                     again, why_again = True, _changed_words(different, "this was done")
+                elif anew := _sent_before(flow, step, record, done):
+                    again, why_again = True, f"'{anew}' was done again since this was sent"
                 elif "showed" in entry and not _persons(step, record):
                     # What it is made from is itself being made again.
                     shows = {p.partition(".")[0]: "." in p for p in entry["showed"]}
@@ -941,7 +968,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
             out[step.id] = {"state": "skipped", "why": f"{_it(flow)} had finished this flow without it"}
             continue
         if "done" in entry and not again:
-            if step.is_pause and not over:
+            if step.is_pause and not stays:
                 later = [a for a in ancestors(flow, step.id) if done.get(a, {}).get("done", "") > entry["done"]]
                 different = changed(step, record, entry)
                 if different or later:
@@ -1301,9 +1328,7 @@ def close(flow: Flow, record: dict) -> bool:
 
 def end(name: str, record: dict, at: str = "", keep: bool = True, **more) -> dict:
     """Write the line of history that says it finished a flow, and let its steps go."""
-    from . import shown as blocks
-
-    work, held = progress.of(record), progress.steps(record, name)
+    work, held, flow = progress.of(record), progress.steps(record, name), every().get(name)
     last = progress.flows(record) == [name]
     pauses = {s: e for s, e in held.items() if "done" in e and "tool" not in e}
     about = {}
@@ -1315,7 +1340,7 @@ def end(name: str, record: dict, at: str = "", keep: bool = True, **more) -> dic
     line = history.add(record, "finished", at=at, flow=name,
                        approved=[{"step": s, **{k: v for k, v in (("by", e.get("by")), ("at", e["done"]), ("note", e.get("note"))) if v}} for s, e in pauses.items()],
                        steps=[s for s, e in held.items() if "done" in e],
-                       showed={s: seen for s, e in held.items() if (seen := blocks.of_others(e.get("showed")))}, **{**about, **more})
+                       showed={s: e["showed"] for s, e in held.items() if e.get("showed") and flow and s in flow.steps and not flow.steps[s].is_pause} if flow and made(flow) else None, **{**about, **more})
     _let_go(name, record, line["at"] if keep else "")
     return line
 
@@ -1383,13 +1408,48 @@ def take_up(flow: Flow, record: dict) -> None:
 
 
 def shows_the_old(flow: Flow, record: dict) -> list[str]:
-    """For one that has finished this flow and whose day is not over: what it shows of other
-    records, or of its blocks' own words, that has changed since it was made. Nothing on the
-    record itself says so, as it does when its own pieces change."""
+    """For one that has finished this flow and whose day is not over: what the things
+    made from it show that has changed since, whichever way it changed."""
     line = history.finished(record, flow.name)
-    if line is None or flow.name in progress.flows(record) or not line.get("showed") or not to_come(record):
+    if line is None or flow.name in progress.flows(record) or not to_come(record):
         return []
-    return list(dict.fromkeys(p for s, seen in line["showed"].items() if s in flow.steps for p in changed(flow.steps[s], record, {"showed": seen})))
+    return list(dict.fromkeys(p for s in made(flow) for p in changed(flow.steps[s], record, {"showed": (line.get("showed") or {}).get(s)})))
+
+
+def makes(step: Step, kind: str) -> bool:
+    """Whether a step makes something from an order of service: a bulletin, slides, whatever a
+    church's own tool makes. It does when its task says what `shows` in its work. A yes is for
+    what was seen, so what it made is made again when any of that changes, and asked about
+    again, also when the service has finished its flow. That ends with its day. This is the one
+    place that says which steps they are: `shown`, `shows_the_old` and `day_is_over` go by it."""
+    tool = tool_of(step)
+    return kind == "service" and bool(tool and tool.contract and tool.contract.single and tool.contract.shows) and not _posts(step)
+
+
+def _sent_before(flow: Flow, step: Step, record: dict, done: dict) -> str:
+    """For a step that sent something made from an order of service (a bulletin to the office's
+    folder): the step that has made it again since, or "". What is there is then the old one, so
+    it is sent again, after whatever yes it waits for. The website is not one of these."""
+    tool = tool_of(step)
+    if records.kind_of(record) != "service" or not tool or not tool.contract or tool.contract.name != "send-what-was-made":
+        return ""
+    sent, what = done[step.id]["done"], settings(step).get("what")
+    return next((a for a in ancestors(flow, step.id) if what in gives(flow.steps[a]) and (done.get(a) or {}).get("done", "") > sent), "")
+
+
+def made(flow: Flow) -> list[str]:
+    """The steps of a flow that make something from an order of service (`makes`)."""
+    return [s.id for s in flow.steps.values() if makes(s, flow.on)]
+
+
+def day_is_over(flow: Flow, record: dict) -> bool:
+    """Whether what was made has been used: somebody has said yes to it, and its day is
+    past. Nothing is then made again because something changed."""
+    steps = made(flow)
+    if not steps or not record.get("date") or to_come(record):
+        return False
+    held = ledger(flow, record)
+    return closed(flow, record) or any("done" in (held.get(p) or {}) and set(steps) & set(ancestors(flow, p)) for p, step in flow.steps.items() if step.is_pause)
 
 
 def to_come(record: dict) -> bool:

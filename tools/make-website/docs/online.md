@@ -1,85 +1,145 @@
 # Putting it online
 
-The website is plain files. ChurchKit builds them from the sermon data, and GitHub
-serves them for free. Nothing on the site is edited by hand: change a setting or a
-sermon, push, and GitHub rebuilds it within a few minutes.
+The website is plain files. ChurchKit makes them from the church's sermons, and GitHub serves them
+for free from a public repository that holds the finished pages and nothing else. The church's own
+repository, with its records, its notes and its settings, stays private.
+
+Nothing on the website is edited by hand. Change a sermon or a setting, save, and a few minutes later
+the website shows it.
 
 ## Look at it on your own computer first
 
 ```sh
-uv run kit make website --no-pagefind
+uv run kit make website --quick
 uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ```
 
-The site is written to the folder `dist/`. `--no-pagefind` skips the search index, which
-is quicker for a look; leave it off to try search. `dist/` is never pushed.
+`--quick` leaves out the search, which takes the longest. Leave it off to try the search.
 
-## How it gets published
+## Put it online, once
 
-The church's copy of ChurchKit comes with `.github/workflows/site.yml`. It runs on
-a push to the church's repository that changes something the website is made from: it runs `uv run kit check`, builds the site, and
-publishes it to GitHub Pages. The **Actions** tab on GitHub shows each run.
+```sh
+uv run kit setup website
+```
 
-Turn it on once, in the repository's **Settings**, **Pages**: under **Build and
-deployment**, set **Source** to **GitHub Actions**.
+It says what it would do, and does nothing. It will make something public, so read it first. Then:
 
-A run has two jobs. `build` checks the data and builds the site; `publish` puts the
-built site up.
+```sh
+uv run kit setup website --yes
+```
 
-A church with no sermon ready yet still gets a site, from its first push: a home page in
-the church's look that says its sermons will appear there, with a link to the church's
-own website (`url` under `[church]` in `church.toml`). `uv run kit check` and the build
-each say so in one line, and neither fails for it.
+For an address of the church's own, say so the first time:
 
-- **When `build` fails,** its log names the file to fix. Nothing is published, and the
-  site stays as it was.
-- **When `build` passes and `publish` fails,** nothing is wrong with the church's files:
-  GitHub did not take the site that time. Open the run and choose **Re-run failed
-  jobs**, which publishes what was already built.
+```sh
+uv run kit setup website --address https://sermons.yourchurch.org
+```
 
-A flow's last step is usually `save`, which saves the church's work to its repository, so finishing a sermon publishes it.
-Anything else that is pushed (a change to `church.toml`, a new logo) publishes too.
+It makes the public repository, a key that opens it and nothing else, sends the first website, turns
+on GitHub Pages, and gives it the address. It can be run again at any time: it does what is still to
+be done. It needs an owner of the church's organisation signed in to GitHub on that computer
+(`gh auth login`). Where nobody can be, `uv run kit setup website --by-hand` prints each step for a
+browser. [GitHub Pages](../../../docs/providers/github-pages.md) has more.
 
-## The website's address
+A church with no sermon ready yet gets a website too: a home page in its look that says the sermons
+will appear there.
 
-Without doing anything, the site is served at
-`https://<owner>.github.io/<repository>/`. Put that in `url`:
+## How it stays up to date
+
+Each time something the website is made from is saved (`uv run kit save`, or the last step of a flow),
+GitHub checks the church's data, makes the website and sends it. An agent's notes, a song or an order
+of service start nothing.
+
+```sh
+uv run kit show latest
+```
+
+says whether that sermon's page is live as it is now, and since when.
+
+- **Where to look when it does not come.** The **Actions** tab of the church's own repository, the run
+  **Make the website and send it**. When something in the data is wrong, its log names the file, nothing
+  is sent, and the website stays as it was.
+- **It says that the website has far fewer sermons than the one that is there.** Something is probably
+  missing, so it was not sent. If it is meant to be so, press **Run workflow** there and tick the box, or run
+  `uv run kit send website --fewer`.
+
+### Or have your own machine make it
+
+A church whose agent, or whose own computer, should make and send the website says so. GitHub then
+leaves it alone.
 
 ```toml
 # config/make-website.toml
-url = "https://your-organisation.github.io/sermons"
+made_by = "agent"
 ```
 
-To use the church's own address instead, such as `sermons.yourchurch.org`:
+```sh
+uv run kit make website
+uv run kit send website
+```
 
-1. With whoever manages the church's domain, add a `CNAME` record for `sermons` pointing
-   at `<owner>.github.io`. (On Cloudflare, set it to "DNS only".) That one record is all
-   that is asked of them, and it does not affect the church's main website or its email.
-2. In the repository's **Settings**, **Pages**, **Custom domain**, enter
-   `sermons.yourchurch.org` and, once the certificate is ready, tick **Enforce HTTPS**.
-3. Change `url` in `config/make-website.toml` to the new address, and push.
+Both can be steps of a flow ([How it fits together](../../../docs/how-it-works.md#make-and-send)). If
+something has changed since the website was made, `send` makes it again first and says what changed. With a pause between the
+two, where somebody looks at the website and says yes, only what they saw is sent: when it would be another one, they are asked
+again.
 
-The address of each sermon's page ends with the sermon's id, which never changes once
-the sermon is public. Moving from the GitHub address to the church's own changes the
-first part of every address, so do it before the site is widely linked to if you can.
+The website can be sent somewhere else than GitHub: `uv run kit send website --to folder` puts it in a
+folder, such as one that another web server serves.
+
+<a id="the-websites-address"></a>
+## The website's address
+
+Without an address of its own it is at `https://OWNER.github.io/sermons`.
+
+For `sermons.yourchurch.org`, run the set-up with `--address`, as above. Whoever manages the church's
+domain adds one record, which `kit setup website` prints: a `CNAME` for `sermons` that points at
+`OWNER.github.io`. (At Cloudflare, set it to "DNS only".) It does not touch the church's main website
+or its email. Within an hour GitHub has the certificate; run the set-up once more, and it turns on
+https.
+
+Choose the address before many people use it. A sermon's page keeps the last part of its address for
+good (`/sermon/2026-03-08-the-good-shepherd/`), but a change of the first part breaks old links.
+
+## Taking a sermon down
+
+```sh
+uv run kit set SERMON public false
+uv run kit save "Take a sermon down"
+```
+
+Its page leaves the website, the lists and the search, and is gone from the public repository, at the
+next making: some minutes. The sermon stays in the church's own repository, and `public true` puts it
+back.
+
+**GitHub may go on showing the old copy for a time** to somebody who has the exact address of the
+earlier version in the public repository. Nobody comes upon it by looking, and search engines are not
+led there. A search engine may also show its own copy for some days.
+
+**When something must vanish** (a name that should never have been said, a recording that endangers
+somebody):
+
+1. Take the sermon down, as above. If it is only a sentence, take it out of the transcript instead
+   ([Fixing things](../../../docs/fixing-things.md#a-wrong-word-in-the-transcript)).
+2. Take down the recording where it is posted. The website only plays it from there.
+3. Delete the website's public repository: on GitHub, its **Settings**, at the bottom **Delete this
+   repository**. This takes every old copy with it. An owner does this, or tells the agent to.
+4. Make it again: `uv run kit setup website --yes`. The website is away for some minutes, and comes
+   back at the same address.
+5. Ask search engines to forget the page. Google has a form for it, "Remove outdated content".
+
+It also stays in the history of the church's own, private repository. Where it must not be there
+either, ask the people who maintain ChurchKit.
 
 ## Linking to it from the church's main website
 
-The Sermon Indexer is a site of its own, so the main website needs nothing installed. It
-needs a link.
+- **A link in the menu** is enough for most churches.
+- **The newest sermon, shown there.** The website has a small file at its top, `latest.json`
+  (`https://sermons.yourchurch.org/latest.json`), which holds the newest sermon's title, date,
+  speaker, passage, summary and address. Whoever looks after the main website can read it
+  ([The data it reads](data.md#latestjson)).
+- **A link to one moment** of a sermon: its page's address with `?t=` and the seconds,
+  `.../sermon/2026-03-08-the-good-shepherd/?t=754`.
 
-- **A link in the menu** to the site's address is enough for most churches.
-- **The newest sermon, shown on the main website.** The site publishes a small file,
-  `latest.json`, at its top (`https://sermons.yourchurch.org/latest.json`). It holds the
-  newest sermon's `id`, `title`, `date`, `speaker`, `passage`, `minutes`, `summary`,
-  `topics` and `url`, and `count`, the number of sermons. Before the first sermon is
-  ready, `count` is 0, `topics` is empty and the rest are `null`. Whoever looks after the main website
-  can read it to show "This week's sermon" with a link.
-- **A link to one sermon** is its page's address. Add `?t=` and a number of seconds
-  (`.../sermon/2026-03-08-the-good-shepherd/?t=754`) to open it at that moment, as the
-  site's own links do.
+## Taking the whole website down
 
-## Taking it down
-
-Turn off GitHub Pages in the repository's settings, or delete the repository. The
-sermons themselves are untouched where the church posted them.
+Delete its public repository, or turn off GitHub Pages in that repository's settings. The sermons stay
+where the church posted them, and everything the church keeps stays in its own repository.

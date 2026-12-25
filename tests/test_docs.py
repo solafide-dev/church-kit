@@ -106,7 +106,7 @@ def test_every_command_in_the_guides_is_one_the_kit_has():
 def test_every_tool_task_and_settings_file_a_guide_names_exists():
     from kit import providers, rules
 
-    every = {**tools.every(), **rules.every(), **providers.every(), "notify": None, "requests": None}
+    every = {**tools.every(), **rules.every(), **providers.every(), "notify": None, "requests": None, "data": None}
     wrong = []
     for page in PAGES:
         if page.name in ("CHANGELOG.md", "updating.md"):  # these name what things used to be called

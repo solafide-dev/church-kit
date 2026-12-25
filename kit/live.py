@@ -18,7 +18,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
-from . import CONFIG, DATA, ROOT, records, tools, version
+from . import CONFIG, DATA, DIST, ROOT, records, tools, version
 from .settings import settings
 
 MADE = "made.json"
@@ -71,11 +71,30 @@ def _now() -> dict:
     return {r["id"]: {"as": page(r)} for r in records.every() if records.is_public(r)}
 
 
-def stale(folder: Path) -> bool:
-    """Whether the data, or what the website is made from beside it, has changed since the
-    website in this folder was made."""
-    said = _read((folder / MADE).read_text(encoding="utf-8"))
-    return said.get("of") != around() or {name: about.get("as") for name, about in said["sermons"].items()} != {name: about["as"] for name, about in _now().items()}
+def _held(folder: Path) -> dict:
+    return _read((folder / MADE).read_text(encoding="utf-8")) if (folder / MADE).is_file() else {}
+
+
+def stale(folder: Path, but: list[str] = ()) -> str:
+    """What has changed since the website in this folder was made, in words, or "". `but`
+    names sermons whose coming on it is no news."""
+    said, now = _held(folder), _now()
+    was = said.get("sermons", {})
+    titles = {r["id"]: r.get("title") or r["id"] for r in records.every()}
+    named = lambda ids: ", ".join(titles.get(i, i) for i in ids[:3]) + (f" and {len(ids) - 3} more" if len(ids) > 3 else "")
+    told = [f"{what}: {named(ids)}" for what, ids in (
+        ("on it now", [i for i in now if i not in was and i not in but]), ("off it now", [i for i in was if i not in now]),
+        ("changed", [i for i in now if i in was and was[i].get("as") != now[i]["as"]])) if ids]
+    if said.get("of") != around():
+        told.append("its settings or its look")
+    return "; ".join(told)
+
+
+def made(folder: Path = DIST) -> str:
+    """A few letters that change when the website that was made does; "" where none is here."""
+    said = _held(folder)
+    held = [said.get("of"), {name: about.get("as") for name, about in said.get("sermons", {}).items()}]
+    return hashlib.sha256(json.dumps(held, sort_keys=True).encode("utf-8")).hexdigest()[:10] if said else ""
 
 
 def fewer(before: str, after: str) -> str:

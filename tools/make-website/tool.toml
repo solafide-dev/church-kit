@@ -2,7 +2,7 @@ name = "make-website"
 task = "make-the-website"
 kind = "program"
 title = "Sermon Indexer: the website"
-about = "Builds the church's sermon website from its sermon data: a page for every sermon with its player, summary, topics and full transcript, search across every word preached, a Scripture index of every passage preached from or mentioned, and pages by topic and speaker. Recordings are never stored; they play from where the church posted them."
+about = "Builds the church's sermon website from its sermon data: a page for every sermon with its player, summary, topics and full transcript, search across every word preached, a Scripture index of every passage preached from or mentioned, and pages by topic and speaker. Each sermon plays from where the church posted it."
 best = "Every church. GitHub makes it and serves it for free each time what it is made from changes."
 cost = "Free. From a few seconds to a minute or two."
 # The pieces of a sermon's data the website shows. A sermon is on the website once it has

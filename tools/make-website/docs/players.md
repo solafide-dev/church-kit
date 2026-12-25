@@ -1,20 +1,23 @@
 # Listening and watching
 
-A sermon's page plays the sermon from wherever the church posted it. Recordings are
-never copied to the website, so the site stays small and free to host, and the church's
-podcast host and YouTube channel still count every play.
+A sermon's page plays the sermon from wherever the church posted it. The site stays small and free
+to host, and the church's podcast host and YouTube channel still count every play.
 
 ## What a page can play from
 
-Each sermon's data lists the places it is posted. A page can play from a place that has:
+Each sermon's data lists where its recording exists (`media`). A page can play one that is:
 
-- **an audio address that plays directly,** which is what a podcast feed gives each
-  episode. The page shows an audio player, with a link to open the episode where the
-  church posted it;
+- **a sound file with an address of its own,** which is what a podcast feed gives each episode. The
+  page shows an audio player, with a link to open the episode where the church posted it;
 - **a YouTube video.** The page shows the YouTube player.
 
-A sermon with neither has no page yet. A place that is marked hidden, because the post
-there was taken down or made private, is not played from.
+A sermon with neither can still be there to read, by its transcript.
+
+When a post was taken down or made private, tell the page not to play it:
+
+```sh
+uv run kit set SERMON media '{"at": "youtube", "play": false}'
+```
 
 ## Audio first, or video first
 
@@ -35,11 +38,15 @@ from that moment in whichever player is showing.
 ## When the video is of the whole service
 
 Some churches post the sermon by itself as audio, and leave the video as the live stream
-of the whole service. The transcript's times are the sermon's, so the sermon's data
-holds, for the video, how far into the service the sermon begins. The page adds that
-when it plays the video, and a click on a sentence lands on the same words in either
-player. ChurchKit works this out when it cuts the sermon from the stream
-([A sermon video out of the live stream](../../../docs/from-a-live-stream.md)).
+of the whole service. Each copy in the sermon's data says where the sermon is in it
+(`sermon_bounds`), so a click on a sentence lands on the same words in either player. ChurchKit writes
+this down when it cuts the sermon from the stream
+([A sermon video out of the live stream](../../../docs/from-a-live-stream.md)). For a video of a whole
+service that somebody else put up, say it yourself, in seconds:
+
+```sh
+uv run kit set SERMON media '{"at": "youtube", "url": "https://www.youtube.com/watch?v=abc123XYZ_0", "sermon_bounds": {"start": 1680, "end": 4370}}'
+```
 
 ## Where people follow your sermons
 

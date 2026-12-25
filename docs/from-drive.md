@@ -21,7 +21,7 @@ It is the `weekly` flow with a different first step and one more at the end.
 | --- | --- | --- |
 | `take-in` | Takes in the newest recording in the arrivals folder that has not been taken in, and begins the sermon's record with it. | Code, or the agent, by the way in to Drive the church chose |
 | `level` to `facebook` | As in [Automate the whole week](automate-the-week.md#what-happens-and-who-does-it). | |
-| `publish` | Sends the sermon's data to GitHub, which rebuilds the website. | Code |
+| `publish` | Saves the church's work, and the website shows the sermon some minutes later. | Code |
 | `file` | Moves the recording from the arrivals folder to the done folder, once it is posted everywhere. Moved, never copied or deleted. | Code, or the agent |
 
 The first step is the tool `take-from-storage` and the last is `file-in-storage`. Both
@@ -62,8 +62,8 @@ inbox = "Sermon uploads"
 done = "Sermon uploads/Done"
 ```
 
-Name the folders in words. Never write a folder's address or id in the repository: it is
-public, and an address is the way into the folder.
+Name the folders in words. A folder's address or id is the way into it, so it stays in the script and never goes
+in the repository.
 
 ### Setting up the script
 
@@ -169,7 +169,7 @@ it each Sunday afternoon ([Running it on a schedule](on-a-schedule.md)).
   The step becomes the agent's, with the repair and any other way the church set up to
   fall back on ([Providers and ways in](providers-and-ways-in.md#when-a-way-in-fails)).
 - **"It may have been filed already."** The recording is not in the arrivals folder.
-  Look in the done folder; if it is there, the step can be passed by hand.
+  Look in the done folder; if it is there, say so, with the time: `uv run kit set SERMON filed '{"at": "2026-03-08T14:05:00-06:00"}'`.
 - **A recording dropped twice under two names** is two recordings to the kit. Delete
   the second from the folder before `start`, or hide the second sermon afterwards
   ([Fixing things](fixing-things.md)).

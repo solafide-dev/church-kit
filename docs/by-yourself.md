@@ -1,133 +1,59 @@
 # Set up by yourself
 
-The same set-up that [Start here](start.md) has an AI agent do, done by hand. It is for
-someone comfortable with a terminal and with GitHub. If that is not you, use Start here:
-you hand one message to an agent and answer its questions.
+For someone at home with a terminal and with GitHub. If that is not you, use
+[Start here](start.md): you give an AI agent one message and answer its questions.
 
-You do not need an agent to run the kit. You need one, or a free Gemini key, for the few
-steps that take judgement: reading a transcript to summarize it, and writing the words
-for a post.
+You can run all of this without an agent. Two or three steps take judgement (summarizing a sermon,
+writing a post), and those need an agent, a free Gemini key, or you.
 
 ## What you need
 
-- **A free GitHub account.** GitHub stores the church's copy and hosts the website.
-- **A computer** with [git](https://git-scm.com), [uv](https://docs.astral.sh/uv/) and,
-  for anything that touches sound or video, [ffmpeg](https://ffmpeg.org). Any computer
-  works. One with an NVIDIA graphics card transcribes far faster.
-- **Your sermons,** wherever they are: a podcast, a YouTube playlist, or files on a disk.
+- **A free GitHub organisation for the church.** It keeps the church's files, private, and serves
+  its website. Better the church's than your own account, so that it does not hang on one person.
+- **A computer** with [git](https://git-scm.com), [uv](https://docs.astral.sh/uv/) and
+  [GitHub's own program, `gh`](https://cli.github.com). For sound and video,
+  [ffmpeg](https://ffmpeg.org) as well. A graphics card makes transcribing much faster and is not
+  needed.
 
-It costs nothing, as long as the repository is public. A custom address such as
-`sermons.yourchurch.org` is free if the church already owns its domain.
+It costs nothing. An address of the church's own (`sermons.yourchurch.org`) is free if the church
+owns its domain.
 
-## 1. Make the church's copy
+## 1. Make the church's repository
 
-On the [project's GitHub page](https://github.com/solafide-dev/church-kit), press **Fork**.
+Open the [kit's page on GitHub](https://github.com/solafide-dev/church-kit) and press **Use this template**,
+**Create a new repository**.
 
-- **Owner:** better than your own account is a free GitHub organisation made for the
-  church, so the site belongs to the church and not to one person.
-- **Name:** leave it as `church-kit`, or something like `sermons`.
+- **Owner:** the church's organisation.
+- **Name:** `church-kit`, or what you like.
+- **Private.**
 
-A fork is public, which free hosting requires. It also keeps its link to this project,
-so later improvements can be merged in ([Updating](updating.md)).
-
-Then, in your copy:
-
-1. **Actions** tab: press the button that enables workflows. GitHub switches them off in
-   a new fork.
-2. **Settings**, **Pages**, **Build and deployment**: set **Source** to **GitHub Actions**.
-
-## 2. Get it onto your computer
+Or, with `gh` signed in (`gh auth login`), one command makes it and copies it to your computer:
 
 ```sh
-git clone https://github.com/<owner>/church-kit.git
+gh repo create grace-chapel/church-kit --private --template solafide-dev/church-kit --clone
+```
+
+Do not press **Fork**: GitHub does not let a fork be private.
+
+## 2. Get it running
+
+```sh
+git clone https://github.com/grace-chapel/church-kit.git    # if gh did not do it
 cd church-kit
 uv sync
 uv run kit check
 ```
 
-`check` should report 0 errors. Every command in these guides is run from this folder.
+`check` should say 0 errors. Every command in these guides is run from this folder.
 
-## 3. Describe the church
+## 3. Say who the church is
 
-Open `church.toml`. Every setting is explained beside it. The two that must be set are
-the church's `name` and its `timezone`. The look of the site can wait
-([Making it look like your church](../tools/make-website/docs/look.md)).
+Open `church.toml`. Each setting is explained beside it. Set the church's `name` and `timezone`
+now; the colours can wait
+([Making it look like your church](../tools/make-website/docs/look.md)). In
+`config/make-website.toml` set the website's `title`.
 
-Then name the website in `config/make-website.toml`: its `title`, and its `url` (step 7
-has how to choose the address).
-
-## 4. Choose a way, and copy its flow
-
-Pick the page that is nearest to what you want, and follow its "Set it up":
-
-| You want | Read |
-| --- | --- |
-| A website from sermons you already post | [A website from what you already post](website-from-posts.md) |
-| Everything done from one recording | [Automate the whole week](automate-the-week.md) |
-| A recording with nothing known about it | [One recording, with nothing else known](from-a-file.md) |
-| The sermon cut out of a live stream | [A sermon video out of the live stream](from-a-live-stream.md) |
-| Video for a podcast | [A podcast that posts video too](podcast-to-video.md) |
-| Old recordings online | [Years of old recordings, put online](old-recordings.md) |
-| Missing transcripts or summaries filled in | [Fill the gaps](fill-the-gaps.md) |
-| Something of your own | [Your own flow](your-own-flow.md) |
-
-Each comes down to the same three things: copy an example flow into `flows/`, install
-what its tools need, and give each tool the settings only the church can.
-
-```sh
-uv run kit flows          # "ready", or exactly what is still missing
-uv run kit tools          # every tool, and whether it is set up on this machine
-```
-
-## 5. Decide who does the thinking steps
-
-`read-transcript`, `write-posts` and `read-picture` need a language model. There are two
-ways, and you can mix them ([Settings](settings.md), "Who answers a thinking step"):
-
-- **A coding agent on your computer.** Open the folder in the agent you already use and
-  ask it to "read `AGENTS.md`, then run `uv run kit next` and do the steps that are
-  yours". Nothing needs a key. [Working with an AI agent](ai-agents.md) has more.
-- **A free Gemini key.** Get one from
-  [Google AI Studio](https://aistudio.google.com/apikey), put it in a file named `.env`
-  at the top of the folder (`GEMINI_API_KEY=...`; the file is never pushed), and set the
-  tools to use it:
-
-  ```toml
-  # config/read-transcript.toml
-  answered_by = "gemini"
-  ```
-
-  `uv run kit go` then does those steps itself.
-
-## 6. Do one sermon, and look at it
-
-Follow your way's guide for the first sermon. Then build the site on your own computer
-and look before anyone else does:
-
-```sh
-uv run kit make website --no-pagefind
-uv run python -m http.server -d dist 8000
-```
-
-Open http://localhost:8000. `--no-pagefind` skips the search index, which is quicker for
-a look; leave it off to try search.
-
-## 7. Publish it
-
-```sh
-uv run kit check
-git add -A
-git commit -m "Our first sermon"
-git push
-```
-
-The push is what publishes. In the **Actions** tab of your copy, the run named **Check
-the data and publish the website** checks everything and builds the site, and a few
-minutes later it is live. If the check finds an error, nothing is published and the site
-stays as it was; the run's log says what to fix.
-
-Once a push from this machine works without asking you anything, tell the kit, so that a
-flow's last step can do it for you:
+Then say how your work is saved, and save it:
 
 ```toml
 # config/github.toml
@@ -137,41 +63,108 @@ way = "git-push"
 can_push = true
 ```
 
-`uv run kit provider github --check` asks GitHub whether a push would be accepted, and
-pushes nothing ([Saving the church's work](saving.md)).
+```sh
+uv run kit provider github --check
+uv run kit save "Who we are"
+```
 
-### The website's address
+## 4. Give the website its place
 
-Without doing anything, the site is served at
-`https://<owner>.github.io/<repository>/`. To use the church's own address instead:
+The website has a repository of its own, which anyone can read, and which holds only finished pages.
 
-1. With whoever manages the church's domain, add a `CNAME` record for `sermons` pointing
-   at `<owner>.github.io`. (On Cloudflare, set it to "DNS only".)
-2. In **Settings**, **Pages**, **Custom domain**, enter `sermons.yourchurch.org` and,
-   once the certificate is ready, tick **Enforce HTTPS**.
+```sh
+uv run kit setup website
+uv run kit setup website --yes
+```
 
-Put the address you chose in `url` in `config/make-website.toml`.
-[Putting it online](../tools/make-website/docs/online.md) has more, including linking
-to the site from the church's main website.
+The first says what it will do. The second does it: it makes the repository, a key for it, and turns
+on GitHub Pages. For an address of the church's own, add
+`--address https://sermons.yourchurch.org`; it then says which one record whoever manages the domain
+has to add. Without it the address is `https://grace-chapel.github.io/sermons`.
 
-## 8. Keep it going
+From now on, whenever you save something the website shows, GitHub makes it again within a few
+minutes. [Putting it online](../tools/make-website/docs/online.md) has the rest.
 
-Each time there is a new sermon, run your flow's command (its guide gives it; for most,
-`uv run kit go --start`), do whatever `uv run kit next` says is waiting, and the last
-step pushes.
+## 5. Choose what you want done
 
-To have it happen without you, read [Running it on a schedule](on-a-schedule.md).
+Pick the nearest, and follow its page:
+
+| You want | Read |
+| --- | --- |
+| A website from sermons you already post | [A website from what you already post](website-from-posts.md) |
+| Everything done from one recording | [Automate the whole week](automate-the-week.md) |
+| To begin before the sermon is preached | [Early in the week](early-in-the-week.md) |
+| A recording with nothing known about it | [One recording, with nothing else known](from-a-file.md) |
+| The sermon cut out of a live stream | [A sermon video out of the live stream](from-a-live-stream.md) |
+| Video for a podcast | [A podcast that posts video too](podcast-to-video.md) |
+| Old recordings online | [Years of old recordings, put online](old-recordings.md) |
+| What is missing filled in | [Fill the gaps](fill-the-gaps.md) |
+| The bulletin and the slides for Sunday | [Orders of service](orders-of-service.md) |
+| Something else | [Your own flow](your-own-flow.md) |
+
+Each comes down to three things: copy an example flow into `flows/`, install what its tools need, and
+write the few settings only the church can give.
+
+```sh
+uv run kit flows          # "ready", or exactly what is still missing
+uv run kit tools          # every tool, and whether it is set up on this machine
+```
+
+## 6. Decide who does the steps that take judgement
+
+- **A coding agent on your computer.** Open the folder in it and say: "Read `AGENTS.md`, then run
+  `uv run kit next` and do the steps that are yours." No key is needed.
+- **A free Gemini key.** Make one at [Google AI Studio](https://aistudio.google.com/apikey), put it
+  in a file named `.env` at the top of the folder (`GEMINI_API_KEY=...`), and say which tools use it:
+
+  ```toml
+  # config/read-transcript.toml
+  answered_by = "gemini"
+  ```
+
+  `uv run kit go` then does those steps itself.
+- **You.** `uv run kit do SERMON STEP` writes the job in plain words. Write the answer where it says,
+  and run the same command again.
+
+## 7. Do one sermon, and look
+
+Follow your page for the first one. To see the website on your own computer:
+
+```sh
+uv run kit make website --quick
+uv run python -m http.server -d dist 8000
+```
+
+Open http://localhost:8000. `--quick` leaves out the search. When it is right:
+
+```sh
+uv run kit save "Our first sermon"
+uv run kit show latest
+```
+
+`show` says when its page is live.
+
+## 8. Each week
+
+Run your flow's command (for most, `uv run kit go --start`), do what `uv run kit next` says is
+waiting, and the flow's last step saves. To have it begin without you, read
+[Running it on a schedule](on-a-schedule.md).
 
 ## Posting without an agent
 
-The tools that post to YouTube, a podcast host and Facebook are written as jobs for an
-agent, because posting needs a signed-in account that the kit does not hold. Without an
-agent, post the sermon yourself as you always have, then tell the kit where it is, and
-the posting step is skipped:
+Post the sermon yourself as you always have, then tell the kit where it is. The posting step counts
+as done, and nothing is posted twice:
 
 ```sh
-uv run kit set latest places '{"youtube": {"id": "the-video-id", "url": "https://www.youtube.com/watch?v=the-video-id"}}'
+uv run kit set latest posts '{"at": "youtube", "url": "https://www.youtube.com/watch?v=abc123XYZ_0", "when": "2026-03-08T18:20:00Z"}'
+uv run kit set latest media '{"at": "youtube", "kind": "video", "url": "https://www.youtube.com/watch?v=abc123XYZ_0"}'
 ```
 
-The words written for each post are in `uv run kit show latest`, and the slide, the
-video and the subtitles are in `data/pictures/` and `work/<sermon>/`.
+The first says that it was posted there. The second says that it can be played from there, which is
+what the website goes by.
+
+The words written for each place are in `uv run kit show latest`. The slide is in `data/pictures/`,
+and the video and subtitles are in `work/<sermon>/`.
+
+A step with the tool `find-post` looks for the post and does this for you
+([Posting to places](publishing.md#a-place-you-post-to-by-hand)).

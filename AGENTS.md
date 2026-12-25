@@ -8,30 +8,30 @@ have not read, see to that first ("Know which version you are on").
 
 ## What this repository is
 
-One church's work, kept as plain files, and the kit that does it: the flows that say
-what is done and what each step waits for, the church's sermons, and the ways in to every
-outside system the work reaches. There is no server and no database. `docs/how-it-works.md` is
-the overview. (The kit was called Sermon Kit until version 0.5.)
+One church's work, kept as plain files, and the kit that does it: what the church keeps (its sermons,
+orders of service, songs, and anything else it has made a type for), the flows that say what is done and what
+each step waits for, and the ways in to every outside system the work reaches. The repository is the church's own,
+and private. Its website is served from another, a public one, which only the kit writes to.
+`docs/how-it-works.md` is the overview. (The kit was called Sermon Kit until version 0.5.)
 
 | Path | What it is | May you change it? |
 | --- | --- | --- |
 | `church.toml` | Who the church is, how its pages and pictures look, and how many steps are done at once. | Yes, when the church asks. |
-| `config/` | The church's settings: `config/<tool>.toml` for a tool, `config/<provider>.toml` for how the church gets in to a provider, `config/notify.toml` and `config/requests.toml` for how the church is told and who may ask. One of the kit's checks is turned on in `config/<check>.toml`. A prompt of the church's own for a tool you do: `config/<tool>.prompt.md`. | Yes. See `docs/settings.md`. |
+| `config/` | The church's settings: `config/<tool>.toml` for a tool, `config/<provider>.toml` for how the church gets in to a provider, `config/<check>.toml` to turn one of the kit's checks on, `config/notify.toml` and `config/requests.toml` for how the church is told and who may ask, and `config/data.toml` for what is kept on one machine only. A prompt of the church's own for a tool you do: `config/<tool>.prompt.md`. | Yes. See `docs/settings.md`. |
 | `flows/*.toml` | The church's flows: its jobs, step by step. | Yes, with the church. Then run `uv run kit flows write`. |
 | `flows/*.md`, `flows/README.md` | Each flow's page, written by `uv run kit flows write`. | No. Change the `.toml` and run that again. |
 | `flows/examples/` | The example flows that come with the kit. | No. Copy one into `flows/` to use it. |
-| `data/sermons/`, `data/transcripts/`, `data/pictures/` | The sermons. | Through the kit's commands (`uv run kit set`, `uv run kit unset`, `uv run kit do`). By hand only where `docs/fixing-things.md` says so. |
+| `data/sermons/`, `data/transcripts/`, `data/pictures/`, `data/services/`, `data/songs/`, `data/saved-orders/`, `data/custom-<type>/` | What the church keeps: one record for each thing (`docs/data-format.md`). | Through the kit's commands (`uv run kit set`, `uv run kit unset`, `uv run kit do`, `uv run kit songs`). By hand only where `docs/fixing-things.md` or `docs/songs.md` says so. |
+| `data/progress/` | The work still being done on each: which flows it is on, which steps are done, what waits and for whom. | Through the kit's commands. |
 | `data/topics.json` | The church's list of topics. | Yes, when the church asks. |
-| `data/flows/` | Where a flow that runs for the church as a whole keeps its current run. | Through the kit's commands. |
-| `data/custom-<type>/` | Records of a type of the church's own that is kept in the repository (`docs/data-types.md`). | Through the kit's commands. |
 | `resources/` | Files a tool's settings point at, and `resources/<provider>/notes.md`: your own notes on getting in to each provider. | Yes. |
-| `branding/` | The church's logo, icons, stylesheet and page templates. | Yes, when the church asks. |
-| `agent/` | What you know about doing this church's work; `agent/kit-version`, the version of the kit the church has taken in; and `agent/decisions-read`, which entries of `agent/decisions.md` you have read. | Yes. You write it. Leave `agent/README.md` alone, and write `agent/kit-version` and `agent/decisions-read` only with `uv run kit version --read`. |
-| `custom/` | What the church has made for itself: types and pieces of data, tasks, tools, providers and checks, each called with `custom-` in front of its name. | Yes. This is where anything you build goes. See `docs/custom.md`. |
-| `tools/`, `providers/`, `checks/` | The kit's tools, its providers (the outside systems and the ways in to each), the checks a church can turn on (`docs/checks.md`). The website is the tool `tools/make-website/`. | No. See "Leave the kit alone". |
+| `branding/` | The church's logo, icons, stylesheet and templates, for the website and the bulletin. | Yes, when the church asks. |
+| `agent/` | What you know about doing this church's work; `agent/kit-version`, the version of the kit the church has taken in; `agent/kit.json`, the one that is here; and `agent/decisions-read`, which entries of `agent/decisions.md` you have read. | Yes. You write it. Leave `agent/README.md` alone. `uv run kit version --read` writes `agent/kit-version` and `agent/decisions-read`, and `uv run kit update` writes `agent/kit.json`. |
+| `custom/` | What the church has made for itself: types and pieces of data, tasks, tools, providers, checks, and blocks and designs of the bulletin, each called with `custom-` in front of its name. | Yes. This is where anything you build goes. See `docs/custom.md`. |
+| `tools/`, `providers/`, `checks/` | The kit's tools, its providers (the outside systems and the ways in to each), and the checks a church can turn on (`docs/checks.md`). The website is the tool `tools/make-website/`. | No. See "Leave the kit alone". |
 | `kit/`, `contracts/`, `docs/` | The kit's code, its contracts and its guides. | No. |
-| `.github/workflows/site.yml` | Checks the data and publishes the website on every push. | No. A schedule of the church's own goes in another file there (`docs/on-a-schedule.md`). |
-| `work/` | Recordings and working files, and every order of service. Never committed. A recording taken in is the church's own copy here; nothing outside changes it. | Yes. It is yours to work in. |
+| `.github/workflows/site.yml` | Checks the data, makes the website and sends it, each time something it shows is saved. | No. A schedule of the church's own goes in another file there (`docs/on-a-schedule.md`). |
+| `work/` | Recordings, videos, bulletins and working files. On this machine only: too large to be saved. A recording taken in is the church's own copy here; nothing outside changes it. | Yes. It is yours to work in. |
 | `README.md`, `CHANGELOG.md`, `LICENSE`, `pyproject.toml`, `uv.lock` | The project's own files. | No. |
 
 ## What you can do here
@@ -43,22 +43,27 @@ the overview. (The kit was called Sermon Kit until version 0.5.)
 | Do this week's sermon | `uv run kit next`, and the flow's page in `flows/` |
 | Begin a sermon before it is preached, and ask for what is missing | `docs/early-in-the-week.md` |
 | Show someone where a sermon stands, or what a flow does | `uv run kit map SERMON`, `uv run kit map FLOW`: a picture for a phone |
+| Correct the order of service, a song or a sermon | `uv run kit set`, `docs/orders-of-service.md`, `docs/songs.md`, `docs/fixing-things.md` |
 | Do one of the kit's jobs yourself (summarize, write posts, read a slide) | `docs/ai-agents.md` |
 | Get in to an outside system, choose a way in, or fall back when one fails | `docs/providers-and-ways-in.md`, the provider's own page in `docs/providers/`, `uv run kit provider NAME` |
 | Post a sermon to YouTube, Spotify or Facebook | `docs/publishing.md`, and the place's page in `docs/providers/` |
-| Read an order of service, and make its bulletin and presentation | `docs/orders-of-service.md` |
-| Save the church's work to its repository | `docs/saving.md` |
+| Read an order of service, or write one down, and make the slides from it | `docs/orders-of-service.md` |
+| Make the bulletin, and make it look like the church | `docs/bulletin.md`; `uv run kit make bulletin --example` shows it without a service |
+| Keep the church's songs, find one, join two that are one, send them to OpenLP | `docs/songs.md`, `uv run kit songs` |
+| Put the website online, or take a sermon down so that it is gone | `uv run kit setup website`, `tools/make-website/docs/online.md` |
+| Send what was made to a folder, a Drive or a person | `uv run kit send`, `docs/how-it-works.md` |
+| Save the church's work, and bring in what others saved | `uv run kit save`, `uv run kit pull`, `docs/saving.md` |
 | Tell the church something, ask it something, or take a request from one of its people | `uv run kit tell`, `uv run kit ask`, `uv run kit requests`, and `docs/providers-and-ways-in.md` |
 | Change how the church's work is done | `docs/your-own-flow.md`, `docs/flows.md` |
-| Keep, and do work on, something that is not a sermon | `docs/data-types.md` |
+| Keep, and do work on, something of the church's own | `docs/data-types.md` |
 | Change a tool's settings, or what you are asked to do in one of the kit's jobs | `docs/settings.md`, `uv run kit tool NAME` |
-| Correct a title, speaker, passage or summary; hide a sermon; do a step again | `docs/fixing-things.md` |
+| Take a sermon off the website; do a step again; find what an older version made | `docs/fixing-things.md` |
 | Bring in old sermons | `docs/old-recordings.md`, `docs/website-from-posts.md`, `docs/fill-the-gaps.md` |
 | Change how the website looks, what it plays, or what is on a sermon's page | `tools/make-website/README.md` and the guides in `tools/make-website/docs/` |
 | Start the work without being asked | `docs/on-a-schedule.md` |
 | Make something the kit does not have: a tool, a provider for a system the church uses, a task, a type or a piece of data, a rule every sermon must pass | `docs/custom.md` |
 | See what changed in the kit since the church last took a version in, and what it asks of you | `uv run kit version` (every command also says it first, until it is done) |
-| Update to a newer version of the kit | `uv run kit update`, `docs/updating.md` and `CHANGELOG.md` |
+| Update to a newer version of the kit, or move from 0.7 to 0.8 | `uv run kit update`, `docs/updating.md` and `CHANGELOG.md` |
 | Read or write sermon files from a program of your own | `docs/data-format.md` |
 
 ## How the work is done
@@ -74,8 +79,9 @@ title, a passage or a recording comes, put it in and run `uv run kit go`: what w
 for it is done. You do not switch anything on.
 
 Most flows work on a sermon: each sermon goes through the steps. One that says
-`on = "service"` works on orders of service, and a church may have types of its own. One
-that says `on = "church"` runs for the church as a whole (a reminder, a rota).
+`on = "service"` works on orders of service, `on = "song"` on songs, and a church may have types of its own. One
+that says `on = "church"` runs for the church as a whole (a reminder, a rota). A sermon can be on
+more than one flow at a time: a step that two of them have is typed `flow.step`.
 
 Run every command from the top of the repository.
 
@@ -87,20 +93,27 @@ uv run kit map SERMON            # a picture of its progress, to send to someone
 uv run kit go                    # do every step that a program can do
 uv run kit do SERMON STEP        # do one step; for a step of yours, get the job or hand in the answer
 uv run kit pass SERMON STEP --by "the pastor"     # record that a person has said yes at a pause
-uv run kit show SERMON           # everything a sermon has, and what filled each piece
-uv run kit set SERMON PIECE VALUE                 # a person's word for one piece
+uv run kit show SERMON           # everything a sermon has, who gave each part, its history, and whether its page is live
+uv run kit set SERMON PIECE VALUE                 # a person's word for one piece; --note "..." keeps why
+uv run kit note SERMON "..."     # a remark for its history
+uv run kit join FLOW SERMON      # put it on a flow, beside any it is on; `kit leave FLOW SERMON` takes it off
+uv run kit find --part transcript --before 0.7.1  # what an older version of the kit made
 uv run kit edges SERMON          # hear a cut's two ends again: which words are kept and which are left out
 uv run kit unset SERMON PIECE                     # take a piece off, so a tool can fill it again
 uv run kit run FLOW              # begin a run of a flow that works for the church as a whole
 uv run kit providers             # every outside system the work reaches, and the way in chosen
+uv run kit pull                  # bring in what others saved; use it in place of `git pull`
 uv run kit save "..."            # save the church's work to its repository now, with that note
+uv run kit make WHAT WHOSE       # make a bulletin, slides, a video, the website
+uv run kit send WHAT WHOSE --to PLACE             # take it where it is needed
+uv run kit songs                 # the church's songs
 uv run kit tell "..."            # tell the church something, in the way it chose
 uv run kit ask "..."             # ask the church something, in the way it chose
 uv run kit ask --missing SERMON  # ask for what that sermon still needs a person to give
 uv run kit check                 # check everything; changes nothing
 uv run kit transcripts --fix     # find transcripts missing words or full stops, or with made-up lines, and put them right
 uv run kit version               # the kit's version, what changed since the church last took one in, and what to do
-uv run kit update                # merge the kit's newest version in, here; `kit save` then sends it as one change
+uv run kit update                # bring in the kit's newest version, here; `kit save` then sends it as one change
 ```
 
 `SERMON` is a sermon's id, any part of its id that no other sermon shares, or `latest`.
@@ -150,8 +163,8 @@ them right there, or ask a person to.
 ## Getting in to outside systems: providers
 
 Everything outside the repository that the work reaches is a **provider**: GitHub,
-YouTube, Spotify, Facebook, a podcast's feed, email, your own chat with the church, and
-any system the church has a provider of its own for. `docs/providers-and-ways-in.md`
+YouTube, Spotify, Facebook, a podcast's feed, the church's Drive, its planning system, email, your own chat with the
+church, and any system the church has a provider of its own for. `docs/providers-and-ways-in.md`
 explains them; `uv run kit providers` lists them.
 
 - **A provider has ways in, and the church chose one.** It is `way` in
@@ -160,8 +173,8 @@ explains them; `uv run kit providers` lists them.
   job the kit writes you has them: what you will see, in order. Follow them.
 - **Keep notes.** What you learn about getting in goes in
   `resources/<provider>/notes.md` before you finish: an account to switch to, a button
-  that moved, an order that works. The kit gives you those notes with every job. Nothing
-  private goes in them.
+  that moved, an order that works. The kit gives you those notes with every job. No password
+  or key goes in them.
 - **Get the work done when the way fails.** The kit gives you a job that says what
   failed. In this order: repair it, by the steps in `agent/setup.md` that made the key
   or the connection, and run the step again; if you cannot repair it now, do the work
@@ -206,7 +219,7 @@ memory or on your machine. The church may move to another agent, and the church 
 people who maintain ChurchKit may need to see what was done when something goes wrong.
 `agent/README.md` has the format of each file.
 
-- **At the start of a session,** read `agent/decisions.md`, `agent/hurdles.md`,
+- **At the start of a session,** run `uv run kit pull`, and read `agent/decisions.md`, `agent/hurdles.md`,
   `agent/setup.md` and the newest file in `agent/log/`, if they exist.
 - **`agent/decisions.md`:** each change to how the work is done: the date, what changed,
   why, and who decided (a person, by role, or you). A decision that changes the work
@@ -219,8 +232,8 @@ people who maintain ChurchKit may need to see what was done when something goes 
   one provider goes in that provider's notes as well.
 - **`agent/setup.md`:** everything outside the repository that the work depends on, and
   how to put each back. See "Stay replaceable".
-- **`agent/log/`:** one file for each run of the work. The sermon's record already notes
-  each step, when it was done and what did it. The log holds what the record cannot:
+- **`agent/log/`:** one file for each run of the work. The sermon's record already says
+  what was done, when, and who said yes, and a remark on one sermon goes there (`uv run kit note`). The log holds what the record cannot:
   what was handed over, who approved and how, what went wrong, and what was left undone.
 
 Save `agent/` with the work it describes (`uv run kit save "..."` saves outside a flow). Work that is not written down here is not
@@ -288,14 +301,14 @@ sermon from recording to website without asking you anything.
     leaves them out, or anything on which churches that confess these creeds differ, such
     as baptism, the Lord's Supper, predestination or how a church is governed. Never call
     a preacher or a church heretical, and never name a group they sound like.
-  - **Keep it private.** Never write a flag in the repository, which is public, not even
+  - **Keep it between you.** Never write a flag in the repository, not even
     in `agent/`, and never in a summary, a post or a page.
 - **No ESV text, anywhere.** Do not store, display, fetch or process the text of the
   English Standard Version. Its publisher's terms forbid it, including processing by AI
   systems. The site shows the Berean Standard Bible (public domain) and links out to
   esv.org. Scripture a preacher reads aloud stays in the transcript as spoken. Do not
   suggest YouVersion or bible.com either.
-- **It must stay free to run.** Do not add a paid service, a server or a database.
+- **It must stay free to run.** Add nothing that costs the church money.
 - **Secrets stay out of the repository.** Never commit a key, token, password or sign-in
   code, never write one in `agent/`, `config/`, `resources/`, a flow or a log, and never
   send one to an outside service other than the one it belongs to. `.env` at the top of
@@ -323,28 +336,28 @@ sermon from recording to website without asking you anything.
   show is left empty for a person. A sermon with no speaker names no one, anywhere:
   that is not a gap to fill.
 - **Use only what is in the transcript.** A summary or a post adds no doctrine, quote or
-  detail the preacher did not say.
+  detail the preacher did not say. Never write a song's words, a prayer or a creed from memory.
 - **A person's word stands.** The kit will not replace a piece a person gave with a
   tool's. Do not work round that by editing the record.
+- **Nothing goes out that nobody approved.** Not a post, not a page. A sermon that waits for a yes stays
+  off the website until it has one.
 - **Never post a sermon to the same place twice.** Before a posting step, look at
   `uv run kit show SERMON` and at the place itself.
 - **Never change a published sermon's id.** Links to its page would break.
-- **Nothing private in the repository.** It is public, and what is saved stays in its
-  history after the file is deleted. Never write a password, key, token, sign-in code,
-  email address, phone number, or a link to or the id of a private file, folder or form.
-  Describe it in words ("the church mailbox", "the upload folder"). Name a person by
-  their role unless the church has said names may be written. What a church management
-  system holds about people (names, rotas, addresses) and the words of songs are read
-  where they are and never copied here. An order of service holds both, which is why the
-  kit keeps it in `work/`, on this machine only: never move one elsewhere. If something
-  private is saved, tell a person at once; a password, key or code that was saved must be
-  changed.
+- **What is saved stays in the repository's history, also after a file is deleted.** So a password, key,
+  token or sign-in code is never written in it, nor a link to or the id of a private file, folder or form,
+  which is the way in to it. An email address or phone number you keep yourself. Describe each in words ("the
+  church mailbox", "the upload folder"). If a password, key or code is saved all the same, tell a person at
+  once: it must be changed.
+- **Think who will read it** before anything goes on the website, in a post or in a bulletin. The church's repository
+  is private and holds what the work needs, names and orders of service included. Those three are not.
 - **Check before you save.** Run `uv run kit check`, and save only when it reports 0
   errors. It checks the settings, the data, the tools, the providers and the flows, and
   it reads `agent/`, `config/`, `custom/`, `flows/` and `resources/` for the obvious
   private details. `uv run kit save` and the step that saves run it too, and send
   nothing while it finds an error; GitHub runs it again once the change has arrived.
-- **Do not send people's personal details** (names, email addresses) to outside services.
+- **Do not send people's personal details** (names, email addresses) to an outside service that the step is not
+  for.
 
 ## Leave the kit alone
 
@@ -534,15 +547,12 @@ unchanged, and never where CI runs.
 
 ## Updating the kit
 
-Update with `uv run kit update`, whichever way the church saves: it merges the kit's
-newest version in here with git, keeping the kit's history, and settles a file changed
-on both sides by whose it is. It sends nothing. Then do the steps in "Know which version
+Update with `uv run kit update`, whichever way the church saves: it lays what changed in the kit over this
+folder, as one ordinary change, and leaves the church's own files as they are. `uv run kit next` says when a newer
+version is out. It sends nothing. Then do the steps in "Know which version
 you are on", and send the update and what it asked of the church together, as one
-change, with `uv run kit save`. Never send the kit's files by hand, or in parts. See
-`docs/updating.md` and `CHANGELOG.md`. When a merge by hand has conflicts:
-`church.toml`, `config/`, the church's own flows in `flows/`, `data/`, `resources/`,
-`branding/`, everything in `custom/`, any workflow the church added, and everything in
-`agent/` except `agent/README.md`, are the church's. Everything else is the project's.
+change, with `uv run kit save`. Never send the kit's files by hand, or in parts. `docs/updating.md` has every step,
+and which files are the church's.
 
 ## Working on the kit itself
 

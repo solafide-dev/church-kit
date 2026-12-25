@@ -70,7 +70,7 @@ For the agent:
    preached is not: leave `altered` false. A church whose recordings are made with a
    made-up voice, such as test sermons, sets `altered = true`, and the agent answers yes
    and adds `altered_note` as the last line of the description. One sermon alone is
-   marked with `uv run kit set SERMON altered true`.
+   marked with `uv run kit set SERMON ai_content true`.
 5. **Verification.** Ask the person to verify the channel's phone number, as above, and
    write `verified = true` under `[setup]`. Until it is written, `uv run kit check` says
    what the channel cannot take, and each posting job opens by saying so: a sermon over 15
@@ -124,8 +124,8 @@ The provider is `youtube`. The church's YouTube channel, where a sermon's video 
 
 **Publishing** (`posting`). Putting a sermon up where people watch or listen, or finding one put up already, and bringing back its link.
 
-- **`posting.post`:** Put the sermon's video up on the church's channel with its title, words, picture and captions. Hands back: Under the place's name: `id` (the video's id), `url` (its address) and `at` (when it went up).
-- **`posting.find`:** Look in the place for this sermon's post, made by hand or by an earlier try, and bring back its link. Nothing is put up. Hands back: Under the place's name: `id`, `url` and `at` of the post found, or nothing when it is not there.
+- **`posting.post`:** Put the sermon's video up on the church's channel with its title, words, picture and captions. Hands back: The post: `at` (the place), `id_there` (the video's id), `url` (its address) and `when` it went up, with its zone.
+- **`posting.find`:** Look in the place for this sermon's post, made by hand or by an earlier try, and bring back its link. Nothing is put up. Hands back: The post that was found: `at` (the place), `id_there`, `url` and `when`, or nothing when it is not there.
 
 **Importing** (`importing`). Bringing in sermons that are already posted somewhere: the list of what is there, and each one's recording.
 
@@ -157,5 +157,5 @@ In `config/youtube.toml`, beside `way` and `fallback`:
 | `visibility` | Who can see the video once it is up: "public", "unlisted" or "private". | `"public"` |
 | `playlist` | A playlist to add the video to, by its address. Leave empty for none. | `""` |
 | `made_for_kids` | What to answer when YouTube asks whether the video is made for children. A sermon is not. | `false` |
-| `altered` | What to answer when YouTube asks whether the video is altered or synthetic content, for every sermon the church posts: true for a church whose recordings are all AI-generated or altered, such as test sermons with a made-up voice. Leave it false for real sermons; a single sermon is marked with `uv run kit set SERMON altered true`. | `false` |
+| `altered` | What to answer when YouTube asks whether the video is altered or synthetic content, for every sermon the church posts: true for a church whose recordings are all AI-generated or altered, such as test sermons with a made-up voice. Leave it false for real sermons; a single sermon is marked with `uv run kit set SERMON ai_content true`. | `false` |
 | `altered_note` | The line added at the end of the description of a video marked as altered or synthetic, so viewers are told too. | `"This video contains AI-generated or altered content."` |
