@@ -875,6 +875,13 @@ def to_blocks(dry_run: bool) -> bool:
     return did
 
 
+def to_design(dry_run: bool) -> bool:
+    """The church's look, from [branding] and each tool's own settings to design/ (kit/design/move.py)."""
+    from .design import move
+
+    return move.move(dry_run)
+
+
 # The whole move ----------------------------------------------------------------------
 
 
@@ -900,6 +907,7 @@ def main(dry_run: bool = False) -> int:
         did = to_make_and_send(dry_run) or did
         did = to_blocks(dry_run) or did
         did = moving.move(dry_run, lambda line: print(("would: " if dry_run else "") + line)) or did
+        did = to_design(dry_run) or did  # after the data: nothing is written while a record cannot be moved, and the marks of a yes are in the data
         if not did and dry_run:
             print("Nothing to move: this church is already in the new layout.")
         elif not did:
@@ -1031,10 +1039,12 @@ def main(dry_run: bool = False) -> int:
     to_blocks(dry_run)
     if dry_run:
         say("move the data on from there to data format 3")
+        to_design(dry_run)
         print("Nothing was changed. Run `uv run kit migrate` to do it.")
         return 0
     _forget()
     moving.move(False, say)
+    to_design(False)
     _write_pages()
     print("Done. Now run `uv run kit check`. Then go on with the steps of the move: docs/updating.md, \"Moving from 0.7 to 0.8\".")
     return 0

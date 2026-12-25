@@ -1,0 +1,30 @@
+# The bulletin's look: a half sheet with a side panel. Laid over the kit's modern design
+# (tools/make-bulletin/designs/modern.toml shows every setting there is; docs/bulletin.md
+# explains them).
+title = "Side panel"
+like = "modern"
+
+[colors]
+muted = "#6b6b6b"
+
+[fonts]
+body = "Figtree"
+display = "EB Garamond"
+
+[style]
+size = [9.5, 9, 8.5]
+item = "line"
+dots = false
+heading_rule = "none"
+section_rule = "under"
+ornament = "none"
+side = "left"
+side_width = 0.34
+page_number = "none"
+
+[looks]
+name = { size = 2.9, bold = false }
+wordmark = { size = 0.95 }
+heading = { size = 1.7, bold = false, before = 1.4 }
+section = { size = 1.3, bold = false }
+detail = { color = "muted" }

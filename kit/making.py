@@ -42,7 +42,7 @@ def make(what: str, args: dict) -> None:
     """Make something from everything the church has: the website, or something of its own."""
     tool = _maker(what)
     _ready(tool, {})
-    if tool.kind != "program":
+    if tool.kind != "program" and not tools.by_design(tool, tools.settings_for(tool)):
         raise SystemExit(f"{tool.name} is not a program, so it is done as a step of a flow.")
     job = runner.make_job(flows.Step(id=tool.name, tool=tool.name), None, args)
     job.in_flow, job.batch = False, records.every(on=tool.contract.on)
@@ -55,7 +55,7 @@ def example(what: str, which: str = "full") -> None:
 
     tool = _maker(what)
     try:
-        module = tools.module(tool) if tool.kind == "program" else None
+        module = tools.module(tool) if tool.kind == "program" or tool.item else None
     except ImportError:  # its code needs something that is not installed here, and its set-up says what
         _ready(tool, tools.settings_for(tool))
         raise

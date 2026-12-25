@@ -186,6 +186,8 @@ gpu = [
 ]
 services = [
     { name = "fonttools" },
+    { name = "numpy" },
+    { name = "pypdfium2" },
     { name = "python-pptx" },
     { name = "reportlab" },
     { name = "segno" },
@@ -212,10 +214,12 @@ requires-dist = [
     { name = "fonttools", marker = "extra == 'services'", specifier = ">=4.55" },
     { name = "jinja2", specifier = ">=3.1" },
     { name = "jsonschema", specifier = ">=4.20" },
+    { name = "numpy", marker = "extra == 'services'", specifier = ">=2" },
     { name = "nvidia-cublas-cu12", marker = "extra == 'gpu'" },
     { name = "nvidia-cudnn-cu12", marker = "extra == 'gpu'", specifier = ">=9,<10" },
     { name = "pagefind", extras = ["extended"], specifier = ">=1.3" },
     { name = "pillow", specifier = ">=10" },
+    { name = "pypdfium2", marker = "extra == 'services'", specifier = ">=4.30" },
     { name = "python-pptx", marker = "extra == 'services'", specifier = ">=1.0.2" },
     { name = "reportlab", marker = "extra == 'services'", specifier = ">=4.4" },
     { name = "segno", marker = "extra == 'services'", specifier = ">=1.6" },

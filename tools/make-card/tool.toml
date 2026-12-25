@@ -1,0 +1,19 @@
+name = "make-card"
+task = "make-a-slide"
+kind = "agent"
+item = "card"
+title = "Make the sermon's card"
+about = "Makes the picture that stands for one sermon on the website, on its video and in a post: its title, passage, speaker and date, in the church's look (design/). The church chooses the way in design/design.toml. New each week (the way it comes): the agent makes the card for this sermon, with a picture it made or found or one of the church's own, the kit checks that every word is there and can be read, and a person says yes to it. Designed once: code fills the church's card (design/templates/card.typ) each week, once a person has said yes to the design; when the design cannot be used the kit's plain card is made in its place, and the person who approves is told. `uv run kit design status` says which it is."
+best = "Every church. A church with nobody to look at a card each week has it designed once: uv run kit design way card template."
+cost = "Free by code. New each week: whatever the agent's picture-making costs, when it makes the picture."
+answer = "text"
+at_approval = "write what the person said about the card, good or bad, in design/language.md (uv run kit design remark \"...\" --by WHO --about card), and keep the card they chose as an example for next week (uv run kit design keep SERMON)."
+
+[settings.way]
+about = "Leave empty: the church's choice is in design/design.toml ([card] way). \"template\" on one step of a flow has code fill the church's card there whatever the church chose, with no picture of the week: for a flow that works through many old sermons."
+default = ""
+
+[[setup]]
+what = "The programs that draw and check a card are installed"
+check = "python:typst"
+how = "Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`)."

@@ -1,0 +1,27 @@
+# What is on the bulletin, and how it is cut: a half sheet, the order of service on the
+# right and a panel down the left for what the church wants said every week.
+layout = "half"
+songs = "title"
+readings = "reference"
+posture = "star"
+
+[[blocks]]
+block = "cover"
+
+[[blocks]]
+block = "order"
+outside = false
+
+[[blocks]]
+block = "text"
+page = "side"
+title = "Welcome"
+text = """
+We are glad you came.
+
+**New here?** Fill in the card in the seat in front of you, and hand it to anybody with a name badge."""
+
+[[blocks]]
+block = "notes"
+title = "Notes"
+page = "new"

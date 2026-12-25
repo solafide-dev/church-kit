@@ -95,6 +95,7 @@ class Tool:
     through: str = ""  # "service.action", for a tool that works through a provider
     provider_by: str = ""  # "sermon": the tool's program chooses the provider for each sermon
     at_approval: str = ""  # what to do with what the church says at the next pause
+    item: str = ""  # for a tool that makes something in the church's look: which item of design/ (card, slides, bulletin)
     settings: dict = field(default_factory=dict)
     takes: dict = field(default_factory=dict)
     reads: tuple[str, ...] = ()  # for one that makes something: the pieces it reads
@@ -170,6 +171,8 @@ def _read(folder: Path, prefix: str = "") -> Tool:
             problems.append("each [[setup]] item needs 'what' and 'check'.")
     reads = tuple(raw.get("reads", ()))
     problems += [f"reads a piece {piece!r} that is not a piece of data. `uv run kit pieces` lists them." for piece in reads if piece not in contracts.pieces()]
+    if raw.get("item") and (kind != "agent" or not (folder / "tool.py").exists() or "way" not in settings):
+        problems.append("'item' is for a tool that makes an item of the church's design either way: its kind is \"agent\", it has a tool.py whose `run` makes it by code, and a setting `way`.")
     if kind in ("program", "person") and not (folder / "tool.py").exists():
         problems.append("a program needs a tool.py beside its tool.toml.")
     if kind == "agent" and not (folder / "prompt.md").exists():
@@ -182,7 +185,7 @@ def _read(folder: Path, prefix: str = "") -> Tool:
         title=raw.get("title", folder.name), about=raw.get("about", ""), best=raw.get("best", ""),
         cost=raw.get("cost", ""), answer=raw.get("answer", "json"),
         service=bool(raw.get("service")), place=raw.get("place", ""), through=through, provider_by=provider_by, settings=settings,
-        at_approval=str(raw.get("at_approval", "")).strip(), reads=reads,
+        at_approval=str(raw.get("at_approval", "")).strip(), reads=reads, item=str(raw.get("item", "")),
         takes=takes, setup=setup, problems=problems,
     )
 
@@ -227,7 +230,16 @@ def now_called(name: str, given: dict) -> str:
     """A step's tool by the name it has now. `send` saved the church's work until 0.8."""
     from . import private
 
+    if name in ("slide-plain", "slide-designed"):
+        return "make-card"  # one tool makes the sermon's card since 0.8, either way (design/design.toml says which)
     return "save" if name == "send" and "what" not in given and "to" not in given and not private.moved() else name
+
+
+def meant(name: str) -> dict:
+    """What a step that names a tool by an older name asked for with it. Until 0.8 two tools
+    made the sermon's picture: `slide-plain`, a program, and `slide-designed`, the agent. One
+    does now, either way, and a flow that still says the old name gets the way it had."""
+    return {"slide-plain": {"way": "template"}, "slide-designed": {"way": "weekly"}}.get(name, {})
 
 
 def _file(name: str) -> Path:
@@ -336,13 +348,26 @@ def provider_problems(tool: Tool, values: dict, where: str) -> list[str]:
     return []
 
 
+def by_design(tool: Tool | None, values: dict | None) -> bool:
+    """Whether code alone does this step of a tool that makes something in the church's look:
+    the church has the item designed once and filled each week (design/design.toml), or the
+    step says so itself (`way = "template"`), as a flow that works through many old sermons
+    does. Otherwise the agent makes it new each week."""
+    if tool is None or not tool.item:
+        return False
+    from . import design
+
+    said = (values or {}).get("way") or ""
+    return said == "template" or not said and design.by_code(tool.item)
+
+
 def does(tool: Tool, values: dict | None = None) -> str:
     """What does the work for these settings: "program", "agent" or "person". A tool that
     works through a provider is a program when the church's way in to it is one."""
     from . import providers
 
     if tool.kind != "provider":
-        return tool.kind
+        return "program" if by_design(tool, values if values is not None else settings_for(tool)) else tool.kind
     provider = provider_of(tool, values)
     if provider is None and tool.provider_by == "sermon":
         return "program"  # its program chooses the provider, sermon by sermon

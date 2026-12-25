@@ -1,10 +1,17 @@
 # Making it look like your church
 
-The look is `[branding]` in `church.toml`, plus files in the `branding/` folder. Both are
-at the top of the church's copy of ChurchKit. A new copy begins with the starter's
-example look, and `uv run kit check` says so until the church's own replaces it. The
-same look is used for the slides ChurchKit draws, so it is chosen once; with an agent,
-that is part of set-up (ChurchKit's `docs/start.md`, stage 6). To try things on your own computer:
+The church's look is in the folder `design/`, at the top of the church's copy of
+ChurchKit, and everything ChurchKit makes reads it: the website, the sermon's card, the
+slides and the bulletin. So the church's colours, its fonts and its logo are said once
+([The church's look](../../../docs/design-language.md)).
+
+**What the website shares with the rest is the colours, the fonts and the logo.** How its
+pages are laid out is its own: a theme, a few settings, and a stylesheet or templates when
+those are not enough. All of that is under `[website]` in `design/design.toml`, and its
+files are in `design/website/`.
+
+A new copy begins with the starter's example look, and `uv run kit check` says so until
+the church's own replaces it. To try things on your own computer:
 
 ```sh
 uv run kit make website --quick
@@ -14,7 +21,8 @@ uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ## Start with a theme
 
 ```toml
-[branding]
+# design/design.toml
+[website]
 theme = "classic"
 ```
 
@@ -25,37 +33,69 @@ theme = "classic"
 | `paper` | Light header, warm background, serif headings. |
 | `bold` | Coloured header, square corners, condensed headings. |
 
-Anything you set below is laid over the theme.
+A theme is where the website's colours and fonts begin. What the church says for itself
+is laid over it.
+
+## Colours and fonts
+
+```toml
+[colors]
+accent = "#8a2f2f"
+band = "#1f2a3a"
+band-text = "#f5efe4"
+
+[colors.dark]              # the website in dark mode, where it differs
+accent = "#d98a7a"
+
+[fonts]
+display = "Lora"
+body = "Figtree"
+
+[website.fonts]            # how a web page gets them
+stylesheet = "https://fonts.googleapis.com/css2?family=Lora:wght@500;700&family=Figtree&display=swap"
+display = '"Lora", Georgia, serif'
+body = '"Figtree", system-ui, sans-serif'
+```
+
+Change `accent` first: links, buttons and highlights follow it. `band` is the header.
+These are the same colours the card, the slides and the bulletin draw with, so a sermon's
+picture and its page match.
+
+`[fonts]` names the church's fonts by family, for everything. A web page loads a font from
+an address and names what to show while it loads, which a slide does not, so the website
+has `[website.fonts]` for that: the stylesheet that loads them (a Google Fonts link works)
+and the full list for headings and for the body. Left out, the website uses the families
+in `[fonts]`.
+
+A card or a slide is drawn by a program, which needs the font's files on this machine
+(`design/fonts/`). A font the website loads from the web is not there until its files are
+brought in: `uv run kit design take`, and `uv run kit check` says which are missing.
 
 ## Name, logo and icons
 
+```toml
+[website]
+wordmark_bold = "Grace"
+wordmark_plain = "Community Church"
+logo = "mark.svg"
+```
+
 - `wordmark_bold` and `wordmark_plain` are the name in the header.
-- `logo` is the file name of the header logo, in `branding/`. SVG or PNG. Leave it empty
-  for no logo.
-- A file in `branding/` replaces the built-in file of the same name: `favicon.svg`,
+- `logo` is the file name of the header logo, in `design/website/`. SVG or PNG. Leave it
+  empty for no logo. The logo for what is drawn (the card, the slides, the bulletin) is
+  `logo` at the top of `design/design.toml`, a PNG or JPG in `design/art/`: often the same
+  mark in another kind of file.
+- A file in `design/website/` replaces the built-in file of the same name: `favicon.svg`,
   `favicon.ico`, `apple-touch-icon.png` (180×180) and `share.png` (1200×630, the picture
   shown when a link is shared).
 
 The website's name in the browser tab and in link previews is `title` in
 `config/make-website.toml`.
 
-## Colours and fonts
-
-`[branding.colors]` and `[branding.colors.dark]` set colours for light and dark mode.
-Change `accent` first: links, buttons and highlights follow it. `band` is the header.
-`[branding.fonts]` sets the heading and body fonts and the stylesheet that loads them (a
-Google Fonts link works).
-
-ChurchKit's plain slide (the tool `slide-plain`) takes its background, its words and its
-accent from the same colours (`band`, `band-text` and `accent`), unless its own settings
-say otherwise, so a sermon's picture and the website match. On a light band the words
-are dark, on a dark band light: a colour that could not be read on the background is
-passed over for one that can.
-
 ## Shape and layout
 
 ```toml
-[branding.style]
+[website.style]
 sermon_list = "cards"       # "rows" (compact text) or "cards" (a grid with pictures)
 radius = "12px"             # roundness of boxes; "0px" for square
 pills = "round"             # passage and topic labels: "round" or "square"
@@ -65,7 +105,7 @@ logo_height = "2rem"
 width = "normal"            # "narrow", "normal" or "wide"
 ```
 
-Cards suit a church whose sermons each have a picture: a slide, or a YouTube thumbnail.
+Cards suit a church whose sermons each have a picture: its card, or a YouTube thumbnail.
 
 ## The footer
 
@@ -78,9 +118,9 @@ Indexer tool from solafide.dev".
 
 ## Going further
 
-- `stylesheet = "custom.css"` under `[branding]` loads a stylesheet of your own from
-  `branding/`, after the built-in one. Use it for anything the settings do not reach.
-- `templates = "branding/templates"` names a folder of replacement page templates. A
+- `stylesheet = "custom.css"` under `[website]` loads a stylesheet of your own from
+  `design/website/`, after the built-in one. Use it for anything the settings do not reach.
+- `templates = "design/website/templates"` names a folder of replacement page templates. A
   file there with the same name as one in `tools/make-website/templates/` is used
   instead. A page you replace stops receiving improvements when ChurchKit is
   [updated](../../../docs/updating.md), so prefer settings, a stylesheet, and
@@ -88,3 +128,8 @@ Indexer tool from solafide.dev".
 
 Do not edit anything inside `tools/make-website/`. An update would undo it or be
 blocked by it.
+
+## A church that set this up before version 0.8
+
+Its look was `[branding]` in `church.toml` and the folder `branding/`. `uv run kit migrate`
+moves both to `design/`, and every page comes out as it did.

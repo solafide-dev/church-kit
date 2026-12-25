@@ -1,5 +1,6 @@
-"""Named looks for the church's pages and pictures. `[branding] theme` in church.toml picks
-one; anything the church sets under [branding] (colours, fonts, style) is laid over it.
+"""Named looks for the church's pages. `theme` under [website] in design/design.toml picks
+one; the church's own colours, fonts and style there are laid over it. (The website's code
+calls all of it `branding`, as church.toml did until 0.8.)
 
 A theme is the same shape as [branding]: `colors` (with `dark` for dark mode), `fonts` and
 `style`. To add one, add an entry here and describe it in church.toml.
@@ -146,7 +147,7 @@ def unchosen(cfg: dict) -> list[str]:
         reasons.append(f"the church's name is still the starter's example, \"{EXAMPLE_NAME}\"")
     elif wordmark == EXAMPLE_WORDMARK:
         reasons.append(f"the name at the top of the website is still the starter's example, \"{EXAMPLE_NAME}\" "
-                       "(`wordmark_bold` and `wordmark_plain` under [branding] in church.toml)")
+                       "(`wordmark_bold` and `wordmark_plain` under [website] in design/design.toml)")
     # The example's colours written out, as the starter has them, and no stylesheet of the
     # church's own laid over them (a church that has one has chosen its look, whatever its
     # colour lines say). A church.toml with no [branding] at all is not a fork of the

@@ -1,0 +1,5 @@
+# The bulletin's look: the kit's modern one, as it comes. What is said here is laid over it
+# (tools/make-bulletin/designs/modern.toml shows every setting there is; docs/bulletin.md
+# explains them).
+title = "Modern"
+like = "modern"

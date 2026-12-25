@@ -1,0 +1,22 @@
+title = "The bulletin"
+about = "The printed order of service a person holds: what happens, in order, the words everyone says, and whatever else the church lists in its blocks."
+size = "The paper and the fold are the church's (config/make-bulletin.toml). Read at arm's length, by older eyes too."
+must = [
+  "Every line of the order of service, in order.",
+  "The words everyone says together, whole, marked off from what one person says.",
+  "The words of each song the church prints, each verse whole on one page.",
+]
+may = [
+  "A cover, the church's own standing words, who serves, room for notes, a code to scan: whatever blocks the church lists.",
+]
+never = [
+  "The notes for those who serve.",
+  "A word that is not in the service, the church's blocks or among the words the church approved.",
+]
+
+[checks]
+edge = 14            # points from every edge that words keep clear of (a printer cannot print there)
+words = 8.5          # the least size of what is said, sung and listed, in points
+small = 5.5          # the least size of anything else
+contrast = 4.5       # words against what is behind them, measured round every word
+contrast_large = 3.0 # the same, for words of 18 points and more

@@ -1,0 +1,57 @@
+[
+ {
+  "name": "plain",
+  "art": "dark.jpg",
+  "sermon": {
+   "title": "The Word Became Flesh",
+   "passage": "John 1:1–18",
+   "speaker": "Pastor Daniel Reed",
+   "date": "2027-01-10",
+   "series": "The Gospel of John"
+  }
+ },
+ {
+  "name": "long",
+  "art": "bright.jpg",
+  "sermon": {
+   "title": "What Shall We Say to These Things? Suffering, Glory, and the Love That Will Not Let Us Go",
+   "passage": "Romans 8:18–39; 2 Corinthians 4:16–5:10",
+   "speaker": "The Rev. Dr. Bartholomew Featherstonehaugh III",
+   "date": "2027-11-21",
+   "series": "The Letter of Paul to the Romans"
+  }
+ },
+ {
+  "name": "bare",
+  "art": "busy.jpg",
+  "sermon": {
+   "title": "Wait",
+   "passage": "",
+   "speaker": "",
+   "date": "2027-03-07",
+   "series": ""
+  }
+ },
+ {
+  "name": "letters",
+  "art": "busy.jpg",
+  "sermon": {
+   "title": "“Why, O Lord?” — Señor, ¿hasta cuándo?",
+   "passage": "Psalm 13",
+   "speaker": "Tomáš Dvořák",
+   "date": "2027-08-01",
+   "series": ""
+  }
+ },
+ {
+  "name": "no-picture",
+  "art": null,
+  "sermon": {
+   "title": "Grace upon Grace",
+   "passage": "John 1:10–18",
+   "speaker": "Ruth Cole",
+   "date": "2027-01-03",
+   "series": ""
+  }
+ }
+]

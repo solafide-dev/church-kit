@@ -54,15 +54,15 @@ PRIVATE = (
         r"|(?:app\.)?box\.com)/\S+")),
 )
 # Folders a church or its agent writes in, which are saved to its repository.
-PUBLIC_FOLDERS = ("agent", "config", "custom", "flows", "resources")
+PUBLIC_FOLDERS = ("agent", "config", "custom", "design", "flows", "resources")
 
 # The tools that come with the kit. Anything else in tools/ is a church's own from before
 # custom/ existed, and `uv run kit migrate` moves it there. tests/test_contracts.py holds
 # this list to the folder.
 KIT_TOOLS = (
     "cut-recording", "details-from-service", "fetch-recording", "file-in-storage", "find-post", "grab-frame", "hand-over", "hide-stream", "import-archive",
-    "import-podcast", "import-youtube", "keep-what-was-sung", "level-audio", "library-from-openlp", "library-from-planner", "make-bulletin", "make-openlp", "make-presentation", "make-subtitles", "make-video", "make-website", "plan", "post", "read-picture", "read-transcript",
-    "save", "send", "service-from-a-person", "service-from-planner", "service-from-saved-order", "slide-designed", "slide-plain", "songs-from-library", "songs-from-planner", "take-from-storage", "take-in", "transcribe",
+    "import-podcast", "import-youtube", "keep-what-was-sung", "level-audio", "library-from-openlp", "library-from-planner", "make-bulletin", "make-card", "make-openlp", "make-presentation", "make-subtitles", "make-video", "make-website", "plan", "post", "read-picture", "read-transcript",
+    "save", "send", "service-from-a-person", "service-from-planner", "service-from-saved-order", "songs-from-library", "songs-from-planner", "take-from-storage", "take-in", "transcribe",
     "words-for-service", "write-posts",
 )
 
@@ -373,6 +373,8 @@ def check_private(folder: Path, report: Report) -> None:
     if not folder.is_dir():
         return
     for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+        if path.suffix.lower() == ".svg":
+            continue  # a drawing: the numbers of its lines are no key
         try:
             text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
@@ -461,7 +463,7 @@ def check_tools(report: Report) -> None:
                 continue
             report.warn(path, "is not a settings file (config/<tool>.toml) or a prompt (config/<tool>.prompt.md), so nothing reads it.")
     if (CONFIG / "make-bulletin.toml").is_file() and not tools.settings_problems(known["make-bulletin"], tools.config("make-bulletin"), "") \
-            or any((CUSTOM / place).is_dir() for place in ("blocks", "designs")):
+            or (CUSTOM / "blocks").is_dir() or (ROOT / "design" / "bulletin.toml").is_file() or (ROOT / "design" / "bulletin").is_dir():
         wrong, look = bulletins.checked(tools.settings_for(known["make-bulletin"]))
         for problem in wrong:
             report.error("the bulletin" if problem.startswith(("custom/", "config/", "The bulletin")) else CONFIG / "make-bulletin.toml", problem if "\n" in problem else f"{problem}.")
@@ -498,6 +500,38 @@ def check_branding(report: Report) -> None:
         report.warn(CHURCH_TOML, f"{said[0].upper()}{said[1:]}. The website and the slides would look like the "
                     "example, not the church. Choose the church's look with the person: docs/start.md, Stage 6, "
                     "\"The church's look\".")
+
+
+def check_design(report: Report) -> None:
+    """The church's look (design/): what is wrong with what it says, a font it names that no
+    program can draw in, and each design of the church's own that is not used because nobody
+    has said yes to it as it is now."""
+    from . import design
+
+    path = design.FOLDER / "design.toml"
+    for line in design.problems():
+        report.error(path, line.removeprefix("design/design.toml: "))
+    if not design.exists():
+        return
+    try:
+        from .design import engine, lock
+    except ImportError:  # the programs that draw are not on this machine (the one that only builds the website)
+        return
+    used = {tool.item for flow in flows.every().values() for step in flow.steps.values() if (tool := flows.tool_of(step)) and tool.item}
+    try:
+        notes: list[str] = []
+        engine._fonts_for(design.look(), None, notes)
+        for line in notes:
+            report.warn(path, line[0].upper() + line[1:] + ".")
+        for item in design.DRAWN:
+            if not lock.has_own(item) or design.way(item) != "template":
+                continue
+            good, why = lock.holds(item)
+            if not good:
+                report.warn(lock.path(item) if lock.read(item) else path, f"{why[0].upper()}{why[1:]}. Until a person has, the kit's plain version of {design.NAMES[item]} "
+                            f"{'goes out' if item in used else 'would go out'} in its place. Show it (uv run kit design show {item}) and record the yes (uv run kit design approve {item} --by WHO).")
+    except (design.Stop, SystemExit) as stop:
+        report.error(path, str(stop))
 
 
 def check_flows(report: Report) -> dict:
@@ -580,6 +614,7 @@ def check(report: Report | None = None) -> Report:
     for name in PUBLIC_FOLDERS:
         check_private(ROOT / name, report)
     check_branding(report)
+    check_design(report)
     from .transcripts import unsure
 
     unmeasured, older, unpunctuated, made_up = unsure()

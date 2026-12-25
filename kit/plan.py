@@ -22,14 +22,14 @@ from . import FLOWS, contracts, flows, providers, tools
 STEP_IDS = {
     "import-podcast": "import", "import-youtube": "import", "import-archive": "import",
     "fetch-recording": "fetch", "read-transcript": "read", "read-picture": "details",
-    "slide-plain": "slide", "slide-designed": "slide", "grab-frame": "frame",
+    "make-card": "slide", "grab-frame": "frame",
     "make-video": "video", "make-subtitles": "subtitles", "level-audio": "level",
     "cut-recording": "cut", "write-posts": "posts", "save": "publish",
     "hide-stream": "hide",
 }
 # Where several tools give a piece, the one a draft starts with. A church picks another
 # with `--use`.
-FIRST_CHOICE = {"picture": "slide-plain"}
+FIRST_CHOICE = {"picture": "make-card"}
 VIDEO_PLACES = ("youtube", "facebook")
 EXISTING = "existing"
 HAS_ALREADY = ("title", "date", "media", "posts")  # what a sermon that is already in the data has

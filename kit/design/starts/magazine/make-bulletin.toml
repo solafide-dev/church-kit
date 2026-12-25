@@ -1,0 +1,30 @@
+# What is on the bulletin, and how it is folded: a booklet with a picture cover.
+# The cover's picture is resources/make-bulletin/cover.jpg: put the church's own there.
+layout = "folded"
+readings = "reference"
+
+[[blocks]]
+block = "cover"
+size = "page"
+picture = "cover.jpg"
+picture_place = "across"
+
+[[blocks]]
+block = "order"
+title = "Today"
+page = "new"
+columns = 1
+
+[[blocks]]
+block = "notes"
+title = "Notes"
+sermon = false
+page = "new"
+columns = 1
+
+[[blocks]]
+block = "text"
+title = "Find us"
+page = "back"
+columns = 1
+text = "Sundays at 10:30. Everyone is welcome."

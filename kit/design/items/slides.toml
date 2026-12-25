@@ -1,0 +1,29 @@
+title = "The slides for a service"
+about = "What is on the screen while the church worships: the words it sings, reads and says together. Shown by whatever program the church uses, as pictures."
+size = "1920 by 1080 pixels each. Read from the back of the room, on a projector in daylight."
+must = [
+  "Every line the church sings, in the order it is sung, each time it is sung. A line is never cut between two slides.",
+  "A verse of a song on one slide when it fits; cut between lines when it does not, never leaving one line by itself.",
+  "The words everyone says together (a creed, a prayer, a reply), marked off from what one person says.",
+  "A reading's words, when the church shows them, cut only where a verse or a sentence ends.",
+  "Whose each song is (its writers, its copyright, its licence number), once for each song.",
+  "The sermon's title, passage and speaker, when it has them.",
+]
+may = [
+  "A slide that opens the service; the song's title and which verse it is; the church's mark.",
+  "A picture or a colour behind the words, the same all through or one for each kind of slide.",
+]
+never = [
+  "The notes for those who serve.",
+  "A word that is not in the service or among the words the church approved.",
+  "Words running off the screen, or over each other.",
+]
+
+[checks]
+edge = 54            # pixels from every edge that words keep clear of
+words = 60           # the least size of what is sung, read and said, in pixels
+title = 60           # the least size of a sermon's title
+small = 24           # the least size of anything else (a heading, a credit)
+contrast = 4.5       # words against what is behind them, measured round every word
+contrast_large = 4.5
+rows = 2             # the most rows one sung line may take

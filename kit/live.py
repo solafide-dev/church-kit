@@ -58,8 +58,8 @@ def around() -> str:
     """A few letters that change when something the whole website is made from does: the
     church's settings and look, its topics, and the kit's own part."""
     here = Path(__file__).resolve().parent.parent / "tools" / WEBSITE
-    files = [ROOT / "church.toml", CONFIG / f"{WEBSITE}.toml", DATA / "topics.json"]
-    files += [p for folder in (ROOT / "branding", here) if folder.is_dir() for p in sorted(folder.rglob("*")) if p.is_file() and p.suffix not in (".pyc", ".md")]
+    files = [ROOT / "church.toml", ROOT / "design" / "design.toml", CONFIG / f"{WEBSITE}.toml", DATA / "topics.json"]
+    files += [p for folder in (ROOT / "design" / "website", ROOT / "branding", here) if folder.is_dir() for p in sorted(folder.rglob("*")) if p.is_file() and p.suffix not in (".pyc", ".md")]
     out = hashlib.sha256()
     for path in files:
         if path.is_file():

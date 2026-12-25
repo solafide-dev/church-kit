@@ -167,9 +167,8 @@ the church is the church's call.
 
 ## Make it yours
 
-- **A different slide:** a background picture, a font or a logo in
-  `config/slide-plain.toml` ([Settings](settings.md)), or `slide-designed` for artwork
-  of its own each week.
+- **A different card:** the church's own design for it, the same every week or with artwork
+  of its own each week ([The church's look](design-language.md)).
 - **The recording is a whole service:** set `whole_service = true` on the `read` step
   and add a `cut-recording` step, as in
   [A sermon video out of the live stream](from-a-live-stream.md).

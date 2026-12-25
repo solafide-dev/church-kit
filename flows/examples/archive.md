@@ -12,7 +12,7 @@ flowchart TD
   level["Level the audio"]:::code
   transcribe["Transcribe with Whisper"]:::code
   read["Read the transcript"]:::agent
-  slide["Make a plain slide"]:::code
+  slide["Make the sermon's card"]:::code
   video["Make a video from the audio and the picture"]:::code
   posts["Write the posts"]:::agent
   post["Post the sermon to a place"]:::agent
@@ -70,12 +70,13 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Gives when it is there to be found:** topics, sections, passage, topical, title, where the sermon is.
 - **Comes after:** Transcribe with Whisper.
 
-### 5. Make a plain slide
+### 5. Make the sermon's card
 
-- **Tool:** `slide-plain`. Draws the sermon's picture from its details: the title large, with the passage, the speaker and the date, on the church's colour or on a background picture of the church's. The words are always in a colour that can be read on the background, whether the church's colours are light or dark. The same layout every week, with no one's judgement in it.
-- **Who:** code runs it.
+- **Tool:** `make-card`. Makes the picture that stands for one sermon on the website, on its video and in a post: its title, passage, speaker and date, in the church's look (design/). The church chooses the way in design/design.toml. New each week (the way it comes): the agent makes the card for this sermon, with a picture it made or found or one of the church's own, the kit checks that every word is there and can be read, and a person says yes to it. Designed once: code fills the church's card (design/templates/card.typ) each week, once a person has said yes to the design; when the design cannot be used the kit's plain card is made in its place, and the person who approves is told. `uv run kit design status` says which it is.
+- **Who:** code runs it, filling the church's design (design/). When the church has it made new each week instead, the agent does it.
 - **Needs:** title (and uses, when there: passage, speaker, date).
 - **Gives:** picture.
+- **Set for this step:** `way` = `template`.
 - **Comes after:** Read the transcript.
 
 ### 6. Make a video from the audio and the picture
@@ -84,7 +85,7 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Who:** code runs it.
 - **Needs:** recording, picture.
 - **Gives:** video.
-- **Comes after:** Level the audio, Make a plain slide.
+- **Comes after:** Level the audio, Make the sermon's card.
 
 ### 7. Write the posts
 
@@ -108,7 +109,7 @@ Posting gives the sermon's page a player; without it the website shows the sermo
 
 ### 9. Save the church's work to its repository
 
-- **Tool:** `save`. Sends what has changed in the church's folder (the sermon data, flows, settings, resources, branding, the agent's notes and everything in custom/) to the church's repository, as one saved change. The website is made from it afterwards, by GitHub or by the agent. How it gets there is the repository provider's: by `git push`, by a token, or by the agent's own connection.
+- **Tool:** `save`. Sends what has changed in the church's folder (the sermon data, flows, settings, resources, the church's look in design/, the agent's notes and everything in custom/) to the church's repository, as one saved change. The website is made from it afterwards, by GitHub or by the agent. How it gets there is the repository provider's: by `git push`, by a token, or by the agent's own connection.
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** nothing (and uses, when there: title).
 - **Comes after:** Post the sermon to a place.

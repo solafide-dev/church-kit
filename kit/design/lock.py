@@ -1,0 +1,351 @@
+"""The yes, and what it holds.
+
+Showing: a design is drawn over the kit's made-up weeks, some awkward on purpose, and over
+the church's own last weeks, and everything a program can find wrong is said.
+
+The yes: `approve` shows it once more, refuses while anything is wrong, and writes
+design/approved/<item>.json: who said yes and when, a mark for every file the look hangs
+on, the words the design draws of its own, and the samples it was shown with, each with a
+mark and a small copy of every picture. The samples are kept in the lock, so a kit that
+later has other samples asks nobody again.
+
+Each week: the church's design is used when its yes still holds and the week passes the
+checks. The yes holds when the files are as they were; or when they are not, and the
+samples it was given with still come out as the very same pictures (the yes was to the
+pictures). When the kit itself has changed and the church's files have not, the pictures
+need only be the same to the eye. Otherwise the kit's plain one is made in its place, and
+the church is told why."""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+from dataclasses import dataclass, field
+from datetime import date
+from pathlib import Path
+
+from .. import KIT, ROOT
+from . import DRAWN, HERE, NAMES, Stop, folder, look as whole_look
+from . import engine
+
+SMALL = (32, 18)
+
+
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()[:20]
+
+
+def _text(path: Path) -> bytes:
+    """A file as it is compared: the same whichever way its lines end."""
+    data = path.read_bytes()
+    return data.replace(b"\r\n", b"\n") if path.suffix in (".typ", ".toml", ".md", ".svg", ".json") else data
+
+
+def _small(picture) -> str:
+    """A picture small enough to keep, to tell later whether another is the same to the eye."""
+    return base64.b64encode(picture.convert("L").resize(SMALL).tobytes()).decode()
+
+
+def _alike(one: str, other: str) -> bool:
+    a, b = base64.b64decode(one), base64.b64decode(other)
+    if len(a) != len(b):
+        return False
+    apart = [abs(x - y) for x, y in zip(a, b)]
+    return sum(apart) / len(apart) < 1.5 and max(apart) < 40
+
+
+def _said(item: str, at: Path | None) -> dict:
+    """What design/design.toml says that an item's look hangs on."""
+    look = whole_look(at)
+    own = {k: v for k, v in look[item].items() if k not in ("way", "options")}
+    return {"colors": look["colors"], "fonts": look["fonts"], "logo": look.get("logo", ""), item: own}
+
+
+def has_own(item: str, at: Path | None = None) -> bool:
+    """Whether the church has a design of its own for the item, and not the kit's plain one."""
+    base = folder(at)
+    if item == "bulletin":
+        return (base / "bulletin.toml").is_file() or (base / "bulletin").is_dir()
+    return (base / "templates" / f"{item}.typ").is_file()
+
+
+def files(item: str, at: Path | None = None) -> dict[str, str]:
+    """What the look of an item hangs on, each with its mark."""
+    base = folder(at)
+    paths = [*sorted((base / "fonts").glob("*")), *sorted(p for p in (base / "art").rglob("*") if p.is_file())]
+    if item == "bulletin":
+        paths += [base / "bulletin.toml", *sorted(p for p in (base / "bulletin").rglob("*") if p.is_file())]
+    else:
+        paths += [base / "templates" / f"{item}.typ", *sorted(p for p in (base / "templates").glob("*.typ") if p.stem not in DRAWN)]
+    out = {p.relative_to(base.parent).as_posix(): _sha(_text(p)) for p in paths if p.is_file() and p.suffix != ".md"}
+    out["design/design.toml"] = _sha(json.dumps(_said(item, at), sort_keys=True).encode())
+    return out
+
+
+def kit_mark(item: str) -> str:
+    """A mark for the kit's own part in how an item is drawn."""
+    import typst
+
+    if item == "bulletin":
+        tool = KIT / "tools" / "make-bulletin"
+        own = [tool / "kit.typ", tool / "designs" / "classic.toml", *sorted((tool / "templates").glob("*.typ")), *sorted((tool / "blocks").glob("*.toml"))]
+    else:
+        own = [HERE / "kit.typ"]
+    return _sha(b"".join(_text(p) for p in own) + getattr(typst, "__version__", "").encode())
+
+
+# Showing ----------------------------------------------------------------------------------------------
+
+
+@dataclass
+class Shown:
+    name: str
+    week: dict
+    drawn: engine.Drawn | None = None
+    faults: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+    own: list[str] = field(default_factory=list)
+    read: object = None
+    pages: int = 0
+
+
+def show(item: str, weeks: dict[str, dict], at: Path | None = None, template: Path | None = None, approved: set | None = None, plain: bool = False, settings: dict | None = None,
+         look: dict | None = None, resources: Path | None = None) -> list[Shown]:
+    """Draw the item for each week and check it."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from . import checks
+
+    rules, places = engine.rules(item), engine.font_places(at)
+    how = {"template": template, "plain": plain, "settings": settings, "look": look, "resources": resources}
+
+    def one(pair) -> Shown:
+        name, week = pair
+        try:
+            drawn = engine.draw(item, week, at, **how)
+            own = engine.own_words(item, week, at, **how)
+        except Stop as err:
+            return Shown(name, week, faults=[str(err.code if isinstance(err.code, str) else err)])
+        result = checks.check(drawn, rules, places, approved=approved, own=own)
+        return Shown(name, week, drawn, result["faults"], result["notes"], own, result["read"], result["pages"])
+
+    with ThreadPoolExecutor(3) as pool:
+        return list(pool.map(one, weeks.items()))
+
+
+def across(shown: list[Shown]) -> list[str]:
+    """What is wrong that only shows between one week and another."""
+    from . import checks
+
+    return checks.labels_alone({s.name: s.read for s in shown if s.read is not None})
+
+
+def weeks_for(item: str, at: Path | None = None, most: int = 3) -> dict[str, dict]:
+    """What a design is shown with: the kit's samples, and the church's own last weeks."""
+    out = engine.samples(item)
+    if at is None or Path(at).resolve() == ROOT.resolve():
+        try:
+            out |= engine.past(item, most)
+        except (SystemExit, Exception):  # a church with no data yet, or data that cannot be read: `kit check` says so
+            pass
+    return out
+
+
+# The yes ------------------------------------------------------------------------------------------------
+
+
+def path(item: str, at: Path | None = None) -> Path:
+    return folder(at) / "approved" / f"{item}.json"
+
+
+def read(item: str, at: Path | None = None) -> dict | None:
+    try:
+        return json.loads(path(item, at).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _kept(week: dict) -> dict:
+    """A made-up week as it is kept in the lock: what it was read from."""
+    held = {k: week[k] for k in ("sermon",) if week.get(k)}
+    if week.get("service"):
+        held["service"] = week["raw"] if "raw" in week else week["service"]
+    if week.get("art"):
+        held["art"] = Path(week["art"]).name
+    return held
+
+
+def _again(name: str, held: dict) -> dict | None:
+    """A week kept in a lock, as it is drawn. None when its picture is no longer there."""
+    out = {"name": name, "made_up": True, "sermon": held.get("sermon")}
+    if held.get("service"):
+        out["service"] = engine._service(held["service"])
+    if held.get("art"):
+        art = engine.SAMPLES / "art" / held["art"]
+        if not art.is_file():
+            return None
+        out["art"] = str(art)
+    return out
+
+
+def write(item: str, by: str, shown: list[Shown], at: Path | None = None, note: str = "", settings: dict | None = None) -> dict:
+    """Write the lock from what was shown."""
+    from . import checks
+
+    words = list(dict.fromkeys(w for s in shown for w in s.own))
+    lock = {"item": item, "by": by, "on": date.today().isoformat(), **({"note": note} if note else {}),
+            "files": files(item, at), "kit": kit_mark(item), "words": sorted({checks.fold(w) for w in words}), "words_as_drawn": words,
+            **({"settings": settings} if settings is not None else {}),
+            "samples": {s.name: {**_kept(s.week), "marks": [_sha(p.tobytes()) for p in s.drawn.pages], "small": [_small(p) for p in s.drawn.pages]}
+                        for s in shown if s.week.get("made_up") and s.drawn is not None},
+            "ours": sorted(s.name.removeprefix("ours-") for s in shown if not s.week.get("made_up"))}
+    path(item, at).parent.mkdir(parents=True, exist_ok=True)
+    path(item, at).write_text(json.dumps(lock, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    _forget(item, at)
+    return lock
+
+
+def _settings(item: str) -> dict | None:
+    if item != "bulletin":
+        return None
+    from .. import tools
+
+    return tools.settings_for(tools.get("make-bulletin"))
+
+
+def approve(item: str, by: str, at: Path | None = None, shown: list[Shown] | None = None) -> dict:
+    """Record the church's yes. Raises Stop while anything is wrong."""
+    shown = shown if shown is not None else show(item, weeks_for(item, at), at)
+    if any(s.faults for s in shown) or across(shown):
+        raise Stop(f"Not approved: {NAMES[item]} has faults. Put them right, show the church the pictures again, and then record its yes.")
+    return write(item, by, shown, at, settings=_settings(item))
+
+
+def _cache(at: Path | None) -> Path:
+    return (at or ROOT) / "work" / "_kit" / "design"
+
+
+def _forget(item: str, at: Path | None) -> None:
+    for old in _cache(at).glob(f"{item}-*.json"):
+        old.unlink()
+
+
+def holds(item: str, at: Path | None = None) -> tuple[bool, str]:
+    """Whether the church's yes to its design of an item still holds, and why not."""
+    lock = read(item, at)
+    if lock is None:
+        return False, f"the church has not said yes to its design of {NAMES[item]}"
+    now, mark = files(item, at), kit_mark(item)
+    changed = sorted(k for k in {*now, *lock["files"]} if now.get(k) != lock["files"].get(k))
+    if not changed and mark == lock.get("kit"):
+        return True, ""
+    # Something it hangs on changed. The yes was to the pictures: it holds while they are the same.
+    state = _sha(json.dumps([now, mark, lock["on"], lock["by"]], sort_keys=True).encode())
+    cached = _cache(at) / f"{item}-{state}.json"
+    if cached.is_file():
+        held = json.loads(cached.read_text(encoding="utf-8"))
+        return held["holds"], held["why"]
+    weeks = {name: week for name, held in lock.get("samples", {}).items() if (week := _again(name, held)) is not None}
+    shown = show(item, weeks, at, settings=lock.get("settings")) if weeks else []
+    same = bool(shown) and not any(s.faults for s in shown)
+    for s in shown:
+        kept = lock["samples"][s.name]
+        if s.drawn is None or len(s.drawn.pages) != len(kept["marks"]):
+            same = False
+        elif changed:  # the church's own files changed: to the last dot
+            same = same and [_sha(p.tobytes()) for p in s.drawn.pages] == kept["marks"]
+        else:  # only the kit changed: the same to the eye
+            same = same and all(_alike(_small(p), small) for p, small in zip(s.drawn.pages, kept["small"]))
+    why = "" if same else (f"its design of {NAMES[item]} is not what {lock['by']} said yes to on {lock['on']}: "
+                           + (f"{', '.join(changed)} changed since, and it now draws differently" if changed else "the kit draws it differently since it was updated"))
+    cached.parent.mkdir(parents=True, exist_ok=True)
+    cached.write_text(json.dumps({"holds": same, "why": why}), encoding="utf-8")
+    return same, why
+
+
+# A week -------------------------------------------------------------------------------------------------
+
+
+@dataclass
+class Made:
+    drawn: engine.Drawn  # what goes out
+    which: str  # "own": the church's design; "plain": the kit's, which is all it has; "instead": the kit's, in place of the church's; "week": this week's own
+    why: list[str] = field(default_factory=list)  # when it is "instead": why the church's own was not used
+    faults: list[str] = field(default_factory=list)  # what is wrong with a week's own
+    notes: list[str] = field(default_factory=list)
+    held_back: engine.Drawn | None = None  # the church's own, which was not used, to look at
+
+    def said(self, item: str) -> str:
+        """For the person who approves: which one this is."""
+        if self.which != "instead":
+            return ""
+        return (f"this is the kit's plain version of {NAMES[item]}, and not the church's own design, because {'; '.join(line.rstrip('. ') for line in self.why)}. "
+                f"To use the church's own: put the design right, show the church (uv run kit design show {item}) and record its yes (uv run kit design approve {item} --by WHO)")
+
+
+def make(item: str, week: dict, at: Path | None = None, template: Path | None = None, quick: bool = False, settings: dict | None = None) -> Made:
+    """One item for one week, as the church has it made. `template` is the week's own;
+    `settings` are the tool's, when a step of a flow has its own."""
+    from . import checks
+
+    rules, places = engine.rules(item), engine.font_places(at)
+
+    def checked(drawn: engine.Drawn, approved: set | None = None, **how) -> dict:
+        return checks.check(drawn, rules, places, approved=approved, own=engine.own_words(item, week, at, settings=settings, **how) if approved is not None else None)
+
+    if template is not None:
+        drawn = engine.draw(item, week, at, template=template, quick=quick, settings=settings)
+        result = checked(drawn)
+        return Made(drawn, "week", faults=result["faults"], notes=result["notes"])
+    why: list[str] = []
+    held_back = None
+    if has_own(item, at):
+        good, reason = holds(item, at)
+        if good:
+            try:
+                drawn = engine.draw(item, week, at, quick=quick, settings=settings)
+                result = checked(drawn, set(read(item, at)["words"]))
+                if not result["faults"]:
+                    return Made(drawn, "own", notes=result["notes"])
+                why, held_back = [f"this week does not fit it: {' '.join(result['faults'][:3])}" + (f" (and {len(result['faults']) - 3} more)" if len(result["faults"]) > 3 else "")], drawn
+            except Stop as err:
+                why = [f"it could not be drawn this week: {err}"]
+        else:
+            why = [reason]
+    drawn = engine.draw(item, week, at, plain=True, quick=quick, settings=settings)
+    result = checked(drawn)
+    notes = [*result["notes"], *(f"the kit's plain one has a fault as well: {line}" for line in result["faults"])]
+    return Made(drawn, "instead" if why else "plain", why, [], notes, held_back)
+
+
+def fits(item: str, record: dict) -> list[str]:
+    """Why a week that is known will not be made in the church's own design, as soon as it is
+    known: before anything is made. Nothing when it will be, or when the church has no design
+    of its own. What is found is kept, and found again only when something has changed."""
+    from . import checks
+
+    if not has_own(item) or item == "card" and whole_look()["card"]["picture"] == "weekly":
+        return []
+    good, reason = holds(item)
+    if not good:
+        return [reason]
+    try:
+        week = engine.of_record(record, item)
+        if item == "card" and not week["sermon"]["title"] or item != "card" and not week["service"].get("lines"):
+            return []
+    except (SystemExit, Exception):
+        return []
+    state = _sha(json.dumps([week.get("sermon"), week.get("service"), files(item), kit_mark(item), _settings(item)], sort_keys=True, default=str).encode())
+    cached = _cache(None) / f"{item}-fits-{record['id']}.json"
+    if cached.is_file() and (held := json.loads(cached.read_text(encoding="utf-8")))["state"] == state:
+        return held["why"]
+    try:
+        drawn = engine.draw(item, week, quick=True)  # the words alone: is everything there, whole, on the page, large enough
+        faults = checks.check(drawn, engine.rules(item), engine.font_places(), approved=set(read(item)["words"]), own=engine.own_words(item, week))["faults"]
+        why = [f"this week does not fit it: {' '.join(faults[:3])}"] if faults else []
+    except Stop as err:
+        why = [f"it cannot be drawn this week: {err}"]
+    cached.parent.mkdir(parents=True, exist_ok=True)
+    cached.write_text(json.dumps({"state": state, "why": why}), encoding="utf-8")
+    return why

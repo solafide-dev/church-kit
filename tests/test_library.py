@@ -160,8 +160,8 @@ def test_a_services_songs_come_from_the_library(library, capsys):
     assert entry["song"] == "the-solid-rock" and service["lines"] == SERVICE["lines"]
     assert entry["sung"]["key"] == "A" and entry["sung"]["order"] == ["v1", "c1", "v2", "c1"]
     slides = __import__("pptx").Presentation(library.home / "work" / who / "presentation.pptx").slides
-    heads = [next(s.text_frame.text for s in slide.shapes if s.has_text_frame) for slide in slides]
-    assert [h.split(" \u00b7 ")[1] for h in heads if h.startswith("The Solid Rock \u00b7")] == ["Verse 1", "Chorus", "Verse 2", "Chorus"]
+    words = [slide.notes_slide.notes_text_frame.text for slide in slides]  # each slide is a picture, with its words in its notes
+    assert [name for text in words if "The Solid Rock" in text for name in ("Verse 1", "Verse 2", "Chorus") if name in text] == ["Verse 1", "Chorus", "Verse 2", "Chorus"], words
     # What was sung stays when the song changes, and is found from the song.
     rock = song(library, "the-solid-rock")
     rock["arrangements"][0]["order"] = ["v2"]

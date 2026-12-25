@@ -1,0 +1,170 @@
+"""The church's look: one folder, design/, that every tool reads.
+
+    design/design.toml     colours, fonts and the logo, said once; and for each item (the
+                           sermon's card, the slides, the bulletin, the website) which way it
+                           is made and what only that item has
+    design/language.md     the look in words: what the church said, and has said since
+    design/templates/      card.typ and slides.typ: what draws them
+    design/bulletin.toml   the bulletin's shape; design/bulletin/ holds its templates
+    design/website/        the website's own files: icons, a stylesheet, page templates
+    design/fonts/, art/    the church's fonts, its logo and its pictures
+    design/examples/       cards the church chose, to learn from
+    design/approved/       each yes, written by the kit alone
+
+This module reads the folder and says nothing of what anything looks like. Drawing is
+engine.py, what is wrong with a drawing is checks.py, and the yes is lock.py.
+"""
+
+from __future__ import annotations
+
+import copy
+import tomllib
+from pathlib import Path
+
+from .. import KIT, ROOT
+
+HERE = Path(__file__).parent
+FOLDER = ROOT / "design"
+KIT_FONTS = KIT / "tools" / "make-bulletin" / "fonts"
+
+# What is made in the church's look. The website is always made by code.
+ITEMS = ("card", "slides", "bulletin", "website")
+DRAWN = ("card", "slides", "bulletin")
+WAYS = ("template", "weekly")
+WAY = {"card": "weekly", "slides": "template", "bulletin": "template", "website": "template"}
+NAMES = {"card": "the sermon's card", "slides": "the slides", "bulletin": "the bulletin", "website": "the website"}
+
+# The colours every item can count on, as the website has them when a church says nothing.
+COLOURS = {"bg": "#f5f6f8", "surface": "#ffffff", "text": "#15171a", "muted": "#626975", "line": "#e2e5ea", "accent": "#1a7fc8", "accent-soft": "#e4f1fb",
+           "band": "#0a0a0b", "band-text": "#ffffff", "band-muted": "#a3a8b0", "band-line": "#26282c", "on-accent": "#ffffff"}
+FONTS = {"display": "Figtree", "body": "Figtree"}
+
+CARD = {"way": "weekly", "picture": "weekly", "options": 1, "width": 1920, "height": 1080}
+SLIDES = {"way": "template", "size": 1080, "readings": "words", "lines": "all"}
+SIZES = {1080: 1.0, 1440: 4 / 3, 2160: 2.0}
+
+
+class Stop(SystemExit):
+    """Something a person or an agent has to put right, said plainly."""
+
+
+def folder(at: Path | None = None) -> Path:
+    return (at or ROOT) / "design"
+
+
+def exists(at: Path | None = None) -> bool:
+    return (folder(at) / "design.toml").is_file()
+
+
+def read(at: Path | None = None) -> dict:
+    """design/design.toml as it is written; {} when there is none yet."""
+    path = folder(at) / "design.toml"
+    if not path.is_file():
+        return {}
+    try:
+        return tomllib.loads(path.read_text(encoding="utf-8"))
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as err:
+        raise Stop(f"design/design.toml cannot be read: {err}") from None
+
+
+def _first(family: str) -> str:
+    """The first font of a list as a web page names them: '"Lora", Georgia, serif' is Lora."""
+    return str(family or "").split(",")[0].strip().strip("\"'")
+
+
+def branding(look: dict, at: Path | None = None) -> dict:
+    """The look as the website reads it: what was [branding] in church.toml before 0.8, built
+    from the design folder, so that every page comes out as it did."""
+    web = look.get("website") or {}
+    out = {k: web[k] for k in ("wordmark_bold", "wordmark_plain", "theme", "stylesheet", "templates", "style") if k in web}
+    if (folder(at) / "website").is_dir():
+        out["assets"] = "design/website"
+    if web.get("logo") or look.get("logo"):
+        out["logo"] = web.get("logo") or look["logo"]
+    if look.get("colors"):
+        out["colors"] = copy.deepcopy(look["colors"])
+    fonts = dict(web.get("fonts") or {})
+    for role in ("display", "body"):
+        if role not in fonts and (look.get("fonts") or {}).get(role):
+            fonts[role] = f'"{look["fonts"][role]}", "Segoe UI", system-ui, sans-serif'
+    if fonts:
+        out["fonts"] = fonts
+    return out
+
+
+def look(at: Path | None = None, church: dict | None = None, said: dict | None = None) -> dict:
+    """The design whole, with what is left unsaid filled in: every colour, a font for each
+    role, each item's way. `church` is the church's settings, for one that has not moved
+    its [branding] to the folder yet. `said` is another design.toml than the church's, read
+    already: a starting point's."""
+    given = said is not None
+    said = read(at) if said is None else said
+    if church is None and not said and not given:
+        try:  # a church that has not moved its look to the folder yet
+            from ..settings import load
+
+            church = load((at or ROOT) / "church.toml")
+        except (SystemExit, OSError):
+            church = {}
+    old = (church or {}).get("branding") or {}
+    colours = {**COLOURS, **{k: v for k, v in (old.get("colors") or {}).items() if isinstance(v, str)}, **{k: v for k, v in (said.get("colors") or {}).items() if isinstance(v, str)}}
+    fonts = {**FONTS, **{k: _first(v) for k, v in (old.get("fonts") or {}).items() if k in FONTS and _first(v)}, **{k: v for k, v in (said.get("fonts") or {}).items() if isinstance(v, str)}}
+    out = {**said, "colors": colours, "fonts": fonts, "logo": said.get("logo", "")}
+    out["card"] = {**CARD, **(said.get("card") or {})}
+    out["slides"] = {**SLIDES, **(said.get("slides") or {})}
+    out["bulletin"] = {"way": "template", **(said.get("bulletin") or {})}
+    out["website"] = {"way": "template", **(said.get("website") or {})}
+    return out
+
+
+def way(item: str, at: Path | None = None) -> str:
+    """How an item is made: "template", designed once and filled by code each week, or
+    "weekly", made new each week by the agent."""
+    if item == "website":
+        return "template"
+    return str((read(at).get(item) or {}).get("way") or WAY[item])
+
+
+def problems(at: Path | None = None) -> list[str]:
+    """What is wrong with design/design.toml, in plain words."""
+    try:
+        said = read(at)
+    except Stop as err:
+        return [str(err)]
+    out = []
+    for item in ITEMS:
+        given = said.get(item)
+        if given is not None and not isinstance(given, dict):
+            out.append(f"design/design.toml: [{item}] is a table of settings")
+            continue
+        chosen = (given or {}).get("way", WAY[item])
+        if chosen not in WAYS or item == "website" and chosen != "template":
+            out.append(f"design/design.toml: [{item}] way is {chosen!r}. It is " + ("\"template\": the website is always made by code" if item == "website"
+                       else "\"template\" (designed once, filled by code each week) or \"weekly\" (made new each week by the agent)"))
+    card = said.get("card") or {}
+    if not isinstance(card, dict):
+        return out
+    if "picture" in card and card["picture"] not in ("weekly", "none") and not (folder(at) / "art" / str(card["picture"])).is_file():
+        out.append(f"design/design.toml: [card] picture is {card['picture']!r}. It is \"weekly\" (a new one each week), \"none\", or a file in design/art/")
+    if (said.get("slides") or {}).get("size", 1080) not in SIZES:
+        out.append(f"design/design.toml: [slides] size is {said['slides']['size']!r}. It is 1080, 1440 or 2160: how many pixels high each slide is")
+    for key, values in (("readings", ("words", "reference")), ("lines", ("all", "words"))):
+        if (said.get("slides") or {}).get(key, values[0]) not in values:
+            out.append(f"design/design.toml: [slides] {key} is {said['slides'][key]!r}. It is one of: {', '.join(values)}")
+    for name, colour in (said.get("colors") or {}).items():
+        if name in COLOURS and not (isinstance(colour, str) and len(colour) in (4, 7) and colour.startswith("#")):
+            out.append(f"design/design.toml: [colors] {name} is {colour!r}. A colour is written \"#8a2f2f\"")
+    return out
+
+
+def by_code(item: str, at: Path | None = None) -> bool:
+    """Whether code alone makes it this week: a template the church said yes to, and for a
+    card no picture that has to be found each week."""
+    if way(item, at) != "template":
+        return False
+    return item != "card" or look(at)["card"]["picture"] != "weekly"
+
+
+def item_of(tool) -> str:
+    """Which item a tool makes, or ""."""
+    return {"make-card": "card", "make-presentation": "slides", "make-bulletin": "bulletin", "make-website": "website"}.get(getattr(tool, "name", tool), "")

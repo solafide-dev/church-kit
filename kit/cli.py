@@ -709,6 +709,12 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
             how = (f"uv run kit do {records.ref(record)} {wanted['by']} --file PATH" if wanted["by"]
                    else f"uv run kit set {records.ref(record)} {wanted['piece']} {'PATH' if contracts.pieces()[wanted['piece']].kept in ('file', 'work') else '\"...\"'}")
             lines.append(f"            {wanted['piece']}: {waits}{later}{how}")
+    try:
+        from .design import weekly
+
+        lines += [f"  tell    {line}" for line in weekly.will_be_plain(flow, record)]
+    except ImportError:  # the programs that draw are not on this machine: nothing is made here either
+        pass
     over = flows.finished(flow, record)  # but for a pause added since, which is not asked
     for step_id, where in flows.state(flow, record).items():
         step = flow.steps[step_id]
@@ -1737,6 +1743,11 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--arrangement", help="with --for: which of its arrangements is sung")
     p.add_argument("--openlp", metavar="FOLDER", help="write these songs, or all of them, as files for OpenLP")
     p.set_defaults(run=cmd_songs)
+    p = sub.add_parser("design", help="the church's look: begin one, see it over many weeks, record the church's yes, choose who makes each item")
+    from .design import commands as designing
+
+    designing.add(p.add_subparsers(dest="part", required=True, metavar="PART"))
+    p.set_defaults(run=lambda args: designing.run(args, _sermon))
     p = sub.add_parser("use", help="run one tool on one sermon, outside any flow")
     p.add_argument("tool")
     p.add_argument("sermon")
@@ -1819,6 +1830,9 @@ def main(argv: list[str] | None = None) -> None:
     for stream in (sys.stdout, sys.stderr):  # sermon titles are not always plain ASCII
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
+    given = sys.argv[1:] if argv is None else list(argv)
+    if given[:1] == ["design"] and not {"-h", "--help"} & set(given) and (stop := _not_moved()):
+        raise SystemExit(stop)  # before its parts are read: none of them works on data that is not moved
     args = commands().parse_args(argv)
     if args.command not in ("version", "update"):  # `kit version` says it all itself
         _what_to_take_in()

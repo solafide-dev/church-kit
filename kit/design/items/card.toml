@@ -1,0 +1,25 @@
+title = "A sermon's title card"
+about = "The one picture that stands for a sermon: on the video, in the podcast, in a list of sermons, when its page is shared."
+size = "1920 by 1080 pixels. It is also shown 320 pixels wide, in a list, and must be read there."
+must = [
+  "The sermon's title, spelled as it is given.",
+  "Its passage, when it has one: the reference, never the words of the passage.",
+  "Its speaker, when it has one.",
+]
+may = [
+  "Its date, its series, the church's name, the church's mark.",
+  "A picture behind the words: new each week, the same every week, or none.",
+]
+never = [
+  "A word that is not in the sermon's details or among the words the church approved.",
+  "A name, a 'by' or a 'with' when the sermon has no speaker; any label of a piece that is not there.",
+  "Words of Scripture.",
+]
+
+[checks]
+edge = 48            # pixels from every edge that words keep clear of
+title = 72           # the least size of the title, in pixels: 12 when shown 320 wide
+detail = 36          # the least size of the passage and the speaker
+small = 24           # the least size of anything else
+contrast = 4.5       # words against what is behind them, measured round every word
+contrast_large = 3.0 # the same, for words of 72 pixels and more

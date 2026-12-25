@@ -1,0 +1,215 @@
+{
+ "service": {
+  "date": "2027-11-21",
+  "name": "A Service of Lament and Hope for the Whole Church Family",
+  "time": "17:00",
+  "season": "The Twenty-Sixth Sunday after Pentecost",
+  "notes": "Doors stay shut during the reading.",
+  "lines": [
+   {
+    "label": "Call to Worship, said by turns",
+    "kind": "response",
+    "posture": "stand",
+    "words": [
+     {
+      "who": "Leader",
+      "text": "Give thanks to the LORD, for He is good."
+     },
+     {
+      "who": "all",
+      "text": "His loving devotion endures forever."
+     },
+     {
+      "who": "Leader",
+      "text": "Give thanks to the God of gods."
+     },
+     {
+      "who": "all",
+      "text": "His loving devotion endures forever."
+     },
+     {
+      "who": "Leader",
+      "text": "Give thanks to the Lord of lords."
+     },
+     {
+      "who": "all",
+      "text": "His loving devotion endures forever."
+     },
+     {
+      "who": "Leader",
+      "text": "He alone does great wonders."
+     },
+     {
+      "who": "all",
+      "text": "His loving devotion endures forever."
+     },
+     {
+      "who": "Leader",
+      "text": "By His insight He made the heavens."
+     },
+     {
+      "who": "all",
+      "text": "His loving devotion endures forever."
+     },
+     {
+      "who": "Leader",
+      "text": "He spread out the earth upon the waters."
+     },
+     {
+      "who": "all",
+      "text": "His loving devotion endures forever."
+     },
+     {
+      "who": "Leader",
+      "text": "He made the great lights."
+     },
+     {
+      "who": "all",
+      "text": "His loving devotion endures forever."
+     },
+     {
+      "who": "Leader",
+      "text": "The sun to rule the day."
+     },
+     {
+      "who": "all",
+      "text": "His loving devotion endures forever."
+     },
+     {
+      "who": "Leader",
+      "text": "The moon and stars to govern the night."
+     },
+     {
+      "who": "all",
+      "text": "His loving devotion endures forever."
+     }
+    ]
+   },
+   {
+    "label": "Hymn",
+    "kind": "song",
+    "title": "Praise to the Lord, the Almighty",
+    "posture": "stand",
+    "song": {
+     "copyright": "Public domain",
+     "composers": "Words: Joachim Neander; translated by Catherine Winkworth. Music: Stralsund Gesangbuch",
+     "verses": [
+      {
+       "name": "Verse 1",
+       "text": "Praise to the Lord, the Almighty, the King of creation!\nO my soul, praise Him, for He is thy health and salvation!\nAll ye who hear, now to His temple draw near;\nJoin me in glad adoration!"
+      },
+      {
+       "name": "Verse 2",
+       "text": "Praise to the Lord, who o’er all things so wondrously reigneth,\nShelters thee under His wings, yea, so gently sustaineth!\nHast thou not seen how thy desires e’er have been\nGranted in what He ordaineth?"
+      },
+      {
+       "name": "Verse 3",
+       "text": "Praise to the Lord! O let all that is in me adore Him!\nAll that hath life and breath, come now with praises before Him!\nLet the Amen sound from His people again;\nGladly for aye we adore Him."
+      }
+     ]
+    }
+   },
+   {
+    "label": "Confession of Faith",
+    "kind": "creed",
+    "posture": "stand",
+    "words": [
+     {
+      "who": "Minister",
+      "text": "Christian, what do you believe?"
+     },
+     {
+      "who": "all",
+      "text": "We believe in one God, the Father Almighty,\nMaker of heaven and earth, and of all things visible and invisible.\nAnd in one Lord Jesus Christ, the only-begotten Son of God,\nbegotten of the Father before all worlds;\nGod of God, Light of Light, very God of very God;\nbegotten, not made, being of one substance with the Father,\nby whom all things were made.\nWho, for us men and for our salvation, came down from heaven,\nand was incarnate by the Holy Spirit of the virgin Mary, and was made man;\nand was crucified also for us under Pontius Pilate;\nHe suffered and was buried;\nand the third day He rose again, according to the Scriptures;\nand ascended into heaven, and sits on the right hand of the Father;\nand He shall come again, with glory, to judge the living and the dead;\nwhose kingdom shall have no end."
+     }
+    ]
+   },
+   {
+    "label": "The Reading of the Epistle",
+    "kind": "scripture",
+    "passage": "Romans 8:18-39",
+    "led_by": "Tomáš Dvořák",
+    "notes": "Tomáš reads from the floor microphone."
+   },
+   {
+    "label": "Hymn",
+    "kind": "song",
+    "title": "A Mighty Fortress Is Our God",
+    "song": {
+     "copyright": "Public domain",
+     "composers": "Words: Martin Luther; translated by Frederick H. Hedge. Music: Martin Luther; harmony from the Neu-vermehrtes Gesangbuch of Meiningen, as adapted by Johann Sebastian Bach and later editors",
+     "verses": [
+      {
+       "name": "Verse 1",
+       "text": "A mighty fortress is our God,\nA bulwark never failing;\nOur helper He amid the flood\nOf mortal ills prevailing.\nFor still our ancient foe\nDoth seek to work us woe;\nHis craft and power are great,\nAnd, armed with cruel hate,\nOn earth is not his equal."
+      },
+      {
+       "name": "Verse 2",
+       "text": "Did we in our own strength confide,\nOur striving would be losing,\nWere not the right Man on our side,\nThe Man of God’s own choosing.\nDost ask who that may be?\nChrist Jesus, it is He;\nLord Sabaoth His name,\nFrom age to age the same,\nAnd He must win the battle."
+      }
+     ]
+    }
+   },
+   {
+    "label": "Sermon",
+    "kind": "sermon",
+    "title": "What Shall We Say to These Things? Suffering, Glory, and the Love That Will Not Let Us Go",
+    "passage": "Romans 8:18-39; 2 Corinthians 4:16-5:10"
+   },
+   {
+    "label": "Hymn of Response",
+    "kind": "song",
+    "title": "O for a Thousand Tongues to Sing",
+    "song": {
+     "copyright": "",
+     "composers": "Words: Charles Wesley. Music: Carl G. Gläser",
+     "verses": [
+      {
+       "name": "Verse 1",
+       "text": "O for a thousand tongues to sing\nMy great Redeemer’s praise,\nThe glories of my God and King,\nThe triumphs of His grace!"
+      },
+      {
+       "name": "Verse 2",
+       "text": "Jesus! the name that charms our fears,\nThat bids our sorrows cease;\n’Tis music in the sinner’s ears,\n’Tis life, and health, and peace."
+      }
+     ]
+    }
+   },
+   {
+    "label": "Song",
+    "kind": "song",
+    "title": "My Hope Is Built on Nothing Less",
+    "song": {
+     "copyright": "Public domain",
+     "composers": "Words: Edward Mote. Music: William B. Bradbury",
+     "verses": [
+      {
+       "name": "Verse 1",
+       "text": "My hope is built on nothing less\nThan Jesus’ blood and righteousness;\nI dare not trust the sweetest frame,\nBut wholly lean on Jesus’ name."
+      },
+      {
+       "name": "Chorus",
+       "text": "On Christ, the solid Rock, I stand;\nAll other ground is sinking sand,\nAll other ground is sinking sand."
+      },
+      {
+       "name": "Verse 2",
+       "text": "When darkness veils His lovely face,\nI rest on His unchanging grace;\nIn every high and stormy gale,\nMy anchor holds within the veil."
+      }
+     ],
+     "order": [
+      "Verse 1",
+      "Chorus",
+      "Verse 2",
+      "Chorus"
+     ]
+    }
+   },
+   {
+    "label": "The Lord’s Supper"
+   },
+   {
+    "label": "Benediction"
+   }
+  ]
+ }
+}

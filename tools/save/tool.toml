@@ -3,7 +3,7 @@ task = "save-the-work"
 kind = "provider"
 through = "repository.send"
 title = "Save the church's work to its repository"
-about = "Sends what has changed in the church's folder (the sermon data, flows, settings, resources, branding, the agent's notes and everything in custom/) to the church's repository, as one saved change. The website is made from it afterwards, by GitHub or by the agent. How it gets there is the repository provider's: by `git push`, by a token, or by the agent's own connection."
+about = "Sends what has changed in the church's folder (the sermon data, flows, settings, resources, the church's look in design/, the agent's notes and everything in custom/) to the church's repository, as one saved change. The website is made from it afterwards, by GitHub or by the agent. How it gets there is the repository provider's: by `git push`, by a token, or by the agent's own connection."
 best = "Every church. It is the last step of a flow."
 cost = "Free. Seconds to a minute."
 

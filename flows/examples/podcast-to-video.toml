@@ -19,7 +19,8 @@ tool = "read-transcript"
 after = ["transcribe"]
 
 [steps.slide]
-tool = "slide-plain"
+tool = "make-card"
+with = { way = "template" }
 after = ["read"]
 note = "The slide comes after the reading so that it shows the tidied title and the exact passage."
 

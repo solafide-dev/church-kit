@@ -1,0 +1,21 @@
+# What is on the bulletin, and how it is folded: one sheet in three, the order of service
+# across the inside.
+layout = "threefold"
+readings = "reference"
+songs = "number"
+
+[[blocks]]
+block = "cover"
+size = "page"
+
+[[blocks]]
+block = "order"
+page = "new"
+# This design's order of service prints the service itself, and not what is before and after it.
+outside = false
+
+[[blocks]]
+block = "text"
+title = "This week"
+page = "back"
+text = "**Sunday**\n10:30"

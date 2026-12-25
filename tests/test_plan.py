@@ -24,7 +24,7 @@ def comes_before(flow, church, first: str, second: str) -> bool:
     [
         ("take-in", "summary topics subtitles picture video youtube spotify facebook website", "", True),
         ("take-in", "summary", "", False),
-        ("take-in", "picture video youtube", "slide-designed", True),
+        ("take-in", "picture video youtube", "make-card", True),
         ("take-in", "picture", "grab-frame", False),
         ("import-youtube", "summary topics bounds website", "", False),
         ("import-youtube", "summary cut-recording level-audio subtitles youtube hide-stream website", "", True),
@@ -46,7 +46,7 @@ def test_every_draft_is_a_flow_the_kit_accepts(church, capsys, start, want, use,
 def test_the_weekly_job(church):
     flow, steps, said = draft(church, "take-in", "summary topics subtitles picture video youtube spotify facebook website", approve=True)
     assert list(steps) == ["take-in", "transcribe", "read", "subtitles", "slide", "video", "posts", "approve", "youtube", "spotify", "facebook", "publish"]
-    assert steps["slide"] == ("slide-plain", ["read"], {})  # after the reading, so it shows the tidied title
+    assert steps["slide"] == ("make-card", ["read"], {})  # after the reading, so it shows the tidied title
     assert steps["video"][1] == ["slide"]
     assert steps["posts"] == ("write-posts", ["read"], {"places": ["youtube", "spotify", "facebook"]})
     # Everything made is seen by the church before any of it goes out.
@@ -55,7 +55,7 @@ def test_the_weekly_job(church):
     assert steps["publish"] == ("save", ["facebook", "spotify", "youtube"], {})
     # Nobody may have given a title with the recording; the church sees the one written at the pause.
     assert steps["read"][2] == {"title_when_missing": "write"}
-    assert "For the picture, slide-plain was chosen. It could also come from: grab-frame, slide-designed." in said
+    assert "For the picture, make-card was chosen. It could also come from: grab-frame." in said
 
 
 def test_with_no_pause_a_missing_title_waits_for_a_person(church):
@@ -65,8 +65,8 @@ def test_with_no_pause_a_missing_title_waits_for_a_person(church):
 
 
 def test_the_church_names_the_tool_where_there_is_a_choice(church):
-    _, steps, said = draft(church, "take-in", "picture video", use="slide-designed")
-    assert steps["slide"][0] == "slide-designed" and "was chosen" not in said
+    _, steps, said = draft(church, "take-in", "picture video", use="make-card")
+    assert steps["slide"][0] == "make-card" and "was chosen" not in said
     _, steps, said = draft(church, "take-in", "picture", use="grab-frame")
     assert steps["frame"] == ("grab-frame", ["take-in"], {})
 
@@ -94,8 +94,8 @@ def test_a_podcast_that_posts_video_too(church):
     assert "slide" not in steps
     assert "needs the sermon's picture, and import-podcast gives one only when it finds one" in said
     _, steps, said = draft(church, "import-podcast", "summary picture subtitles video youtube website")
-    assert steps["slide"] == ("slide-plain", ["read"], {}) and steps["video"][1] == ["slide"]
-    assert "so `slide-plain` was added to give every sermon one" in said
+    assert steps["slide"] == ("make-card", ["read"], {}) and steps["video"][1] == ["slide"]
+    assert "so `make-card` was added to give every sermon one" in said
     assert steps["youtube"][1] == ["posts", "subtitles", "video"]
 
 

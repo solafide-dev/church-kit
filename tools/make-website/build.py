@@ -202,7 +202,7 @@ def themed_css(css: str, branding: dict) -> str:
             media = css.find("@media (prefers-color-scheme: dark)")
             start = css.find(":root {", media) if media >= 0 else -1
         if start < 0:
-            raise ConfigError("[branding] sets colours, but style.css has no matching :root block.")
+            raise ConfigError("design/design.toml sets colours, but the website's style.css has no matching :root block.")
         return start, css.index("}", start)
 
     known = css[slice(*block_at("light"))] if light or dark else ""
@@ -217,7 +217,7 @@ def themed_css(css: str, branding: dict) -> str:
             if not found and which == "dark" and re.search(rf"\n\s*--{re.escape(name)}:", known):
                 block = block.rstrip() + f"\n    --{name}: {value};\n  "
             elif not found:
-                raise ConfigError(f"[branding] '{name}' is not a colour or style variable in style.css.")
+                raise ConfigError(f"design/design.toml: '{name}' is not a colour or style variable the website has.")
         css = css[:start] + block + css[end:]
     return css
 
@@ -231,7 +231,7 @@ def copy_static() -> None:
     if branding["assets"]:
         folder = ROOT / branding["assets"]
         if not folder.is_dir():
-            raise ConfigError(f"[branding] assets folder {folder} not found.")
+            raise ConfigError(f"The folder of the website's own files, {folder}, was not found.")
         # Notes and the church's own page templates may sit in the same folder; neither is served.
         skip = shutil.ignore_patterns("*.md", "templates")
         shutil.copytree(folder, assets, dirs_exist_ok=True, ignore=skip)
@@ -420,13 +420,13 @@ def chapter_refs(entry: dict) -> dict:
 
 
 def template_loader():
-    """The built-in templates, with the church's own ([branding] templates) looked in first.
+    """The built-in templates, with the church's own (`templates` under [website] in design/design.toml) looked in first.
     A file there with the same name as a built-in one replaces it."""
     folder = settings()["branding"]["templates"]
     if not folder:
         return FileSystemLoader(HERE / "templates")
     if not (ROOT / folder).is_dir():
-        raise ConfigError(f"[branding] templates folder {ROOT / folder} not found.")
+        raise ConfigError(f"The folder of the church's own templates for the website, {ROOT / folder}, was not found (`templates` under [website] in design/design.toml).")
     return ChoiceLoader([FileSystemLoader(ROOT / folder), FileSystemLoader(HERE / "templates")])
 
 

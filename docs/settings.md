@@ -27,18 +27,12 @@ name = "Grace Community Church"        # required
 location = "Springfield, Ohio"
 url = "https://example.org"
 timezone = "America/Chicago"           # required
-
-[branding]
-wordmark_bold = "Grace"
-wordmark_plain = "Community Church"
-theme = "classic"
 ```
 
 - `[church]` is used by nearly every tool: the name goes on slides and in posts, the
   town is a hint for transcription, and the time zone decides a sermon's date.
-- `[branding]` is the look of the website, and the colours a plain slide is drawn in.
-  [Making it look like your church](../tools/make-website/docs/look.md) goes through
-  it.
+- How things look is not here: the church's colours, fonts and logo, and the design of its card, slides,
+  bulletin and website, are in the folder `design/` ([The church's look](design-language.md)).
 - `[work]` is optional and holds one setting, `at_once`: how many steps `uv run kit go`
   does at the same time, where they are programs that work on this machine only. Left out,
   it is 2 on a machine with four processors or more, and otherwise 1. Set it to 1 on a
@@ -128,7 +122,7 @@ with the settings given:
 
 ```sh
 uv run kit use transcribe latest --device cpu
-uv run kit use slide-plain latest --background "#1d3557"
+uv run kit use make-card latest --way template
 ```
 
 ### Mistakes are caught
@@ -333,9 +327,10 @@ Files a tool's settings point at, one folder a tool. A setting names the file, a
 tool looks for it in its own folder:
 
 ```toml
-# config/slide-plain.toml
-background_picture = "sanctuary.jpg"      # resources/slide-plain/sanctuary.jpg
-font_bold = "Montserrat-Bold.ttf"         # resources/slide-plain/Montserrat-Bold.ttf
+# config/make-bulletin.toml
+[[blocks]]
+block = "cover"
+picture = "harbor.jpg"                    # resources/make-bulletin/harbor.jpg
 ```
 
 Keep pictures small, a few hundred kilobytes each: they travel with the repository, so

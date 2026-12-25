@@ -1,0 +1,29 @@
+# The bulletin's look: a magazine. Laid over the kit's modern design
+# (tools/make-bulletin/designs/modern.toml shows every setting there is; docs/bulletin.md
+# explains them).
+title = "Magazine"
+like = "modern"
+
+[colors]
+accent-soft = "#e9eef5"
+
+[fonts]
+display = "EB Garamond"
+
+[style]
+columns = 2
+column_gap = "0.22in"
+heading_rule = "none"
+section_rule = "none"
+heading_case = "normal"
+item_column = 0.34
+cover_frame = "none"
+ornament = "none"
+radius = 3
+size = { wide = [11, 10.5, 10], half = [9.5, 9, 8.5], narrow = [9, 8.5] }
+
+[looks]
+heading = { bold = false, size = 3.2, color = "band", before = 1.2 }
+section = { size = 0.95, upper = true, track = 0.1 }
+cover-name = { bold = false, size = 4.6 }
+label = { color = "accent" }

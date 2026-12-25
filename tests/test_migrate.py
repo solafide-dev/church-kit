@@ -141,9 +141,10 @@ def test_a_church_is_moved(old, capsys, monkeypatch):
     # Settings: the church and its look stay; each tool's settings are its own file.
     text = (home / "church.toml").read_text(encoding="utf-8")
     moved = tomllib.loads(text)
-    assert moved["schema"] == 2 and set(moved) == {"schema", "church", "branding"}
-    assert "# Who the church is." in text and "# How the site looks." in text and "weekly" not in text
-    assert moved["branding"]["templates"] == "tools/make-website/templates/"
+    assert moved["schema"] == 3 and set(moved) == {"schema", "church"}  # the look is in design/, since 0.8
+    assert "# Who the church is." in text and "weekly" not in text
+    look = tomllib.loads((home / "design" / "design.toml").read_text(encoding="utf-8"))
+    assert look["website"]["templates"] == "tools/make-website/templates/" and church.settings.load(home / "church.toml")["branding"]["templates"] == "tools/make-website/templates/"
     config = lambda tool: tomllib.loads((home / "config" / f"{tool}.toml").read_text(encoding="utf-8"))  # noqa: E731
     assert config("make-website") == {
         "title": "Grace Chapel Sermons", "url": "https://sermons.example.org", "listen_label": "Spotify",

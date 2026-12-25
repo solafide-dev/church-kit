@@ -16,7 +16,7 @@ and private. Its website is served from another, a public one, which only the ki
 
 | Path | What it is | May you change it? |
 | --- | --- | --- |
-| `church.toml` | Who the church is, how its pages and pictures look, and how many steps are done at once. | Yes, when the church asks. |
+| `church.toml` | Who the church is, and how many steps are done at once. | Yes, when the church asks. |
 | `config/` | The church's settings: `config/<tool>.toml` for a tool, `config/<provider>.toml` for how the church gets in to a provider, `config/<check>.toml` to turn one of the kit's checks on, `config/notify.toml` and `config/requests.toml` for how the church is told and who may ask, and `config/data.toml` for what is kept on one machine only. A prompt of the church's own for a tool you do: `config/<tool>.prompt.md`. | Yes. See `docs/settings.md`. |
 | `flows/*.toml` | The church's flows: its jobs, step by step. | Yes, with the church. Then run `uv run kit flows write`. |
 | `flows/*.md`, `flows/README.md` | Each flow's page, written by `uv run kit flows write`. | No. Change the `.toml` and run that again. |
@@ -25,9 +25,9 @@ and private. Its website is served from another, a public one, which only the ki
 | `data/progress/` | The work still being done on each: which flows it is on, which steps are done, what waits and for whom. | Through the kit's commands. |
 | `data/topics.json` | The church's list of topics. | Yes, when the church asks. |
 | `resources/` | Files a tool's settings point at, and `resources/<provider>/notes.md`: your own notes on getting in to each provider. | Yes. |
-| `branding/` | The church's logo, icons, stylesheet and templates, for the website and the bulletin. | Yes, when the church asks. |
+| `design/` | The church's look, said once for the sermon's card, the slides, the bulletin and the website: its colours, fonts and logo, its look in words, and a design for each. `design/approved/` holds what a person said yes to. | Yes, with the church, through `uv run kit design` (`docs/design-language.md`). Never `design/approved/`: `uv run kit design approve` writes it, when a person has said yes. |
 | `agent/` | What you know about doing this church's work; `agent/kit-version`, the version of the kit the church has taken in; `agent/kit.json`, the one that is here; and `agent/decisions-read`, which entries of `agent/decisions.md` you have read. | Yes. You write it. Leave `agent/README.md` alone. `uv run kit version --read` writes `agent/kit-version` and `agent/decisions-read`, and `uv run kit update` writes `agent/kit.json`. |
-| `custom/` | What the church has made for itself: types and pieces of data, tasks, tools, providers, checks, and blocks and designs of the bulletin, each called with `custom-` in front of its name. | Yes. This is where anything you build goes. See `docs/custom.md`. |
+| `custom/` | What the church has made for itself: types and pieces of data, tasks, tools, providers, checks, and blocks of the bulletin, each called with `custom-` in front of its name. | Yes. This is where anything you build goes. See `docs/custom.md`. |
 | `tools/`, `providers/`, `checks/` | The kit's tools, its providers (the outside systems and the ways in to each), and the checks a church can turn on (`docs/checks.md`). The website is the tool `tools/make-website/`. | No. See "Leave the kit alone". |
 | `kit/`, `contracts/`, `docs/` | The kit's code, its contracts and its guides. | No. |
 | `.github/workflows/site.yml` | Checks the data, makes the website and sends it, each time something it shows is saved. | No. A schedule of the church's own goes in another file there (`docs/on-a-schedule.md`). |
@@ -48,6 +48,7 @@ and private. Its website is served from another, a public one, which only the ki
 | Get in to an outside system, choose a way in, or fall back when one fails | `docs/providers-and-ways-in.md`, the provider's own page in `docs/providers/`, `uv run kit provider NAME` |
 | Post a sermon to YouTube, Spotify or Facebook | `docs/publishing.md`, and the place's page in `docs/providers/` |
 | Read an order of service, or write one down, and make the slides from it | `docs/orders-of-service.md` |
+| Settle the church's look with it, design its card, slides and bulletin, and change one when somebody says "the title is too small" | `docs/design-language.md`, `uv run kit design status` |
 | Make the bulletin, and make it look like the church | `docs/bulletin.md`; `uv run kit make bulletin --example` shows it without a service |
 | Keep the church's songs, find one, join two that are one, send them to OpenLP | `docs/songs.md`, `uv run kit songs` |
 | Put the website online, or take a sermon down so that it is gone | `uv run kit setup website`, `tools/make-website/docs/online.md` |
@@ -375,7 +376,7 @@ would block the update.
   a setting the prompt has a blank for, the setting `instructions`, or a prompt of the
   church's own in `config/<tool>.prompt.md`. `docs/settings.md`, "Shaping what an agent
   is asked", says when to use each.
-- To change how the site looks, use `church.toml`, `branding/` and
+- To change how the site looks, use `design/design.toml`, `design/website/` and
   `config/make-website.toml`.
 - If a tool or a provider is wrong, tell a person, with the command you ran and what it
   printed.

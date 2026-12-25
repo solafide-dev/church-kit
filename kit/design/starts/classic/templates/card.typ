@@ -1,0 +1,40 @@
+// card.typ: the picture for one sermon, 1920 by 1080 (one point is one pixel).
+// Classic: a book's title page. Everything centred, inside a fine double frame, on paper.
+// It is yours: change anything.
+#import "/kit.typ": *
+#show: screen.with(fill: color("bg"))
+#set text(font: font("display"), fill: color("text"))
+
+// The frame: two fine lines, the inner one finer.
+#place(center + horizon, rect(width: 1832pt, height: 992pt, stroke: 3pt + color("text")))
+#place(center + horizon, rect(width: 1800pt, height: 960pt, stroke: 1pt + color("text")))
+
+// This week's picture, when there is one: a plate across the top, inside the frame. The
+// words never stand on it, so any picture will do.
+#let plate = if art != none { 400pt } else { 0pt }
+#if art != none {
+  place(top + center, dy: 76pt, block(width: 1768pt, height: plate, clip: true, image(art, width: 100%, height: 100%, fit: "cover")))
+}
+
+#place(top + center, dy: 76pt + plate, block(width: 1640pt, height: 928pt - plate, align(center + horizon, {
+  set par(leading: 0.28em)
+  set block(spacing: 30pt)
+  if has(sermon.series) {
+    block(text(size: 36pt, tracking: 0.22em, fill: color("muted"), upper(sermon.series)))
+  }
+  // The title is as large as fits the room it has: a short one is large, a long one smaller.
+  fit(width: 1640pt, height: if art != none { 250pt } else { 470pt }, sizes: (150pt, 124pt, 100pt, 84pt, 70pt, 58pt), s => align(center, text(size: s, sermon.title)))
+  // A small ornament between the title and what is under it.
+  block(box(width: 360pt, {
+    place(left + horizon, line(length: 150pt, stroke: 1.5pt + color("accent")))
+    place(center + horizon, rotate(45deg, rect(width: 14pt, height: 14pt, fill: color("accent"))))
+    place(right + horizon, line(length: 150pt, stroke: 1.5pt + color("accent")))
+  }))
+  if has(sermon.passage) {
+    block(text(size: 54pt, style: "italic", sermon.passage))
+  }
+  let under = (sermon.speaker, sermon.day).filter(has).join("  ·  ")
+  if has(under) {
+    block(text(size: 40pt, fill: color("muted"), under))
+  }
+})))

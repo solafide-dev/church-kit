@@ -22,7 +22,8 @@ FULL = [{"block": "cover", "size": "page"}, {"block": "text", "title": "Welcome"
 
 def settings(**given) -> dict:
     raw = tomllib.loads((REPO / "tools/make-bulletin/tool.toml").read_text(encoding="utf-8"))["settings"]
-    return {**{k: v["default"] for k, v in raw.items()}, **given}
+    # The look is the church's design folder's; a test names one of the kit's designs and what it changes of it.
+    return {"design": "classic", "colors": {}, "fonts": {}, "style": {}, "looks": {}, **{k: v["default"] for k, v in raw.items()}, **given}
 
 
 def whole(service: dict) -> dict:
@@ -247,7 +248,7 @@ def test_a_font_of_the_churchs_own(tmp_path):
     (tmp_path / "Ours.ttf").write_bytes((fonts / "Figtree-Regular.ttf").read_bytes())
     pdf, _, told = make(example("plain-sunday"), tmp_path, fonts={"body": "Ours.ttf"})
     assert font_of(pdf, "Response") <= {"Figtree-Bold"}
-    with pytest.raises(SystemExit, match="font 'Garamond Pro' .* is not here. There are: EBGaramond, Figtree. To use another, put its files"):
+    with pytest.raises(SystemExit, match="font 'Garamond Pro' .* is not here. There are: Anton, Bebas Neue, EBGaramond, Figtree. To use another, put its files"):
         make(example("plain-sunday"), tmp_path, fonts={"body": "Garamond Pro"})
 
 
@@ -283,8 +284,6 @@ def test_a_block_that_is_not_right_is_said_plainly(blocks, said):
     ({"looks": {"label": {"weight": 3}}}, "the look 'label' has no 'weight'. A look has: font, bold"),
     ({"looks": {"label": {"color": "red"}}}, "the look 'label' has the colour 'red'. [colors] has:"),
     ({"looks": {"label": {"size": "big"}}}, "the look 'label' has size = 'big'. It is a number"),
-    ({"stylesheet": "none.typ"}, "`stylesheet` names 'none.typ', which is not in"),
-    ({"templates": "branding/none"}, "there is no such folder"),
     ({"design": "ours"}, "there is no design 'ours'. The designs: classic, modern"),
 ])
 def test_a_change_over_the_design_that_is_not_right_is_said_plainly(given, said):
@@ -403,13 +402,13 @@ NEWS = '''#import "/kit.typ": *
 def test_a_block_and_a_design_of_the_churchs_own(church, tmp_path, capsys):
     church.write("custom/blocks/news.typ", NEWS)
     church.write("custom/blocks/news.toml", 'title = "News"\nabout = "What is coming."\n[settings.many]\nabout = "How many."\ndefault = 2\n')
-    church.write("custom/designs/ours.toml", 'title = "Ours"\nlike = "modern"\n[style]\nsize = 14\n[looks]\nlabel = { italic = true, color = "accent" }\n')
-    own = church.bulletins.design("custom-ours")
+    church.write("design/bulletin.toml", 'title = "Ours"\nlike = "modern"\n[style]\nsize = 14\n[looks]\nlabel = { italic = true, color = "accent" }\n')
+    own = church.bulletins.chosen()
     assert own["looks"]["label"] == {"bold": True, "size": 0.96, "italic": True, "color": "accent"} and own["style"]["item"] == "column"
-    church.write("config/make-bulletin.toml", 'design = "custom-ours"\n[[blocks]]\nblock = "custom-news"\ntitle = "News"\nmany = 3\n')
+    church.write("config/make-bulletin.toml", '[[blocks]]\nblock = "custom-news"\ntitle = "News"\nmany = 3\n')
     code, said = church.kit("check", capsys=capsys)
-    assert "the bulletin" not in said and "make-bulletin" not in said, said
-    text = text_of(example("plain-sunday"), tmp_path, maker=church.tool("make-bulletin"), design="custom-ours", blocks=[{"block": "custom-news", "title": "News", "many": 3}])
+    assert "error" not in said.replace("0 errors", ""), said
+    text = text_of(example("plain-sunday"), tmp_path, maker=church.tool("make-bulletin"), design="", blocks=[{"block": "custom-news", "title": "News", "many": 3}])
     assert "Event 3 Grace Chapel" in text
     church.write("config/make-bulletin.toml", '[[blocks]]\nblock = "custom-news"\nhow_many = 3\n')
     assert "block 1 (custom-news): 'how_many' is not one of its settings" in church.kit("check", capsys=capsys)[1]
@@ -420,11 +419,12 @@ def test_a_block_and_a_design_of_the_churchs_own(church, tmp_path, capsys):
     ({"custom/blocks/news.typ": NEWS.replace("range(", "range[")}, ["custom/blocks/news.typ:4:"]),
     ({"custom/blocks/news.typ": "hello"}, ["custom/blocks/news.typ has no `#let draw(service, settings, church)"]),
     ({"custom/blocks/news.typ": NEWS, "custom/blocks/news.toml": "[settings.many]\ndefault = 1\n"}, ["custom/blocks/news.toml: [settings.many] needs an `about`"]),
-    ({"custom/designs/ours.toml": '[looks]\nlabel = { color = "red" }\n'}, ["custom/designs/ours.toml: the look 'label' has the colour 'red'"]),
-    ({"custom/designs/ours.toml": 'like = "custom-ours"\n'}, ["`like` names 'custom-ours'"]),
-    ({"branding/bulletin.typ": "#show <section>: set text(red)\n\n#show <label>: set txt(blue)\n", "config/make-bulletin.toml": 'stylesheet = "bulletin.typ"\n'}, ["branding/bulletin.typ:3:19", "3 \u2502 #show <label>"]),
-    ({"branding/bulletin/ordr.typ": "", "config/make-bulletin.toml": 'templates = "branding/bulletin"\n'}, ["branding/bulletin/ordr.typ is in place of nothing: the kit has no template ordr.typ. Its templates: cover.typ"]),
-    ({"branding/bulletin/order.typ": '// order.typ, version 1\n#import "/kit.typ": *\n#let draw(service, settings) = []\n', "config/make-bulletin.toml": 'templates = "branding/bulletin"\n'}, ["unexpected argument"]),
+    ({"design/bulletin.toml": '[looks]\nlabel = { color = "red" }\n'}, ["design/bulletin.toml: the look 'label' has the colour 'red'"]),
+    ({"design/bulletin.toml": 'like = "ours"\n'}, ["`like` is 'ours'. It names one of the kit's designs to lay this one over: classic, modern"]),
+    ({"design/bulletin.toml": 'stylesheet = "x.typ"\n'}, ["design/bulletin.toml: 'stylesheet' is not part of a design. Its parts: colors, fonts, style, looks"]),
+    ({"design/bulletin/style.typ": "#show <section>: set text(red)\n\n#show <label>: set txt(blue)\n"}, ["design/bulletin/style.typ:3:19", "3 \u2502 #show <label>"]),
+    ({"design/bulletin/ordr.typ": ""}, ["design/bulletin/ordr.typ is in place of nothing: the kit has no template ordr.typ. Its templates: cover.typ"]),
+    ({"design/bulletin/order.typ": '// order.typ, version 1\n#import "/kit.typ": *\n#let draw(service, settings) = []\n'}, ["unexpected argument"]),
 ])
 def test_check_says_what_is_wrong_with_what_a_church_made(church, files, said, capsys):
     for where, text in files.items():
@@ -434,10 +434,10 @@ def test_check_says_what_is_wrong_with_what_a_church_made(church, files, said, c
 
 
 def test_a_stylesheet_and_a_template_of_the_churchs_own(church, tmp_path):
-    church.write("branding/bulletin.typ", '#show <section>: it => [#it #align(center)[The people of #church.name]]\n#set text(font: "Figtree")\n')
-    church.write("branding/bulletin/_shared.typ", '#let greeting = "Peace be with you"\n')
-    church.write("branding/bulletin/serving.typ", '// serving.typ, version 1\n#import "/kit.typ": *\n#import "_shared.typ": greeting\n#let draw(service, settings, church) = [#greeting, #service.serving.len() serve]\n')
-    given = {"stylesheet": "bulletin.typ", "templates": "branding/bulletin", "blocks": [{"block": "order"}, {"block": "serving"}]}
+    church.write("design/bulletin/style.typ", '#show <section>: it => [#it #align(center)[The people of #church.name]]\n#set text(font: "Figtree")\n')
+    church.write("design/bulletin/_shared.typ", '#let greeting = "Peace be with you"\n')
+    church.write("design/bulletin/serving.typ", '// serving.typ, version 1\n#import "/kit.typ": *\n#import "_shared.typ": greeting\n#let draw(service, settings, church) = [#greeting, #service.serving.len() serve]\n')
+    given = {"design": "", "blocks": [{"block": "order"}, {"block": "serving"}]}
     pdf, _, _ = make(whole(example("full-liturgy")), tmp_path, maker=church.tool("make-bulletin"), **given)
     text = " ".join(words_of(pdf))
     assert "The people of Grace Chapel" in text and "Peace be with you, 3 serve" in text  # the two of its own
@@ -460,12 +460,15 @@ def test_columns_on_a_page_that_is_not_full_end_level(tmp_path):
     assert len(pdf) == 1 and sum(x < 300 for x in at) == 5
 
 
-def test_a_design_may_bring_templates_and_a_stylesheet(church, tmp_path):
-    church.write("custom/designs/ours.toml", 'title = "Ours"\n')
-    church.write("custom/designs/ours/serving.typ", '// serving.typ, version 1\n#let draw(service, settings, church) = [From the design]\n')
-    church.write("custom/designs/ours/style.typ", "#show <label>: upper\n")
-    church.write("custom/designs/theirs.toml", 'title = "Theirs"\nlike = "custom-ours"\n')
-    text = text_of(example("full-liturgy"), tmp_path, maker=church.tool("make-bulletin"), design="custom-theirs", blocks=[{"block": "order"}, {"block": "serving"}])
+def test_a_week_may_have_a_design_of_its_own_laid_over_another_of_the_kits(church, tmp_path):
+    """Another design folder than the church's is drawn the same way: a week's own, or a starting point."""
+    church.write("design/bulletin.toml", 'like = "classic"\n')
+    church.write("elsewhere/bulletin.toml", 'title = "This week"\nlike = "modern"\n')
+    church.write("elsewhere/bulletin/serving.typ", '// serving.typ, version 1\n#let draw(service, settings, church) = [From the design]\n')
+    church.write("elsewhere/bulletin/style.typ", "#show <label>: upper\n")
+    own = church.bulletins.chosen(church.home / "elsewhere")
+    assert own["title"] == "This week" and own["style"]["item"] == "column" and len(own["folders"]) == 1 and len(own["sheets"]) == 1
+    text = text_of(example("full-liturgy"), tmp_path, maker=church.tool("make-bulletin"), design=own, blocks=[{"block": "order"}, {"block": "serving"}])
     assert "From the design" in text and "OPENING ACCLAMATION" in text
 
 
@@ -475,9 +478,9 @@ def test_a_template_made_from_an_older_one_is_said_with_what_changed(church, mon
     for path in church.bulletins.TEMPLATES.glob("*.typ"):
         (kits / path.name).write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
     (kits / "serving.typ").write_text("// serving.typ, version 3\n// 2: names are links\n// 3: a line may be `starred`\n", encoding="utf-8")
-    church.write("branding/bulletin/serving.typ", "// serving.typ, version 1\n#let draw(service, settings, church) = []\n")
+    church.write("design/bulletin/serving.typ", "// serving.typ, version 1\n#let draw(service, settings, church) = []\n")
     monkeypatch.setattr(church.bulletins, "TEMPLATES", kits)
-    wrong, look = church.bulletins.problems(settings(templates="branding/bulletin"))
+    wrong, look = church.bulletins.problems(settings(design=""))
     assert wrong == [] and "was made from version 1 of the kit's, which is now version 3. What changed: 2: names are links" not in look[0]
     assert "which is now version 3. What changed: names are links; a line may be `starred`. Compare it with" in look[0]
 
@@ -563,6 +566,7 @@ def test_migrate_moves_the_bulletins_settings_once(church, capsys):
 def test_the_guide_names_everything_a_church_may_change():
     guide = (REPO / "docs/bulletin.md").read_text(encoding="utf-8")
     design, raw = bulletins.design("classic"), settings()
+    raw = {k: v for k, v in raw.items() if k not in ("design", "way")}  # the look is the design folder's; `way` is said in design/design.toml
     names = [*design["colors"], *design["fonts"], *design["style"], *design["looks"], *bulletins.LOOK, *raw, *bulletins.COMMON, *(p.name for p in bulletins.TEMPLATES.glob("*.typ"))]
     names += [key for name in bulletins.blocks() for key in (name, *bulletins.block(name).settings)]
     missing = [n for n in dict.fromkeys(names) if f"`{n}`" not in guide and f"`[{n}]`" not in guide and f"\n{n} = " not in guide and f"[[{n}]]" not in guide]
@@ -670,11 +674,11 @@ DESIGNED = {
     "a line": lambda c, k: k("set", "service/2099-01-04-morning", "lines", json.dumps([{"label": "Welcome"}, {"label": "Doxology", "kind": "song", "song": "rock"}, {"label": "Baptism"}])),
     "a song's words": lambda c, k: k("set", "song/rock", "parts", '[{"id": "v1", "kind": "verse", "lines": ["Cleft for me"]}]'),
     "the tool's settings": lambda c, k: c.write("config/make-bulletin.toml", c.read("config/make-bulletin.toml").replace('songs = "words"', 'songs = "title"')),
-    "the design": lambda c, k: c.write("config/make-bulletin.toml", 'design = "modern"\n' + c.read("config/make-bulletin.toml")),
-    "a colour over it": lambda c, k: c.write("config/make-bulletin.toml", c.read("config/make-bulletin.toml") + '[colors]\ntext = "#224466"\n'),
-    "the stylesheet": lambda c, k: c.write("branding/bulletin.typ", "#show <label>: upper\n"),
-    "what the stylesheet imports": lambda c, k: c.write("branding/_shared.typ", "#let shade = blue\n"),
-    "a template": lambda c, k: c.write("branding/bulletin/serving.typ", "// serving.typ, version 1\n#let draw(service, settings, church) = [Thanks]\n"),
+    "the design": lambda c, k: c.write("design/bulletin.toml", 'like = "modern"\n'),
+    "a colour over it": lambda c, k: c.write("design/bulletin.toml", c.read("design/bulletin.toml") + '[colors]\ntext = "#224466"\n'),
+    "the stylesheet": lambda c, k: c.write("design/bulletin/style.typ", "#show <label>: upper\n"),
+    "what the stylesheet imports": lambda c, k: c.write("design/bulletin/_shared.typ", "#let shade = navy\n"),
+    "a template": lambda c, k: c.write("design/bulletin/serving.typ", "// serving.typ, version 1\n#let draw(service, settings, church) = [Thanks]\n"),
     "the church's name": lambda c, k: c.write("church.toml", c.read("church.toml").replace("Grace Chapel", "Hope Chapel")),
 }
 
@@ -685,12 +689,14 @@ def dressed(printed, capsys):
     song = printed.records.new("song", "rock")
     song.update({"title": "Rock of Ages", "copyright": "Public domain", "parts": [{"id": "v1", "kind": "verse", "lines": ["Rock of ages"]}]})
     printed.records.save(song)
-    printed.write("branding/_shared.typ", "#let shade = red\n")
-    printed.write("branding/bulletin.typ", '#import "/branding/_shared.typ": shade\n#show <label>: set text(shade)\n')
-    printed.write("branding/bulletin/serving.typ", "// serving.typ, version 1\n#let draw(service, settings, church) = []\n")
-    printed.write("config/make-bulletin.toml", 'songs = "words"\nstylesheet = "bulletin.typ"\ntemplates = "branding/bulletin"\n' + printed.read("config/make-bulletin.toml")
-                  + '[[blocks]]\nblock = "serving"\n')
+    printed.write("design/bulletin.toml", 'like = "classic"\n')
+    printed.write("design/bulletin/_shared.typ", "#let shade = maroon\n")
+    printed.write("design/bulletin/style.typ", '#import "/design/bulletin/_shared.typ": shade\n#show <label>: set text(shade)\n')
+    printed.write("design/bulletin/serving.typ", "// serving.typ, version 1\n#let draw(service, settings, church) = []\n")
+    printed.write("config/make-bulletin.toml", 'songs = "words"\n' + printed.read("config/make-bulletin.toml") + '[[blocks]]\nblock = "serving"\n')
     printed.kit("set", "service/2099-01-04-morning", "serving", json.dumps([{"role": "Welcome", "names": ["Jane Doe"]}]), capsys=capsys)
+    code, said = printed.kit("design", "approve", "bulletin", "--by", "the elder", capsys=capsys)  # the church's own design is used once somebody has said yes to it
+    assert code == 0, said
     printed.kit("set", "service/2099-01-04-morning", "lines", json.dumps([{"label": "Welcome"}, {"label": "Doxology", "kind": "song", "song": "rock"}]), capsys=capsys)
     printed.kit("go", capsys=capsys)
     printed.kit("next", capsys=capsys)
@@ -735,8 +741,8 @@ def test_whatever_changes_what_is_printed_opens_the_yes_again(dressed, what, fin
 def test_nothing_is_made_again_when_nothing_that_is_printed_changed(dressed, capsys):
     assert dressed.yes()[0] == 0
     before = dressed.bulletin().stat().st_mtime_ns
-    dressed.write("branding/other.svg", "<svg/>")
-    dressed.write("branding/bulletin.typ", dressed.read("branding/bulletin.typ").replace("\n", "\r\n"))  # as git writes it on Windows
+    dressed.write("design/website/other.svg", "<svg/>")
+    dressed.write("design/bulletin/style.typ", dressed.read("design/bulletin/style.typ").replace("\n", "\r\n"))  # as git writes it on Windows
     fresh(dressed)
     assert "Nothing is waiting" in dressed.kit("next", capsys=capsys)[1]
     dressed.kit("go", capsys=capsys)

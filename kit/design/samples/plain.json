@@ -1,0 +1,97 @@
+{
+ "service": {
+  "date": "2027-01-10",
+  "name": "Morning Worship",
+  "time": "10:30",
+  "lines": [
+   {
+    "label": "Call to Worship",
+    "kind": "scripture",
+    "passage": "Psalm 100"
+   },
+   {
+    "label": "Hymn of Praise",
+    "kind": "song",
+    "title": "Holy, Holy, Holy",
+    "posture": "stand",
+    "song": {
+     "copyright": "Public domain",
+     "composers": "Words: Reginald Heber. Music: John B. Dykes",
+     "verses": [
+      {
+       "name": "Verse 1",
+       "text": "Holy, holy, holy! Lord God Almighty!\nEarly in the morning our song shall rise to Thee;\nHoly, holy, holy, merciful and mighty!\nGod in three Persons, blessed Trinity!"
+      },
+      {
+       "name": "Verse 2",
+       "text": "Holy, holy, holy! All the saints adore Thee,\nCasting down their golden crowns around the glassy sea;\nCherubim and seraphim falling down before Thee,\nWhich wert, and art, and evermore shalt be."
+      },
+      {
+       "name": "Verse 3",
+       "text": "Holy, holy, holy! Though the darkness hide Thee,\nThough the eye of sinful man Thy glory may not see;\nOnly Thou art holy; there is none beside Thee,\nPerfect in power, in love, and purity."
+      },
+      {
+       "name": "Verse 4",
+       "text": "Holy, holy, holy! Lord God Almighty!\nAll Thy works shall praise Thy name, in earth and sky and sea;\nHoly, holy, holy, merciful and mighty!\nGod in three Persons, blessed Trinity!"
+      }
+     ]
+    },
+    "notes": "Band in by 9:50; capo 2."
+   },
+   {
+    "label": "Prayer"
+   },
+   {
+    "label": "Scripture Reading",
+    "kind": "scripture",
+    "passage": "John 1:1-5",
+    "led_by": "Ana Bell"
+   },
+   {
+    "label": "Sermon",
+    "kind": "sermon",
+    "title": "The Word Became Flesh",
+    "passage": "John 1:1-18",
+    "led_by": "Pastor Daniel Reed"
+   },
+   {
+    "label": "Hymn of Response",
+    "kind": "song",
+    "title": "Come, Thou Fount of Every Blessing",
+    "posture": "stand",
+    "song": {
+     "copyright": "Public domain",
+     "composers": "Words: Robert Robinson. Music: Wyeth’s Repository of Sacred Music",
+     "verses": [
+      {
+       "name": "Verse 1",
+       "text": "Come, Thou Fount of every blessing,\nTune my heart to sing Thy grace;\nStreams of mercy, never ceasing,\nCall for songs of loudest praise.\nTeach me some melodious sonnet,\nSung by flaming tongues above;\nPraise the mount! I’m fixed upon it,\nMount of Thy redeeming love."
+      },
+      {
+       "name": "Verse 2",
+       "text": "Here I raise my Ebenezer;\nHither by Thy help I’m come;\nAnd I hope, by Thy good pleasure,\nSafely to arrive at home.\nJesus sought me when a stranger,\nWandering from the fold of God;\nHe, to rescue me from danger,\nInterposed His precious blood."
+      },
+      {
+       "name": "Verse 3",
+       "text": "O to grace how great a debtor\nDaily I’m constrained to be!\nLet Thy goodness, like a fetter,\nBind my wandering heart to Thee.\nProne to wander, Lord, I feel it,\nProne to leave the God I love;\nHere’s my heart, O take and seal it,\nSeal it for Thy courts above."
+      }
+     ]
+    }
+   },
+   {
+    "label": "Benediction",
+    "kind": "response",
+    "words": [
+     {
+      "who": "Pastor",
+      "text": "The grace of the Lord Jesus Christ be with you all."
+     },
+     {
+      "who": "all",
+      "text": "Amen."
+     }
+    ]
+   }
+  ]
+ }
+}

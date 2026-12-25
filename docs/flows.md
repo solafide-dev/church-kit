@@ -29,7 +29,7 @@ ask = ["title", "passage", "speaker"]
 tool = "plan"
 
 [steps.slide]
-tool = "slide-plain"
+tool = "make-card"
 needs = ["passage"]
 
 [steps.recording]
@@ -147,8 +147,8 @@ and for what.
 
   ```
   step 'video': make-video needs the picture (picture), and no step before it gives
-  that. Tools that give it: grab-frame, import-podcast, import-youtube, slide-designed,
-  slide-plain. Or list it in 'ask' if a person gives it, or in 'expects' if a sermon
+  that. Tools that give it: grab-frame, import-podcast, import-youtube, make-card.
+  Or list it in 'ask' if a person gives it, or in 'expects' if a sermon
   already has it when it joins.
   ```
 
@@ -344,9 +344,9 @@ taken off until the new yes. A command that takes a page off, or holds one back,
 If a flow's file cannot be read, the kit does not guess whether it asks for a yes: nothing new goes on the
 website until the file is put right. `uv run kit flows` says what is wrong with it.
 
-A tool before the pause may ask for what the person said to be kept: `slide-designed`
-has their words about the slide written in `resources/slide-designed/learned.md`, so the
-next slide is closer to what they like. `uv run kit next` shows that with the pause, and
+A tool before the pause may ask for what the person said to be kept: `make-card`, when the card is made new each week,
+has their words about it written in `design/language.md`, so the
+next card is closer to what they like. `uv run kit next` shows that with the pause, and
 `uv run kit pass` says it again once the pause is passed.
 
 ### When something changes

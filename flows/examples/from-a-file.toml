@@ -21,7 +21,7 @@ with = { title_when_missing = "write" }
 note = "Nobody gives a title with the recording; the reader writes one from the sermon and finds the passage, and the church sees both at the pause."
 
 [steps.slide]
-tool = "slide-plain"
+tool = "make-card"
 after = ["read"]
 
 [steps.subtitles]

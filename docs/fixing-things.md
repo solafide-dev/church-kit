@@ -161,7 +161,7 @@ When a newer kit makes something better, this lists what the older ones made:
 ```sh
 uv run kit find --part transcript --before 0.7.1
 uv run kit find --part summary --by person
-uv run kit find --part picture --tool slide-plain
+uv run kit find --part picture --tool make-card
 ```
 
 ## A wrong word in the transcript

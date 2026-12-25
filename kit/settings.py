@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from . import KIT, ROOT
 
 CHURCH_TOML = ROOT / "church.toml"
-SCHEMA = 2
+SCHEMA = 3  # 2 kept the church's look here, in [branding]; it is in design/ now, and `kit migrate` moves it
 
 
 class ConfigError(SystemExit):
@@ -91,7 +91,7 @@ def load(path: Path | str = CHURCH_TOML) -> dict:
         )
     if schema is None:
         raise ConfigError(f"missing 'schema = {SCHEMA}' at the top of the file.")
-    if schema != SCHEMA:
+    if schema not in (2, SCHEMA):
         raise ConfigError(f"schema {schema} is not supported; this version reads schema {SCHEMA}.")
     if old:
         raise ConfigError(
@@ -99,8 +99,18 @@ def load(path: Path | str = CHURCH_TOML) -> dict:
             "config/<tool>.toml. See docs/settings.md."
         )
     for section in given:
-        if section not in ("schema", "church", "branding", "work"):
-            raise ConfigError(f"unknown section [{section}]. church.toml holds [church], [branding] and [work].")
+        if section not in ("schema", "church", "work", *(("branding",) if schema == 2 else ())):
+            if section == "branding":
+                raise ConfigError("[branding] does not belong in church.toml any more: the church's look is in design/design.toml. See docs/design-language.md.")
+            raise ConfigError(f"unknown section [{section}]. church.toml holds [church] and [work].")
+    if schema == SCHEMA:
+        # The church's look is in its design folder. The website reads it in the shape it always had.
+        from . import design
+
+        try:
+            given = {**given, "branding": design.branding(design.read(path.parent), path.parent)}
+        except design.Stop as err:
+            raise ConfigError(str(err).removeprefix("design/design.toml "), "design/design.toml") from None
     work = given.get("work", {})
     if not isinstance(work, dict) or set(work) - {"at_once"} or type(work.get("at_once", 1)) is not int or work.get("at_once", 1) < 1:
         raise ConfigError("[work] holds one setting, at_once: how many steps to do at the same time, a whole number such as 1 or 2.")
@@ -109,7 +119,7 @@ def load(path: Path | str = CHURCH_TOML) -> dict:
 
     theme = given.get("branding", {}).get("theme", "classic")
     if theme not in THEMES:
-        raise ConfigError(f"unknown [branding] theme {theme!r}. Known: {', '.join(THEMES)}.")
+        raise ConfigError(f"unknown theme {theme!r} ([website] in design/design.toml). Known: {', '.join(THEMES)}.")
     cfg = merge(merge(DEFAULTS, {"branding": THEMES[theme]}), given)
     for key, value in cfg["branding"]["style"].items():
         choices = SERMON_LISTS if key == "sermon_list" else STYLE.get(key)
