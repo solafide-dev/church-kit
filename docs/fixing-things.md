@@ -221,7 +221,10 @@ Before a sermon is posted, you are told what is wrong with its recording, if any
 - **a long silence:** 30 seconds or more at the start or the end, or a minute or more within;
 - **a recording that is far too quiet,** so that whoever plays it will hardly hear it. Where the flow levels the sound
   first, it says that instead: it is made louder, and its noise with it;
-- **an empty channel:** all the sound is on one side, and with headphones it is heard in one ear.
+- **an empty channel:** all the sound is on one side, and with headphones it is heard in one ear;
+- **two channels that cancel each other:** each has sound, but a telephone or a single speaker mixes them into one, and then next to
+  nothing is left. The kit transcribes one of them alone, and leaves the recording as it is;
+- **sentences broken into bits** in the transcript, for a long stretch ([below](#sentences-broken-into-bits)).
 
 The transcribing step prints it as a `caution`, and `uv run kit next` gives it with the pause before the post
 (`tell them as you ask`). In a flow with no pause, it is printed as the sermon is posted. It stops nothing: pass it on to the
@@ -253,6 +256,11 @@ so as it goes, and the transcript notes what it filled (`filled`) and anything t
 still has no words (`unheard`: music, noise, or speech that cannot be made out). Nothing
 is left for you to do. Listen at those times if it matters.
 
+**What is said between songs** is easily missed: before it transcribes, a filter looks for speech, and near singing or over music
+it often finds none. So a stretch of 20 seconds or more that still has no words is heard once more without that filter, and what comes at the
+pace of somebody speaking is kept, as `filled` too. What is sung is left out. It goes by the pace alone, so a few words of
+a quick song can come in, and a short word between two songs can still be missed. A service with many songs takes longer to transcribe.
+
 **Whisper is given no hint.** Told what to expect (the church's name, how Scripture is
 cited), Whisper leaves sentences out more often, so the kit sends nothing of its own. The
 `hint` setting in `config/transcribe.toml` is for a church whose recordings have a name
@@ -280,6 +288,13 @@ the first pass had it, so no word is lost. The transcript notes it (`punctuated`
 transcript without that note, with a twentieth or more of its words in passages of 60
 words or more without a full stop, is listed by `uv run kit transcripts` from its text
 alone, with nothing fetched, and `--fix` transcribes it again.
+
+<a id="sentences-broken-into-bits"></a>
+**Sentences broken into bits.** Whisper can also do the opposite, for minutes on end: "That we. Ought to love." The transcriber reads
+such a passage again with nothing before it and takes only the full stops and capitals from that reading, so no word is changed. Where 30
+or more sentences in a row stay so, the kit names the place, as it transcribes and at the pause before a post. Some
+preachers do speak in short sentences: listen there, and if the full stops are wrong, correct them
+([A wrong word in the transcript](#a-wrong-word-in-the-transcript)).
 
 **What Whisper says over.** Given its own text to go on from, Whisper can begin to say one thing again and again, or say the end of
 one part once more at the start of the next. The kit hears a run that comes too often once more by itself: if it is not said there, it
@@ -341,7 +356,8 @@ lists, and transcribes nothing; since it fetches each recording to measure it, a
 uv run kit transcripts --again SERMON
 ```
 
-It is worth it for a recording that was far too quiet, or a transcript with words that make no sense. No transcript is made again by
+It is worth it for a recording that was far too quiet, a transcript with words that make no sense or sentences in bits, or a whole service
+where what was said between the songs is missing. No transcript is made again by
 itself, also not after an update of the kit.
 
 While transcripts are still to be measured or transcribed again, `uv run kit check` says
@@ -367,10 +383,12 @@ correction of the old: words come back different here and there, some better and
 The kit says how many words in 100 differ, and the sermon's history keeps it.
 
 - **Little changed:** the summary, topics and sections stay as they are.
-- **Much changed:** those that the agent wrote are to be written again, and `uv run kit next SERMON` has the job. Much is more than 5
+- **Much changed:** those that the agent wrote are to be written again, also a summary it gave outside the flow (`kit use`),
+  and `uv run kit next SERMON` has the job. Much is more than 5
   words in 100 (`much` in `config/transcribe.toml`), or 100 words or more in one place.
 - **What a person wrote stays,** always. The kit says so when much changed: see that it still fits.
-- **Of another recording,** everything is read again, also where the sermon is in it.
+- **Of another recording,** everything is read again, however little changed and whoever wrote the summary, and the sermon is looked for in
+  it. What a person wrote stays here too.
 - **Subtitles, and a post that is up,** stay as they were on a sermon that has finished its flow (before that, the
   subtitles are made again by themselves). Do the step that makes the subtitles again ([Do a step again](#do-a-step-again)), and change them by hand where the sermon is posted.
 
@@ -387,7 +405,7 @@ the church first, since their corrections would have to be made again, then name
 **A church whose posted videos are whole services** sees every transcript listed as
 missing words: the singing is sound with no spoken words. `--fix` transcribes them all
 again, and that is fine. What is said between the songs (a reading, a prayer, the
-notices) comes back; the songs themselves stay `unheard`, and a line Whisper made up over
+notices) comes back, but for a short word here and there; the songs themselves stay `unheard`, and a line Whisper made up over
 one is left out. A word said between two songs is timed where it was said, not across the song.
 
 A sermon whose recording was cut out of a whole service cannot be transcribed again this
@@ -496,11 +514,13 @@ It transcribes a few seconds around each end, not the whole recording, and print
 there begins. After a cut it hears the first and last seconds of the sermon as it is now.
 
 **What the kit says of an end** is what is there: the next words, however far off, with a song or a silence between, or that there are
-none. A word of whoever speaks next does not hold the end open. In a noisy room a pause is still known as one, most of the time: have
+none. Where a long song is kept at an end, the words it gives as the sermon's first or last are still the sermon's own.
+A word of whoever speaks next does not hold the end open. In a noisy room a pause is still known as one, most of the time: have
 the ends heard again if it matters.
 
 **When another recording is given before the cut,** it is transcribed and read afresh, and the sermon is looked for in it, since the times
-are others. What you had said of the one before is told to you with the question. The same recording handed over again changes nothing.
+are others. That is so whoever wrote the summary, and one that a person wrote stays.
+What you had said of the one before is told to you with the question. The same recording handed over again changes nothing.
 
 **Once the recording has been cut,** it is the sermon alone, and every time in the transcript has moved with it. To move an end by a few seconds, either way,
 set them again:

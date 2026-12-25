@@ -149,15 +149,22 @@ Only what fits the church. The entry it came from says more.
 
 - **A recording is transcribed in order,** each part with the text before it. Fewer lines are lost or garbled, and far fewer full
   stops fall inside a sentence. `batch_size` is now only for a graphics card, and 0, the default, means in order.
+- **What is said between the songs of a service** is transcribed: a prayer, a reading, the notices. A few words of a quick song can come in,
+  and a short word can still be missed. A service with many songs takes longer.
+- **Sentences broken into bits** ("That we. Ought to love.") are read again and put together, and no word is changed. Where many in a row
+  stay so, the kit names the place.
 - **Where the transcriber repeats itself,** the kit finds it and leaves the repeat out. It is noted in `invented` and can be put back.
 - **A very quiet recording is made louder in a copy** before it is transcribed, and the kit says so. The recording is not changed.
-- **Before a post you are told** of a long silence, a recording that is far too quiet, and an empty channel. It stops nothing.
+- **Before a post you are told** of a long silence, a recording that is far too quiet, an empty channel, two channels that cancel
+  each other (one of them is transcribed), and sentences left in bits. It stops nothing.
 - **What is said of a sermon's two ends** is right after a song and in a noisy room. A word of the next speaker no longer holds the
-  end open.
+  end open. An end that keeps a long song gives the sermon's own words.
 - **A transcript made again is compared with the old one.** When much changed (`much`, 5 words in 100), the agent's summary, topics
-  and sections are written again. What a person wrote stays.
+  and sections are written again, also a summary it gave outside the flow. What a person wrote stays.
 - **`uv run kit transcripts --again SERMON`** makes a transcript again. One a person corrected is left, unless `--replace` is given too.
-- **Another recording in place of the first** is read afresh, and you are told the ends a person set before.
+- **Another recording in place of the first** is read afresh and the sermon looked for in it, whoever wrote the
+  summary, and you are told the ends a person set before.
+- **How long transcribing may take** is said by the machine's processors, before it begins.
 
 **Services and songs**
 

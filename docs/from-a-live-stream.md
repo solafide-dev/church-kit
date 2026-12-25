@@ -98,14 +98,16 @@ uv run kit go --start
 uv run kit next
 ```
 
-`go --start` finds the new stream, downloads it and transcribes it. Then:
+`go --start` finds the new stream, downloads it and transcribes it, with what is said between the songs. A service with many songs takes longer.
+Then:
 
 1. **The reading.** The agent does `uv run kit do latest read`, or `go` did it already if
    `read-transcript` is set to Gemini.
 2. **The pause.** `uv run kit next` gives the words at each end of the sermon, the last left out
    and the first kept, the last kept and the first left out, each with its time in the stream.
    It says when there is a song or a silence between, and when nothing comes after. Give the person those words, and with
-   them anything it says of the recording: a long silence, or sound that is far too quiet
+   them anything it says of the recording: a long silence, sound that is far too quiet, or a stretch
+   of the transcript whose sentences are in bits
    ([what the kit says about a recording](fixing-things.md#what-the-kit-says-about-a-recording)). If an end is off
    ([where a sermon starts and ends](fixing-things.md#the-sermon-starts-or-ends-in-the-wrong-place)):
 
