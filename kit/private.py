@@ -59,6 +59,11 @@ def make_sure(provider, way, log=print, on_purpose: int = 0) -> None:
     if private is None:
         log(f"note: {provider.title} could not be asked whether {name} is private, so nobody looked. Its page says so beside its name: https://github.com/{name}")
         return
+    if hasattr(code, "is_the_website") and code.is_the_website(settings):
+        raise NotSaved(
+            f"Nothing was saved: {name} is the repository the church's website is served from, which anyone can read, and not the church's own. The "
+            "church's own was probably renamed, and this one has its old name. Find the new name on GitHub, then: git remote set-url origin "
+            "https://github.com/OWNER/NAME.git, and the same in `repository` in config/github.toml where that is written.")
     if on_purpose == 1 and moved() and (would := _for_the_church_alone()):
         raise NotSaved(
             f"Nothing was saved: anyone can read {name}, and {would} would go there with the rest: names, notes to those who serve, and the words of "

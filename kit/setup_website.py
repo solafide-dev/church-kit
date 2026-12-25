@@ -22,6 +22,7 @@ from typing import Callable
 from urllib.parse import urlsplit
 
 from . import CONFIG, ROOT, live, making, providers, tools
+from .web import Redirected
 
 TITLE = "ChurchKit: the website"  # what the key is called on GitHub
 SECRET = "WEBSITE_DEPLOY_KEY"
@@ -52,6 +53,8 @@ class Site:
         if not repository and not now and address in ("", given) and _named_in(given, owner).lower() == own.lower():
             repository = self.church
             self.renamed = f"{owner}/{own_name or ('church-kit' if own.lower() != 'church-kit' else 'church-records')}"
+        elif not repository and not now and address in ("", given) and _named_in(given, owner):
+            repository = f"{owner}/{_named_in(given, owner)}"
         self.name = repository or now or f"{owner}/{'sermons' if own.lower() != 'sermons' else 'sermon-website'}"
         if not re.fullmatch(r"[\w.-]+/[\w.-]+", self.name) or self.renamed and not re.fullmatch(r"[\w.-]+/[\w.-]+", self.renamed):
             raise SystemExit(f"--repository is {self.name!r}. It is written owner/name, and --own-name is a name alone.")
@@ -109,9 +112,30 @@ class Site:
         return self.github.ask(method, address, payload, lambda request: request.add_header("Authorization", f"Bearer {self.token}"))
 
     def find(self, address: str) -> dict | None:
-        """What is at an address, or None when nothing is."""
+        """What is at an address, or None when nothing is. A name that a repository had once
+        leads on to it, and is free for another."""
         try:
             return self.ask("GET", address)
+        except Redirected as on:
+            if not on.path:
+                raise
+            return None
+        except self.github.Answered as said:
+            if said.status == 404:
+                return None
+            raise
+
+    def own(self) -> dict | None:
+        """The church's own repository. Where it was renamed and this folder does not know, that
+        is said: another may have its old name by now, or soon."""
+        try:
+            return self.ask("GET", f"/repos/{self.church}")
+        except Redirected as on:
+            if not on.path:
+                raise
+            name = self.ask("GET", on.path).get("full_name", "")
+            raise SystemExit(f"{self.church} is called {name} on GitHub now, and this folder still has the old name. Run: {remote_command(name)}\n"
+                             f"and where config/github.toml says `repository`, write \"{name}\". Then run this again: it does what is left.") from None
         except self.github.Answered as said:
             if said.status == 404:
                 return None
@@ -121,7 +145,7 @@ class Site:
 
     def steps(self) -> list[Step]:
         out: list[Step] = []
-        own = self.find(f"/repos/{self.church}")
+        own = self.own()
         self.church_is_public = bool(own) and own.get("private") is False
         if own is None:
             raise SystemExit(f"Whoever is signed in here cannot see {self.church}. Sign in as an owner: `gh auth login`.")

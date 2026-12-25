@@ -72,6 +72,9 @@ class GitHubHere:
 
     def does(self, method: str, path: str, payload) -> tuple[int, dict]:
         at = self.repository
+        if path.startswith("/contents/"):
+            there = subprocess.run(["git", "cat-file", "-e", f"main:{path.removeprefix('/contents/')}"], cwd=at, capture_output=True)
+            return (200, {}) if there.returncode == 0 else (404, {"message": "Not Found"})
         path, _, query = path.partition("?")
         if method == "GET" and path in ("", f"/{self.name}"):
             return 200, {"private": self.private, "permissions": {"push": True}}

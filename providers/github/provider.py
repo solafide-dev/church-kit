@@ -18,6 +18,7 @@ import re
 import subprocess
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -83,7 +84,7 @@ def ask(method: str, address: str, payload: dict | None, sign, path: str = "") -
     if data:
         request.add_header("Content-Type", "application/json")
     sign(request)
-    moved = NoRedirect("GitHub", ["api.github.com"], "The repository was renamed or moved: put its new name in 'repository' in config/github.toml.")
+    moved = NoRedirect("GitHub", [urllib.parse.urlsplit(API).hostname], "The repository was renamed or moved: put its new name in 'repository' in config/github.toml.")
     opener = urllib.request.build_opener(moved, urllib.request.HTTPSHandler(context=trust()))
     try:
         for attempt in (1, 2, 3):
@@ -125,6 +126,17 @@ def is_private(settings: dict, way: str) -> bool | None:
         except OSError:
             pass  # not reached, or too slow: the other address may answer
     return None
+
+
+def is_the_website(settings: dict) -> bool:
+    """Whether the repository named is one that holds the website the kit made: it may have
+    taken the name that the church's own had."""
+    request = urllib.request.Request(f"{API}/repos/{repository(settings)}/contents/made.json", headers={"User-Agent": "church-kit"})
+    try:
+        with urllib.request.urlopen(request, timeout=20, context=trust() if API.startswith("https:") else None):
+            return True
+    except OSError:
+        return False
 
 
 def cautions(through: str, settings: dict, confirmed: dict, needs: dict) -> list[str]:

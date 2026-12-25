@@ -561,6 +561,7 @@ def test_the_websites_repository_is_not_taken_for_the_churchs_own(sending, tmp_p
 
     begin(site)
     (site / "index.html").write_text("The website")
+    (site / "made.json").write_text("{}")
     git(site, "add", "-A")
     git(site, "-c", "user.name=x", "-c", "user.email=x@example.org", "commit", "-qm", "The website")
     git(site, "push", "-q", "--force", str(church.remote), "HEAD:main")
@@ -569,11 +570,14 @@ def test_the_websites_repository_is_not_taken_for_the_churchs_own(sending, tmp_p
     for command in (("pull",), ("save", "Mine")):
         code, said = church.kit(*command, capsys=capsys)
         assert code != 0 and ("nothing in common" in said or "uv run kit pull" in said), said
+    church.github.private = False  # as a website's repository is: it is not to be made private, and nothing goes on any word
+    for words in ((), ("--still-public",), ("--still-public", "--still-public")):
+        code, said = church.kit("save", *words, "Mine", capsys=capsys)
+        assert code != 0 and "website is served from" in said and "Change to private" not in said, said
     assert church.read("agent/setup.md") == "Mine\n" and not (church.home / "index.html").exists() and git(church.remote, "rev-parse", "main") == before
 
 
-def test_what_a_missing_program_stops_is_said_before_anything_is_loaded(church, capsys, monkeypatch):
-    church.tools.get("make-bulletin")
+def test_what_a_missing_program_stops_is_said_plainly(church, capsys, monkeypatch):
     monkeypatch.setattr(church.tools, "lacking", lambda *a: ["Run `uv sync --extra services`."])
     monkeypatch.setattr(church.tools, "module", lambda tool: (_ for _ in ()).throw(ModuleNotFoundError("No module named 'typst'")))
     code, said = church.kit("make", "bulletin", "--example", capsys=capsys)

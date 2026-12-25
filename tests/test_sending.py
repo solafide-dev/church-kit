@@ -342,7 +342,7 @@ class Account:
     def __init__(self, hub: Path):
         self.hub, self.did, self.secrets, here = hub, [], set(), self
         self.repos = {"grace-chapel/church-kit": {"private": False, "size": 9, "pages": {"cname": "sermons.gracechapel.example"}, "keys": []}}
-        self.keys_allowed, self.certificate = False, False
+        self.keys_allowed, self.certificate, self.once = False, False, {}
 
         class Answer(BaseHTTPRequestHandler):
             def do_GET(self):
@@ -354,6 +354,8 @@ class Account:
                 status, said = here.answer(self.command, self.path, payload)
                 body = json.dumps(said).encode()
                 self.send_response(status)
+                if status == 301:
+                    self.send_header("Location", said["to"])
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
@@ -369,6 +371,8 @@ class Account:
     def answer(self, method, path, payload):
         if path == "/users/grace-chapel":
             return 200, {"type": "Organization"}
+        if path.startswith("/repositories/"):
+            return 200, {"full_name": f"grace-chapel/{path.rpartition('/')[2]}"}
         if path == "/orgs/grace-chapel":
             if method == "PATCH":
                 self.keys_allowed = payload["deploy_keys_enabled_for_repositories"]
@@ -381,10 +385,13 @@ class Account:
             return 201, {}
         name, rest = re.fullmatch(r"/repos/([^/]+/[^/]+)(.*)", path).groups()
         repo = self.repos.get(name)
+        if repo is None and name in self.once:  # a name a repository had: GitHub leads on to it
+            return 301, {"to": f"/repositories/{self.once[name]}"}
         if repo is None:
             return 404, {}
         if rest == "" and method == "PATCH":
             self.repos[f"grace-chapel/{payload['name']}"] = self.repos.pop(name)
+            self.once[name] = payload["name"]
             return 200, {}
         if rest == "":
             return 200, {"private": repo["private"], "size": repo["size"]}
@@ -568,3 +575,22 @@ def test_by_hand_nothing_is_saved_before_the_repository_is_private(at_githubs_ad
     assert code == 0 and "$" not in said and "The address stays as it is" in said, said
     assert said.index("Repository name") < said.index("A public repository") < said.index("Change to private") < said.index("uv run kit save")
     assert "https://github.com/grace-chapel/church-kit/settings/secrets" in said
+
+
+@needs_keygen
+def test_a_set_up_stopped_after_the_rename_goes_on(at_githubs_address, capsys, monkeypatch):
+    church, there = at_githubs_address, at_githubs_address.account
+    there.repos["grace-chapel/church-kit"] = there.repos.pop("grace-chapel/sermons")  # renamed, and this folder was not told
+    there.once["grace-chapel/sermons"] = "church-kit"
+    code, said = church.kit("setup", "website", "--yes", capsys=capsys)
+    assert code != 0 and "is called grace-chapel/church-kit on GitHub now" in said and "git remote set-url origin" in said and there.did == []
+    church.setup_website.follow("grace-chapel/sermons", "grace-chapel/church-kit")
+    code, said = church.kit("setup", "website", capsys=capsys)
+    assert code == 0 and "The address stays as it is" in said and "renamed" not in said and "PUBLIC repository, grace-chapel/sermons" in said, said
+
+
+def test_a_name_that_only_leads_on_is_free(at_githubs_address, capsys):
+    church = at_githubs_address
+    church.account.once["grace-chapel/church-kit"] = "sermons"  # it was called that before
+    code, said = church.kit("setup", "website", capsys=capsys)
+    assert code == 0 and "renamed to grace-chapel/church-kit" in said, said
