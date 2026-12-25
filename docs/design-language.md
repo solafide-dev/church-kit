@@ -80,6 +80,14 @@ commands are the kit's own, so that designing needs no `rm`, no wildcards and no
 commands: files come in with `take`, go out with `drop`, and are changed with your own
 editing tools.
 
+**Never decide the layout from where something has landed.** A template that asks
+`here().position()` or counts pages and then breaks a page on the answer can pass every
+sample and never settle on a real week; Typst warns, and the item is stopped. To keep a
+heading with room under it (lines to write on, say), put both in one
+`block(breakable: false, height: ...)`: it moves to the next page whole when it does not
+fit. `./kit design show` ends with status 1 when there is a fault. Two fonts of one family
+that differ in width (Barlow and Barlow Condensed) are told apart with `stretch: 75%`.
+
 **Begin from the plain version.** `start` gives you three templates that pass every check and
 have no look at all. Each is one short file, and it is yours: change a colour, or throw the
 whole layout out and write another. Touch only `design.toml`, the three templates, `fonts/`
