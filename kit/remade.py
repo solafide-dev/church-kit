@@ -77,34 +77,59 @@ def _reader(record: dict, pieces: list[str]) -> tuple[flows.Flow, flows.Step] | 
     return None
 
 
+def _another(record: dict) -> tuple[flows.Flow, flows.Step] | None:
+    """The step that is to find the sermon in another recording than the one it read: where the
+    sermon is went with that one, whoever wrote what else was read from it."""
+    found = _reader(record, ["sermon_bounds"])
+    if found is None or records.has(record, "sermon_bounds") or not _whole(record, *found):
+        return None
+    flow, step = found
+    cut = any("sermon_bounds" in flows.changes(s) and step.id in flows.ancestors(flow, s.id) for s in flow.steps.values())
+    return found if cut else None  # where nothing is cut, there is nothing to look for
+
+
+def _whole(record: dict, flow: flows.Flow, step: flows.Step) -> bool:
+    """Whether the recording is another one since that step was done."""
+    entry = flows.ledger(flow, record).get(step.id) or {}
+    return any(p.partition(".")[0] == "recording" for p in flows.changed(step, record, entry))
+
+
 def follow(record: dict, remake: Remake) -> list[str]:
     """After a transcript was put in the place of another: when much changed, the step that
-    wrote from the old one is opened again, for what an agent wrote and nothing else. Returns
-    what to say; the caller saves the record."""
+    wrote from the old one is opened again, for what an agent wrote and nothing else, whichever
+    step or command had it written. Of another recording all is read again, much or little: where
+    the sermon is in it went with the one before. Returns what to say; the caller saves the record."""
     known, said = contracts.pieces(), remake.said
     title = lambda pieces: ", ".join(known[p].title.lower() for p in pieces)
     held = [p for p in WRITTEN if records.has(record, p)]
     agents = [p for p in held if records.who_gave(record, p) != "person"]
     persons = [p for p in held if p not in agents]
+    kept = f". What a person wrote stays ({title(persons)})" if persons else ""
+    ref = records.ref(record)
+    found = _another(record) or (_reader(record, agents) if agents else None)
+    if found and _whole(record, *found):
+        flow, step = found
+        _open(record, flow, step)
+        return [f"{said}, and the recording is another one, so all that was read from it is to be read again: uv run kit do {ref} {step.id}{kept}"]
     if not agents:
         return [said + (f". A person wrote what was written from it ({title(persons)}), so it stays. See that it still fits" if persons and remake.much else "")]
     if not remake.much:
         return [f"{said}. That is little, so what was written from it stays as it is ({title(agents)})"]
-    kept = f". What a person wrote stays ({title(persons)})" if persons else ""
-    ref, reader = records.ref(record), _reader(record, agents)
-    if reader is None:
+    if found is None:
         return [f"{said}. That is much, so what was written from it should be written again ({title(agents)}): uv run kit use read-transcript {ref}{kept}"]
-    flow, step = reader
+    flow, step = found
+    flows.open_again(flow, record)
+    entry = flows.ledger(flow, record).get(step.id) or {}
+    if not ("again" in entry and "only" not in entry):  # else it is asked for whole already
+        # What the old one gave nothing for is asked for too.
+        _open(record, flow, step, [p for p in WRITTEN if p not in persons and p in flows.gives(step)])
+    return [f"{said}. That is much, so what was written from it is to be written again ({title(agents)}): uv run kit do {ref} {step.id}{kept}"]
+
+
+def _open(record: dict, flow: flows.Flow, step: flows.Step, only: list[str] | None = None) -> None:
+    """Ask for a step again: for all it gives, or for `only` these."""
     flows.open_again(flow, record)
     entry = dict(flows.ledger(flow, record).get(step.id) or {})
-    if "done" not in entry and not flows.closed(flow, record) or "again" in entry and "only" not in entry:
-        return [said]  # that step is still to be done, or asked for whole
-    # What the old one gave nothing for is asked for too. Of another recording everything is:
-    # where the sermon is in it went with the one before.
-    whole = [p for p in flows.changed(step, record, entry) if p.partition(".")[0] == "recording"]
-    only = {} if whole else {"only": [p for p in WRITTEN if p not in persons and p in flows.gives(step)]}
-    progress.step(record, flow.name, step.id).clear()
-    progress.step(record, flow.name, step.id).update(again=records.now(), **only, **({"showed": entry["showed"]} if "showed" in entry else {}))
-    if whole:
-        return [f"{said}, and the recording is another one, so all that was read from it is to be read again: uv run kit do {ref} {step.id}{kept}"]
-    return [f"{said}. That is much, so what was written from it is to be written again ({title(agents)}): uv run kit do {ref} {step.id}{kept}"]
+    new = progress.step(record, flow.name, step.id)
+    new.clear()
+    new.update(again=records.now(), **({"only": only} if only else {}), **({"showed": entry["showed"]} if "showed" in entry else {}))
