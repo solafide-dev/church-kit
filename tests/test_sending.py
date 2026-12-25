@@ -94,7 +94,7 @@ def public(church, tmp_path, monkeypatch):
 
 
 def files(church) -> set[str]:
-    return set(git(church.hub, "ls-tree", "-r", "--name-only", "main").splitlines())
+    return set(git(church.hub, "ls-tree", "-r", "--name-only", "site").splitlines())
 
 
 def put(church, capsys, *how) -> str:
@@ -112,16 +112,16 @@ def test_the_website_is_sent_whole_and_a_page_taken_down_is_gone(public, capsys,
     assert "sent the website to grace-chapel/sermons" in put(church, capsys)
     there = files(church)
     assert {"index.html", "latest.json", "made.json", ".nojekyll", "README.md", "CNAME", "sermon/2026-03-15-the-vine/index.html"} <= there
-    assert git(church.hub, "show", "main:CNAME") == "sermons.gracechapel.example"
+    assert git(church.hub, "show", "site:CNAME") == "sermons.gracechapel.example"
     assert not {"church.toml", "data", "config"} & {p.split("/")[0] for p in there}
-    first, made = git(church.hub, "rev-parse", "main"), json.loads(git(church.hub, "show", "main:made.json"))
+    first, made = git(church.hub, "rev-parse", "site"), json.loads(git(church.hub, "show", "site:made.json"))
     assert set(made["sermons"]) == {"2026-03-08-the-good-shepherd", "2026-03-15-the-vine"} and made["base"] == "/"
 
     # As it was: nothing is sent, though the search index would have other names.
     code, said = church.kit("make", "website", "--quick", capsys=capsys)
     church.write("dist/pagefind/new-name.txt", "x")
     code, said = church.kit("send", "website", capsys=capsys)
-    assert code == 0 and "nothing was sent" in said and git(church.hub, "rev-parse", "main") == first
+    assert code == 0 and "nothing was sent" in said and git(church.hub, "rev-parse", "site") == first
 
     # One sermon changes, and one comes off: what is there is one saved change, with nothing before it.
     monkeypatch.setattr(church.records, "now", lambda: "2031-01-01T00:00:00+00:00")
@@ -129,8 +129,8 @@ def test_the_website_is_sent_whole_and_a_page_taken_down_is_gone(public, capsys,
     church.sermon("2026-03-22-the-way", title="The Way", date="2026-03-22", places=PLACES)
     put(church, capsys)
     assert "sermon/2026-03-15-the-vine/index.html" not in files(church) and "sermon/2026-03-22-the-way/index.html" in files(church)
-    assert git(church.hub, "rev-list", "--count", "main") == "1"
-    now = json.loads(git(church.hub, "show", "main:made.json"))["sermons"]
+    assert git(church.hub, "rev-list", "--count", "site") == "1"
+    now = json.loads(git(church.hub, "show", "site:made.json"))["sermons"]
     assert now["2026-03-08-the-good-shepherd"] == made["sermons"]["2026-03-08-the-good-shepherd"]  # there since the first time
     assert now["2026-03-22-the-way"]["since"].startswith("2031")
 
@@ -200,7 +200,7 @@ def test_the_website_never_replaces_something_else(public, capsys, tmp_path):
     git(there, "push", "-q", "origin", "HEAD:main")
     church.kit("make", "website", "--quick", capsys=capsys)
     code, said = church.kit("send", "website", capsys=capsys)
-    assert code != 0 and "letters.txt" in said and "Nothing was sent" in said and files(church) == {"letters.txt"}
+    assert code != 0 and "letters.txt" in said and "Nothing was sent" in said and git(church.hub, "ls-tree", "--name-only", "main") == "letters.txt"
     church.write("config/github-pages.toml", 'way = "token"\nrepository = "grace-chapel/church-kit"\n')
     church.providers.config.cache_clear()
     code, said = church.kit("send", "website", capsys=capsys)
@@ -215,7 +215,7 @@ def test_a_website_made_to_be_looked_at_elsewhere_is_not_sent(public, capsys):
     church.write("config/make-website.toml", SITE.replace(URL, "https://grace-chapel.github.io/sermons"))
     church.tools.config.cache_clear()
     put(church, capsys)
-    assert "CNAME" not in files(church) and '"/sermons/' in git(church.hub, "show", "main:index.html")
+    assert "CNAME" not in files(church) and '"/sermons/' in git(church.hub, "show", "site:index.html")
 
 
 def test_a_flow_makes_and_sends_and_kit_show_says_when_it_is_live(public, capsys, tmp_path):
@@ -235,7 +235,7 @@ def test_a_flow_makes_and_sends_and_kit_show_says_when_it_is_live(public, capsys
     from http.server import SimpleHTTPRequestHandler
 
     served = tmp_path / "served"
-    subprocess.run(["git", "clone", "-q", str(church.hub), str(served)], check=True, capture_output=True)
+    subprocess.run(["git", "clone", "-q", "-b", "site", str(church.hub), str(served)], check=True, capture_output=True)
     quiet = type("Quiet", (SimpleHTTPRequestHandler,), {"log_message": lambda *a: None})
     server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(quiet, directory=str(served)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -389,6 +389,16 @@ class Account:
             return 301, {"to": f"/repositories/{self.once[name]}"}
         if repo is None:
             return 404, {}
+        hub = self.hub / f"{name}.git"
+        if rest == "" and method == "PATCH" and "default_branch" in payload:
+            git(hub, "symbolic-ref", "HEAD", f"refs/heads/{payload['default_branch']}")
+            return 200, {}
+        if rest == "/branches":
+            return 200, [{"name": n} for n in git(hub, "for-each-ref", "--format=%(refname:short)", "refs/heads").splitlines()] if hub.is_dir() else []
+        if rest.startswith("/git/refs/heads/") and method == "DELETE":
+            assert git(hub, "symbolic-ref", "HEAD") != rest.removeprefix("/git/")  # GitHub refuses to take the default branch away
+            git(hub, "update-ref", "-d", rest.removeprefix("/git/"))
+            return 204, {}
         if rest == "" and method == "PATCH":
             self.repos[f"grace-chapel/{payload['name']}"] = self.repos.pop(name)
             self.once[name] = payload["name"]
@@ -409,7 +419,8 @@ class Account:
         if rest.startswith("/actions/secrets/"):
             return (200, {}) if (name, rest.rpartition("/")[2]) in self.secrets else (404, {})
         if rest.startswith("/contents/"):
-            return 404, {}
+            there = hub.is_dir() and subprocess.run(["git", "cat-file", "-e", f"HEAD:{rest.removeprefix('/contents/')}"], cwd=hub, capture_output=True).returncode == 0
+            return (200, {"path": rest}) if there else (404, {})
         if rest == "/pages":
             if method == "GET":
                 return (200, repo["pages"]) if repo["pages"] else (404, {})
@@ -468,7 +479,7 @@ def test_the_website_is_set_up_only_on_a_yes_and_twice_does_no_harm(account, cap
     assert code == 0 and "no certificate for it yet" in said and OPENS not in said, said
     site = there.repos["grace-chapel/sermons"]
     assert there.keys_allowed and [k["read_only"] for k in site["keys"]] == [False]
-    assert site["pages"] == {"build_type": "legacy", "source": {"branch": "main", "path": "/"}, "cname": "sermons.gracechapel.example"}
+    assert site["pages"] == {"build_type": "legacy", "source": {"branch": "site", "path": "/"}, "cname": "sermons.gracechapel.example"}
     assert there.repos["grace-chapel/church-kit"]["pages"]["cname"] is None
     secret = (tmp_path / "secret").read_text()
     assert secret.startswith("WEBSITE_DEPLOY_KEY grace-chapel/church-kit\n-----BEGIN OPENSSH PRIVATE KEY-----")
@@ -543,6 +554,7 @@ def test_a_website_at_githubs_own_address_keeps_it(at_githubs_address, capsys, t
     church, there = at_githubs_address, at_githubs_address.account
     code, said = church.kit("setup", "website", capsys=capsys)
     assert code == 0 and there.did == [] and "The address stays as it is, and with it every link to a sermon" in said, said
+    assert "which other machines have a copy" in said and said.index("which other machines") < said.index("Still to be done")
     assert "grace-chapel/sermons, is renamed to grace-chapel/church-kit" in said and "https://grace-chapel.github.io/sermons" in said
     code, said = church.kit("setup", "website", "--yes", capsys=capsys)
     assert code == 0, said
@@ -594,3 +606,63 @@ def test_a_name_that_only_leads_on_is_free(at_githubs_address, capsys):
     church.account.once["grace-chapel/church-kit"] = "sermons"  # it was called that before
     code, said = church.kit("setup", "website", capsys=capsys)
     assert code == 0 and "renamed to grace-chapel/church-kit" in said, said
+
+
+# A machine that was not told of the rename ---------------------------------------------------------
+
+
+def saved_there(church, tmp_path, branch, *paths, onto="site") -> str:
+    """What such a machine leaves in the website's repository, on top of what is there."""
+    there = tmp_path / "forgotten"
+    tmp_path.mkdir(exist_ok=True)
+    subprocess.run(["git", "clone", "-q", *(("-b", onto) if onto else ()), str(church.hub), str(there)], check=True, capture_output=True)
+    for path in paths:
+        (there / path).parent.mkdir(parents=True, exist_ok=True)
+        (there / path).write_text("The week")
+    git(there, "add", "-A")
+    git(there, "-c", "user.name=Jane Doe", "-c", "user.email=j@example.org", "commit", "-qm", "This week's sermon")
+    git(there, "push", "-q", "origin", f"HEAD:{branch}")
+    return git(there, "rev-parse", "HEAD")
+
+
+@pytest.mark.parametrize("branch", ["site", "main"])
+def test_a_weeks_work_in_the_websites_repository_is_not_replaced(public, capsys, tmp_path, branch):
+    church = public
+    put(church, capsys)
+    work = saved_there(church, tmp_path, branch, "agent/log/week.md", "data/sermons/2026-03-22-the-way.json")
+    church.sermon("2026-03-22-the-way", title="The Way", date="2026-03-22", places=PLACES)
+    church.kit("make", "website", "--quick", capsys=capsys)
+    code, said = church.kit("send", "website", capsys=capsys)
+    assert code != 0 and "saving the church's work to the wrong repository" in said and f"branch {branch}" in said, said
+    assert work[:7] in said and "This week's sermon" in said and "docs/fixing-things.md" in said
+    assert git(church.hub, "rev-parse", branch) == work
+    assert "wrong repository" in church.kit("provider", "github-pages", "--check", capsys=capsys)[1]
+
+
+def test_what_no_website_has_counts_and_a_page_changed_by_hand_does_not(public, capsys, tmp_path):
+    church = public
+    put(church, capsys)
+    saved_there(church, tmp_path, "site", "index.html", "CNAME", "README.md")  # GitHub itself saves CNAME when the address is written there
+    assert "sent the website" in put(church, capsys)
+    saved_there(church, tmp_path / "again", "site", "letters.txt")
+    code, said = church.kit("send", "website", capsys=capsys)
+    assert code != 0 and "wrong repository" in said, said
+
+
+@needs_keygen
+def test_a_website_on_main_is_moved_to_a_branch_of_its_own(account, capsys, monkeypatch):
+    church, there = account, account.account
+    church.kit("setup", "website", "--yes", capsys=capsys)
+    hub = there.hub / "grace-chapel" / "sermons.git"
+    git(hub, "branch", "-m", "site", "main")  # as it was set up before
+    git(hub, "symbolic-ref", "HEAD", "refs/heads/main")
+    there.repos["grace-chapel/sermons"]["pages"]["source"]["branch"] = "main"
+    there.repos["grace-chapel/sermons"]["size"] = 9
+    since = json.loads(git(hub, "show", "main:made.json"))["sermons"]
+    code, said = church.kit("setup", "website", capsys=capsys)
+    assert code == 0 and "take main away from grace-chapel/sermons" in said, said
+    monkeypatch.setattr(church.records, "now", lambda: "2031-01-01T00:00:00+00:00")
+    code, said = church.kit("setup", "website", "--yes", capsys=capsys)
+    assert code == 0 and git(hub, "for-each-ref", "--format=%(refname:short)", "refs/heads") == "site", said
+    assert there.repos["grace-chapel/sermons"]["pages"]["source"]["branch"] == "site" and git(hub, "symbolic-ref", "HEAD") == "refs/heads/site"
+    assert json.loads(git(hub, "show", "site:made.json"))["sermons"] == since  # since when each page is there is kept

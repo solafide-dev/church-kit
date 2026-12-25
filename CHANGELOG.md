@@ -101,7 +101,8 @@ Only what fits the church. The entry it came from says more.
 
 - **The church's repository is private,** and `kit save` stops where anyone could read it.
 - **The website has a public repository of its own,** with the finished pages alone. `uv run kit setup website` makes it, and asks
-  first. A website at GitHub's own address keeps it: the church's own repository takes another name, and the website's the old one. `--new-key` makes a new key when GitHub no longer takes the old one.
+  first. A website at GitHub's own address keeps it: the church's own repository takes another name, and the website's the old one.
+  A machine that was not told, and still saves to the old name, finds no branch there to save to. `--new-key` makes a new key when GitHub no longer takes the old one.
 - **`uv run kit pull` brings in what others saved,** also where a machine has only a token. If it is stopped half way, the
   next one puts back what was not saved.
 - **`uv run kit update --to VERSION` takes one version,** and the church's repository no longer has to be a fork.

@@ -26,6 +26,10 @@ website today, the command gives that name to the website's new repository and r
 working. Its settings, its secrets and a token for it stay with it. Every other copy of the church's folder has to be told
 (`git remote set-url origin ...`), before anything else is run there.
 
+**The pages are on a branch called `site`,** and there is no `main`. A machine that was forgotten, and still saves to the old name, looks
+for `main` first and stops, so that nothing of the church's gets there. If something does all the same, the website is not sent over it:
+[Fixing things](../fixing-things.md#a-machine-saved-to-the-websites-repository).
+
 ## Which way in to choose
 
 - **`key`** is for the GitHub Action, which makes and sends the website each time something it is
@@ -106,4 +110,4 @@ In `config/github-pages.toml`, beside `way` and `fallback`:
 | Setting | What it is | Unless the church says otherwise |
 | --- | --- | --- |
 | `repository` | The public repository that holds the website, as owner/name. `uv run kit setup website` makes it and writes it here. Never the church's own repository. Left empty, the website is still served from the church's own repository, as before 0.8. | `""` |
-| `branch` | The branch GitHub serves the website from. | `"main"` |
+| `branch` | The branch GitHub serves the website from. Not main or master: a machine that was not told that the church's own repository was renamed would save the church's work to that. | `"site"` |

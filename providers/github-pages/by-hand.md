@@ -35,7 +35,7 @@ $rename
    it**, and wait for the run to finish. If none has begun, press **Run workflow**. The pages are then in
    https://github.com/$website.
 7. **Serve it.** Open https://github.com/$website/settings/pages. Under **Build and deployment**, choose
-   **Deploy from a branch**, the branch **main**, the folder **/ (root)**, and **Save**.
+   **Deploy from a branch**, the branch **$branch**, the folder **/ (root)**, and **Save**.
 8. **The church's own address,** if there is one ($host):
    - On the same page write it under **Custom domain**, and **Save**.
    - If the address is new, whoever manages the church's domain adds one record: that name, `CNAME`,

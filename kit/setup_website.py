@@ -67,6 +67,7 @@ class Site:
         if not self.url.startswith("https://"):
             raise SystemExit(f"The website's address is {self.url!r}. It begins with https://.")
         self.before = given  # where people find it now, as far as this folder knows
+        self.branch = providers.settings_for(providers.get("github-pages"))["branch"]
         self.token, self.new_key, self.church_is_public = "", False, False
 
     @property
@@ -86,6 +87,13 @@ class Site:
         return (f"THE ADDRESS CHANGES, from {self.before} to {self.url}. Every link to the website, and to a sermon on it, that people have "
                 f"now stops working when {self.ours} turns private. Tell whoever looks after the church's main website: a link there, or "
                 f"what it reads from {self.before}/latest.json, has to be changed.")
+
+    def other_machines(self) -> str:
+        """What to find out before the church's own repository is renamed, or ""."""
+        return "" if not self.renamed else (
+            f"BEFORE ANYTHING ELSE: which other machines have a copy of the church's folder? A person's computer, an agent's, one that saves on a "
+            f"schedule: ask, and stop whatever runs there by itself. {self.church} is the name they save to, and it is the website's from then on, "
+            f"which anyone can read. On each, once this is done and before anything else is run there: {remote_command(self.renamed)}")
 
     @property
     def githubs_address(self) -> str:
@@ -184,8 +192,12 @@ class Site:
             out.append(Step(f"write the repository and the address, {self.url}, in config/github-pages.toml and config/make-website.toml", self.write))
         out.append(Step(f"make the website, and send it to {self.name}" + ("" if there is None else ", if it is not there as it is now"), self.send))
         pages = (self.find(f"/repos/{self.name}/pages") if there else None) or {}
-        if (pages.get("source") or {}).get("branch") != "main" or pages.get("build_type") == "workflow":
+        if (pages.get("source") or {}).get("branch") != self.branch or pages.get("build_type") == "workflow":
             out.append(Step(f"have GitHub Pages serve {self.name}", lambda: self.serve(bool(pages))))
+        old = [b["name"] for b in (self.find(f"/repos/{self.name}/branches") if there else None) or [] if b["name"] in ("main", "master")]
+        if old and self.branch not in old:
+            out.append(Step(f"keep the pages on the branch {self.branch} alone, and take {' and '.join(old)} away from {self.name}: a machine that still "
+                            "saves the church's work to that name then finds nowhere to put it", lambda: self.one_branch(old)))
         if self.host:
             if pages.get("cname") != self.host:
                 old = (self.find(f"/repos/{self.church}/pages") or {}).get("cname") == self.host
@@ -257,7 +269,14 @@ class Site:
             os.environ.pop("WEBSITE_TOKEN") if had is None else os.environ.update(WEBSITE_TOKEN=had)
 
     def serve(self, there: bool) -> None:
-        self.ask("PUT" if there else "POST", f"/repos/{self.name}/pages", {"build_type": "legacy", "source": {"branch": "main", "path": "/"}})
+        self.ask("PUT" if there else "POST", f"/repos/{self.name}/pages", {"build_type": "legacy", "source": {"branch": self.branch, "path": "/"}})
+
+    def one_branch(self, old: list[str]) -> None:
+        """After the pages were sent and are served from their own branch. What was on the old
+        one was looked at then: a church's work there stops the sending."""
+        self.ask("PATCH", f"/repos/{self.name}", {"default_branch": self.branch})
+        for name in old:
+            self.ask("DELETE", f"/repos/{self.name}/git/refs/heads/{name}")
 
     def https(self) -> None:
         try:
@@ -325,7 +344,7 @@ def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bo
         rename = Template((folder / "by-hand-rename.md").read_text(encoding="utf-8")).safe_substitute(
             church=site.church, ours=site.ours, new=site.ours.partition("/")[2], remote=remote_command(site.ours)) if site.renamed else ""
         print(Template(text).safe_substitute(website=site.name, owner=site.owner, name=site.repo, church=site.ours, url=site.url,
-                                             rename=rename, address=site.of_the_address(),
+                                             rename=rename, branch=site.branch, address="\n\n".join(s for s in (site.of_the_address(), site.other_machines()) if s),
                                              host=site.host or "(none: the address is one of GitHub's own)", github=f"{site.owner.lower()}.github.io",
                                              secret=SECRET, title=TITLE))
         return 0
@@ -334,7 +353,7 @@ def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bo
     steps = site.steps()
     if not yes:
         print(f"The website, at {site.url}, from a repository of its own: {site.name}.\n"
-              + (f"\n{site.of_the_address()}\n" if site.of_the_address() else "") + "\nStill to be done:")
+              + "".join(f"\n{said}\n" for said in (site.of_the_address(), site.other_machines()) if said) + "\nStill to be done:")
         for n, step in enumerate(steps, 1):
             print(f"  {n}. {step.says}")
         print("\nNothing has been done yet. The pages, and nothing else, can then be read by anyone, on GitHub as on the website.\n"

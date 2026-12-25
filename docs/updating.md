@@ -184,7 +184,12 @@ with the names it printed.
 
 > Our sermon website will be served from a new repository of its own, which anyone can read. It holds only the finished pages, the
 > same ones people see now. So that its address and every link to a sermon stay the same, the new repository takes the name of our
-> present one, and ours is called OWNER/church-kit from then on. For some minutes the website will not answer. May I go ahead?
+> present one, and ours is called OWNER/church-kit from then on. For some minutes the website will not answer. Before I begin: which
+> other computers have a copy of our sermon folder, and does any of them save by itself? Each has to be told the new name. May I go
+> ahead?
+
+Wait for the answer about the computers too, and stop what runs by itself on them. One that is forgotten and still has 0.7 finds no
+branch to save to and says `git pull failed`, or `GitHub answered 404`; its work stays there until step 7 is done on it.
 
 **"THE ADDRESS CHANGES":**
 

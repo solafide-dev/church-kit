@@ -26,6 +26,10 @@ SSH = "ssh://git@github.com/"
 META = "https://api.github.com/meta"
 OURS = ("made.json", "latest.json")  # one of these is in every website the kit has made
 BESIDE = {"README.md", ".nojekyll", "CNAME", "LICENSE", ".gitignore"}  # what a repository may have before its first website
+# What a church's own folder has at its top, and a website never has. A machine that was not told that the
+# church's repository was renamed may have saved these here, since the website's has its old name.
+CHURCHS = {"data", "agent", "config", "flows", "custom", "resources", "church.toml"}
+USUAL = ("main", "master")  # where such a machine saves
 README = """# {title}
 
 The finished pages of {url}, made by [ChurchKit](https://solafide.dev/church-kit/) from the
@@ -37,7 +41,7 @@ class Place:
     """The public repository, reached one way, from a folder of its own that is gone afterwards."""
 
     def __init__(self, settings: dict, way: str):
-        self.name, self.branch, self.way = _repository(settings), settings.get("branch") or "main", way
+        self.name, self.branch, self.way = _repository(settings), settings.get("branch") or "site", way
         self.folder = Path(tempfile.mkdtemp(prefix="kit-website-"))
         self.env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1"}
         for role in ("AUTHOR", "COMMITTER"):
@@ -101,13 +105,39 @@ class Place:
                     "docs/providers/github-pages.md says how to make one.")
         return ""
 
-    def there(self) -> str:
-        """The saved change that is there now, brought here, or "" for an empty repository."""
-        listed = self.git("ls-remote", self.address, f"refs/heads/{self.branch}").split()
-        if not listed:
-            return ""
-        self.git("fetch", "--quiet", "--depth", "1", self.address, f"refs/heads/{self.branch}")
-        return listed[0]
+    def there(self) -> dict[str, str]:
+        """The saved change that each branch is at, brought here with those before it: the
+        website's branch, and the ones a church's own folder would be saved to."""
+        names = dict.fromkeys((self.branch, *USUAL))
+        listed = self.git("ls-remote", self.address, *(f"refs/heads/{n}" for n in names)).splitlines()
+        found = {ref.removeprefix("refs/heads/"): commit for commit, ref in (line.split("\t") for line in listed)}
+        if found:
+            self.git("fetch", "--quiet", "--depth", "50", self.address, *(f"refs/heads/{n}" for n in found))
+        return {n: found[n] for n in names if n in found}
+
+    def tops(self, commit: str) -> set[str]:
+        return {p for p in self.git("ls-tree", "-z", "--name-only", commit).split("\0") if p}
+
+    def saved_here(self, heads: dict[str, str], site: set[str]) -> None:
+        """Stop where a machine has saved the church's work in the website's repository: the next
+        website would replace the only copy that is not on that machine. `site` is what a
+        website has at its top."""
+        for branch, tip in heads.items():
+            tops, saved = self.tops(tip), []
+            for line in self.git("log", "--format=%h %P", tip).splitlines():
+                commit, *before = line.split()
+                if before and {p.split("/")[0] for p in self.git("diff-tree", "-r", "-z", "--name-only", before[0], commit).split("\0") if p} - site - BESIDE - set(OURS):
+                    saved.append(commit)
+            if not tops & CHURCHS and not (site and saved and tops - site - BESIDE - set(OURS)):
+                continue
+            which = [self.git("show", "-s", "--format=%h, %cs, by %an: %s", c).strip() for c in saved[:5] or [tip]]
+            raise SystemExit(
+                f"A machine is saving the church's work to the wrong repository. {self.name} is the website's, which anyone can read, and on its "
+                f"branch {branch} there is more than a website:\n" + "\n".join(f"  {w}" for w in which)
+                + (f"\n  and {len(saved) - 5} before these" if len(saved) > 5 else "")
+                + "\nNothing was sent, since a new website would replace it, and it may be nowhere else but on that machine. The machine was "
+                  "probably not told that the church's own repository has another name. How to bring the work home, and to have the website "
+                  "sent again: docs/fixing-things.md, \"A machine saved to the website's repository\".")
 
     def files(self, tree: str) -> dict[str, str]:
         out = {}
@@ -170,8 +200,11 @@ def _send(settings: dict, way: str, file: Path, what: str = "website", log=print
     site = tools.settings_for(tools.get("make-website"))
     place = Place(settings, way)
     try:
-        now = place.there()
-        old = place.files(now) if now else {}
+        heads = place.there()
+        place.saved_here(heads, {p.name for p in file.iterdir()})
+        now = heads.get(place.branch, "")
+        last = now or next(iter(heads.values()), "")  # a website from before it had this branch
+        old = place.files(last) if last else {}
         if old and not any(name in old for name in OURS) and set(old) - BESIDE:
             raise SystemExit(f"{place.name} holds something that is not a website the kit made ({', '.join(sorted(set(old) - BESIDE)[:3])}), and "
                              "sending would replace it. Nothing was sent. Give the website a repository of its own.")
@@ -180,6 +213,8 @@ def _send(settings: dict, way: str, file: Path, what: str = "website", log=print
                  "README.md": README.format(title=site["title"], url=site["url"]).encode()}
         if not fewer and (why := live.fewer(before, extra["made.json"].decode())):
             raise private.NotSaved(why)
+        if last and not now:
+            log(f"the website goes on the branch {place.branch} from now on. `uv run kit setup website` has GitHub serve that one")
         if host := live.own_address(site["url"]):
             extra["CNAME"] = f"{host}\n".encode()
         tree = place.lay_down(file, extra)
@@ -201,7 +236,9 @@ def _send(settings: dict, way: str, file: Path, what: str = "website", log=print
 def _check(settings: dict, way: str) -> str:
     place = Place(settings, way)
     try:
-        now = place.there()
+        heads = place.there()
+        place.saved_here(heads, set())
+        now = heads.get(place.branch, "")
         empty = place.git("mktree", given=b"").strip()
         commit = place.git("commit-tree", empty, "-m", "Would this be taken?").strip()
         place.git("push", "--quiet", "--dry-run", "--force", place.address, f"{commit}:refs/heads/{place.branch}")
