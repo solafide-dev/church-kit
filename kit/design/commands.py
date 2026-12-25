@@ -12,7 +12,7 @@ from datetime import date
 from pathlib import Path
 
 from .. import ROOT
-from . import DRAWN, FOLDER, ITEMS, NAMES, WAYS, Stop, exists, look, way
+from . import DRAWN, FOLDER, ITEMS, NAMES, WAYS, Busy, Stop, exists, look, way
 from . import engine, lock
 
 SHOWN = ROOT / "work" / "design"
@@ -367,6 +367,8 @@ def cmd_show(args, find) -> int:
             try:  # the church's own design over this week, though it is not used yet: what a person is shown before the yes
                 held = made.held_back or engine.draw(item, s.week)
                 waiting.append(lock.Shown(f"{s.name}-in-the-churchs-design", s.week, held, [], [], pages=len(held.pages)))
+            except Busy:
+                raise
             except Stop:
                 pass
         saved = _save([s for _, s in shown] + waiting, out / "week", item, keep=True)
@@ -429,7 +431,11 @@ def cmd_show(args, find) -> int:
     elif faults:
         print(f"\n{faults} fault{'s' if faults != 1 else ''}. A design with a fault cannot be approved, and is not used: the kit's plain one goes out in its place.")
     else:
-        good, why = lock.holds(item) if lock.has_own(item) else (False, "")
+        try:
+            good, why = lock.holds(item) if lock.has_own(item) else (False, "")
+        except Busy:
+            print(f"\nNo faults that a program can find. Whether its yes still holds is not known: {lock.not_now(item)}.")
+            return 0
         print("\nNo faults that a program can find. Whether it is good is for your eyes, and then the church's."
               + ("" if good or not lock.has_own(item) else f"\nShow the church these pictures. When a person has said yes: uv run kit design approve {item} --by \"WHO\""))
     return 1 if faults else 0
@@ -496,7 +502,10 @@ def state(item: str) -> tuple[str, str]:
         return "weekly", "made new each week by the agent, checked as any design is, with that week's yes"
     if not lock.has_own(item):
         return "plain", "the kit's plain one, in the church's colours: the church has no design of its own for it"
-    good, why = lock.holds(item)
+    try:
+        good, why = lock.holds(item)
+    except Busy:
+        return "busy", lock.not_now(item)
     if good:
         held = lock.read(item)
         return "approved", f"the church's own design, approved by {held['by']} on {held['on']}"
@@ -577,8 +586,12 @@ def cmd_way(args) -> int:
     print(f"{NAMES[item].capitalize()}: {'designed once and filled by code each week' if how == 'template' else 'made new each week by the agent'}, from now on.")
     if how == "template" and not lock.has_own(item):
         print(f"There is no design of the church's own for it yet, so the kit's plain one is used. Begin one: uv run kit design start {item}")
-    elif how == "template" and not lock.holds(item)[0]:
-        print(f"Its design has no yes that holds, so the kit's plain one goes out until it has: uv run kit design show {item}, then approve.")
+    elif how == "template":
+        try:
+            if not lock.holds(item)[0]:
+                print(f"Its design has no yes that holds, so the kit's plain one goes out until it has: uv run kit design show {item}, then approve.")
+        except Busy:
+            print(f"Whether its yes holds is not known: {lock.not_now(item)}.")
     from .. import flows, tools
 
     tools.every.cache_clear()

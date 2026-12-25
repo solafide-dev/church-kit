@@ -56,7 +56,8 @@ uv run kit design approve bulletin --by "the pastor"
 
 Until then, and whenever the design is changed afterwards, the kit's own is printed in its place and
 `uv run kit next` says so. The same happens for a week whose words do not fit the church's design: that week
-the kit's is printed, and the church is told which it has ([The church's look](design-language.md#when-a-week-does-not-fit)).
+the kit's is printed, and the church is told which it has ([The church's look](design-language.md#when-a-week-does-not-fit)). When the
+machine is only too busy to draw, the step stops instead, and is run again.
 
 ## A yes is for what was seen
 

@@ -21,6 +21,7 @@ from PIL import Image, ImageStat
 
 from kit import CUSTOM, RESOURCES, ROOT, bulletins
 from kit.colours import READABLE, contrast, readable
+from kit.design import Busy
 
 HERE = Path(__file__).parent
 FOOT = 20  # room under the words for the page's number, in points
@@ -42,8 +43,8 @@ def steady(work):
             raise
         except BaseException as err:
             if last:
-                raise SystemExit(f"The program that prints the bulletin stopped twice, and not for anything in the bulletin: {str(err).strip()[:300] or type(err).__name__}. "
-                                 "A machine that is very busy, or short of memory, does this. Do the step again when it is less so.") from None
+                raise Busy(f"The program that prints the bulletin stopped twice, and not for anything in the bulletin: {str(err).strip()[:300] or type(err).__name__}. "
+                           "A machine that is very busy, or short of memory, does this. Do the step again when it is less so.") from None
             time.sleep(1)
 
 

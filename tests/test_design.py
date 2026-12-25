@@ -859,10 +859,10 @@ def test_a_machine_too_busy_to_draw_is_not_a_no(looked, capsys, monkeypatch):
         raise design(looked).Busy("The program that draws stopped twice, and not for anything in the design: no threads.")
 
     monkeypatch.setattr(engine, "draw", busy)
-    good, why = lock.holds("card")
-    assert not good and "too busy" in why and "nothing is wrong with the design" in why
+    with pytest.raises(design(looked).Busy):  # neither yes nor no
+        lock.holds("card")
     record = looked.sermon("2026-03-15-quiet", title="Quiet")
-    assert lock.fits("card", record) in ([], [why])  # and nothing is foreseen of a week from it
+    assert lock.fits("card", record) == []  # and nothing is foreseen of a week from it
     monkeypatch.setattr(engine, "draw", real)
     assert lock.holds("card") == (True, "")  # the machine is quiet again: the yes holds, with nothing done
 
@@ -1066,6 +1066,92 @@ def test_a_machine_too_busy_on_the_day_stops_the_step_and_does_not_make_the_plai
     monkeypatch.setattr(engine, "draw", real)
     code, said = looked.kit("go", capsys=capsys)
     assert code == 0 and "picture: saved" in said and "plain version" not in looked.kit("next", capsys=capsys)[1], said
+
+
+def test_a_machine_too_busy_to_look_at_the_yes_stops_the_step_too(looked, capsys, monkeypatch):
+    """After an update the kit first draws the samples again, to see whether the yes still holds.
+    A machine too busy for that says nothing of the design: no plain one is made in its place."""
+    lock, engine = design(looked).lock, design(looked).engine
+    assert looked.kit("design", "show", "card", capsys=capsys)[0] == 0 and looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)[0] == 0
+    looked.flow("c", 'title = "C"\nexpects = ["title", "date"]\n[steps.slide]\ntool = "make-card"\n')
+    record = looked.sermon(flow="c", passage="John 10:1-18", speaker="Ruth Okafor")
+    monkeypatch.setattr(lock, "kit_mark", lambda item: "another kit")  # as after an update
+    real = engine.draw
+
+    def busy(item, week, *args, **more):
+        if not more.get("plain"):
+            raise design(looked).Busy("The program that draws stopped twice, and not for anything in the design: no threads.")
+        return real(item, week, *args, **more)
+
+    monkeypatch.setattr(engine, "draw", busy)
+    code, said = looked.kit("go", capsys=capsys)
+    assert "stopped twice" in said and "plain version" not in said and not looked.records.get(looked.records.read(record["id"]), "picture"), said
+    monkeypatch.setattr(engine, "draw", real)
+    code, said = looked.kit("go", capsys=capsys)
+    assert code == 0 and "picture: saved" in said and "plain version" not in said, said
+
+
+class Panic(BaseException):
+    """What the program that draws raises when the machine gives it no threads."""
+
+
+@pytest.mark.parametrize("updated", [False, True], ids=["as approved", "after an update"])
+def test_a_machine_too_busy_to_print_the_bulletin_stops_the_step_and_keeps_no_wrong_no(church, capsys, monkeypatch, updated):
+    """The bulletin is printed by its own tool, which says "too busy" by another road. The plain
+    one is not made in place of the approved design, and the yes is not held to be lost."""
+    import typst
+
+    church.write("design/design.toml", DESIGN)
+    church.write("design/bulletin.toml", '[colors]\naccent = "#8a2f2f"\n[style]\nheading_case = "normal"\n')
+    service(church, capsys)
+    assert church.kit("design", "approve", "bulletin", "--by", "the elder", capsys=capsys)[0] == 0
+    lock, engine = design(church).lock, design(church).engine
+    if updated:
+        monkeypatch.setattr(lock, "kit_mark", lambda item: "another kit")
+    real, compiler, now = engine.draw, typst.Compiler, {"busy": True, "own": False}
+
+    def draw(item, week, *args, **more):
+        now["own"] = not more.get("plain")  # the plain one could be drawn: it must not be
+        return real(item, week, *args, **more)
+
+    def starved(*args, **more):
+        if now["busy"] and now["own"]:
+            raise Panic("The global thread pool has not been initialized")
+        return compiler(*args, **more)
+
+    monkeypatch.setattr(engine, "draw", draw)
+    monkeypatch.setattr(typst, "Compiler", starved)
+    code, said = church.kit("do", SERVICE, "bulletin", "--again", capsys=capsys)
+    assert code == 1 and "stopped twice" in said and "plain version" not in said, said
+    now["busy"] = False
+    assert lock.holds("bulletin") == (True, "")
+    code, said = church.kit("do", SERVICE, "bulletin", "--again", capsys=capsys)
+    assert code == 0 and "plain version" not in said, said
+
+
+def test_a_machine_too_busy_is_told_as_that_by_every_command_that_looks_at_a_design(looked, capsys, monkeypatch):
+    """`next`, `check`, `design status`, `way`, `show` and `approve`: none says that the design has
+    faults, that its yes is lost, or that the plain one goes out."""
+    lock, engine = design(looked).lock, design(looked).engine
+    assert looked.kit("design", "show", "card", capsys=capsys)[0] == 0 and looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)[0] == 0
+    looked.flow("c", 'title = "C"\nexpects = ["title", "date"]\n[steps.slide]\ntool = "make-card"\n')
+    looked.sermon(flow="c", passage="John 10:1-18", speaker="Ruth Okafor")
+    monkeypatch.setattr(lock, "kit_mark", lambda item: "another kit")
+
+    def busy(*args, **more):
+        raise design(looked).Busy("The program that draws stopped twice, and not for anything in the design: no threads.")
+
+    monkeypatch.setattr(engine, "draw", busy)
+    wrong = ("plain version", "plain one goes out", "has faults", "FAULT", "record the yes")
+    for command, right in ((["next"], ""), (["check"], "too busy"), (["design", "status"], "too busy"), (["design", "way", "card", "template"], "too busy"),
+                           (["design", "show", "card"], "stopped twice"), (["design", "approve", "card", "--by", "the pastor"], "stopped twice"),
+                           (["design", "show", "card", "--week", "the-good-shepherd"], "stopped twice")):
+        code, said = looked.kit(*command, capsys=capsys)
+        told = "\n".join(line for line in said.splitlines() if "slides" not in line and "bulletin" not in line)  # this church has said yes to its card alone
+        assert right in told and not any(line in told for line in wrong), (command, said)
+        if command == ["check"]:
+            assert "0 errors" in said, said  # it holds nobody's save up
+    assert lock.read("card")["by"] == "the pastor"
 
 
 def test_the_refusal_over_the_worst_place_says_what_it_measured(looked, capsys):

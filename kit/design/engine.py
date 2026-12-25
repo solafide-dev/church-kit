@@ -532,6 +532,8 @@ def _bulletin(week: dict, at: Path | None, plain: bool, scramble: set | None, se
         try:
             _, told, printed = maker.bulletin(week["service"], whose, given, resources or RESOURCES / "make-bulletin", Path(made) / "bulletin.pdf", lambda line: kept.setdefault("log", []).append(line),
                                               made_up=bool(week.get("made_up")), alter=alter, ground=scramble is None and not quick)
+        except Busy:
+            raise
         except SystemExit as err:
             raise Stop(str(err)) from None
         sheets = (Path(made) / "bulletin.pdf").read_bytes()

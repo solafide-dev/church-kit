@@ -22,7 +22,7 @@ uses.
 2. **You design; the kit checks.** `uv run kit design show ITEM` draws the item over made-up weeks and the church's own past weeks, saves every picture, and says what a program can find wrong. Whether it is good is for your eyes, and then the church's.
 3. **A person says yes** (`uv run kit design approve ITEM --by "the pastor"`). That locks the design: the kit records exactly what was approved, with the pictures.
 4. Each week, code fills the approved design with the week's words and checks the result again. Nobody has to look at it for layout.
-5. **When anything is wrong, the kit's plain one is made in its place,** and the church is told which it got and why. The work never stops for a design.
+5. **When a week does not fit the design, or the design has no yes, the kit's plain one is made in its place,** and the church is told which it got and why.
 6. Any item can be made the other way: **new each week by you**, through the same checks, with that week's own yes. Out of the box the card is made that way, and the slides, the bulletin and the website by code.
 
 ## The folder
@@ -258,6 +258,10 @@ Tell the church when it happens, in a sentence. Then mend the design so that the
 week fits, show it over that very week (`uv run kit design show card --week SERMON`), and
 ask for a new yes. Until it is given, `show --week` saves that week twice: as it goes out now, and in the
 church's design that waits for its yes.
+
+**When the step stops, and says that the program that draws (or prints the bulletin) stopped twice,** the machine was too busy to draw. That says nothing of the
+week or the design, so no plain one is made in its place. Wait until the machine has less to do, and run `uv run kit go` again. Change nothing in
+the design, and ask nobody for a new yes. If it goes on, see what else is running on the machine, or tell the person.
 
 ## A remark, a month later
 

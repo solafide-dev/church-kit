@@ -535,10 +535,16 @@ def check_design(report: Report) -> None:
         for item in design.DRAWN:
             if not lock.has_own(item) or design.way(item) != "template":
                 continue
-            good, why = lock.holds(item)
+            try:
+                good, why = lock.holds(item)
+            except design.Busy:
+                report.warn(path, f"{lock.not_now(item)[0].upper()}{lock.not_now(item)[1:]}.")
+                continue
             if not good:
                 report.warn(lock.path(item) if lock.read(item) else path, f"{why[0].upper()}{why[1:]}. Until a person has, the kit's plain version of {design.NAMES[item]} "
                             f"{'goes out' if item in used else 'would go out'} in its place. Show it (uv run kit design show {item}) and record the yes (uv run kit design approve {item} --by WHO).")
+    except design.Busy as busy:  # the machine's, and nothing that is wrong here: it holds nobody's save up
+        report.warn(path, str(busy))
     except (design.Stop, SystemExit) as stop:
         report.error(path, str(stop))
 

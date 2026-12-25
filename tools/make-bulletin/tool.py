@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from kit import RESOURCES, WORK, bulletins, records, services, shown
+from kit.design import Busy
 
 from . import prepare as preparing, press
 
@@ -123,6 +124,8 @@ def bulletin(service: dict, church: dict, settings: dict, resources: Path, targe
     for block, given in blocks:
         try:
             laid = _given(block, given, service, settings, church, resources, extra, made_up)
+        except Busy:
+            raise
         except SystemExit as err:
             raise SystemExit(f"The bulletin's block {block.name!r}: {err}") from None
         if block.name in ("piece", "records") and not laid["shown"] or block.name == "serving" and not service.get("serving"):

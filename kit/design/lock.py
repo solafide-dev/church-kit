@@ -120,12 +120,12 @@ class Shown:
     own: list[str] = field(default_factory=list)
     read: object = None
     pages: int = 0
-    busy: bool = False  # it could not be drawn just now, which says nothing of the design
 
 
 def show(item: str, weeks: dict[str, dict], at: Path | None = None, template: Path | None = None, approved: set | None = None, plain: bool = False, settings: dict | None = None,
          look: dict | None = None, resources: Path | None = None) -> list[Shown]:
-    """Draw the item for each week and check it."""
+    """Draw the item for each week and check it. Raises Busy when the machine could not draw one of
+    them just now: that is no fault of the design, and is never told as one."""
     from concurrent.futures import ThreadPoolExecutor
 
     from . import checks
@@ -138,8 +138,10 @@ def show(item: str, weeks: dict[str, dict], at: Path | None = None, template: Pa
         try:
             drawn = engine.draw(item, week, at, **how)
             own = engine.own_words(item, week, at, **how)
+        except Busy:
+            raise
         except Stop as err:
-            return Shown(name, week, faults=[str(err.code if isinstance(err.code, str) else err)], busy=isinstance(err, Busy))
+            return Shown(name, week, faults=[str(err.code if isinstance(err.code, str) else err)])
         result = checks.check(drawn, rules, places, approved=approved, own=own)
         return Shown(name, week, drawn, result["faults"], result["notes"], own, result["read"], result["pages"])
 
@@ -308,7 +310,8 @@ def _forget(item: str, at: Path | None) -> None:
 
 
 def holds(item: str, at: Path | None = None) -> tuple[bool, str]:
-    """Whether the church's yes to its design of an item still holds, and why not."""
+    """Whether the church's yes to its design of an item still holds, and why not. Raises Busy when
+    the machine could not draw just now: that is neither yes nor no, and nothing is kept of it."""
     lock = read(item, at)
     if lock is None:
         return False, f"the church has not said yes to its design of {NAMES[item]}"
@@ -324,8 +327,6 @@ def holds(item: str, at: Path | None = None) -> tuple[bool, str]:
         return held["holds"], held["why"]
     weeks = {name: week for name, held in lock.get("samples", {}).items() if (week := _again(name, held)) is not None}
     shown = show(item, weeks, at, settings=lock.get("settings")) if weeks else []
-    if any(s.busy for s in shown):  # nothing is kept of it: the next command looks again
-        return False, f"its design of {NAMES[item]} could not be looked at just now, because the machine was too busy to draw it (it is looked at again the next time; nothing is wrong with the design)"
     same = bool(shown) and not any(s.faults for s in shown)
     for s in shown:
         kept = lock["samples"][s.name]
@@ -340,6 +341,11 @@ def holds(item: str, at: Path | None = None) -> tuple[bool, str]:
     cached.parent.mkdir(parents=True, exist_ok=True)
     cached.write_text(json.dumps({"holds": same, "why": why}), encoding="utf-8")
     return same, why
+
+
+def not_now(item: str) -> str:
+    """What to say where `holds` raised Busy, and the command has more to do than this."""
+    return f"the church's design of {NAMES[item]} could not be looked at just now, because the machine was too busy to draw it. Nothing is wrong with the design: it is looked at again the next time"
 
 
 # A week -------------------------------------------------------------------------------------------------
@@ -409,7 +415,10 @@ def fits(item: str, record: dict) -> list[str]:
 
     if not has_own(item) or item == "card" and whole_look()["card"]["picture"] == "weekly":
         return []
-    good, reason = holds(item)
+    try:
+        good, reason = holds(item)
+    except Busy:
+        return []  # as below
     if not good:
         return [reason]
     try:

@@ -131,7 +131,7 @@ Only what fits the church. The entry it came from says more.
   settings there, and every page of the website comes out as it did. [The church's look](docs/design-language.md) is the guide.
 - **A design is checked by the kit and approved by a person, once.** After that code fills it each week. When a design was changed
   since the yes, or a week does not fit it, the kit's plain one is made in its place, and the church is told which it has, as soon as
-  the week's words are known.
+  the week's words are known. A machine too busy to draw stops the step, which is run again: it does not get the plain one.
 - **What a yes is asked for has been measured.** Words are refused where they could not be read over the brightest or the darkest part of
   where such words stand, and a card is tried over a white and a black picture. So are words that are shrunk, squeezed, cut off, upside
   down or mirrored.
