@@ -312,7 +312,8 @@ saved-order = "machine"
 ```
 
 Add a line for a type of the church's own that nobody else should read. Then go on with the steps, use
-`uv run kit setup website --yes` in step 4 and not the way by hand, and save in step 6 with
+`uv run kit setup website --yes` in step 4 (where only the way by hand will do, leave out its step 4 and save with the command
+below), and save in step 6 with
 `uv run kit save --still-public "Move to ChurchKit 0.8"`. The command stops and says so when something of those types would go after
 all.
 
