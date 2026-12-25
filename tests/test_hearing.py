@@ -229,3 +229,40 @@ def test_speech_is_told_from_song_by_how_fast_the_words_come():
     short = line("Yes, let us.", said_.end + 1)
     assert hearing.spoken([sung, said_, short]) == [said_, short] and hearing.spoken([sung, short]) == []
     assert hearing.spoken([]) == []
+
+
+# Sentences broken into bits -----------------------------------------------------------------
+
+WHOLE_ = ("We were brought in by such a great love that we ought to love one another. "
+          "The world will know him by the love that it sees among his own people here. ")
+
+
+def test_sentences_broken_into_bits_are_put_together_and_no_word_is_changed():
+    """Given its own text to go on from, a program can put a full stop after every few words, for minutes."""
+    tokens = (WHOLE_ * 12).split()
+    bits = [w.strip(".").capitalize() if i % 3 == 0 else w.strip(".") + ("." if i % 3 == 2 else "") for i, w in enumerate(tokens)]
+    words = [(i * 0.4, i * 0.4 + 0.3, " " + w) for i, w in enumerate(["Turn", "with", "me", "to", "the", "first", "letter", "of", "John."] + bits)]
+    asked = []
+
+    def reread(start, end, before):
+        asked.append((round(end - start), before))
+        return [tokens[round(w[0] / 0.4) - 9] if w[0] >= 3.6 else w[2].strip() for w in words if start <= w[0] < end]
+
+    done, read = hearing.punctuate(words, reread)
+    assert text(done[9:]) == " ".join(tokens) and text(done[:9]).endswith("letter of John.")
+    assert [w[:2] for w in done] == [w[:2] for w in words] and read == len(asked) > 1
+    assert all(seconds < 120 and before == "" for seconds, before in asked)  # some at a time, with nothing before it to copy
+    # Where it is heard so again, the preacher speaks so, and nothing is changed; nor for a reading with no full stops at all.
+    for other in (lambda s, e, b: [w[2].strip() for w in words if s <= w[0] < e], lambda s, e, b: [w[2].strip(" .") for w in words if s <= w[0] < e], lambda *_: []):
+        assert hearing.punctuate(words, other) == (words, 0)
+
+
+def test_what_a_run_of_bits_is():
+    from kit import punctuation
+
+    assert punctuation.chopped((WHOLE_ * 10).split()) == []
+    few = "He is risen. He is risen indeed. Hallelujah. "
+    assert punctuation.chopped((WHOLE_ * 5 + few * 2 + WHOLE_ * 5).split()) == []
+    long = len((WHOLE_ * 5).split())
+    assert punctuation.chopped((WHOLE_ * 5 + "Come to him. " * 12 + WHOLE_ * 5).split()) == [(long, long + 36)]
+    assert punctuation.chopped(("Come to him. " * 12).split(), punctuation.MANY) == []

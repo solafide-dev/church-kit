@@ -10,7 +10,7 @@ import json
 import math
 from pathlib import Path
 
-from . import contracts, flows, media, records, unheard
+from . import contracts, flows, media, punctuation, records, unheard
 from .text import clock, lasting
 
 # The loud parts of a recording are at the 95th percentile of its loudness, a tenth of a second at
@@ -185,6 +185,16 @@ def cautions(found: dict, bounds: dict | None = None) -> list[str]:
     return out
 
 
+def broken(transcript: dict | None, bounds: dict | None = None) -> list[str]:
+    """Where a transcript's sentences are broken into bits for long, and were not put right when
+    they were read again: that belongs with what a person is told, since the words are shown."""
+    words = [(s[0], s[1], w) for s in (transcript or {}).get("segments") or []
+             if not bounds or bounds["start"] <= s[0] < bounds["end"] for w in str(s[2]).split()]
+    return [f"from {clock(words[a][0])} to {clock(words[b - 1][1])} nearly every sentence of the transcript has five words or fewer: "
+            "if the preacher does not speak so there, its full stops are wrong, and it should be read through before it is shown"
+            for a, b in punctuation.chopped([w[2] for w in words], punctuation.MANY)]
+
+
 # Telling it -------------------------------------------------------------------------------
 
 
@@ -196,6 +206,9 @@ def _told(flow: flows.Flow, record: dict) -> list[str]:
     out = cautions(found, bounds if bounds and bounds.get("of") != "whole" else None) if found else []
     if any("loudness" in flows.gives(s) and "done" not in (flows.ledger(flow, record).get(s.id) or {}) for s in flow.steps.values()):
         out = [line.replace(HARDLY_HEARD, "the flow makes it louder before it is posted, and its noise with it") for line in out]
+    if on_sermon and record.get("transcript"):
+        cut = records.get(record, "sermon_bounds")
+        out += broken(records.read_transcript(record), cut if cut and cut.get("of") != "whole" else None)
     return out
 
 

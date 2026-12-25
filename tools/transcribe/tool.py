@@ -95,6 +95,8 @@ def run(job) -> dict:
         raise SystemExit("No speech was found in the recording.")
     wall = max(time.time() - started, 0.001)
     job.log(f"{result['duration'] / 60:.0f} minutes of sound in {wall:.0f}s ({result['duration'] / wall:.0f}x), {len(result['segments'])} sentences")
+    for line in sound.broken(result):
+        job.log(f"caution: {line}")
     if result["filled"]:
         job.log(f"transcribed again on their own, because the first pass left them without words: "
                 f"{', '.join(f'{round(b - a)} seconds at {unheard.clock(a)}' for a, b in result['filled'])}")

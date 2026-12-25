@@ -8,7 +8,7 @@ so that another such program can be a tool of its own without copying any of it:
   for what is spoken in it, between songs or over music (`between_songs`);
 - it gives a word a time in a silence, or stretches one over speech it dropped (`place`, `settle`);
 - given its own text to read on from, it can say the same thing again and again (`in_order`);
-- it runs on without a full stop (`punctuate`);
+- it runs on without a full stop, or puts one after every few words (`punctuate`);
 - it writes lines nobody said, and is unsure of them (`Line.unsure`, kit.invented);
 - it knows nothing of sentences and where they end (`sentences`).
 
@@ -328,6 +328,7 @@ def fill(words: list, heard: list[bool], again) -> tuple[list, list, list]:
     return words, filled, unheard.find(words, heard)
 
 
+AT_A_TIME = 200  # words of a run broken into bits that are read again at once: a minute or more
 LONG = 20.0  # seconds without words, from which a stretch is heard once more for speech
 # Words a second, over so many words, that are spoken and not sung. Measured on 80 minutes of
 # three services in which nothing had been found to be speech.
@@ -390,12 +391,12 @@ def between_songs(words: list, heard: list[bool], unfiltered) -> tuple[list, lis
 
 
 def punctuate(words: list, reread) -> tuple[list, int]:
-    """Read again each run of `punctuation.AGAIN` words or more with no sentence end, and
-    take the punctuation and capitals of that reading onto the words it shares with the
-    first pass. A word the second reading leaves out or hears otherwise stays as it was,
-    so no word is lost and none is changed but for its punctuation and capitals.
-    `reread(start, end, before)` gives the words for one stretch, read on from `before`.
-    Returns the words and how many runs were read again."""
+    """Read again each run of `punctuation.AGAIN` words or more with no sentence end, and each
+    run of sentences broken into bits, and take the punctuation and capitals of that reading onto
+    the words it shares with the first pass. A word the second reading leaves out or hears
+    otherwise stays as it was, so no word is lost and none is changed but for its punctuation and
+    capitals. `reread(start, end, before)` gives the words for one stretch, read on from
+    `before`. Returns the words and how many runs were read again."""
     words = list(words)
     read = 0
     for first, last in punctuation.runs([w[2].strip() for w in words], punctuation.AGAIN):
@@ -404,18 +405,46 @@ def punctuate(words: list, reread) -> tuple[list, int]:
         if before and punctuation.runs(new, punctuation.AGAIN):  # the text before has none either, and it is copied
             fresh = reread(words[first][0], words[last - 1][1], "")
             new = fresh if fresh and len(punctuation.runs(fresh, punctuation.AGAIN)) < len(punctuation.runs(new, punctuation.AGAIN)) else new
-        if not new:
-            continue
-        read += 1
-        old = [punctuation.plain(w[2]) for w in words[first:last]]
-        matcher = difflib.SequenceMatcher(None, old, [punctuation.plain(t) for t in new], autojunk=False)
-        for tag, i1, i2, j1, _j2 in matcher.get_opcodes():
-            if tag != "equal":
-                continue
-            for k in range(i2 - i1):
-                start, end, text = words[first + i1 + k]
-                words[first + i1 + k] = (start, end, text[: len(text) - len(text.lstrip())] + new[j1 + k])
+        if new:
+            read += 1
+            _take(words, first, last, new)
+    # The program copies the style of the text before it, so it is read without any, some at a time.
+    for first, last in punctuation.chopped([w[2].strip() for w in words]):
+        for begin, end in _parts(words, first, last):
+            new = reread(words[begin][0], words[end - 1][1], "")
+            was = [w[2].strip() for w in words[begin:end]]
+            if new and _ends(new) / len(new) < _ends(was) / len(was) and not punctuation.runs(new, punctuation.LONG):
+                read += 1
+                _take(words, begin, end, new)
     return words, read
+
+
+def _ends(tokens: list[str]) -> int:
+    return sum(map(punctuation.ends_sentence, tokens))
+
+
+def _parts(words: list, first: int, last: int) -> list[tuple[int, int]]:
+    """A run in parts of about `AT_A_TIME` words, each ending where a sentence does."""
+    out = []
+    while first < last:
+        end = min(first + AT_A_TIME, last)
+        while end < last and not punctuation.ends_sentence(words[end - 1][2].strip()):
+            end += 1
+        out.append((first, end))
+        first = end
+    return out
+
+
+def _take(words: list, first: int, last: int, new: list[str]) -> None:
+    """Put the punctuation and capitals of a second reading onto the words it shares with these."""
+    old = [punctuation.plain(w[2]) for w in words[first:last]]
+    matcher = difflib.SequenceMatcher(None, old, [punctuation.plain(t) for t in new], autojunk=False)
+    for tag, i1, i2, j1, _j2 in matcher.get_opcodes():
+        if tag != "equal":
+            continue
+        for k in range(i2 - i1):
+            start, end, text = words[first + i1 + k]
+            words[first + i1 + k] = (start, end, text[: len(text) - len(text.lstrip())] + new[j1 + k])
 
 
 # The whole of it ---------------------------------------------------------------------------
@@ -429,7 +458,8 @@ def transcribe(reading: Reading, heard: list[bool] | None = None) -> tuple[dict,
     on its own and put in its place (`filled`), and a long one once more for what is spoken in it
     between songs; what still has none is `unheard`: music, or noise,
     or speech that cannot be made out. A run of `punctuation.AGAIN` words or more with no sentence
-    end is read again for its punctuation (`punctuated` says how long a run was looked for). Each
+    end is read again for its punctuation (`punctuated` says how long a run was looked for), and so is
+    a run of sentences broken into bits. Each
     line the program was unsure of, and each it said over though nobody did, is left out
     and noted in `invented` with its times."""
     words, left_out, loops = in_order(reading)

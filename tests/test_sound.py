@@ -51,6 +51,15 @@ def test_what_is_said_of_it():
     assert sound.cautions(found(loud=None)) == ["the recording is silent from its start to its end"]
 
 
+def test_a_transcript_broken_into_bits_for_long_is_told():
+    bits = {"segments": [[i * 2.0, i * 2.0 + 1.5, "By a love."] for i in range(150)]}
+    whole = [[300.0 + i * 5, 304.0 + i * 5, "We were brought in by such a great love that we ought to love."] for i in range(60)]
+    line, = sound.broken({"segments": bits["segments"] + whole})
+    assert line.startswith("from 0:00 to 5:") and "read through before it is shown" in line, line
+    assert sound.broken({"segments": bits["segments"][:20] + whole}) == []  # a preacher does, for a minute
+    assert sound.broken(bits, {"start": 280.0, "end": 900.0}) == [] and sound.broken(None) == []
+
+
 def test_of_a_sermon_still_to_be_cut_only_what_will_be_in_it():
     whole = found(silences=[(0, 1060.0), (1300.0, 1400.0)])
     assert sound.cautions(whole, {"start": 1060.0, "end": 1290.0}) == []
