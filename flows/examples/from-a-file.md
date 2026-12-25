@@ -54,8 +54,6 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Gives:** recording.
 - **Gives when it is there to be found:** date, title, speaker, passage.
 
-Only the file is needed. With no date given and none in the file's name, the sermon waits for one: `uv run kit set SERMON date 2026-03-08`. With no speaker given, it takes the speaker in config/take-in.toml, or names no one.
-
 ### 2. Level the audio
 
 - **Tool:** `level-audio`. Brings the recording's loudness to a steady, standard level, so quiet and loud sermons play alike. Measures first, then corrects in a second pass. A video keeps its picture untouched.
@@ -82,8 +80,6 @@ Only the file is needed. With no date given and none in the file's name, the ser
 - **Gives when it is there to be found:** topics, sections, passage, topical, title, where the sermon is.
 - **Set for this step:** `title_when_missing` = `write`.
 - **Comes after:** Transcribe with Whisper.
-
-Nobody gives a title with the recording; the reader writes one from the sermon and finds the passage, and the church sees both at the pause.
 
 ### 5. Make the sermon's card
 

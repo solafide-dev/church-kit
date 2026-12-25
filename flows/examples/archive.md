@@ -105,8 +105,6 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Set for this step:** `place` = `youtube`.
 - **Comes after:** Make a video from the audio and the picture, Write the posts.
 
-Posting gives the sermon's page a player; without it the website shows the sermon to be read. To post old recordings to Spotify instead, give this step `place = "spotify"` and write for the place "spotify" in the step before.
-
 ### 9. Save the church's work to its repository
 
 - **Tool:** `save`. Sends what has changed in the church's folder (the sermon data, flows, settings, resources, the church's look in design/, the agent's notes and everything in custom/) to the church's repository, as one saved change. The website is made from it afterwards, by GitHub or by the agent. How it gets there is the repository provider's: by `git push`, by a token, or by the agent's own connection.

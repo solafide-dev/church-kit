@@ -87,8 +87,6 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Set for this step:** `title_when_missing` = `write`.
 - **Comes after:** Transcribe with Whisper.
 
-When nobody gave a title with the recording, the reader writes one here, and the church sees it at the pause before anything goes out. To change it: `uv run kit set SERMON title "..."`.
-
 ### 5. Make the sermon's card
 
 - **Tool:** `make-card`. Makes the picture that stands for one sermon on the website, on its video and in a post: its title, passage, speaker and date, in the church's look (design/). The church chooses the way in design/design.toml. New each week (the way it comes): the agent makes the card for this sermon, with a picture it made or found or one of the church's own, the kit checks that every word is there and can be read, and a person says yes to it. Designed once: code fills the church's card (design/templates/card.typ) each week, once a person has said yes to the design; when the design cannot be used the kit's plain card is made in its place, and the person who approves is told. `uv run kit design status` says which it is.
