@@ -430,6 +430,12 @@ CARD_BROKEN = {
     "words at the edge": (("#place(left + horizon, dx: 140pt, block(width: 1640pt, {", "#place(left + horizon, dx: 6pt, block(width: 1640pt, {"), "nearer the edge than 48"),
     "words that cannot be read against the ground": (('set text(font: font("display"), fill: plain("words"))', 'set text(font: font("display"), fill: plain("ground").lighten(14%))'), "cannot be read surely against what is behind"),
     "words over other words": (("  fit(width: 1640pt, height: 560pt,", "  place(text(size: 110pt, sermon.speaker))\n  fit(width: 1640pt, height: 560pt,"), "words are drawn over other words"),
+    "a title cut by a box that clips": (("  fit(width: 1640pt, height: 560pt, sizes: (132pt, 116pt, 100pt, 84pt, 72pt, 60pt), s => text(size: s, weight: \"bold\", sermon.title))",
+                                         '  block(width: 900pt, height: 60pt, clip: true, text(size: 100pt, weight: "bold", sermon.title))'), "cut off: only a part of each is drawn"),
+    "a speaker drawn at a third of the size": (('block(text(size: 46pt, font: font("body"), sermon.speaker))', 'scale(x: 30%, y: 30%, origin: left, reflow: true, block(text(size: 46pt, font: font("body"), sermon.speaker)))'), "and the least that can be read is 36"),
+    "letters squeezed thin": (('block(text(size: 46pt, font: font("body"), sermon.speaker))', 'scale(x: 15%, y: 100%, origin: left, reflow: true, block(text(size: 46pt, font: font("body"), sermon.speaker)))'), "and the least that can be read is 36"),
+    "a speaker upside down": (('block(text(size: 46pt, font: font("body"), sermon.speaker))', 'rotate(180deg, block(text(size: 46pt, font: font("body"), sermon.speaker)))'), "drawn upside down"),
+    "a speaker mirrored": (('block(text(size: 46pt, font: font("body"), sermon.speaker))', 'scale(x: -100%, block(text(size: 46pt, font: font("body"), sermon.speaker)))'), "drawn mirrored"),
     "more than one page": (("// The church's logo, small", '#pagebreak()\n#text(size: 80pt, fill: plain("words"), sermon.title)\n// The church\'s logo, small'), "A card is one picture, and this drew 2 pages"),
 }
 
@@ -819,3 +825,40 @@ def test_the_old_folder_keeps_a_page_so_that_no_update_moves_a_churchs_files_by_
     old, new = (conftest.REPO / "branding" / "README.md").read_text(encoding="utf-8"), (conftest.REPO / "design" / "website" / "README.md").read_text(encoding="utf-8")
     assert difflib.SequenceMatcher(None, old, new).ratio() < 0.3  # git calls a file renamed when half of it is the same
     assert [p.name for p in (conftest.REPO / "branding").iterdir()] == ["README.md"]
+
+
+# 59 and 62: a busy machine, and what else the lock hangs on ---------------------------------------
+
+
+def test_a_machine_too_busy_to_draw_is_not_a_no(looked, capsys, monkeypatch):
+    """Right after an update the lock looks at the design again. When the program that draws
+    cannot be run just then, nothing is kept of it: the design is not held to have changed."""
+    lock, engine = design(looked).lock, design(looked).engine
+    weeks = {k: v for k, v in engine.samples("card").items() if k in ("plain", "bare")}
+    lock.write("card", "the pastor", lock.show("card", weeks))
+    assert lock.holds("card")[0]
+    monkeypatch.setattr(lock, "kit_mark", lambda item: "another kit")  # as after an update
+    real = engine.draw
+
+    def busy(*args, **more):
+        raise design(looked).Busy("The program that draws stopped twice, and not for anything in the design: no threads.")
+
+    monkeypatch.setattr(engine, "draw", busy)
+    good, why = lock.holds("card")
+    assert not good and "too busy" in why and "nothing is wrong with the design" in why
+    record = looked.sermon("2026-03-15-quiet", title="Quiet")
+    assert lock.fits("card", record) in ([], [why])  # and nothing is foreseen of a week from it
+    monkeypatch.setattr(engine, "draw", real)
+    assert lock.holds("card") == (True, "")  # the machine is quiet again: the yes holds, with nothing done
+
+
+def test_the_lock_sees_colour_and_keeps_a_fixed_picture_in_its_folder(looked, capsys):
+    lock = design(looked).lock
+    red, green = Image.new("RGB", (1920, 1080), "#101010"), Image.new("RGB", (1920, 1080), "#101010")
+    red.paste((200, 30, 30), (0, 500, 1920, 560))
+    green.paste((30, 140, 30), (0, 500, 1920, 560))  # as bright as the red, to an eye that sees no colour
+    assert lock._alike(lock._small(red), lock._small(red)) and not lock._alike(lock._small(red), lock._small(green))
+    looked.write("design/design.toml", DESIGN.replace('picture = "none"', 'picture = "../../church.toml"'))
+    assert any("named by its name alone" in line for line in looked.design.problems())
+    before = lock.kit_mark("card")
+    assert before == lock.kit_mark("card")

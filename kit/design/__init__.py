@@ -48,6 +48,10 @@ class Stop(SystemExit):
     """Something a person or an agent has to put right, said plainly."""
 
 
+class Busy(Stop):
+    """The machine could not draw just now. It says nothing of the design, and nothing is kept of it."""
+
+
 def folder(at: Path | None = None) -> Path:
     return (at or ROOT) / "design"
 
@@ -163,7 +167,9 @@ def problems(at: Path | None = None) -> list[str]:
     card = said.get("card") or {}
     if not isinstance(card, dict):
         return out
-    if "picture" in card and card["picture"] not in ("weekly", "none") and not (folder(at) / "art" / str(card["picture"])).is_file():
+    if "picture" in card and card["picture"] not in ("weekly", "none") and Path(str(card["picture"])).name != str(card["picture"]):
+        out.append(f"design/design.toml: [card] picture is {card['picture']!r}. One picture for every week is a file in design/art/, named by its name alone: the church's yes is to what is in that folder")
+    elif "picture" in card and card["picture"] not in ("weekly", "none") and not (folder(at) / "art" / str(card["picture"])).is_file():
         out.append(f"design/design.toml: [card] picture is {card['picture']!r}. It is \"weekly\" (a new one each week), \"none\", or a file in design/art/")
     if (said.get("slides") or {}).get("size", 1080) not in SIZES:
         out.append(f"design/design.toml: [slides] size is {said['slides']['size']!r}. It is 1080, 1440 or 2160: how many pixels high each slide is")

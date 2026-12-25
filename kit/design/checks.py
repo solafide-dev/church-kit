@@ -5,6 +5,7 @@ where it is and what would put it right; a note is said and does not stop anythi
 from __future__ import annotations
 
 import ctypes
+import math
 import re
 import threading
 import unicodedata
@@ -45,6 +46,7 @@ class Word:
     row: int = -1
     shadow: bool = False
     from_data: bool = True
+    turned: str = ""  # "upside down", or "mirrored": which way it was drawn, when not the way it is read
 
 
 @dataclass
@@ -75,6 +77,7 @@ def _read(pdf: bytes) -> Read:
     l, r, b, t = (ctypes.c_double() for _ in range(4))
     x, y = ctypes.c_double(), ctypes.c_double()
     R, G, B, A = (ctypes.c_uint() for _ in range(4))
+    matrix = raw.FS_MATRIX()
     for number in range(len(doc)):
         page = doc[number]
         width, height = page.get_size()
@@ -105,7 +108,16 @@ def _read(pdf: bytes) -> Read:
             raw.FPDFText_GetLooseCharBox(text.raw, i, loose)
             raw.FPDFText_GetFontInfo(text.raw, i, name, 256, ctypes.byref(flags))
             raw.FPDFText_GetFillColor(text.raw, i, R, G, B, A)
-            runs[-1].append({"letters": letters, "seen": char, "box": [l.value, height - t.value, r.value, height - b.value], "size": raw.FPDFText_GetFontSize(text.raw, i),
+            # The size is what was drawn, not what the font was asked for: a template may scale, squeeze or turn what it sets.
+            drawn_as, turned = 1.0, ""
+            if raw.FPDFText_GetMatrix(text.raw, i, ctypes.byref(matrix)):
+                wide, tall = math.hypot(matrix.a, matrix.b), math.hypot(matrix.c, matrix.d)
+                drawn_as = min(wide, tall) or 1.0
+                if matrix.a * matrix.d - matrix.b * matrix.c < 0:
+                    turned = "mirrored"
+                elif abs(math.degrees(math.atan2(matrix.b, matrix.a))) > 120:
+                    turned = "upside down"
+            runs[-1].append({"letters": letters, "seen": char, "box": [l.value, height - t.value, r.value, height - b.value], "size": raw.FPDFText_GetFontSize(text.raw, i) * drawn_as, "turned": turned,
                              "font": name.value.decode("utf-8", "replace").split("+")[-1], "colour": (R.value, G.value, B.value, A.value), "base": height - y.value,
                              "from": x.value, "to": max(loose.right, loose.left)})
         for run in runs:
@@ -129,6 +141,7 @@ def _read(pdf: bytes) -> Read:
                     now.box = [min(now.box[0], c["box"][0]), min(now.box[1], c["box"][1]), max(now.box[2], c["box"][2]), max(now.box[3], c["box"][3])]
                 now.text += c["letters"]
                 now.seen += c["seen"]
+                now.turned = now.turned or c["turned"]
                 now.fonts.add(c["font"])
                 stream.extend(c["letters"])
                 owner.extend([len(words) - 1] * len(c["letters"]))
@@ -172,6 +185,24 @@ def _luminance(rgb: np.ndarray) -> np.ndarray:
 
 def _grow(mask: np.ndarray, by: int) -> np.ndarray:
     return np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.BoxBlur(by))) > 0
+
+
+def _whole(word: Word, full: np.ndarray, ground: np.ndarray, scale: float) -> float:
+    """How much of a word was drawn, of the room its letters take: all of it is 1. A word cut
+    by a box that clips is there in the PDF, whole, and half of it is on the picture."""
+    left, top = max(0, int(word.box[0] * scale)), max(0, int(word.box[1] * scale))
+    right, bottom = min(full.shape[1], int(word.box[2] * scale) + 1), min(full.shape[0], int(word.box[3] * scale) + 1)
+    if right - left < 6 or bottom - top < 6:
+        return 1.0  # too small to tell
+    drawn = np.abs(full[top:bottom, left:right].astype(np.int16) - ground[top:bottom, left:right].astype(np.int16)).max(axis=2) > 20
+    rows, cols = np.flatnonzero(drawn.any(axis=1)), np.flatnonzero(drawn.any(axis=0))
+    if not len(rows):
+        return 1.0  # nothing of it stands out at all: that is said as words that cannot be read
+    high, wide = bottom - top, right - left
+    gone_high, gone_wide = high - (rows[-1] - rows[0] + 1), wide - (cols[-1] - cols[0] + 1)
+    if gone_high <= max(3, 0.12 * high) and gone_wide <= max(3, 0.12 * wide):
+        return 1.0  # a dot or two at the edge of a letter is how it is drawn, and nothing cut
+    return min(1 - gone_high / high, 1 - gone_wide / wide)
 
 
 def contrast(word: Word, full: np.ndarray, ground: np.ndarray, scale: float, others: np.ndarray | None = None, own: int = 0) -> tuple[float, float] | None:
@@ -479,7 +510,11 @@ def check(drawn, rules: dict, fonts: list, approved: set | None = None, own: lis
             tiny.setdefault(word.page, []).append(word.seen)
     for page, seen in tiny.items():
         faults.append(f"On {where(page)}, {_named(seen)} {'is' if len(set(seen)) == 1 else 'are'} smaller than {checks['small']:g} {unit}, the least that can be read.")
+    for how in ("upside down", "mirrored"):
+        if seen := [w.seen for w in words if w.turned == how and not w.shadow]:
+            faults.append(f"{_named(seen)} {'is' if len(set(seen)) == 1 else 'are'} drawn {how}. Words are drawn the way they are read.")
     weak: dict = {}
+    cut: dict = {}
     for page in range(len(got.sizes) if drawn.pages else 0):  # with no pictures (a week tried before it is made), the words alone are checked
         full, ground = np.asarray(drawn.pages[page]), np.asarray(drawn.grounds[page])
         others = np.zeros(full.shape[:2], dtype=np.int32)
@@ -491,10 +526,15 @@ def check(drawn, rules: dict, fonts: list, approved: set | None = None, own: lis
                 continue
             need = checks["contrast_large"] if word.size * (1 if item != "bulletin" else 4) >= 72 else checks["contrast"]
             found = contrast(word, full, ground, scale, others, n + 1)
+            if found is not None and (part := _whole(word, full, ground, scale)) < 1.0:
+                cut.setdefault(page, []).append((word.seen, part))
             if found is None:
                 weak.setdefault(page, []).append((word.seen, 1.0, need))
             elif found[0] < need:
                 weak.setdefault(page, []).append((word.seen, found[0], need))
+    for page, seen in cut.items():
+        faults.append(f"On {where(page)}, {_named([s[0] for s in seen])} {'is' if len(seen) == 1 else 'are'} cut off: only a part of each is drawn (about {min(s[1] for s in seen):.0%} of “{min(seen, key=lambda s: s[1])[0]}”). "
+                      "Something clips it, or lies over it: a box that is too small with `clip: true`, or a shape drawn after the words. Give the words room (fit()), or take the clip away.")
     for page, seen in weak.items():
         worst = min(seen, key=lambda s: s[1])
         faults.append(f"On {where(page)}, {_named([s[0] for s in seen])} cannot be read surely against what is behind: {worst[1]:.1f} to 1 at \u201c{worst[0]}\u201d, and it needs {worst[2]:g} to 1 "

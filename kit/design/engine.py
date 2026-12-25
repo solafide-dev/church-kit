@@ -20,7 +20,7 @@ from pathlib import Path
 from PIL import Image
 
 from .. import ROOT
-from . import DRAWN, HERE, KIT_FONTS, SIZES, Stop, folder, look as whole_look
+from . import DRAWN, HERE, KIT_FONTS, SIZES, Busy, Stop, folder, look as whole_look
 
 SAMPLES = HERE / "samples"
 STARTS = HERE / "starts"
@@ -49,7 +49,7 @@ def steady(work):
             raise
         except BaseException as err:
             if last:
-                raise Stop(f"The program that draws stopped twice, and not for anything in the design: {str(err).strip()[:300] or type(err).__name__}. "
+                raise Busy(f"The program that draws stopped twice, and not for anything in the design: {str(err).strip()[:300] or type(err).__name__}. "
                            "A machine that is very busy does this. Do it again when it is less so.") from None
             time.sleep(1)
 

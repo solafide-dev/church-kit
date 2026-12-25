@@ -21,12 +21,13 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+from functools import lru_cache
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
 from .. import KIT, ROOT
-from . import DRAWN, HERE, NAMES, Stop, folder, look as whole_look
+from . import DRAWN, HERE, NAMES, Busy, Stop, folder, look as whole_look
 from . import engine
 
 SMALL = (32, 18)
@@ -44,13 +45,13 @@ def _text(path: Path) -> bytes:
 
 def _small(picture) -> str:
     """A picture small enough to keep, to tell later whether another is the same to the eye."""
-    return base64.b64encode(picture.convert("L").resize(SMALL).tobytes()).decode()
+    return base64.b64encode(picture.convert("RGB").resize(SMALL).tobytes()).decode()  # in colour: a red bar turned green is not the same to the eye
 
 
 def _alike(one: str, other: str) -> bool:
     a, b = base64.b64decode(one), base64.b64decode(other)
     if len(a) != len(b):
-        return False
+        return False  # also a lock of an earlier kit, which kept them in grey: it is asked for again
     apart = [abs(x - y) for x, y in zip(a, b)]
     return sum(apart) / len(apart) < 1.5 and max(apart) < 40
 
@@ -92,7 +93,18 @@ def kit_mark(item: str) -> str:
         own = [tool / "kit.typ", tool / "designs" / "classic.toml", *sorted((tool / "templates").glob("*.typ")), *sorted((tool / "blocks").glob("*.toml"))]
     else:
         own = [HERE / "kit.typ"]
-    return _sha(b"".join(_text(p) for p in own) + getattr(typst, "__version__", "").encode())
+    fonts = b"".join(f"{p.name}:{p.stat().st_size}:".encode() + _file_mark(p) for p in sorted(engine.KIT_FONTS.glob("*")) if p.suffix.lower() in (".ttf", ".otf"))  # the kit's own fonts draw it too
+    return _sha(b"".join(_text(p) for p in own) + fonts + getattr(typst, "__version__", "").encode())
+
+
+@lru_cache(maxsize=64)
+def _marked(path: str, size: int, when: int) -> bytes:
+    return hashlib.sha256(Path(path).read_bytes()).digest()
+
+
+def _file_mark(path: Path) -> bytes:
+    held = path.stat()
+    return _marked(str(path), held.st_size, held.st_mtime_ns)
 
 
 # Showing ----------------------------------------------------------------------------------------------
@@ -108,6 +120,7 @@ class Shown:
     own: list[str] = field(default_factory=list)
     read: object = None
     pages: int = 0
+    busy: bool = False  # it could not be drawn just now, which says nothing of the design
 
 
 def show(item: str, weeks: dict[str, dict], at: Path | None = None, template: Path | None = None, approved: set | None = None, plain: bool = False, settings: dict | None = None,
@@ -126,7 +139,7 @@ def show(item: str, weeks: dict[str, dict], at: Path | None = None, template: Pa
             drawn = engine.draw(item, week, at, **how)
             own = engine.own_words(item, week, at, **how)
         except Stop as err:
-            return Shown(name, week, faults=[str(err.code if isinstance(err.code, str) else err)])
+            return Shown(name, week, faults=[str(err.code if isinstance(err.code, str) else err)], busy=isinstance(err, Busy))
         result = checks.check(drawn, rules, places, approved=approved, own=own)
         return Shown(name, week, drawn, result["faults"], result["notes"], own, result["read"], result["pages"])
 
@@ -250,6 +263,8 @@ def holds(item: str, at: Path | None = None) -> tuple[bool, str]:
         return held["holds"], held["why"]
     weeks = {name: week for name, held in lock.get("samples", {}).items() if (week := _again(name, held)) is not None}
     shown = show(item, weeks, at, settings=lock.get("settings")) if weeks else []
+    if any(s.busy for s in shown):  # nothing is kept of it: the next command looks again
+        return False, f"its design of {NAMES[item]} could not be looked at just now, because the machine was too busy to draw it (it is looked at again the next time; nothing is wrong with the design)"
     same = bool(shown) and not any(s.faults for s in shown)
     for s in shown:
         kept = lock["samples"][s.name]
@@ -346,6 +361,8 @@ def fits(item: str, record: dict) -> list[str]:
         drawn = engine.draw(item, week, quick=True)  # the words alone: is everything there, whole, on the page, large enough
         faults = checks.check(drawn, engine.rules(item), engine.font_places(), approved=set(read(item)["words"]), own=engine.own_words(item, week))["faults"]
         why = [f"this week does not fit it: {' '.join(faults[:3])}"] if faults else []
+    except Busy:
+        return []  # the machine was too busy to draw: nothing is foreseen and nothing kept, and the next command tries again
     except Stop as err:
         why = [f"it cannot be drawn this week: {err}"]
     cached.parent.mkdir(parents=True, exist_ok=True)
