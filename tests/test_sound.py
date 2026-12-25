@@ -51,6 +51,15 @@ def test_what_is_said_of_it():
     assert sound.cautions(found(loud=None)) == ["the recording is silent from its start to its end"]
 
 
+def test_a_transcript_broken_into_bits_for_long_is_told():
+    bits = {"segments": [[i * 2.0, i * 2.0 + 1.5, "By a love."] for i in range(150)]}
+    whole = [[300.0 + i * 5, 304.0 + i * 5, "We were brought in by such a great love that we ought to love."] for i in range(60)]
+    line, = sound.broken({"segments": bits["segments"] + whole})
+    assert line.startswith("from 0:00 to 4:59 ") and "read through before it is shown" in line, line
+    assert sound.broken({"segments": bits["segments"][:20] + whole}) == []  # a preacher does, for a minute
+    assert sound.broken(bits, {"start": 280.0, "end": 900.0}) == [] and sound.broken(None) == []
+
+
 def test_of_a_sermon_still_to_be_cut_only_what_will_be_in_it():
     whole = found(silences=[(0, 1060.0), (1300.0, 1400.0)])
     assert sound.cautions(whole, {"start": 1060.0, "end": 1290.0}) == []
@@ -79,7 +88,25 @@ def test_an_empty_channel_is_found(tmp_path):
                              ("both", "stereo|c0=c0|c1=0.5*c0", ""), ("one", "mono|c0=c0", "")):
         file = tmp_path / f"{name}.wav"
         ffmpeg("-f", "lavfi", "-i", "sine=frequency=300:duration=5", "-af", f"pan={pan}", file)
-        assert sound.measured(file)["empty"] == empty, name
+        about = sound.measured(file)
+        assert about["empty"] == empty and not about["cancel"], name
+
+
+@needs_ffmpeg
+def test_two_channels_that_cancel_each_other_are_no_silence(tmp_path):
+    """Each has sound, and mixed into one next to nothing is left: it was called silent."""
+    file = tmp_path / "turned.wav"
+    ffmpeg("-f", "lavfi", "-i", "sine=frequency=300:duration=5", "-af", "pan=stereo|c0=0.9*c0|c1=-1*c0", "-c:a", "pcm_s24le", file)
+    exact = tmp_path / "exact.wav"
+    ffmpeg("-f", "lavfi", "-i", "sine=frequency=300:duration=5", "-af", "pan=stereo|c0=c0|c1=-1*c0", "-c:a", "pcm_s24le", exact)
+    for each in (file, exact):
+        about = sound.measured(each)
+        told = sound.cautions(about)
+        assert about["cancel"] and about["loud"] > -30 and not about["empty"] and not about["silences"], about
+        assert len(told) == 1 and "two channels cancel each other" in told[0], told
+        alone = sound.one_channel(each, about["cancel"], tmp_path)
+        assert sound.loud(unheard.loudness(alone)) > -30 > sound.loud(unheard.loudness(each))
+    assert sound.measured(file)["cancel"] == "right"  # the louder of the two
 
 
 FLOW = """title = "Post it"

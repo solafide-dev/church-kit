@@ -224,3 +224,46 @@ def test_what_a_person_said_of_the_recording_before_is_told_and_asked(service, c
     assert line in ask() and service.check.check().errors == []
     service.records.put(record, "sermon_bounds", {"start": 95, "end": 390}, by="person")
     assert line not in ask()
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize("words", [instead(400, 2), instead(20, 40)], ids=["much", "little"])
+@pytest.mark.parametrize("wrote", ["a person", "nobody"])
+def test_the_sermon_is_looked_for_in_another_recording_whoever_wrote_the_summary(service, capsys, wrote, words):
+    """The reading stayed done, so nobody was asked where the sermon is, and it stopped at the cut."""
+    record = service.records.read(service.id)
+    if wrote == "nobody":
+        service.records.take_off(record, "summary")
+    else:
+        service.records.put(record, "summary", "What the pastor wrote.", by="person")
+    service.records.save(record)
+    service.kit("set", service.id, "recording", service.better, capsys=capsys)
+    (service.folder / "heard.json").write_text(json.dumps(transcript(words)))
+    code, said = service.kit("do", service.id, "transcribe", capsys=capsys)
+    assert code == 0 and "the recording is another one" in said and f"uv run kit do {service.id} read" in said, said
+    assert "sermon_bounds" in asked_for(service)
+    if wrote == "a person":
+        assert "What a person wrote stays (summary)" in said and service.records.read(service.id)["summary"] == "What the pastor wrote."
+
+
+@pytest.mark.parametrize("others", [True, False], ids=["the reading had been skipped", "the reading is still to be done"])
+def test_a_summary_given_outside_the_flow_is_written_again_too(sermon, capsys, others):
+    """One given with `kit use`: the step of the flow was never done, and only the figure was said."""
+    sermon.flow("g", FLOW.replace('title = "F"', 'title = "G"').replace('after = ["transcribe"]', 'after = ["transcribe"]\n[steps.end]\npause = "Is it well?"\nafter = ["read"]'))
+    record = sermon.sermon("2026-03-22-use", flow="g", title="Use", date="2026-03-22")
+    sermon.id, sermon.folder = record["id"], sermon.home / "work" / record["id"]
+    sermon.folder.mkdir(parents=True, exist_ok=True)
+    (sermon.folder / "sermon.mp3").write_bytes(b"sound")
+    put_file(record, "recording", {"file": "sermon.mp3", "kind": "audio"})
+    put = sermon.records.put
+    put(record, "transcript", transcript(SAID), by="tool", tool="custom-hear")
+    put(record, "summary", "The old summary.", by="agent", tool="read-transcript")
+    if others:
+        for piece, value in (("topics", ["Grace"]), ("sections", [{"start": 0, "title": "One"}, {"start": 100, "title": "Two"}, {"start": 200, "title": "Three"}])):
+            put(record, piece, value, by="agent", tool="read-transcript")
+    steps(record).update({s: {"done": "2026-03-22T00:00:00+00:00", "tool": "t", "by": "tool"} for s in ("take-in", "transcribe")})
+    sermon.records.save(record)
+    said, record = again(sermon, instead(200, 5), capsys)
+    assert "is to be written again (summary" in said and f"uv run kit do {sermon.id} read" in said, said
+    state = sermon.flows.state(sermon.flows.get("g"), record)
+    assert state["read"]["state"] == "ready" and state["end"]["state"] == "waiting", state

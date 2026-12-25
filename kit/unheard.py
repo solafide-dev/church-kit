@@ -28,13 +28,13 @@ REFILL = 2.0
 PER_WORD = 0.6  # seconds of speech allowed for each word; a sentence of n words lasts at most n * PER_WORD + 0.5
 
 
-def loudness(path: Path | str, start: float = 0, length: float | None = None) -> list[float]:
+def loudness(path: Path | str, start: float = 0, length: float | None = None, channel: int | None = None) -> list[float]:
     """The recording's loudness in decibels, one value for each `HOP` seconds; of a part of
-    it, when `length` is given."""
+    it, when `length` is given. Of all its channels mixed into one, or of one `channel` alone."""
     samples = int(16000 * HOP)
     done = media.run_ffmpeg(
-        "-v", "error", *(("-ss", f"{start:.2f}", "-t", f"{length:.2f}") if length else ()), "-i", str(path), "-vn", "-ac", "1",
-        "-af", f"aresample=16000,asetnsamples=n={samples}:p=0,"
+        "-v", "error", *(("-ss", f"{start:.2f}", "-t", f"{length:.2f}") if length else ()), "-i", str(path), "-vn", *(("-ac", "1") if channel is None else ()),
+        "-af", f"{'' if channel is None else f'pan=mono|c0=c{channel},'}aresample=16000,asetnsamples=n={samples}:p=0,"
                "astats=metadata=1:reset=1:measure_overall=RMS_level:measure_perchannel=none,"
                "ametadata=mode=print:key=lavfi.astats.Overall.RMS_level:file=-",
         "-f", "null", "-",

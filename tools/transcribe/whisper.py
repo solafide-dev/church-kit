@@ -222,6 +222,14 @@ class Reading:
         )
         return list(self._lines(segments, start))
 
+    def unfiltered(self, start: float, end: float) -> list:
+        """Without the filter that looks for speech first: it finds none in what is said between
+        songs or over music, not even where Whisper hears every word."""
+        segments, _ = self.whisper.pipeline.model.transcribe(
+            self._part(start, end), language=self.language, vad_filter=False, word_timestamps=True, condition_on_previous_text=False,
+        )
+        return list(self._lines(segments, start))
+
     def again(self, start: float, end: float, before: str) -> list[str]:
         segments, _ = self.whisper.pipeline.model.transcribe(
             self._part(start - 0.5, end + 0.5), language=self.language, initial_prompt=before or self.hint or OPENING,

@@ -172,3 +172,103 @@ def test_a_prayer_written_like_a_song_is_read_afresh_where_the_text_before_is_wr
     out, read = hearing.punctuate(words, reread)
     assert asked == ["We pray.", ""] and read == 1 and len(out) == len(words)
     assert "Thank you, Lord, that you give us our daily bread. And we rest now." in text(out)
+
+
+def held(text: str, start: float, each: float = 0.9, unsure: bool = False) -> Line:
+    """A line as it is sung: the words are held."""
+    words = said(text, start, each)
+    return Line(words[0][0], words[-1][1], text, words, unsure)
+
+
+SUNG = "Amazing grace! how sweet the sound, that saved a wretch like me!"
+BEFORE = "So this next song is a prayer. Let us ask him to open our eyes."
+AFTER = "And Father, that is what we ask of you. Help us now, we pray."
+
+
+def test_what_is_said_between_songs_comes_back_and_the_songs_stay_out():
+    """A program that looks for speech first finds none in some minutes of song, and what is said
+    before the last song and after it was lost with it."""
+    songs = [held(SUNG, 40.0 + i * 12) for i in range(4)] + [held(SUNG, 120.0 + i * 12) for i in range(4)]
+    program = Program([line("Welcome to you all this morning.", 5.0), line("Turn with me to Romans.", 200.0)])
+    asked = []
+
+    def unfiltered(start, end):
+        asked.append((start, end))
+        return sorted([*songs, line(BEFORE, 100.0), line(AFTER, 180.0), held("Thank you. " * 6, 172.0, 0.35, unsure=True)], key=lambda l: l.start)
+
+    program.length, program.unfiltered = 210.0, unfiltered
+    done, _words = hearing.transcribe(program, [True] * 2100)
+    whole = " ".join(t for _a, _b, t in done["segments"])
+    assert whole == f"Welcome to you all this morning. {BEFORE} {AFTER} Turn with me to Romans."
+    assert len(asked) == 1 and asked[0][0] < 10 and asked[0][1] > 199  # the long stretch, once
+    assert [round(a) for a, _b in done["filled"]] == [100, 180]  # where the words are, and not the songs
+    assert sum(seconds for _a, _b, seconds in done["unheard"]) > 150  # the songs are still told of
+
+
+def test_the_silence_a_stretch_begins_with_is_not_read():
+    program, asked = Program([line("Turn with me to Romans.", 340.0)]), []
+    program.length, program.unfiltered = 342.0, lambda start, end: asked.append((start, end)) or []
+    hearing.transcribe(program, [False] * 3000 + [True] * 420)
+    assert len(asked) == 1 and asked[0][0] == 299.0 and 339 < asked[0][1] < 341, asked
+
+
+def test_a_short_stretch_without_words_is_not_heard_for_a_song():
+    program = Program([line("Turn with me to Romans.", 0.0), line("Let us pray.", 18.0)])
+    program.length, program.unfiltered = 20.0, None
+    assert hearing.transcribe(program, [True] * 200)[0]["segments"]
+
+
+def test_speech_is_told_from_song_by_how_fast_the_words_come():
+    said_, sung = line(BEFORE, 100.0), held(SUNG, 40.0)
+    assert hearing.spoken([sung, said_]) == [said_]
+    assert hearing.spoken([line("Please be seated.", 100.0)]) == []  # too few words to tell by
+    crammed = Line(50.0, 50.5, BEFORE, said(BEFORE, 50.0, 0.03))
+    assert hearing.spoken([crammed]) == []  # more than anybody says in the time
+    assert hearing.spoken([line("I will give them a blessing.", i * 2.5) for i in range(6)]) == []  # a loop, or a chorus
+    # A short line goes with the speech it stands beside, and not with a song.
+    short = line("Yes, let us.", said_.end + 1)
+    assert hearing.spoken([sung, said_, short]) == [said_, short] and hearing.spoken([sung, short]) == []
+    assert hearing.spoken([]) == []
+
+
+# Sentences broken into bits -----------------------------------------------------------------
+
+WHOLE_ = ("We were brought in by such a great love that we ought to love one another. "
+          "The world will know him by the love that it sees among his own people here. ")
+
+
+def test_sentences_broken_into_bits_are_put_together_and_no_word_is_changed():
+    """Given its own text to go on from, a program can put a full stop after every few words, for minutes."""
+    tokens = (WHOLE_ * 12).split()
+    bits = [w.strip(".").capitalize() if i % 3 == 0 else w.strip(".") + ("." if i % 3 == 2 else "") for i, w in enumerate(tokens)]
+    words = [(i * 0.4, i * 0.4 + 0.3, " " + w) for i, w in enumerate(["Turn", "with", "me", "to", "the", "first", "letter", "of", "John."] + bits)]
+    asked = []
+
+    def reread(start, end, before):
+        asked.append((round(end - start), before))
+        return [tokens[round(w[0] / 0.4) - 9] if w[0] >= 3.6 else w[2].strip() for w in words if start <= w[0] < end]
+
+    done, read = hearing.punctuate(words, reread)
+    assert text(done[9:]) == " ".join(tokens) and text(done[:9]).endswith("letter of John.")
+    assert [w[:2] for w in done] == [w[:2] for w in words] and read == len(asked) > 1
+    assert all(seconds < 120 and before == "" for seconds, before in asked)  # some at a time, with nothing before it to copy
+    # Where it is heard so again, the preacher speaks so, and nothing is changed; nor for a reading with no full stops at all.
+    for other in (lambda s, e, b: [w[2].strip() for w in words if s <= w[0] < e], lambda s, e, b: [w[2].strip(" .") for w in words if s <= w[0] < e], lambda *_: []):
+        assert hearing.punctuate(words, other) == (words, 0)
+
+
+def test_a_word_heard_otherwise_does_not_keep_a_full_stop_in_a_sentence_that_goes_on():
+    words = [(i, i + 0.5, " " + w) for i, w in enumerate("By a grate love. That we. Ought to love. ".split())]
+    hearing._take(words, 0, len(words), "By a great dove that we ought to love.".split())
+    assert text(words) == "By a grate love that we ought to love."
+
+
+def test_what_a_run_of_bits_is():
+    from kit import punctuation
+
+    assert punctuation.chopped((WHOLE_ * 10).split()) == []
+    few = "He is risen. He is risen indeed. Hallelujah. "
+    assert punctuation.chopped((WHOLE_ * 5 + few * 2 + WHOLE_ * 5).split()) == []
+    long = len((WHOLE_ * 5).split())
+    assert punctuation.chopped((WHOLE_ * 5 + "Come to him. " * 12 + WHOLE_ * 5).split()) == [(long, long + 36)]
+    assert punctuation.chopped(("Come to him. " * 12).split(), punctuation.MANY) == []
