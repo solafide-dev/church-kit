@@ -15,7 +15,7 @@ for the bulletin. One sermon can be on more than one of them at a time
 For changing a flow or drafting a new one, read [Your own flow](your-own-flow.md) first.
 This page is the reference.
 
-![A flow drawn from the top down: the sermon is planned; the slide and the recording come next, side by side; and so on down to the posts and the website](pictures/flow.png)
+![A flow drawn from the top down: the sermon is planned; the card and the recording come next, side by side; and so on down to the posts and the website](pictures/flow.png)
 
 ## The file
 
@@ -88,8 +88,8 @@ A step has either `tool` or `pause`, never both.
 A step waits for two things: the **pieces** it needs, and the **steps** it comes after.
 
 **The pieces.** Each tool does a task, and the task says what it cannot be done without
-([Pieces and tasks](tasks.md)). A slide needs a title. A video needs a recording and a
-picture. `needs` adds what the church insists on: with `needs = ["passage"]`, a slide is
+([Pieces and tasks](tasks.md)). A card needs a title. A video needs a recording and a
+picture. `needs` adds what the church insists on: with `needs = ["passage"]`, a card is
 not made for a sermon with no passage yet.
 
 **The steps.** Most of the time the pieces say it all, and `after` can be left out. When a
@@ -136,7 +136,7 @@ makes a picture to look at on a phone or send to someone. A sermon's picture say
 box whether the step is done, can be done now, comes later, or is waiting for a person,
 and for what.
 
-![The same flow for one sermon. Plan is done. The slide is waiting for a person to give the passage, and the recording step for the recording. The rest come later](pictures/sermon.png)
+![The same flow for one sermon. Plan is done. The card is waiting for a person to give the passage, and the recording step for the recording. The rest come later](pictures/sermon.png)
 
 ## What the kit checks
 
@@ -194,7 +194,7 @@ a title is ready as soon as there is one.
             recording: level, video wait for it. uv run kit do 2027-01-03-saved-by-grace recording --file PATH
   ready   recording: Hand over the recording (a person)
             uv run kit do 2027-01-03-saved-by-grace recording
-  blocked slide: Make a plain slide: needs the passage, which the sermon does not have
+  blocked slide: Make the sermon's card: needs the passage, which the sermon does not have
 ```
 
 The first line can be sent to the person as it is. Under it is what waits for each thing,
@@ -211,15 +211,15 @@ asks for the same things in the way the church chose to be asked.
 ### Skipping
 
 A step is skipped when the sermon already has what the step gives. A sermon that arrives
-with a picture does not get a slide made; a sermon that already has a transcript is not
+with a picture does not get a card made; a sermon that already has a transcript is not
 transcribed again. That is what lets one flow serve sermons that are missing different
 things ([Fill the gaps](fill-the-gaps.md)).
 
 Two finer points:
 
 - When an earlier step of the same flow gives the same piece, the later step is there to
-  improve on it, so it runs. A flow that grabs a frame and then makes a slide makes the
-  slide.
+  improve on it, so it runs. A flow that grabs a frame and then makes a card makes the
+  card.
 - A step that only fetches or makes a working file (a recording, subtitles) is skipped
   when nothing after it still needs doing. Nothing downloads a recording for a sermon
   that already has its transcript.
@@ -319,7 +319,7 @@ uv run kit pass latest approve --by "the pastor" --note "by email"
 `--by` is who said yes, by role.
 
 **A yes counts for what the person saw.** The kit notes what a question is about when the
-pause is first reached. If the title, the slide or anything else that was to be looked at
+pause is first reached. If the title, the card or anything else that was to be looked at
 changes before the answer comes, the kit says that the question must be asked afresh, and
 `uv run kit pass` refuses, naming what changed. Run `uv run kit next` (or `show`, or `do` for
 the pause): it says what changed, and puts the question anew. Show the person what is there
@@ -351,13 +351,13 @@ next card is closer to what they like. `uv run kit next` shows that with the pau
 
 ### When something changes
 
-A title is corrected after the slide was made. The preacher sends another passage. Nobody
+A title is corrected after the card was made. The preacher sends another passage. Nobody
 has to remember what was made from it.
 
 **What shows the old one is made again.** Each step keeps a note of what showed in what it
-made: for a slide, the title, the passage, the speaker and the date. When one of them is
+made: for a card, the title, the passage, the speaker and the date. When one of them is
 different, the step is open again, and says why: "the title changed since this was done".
-What is made from that is made again after it: the video, because the slide changed.
+What is made from that is made again after it: the video, because the card changed.
 
 **What was approved is asked again.** A pause keeps a note of what was looked at: the
 sermon's details, and what the steps before it gave. When any of that changes before the
@@ -381,7 +381,7 @@ Some things are never made again by themselves:
 | | What happens |
 | --- | --- |
 | A post | Nothing is posted twice. The kit says which place has the old words, for you to put right there. |
-| A piece a person gave | It stays. If a person drew the slide, or wrote the words for a place, the kit says that it may show the old title. |
+| A piece a person gave | It stays. If a person drew the card, or wrote the words for a place, the kit says that it may show the old title. |
 | A sermon that has finished its flow | It stays finished. `uv run kit show` says what still shows the old words, and the command that makes each again. |
 | An order of service whose day is over | What was made from it and approved stays, and the kit says so. Until then it is made again and asked about again, also when the service has finished its flow. |
 | A summary, when the transcript is corrected | It stays. Do the step again if the correction matters to it. (When the transcript is made again and much of it changed, what the agent wrote from it is asked for again.) |

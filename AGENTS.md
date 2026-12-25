@@ -106,6 +106,7 @@ uv run kit providers             # every outside system the work reaches, and th
 uv run kit pull                  # bring in what others saved; use it in place of `git pull`
 uv run kit save "..."            # save the church's work to its repository now, with that note
 uv run kit make WHAT WHOSE       # make a bulletin, slides, a video, the website
+uv run kit design status         # the church's look: what is approved, and who makes each item
 uv run kit send WHAT WHOSE --to PLACE             # take it where it is needed
 uv run kit songs                 # the church's songs
 uv run kit tell "..."            # tell the church something, in the way it chose
@@ -331,9 +332,9 @@ sermon from recording to website without asking you anything.
   way in fails.
 - **Do the job the job describes.** A tool's prompt belongs to the tool. When the kit
   writes you a job, do exactly that job and hand back exactly that answer. Do not write a
-  summary, choose topics, word a post or lay out a slide your own way, do not add to or
+  summary, choose topics or word a post your own way, do not add to or
   change a prompt, and do not ask the person how they would like the kit's own work
-  done. What a church may vary is each tool's settings (`uv run kit tool NAME` lists
+  done. How things look is another matter: that you design with the church (`docs/design-language.md`). What a church may vary is each tool's settings (`uv run kit tool NAME` lists
   them) and the list in `data/topics.json`. Change those when the church asks.
 - **Never guess.** If a job asks for something you cannot find, hand back `null` for it.
   A title, a speaker, a passage or a date that nobody gave and the material does not
@@ -357,7 +358,7 @@ sermon from recording to website without asking you anything.
   is private and holds what the work needs, names and orders of service included. Those three are not.
 - **Check before you save.** Run `uv run kit check`, and save only when it reports 0
   errors. It checks the settings, the data, the tools, the providers and the flows, and
-  it reads `agent/`, `config/`, `custom/`, `flows/` and `resources/` for the obvious
+  it reads `agent/`, `config/`, `custom/`, `design/`, `flows/` and `resources/` for the obvious
   private details. `uv run kit save` and the step that saves run it too, and send
   nothing while it finds an error; GitHub runs it again once the change has arrived.
 - **Do not send people's personal details** (names, email addresses) to an outside service that the step is not

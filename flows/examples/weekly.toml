@@ -1,5 +1,5 @@
 title = "The whole week, from a recording to everywhere"
-about = "Someone hands over Sunday's recording. It is levelled, transcribed and read; a slide, a video, subtitles and posts are made; the church says yes; and it goes up everywhere the church posts, and onto the website."
+about = "Someone hands over Sunday's recording. It is levelled, transcribed and read; a card, a video, subtitles and posts are made; the church says yes; and it goes up everywhere the church posts, and onto the website."
 starts = "When the recording is ready, run `uv run kit start weekly --file PATH`. Then `uv run kit go` does every step code can do, and `uv run kit next` says what is waiting for the agent or for a person."
 
 [steps.take-in]
@@ -38,7 +38,7 @@ after = ["read"]
 with = { places = ["youtube", "spotify", "facebook"] }
 
 [steps.approve]
-pause = "Someone from the church looks at the title, the summary, the slide and the posts, and says they can go out."
+pause = "Someone from the church looks at the title, the summary, the card and the posts, and says they can go out."
 after = ["slide", "posts"]
 
 [steps.youtube]

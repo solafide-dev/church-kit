@@ -3,8 +3,8 @@
 A free kit that lets an AI agent do the work around a church's ministry that nobody has the hours
 for, and do it the same way every week.
 
-For the **sermon**: take in the recording, level the sound, transcribe it, summarize it, make a slide and a
-video, post it where the church posts, and put it on a website where people can search every word.
+For the **sermon**: take in the recording, level the sound, transcribe it, summarize it, make a card (its
+picture) and a video, post it where the church posts, and put it on a website where people can search every word.
 For the **service**: its order of songs, readings and prayers, the bulletin, and the slides on the screen.
 For **whatever else** the church keeps and does week after week: its songs, a retreat, a rota, a reminder.
 
@@ -23,13 +23,13 @@ ChurchKit is a free product of [solafide.dev](https://solafide.dev). It was call
 ### "Take the recording, and do everything."
 
 Someone hands over Sunday's recording, and says yes once. It is levelled, transcribed and summarized; a
-slide, a video, subtitles and the words for each post are made; and it goes up everywhere the church posts and
+card, a video, subtitles and the words for each post are made; and it goes up everywhere the church posts and
 onto its website. [Automate the whole week](docs/automate-the-week.md). If the recording is dropped into the
 church's Drive: [The week from a Drive folder](docs/from-drive.md).
 
 ### "We know on Tuesday who is preaching. Why wait?"
 
-The sermon begins at its date. The slide is made when the title comes, the transcript when the recording
+The sermon begins at its date. The card is made when the title comes, the transcript when the recording
 does, and the kit says what is still to be asked for. [Early in the week](docs/early-in-the-week.md).
 
 ### "Make the bulletin and the slides for Sunday."
@@ -37,6 +37,11 @@ does, and the kit says what is still to be asked for. [Early in the week](docs/e
 The order of service is read from where you plan it, or from a photo of a page, and the bulletin and the slides
 are made from it, with the words of the songs and the passages. [Orders of service](docs/orders-of-service.md),
 [Make a bulletin](docs/bulletin.md), [Songs](docs/songs.md).
+
+### "Make it all look like us."
+
+Colours, fonts, the logo and a design for the sermon's card, the slides, the bulletin and the website, settled with the church in one
+talk and kept in one place. The agent designs, the kit checks, and a person says yes. [The church's look](docs/design-language.md).
 
 ### "We already post our sermons. We want the website."
 
@@ -107,7 +112,7 @@ The same guides are published at [solafide.dev/church-kit](https://solafide.dev/
 | [One recording, with nothing else known](docs/from-a-file.md) | A file with no title, speaker or passage: the kit works them out. |
 | [A website from what you already post](docs/website-from-posts.md) | A searchable website from a podcast's feed or a YouTube playlist, with nothing about your posting changed. |
 | [A sermon video out of the live stream](docs/from-a-live-stream.md) | Finding the sermon in the stream of a whole service, cutting it out and posting it by itself. |
-| [A podcast that posts video too](docs/podcast-to-video.md) | A slide and a video for each episode, posted to YouTube. |
+| [A podcast that posts video too](docs/podcast-to-video.md) | A card and a video for each episode, posted to YouTube. |
 | [Years of old recordings, put online](docs/old-recordings.md) | A folder of old recordings turned into searchable sermons. |
 | [Fill the gaps](docs/fill-the-gaps.md) | Giving sermons that are here already what they lack. |
 | [Posting to places](docs/publishing.md) | YouTube, Spotify and Facebook, the trial post, and the yes before anything goes out. |

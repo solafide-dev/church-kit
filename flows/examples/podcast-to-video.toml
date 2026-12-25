@@ -1,5 +1,5 @@
 title = "A podcast that posts video too"
-about = "The church already has an audio podcast. Each episode gets a slide, becomes a video with subtitles, and is posted to YouTube as well. The podcast carries on as it is."
+about = "The church already has an audio podcast. Each episode gets a card, becomes a video with subtitles, and is posted to YouTube as well. The podcast carries on as it is."
 starts = "Whenever a new episode is out, run `uv run kit go --start`. It finds the episode and does every step that code can do. `uv run kit next` then says what is left, and for whom."
 
 [steps.import]
@@ -22,7 +22,7 @@ after = ["transcribe"]
 tool = "make-card"
 with = { way = "template" }
 after = ["read"]
-note = "The slide comes after the reading so that it shows the tidied title and the exact passage."
+note = "The card comes after the reading so that it shows the tidied title and the exact passage."
 
 [steps.video]
 tool = "make-video"

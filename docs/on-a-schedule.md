@@ -15,11 +15,11 @@ person: it puts a question that has changed anew, and counts it as asked.
 ## What a timer can and cannot do
 
 A timer can run programs. So a scheduled run does everything in a flow that is code:
-importing, fetching, levelling, transcribing, slides, videos, subtitles, bulletins, saving. With
+importing, fetching, levelling, transcribing, cards and slides from the church's design, videos, subtitles, bulletins, saving. With
 `answered_by = "gemini"` on the thinking tools ([Settings](settings.md)), it reads the
 transcript and writes the posts as well.
 
-A step that is the agent's (posting through a website, a designed slide) and a pause wait for the agent and for a
+A step that is the agent's (posting through a website, a card that is new each week) and a pause wait for the agent and for a
 person. The timer does what it can, and leaves those.
 
 So:

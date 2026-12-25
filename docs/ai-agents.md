@@ -8,12 +8,12 @@ kit's jobs.
 
 | Work | Needs |
 | --- | --- |
-| Levelling, cutting, transcribing, slides, videos, subtitles, bulletins, checking the data, making the website | Nothing but a computer. These are programs. |
+| Levelling, cutting, transcribing, videos, subtitles, slides, bulletins and cards from the church's design, checking the data, making the website | Nothing but a computer. These are programs. |
 | Reading a transcript (summary, topics, passage, title), writing posts, reading a title off a slide | A language model: the agent itself, which is what the kit uses unless the church chooses otherwise, or a free Gemini key with no agent at all. |
 | Posting to YouTube or Spotify | An agent with a signed-in connection or browser, or a person doing it by hand. |
 | Posting to Facebook | A program with the church's own token, or either of those. |
 | Writing down an order of service from a page, or reading one in a planning system | An agent. |
-| A slide with its own artwork | An agent that can make pictures. |
+| A sermon's card made new each week | An agent that can make or find pictures. With one design for every week, code does it. |
 | Setting the whole thing up for someone who is not technical | An agent with its own computer and browser. |
 
 So an agent is not required to run ChurchKit. A person can run every command, and a
@@ -197,7 +197,7 @@ Correct the answer and run the command again.
 - **Use only the material.** A summary or a post adds nothing the preacher did not say.
 - **Some jobs ask for text, not JSON.** The reading step asks for `answer.md` in a
   written form the job sets out. The job always names the file.
-- **Some jobs hand back a file.** A slide is saved as a picture, and the answer gives
+- **Some jobs hand back a file.** A card is saved as a picture, and the answer gives
   its path.
 - **A job with nothing to hand back** is finished with
   `uv run kit do SERMON STEP --done`.

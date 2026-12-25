@@ -2,7 +2,7 @@
 
 # The whole week, from the church's Drive folder
 
-Sunday's recording is dropped into a folder in the church's Google Drive. The newest one is taken in from there; it is levelled, transcribed and read; a slide, a video, subtitles and posts are made; the church says yes; it goes up everywhere the church posts and onto the website; and the recording is moved to the done folder.
+Sunday's recording is dropped into a folder in the church's Google Drive. The newest one is taken in from there; it is levelled, transcribed and read; a card, a video, subtitles and posts are made; the church says yes; it goes up everywhere the church posts and onto the website; and the recording is moved to the done folder.
 
 **What starts it:** Once the recording is in the folder, run `uv run kit start from-drive`. It takes in the newest recording not yet taken in. Then `uv run kit go` does every step code can do, and `uv run kit next` says what is waiting for the agent or for a person.
 
@@ -128,7 +128,7 @@ When nobody gave a title with the recording, the reader writes one here, and the
 
 ### 9. Pause: Someone from the church looks at the title, the summary,...
 
-Someone from the church looks at the title, the summary, the slide and the posts, and says they can go out.
+Someone from the church looks at the title, the summary, the card and the posts, and says they can go out.
 
 - **Who:** a person. Nothing after this step happens until someone records that it is done.
 - **Comes after:** Make the sermon's card, Write the posts.

@@ -4,12 +4,12 @@ A church's settings are in a few places, each for one kind of thing:
 
 | Where | What it holds |
 | --- | --- |
-| `church.toml` | Who the church is, how its pages and pictures look, and how many steps are done at once. |
+| `church.toml` | Who the church is, and how many steps are done at once. How it looks is in `design/` ([The church's look](design-language.md)). |
 | `config/<tool>.toml` | The church's settings for one tool. One file each. |
 | `config/<tool>.prompt.md` | A prompt of the church's own for a tool an agent does, in place of the tool's. Most churches have none. |
 | `config/<provider>.toml` | How the church gets in to an outside system ([below](#a-providers-settings)). |
 | `config/data.toml` | Where each kind of thing is kept ([below](#where-each-kind-of-thing-is-kept)). |
-| `resources/<tool>/` | Files a tool's settings point at: a font, a background, example slides. |
+| `resources/<tool>/` | Files a tool's settings point at: the words and pictures of the bulletin's blocks, a style guide for posts. |
 
 All of it is saved in the church's private repository. Keys and passwords are in none of them, since what is
 saved stays in the repository's history for good: see [Keys](#keys). `uv run kit check` looks for the obvious
@@ -20,7 +20,7 @@ ones, and for an email address, a phone number or a link to a private file, and 
 The church itself. Every key is explained beside it in the file.
 
 ```toml
-schema = 2
+schema = 3
 
 [church]
 name = "Grace Community Church"        # required
@@ -194,7 +194,7 @@ lightest that does what you need.
 
 | | What you write | Where | Use it when |
 | --- | --- | --- | --- |
-| 1 | **A setting the prompt has a blank for.** | `config/<tool>.toml` | The tool already has a setting for it: the voice of the church's posts, how it posts to YouTube, its design language for slides. |
+| 1 | **A setting the prompt has a blank for.** | `config/<tool>.toml` | The tool already has a setting for it: the voice of the church's posts, how it posts to YouTube. |
 | 2 | **More instructions,** added after the tool's prompt. | `instructions = "..."` in `config/<tool>.toml` | The church wants something the settings cannot say: "never name a child", "always end with the service times". |
 | 3 | **A prompt of the church's own,** in place of the tool's. | `config/<tool>.prompt.md` | The church wants the job itself described differently, and the first two cannot get there. |
 

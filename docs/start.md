@@ -99,7 +99,7 @@ sentences, what you found. Check each of these by trying it, not by assuming:
 | Install and run `uv` (Python)? | The kit. |
 | Download a recording from where the church keeps it (a podcast file, a YouTube video, a shared folder)? | Transcribing. |
 | Run `ffmpeg`? | Levelling the sound, cutting a recording, making a video. |
-| Make a picture? | Slides with their own artwork. Plain slides need nothing from you. |
+| Make a picture, or find one that is free to use? | A sermon's card that is new each week. One design for every week needs nothing from you. |
 | Open web pages in a browser, with the person able to sign in? | Setting up GitHub, and posting to YouTube, a podcast host or Facebook. |
 
 If something is missing, say what it means for them in plain words ("I can build your
@@ -306,7 +306,7 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
    it.
 2. **The church's look.** Do this before anything is drawn or shown to anyone. The copy
    begins with the starter's example look (a church called Grace Community Church, black
-   and blue), and until it is replaced the website and every slide wear it;
+   and blue), and until it is replaced the website and every card and slide wear it;
    `uv run kit check` says so. One talk, done once, gives the website, the sermon's card, the
    slides and the bulletin the same answers, so the person is asked once:
    [The church's look](design-language.md#the-first-talk) has what to ask and how.
@@ -357,7 +357,7 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
    - Leave `answered_by` as it is. You are the language model for the steps that need
      one ([the church's agent](providers/agent.md), the answering provider the kit uses
      unless the church chooses another), so no key is needed.
-   - A setting such as how the church's posts should sound, or its design for slides, is
+   - A setting such as how the church's posts should sound, is
      written with the person, in their words.
    - **Each provider's way in.** `uv run kit providers` lists every outside system the
      flow reaches. For each, read its page first ([The providers](providers.md) links

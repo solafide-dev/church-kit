@@ -40,7 +40,7 @@ The steps:
 | `songs` | Finds each song in the church's library ([Songs](songs.md)). | Code |
 | `passages` | Puts in the words of each passage, from a free translation. | Code |
 | `bulletin` | Makes a PDF to print. | Code |
-| `presentation` | Makes a PowerPoint file, which any slide program opens. | Code |
+| `presentation` | Makes the slides: pictures, a PDF and a PowerPoint file ([below](#the-slides)). | Code |
 | `approve` | Someone looks at both and says yes. | A person |
 | `sung` | The day after, writes down what was sung. | Code |
 
