@@ -4,7 +4,7 @@
 
 The church streams its whole service to YouTube. After the service, the kit finds where
 the sermon starts and stops, cuts it out, levels the sound, and posts it as a video of
-its own with a slide for a thumbnail and subtitles. The stream can then be unlisted, and
+its own with a card for a thumbnail and subtitles. The stream can then be unlisted, and
 the church's sermon website plays the sermon.
 
 This is the example flow `live-stream`. Its page, with a picture, is
@@ -21,7 +21,7 @@ This is the example flow `live-stream`. Its page, with a picture, is
 | `check-the-cut` | **A pause.** Someone looks at where the sermon was found to start and stop. | A person |
 | `cut` | Trims the video to the sermon. The transcript's times are moved to match, so nothing is transcribed twice. | Code |
 | `level` | Brings the sound to a steady, standard loudness. | Code |
-| `slide` | Draws the sermon's picture, used as the video's thumbnail. | Code |
+| `slide` | Makes the sermon's card: the picture that stands for it, used as the video's thumbnail. | The agent, or code from the church's own design |
 | `subtitles` | Writes a subtitle file from the transcript. | Code |
 | `posts` | Writes the title and description for YouTube. | The agent, or Gemini |
 | `video` | Marks the cut recording as the sermon's video. | Code |
@@ -47,7 +47,7 @@ This is the example flow `live-stream`. Its page, with a picture, is
 
 ```sh
 cp flows/examples/live-stream.toml flows/live-stream.toml
-uv sync --extra transcribe --extra youtube     # add --extra gpu with an NVIDIA card
+uv sync --extra transcribe --extra youtube --extra services     # add --extra gpu with an NVIDIA card
 ```
 
 ```toml
@@ -114,7 +114,7 @@ uv run kit next
    ```
 
    Then `uv run kit pass latest check-the-cut --by "the person who checked"`.
-3. `uv run kit go` cuts, levels, draws the slide and writes the subtitles. Cutting a video
+3. `uv run kit go` cuts, levels and writes the subtitles, and the agent makes the card (`uv run kit do latest slide`). Cutting a video
    encodes it again, which takes from a few minutes to half an hour.
 4. **The agent writes the post and posts it:** `uv run kit do latest posts`, then
    `uv run kit do latest post`.
@@ -133,7 +133,7 @@ seen. Write what you find in `agent/hurdles.md`.
 
 ## Make it yours
 
-- **The church says yes to the words and the slide before it is posted:** add a pause after `posts` and `slide`,
+- **The church says yes to the words and the card before it is posted:** add a pause after `posts` and `slide`,
   and make `post` come after it, as the weekly example does. Without it the yes at `check-the-cut` is the only one.
 - **A faster cut:** `copy = true` in `config/cut-recording.toml` cuts without encoding
   again. The video then starts at the nearest key frame before the sermon, which can be

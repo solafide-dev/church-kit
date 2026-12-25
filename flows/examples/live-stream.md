@@ -2,7 +2,7 @@
 
 # A clean sermon video out of the live stream
 
-The church streams its whole service to YouTube. The sermon is found in the stream, cut out, levelled, and posted as a video of its own with a slide and subtitles. The stream is then hidden, and the website plays the sermon.
+The church streams its whole service to YouTube. The sermon is found in the stream, cut out, levelled, and posted as a video of its own with a card and subtitles. The stream is then hidden, and the website plays the sermon.
 
 **What starts it:** After each service, run `uv run kit go --start`. It finds the new stream and does every step that code can do, on a home or office connection. `uv run kit next` then says what is left, and for whom.
 

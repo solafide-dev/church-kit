@@ -2,7 +2,7 @@
 
 # A podcast that posts video too
 
-The church already has an audio podcast. Each episode gets a slide, becomes a video with subtitles, and is posted to YouTube as well. The podcast carries on as it is.
+The church already has an audio podcast. Each episode gets a card, becomes a video with subtitles, and is posted to YouTube as well. The podcast carries on as it is.
 
 **What starts it:** Whenever a new episode is out, run `uv run kit go --start`. It finds the episode and does every step that code can do. `uv run kit next` then says what is left, and for whom.
 
@@ -83,7 +83,7 @@ This brings in every episode in the feed. To make videos only for episodes poste
 - **Set for this step:** `way` = `template`.
 - **Comes after:** Read the transcript.
 
-The slide comes after the reading so that it shows the tidied title and the exact passage.
+The card comes after the reading so that it shows the tidied title and the exact passage.
 
 ### 6. Make a video from the audio and the picture
 

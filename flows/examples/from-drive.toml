@@ -1,5 +1,5 @@
 title = "The whole week, from the church's Drive folder"
-about = "Sunday's recording is dropped into a folder in the church's Google Drive. The newest one is taken in from there; it is levelled, transcribed and read; a slide, a video, subtitles and posts are made; the church says yes; it goes up everywhere the church posts and onto the website; and the recording is moved to the done folder."
+about = "Sunday's recording is dropped into a folder in the church's Google Drive. The newest one is taken in from there; it is levelled, transcribed and read; a card, a video, subtitles and posts are made; the church says yes; it goes up everywhere the church posts and onto the website; and the recording is moved to the done folder."
 starts = "Once the recording is in the folder, run `uv run kit start from-drive`. It takes in the newest recording not yet taken in. Then `uv run kit go` does every step code can do, and `uv run kit next` says what is waiting for the agent or for a person."
 
 [steps.take-in]
@@ -38,7 +38,7 @@ after = ["read"]
 with = { places = ["youtube", "spotify", "facebook"] }
 
 [steps.approve]
-pause = "Someone from the church looks at the title, the summary, the slide and the posts, and says they can go out."
+pause = "Someone from the church looks at the title, the summary, the card and the posts, and says they can go out."
 after = ["slide", "posts"]
 
 [steps.youtube]

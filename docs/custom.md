@@ -28,9 +28,10 @@ that is needed, or a change to what an agent is asked ([Settings](settings.md#sh
 | [A provider](#a-provider) | An outside system your church uses that the kit has no provider for: its church management system, another place to post, another way of being told things. | `custom/providers/<name>/` | `custom-<name>` |
 | [A check](#a-check) | A rule every sermon is held to before the website is published: "every sermon has a passage". | `custom/checks/<name>.toml` | `custom-<name>` |
 | [A maker](#a-tool-that-makes-something) | Something made from the church's data for people to use: a printed index, a page of this term's sermons. | `custom/tools/make-<name>/` | `custom-make-<name>` |
-| [A block or a design of the bulletin](bulletin.md) | A part of the bulletin, or its whole look. | `custom/blocks/<name>.typ`, `custom/designs/<name>.toml` | `custom-<name>` |
+| [A block of the bulletin](bulletin.md#7-a-block-of-the-churchs-own) | A part of the bulletin that the kit has none for. | `custom/blocks/<name>.typ` | `custom-<name>` |
 
-Three more things a church shapes are settings, with nothing to build: what an agent is
+Four more things a church shapes need nothing built here: how all it makes looks
+([The church's look](design-language.md)), what an agent is
 asked ([Settings](settings.md#shaping-what-an-agent-is-asked)), the church's own flows
 ([Your own flow](your-own-flow.md)), and sections of its own on each sermon's page
 ([Sections of your own](../tools/make-website/docs/sections.md)).
@@ -275,7 +276,7 @@ uv run kit use custom-slide-by-book latest       # run it on the newest sermon, 
 Done.
 ```
 
-Then name it in the flow in place of the kit's slide tool, and write the flow's page
+Then name it in the flow in place of the kit's `make-card`, and write the flow's page
 again:
 
 ```toml

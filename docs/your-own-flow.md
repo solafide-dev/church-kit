@@ -53,7 +53,7 @@ later needed what it gave, `uv run kit flows` says so.
 
 ### Say what your church insists on
 
-A tool asks for the least it can work with. A slide can be made from a title alone. If
+A tool asks for the least it can work with. A card can be made from a title alone. If
 yours should never go out without the passage, say so on the step:
 
 ```toml
@@ -126,7 +126,7 @@ Everything that comes after the pause waits until someone runs
 public will see, at least until the church trusts the result. A flow can have several:
 one to check where a recording was cut, another before posting.
 
-If the title or the slide changes after the yes, the kit asks again. You do not need a
+If the title or the card changes after the yes, the kit asks again. You do not need a
 second pause for that.
 
 ### Leave a note
@@ -219,7 +219,7 @@ tool = "hand-over"
 tool = "transcribe"
 ```
 
-The slide is made when the title is known, and the transcript when the recording is handed
+The card is made when the title is known, and the transcript when the recording is handed
 over, in whichever order they come. [Early in the week](early-in-the-week.md) goes
 through a whole flow made this way.
 
@@ -232,7 +232,7 @@ have a type of its own ([Data types](data-types.md)), and `on = "church"` works 
 ## When no tool does what you need
 
 Make it. If the church needs something done that no tool here does, or needs it done its own way (posting through
-a particular service, a slide made with a particular program), write a tool of the church's own. It is a folder in
+a particular service, a card made with a particular program), write a tool of the church's own. It is a folder in
 `custom/tools/` with a small file that says which task it does, and a step names it with
 `custom-` in front. When the job is one the kit has no task for at all (filing the
 recording in the church's archive, emailing the preacher the transcript), the church

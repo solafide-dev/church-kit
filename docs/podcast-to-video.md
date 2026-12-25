@@ -3,7 +3,7 @@
 > "I have a podcast, and want to start posting video too."
 
 The church already has an audio podcast, and it carries on exactly as it is. Each
-episode gets a slide with its title, passage and speaker, becomes a video with
+episode gets a card with its title, passage and speaker, becomes a video with
 subtitles, and is posted to YouTube. The sermon website then offers each sermon to
 listen to or to watch.
 
@@ -18,14 +18,14 @@ This is the example flow `podcast-to-video`. Its page, with a picture, is
 | `fetch` | Downloads the episode's audio. | Code |
 | `transcribe` | Turns it into a transcript of timed sentences. | Code |
 | `read` | Reads the transcript: a summary, topics, the passage, a tidy title. | The agent, or Gemini |
-| `slide` | Draws the sermon's picture from its title, passage, speaker and date. | Code |
-| `video` | Makes a video of the slide over the audio. | Code |
+| `slide` | Draws the sermon's card, the picture that stands for it, from its title, passage, speaker and date. | Code |
+| `video` | Makes a video of the card over the audio. | Code |
 | `subtitles` | Writes a subtitle file from the transcript. | Code |
 | `posts` | Writes the title and description for YouTube. | The agent, or Gemini |
 | `post` | Posts the video to YouTube and brings back the link. | The agent |
 | `publish` | Saves the church's work, and the website shows both some minutes later. | Code |
 
-The slide is drawn after the reading, so it shows the tidied title and the exact
+The card is drawn after the reading, so it shows the tidied title and the exact
 passage.
 
 ## What you need
@@ -42,7 +42,7 @@ passage.
 
 ```sh
 cp flows/examples/podcast-to-video.toml flows/podcast-to-video.toml
-uv sync --extra transcribe        # add --extra gpu on a machine with an NVIDIA card
+uv sync --extra transcribe --extra services      # add --extra gpu on a machine with an NVIDIA card
 ```
 
 ```toml
@@ -102,7 +102,7 @@ uv run kit next
 ```
 
 `go --start` finds the new episode, downloads it and transcribes it. The agent does the
-`read` step; `go` then draws the slide and makes the video and the subtitles; the agent
+`read` step; `go` then draws the card and makes the video and the subtitles; the agent
 writes the post and posts it; and a last `go` saves. With `read-transcript` and
 `write-posts` set to Gemini, only the posting is left for the agent.
 

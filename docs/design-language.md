@@ -63,7 +63,7 @@ body = "Figtree"
 [card]
 way = "weekly"             # or "template"
 picture = "weekly"         # or "none", or one file in design/art/ for every week
-options = 2                # how many cards the church chooses from each week
+options = 1                # how many cards the church chooses from each week
 
 [slides]
 way = "template"
@@ -111,15 +111,16 @@ What to find out:
 - **Who says yes.** "Who should I show a design to, and who each week's picture?"
 
 Then show, do not describe. `uv run kit design starts` lists the starting points. Put the
-church's colours and fonts in `design/design.toml` first (`uv run kit design start` makes
-the file, from the plain starting point), so that each is drawn as it would look for this
+church's colours and fonts in `design/design.toml` first, so that each is drawn as it would look for this
 church; then draw two or three that fit what you heard, and send the pictures:
 
 ```sh
 uv run kit design show card --from classic       # a starting point, before taking it
 uv run kit design start --from classic           # take it: card, slides and bulletin
-uv run kit design start --from modern card       # or one item of another
+uv run kit design start --from modern card --again       # or one item of another, in place of the one taken
 ```
+
+`--again` is needed where the church has a design of that item already. The one that was there is kept in `design/dropped/`.
 
 A starting point is a whole look: a card, slides and a bulletin that go together. They
 differ in how things are laid out, and not only in colour, so choose by shape. Once taken
@@ -132,7 +133,7 @@ talk, and another agent never heard it. What is written there is all either of y
 ## Designing an item
 
 ```sh
-uv run kit design start card         # put the template in design/templates/ to change
+uv run kit design start card         # where there is none yet: put the template in design/templates/ to change
 uv run kit design show card          # draw it over every sample week; say what is wrong
 ```
 

@@ -123,6 +123,8 @@ uv run kit tools          # every tool, and whether it is set up on this machine
   ```
 
   `uv run kit go` then does those steps itself.
+- **Code, for the sermon's card.** It is made new each week by an agent, unless you say otherwise: `uv run kit design way card template`
+  has code draw it, plainly in your colours until you have a design of your own ([The church's look](design-language.md)).
 - **You.** `uv run kit do SERMON STEP` writes the job in plain words. Write the answer where it says,
   and run the same command again.
 
@@ -163,7 +165,7 @@ uv run kit set latest media '{"at": "youtube", "kind": "video", "url": "https://
 The first says that it was posted there. The second says that it can be played from there, which is
 what the website goes by.
 
-The words written for each place are in `uv run kit show latest`. The slide is in `data/pictures/`,
+The words written for each place are in `uv run kit show latest`. The card is in `data/pictures/`,
 and the video and subtitles are in `work/<sermon>/`.
 
 A step with the tool `find-post` looks for the post and does this for you
