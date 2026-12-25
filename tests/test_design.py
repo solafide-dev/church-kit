@@ -979,3 +979,25 @@ def test_show_names_the_pages_a_short_service_leaves_empty_and_says_where_the_an
     guide = (conftest.REPO / "docs" / "bulletin.md").read_text(encoding="utf-8")
     assert "### When pages come out empty" in guide and all(word in guide for word in ('layout = "half"', "notes` block fills", "announcements"))
     assert "When pages come out empty" in (conftest.REPO / "tools" / "make-bulletin" / "prompt.md").read_text(encoding="utf-8")
+
+
+def test_show_names_how_full_the_fullest_slide_is(looked, capsys):
+    """Linden, in the trial: eight lines of a hymn on one slide, for a small television in a
+    bright room. It passes every check, and only a person can say whether it will do."""
+    assert looked.kit("design", "start", "slides", capsys=capsys)[0] == 0
+    code, said = looked.kit("design", "show", "slides", "--sample", "full", capsys=capsys)
+    assert code == 0, said
+    line = next(l for l in said.splitlines() if l.startswith("The fullest slide has"))
+    rows = int(line.split(" rows of words")[0].split()[-1])
+    assert rows >= 4 and "each 76 pixels tall: one 14th of the screen's height" in line and "No check judges that" in line, line
+    lock, engine = design(looked).lock, design(looked).engine
+    shown = lock.show("slides", {"full": engine.samples("slides")["full"]})
+    most = lock.fullest(shown)
+    page = [w for w in shown[0].read.words if w.page == most["slide"] - 1 and w.size >= 60]
+    assert most["rows"] == rows == len({round(w.base) for w in page}), (most, sorted({round(w.base) for w in page}))
+    # Larger words: fewer rows to a slide, and it says so.
+    template = looked.read("design/templates/slides.typ")
+    looked.write("design/templates/slides.typ", template.replace("size: 76pt)", "size: 108pt)"))
+    said = looked.kit("design", "show", "slides", "--sample", "full", capsys=capsys)[1]
+    line = next(l for l in said.splitlines() if l.startswith("The fullest slide has"))
+    assert int(line.split(" rows of words")[0].split()[-1]) < rows and "108 pixels tall: one 10th" in line, line

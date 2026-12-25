@@ -312,6 +312,19 @@ def _save(shown: list[lock.Shown], out: Path, item: str, keep: bool = False) -> 
     return saved
 
 
+def _room(shown: list[lock.Shown], item: str) -> None:
+    """Say of slides what no check judges: how full the fullest one is."""
+    if item != "slides" or not (most := lock.fullest(shown)):
+        return
+    print(f"\nThe fullest slide has {most['rows']} rows of words (slide {most['slide']} of \u201c{most['sample']}\u201d" + (", a week of the church's own" if most["ours"] else "")
+          + f"), each {most['size']} pixels tall: one {_nth(most['share'])} of the screen's height. No check judges that, since none knows the room: "
+          "say it to the person who says yes, and ask how far away the back row is and how bright the room.")
+
+
+def _nth(n: int) -> str:
+    return {2: "half", 3: "third", 4: "quarter"}.get(n, f"{n}th" if not (n % 10 in (1, 2, 3) and n % 100 not in (11, 12, 13)) else f"{n}{ {1: 'st', 2: 'nd', 3: 'rd'}[n % 10] }")
+
+
 def _said(shown: list[lock.Shown], item: str, between: list[str]) -> int:
     faults = 0
     for s in shown:
@@ -399,6 +412,7 @@ def cmd_show(args, find) -> int:
                 how["resources"] = folder / "resources"
     shown = lock.show(item, weeks, **how)
     faults = _said(shown, item, lock.across(shown) if not args.sample else [])
+    _room(shown, item)
     saved = _save(shown, out, item)
     words = list(dict.fromkeys(w for s in shown for w in s.own))
     if words and not args.start:
@@ -457,6 +471,7 @@ def cmd_approve(args) -> int:
     shown = lock.show(item, lock.weeks_for(item))
     if _said(shown, item, lock.across(shown)):
         raise Stop(f"\nNot approved: {NAMES[item]} has faults. Put them right, show the church the pictures again, and then record its yes.")
+    _room(shown, item)
     held = lock.write(item, args.by, shown, note=args.note or "", settings=lock._settings(item))
     ours = held["ours"]
     print(f"\nApproved: {NAMES[item]}, by {args.by}, shown over {len(held['samples'])} made-up weeks" + (f" and {len(ours)} of the church's own ({', '.join(ours)})" if ours else "")

@@ -156,6 +156,26 @@ def across(shown: list[Shown]) -> list[str]:
     return [*checks.labels_alone({s.name: s.read for s in shown if s.read is not None}), *worst]
 
 
+def fullest(shown: list[Shown]) -> dict | None:
+    """Of slides: the slide with the most rows of words to sing, read or say, and how tall
+    those words are. No check has an opinion of it, since no check knows the room: it is
+    named, so that the person who says yes sees it."""
+    least = engine.rules("slides")["checks"]["words"]
+    best = None
+    for s in shown:
+        if s.read is None or s.drawn is None:
+            continue
+        high = s.read.sizes[0][1] if s.read.sizes else 1080
+        for page in range(len(s.read.sizes)):
+            rows = [[s.read.words[n] for n in row] for row in s.read.rows if row and s.read.words[row[0]].page == page]
+            rows = [row for row in rows if max(w.size for w in row) >= least - 0.01]  # the words themselves, and not a heading or a credit
+            if rows and (best is None or len(rows) > best["rows"]):
+                sizes = sorted(max(w.size for w in row) for row in rows)
+                size = sizes[len(sizes) // 2]
+                best = {"rows": len(rows), "slide": page + 1, "sample": s.name, "size": round(size), "share": round(high / size), "ours": not s.week.get("made_up")}
+    return best
+
+
 def weeks_for(item: str, at: Path | None = None, most: int = 3) -> dict[str, dict]:
     """What a design is shown with: the kit's samples, and the church's own last weeks."""
     out = engine.samples(item)

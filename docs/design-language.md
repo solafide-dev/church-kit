@@ -337,6 +337,14 @@ The slides for a service are drawn as pictures, one for each slide, 1920 by 1080
 `hand_on` in `config/make-presentation.toml` says which one is the one handed on
 (`powerpoint`, `pdf` or `pictures`).
 
+**How full a slide is, is for the person who says yes.** A verse of eight lines on one slide
+passes every check: nothing is cut, and every word is as large as the least the kit asks.
+Whether eight lines can be read from the back row of this room, no program knows. So
+`uv run kit design show slides` names it, and `approve` says it again: how many rows the
+fullest slide has, and how tall its words are as a share of the screen. Say that sentence to
+the person, with the picture of that slide, and ask about the room. Fewer rows to a slide is
+a larger size or less room for the words in the template (`deck(room: ...)`).
+
 **Say this to whoever works the slides:** they are pictures, so a word cannot be mended
 on the screen. It is mended where the words are kept (`uv run kit set`, or by asking you),
 and the slides are made again in seconds, the same for every service after. A typing
