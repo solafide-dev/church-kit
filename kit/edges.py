@@ -255,10 +255,12 @@ BARE = 1.5  # seconds of sound with no word, kept beside the sermon's first or l
 def lines(segments: list[list], words: list[list], start: float, end: float, file: str = "") -> list[str]:
     """The last words left out and the first kept at the start, and the last kept and the
     first left out at the end, each with its time."""
-    near = [s for s in segments if s[1] > start - FAR and s[0] < start + FAR or s[1] > end - FAR and s[0] < end + FAR]
-    # After a song the next words are minutes away, and they are left out all the same.
-    near += [s for s in [*[s for s in segments if s[1] <= start - FAR][-1:], *[s for s in segments if s[0] >= end + FAR][:1]] if s not in near]
-    near.sort(key=lambda s: s[0])
+    near = []
+    for at in (start, end):
+        # Before and after a song the words are minutes away, and they are the last and the next all the same.
+        before_it, after_it = [n for n, s in enumerate(segments) if s[1] <= at - FAR][-1:], [n for n, s in enumerate(segments) if s[0] >= at + FAR][:1]
+        near += [*before_it, *(n for n, s in enumerate(segments) if s[1] > at - FAR and s[0] < at + FAR), *after_it]
+    near = [segments[n] for n in sorted(set(near))]
     all_words = [w for s in near for w in timed(s, words)[0]]
     quote = lambda some: '"' + " ".join(w[2] for w in some) + '"'
     before = [w for w in all_words if _middle(w) < start][-SHOWN:]
