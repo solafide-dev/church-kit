@@ -500,6 +500,54 @@ Two optional functions in a `tool.py` beside the prompt change that:
 - `finish(job, text)` reads an answer written as prose (`answer = "text"`) and returns
   the pieces. `tools/read-transcript/tool.py` does this.
 
+### A transcriber of your own
+
+A tool that does the task `transcribe` with another program than Whisper need not copy what the kit does around it.
+`kit/hearing.py` finds and fills stretches without words, leaves out what the program says again and again, sets the times right
+and makes sentences. `kit/sound.py` measures the recording and makes a very quiet one louder in a copy. Your tool gives them the
+hearing alone: an object with the length of the recording (`length`) and three ways to hear it.
+
+```python
+# custom/tools/hear-it/tool.py
+import tempfile
+from pathlib import Path
+
+from kit import edges, hearing, sound, unheard
+
+
+class Reading:
+    def __init__(self, file):
+        self.file, self.length = file, ...   # how long it is, in seconds
+
+    def on(self, start, before):
+        """All of it from `start`, in order: gives each line as it is heard. `before` is the text before it."""
+        yield hearing.Line(start=0.0, end=2.1, text=" Good morning.", words=[(0.0, 0.8, " Good"), (0.8, 2.1, " morning.")])
+
+    def alone(self, start, end):
+        """The lines in one stretch, with nothing said of what comes before it."""
+        return []
+
+    def again(self, start, end, before):
+        """The words of one stretch, for its punctuation. A program that never leaves it out gives nothing."""
+        return []
+
+
+def run(job):
+    file = job.needs["recording"]["file"]
+    levels = unheard.loudness(file)
+    for line in sound.cautions(sound.keep(job.work, file, levels)):
+        job.log(f"caution: {line}")
+    with tempfile.TemporaryDirectory(dir=job.work) as folder:
+        copy, _ = sound.for_hearing(file, levels, Path(folder))
+        transcript, words = hearing.transcribe(Reading(copy), unheard.sound(levels))
+    edges.keep_words(job.work, edges.joined(words))   # when each word was said: a cut goes by it
+    return {"transcript": {"model": "the program's name", **transcript}}
+```
+
+Each word is its start, its end and its text, with a space in front where a word begins, and all times are in seconds from the start of
+the recording. Where the program itself doubts that a line was said, give it `unsure=True`: it is left out, and noted in `invented`.
+`tools/transcribe/` is a whole one.
+
 ## A provider
 
 A provider is an outside system and the ways in to it

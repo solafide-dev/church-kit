@@ -104,7 +104,9 @@ uv run kit next
    `read-transcript` is set to Gemini.
 2. **The pause.** `uv run kit next` gives the words at each end of the sermon, the last left out
    and the first kept, the last kept and the first left out, each with its time in the stream.
-   Give the person those words. If an end is off
+   It says when there is a song or a silence between, and when nothing comes after. Give the person those words, and with
+   them anything it says of the recording: a long silence, or sound that is far too quiet
+   ([what the kit says about a recording](fixing-things.md#what-the-kit-says-about-a-recording)). If an end is off
    ([where a sermon starts and ends](fixing-things.md#the-sermon-starts-or-ends-in-the-wrong-place)):
 
    ```sh

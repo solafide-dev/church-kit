@@ -69,8 +69,7 @@ A name given with `--speaker` is used instead. To put a name right later:
 - **The church's copy of the kit,** set up: [Start here](start.md) with an agent, or
   [Set up by yourself](by-yourself.md).
 - **A machine that does the work,** with `ffmpeg` installed, and room on its disk for a
-  copy of each recording. An hour of preaching takes about a minute to transcribe with a
-  graphics card, and from a quarter of an hour to an hour without one.
+  copy of each recording. A graphics card makes transcribing much quicker, and is not needed.
 - **An agent that can post,** signed in as the church in each place.
   [Posting to places](publishing.md) explains.
 

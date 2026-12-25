@@ -254,10 +254,10 @@ in the same seconds:
 
 | Key | What it holds |
 | --- | --- |
-| `filled` | Each stretch that had sound and no words at first, and was transcribed again by itself. |
+| `filled` | Each stretch that still had sound and no words when the whole had been transcribed in order, and was transcribed again by itself. |
 | `refill` | The shortest such stretch it looked for, in seconds. |
-| `punctuated` | After how many words without a full stop it read a passage again for its punctuation. |
-| `invented` | Each line left out because the transcriber most likely made it up in music or a pause. A line that was really said is put back with `uv run kit transcripts SERMON --put-back "LINE"`. |
+| `punctuated` | How many words without a full stop make a passage that is read again for its punctuation. It is there whether or not one was found. |
+| `invented` | Each thing left out, with its times: a line the transcriber most likely made up in music or a pause, one it said again and again, and words it said twice where two parts meet. One that was really said is put back with `uv run kit transcripts SERMON --put-back "LINE"`. |
 | `unheard` | Each stretch that has sound and still no words: start, end, and how many seconds of it have sound. |
 | `measured` | The shortest stretch looked for when an older transcript was measured afterwards. |
 

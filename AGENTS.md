@@ -113,6 +113,7 @@ uv run kit ask "..."             # ask the church something, in the way it chose
 uv run kit ask --missing SERMON  # ask for what that sermon still needs a person to give
 uv run kit check                 # check everything; changes nothing
 uv run kit transcripts --fix     # find transcripts missing words or full stops, or with made-up lines, and put them right
+uv run kit transcripts --again SERMON   # transcribe it again and compare: where much changed, the reading is yours again
 uv run kit version               # the kit's version, what changed since the church last took one in, and what to do
 uv run kit update                # bring in the kit's newest version, here; `kit save` then sends it as one change
 ```
@@ -122,7 +123,7 @@ For a flow that runs for the church as a whole, it is the flow's name. Anything 
 not a sermon is called by its type and its id: `service/2026-12-27-morning-worship`.
 
 **Give `kit go` and `kit do` no time limit.** Making a video, transcribing, and cutting a
-video take many minutes, up to about the length of the recording, and print nothing while
+video take many minutes, some of them longer than the recording lasts on a slow machine, and print nothing while
 they work. The kit says so as each begins. If your product stops a command after some
 minutes, run it in the background and look again. Do not stop it: the step begins afresh.
 
@@ -140,7 +141,9 @@ an example.
 
 **When a step is a pause,** it waits for a person. Ask them in the way this church
 chose (`uv run kit ask "..."` says how), and run `uv run kit pass` only when they have
-said yes. Never pass a pause on your own word.
+said yes. Never pass a pause on your own word. Where `next` says "tell them as you ask", pass that on with the
+question, in plain words: a long silence, a recording that is far too quiet, an empty channel, the words at a cut. A `caution`
+that is printed as a step runs is for them too. It stops nothing. They decide.
 
 **When a step is a person's to hand over** (a recording for a sermon that was begun
 before it was preached), `uv run kit do SERMON STEP --file PATH` files it.
