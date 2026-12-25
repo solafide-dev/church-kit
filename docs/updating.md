@@ -53,8 +53,9 @@ and puts that into your folder as one ordinary change. It sends nothing: your ne
   and the command says which file it was and how to see yours.
 
 Send the update and what it asked of you together, with one `uv run kit save`. If it changes
-`.github/workflows/site.yml`, GitHub takes it only from a token that may change workflows
-([GitHub](providers/github.md)).
+`.github/workflows/site.yml`, GitHub takes that file only from somebody who may change workflows, and a token with **Contents**
+alone is refused. Everything else goes with such a token. There are two ways, the token's permission or the one file sent ahead:
+[A change to a workflow](providers/github.md#a-change-to-a-workflow).
 
 ### Hearing of a new version
 
@@ -126,10 +127,14 @@ git status --short
 The second should print nothing. If it lists a file, it is one the kit does not send: move it into
 `work/`.
 
-**If you save by a token** (`way = "token"` in `config/github.toml`), look now at what it may do. 0.8 changes
-`.github/workflows/site.yml`, and GitHub takes that only from a token with **Workflows: Read and write** beside **Contents: Read
-and write**. A person signed in to GitHub adds it: the profile picture, **Settings**, **Developer settings**, **Personal access
-tokens**, **Fine-grained tokens**, the token, **Edit**. Without it the one save in step 6 is refused.
+**If you save by a token** (`way = "token"` in `config/github.toml`), look now at what it may do. 0.8.0 changes
+`.github/workflows/site.yml`, and GitHub takes that file only from a token with **Workflows: Read and write** beside **Contents: Read
+and write**. With Contents alone the one save in step 6 is refused. Choose one of two ways:
+
+- **The token gets the permission.** A person signed in to GitHub adds it: the profile picture, **Settings**, **Developer settings**,
+  **Personal access tokens**, **Fine-grained tokens**, the token, **Edit**.
+- **The file goes ahead.** Leave the token as it is. Just before the save in step 6, a machine where an owner is signed in sends that one
+  file ([A change to a workflow](providers/github.md#a-change-to-a-workflow)). Then `uv run kit pull` here, and save.
 
 **If the church has a workflow of its own** in `.github/workflows/` that sends the website somewhere, or uses the secret
 `WEBSITE_DEPLOY_KEY`, delete that file and save again before you go on. Step 4 puts another key in that secret.
@@ -310,6 +315,12 @@ Write down first what is under **Settings**, **Secrets and variables**, **Action
 
 Send these one at a time, and wait after each.
 Put the church's own names in place of OWNER and REPOSITORY, the new one if it was renamed.
+Where an owner is signed in with GitHub's program [gh](https://cli.github.com) on a machine you work on, only 1 and 2 are for a person: once the
+fork is left, you do 3 there yourself, when the owner has said yes to it:
+
+```sh
+gh api -X PATCH repos/OWNER/REPOSITORY -F private=true
+```
 
 > 1. Please open https://github.com/OWNER/REPOSITORY/settings and scroll to the bottom, to "Danger
 >    Zone". Is there a line "Leave fork network"? Tell me yes or no.
@@ -325,9 +336,10 @@ Then:
 > 3. In the same place press "Change visibility", then "Change to private", and follow what it asks.
 >    Tell me when it says Private beside the name.
 
-**What leaving the fork network loses.** GitHub keeps the files and every saved change. It does not keep issues, pull requests, the wiki,
-comments, stars and watchers, "or other metadata". Say so before 2 if the church uses any of them. GitHub does not say what
-becomes of the secrets, the keys and a token's access. So look afterwards whether what you wrote down is still there. If the secret
+**What leaving the fork network loses.** Nothing that the kit needs. The repository stays the same one: its files and every saved change, its
+secrets, its owners, the website's key and a token's access. GitHub does not keep issues, pull requests, the wiki,
+comments, stars and watchers, "or other metadata". Say so before 2 if the church uses any of them. Look afterwards
+whether what you wrote down is there. If the secret
 `WEBSITE_DEPLOY_KEY` is gone, `uv run kit setup website --new-key --yes` makes the key again, where an owner is signed in. If your token
 no longer opens the repository, a person chooses the repository again in the token's settings.
 
@@ -353,11 +365,15 @@ uv run kit show latest
 **If the save has to wait,** because step 5 does, let `uv run kit version --read` wait with it. It says that everything was done, and until it is, the
 notice at each command is right.
 
+If the save is refused for `.github/workflows/site.yml`, the token has Contents alone: step 1 has the two ways. Nothing was saved then, and
+everything waits here as it was.
+
 If the save says that anyone can read the repository, step 5 is not done. Where the owner cannot do it for some days, see
 [If it cannot be private yet](#if-it-cannot-be-private-yet).
 
 Some minutes later `uv run kit show latest` says since when the sermon's page is live. When it says
-`live: yes`, the website is made and sent by the new way.
+`live: yes`, the website is made and sent by the new way. `live: not known` says why: a machine that may not reach the website's address
+cannot tell, and the page may be live all the same.
 
 ### 7. Every other machine
 
@@ -395,6 +411,9 @@ keeps both and says where each is.
 - In `agent/decisions.md`: what was done, on which day, and who said yes.
 - Anywhere in your notes that says `git pull`, `sermon-index`, `kit build`, or that the repository is
   public.
+- **What starts the work by itself, outside the repository:** a schedule, a saved instruction or a memory in your own product, on each
+  machine. `kit` cannot see those. Look for each one, and put `uv run kit pull` where it says `git pull`. A weekly start that begins with
+  `git pull --ff-only` stops at its first line on a machine that has only a token, since the repository is private now.
 
 Then tell the church, in a few sentences: the website is as it was (or its new address); the repository with their
 sermons, notes and orders of service can now be read only by the people they let in; and what 0.8

@@ -3,6 +3,60 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.8.1: what the first church through the move ran into (December 2026)
+
+### What a church has to do
+
+**A church on 0.8.0** has almost nothing to do:
+
+1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses.
+2. **Take it in, then `uv run kit version --read`, and save** with
+   `uv run kit save "Take in ChurchKit 0.8.1"`.
+
+Nothing to migrate, no setting to change, and nothing for a person to do. A token with Contents alone is enough for this version.
+
+**A church still on 0.7 or 0.6** makes the move first, as the entry of [0.8.0](#080-everything-the-church-keeps-in-a-repository-of-its-own-december-2026)
+and [Updating](docs/updating.md#moving-from-07-to-08) say. This version comes with it, and asks for nothing more.
+
+### For the church's agent
+
+Do now:
+
+- **Look for what starts the work outside the repository:** a schedule, a saved instruction or a memory in your own product, on each
+  machine. Where one says `git pull`, put `uv run kit pull`. `git pull` cannot read the private repository on a machine that has only a
+  token, so a weekly start that begins with it stops there. `kit` cannot see those for you.
+
+Know:
+
+- **`uv run kit pull` no longer refuses a file that is the same on both sides.** If `agent/hurdles.md` or your notes say to merge by hand
+  with git then, take that out. When it does refuse, it names the files that differ.
+- **`live: not known` says why.** Where it says that the website could not be reached, that is about your machine and not about the page:
+  have it allowed to reach the website's address, or look in a browser.
+- **A save that is refused for a workflow** says two ways out: the token's permission, or that one file sent ahead by a machine where an owner is
+  signed in (`docs/providers/github.md`, "A change to a workflow").
+- **Never force a push,** also not to take a stray file out of the website's repository: `docs/fixing-things.md`, "A machine saved to
+  the website's repository".
+
+Leave alone: everything the move did. Nothing of it is done again.
+
+### What changed
+
+- **`uv run kit pull` brings in a file whose contents are the same here and on GitHub,** also when it came to be so in several steps.
+- **What an older kit's update settled is not asked again.** The update of a kit older than 0.8 joins two histories. When something else had been
+  saved to GitHub meanwhile, `kit pull` made that join a second time: it refused over a file that nobody had changed there, or could take the
+  kit's copy of a file where the update had kept the church's. Now the join stays as it was made. The same holds for a save by `git-push`.
+- **A refusal of `kit pull` names every file that differs,** and only those.
+- **`uv run kit show SERMON` tells apart** a website that this machine could not reach, one that did not let it in, an answer that is not the
+  website's, and a page that is not there yet.
+- **A save refused for a workflow says so by `git-push` too,** with both ways out.
+- **The guide of the move** ([Updating](docs/updating.md#moving-from-07-to-08)) says how step 4 is done on an owner's computer, what the way
+  by hand costs, what leaving the fork network loses, that an owner's `gh` can make the repository private once the fork is left, and
+  that schedules outside the repository have to be changed.
+- **Taking something out of the website's repository** is an ordinary change now, in [Fixing things](docs/fixing-things.md#a-machine-saved-to-the-websites-repository).
+  The guide told people to force a push.
+- **A few messages say what to do next:** `kit design take` says where a font's licence is and what to call it, and `kit setup website` says what to do where
+  nobody is signed in to GitHub.
+
 ## 0.8.0: everything the church keeps, in a repository of its own (December 2026)
 
 ### What a church has to do

@@ -49,10 +49,10 @@ For the agent:
      them the date, because saving stops then until another is made.
    - **Repository access:** **Only select repositories**, the church's repository alone.
    - **Repository permissions:** **Contents**, **Read and write**. GitHub adds
-     **Metadata**, read-only, by itself. Add **Workflows**, **Read and write**, only if
-     this token will send the kit's updates (`uv run kit update`, then
-     `uv run kit save`): an update that changes `.github/workflows/site.yml` is refused
-     without it. Nothing else.
+     **Metadata**, read-only, by itself. That is enough for every save but one that changes a
+     file in `.github/workflows/`, as some of the kit's updates do. Add **Workflows**, **Read and
+     write**, if this token is to send those too; or leave it out, and have that file sent ahead
+     ([A change to a workflow](#a-change-to-a-workflow)). Nothing else.
    - **Generate token**, and confirm. The token is shown once.
 2. **Keep it.** On a machine of its own: `GITHUB_TOKEN` in `.env` or the environment. On
    an agent with a secure store that puts the token on each request itself: in that store
@@ -80,6 +80,40 @@ For the agent:
    write `can_send = true` under `[setup]` in `config/github.toml`.
 5. **Give the website a repository of its own:** `uv run kit setup website`
    ([GitHub Pages](github-pages.md)).
+
+<a id="a-change-to-a-workflow"></a>
+## A change to a workflow
+
+A workflow is what GitHub runs by itself, such as `.github/workflows/site.yml`, which makes the website. GitHub takes a
+change to one only from somebody who may change workflows. A token with **Contents** alone sends everything else, and
+is refused for a save that has such a file in it. `uv run kit save` says so and names the file, and nothing is saved on GitHub. Version 0.8.0
+of the kit changes `site.yml`; the entry of a later version says so when it does.
+
+There are two ways. Either is enough.
+
+**Give the token the permission.** A person signed in to GitHub opens the token (step 1 above has the way there), presses **Edit**, and adds
+**Workflows**, **Read and write**. Then save again. The token itself stays the same. It can from then on change what GitHub runs.
+
+**Send that one file ahead,** from a machine where an owner is signed in to GitHub. The token stays as it is, and this is done again for each
+version that changes the file. VERSION is the kit's version that you took in, such as `0.8.0`:
+
+```sh
+git clone https://github.com/OWNER/REPOSITORY.git workflow-ahead
+cd workflow-ahead
+curl -fsSL -o .github/workflows/site.yml https://raw.githubusercontent.com/solafide-dev/church-kit/vVERSION/.github/workflows/site.yml
+git commit -m "The website's Action, as ChurchKit VERSION has it [skip ci]" .github/workflows/site.yml
+git push
+```
+
+Keep `[skip ci]` in the note: the new file may call a part of the kit that is not there until you save, and with it GitHub does not run the file yet. If the
+push is refused for a workflow there too, run `gh auth refresh -s workflow` and push again. Then, on your own machine:
+
+```sh
+uv run kit pull
+uv run kit save "Take in the newest ChurchKit"
+```
+
+`kit pull` finds the same file on both sides and goes on. The folder `workflow-ahead` may be deleted afterwards.
 
 ## What only a person can do
 

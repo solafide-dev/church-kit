@@ -434,10 +434,19 @@ website plays from where it was posted.
 
 ## A machine saved to the website's repository
 
-The website is not sent, and the kit says that a machine is saving the church's work to the wrong repository. It names the commits. That
-machine was not told that the church's own repository has another name, and what it saved can be read by anyone. Do this soon, in an
-up-to-date copy of the church's folder on any machine. `OWNER/WEBSITE` is the website's repository, `BRANCH` and `COMMIT` are what the
-kit named.
+The website is not sent, and the kit says "A machine is saving the church's work to the wrong repository". On GitHub the Action **Make the
+website and send it** stops with the same words, and GitHub may send an email that it failed. The website that is online stays as it is. The
+kit stops because the next website replaces what is on that branch, and what it found may be nowhere else.
+
+It says this whenever something that is not the website's lies at the top of the branch, and it names the commits. There are two cases:
+
+- **A stray file,** which somebody put there by hand. Keep it if anybody needs it, and do step 3 and step 4. (One inside a folder of the
+  website's, such as `assets/`, stops nothing: the next website that is sent takes it away.)
+- **The church's work.** A machine was not told that the church's own repository has another name, and what it saved can be read by anyone.
+  Do every step, and soon.
+
+Work in an up-to-date copy of the church's folder on any machine. `OWNER/WEBSITE` is the website's repository, `BRANCH` and `COMMIT` are
+what the kit named.
 
 1. Stop whatever saves by itself on that machine.
 2. See what the church's own repository does not have. That machine may have pushed its whole history, and most of it is here already:
@@ -471,19 +480,27 @@ kit named.
    git push https://github.com/OWNER/WEBSITE --delete BRANCH
    ```
 
-   Where it is the branch the website is on, put it back to the website alone. `FIRST` is the commit before the first one named
-   (`git rev-parse COMMIT^`):
+   Where it is the branch the website is on, take it out with an ordinary change, in a copy of its own. Never force a push. `COMMIT` is the first one
+   named, and `COMMIT^` is the website as it was just before it:
 
    ```sh
-   git push --force https://github.com/OWNER/WEBSITE FIRST:refs/heads/BRANCH
+   git clone --branch BRANCH https://github.com/OWNER/WEBSITE.git website-tidy
+   cd website-tidy
+   git rm -r --quiet .
+   git checkout COMMIT^ -- .
+   git commit -m "The website alone again"
+   git push
    ```
+
+   For one stray file, `git rm FILE` does in place of the `git rm` and `git checkout` lines. The folder `website-tidy` may be deleted afterwards.
 
 4. Send the website: on GitHub, **Actions**, **Make the website and send it**, **Run workflow**; or `uv run kit make website` and
    `uv run kit send website`.
 5. On the machine that was forgotten, make a fresh copy of the church's folder beside the old one
    ([Start here](start.md#stage-4-get-it-onto-your-machine-and-read-its-rules)), and move `.env` and `work/` into it.
-6. Tell the church what could be read, and for how long. GitHub may still show a commit to someone who has its address. If a password or
-   a key was in it, it must be changed.
+6. Tell the church what could be read, and for how long. It is off the branch, and still in the branch's history until the next website with
+   something new in it is sent, since each one is sent without what came before. After that GitHub may still show the commit to someone who has its address. If
+   a password or a key was in it, it must be changed.
 
 ## The sermon starts or ends in the wrong place
 

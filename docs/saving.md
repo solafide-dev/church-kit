@@ -46,7 +46,7 @@ when `kit save` says that GitHub has changes this folder does not. Your own unsa
 Use it in place of `git pull`, which cannot read a private repository on a machine that has only a
 token.
 
-- **Both of you changed the same lines.** Nothing is brought in, your folder is as it was, and it
+- **Both of you changed the same lines, and not to the same.** Nothing is brought in, your folder is as it was, and it
   names the file. Put your change aside, run `kit pull`, and make it again on what came.
 - **It was stopped half way.** The next command you run says so. Run `uv run kit pull` again: it puts back
   what you had not saved, and goes on.
@@ -139,6 +139,7 @@ a removed file, a renamed file and a few hundred files at once. If it cannot do 
 | `kit check` finds an error | Put right what it names. |
 | A change saved here with git holds a file that is not in `paths` | It names the file. Add it to `paths` if it should go. |
 | The repository there has nothing in common with this folder | The church's repository was renamed, and its website's has the old name. It says how to point this folder at the right one. |
+| This change has a file of `.github/workflows/` in it | The token may not change workflows. Everything else goes with it. [GitHub](providers/github.md#a-change-to-a-workflow) has the two ways. |
 | GitHub did not take the token | It has run out, or was made for another repository. Make it again by the steps in `agent/setup.md`. |
 
 When the way in itself has failed in a flow, the agent is given a job to repair it, and falls back
