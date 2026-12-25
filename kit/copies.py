@@ -229,6 +229,8 @@ def set_bounds(record: dict, new: dict, *, by: str, tool: str = "", model: str =
     if not clock:  # said before there is a recording: it is of the one to come
         clock = progress.of(record).setdefault("files", {}).setdefault(WORKING, {})
     clock["sermon_bounds"] = {"start": new["start"], "end": new["end"]}
+    if by == "person" and hasattr(record, "work"):  # said of this recording now, and not only of the one before
+        (progress.file(record, WORKING) or {}).pop("before", None)
     for m in media(record):
         if m is clock:
             history.set_source(record, f"media.{m['id']}.sermon_bounds", by, tool, model, at)
