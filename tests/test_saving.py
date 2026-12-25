@@ -193,6 +193,98 @@ def test_the_same_lines_changed_in_both_places_leave_the_folder_as_it_was(sendin
     assert code == 0 and git(church.home, "status", "--porcelain") == "", said
 
 
+def by_way(church, way):
+    church.write("config/github.toml", church.read("config/github.toml").replace('way = "token"', f'way = "{way}"').replace("can_send", "can_push" if way == "git-push" else "can_send"))
+    git(church.home, "add", "config")
+    git(church.home, "commit", "-q", "--allow-empty", "-m", "The way")
+    git(church.home, "push", "-q", "origin", "main")
+    conftest._forget_the_kit()
+    provider(church).API = provider(church).SITE = church.github.address
+
+
+SAME = {".github/workflows/site.yml": "name: newer\n", "kit/one.py": "newer\n", "kit/new.py": "newer\n"}
+
+
+def in_two_steps(church):
+    """The files of SAME come to be what they are by a change in between, saved here with git."""
+    for text in ("in between\n", None):
+        for path, last in SAME.items():
+            church.write(path, text or last)
+        git(church.home, "add", "-A")
+        git(church.home, "commit", "-qm", "A step")
+
+
+@pytest.mark.parametrize("way", ["token", "git-push"])
+def test_a_file_that_is_the_same_on_both_sides_is_no_conflict(sending, tmp_path, capsys, way):
+    church = sending
+    for path in list(SAME)[:2]:
+        church.write(path, "older\n")
+    church.write("agent/notes.md", "One\n")
+    git(church.home, "add", "-A")
+    git(church.home, "commit", "-qm", "As it was")
+    by_way(church, way)
+    begun = git(church.home, "rev-parse", "HEAD")
+    there = elsewhere(church, tmp_path)
+    save(there, "Sent ahead", **{p.replace("/", "__").replace(".", "_dot_"): text for p, text in SAME.items()})
+    in_two_steps(church)
+    church.write("agent/mine.md", "Not saved yet\n")
+    code, said = church.kit("pull", capsys=capsys)
+    assert code == 0 and "brought in" in said, said
+    assert all(church.read(path) == text for path, text in SAME.items()) and church.read("agent/mine.md") == "Not saved yet\n"
+    assert git(church.home, "rev-list", "--count", "HEAD..origin/main") == "0" and git(church.home, "status", "--porcelain") == "?? agent/mine.md"
+    code, said = church.kit("save", "Both", capsys=capsys)
+    assert code == 0 and git(church.remote, "show", "main:agent/mine.md") == "Not saved yet", said
+
+    # Not saved here, and the same there.
+    save(elsewhere(church, tmp_path, "third"), kit__one_dot_py="newest\n", agent__notes_dot_md="Two\n")
+    church.write("kit/one.py", "newest\n")
+    church.write("agent/notes.md", "Two\n")
+    code, said = church.kit("pull", capsys=capsys)
+    assert code == 0 and git(church.home, "status", "--porcelain") == "", said
+
+    # Beside a file that does differ: that one is named, it alone, and nothing is brought in.
+    git(church.home, "reset", "-q", "--hard", begun)
+    save(elsewhere(church, tmp_path, "fourth"), agent__notes_dot_md="Theirs\n", **{"kit__one_dot_py": SAME["kit/one.py"]})
+    in_two_steps(church)
+    church.write("agent/notes.md", "Mine\n")
+    git(church.home, "commit", "-qam", "Mine")
+    before = git(church.home, "rev-parse", "HEAD")
+    code, said = church.kit("pull", capsys=capsys)
+    assert code != 0 and "change the same lines of agent/notes.md. This folder is as it was" in said, said
+    assert git(church.home, "rev-parse", "HEAD") == before and git(church.home, "status", "--porcelain") == "" and church.read("agent/notes.md") == "Mine\n"
+    assert not (church.home / ".git" / "MERGE_HEAD").exists()
+
+
+def test_what_an_older_kits_update_settled_is_not_asked_or_lost_when_others_changes_come(sending, tmp_path, capsys):
+    """A kit older than 0.8 took a new version in by joining the two histories, and settled there what both had
+    changed. One file sent ahead by another machine does not make that join be made again."""
+    church = sending
+    for path in ("church.toml", "README.md", "kit/one.py"):
+        church.write(path, church.read("church.toml") if path == "church.toml" else "older\n")
+    git(church.home, "add", "-A")
+    git(church.home, "commit", "-qm", "As it was")
+    by_way(church, "token")
+    begun, ours = git(church.home, "rev-parse", "HEAD"), church.read("church.toml")
+    git(church.home, "checkout", "-q", "-b", "kits")
+    church.write("church.toml", "the kit's example\n")
+    church.write("README.md", "newer\n")
+    church.write("kit/one.py", "newer\n")
+    git(church.home, "commit", "-qam", "The kit's newer version")
+    git(church.home, "checkout", "-q", "main")
+    church.write("church.toml", ours + "\n# the church's\n")
+    git(church.home, "commit", "-qam", "The church's")
+    subprocess.run(["git", "merge", "-q", "--no-commit", "--no-ff", "kits"], cwd=church.home, capture_output=True)
+    church.write("church.toml", ours + "\n# the church's\n")  # both had changed it: settled
+    church.write("README.md", "older\n")  # git would have taken the kit's: settled too
+    git(church.home, "add", "-A")
+    git(church.home, "commit", "-qm", "Take in the kit's newest version")
+    save(elsewhere(church, tmp_path), "Sent ahead", kit__one_dot_py="newer\n")
+    code, said = church.kit("pull", capsys=capsys)
+    assert code == 0 and "brought in" in said, said
+    assert church.read("church.toml") == ours + "\n# the church's\n" and church.read("README.md") == "older\n" and church.read("kit/one.py") == "newer\n"
+    assert git(church.home, "merge-base", "HEAD", begun) == begun and git(church.home, "rev-list", "--count", "HEAD..origin/main") == "0"
+
+
 def test_nothing_is_sent_when_github_has_changes_this_folder_does_not(cut_off, tmp_path, capsys):
     church = cut_off
     flow = church.flow("send", SEND)
@@ -243,7 +335,7 @@ def test_the_token_is_in_no_address_argument_log_or_message(cut_off, tmp_path, c
     assert kept == []
 
 
-def test_a_change_to_a_workflow_a_token_may_not_send_says_what_the_token_lacks(cut_off, capsys):
+def test_a_change_to_a_workflow_a_token_may_not_send_says_what_the_token_lacks(cut_off, tmp_path, capsys):
     church = cut_off
     assert church.kit("save", "Begin", capsys=capsys)[0] == 0
     church.github.workflows = False
@@ -252,8 +344,28 @@ def test_a_change_to_a_workflow_a_token_may_not_send_says_what_the_token_lacks(c
     git(church.home, "add", "-A")
     git(church.home, "commit", "-qm", "Take in the kit")
     code, said = church.kit("save", "Take in the kit", capsys=capsys)
-    assert code != 0 and "Workflows: Read and write" in said and ".github/workflows/site.yml" in said, said
+    assert code != 0 and "Workflows: Read and write" in said and ".github/workflows/site.yml" in said and "one file ahead" in said, said
     assert git(church.remote, "rev-parse", "main") == before
+    # Sent ahead by a machine that may, it is brought in, and the rest goes by the same token.
+    save(elsewhere(church, tmp_path), "Ahead [skip ci]", _dot_github__workflows__site_dot_yml="name: x\n")
+    church.write("agent/notes.md", "The rest\n")
+    assert church.kit("pull", capsys=capsys)[0] == 0
+    code, said = church.kit("save", "Take in the kit", capsys=capsys)
+    assert code == 0 and git(church.remote, "show", "main:agent/notes.md") == "The rest", said
+
+
+def test_a_push_that_may_not_change_a_workflow_says_the_two_ways(sending, capsys):
+    church = sending
+    by_way(church, "git-push")
+    hook = church.remote / "hooks" / "update"
+    hook.parent.mkdir(exist_ok=True)
+    hook.write_text("#!/bin/sh\necho 'refusing to allow a Personal Access Token to create or update workflow `.github/workflows/site.yml` without `workflow` scope' >&2\nexit 1\n")
+    hook.chmod(0o755)
+    church.write(".github/workflows/site.yml", "name: x\n")
+    git(church.home, "add", "-A")
+    git(church.home, "commit", "-qm", "Take in the kit")
+    code, said = church.kit("save", "Take in the kit", capsys=capsys)
+    assert code != 0 and "This change has .github/workflows/site.yml in it" in said and "one file ahead" in said and "kept in this folder" in said, said
 
 
 def test_when_the_way_in_fails_the_agent_is_given_the_next_way_and_does_the_work(sending, capsys):

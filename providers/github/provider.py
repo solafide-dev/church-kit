@@ -306,6 +306,13 @@ def lay_down(settings: dict, tree: str, entries: list[tuple[dict, bytes]], remov
     return tree
 
 
+def _workflows_too(files: list[str]) -> str:
+    """What to do where GitHub does not take a change to a workflow from this machine."""
+    return (f"This change has {', '.join(files)} in it, and GitHub takes that only from somebody who may also change workflows. Two ways: give the token "
+            "\"Workflows: Read and write\" as well, and save again; or have a machine where an owner is signed in to GitHub send that one file ahead, "
+            "then here `uv run kit pull`, and save again. Both are in docs/providers/github.md, \"A change to a workflow\".")
+
+
 def send(settings: dict, message: str, log=print) -> str:
     """Send what changed as one commit on top of GitHub's last. Returns the commit's name, or
     "" when nothing had changed. After `uv run kit update`, the kit's new files and the
@@ -361,9 +368,7 @@ def send(settings: dict, message: str, log=print) -> str:
         workflows = [p for p in (*files, *removed) if p.startswith(".github/workflows/")]
         if not workflows or not re.search(r"answered (403|404|422)", str(refused)):
             raise
-        raise SystemExit(f"{refused}\nThis change has {', '.join(workflows)} in it, and GitHub takes that only from a token that may "
-                         "also change workflows. Give the token \"Workflows: Read and write\" as well (docs/providers/github.md), "
-                         "and save again. Nothing was saved on GitHub.") from None
+        raise SystemExit(f"{refused}\n{_workflows_too(workflows)} Nothing was saved on GitHub.") from None
     log(f"sent {len(files)} file(s)" + (f", removed {len(removed)}" if removed else "") + f": {commit[:7]}")
     level(settings, commit, branch, log)
     return commit
@@ -501,7 +506,13 @@ def git_push_repository_send(settings: dict, message: str = "", log=print, **_) 
             raise private.NotSaved(f"{clash}\nNothing was sent. What you saved is kept in this folder, and goes with the next `uv run kit save` once that is settled.") from None
     if reading.leads_to("HEAD", there):
         return ""  # nothing new here, and nothing left from before to push
-    git("push", "--quiet", *(["--set-upstream"] if _where() is None else []), remote, f"HEAD:refs/heads/{branch}")
+    try:
+        git("push", "--quiet", *(["--set-upstream"] if _where() is None else []), remote, f"HEAD:refs/heads/{branch}")
+    except SystemExit as refused:
+        if not re.search(r"workflow.*\b(scope|permission)|refusing to allow .*workflow", str(refused), re.S):
+            raise
+        named = [n for n in git("diff", "--name-only", "-z", there, "HEAD", "--", ".github/workflows").split("\0") if n]
+        raise SystemExit(f"{refused}\n{_workflows_too(named)} What you saved is kept in this folder.") from None
     git("update-ref", f"refs/remotes/{remote}/{branch}", "HEAD")
     log("pushed")
     return git("rev-parse", "HEAD").strip()

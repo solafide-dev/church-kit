@@ -247,10 +247,17 @@ def test_a_flow_makes_and_sends_and_kit_show_says_when_it_is_live(public, capsys
     assert "live: yes, as it was on" in church.kit("show", vine, capsys=capsys)[1]
     church.sermon("2026-03-22-the-way", title="The Way", date="2026-03-22", places=PLACES)
     assert "live: not yet" in church.kit("show", "2026-03-22-the-way", capsys=capsys)[1]
+    # When it does not say, the line tells why.
+    (served / "made.json").write_text("<html>This network does not allow that address</html>")
+    assert re.search("live: not known: .* is not what the kit writes there", church.kit("show", vine, capsys=capsys)[1])
+    (served / "made.json").unlink()
+    assert re.search("live: not known: .* has no made.json .*older than 0.8", church.kit("show", vine, capsys=capsys)[1])
+    quiet.send_head = lambda self: self.send_error(403)
+    assert re.search("live: not known: .* answered 403 to this machine", church.kit("show", vine, capsys=capsys)[1])
     server.shutdown()
     server.server_close()
     code, said = church.kit("show", vine, capsys=capsys)
-    assert code == 0 and "live: not known" in said
+    assert code == 0 and re.search("live: not known: .* could not be reached from this machine .*refused", said) and "older than 0.8" not in said, said
 
 
 def test_two_that_make_the_website_are_warned_of_and_the_action_does_as_the_church_chose(public, capsys, tmp_path):
@@ -638,6 +645,25 @@ def test_a_weeks_work_in_the_websites_repository_is_not_replaced(public, capsys,
     assert work[:7] in said and "This week's sermon" in said and "docs/fixing-things.md" in said
     assert git(church.hub, "rev-parse", branch) == work
     assert "wrong repository" in church.kit("provider", "github-pages", "--check", capsys=capsys)[1]
+
+
+@pytest.mark.parametrize("paths, one", [(["agent/log/week.md", "index.html"], False), (["letters.txt"], True)])
+def test_an_ordinary_change_that_takes_it_out_is_enough(public, capsys, tmp_path, paths, one):
+    """The commands of docs/fixing-things.md, "A machine saved to the website's repository", step 3."""
+    church = public
+    put(church, capsys)
+    first = git(church.hub, "rev-parse", "site")
+    saved_there(church, tmp_path, "site", *paths)
+    assert "wrong repository" in church.kit("send", "website", capsys=capsys)[1]
+    tidy = tmp_path / "website-tidy"
+    subprocess.run(["git", "clone", "-q", "--branch", "site", str(church.hub), str(tidy)], check=True, capture_output=True)
+    for args in ([["rm", "-q", *paths]] if one else [["rm", "-r", "-q", "."], ["checkout", first, "--", "."]]):
+        git(tidy, *args)
+    git(tidy, "-c", "user.name=O", "-c", "user.email=o@example.org", "commit", "-qm", "The website alone again")
+    git(tidy, "push", "-q")
+    assert git(church.hub, "rev-parse", "site^{tree}") == git(church.hub, "rev-parse", f"{first}^{{tree}}")
+    code, said = church.kit("send", "website", capsys=capsys)
+    assert code == 0 and "wrong repository" not in said, said
 
 
 def test_what_no_website_has_counts_and_a_page_changed_by_hand_does_not(public, capsys, tmp_path):

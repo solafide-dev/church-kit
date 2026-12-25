@@ -10,8 +10,10 @@ asks the website itself for it.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import subprocess
+import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -159,17 +161,24 @@ def own_address(url: str) -> str:
     return "" if host.endswith(".github.io") or "." not in host else host
 
 
-def there() -> dict | None:
-    """What the live website holds, asked of the website; None when it did not say."""
+def there() -> tuple[dict | None, str]:
+    """What the live website holds, asked of the website; or None, and why it is not known."""
     from .web import trust
 
     url = str(_site().get("url") or "").rstrip("/")
     request = urllib.request.Request(f"{url}/{MADE}", headers={"User-Agent": "church-kit", "Cache-Control": "no-cache"})
     try:
         with urllib.request.urlopen(request, timeout=6, context=trust() if url.startswith("https:") else None) as answer:
-            return _read(answer.read().decode("utf-8", errors="replace")) or None
-    except (OSError, ValueError):
-        return None
+            held = _read(answer.read().decode("utf-8", errors="replace"))
+        return held or None, (f"what came from {url}/{MADE} is not what the kit writes there. A network that lets only some addresses through may have "
+                              "answered in its place")
+    except urllib.error.HTTPError as err:
+        if err.code in (404, 410):
+            return None, f"{url} has no {MADE} (the website may not be there yet, or was made by a kit older than 0.8)"
+        return None, f"{url} answered {err.code} to this machine, which may not be let through to it"
+    except (OSError, ValueError, http.client.HTTPException) as err:
+        return None, (f"{url} could not be reached from this machine ({getattr(err, 'reason', None) or err}). That says nothing about the page: look at it in "
+                      "a browser. An agent's machine may have to be allowed to reach that address")
 
 
 def said(record: dict) -> str:
@@ -178,9 +187,9 @@ def said(record: dict) -> str:
     url = str(_site().get("url") or "").rstrip("/")
     if not url or url == "https://sermons.example.org":
         return ""
-    held = there()
+    held, why = there()
     if held is None:
-        return f"not known: {url} did not say (it may not be there yet, or was made by a kit older than 0.8)"
+        return f"not known: {why}"
     about, public = held["sermons"].get(record["id"]), records.is_public(record)
     if not about:
         return "not yet. It goes live when the website is next made and sent" if public else "no"

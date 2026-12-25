@@ -223,6 +223,25 @@ def _another() -> None:
                      "https://github.com/OWNER/NAME.git, and the same in `repository` in config/github.toml where that is written. " + private.PUSHES)
 
 
+def _together(there: str) -> tuple[subprocess.CompletedProcess, list[str]]:
+    """What was saved here and not yet sent, put together with what came, and the files that
+    could not be. It goes on top of what came, one change after another, where that works.
+    Where it does not, the two are joined as they stand now: only a file that differs in both
+    can clash then, and not one that came to be the same by another road. A join that was made
+    here (an update by a kit older than 0.8) is never made again, since what was settled in it
+    would be lost."""
+    if not git("rev-list", "--merges", f"{there}..HEAD").strip():
+        done = run("rebase", "--quiet", there)
+        if done.returncode == 0:
+            return done, []
+        run("rebase", "--abort")
+    done = run("merge", "--quiet", "--no-ff", "--no-edit", "-m", "What was saved here, and what others saved", there)
+    clash = [p for p in git("diff", "--name-only", "--diff-filter=U", "-z").split("\0") if p]
+    if done.returncode != 0:
+        run("merge", "--abort")
+    return done, clash
+
+
 def _take_in(there: str, log) -> str:
     one_church(there)
     here = git("rev-parse", "HEAD").strip()
@@ -256,18 +275,16 @@ def _take_in(there: str, log) -> str:
 
     if leads_to("HEAD", there):
         done = run("merge", "--quiet", "--ff-only", there)
-    else:  # changes saved here and not yet sent stand on top of what came
-        done = run("rebase", "--quiet", "--rebase-merges", there)
-        clash = [p for p in git("diff", "--name-only", "--diff-filter=U", "-z").split("\0") if p]
-        if done.returncode != 0:
-            run("rebase", "--abort")
-            if not clash:
-                back()
-                raise SystemExit("Nothing was brought in, and this folder is as it was: git could not put what was saved here on top of what came.\n"
-                                 + (done.stderr or done.stdout).decode(errors="replace").strip()[-400:])
+    else:
+        done, clash = _together(there)
+        if done.returncode != 0 and not clash:
+            back()
+            raise SystemExit("Nothing was brought in, and this folder is as it was: git could not put what was saved here together with what came.\n"
+                             + (done.stderr or done.stdout).decode(errors="replace").strip()[-400:])
     if done.returncode != 0:
         back()
-        raise SystemExit("Nothing was brought in: what was saved here and what was saved on GitHub change the same lines. "
+        raise SystemExit("Nothing was brought in: what was saved here and what was saved on GitHub change the same lines"
+                         + (f" of {', '.join(clash[:5])}" + (f" and {len(clash) - 5} more" if len(clash) > 5 else "") if clash else "") + ". "
                          f"This folder is as it was. The change on GitHub is {there[:7]}; `git merge {there[:7]}` shows each place, "
                          "to be settled by hand.\n" + (done.stderr or done.stdout).decode(errors="replace").strip()[-400:])
     if kept and run("stash", "apply", "--quiet", kept).returncode != 0:
