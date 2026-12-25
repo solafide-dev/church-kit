@@ -44,7 +44,7 @@ Do now:
 Offer the church:
 
 - **Its songs in a library here,** from OpenLP or its planning system ([Songs](docs/songs.md)).
-- **A bulletin in its own look,** on any paper ([Make a bulletin](docs/bulletin.md)).
+- **A bulletin in its own look,** on any paper.
 - **An order that services begin from,** where the same things come every week
   ([Orders of service](docs/orders-of-service.md#the-same-order-every-week)).
 - **What was made sent where it is needed:** the bulletin in the office's folder each week, say (`kit send`).
@@ -52,14 +52,12 @@ Offer the church:
 Know:
 
 - Use `uv run kit pull` in place of `git pull`, at the start of a session and before you save.
-- No transcript is made again by itself. If the church set `batch_size`, decide with it between quicker and more careful. Consider
-  `uv run kit transcripts --again SERMON` for a recording that was far too quiet.
+- No transcript is made again by itself. Consider `uv run kit transcripts --again SERMON` for one that was far too quiet. If the
+  church set `batch_size`, decide with it between quicker and more careful.
 - A sermon is on the website once its flow's yes is given, also one that can be played somewhere already.
-- `kit join` adds a flow to a sermon and leaves the others. `--instead` does what it did before.
-- Orders of service and songs are saved in the church's private repository. You may change them here
-  (`uv run kit set`). What a person changed stays when they are read again.
-- `uv run kit show SERMON` says whether its page is live, and what has happened to the sermon. Say why, when you change
-  something: `--note "..."`.
+- `kit join` adds a flow and leaves the others. `--instead` does what it did before.
+- Orders of service and songs are saved too, and may be changed here (`uv run kit set`). What a person changed stays.
+- `uv run kit show SERMON` says whether its page is live, and what has happened. Say why you change something: `--note "..."`.
 - A sermon that is taken down leaves the website at once. When something must vanish altogether, see
   [Putting it online](tools/make-website/docs/online.md#taking-a-sermon-down).
 
