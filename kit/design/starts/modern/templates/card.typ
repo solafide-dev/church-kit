@@ -14,18 +14,18 @@
 #place(top + left, rect(width: 28pt, height: 1080pt, fill: color("accent")))
 
 #place(left + horizon, dx: 96pt, block(width: wide, {
-  set text(font: font("display"), fill: color("band-text"))
+  set text(font: font("display"), fill: ink("band-text"))
   set par(leading: 0.16em)
   set block(spacing: 36pt)
   if has(sermon.series) {
     // The series, over a short bar of the church's colour.
-    block(spacing: 18pt, text(size: 44pt, tracking: 0.06em, fill: color("band-muted"), upper(sermon.series)))
+    block(spacing: 18pt, text(size: 44pt, tracking: 0.06em, fill: ink("band-muted"), upper(sermon.series)))
     block(rect(width: 120pt, height: 10pt, fill: color("accent")))
   }
   // The title is as large as fits: a short one is very large, a long one smaller.
   fit(width: wide, height: 560pt, sizes: (230pt, 190pt, 156pt, 128pt, 104pt, 86pt), s => text(size: s, upper(sermon.title)))
   if has(sermon.passage) {
-    block(text(size: 70pt, fill: color("band-muted"), upper(sermon.passage)))
+    block(text(size: 70pt, fill: ink("band-muted"), upper(sermon.passage)))
   }
   let under = (sermon.speaker, sermon.day).filter(has).join("   /   ")
   if has(under) {

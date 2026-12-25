@@ -3,7 +3,7 @@
 // It is yours: change anything.
 #import "/kit.typ": *
 #show: screen.with(fill: color("bg"))
-#set text(font: font("display"), fill: color("text"))
+#set text(font: font("display"), fill: ink("text"))
 
 // The frame: two fine lines, the inner one finer.
 #place(center + horizon, rect(width: 1832pt, height: 992pt, stroke: 3pt + color("text")))
@@ -20,7 +20,7 @@
   set par(leading: 0.28em)
   set block(spacing: 30pt)
   if has(sermon.series) {
-    block(text(size: 36pt, tracking: 0.22em, fill: color("muted"), upper(sermon.series)))
+    block(text(size: 36pt, tracking: 0.22em, fill: ink("muted"), upper(sermon.series)))
   }
   // The title is as large as fits the room it has: a short one is large, a long one smaller.
   fit(width: 1640pt, height: if art != none { 250pt } else { 470pt }, sizes: (150pt, 124pt, 100pt, 84pt, 70pt, 58pt), s => align(center, text(size: s, sermon.title)))
@@ -35,6 +35,6 @@
   }
   let under = (sermon.speaker, sermon.day).filter(has).join("  ·  ")
   if has(under) {
-    block(text(size: 40pt, fill: color("muted"), under))
+    block(text(size: 40pt, fill: ink("muted"), under))
   }
 })))

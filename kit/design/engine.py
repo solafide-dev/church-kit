@@ -21,7 +21,7 @@ from pathlib import Path
 from PIL import Image
 
 from .. import ROOT
-from . import DRAWN, HERE, KIT_FONTS, SIZES, Busy, Stop, folder, look as whole_look
+from . import DRAWN, HERE, KIT_FONTS, SIZES, Busy, Stop, folder, inks, look as whole_look
 
 SAMPLES = HERE / "samples"
 STARTS = HERE / "starts"
@@ -314,7 +314,7 @@ def scrambled(value, made: set, key: str = "", free: bool = True):
     template draws of its own can be told from the week's. `free` false: only what is known
     to be words is changed, in data that holds a template's own switches as well."""
     if isinstance(value, dict):
-        return {k: v if k in ("design", "paper", "fonts", "letters", "plain", "page") and isinstance(v, (dict, str))
+        return {k: v if k in ("design", "paper", "fonts", "letters", "plain", "ink", "page") and isinstance(v, (dict, str))
                 else scrambled(v, made, k, free and k not in ("settings", "blocks") or k in ("postures", "shown")) for k, v in value.items()}
     if isinstance(value, list):
         return [scrambled(v, made, key, free) for v in value]
@@ -458,7 +458,7 @@ def draw(item: str, week: dict, at: Path | None = None, template: Path | None = 
             art = f"/week/art{path.suffix.lower()}"
         logo = look.get(item, {}).get("logo") or look.get("logo") or ""
         logo = f"/design/art/{logo}" if logo and (root / "design" / "art" / logo).is_file() and Path(logo).suffix.lower() in (".svg", ".png", ".jpg", ".jpeg") else None
-        data = {"item": item, "church": _church(at), "design": {**look, "fonts": _fonts_for(look, at, notes)}, "plain": _readable(look), "art": art, "logo": logo, **held}
+        data = {"item": item, "church": _church(at), "design": {**look, "fonts": _fonts_for(look, at, notes)}, "plain": _readable(look), "ink": inks(look)[0], "art": art, "logo": logo, **held}
         if scramble is not None:
             data = scrambled(data, scramble)
         (root / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")

@@ -11,7 +11,7 @@
   if art != none {
     image(art, width: 100%, height: 100%, fit: "cover")
   } else {
-    set text(font: font("body"), fill: color("band-text"))
+    set text(font: font("body"), fill: ink("band-text"))
     place(top + left, dx: 70pt, dy: 84pt, block(width: panel - 140pt, text(size: 38pt, weight: "bold", tracking: 0.14em, upper(church.name))))
     place(bottom + left, dx: 70pt, dy: -84pt, block(width: panel - 140pt, {
       set par(leading: 0.5em)
@@ -21,11 +21,11 @@
 }))
 
 #place(left + horizon, dx: panel + 100pt, block(width: 1920pt - panel - 200pt, {
-  set text(font: font("display"), fill: color("text"))
+  set text(font: font("display"), fill: ink("text"))
   set par(leading: 0.22em)
   set block(spacing: 40pt)
   if has(sermon.series) {
-    block(text(size: 36pt, font: font("body"), tracking: 0.14em, fill: color("muted"), upper(sermon.series)))
+    block(text(size: 36pt, font: font("body"), tracking: 0.14em, fill: ink("muted"), upper(sermon.series)))
   }
   // The title is as large as fits: a short one is large, a long one smaller.
   fit(width: 1920pt - panel - 200pt, height: 520pt, sizes: (156pt, 130pt, 108pt, 90pt, 76pt, 64pt), s => text(size: s, sermon.title))
@@ -35,9 +35,9 @@
   }
   let under = if art != none { (sermon.speaker, sermon.day) } else { (sermon.speaker,) }
   if has(under.filter(has)) {
-    block(text(size: 36pt, font: font("body"), fill: color("muted"), under.filter(has).join("  ·  ")))
+    block(text(size: 36pt, font: font("body"), fill: ink("muted"), under.filter(has).join("  ·  ")))
   }
 }))
 #if art != none {
-  place(bottom + left, dx: panel + 100pt, dy: -70pt, text(size: 36pt, font: font("body"), weight: "bold", tracking: 0.14em, fill: color("muted"), upper(church.name)))
+  place(bottom + left, dx: panel + 100pt, dy: -70pt, text(size: 36pt, font: font("body"), weight: "bold", tracking: 0.14em, fill: ink("muted"), upper(church.name)))
 }

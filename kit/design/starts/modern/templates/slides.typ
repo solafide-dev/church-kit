@@ -3,7 +3,7 @@
 // colour down the edge, the head in tall capitals. It is yours: change anything.
 #import "/kit.typ": *
 #show: screen.with(fill: color("band"))
-#set text(font: font("body"), fill: color("band-text"), size: 78pt)
+#set text(font: font("body"), fill: ink("band-text"), size: 78pt)
 
 // How a slide's words are set. The kit measures this to decide how much goes on a slide,
 // so everything that changes the words' size or spacing belongs in here.
@@ -17,14 +17,14 @@
   } else {
     for u in slide.units {
       if has(u.direction) {
-        text(size: 0.6em, fill: color("band-muted"), u.direction)
+        text(size: 0.6em, fill: ink("band-muted"), u.direction)
       } else {
         if has(u.who) and not u.all {
-          text(size: 0.5em, font: font("display"), tracking: 0.06em, fill: color("band-muted"), upper(u.who))
+          text(size: 0.5em, font: font("display"), tracking: 0.06em, fill: ink("band-muted"), upper(u.who))
           linebreak()
         }
         if has(u.verse) {
-          text(size: 0.5em, weight: "bold", fill: color("band-muted"), baseline: -0.55em, u.verse)
+          text(size: 0.5em, weight: "bold", fill: ink("band-muted"), baseline: -0.55em, u.verse)
           h(0.22em)
         }
         // What everyone says is bold; what one person says is not.
@@ -45,19 +45,19 @@
     place(left + horizon, dx: 110pt, block(width: 1700pt, {
       set block(spacing: 30pt)
       if slide.kind == "sermon" {
-        block(text(size: 44pt, font: font("display"), tracking: 0.06em, fill: color("band-muted"), upper(slide.label)))
+        block(text(size: 44pt, font: font("display"), tracking: 0.06em, fill: ink("band-muted"), upper(slide.label)))
       }
       fit(width: 1700pt, height: 520pt, sizes: (220pt, 180pt, 150pt, 120pt, 96pt), s => par(leading: 0.16em, text(size: s, font: font("display"), upper(slide.title))))
       if has(slide.detail) {
-        block(text(size: 46pt, fill: color("band-muted"), slide.detail))
+        block(text(size: 46pt, fill: ink("band-muted"), slide.detail))
       }
     }))
   } else {
     let head = (slide.title, slide.part).filter(has).join("   /   ")
-    place(top + left, dx: 110pt, dy: 58pt, text(size: 44pt, font: font("display"), tracking: 0.05em, fill: color("band-muted"), upper(head)))
+    place(top + left, dx: 110pt, dy: 58pt, text(size: 44pt, font: font("display"), tracking: 0.05em, fill: ink("band-muted"), upper(head)))
     place(left + horizon, dx: 110pt, dy: 30pt, body)
     if slide.last and slide.credits.len() > 0 {
-      place(bottom + left, dx: 110pt, dy: -80pt, block(width: 1700pt, text(size: 26pt, fill: color("band-muted"), slide.credits.join("  ·  "))))
+      place(bottom + left, dx: 110pt, dy: -80pt, block(width: 1700pt, text(size: 26pt, fill: ink("band-muted"), slide.credits.join("  ·  "))))
     }
   }
 }

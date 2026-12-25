@@ -3,7 +3,7 @@
 // church's colour. It is yours: change anything.
 #import "/kit.typ": *
 #show: screen.with(fill: color("band"))
-#set text(font: font("display"), fill: color("band-text"))
+#set text(font: font("display"), fill: ink("band-text"))
 
 #let cross(high, paint) = box(width: high * 0.66, height: high, {
   place(center + top, rect(width: high * 0.13, height: high, fill: paint))
@@ -26,7 +26,7 @@
 #place(left + horizon, dx: 130pt + wide + 110pt, block(width: 1920pt - wide - 370pt, align(center, {
   set par(leading: 0.26em)
   set block(spacing: 36pt)
-  block(text(size: 36pt, tracking: 0.2em, fill: color("band-muted"), upper(church.name)))
+  block(text(size: 36pt, tracking: 0.2em, fill: ink("band-muted"), upper(church.name)))
   if has(sermon.series) {
     block(text(size: 36pt, style: "italic", sermon.series))
   }
@@ -38,6 +38,6 @@
   }
   let under = (sermon.speaker, sermon.day).filter(has).join("  ·  ")
   if has(under) {
-    block(text(size: 38pt, fill: color("band-muted"), under))
+    block(text(size: 38pt, fill: ink("band-muted"), under))
   }
 })))

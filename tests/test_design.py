@@ -923,3 +923,36 @@ def test_a_card_that_cannot_be_read_over_its_picture_is_foreseen(looked, capsys)
     why = lock.fits("card", looked.records.read(record["id"]))
     assert why and "cannot be read surely" in why[0], why
     assert "will be the kit's plain version" in looked.kit("next", capsys=capsys)[1]
+
+
+# 65: every starting point, in any church's colours ---------------------------------------------------
+
+PALETTES = {
+    "bone and gold": {"bg": "#e8e4da", "surface": "#f1eee6", "text": "#070707", "muted": "#6b685f", "accent": "#7d6019", "band": "#e8e4da", "band-text": "#070707", "band-muted": "#6b685f"},
+    "black and gold": {"bg": "#0b0b0c", "surface": "#151517", "text": "#f3ead7", "muted": "#a59c88", "accent": "#d4a94a", "band": "#000000", "band-text": "#f3ead7", "band-muted": "#a59c88"},
+    "navy and blue": {"bg": "#ffffff", "surface": "#f5f7fa", "text": "#1a1d21", "muted": "#8a94a3", "accent": "#1a7fc8", "band": "#0f2740", "band-text": "#ffffff", "band-muted": "#7f93ab"},
+    "a pale yellow": {"bg": "#fffbe6", "surface": "#fff7cc", "text": "#3a3520", "muted": "#b3a86a", "accent": "#f2d94e", "band": "#f2d94e", "band-text": "#3a3520", "band-muted": "#8f8540"},
+    "a mid grey": {"bg": "#8c8c8c", "surface": "#9a9a9a", "text": "#111111", "muted": "#5c5c5c", "accent": "#777777", "band": "#808080", "band-text": "#ffffff", "band-muted": "#b0b0b0"},
+    "near white": {"bg": "#ffffff", "surface": "#fdfdfd", "text": "#222222", "muted": "#c9c9c9", "accent": "#f4f4f4", "band": "#fafafa", "band-text": "#eeeeee", "band-muted": "#e0e0e0"},
+    "near black": {"bg": "#0a0a0a", "surface": "#101010", "text": "#dddddd", "muted": "#3a3a3a", "accent": "#141414", "band": "#050505", "band-text": "#1c1c1c", "band-muted": "#161616"},
+}
+
+
+@pytest.mark.parametrize("palette", PALETTES)
+def test_every_starting_point_can_be_read_in_any_churchs_colours(church, palette):
+    """A church sees a starting point in its own colours before it takes one. Where one of its
+    colours is too faint for words on its ground, the nearest that can be read is drawn, and
+    the kit says which: no starting point fails its own check for a church's colours."""
+    said = "[colors]\n" + "".join(f'{k} = "{v}"\n' for k, v in PALETTES[palette].items()) + '\n[fonts]\ndisplay = "EB Garamond"\nbody = "Figtree"\n\n[card]\nway = "template"\npicture = "none"\n'
+    church.write("design/design.toml", said)
+    lock, engine, commands = design(church).lock, design(church).engine, design(church).commands
+    cards = {k: v for k, v in engine.samples("card").items() if k == "long"}
+    slides = {k: v for k, v in engine.samples("slides").items() if k == "plain"}
+    for name, start in commands.starts().items():
+        for item, weeks in (("card", cards), ("slides", slides)):
+            for shown in lock.show(item, weeks, template=start["folder"] / "templates" / f"{item}.typ"):
+                assert not shown.faults, (name, item, shown.name, shown.faults)
+    faint = church.design.inks(church.design.look())[1]
+    assert bool(faint) == (palette != "black and gold"), faint  # "bone and gold" is 4.4 to 1 in one place: what the review found
+    if faint:
+        assert all("the nearest to it that can be read" in line for line in faint)

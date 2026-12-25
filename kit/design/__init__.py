@@ -122,6 +122,45 @@ def look(at: Path | None = None, church: dict | None = None, said: dict | None =
     return out
 
 
+GROUNDS = {"band-text": ("band",), "band-muted": ("band",), "on-accent": ("accent",), "text": ("bg", "surface"), "muted": ("bg", "surface")}
+INK = 4.7  # a little over the 4.5 that is asked, since the edge of a drawn letter is softer than its colour
+
+
+def inks(held: dict) -> tuple[dict, list[str]]:
+    """Each colour that words are set in, as it can be read on the ground it is meant for: the
+    church's own where that can be read, and otherwise the nearest to it that can. And what
+    to say of each that was passed over. `held` is the look, whole."""
+    from ..colours import contrast
+
+    colours, out, said = held["colors"], {}, []
+    for name, grounds in GROUNDS.items():
+        own = colours.get(name)
+        behind = [colours[g] for g in grounds if isinstance(colours.get(g), str)]
+        if not isinstance(own, str) or not behind:
+            continue
+        try:
+            worst = min(behind, key=lambda g: contrast(own, g))
+            if contrast(own, worst) >= INK:
+                out[name] = own
+                continue
+            rgb = tuple(int(own.lstrip("#")[n:n + 2], 16) for n in (0, 2, 4)) if len(own) == 7 else None
+            if rgb is None:
+                continue
+            pole = (0, 0, 0) if contrast("#000000", worst) >= contrast("#ffffff", worst) else (255, 255, 255)
+            for step in range(1, 21):  # towards black or white, a twentieth at a time, as far as it has to go
+                near = "#%02x%02x%02x" % tuple(round(c + (p - c) * step / 20) for c, p in zip(rgb, pole))
+                if all(contrast(near, g) >= INK for g in behind):
+                    break
+            out[name] = near
+            if name == "on-accent":
+                continue  # the kit's own starting points set no words on the accent, and the website's buttons are its own affair
+            said.append(f"`{name}` ({own}) is {contrast(own, worst):.1f} to 1 on `{grounds[behind.index(worst)]}` ({worst}), and words need 4.5: where a design sets words in it with "
+                        f"ink(\"{name}\"), {near} is drawn, the nearest to it that can be read. To have the church's own colour there, make it darker or lighter under [colors] in design/design.toml")
+        except ValueError:  # not a colour: `problems` says so
+            continue
+    return out, said
+
+
 def can_draw() -> bool:
     """Whether the programs that draw and check are on this machine (`uv sync --extra services`).
     The machine that only checks the data and makes the website has none of them, and nothing

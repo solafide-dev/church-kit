@@ -513,6 +513,8 @@ def check_design(report: Report) -> None:
         report.error(path, line.removeprefix("design/design.toml: "))
     if not design.exists():
         return
+    for line in design.inks(design.look())[1]:
+        report.warn(path, line[0].upper() + line[1:] + ".")
     if not design.can_draw():  # the programs that draw are not on this machine (the one that only makes the website): the fonts and the yes are checked where they are
         return
     from .design import engine, lock

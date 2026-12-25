@@ -17,6 +17,10 @@
 // every church has: bg, surface, text, muted, line, accent, accent-soft, band, band-text,
 // band-muted, band-line. A church may add any of its own.
 #let color(name) = rgb(design.colors.at(name))
+// The same colour for words: where the church's own cannot be read on the ground it is meant for
+// (text and muted on bg and surface, band-text and band-muted on band, on-accent on accent), the
+// nearest to it that can. Set words with ink("muted"); draw lines and shapes with color("muted").
+#let ink(name) = rgb(data.at("ink", default: (:)).at(name, default: design.colors.at(name)))
 #let font(name) = design.fonts.at(name)
 
 // Four colours worked out from the church's own that can always be read together: a ground,
