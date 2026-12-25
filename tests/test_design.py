@@ -480,7 +480,7 @@ def test_every_starting_point_is_a_whole_look_without_a_fault(church, capsys, na
         for shown in lock.show(item, weeks):
             assert not shown.faults, (name, item, shown.name, shown.faults)
     code, said = church.kit("design", "status", capsys=capsys)
-    assert code == 0 and said.count("NOT USED") == 3, said  # each is the church's own, and none is used before a yes
+    assert code == 0 and said.count("NOT USED") == 2, said  # the slides and the bulletin wait for a yes; the card is made new each week, with that week's own
 
 
 def test_the_move_says_where_a_churchs_own_tool_still_names_what_moved(old, capsys):
