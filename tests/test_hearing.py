@@ -205,6 +205,13 @@ def test_what_is_said_between_songs_comes_back_and_the_songs_stay_out():
     assert sum(seconds for _a, _b, seconds in done["unheard"]) > 150  # the songs are still told of
 
 
+def test_the_silence_a_stretch_begins_with_is_not_read():
+    program, asked = Program([line("Turn with me to Romans.", 340.0)]), []
+    program.length, program.unfiltered = 342.0, lambda start, end: asked.append((start, end)) or []
+    hearing.transcribe(program, [False] * 3000 + [True] * 420)
+    assert len(asked) == 1 and asked[0][0] == 299.0 and 339 < asked[0][1] < 341, asked
+
+
 def test_a_short_stretch_without_words_is_not_heard_for_a_song():
     program = Program([line("Turn with me to Romans.", 0.0), line("Let us pray.", 18.0)])
     program.length, program.unfiltered = 20.0, None

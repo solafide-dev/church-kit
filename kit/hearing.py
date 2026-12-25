@@ -377,6 +377,8 @@ def between_songs(words: list, heard: list[bool], unfiltered) -> tuple[list, lis
     it. What is sung stays out. Returns the words, the stretches filled, and what still has none."""
     filled: list[list[float]] = []
     for start, end, _seconds in unheard.find(words, heard, longest=LONG):
+        there = [i * unheard.HOP for i in range(round(start / unheard.HOP), min(round(end / unheard.HOP), len(heard))) if heard[i]]
+        start, end = max(start, there[0] - 1), min(end, there[-1] + 1)  # and not the silence it may begin or end with
         new = [w for line in spoken(unfiltered(start, end)) for w in line.words if start <= w[0] < end]
         for w in new:
             if filled and start <= filled[-1][0] and w[0] - filled[-1][1] < PAUSE / 2:
