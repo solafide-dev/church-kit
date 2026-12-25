@@ -34,8 +34,8 @@ The website plays each sermon from your podcast host or from YouTube.
   sermons.
 - **The church's copy of the kit,** set up: [Start here](start.md) with an agent, or
   [Set up by yourself](by-yourself.md).
-- **A machine to transcribe on.** Any computer works. With a graphics card an hour of
-  preaching takes about a minute; without one, from a quarter of an hour to an hour.
+- **A machine to transcribe on.** Any computer works. With a graphics card it is much
+  quicker. Do two or three sermons first, and see how long they take on yours.
 - **Something to read each transcript:** the agent you already use, or a free Gemini key
   ([Settings](settings.md), "Who answers a thinking step").
 

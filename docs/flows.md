@@ -384,7 +384,7 @@ Some things are never made again by themselves:
 | A piece a person gave | It stays. If a person drew the slide, or wrote the words for a place, the kit says that it may show the old title. |
 | A sermon that has finished its flow | It stays finished. `uv run kit show` says what still shows the old words, and the command that makes each again. |
 | An order of service whose day is over | What was made from it and approved stays, and the kit says so. Until then it is made again and asked about again, also when the service has finished its flow. |
-| A summary, when the transcript is corrected | It stays. Do the step again if the correction matters to it. |
+| A summary, when the transcript is corrected | It stays. Do the step again if the correction matters to it. (When the transcript is made again and much of it changed, what the agent wrote from it is asked for again.) |
 | Anything made before the kit kept these notes (0.7.0) | It stays. When a detail it may show changes, the kit says so, with the command that makes it again. |
 | Two steps that each change what the other works from | They are done three times, and then left until something else changes. `uv run kit check` warns of them. |
 

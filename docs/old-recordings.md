@@ -45,9 +45,9 @@ and write for the place `"spotify"` in the `posts` step.
   from the sound. A file with no date in its name is listed and left alone.
 - **The church's copy of the kit,** set up: [Start here](start.md) with an agent, or
   [Set up by yourself](by-yourself.md).
-- **`ffmpeg`, and time.** Each hour of preaching takes about a minute to transcribe with
-  a graphics card (a quarter of an hour to an hour without one), a few minutes to level,
-  and 10 to 40 minutes to make into a video.
+- **`ffmpeg`, and time.** Each hour of preaching takes a while to transcribe, much less with
+  a graphics card than without one, a few minutes to level, and 10 to 40 minutes to make into a
+  video. Do two or three first, and see how long they take on your machine.
 - **An agent that can post,** signed in as the church.
   [Posting to places](publishing.md) explains.
 

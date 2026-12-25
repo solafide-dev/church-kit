@@ -35,8 +35,7 @@ been passed.
 - **The church's copy of the kit,** set up: [Start here](start.md) with an agent, or
   [Set up by yourself](by-yourself.md).
 - **A machine that does the work,** with `ffmpeg` installed. An agent's own computer, or
-  yours. An hour of preaching takes about a minute to transcribe with a graphics card,
-  and from a quarter of an hour to an hour without one.
+  yours. A graphics card makes transcribing much quicker, and is not needed.
 - **Something that can post:** an agent signed in as the church in each place, or, for Facebook, a program
   with the church's own token. [Posting to places](publishing.md) explains.
 - **A way for the recording to reach the machine:** a shared folder, a message, a form.

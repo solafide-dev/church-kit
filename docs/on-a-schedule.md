@@ -151,8 +151,8 @@ What it needs, and why each part is there:
 - **`GEMINI_API_KEY` as a repository secret** (Settings, Secrets and variables, Actions),
   and `answered_by = "gemini"` in `config/read-transcript.toml`.
 - **The last step has the website made.** What a workflow saves does not start other workflows by itself.
-- **`--limit 3`** keeps one run short. GitHub's machines have no graphics card, and an
-  hour of preaching takes them about an hour to transcribe. A back catalogue is better
+- **`--limit 3`** keeps one run short. GitHub's machines have no graphics card, and
+  transcribing takes them long. A back catalogue is better
   done on a computer of your own ([A website from what you already post](website-from-posts.md)).
 - **The time** is in UTC, and GitHub may start a scheduled run late when it is busy.
 - **If a step fails,** the run shows red in the Actions tab, nothing half-done is lost,

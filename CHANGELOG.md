@@ -52,6 +52,8 @@ Offer the church:
 Know:
 
 - Use `uv run kit pull` in place of `git pull`, at the start of a session and before you save.
+- No transcript is made again by itself. If the church set `batch_size`, decide with it between quicker and more careful. Consider
+  `uv run kit transcripts --again SERMON` for a recording that was far too quiet.
 - A sermon is on the website once its flow's yes is given, also one that can be played somewhere already.
 - `kit join` adds a flow to a sermon and leaves the others. `--instead` does what it did before.
 - Orders of service and songs are saved in the church's private repository. You may change them here
@@ -123,6 +125,20 @@ Only what fits the church. The entry it came from says more.
 - **Names:** the tool that saves the church's work is `save`, which was `send`; the website is the tool `make-website`, which was the
   product `sermon-index`; `kit build` is `kit make website`. `custom/products/` is no longer read: make a tool called
   `make-...`.
+
+**Transcripts, and the recording**
+
+- **A recording is transcribed in order,** each part with the text before it. Fewer lines are lost or garbled, and far fewer full
+  stops fall inside a sentence. `batch_size` is now only for a graphics card, and 0, the default, means in order.
+- **Where the transcriber repeats itself,** the kit finds it and leaves the repeat out. It is noted in `invented` and can be put back.
+- **A very quiet recording is made louder in a copy** before it is transcribed, and the kit says so. The recording is not changed.
+- **Before a post you are told** of a long silence, a recording that is far too quiet, and an empty channel. It stops nothing.
+- **What is said of a sermon's two ends** is right after a song and in a noisy room. A word of the next speaker no longer holds the
+  end open.
+- **A transcript made again is compared with the old one.** When much changed (`much`, 5 words in 100), the agent's summary, topics
+  and sections are written again. What a person wrote stays.
+- **`uv run kit transcripts --again SERMON`** makes a transcript again. One a person corrected is left, unless `--replace` is given too.
+- **Another recording in place of the first** is read afresh, and you are told the ends a person set before.
 
 **Services and songs**
 
