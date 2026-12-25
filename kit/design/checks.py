@@ -313,6 +313,7 @@ def check(drawn, rules: dict, fonts: list, approved: set | None = None, own: lis
     page_name = {"card": "the card", "slides": "slide {n}", "bulletin": "page {n}"}[item]
     where = lambda page: page_name.format(n=page + 1)
     faults: list[str] = []
+    lost: list[str] = []  # what the week must show and is not there, whole and as it is spelled
     notes: list[str] = list(drawn.notes)
     got = read(drawn.pdf)
     words = got.words
@@ -382,10 +383,13 @@ def check(drawn, rules: dict, fonts: list, approved: set | None = None, own: lis
         if not runs:
             bare = lambda s: "".join(c for c in unicodedata.normalize("NFKD", s) if c.isalnum() and not unicodedata.combining(c))
             if bare(needle) in bare(got.stream):
+                lost.append(must["text"])
                 faults.append(f"{must['what'].capitalize()}, \u201c{_short(must['text'])}\u201d, is there with letters changed: an accent or a mark is lost. Look at the fault about fonts.")
             elif must.get("pieces"):
+                lost.append(must["text"])
                 faults.append(f"{must['what'].capitalize()} are not whole: \u201c{_short(must['text'])}\u201d is missing, or is cut where no sentence ends.")
             else:
+                lost.append(must["text"])
                 faults.append(f"{must['what'].capitalize()} is missing, or not as it is spelled: \u201c{_short(must['text'])}\u201d. Everything in the week's data that the item must show has to be drawn, whole.")
             continue
         cursor = runs[-1][1]
@@ -539,7 +543,7 @@ def check(drawn, rules: dict, fonts: list, approved: set | None = None, own: lis
         worst = min(seen, key=lambda s: s[1])
         faults.append(f"On {where(page)}, {_named([s[0] for s in seen])} cannot be read surely against what is behind: {worst[1]:.1f} to 1 at \u201c{worst[0]}\u201d, and it needs {worst[2]:g} to 1 "
                       "all round each word. Darken or lighten what is behind the words (a panel, a wash over the picture), change their colour, or move them.")
-    return {"faults": _once(faults), "notes": _once(notes), "standing": list(dict.fromkeys(standing)), "read": got, "pages": len(got.sizes)}
+    return {"faults": _once(faults), "notes": _once(notes), "standing": list(dict.fromkeys(standing)), "read": got, "pages": len(got.sizes), "lost": _once(lost)}
 
 
 def _made_of(text: str, known: set) -> bool:

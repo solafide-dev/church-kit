@@ -13,6 +13,7 @@ import shutil
 import tempfile
 import threading
 import tomllib
+import unicodedata
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -378,6 +379,32 @@ def _fonts_for(look: dict, at: Path | None, notes: list[str]) -> dict:
                          "Bring its files in: uv run kit design take FILE-OR-ADDRESS")
         out[role] = found or "Figtree"
     return out
+
+
+@lru_cache(maxsize=8)
+def _letters(places: tuple) -> frozenset:
+    """Every letter that some font here can draw."""
+    from fontTools.ttLib import TTCollection, TTFont
+
+    have: set = set()
+    for place in places:
+        for path in sorted(Path(place).glob("*")):
+            try:
+                if path.suffix.lower() in (".ttf", ".otf"):
+                    have |= set(TTFont(str(path), lazy=True).getBestCmap() or ())
+                elif path.suffix.lower() in (".ttc", ".otc"):
+                    for font in TTCollection(str(path), lazy=True).fonts:
+                        have |= set(font.getBestCmap() or ())
+            except Exception:  # not a font that can be read: `uv run kit design fonts` says so
+                continue
+    return frozenset(have)
+
+
+def lacking(text: str, at: Path | None = None) -> list[str]:
+    """The letters of a text that no font here can draw, each once: the kit's fonts and the
+    church's have the Latin, Greek and Cyrillic letters, and none of Chinese, Korean or Arabic."""
+    have = _letters(tuple(font_places(at)))
+    return list(dict.fromkeys(c for c in text if not c.isspace() and ord(c) > 0x20 and ord(c) not in have and unicodedata.category(c)[0] in "LN"))
 
 
 def template_of(item: str, at: Path | None = None) -> Path:

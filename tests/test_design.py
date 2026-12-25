@@ -862,3 +862,64 @@ def test_the_lock_sees_colour_and_keeps_a_fixed_picture_in_its_folder(looked, ca
     assert any("named by its name alone" in line for line in looked.design.problems())
     before = lock.kit_mark("card")
     assert before == lock.kit_mark("card")
+
+
+# 58, 60, 61: what nobody would see ------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("title, speaker", [("우리를 용서하소서", "김요한"), ("赦免我们的债", "李明"), ("اغفر لنا ذنوبنا", "يوحنا")], ids=["Korean", "Chinese", "Arabic"])
+def test_a_title_no_font_can_draw_is_not_sent_out_as_empty_boxes(church, capsys, title, speaker):
+    """Code makes the card and nobody looks at how it is laid out. A title in letters that no
+    font here has would be a row of boxes: the step stops, and says which letters and what to do."""
+    church.write("design/design.toml", DESIGN)
+    church.flow("c", 'title = "C"\nexpects = ["title", "date"]\n[steps.slide]\ntool = "make-card"\n')  # with no pause after it
+    record = church.sermon(flow="c", title=title, speaker=speaker, passage="Matthew 6:12")
+    code, said = church.kit("go", capsys=capsys)
+    assert "was not made" in said and "No font here has the letters" in said and title[0] in said and "uv run kit design take" in said, said
+    assert not church.records.get(church.records.read(record["id"]), "picture")
+    code, said = church.kit("check", capsys=capsys)
+    assert "No font here has the letters" in said and "the church's own sermons have" in said, said
+
+
+def test_letters_the_kits_fonts_do_have_are_drawn(church, capsys):
+    church.write("design/design.toml", DESIGN)
+    church.flow("c", CARD_FLOW)
+    for n, (title, speaker) in enumerate((("Прости нам долги наши", "Иван Петров"), ("Συγχώρησε", "Νίκος"), ("Tha thứ cho chúng con", "Nguyễn Văn Ứng"))):
+        church.sermon(f"2026-03-{8 + n:02d}-x{n}", flow="c", title=title, speaker=speaker, passage="Matthew 6:12", date=f"2026-03-{8 + n:02d}")
+    code, said = church.kit("go", capsys=capsys)
+    assert code == 0 and "was not made" not in said and said.count("picture: saved") == 3, said
+    assert "No font here has" not in church.kit("check", capsys=capsys)[1]
+
+
+def test_the_plain_ones_own_fault_is_told_to_the_person_who_approves(looked, capsys, monkeypatch):
+    lock = design(looked).lock
+    real = lock.make
+
+    def with_a_fault(item, week, *args, **more):
+        made = real(item, week, *args, **more)
+        made.plain_faults = ["On the card, “Wait” cannot be read surely against what is behind."]
+        return made
+
+    monkeypatch.setattr(lock, "make", with_a_fault)
+    looked.flow("c", CARD_FLOW)
+    looked.sermon(flow="c")
+    code, said = looked.kit("go", capsys=capsys)
+    assert code == 0, said
+    assert "tell them as you ask: the kit's plain version of the sermon's card has a fault this week: On the card, “Wait” cannot be read" in looked.kit("next", capsys=capsys)[1]
+
+
+def test_a_card_that_cannot_be_read_over_its_picture_is_foreseen(looked, capsys):
+    """60: `kit next` drew the words alone, so it could not foresee what cannot be read. A card is drawn whole."""
+    lock, engine = design(looked).lock, design(looked).engine
+    Image.new("RGB", (1920, 1080), "#f4efe6").save(looked.home / "design" / "art" / "pale.png")  # the colour of the words
+    looked.write("design/design.toml", DESIGN.replace('picture = "none"', 'picture = "pale.png"'))
+    template = looked.read("design/templates/card.typ")
+    looked.write("design/templates/card.typ", template.replace("  place(rect(width: 100%, height: 100%, fill: plain(\"ground\").transparentize(15%)))\n", ""))
+    weeks = {k: v for k, v in engine.samples("card").items() if k == "plain"}
+    shown = lock.show("card", weeks)
+    lock.write("card", "the pastor", [lock.Shown(s.name, s.week, s.drawn, [], [], s.own, s.read, s.pages) for s in shown])  # a yes it should never have had
+    looked.flow("c", CARD_FLOW)
+    record = looked.sermon(flow="c", title="Grace")
+    why = lock.fits("card", looked.records.read(record["id"]))
+    assert why and "cannot be read surely" in why[0], why
+    assert "will be the kit's plain version" in looked.kit("next", capsys=capsys)[1]

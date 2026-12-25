@@ -292,6 +292,9 @@ class Made:
     faults: list[str] = field(default_factory=list)  # what is wrong with a week's own
     notes: list[str] = field(default_factory=list)
     held_back: engine.Drawn | None = None  # the church's own, which was not used, to look at
+    lost: list[str] = field(default_factory=list)  # words the week must show that the kit's plain one could not draw either
+    plain_faults: list[str] = field(default_factory=list)  # what is wrong with the kit's plain one itself
+    standing: list[str] = field(default_factory=list)  # words on a week's own that are in no data: the agent's
 
     def said(self, item: str) -> str:
         """For the person who approves: which one this is."""
@@ -314,7 +317,7 @@ def make(item: str, week: dict, at: Path | None = None, template: Path | None = 
     if template is not None:
         drawn = engine.draw(item, week, at, template=template, quick=quick, settings=settings)
         result = checked(drawn)
-        return Made(drawn, "week", faults=result["faults"], notes=result["notes"])
+        return Made(drawn, "week", faults=result["faults"], notes=result["notes"], standing=result["standing"])
     why: list[str] = []
     held_back = None
     if has_own(item, at):
@@ -332,8 +335,7 @@ def make(item: str, week: dict, at: Path | None = None, template: Path | None = 
             why = [reason]
     drawn = engine.draw(item, week, at, plain=True, quick=quick, settings=settings)
     result = checked(drawn)
-    notes = [*result["notes"], *(f"the kit's plain one has a fault as well: {line}" for line in result["faults"])]
-    return Made(drawn, "instead" if why else "plain", why, [], notes, held_back)
+    return Made(drawn, "instead" if why else "plain", why, [], result["notes"], held_back, lost=result["lost"], plain_faults=result["faults"])
 
 
 def fits(item: str, record: dict) -> list[str]:
@@ -358,7 +360,9 @@ def fits(item: str, record: dict) -> list[str]:
     if cached.is_file() and (held := json.loads(cached.read_text(encoding="utf-8")))["state"] == state:
         return held["why"]
     try:
-        drawn = engine.draw(item, week, quick=True)  # the words alone: is everything there, whole, on the page, large enough
+        # A card is one picture, and is drawn whole: what cannot be read against what is behind it is foreseen too. Slides
+        # and a bulletin are many pages, and the words alone are looked at: is everything there, whole, on the page, large enough.
+        drawn = engine.draw(item, week, quick=item != "card")
         faults = checks.check(drawn, engine.rules(item), engine.font_places(), approved=set(read(item)["words"]), own=engine.own_words(item, week))["faults"]
         why = [f"this week does not fit it: {' '.join(faults[:3])}"] if faults else []
     except Busy:

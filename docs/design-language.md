@@ -236,7 +236,10 @@ copy of each picture. From then on, each week:
 A real week can be more awkward than any sample: a title of thirty words, a hymn with a
 line that cannot fit the room. The kit finds out as soon as the week's words are known,
 not when the item is made: `uv run kit next` carries a `tell` line then, days before
-Sunday, saying which word does not fit. That week the plain one is made in its place, it
+Sunday, saying which word does not fit. What is foreseen so is the words: one missing, cut,
+off the page or too small, and for a card everything. Whether the words of a slide can be
+read against a background that changes behind them is measured when the design is made
+("What the kit checks"), and again when the slides are. That week the plain one is made in its place, it
 is checked like any other, and the approval says in so many words which one the person
 is looking at: the church's design, or the kit's plain one and why.
 
