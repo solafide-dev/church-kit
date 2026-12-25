@@ -9,7 +9,7 @@ agent/decisions-read, both with `uv run kit version --read`, so that the record 
 every machine and for every agent.
 
 Until then, every `kit` command begins by printing what is still to be done (`banner`): the
-prompt of each version since the one taken in, oldest first, and each entry of
+prompt of each version since the one taken in, oldest first (from 0.8.0 on: `ENOUGH`), and each entry of
 agent/decisions.md not yet marked as read, which is how an agent learns of work someone
 else did in the church's repository. It goes to the error stream, so what a command prints
 for a script is unchanged, and it is not printed where CI runs.
@@ -30,6 +30,11 @@ DECISIONS_READ = ROOT / "agent" / "decisions-read"
 CHANGELOG = KIT / "CHANGELOG.md"
 HEADING = re.compile(r"^## (\d+(?:\.\d+)+)\b.*$", re.MULTILINE)
 PROMPT = "### For the church's agent"
+OLDER = "### Still to be done from earlier versions"
+# This version's entry holds everything that is still to be done from those before it. A church
+# that comes from an older one is shown it, and what came since, and the names of the rest: some
+# of what those asked is refused by now, or no longer so.
+ENOUGH = "0.8.0"
 READ_HEAD = ("# The entries of agent/decisions.md this church's agent has read, one heading to a line.\n"
              "# Written by `uv run kit version --read`; do not write it by hand.\n")
 
@@ -59,12 +64,12 @@ def entries() -> list[tuple[str, str]]:
             for n, m in enumerate(found)]
 
 
-def prompt(entry: str) -> str | None:
+def prompt(entry: str, heading: str = PROMPT) -> str | None:
     """The entry's prompt for the church's agent, without its heading, or None."""
-    start = entry.find("\n" + PROMPT)
+    start = entry.find("\n" + heading)
     if start < 0:
         return None
-    body = entry[start + 1 + len(PROMPT):]
+    body = entry[start + 1 + len(heading):]
     end = re.search(r"^#{2,3} ", body, re.MULTILINE)
     return (body[:end.start()] if end else body).strip() or None
 
@@ -76,6 +81,24 @@ def unread(since: str | None = None) -> list[tuple[str, str]]:
     if was is None:
         return [entry for entry in entries() if entry[0] == current()]
     return [entry for entry in entries() if _order(was) < _order(entry[0]) <= _order(current())]
+
+
+def to_do(since: str | None = None) -> tuple[list[tuple[str, str]], list[str]]:
+    """What the church's agent is to do, in order: the entries not taken in, oldest first; and
+    the headings of those that are in a later one (`ENOUGH`)."""
+    left = sorted(unread(since), key=lambda e: _order(e[0]))
+    if not any(number == ENOUGH for number, _ in left):
+        return left, []
+    return ([e for e in left if _order(e[0]) >= _order(ENOUGH)],
+            [text.splitlines()[0].removeprefix("## ") for number, text in left if _order(number) < _order(ENOUGH)])
+
+
+def passed_over(headings: list[str]) -> str:
+    """What to say of the versions whose entries need not be done one by one."""
+    left = next((prompt(text, OLDER) for number, text in entries() if number == ENOUGH), None)
+    return (f"The move of {ENOUGH} comes first. This church has not taken in these versions either. Do not do their entries one by one: "
+            "some of what they ask is refused until the move is made, and where two versions disagree, the newer one holds.\n"
+            + "\n".join(f"  - {h}" for h in headings) + (f"\n\nWhat is still to be done from them, after the move:\n\n{left}" if left else ""))
 
 
 def earlier() -> list[str]:
@@ -160,10 +183,13 @@ def banner() -> str | None:
     elif changed:
         parts.append(f"YOU ARE NOW ON CHURCHKIT {now}; this church last took in {was}. Do this first, before the week's work,\n"
                      "version by version (AGENTS.md, \"Know which version you are on\"):")
-        for number, text in sorted(unread(), key=lambda e: _order(e[0])):
+        entries_now, passed = to_do()
+        for number, text in entries_now:
             title = text.splitlines()[0].removeprefix("## ")
             said = prompt(text) or "Read its entry: `uv run kit version`, and do what it says a church has to do."
             parts.append(f"--- {title}\n\n{said}")
+            if passed and number == ENOUGH:
+                parts.insert(1, passed_over(passed))
     unseen = decisions_unread()
     if unseen is None:
         parts.append("Nothing records which entries of agent/decisions.md you have read. Read it all: it is how the\n"

@@ -179,6 +179,9 @@ OFTEN = ((1, 6), (2, 4), (4, 3), (40, 2.5))  # (words in the run, at most; times
 # Seconds for each word of a sentence said over: in less, it was said once. Heard again alone, 14
 # of 15 repeats quicker than this were not said twice, and 8 of the 12 slower ones were.
 NO_TIME = 0.15
+# With words between the two it has to be quicker, for those words are lost with it. In thirteen
+# transcripts what was no speech took 0.08 or less, and a preacher speaking quickly from 0.12.
+NO_TIME_BETWEEN = 0.1
 ECHO = 40  # words, at most, that are said over
 SLIP = 5  # words, at most, that come between the two
 BACK = 400  # words looked back over for a loop
@@ -216,7 +219,8 @@ def once(words: list) -> tuple[list, list]:
     word for word or with a slip between ("in the person of your spirit, you were strengthened
     in the person of the Holy Spirit"), and it finds next to no time for that. So of a run of
     words said twice, close together, the one copy and what is between are taken out when they
-    took less than `NO_TIME`; the other, that was given its time, stays."""
+    took less than `NO_TIME` (`NO_TIME_BETWEEN`, where something is between); the other, that was
+    given its time, stays."""
     words, out, i = list(words), [], 0
     said = [plain(w[2]) for w in words]
     pace = lambda some: (some[-1][1] - some[0][0]) / len(some)
@@ -234,7 +238,8 @@ def once(words: list) -> tuple[list, list]:
             size, between = found
             second = i + size + between
             first, over = words[i: i + size], words[second: second + size]
-            late, early = pace(words[i + size: second + size]) <= NO_TIME, pace(words[i: second]) <= NO_TIME
+            most = NO_TIME_BETWEEN if between else NO_TIME
+            late, early = pace(words[i + size: second + size]) <= most, pace(words[i: second]) <= most
             if late or early:
                 kept = first if late and pace(first) >= pace(over) else over
                 gone = words[i + size: second + size] if kept is first else words[i: second]

@@ -34,6 +34,10 @@ For an address of the church's own, say so the first time:
 uv run kit setup website --address https://sermons.yourchurch.org
 ```
 
+**A website that is at GitHub's own address already** (`OWNER.github.io/NAME`), served from the church's own repository, keeps that
+address: the church's own repository is renamed, to `church-kit` or what you say with `--own-name`, and the new public one takes the
+old name. It says so first. Where the address cannot be kept, it says from what to what it changes.
+
 It makes the public repository, a key that opens it and nothing else, sends the first website, turns
 on GitHub Pages, and gives it the address. It can be run again at any time: it does what is still to
 be done. It needs an owner of the church's organisation signed in to GitHub on that computer

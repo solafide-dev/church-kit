@@ -57,5 +57,5 @@ about = "The public repository that holds the website, as owner/name. `uv run ki
 default = ""
 
 [settings.branch]
-about = "The branch GitHub serves the website from."
-default = "main"
+about = "The branch GitHub serves the website from. Not main or master: a machine that was not told that the church's own repository was renamed would save the church's work to that."
+default = "site"

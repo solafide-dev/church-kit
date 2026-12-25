@@ -13,11 +13,13 @@ every step in order, for the church's agent to follow by itself:
 1. **Take 0.8 in** with the `uv run kit update` you have, and `uv sync` with the extras the church uses.
 2. **Move the data:** `uv run kit migrate --dry-run`, then `uv run kit migrate`, on the machine that has the
    recordings. Until that is done nothing else works on the data. Nothing is posted again, and nobody is asked again.
-3. **Give the website a repository of its own:** `uv run kit setup website`. The address stays the same.
+3. **Give the website a repository of its own:** `uv run kit setup website`. It says first whether the address stays as it is, or
+   changes from what to what.
 4. **Make the church's own repository private.** An owner does this in GitHub's settings.
 5. **Save once:** `uv run kit save "Move to ChurchKit 0.8"`.
 
-On every other machine: `uv run kit pull`, `uv sync`, `uv run kit migrate`.
+On every other machine: `git pull` (a kit older than 0.8 knows no `kit pull`), `uv sync`, `uv run kit migrate`. Where the church's
+own repository was renamed, tell git first: the guide says how.
 
 **If the church saves by a token** (`way = "token"` in `config/github.toml`): until now, the first save after an
 update could send any file lying in the church's folder that git did not know, also one outside the folders that are
@@ -35,8 +37,8 @@ Do now:
 3. **Read `AGENTS.md` again.** What you may change, where things are kept and what is private have changed.
 4. **A tool, a task or a flow of the church's own** that says `places`, `bounds`, `altered` or `published` goes on working.
    Write the new names when you next change it: [Make your own](docs/custom.md).
-5. **A bulletin.** It is made in another way and looks different. Run `uv run kit make bulletin --example`, look at the
-   pictures, and show the church. A block of its own in Python is written again as a template
+5. **If the church prints a bulletin:** it is made in another way and looks different. `uv sync --extra services` (with the other
+   extras), `uv run kit make bulletin --example`, look at the pictures, and show the church. A block of its own in Python is written again as a template
    ([Make a bulletin](docs/bulletin.md)).
 
 Offer the church:
@@ -61,6 +63,26 @@ Know:
 
 Leave alone: `data/progress/`, which the kit writes, and `agent/kit.json`.
 
+### Still to be done from earlier versions
+
+Only what fits the church. The entry it came from says more.
+
+- **`uv run kit check` first.** It names what these versions ask of the settings: a provider's title, a channel to verify, a
+  trial post to confirm, a feed.
+- **Transcripts,** where the church took in a version before 0.6.7. Mark each that a person corrected by hand:
+  `uv run kit transcripts --corrected SERMON`. Then `uv run kit transcripts` lists what older versions left out or made up, and
+  `--fix` puts it right.
+- **Two rules in `AGENTS.md`** (0.6.9): you are never the voice, and teaching that seems to depart from the creeds is flagged and
+  never judged. If a flow, a tool or a schedule of the church's has you write a sermon, a prayer or counsel, tell the church, and
+  ask what they want in its place. Tell them of both rules.
+- **A tool of the church's own that runs ffmpeg** (0.6.12): use `media.ffmpeg(...)`, and `*media.AAC_CODER` after `"-c:a", "aac"`.
+- **Tell the church** (0.7.1), where it transcribed with 0.7.0 or older: the program that finds speech sent usage reports to Microsoft
+  while it worked, and the kit has turned that off. What was in them is under 0.7.1 below.
+- **A permission for `microsoft.com`** that was given for transcribing (0.7.1): take it back. A way round for saving to GitHub, such
+  as a hidden `certifi`, is no longer needed.
+- **A sermon that is cut out of a service** (0.7.2): ask about the cut with the words at its ends, which `uv run kit next` gives, and
+  not the times alone.
+
 ### What changed
 
 **What is kept**
@@ -81,7 +103,8 @@ Leave alone: `data/progress/`, which the kit writes, and `agent/kit.json`.
 
 - **The church's repository is private,** and `kit save` stops where anyone could read it.
 - **The website has a public repository of its own,** with the finished pages alone. `uv run kit setup website` makes it, and asks
-  first. `--new-key` makes a new key when GitHub no longer takes the old one.
+  first. A website at GitHub's own address keeps it: the church's own repository takes another name, and the website's the old one.
+  A machine that was not told, and still saves to the old name, finds no branch there to save to. `--new-key` makes a new key when GitHub no longer takes the old one.
 - **`uv run kit pull` brings in what others saved,** also where a machine has only a token. If it is stopped half way, the
   next one puts back what was not saved.
 - **`uv run kit update --to VERSION` takes one version,** and the church's repository no longer has to be a fork.
@@ -110,6 +133,8 @@ Leave alone: `data/progress/`, which the kit writes, and `agent/kit.json`.
   `readings`; `kit migrate` moves them.
 - **Hymnal numbers, tunes, directions, responses, several times, who serves,** and what comes before and after a service
   are printed.
+- **What was made from an order of service and approved,** the bulletin, the slides or what a tool of your own makes, is made
+  again and asked about again when what it shows changes, until the day is over.
 - **A service can be changed here,** can begin from a saved order (`kit save-order`), and keeps what was sung.
 - **A passage such as "Isaiah 54:7-8, 10" or "Psalm 25:4-5, 6-7" has all its verses.** Before, some were lost without a
   word. One that cannot be read is said, with how to write it. A sermon's passage with other words beside the reference has

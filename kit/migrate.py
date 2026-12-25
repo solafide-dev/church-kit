@@ -921,7 +921,7 @@ def main(dry_run: bool = False) -> int:
             print("Nothing was changed. Run `uv run kit migrate` to do it.")
         else:
             _write_pages()
-            print("Done. Now run `uv run kit check`, then `uv run kit make website` and look at the site before pushing.")
+            print("Done. Now run `uv run kit check`. Then go on with the steps of the move: docs/updating.md, \"Moving from 0.7 to 0.8\".")
         return 0
 
     def say(line: str) -> None:
@@ -1046,7 +1046,7 @@ def main(dry_run: bool = False) -> int:
     moving.move(False, say)
     to_design(False)
     _write_pages()
-    print("Done. Now run `uv run kit check`, then `uv run kit make website` and look at the site before pushing.")
+    print("Done. Now run `uv run kit check`. Then go on with the steps of the move: docs/updating.md, \"Moving from 0.7 to 0.8\".")
     return 0
 
 

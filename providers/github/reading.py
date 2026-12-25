@@ -152,6 +152,8 @@ def bring(ask, commit: str, log=print, alone: bool = False) -> None:
         if not alone:
             waiting += [p["sha"] for p in about["parents"]]
     before = {about["sha"]: [p["sha"] for p in about["parents"]] for about in found}
+    if found and not alone and holds("HEAD") and all(p in before for ps in before.values() for p in ps):
+        _another()  # it goes back to its beginning without meeting what is here, and no file of it is needed to say so
     if alone:
         shallow = ROOT / git("rev-parse", "--git-path", "shallow").strip()
         shallow.write_text(f"{commit}\n", encoding="ascii", newline="\n")
@@ -206,7 +208,23 @@ def _put_back(log) -> None:
     log("put back what was not saved when a pull was stopped half way")
 
 
+def one_church(there: str) -> None:
+    """Stop where what is saved there has nothing in common with this folder. A website's
+    repository may have taken the name that the church's own had."""
+    if run("merge-base", "HEAD", there).returncode != 0:
+        _another()
+
+
+def _another() -> None:
+    from kit import private
+
+    raise SystemExit("Nothing was brought in or sent: the repository there has nothing in common with this folder, so it is another one. The church's own "
+                     "may have been renamed, and its website's taken the old name. Find its name on GitHub, then: git remote set-url origin "
+                     "https://github.com/OWNER/NAME.git, and the same in `repository` in config/github.toml where that is written. " + private.PUSHES)
+
+
 def _take_in(there: str, log) -> str:
+    one_church(there)
     here = git("rev-parse", "HEAD").strip()
     if leads_to(there, "HEAD"):
         log("this folder already has everything that is saved")

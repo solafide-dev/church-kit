@@ -319,6 +319,8 @@ def test_nothing_is_saved_where_the_public_can_read_it_but_on_purpose(sending, c
     assert not (church.home / "work/2026-03-08-the-good-shepherd/publish/job.md").exists()
     assert git(church.remote, "rev-parse", "main") == before
     code, said = church.kit("save", "--still-public", "Two", capsys=capsys)
+    assert code != 0 and "data/progress/" in said and git(church.remote, "rev-parse", "main") == before  # named first
+    code, said = church.kit("save", "--still-public", "--still-public", "Two", capsys=capsys)
     assert code == 0 and (way == "built-in" or git(church.remote, "log", "-1", "--format=%s") == "Two"), said
 
     church.github.private = True

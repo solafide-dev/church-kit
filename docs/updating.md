@@ -23,7 +23,7 @@ uv run kit version
 ```
 
 `uv run kit version` prints what changed in every version since the one you had, with what a
-church has to do. Do what each part "For the church's agent" says, the oldest first. Then:
+church has to do. Do what it says is yours, in the order it gives. Then:
 
 ```sh
 uv run kit flows write
@@ -77,7 +77,7 @@ work is done, the agent finds out the next time it runs anything.
 
 `uv run kit version --read` writes down that both are done. Run it when they are:
 
-1. what each version asks for has been done;
+1. what each version asks for has been done. Where two of them disagree, the newer one holds;
 2. each decision it showed has been read. It stands as it is written;
 3. you have looked at what is new (`uv run kit tools`, `uv run kit providers`,
    `uv run kit checks`, and the guides the entries name) and at whether any of it would serve the
@@ -100,9 +100,10 @@ This is for the church's agent, or a person at a terminal. Everything you need i
 Each step can be done again if it is stopped.
 
 **What changes for the church.** Its repository becomes private, and the website gets a public
-repository of its own, which holds the finished pages and nothing else. The address people use
-stays the same. Each sermon's file is split in two: what lasts (`data/sermons/`), and the work
-still being done on it (`data/progress/`).
+repository of its own, which holds the finished pages and nothing else. Whether the website's address stays is
+told in step 4, before anything is done: an address of the church's own does, and one of GitHub's own does as well when
+the church's repository may take another name. Each sermon's file is split in two: what lasts (`data/sermons/`), and the
+work still being done on it (`data/progress/`).
 
 **What does not.** Nothing is posted again. Nobody is asked again for a yes they have given. A
 week that is half done goes on where it was.
@@ -110,7 +111,8 @@ week that is half done goes on where it was.
 **Who does what.** You do every step but two: a person says yes to the website's new repository,
 and an owner of the church's organisation on GitHub changes two settings there.
 
-**When.** Take an hour in which nobody else is working on the church's sermons. Do it on the
+**When.** Take an hour in which nobody else is working on the church's sermons, and stop whatever runs by itself on another
+machine until step 7 is done there. Do it on the
 machine that has the recordings (its `work/` folder), since that machine knows most. Between step 2
 and step 6 nothing can be saved.
 
@@ -124,6 +126,14 @@ git status --short
 The second should print nothing. If it lists a file, it is one the kit does not send: move it into
 `work/`.
 
+**If you save by a token** (`way = "token"` in `config/github.toml`), look now at what it may do. 0.8 changes
+`.github/workflows/site.yml`, and GitHub takes that only from a token with **Workflows: Read and write** beside **Contents: Read
+and write**. A person signed in to GitHub adds it: the profile picture, **Settings**, **Developer settings**, **Personal access
+tokens**, **Fine-grained tokens**, the token, **Edit**. Without it the one save in step 6 is refused.
+
+**If the church has a workflow of its own** in `.github/workflows/` that sends the website somewhere, or uses the secret
+`WEBSITE_DEPLOY_KEY`, delete that file and save again before you go on. Step 4 puts another key in that secret.
+
 ### 2. Take in 0.8
 
 ```sh
@@ -136,6 +146,9 @@ Give `uv sync` the extras this machine uses (`--extra transcribe`, `--extra yout
 moved. That is expected.
 
 ### 3. Move the data
+
+If you know already that the church's repository cannot be made private today, read
+[If it cannot be private yet](#if-it-cannot-be-private-yet) first.
 
 ```sh
 uv run kit migrate --dry-run
@@ -155,19 +168,36 @@ Put that right and run it again.
 
 ### 4. Give the website its own repository
 
-Look at which address the website has now: `url` in `config/make-website.toml`. Then:
-
 ```sh
 uv run kit setup website
 ```
 
-It says what it would do and does nothing. Send that to the church's owner, with this:
+It says what it would do and does nothing. Read whether the address stays or changes, and send the owner the message that fits,
+with the names it printed.
 
-> Our sermon website will be served from a new repository of its own, which anyone can read. It
-> holds only the finished pages, the same ones people see now. The address stays the same, and for a
-> few minutes it may not answer. May I go ahead?
+**"The address stays as it is", and nothing is renamed:**
 
-When they have said yes:
+> Our sermon website will be served from a new repository of its own, which anyone can read. It holds only the finished pages, the
+> same ones people see now. The address stays the same, and for a few minutes it may not answer. May I go ahead?
+
+**"The address stays as it is", and the church's own repository is renamed:**
+
+> Our sermon website will be served from a new repository of its own, which anyone can read. It holds only the finished pages, the
+> same ones people see now. So that its address and every link to a sermon stay the same, the new repository takes the name of our
+> present one, and ours is called OWNER/church-kit from then on. For some minutes the website will not answer. Before I begin: which
+> other computers have a copy of our sermon folder, and does any of them save by itself? Each has to be told the new name. May I go
+> ahead?
+
+Wait for the answer about the computers too, and stop what runs by itself on them. One that is forgotten and still has 0.7 finds no
+branch to save to and says `git pull failed`, or `GitHub answered 404`; its work stays there until step 7 is done on it.
+
+**"THE ADDRESS CHANGES":**
+
+> Our sermon website will be served from a new repository of its own, which anyone can read. Its address changes, from OLD to NEW.
+> Links to sermons that people have now will stop working, and the link on our main website has to be changed. May I go ahead, or shall
+> I look for a way to keep the address?
+
+The name `church-kit` can be another: `uv run kit setup website --own-name NAME`. When they have said yes:
 
 ```sh
 uv run kit setup website --yes
@@ -179,9 +209,13 @@ alone, run `uv run kit setup website --by-hand`. It prints each step with its ad
 browser what you can, and give the owner the rest one step at a time: send one, wait until they say
 it is done, look for yourself where you can, and send the next.
 
-One thing to know when it is done by hand: its step 4 saves, and the save stops while the
-repository is still public. Use `uv run kit save --still-public "The website has a repository of its own"`
-there.
+**By hand, the church's repository is made private in the middle,** before the first save, since orders of service and notes are
+saved with it. From there until GitHub serves the new repository the website does not answer: about a quarter of an hour, if the
+steps are done one after another. Tell the church so. Steps 5 and 6 here are then done; go on with step 7 when the website answers.
+
+**If the church's repository was renamed,** this folder follows by itself (by hand: the two lines its step 0 gives). A token for
+that one repository goes on working, and so do its settings and secrets. The command names the church's own files that still say the
+old name.
 
 **Look before you go on.** Open the website at the address people use, and one sermon on it. Go on
 only when both are there.
@@ -189,7 +223,7 @@ only when both are there.
 ### 5. Make the church's repository private
 
 Only an owner can do this, in GitHub's settings. Send these one at a time, and wait after each.
-Put the church's own names in place of OWNER and REPOSITORY.
+Put the church's own names in place of OWNER and REPOSITORY, the new one if it was renamed.
 
 > 1. Please open https://github.com/OWNER/REPOSITORY/settings and scroll to the bottom, to "Danger
 >    Zone". Is there a line "Leave fork network"? Tell me yes or no.
@@ -224,41 +258,81 @@ uv run kit save "Move to ChurchKit 0.8"
 uv run kit show latest
 ```
 
-If the save says that anyone can read the repository, step 5 is not done. If the owner cannot do it
-for some days, `uv run kit save --still-public "Move to ChurchKit 0.8"` lets this one through.
+If the save says that anyone can read the repository, step 5 is not done. Where the owner cannot do it for some days, see
+[If it cannot be private yet](#if-it-cannot-be-private-yet).
 
 Some minutes later `uv run kit show latest` says since when the sermon's page is live. When it says
 `live: yes`, the website is made and sent by the new way.
 
 ### 7. Every other machine
 
-On each other computer that has a copy of the church's folder:
+On each other computer that has a copy of the church's folder. **If the church's repository was renamed, this comes before anything
+else there,** since the old name now leads to the website's repository, which anyone can read:
 
 ```sh
-uv run kit pull
+git remote set-url origin https://github.com/OWNER/church-kit.git
+git remote -v
+```
+
+The second prints the address twice. If the line that ends in `(push)` still has the old name, that folder has an address of its own to
+push to: `git remote set-url --push origin https://github.com/OWNER/church-kit.git`. From 0.8 on, a save stops where the two differ.
+
+Then:
+
+```sh
+git pull
 uv sync
 uv run kit migrate
 ```
 
-`kit pull` is used from now on in place of `git pull`: it brings in what others saved, also where
-the machine has only a token. A machine that still has the older kit knows no `kit pull`: use `git pull` this once.
-Where git cannot read the private repository there, make a fresh copy beside the old folder, as
+It is `git pull` this once, because the older kit there knows no `kit pull`. From now on use `uv run kit pull`, which works also where
+a machine has only a token. Where git cannot read the private repository there, make a fresh copy beside the old folder, as
 [Start here](start.md#stage-4-get-it-onto-your-machine-and-read-its-rules) says, and move `.env` and `work/` into it.
- `kit migrate` takes in what only that machine knew, and changes nothing
+
+`kit migrate` takes in what only that machine knew, and changes nothing
 that has been moved. Where the machine has an older copy of something that was moved elsewhere, it
 keeps both and says where each is.
 
 ### 8. Write it down, and tell the church
 
-- In `agent/setup.md`: that the repository is private, where the website's repository is, and how
+- In `agent/setup.md`: that the repository is private, its name if that is new, where the website's repository is, and how
   its key is made again (`uv run kit setup website --new-key --yes`).
 - In `agent/decisions.md`: what was done, on which day, and who said yes.
 - Anywhere in your notes that says `git pull`, `sermon-index`, `kit build`, or that the repository is
   public.
 
-Then tell the church, in a few sentences: the website is as it was; the repository with their
+Then tell the church, in a few sentences: the website is as it was (or its new address); the repository with their
 sermons, notes and orders of service can now be read only by the people they let in; and what 0.8
 can do that they might want. `uv run kit version --since 0.7.3` has the list.
+
+<a id="if-it-cannot-be-private-yet"></a>
+### If it cannot be private yet
+
+Everything that is saved while the repository is public can be read by anyone, and stays in its history afterwards. Sermons are on
+the website as they are. Orders of service, with the names of those who serve and the notes to them, and the words of songs are not.
+So keep those on this machine until the owner has made the repository private. Write this before step 3:
+
+```toml
+# config/data.toml
+[kept]
+service = "machine"
+song = "machine"
+saved-order = "machine"
+```
+
+Add a line for a type of the church's own that nobody else should read. Then go on with the steps, use
+`uv run kit setup website --yes` in step 4 (where only the way by hand will do, leave out its step 4 and save with the command
+below), and save in step 6 with
+`uv run kit save --still-public "Move to ChurchKit 0.8"`. The command stops, and names what would go that is on no website.
+
+It will name the work files in `data/progress/`, which say what waits, and what people were told and asked, and the notes in the
+sermons' histories. These go with the sermons: before 0.8 the first were in `work/`, on this machine only. Look through them, and show
+the church what they say. If the church would not have them read by anyone, wait for the owner: the website goes on, and the
+save can wait. If it does not mind, and the command names nothing else, give the flag twice:
+`uv run kit save --still-public --still-public "Move to ChurchKit 0.8"`.
+
+Once the repository is private, take the three lines out, run `uv run kit migrate`, which moves them into the folder that is saved, and
+`uv run kit save "Orders of service are saved too"`.
 
 ### If something goes wrong
 
@@ -293,7 +367,7 @@ being given them.
 ## Moving from a version before 0.7
 
 `uv run kit migrate` does every move there has been, one after another, so the steps above are the
-same. An older kit has no `kit update`. Bring the new one in with git:
+same. A kit older than 0.6.3 has no `kit update`. Bring the new one in with git:
 
 ```sh
 git remote add upstream https://github.com/solafide-dev/church-kit.git
@@ -305,7 +379,6 @@ Where git asks about a file, keep yours if it is one of your files (the list und
 [What an update does](#what-an-update-does)), and take the kit's if it is not. Then go on from
 `uv sync` in step 2.
 
-Afterwards read the entry of each version you passed over (`uv run kit version --since 0.4.0`, with
-the version you had). `uv run kit check` names anything of the church's own that the move could not
+You need not go through the versions in between one by one: `uv run kit version` says what is still to be done from them. `uv run kit check` names anything of the church's own that the move could not
 settle: most often a tool that now belongs in `custom/tools/`, or code that names a folder that has
 moved.
