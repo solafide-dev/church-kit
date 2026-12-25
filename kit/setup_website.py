@@ -302,6 +302,8 @@ def _named_in(address: str, owner: str) -> str:
 
 
 def _git(*args: str) -> str:
+    if shutil.which("git") is None:  # the steps for a person need none
+        return ""
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
 
