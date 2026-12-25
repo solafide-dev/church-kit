@@ -329,7 +329,7 @@ def branding(move: Move, card: dict) -> None:
     if FOLDER.resolve() not in (assets.resolve(), *assets.resolve().parents):
         if _nobody_elses(assets):
             move.folder(assets / "bulletin", FOLDER / "bulletin")
-            move.folder(assets, FOLDER / "website")
+            move.folder(assets, FOLDER / "website", only=lambda p: p != assets / "README.md")  # that page is the kit's own, and says where the folder went
         elif assets.is_dir():
             move.note(f"[branding] named `{str(old.get('assets'))}` as the folder of the website's files, and that folder holds other things as well: it was left where it is, "
                       "and the website goes on reading it (`assets` under [website] in design/design.toml). Everything in it is published with the website, as before.")
