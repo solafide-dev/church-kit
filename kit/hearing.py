@@ -176,8 +176,8 @@ def settle(word: tuple[float, float, str]) -> tuple[float, float, str]:
 # looked into. In 150 real sermons a run of five words or more was said twice 2.6 times in each,
 # and three times once in twelve; so it is a third time begun that is looked into.
 OFTEN = ((1, 6), (2, 4), (4, 3), (40, 2.5))  # (words in the run, at most; times)
-# Seconds for each word of a sentence said over: in less, it was said once. Heard again alone, 13
-# of 14 repeats quicker than this were said once, and most of the slower ones twice.
+# Seconds for each word of a sentence said over: in less, it was said once. Heard again alone, 14
+# of 15 repeats quicker than this were not said twice, and 8 of the 12 slower ones were.
 NO_TIME = 0.15
 BACK = 400  # words looked back over for a loop
 
