@@ -1041,3 +1041,86 @@ def test_the_yes_after_a_clean_showing_draws_nothing_again(looked, capsys, monke
     assert looked.kit("design", "show", "card", capsys=capsys)[0] != 0
     code, said = looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)
     assert code != 0 and "Not approved" in said and len(calls) == 3, said  # the showing, and the yes that drew it again
+
+
+# The last five (69 to 73) ----------------------------------------------------------------------------
+
+
+def test_a_machine_too_busy_on_the_day_stops_the_step_and_does_not_make_the_plain_one(looked, capsys, monkeypatch):
+    """69: the plain one is for a week that does not fit. A machine that could not draw just
+    then says nothing of the week: the step stops, and is run again."""
+    lock, engine = design(looked).lock, design(looked).engine
+    assert looked.kit("design", "show", "card", capsys=capsys)[0] == 0 and looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)[0] == 0
+    looked.flow("c", 'title = "C"\nexpects = ["title", "date"]\n[steps.slide]\ntool = "make-card"\n')  # with no pause: nobody would hear of a plain one
+    record = looked.sermon(flow="c", passage="John 10:1-18", speaker="Ruth Okafor")
+    real = engine.draw
+
+    def busy(item, week, *args, **more):
+        if not more.get("plain"):
+            raise design(looked).Busy("The program that draws stopped twice, and not for anything in the design: no threads. A machine that is very busy does this. Do it again when it is less so.")
+        return real(item, week, *args, **more)
+
+    monkeypatch.setattr(engine, "draw", busy)
+    code, said = looked.kit("go", capsys=capsys)
+    assert "stopped twice" in said and "plain version" not in said and not looked.records.get(looked.records.read(record["id"]), "picture"), said
+    monkeypatch.setattr(engine, "draw", real)
+    code, said = looked.kit("go", capsys=capsys)
+    assert code == 0 and "picture: saved" in said and "plain version" not in looked.kit("next", capsys=capsys)[1], said
+
+
+def test_the_refusal_over_the_worst_place_says_what_it_measured(looked, capsys):
+    """70: a verse's number is measured over all the room that words of the verse's colour and
+    size take. A heading on a ribbon in that very colour and size is counted with them, and
+    the message says so, and that another size tells them apart."""
+    assert looked.kit("design", "start", "slides", capsys=capsys)[0] == 0
+    template = looked.read("design/templates/slides.typ")
+    patch = '    place(top + left, dx: 1150pt, dy: 300pt, rect(width: 600pt, height: 420pt, fill: rgb("#666666")))\n    let head = (slide.title, slide.part).filter(has).join'
+    looked.write("design/templates/slides.typ", template.replace('text(size: 0.55em, fill: plain("accent"), baseline: -0.5em, u.verse)', 'text(size: 0.55em, fill: rgb("#b0b0b0"), baseline: -0.5em, u.verse)')
+                 .replace("    let head = (slide.title, slide.part).filter(has).join", patch))
+    lock, engine = design(looked).lock, design(looked).engine
+    between = lock.across(lock.show("slides", engine.samples("slides")))
+    assert len(between) == 1 and "What was measured: these words stand in a line with words of #" in between[0] and "76 pixels" in between[0], between
+    assert "give those another size, and the two kinds are told apart" in between[0]
+
+
+def test_a_psalm_that_is_sung_keeps_its_passage_beside_its_first_line():
+    """71: where the line's label already holds the title, the passage was the only thing beside it, and the first line took its place."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("prepare_for_test", conftest.REPO / "tools" / "make-bulletin" / "prepare.py")
+    prepare = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(prepare)
+    settings = {"hymnal": "", "leaders": False, "posture": "none", "postures": {}}
+    psalm = {"kind": "song", "label": "Sing Psalm 23", "title": "Psalm 23", "passage": "Psalm 23:1-6", "sings": {"parts": [({"lines": ["The Lord's my Shepherd, I'll not want;"]}, False)]}}
+    line = prepare._line(psalm, settings, "first-line", "reference")
+    assert line["detail"] == "The Lord's my Shepherd, I'll not want" and "Psalm 23:1-6" in line["beside"], line
+    hymn = {"kind": "song", "label": "Hymn", "title": "Nicaea", "sings": {"parts": [({"lines": ["Holy, holy, holy!"]}, False)]}}
+    made = prepare._line(hymn, settings, "first-line", "reference")
+    assert made["detail"] == "Holy, holy, holy!" and "Nicaea" not in made["beside"]
+
+
+def test_a_yes_after_a_showing_sees_that_the_churchs_name_changed(looked, capsys, monkeypatch):
+    """72: some cards print the church's name."""
+    lock = design(looked).lock
+    assert looked.kit("design", "show", "card", capsys=capsys)[0] == 0
+    weeks = lock.weeks_for("card")
+    assert lock.kept_shown("card", weeks) is not None
+    looked.write("church.toml", looked.read("church.toml").replace("Grace Chapel", "Hope Chapel"))
+    assert "Hope Chapel" in looked.read("church.toml") and lock.kept_shown("card", weeks) is None
+    code, said = looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)
+    assert code == 0 and "As it was shown at" not in said, said
+
+
+@pytest.mark.parametrize("palette", PALETTES)
+def test_every_starting_points_bulletin_can_be_approved_in_any_churchs_colours(church, palette):
+    """73: the magazine set its headings in the church's `band` colour on white paper, which for
+    a church with a pale band is 1.3 to 1. No starting point's bulletin fails for a church's colours."""
+    church.write("design/design.toml", "[colors]\n" + "".join(f'{k} = "{v}"\n' for k, v in PALETTES[palette].items()))
+    church.settings.settings.cache_clear()
+    lock, engine, commands = design(church).lock, design(church).engine, design(church).commands
+    weeks = {"plain": engine.samples("bulletin")["plain"]}
+    for name, start in commands.starts().items():
+        folder = start["folder"]
+        how = {"template": folder, "settings": commands._bulletin_of(folder), **({"resources": folder / "resources"} if (folder / "resources").is_dir() else {})}
+        for shown in lock.show("bulletin", weeks, **how):
+            assert not shown.faults, (name, shown.faults)

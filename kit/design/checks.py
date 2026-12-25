@@ -627,14 +627,18 @@ def worst_places(shown: list, rules: dict) -> list[str]:
         ratios = {name: (max(at, ink) + 0.05) / (min(at, ink) + 0.05) for name, at in ends.items()}
         which = min(ratios, key=ratios.get)
         if ratios[which] < need - 0.005 and ratios[which] < found.get((colour, size), (99,))[0]:
-            found[(colour, size)] = (ratios[which], which, need, held)
+            with_them = sorted({(k[1], k[2]) for k in areas if k in joined and kind in joined and _root(joined, k) == _root(joined, kind) and k != kind})
+            found[(colour, size)] = (ratios[which], which, need, held, with_them)
     faults = []
-    for (colour, size), (ratio, which, need, held) in found.items():
+    for (colour, size), (ratio, which, need, held, with_them) in found.items():
         thing = {"slides": "slide", "bulletin": "page"}[held["item"]]
         unit = "pixels" if held["item"] != "bulletin" else "points"
         faults.append(f"Words like \u201c{held['word']}\u201d ({'#%02x%02x%02x' % colour}, {size} {unit}; see {thing} {held['page'] + 1} of \u201c{held['sample']}\u201d) are {ratio:.{1 if round(ratio, 1) < need else 2}f} to 1 "
                       f"over the {which} part of where words of that kind are drawn on that background, and they need {need:g} to 1. In these samples they may miss that part; "
-                      "another week's words will not. Make the background even behind the words (a panel, a darker wash), change that colour, or keep those words to a part where they can be read.")
+                      "another week's words will not. Make the background even behind the words (a panel, a darker wash), change that colour, or keep those words to a part where they can be read."
+                      + ((" What was measured: these words stand in a line with words of " + " and ".join(f"{'#%02x%02x%02x' % c}, {n} {unit}" for c, n in with_them[:3])
+                          + ", so they were measured over all the room words of that colour and size take on this background. Words that only look the same and stand somewhere else "
+                          "(a heading on a ribbon, in the size and colour of the verse) are counted with them: give those another size, and the two kinds are told apart.") if with_them else ""))
     return _once(faults)
 
 

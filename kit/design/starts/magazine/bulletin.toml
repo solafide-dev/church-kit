@@ -23,7 +23,7 @@ radius = 3
 size = { wide = [11, 10.5, 10], half = [9.5, 9, 8.5], narrow = [9, 8.5] }
 
 [looks]
-heading = { bold = false, size = 3.2, color = "band", before = 1.2 }
+heading = { bold = false, size = 3.2, color = "accent", before = 1.2 }
 section = { size = 0.95, upper = true, track = 0.1 }
 cover-name = { bold = false, size = 4.6 }
 label = { color = "accent" }

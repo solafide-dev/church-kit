@@ -19,7 +19,9 @@ def _line(line: dict, settings: dict, how: str, readings: str) -> dict:
     if how == "first-line" and (song.get("parts") or line.get("hymnals") or song.get("hymnals")):
         # As a hymn board has it: the number in the book the people hold, and the song's first line, from its own words.
         first = next((text.strip() for part, _ in song.get("parts") or [] for text in part["lines"] if text.strip()), "")
-        if first:
+        if first:  # in the place of the song's title; a passage beside it (a psalm that is sung) stays
+            if said and said[0] != line.get("title"):
+                beside.insert(0, said[0])  # the passage, where the label already holds the title
             said[:1] = [first.rstrip(",;:\u2014\u2013- ")]
         held = line.get("hymnals") or song.get("hymnals") or []
         book = settings["hymnal"].strip().casefold()

@@ -231,7 +231,7 @@ def state(item: str, weeks: dict[str, dict], at: Path | None = None) -> str:
     for name, week in sorted(weeks.items()):
         art = Path(week["art"]) if week.get("art") else None
         held.append([name, week.get("sermon"), week.get("raw") or week.get("service"), _sha(art.read_bytes()) if art and art.is_file() else ""])
-    return _sha(json.dumps([item, files(item, at), kit_mark(item), _settings(item), held], sort_keys=True, default=str).encode())
+    return _sha(json.dumps([item, files(item, at), kit_mark(item), _settings(item), held, engine._church(at)], sort_keys=True, default=str).encode())  # and who the church is: a design may print its name
 
 
 def _shown_file(item: str, at: Path | None) -> Path:
@@ -390,6 +390,8 @@ def make(item: str, week: dict, at: Path | None = None, template: Path | None = 
                 if not result["faults"]:
                     return Made(drawn, "own", notes=result["notes"])
                 why, held_back = [f"this week does not fit it: {' '.join(result['faults'][:3])}" + (f" (and {len(result['faults']) - 3} more)" if len(result["faults"]) > 3 else "")], drawn
+            except Busy:
+                raise  # the plain one is for a week that does not fit, and not for a machine too busy to draw: the step stops, and is run again
             except Stop as err:
                 why = [f"it could not be drawn this week: {err}"]
         else:
