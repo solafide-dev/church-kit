@@ -383,6 +383,9 @@ class Account:
         repo = self.repos.get(name)
         if repo is None:
             return 404, {}
+        if rest == "" and method == "PATCH":
+            self.repos[f"grace-chapel/{payload['name']}"] = self.repos.pop(name)
+            return 200, {}
         if rest == "":
             return 200, {"private": repo["private"], "size": repo["size"]}
         if rest == "/keys" and method == "POST":
@@ -510,3 +513,58 @@ def test_the_steps_for_a_person_name_this_churchs_own_things(account, capsys, mo
     assert URL in said and "Allow write access" in said and church.account.did == []
     code, said = church.kit("setup", "website", capsys=capsys)
     assert code != 0 and "gh auth login" in said and "--by-hand" in said
+
+
+@pytest.fixture
+def at_githubs_address(account, monkeypatch):
+    """The website is served from the church's own repository, at the address GitHub gives it."""
+    church, there = account, account.account
+    there.repos = {"grace-chapel/sermons": {"private": False, "size": 9, "keys": [], "pages": {"html_url": "https://grace-chapel.github.io/sermons/"}}}
+    church.write("config/github.toml", '# Ours.\nway = "token"\nrepository = "grace-chapel/sermons"\n')
+    church.write("config/make-website.toml", SITE.replace(URL, "https://grace-chapel.github.io/sermons"))
+    church.write("agent/setup.md", "The church's repository is grace-chapel/sermons.\n")
+    begin(church.home)
+    git(church.home, "remote", "add", "origin", "https://github.com/grace-chapel/sermons.git")
+    git(church.home, "add", "-A")
+    church.providers.config.cache_clear()
+    church.tools.config.cache_clear()
+    return church
+
+
+@needs_keygen
+def test_a_website_at_githubs_own_address_keeps_it(at_githubs_address, capsys, tmp_path):
+    church, there = at_githubs_address, at_githubs_address.account
+    code, said = church.kit("setup", "website", capsys=capsys)
+    assert code == 0 and there.did == [] and "The address stays as it is, and with it every link to a sermon" in said, said
+    assert "grace-chapel/sermons, is renamed to grace-chapel/church-kit" in said and "https://grace-chapel.github.io/sermons" in said
+    code, said = church.kit("setup", "website", "--yes", capsys=capsys)
+    assert code == 0, said
+    assert there.repos["grace-chapel/church-kit"]["size"] == 9 and there.repos["grace-chapel/sermons"]["size"] == 0  # the old one, and a new one
+    assert "index.html" in files(church) and (tmp_path / "secret").read_text().startswith("WEBSITE_DEPLOY_KEY grace-chapel/church-kit\n")
+    # This folder goes by the new name, and other machines are told of.
+    assert git(church.home, "remote", "get-url", "origin") == "https://github.com/grace-chapel/church-kit.git"
+    assert church.read("config/github.toml") == '# Ours.\nway = "token"\nrepository = "grace-chapel/church-kit"\n'
+    assert 'repository = "grace-chapel/sermons"' in church.read("config/github-pages.toml") and "github.io/sermons" in church.read("config/make-website.toml")
+    assert "git remote set-url origin https://github.com/grace-chapel/church-kit.git" in said and "agent/setup.md" in said
+    assert "Save after that and not before" in said and "uv run kit save" not in said
+    there.did.clear()
+    there.secrets.add(("grace-chapel/church-kit", "WEBSITE_DEPLOY_KEY"))
+    assert church.kit("setup", "website", "--yes", capsys=capsys)[0] == 0 and there.did == []  # and once is enough
+
+
+def test_an_address_that_cannot_be_kept_is_said_from_what_to_what(at_githubs_address, capsys):
+    church, there = at_githubs_address, at_githubs_address.account
+    said = church.kit("setup", "website", "--repository", "grace-chapel/website", capsys=capsys)[1]
+    assert "THE ADDRESS CHANGES, from https://grace-chapel.github.io/sermons to https://grace-chapel.github.io/website" in said and "latest.json" in said
+    there.repos["grace-chapel/church-kit"] = {"private": True, "size": 1, "pages": None, "keys": []}
+    code, said = church.kit("setup", "website", capsys=capsys)
+    assert code != 0 and "--own-name" in said and there.did == []
+    assert "renamed to grace-chapel/records" in church.kit("setup", "website", "--own-name", "records", capsys=capsys)[1]
+
+
+def test_by_hand_nothing_is_saved_before_the_repository_is_private(at_githubs_address, capsys):
+    church = at_githubs_address
+    code, said = church.kit("setup", "website", "--by-hand", capsys=capsys)
+    assert code == 0 and "$" not in said and "The address stays as it is" in said, said
+    assert said.index("Repository name") < said.index("A public repository") < said.index("Change to private") < said.index("uv run kit save")
+    assert "https://github.com/grace-chapel/church-kit/settings/secrets" in said

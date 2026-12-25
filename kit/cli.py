@@ -192,8 +192,9 @@ def cmd_version(args) -> int:
         return 0
     new = version.unread(args.since)
     if new:
+        passed = version.to_do(args.since)[1]
         print("\nNot yet taken in, from CHANGELOG.md, newest first. Do each entry's part \"For the church's agent\",\n"
-              "oldest first:\n")
+              "oldest first:\n" if not passed else f"\n{version.passed_over(passed)}\n\nThe entries, from CHANGELOG.md, newest first:\n")
         print("\n\n".join(text for _, text in new))
     if decided:
         print(decided)
@@ -257,7 +258,7 @@ def cmd_build(args) -> int:
 def cmd_setup(args) -> int:
     from . import setup_website
 
-    return setup_website.main(args.repository or "", args.address or "", yes=args.yes, by_hand=args.by_hand, new_key=args.new_key)
+    return setup_website.main(args.repository or "", args.address or "", yes=args.yes, by_hand=args.by_hand, new_key=args.new_key, own_name=args.own_name or "")
 
 
 def cmd_send(args) -> int:
@@ -352,7 +353,7 @@ def cmd_update(args) -> int:
         return 0
     print("\nThe kit's new version is here, and nothing has been sent yet. Now, in this order:\n"
           "  uv sync                      (with the extras the church uses, such as --extra transcribe)\n"
-          "  uv run kit version           read every entry, and do each one's part \"For the church's agent\", oldest first\n"
+          "  uv run kit version           read what it says is to be done, and do it in that order\n"
           "  uv run kit flows write\n"
           "  uv run kit check             0 errors before anything is sent\n"
           "  uv run kit version --read\n"
@@ -1589,6 +1590,7 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--repository", metavar="OWNER/NAME", help="what the public repository is to be called; <the church>/sermons when left out")
     p.add_argument("--address", metavar="URL", help="the website's address, when it is not the one in config/make-website.toml")
     p.add_argument("--yes", action="store_true", help="do it; without this it only says what it would do")
+    p.add_argument("--own-name", metavar="NAME", help="what the church's own repository is to be called, where the website takes its name to keep the address; church-kit when left out")
     p.add_argument("--new-key", action="store_true", help="make a new key in place of the one there is, when GitHub no longer takes it")
     p.add_argument("--by-hand", action="store_true", help="print the steps for a person, in a browser")
     p.set_defaults(run=cmd_setup)
@@ -1614,7 +1616,7 @@ def commands() -> argparse.ArgumentParser:
     sub.add_parser("providers", help="every outside system the work reaches, and the way in chosen").set_defaults(run=cmd_providers)
     p = sub.add_parser("save", help="save the church's work to its repository now, outside any flow")
     p.add_argument("message", nargs="+", help="the note saved with the change")
-    p.add_argument("--still-public", action="store_true", help="save this once though anyone can read the repository, on the way to making it private")
+    p.add_argument("--still-public", action="count", default=0, help="save this once though anyone can read the repository; twice, also with orders of service and songs in it")
     p.set_defaults(run=cmd_save)
     p = sub.add_parser("pull", help="bring in what was saved to the church's repository by someone else, or another machine")
     p.add_argument("--new", metavar="FOLDER", help="make a fresh copy of the repository in a new folder, by the token alone")

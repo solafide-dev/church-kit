@@ -30,7 +30,18 @@ def moved() -> bool:
         return False
 
 
-def make_sure(provider, way, log=print, on_purpose: bool = False) -> None:
+def _for_the_church_alone() -> str:
+    """What is saved and is not a sermon, which the website shows anyway: "2 orders of service and 40 songs"."""
+    from . import contracts, records
+
+    told = []
+    for kind in contracts.types().values():
+        if kind.name != contracts.SERMON and contracts.kept(kind.name) == "repository" and (many := len(records.files(kind.name))):
+            told.append(f"{many} of the type {kind.title.lower()!r}")
+    return ", ".join(told)
+
+
+def make_sure(provider, way, log=print, on_purpose: int = 0) -> None:
     """Stop, with what to do, where the public can read the church's repository."""
     from . import providers
 
@@ -48,6 +59,13 @@ def make_sure(provider, way, log=print, on_purpose: bool = False) -> None:
     if private is None:
         log(f"note: {provider.title} could not be asked whether {name} is private, so nobody looked. Its page says so beside its name: https://github.com/{name}")
         return
+    if on_purpose == 1 and moved() and (would := _for_the_church_alone()):
+        raise NotSaved(
+            f"Nothing was saved: anyone can read {name}, and {would} would go there with the rest: names, notes to those who serve, and the words of "
+            "songs. What is saved once stays in the repository's history, also after it turns private.\n"
+            "  Best: make the repository private first. It takes an owner a few minutes (docs/updating.md, step 5).\n"
+            "  Or keep them on this machine until it is: docs/updating.md, \"If it cannot be private yet\".\n"
+            "To send them there all the same: uv run kit save --still-public --still-public \"...\"")
     if on_purpose or not moved():
         log(f"note: anyone can read {name}, and what is saved there. It is to be private from version 0.8 (docs/updating.md).")
         return

@@ -206,7 +206,17 @@ def _put_back(log) -> None:
     log("put back what was not saved when a pull was stopped half way")
 
 
+def one_church(there: str) -> None:
+    """Stop where what is saved there has nothing in common with this folder. A website's
+    repository may have taken the name that the church's own had."""
+    if run("merge-base", "HEAD", there).returncode != 0:
+        raise SystemExit("Nothing was brought in or sent: the repository there has nothing in common with this folder, so it is another one. The church's own "
+                         "may have been renamed, and its website's taken the old name. Find its name on GitHub, then: git remote set-url origin "
+                         "https://github.com/OWNER/NAME.git, and the same in `repository` in config/github.toml where that is written.")
+
+
 def _take_in(there: str, log) -> str:
+    one_church(there)
     here = git("rev-parse", "HEAD").strip()
     if leads_to(there, "HEAD"):
         log("this folder already has everything that is saved")

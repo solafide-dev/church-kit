@@ -19,6 +19,11 @@ something public. Every step may be done again safely. Where a step cannot be do
 command, it says what to press, and `uv run kit setup website --by-hand` prints every step for a
 person.
 
+**The address.** One of GitHub's own goes with the name of the repository that is served. So where the church's own repository serves the
+website today, the command gives that name to the website's new repository and renames the church's own, so that every link goes on
+working. Its settings, its secrets and a token for it stay with it. Every other copy of the church's folder has to be told
+(`git remote set-url origin ...`), before anything else is run there.
+
 ## Which way in to choose
 
 - **`key`** is for the GitHub Action, which makes and sends the website each time something it is

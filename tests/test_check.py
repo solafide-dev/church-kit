@@ -344,7 +344,7 @@ def test_every_version_has_an_entry_in_the_changelog():
 
 def test_every_command_says_first_what_the_agent_has_still_to_take_in(church, capsys, monkeypatch):
     """When the kit is newer than the version the church took in, every command begins
-    with the prompt of each version between, oldest first, on the error stream, and goes
+    with the prompt of each version since the last that holds what came before, on the error stream, and goes
     on to do its work. `kit version --read` stops it. CI hears nothing."""
     older = "0.6.5"
     church.write("agent/kit-version", older + "\n")
@@ -352,12 +352,14 @@ def test_every_command_says_first_what_the_agent_has_still_to_take_in(church, ca
     banner = church.err
     assert code == 0 and "Nothing is waiting" in said and "YOU ARE NOW ON CHURCHKIT" not in said
     assert f"YOU ARE NOW ON CHURCHKIT {church.version.current()}; this church last took in {older}" in banner
-    prompts = [church.version.prompt(text) for _, text in church.version.unread()]
-    assert all(p for p in prompts), "every version since the one taken in carries a prompt"
-    for p in prompts:
-        assert p in banner
-    newest, oldest = banner.index(prompts[0]), banner.index(prompts[-1])
-    assert oldest < newest, "oldest first, so they are done in order"
+    to_do, passed = church.version.to_do()
+    assert to_do[0][0] == "0.8.0" and len(passed) == 11, "the move comes first, and what came before it need not be done one by one"
+    prompts = [church.version.prompt(text) for _, text in to_do]
+    assert all(p and p in banner for p in prompts), "every version to be taken in carries a prompt"
+    assert sorted(prompts, key=banner.index) == prompts, "in the order they are to be done"
+    assert "The move of 0.8.0 comes first" in banner and "the newer one holds" in banner
+    assert all(heading in banner for heading in passed) and "kit transcripts --corrected" in banner  # what is left of them
+    assert "It stays in `work/`: never" not in banner  # what an older one said, and is no longer so
     assert "uv run kit version --read" in banner
 
     code, said = church.kit("check", capsys=capsys)

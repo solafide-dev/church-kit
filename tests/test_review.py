@@ -511,3 +511,70 @@ def test_two_services_of_a_day_are_told_apart_by_what_they_are_called_there(chur
     church.records.save(record)
     assert read("Late", "X", "Y") == late and read("Early", "A", "B") == early
     assert [len(church.records.read(f"service/{i}")["lines"]) for i in (early, late)] == [2, 2]
+
+
+# The move, followed as a church's agent would -----------------------------------------------------
+
+
+def test_orders_of_service_do_not_go_where_anyone_can_read_on_one_word(sending, capsys):
+    church = sending
+    church.github.private = False
+    old = old_service()
+    old["lines"] = [{"label": "Prayer", "led_by": "Jane Doe", "notes": "Only for those who lead"}]
+    put(church, f"work/service/{SERVICE}/record.json", old)
+    church.sermon()
+    assert church.kit("migrate", capsys=capsys)[0] == 0
+    before = git(church.remote, "rev-parse", "main")
+    code, said = church.kit("save", "--still-public", "One", capsys=capsys)
+    assert code != 0 and "1 of the type 'order of service'" in said and "docs/updating.md" in said and git(church.remote, "rev-parse", "main") == before, said
+    # As the guide says for a church that cannot be private yet.
+    church.write("config/data.toml", '[kept]\nservice = "machine"\nsong = "machine"\nsaved-order = "machine"\n')
+    church.contracts._church_kept.cache_clear()  # each command is a process of its own
+    assert church.kit("migrate", capsys=capsys)[0] == 0
+    code, said = church.kit("save", "--still-public", "Two", capsys=capsys)
+    there = git(church.remote, "log", "-p", "main")
+    assert code == 0 and "The Good Shepherd" in there and "Jane Doe" not in there and "Only for those" not in there, said
+    church.github.private = True
+    (church.home / "config/data.toml").unlink()
+    church.contracts._church_kept.cache_clear()
+    assert church.kit("migrate", capsys=capsys)[0] == 0 and church.kit("save", "Three", capsys=capsys)[0] == 0
+    assert "Jane Doe" in git(church.remote, "log", "-p", "main")
+
+
+def test_twice_said_everything_goes(sending, capsys):
+    church = sending
+    church.github.private = False
+    church.records.save(church.records.new("song", "rock", title="Rock of Ages"))
+    assert church.kit("save", "--still-public", "One", capsys=capsys)[0] != 0
+    assert church.kit("save", "--still-public", "--still-public", "One", capsys=capsys)[0] == 0
+
+
+@pytest.mark.parametrize("way", ["token", "git-push"])
+def test_the_websites_repository_is_not_taken_for_the_churchs_own(sending, tmp_path, capsys, way):
+    """The church's was renamed, the website's has its old name, and this machine was not told."""
+    church = sending
+    if way == "git-push":
+        church.write("config/github.toml", church.read("config/github.toml").replace('"token"', '"git-push"').replace("can_send", "can_push"))
+        church.providers.config.cache_clear()
+    site = tmp_path / "site"
+    from conftest import begin
+
+    begin(site)
+    (site / "index.html").write_text("The website")
+    git(site, "add", "-A")
+    git(site, "-c", "user.name=x", "-c", "user.email=x@example.org", "commit", "-qm", "The website")
+    git(site, "push", "-q", "--force", str(church.remote), "HEAD:main")
+    before = git(church.remote, "rev-parse", "main")
+    church.write("agent/setup.md", "Mine\n")
+    for command in (("pull",), ("save", "Mine")):
+        code, said = church.kit(*command, capsys=capsys)
+        assert code != 0 and ("nothing in common" in said or "uv run kit pull" in said), said
+    assert church.read("agent/setup.md") == "Mine\n" and not (church.home / "index.html").exists() and git(church.remote, "rev-parse", "main") == before
+
+
+def test_what_a_missing_program_stops_is_said_before_anything_is_loaded(church, capsys, monkeypatch):
+    church.tools.get("make-bulletin")
+    monkeypatch.setattr(church.tools, "lacking", lambda *a: ["Run `uv sync --extra services`."])
+    monkeypatch.setattr(church.tools, "module", lambda tool: (_ for _ in ()).throw(ModuleNotFoundError("No module named 'typst'")))
+    code, said = church.kit("make", "bulletin", "--example", capsys=capsys)
+    assert code == 1 and "uv sync --extra services" in said

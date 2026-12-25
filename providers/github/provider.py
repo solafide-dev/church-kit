@@ -389,6 +389,7 @@ def _fetch(remote: str, branch: str) -> str:
     """What is saved there now, brought here and not yet into the folder."""
     git("fetch", "--quiet", remote, branch)
     there = git("rev-parse", "FETCH_HEAD").strip()
+    reading.one_church(there)
     git("update-ref", f"refs/remotes/{remote}/{branch}", there)
     return there
 

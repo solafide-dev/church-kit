@@ -54,11 +54,11 @@ def example(what: str, which: str = "full") -> None:
     from .settings import settings
 
     tool = _maker(what)
+    _ready(tool, tools.settings_for(tool))  # first: its own code may need a program that is not here
     module = tools.module(tool) if tool.kind == "program" else None
     if not hasattr(module, "example"):
         raise SystemExit(f"{tool.name} has no example to make. A bulletin has: uv run kit make bulletin --example")
     values = tools.settings_for(tool)
-    _ready(tool, values)
     made = module.example(values, settings(), which, lambda line: print(f"  {line}"))
     print("Look at:\n" + "\n".join(f"  {path}" for path in made))
 

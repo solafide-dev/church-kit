@@ -19,8 +19,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from string import Template
 from typing import Callable
+from urllib.parse import urlsplit
 
-from . import CONFIG, live, making, providers, tools
+from . import CONFIG, ROOT, live, making, providers, tools
 
 TITLE = "ChurchKit: the website"  # what the key is called on GitHub
 SECRET = "WEBSITE_DEPLOY_KEY"
@@ -37,25 +38,51 @@ class Site:
     """The website's repository to be, the church's own, and GitHub, asked as whoever is
     signed in here."""
 
-    def __init__(self, repository: str, address: str):
+    def __init__(self, repository: str, address: str, own_name: str = ""):
         self.github = providers.module(providers.get("github"))
         self.church = self.github.repository(providers.settings_for(providers.get("github")))
         owner, _, own = self.church.partition("/")
         now = providers.settings_for(providers.get("github-pages")).get("repository") or ""
+        given = str(tools.settings_for(tools.get(making.WEBSITE)).get("url") or "").rstrip("/")
+        given = "" if given == EXAMPLE else given
+        address = address.rstrip("/")
+        # An address of GitHub's own goes with a repository's name. Where the website is at the one
+        # of the church's own repository, that one takes another name, and the website's takes this.
+        self.renamed = ""
+        if not repository and not now and address in ("", given) and _named_in(given, owner).lower() == own.lower():
+            repository = self.church
+            self.renamed = f"{owner}/{own_name or ('church-kit' if own.lower() != 'church-kit' else 'church-records')}"
         self.name = repository or now or f"{owner}/{'sermons' if own.lower() != 'sermons' else 'sermon-website'}"
-        if not re.fullmatch(r"[\w.-]+/[\w.-]+", self.name):
-            raise SystemExit(f"--repository is {self.name!r}. It is written owner/name.")
-        if self.name.lower() == self.church.lower():
+        if not re.fullmatch(r"[\w.-]+/[\w.-]+", self.name) or self.renamed and not re.fullmatch(r"[\w.-]+/[\w.-]+", self.renamed):
+            raise SystemExit(f"--repository is {self.name!r}. It is written owner/name, and --own-name is a name alone.")
+        if self.name.lower() == (self.renamed or self.church).lower():
             raise SystemExit(f"{self.church} is the church's own repository, with everything in it. The website needs one of its own.")
         self.owner, _, self.repo = self.name.partition("/")
-        given = str(tools.settings_for(tools.get(making.WEBSITE)).get("url") or "")
-        self.url = (address or ("" if given == EXAMPLE else given)).rstrip("/") or self.githubs_address
+        self.url = address or given or self.githubs_address
         if live.own_address(self.url) == "" and self.url.lower() != self.githubs_address.lower():
-            # One of GitHub's own addresses goes with the repository's name.
             self.url = self.githubs_address
         if not self.url.startswith("https://"):
             raise SystemExit(f"The website's address is {self.url!r}. It begins with https://.")
+        self.before = given  # where people find it now, as far as this folder knows
         self.token, self.new_key, self.church_is_public = "", False, False
+
+    @property
+    def ours(self) -> str:
+        """The church's own repository, as it is called when all is done."""
+        return self.renamed or self.church
+
+    def of_the_address(self) -> str:
+        """Whether people find the website where they do now, said before anybody says yes."""
+        if not self.before:
+            return ""
+        if self.before.lower() == self.url.lower():
+            return ("The address stays as it is, and with it every link to a sermon." + (
+                f" For that, the church's own repository, {self.church}, is renamed to {self.renamed}, and the website's new one takes the "
+                f"name {self.name}: an address of GitHub's own goes with the name. The website does not answer for some minutes in between."
+                if self.renamed else ""))
+        return (f"THE ADDRESS CHANGES, from {self.before} to {self.url}. Every link to the website, and to a sermon on it, that people have "
+                f"now stops working when {self.ours} turns private. Tell whoever looks after the church's main website: a link there, or "
+                f"what it reads from {self.before}/latest.json, has to be changed.")
 
     @property
     def githubs_address(self) -> str:
@@ -98,7 +125,15 @@ class Site:
         self.church_is_public = bool(own) and own.get("private") is False
         if own is None:
             raise SystemExit(f"Whoever is signed in here cannot see {self.church}. Sign in as an owner: `gh auth login`.")
-        there = self.find(f"/repos/{self.name}")
+        pages = self.find(f"/repos/{self.church}/pages") or {}
+        if pages.get("html_url") and not self.before:  # it is served there, and the settings do not say so
+            self.before = pages["html_url"].rstrip("/").replace("http://", "https://")
+        there = None if self.renamed else self.find(f"/repos/{self.name}")
+        if self.renamed:
+            if self.find(f"/repos/{self.renamed}"):
+                raise SystemExit(f"{self.renamed} is there already, so {self.church} cannot be called that. Name another with --own-name NAME.")
+            out.append(Step(f"rename the church's own repository, {self.church}, to {self.renamed}, and have this folder follow (its git remote, "
+                            "and config/github.toml)", self.rename))
         people = self.find(f"/users/{self.owner}")
         if people is None:
             raise SystemExit(f"GitHub knows no {self.owner!r}. Look at --repository.")
@@ -118,8 +153,8 @@ class Site:
                                 lambda: self.ask("PATCH", f"/orgs/{self.owner}", {"deploy_keys_enabled_for_repositories": True})))
         keys = (self.find(f"/repos/{self.name}/keys") or []) if there else []
         ours = [k for k in keys if k.get("title") == TITLE and not k.get("read_only")]
-        if self.new_key or not ours or self.find(f"/repos/{self.church}/actions/secrets/{SECRET}") is None:
-            out.append(Step(f"make a key that opens {self.name} and nothing else, and keep it as the secret {SECRET} of {self.church}, "
+        if self.new_key or not ours or not there or self.find(f"/repos/{self.church}/actions/secrets/{SECRET}") is None:
+            out.append(Step(f"make a key that opens {self.name} and nothing else, and keep it as the secret {SECRET} of {self.ours}, "
                             "for the Action alone", lambda: self.key(ours)))
         if self.unwritten():
             out.append(Step(f"write the repository and the address, {self.url}, in config/github-pages.toml and config/make-website.toml", self.write))
@@ -149,6 +184,15 @@ class Site:
         self.ask("POST", f"/orgs/{self.owner}/repos" if organisation else "/user/repos", {
             "name": self.repo, "private": False, "homepage": self.url, "has_issues": False, "has_wiki": False, "has_projects": False,
             "description": "The church's sermon website: finished pages, made by ChurchKit."})
+
+    def rename(self) -> None:
+        old, self.church = self.church, self.renamed
+        self.ask("PATCH", f"/repos/{old}", {"name": self.church.partition("/")[2]})
+        follow(old, self.church)
+        print(f"    On every other machine with a copy, before anything else is run there: {remote_command(self.church)}\n"
+              f"    There the old name, {old}, now leads to the website's repository, which anyone can read.")
+        if files := naming(old):
+            print(f"    These files name the old one. Look at each, and put the new name where the church's own repository is meant: {', '.join(files)}")
 
     def key(self, before: list[dict]) -> None:
         """A new key each time: the half that opens is never kept where it could be read again."""
@@ -200,6 +244,42 @@ class Site:
             print("    GitHub has no certificate for it yet, which takes up to an hour. Run this command again then: it does what is left.")
 
 
+def _named_in(address: str, owner: str) -> str:
+    """The repository that an address of GitHub's own belongs to, by its name; "" for another address."""
+    parts = urlsplit(address)
+    if (parts.hostname or "").lower() != f"{owner.lower()}.github.io":
+        return ""
+    return parts.path.strip("/").partition("/")[0] or f"{owner}.github.io"
+
+
+def _git(*args: str) -> str:
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+
+def remote_command(name: str) -> str:
+    was = _git("remote", "get-url", "origin")
+    return f"git remote set-url origin {'git@github.com:' if was.startswith('git@') else 'https://github.com/'}{name}.git"
+
+
+def follow(old: str, new: str) -> None:
+    """Have this folder go by the church's own repository's new name. GitHub sends the old one
+    on only until another repository has it."""
+    for push in ((), ("--push",)):
+        was = _git("remote", "get-url", *push, "origin")
+        now = re.sub(rf"(github\.com[:/]+){re.escape(old)}(?=(\.git)?/?$)", lambda m: m[1] + new, was, flags=re.I)
+        if now != was:
+            _git("remote", "set-url", *push, "origin", now)
+    if str(providers.config("github").get("repository") or "").lower() == old.lower():
+        _write(CONFIG / "github.toml", "repository", new, "")
+    providers.config.cache_clear()
+
+
+def naming(old: str) -> list[str]:
+    """The church's own files that name a repository."""
+    found = _git("grep", "-l", "-i", "-F", old, "--", "agent", "config", "custom", "flows", "resources", ".github/workflows", "church.toml").splitlines()
+    return [f for f in found if f not in ("config/github.toml", "config/github-pages.toml")]
+
+
 def _write(path: Path, key: str, value: str, head: str) -> None:
     """Set one line of a settings file, and leave the rest as the church wrote it."""
     text = path.read_text(encoding="utf-8") if path.exists() else head
@@ -213,11 +293,15 @@ def _write(path: Path, key: str, value: str, head: str) -> None:
     path.write_text(top + rest, encoding="utf-8", newline="\n")
 
 
-def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bool = False, new_key: bool = False) -> int:
-    site = Site(repository, address)
+def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bool = False, new_key: bool = False, own_name: str = "") -> int:
+    site = Site(repository, address, own_name)
     if by_hand:
-        text = (providers.get("github-pages").folder / "by-hand.md").read_text(encoding="utf-8")
-        print(Template(text).safe_substitute(website=site.name, owner=site.owner, name=site.repo, church=site.church, url=site.url,
+        folder = providers.get("github-pages").folder
+        text = (folder / "by-hand.md").read_text(encoding="utf-8")
+        rename = Template((folder / "by-hand-rename.md").read_text(encoding="utf-8")).safe_substitute(
+            church=site.church, ours=site.ours, new=site.ours.partition("/")[2], remote=remote_command(site.ours)) if site.renamed else ""
+        print(Template(text).safe_substitute(website=site.name, owner=site.owner, name=site.repo, church=site.ours, url=site.url,
+                                             rename=rename, address=site.of_the_address(),
                                              host=site.host or "(none: the address is one of GitHub's own)", github=f"{site.owner.lower()}.github.io",
                                              secret=SECRET, title=TITLE))
         return 0
@@ -225,11 +309,12 @@ def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bo
     site.new_key = new_key
     steps = site.steps()
     if not yes:
-        print(f"The website, at {site.url}, from a repository of its own: {site.name}.\n\nStill to be done:")
+        print(f"The website, at {site.url}, from a repository of its own: {site.name}.\n"
+              + (f"\n{site.of_the_address()}\n" if site.of_the_address() else "") + "\nStill to be done:")
         for n, step in enumerate(steps, 1):
             print(f"  {n}. {step.says}")
         print("\nNothing has been done yet. The pages, and nothing else, can then be read by anyone, on GitHub as on the website.\n"
-              "Show the church this, and when it has said yes, run it again with --yes. (--repository and --address change the names.)")
+              "Show the church this, and when it has said yes, run it again with --yes. (--repository, --own-name and --address change the names.)")
         return 0
     for n, step in enumerate(steps, 1):
         print(f"{n}. {step.says}", flush=True)
@@ -238,9 +323,11 @@ def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bo
         except SystemExit as stop:
             raise SystemExit(f"{stop}\n\nIt stopped at step {n}, and what came before is done. Put that right and run the same command again: "
                              "it does what is left. `uv run kit setup website --by-hand` prints the steps for a person.") from None
-    print(f"\nDone. {site.url} answers within some minutes. Then:\n"
-          '  uv run kit save "The website has a repository of its own"\n'
-          "Write in agent/setup.md that the key was made by `uv run kit setup website --yes`, which makes it again too.")
+    print(f"\nDone. {site.url} answers within some minutes. Write in agent/setup.md that the key was made by `uv run kit setup website --yes`, "
+          "which makes it again too.")
     if site.church_is_public:
-        print(f"{site.church} is still public. docs/updating.md says how it is made private, once the new website answers.")
+        print(f"Next, once the website answers there: an owner makes {site.church} private, which is still public (docs/updating.md, "
+              "\"Moving from 0.7 to 0.8\", step 5). Save after that and not before: until then anyone could read what is saved.")
+    else:
+        print('Then: uv run kit save "The website has a repository of its own"')
     return 0
