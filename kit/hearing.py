@@ -176,7 +176,9 @@ def settle(word: tuple[float, float, str]) -> tuple[float, float, str]:
 # looked into. In 150 real sermons a run of five words or more was said twice 2.6 times in each,
 # and three times once in twelve; so it is a third time begun that is looked into.
 OFTEN = ((1, 6), (2, 4), (4, 3), (40, 2.5))  # (words in the run, at most; times)
-NO_TIME = 0.05  # seconds for each word: nobody says one in less
+# Seconds for each word of a sentence said over: in less, it was said once. Heard again alone, 13
+# of 14 repeats quicker than this were said once, and most of the slower ones twice.
+NO_TIME = 0.15
 BACK = 400  # words looked back over for a loop
 
 
@@ -206,13 +208,14 @@ def _times(unit: list[str], tokens: list[str]) -> int:
     return count
 
 
-def echo(words: list, line: Line) -> bool:
-    """Whether a line only says over what was said just before it, in next to no time: a
-    program that is given the text before can begin with the end of it, and finds no sound for it."""
-    said = [p for w in line.words if (p := plain(w[2]))]
-    if len(said) < 2 or line.words[-1][1] - line.words[0][0] > NO_TIME * len(said):
-        return False
-    return [p for w in words[-2 * len(line.words):] if (p := plain(w[2]))][-len(said):] == said
+def echo(words: list, line: Line) -> int:
+    """How many words a line begins with that only say over what was said just before it, in no
+    time to say them in. A program that is given the text before can begin with the end of it."""
+    now, before = ([plain(w[2]) for w in some] for some in (line.words, words[-BACK:]))
+    for count in range(min(len(now), len(before)), 2, -1):
+        if now[:count] == before[-count:] and line.words[count - 1][1] - line.words[0][0] <= NO_TIME * count:
+            return count
+    return 0
 
 
 def in_order(reading: Reading) -> tuple[list, list, list]:
@@ -235,11 +238,14 @@ def in_order(reading: Reading) -> tuple[list, list, list]:
                 if line.text.strip():
                     left_out.append([round(line.start, 2), round(line.end, 2), line.text.strip()])
                 continue
-            if echo(words, line):
-                left_out.append([round(line.start, 2), round(line.end, 2), line.text.strip()])
-                continue
+            heard = line.words
+            if over := echo(words, line):
+                left_out.append([round(heard[0][0], 2), round(heard[over - 1][1], 2), "".join(w[2] for w in heard[:over]).strip()])
+                heard = heard[over:]
+                if not heard:
+                    continue
             begins.append(len(words))
-            words.extend(line.words)
+            words.extend(heard)
             since = max(judged, len(words) - BACK)
             found = loop([w[2] for w in words[since:]])
             if not found:

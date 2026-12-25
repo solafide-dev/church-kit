@@ -131,6 +131,10 @@ def test_a_sentence_said_over_in_no_time_was_said_once():
     over = Line(13.0, 13.0, first.text, [(13.0, 13.0, w[2]) for w in first.words])
     words, left_out, _ = hearing.in_order(Program([first, over, line("And worship him.", 14.0)]))
     assert text(words) == "That we might see who he is. And worship him." and left_out == [[13.0, 13.0, first.text]]
+    # The line can go on into what is new, and that stays.
+    runs_on = Line(13.0, 15.0, "", [(13.0 + i * 0.1, 13.1 + i * 0.1, w[2]) for i, w in enumerate(first.words)] + said("and worship him.", 14.0))
+    words, left_out, _ = hearing.in_order(Program([first, runs_on]))
+    assert text(words) == "That we might see who he is. and worship him." and left_out == [[13.0, 13.7, first.text]]
     # Said over in its own time it was said twice; and words that are new stay, however they are timed.
     new = Line(13.0, 13.0, "And so we pray.", [(13.0, 13.0, f" {w}") for w in "And so we pray.".split()])
     words, left_out, _ = hearing.in_order(Program([first, line(first.text, 14.0), new]))
