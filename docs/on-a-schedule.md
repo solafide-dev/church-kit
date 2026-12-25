@@ -86,8 +86,10 @@ transcribe, so a sermon a week fits well, and a back catalogue does not.
 
 Run it by hand the first time (the **Run workflow** button) and read its log.
 
-Add this file on the repository's page on GitHub (**Add file**, **Create new file**) as
-`.github/workflows/sermons.yml`, and then run `uv run kit pull`:
+Write this file as `.github/workflows/sermons.yml`, and save it (`uv run kit save "A schedule"`). GitHub takes it from a
+token only when that may change workflows ([GitHub](providers/github.md)). If the church has written `paths` in `config/github.toml`, `.github/workflows` has to be among
+them, or the next save stops and says so. Without a token that may do it, add the file on the repository's page
+(**Add file**, **Create new file**), and run `uv run kit pull`:
 
 ```yaml
 name: Look for new sermons

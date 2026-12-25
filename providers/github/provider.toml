@@ -59,7 +59,7 @@ how = "Follow \"Check\" in providers/github/built-in.md with a person watching."
 
 [settings.paths]
 about = "The folders and files that are sent."
-default = ["data", "flows", "config", "resources", "agent", "branding", "custom", "church.toml"]
+default = ["data", "flows", "config", "resources", "agent", "branding", "custom", ".github/workflows", "church.toml"]
 
 [settings.repository]
 about = "The church's repository on GitHub, as owner/name. Left empty, it is read from the folder's own `origin`."

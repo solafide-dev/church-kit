@@ -321,7 +321,7 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
      it, and put the files in `branding/`. Each setting is in
      [Making it look like your church](../tools/make-website/docs/look.md).
    - **Show the result:** build the website on this computer
-     (`uv run kit make website --no-pagefind`) and show them the home page, and make one slide
+     (`uv run kit make website --quick`) and show them the home page, and make one slide
      (`uv run kit use slide-plain latest` once there is a sermon, or the designed slide's
      first draft). Change what they would change, and show again.
    - `uv run kit check` no longer warns about the example look once it is done.

@@ -121,6 +121,10 @@ to = "folder"
 after = ["approve"]
 ```
 
+If something has changed since the website was made, `send` makes it again first, and says what changed. Where
+somebody says yes to the website in a pause between the two steps, only what they saw goes: if it would be another
+one, it is made again and they are asked again.
+
 The website is made and sent by GitHub each time something it shows is saved
 ([Putting it online](../tools/make-website/docs/online.md)). It has
 [guides of its own](../tools/make-website/README.md).

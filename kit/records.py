@@ -982,12 +982,14 @@ def _put_in_the_work(record: dict, piece: str, value, change: bool, *, by: str, 
 
 def _measure(record: dict, held: dict, stored: dict, cut: dict | None, change: bool, at: str) -> None:
     """Say where the sermon is in a recording that has just come: as it was, when the same
-    recording was only levelled; the whole of it, when it was cut (`cut` is where the new
+    recording was only levelled, or is handed over again; the whole of it, when it was cut (`cut` is where the new
     file begins and ends, in seconds of the transcript as it was) or is another one."""
     if cut:
         copies.cut_to(record, cut["start"], cut["end"], at=at)
     spot = f"{WORKING}.sermon_bounds"
-    if held.get("sermon_bounds") and not cut and (change or not held.get("file")):  # said already, before there was a file
+    again = (held.get("fingerprint") and held["fingerprint"] == stored.get("fingerprint")  # handed over once more, and not cut since
+             and abs((held.get("duration") or 0) - (stored.get("duration") or 0)) <= 1)
+    if held.get("sermon_bounds") and not cut and (change or again or not held.get("file")):  # said already, before there was a file
         stored["sermon_bounds"] = held["sermon_bounds"]
         return
     history.drop_source(progress.of(record), spot)

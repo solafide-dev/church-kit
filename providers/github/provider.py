@@ -289,11 +289,16 @@ def send(settings: dict, message: str, log=print) -> str:
         if wrong:
             raise SystemExit(f"GitHub did not take {', '.join(wrong[:3])} as they are here, so nothing was saved. Run it again.")
         commit = call(settings, "POST", "/git/commits", {"message": message, "tree": new_tree, "parents": [there]})["sha"]
-        call(settings, "PATCH", f"/git/refs/heads/{branch}", {"sha": commit})
-    except SystemExit as refused:
-        if isinstance(refused, Answered) and refused.status == 422 and "fast forward" in str(refused):
+        try:
+            call(settings, "PATCH", f"/git/refs/heads/{branch}", {"sha": commit})
+        except Answered as refused:  # it has more than one way of saying that the branch has moved
+            if refused.status != 422 or call(settings, "GET", f"/git/ref/heads/{branch}")["object"]["sha"] == there:
+                raise
             raise private.NotSaved("Somebody else saved to GitHub at the same moment, so nothing was sent. What is waiting here is as it was. "
                                    "Run `uv run kit pull` first, then save again.") from None
+    except SystemExit as refused:
+        if isinstance(refused, private.NotSaved):
+            raise
         workflows = [p for p in (*files, *removed) if p.startswith(".github/workflows/")]
         if not workflows or not re.search(r"answered (403|404|422)", str(refused)):
             raise

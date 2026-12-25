@@ -78,7 +78,9 @@ uv run kit send website
 ```
 
 Both can be steps of a flow ([How it fits together](../../../docs/how-it-works.md#make-and-send)). If
-the data has changed since the website was made, `send` makes it again first.
+something has changed since the website was made, `send` makes it again first and says what changed. With a pause between the
+two, where somebody looks at the website and says yes, only what they saw is sent: when it would be another one, they are asked
+again.
 
 The website can be sent somewhere else than GitHub: `uv run kit send website --to folder` puts it in a
 folder, such as one that another web server serves.

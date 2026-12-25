@@ -100,8 +100,8 @@ The provider is `spotify`. Spotify for Creators, where the church's podcast is h
 
 **Publishing** (`posting`). Putting a sermon up where people watch or listen, or finding one put up already, and bringing back its link.
 
-- **`posting.post`:** Put the sermon up as an episode of the church's show, with its title, words and art. Hands back: Under the place's name: `id` (the episode's id), `url` (the episode's page) and `at` (when it went up). With `also_feed`, an entry under `podcast` as well, once the feed shows the episode.
-- **`posting.find`:** Look in the place for this sermon's post, made by hand or by an earlier try, and bring back its link. Nothing is put up. Hands back: Under the place's name: `id`, `url` and `at` of the post found, or nothing when it is not there.
+- **`posting.post`:** Put the sermon up as an episode of the church's show, with its title, words and art. Hands back: The post: `at` (the place), `id_there` (the episode's id), `url` (the episode's page) and `when` it went up, with its zone. With `also_feed`, a copy of the recording at `podcast` as well (`media`), once the feed shows the episode.
+- **`posting.find`:** Look in the place for this sermon's post, made by hand or by an earlier try, and bring back its link. Nothing is put up. Hands back: The post that was found: `at` (the place), `id_there`, `url` and `when`, or nothing when it is not there.
 
 ### Ways in
 

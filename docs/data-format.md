@@ -61,7 +61,7 @@ the shape and note who gave what. A program that writes files runs `uv run kit c
  "speaker": "John Smith",
  "passage": "John 10:1-18",
  "summary": "In this sermon on John 10, John shows ...",
- "topics": ["The Person of Christ", "Assurance"],
+ "topics": ["Who Jesus Is", "Assurance of Salvation"],
  "sections": [
   {"topic": "The Gospel", "start": 1412, "end": 1630, "note": "The shepherd lays down his life"}
  ],

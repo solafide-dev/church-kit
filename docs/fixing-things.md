@@ -43,7 +43,7 @@ uv run kit set SERMON speaker "John Smith"
 uv run kit set SERMON passage "John 10:1-18"
 uv run kit set SERMON date 2026-03-08
 uv run kit set SERMON summary "In this sermon on John 10, John shows how ..."
-uv run kit set SERMON topics '["The Person of Christ", "Assurance"]'
+uv run kit set SERMON topics '["Who Jesus Is", "Assurance of Salvation"]'
 uv run kit save "Correct The Good Shepherd"
 ```
 
@@ -96,6 +96,7 @@ uv run kit set SERMON media '{"at": "youtube", "kind": "video", "url": "https://
 uv run kit set SERMON posts '{"at": "youtube", "url": "https://www.youtube.com/watch?v=abc123XYZ_0", "when": "2026-03-08T18:20:00Z"}'
 ```
 
+An address that was wrong is another copy: give the right one, and take the wrong one off with the command it prints.
 `uv run kit unset SERMON posts.youtube` takes the note of the post off, and `media.youtube` that of the copy. The post
 itself is untouched.
 

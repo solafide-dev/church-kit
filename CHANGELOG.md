@@ -94,8 +94,9 @@ Leave alone: `data/progress/`, which the kit writes, and `agent/kit.json`.
 **Make and send**
 
 - **`kit make` and `kit send`,** and `send` as a step: the website, a bulletin, slides or a video, to GitHub Pages, a folder, a
-  Drive or an email. The website is made again first when something changed since it was made, and one that has lost most
-  of its sermons is not sent without `--fewer`.
+  Drive or an email. The website is made again first when something changed since it was made. Where a person said yes to it in
+  a pause between the two, only what they saw goes: otherwise they are asked again. One that has lost most of its sermons is not
+  sent without `--fewer`.
 - **Names:** the tool that saves the church's work is `save`, which was `send`; the website is the tool `make-website`, which was the
   product `sermon-index`; `kit build` is `kit make website`. `custom/products/` is no longer read: make a tool called
   `make-...`.
@@ -117,6 +118,8 @@ Leave alone: `data/progress/`, which the kit writes, and `agent/kit.json`.
 **Put right**
 
 - A flow file with a mistake in it no longer marks the sermons on it as finished.
+- The same recording handed over again no longer makes the kit forget where the sermon is in it.
+- `kit use` works on a sermon that has finished.
 - Where git has been given no name, `kit pull` and `kit save` work as `kit update` does.
 
 ## 0.7.3: small repairs to asking about a cut (December 2026)

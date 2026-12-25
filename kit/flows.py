@@ -496,7 +496,12 @@ _NOT_LOOKED_AT = ("media", "posts", "filed")  # where it was posted or moved to 
 
 def digest(record: dict, what: str, values: dict | None = None) -> str:
     """A piece as a few letters that change when it does; "" when it is not there. For a
-    file kept in work/, which may be on another machine, it is what the record says of it."""
+    file kept in work/, which may be on another machine, it is what the record says of it. The
+    website that was made here counts as one, for a pause where somebody looks at it."""
+    if what == "website":
+        from . import live
+
+        return live.made()
     from . import shown as blocks
 
     if what == blocks.WORDS or what.endswith("/*"):
@@ -588,7 +593,8 @@ def shown(flow: Flow | None, step: Step, record: dict) -> dict[str, str]:
         for a in ancestors(flow, step.id):
             pieces += [p for p in (*gives(flow.steps[a]), *changes(flow.steps[a])) if p not in pieces and p not in _NOT_LOOKED_AT]
         later = _asked_later(flow, step)
-        return {p: digest(record, p) for p in pieces if p not in later}
+        site = {"website": seen} if any(_makes_the_website(flow.steps[a]) for a in ancestors(flow, step.id)) and (seen := digest(record, "website")) else {}
+        return {**{p: digest(record, p) for p in pieces if p not in later}, **site}
     tool = tool_of(step)
     if tool is None or tool.contract is None or not tool.contract.single:
         return {}
@@ -599,6 +605,17 @@ def shown(flow: Flow | None, step: Step, record: dict) -> dict[str, str]:
     return {p: digest(record, p, values) for p in dict.fromkeys([*tool.contract.shows, *named, *(blocks.others(values) if "blocks" in values and tool.name == "make-bulletin" else ())])}
 
 
+def _makes_the_website(step: Step) -> bool:
+    return bool((tool := tool_of(step)) and tool.contract and tool.contract.name == "make-the-website")
+
+
+def looked_at(flow: Flow, step: Step) -> list[tuple[Step, Step]]:
+    """The pauses between making the website and this step, where somebody says yes to what
+    was made: each with the step that made it."""
+    return [(flow.steps[p], flow.steps[m]) for p in ancestors(flow, step.id) if flow.steps[p].is_pause
+            for m in ancestors(flow, p) if _makes_the_website(flow.steps[m])]
+
+
 def changed(step: Step, record: dict, entry: dict) -> list[str]:
     """The pieces that are not as they were when a step was done, or a pause passed.
     Another record the step read may be on another machine; it is then not known to have
@@ -606,7 +623,7 @@ def changed(step: Step, record: dict, entry: dict) -> list[str]:
     values = {} if step.is_pause else settings(step)
     from . import shown as blocks
 
-    here = lambda p: blocks.known(p) if p == blocks.WORDS or p.endswith("/*") else "/" not in p or records.unsealed(p)
+    here = lambda p: bool(digest(record, p)) if p == "website" else blocks.known(p) if p == blocks.WORDS or p.endswith("/*") else "/" not in p or records.unsealed(p)
     return [p for p, was in (entry.get("showed") or {}).items() if here(p) and digest(record, p, values) != was]
 
 
