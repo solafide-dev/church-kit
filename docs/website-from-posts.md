@@ -19,14 +19,13 @@ first. It covers the same set-up from that side.
 
 | Step | What it does | Who |
 | --- | --- | --- |
-| `import` | Reads the podcast feed (or the YouTube playlist or channel) and begins a record for each sermon it finds: title, date, speaker, passage, picture, and where it plays. | Code |
+| `import` | Reads the podcast feed (or the YouTube playlist or channel) and begins a sermon for each it finds: title, date, speaker, passage, picture, and where it plays. | Code |
 | `fetch` | Downloads the recording into `work/` on the machine doing the work, so it can be transcribed. | Code |
 | `transcribe` | Turns it into a transcript of timed sentences. | Code |
 | `read` | Reads the transcript: a summary, topics, the passage, a tidy title. | The agent, or Gemini |
-| `publish` | Sends the data to GitHub, which rebuilds the website. | Code |
+| `publish` | Saves the church's work, and the website shows it some minutes later. | Code |
 
-The recordings are never put in the repository. The website plays each sermon from your
-podcast host or from YouTube.
+The website plays each sermon from your podcast host or from YouTube.
 
 ## What you need
 
@@ -113,11 +112,12 @@ The agent then does each `read` step (`uv run kit do SERMON read`;
 Look at the result before anyone else does:
 
 ```sh
-uv run kit make website --no-pagefind
+uv run kit make website --quick
 uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ```
 
-When it looks right, `uv run kit go` once more pushes it, and GitHub publishes the site.
+When it looks right, give the website its place (`uv run kit setup website`:
+[Putting it online](../tools/make-website/docs/online.md)), and `uv run kit go` once more saves what is done.
 
 ## The rest of the back catalogue
 
@@ -125,7 +125,7 @@ When it looks right, `uv run kit go` once more pushes it, and GitHub publishes t
 uv run kit start website               # every sermon in the feed, playlist or channel
 ```
 
-Every sermon now has a record, and as soon as that is pushed, each has a page with its
+Every sermon is now here, and as soon as that is saved (`uv run kit save "Every sermon"`), each has a page with its
 title, its date and its player. The transcripts and summaries then fill in, as many at a
 time as you like:
 
@@ -181,7 +181,6 @@ you posted it is worth doing as well, so the two agree.
   [Fill the gaps](fill-the-gaps.md).
 - **Titles like "Sunday Service, June 14":** when the real title is on the video's
   thumbnail, set `title_from = "picture"` in `config/read-transcript.toml`.
-- **You push by hand:** delete the `publish` step, and commit and push the folder
-  yourself.
+- **You save by hand:** delete the `publish` step, and run `uv run kit save "..."` yourself.
 - **Taking over the posting too:** that is [Automate the whole week](automate-the-week.md).
   The sermons already here stay as they are.

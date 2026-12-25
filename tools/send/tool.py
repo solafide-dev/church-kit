@@ -17,6 +17,13 @@ def files(job) -> list[dict]:
         wrong = live.unfit(DIST)
         if wrong:
             raise SystemExit(wrong)
+        if different := live.stale(DIST):  # a sermon may have been hidden since, or a yes taken back
+            from kit import making
+
+            others = live.stale(DIST, but=[r["id"] for r in job.batch])  # these are on it by the yes that was just given
+            job.log(f"the website was made again first, since something changed after it was made ({different})")
+            making.make("website", {})
+            seen_as_it_is(job, others)
         return [{"name": "the website", "file": DIST}]
     piece = contracts.pieces().get(what)
     if piece is None or piece.kept not in ("work", "file"):
@@ -31,10 +38,32 @@ def files(job) -> list[dict]:
     return found
 
 
+def seen_as_it_is(job, different: str) -> None:
+    """Where somebody said yes to the website that was made, what goes is what they saw, and
+    the sermons they said yes to. If anything else in it is different, nothing goes until they
+    have seen this one."""
+    from kit import flows, progress, records, runner
+
+    pauses = flows.looked_at(job.flow, job.flow.steps[job.step]) if job.in_flow and job.flow and job.step in job.flow.steps else []
+    if not pauses:
+        return
+    with records.BOOKS:
+        for record in job.batch:
+            runner._freshen(record)
+            for pause, made in pauses:
+                if different:
+                    progress.step(record, job.flow.name, made.id)["told"] = [f"The website was made again after the last yes: {different}."]
+                elif "website" in (showed := progress.step(record, job.flow.name, pause.id).get("showed") or {}):
+                    showed["website"] = live.made()
+            records.save(record)
+    if different:
+        raise runner.NotYet(f"the website is not the one that was said yes to ({different}). It was made again, and '{pauses[0][0].id}' asks about it anew")
+
+
 def run_all(job) -> dict:
     what = job.settings["what"]
     for each in files(job):
-        job.through(what=what, name=each["name"], file=each["file"])
+        job.through(what=what, name=each["name"], file=each["file"], **({"fewer": True} if job.args.get("fewer") else {}))
     return {}
 
 

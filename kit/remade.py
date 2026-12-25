@@ -96,10 +96,15 @@ def follow(record: dict, remake: Remake) -> list[str]:
         return [f"{said}. That is much, so what was written from it should be written again ({title(agents)}): uv run kit use read-transcript {ref}{kept}"]
     flow, step = reader
     flows.open_again(flow, record)
-    if "done" not in (flows.ledger(flow, record).get(step.id) or {}) and not flows.closed(flow, record):
-        return [said]  # that step is still to be done
-    # What the old one gave nothing for is asked for too.
-    only = [p for p in WRITTEN if p not in persons and p in flows.gives(step)]
+    entry = dict(flows.ledger(flow, record).get(step.id) or {})
+    if "done" not in entry and not flows.closed(flow, record) or "again" in entry and "only" not in entry:
+        return [said]  # that step is still to be done, or asked for whole
+    # What the old one gave nothing for is asked for too. Of another recording everything is:
+    # where the sermon is in it went with the one before.
+    whole = [p for p in flows.changed(step, record, entry) if p.partition(".")[0] == "recording"]
+    only = {} if whole else {"only": [p for p in WRITTEN if p not in persons and p in flows.gives(step)]}
     progress.step(record, flow.name, step.id).clear()
-    progress.step(record, flow.name, step.id).update(again=records.now(), only=only)
+    progress.step(record, flow.name, step.id).update(again=records.now(), **only, **({"showed": entry["showed"]} if "showed" in entry else {}))
+    if whole:
+        return [f"{said}, and the recording is another one, so all that was read from it is to be read again: uv run kit do {ref} {step.id}{kept}"]
     return [f"{said}. That is much, so what was written from it is to be written again ({title(agents)}): uv run kit do {ref} {step.id}{kept}"]

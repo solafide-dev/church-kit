@@ -15,7 +15,7 @@ This is the example flow `weekly`. Its page, with a picture of every step, is
 
 | Step | What it does | Who |
 | --- | --- | --- |
-| `take-in` | Begins the sermon's record from the recording. | A person hands it over |
+| `take-in` | Begins the sermon with the recording. | A person hands it over |
 | `level` | Brings the sound to a steady, standard loudness. | Code |
 | `transcribe` | Turns the recording into a transcript of timed sentences. | Code |
 | `read` | Reads the transcript: a summary, topics, the passage, a tidy title. | The agent |
@@ -24,8 +24,8 @@ This is the example flow `weekly`. Its page, with a picture of every step, is
 | `video` | Makes a video of the slide over the audio. A recording that is already a video is used as it is. | Code |
 | `posts` | Writes the title and words for each place. | The agent |
 | `approve` | **A pause.** Someone from the church looks at the title, the summary, the slide and the posts. | A person |
-| `youtube`, `podcast`, `facebook` | Posts to each place, and brings back the link. | The agent |
-| `publish` | Sends the sermon's data to GitHub, which rebuilds the website. | Code |
+| `youtube`, `spotify`, `facebook` | Posts to each place, and brings back the link. | The agent, or code where the way in is a program |
+| `publish` | Saves the church's work, and the website shows the sermon some minutes later. | Code |
 
 Levelling and transcribing run side by side, and nothing is posted until the pause has
 been passed.
@@ -37,10 +37,8 @@ been passed.
 - **A machine that does the work,** with `ffmpeg` installed. An agent's own computer, or
   yours. An hour of preaching takes about a minute to transcribe with a graphics card,
   and from a quarter of an hour to an hour without one.
-- **An agent that can post,** signed in as the church in each place. Posting is the one
-  part of this that a program in the kit does not do: the agent does it with its own
-  connections or browser. [Posting to places](publishing.md) explains, and has what we
-  found at each site.
+- **Something that can post:** an agent signed in as the church in each place, or, for Facebook, a program
+  with the church's own token. [Posting to places](publishing.md) explains.
 - **A way for the recording to reach the machine:** a shared folder, a message, a form.
   That is the church's to choose.
 
@@ -59,7 +57,7 @@ step, and take it out of the list on the `posts` step:
 [steps.posts]
 tool = "write-posts"
 after = ["read"]
-with = { places = ["youtube", "podcast"] }
+with = { places = ["youtube", "spotify"] }
 ```
 
 **Give each tool what only the church can.** One small file for each, in `config/`:
@@ -123,7 +121,7 @@ Then, in order, with `uv run kit go` between them to let the programs run:
    post's words (`uv run kit show latest` lists them; the slide is
    `data/pictures/<id>.jpg`). A wrong title or speaker is put right with
    `uv run kit set latest title "..."`; `uv run kit go` then makes the slide and the video
-   again, and you show them the new ones. When they say yes:
+   again, `uv run kit next` says whether the words of the posts are to be written again too, and you show them the new ones. When they say yes:
 
    ```sh
    uv run kit pass latest approve --by "the pastor" --note "by email"
@@ -131,7 +129,8 @@ Then, in order, with `uv run kit go` between them to let the programs run:
 
 5. **The agent posts** to each place: `uv run kit do latest youtube`, and so on. Each job
    says exactly what to upload and what to hand back.
-6. `uv run kit go` pushes the data. A few minutes later the sermon's page is live.
+6. `uv run kit go` saves the work. A few minutes later the sermon's page is live, which
+   `uv run kit show latest` tells you.
 
 An agent working alone does all of this itself, and comes to a person only at the pause.
 

@@ -176,6 +176,8 @@ class Church:
         if where.startswith("custom/"):  # each kit command reads these afresh; one test is many commands
             for forget in (self.contracts.types, self.contracts.pieces, self.contracts.tasks, self.tools.every, self.providers.every):
                 forget.cache_clear()
+        if where == "church.toml":
+            self.settings.settings.cache_clear()
         if where.startswith("config/"):
             self.tools.config.cache_clear()
         return path

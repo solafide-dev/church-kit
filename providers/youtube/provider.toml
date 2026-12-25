@@ -8,11 +8,11 @@ about = "Putting a sermon up where people watch or listen, or finding one put up
 
 [services.posting.actions.post]
 about = "Put the sermon's video up on the church's channel with its title, words, picture and captions."
-hands_back = "Under the place's name: `id` (the video's id), `url` (its address) and `at` (when it went up)."
+hands_back = "The post: `at` (the place), `id_there` (the video's id), `url` (its address) and `when` it went up, with its zone."
 
 [services.posting.actions.find]
 about = "Look in the place for this sermon's post, made by hand or by an earlier try, and bring back its link. Nothing is put up."
-hands_back = "Under the place's name: `id`, `url` and `at` of the post found, or nothing when it is not there."
+hands_back = "The post that was found: `at` (the place), `id_there`, `url` and `when`, or nothing when it is not there."
 
 [services.importing]
 title = "Importing"
@@ -99,7 +99,7 @@ about = "What to answer when YouTube asks whether the video is made for children
 default = false
 
 [settings.altered]
-about = "What to answer when YouTube asks whether the video is altered or synthetic content, for every sermon the church posts: true for a church whose recordings are all AI-generated or altered, such as test sermons with a made-up voice. Leave it false for real sermons; a single sermon is marked with `uv run kit set SERMON altered true`."
+about = "What to answer when YouTube asks whether the video is altered or synthetic content, for every sermon the church posts: true for a church whose recordings are all AI-generated or altered, such as test sermons with a made-up voice. Leave it false for real sermons; a single sermon is marked with `uv run kit set SERMON ai_content true`."
 default = false
 
 [settings.altered_note]

@@ -592,6 +592,9 @@ def to_providers(dry_run: bool) -> bool:
         target = CONFIG / f"{provider}.toml"
         if not target.exists():
             target.write_text(_provider_text(provider, values, f"Moved here from config/{old}.toml by `uv run kit migrate`."), encoding="utf-8", newline="\n")
+        elif lost := {k: v for k, v in values.items() if tomllib.loads(target.read_text(encoding="utf-8")).get(k, v) != v}:
+            print(f"note: config/{provider}.toml is there already, and is kept. config/{old}.toml said otherwise of "
+                  f"{', '.join(f'{k} ({_toml(v)})' if not isinstance(v, dict) else k for k, v in lost.items())}. Check which is right.")
         if notes:
             note = resources / provider / "notes.md"
             note.parent.mkdir(parents=True, exist_ok=True)
@@ -879,6 +882,11 @@ def main(dry_run: bool = False) -> int:
     if not CHURCH_TOML.exists():
         raise SystemExit(f"{CHURCH_TOML} not found. Run this from the church's folder.")
     text = CHURCH_TOML.read_text(encoding="utf-8")
+    from . import moving
+
+    if wrong := moving.unreadable():
+        raise SystemExit("Nothing was moved, because this cannot be read:\n  " + "\n  ".join(wrong[:20])
+                         + "\nPut it right (git has each file as it was saved last), and run it again.")
     raw = tomllib.loads(text)
     old_settings = raw.get("schema") == 1 or any(name in raw for name in MOVED)
     sermon_files = sorted(SERMON_DIR.glob("*.json"))

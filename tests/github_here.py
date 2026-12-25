@@ -115,6 +115,12 @@ class GitHubHere:
                     + f"author Grace Chapel <1+grace@example.org> {now}\ncommitter Grace Chapel <1+grace@example.org> {now}\n\n{payload['message']}")
             return 201, {"sha": git(at, "hash-object", "-w", "-t", "commit", "--stdin", given=text.encode())}
         if method == "PATCH" and path.startswith("/git/refs/heads/"):
+            if meanwhile := getattr(self, "meanwhile", None):  # another machine saves at this very moment
+                self.meanwhile = None
+                meanwhile()
+            now = git(at, "rev-parse", path.removeprefix("/git/")).strip()
+            if payload["sha"] != now and now not in git(at, "rev-list", payload["sha"]).split():
+                return 422, {"message": getattr(self, "refuses", "Update is not a fast forward")}
             git(at, "update-ref", path.removeprefix("/git/"), payload["sha"])
             return 200, {"object": {"sha": payload["sha"]}}
         return 404, {"message": f"not expected: {method} {path}"}

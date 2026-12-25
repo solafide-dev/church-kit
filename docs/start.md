@@ -7,8 +7,9 @@ need to know anything about computers. You need:
   to begin.
 - **About an hour,** in which the agent will ask you about your church and now and then
   ask you to sign in somewhere or press a button.
-- **Your sermons,** wherever they are now: a podcast, a YouTube channel, or recordings on
-  a computer.
+- **What you want help with.** For most churches that begins with their sermons, wherever they
+  are now: a podcast, a YouTube channel, recordings on a computer. It can as well be the bulletin,
+  the songs, or other work around the church's week.
 
 Open your agent and send it this message:
 
@@ -38,7 +39,7 @@ If you cannot open this page's links, the same guides are plain text at
 - **One question at a time,** in plain words. Never ask them to open a terminal, edit a
   file or read an error message. Never show them a command and ask them to run it.
 - **Do the set-up steps yourself, in your own browser, on their behalf.** Making an
-  organisation, forking, changing a setting, creating an access token, connecting an
+  organisation, a repository, changing a setting, creating an access token, connecting an
   account: these are outside most people's comfort, and they are your job. Say in one
   sentence what you are about to do and why, then do it.
 - **Hand the browser to the person only for what only they can do:** typing a password
@@ -120,87 +121,81 @@ that tell you to do something.
 
 Ask: "Has anyone set up ChurchKit for your church before, or is this the first time?"
 
-- **It has one already.** Ask for its address on GitHub, or the address of the sermon
-  website (the page footer or the church's GitHub organisation will lead you to it). Do
-  not make a second copy. Get access to it (stage 3, last step), and make sure what
-  GitHub runs is switched on (stage 3, step 4): a forked copy has workflows off until
-  someone switches them on, and until then nothing rebuilds the website. Then read `AGENTS.md`,
-  everything in `agent/`, and each flow's page in `flows/`. The flows are how this
-  church's work is done. `agent/setup.md` lists what you must put back before you can
-  do it: accounts, connections, keys, programs. Work through that list, and correct it
-  wherever it turns out to be wrong. Run `uv run kit check`; if it says the copy is in
-  the earlier layout, follow [Updating](updating.md) first. Tell the person what you
-  found and ask what they want done. Then go to the stage that covers it.
+- **It has one already.** Ask for its address on GitHub, or the name of the church's organisation
+  there. Do not make a second copy. Get access to it (stage 3, step 4) and a copy on your machine
+  (stage 4). Then read `AGENTS.md`, everything in `agent/`, and each flow's page in `flows/`: the
+  flows are how this church's work is done. `agent/setup.md` lists what you must put back before you
+  can do it: accounts, connections, keys, programs. Work through it, and correct it wherever it is
+  wrong. Run `uv run kit check`. If it says that the data is in an earlier format, follow
+  [Updating](updating.md) first. Tell the person what you found and ask what they want done. Then go
+  to the stage that covers it.
 - **First time.** Go on to stage 3.
 
-### Stage 3. A GitHub account, and the church's own copy
+### Stage 3. The church's own place on GitHub
 
-GitHub is a free website that stores the church's files and hosts its sermon website.
-The church should own its copy through an organisation, not through one person's
-account, so the site still belongs to the church when people change.
+GitHub is a free website that keeps the church's files. The church gets two repositories there, which
+are folders with a history:
 
-Ask whether the church already has a GitHub account or organisation. Then do whichever
-of these are missing, yourself, in your browser. The person signs in when GitHub asks,
-and you carry on.
+- **its own, private:** its sermons, orders of service, settings and your notes. Only those the
+  church lets in can read it;
+- **the website's, public:** the finished pages and nothing else. One command makes it, in stage 6.
 
-1. **An account.** Only if there is none. Open https://github.com/signup and fill in what
-   you can; the person chooses the password and enters the code GitHub emails. Use an
-   email address that belongs to the church, not someone's personal one, if they have
-   one.
-2. **A free organisation for the church.** Signed in: the profile picture at the top
-   right, **Your organizations**, **New organization**, the **Free** plan, and a name such
-   as the church's name. One organisation for one church.
-3. **The church's copy.** Open https://github.com/solafide-dev/church-kit and press
-   **Fork**. Owner: the church's organisation. Leave the name as it is, `church-kit`, and
-   the rest too.
-   The copy must stay public; free hosting needs that.
-4. **Switch on what GitHub runs.** In the copy: the **Actions** tab, and press the button
-   that enables workflows. Then **Settings**, **Pages**, and under **Build and
-   deployment** set **Source** to **GitHub Actions**. From the next push the sermon
-   website is up at its address, with a home page that says the church's sermons will
-   appear there until the first one is ready.
-5. **Access for you.** You need to be able to save files to the copy, and, if you will
-   work with nobody watching, to do it without a person pressing "approve" each time.
-   Find out which of these your product can do, and test it by pushing a small change:
-   - `git` on your machine, signed in through the browser by the person;
-   - a fine-grained access token limited to this one repository, with permission to read
-     and write its contents, used by `git` as its password. Make it yourself in the
-     browser once the person is signed in: their GitHub profile picture, **Settings**,
-     **Developer settings**, **Personal access tokens**, **Fine-grained tokens**;
-     resource owner: the church's organisation; only this repository; **Contents: Read
-     and write**. Tell them in a sentence what it is: a key that lets you save files to
-     this one repository and nothing else. Ask how long it should last. If it has an end
-     date, tell them the date and that your work stops then unless a new one is made.
-     Save the token yourself. Never put it in the repository or in `agent/`. If your
-     store takes a key only through a page that opens in the person's browser, make the
-     token there instead, with them (see "How to work with this person" above). Write these steps, as you
-     actually did them, in `agent/setup.md`. [GitHub](providers/github.md) has every
-     field, and the routes that do not work;
-   - your product's own GitHub connection, approved by the person for this one
-     repository. Some ask the person to approve every single push. That is fine while
-     they are in the chat, and it stops unattended work.
+Both belong to an organisation, not to one person's account, so that they are still the church's when
+people change. Ask whether the church already has an account or an organisation on GitHub. Then do
+whichever of these are missing, yourself, in your browser. The person signs in when GitHub asks, and
+you carry on.
 
-   The kit's own step for saving, `save`, works by any of the three: they are the three
-   ways in to the `github` provider ([Saving the church's work](saving.md)). One of the
-   first two is what lets a flow finish by itself.
+1. **An account.** Only if there is none. Open https://github.com/signup and fill in what you can; the
+   person chooses the password and enters the code GitHub emails. Use an email address that belongs to
+   the church, not someone's own, if they have one.
+2. **A free organisation.** The profile picture at the top right, **Your organizations**, **New
+   organization**, the **Free** plan, and a name such as the church's.
+3. **The church's repository.** Open
+   https://github.com/new?template_owner=solafide-dev&template_name=church-kit. **Owner:** the church's
+   organisation. **Repository name:** `church-kit`. Choose **Private**. **Create repository**. Do not
+   press **Fork** on the kit's own page: a fork cannot be private.
+4. **Access for you.** You need to save files there without a person pressing "approve" each time. In
+   this order of preference:
+   - **a token for this one repository.** Make it yourself in the browser once the person is signed in;
+     [GitHub](providers/github.md) has every field. Tell them in a sentence what it is: a key that
+     lets you save files in this repository and nothing else. Ask how long it should last, and tell
+     them that your work stops on that day unless a new one is made;
+   - **`git`, signed in through the browser** by the person (`gh auth login`), where your machine keeps
+     that sign-in;
+   - **your product's own GitHub connection,** approved for this one repository. Many ask the person to
+     approve every save. That is fine while they are in the chat, and it stops work that should run by
+     itself.
 
-Tell the person the address of their copy. It is theirs.
+   These are the three ways in to the provider `github` ([Saving the church's work](saving.md)).
+   Keep the token yourself. Never put it in the repository or in the chat. Write the steps, as you did
+   them, in `agent/setup.md` once you have the folder.
 
-### Stage 4. Get the copy, and read its rules
+Tell the person the address of their repository. It is theirs.
 
-1. Get the repository onto your machine (`git clone`).
-2. Read `AGENTS.md` at the top. It is the standing instruction for every session from now
-   on, and its "Rules that must not be broken" are not optional.
-3. Read [How it fits together](how-it-works.md). It is short, and the rest of this page
-   uses its words: piece, task, tool, flow.
-4. At the top of the repository run `uv sync` (where `uv` is missing, `pip install uv`
-   installs it), then `uv run kit check`. It should report 0 errors. Its warnings
-   include each tool's set-up still to do, with how to do it; `uv run kit tool NAME`
-   shows one tool's.
-5. From now on, what you learn and decide goes in `agent/`, in the formats given in
-   `agent/README.md`. The repository is public: nothing private is ever written there.
+### Stage 4. Get it onto your machine, and read its rules
 
-### Stage 5. Ask about the church, and agree how its sermons will be handled
+1. **A copy.** Where git is signed in: `git clone` and the repository's address. Where you have only a
+   token, git cannot read a private repository. Then:
+
+   ```sh
+   git clone https://github.com/solafide-dev/church-kit.git kit-for-a-moment
+   cd kit-for-a-moment
+   uv sync
+   uv run kit pull --new ../church-kit --repository OWNER/church-kit
+   cd ../church-kit
+   ```
+
+   with the token as `GITHUB_TOKEN` in the environment, or `--credential NAME` for one in your own
+   secure store. The first folder may be deleted afterwards.
+2. Where `uv` is missing, `pip install uv` installs it. Then `uv sync` and `uv run kit check`, which should
+   say 0 errors. Its warnings say what is still to be set up.
+3. Read `AGENTS.md` at the top. It is the standing instruction for every session from now on, and its
+   "Rules that must not be broken" are not optional.
+4. Read [How it fits together](how-it-works.md). The rest of this page uses its words.
+5. From now on, what you learn and decide goes in `agent/`, in the forms `agent/README.md` gives. No
+   password, key or code is ever written there.
+
+### Stage 5. Ask about the church, and agree what you will do
 
 Ask, one at a time. Skip anything you can find out yourself from the church's website,
 and confirm it instead.
@@ -224,6 +219,14 @@ and confirm it instead.
   sermons?), both, or nowhere?
 - Is each recording the sermon alone, or the whole service?
 - About how many past sermons are there?
+
+**The rest of the week**
+
+- Does the church print a bulletin, or show words on a screen? Where does it plan its services, and
+  where does it keep its songs? ([Orders of service](orders-of-service.md), [Songs](songs.md),
+  [Make a bulletin](bulletin.md))
+- What else takes someone's time every week? Work that has nothing to do with a sermon can be done here
+  too ([Flows](flows.md#a-flow-that-runs-for-the-church-as-a-whole), [Data types](data-types.md)).
 
 **What should happen each week**
 
@@ -255,13 +258,15 @@ Read a way's guide before you offer it.
 | "We have a podcast and want video as well." | [A podcast that posts video too](podcast-to-video.md) |
 | "We have years of recordings on a hard drive." | [Years of old recordings, put online](old-recordings.md) |
 | "Some of our sermons are missing things." | [Fill the gaps](fill-the-gaps.md) |
+| "Make the bulletin and the slides for Sunday." | [Orders of service](orders-of-service.md) |
 | Something else, or a mix | [Your own flow](your-own-flow.md) |
 
 These are starting points. A church's own way may take a piece from each, or be
 something else. Every one is made of the same small steps, each done by a tool
-([the tools](tools.md)). If what they describe can be built from those tools, you can do
-it. If part of it cannot be done, or you are not sure, say so plainly and offer the
-nearest thing that can. Do the first one of anything with them watching.
+([the tools](tools.md)). Where there is no tool for something they need, you write it
+([Make your own](custom.md)): what comes with the kit is where it begins, not where it ends. If you are not
+sure that a thing can be done, say so plainly, and try it before you promise it. Do the first one of
+anything with them watching.
 
 Whatever they choose, settle these as well, if you will be handling recordings or
 posting:
@@ -282,7 +287,7 @@ posting:
   in the chat. If you can send and receive email, suggest approval by email: it reaches
   the person wherever they are, and the thread is a record of what was agreed.
   [Posting to places](publishing.md) has how to do it safely. Ask which address
-  approvals will come from, and keep it in your own settings, never in the repository.
+  approvals will come from, and keep it in your own settings.
 
 A church can start small and add to it. If they are unsure, suggest the website alone
 first; posting can be taken over later without redoing anything.
@@ -316,11 +321,20 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
      it, and put the files in `branding/`. Each setting is in
      [Making it look like your church](../tools/make-website/docs/look.md).
    - **Show the result:** build the website on this computer
-     (`uv run kit make website --no-pagefind`) and show them the home page, and make one slide
+     (`uv run kit make website --quick`) and show them the home page, and make one slide
      (`uv run kit use slide-plain latest` once there is a sermon, or the designed slide's
      first draft). Change what they would change, and show again.
    - `uv run kit check` no longer warns about the example look once it is done.
-3. **The website.** In `config/make-website.toml`, set its `title` and `url`.
+3. **The website.** In `config/make-website.toml`, set its `title`. Then give it a repository of its own,
+   as [GitHub Pages](providers/github-pages.md) says: `uv run kit setup website` prints what it would do.
+   Show the person that, since it makes something public, and when they have said yes run it again
+   with `--yes`. It needs an owner of the organisation signed in on your machine (`gh auth login`). Where
+   that cannot be, `uv run kit setup website --by-hand` prints each step for a browser.
+   - The address is `https://OWNER.github.io/sermons` until the church has one of its own.
+     `sermons.theirchurch.org` is free if the church owns its domain: whoever manages the domain adds one
+     record, once ([Putting it online](../tools/make-website/docs/online.md#the-websites-address)). Ask now: an address is best
+     not changed once people use it.
+   - Until the first sermon is ready the website says that the church's sermons will appear there.
 4. **The flow.** Copy the nearest example into `flows/` under a name that suits, or have
    the kit draft one (`uv run kit plan`), and change it until it is exactly what was
    agreed in stage 5. Each way's guide has the steps, and
@@ -329,7 +343,7 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
    - Where more than one tool can do a step (`uv run kit tasks` lists them, and you may
      be able to build another), weigh them for this church and give the person the
      choice: what each would ask of them to set up and each week, which you recommend,
-     and why. `AGENTS.md`, "Where more than one tool can do a job", has what to weigh.
+     and why. `AGENTS.md`, "Where more than one way can do a job", has what to weigh.
      Posting is the usual case: a tool that works through the place's website needs
      nothing set up but a sign-in; one that is a program is steadier but needs a key,
      and is only worth offering if you can make that key yourself or walk them through
@@ -362,16 +376,11 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
    `uv run kit version --read` records the version of the kit the church is starting
    on, and the decisions you have written as read, so that every command tells you when
    the kit changes or someone else writes one. `uv run kit check` must report 0 errors.
-   Commit and push.
+   Then `uv run kit save "Set up"`.
 7. **Read it back.** Tell the person, in plain words and in order, what will now happen
    to each sermon, from the flow's page. Ask if it is right. Record each choice in
    `agent/decisions.md` with who made it.
-8. **The address.** The website is now at `https://<organisation>.github.io/church-kit/`
-   (the repository's name is the last part).
-   Give the person the link. An address of their own, such as
-   `sermons.theirchurch.org`, is free if the church owns its domain;
-   [Set up by yourself](by-yourself.md), "The website's address", has what to ask
-   whoever manages it.
+8. **Send them the website's address.** `uv run kit show latest` says when a sermon's page is live.
 
 The flow you have written is the record of how this church's work is done. Do not write
 a second description of it anywhere.
@@ -390,7 +399,8 @@ Do one sermon before anything else, so that both of you see the whole thing work
   is, so the posting steps are skipped and it goes on to the website:
 
   ```sh
-  uv run kit set SERMON places '{"youtube": {"id": "the-video-id", "url": "https://www.youtube.com/watch?v=the-video-id"}}'
+  uv run kit set SERMON posts '{"at": "youtube", "url": "https://www.youtube.com/watch?v=abc123XYZ_0"}'
+  uv run kit set SERMON media '{"at": "youtube", "kind": "video", "url": "https://www.youtube.com/watch?v=abc123XYZ_0"}'
   ```
 
   Rehearse the posting itself in stage 9, and do the first real week with the person
@@ -412,7 +422,7 @@ Ask whether they want their past sermons on the site. If so:
 | Already in the data, with pieces missing | [Fill the gaps](fill-the-gaps.md) |
 
 - Tell them first how long it will take. Time one sermon on your machine and multiply.
-- Do three, show them, and only then do the rest, in small batches, pushing after each.
+- Do three, show them, and only then do the rest, in small batches, saving after each.
 - If your product limits how much you can do in a week, say how many sermons that allows.
 
 ### Stage 9. Rehearse the week, and look for what will trip you up
@@ -423,9 +433,9 @@ public. The person may not be technical, so finding trouble now is your job, not
 
 **Go through the flow step by step and try each thing it depends on:**
 
-- **Saving to the repository with nobody approving.** Push a small change (a line in
-  `agent/log/`) the way the flow's last step will. If a person had to press something,
-  that step will stop you when they are not there. Fix it now (stage 3, step 5). When
+- **Saving to the repository with nobody approving.** Save a small change (a line in
+  `agent/log/`) with `uv run kit save`. If a person had to press something,
+  that step will stop you when they are not there. Fix it now (stage 3, step 4). When
   it works unattended, write `can_push = true` (or `can_send = true`) under `[setup]` in
   `config/github.toml`.
 - **Every site you will post to.** Sign in to each one, including any you have not
@@ -439,8 +449,8 @@ public. The person may not be technical, so finding trouble now is your job, not
   them reply, and make sure you can read the reply.
 - **The tools.** `uv run kit tools` must show every tool in the flow as set up. Run each
   on a real file: `uv run kit use TOOL SERMON` runs one tool on one sermon.
-- **Deleting and renaming.** Save a file to the repository, rename it, then delete it,
-  the way you will each week. Some ways of saving can only add.
+- **Deleting and renaming.** Save a file in `agent/log/`, rename it and save, then delete it and save.
+  Some ways of saving can only add.
 - **Starting by yourself.** If you are meant to begin each week without being asked,
   show that you can: a schedule, a reminder, or whatever your product has
   ([Running it on a schedule](on-a-schedule.md)).
@@ -499,7 +509,7 @@ church may change agents. Write `agent/setup.md`, in the format in `agent/README
 everything outside the repository that this work depends on, and how to put each back.
 That is your own set-up, each account and who owns it, each connection and key by name
 with when it ends and how to make another, the programs you installed, any file kept
-outside the repository, and what starts the work each week. Put no address, code or
+outside the repository, and what starts the work each week. Put no password, code or
 token in it.
 
 Then test it. Read the repository as a stranger would, and ask: with this repository
@@ -519,7 +529,8 @@ Fix each one, or write it in `agent/setup.md` and tell the person.
 
 Tell the person, in a short message they can keep:
 
-- the address of their sermon website, and of their copy on GitHub;
+- the address of their sermon website, and of their own repository on GitHub, which only they and those
+  they let in can read;
 - what happens each week, and what, if anything, they do;
 - how to ask for a correction ("the speaker on last Sunday's sermon is wrong");
 - that how the work is done is written in `flows/` in their copy, with a picture, and
@@ -527,11 +538,11 @@ Tell the person, in a short message they can keep:
   change, or if you have to be set up again;
 - anything from stage 9 that they will have to do again later, and when.
 
-Make sure everything is pushed.
+Make sure everything is saved: `uv run kit save "Handed over"`.
 
 ### If you are stuck
 
 Stop, tell the person plainly what failed and what you tried, and record it in the run's
 log. With their agreement, open an issue at
-https://github.com/solafide-dev/church-kit/issues describing the problem and pointing at
-the log in their repository. Put nothing private in the issue.
+https://github.com/solafide-dev/church-kit/issues that describes the problem. Anyone can read it, so put
+nothing of the church's in it.

@@ -173,27 +173,30 @@ def settle(word: tuple[float, float, str]) -> tuple[float, float, str]:
 # In order, and out of a loop --------------------------------------------------------------
 
 # How often a run of so many words has to be said, one time straight after another, before it is
-# looked into: a preacher says a word five times over, and a sentence twice.
-OFTEN = ((1, 6), (4, 4), (40, 3))  # (words in the run, at most; times)
+# looked into. In 150 real sermons a run of five words or more was said twice 2.6 times in each,
+# and three times once in twelve; so it is a third time begun that is looked into.
+OFTEN = ((1, 6), (2, 4), (4, 3), (40, 2.5))  # (words in the run, at most; times)
+# Seconds for each word of a sentence said over: in less, it was said once. Heard again alone, 14
+# of 15 repeats quicker than this were not said twice, and 8 of the 12 slower ones were.
+NO_TIME = 0.15
+ECHO = 40  # words, at most, that are said over
+SLIP = 5  # words, at most, that come between the two
 BACK = 400  # words looked back over for a loop
 
 
 def loop(tokens: list[str]) -> tuple[int, int, int] | None:
     """The first run of words that is said again and again in `tokens`: where it begins, where
-    the last of it ends, and how many words it is."""
+    the last of it ends, though that be half said, and how many words it is."""
     said = [plain(t) for t in tokens]
     for first in range(len(said)):
-        for size in range(1, OFTEN[-1][0] + 1):
-            unit = said[first: first + size]
-            if len(unit) < size or not any(unit):
-                break
-            if said[first + size: first + 2 * size] != unit:
+        for size in range(1, min(OFTEN[-1][0], (len(said) - first) // 2) + 1):
+            if said[first] != said[first + size] or not any(said[first: first + size]):
                 continue
-            times = 2
-            while said[first + times * size: first + (times + 1) * size] == unit:
-                times += 1
-            if times >= next(often for most, often in OFTEN if size <= most):
-                return first, first + times * size, size
+            last = first + size
+            while last < len(said) and said[last] == said[last - size]:
+                last += 1
+            if last - first >= size * next(often for most, often in OFTEN if size <= most):
+                return first, last, size
     return None
 
 
@@ -205,6 +208,43 @@ def _times(unit: list[str], tokens: list[str]) -> int:
         else:
             i += 1
     return count
+
+
+def once(words: list) -> tuple[list, list]:
+    """The words without what a program says over where one window meets the next, and what was
+    taken out, each [start, end, text]. Given the text before, it can begin with the end of it,
+    word for word or with a slip between ("in the person of your spirit, you were strengthened
+    in the person of the Holy Spirit"), and it finds next to no time for that. So of a run of
+    words said twice, close together, the one copy and what is between are taken out when they
+    took less than `NO_TIME`; the other, that was given its time, stays."""
+    words, out, i = list(words), [], 0
+    said = [plain(w[2]) for w in words]
+    pace = lambda some: (some[-1][1] - some[0][0]) / len(some)
+    while i < len(words):
+        found = None
+        for between in range(SLIP + 1):
+            size = 0
+            limit = min(ECHO, (len(words) - i - between) // 2)
+            for count in range(3, limit + 1):
+                if said[i] == said[i + count + between] and said[i: i + count] == said[i + count + between: i + 2 * count + between] and any(said[i: i + count]):
+                    size = count
+            if size and (not found or size > found[0]):
+                found = size, between
+        if found:
+            size, between = found
+            second = i + size + between
+            first, over = words[i: i + size], words[second: second + size]
+            late, early = pace(words[i + size: second + size]) <= NO_TIME, pace(words[i: second]) <= NO_TIME
+            if late or early:
+                kept = first if late and pace(first) >= pace(over) else over
+                gone = words[i + size: second + size] if kept is first else words[i: second]
+                out.append([round(gone[0][0], 2), round(gone[-1][1], 2), "".join(w[2] for w in gone).strip()])
+                # It begins as the first did, after what is before it, and ends as the second, before what comes after.
+                words[i: second + size] = [(k[0], k[1], (first if n == 0 else over)[n][2]) for n, k in enumerate(kept)]
+                said[i: second + size] = said[i: i + size]
+                continue
+        i += 1
+    return words, out
 
 
 def in_order(reading: Reading) -> tuple[list, list, list]:
@@ -220,27 +260,30 @@ def in_order(reading: Reading) -> tuple[list, list, list]:
     left_out: list = []
     loops: list = []
     start, before, judged = 0.0, "", 0  # `judged`: the words up to there are looked into already
+    begins: list[int] = []  # the first word of each line
     while start < reading.length:
         for line in reading.on(start, before):
             if line.unsure:
                 if line.text.strip():
                     left_out.append([round(line.start, 2), round(line.end, 2), line.text.strip()])
                 continue
+            begins.append(len(words))
             words.extend(line.words)
             since = max(judged, len(words) - BACK)
             found = loop([w[2] for w in words[since:]])
             if not found:
                 continue
             first, last, size = since + found[0], since + found[1], found[2]
-            a, b = words[first][0], max(words[-1][1], words[first][0] + 1)
+            whole = max((i for i in begins if i <= first), default=first)  # from the start of its line, to be heard as a sentence
+            a, b = words[whole][0], max(words[-1][1], words[first][0] + 1)
             unit = [plain(w[2]) for w in words[first: first + size]]
             alone = [w for each in reading.alone(a, b) if not each.unsure for w in each.words]
             if _times(unit, [w[2] for w in alone]) >= 0.6 * (last - first) / size:
                 judged = last  # said there with nothing before it too
                 continue
-            loops.append([round(a, 2), round(b, 2)])
-            left_out.append([round(a, 2), round(words[last - 1][1], 2), "".join(w[2] for w in words[first:last]).strip()])
-            words = words[:first] + alone
+            loops.append([round(words[first][0], 2), round(b, 2)])
+            left_out.append([round(words[first][0], 2), round(words[last - 1][1], 2), "".join(w[2] for w in words[first:last]).strip()])
+            words, begins = words[:whole] + alone, [i for i in begins if i < whole]
             judged, start = len(words), b
             before = "".join(w[2] for w in words[-50:]).strip()
             break
@@ -287,6 +330,9 @@ def punctuate(words: list, reread) -> tuple[list, int]:
     for first, last in punctuation.runs([w[2].strip() for w in words], punctuation.AGAIN):
         before = "".join(w[2] for w in words[max(first - 50, 0):first]).strip()
         new = reread(words[first][0], words[last - 1][1], before)
+        if before and punctuation.runs(new, punctuation.AGAIN):  # the text before has none either, and it is copied
+            fresh = reread(words[first][0], words[last - 1][1], "")
+            new = fresh if fresh and len(punctuation.runs(fresh, punctuation.AGAIN)) < len(punctuation.runs(new, punctuation.AGAIN)) else new
         if not new:
             continue
         read += 1
@@ -312,9 +358,11 @@ def transcribe(reading: Reading, heard: list[bool] | None = None) -> tuple[dict,
     on its own and put in its place (`filled`); what still has none is `unheard`: music, or noise,
     or speech that cannot be made out. A run of `punctuation.AGAIN` words or more with no sentence
     end is read again for its punctuation (`punctuated` says how long a run was looked for). Each
-    line the program was unsure of, and each it said again and again though nobody did, is left out
+    line the program was unsure of, and each it said over though nobody did, is left out
     and noted in `invented` with its times."""
     words, left_out, loops = in_order(reading)
+    words, over = once(words)
+    left_out += over
 
     def alone(start: float, end: float) -> list:
         out = []

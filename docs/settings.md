@@ -7,13 +7,13 @@ A church's settings are in a few places, each for one kind of thing:
 | `church.toml` | Who the church is, how its pages and pictures look, and how many steps are done at once. |
 | `config/<tool>.toml` | The church's settings for one tool. One file each. |
 | `config/<tool>.prompt.md` | A prompt of the church's own for a tool an agent does, in place of the tool's. Most churches have none. |
+| `config/<provider>.toml` | How the church gets in to an outside system ([below](#a-providers-settings)). |
+| `config/data.toml` | Where each kind of thing is kept ([below](#where-each-kind-of-thing-is-kept)). |
 | `resources/<tool>/` | Files a tool's settings point at: a font, a background, example slides. |
 
-Keys and passwords are in none of them. See "Keys" at the end.
-
-Everything in these places is public once it is pushed. `uv run kit check` reads
-them for the obvious private details (a key, an email address, a phone number, a link to
-a private file) and reports each as an error.
+All of it is saved in the church's private repository. Keys and passwords are in none of them, since what is
+saved stays in the repository's history for good: see [Keys](#keys). `uv run kit check` looks for the obvious
+ones, and for an email address, a phone number or a link to a private file, and reports each as an error.
 
 ## `church.toml`
 
@@ -45,8 +45,8 @@ theme = "classic"
   machine that is short of memory or has other work to do.
 - `schema` is the version of the file's layout. Leave it alone.
 
-Nothing about any one tool belongs here. The kit stops with a plain message if it finds
-a section it does not know.
+The settings of one tool go in that tool's own file. The kit stops with a plain message if it finds a section
+here that it does not know.
 
 ## A tool's settings: three layers
 
@@ -310,6 +310,23 @@ Two more files hold how the church is told and asked things, and who may ask its
 for what: `config/notify.toml` and `config/requests.toml`. Both are explained with
 providers.
 
+<a id="where-each-kind-of-thing-is-kept"></a>
+## Where each kind of thing is kept
+
+Sermons, orders of service, songs and the church's own types are saved in the repository with the rest, so
+that every machine has them. A church that would sooner keep one kind on one machine alone says so:
+
+```toml
+# config/data.toml
+[kept]
+service = "machine"          # or "repository", which is what it is without this line
+custom-visit = "machine"
+```
+
+Then run `uv run kit migrate`, which moves the ones there are. Kept on the machine, they are in `work/`, are
+never sent, and are lost with the machine unless you keep a copy. What was saved before stays in the
+repository's history. Sermons are always in the repository, since the website is made there.
+
 ## `resources/`
 
 Files a tool's settings point at, one folder a tool. A setting names the file, and the
@@ -322,24 +339,24 @@ font_bold = "Montserrat-Bold.ttf"         # resources/slide-plain/Montserrat-Bol
 ```
 
 Keep pictures small, a few hundred kilobytes each: they travel with the repository, so
-another machine or another agent has the same files to work from. Recordings never go
-here.
+another machine or another agent has the same files to work from. A recording is too large for
+this: it goes in the church's storage.
 
 ## Keys
 
-A key belongs to a provider's way in, and only a way that is a program needs one. Where
-the church's way in is the website or the agent's own connection, the kit holds no key
-at all. Each key the kit can read, and the way it is for:
+A key belongs to a provider's way in, and only a way that is a program needs one. The ones the kit's own
+providers read:
 
 | Key | Provider and way in | What it is |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | `gemini`, `key` | A free key from [Google AI Studio](https://aistudio.google.com/apikey), for answering the thinking steps. |
 | `GITHUB_TOKEN` | `github`, `token` | A token for the church's repository alone ([Saving the church's work](saving.md)). |
+| `WEBSITE_TOKEN` | `github-pages`, `token` | A token for the website's repository, where the church's own machine sends the website. |
 | `FACEBOOK_PAGE_TOKEN` | `facebook`, `token` | A token for the church's Page ([Posting to places](publishing.md)). |
 | `DRIVE_SCRIPT_URL` | `drive`, `apps-script` | The address of the church's own Drive script ([The week from a Drive folder](from-drive.md)). |
 
 - **On your own machine,** put it in a file named `.env` at the top of the church's
-  folder: `GEMINI_API_KEY=...`. That file is ignored by git and is never pushed.
+  folder: `GEMINI_API_KEY=...`. That file is ignored by git and is never saved.
   `.env.example` shows the form.
 - **On GitHub,** make it a repository secret: Settings, Secrets and variables, Actions,
   New repository secret.
@@ -349,7 +366,8 @@ at all. Each key the kit can read, and the way it is for:
   on each request itself, and the kit never sees it.
 - **Anywhere else,** set it in the machine's environment.
 
-Never write a key in `church.toml`, `config/`, a flow, or `agent/`. How each key was made,
+Never write a key in `church.toml`, `config/`, a flow or `agent/`. A provider of the church's own names the keys
+it needs in the same way ([Make your own](custom.md#one-with-a-program)). How each key was made,
 so it can be made again, is written in `agent/setup.md` ([agent/README.md](../agent/README.md)).
 
 ## Trying another church's folder

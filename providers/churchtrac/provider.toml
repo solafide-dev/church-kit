@@ -1,6 +1,6 @@
 name = "churchtrac"
 title = "ChurchTrac"
-about = "The church management system where the church plans its services: the order of service, who leads each line, and the song library with the words of the songs. The kit only reads it."
+about = "The church management system where the church plans its services: the order of service, who leads each line, and the song library with the words of the songs."
 
 [services.service-planning]
 title = "Service planning"

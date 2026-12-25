@@ -55,10 +55,10 @@ def test_a_program_that_says_one_thing_again_and_again_is_got_out_of_it():
     words, left_out, loops = hearing.in_order(program)
     assert text(words) == " ".join(REAL), text(words)  # what was really said, and once
     assert len(loops) == 1 and loops[0][0] == 20.0
-    assert [t for _a, _b, t in left_out] == [" ".join(["We are his people."] * 4)]
+    assert [t for _a, _b, t in left_out] == [" ".join(["We are his people."] * 3)]
     # It goes on after the loop, from text without it.
     again, before = program.asked[1]
-    assert 50 < again < 60 and "his people" not in before and before.endswith("And we rejoice in hope.")
+    assert 40 < again < 50 and "his people" not in before and before.endswith("So we stand in it.")
 
 
 def test_what_is_really_sung_or_said_again_and_again_stays():
@@ -87,7 +87,22 @@ def test_where_a_loop_is():
     assert hearing.loop("x go go go go go go y".split()) == (1, 7, 1)
     assert hearing.loop("x Amen, amen. AMEN amen amen amen".split()) == (1, 7, 1)
     assert hearing.loop(("we will go now " * 4 + "home").split()) == (0, 16, 4)
-    assert hearing.loop(("we will go home now " * 2).split()) is None
+    assert hearing.loop(("we will go now " * 2 + "we will").split()) is None
+    assert hearing.loop(("we will go home now " * 2 + "we").split()) is None  # a preacher says it twice
+    assert hearing.loop(("we will go home now " * 2 + "we will go away").split()) == (0, 13, 5)
+
+
+def test_a_small_loop_inside_a_sentence_is_put_right_from_the_start_of_the_sentence():
+    looped = "The conflicts with the Pharisees, was going to be the Pharisees, was going to be the Pharisees, was going to come to a head."
+    real = line("The conflicts with the Pharisees, was going to come to a head.", 10.0)
+    program = Program([line("We have seen it.", 0.0), line(looped, 10.0), line("He would be killed.", 25.0)], alone=[real])
+    words, left_out, loops = hearing.in_order(program)
+    assert text(words) == "We have seen it. The conflicts with the Pharisees, was going to come to a head. He would be killed."
+    assert len(loops) == 1 and len(left_out) == 1
+    # Where it is said so with nothing before it as well, it was said so.
+    program.hears_alone = [line(looped, 10.0)]
+    program.asked = []
+    assert looped in text(hearing.in_order(program)[0])
 
 
 def test_a_silence_after_a_full_stop_ends_a_sentence_whatever_comes_next():
@@ -109,3 +124,43 @@ def test_a_word_of_whoever_speaks_after_a_song_goes_with_what_they_say():
     for before, after in ((" Amen.", " is"), (" this", " We"), (" one two three four", " is")):
         kept = [*amen, *((104.0 + i / 2, 104.3 + i / 2, f" {w}") for i, w in enumerate(before.split())), (366.0, 366.4, after)]
         assert hearing.with_the_next(kept) == kept
+
+
+def fast(text: str, start: float, each: float = 0.02) -> list:
+    return [(start + i * each, start + (i + 1) * each, " " + w) for i, w in enumerate(text.split())]
+
+
+def test_what_is_said_over_in_no_time_was_said_once():
+    see, after = said("That we might see who he is.", 10.0), said("And worship him.", 14.0)
+    words, out = hearing.once(see + fast("That we might see who he is.", 13.0) + after)
+    assert words == see + after and [t for _a, _b, t in out] == ["That we might see who he is."]
+    # With a slip between, or the false one first; what stays has the times of the one that was said.
+    words, _ = hearing.once(said("strengthened in the person of", 10.0) + fast("your spirit, you were strengthened in the person of", 12.1) + said("the Holy Spirit.", 14.0))
+    assert text(words) == "strengthened in the person of the Holy Spirit."
+    true = said("As they finished up their own coffee.", 14.0)
+    words, _ = hearing.once(said("the black sheep of his home.", 10.0) + fast("As they finished up their home town.", 13.9) + true)
+    assert text(words) == "the black sheep of his home. As they finished up their own coffee." and words[6:] == true
+    # It ends as the second does, before what comes after it.
+    words, _ = hearing.once(said("It is by the Spirit.", 10.0) + fast("It is by the Spirit", 12.1) + said("that we stand.", 13.0))
+    assert text(words) == "It is by the Spirit that we stand."
+
+
+def test_what_a_preacher_says_twice_stays_twice():
+    twice = said("Rejoice in the Lord always. Rejoice in the Lord always.", 10.0, 0.23)
+    assert hearing.once(twice) == (twice, [])
+    quick = said("We believe.", 0.0) + fast("and so we pray with him", 1.0)  # quick, and said once
+    assert hearing.once(quick) == (quick, []) and hearing.once([]) == ([], [])
+
+
+def test_a_prayer_written_like_a_song_is_read_afresh_where_the_text_before_is_written_so_too():
+    lines = ("Thank you Lord That you give us Our daily bread And we rest now " * 4).split()
+    words = said("We pray.", 0.0) + said(" ".join(lines), 1.0)
+    asked = []
+
+    def reread(start, end, before):
+        asked.append(before)
+        return lines if before else ("Thank you, Lord, that you give us our daily bread. And we rest now. " * 4).split()
+
+    out, read = hearing.punctuate(words, reread)
+    assert asked == ["We pray.", ""] and read == 1 and len(out) == len(words)
+    assert "Thank you, Lord, that you give us our daily bread. And we rest now." in text(out)

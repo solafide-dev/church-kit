@@ -36,6 +36,19 @@ the church has not kept yet is made up there, so that its block can be seen. Loo
 picture after each change. `uv run kit check` prints the church's own work with the same made-up service, and names the file and the line that is
 wrong.
 
+## A yes is for what was seen
+
+Once somebody has said yes to a bulletin, anything that changes what is printed makes it out of date: a line of the
+service, the words of a song, an event or the sermon in a block, the church's own words, a setting, the design, a stylesheet, a template.
+`uv run kit go` then makes it again, and the yes is asked for again, also when the service had finished its flow.
+
+The same holds for whatever else is made from the service: the slides, or what [a tool of the church's own](custom.md#done-again-when-something-changes)
+makes, when its task says what `shows` in it. Where a step of the flow sends it on after the yes, to the office's folder say, the new
+one is sent once it has its own yes.
+
+That ends with the day of the service. After it nothing is made again by itself, and the kit says so, with the command that
+makes it again all the same. An update of the kit makes nothing again that was approved.
+
 ## 1. A design
 
 ```toml
@@ -178,7 +191,7 @@ of = "sermon"
 `piece` is any piece of the service, the kit's or [the church's own](custom.md#a-piece-of-sermon-data); with
 `of = "sermon"`, of the sermon preached at it. Text, a list, a link and a list of links look as they do on the
 website. For a table, `label` and `detail` say what stands where: `label = "{role}"`, `detail = "{names}"`. In a week without the piece,
-the block is not there. When a piece of the service that a block shows changes, the flow makes the bulletin again.
+the block is not there.
 
 A list of [records of any type](data-types.md) the church keeps, its events say:
 
@@ -193,10 +206,10 @@ many = 5
 ```
 
 `words` is printed under each. `by` is the piece they are put in order by, the date unless it says another. `days` counts from the day of the service; `-7` is the week
-before. Dates and times are written out. A flow does not make a bulletin again when one of these
-changes: `uv run kit do SERVICE STEP --again` does.
+before. Dates and times are written out.
 
-The notes for those who serve, on a service or on a line, are never given to a block.
+The notes for those who serve, on a service or on a line, are never given to a block. Of a sermon, a block shows only what
+the website would: never a copy of the recording that the church keeps to itself, and nothing of a sermon a person has hidden.
 
 ## 4. Paper, folds and pages
 

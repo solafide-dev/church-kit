@@ -1,10 +1,10 @@
 # Providers and ways in
 
-A church's work reaches outside systems: GitHub, where its files are kept; YouTube,
-Spotify and Facebook, where its sermons are posted; YouTube and a podcast's feed, where
-sermons already posted are brought in from; email, where its people are asked things;
-perhaps a church management system, where its rota lives. In the kit each of those is a
-**provider**.
+> "Use our Drive, our YouTube and our email. Here is how you get in."
+
+A church's work reaches systems outside: GitHub, where its files are kept; YouTube, Spotify and Facebook, where
+its sermons go; a podcast's feed; the planning system its services are in; email, where its people are asked
+things. In the kit each of those is a **provider**. Any system the church can get in to can be one.
 
 A provider says two things: what the system can be asked to do, and every way of
 getting in to it. A tool then does not have to know how. The tool that posts a sermon
@@ -28,12 +28,13 @@ A provider offers one or more **services**, and each service has **actions**.
 
 | Service | Title | What it is | Actions | Providers that offer it |
 | --- | --- | --- | --- | --- |
-| `repository` | Repository | The church's own copy of its files, kept where its history is held. | `send`, `fetch` | `github` |
+| `repository` | Repository | The church's own files, saved with their history. | `send`, `fetch` | `github` |
 | `delivery` | Sending what was made | Taking something the kit made (the website, a bulletin) to where it is needed. | `send` | `github-pages`, `folder`, `drive`, `email` |
 | `posting` | Publishing | Putting a sermon up where people watch or listen, and finding a post already there. | `post`, `find` | `youtube`, `spotify`, `facebook` |
 | `importing` | Importing | Bringing in sermons already posted somewhere: the list of what is there, and each recording. | `list`, `fetch` | `youtube`, `podcast` |
 | `notify` | Notifying | Telling the church something, asking it something, and taking requests. | `tell`, `ask`, `requests` | `chat`, `email` |
 | `storage` | Storage | Folders of the church's own where recordings arrive, and where they go when they are done. | `fetch`, `file` | `drive` |
+| `service-planning` | Service planning | Reading the order of a service, the words of its songs, and the song library. | `read`, `songs`, `library` | `churchtrac` |
 | `answering` | Answering | Doing a thinking step's job: reading a transcript, reading a picture, writing the posts. | `answer` | `agent` (the default), `gemini` |
 
 Each service has a title, the one a church reads, the same in every provider that offers
@@ -122,8 +123,8 @@ that uses the provider, and every such job ends by telling the agent to add to t
 So the second week is easier than the first, and a new agent starts from what the last
 one knew.
 
-Nothing private goes in the notes. They are in a public repository: no address, no
-password, no key. The account is named in words ("the church's Google account").
+No password and no key goes in the notes: what is saved stays in the repository's history. The account is named in
+words ("the church's Google account").
 
 ## When a way in fails
 
@@ -147,8 +148,7 @@ is brought in, the job is written in `work/_kit/<step>/job.md`, and once it is r
 running the command again brings in what is new. Where the way the church chose for
 such a step is instructions (taking a recording from Drive by the website, say), the
 agent's job is written in the same place, with what to hand back; running the command
-again begins the sermon from what it handed back. Importing has no way in for the agent
-yet, so `import-youtube` and `import-podcast` need a program way.
+again begins the sermon from what it handed back.
 
 The ways an agent may fall back to are listed by the church:
 
@@ -231,7 +231,7 @@ about = "a correction to a sermon's title, speaker or passage"
 then = "do"
 ```
 
-`who` is a role, never an address: the repository is public, and the agent keeps the
+`who` is a role and not an address: the agent keeps the
 addresses itself. `then` is `"propose"` (the agent prepares the change, asks the owner
 with it in front of them, and makes it on a yes) or `"do"` (the agent makes it and
 tells the owner afterwards). `uv run kit requests` prints the rules as the agent reads

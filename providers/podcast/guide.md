@@ -3,8 +3,7 @@ that lists each episode with its title, date, words and audio file. The kit read
 bring sermons the church has already posted into its data, and the website plays each
 sermon's sound from the audio file's address there.
 
-Nothing is posted through a feed. Posting an episode is the host's own provider
-([Spotify](spotify.md) has one).
+To post an episode, go through the host ([Spotify](spotify.md) has a provider).
 
 ## Which way in to choose
 

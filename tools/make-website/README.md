@@ -5,15 +5,15 @@ word, read along as they listen, and find sermons by book of the Bible, topic an
 speaker.
 
 It is built from your church's sermon data and served as plain files, so there is no
-server to run, no database, and nothing to pay for. Recordings are never copied: each
-sermon plays from wherever your church already posted it.
+server to run, no database, and nothing to pay for. Each sermon plays from wherever your church
+posted it, so nobody has to move a recording.
 
 The Sermon Indexer **ships with [ChurchKit](../../README.md), and requires the data
 ChurchKit builds.** ChurchKit is the free kit, also from
 [solafide.dev](https://solafide.dev), that keeps a small file of everything known about
 each sermon: its title, date, speaker and passage, its transcript, its summary and
 topics, and where it is posted. The Sermon Indexer reads those files and makes the
-website. It never changes them.
+website.
 
 You do not have to use the rest of ChurchKit to have the website. If your church
 already posts its sermons and you only want this, read
@@ -41,14 +41,13 @@ already posts its sermons and you only want this, read
 
 - **Sermons that are already online somewhere:** a podcast, or YouTube. A page plays the
   sermon from there.
-- **A free GitHub account** for the church. GitHub keeps the files and serves the
-  website.
+- **A free GitHub organisation** for the church. GitHub keeps the church's files, private, and serves the
+  website from a public repository of its own.
 - **A copy of ChurchKit,** which is where the sermon data lives and what builds the
   site. An AI agent can set it up and run it, or a person with a terminal can.
 
-A sermon appears on the site as soon as it has a title, a date, and somewhere to play or
-a transcript to read. One that can only be read also waits for any approval its flow asks
-for.
+A sermon appears on the site once it has a title, a date, and somewhere to play or
+a transcript to read, and once somebody has said yes where its flow asks for that.
 The transcript, the summary, the topics and the Scripture index fill in as that data is
 made. [The data it reads](docs/data.md) says what each piece of data adds to a page.
 
@@ -58,7 +57,7 @@ made. [The data it reads](docs/data.md) says what each piece of data adds to a p
 | --- | --- |
 | Starting from nothing, with an AI agent to do the work | [Start here](../../docs/start.md), in ChurchKit's guides. Tell the agent you want the website. |
 | Someone who wants only the website, beside the way the church already posts | [Add it beside what your church already does](docs/beside-what-you-have.md) |
-| Already using ChurchKit | You have it. `uv run kit make website` builds it, and the guides below change it. |
+| Already using ChurchKit | You have it. `uv run kit make website` makes it, `uv run kit setup website` puts it online, and the guides below change it. |
 
 ## The documentation
 
@@ -70,7 +69,7 @@ The same guides are published at
 | Guide | What it covers |
 | --- | --- |
 | [Add it beside what your church already does](docs/beside-what-you-have.md) | Having the website without changing how anyone posts, without anyone's passwords, and in a way that can be undone. |
-| [Putting it online](docs/online.md) | Seeing the site on your own computer, how GitHub publishes it, the church's own address, and linking to it from the church's main website. |
+| [Putting it online](docs/online.md) | Seeing it on your own computer, giving it a public repository and an address, how it stays up to date, taking a sermon down, and linking to it from the church's main website. |
 
 ### Making it yours
 
@@ -85,7 +84,7 @@ The same guides are published at
 
 | Guide | What it covers |
 | --- | --- |
-| [The data it reads](docs/data.md) | Which sermons are on the site, what each piece of sermon data adds to a page, and `latest.json`. |
+| [The data it reads](docs/data.md) | Which sermons are on the site, what each part of a sermon's data adds to a page, and `latest.json`. |
 | [Every setting](docs/settings.md) | Each setting in `config/make-website.toml`, with its default. |
 
 ## What it costs

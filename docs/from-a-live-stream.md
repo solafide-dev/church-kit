@@ -14,7 +14,7 @@ This is the example flow `live-stream`. Its page, with a picture, is
 
 | Step | What it does | Who |
 | --- | --- | --- |
-| `import` | Reads the playlist of live streams and begins a record for each new one. | Code |
+| `import` | Reads the playlist of live streams and begins a sermon for each new one. | Code |
 | `fetch` | Downloads the stream's video. | Code |
 | `transcribe` | Transcribes the whole service. | Code |
 | `read` | Reads the transcript: finds where the sermon starts and stops, and writes its summary, topics, passage and title. | The agent, or Gemini |
@@ -27,7 +27,7 @@ This is the example flow `live-stream`. Its page, with a picture, is
 | `video` | Marks the cut recording as the sermon's video. | Code |
 | `post` | Posts the sermon to YouTube and brings back the link. | The agent |
 | `hide` | Unlists the stream, so people find the sermon and not the whole service. | The agent |
-| `publish` | Sends the data to GitHub, which rebuilds the website. | Code |
+| `publish` | Saves the church's work, and the website shows the sermon some minutes later. | Code |
 
 ## What you need
 
@@ -82,8 +82,8 @@ Ask the church before setting that last line. Some churches keep the whole servi
 on purpose. If this one does, delete the `hide` step and change `publish` to come after
 `post`.
 
-In this flow the stream is the place named `stream` in each sermon's record, and the
-sermon's own video is the place named `youtube`. The flow's steps already say so.
+The sermon then has two copies of its recording: the one called `stream`, which holds the whole service, and the
+one called `youtube`, the sermon by itself. Each says where the sermon is in it.
 
 ```sh
 uv run kit flows
@@ -108,7 +108,7 @@ uv run kit next
    ([where a sermon starts and ends](fixing-things.md#the-sermon-starts-or-ends-in-the-wrong-place)):
 
    ```sh
-   uv run kit set latest bounds '{"start": 1680, "end": 4370}'
+   uv run kit set latest sermon_bounds '{"start": 1680, "end": 4370}'
    ```
 
    Then `uv run kit pass latest check-the-cut --by "the person who checked"`.
@@ -118,11 +118,10 @@ uv run kit next
    `uv run kit do latest post`.
 5. **The agent unlists the stream:** `uv run kit do latest hide`. The job first makes
    sure the sermon plays somewhere else.
-6. `uv run kit go` pushes, and the sermon's page is live.
+6. `uv run kit go` saves the work, and a few minutes later the sermon's page is live.
 
-Until the stream is hidden, the website can play the sermon straight from the stream: the
-record keeps how far into the stream the sermon starts, so clicking a sentence still
-plays the right moment.
+Until the stream is hidden, the website can play the sermon straight from it: clicking a sentence plays the right
+moment, since the kit knows where in the stream the sermon is.
 
 ## The first one
 
@@ -132,8 +131,8 @@ seen. Write what you find in `agent/hurdles.md`.
 
 ## Make it yours
 
-- **The church says yes before it is posted:** add a pause after `posts` and `slide`, and
-  make `post` come after it, as the weekly example does.
+- **The church says yes to the words and the slide before it is posted:** add a pause after `posts` and `slide`,
+  and make `post` come after it, as the weekly example does. Without it the yes at `check-the-cut` is the only one.
 - **A faster cut:** `copy = true` in `config/cut-recording.toml` cuts without encoding
   again. The video then starts at the nearest key frame before the sermon, which can be
   several seconds early.

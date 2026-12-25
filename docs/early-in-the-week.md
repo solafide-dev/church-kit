@@ -9,8 +9,7 @@ anyone has sent the title yet.
 
 ![The flow for one Sunday, part-way through the week: the sermon is planned, the slide waits for the passage, the recording step waits for the recording, and the rest come later](pictures/sermon.png)
 
-Nothing in the kit is tied to a day. It never says "this is late". It says what is still
-missing, and what waits for it.
+The kit says what is still missing, and what waits for it, on whatever day you ask.
 
 ## What happens, and who does it
 
@@ -143,7 +142,7 @@ and goes on in the flow that took it in.
 
 ## Traps
 
-- **Two flows that begin the same Sunday.** One recording joins the sermon already begun for
+- **Two flows that begin the same Sunday.** A recording joins the sermon already begun for
   its day. A sermon imported from a podcast or from YouTube does not: it begins a record of
   its own. Do not import what this flow posts.
 - **A recording with no date.** The kit joins a recording to a sermon by its day. When the

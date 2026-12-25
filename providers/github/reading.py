@@ -15,13 +15,13 @@ import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
-from kit import ROOT
+from kit import ROOT, locks, records, signing, unsaved
 
 TOGETHER = 6  # files asked for at once
 
 
 def run(*args: str, given: bytes | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=ROOT, input=given, capture_output=True)
+    return subprocess.run(["git", *args], cwd=ROOT, input=given, capture_output=True, env=signing.env(ROOT))
 
 
 def git(*args: str, given: bytes | None = None) -> str:
@@ -170,13 +170,48 @@ def bring(ask, commit: str, log=print, alone: bool = False) -> None:
 def take_in(there: str, log=print) -> str:
     """Bring this folder to the commit `there`, which git already has here, keeping what was
     changed here and not yet saved. Where the same lines were changed in both, nothing is
-    changed, and it says so."""
+    changed, and it says so. Nothing else of the kit's writes to the folder meanwhile."""
+    with records.BOOKS:
+        held = locks.wait("the folder", "pull")
+        try:
+            _put_back(log)
+            return _take_in(there, log)
+        finally:
+            locks.let_go(held)
+
+
+def _put_back(log) -> None:
+    """After a pull that was stopped half way: this folder as it was, with what was not saved."""
+    was = unsaved.waiting()
+    if not was:
+        return
+    if (ROOT / git("rev-parse", "--git-path", "rebase-merge").strip()).exists():
+        run("rebase", "--abort")
+    since = git("stash", "create").strip()  # the files as they are now: half brought in, or worked on since
+    if since and run("diff", "--quiet", was["at"], since).returncode != 0 and run("diff", "--quiet", was["stash"], since).returncode != 0:
+        git("stash", "store", "-m", "ChurchKit: the files as a pull that was stopped left them", since)
+        log(f"the files were not as the pull that was stopped found them. As they were just now is kept too: git stash show -p {since[:10]}")
+    now = git("rev-parse", "HEAD").strip()
+    git("reset", "--quiet", "--hard", "HEAD")
+    if run("stash", "apply", "--quiet", was["stash"]).returncode != 0:
+        git("reset", "--quiet", "--hard", "HEAD")
+        if now != was["at"] and leads_to(was["at"], now) and not git("rev-list", "HEAD", "--not", "--remotes").strip():
+            git("reset", "--quiet", "--hard", was["at"])  # what had come is brought in again, and what clashes is said then
+            git("stash", "apply", "--quiet", was["stash"])
+        else:
+            unsaved.NOTE.unlink(missing_ok=True)
+            raise SystemExit("What was not saved when a pull was stopped half way cannot be put back by itself, because the same lines were "
+                             f"changed since. It is kept in git: `git stash apply {was['stash'][:10]}` shows each place, to be settled by hand.")
+    unsaved.let_go(was["stash"])
+    log("put back what was not saved when a pull was stopped half way")
+
+
+def _take_in(there: str, log) -> str:
     here = git("rev-parse", "HEAD").strip()
     if leads_to(there, "HEAD"):
         log("this folder already has everything that is saved")
         return here
     names = [n for n in git("diff", "--name-only", "-z", f"HEAD...{there}").split("\0") if n]
-    unsaved = bool(git("status", "--porcelain", "--untracked-files=no").strip())
     # Here and not kept by git. One that git is told to ignore it would write over without a word.
     kept_here = set(git("ls-files", "-z").split("\0"))
     if both := sorted(n for n in names if n not in kept_here and (ROOT / n).is_file()):
@@ -188,9 +223,8 @@ def take_in(there: str, log=print) -> str:
     aside = {path: (ROOT / path).read_bytes() for path in both}
     for path in aside:
         (ROOT / path).unlink()  # the same file arrives
-    kept = ""
-    if unsaved:
-        kept = git("stash", "create", "What was not saved when kit pull ran").strip()
+    kept = unsaved.keep(here)
+    if kept:
         git("reset", "--quiet", "--hard", "HEAD")
 
     def back() -> None:
@@ -200,13 +234,19 @@ def take_in(there: str, log=print) -> str:
             (ROOT / path).write_bytes(content)
         if kept:
             git("stash", "apply", "--quiet", kept)
+            unsaved.let_go(kept)
 
     if leads_to("HEAD", there):
         done = run("merge", "--quiet", "--ff-only", there)
     else:  # changes saved here and not yet sent stand on top of what came
         done = run("rebase", "--quiet", "--rebase-merges", there)
+        clash = [p for p in git("diff", "--name-only", "--diff-filter=U", "-z").split("\0") if p]
         if done.returncode != 0:
             run("rebase", "--abort")
+            if not clash:
+                back()
+                raise SystemExit("Nothing was brought in, and this folder is as it was: git could not put what was saved here on top of what came.\n"
+                                 + (done.stderr or done.stdout).decode(errors="replace").strip()[-400:])
     if done.returncode != 0:
         back()
         raise SystemExit("Nothing was brought in: what was saved here and what was saved on GitHub change the same lines. "
@@ -218,6 +258,8 @@ def take_in(there: str, log=print) -> str:
         raise SystemExit("Nothing was brought in: these files were changed here, and not saved, in the same places as on GitHub: "
                          f"{', '.join(both) or 'see git status'}. This folder is as it was. Put your change to each aside, run "
                          "`uv run kit pull`, and make it again on what came.")
+    if kept:
+        unsaved.let_go(kept)
     now = git("rev-parse", "HEAD").strip()
     log(f"brought in {len(names)} changed file(s): this folder is now at {now[:7]}" + (", with what was not saved kept" if kept else ""))
     return now

@@ -14,7 +14,7 @@ import json
 import re
 
 from . import DATA
-from .records import write_json
+from .records import BOOKS, write_json
 from .text import seconds as _seconds
 
 TOPICS_FILE = DATA / "topics.json"
@@ -101,33 +101,34 @@ def resolve(wanted: list[str], add_new: bool = True, details: dict[str, dict] | 
     """Map tagger output onto the list's exact names. Unknown names are added to the list
     (under "Other") when add_new is set, and dropped otherwise. `details` is the result of
     new_topic_details(), giving a new topic its description and synonyms."""
-    data = groups()
-    known = {_key(t["name"]): t["name"] for g in data for t in g["topics"]}
-    out, added = [], False
-    for raw in wanted:
-        name = re.sub(r"\s+", " ", raw).strip(" .\"'*-")
-        if not name or len(name) > 40:
-            continue
-        topic = known.get(_key(name))
-        if topic is None:
-            if not add_new:
+    with BOOKS:  # another step may add a topic too
+        data = groups()
+        known = {_key(t["name"]): t["name"] for g in data for t in g["topics"]}
+        out, added = [], False
+        for raw in wanted:
+            name = re.sub(r"\s+", " ", raw).strip(" .\"'*-")
+            if not name or len(name) > 40:
                 continue
-            topic = name
-            other = next((g for g in data if g["group"] == NEW_GROUP), None)
-            if other is None:
-                other = {"group": NEW_GROUP, "topics": []}
-                data.append(other)
-            extra = (details or {}).get(_key(topic), {})
-            other["topics"].append(
-                {"name": topic, "about": extra.get("about", ""), "synonyms": extra.get("synonyms", [])}
-            )
-            known[_key(topic)] = topic
-            added = True
-        if topic not in out:
-            out.append(topic)
-    if added:
-        write_json(TOPICS_FILE, data)
-    return out
+            topic = known.get(_key(name))
+            if topic is None:
+                if not add_new:
+                    continue
+                topic = name
+                other = next((g for g in data if g["group"] == NEW_GROUP), None)
+                if other is None:
+                    other = {"group": NEW_GROUP, "topics": []}
+                    data.append(other)
+                extra = (details or {}).get(_key(topic), {})
+                other["topics"].append(
+                    {"name": topic, "about": extra.get("about", ""), "synonyms": extra.get("synonyms", [])}
+                )
+                known[_key(topic)] = topic
+                added = True
+            if topic not in out:
+                out.append(topic)
+        if added:
+            write_json(TOPICS_FILE, data)
+        return out
 
 
 def tags_from_output(text: str, starts: list[int], add_new: bool = True) -> dict:

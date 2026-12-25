@@ -7,7 +7,7 @@ import io
 import json
 from pathlib import Path
 
-from kit import RESOURCES, WORK, bulletins, records, services
+from kit import RESOURCES, WORK, bulletins, records, services, shown
 
 from . import prepare, press
 
@@ -37,18 +37,18 @@ def _given(block: bulletins.Block, given: dict, service: dict, settings: dict, c
             raise SystemExit("a block of standing text has no `text`, `file`, `picture` or `qr`, so there is nothing to print")
         out["text"] = _file(resources, given["file"]).read_text(encoding="utf-8") if given["file"] else given["text"]
     if block.name == "piece":
-        holder = service if given["of"] == "service" else prepare.sermon_of(service)
+        holder = service if given["of"] == "service" else shown.sermon_of(service)
         if made_up and not (holder or {}).get(given["piece"]):
             holder = {given["piece"]: prepare.example(given["piece"])}
-        out["shown"] = prepare.piece(given, holder)
+        out["shown"] = shown.piece(given, holder)
     if block.name == "records":
         held = records.every(on=given["type"])
-        out["shown"] = prepare.rows(given, service["date"], held)
+        out["shown"] = shown.rows(given, service["date"], held)
         if made_up and not out["shown"]:
             from kit import contracts
 
             pieces = [p for p in contracts.types()[given["type"]].pieces if contracts.pieces()[p].schema]
-            out["shown"] = prepare.rows({**given, "days": 0}, service["date"], [{p: prepare.example(p) for p in pieces}] * 2)
+            out["shown"] = shown.rows({**given, "days": 0}, service["date"], [{p: prepare.example(p) for p in pieces}] * 2)
     return out
 
 
@@ -112,20 +112,29 @@ def bulletin(service: dict, church: dict, settings: dict, resources: Path, targe
     if picture:
         extra["made/logo" + picture.suffix.lower()] = picture.read_bytes()
 
-    ready, versions = [], {}
+    ready, versions, kept, begins = [], {}, [], ""
     for block, given in blocks:
         try:
-            shown = _given(block, given, service, settings, church, resources, extra, made_up)
+            laid = _given(block, given, service, settings, church, resources, extra, made_up)
         except SystemExit as err:
             raise SystemExit(f"The bulletin's block {block.name!r}: {err}") from None
+        if block.name in ("piece", "records") and not laid["shown"] or block.name == "serving" and not service.get("serving"):
+            begins = begins or (given["page"] if given["page"] == "new" else "")  # nothing to print, and no empty page for it: what follows begins the page
+            continue
+        if begins and given["page"] != "side":
+            given, begins = {**given, "page": given["page"] or begins}, ""
+        kept.append((block, given))
         which = (given.get("songs", ""), given.get("readings", "")) if block.name == "order" else ("", "")
         versions.setdefault(which, len(versions))
-        ready.append({**shown, "service": versions[which]})
-    prepared = [prepare.service_for(service, settings, *which) for which in versions]
+        ready.append({**laid, "service": versions[which]})
+    if not kept:
+        raise SystemExit("The bulletin was not made: none of its blocks has anything to print for this service.")
+    blocks = kept
+    prepared = [prepare.service_for(service, settings, *which) for which in versions or {("", ""): 0}]
     segments = _segments(blocks, style["columns"])
     paths = [bulletins._where(templates.get(block.name, block.template)) for block, _ in blocks]
     title = f"{service['name']}, {services.long_date(service['date'])}"
-    reads = {kind: [prepare.without_notes(dict(r)) for r in records.every(on=kind)] for block, _ in blocks for kind in block.reads}
+    reads = {kind: shown.read(kind) for block, _ in blocks for kind in block.reads}
     data = {"title": title, "service": prepared[0], "services": prepared, "blocks": ready, "records": reads, "page": page,
             "church": {**{k: v for k, v in church["church"].items() if isinstance(v, (str, int, float, bool))}, "logo": f"/made/logo{picture.suffix.lower()}" if picture else ""},
             "settings": {k: v for k, v in settings.items() if k not in ("blocks", *bulletins.PARTS)},

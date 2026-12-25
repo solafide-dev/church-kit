@@ -9,7 +9,7 @@ has said about slides since (`learned.md`) (`resources/slide-designed/`), a back
 slides (`resources/slide-plain/`). The tool's settings in `config/<tool>.toml` name the
 files.
 
-Everything here is public once it is pushed, and it travels with the church's folder, so
-another machine or another agent has the same examples to work from. Keep pictures small
-(a few hundred kilobytes each). Recordings never go here: they stay in `work/`, which is
-not pushed.
+It is saved with the church's folder, so another machine or another agent has the same examples to work from. Keep
+pictures small (a few hundred kilobytes each). A recording is too large for this: it goes in the church's storage.
+`resources/<provider>/notes.md` holds the agent's notes on getting in to a provider. No password or key goes in any of
+them.

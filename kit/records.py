@@ -32,6 +32,7 @@ from .text import slugify
 
 ID = re.compile(r"\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*")
 MARKER = DATA / "kit.json"
+LEFT = "leave"  # what gave `public` when a sermon was taken off a flow that waited for a yes
 
 # The order keys are written in, so every record reads the same way. What is not named here
 # (the pieces of the other types, a church's own) comes before the last two.
@@ -101,26 +102,33 @@ def write_json(path: Path, obj) -> None:
 _judged: dict[tuple, bool] = {}
 
 
-def _old_ones() -> bool:
-    """Whether a sermon here is still in format 2, whatever the marker says. The marker is one
-    of the files the kit comes with, so taking a new kit in brings the new one with it, before
-    anything of the church's has been moved."""
-    if not SERMON_DIR.is_dir():
-        return False
-    key = (str(SERMON_DIR), SERMON_DIR.stat().st_mtime_ns)
-    if key not in _judged:
-        def old(path: Path) -> bool:
-            text = path.read_text(encoding="utf-8")
-            if '"type": "sermon"' in text[:400]:  # as the kit writes it
-                return False
-            try:
-                held = json.loads(text)
-            except ValueError:
-                return False  # `kit check` says what is wrong with it
-            return isinstance(held, dict) and "type" not in held and any(k in held for k in ("flow", "filled", "places"))
+def _old(path: Path) -> bool:
+    """Whether a file holds a record that is still in format 2."""
+    from . import format3
 
+    text = path.read_text(encoding="utf-8")
+    if '"type": "sermon"' in text[:400]:  # as the kit writes it, and format 2 had no such line
+        return False
+    try:
+        held = json.loads(text)
+    except ValueError:
+        return False  # `kit check` says what is wrong with it
+    return isinstance(held, dict) and (format3.is_old(held) if held.get("type") else any(k in held for k in ("flow", "filled", "places")))
+
+
+def _old_ones() -> bool:
+    """Whether anything the church saves is still in format 2, whatever the marker says: a
+    sermon, a record of another type, a run of a flow for the church as a whole. The marker is
+    one of the files the kit comes with, so taking a new kit in brings the new one with it,
+    before anything of the church's has been moved."""
+    others = [folder for kind in contracts.types().values() if kind.name != contracts.SERMON for folder in {DATA / kind.folder, DATA / kind.name}]
+    folders = [f for f in (SERMON_DIR, *others) if f.is_dir()]
+    if any((DATA / "flows").glob("*.json")):
+        return True
+    key = tuple((str(f), f.stat().st_mtime_ns) for f in folders)
+    if key not in _judged:
         _judged.clear()
-        _judged[key] = any(old(p) for p in SERMON_DIR.glob("*.json"))
+        _judged[key] = any(_old(p) for f in folders for p in f.glob("*.json"))
     return _judged[key]
 
 
@@ -460,16 +468,26 @@ def settle_public(record: dict) -> None:
     flow's approval lets it out, and so does a flow that asks for none. It is taken back
     only while the sermon is there to be read alone and what was approved has changed: one
     that plays somewhere is out already, and one that was there before stays. What a person
-    said of it stands."""
+    said of it stands. While a flow it is on cannot be read, nobody knows whether it asks for
+    a yes, and nothing is written. One that was taken off a flow while it waited for a yes
+    (`flows.leave`) stays off until there is one."""
     if not is_sermon(record) or "public" in record and given_by(record, "public") == "person":
         return
     from . import flows
 
+    if flows.unread(record) or left_waiting(record) and not flows.said_yes(record):
+        return
     waits, before = flows.unapproved(record), record.get("public")
     out = not waits or bool(before) and (bool(playable(record)) or not flows.approval_withdrawn(record, waits))
     if before != out:
         record["public"] = out
         history.set_source(record, "public", "tool", "approval" if out else "kit")
+
+
+def left_waiting(record: dict) -> bool:
+    """Whether it was taken off a flow while it waited for a yes there, and nobody has said
+    since that it may be shown."""
+    return not record.get("public") and history.source(record, "public").get("tool") == LEFT
 
 
 def is_public(record: dict, readable: bool | None = None) -> bool:
@@ -644,7 +662,7 @@ def get(record: dict, piece: str, settings: dict | None = None):
         return read_transcript(record)
     if piece == "recording":
         held = _file(record, WORKING)
-        return {**{k: v for k, v in held.items() if k not in ("sermon_bounds", "loudness")}, "file": str(recording_path(record))}
+        return {**{k: v for k, v in held.items() if k not in ("sermon_bounds", "loudness", "before")}, "file": str(recording_path(record))}
     if piece == "loudness":
         return _file(record, WORKING)["loudness"]
     if piece == "filed":
@@ -803,8 +821,8 @@ def _put(record: dict, piece: str, value, clear: bool, change: bool, *, by: str,
         before = json.dumps(record.get(piece), sort_keys=True)
         for entry in value if isinstance(value, list) else [value]:
             place = entry["at"]
-            there = next((m for m in copies.media(record) if m["id"] == entry.get("id") or entry.get("id_there") and m["at"] == place
-                          and m.get("id_there") == entry["id_there"]), None) if piece == "media" else copies.posted(record, place)
+            there = (copies.the_same(record, entry) or entry.get("id_there") and next((m for m in copies.media(record, place) if m.get("id_there") == entry["id_there"]), None)
+                     if piece == "media" else copies.posted(record, place))
             spot = f"media.{there['id']}" if piece == "media" and there else f"posts.{place}"
             if there and not change and _stands(record, spot, by) and any(there.get(k) not in (None, v) for k, v in entry.items() if k not in ("id", "at")):
                 kept = True
@@ -946,7 +964,7 @@ def _put_in_the_work(record: dict, piece: str, value, change: bool, *, by: str, 
 
             of = media.fingerprint(work_folder(record) / stored["file"])[7:23]
         before = history.source(work, piece).get("of", "")
-        same = piece == WORKING and {k: v for k, v in held.items() if k != "sermon_bounds"} == stored and (not before or of == before)
+        same = piece == WORKING and {k: v for k, v in held.items() if k not in ("sermon_bounds", "before")} == stored and (not before or of == before)
         if piece == WORKING:
             _measure(record, held, stored, value.get("cut"), change, at)
         if same:
@@ -964,12 +982,19 @@ def _put_in_the_work(record: dict, piece: str, value, change: bool, *, by: str, 
 
 def _measure(record: dict, held: dict, stored: dict, cut: dict | None, change: bool, at: str) -> None:
     """Say where the sermon is in a recording that has just come: as it was, when the same
-    recording was only levelled; the whole of it, when it was cut (`cut` is where the new
-    file begins and ends, in seconds of the transcript as it was) or is another one."""
+    recording was only levelled, or is handed over once more; the whole of it, when it was cut
+    (`cut` is where the new file begins and ends, in seconds of the transcript as it was) or is
+    another one. What a person had said of the one before is then no longer so, and is kept as
+    `before`, so that they are told, and asked again (kit.edges)."""
     if cut:
         copies.cut_to(record, cut["start"], cut["end"], at=at)
     spot = f"{WORKING}.sermon_bounds"
-    if held.get("sermon_bounds") and not cut and (change or not held.get("file")):  # said already, before there was a file
+    same = change or (held.get("fingerprint") and held["fingerprint"] == stored.get("fingerprint")  # handed over once more, and not cut since
+                      and abs((held.get("duration") or 0) - (stored.get("duration") or 0)) <= 1)
+    persons = held.get("file") and held.get("sermon_bounds") and history.given_by(progress.of(record), spot) == "person"
+    if not cut and (said := held["sermon_bounds"] if persons and not same else held.get("before")):
+        stored["before"] = said
+    if held.get("sermon_bounds") and not cut and (same or not held.get("file")):  # said already, before there was a file
         stored["sermon_bounds"] = held["sermon_bounds"]
         return
     history.drop_source(progress.of(record), spot)

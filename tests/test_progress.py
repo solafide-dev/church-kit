@@ -115,3 +115,23 @@ def test_a_kit_that_stopped_after_a_post_does_not_post_again(two, capsys):
     two.records._write(two.progress.path_for(ID), before)  # as if the machine had gone off just then
     two.kit("go", capsys=capsys)
     assert posted(two) == ["youtube: The Good Shepherd", "facebook: The Good Shepherd"]
+
+
+def test_a_tool_is_tried_on_a_sermon_that_has_finished(church, capsys):
+    """`kit use` takes up the files this machine kept of it, and puts them back."""
+    church.flow("weekly", 'title = "W"\n[steps.take]\ntool = "hand-over"\n')
+    record = church.sermon(flow="weekly")
+    church.write("work/x.mp3", "sound")
+    church.records.put(record, "recording", {"file": str(church.home / "work/x.mp3"), "kind": "audio", "duration": 60.0, "original": "x.mp3"}, by="person")
+    church.progress.step(record, "weekly", "take").update(done="2026-03-08T18:00:00+00:00", tool="hand-over", by="tool")
+    church.flows.close(church.flows.get("weekly"), record)
+    church.records.save(record)
+    where = church.progress.path_for(record["id"])
+    assert church.history.finished(record) and not where.exists()
+    church.own_tool("louder", 'task = "level-the-audio"\nkind = "program"\ntitle = "T"\nabout = "A"\n',
+                    "def run(job):\n    out = job.work / 'louder.mp3'\n    out.write_text('louder')\n    return {'recording': {**job.needs['recording'], 'file': str(out)}, 'loudness': -14.0}\n")
+    code, said = church.kit("use", "custom-louder", record["id"], capsys=capsys)
+    assert code == 0, said
+    now = church.records.read(record["id"])
+    assert not where.exists() and church.records.recording_path(now).name == "louder.mp3"
+    assert len(church.history.lines(now, "finished")) == 1 and "every step" in church.kit("show", record["id"], capsys=capsys)[1]

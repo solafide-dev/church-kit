@@ -53,7 +53,7 @@ PRIVATE = (
         r"|(?:www\.)?dropbox\.com|1drv\.ms|onedrive\.live\.com|[\w-]+\.sharepoint\.com"
         r"|(?:app\.)?box\.com)/\S+")),
 )
-# Folders a church or its agent writes in, which are public once pushed.
+# Folders a church or its agent writes in, which are saved to its repository.
 PUBLIC_FOLDERS = ("agent", "config", "custom", "flows", "resources")
 
 # The tools that come with the kit. Anything else in tools/ is a church's own from before
@@ -369,7 +369,7 @@ def check_topics(path: Path, report: Report) -> set[str]:
 
 
 def check_private(folder: Path, report: Report) -> None:
-    """Report anything in a folder that should not be in a public repository."""
+    """Report anything in a folder that should not be in a repository."""
     if not folder.is_dir():
         return
     for path in sorted(p for p in folder.rglob("*") if p.is_file()):
@@ -382,7 +382,7 @@ def check_private(folder: Path, report: Report) -> None:
                 if pattern.search(line):
                     report.error(
                         path,
-                        f"line {number} has {what}. This folder is public once pushed. "
+                        f"line {number} has {what}. This folder is saved to the church's repository, and stays in its history. "
                         "Take it out and describe it in words (\"the church mailbox\", "
                         "\"the upload folder\").",
                     )

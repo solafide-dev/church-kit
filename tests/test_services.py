@@ -275,7 +275,7 @@ def test_a_plan_that_changed_is_made_again_and_approved_again(church, capsys):
     pytest.importorskip("typst")
     pytest.importorskip("pptx")
     set_up(church, source="person")
-    service = example("two-in-a-day")[1]
+    service = {**example("two-in-a-day")[1], "date": "2099-04-05"}  # its day is still to come
     begin(church, capsys, service)
     church.kit("go", capsys=capsys)
     record, = church.records.every(on="service")
@@ -295,6 +295,26 @@ def test_a_plan_that_changed_is_made_again_and_approved_again(church, capsys):
     assert "Psalm 117" in record["passage_words"] and bulletin.read_bytes() != before
     said = church.kit("next", capsys=capsys)[1]
     assert "ready   approve" in said, said
+
+
+def test_a_plan_read_again_after_its_day_makes_nothing_again(church, capsys):
+    pytest.importorskip("typst")
+    pytest.importorskip("pptx")
+    set_up(church, source="person")
+    service = example("two-in-a-day")[1]  # its day is past
+    begin(church, capsys, service)
+    church.kit("go", capsys=capsys)
+    record, = church.records.every(on="service")
+    who = church.records.ref(record)
+    made = (church.home / "work" / who / file(record, "bulletin")["file"])
+    church.kit("next", capsys=capsys)
+    assert church.kit("pass", who, "approve", "--by", "the elder", capsys=capsys)[0] == 0
+    before = made.stat().st_mtime_ns
+    next(line for line in service["lines"] if line.get("passage"))["passage"] = "Psalm 117"
+    assert "1 updated" in begin(church, capsys, service)[1]  # it is taken in
+    church.kit("go", capsys=capsys)
+    assert made.stat().st_mtime_ns == before and "Nothing is waiting" in church.kit("next", capsys=capsys)[1]
+    assert "The day is over, so nothing is made again by itself" in church.kit("next", who, capsys=capsys)[1]
 
 
 def test_a_service_with_a_sermon_not_begun_is_mentioned(church, capsys):
@@ -435,7 +455,7 @@ def test_a_service_begins_from_a_saved_order(church, capsys):
     assert code == 1 and "no saved order yet" in said, said
     service = church.records.Record({**example("with-hymnals"), "id": "2027-01-10-morning-worship", "type": "service", "date": "2027-01-03"})
     church.records.save(service)
-    code, said = church.kit("save-order", "2027-01-10-morning-worship", "Sunday morning", "--bare", capsys=capsys)
+    code, said = church.kit("save-order", "service/latest", "Sunday morning", "--bare", capsys=capsys)
     assert code == 0 and "saved-order/sunday-morning: 9 lines" in said, said
     code, said = church.kit("start", "weekly", "--date", "2027-01-17", capsys=capsys)
     assert code == 0 and "1 new" in said, said

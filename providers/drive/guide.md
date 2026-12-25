@@ -1,8 +1,8 @@
-The church's Google Drive, as the place recordings arrive. Whoever records the service
-drops the file into a folder ("Sermon uploads"); the kit takes in the newest one it has
-not seen, and once the sermon is posted moves it to a second folder ("Done"). It never
-copies or deletes a file in Drive. [The week from a Drive folder](../from-drive.md) is
-the whole week built on it.
+The church's Google Drive. Recordings arrive there: whoever records the service drops the file into a folder
+("Sermon uploads"); the kit takes in the newest one it has not seen, and once the sermon is posted moves it to a second
+folder ("Done"). Your recordings are moved, never deleted. [The week from a Drive folder](../from-drive.md) is the whole
+week built on it. What the kit makes can go there too: `uv run kit send bulletin SERVICE --to drive` puts it in the folder named
+as `made`.
 
 ## Which way in to choose
 
