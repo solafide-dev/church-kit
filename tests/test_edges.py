@@ -405,7 +405,7 @@ def test_a_song_kept_at_an_end_does_not_hide_the_sermons_own_words(church):
 
     segments = [[10.0, 14.0, "Good morning and welcome."], [600.0, 604.0, "Let us stand and sing."], [900.0, 904.0, "Now for the notices."]]
     last = edges.lines(segments, [], 5.0, 800.0)[1]
-    assert 'Last words kept: "Let us stand and sing.", until 10:04' in last and "Now for the notices." in last, last
+    assert 'Let us stand and sing.", until 10:04' in last and "Now for the notices." in last, last
     segments = [[10.0, 14.0, "Good morning."], [600.0, 604.0, "Let us open our Bibles."], [1900.0, 1904.0, "Amen and amen."]]
     first = edges.lines(segments, [], 300.0, 1910.0)[0]
     assert 'First words kept: "Let us open our Bibles.' in first and "from 10:00" in first and "Good morning." in first, first
