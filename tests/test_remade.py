@@ -7,7 +7,8 @@ import json
 
 import pytest
 
-from conftest import end, put_file, steps
+from conftest import end, needs_ffmpeg, put_file, steps
+from test_tools import ffmpeg
 
 SAID = [f"w{n}" for n in range(1000)]
 
@@ -144,3 +145,82 @@ def test_a_sermon_named_is_transcribed_again_whatever_is_known_of_it(sermon, cap
     assert code == 0 and "transcribed 1 again" in said and "20 words in 100 differ" in said, said
     assert sermon.records.read(sermon.id)["history"][-1]["note"].startswith("Transcribed again. 20 words")
     assert "again" in steps(sermon.records.read(sermon.id))["read"]
+
+
+# Another recording ----------------------------------------------------------------------
+
+WHOLE = """title = "W"
+[steps.take-in]
+tool = "take-in"
+[steps.transcribe]
+tool = "custom-hear"
+after = ["take-in"]
+[steps.read]
+tool = "read-transcript"
+after = ["transcribe"]
+with = { whole_service = true }
+[steps.ok]
+pause = "Is that where it is?"
+after = ["read"]
+[steps.cut]
+tool = "cut-recording"
+after = ["ok"]
+"""
+
+
+@pytest.fixture
+def service(sermon, tmp_path):
+    """A whole service that has been read, and is not cut yet."""
+    ffmpeg("-f", "lavfi", "-i", "sine=frequency=300:duration=600", "-b:a", "32k", tmp_path / "first.mp3")
+    ffmpeg("-f", "lavfi", "-i", "sine=frequency=400:duration=600", "-b:a", "32k", tmp_path / "better.mp3")
+    sermon.flow("whole", WHOLE)
+    sermon.id = "2026-03-15-rest"
+    record = sermon.sermon(sermon.id, flow="whole", title="Rest", date="2026-03-15")
+    put = sermon.records.put
+    put(record, "recording", {"file": str(tmp_path / "first.mp3"), "kind": "audio", "duration": 600.0, "fingerprint": "sha256:" + "1" * 64}, by="tool", tool="take-in")
+    put(record, "transcript", transcript(SAID), by="tool", tool="custom-hear")
+    put(record, "summary", "The old summary.", by="agent", tool="read-transcript")
+    put(record, "sermon_bounds", {"start": 100, "end": 400}, by="agent", tool="read-transcript")
+    flow = sermon.flows.get("whole")
+    steps(record).update({s: {"done": "2026-03-15T00:00:00+00:00", "tool": "t", "by": "tool", "showed": sermon.flows.shown(flow, flow.steps[s], record)}
+                          for s in ("take-in", "transcribe", "read")})
+    sermon.records.save(record)
+    sermon.folder, sermon.better = sermon.home / "work" / sermon.id, tmp_path / "better.mp3"
+    return sermon
+
+
+def asked_for(church) -> tuple:
+    record, flow = church.records.read(church.id), church.flows.get("whole")
+    assert church.flows.state(flow, record)["read"]["state"] == "ready"
+    return church.runner.make_job(flow.steps["read"], record, None, flow).gives
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize("first", ["the transcript", "the recording"])
+def test_of_another_recording_everything_is_read_again_where_the_sermon_is_too(service, capsys, first):
+    """Only the summary, topics and sections were asked for, and the cut had nothing to go by."""
+    if first == "the transcript":  # made again of the same one: only what was written from it
+        again(service, instead(200, 5), capsys)
+        assert asked_for(service) == ("summary", "topics", "sections")
+    said = service.kit("set", service.id, "recording", service.better, capsys=capsys)[1]
+    assert "to be done again: transcribe" in said, said
+    (service.folder / "heard.json").write_text(json.dumps(transcript(instead(400, 2))))
+    code, said = service.kit("do", service.id, "transcribe", capsys=capsys)
+    assert code == 0, said
+    assert "sermon_bounds" in asked_for(service) and "summary" in asked_for(service)
+
+
+@needs_ffmpeg
+def test_what_a_person_said_of_the_recording_before_is_told_and_asked(service, capsys):
+    service.kit("set", service.id, "sermon_bounds", '{"start": 120, "end": 380}', capsys=capsys)
+    said = service.kit("set", service.id, "recording", service.better, capsys=capsys)[1]
+    line = "another recording has come since a person said where the sermon is. They said from 2:00 (120.0 s) to 6:20 (380.0 s)"
+    assert line in said and "uv run kit set 2026-03-15-rest sermon_bounds" in said, said
+    record, flow = service.records.read(service.id), service.flows.get("whole")
+    ask = lambda: " ".join(service.flows.at_the_question(flow, flow.steps["ok"], record))
+    assert not service.records.has(record, "sermon_bounds") and line in ask()
+    # The agent's answer for the new one does not hide it; the person's own does.
+    service.records.put(record, "sermon_bounds", {"start": 90, "end": 390}, by="agent", tool="read-transcript")
+    assert line in ask() and service.check.check().errors == []
+    service.records.put(record, "sermon_bounds", {"start": 95, "end": 390}, by="person")
+    assert line not in ask()

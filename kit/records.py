@@ -662,7 +662,7 @@ def get(record: dict, piece: str, settings: dict | None = None):
         return read_transcript(record)
     if piece == "recording":
         held = _file(record, WORKING)
-        return {**{k: v for k, v in held.items() if k not in ("sermon_bounds", "loudness")}, "file": str(recording_path(record))}
+        return {**{k: v for k, v in held.items() if k not in ("sermon_bounds", "loudness", "before")}, "file": str(recording_path(record))}
     if piece == "loudness":
         return _file(record, WORKING)["loudness"]
     if piece == "filed":
@@ -964,7 +964,7 @@ def _put_in_the_work(record: dict, piece: str, value, change: bool, *, by: str, 
 
             of = media.fingerprint(work_folder(record) / stored["file"])[7:23]
         before = history.source(work, piece).get("of", "")
-        same = piece == WORKING and {k: v for k, v in held.items() if k != "sermon_bounds"} == stored and (not before or of == before)
+        same = piece == WORKING and {k: v for k, v in held.items() if k not in ("sermon_bounds", "before")} == stored and (not before or of == before)
         if piece == WORKING:
             _measure(record, held, stored, value.get("cut"), change, at)
         if same:
@@ -983,10 +983,15 @@ def _put_in_the_work(record: dict, piece: str, value, change: bool, *, by: str, 
 def _measure(record: dict, held: dict, stored: dict, cut: dict | None, change: bool, at: str) -> None:
     """Say where the sermon is in a recording that has just come: as it was, when the same
     recording was only levelled; the whole of it, when it was cut (`cut` is where the new
-    file begins and ends, in seconds of the transcript as it was) or is another one."""
+    file begins and ends, in seconds of the transcript as it was) or is another one. What a
+    person had said of the one before is then no longer so, and is kept as `before`, so that
+    they are told, and asked again (kit.edges)."""
     if cut:
         copies.cut_to(record, cut["start"], cut["end"], at=at)
     spot = f"{WORKING}.sermon_bounds"
+    persons = held.get("file") and held.get("sermon_bounds") and history.given_by(progress.of(record), spot) == "person"
+    if not cut and (said := held["sermon_bounds"] if persons and not change else held.get("before")):
+        stored["before"] = said
     if held.get("sermon_bounds") and not cut and (change or not held.get("file")):  # said already, before there was a file
         stored["sermon_bounds"] = held["sermon_bounds"]
         return

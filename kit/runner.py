@@ -206,8 +206,9 @@ def _done(job: Job, record: dict, by: str) -> None:
 
 def _asked_for(step: flows.Step, record: dict | None, flow: flows.Flow | None) -> tuple[str, ...]:
     """The pieces a step is to hand back: all it gives, or, where it was opened again for some
-    of them only (kit.remade), those."""
-    only = (flows.ledger(flow, record).get(step.id) or {}).get("only") if record is not None else None
+    of them only (kit.remade), those. When the recording is another one since, all again."""
+    entry = flows.ledger(flow, record).get(step.id) or {} if record is not None else {}
+    only = None if any(p.partition(".")[0] == "recording" for p in flows.changed(step, record, entry)) else entry.get("only")
     return tuple(p for p in flows.gives(step) if not only or p in only)
 
 
