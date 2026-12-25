@@ -662,5 +662,6 @@ def test_githubs_address_is_known_however_it_is_written(church):
     for address in ("https://github.com/a-b/c.d.git", "https://x:secret@github.com/a-b/c.d", "git@github.com:a-b/c.d.git", "ssh://git@github.com/a-b/c.d.git",
                     "ssh://git@ssh.github.com:443/a-b/c.d.git", "git@church:a-b/c.d.git", "https://github.com/a-b/c.d/"):
         assert named(address) == "a-b/c.d", address
-    for address in ("https://gitlab.com/a/b.git", "/srv/a/b.git", "https://github.com.example.org/a/b", "C:/work/a/b", "git@gitlab.com:a/b.git", "../a/b"):
+    for address in ("https://gitlab.com/a/b.git", "/srv/a/b.git", "https://github.com.example.org/a/b", "C:/work/a/b", "git@gitlab.com:a/b.git", "../a/b",
+                    "https://host/repo.git", "ssh://nas/repo.git", "file:///a/b.git"):
         assert named(address) == "", address

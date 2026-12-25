@@ -42,7 +42,7 @@ def named_in(address: str) -> str:
     """owner/name, where git's address is one of GitHub's, also by a name ssh was given for it
     on this machine; "" for a place that is not GitHub."""
     web = re.fullmatch(r"(?:https?|ssh|git)://(?:[^@/]*@)?(?:www\.|ssh\.)?github\.com(?::\d+)?/+([\w.-]+/[\w.-]+?)(?:\.git)?/?", address, re.I)
-    short = re.fullmatch(r"(?:[\w.-]+@)?(?:(?:ssh\.)?github\.com|[\w-]{2,}):/*([\w.-]+/[\w.-]+?)(?:\.git)?/?", address, re.I)
+    short = re.fullmatch(r"(?:[\w.-]+@)?(?:(?:ssh\.)?github\.com|[\w-]{2,}):/?([\w.-]+/[\w.-]+?)(?:\.git)?/?", address, re.I)
     found = web or short
     return found[1] if found else ""
 
