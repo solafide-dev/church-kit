@@ -168,3 +168,38 @@ def test_a_persons_own_is_never_made_again_nor_taken_up_for_ever(church, capsys,
     for _ in range(3):
         assert "again" not in church.kit("go", capsys=capsys)[1]
     assert len(church.records.every(on="service")[0]["history"]) == lines
+
+
+@pytest.mark.parametrize("finished", [True, False], ids=["finished", "a step still open"])
+def test_what_was_sent_is_sent_again_once_the_new_one_has_its_yes(church, capsys, tmp_path, finished):
+    """The office prints what is in its folder: after a second yes, that is the new one."""
+    pytest.importorskip("pptx")
+    office = tmp_path / "office"
+    office.mkdir()
+    church.write("config/folder.toml", f'path = "{office.as_posix()}"\n')
+    after = '[steps.shown]\npause = "Shown?"\nafter = ["office"]\n' if not finished else ""
+    flow = church.flow("service", FLOW % "make-presentation" + '[steps.office]\ntool = "send"\nafter = ["approve"]\nwith = { what = "presentation", to = "folder" }\n' + after)
+    assert church.flows.problems(flow) == []
+    church.runner.take_things(flow, [{"pieces": {"date": "2099-01-04", "name": "Morning", "lines": [{"label": "Welcome"}]}}], church.tools.get("service-from-a-person"), flow.steps["read"])
+
+    def yes():
+        church.kit("next", capsys=capsys)
+        assert church.kit("pass", SERVICE, "approve", "--by", "the elder", capsys=capsys)[0] == 0
+        time.sleep(1.1)
+        return church.kit("go", capsys=capsys)[1]
+
+    church.kit("go", capsys=capsys)
+    yes()
+    (sent,) = office.rglob("*.pptx")
+    first = sent.read_bytes()
+    church.kit("go", capsys=capsys)
+    assert sent.read_bytes() == first
+    time.sleep(1.1)
+    church.kit("set", SERVICE, "lines", '[{"label": "Baptism"}]', capsys=capsys)
+    church.kit("go", capsys=capsys)
+    assert sent.read_bytes() == first  # nobody has said yes to the new one
+    said = yes()
+    assert sent.read_bytes() != first and list(office.rglob("*.pptx")) == [sent], said
+    mark = sent.stat().st_mtime_ns
+    church.kit("go", capsys=capsys)
+    assert sent.stat().st_mtime_ns == mark  # and once is enough

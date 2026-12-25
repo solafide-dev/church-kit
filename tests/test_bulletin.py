@@ -671,7 +671,7 @@ DESIGNED = {
     "a song's words": lambda c, k: k("set", "song/rock", "parts", '[{"id": "v1", "kind": "verse", "lines": ["Cleft for me"]}]'),
     "the tool's settings": lambda c, k: c.write("config/make-bulletin.toml", c.read("config/make-bulletin.toml").replace('songs = "words"', 'songs = "title"')),
     "the design": lambda c, k: c.write("config/make-bulletin.toml", 'design = "modern"\n' + c.read("config/make-bulletin.toml")),
-    "a colour over it": lambda c, k: c.write("config/make-bulletin.toml", c.read("config/make-bulletin.toml") + '[colors]\naccent = "#224466"\n'),
+    "a colour over it": lambda c, k: c.write("config/make-bulletin.toml", c.read("config/make-bulletin.toml") + '[colors]\ntext = "#224466"\n'),
     "the stylesheet": lambda c, k: c.write("branding/bulletin.typ", "#show <label>: upper\n"),
     "what the stylesheet imports": lambda c, k: c.write("branding/_shared.typ", "#let shade = blue\n"),
     "a template": lambda c, k: c.write("branding/bulletin/serving.typ", "// serving.typ, version 1\n#let draw(service, settings, church) = [Thanks]\n"),

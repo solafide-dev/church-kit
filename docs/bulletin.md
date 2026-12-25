@@ -43,7 +43,8 @@ service, the words of a song, an event or the sermon in a block, the church's ow
 `uv run kit go` then makes it again, and the yes is asked for again, also when the service had finished its flow.
 
 The same holds for whatever else is made from the service: the slides, or what [a tool of the church's own](custom.md#done-again-when-something-changes)
-makes, when its task says what `shows` in it.
+makes, when its task says what `shows` in it. Where a step of the flow sends it on after the yes, to the office's folder say, the new
+one is sent once it has its own yes.
 
 That ends with the day of the service. After it nothing is made again by itself, and the kit says so, with the command that
 makes it again all the same. An update of the kit makes nothing again that was approved.

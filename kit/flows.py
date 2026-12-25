@@ -951,6 +951,8 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
             elif not _posts(step):
                 if (different := changed(step, record, entry)) and not _persons(step, record) and not _stays(record, different):
                     again, why_again = True, _changed_words(different, "this was done")
+                elif anew := _sent_before(flow, step, record, done):
+                    again, why_again = True, f"'{anew}' was done again since this was sent"
                 elif "showed" in entry and not _persons(step, record):
                     # What it is made from is itself being made again.
                     shows = {p.partition(".")[0]: "." in p for p in entry["showed"]}
@@ -1422,6 +1424,17 @@ def makes(step: Step, kind: str) -> bool:
     place that says which steps they are: `shown`, `shows_the_old` and `day_is_over` go by it."""
     tool = tool_of(step)
     return kind == "service" and bool(tool and tool.contract and tool.contract.single and tool.contract.shows) and not _posts(step)
+
+
+def _sent_before(flow: Flow, step: Step, record: dict, done: dict) -> str:
+    """For a step that sent something made from an order of service (a bulletin to the office's
+    folder): the step that has made it again since, or "". What is there is then the old one, so
+    it is sent again, after whatever yes it waits for. The website is not one of these."""
+    tool = tool_of(step)
+    if records.kind_of(record) != "service" or not tool or not tool.contract or tool.contract.name != "send-what-was-made":
+        return ""
+    sent, what = done[step.id]["done"], settings(step).get("what")
+    return next((a for a in ancestors(flow, step.id) if what in gives(flow.steps[a]) and (done.get(a) or {}).get("done", "") > sent), "")
 
 
 def made(flow: Flow) -> list[str]:
