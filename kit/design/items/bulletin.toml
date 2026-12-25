@@ -1,0 +1,26 @@
+title = "The bulletin"
+about = "The printed order of service a person holds: what happens, in order, and the words they will say and sing."
+size = "The church's paper, folded or flat. Read in the hand, by old eyes, in a dim room."
+must = [
+  "The church's name, the service's name and its day.",
+  "Every line of the order of service, in order, with what it is: the song's title, the passage, who preaches.",
+  "The words everyone says together, whole, marked off from what one person says.",
+  "The words of the songs, when the church prints them: a verse is not cut between two pages.",
+  "The sermon's title and passage, when it has them.",
+  "A number of pages that folds (4, 8, 12), when it is folded.",
+]
+may = [
+  "The words of the readings; who serves; the church's own standing words (a welcome, how to give); room for notes; a picture; a code to scan.",
+]
+never = [
+  "The notes for those who serve.",
+  "A word that is not in the service, the church's standing words, or among the words the church approved.",
+  "Words nearer the edge than a printer can print.",
+]
+
+[checks]
+edge = 18            # points from every edge (a quarter of an inch): most printers print no nearer
+words = 9            # the least size of the order and its words, in points
+small = 6.5          # the least size of anything else
+contrast = 4.5
+contrast_large = 4.5
