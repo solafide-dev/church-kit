@@ -93,7 +93,8 @@ def load(path: Path) -> Flow:
             id=step_id, tool=tools.now_called(body.get("tool", ""), {**asked, **dict(body.get("with", {}))}), pause=body.get("pause", ""),
             after=tuple([after] if isinstance(after, str) else after),
             gives=_called_now(body["gives"], given=True) if "gives" in body else None,
-            settings={**(was := tools.meant(body.get("tool", ""))), **asked, **{k: v for k, v in dict(body.get("with", {})).items() if not was or k == "way"}},  # the old tool's own settings went with it note=body.get("note", ""), needs=_called_now(body.get("needs", [])),
+            settings={**(was := tools.meant(body.get("tool", ""))), **asked, **{k: v for k, v in dict(body.get("with", {})).items() if not was or k == "way"}},
+            note=body.get("note", ""), needs=_called_now(body.get("needs", [])),  # (an old tool's own settings went with it: only `way` is kept of them)
         )
     _work_out_after(flow)
     return flow

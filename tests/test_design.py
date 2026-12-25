@@ -354,12 +354,21 @@ def test_migrate_moves_the_look_to_one_folder_and_the_website_reads_the_same(old
 
 
 def test_migrate_writes_over_nothing_and_can_be_run_again_after_a_stop(old, capsys):
+    """A design folder that was there already, with other contents: the church's look stays
+    where it is and is laid over nothing, and the kit says what is to be done."""
     old.write("design/design.toml", '[colors]\naccent = "#000000"\n')
     old.write("design/website/custom.css", "body { margin: 1px }\n")
     code, said = old.kit("migrate", capsys=capsys)
-    assert code == 0 and "both are kept" in said, said
+    assert code == 0 and "both are kept" in said and "[branding] stays in church.toml" in said, said
     assert old.read("design/design.toml") == '[colors]\naccent = "#000000"\n'
-    assert 'accent = "#b5532a"' in old.read("design/moved-in-0.8/design.toml")
+    assert 'accent = "#b5532a"' in old.read("design/moved-in-0.8/design.toml") and "[branding]" in old.read("church.toml")
+    assert old.read("design/website/custom.css") == "body { margin: 1px }\n" and old.read("branding/custom.css") == "body { margin: 0 }\n"
+    again = old.kit("migrate", capsys=capsys)[1]
+    assert "[branding] stays in church.toml" in again and old.read("design/design.toml") == '[colors]\naccent = "#000000"\n'
+    # Put in its place, as it says: the move is made, and the stylesheet that was in the way is kept beside the church's.
+    old.write("design/design.toml", old.read("design/moved-in-0.8/design.toml"))
+    code, said = old.kit("migrate", capsys=capsys)
+    assert code == 0 and "[branding" not in old.read("church.toml"), said
     assert old.read("design/website/custom.css") == "body { margin: 1px }\n" and old.read("design/moved-in-0.8/website/custom.css") == "body { margin: 0 }\n"
 
 
