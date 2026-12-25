@@ -275,7 +275,7 @@ git remote -v
 ```
 
 The second prints the address twice. If the line that ends in `(push)` still has the old name, that folder has an address of its own to
-push to: `git remote set-url --push origin https://github.com/OWNER/church-kit.git`.
+push to: `git remote set-url --push origin https://github.com/OWNER/church-kit.git`. From 0.8 on, a save stops where the two differ.
 
 Then:
 

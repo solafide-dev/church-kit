@@ -383,12 +383,24 @@ up-to-date copy of the church's folder on any machine. `OWNER/WEBSITE` is the we
 kit named.
 
 1. Stop whatever saves by itself on that machine.
-2. Bring the work home, for each commit named, the last in the list first:
+2. See what the church's own repository does not have. That machine may have pushed its whole history, and most of it is here already:
 
    ```sh
    uv run kit pull
    git fetch https://github.com/OWNER/WEBSITE BRANCH
+   git log --oneline --reverse HEAD..FETCH_HEAD
+   ```
+
+   Leave out the ones called "The website". If nothing else is listed, there is nothing to bring home: go on with step 3. Otherwise,
+   for each one, in the order listed:
+
+   ```sh
    git cherry-pick COMMIT
+   ```
+
+   Then:
+
+   ```sh
    uv run kit migrate
    uv run kit save "What was saved to the website's repository"
    ```

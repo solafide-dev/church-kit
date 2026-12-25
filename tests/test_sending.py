@@ -666,3 +666,39 @@ def test_a_website_on_main_is_moved_to_a_branch_of_its_own(account, capsys, monk
     assert code == 0 and git(hub, "for-each-ref", "--format=%(refname:short)", "refs/heads") == "site", said
     assert there.repos["grace-chapel/sermons"]["pages"]["source"]["branch"] == "site" and git(hub, "symbolic-ref", "HEAD") == "refs/heads/site"
     assert json.loads(git(hub, "show", "site:made.json"))["sermons"] == since  # since when each page is there is kept
+
+
+def test_what_the_church_has_already_is_not_named_as_work_to_bring_home(public, capsys, tmp_path):
+    church = public
+    put(church, capsys)
+    begin(church.home)
+    for n in range(3):
+        put_in = church.home / f"agent/log/{n}.md"
+        put_in.parent.mkdir(parents=True, exist_ok=True)
+        put_in.write_text("x")
+        git(church.home, "add", "agent")
+        git(church.home, "-c", "user.name=A", "-c", "user.email=a@example.org", "commit", "-qm", f"Week {n}")
+    git(church.home, "push", "-q", str(church.hub), "HEAD:refs/heads/main")
+    code, said = church.kit("send", "website", capsys=capsys)
+    assert code != 0 and "all of it is in this folder already" in said and "Week" not in said, said
+    saved_there(church, tmp_path, "main", "agent/log/new.md", onto="main")
+    code, said = church.kit("send", "website", capsys=capsys)
+    assert code != 0 and "This week's sermon" in said and "Week" not in said, said
+
+
+def test_every_address_of_this_folder_follows_the_new_name(at_githubs_address):
+    church = at_githubs_address
+    git(church.home, "remote", "set-url", "--push", "origin", "git@github.com:grace-chapel/sermons.git")
+    git(church.home, "remote", "set-url", "--add", "--push", "origin", "/a/copy/grace-chapel/sermons")
+    git(church.home, "remote", "add", "other", "ssh://git@ssh.github.com:443/Grace-Chapel/sermons.git")
+    church.setup_website.follow("grace-chapel/sermons", "grace-chapel/church-kit")
+    assert git(church.home, "remote", "get-url", "origin") == "https://github.com/grace-chapel/church-kit.git"
+    assert git(church.home, "remote", "get-url", "--push", "--all", "origin").split() == ["git@github.com:grace-chapel/church-kit.git", "/a/copy/grace-chapel/sermons"]
+    assert git(church.home, "remote", "get-url", "other") == "ssh://git@ssh.github.com:443/grace-chapel/church-kit.git"
+
+
+def test_a_folder_with_two_names_for_the_church_is_not_set_up(at_githubs_address, capsys):
+    church = at_githubs_address
+    git(church.home, "remote", "set-url", "origin", "https://github.com/grace-chapel/church-kit.git")
+    code, said = church.kit("setup", "website", capsys=capsys)
+    assert code != 0 and "this folder's git remote says grace-chapel/church-kit" in said and church.account.did == [], said

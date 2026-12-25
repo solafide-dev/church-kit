@@ -606,3 +606,61 @@ def test_what_people_were_told_and_the_notes_are_named_before_they_go(sending, c
     assert code != 0 and "1 work file(s) in data/progress/" in said and "the notes in the history of 1 sermon(s)" in said, said
     there = git(church.remote, "log", "-p", "main")
     assert "Jane Doe" not in there and "He was ill" not in there
+
+
+# The repository that is asked about is the one that is written to -----------------------------------
+
+
+def by_git(church, repository=None) -> None:
+    church.write("config/github.toml", 'way = "git-push"\n' + (f'repository = "{repository}"\n' if repository else "") + "[setup]\ncan_push = true\n")
+    church.providers.config.cache_clear()
+
+
+def test_a_push_address_of_its_own_stops_the_save(sending, capsys, tmp_path):
+    from conftest import begin
+
+    church, other = sending, tmp_path / "website.git"
+    begin(other, "--bare")
+    by_git(church)
+    provider = church.providers.module(church.providers.get("github"))
+    here, before = git(church.home, "rev-parse", "HEAD"), git(church.remote, "rev-parse", "main")
+    church.write("agent/log/x.md", "Only for us\n")
+    for how in (("remote", "set-url", "--push", "origin", str(other)), ("remote", "set-url", "--add", "--push", "origin", str(church.remote))):
+        git(church.home, *how)  # one address to push to, and then two, of which one is right
+        code, said = church.kit("save", "x", capsys=capsys)
+        assert code != 0 and "reads from" in said and "git remote set-url --push origin" in said, said
+        with pytest.raises(church.private.NotSaved):  # also by one that did not ask first
+            provider.git_push_repository_send(church.providers.settings_for(church.providers.get("github")), message="x")
+        with pytest.raises(church.private.NotSaved):
+            provider.git_push_check(church.providers.settings_for(church.providers.get("github")))
+        assert git(other, "for-each-ref") == "" and git(church.remote, "rev-parse", "main") == before and git(church.home, "rev-parse", "HEAD") == here
+        assert "a save from this folder would stop" in church.kit("pull", capsys=capsys)[1]
+    git(church.home, "config", "--unset-all", "remote.origin.pushurl")
+    assert church.kit("save", "x", capsys=capsys)[0] == 0 and git(church.remote, "rev-parse", "main") != before
+
+
+@pytest.mark.parametrize("way", ["git-push", "built-in"])
+def test_a_name_in_the_settings_that_git_does_not_push_to_stops_the_save(sending, capsys, way):
+    church = sending
+    by_git(church, "grace-chapel/church-kit")
+    church.write("config/github.toml", church.read("config/github.toml").replace("git-push", way).replace("can_push", "can_send"))
+    church.providers.config.cache_clear()
+    git(church.home, "remote", "set-url", "origin", "https://a-token@github.com/grace-chapel/sermons.git")
+    code, said = church.kit("save", "x", capsys=capsys)
+    assert code != 0 and "would push to grace-chapel/sermons" in said and "grace-chapel/church-kit" in said and "a-token" not in said, said
+    # The branch follows another remote than origin, which is the one that is asked about.
+    git(church.home, "remote", "set-url", "origin", "https://github.com/grace-chapel/church-kit.git")
+    git(church.home, "remote", "add", "old", "git@github.com:grace-chapel/sermons.git")
+    git(church.home, "config", "branch.main.remote", "old")
+    git(church.home, "update-ref", "refs/remotes/old/main", "HEAD")
+    code, said = church.kit("save", "x", capsys=capsys)
+    assert code != 0 and "would push to grace-chapel/sermons (old)" in said, said
+
+
+def test_githubs_address_is_known_however_it_is_written(church):
+    named = church.providers.module(church.providers.get("github")).named_in
+    for address in ("https://github.com/a-b/c.d.git", "https://x:secret@github.com/a-b/c.d", "git@github.com:a-b/c.d.git", "ssh://git@github.com/a-b/c.d.git",
+                    "ssh://git@ssh.github.com:443/a-b/c.d.git", "git@church:a-b/c.d.git", "https://github.com/a-b/c.d/"):
+        assert named(address) == "a-b/c.d", address
+    for address in ("https://gitlab.com/a/b.git", "/srv/a/b.git", "https://github.com.example.org/a/b", "C:/work/a/b", "git@gitlab.com:a/b.git", "../a/b"):
+        assert named(address) == "", address

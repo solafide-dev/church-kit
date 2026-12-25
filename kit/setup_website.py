@@ -41,7 +41,12 @@ class Site:
 
     def __init__(self, repository: str, address: str, own_name: str = ""):
         self.github = providers.module(providers.get("github"))
-        self.church = self.github.repository(providers.settings_for(providers.get("github")))
+        about = providers.settings_for(providers.get("github"))
+        self.church = self.github.repository(about)
+        here = self.github.named_in(_git("remote", "get-url", "origin"))
+        if here and here.lower() != self.church.lower():  # one is renamed, or given a secret, and the other is saved to
+            raise SystemExit(f"config/github.toml says that the church's repository is {self.church}, and this folder's git remote says {here}. Find on "
+                             f"GitHub which one is the church's own, and make both say it (git remote set-url origin https://github.com/OWNER/NAME.git). {private.PUSHES}")
         owner, _, own = self.church.partition("/")
         now = providers.settings_for(providers.get("github-pages")).get("repository") or ""
         given = str(tools.settings_for(tools.get(making.WEBSITE)).get("url") or "").rstrip("/")
@@ -308,11 +313,14 @@ def remote_command(name: str) -> str:
 def follow(old: str, new: str) -> None:
     """Have this folder go by the church's own repository's new name. GitHub sends the old one
     on only until another repository has it."""
-    for push in ((), ("--push",)):
-        was = _git("remote", "get-url", *push, "origin")
-        now = re.sub(rf"(github\.com[:/]+){re.escape(old)}(?=(\.git)?/?$)", lambda m: m[1] + new, was, flags=re.I)
+    named_in = providers.module(providers.get("github")).named_in
+    for key in _git("config", "--local", "--name-only", "--get-regexp", r"^remote\..*\.(push)?url$").splitlines():  # each address, of each remote
+        was = _git("config", "--local", "--get-all", key).splitlines()
+        now = [re.sub(rf"{re.escape(old)}(?=(\.git)?/?$)", lambda _: new, a, flags=re.I) if named_in(a).lower() == old.lower() else a for a in was]
         if now != was:
-            _git("remote", "set-url", *push, "origin", now)
+            _git("config", "--local", "--unset-all", key)
+            for address in now:
+                _git("config", "--local", "--add", key, address)
     if str(providers.config("github").get("repository") or "").lower() == old.lower():
         _write(CONFIG / "github.toml", "repository", new, "")
     providers.config.cache_clear()

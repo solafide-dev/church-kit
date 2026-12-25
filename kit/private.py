@@ -66,6 +66,8 @@ def make_sure(provider, way, log=print, on_purpose: int = 0) -> None:
     if code is None or not hasattr(code, "is_private"):  # a place of the church's own that has no way to say
         return
     settings = providers.settings_for(provider)
+    if hasattr(code, "saves_where_it_was_asked"):
+        code.saves_where_it_was_asked(settings, way.name, log=log)
     try:
         name = code.repository(settings)
     except SystemExit:  # git saves it somewhere the provider does not know

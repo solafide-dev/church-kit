@@ -130,11 +130,13 @@ class Place:
                     saved.append(commit)
             if not tops & CHURCHS and not (site and saved and tops - site - BESIDE - set(OURS)):
                 continue
-            which = [self.git("show", "-s", "--format=%h, %cs, by %an: %s", c).strip() for c in saved[:5] or [tip]]
+            new = [c for c in saved if not _here(c)]  # a whole history may have been pushed, most of which the church has
+            which = [self.git("show", "-s", "--format=%h, %cs, by %an: %s", c).strip() for c in new[:5]] or [
+                "all of it is in this folder already" if _here(tip) else self.git("show", "-s", "--format=%h, %cs, by %an: %s", tip).strip()]
             raise SystemExit(
                 f"A machine is saving the church's work to the wrong repository. {self.name} is the website's, which anyone can read, and on its "
                 f"branch {branch} there is more than a website:\n" + "\n".join(f"  {w}" for w in which)
-                + (f"\n  and {len(saved) - 5} before these" if len(saved) > 5 else "")
+                + (f"\n  and others before these. The church's own repository may have some already" if len(new) > 5 else "")
                 + "\nNothing was sent, since a new website would replace it, and it may be nowhere else but on that machine. The machine was "
                   "probably not told that the church's own repository has another name. How to bring the work home, and to have the website "
                   "sent again: docs/fixing-things.md, \"A machine saved to the website's repository\".")
@@ -156,6 +158,13 @@ class Place:
             name = self.git("hash-object", "-w", "--stdin", given=content).strip()
             self.git("update-index", "--add", "--cacheinfo", f"100644,{name},{path}", **index)
         return self.git("write-tree", **index).strip()
+
+
+def _here(commit: str) -> bool:
+    """Whether the church's own folder has that saved change. A copy without its history cannot say."""
+    from kit import ROOT
+
+    return subprocess.run(["git", "merge-base", "--is-ancestor", commit, "HEAD"], cwd=ROOT, capture_output=True).returncode == 0
 
 
 def _githubs_keys() -> list[str]:
