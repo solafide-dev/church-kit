@@ -179,6 +179,12 @@ def test_a_card_new_each_week_is_the_agents_and_goes_through_the_same_checks(wee
     (own.parent.parent.parent / "slide" / "answer.md").write_text("A lamp on a dark hill.", encoding="utf-8")
     code, said = church.kit("do", record["id"], "slide", capsys=capsys)
     assert "Refused" in said and "The sermon's passage is missing" in said, said
+    # 61: words that are in none of the week's data are the agent's own, and the person who approves is told which.
+    own.write_text(good.replace("// The church's logo, small", '#place(bottom + left, dx: 140pt, dy: -90pt, text(size: 40pt, fill: plain("words"))[Vote on Tuesday])\n// The church\'s logo, small'), encoding="utf-8")
+    (own.parent.parent.parent / "slide" / "answer.md").write_text("A lamp on a dark hill.", encoding="utf-8")
+    code, said = church.kit("do", record["id"], "slide", capsys=capsys)
+    assert "are in none of the week's data: they are the agent's own" in church.kit("next", capsys=capsys)[1] and "Vote" in church.kit("next", capsys=capsys)[1], said
+    church.kit("do", record["id"], "slide", "--again", capsys=capsys)
     own.write_text(good, encoding="utf-8")
     (own.parent.parent.parent / "slide" / "answer.md").write_text("A lamp on a dark hill.", encoding="utf-8")
     code, said = church.kit("do", record["id"], "slide", capsys=capsys)
@@ -1001,3 +1007,28 @@ def test_show_names_how_full_the_fullest_slide_is(looked, capsys):
     said = looked.kit("design", "show", "slides", "--sample", "full", capsys=capsys)[1]
     line = next(l for l in said.splitlines() if l.startswith("The fullest slide has"))
     assert int(line.split(" rows of words")[0].split()[-1]) < rows and "108 pixels tall: one 10th" in line, line
+
+
+# Checking, without doing it all twice ---------------------------------------------------------------
+
+
+def test_the_yes_after_a_clean_showing_draws_nothing_again(looked, capsys, monkeypatch):
+    """`show`, then the pictures to a person, then `approve`: the second used to draw and
+    check every sample again, half a minute to several minutes for the same pictures."""
+    lock = design(looked).lock
+    code, said = looked.kit("design", "show", "card", capsys=capsys)
+    assert code == 0, said
+    real, calls = lock.show, []
+    monkeypatch.setattr(lock, "show", lambda *a, **k: calls.append(a) or real(*a, **k))
+    code, said = looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)
+    assert code == 0 and "As it was shown at" in said and calls == [], said
+    assert lock.holds("card") == (True, "") and lock.read("card")["samples"]["plain"]["marks"]
+    # Anything it hangs on changed since the showing: it is drawn and checked again.
+    looked.write("design/templates/card.typ", looked.read("design/templates/card.typ").replace("size: 58pt", "size: 60pt"))
+    code, said = looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)
+    assert code == 0 and "As it was shown at" not in said and len(calls) == 1, said
+    # And a showing that found a fault is never kept.
+    looked.write("design/templates/card.typ", looked.read("design/templates/card.typ").replace('if "passage" in shown and has(sermon.passage) {', "if false {"))
+    assert looked.kit("design", "show", "card", capsys=capsys)[0] != 0
+    code, said = looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)
+    assert code != 0 and "Not approved" in said and len(calls) == 3, said  # the showing, and the yes that drew it again

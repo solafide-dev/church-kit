@@ -190,6 +190,8 @@ anything is used. A program can find them; none of them needs taste.
 | Every word of the week is there, spelled as given | A title cut off, a verse dropped, a line of a song lost between two slides. |
 | No word is there that the week did not give | A label left standing when its piece is missing ("Speaker:" with no speaker); words of the template's own that nobody approved. |
 | Words can be read against what is behind them | Contrast measured round every word, on the picture as drawn, picture and all. |
+| Words can be read wherever their kind may stand | Where the background is drawn or pictured and not one colour: each kind of words (a colour and a size) is measured over the brightest and the darkest part of everywhere words of that kind stand on that background, in any sample. A verse's number may miss the bright patch this week and land on it the next. A card is drawn over a white picture and a black one as well. This is checked when the design is shown and approved. |
+| Words are drawn as they are read | A title cut by a box that clips, words shrunk or squeezed by a `scale`, words upside down or mirrored. The size measured is the size drawn. |
 | Words keep clear of the edges and of each other | Text off the page, or one line set over another. |
 | No word is smaller than the item's least size | A title shrunk to fit until nobody can read it from the back. |
 | Every letter is in the font | A name with an accent drawn as an empty box. |
