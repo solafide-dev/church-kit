@@ -537,7 +537,7 @@ def _bulletin(week: dict, at: Path | None, plain: bool, scramble: set | None, se
         sheets = (Path(made) / "bulletin.pdf").read_bytes()
     never = [text for line in week["service"]["lines"] if (text := line.get("notes"))] + ([week["service"]["notes"]] if week["service"].get("notes") else [])
     data = {**kept["data"], "never": never}
-    scale, notes = 2.0, [t for t in told if t not in printed.warned]  # two dots to a point is enough to measure a word of 6 points, and a page is looked at no larger
+    scale, notes = 3.0, [t for t in told if t not in printed.warned]  # three dots to a point: at two, the small print and a page's number measure fainter than they are
     if scramble is not None or quick:
         return Drawn("bulletin", printed.pages, [], [], data, bulletin_must(data), scale, [], printed.size, notes, sheets)
     return Drawn("bulletin", printed.pages, pictures(printed.pages, scale), pictures(printed.ground, scale), data, bulletin_must(data), scale, list(printed.warned), printed.size, notes, sheets)
