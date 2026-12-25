@@ -79,7 +79,25 @@ def test_an_empty_channel_is_found(tmp_path):
                              ("both", "stereo|c0=c0|c1=0.5*c0", ""), ("one", "mono|c0=c0", "")):
         file = tmp_path / f"{name}.wav"
         ffmpeg("-f", "lavfi", "-i", "sine=frequency=300:duration=5", "-af", f"pan={pan}", file)
-        assert sound.measured(file)["empty"] == empty, name
+        about = sound.measured(file)
+        assert about["empty"] == empty and not about["cancel"], name
+
+
+@needs_ffmpeg
+def test_two_channels_that_cancel_each_other_are_no_silence(tmp_path):
+    """Each has sound, and mixed into one next to nothing is left: it was called silent."""
+    file = tmp_path / "turned.wav"
+    ffmpeg("-f", "lavfi", "-i", "sine=frequency=300:duration=5", "-af", "pan=stereo|c0=0.9*c0|c1=-1*c0", "-c:a", "pcm_s24le", file)
+    exact = tmp_path / "exact.wav"
+    ffmpeg("-f", "lavfi", "-i", "sine=frequency=300:duration=5", "-af", "pan=stereo|c0=c0|c1=-1*c0", "-c:a", "pcm_s24le", exact)
+    for each in (file, exact):
+        about = sound.measured(each)
+        told = sound.cautions(about)
+        assert about["cancel"] and about["loud"] > -30 and not about["empty"] and not about["silences"], about
+        assert len(told) == 1 and "two channels cancel each other" in told[0], told
+        alone = sound.one_channel(each, about["cancel"], tmp_path)
+        assert sound.loud(unheard.loudness(alone)) > -30 > sound.loud(unheard.loudness(each))
+    assert sound.measured(file)["cancel"] == "right"  # the louder of the two
 
 
 FLOW = """title = "Post it"

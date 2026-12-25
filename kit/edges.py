@@ -377,7 +377,7 @@ def hear(file: str | Path, start: float, end: float) -> list[list] | None:
     start = max(start, 0)
     with tempfile.TemporaryDirectory() as folder:
         part = Path(folder) / "part.wav"
-        media.ffmpeg("-ss", f"{start:.2f}", "-i", file, "-t", f"{end - start:.2f}", "-vn", "-ac", "1", "-ar", "16000", part)
+        media.ffmpeg("-ss", f"{start:.2f}", "-i", file, "-t", f"{end - start:.2f}", "-vn", "-ar", "16000", part)
         return moved(joined(code.words_in(settings, part)), start)
 
 

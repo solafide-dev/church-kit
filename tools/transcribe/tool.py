@@ -6,7 +6,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from kit import edges, hearing, media, sound, unheard
+from kit import edges, hearing, machine, media, sound, unheard
 
 from . import whisper
 
@@ -22,7 +22,22 @@ def hint(job) -> str:
 
 
 def minutes_for_an_hour(job) -> tuple:
-    return 2, 60  # with a graphics card, and on a small hosted machine
+    """By the processors it will have. In order, an hour took about 40 minutes on 4 of them and
+    22 on 12; a slower machine takes longer, and so does a service with many songs. How long it
+    takes on a graphics card is not measured."""
+    hour = 60 * (0.2 + 1.8 / machine.threads(most=True))
+    return (2 if _card(job.settings["device"]) else hour * 0.8), hour * 1.6
+
+
+def _card(device: str) -> bool:
+    if device == "cpu":
+        return False
+    try:
+        import ctranslate2
+
+        return ctranslate2.get_cuda_device_count() > 0
+    except Exception:  # not installed, or no graphics card's libraries
+        return False
 
 
 def _model(settings) -> whisper.Whisper:
@@ -32,19 +47,26 @@ def _model(settings) -> whisper.Whisper:
     return _loaded[key]
 
 
-def _cautions(job, file, levels: list[float]) -> list[str]:
-    """What a person should know of the recording (kit.sound). It is kept, and said again at
-    each pause that comes before the recording is posted."""
+def _measured(job, file, levels: list[float]) -> dict:
+    """What there is to know of the recording (kit.sound), said here. It is kept, and what a person
+    should know is said again at each pause that comes before the recording is posted."""
     try:
-        return sound.cautions(sound.keep(job.work, file, levels))
+        found = sound.keep(job.work, file, levels)
     except media.MediaError as failed:  # not worth stopping for
-        return [f"the recording's channels could not be measured ({failed})"]
+        job.log(f"caution: the recording's channels could not be measured ({failed})")
+        return {}
+    for line in sound.cautions(found):
+        job.log(f"caution: {line}")
+    return found
 
 
 def words_in(settings, part) -> list:
     """The words in a few seconds of sound, for hearing the ends of a cut again (kit.edges)."""
     levels = unheard.loudness(part)
     with tempfile.TemporaryDirectory() as folder:
+        if one := sound.cancelling(sound.channels(part), levels):
+            part = sound.one_channel(part, one, Path(folder))
+            levels = unheard.loudness(part)
         file, _ = sound.for_hearing(part, levels, Path(folder))
         reading = _model(settings).reading(file, settings["language"])
     words = [w for line in reading.alone(0, reading.length) if not line.unsure for w in line.words]
@@ -57,9 +79,12 @@ def run(job) -> dict:
     started = time.time()
     file = job.needs["recording"]["file"]
     levels = unheard.loudness(file)
-    for line in _cautions(job, file, levels):
-        job.log(f"caution: {line}")
+    found = _measured(job, file, levels)
     with tempfile.TemporaryDirectory(dir=job.work) as folder:  # the louder copy, gone when it has been read
+        if found.get("cancel"):
+            job.log(f"its {found['cancel']} channel alone is transcribed; the recording itself is not changed")
+            file = sound.one_channel(file, found["cancel"], Path(folder))
+            levels = unheard.loudness(file)
         copy, louder = sound.for_hearing(file, levels, Path(folder))
         if louder:
             job.log(f"the recording is very quiet, so a copy made {louder:.0f} dB louder is transcribed; the recording itself is not changed")
