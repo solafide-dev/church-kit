@@ -564,7 +564,7 @@ def test_a_website_at_githubs_own_address_keeps_it(at_githubs_address, capsys, t
     assert git(church.home, "remote", "get-url", "origin") == "https://github.com/grace-chapel/church-kit.git"
     assert church.read("config/github.toml") == '# Ours.\nway = "token"\nrepository = "grace-chapel/church-kit"\n'
     assert 'repository = "grace-chapel/sermons"' in church.read("config/github-pages.toml") and "github.io/sermons" in church.read("config/make-website.toml")
-    assert "git remote set-url origin https://github.com/grace-chapel/church-kit.git" in said and "agent/setup.md" in said
+    assert "git remote set-url --push origin" in said and "git remote set-url origin https://github.com/grace-chapel/church-kit.git" in said and "agent/setup.md" in said
     assert "Save after that and not before" in said and "uv run kit save" not in said
     there.did.clear()
     there.secrets.add(("grace-chapel/church-kit", "WEBSITE_DEPLOY_KEY"))

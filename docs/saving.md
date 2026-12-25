@@ -135,7 +135,7 @@ a removed file, a renamed file and a few hundred files at once. If it cannot do 
 | GitHub has changes this folder does not | `uv run kit pull`, then save again. |
 | Somebody else saved at the same moment | The same. |
 | Both changed the same lines | It names the file. What you saved is kept here. Settle the lines, then save again. |
-| Anyone can read the repository | Make it private: it says how. `uv run kit save --still-public "..."` lets one save through on purpose, but not orders of service or songs: it names them. |
+| Anyone can read the repository | Make it private: it says how. `uv run kit save --still-public "..."` lets one save through on purpose, but not orders of service, songs, work files or notes: it names them, and sends them only when the flag is given twice. |
 | `kit check` finds an error | Put right what it names. |
 | A change saved here with git holds a file that is not in `paths` | It names the file. Add it to `paths` if it should go. |
 | The repository there has nothing in common with this folder | The church's repository was renamed, and its website's has the old name. It says how to point this folder at the right one. |

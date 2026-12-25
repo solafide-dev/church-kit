@@ -21,7 +21,7 @@ from string import Template
 from typing import Callable
 from urllib.parse import urlsplit
 
-from . import CONFIG, ROOT, live, making, providers, tools
+from . import CONFIG, ROOT, live, making, private, providers, tools
 from .web import Redirected
 
 TITLE = "ChurchKit: the website"  # what the key is called on GitHub
@@ -93,7 +93,7 @@ class Site:
         return "" if not self.renamed else (
             f"BEFORE ANYTHING ELSE: which other machines have a copy of the church's folder? A person's computer, an agent's, one that saves on a "
             f"schedule: ask, and stop whatever runs there by itself. {self.church} is the name they save to, and it is the website's from then on, "
-            f"which anyone can read. On each, once this is done and before anything else is run there: {remote_command(self.renamed)}")
+            f"which anyone can read. On each, once this is done and before anything else is run there: {remote_command(self.renamed)}\n{private.PUSHES}")
 
     @property
     def githubs_address(self) -> str:
@@ -226,6 +226,7 @@ class Site:
         self.ask("PATCH", f"/repos/{old}", {"name": self.church.partition("/")[2]})
         follow(old, self.church)
         print(f"    On every other machine with a copy, before anything else is run there: {remote_command(self.church)}\n"
+              f"    {private.PUSHES}\n"
               f"    There the old name, {old}, now leads to the website's repository, which anyone can read.")
         if files := naming(old):
             print(f"    These files name the old one. Look at each, and put the new name where the church's own repository is meant: {', '.join(files)}")
@@ -342,7 +343,7 @@ def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bo
         folder = providers.get("github-pages").folder
         text = (folder / "by-hand.md").read_text(encoding="utf-8")
         rename = Template((folder / "by-hand-rename.md").read_text(encoding="utf-8")).safe_substitute(
-            church=site.church, ours=site.ours, new=site.ours.partition("/")[2], remote=remote_command(site.ours)) if site.renamed else ""
+            church=site.church, ours=site.ours, new=site.ours.partition("/")[2], pushes=private.PUSHES, remote=remote_command(site.ours)) if site.renamed else ""
         print(Template(text).safe_substitute(website=site.name, owner=site.owner, name=site.repo, church=site.ours, url=site.url,
                                              rename=rename, branch=site.branch, address="\n\n".join(s for s in (site.of_the_address(), site.other_machines()) if s),
                                              host=site.host or "(none: the address is one of GitHub's own)", github=f"{site.owner.lower()}.github.io",

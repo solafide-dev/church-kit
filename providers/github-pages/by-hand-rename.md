@@ -4,6 +4,8 @@
 
        $remote
 
-   and if `config/github.toml` has a line `repository = "$church"`, change it to `repository = "$ours"`. On every other
+   $pushes
+
+   And if `config/github.toml` has a line `repository = "$church"`, change it to `repository = "$ours"`. On every other
    machine with a copy, run the same `git remote` command before anything else: there the old name now leads to the website's
    repository, which anyone can read. The website does not answer from here until step 7.

@@ -271,7 +271,11 @@ else there,** since the old name now leads to the website's repository, which an
 
 ```sh
 git remote set-url origin https://github.com/OWNER/church-kit.git
+git remote -v
 ```
+
+The second prints the address twice. If the line that ends in `(push)` still has the old name, that folder has an address of its own to
+push to: `git remote set-url --push origin https://github.com/OWNER/church-kit.git`.
 
 Then:
 
@@ -319,8 +323,13 @@ saved-order = "machine"
 Add a line for a type of the church's own that nobody else should read. Then go on with the steps, use
 `uv run kit setup website --yes` in step 4 (where only the way by hand will do, leave out its step 4 and save with the command
 below), and save in step 6 with
-`uv run kit save --still-public "Move to ChurchKit 0.8"`. The command stops and says so when something of those types would go after
-all.
+`uv run kit save --still-public "Move to ChurchKit 0.8"`. The command stops, and names what would go that is on no website.
+
+It will name the work files in `data/progress/`, which say what waits, and what people were told and asked, and the notes in the
+sermons' histories. These go with the sermons: before 0.8 the first were in `work/`, on this machine only. Look through them, and show
+the church what they say. If the church would not have them read by anyone, wait for the owner: the website goes on, and the
+save can wait. If it does not mind, and the command names nothing else, give the flag twice:
+`uv run kit save --still-public --still-public "Move to ChurchKit 0.8"`.
 
 Once the repository is private, take the three lines out, run `uv run kit migrate`, which moves them into the folder that is saved, and
 `uv run kit save "Orders of service are saved too"`.

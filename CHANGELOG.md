@@ -76,6 +76,8 @@ Only what fits the church. The entry it came from says more.
   never judged. If a flow, a tool or a schedule of the church's has you write a sermon, a prayer or counsel, tell the church, and
   ask what they want in its place. Tell them of both rules.
 - **A tool of the church's own that runs ffmpeg** (0.6.12): use `media.ffmpeg(...)`, and `*media.AAC_CODER` after `"-c:a", "aac"`.
+- **Tell the church** (0.7.1), where it transcribed with 0.7.0 or older: the program that finds speech sent usage reports to Microsoft
+  while it worked, and the kit has turned that off. What was in them is under 0.7.1 below.
 - **A permission for `microsoft.com`** that was given for transcribing (0.7.1): take it back. A way round for saving to GitHub, such
   as a hidden `certifi`, is no longer needed.
 - **A sermon that is cut out of a service** (0.7.2): ask about the cut with the words at its ends, which `uv run kit next` gives, and

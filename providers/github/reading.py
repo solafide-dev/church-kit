@@ -216,9 +216,11 @@ def one_church(there: str) -> None:
 
 
 def _another() -> None:
+    from kit import private
+
     raise SystemExit("Nothing was brought in or sent: the repository there has nothing in common with this folder, so it is another one. The church's own "
                      "may have been renamed, and its website's taken the old name. Find its name on GitHub, then: git remote set-url origin "
-                     "https://github.com/OWNER/NAME.git, and the same in `repository` in config/github.toml where that is written.")
+                     "https://github.com/OWNER/NAME.git, and the same in `repository` in config/github.toml where that is written. " + private.PUSHES)
 
 
 def _take_in(there: str, log) -> str:

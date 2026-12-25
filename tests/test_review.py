@@ -532,6 +532,9 @@ def test_orders_of_service_do_not_go_where_anyone_can_read_on_one_word(sending, 
     church.contracts._church_kept.cache_clear()  # each command is a process of its own
     assert church.kit("migrate", capsys=capsys)[0] == 0
     code, said = church.kit("save", "--still-public", "Two", capsys=capsys)
+    if code:  # only what the guide says may still be named
+        assert "of the type" not in said and "data/progress/" in said, said
+        code, said = church.kit("save", "--still-public", "--still-public", "Two", capsys=capsys)
     there = git(church.remote, "log", "-p", "main")
     assert code == 0 and "The Good Shepherd" in there and "Jane Doe" not in there and "Only for those" not in there, said
     church.github.private = True
@@ -589,3 +592,17 @@ def test_what_a_missing_program_stops_is_said_plainly(church, capsys, monkeypatc
     monkeypatch.setattr(church.tools, "module", lambda tool: (_ for _ in ()).throw(ModuleNotFoundError("No module named 'typst'")))
     code, said = church.kit("make", "bulletin", "--example", capsys=capsys)
     assert code == 1 and "uv sync --extra services" in said
+
+
+def test_what_people_were_told_and_the_notes_are_named_before_they_go(sending, capsys):
+    church = sending
+    church.github.private = False
+    church.flow("w", 'title = "W"\nexpects = ["date"]\n[steps.t]\ntool = "hand-over"\n[steps.a]\npause = "ok?"\nafter = ["t"]\n')
+    record = church.sermon(flow="w")
+    church.history.add(record, "noted", by="agent", note="He was ill that day")
+    church.records.save(record)
+    church.records.jot(record, "w", "t", told=["Jane Doe was told"])
+    code, said = church.kit("save", "--still-public", "One", capsys=capsys)
+    assert code != 0 and "1 work file(s) in data/progress/" in said and "the notes in the history of 1 sermon(s)" in said, said
+    there = git(church.remote, "log", "-p", "main")
+    assert "Jane Doe" not in there and "He was ill" not in there

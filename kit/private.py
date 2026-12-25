@@ -30,22 +30,32 @@ def moved() -> bool:
         return False
 
 
+# A folder may have an address of its own to push to, which `git remote set-url` leaves as it was.
+PUSHES = "Then `git remote -v`: if its (push) line still has the old name, the same with --push: git remote set-url --push origin ..."
+
+
 def the_websites(name: str) -> str:
     """What to say to a machine that takes the website's repository for the church's own."""
     return (f"{name} is the repository the church's website is served from, which anyone can read, and not the church's own. The church's own was "
             "probably renamed, and this one has its old name. Find the new name on GitHub, then: git remote set-url origin "
-            "https://github.com/OWNER/NAME.git, and the same in `repository` in config/github.toml where that is written.")
+            f"https://github.com/OWNER/NAME.git, and the same in `repository` in config/github.toml where that is written. {PUSHES}")
 
 
 def _for_the_church_alone() -> str:
-    """What is saved and is not a sermon, which the website shows anyway: "2 orders of service and 40 songs"."""
+    """What is saved and is on no website: all that is not a sermon, the work on each, and the
+    notes in the sermons' histories."""
     from . import contracts, records
 
     told = []
     for kind in contracts.types().values():
         if kind.name != contracts.SERMON and contracts.kept(kind.name) == "repository" and (many := len(records.files(kind.name))):
             told.append(f"{many} of the type {kind.title.lower()!r}")
-    return ", ".join(told)
+    if work := len(list((DATA / "progress").rglob("*.json"))):
+        told.append(f"{work} work file(s) in data/progress/, with what people were told and asked")
+    noted = sum(any(entry.get("note") for entry in json.loads(p.read_text(encoding="utf-8")).get("history") or []) for p in records.files(contracts.SERMON))
+    if noted:
+        told.append(f"the notes in the history of {noted} sermon(s)")
+    return "; ".join(told)
 
 
 def make_sure(provider, way, log=print, on_purpose: int = 0) -> None:
@@ -70,10 +80,9 @@ def make_sure(provider, way, log=print, on_purpose: int = 0) -> None:
         raise NotSaved("Nothing was saved: " + the_websites(name))
     if on_purpose == 1 and moved() and (would := _for_the_church_alone()):
         raise NotSaved(
-            f"Nothing was saved: anyone can read {name}, and {would} would go there with the rest: names, notes to those who serve, and the words of "
-            "songs. What is saved once stays in the repository's history, also after it turns private.\n"
+            f"Nothing was saved: anyone can read {name}, and this would go there with the sermons: {would}. What is saved once stays in the repository's history, also after it turns private.\n"
             "  Best: make the repository private first. It takes an owner a few minutes (docs/updating.md, step 5).\n"
-            "  Or keep them on this machine until it is: docs/updating.md, \"If it cannot be private yet\".\n"
+            "  Or keep orders of service, songs and the like on this machine until it is: docs/updating.md, \"If it cannot be private yet\".\n"
             "To send them there all the same: uv run kit save --still-public --still-public \"...\"")
     if on_purpose or not moved():
         log(f"note: anyone can read {name}, and what is saved there. It is to be private from version 0.8 (docs/updating.md).")
