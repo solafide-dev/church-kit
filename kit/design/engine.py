@@ -13,6 +13,7 @@ import shutil
 import tempfile
 import threading
 import tomllib
+import unicodedata
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -20,7 +21,7 @@ from pathlib import Path
 from PIL import Image
 
 from .. import ROOT
-from . import DRAWN, HERE, KIT_FONTS, SIZES, Busy, Stop, folder, look as whole_look
+from . import DRAWN, HERE, KIT_FONTS, SIZES, Busy, Stop, folder, inks, look as whole_look
 
 SAMPLES = HERE / "samples"
 STARTS = HERE / "starts"
@@ -313,7 +314,7 @@ def scrambled(value, made: set, key: str = "", free: bool = True):
     template draws of its own can be told from the week's. `free` false: only what is known
     to be words is changed, in data that holds a template's own switches as well."""
     if isinstance(value, dict):
-        return {k: v if k in ("design", "paper", "fonts", "letters", "plain", "page") and isinstance(v, (dict, str))
+        return {k: v if k in ("design", "paper", "fonts", "letters", "plain", "ink", "page") and isinstance(v, (dict, str))
                 else scrambled(v, made, k, free and k not in ("settings", "blocks") or k in ("postures", "shown")) for k, v in value.items()}
     if isinstance(value, list):
         return [scrambled(v, made, key, free) for v in value]
@@ -339,7 +340,7 @@ def own_words(item: str, week: dict, at: Path | None = None, **how) -> list[str]
     from . import checks
 
     made: set = set()
-    drawn = draw(item, week, at, scramble=made, **how)
+    drawn = draw(item, week, at, scramble=made, **{**how, "quick": True})  # the words alone: no picture of it is looked at
     out = []
     for word in checks.read(drawn.pdf).words:
         if not (word.text in made or word.text.isdigit() or checks._made_of(word.text, made) or word.shadow):
@@ -378,6 +379,32 @@ def _fonts_for(look: dict, at: Path | None, notes: list[str]) -> dict:
                          "Bring its files in: uv run kit design take FILE-OR-ADDRESS")
         out[role] = found or "Figtree"
     return out
+
+
+@lru_cache(maxsize=8)
+def _letters(places: tuple) -> frozenset:
+    """Every letter that some font here can draw."""
+    from fontTools.ttLib import TTCollection, TTFont
+
+    have: set = set()
+    for place in places:
+        for path in sorted(Path(place).glob("*")):
+            try:
+                if path.suffix.lower() in (".ttf", ".otf"):
+                    have |= set(TTFont(str(path), lazy=True).getBestCmap() or ())
+                elif path.suffix.lower() in (".ttc", ".otc"):
+                    for font in TTCollection(str(path), lazy=True).fonts:
+                        have |= set(font.getBestCmap() or ())
+            except Exception:  # not a font that can be read: `uv run kit design fonts` says so
+                continue
+    return frozenset(have)
+
+
+def lacking(text: str, at: Path | None = None) -> list[str]:
+    """The letters of a text that no font here can draw, each once: the kit's fonts and the
+    church's have the Latin, Greek and Cyrillic letters, and none of Chinese, Korean or Arabic."""
+    have = _letters(tuple(font_places(at)))
+    return list(dict.fromkeys(c for c in text if not c.isspace() and ord(c) > 0x20 and ord(c) not in have and unicodedata.category(c)[0] in "LN"))
 
 
 def template_of(item: str, at: Path | None = None) -> Path:
@@ -431,7 +458,7 @@ def draw(item: str, week: dict, at: Path | None = None, template: Path | None = 
             art = f"/week/art{path.suffix.lower()}"
         logo = look.get(item, {}).get("logo") or look.get("logo") or ""
         logo = f"/design/art/{logo}" if logo and (root / "design" / "art" / logo).is_file() and Path(logo).suffix.lower() in (".svg", ".png", ".jpg", ".jpeg") else None
-        data = {"item": item, "church": _church(at), "design": {**look, "fonts": _fonts_for(look, at, notes)}, "plain": _readable(look), "art": art, "logo": logo, **held}
+        data = {"item": item, "church": _church(at), "design": {**look, "fonts": _fonts_for(look, at, notes)}, "plain": _readable(look), "ink": inks(look)[0], "art": art, "logo": logo, **held}
         if scramble is not None:
             data = scrambled(data, scramble)
         (root / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
@@ -510,7 +537,7 @@ def _bulletin(week: dict, at: Path | None, plain: bool, scramble: set | None, se
         sheets = (Path(made) / "bulletin.pdf").read_bytes()
     never = [text for line in week["service"]["lines"] if (text := line.get("notes"))] + ([week["service"]["notes"]] if week["service"].get("notes") else [])
     data = {**kept["data"], "never": never}
-    scale, notes = 3.0, [t for t in told if t not in printed.warned]
+    scale, notes = 3.0, [t for t in told if t not in printed.warned]  # three dots to a point: at two, the small print and a page's number measure fainter than they are
     if scramble is not None or quick:
         return Drawn("bulletin", printed.pages, [], [], data, bulletin_must(data), scale, [], printed.size, notes, sheets)
     return Drawn("bulletin", printed.pages, pictures(printed.pages, scale), pictures(printed.ground, scale), data, bulletin_must(data), scale, list(printed.warned), printed.size, notes, sheets)

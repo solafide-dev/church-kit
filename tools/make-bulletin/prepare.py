@@ -16,7 +16,16 @@ def _line(line: dict, settings: dict, how: str, readings: str) -> dict:
     said = [v for v in (line.get("title"), line.get("passage")) if v and v.casefold() not in line["label"].casefold()]
     beside = said[1:]
     song = line.get("sings") or {}
-    if how != "title":
+    if how == "first-line" and (song.get("parts") or line.get("hymnals") or song.get("hymnals")):
+        # As a hymn board has it: the number in the book the people hold, and the song's first line, from its own words.
+        first = next((text.strip() for part, _ in song.get("parts") or [] for text in part["lines"] if text.strip()), "")
+        if first:
+            said[:1] = [first.rstrip(",;:\u2014\u2013- ")]
+        held = line.get("hymnals") or song.get("hymnals") or []
+        book = settings["hymnal"].strip().casefold()
+        mine = [h for h in held if h["book"].casefold() == book] if book else []
+        beside.append(", ".join(str(h["number"]) for h in mine) if mine else ", ".join(f"{h['book']} {h['number']}" for h in held))
+    elif how != "title":
         beside.append(services.in_hymnals(line, settings["hymnal"]))
     if settings["leaders"] or line.get("kind") == "sermon":
         beside.append(line.get("led_by"))

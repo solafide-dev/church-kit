@@ -30,8 +30,17 @@ def by_code(job, item: str, held: dict | None = None) -> lock.Made:
         made = lock.make(item, held or week(job, item), settings=_settings(job, item))
     except engine.Stop as stop:
         raise SystemExit(str(stop)) from None
+    if made.lost:
+        # Nobody looks at what code makes, and this would go out saying something else than the week does. It is not made.
+        lacking = engine.lacking(" ".join(made.lost))
+        raise SystemExit(f"{NAMES[item].capitalize()} was not made: the kit's plain one cannot show " + "; ".join(f"\u201c{text[:60]}\u201d" for text in made.lost[:3])
+                         + (f". No font here has the letters {' '.join(lacking[:24])}{' ...' if len(lacking) > 24 else ''}: bring in one that has them (uv run kit design take FILE-OR-ADDRESS; "
+                            "the Noto fonts are free and cover most writing), name it under [fonts] in design/design.toml, and run this step again." if lacking else
+                            ". " + " ".join(made.plain_faults[:2])))
     if made.which == "instead":
         job.tell(made.said(item))
+    for line in made.plain_faults:  # the person who approves is the only one who will see it
+        job.tell(f"the kit's plain version of {NAMES[item]} has a fault this week: {line}")
     _say(job, item, made)
     return made
 
@@ -125,6 +134,8 @@ def finish(job, item: str) -> list[lock.Made]:
         out.append(made)
     if out[0].which == "instead":
         job.tell(out[0].said(item))
+    if words := list(dict.fromkeys(word for made in out for word in made.standing)):
+        job.tell(f"these words on {NAMES[item]} are in none of the week's data: they are the agent's own, and the yes is to them too: " + ", ".join(f"\u201c{w}\u201d" for w in words[:30]))
     _say(job, item, out[0])
     return out
 

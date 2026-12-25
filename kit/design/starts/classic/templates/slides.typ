@@ -3,7 +3,7 @@
 // It is yours: change anything.
 #import "/kit.typ": *
 #show: screen.with(fill: color("band"))
-#set text(font: font("body"), fill: color("band-text"), size: 80pt)
+#set text(font: font("body"), fill: ink("band-text"), size: 80pt)
 
 // How a slide's words are set. The kit measures this to decide how much goes on a slide,
 // so everything that changes the words' size or spacing belongs in here.
@@ -18,14 +18,14 @@
   } else {
     for u in slide.units {
       if has(u.direction) {
-        text(size: 0.62em, style: "italic", fill: color("band-muted"), u.direction)
+        text(size: 0.62em, style: "italic", fill: ink("band-muted"), u.direction)
       } else {
         if has(u.who) and not u.all {
-          text(size: 0.46em, tracking: 0.18em, fill: color("band-muted"), upper(u.who))
+          text(size: 0.46em, tracking: 0.18em, fill: ink("band-muted"), upper(u.who))
           linebreak()
         }
         if has(u.verse) {
-          text(size: 0.5em, fill: color("band-muted"), baseline: -0.55em, u.verse)
+          text(size: 0.5em, fill: ink("band-muted"), baseline: -0.55em, u.verse)
           h(0.2em)
         }
         if u.all { strong(u.text) } else { u.text }
@@ -45,7 +45,7 @@
     place(center + horizon, block(width: 1600pt, align(center, {
       set block(spacing: 34pt)
       if slide.kind == "sermon" {
-        block(text(size: 36pt, tracking: 0.24em, fill: color("band-muted"), upper(slide.label)))
+        block(text(size: 36pt, tracking: 0.24em, fill: ink("band-muted"), upper(slide.label)))
       }
       fit(width: 1600pt, height: 460pt, sizes: (130pt, 108pt, 88pt, 72pt), s => align(center, text(size: s, font: font("display"), slide.title)))
       block(rule)
@@ -55,11 +55,11 @@
     })))
   } else {
     let head = (slide.title, slide.part).filter(has).join("  ·  ")
-    place(top + center, dy: 62pt, text(size: 32pt, tracking: 0.2em, fill: color("band-muted"), upper(head)))
+    place(top + center, dy: 62pt, text(size: 32pt, tracking: 0.2em, fill: ink("band-muted"), upper(head)))
     place(top + center, dy: 122pt, rule)
     place(center + horizon, dy: 30pt, body)
     if slide.last and slide.credits.len() > 0 {
-      place(bottom + center, dy: -80pt, block(width: 1640pt, align(center, text(size: 26pt, fill: color("band-muted"), slide.credits.join("  ·  ")))))
+      place(bottom + center, dy: -80pt, block(width: 1640pt, align(center, text(size: 26pt, fill: ink("band-muted"), slide.credits.join("  ·  ")))))
     }
   }
 }

@@ -814,3 +814,16 @@ def test_a_picture_that_cannot_be_read_is_said(tmp_path):
     (tmp_path / "logo.svg").write_text("not a picture", encoding="utf-8")
     with pytest.raises(SystemExit, match="The picture logo.svg cannot be read"):
         tool_file("make-bulletin", "press").as_picture(tmp_path / "logo.svg")
+
+
+def test_a_hymn_by_its_number_and_its_first_line(tmp_path):
+    """A parish whose people hold a hymn book asked for its hymns "by number and first line"."""
+    service = {"date": "2027-01-03", "name": "Sung Eucharist", "lines": [
+        {"label": "Hymn", "kind": "song", "title": "Nicaea", "hymnals": [{"book": "The Parish Hymnal", "number": 362}, {"book": "Another Book", "number": 12}],
+         "song": {"verses": [{"name": "Verse 1", "text": "Holy, holy, holy! Lord God Almighty,\nEarly in the morning our song shall rise to Thee;"}]}},
+        {"label": "Offertory hymn", "kind": "song", "title": "A Song With No Words Here"}]}
+    text = text_of(whole(service), tmp_path, songs="first-line", hymnal="The Parish Hymnal")
+    assert "Holy, holy, holy! Lord God Almighty" in text and "362" in text and "Early in the morning" not in text and "Nicaea" not in text and "Another Book" not in text
+    assert "A Song With No Words Here" in text  # one whose words the church does not keep has its title, as before
+    other = text_of(whole(service), tmp_path, songs="number", hymnal="The Parish Hymnal")
+    assert "Nicaea" in other and "The Parish Hymnal 362" in other and "Lord God Almighty" not in other

@@ -174,6 +174,7 @@ anything, ask of each picture:
 - Does the long title look meant, or squeezed? Does the sermon with no speaker and no passage look finished, or like something is missing?
 - At 320 pixels wide, as in a list of sermons, can the title still be read?
 - Is anything there only because the template had it?
+- For a bulletin: is any page empty, or nothing but lines to write on? `show` notes it. Look at the church's shortest week and settle it now ([Make a bulletin](bulletin.md#when-pages-come-out-empty)), not when the printed sheets come back.
 - Is it different from the starting point in more than its colours? If the church asked for its own look and you changed two colours, you have not designed anything yet.
 
 Change it and look again. Show a person only what you would be glad to see on the
@@ -189,6 +190,8 @@ anything is used. A program can find them; none of them needs taste.
 | Every word of the week is there, spelled as given | A title cut off, a verse dropped, a line of a song lost between two slides. |
 | No word is there that the week did not give | A label left standing when its piece is missing ("Speaker:" with no speaker); words of the template's own that nobody approved. |
 | Words can be read against what is behind them | Contrast measured round every word, on the picture as drawn, picture and all. |
+| Words can be read wherever their kind may stand | Where the background is drawn or pictured and not one colour: each kind of words (a colour and a size) is measured over the brightest and the darkest part of everywhere words of that kind stand on that background, in any sample. A verse's number may miss the bright patch this week and land on it the next. A card is drawn over a white picture and a black one as well. This is checked when the design is shown and approved. |
+| Words are drawn as they are read | A title cut by a box that clips, words shrunk or squeezed by a `scale`, words upside down or mirrored. The size measured is the size drawn. |
 | Words keep clear of the edges and of each other | Text off the page, or one line set over another. |
 | No word is smaller than the item's least size | A title shrunk to fit until nobody can read it from the back. |
 | Every letter is in the font | A name with an accent drawn as an empty box. |
@@ -236,7 +239,10 @@ copy of each picture. From then on, each week:
 A real week can be more awkward than any sample: a title of thirty words, a hymn with a
 line that cannot fit the room. The kit finds out as soon as the week's words are known,
 not when the item is made: `uv run kit next` carries a `tell` line then, days before
-Sunday, saying which word does not fit. That week the plain one is made in its place, it
+Sunday, saying which word does not fit. What is foreseen so is the words: one missing, cut,
+off the page or too small, and for a card everything. Whether the words of a slide can be
+read against a background that changes behind them is measured when the design is made
+("What the kit checks"), and again when the slides are. That week the plain one is made in its place, it
 is checked like any other, and the approval says in so many words which one the person
 is looking at: the church's design, or the kit's plain one and why.
 
@@ -332,6 +338,14 @@ The slides for a service are drawn as pictures, one for each slide, 1920 by 1080
 
 `hand_on` in `config/make-presentation.toml` says which one is the one handed on
 (`powerpoint`, `pdf` or `pictures`).
+
+**How full a slide is, is for the person who says yes.** A verse of eight lines on one slide
+passes every check: nothing is cut, and every word is as large as the least the kit asks.
+Whether eight lines can be read from the back row of this room, no program knows. So
+`uv run kit design show slides` names it, and `approve` says it again: how many rows the
+fullest slide has, and how tall its words are as a share of the screen. Say that sentence to
+the person, with the picture of that slide, and ask about the room. Fewer rows to a slide is
+a larger size or less room for the words in the template (`deck(room: ...)`).
 
 **Say this to whoever works the slides:** they are pictures, so a word cannot be mended
 on the screen. It is mended where the words are kept (`uv run kit set`, or by asking you),

@@ -13,15 +13,15 @@
   }
 }))
 // The church's name, as a magazine's name, on a small label over the picture's corner.
-#place(top + left, dx: 96pt, dy: 0pt, box(fill: color("band"), stroke: (bottom: 8pt + color("accent")), inset: (x: 28pt, top: 64pt, bottom: 26pt), text(size: 36pt, font: font("body"), weight: "bold", tracking: 0.12em, fill: color("band-text"), upper(church.name))))
+#place(top + left, dx: 96pt, dy: 0pt, box(fill: color("band"), stroke: (bottom: 8pt + color("accent")), inset: (x: 28pt, top: 64pt, bottom: 26pt), text(size: 36pt, font: font("body"), weight: "bold", tracking: 0.12em, fill: ink("band-text"), upper(church.name))))
 
 #place(bottom + left, block(width: 1920pt, height: band, inset: (x: 96pt, top: 36pt, bottom: 100pt), {
-  set text(font: font("display"), fill: color("text"))
+  set text(font: font("display"), fill: ink("text"))
   set par(leading: 0.2em)
   grid(columns: (1fr, 420pt), column-gutter: 60pt,
     {
       if has(sermon.series) {
-        text(size: 36pt, font: font("body"), weight: "bold", tracking: 0.14em, fill: color("muted"), upper(sermon.series))
+        text(size: 36pt, font: font("body"), weight: "bold", tracking: 0.14em, fill: ink("muted"), upper(sermon.series))
         v(8pt)
       }
       // The title is as large as fits: a short one is large, a long one smaller.
@@ -35,7 +35,7 @@
         text(size: 44pt, font: font("display"), style: "italic", sermon.passage)
         linebreak()
       }
-      (sermon.speaker, sermon.day).filter(has).map(t => text(fill: color("muted"), t)).join(linebreak())
+      (sermon.speaker, sermon.day).filter(has).map(t => text(fill: ink("muted"), t)).join(linebreak())
     })),
   )
 }))

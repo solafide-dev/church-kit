@@ -3,7 +3,7 @@
 // the top with the head hung from it. It is yours: change anything.
 #import "/kit.typ": *
 #show: screen.with(fill: color("bg"))
-#set text(font: font("display"), fill: color("text"), size: 86pt)
+#set text(font: font("display"), fill: ink("text"), size: 86pt)
 
 // How a slide's words are set. The kit measures this to decide how much goes on a slide,
 // so everything that changes the words' size or spacing belongs in here.
@@ -17,14 +17,14 @@
   } else {
     for u in slide.units {
       if has(u.direction) {
-        text(size: 0.6em, style: "italic", fill: color("muted"), u.direction)
+        text(size: 0.6em, style: "italic", fill: ink("muted"), u.direction)
       } else {
         if has(u.who) and not u.all {
-          text(size: 0.36em, font: font("body"), weight: "bold", tracking: 0.14em, fill: color("muted"), upper(u.who))
+          text(size: 0.36em, font: font("body"), weight: "bold", tracking: 0.14em, fill: ink("muted"), upper(u.who))
           linebreak()
         }
         if has(u.verse) {
-          text(size: 0.42em, font: font("body"), weight: "bold", fill: color("muted"), baseline: -0.7em, u.verse)
+          text(size: 0.42em, font: font("body"), weight: "bold", fill: ink("muted"), baseline: -0.7em, u.verse)
           h(0.2em)
         }
         if u.all { strong(u.text) } else { u.text }
@@ -46,19 +46,19 @@
     place(left + bottom, dx: 110pt, dy: -110pt, block(width: 1700pt, {
       set block(spacing: 30pt)
       if slide.kind == "sermon" {
-        block(text(size: 30pt, font: font("body"), weight: "bold", tracking: 0.14em, fill: color("muted"), upper(slide.label)))
+        block(text(size: 30pt, font: font("body"), weight: "bold", tracking: 0.14em, fill: ink("muted"), upper(slide.label)))
       }
       fit(width: 1700pt, height: 560pt, sizes: (190pt, 156pt, 128pt, 104pt, 86pt), s => par(leading: 0.06em, text(size: s, top-edge: "ascender", bottom-edge: "descender", slide.title)))
       if has(slide.detail) {
-        block(text(size: 50pt, style: "italic", fill: color("muted"), slide.detail))
+        block(text(size: 50pt, style: "italic", fill: ink("muted"), slide.detail))
       }
     }))
   } else {
     let head = (slide.title, slide.part).filter(has).join("  ·  ")
-    place(top + left, dx: 110pt, dy: 96pt, text(size: 30pt, font: font("body"), weight: "bold", tracking: 0.14em, fill: color("muted"), upper(head)))
+    place(top + left, dx: 110pt, dy: 96pt, text(size: 30pt, font: font("body"), weight: "bold", tracking: 0.14em, fill: ink("muted"), upper(head)))
     place(left + horizon, dx: 110pt, dy: 50pt, body)
     if slide.last and slide.credits.len() > 0 {
-      place(bottom + left, dx: 110pt, dy: -80pt, block(width: 1700pt, text(size: 26pt, font: font("body"), fill: color("muted"), slide.credits.join("  ·  "))))
+      place(bottom + left, dx: 110pt, dy: -80pt, block(width: 1700pt, text(size: 26pt, font: font("body"), fill: ink("muted"), slide.credits.join("  ·  "))))
     }
   }
 }

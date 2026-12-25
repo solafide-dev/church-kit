@@ -179,6 +179,12 @@ def test_a_card_new_each_week_is_the_agents_and_goes_through_the_same_checks(wee
     (own.parent.parent.parent / "slide" / "answer.md").write_text("A lamp on a dark hill.", encoding="utf-8")
     code, said = church.kit("do", record["id"], "slide", capsys=capsys)
     assert "Refused" in said and "The sermon's passage is missing" in said, said
+    # 61: words that are in none of the week's data are the agent's own, and the person who approves is told which.
+    own.write_text(good.replace("// The church's logo, small", '#place(bottom + left, dx: 140pt, dy: -90pt, text(size: 40pt, fill: plain("words"))[Vote on Tuesday])\n// The church\'s logo, small'), encoding="utf-8")
+    (own.parent.parent.parent / "slide" / "answer.md").write_text("A lamp on a dark hill.", encoding="utf-8")
+    code, said = church.kit("do", record["id"], "slide", capsys=capsys)
+    assert "are in none of the week's data: they are the agent's own" in church.kit("next", capsys=capsys)[1] and "Vote" in church.kit("next", capsys=capsys)[1], said
+    church.kit("do", record["id"], "slide", "--again", capsys=capsys)
     own.write_text(good, encoding="utf-8")
     (own.parent.parent.parent / "slide" / "answer.md").write_text("A lamp on a dark hill.", encoding="utf-8")
     code, said = church.kit("do", record["id"], "slide", capsys=capsys)
@@ -871,3 +877,167 @@ def test_the_lock_sees_colour_and_keeps_a_fixed_picture_in_its_folder(looked, ca
     assert any("named by its name alone" in line for line in looked.design.problems())
     before = lock.kit_mark("card")
     assert before == lock.kit_mark("card")
+
+
+# 58, 60, 61: what nobody would see ------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("title, speaker", [("우리를 용서하소서", "김요한"), ("赦免我们的债", "李明"), ("اغفر لنا ذنوبنا", "يوحنا")], ids=["Korean", "Chinese", "Arabic"])
+def test_a_title_no_font_can_draw_is_not_sent_out_as_empty_boxes(church, capsys, title, speaker):
+    """Code makes the card and nobody looks at how it is laid out. A title in letters that no
+    font here has would be a row of boxes: the step stops, and says which letters and what to do."""
+    church.write("design/design.toml", DESIGN)
+    church.flow("c", 'title = "C"\nexpects = ["title", "date"]\n[steps.slide]\ntool = "make-card"\n')  # with no pause after it
+    record = church.sermon(flow="c", title=title, speaker=speaker, passage="Matthew 6:12")
+    code, said = church.kit("go", capsys=capsys)
+    assert "was not made" in said and "No font here has the letters" in said and title[0] in said and "uv run kit design take" in said, said
+    assert not church.records.get(church.records.read(record["id"]), "picture")
+    code, said = church.kit("check", capsys=capsys)
+    assert "No font here has the letters" in said and "the church's own sermons have" in said, said
+
+
+def test_letters_the_kits_fonts_do_have_are_drawn(church, capsys):
+    church.write("design/design.toml", DESIGN)
+    church.flow("c", CARD_FLOW)
+    for n, (title, speaker) in enumerate((("Прости нам долги наши", "Иван Петров"), ("Συγχώρησε", "Νίκος"), ("Tha thứ cho chúng con", "Nguyễn Văn Ứng"))):
+        church.sermon(f"2026-03-{8 + n:02d}-x{n}", flow="c", title=title, speaker=speaker, passage="Matthew 6:12", date=f"2026-03-{8 + n:02d}")
+    code, said = church.kit("go", capsys=capsys)
+    assert code == 0 and "was not made" not in said and said.count("picture: saved") == 3, said
+    assert "No font here has" not in church.kit("check", capsys=capsys)[1]
+
+
+def test_the_plain_ones_own_fault_is_told_to_the_person_who_approves(looked, capsys, monkeypatch):
+    lock = design(looked).lock
+    real = lock.make
+
+    def with_a_fault(item, week, *args, **more):
+        made = real(item, week, *args, **more)
+        made.plain_faults = ["On the card, “Wait” cannot be read surely against what is behind."]
+        return made
+
+    monkeypatch.setattr(lock, "make", with_a_fault)
+    looked.flow("c", CARD_FLOW)
+    looked.sermon(flow="c")
+    code, said = looked.kit("go", capsys=capsys)
+    assert code == 0, said
+    assert "tell them as you ask: the kit's plain version of the sermon's card has a fault this week: On the card, “Wait” cannot be read" in looked.kit("next", capsys=capsys)[1]
+
+
+def test_a_card_that_cannot_be_read_over_its_picture_is_foreseen(looked, capsys):
+    """60: `kit next` drew the words alone, so it could not foresee what cannot be read. A card is drawn whole."""
+    lock, engine = design(looked).lock, design(looked).engine
+    Image.new("RGB", (1920, 1080), "#f4efe6").save(looked.home / "design" / "art" / "pale.png")  # the colour of the words
+    looked.write("design/design.toml", DESIGN.replace('picture = "none"', 'picture = "pale.png"'))
+    template = looked.read("design/templates/card.typ")
+    looked.write("design/templates/card.typ", template.replace("  place(rect(width: 100%, height: 100%, fill: plain(\"ground\").transparentize(15%)))\n", ""))
+    weeks = {k: v for k, v in engine.samples("card").items() if k == "plain"}
+    shown = lock.show("card", weeks)
+    lock.write("card", "the pastor", [lock.Shown(s.name, s.week, s.drawn, [], [], s.own, s.read, s.pages) for s in shown])  # a yes it should never have had
+    looked.flow("c", CARD_FLOW)
+    record = looked.sermon(flow="c", title="Grace")
+    why = lock.fits("card", looked.records.read(record["id"]))
+    assert why and "cannot be read surely" in why[0], why
+    assert "will be the kit's plain version" in looked.kit("next", capsys=capsys)[1]
+
+
+# 65: every starting point, in any church's colours ---------------------------------------------------
+
+PALETTES = {
+    "bone and gold": {"bg": "#e8e4da", "surface": "#f1eee6", "text": "#070707", "muted": "#6b685f", "accent": "#7d6019", "band": "#e8e4da", "band-text": "#070707", "band-muted": "#6b685f"},
+    "black and gold": {"bg": "#0b0b0c", "surface": "#151517", "text": "#f3ead7", "muted": "#a59c88", "accent": "#d4a94a", "band": "#000000", "band-text": "#f3ead7", "band-muted": "#a59c88"},
+    "navy and blue": {"bg": "#ffffff", "surface": "#f5f7fa", "text": "#1a1d21", "muted": "#8a94a3", "accent": "#1a7fc8", "band": "#0f2740", "band-text": "#ffffff", "band-muted": "#7f93ab"},
+    "a pale yellow": {"bg": "#fffbe6", "surface": "#fff7cc", "text": "#3a3520", "muted": "#b3a86a", "accent": "#f2d94e", "band": "#f2d94e", "band-text": "#3a3520", "band-muted": "#8f8540"},
+    "a mid grey": {"bg": "#8c8c8c", "surface": "#9a9a9a", "text": "#111111", "muted": "#5c5c5c", "accent": "#777777", "band": "#808080", "band-text": "#ffffff", "band-muted": "#b0b0b0"},
+    "near white": {"bg": "#ffffff", "surface": "#fdfdfd", "text": "#222222", "muted": "#c9c9c9", "accent": "#f4f4f4", "band": "#fafafa", "band-text": "#eeeeee", "band-muted": "#e0e0e0"},
+    "near black": {"bg": "#0a0a0a", "surface": "#101010", "text": "#dddddd", "muted": "#3a3a3a", "accent": "#141414", "band": "#050505", "band-text": "#1c1c1c", "band-muted": "#161616"},
+}
+
+
+@pytest.mark.parametrize("palette", PALETTES)
+def test_every_starting_point_can_be_read_in_any_churchs_colours(church, palette):
+    """A church sees a starting point in its own colours before it takes one. Where one of its
+    colours is too faint for words on its ground, the nearest that can be read is drawn, and
+    the kit says which: no starting point fails its own check for a church's colours."""
+    said = "[colors]\n" + "".join(f'{k} = "{v}"\n' for k, v in PALETTES[palette].items()) + '\n[fonts]\ndisplay = "EB Garamond"\nbody = "Figtree"\n\n[card]\nway = "template"\npicture = "none"\n'
+    church.write("design/design.toml", said)
+    lock, engine, commands = design(church).lock, design(church).engine, design(church).commands
+    cards = {k: v for k, v in engine.samples("card").items() if k == "long"}
+    slides = {k: v for k, v in engine.samples("slides").items() if k == "plain"}
+    for name, start in commands.starts().items():
+        for item, weeks in (("card", cards), ("slides", slides)):
+            for shown in lock.show(item, weeks, template=start["folder"] / "templates" / f"{item}.typ"):
+                assert not shown.faults, (name, item, shown.name, shown.faults)
+    faint = church.design.inks(church.design.look())[1]
+    assert bool(faint) == (palette != "black and gold"), faint  # "bone and gold" is 4.4 to 1 in one place: what the review found
+    if faint:
+        assert all("the nearest to it that can be read" in line for line in faint)
+
+
+# Pages that come out empty --------------------------------------------------------------------------
+
+
+def test_show_names_the_pages_a_short_service_leaves_empty_and_says_where_the_answer_is(church, capsys):
+    """Linden, in the trial: one folded sheet, a short service, and two whole pages of ruled
+    lines. And a service that did not reach the last page at all."""
+    church.write("design/design.toml", DESIGN)
+    church.write("design/bulletin.toml", 'like = "classic"\n')
+    lock, engine = design(church).lock, design(church).engine
+    short = {"plain": engine.samples("bulletin")["plain"]}
+    church.write("config/make-bulletin.toml", 'layout = "folded"\nsongs = "title"\nreadings = "reference"\n[[blocks]]\nblock = "order"\n[[blocks]]\nblock = "notes"\n')
+    church.tools.config.cache_clear()
+    notes = [n for s in lock.show("bulletin", short) for n in s.notes]
+    assert any("nothing but lines to write on" in n and "When pages come out empty" in n for n in notes), notes
+    church.write("config/make-bulletin.toml", 'layout = "folded"\nsongs = "title"\nreadings = "reference"\n[[blocks]]\nblock = "order"\n[[blocks]]\nblock = "text"\ntext = "Give at the door."\npage = "back"\n')
+    church.tools.config.cache_clear()
+    notes = [n for s in lock.show("bulletin", short) for n in s.notes]
+    assert any(" empty. A folded sheet has its pages in fours" in n and "When pages come out empty" in n for n in notes), notes
+    guide = (conftest.REPO / "docs" / "bulletin.md").read_text(encoding="utf-8")
+    assert "### When pages come out empty" in guide and all(word in guide for word in ('layout = "half"', "notes` block fills", "announcements"))
+    assert "When pages come out empty" in (conftest.REPO / "tools" / "make-bulletin" / "prompt.md").read_text(encoding="utf-8")
+
+
+def test_show_names_how_full_the_fullest_slide_is(looked, capsys):
+    """Linden, in the trial: eight lines of a hymn on one slide, for a small television in a
+    bright room. It passes every check, and only a person can say whether it will do."""
+    assert looked.kit("design", "start", "slides", capsys=capsys)[0] == 0
+    code, said = looked.kit("design", "show", "slides", "--sample", "full", capsys=capsys)
+    assert code == 0, said
+    line = next(l for l in said.splitlines() if l.startswith("The fullest slide has"))
+    rows = int(line.split(" rows of words")[0].split()[-1])
+    assert rows >= 4 and "each 76 pixels tall: one 14th of the screen's height" in line and "No check judges that" in line, line
+    lock, engine = design(looked).lock, design(looked).engine
+    shown = lock.show("slides", {"full": engine.samples("slides")["full"]})
+    most = lock.fullest(shown)
+    page = [w for w in shown[0].read.words if w.page == most["slide"] - 1 and w.size >= 60]
+    assert most["rows"] == rows == len({round(w.base) for w in page}), (most, sorted({round(w.base) for w in page}))
+    # Larger words: fewer rows to a slide, and it says so.
+    template = looked.read("design/templates/slides.typ")
+    looked.write("design/templates/slides.typ", template.replace("size: 76pt)", "size: 108pt)"))
+    said = looked.kit("design", "show", "slides", "--sample", "full", capsys=capsys)[1]
+    line = next(l for l in said.splitlines() if l.startswith("The fullest slide has"))
+    assert int(line.split(" rows of words")[0].split()[-1]) < rows and "108 pixels tall: one 10th" in line, line
+
+
+# Checking, without doing it all twice ---------------------------------------------------------------
+
+
+def test_the_yes_after_a_clean_showing_draws_nothing_again(looked, capsys, monkeypatch):
+    """`show`, then the pictures to a person, then `approve`: the second used to draw and
+    check every sample again, half a minute to several minutes for the same pictures."""
+    lock = design(looked).lock
+    code, said = looked.kit("design", "show", "card", capsys=capsys)
+    assert code == 0, said
+    real, calls = lock.show, []
+    monkeypatch.setattr(lock, "show", lambda *a, **k: calls.append(a) or real(*a, **k))
+    code, said = looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)
+    assert code == 0 and "As it was shown at" in said and calls == [], said
+    assert lock.holds("card") == (True, "") and lock.read("card")["samples"]["plain"]["marks"]
+    # Anything it hangs on changed since the showing: it is drawn and checked again.
+    looked.write("design/templates/card.typ", looked.read("design/templates/card.typ").replace("size: 58pt", "size: 60pt"))
+    code, said = looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)
+    assert code == 0 and "As it was shown at" not in said and len(calls) == 1, said
+    # And a showing that found a fault is never kept.
+    looked.write("design/templates/card.typ", looked.read("design/templates/card.typ").replace('if "passage" in shown and has(sermon.passage) {', "if false {"))
+    assert looked.kit("design", "show", "card", capsys=capsys)[0] != 0
+    code, said = looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)
+    assert code != 0 and "Not approved" in said and len(calls) == 3, said  # the showing, and the yes that drew it again

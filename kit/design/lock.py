@@ -143,7 +143,7 @@ def show(item: str, weeks: dict[str, dict], at: Path | None = None, template: Pa
         result = checks.check(drawn, rules, places, approved=approved, own=own)
         return Shown(name, week, drawn, result["faults"], result["notes"], own, result["read"], result["pages"])
 
-    with ThreadPoolExecutor(3) as pool:
+    with ThreadPoolExecutor(max(1, min(len(weeks), 6))) as pool:  # side by side; reading a PDF is one at a time
         return list(pool.map(one, weeks.items()))
 
 
@@ -154,6 +154,26 @@ def across(shown: list[Shown]) -> list[str]:
     item = next((s.drawn.item for s in shown if s.drawn is not None), None)
     worst = checks.worst_places(shown, engine.rules(item)) if item else []
     return [*checks.labels_alone({s.name: s.read for s in shown if s.read is not None}), *worst]
+
+
+def fullest(shown: list[Shown]) -> dict | None:
+    """Of slides: the slide with the most rows of words to sing, read or say, and how tall
+    those words are. No check has an opinion of it, since no check knows the room: it is
+    named, so that the person who says yes sees it."""
+    least = engine.rules("slides")["checks"]["words"]
+    best = None
+    for s in shown:
+        if s.read is None or s.drawn is None:
+            continue
+        high = s.read.sizes[0][1] if s.read.sizes else 1080
+        for page in range(len(s.read.sizes)):
+            rows = [[s.read.words[n] for n in row] for row in s.read.rows if row and s.read.words[row[0]].page == page]
+            rows = [row for row in rows if max(w.size for w in row) >= least - 0.01]  # the words themselves, and not a heading or a credit
+            if rows and (best is None or len(rows) > best["rows"]):
+                sizes = sorted(max(w.size for w in row) for row in rows)
+                size = sizes[len(sizes) // 2]
+                best = {"rows": len(rows), "slide": page + 1, "sample": s.name, "size": round(size), "share": round(high / size), "ours": not s.week.get("made_up")}
+    return best
 
 
 def weeks_for(item: str, at: Path | None = None, most: int = 3) -> dict[str, dict]:
@@ -204,17 +224,58 @@ def _again(name: str, held: dict) -> dict | None:
     return out
 
 
-def write(item: str, by: str, shown: list[Shown], at: Path | None = None, note: str = "", settings: dict | None = None) -> dict:
-    """Write the lock from what was shown."""
+def state(item: str, weeks: dict[str, dict], at: Path | None = None) -> str:
+    """A mark of everything a showing hangs on: the design's files, the kit's part, the
+    tool's settings, and every week it is drawn over, with its picture."""
+    held = []
+    for name, week in sorted(weeks.items()):
+        art = Path(week["art"]) if week.get("art") else None
+        held.append([name, week.get("sermon"), week.get("raw") or week.get("service"), _sha(art.read_bytes()) if art and art.is_file() else ""])
+    return _sha(json.dumps([item, files(item, at), kit_mark(item), _settings(item), held], sort_keys=True, default=str).encode())
+
+
+def _shown_file(item: str, at: Path | None) -> Path:
+    return _cache(at) / f"shown-{item}.json"
+
+
+def keep_shown(item: str, weeks: dict[str, dict], shown: list[Shown], at: Path | None = None) -> None:
+    """Keep what a showing with no fault found, so that the yes that follows it does not
+    draw everything again: it is the same pictures, unless something changed since."""
+    file = _shown_file(item, at)
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(json.dumps({"state": state(item, weeks, at), "at": records_now(), "lock": _prepared(item, shown, at, _settings(item))}, ensure_ascii=False), encoding="utf-8")
+
+
+def kept_shown(item: str, weeks: dict[str, dict], at: Path | None = None) -> dict | None:
+    """What the last showing found, when nothing it hangs on has changed since; else None."""
+    try:
+        held = json.loads(_shown_file(item, at).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return held if held.get("state") == state(item, weeks, at) else None
+
+
+def records_now() -> str:
+    from datetime import datetime
+
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def _prepared(item: str, shown: list[Shown], at: Path | None, settings: dict | None) -> dict:
     from . import checks
 
     words = list(dict.fromkeys(w for s in shown for w in s.own))
-    lock = {"item": item, "by": by, "on": date.today().isoformat(), **({"note": note} if note else {}),
-            "files": files(item, at), "kit": kit_mark(item), "words": sorted({checks.fold(w) for w in words}), "words_as_drawn": words,
+    return {"item": item, "files": files(item, at), "kit": kit_mark(item), "words": sorted({checks.fold(w) for w in words}), "words_as_drawn": words,
             **({"settings": settings} if settings is not None else {}),
             "samples": {s.name: {**_kept(s.week), "marks": [_sha(p.tobytes()) for p in s.drawn.pages], "small": [_small(p) for p in s.drawn.pages]}
                         for s in shown if s.week.get("made_up") and s.drawn is not None},
             "ours": sorted(s.name.removeprefix("ours-") for s in shown if not s.week.get("made_up"))}
+
+
+def write(item: str, by: str, shown: list[Shown] | None, at: Path | None = None, note: str = "", settings: dict | None = None, prepared: dict | None = None) -> dict:
+    """Write the lock from what was shown: just now, or by the showing before it (`prepared`)."""
+    held = prepared if prepared is not None else _prepared(item, shown, at, settings)
+    lock = {"item": item, "by": by, "on": date.today().isoformat(), **({"note": note} if note else {}), **{k: v for k, v in held.items() if k != "item"}}
     path(item, at).parent.mkdir(parents=True, exist_ok=True)
     path(item, at).write_text(json.dumps(lock, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     _forget(item, at)
@@ -292,6 +353,9 @@ class Made:
     faults: list[str] = field(default_factory=list)  # what is wrong with a week's own
     notes: list[str] = field(default_factory=list)
     held_back: engine.Drawn | None = None  # the church's own, which was not used, to look at
+    lost: list[str] = field(default_factory=list)  # words the week must show that the kit's plain one could not draw either
+    plain_faults: list[str] = field(default_factory=list)  # what is wrong with the kit's plain one itself
+    standing: list[str] = field(default_factory=list)  # words on a week's own that are in no data: the agent's
 
     def said(self, item: str) -> str:
         """For the person who approves: which one this is."""
@@ -314,7 +378,7 @@ def make(item: str, week: dict, at: Path | None = None, template: Path | None = 
     if template is not None:
         drawn = engine.draw(item, week, at, template=template, quick=quick, settings=settings)
         result = checked(drawn)
-        return Made(drawn, "week", faults=result["faults"], notes=result["notes"])
+        return Made(drawn, "week", faults=result["faults"], notes=result["notes"], standing=result["standing"])
     why: list[str] = []
     held_back = None
     if has_own(item, at):
@@ -332,8 +396,7 @@ def make(item: str, week: dict, at: Path | None = None, template: Path | None = 
             why = [reason]
     drawn = engine.draw(item, week, at, plain=True, quick=quick, settings=settings)
     result = checked(drawn)
-    notes = [*result["notes"], *(f"the kit's plain one has a fault as well: {line}" for line in result["faults"])]
-    return Made(drawn, "instead" if why else "plain", why, [], notes, held_back)
+    return Made(drawn, "instead" if why else "plain", why, [], result["notes"], held_back, lost=result["lost"], plain_faults=result["faults"])
 
 
 def fits(item: str, record: dict) -> list[str]:
@@ -358,7 +421,9 @@ def fits(item: str, record: dict) -> list[str]:
     if cached.is_file() and (held := json.loads(cached.read_text(encoding="utf-8")))["state"] == state:
         return held["why"]
     try:
-        drawn = engine.draw(item, week, quick=True)  # the words alone: is everything there, whole, on the page, large enough
+        # A card is one picture, and is drawn whole: what cannot be read against what is behind it is foreseen too. Slides
+        # and a bulletin are many pages, and the words alone are looked at: is everything there, whole, on the page, large enough.
+        drawn = engine.draw(item, week, quick=item != "card")
         faults = checks.check(drawn, engine.rules(item), engine.font_places(), approved=set(read(item)["words"]), own=engine.own_words(item, week))["faults"]
         why = [f"this week does not fit it: {' '.join(faults[:3])}"] if faults else []
     except Busy:

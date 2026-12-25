@@ -22,6 +22,8 @@ $language
    right.
 4. Open the pictures and look at every page as a person holding it would. Where does the
    eye go first? Is anything crowded, or a page nearly empty?
+   Is any page empty, or nothing but lines to write on? The command notes it. Do not let it
+   go out so: `docs/bulletin.md`, "When pages come out empty", has what to do, in order.
 5. When it is right, write a line or two for the person who approves in the answer: what
    is different this week.
 

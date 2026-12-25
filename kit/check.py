@@ -513,6 +513,8 @@ def check_design(report: Report) -> None:
         report.error(path, line.removeprefix("design/design.toml: "))
     if not design.exists():
         return
+    for line in design.inks(design.look())[1]:
+        report.warn(path, line[0].upper() + line[1:] + ".")
     if not design.can_draw():  # the programs that draw are not on this machine (the one that only makes the website): the fonts and the yes are checked where they are
         return
     from .design import engine, lock
@@ -522,6 +524,14 @@ def check_design(report: Report) -> None:
         engine._fonts_for(design.look(), None, notes)
         for line in notes:
             report.warn(path, line[0].upper() + line[1:] + ".")
+        try:  # letters of the church's own weeks that no font here can draw: said now, and not on the day a card is all empty boxes
+            said = " ".join(str(v) for week in engine.past("card", 24).values() for v in (week.get("sermon") or {}).values() if isinstance(v, str))
+        except Exception:
+            said = ""
+        if lacking := engine.lacking(said):
+            report.warn(path, f"No font here has the letters {' '.join(lacking[:24])}{' ...' if len(lacking) > 24 else ''}, which the church's own sermons have in a title, a passage or a "
+                        "speaker's name. A card or a slide with them is not made until one is brought in: uv run kit design take FILE-OR-ADDRESS (the Noto fonts are free, and "
+                        "cover most writing), then name it under [fonts] in design/design.toml.")
         for item in design.DRAWN:
             if not lock.has_own(item) or design.way(item) != "template":
                 continue
