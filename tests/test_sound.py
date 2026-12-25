@@ -55,7 +55,7 @@ def test_a_transcript_broken_into_bits_for_long_is_told():
     bits = {"segments": [[i * 2.0, i * 2.0 + 1.5, "By a love."] for i in range(150)]}
     whole = [[300.0 + i * 5, 304.0 + i * 5, "We were brought in by such a great love that we ought to love."] for i in range(60)]
     line, = sound.broken({"segments": bits["segments"] + whole})
-    assert line.startswith("from 0:00 to 5:") and "read through before it is shown" in line, line
+    assert line.startswith("from 0:00 to 4:59 ") and "read through before it is shown" in line, line
     assert sound.broken({"segments": bits["segments"][:20] + whole}) == []  # a preacher does, for a minute
     assert sound.broken(bits, {"start": 280.0, "end": 900.0}) == [] and sound.broken(None) == []
 

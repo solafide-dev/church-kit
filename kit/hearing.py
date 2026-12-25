@@ -442,6 +442,9 @@ def _take(words: list, first: int, last: int, new: list[str]) -> None:
     for tag, i1, i2, j1, _j2 in matcher.get_opcodes():
         if tag != "equal":
             continue
+        begin, stop, text = words[first + i1 - 1] if i1 else (0, 0, "")
+        if new[j1][:1].islower() and words[first + i1][2].strip()[:1].isupper() and text.rstrip().endswith("."):
+            words[first + i1 - 1] = (begin, stop, text.rstrip().rstrip("."))  # heard otherwise, and the sentence goes on after it
         for k in range(i2 - i1):
             start, end, text = words[first + i1 + k]
             words[first + i1 + k] = (start, end, text[: len(text) - len(text.lstrip())] + new[j1 + k])

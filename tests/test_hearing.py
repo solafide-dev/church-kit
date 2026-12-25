@@ -257,6 +257,12 @@ def test_sentences_broken_into_bits_are_put_together_and_no_word_is_changed():
         assert hearing.punctuate(words, other) == (words, 0)
 
 
+def test_a_word_heard_otherwise_does_not_keep_a_full_stop_in_a_sentence_that_goes_on():
+    words = [(i, i + 0.5, " " + w) for i, w in enumerate("By a grate love. That we. Ought to love. ".split())]
+    hearing._take(words, 0, len(words), "By a great dove that we ought to love.".split())
+    assert text(words) == "By a grate love that we ought to love."
+
+
 def test_what_a_run_of_bits_is():
     from kit import punctuation
 
