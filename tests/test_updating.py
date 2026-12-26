@@ -65,6 +65,7 @@ def test_an_update_is_one_ordinary_change_and_the_churchs_edits_stay(apart, caps
     git(church.home, "commit", "-q", "-m", "Ours")
     before, church_toml, topics = git(church.home, "rev-parse", "HEAD"), church.read("church.toml"), church.read("data/topics.json")
     code, said = church.kit("update", "--to", "1.1.0", capsys=capsys)
+    assert "uv run kit migrate" in said and "as one change saved in this folder" in said, said  # it named neither, and said that all goes as one change
     assert code == 0 and "ChurchKit 1.1.0; it had 1.0.0" in said, said
     assert git(church.home, "rev-parse", "HEAD^") == before and git(church.home, "rev-list", "--count", f"{before}..HEAD") == "1"
     assert git(church.home, "status", "--porcelain") == "" and git(church.home, "worktree", "list").count("\n") == 0

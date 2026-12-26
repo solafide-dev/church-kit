@@ -84,7 +84,8 @@ def load(path: Path) -> Flow:
             continue
         for key in body:
             if key not in ("tool", "pause", "after", "gives", "with", "note", "needs", "what", "to"):
-                flow.problems.append(f"step '{step_id}': unknown key '{key}'. A step has tool or pause, after, needs, gives, with and note.")
+                of_all = key in ("title", "about", "starts", "expects", "ask", "on")
+                flow.problems.append(f"step '{step_id}': unknown key '{key}'. " + ("It is said of the whole flow: put it at the top of the file, above the first [steps.<id>]." if of_all else "A step has tool or pause, after, needs, gives, with and note."))
         after = body.get("after", [])
         asked = {k: body[k] for k in ("what", "to") if k in body}  # what is sent and where, written on the step itself
         if asked and body.get("tool") != "send":
@@ -781,7 +782,34 @@ def put_question(flow: Flow, step: Step, record: dict) -> list[str]:
 def since_asked(flow: Flow, step: Step, record: dict) -> list[str]:
     """What has changed since the question was put; or, when it has not been put again,
     since the yes that no longer counts."""
-    return changed(step, record, asked(flow, record).get(step.id) or ledger(flow, record).get(step.id) or {})
+    if step.id in asked(flow, record):
+        return since_put(flow, step, record)
+    return changed(step, record, ledger(flow, record).get(step.id) or {})
+
+
+def since_put(flow: Flow, step: Step, record: dict) -> list[str]:
+    """What has changed since a question that is out was put. That the sermon has another of the cards
+    the question offered to choose from is the answer to it, and no change."""
+    question = asked(flow, record).get(step.id) or {}
+    different = changed(step, record, question)
+    if "picture" in different and _was_offered(flow, step, record, question):
+        different.remove("picture")
+    return different
+
+
+def _was_offered(flow: Flow, step: Step, record: dict, question: dict) -> bool:
+    """Whether the card a sermon has is one of those made for the week before the question was put."""
+    held = ledger(flow, record)
+    made = [held.get(a, {}).get("done") for a in ancestors(flow, step.id) if (tool := tool_of(flow.steps[a])) and tool.item == "card"]
+    if not any(made) or any(at and at > question.get("at", "") for at in made):
+        return False
+    try:
+        from .design import collection
+
+        picture = collection._card_in_the_data(record)
+        return bool(picture and collection.opens(picture) and collection.chosen_option(record, picture))
+    except ImportError:  # the programs that draw are not on this machine
+        return False
 
 
 def asked_again(flow: Flow, step: Step, record: dict) -> str:
@@ -790,7 +818,7 @@ def asked_again(flow: Flow, step: Step, record: dict) -> str:
     question, out = asked(flow, record).get(step.id), []
     if again := state(flow, record)[step.id].get("again"):
         out.append(f"It was passed before, and {again}. That yes does not count: ask again.")
-    if question and (different := changed(step, record, question)):
+    if question and (different := since_put(flow, step, record)):
         out.append(f"The {names(different)} changed since the question was put, so it must be asked afresh, about what is there now. "
                    "A yes to the old one does not count.")
     return " ".join(out)

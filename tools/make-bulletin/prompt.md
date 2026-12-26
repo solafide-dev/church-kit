@@ -4,8 +4,8 @@ $how
 
 ## How $church looks
 
-This is design/language.md: what the church said about its look, and what was settled.
-Where what it said most lately and anything older disagree, the latest wins.
+This is design/language.md: what you and the church have so far. Where what it said most
+lately and anything older disagree, the latest wins.
 
 $language
 

@@ -26,7 +26,7 @@
   set par(leading: 0.3em)
   set block(spacing: 26pt)
   // The title is as large as fits: a short one is large, a long one smaller.
-  fit(width: 1640pt, height: 560pt, sizes: (132pt, 116pt, 100pt, 84pt, 72pt, 60pt), s => text(size: s, weight: "bold", sermon.title))
+  fit(width: 1640pt, height: 560pt, sizes: (132pt, 116pt, 100pt, 84pt, 72pt, 60pt), s => block(inset: (bottom: 0.14 * s), text(size: s, weight: "bold", sermon.title)))
   // A short bar of the church's colour.
   block(above: 30pt, below: 48pt, rect(width: 160pt, height: 8pt, fill: plain("accent")))
   if "passage" in shown and has(sermon.passage) {

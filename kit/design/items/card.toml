@@ -8,7 +8,7 @@ must = [
 ]
 may = [
   "Its date, its series, the church's name, the church's mark.",
-  "A picture behind the words: new each week, the same every week, or none.",
+  "Art: drawn in the card, or a picture. Or none.",
 ]
 never = [
   "A word that is not in the sermon's details or among the words the church approved.",

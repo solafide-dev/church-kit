@@ -37,7 +37,7 @@ body = "EB Garamond"
 # way: "weekly", the agent makes it new for each sermon, and a person says yes to it each
 # week; or "template", designed once, approved once, and filled by code.
 way = "weekly"
-# Its picture: "weekly" (a new one each week: made, found, or the church's own),
+# Its art: "weekly" (this card's own: drawn in the card, or a picture brought in for it),
 # "none" (words alone), or one file in design/art/ for every week.
 picture = "weekly"
 # How many cards to make each week for the church to choose from, when the way is "weekly".

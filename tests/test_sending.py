@@ -524,7 +524,10 @@ def test_the_website_is_set_up_only_on_a_yes_and_twice_does_no_harm(account, cap
     assert code == 0 and [k["id"] for k in there.repos["grace-chapel/sermons"]["keys"]] != [old] and (tmp_path / "secret").read_text() != secret
     assert "still public" in said
     there.repos["grace-chapel/church-kit"]["private"] = True
-    assert "still public" not in church.kit("setup", "website", "--yes", capsys=capsys)[1]
+    said = church.kit("setup", "website", "--yes", capsys=capsys)[1]
+    assert "still public" not in said and "the key was made" not in said and "kit save" not in said, said  # nothing was made and nothing written, so nothing is said of it
+    said = church.kit("setup", "website", "--new-key", "--yes", capsys=capsys)[1]
+    assert "the key was made by" in said and 'kit save "The website has a repository of its own"' in said, said
 
 
 @needs_keygen

@@ -21,7 +21,8 @@ something public. Each step looks whether it is done already. Where a step canno
 command, it says what to press.
 
 **Run again for a website that is up, with `--yes` or `--new-key --yes`, it makes the website from the folder it is run in, and sends it.** So first
-`uv run kit pull`, in a folder with nothing unsaved (`git status --short` prints nothing). An older copy would put an older website up, and a
+`uv run kit pull`, in a folder with nothing unsaved (`git status --short` prints nothing) and nothing unsent (`git log --oneline @{u}..` prints
+nothing: an update is saved in the folder before it is sent). An older copy would put an older website up, and a
 change that is not saved yet would be public.
 
 **Where the agent's own machine has only a token,** the owner's computer can run the command

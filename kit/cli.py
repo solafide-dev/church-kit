@@ -353,13 +353,14 @@ def cmd_update(args) -> int:
     result = update.update(to=args.to or "", branch=args.branch or "")
     if not result["merged"]:
         return 0
-    print("\nThe kit's new version is here, and nothing has been sent yet. Now, in this order:\n"
+    print("\nThe kit's new version is here, as one change saved in this folder's history, and nothing has been sent yet. Now, in this order:\n"
           "  uv sync                      (with the extras the church uses, such as --extra transcribe)\n"
           "  uv run kit version           read what it says is to be done, and do it in that order\n"
+          "  uv run kit migrate           one run is enough for all the versions you take in, and it does nothing where there is nothing to move\n"
           "  uv run kit flows write\n"
           "  uv run kit check             0 errors before anything is sent\n"
           "  uv run kit version --read\n"
-          f"  uv run kit save \"Take in ChurchKit {result['version'] or '...'}\"   the update and the church's changes go as one saved change")
+          f"  uv run kit save \"Take in ChurchKit {result['version'] or '...'}\"   sends the update, and what the church changed on account of it")
     return 0
 
 
@@ -667,7 +668,8 @@ def cmd_start(args) -> int:
     if step is None and flow.on != contracts.SERMON:
         return _begin(flow, _pairs(args.rest))
     if step is None:
-        raise SystemExit(f"The flow {flow.name!r} has no step that begins sermons. Put existing sermons on it with `uv run kit join`.")
+        raise SystemExit(f"The flow {flow.name!r} has no step that begins sermons. Put existing sermons on it with `uv run kit join`. "
+                         "For one that begins a sermon at its date, with no recording yet, make the tool `plan` its first step: flows/examples/sunday.toml is one.")
     try:
         result = runner.start(flow, step, _pairs(args.rest))
     except runner.Refused as refused:
@@ -1013,8 +1015,8 @@ def _say_what_follows(record: dict, before: dict) -> None:
             print(f"  to be done again: {', '.join(again)}. `uv run kit go` does what code can; `uv run kit next` says the rest.")
         if asked := [s for s in opened if flow.steps[s].is_pause]:
             print(f"  to be asked again, since what was approved has changed: {', '.join(asked)}. The yes that was given does not count for it.")
-        for step_id, held in flows.asked(flow, record).items():
-            if now[step_id]["state"] != "done" and (different := flows.changed(flow.steps[step_id], record, held)):
+        for step_id in flows.asked(flow, record):
+            if now[step_id]["state"] != "done" and (different := flows.since_put(flow, flow.steps[step_id], record)):
                 print(f"  the question at '{step_id}' is out, and the {flows.names(different)} changed since it was put. It must be asked afresh, "
                       "about what is there now. A yes to the old one does not count.")
         old += [line for line in flows.still_old(flow, record) if line not in old]

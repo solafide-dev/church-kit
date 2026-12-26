@@ -275,10 +275,10 @@ posting:
   shared folder, a form.)
 - Which places should it be posted to? Who can sign in to each?
 - What should the sermon's picture (its card) look like? The kit can fill the same card
-  every week by code, in the church's own design or its plain one, or you can make one new
-  each week with artwork of its own, if you can make or find pictures. Ask as
-  [The church's look](design-language.md#the-first-talk) says, with cards they like and
-  anything they never want, and write it in `design/language.md`. From then on, what they
+  every week by code, in the church's own design or its plain one, or you can make each week's,
+  art and all. Talk it over as
+  [The church's look](design-language.md#the-first-talk) says, with cards they like,
+  and keep what you agree in `design/language.md`. From then on, what they
   say about each card at approval is written down, so the cards get closer to what they like.
 - How should the church's posts sound? Ask for a post they were pleased with.
 - Who says yes before something is posted? Begin with a person approving every sermon.
@@ -323,8 +323,8 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
      the files in (`uv run kit design take`; the website's own go in `design/website/`). Each of the website's settings is in
      [Making it look like your church](../tools/make-website/docs/look.md).
    - **Show the result:** build the website on this computer
-     (`uv run kit make website --quick`) and show them the home page, and two or
-     three sketches of the sermon's card (`uv run kit design sketch NAME`, [The first talk](design-language.md#the-first-talk)). Change what they
+     (`uv run kit make website --quick`) and show them the home page, and a sketch or
+     a few of the sermon's card (`uv run kit design sketch NAME`, [The first talk](design-language.md#the-first-talk)). Change what they
      would change, show again, and keep the ones they like. The slides and the bulletin have one design each, which is
      used once a person has said yes to it (`uv run kit design approve`).
    - `uv run kit check` no longer warns about the example look once it is done.

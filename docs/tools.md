@@ -366,11 +366,11 @@ Set-up:
 
 ### <a id="make-card"></a>Make the sermon's card
 
-`make-card`. Makes the picture that stands for one sermon on the website, on its video and in a post: its title, passage, speaker and date, in the church's look (design/). The church chooses the way in design/design.toml. New each week (the way it comes): the agent makes the card for this sermon from the church's look in words and its collection of approved cards, with a picture it made or found or one of the church's own, the kit checks that every word is there and can be read, and a person says yes to it; it then joins the collection. Designed once: code fills the church's card (design/templates/card.typ) each week, once a person has said yes to the design; when the design cannot be used the kit's plain card is made in its place, and the person who approves is told. `uv run kit design status` says which it is.
+`make-card`. Makes the picture that stands for one sermon on the website, on its video and in a post: its title, passage, speaker and date, in the church's look (design/). The church chooses the way in design/design.toml. New each week (the way it comes): the agent makes the card for this sermon from what it and the church have agreed and the collection of approved cards, art and all; the kit checks that every word is there and can be read, and a person says yes to it; it then joins the collection. Designed once: code fills the church's card (design/templates/card.typ) each week, once a person has said yes to the design; when the design cannot be used the kit's plain card is made in its place, and the person who approves is told. `uv run kit design status` says which it is.
 
 - **Task:** [Make a slide](tasks.md#make-a-slide).
 - **Works best for:** Every church. A church with nobody to look at a card each week has it designed once: uv run kit design way card template.
-- **Cost:** Free by code. New each week: whatever the agent's picture-making costs, when it makes the picture.
+- **Cost:** Free by code. New each week: whatever the agent's own tools cost, when it uses one for the art.
 
 Settings (the church's go in `config/make-card.toml`):
 

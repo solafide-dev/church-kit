@@ -266,6 +266,7 @@ def _design_text(branding: dict, card: dict | None = None) -> str:
 SHIPPED = (
     "bb255627c2881c3069dc3351bc46f60a097fd0e9afd5e1adf70a5a2271e3beb1",
     "1fa60877a3471a8fe4402bf15b077f9ba2e754d87ec6a4ae6a1463f7d7fe026a",
+    "6282e2130f0df6af82845ce85a2638113e3c9f72f22105cf3f9d77f9cf5ab405",
 )
 
 
@@ -411,8 +412,7 @@ def cards(move: Move, said: list[str]) -> None:
             words.append(("## What the church said", f"{about}\n\n{text}"))
     text = LANGUAGE
     if words:  # what the church said, under its headings, and no empty ones round it
-        text = (LANGUAGE.split("\n## ", 1)[0] + "\nOther headings it may have, once there is something to write there: In a few sentences; Each week's picture (where\n"
-                "it comes from, what it shows and what is never in it); Notes to myself. docs/design-language.md says what each is for.\n")
+        text = LANGUAGE
         for head in ("## What the church said", "## Settled"):
             if said_here := [body for under, body in reversed(words) if under == head]:
                 text += f"\n{head}\n\n" + "\n\n".join(said_here) + "\n"

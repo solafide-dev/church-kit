@@ -245,3 +245,11 @@ def test_a_sermons_files_on_another_machine_are_named_and_never_stood_in_for(chu
     code, said = church.kit("do", record["id"], "youtube", capsys=capsys)
     assert code != 0 and "made on another machine" in said and "video.mp4" in said, said
     assert not (work / "youtube" / "job.md").exists()
+
+
+def test_what_is_said_of_the_whole_flow_is_sent_to_the_top_and_plan_is_named(church, capsys):
+    wrong = church.flow("w", 'title = "W"\n[steps.slide]\ntool = "make-card"\nexpects = ["title"]\n')
+    assert any("put it at the top of the file" in p for p in wrong.problems), wrong.problems
+    church.flow("w", 'title = "W"\nexpects = ["title"]\n[steps.slide]\ntool = "make-card"\n')
+    code, said = church.kit("start", "w", "--date", "2027-01-03", capsys=capsys)
+    assert code != 0 and "`plan`" in said, said

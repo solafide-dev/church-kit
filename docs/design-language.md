@@ -7,9 +7,13 @@ reads it: the sermon's card (the picture that stands for a sermon on its video, 
 podcast and on its page), the slides for a service, the printed bulletin and the website.
 A colour, a font or the logo is said once there.
 
-This guide is for the agent that designs with a church. It says how to find out what the
-church wants, how to turn that into a design, how the kit checks it, and what a person's
-yes is given to.
+This guide is for the agent that designs with a church. **How things look is yours to work out
+with the church, and the designs are yours to make.** What is here is tools you can reach for: a way
+to draw, checks that the words can be read, a place where what was approved is kept, and a lock
+for a design that code fills. The kit has no opinion on a church's taste. A church may want a hundred
+different cards, or one that a script of yours draws the same every week.
+
+The starting points below come with the kit as examples: to begin from, or to stop at if the church likes one.
 
 ![The six starting points: a card, two slides and two pages of the bulletin of each, with the same made-up week](pictures/design-starts.png)
 
@@ -18,10 +22,10 @@ uses.
 
 ## How it works, in six lines
 
-1. The church's look is in `design/`: its colours and fonts, and its look in words. That is what holds everything together.
+1. The church's look is in `design/`: its colours and fonts, and what you and the church have agreed, in words.
 2. **You design; the kit checks.** The kit draws what you made, saves every picture, and says what a program can find wrong: a word missing, words that cannot be read. Whether it is good is for your eyes, and then the church's.
 3. An item is made in one of two ways, and the church chooses which for each.
-4. **Made new each week, by you.** Out of the box the sermon's card is. You make it from the church's words and its **collection**: every card a person said yes to, which grows by itself. The only yes is each week's own.
+4. **Made new each week, by you.** Out of the box the sermon's card is. You make it, art and all, with the church's words and its **collection** at hand: every card a person said yes to, which grows by itself. The only yes is each week's own.
 5. **Designed once, and filled by code.** Out of the box the slides, the bulletin and the website are. A person says yes to the design once, the kit locks exactly that, and code fills it each week with nobody looking. When a week does not fit it, or it has no yes, the kit's plain one is made in its place and the church is told why.
 6. Both go through the same checks, every week.
 
@@ -30,7 +34,7 @@ uses.
 | In `design/` | What it is |
 | --- | --- |
 | `design.toml` | The colours and fonts by name, the logo, and how each item is made. Programs read this. |
-| `language.md` | The look in words: what the church said, what was settled, what the week's picture should be. People and models read this; no program does. |
+| `language.md` | Where you keep what you and the church have agreed about how things look, in whatever form serves you both. It goes into every job. No program reads it. |
 | `collection/` | What the church has said yes to of an item that is made new each week: `collection/card/NAME/` has a card as it was drawn, what drew it, its picture, and who said yes. The kit writes it. |
 | `templates/slides.typ`, `templates/card.typ` | The design of an item that code fills. Not there: the kit's plain one is used. |
 | `bulletin.toml`, `bulletin/` | The bulletin's design: what differs from the kit's design it is `like`, and templates and a stylesheet of its own ([Make a bulletin](bulletin.md)). |
@@ -62,7 +66,7 @@ body = "Figtree"
 
 [card]
 way = "weekly"             # or "template"
-picture = "weekly"         # or "none", or one file in design/art/ for every week
+picture = "weekly"         # art of its own; or "none", or one file in design/art/ for every week
 options = 1                # how many cards the church chooses from each week
 show = ["passage", "speaker"]  # the details beside the title; left out, both
 
@@ -131,10 +135,10 @@ What to find out:
 - **What they have already.** "Could you send me a bulletin you were happy with, a photo of the screen on a Sunday, your logo, and a sermon picture you liked?" What exists is worth more than any description. Bring the files in (`uv run kit design take`), and look at them before you ask anything else. When a file is not what the church said it was (a "photograph" that is a painting, a logo that is somebody else's), say so before anything is made from it, and write the doubt beside its source.
 - **How it should feel.** "If a visitor saw only this, what should they think of the church?" And its opposite: "Is there anything you have seen at another church that you would not want?"
 - **The colours and the letters.** "Do you have colours you always use? On the sign, the website, the letterhead?" If they do not know the names of fonts, the files they sent will say.
-- **The pictures.** "On the sermon picture: a painting or photograph for each sermon, the same picture every week, or no picture at all? If one is found or made for you, is there anything it must never show?" This is a question on which churches differ for reasons of conviction. Ask it, and write the answer under "Each week's picture" in `language.md`. Do not decide it.
+- **The art on the sermon's card.** What have they liked, and why? Is there anything they would not want shown? Churches differ on this for reasons of conviction, so ask, and do not decide it.
 - **The room.** "What are the slides shown on, and who works it on a Sunday? How far away is the back row?" A projector in a bright room needs strong contrast and large type. Ask what program shows them ("Slides", below).
 - **The paper.** "What paper does the bulletin go on, who prints it, and does it fold?"
-- **Who says yes.** "Who should I show a design to, and who each week's picture?"
+- **Who says yes.** "Who should I show a design to, and who each week's card?"
 
 Then show, do not describe. Put the church's colours and fonts in `design/design.toml` first, so that everything is
 drawn as it would look for this church. `uv run kit design starts` lists the kit's starting points: each is a whole look, a
@@ -147,17 +151,15 @@ uv run kit design start --from classic           # take its slides and its bulle
 
 ### The card: end the talk with a few sketches
 
-The card is made new each week, so nobody has to settle on one. What the talk ends in is **two or three sketches** that are all plainly this
-church, and are not one card: a picture beside the words and a picture behind them, and a light one and a dark one where the church has not fixed its ground.
+The card is made new each week, so nobody has to settle on one. A sketch or a few give the two of you something to talk over.
 
 ```sh
 uv run kit design sketch arch --from classic     # or --from blank, or from another starting point
-uv run kit design picture hills.jpg --sketch arch --is made --from "what made it"
 uv run kit design show card --sketch arch        # draw it, and hear what is wrong
 ```
 
-Change each until it is within what the church said, and you would be glad to see it on their page. Show the person all of
-them side by side. What they say of one ("yes, but not that green") is worth more than the choice itself. Keep each that they like, in their words:
+Its art is yours to draw in the sketch's own file, or to bring in ([Each week's art](#each-weeks-art)). Change each until you would be glad to see it on their page, and show the person
+all of them side by side. What they say of one ("yes, but not that green") is worth more than the choice itself. Keep each that they like, in their words:
 
 ```sh
 uv run kit design keep --sketch arch --by "the pastor" --note "Like the front of our hymn book."
@@ -167,8 +169,12 @@ Those are the first of the church's collection. A sketch can be made, shown and 
 
 ### Write it down
 
-Fill in `design/language.md` when the talk is done: a few sentences on the look, what was settled, what is free to differ, and what each week's
-picture should be. Next week you will not remember this talk, and another agent never heard it. What is written there is all either of you has.
+`design/language.md` is where you keep what you and the church have agreed. The next talk, and another agent, begin from what is written there, and it goes into every job that makes
+something in the church's look. Write it in whatever form serves you both. What a person said stays in their own words. No heading in it means anything to the kit, but for "What the church said",
+under which `uv run kit design remark` adds.
+
+**An older file** may have the headings that the kit put there before 0.8.4, such as "Settled" and "Each week's picture". Nothing needs them, and the kit changes nothing in the file. Where they turned
+a conversation into a list of rules, write it again by hand as you understand it now, and leave what a person said as they said it.
 
 ## Designing an item
 
@@ -238,7 +244,7 @@ anything, ask of each picture:
 - At 320 pixels wide, as in a list of sermons, can the title still be read?
 - Is anything there only because the template had it?
 - For a bulletin: is any page empty, or nothing but lines to write on? `show` notes it. Look at the church's shortest week and settle it now ([Make a bulletin](bulletin.md#when-pages-come-out-empty)), not when the printed sheets come back.
-- Is it different from the starting point in more than its colours? If the church asked for its own look and you changed two colours, you have not designed anything yet.
+- Is it what the church asked for? A starting point may be just that.
 
 Change it and look again. Show a person only what you would be glad to see on the
 church's own page.
@@ -289,15 +295,12 @@ agreed to.
 
 ## Made new each week
 
-This is how the card is made unless the church chooses otherwise. A church that chooses it wants to be known by its look, and wants each week to be its own.
+This is how the card is made unless the church chooses otherwise. **The card is yours to make, with the church.** It may want every week different, or one design that stays, or a script
+that draws it the same each week. All of these are fine, and it comes from talking with its people. Where you are not sure what they want, ask.
 
-**What holds the weeks together is the church's words** in `language.md`. Under "Settled" is what stays: the letters, the colours, how the passage is
-set, whether there is a mark, and the ground, where the church has chosen one. What it leaves open is free, such as **the picture, the arrangement, and a ground that the church has not fixed**, and may differ from last week's, and should.
-A church whose cards are always a deep blue keeps its deep blue, and differs in the rest.
-
-**What a week is made from is the collection.** Every card that a person said yes to joins it by itself at that yes, with what drew it, its picture and
-where that is from, and what the person said. The yes is the one at the pause that the flow puts after the card and that speaks of it; a yes to the cut is no yes to the card. So it grows as the church does, and shows what its look has come to be. No member of it is *the* design, and
-nothing in it is locked.
+**What you have to work from is the church's words and its collection.** Every card that a person said yes to joins the collection by itself at that yes, with what drew it, its picture and
+where that is from, and what the person said. The yes is the one at the pause that the flow puts after the card and that asks about it; a yes to the cut is no yes to the card. No member of
+it is *the* design, and nothing in it is locked.
 
 ### A week, step by step
 
@@ -313,16 +316,15 @@ uv run kit design show card --week SERMON                              # draw it
 
 The week's own file is in `work/SERMON/design/card/`, yours to change. `--again` begins it afresh and keeps the other aside. Then:
 
-- **Make it this week's.** Begin from what suits the sermon, and leave it when it does not. A new arrangement needs nobody's leave beforehand: it is within the church's words or it is not, and the person sees it.
-- **See it beside the last few.** `show --week` puts it there. Is it plainly the same church, and plainly another week?
+- **Make it.** What you begin from is only where you begin. Make its [art](#each-weeks-art).
+- **See it beside what it was begun from and the last few.** `show --week` puts them in one picture, and marks the one it was begun from.
 - **Mend what a check refuses.** Nothing is put in its place: the step stops and says what is wrong, `uv run kit next` says that the card waits, and the flow goes no further without it.
-- **Ask for the yes.** Send the card, and the picture of it beside the last few. The yes is to this week's card, and there is no other. Record it with what they said: `uv run kit pass SERMON STEP --by "the pastor" --note "..."`.
+- **Ask for the yes.** Send the card, and the picture of it beside the others. The yes is to this week's card, and there is no other. Record it with what they said: `uv run kit pass SERMON STEP --by "the pastor" --note "..."`.
 
-The checks never ask whether a card is like another. Two things are said to you and to the person, and refuse nothing: that a card **is one of the
-collection over again** but for its words, and that **two options are one card**.
+The checks never ask whether a card is like another. When a card is one of the collection over again but for its words, or two options are one card, that is said, as a fact and no more.
 
-**More than one to choose from.** With `options = 2` or `3` under `[card]`, begin each with `--option 2`, from something else than the first. The first is the sermon's until the person chooses. When they choose
-another, make it the sermon's before you record the yes: `uv run kit set SERMON picture PATH`, with the picture of that option. The one they chose joins the collection, and no other, unless the person
+**More than one to choose from.** With `options = 2` or `3` under `[card]`, begin the second with `--option 2`. The first is the sermon's until the person chooses. When they choose
+another, make it the sermon's, and then record the yes: `uv run kit set SERMON picture PATH`, with the option's own file, which `uv run kit next` names. To choose one of the options is to answer the question, so it is not asked again. The one they chose joins the collection, and no other, unless the person
 asks for it: `uv run kit design keep SERMON --option 2 --by "the pastor"`. A picture of the person's own, sent in place of yours, joins as a picture alone.
 
 **A card made again after its yes** takes the place of the first in the collection once it has a yes of its own. The first is kept in `design/dropped/`. Where the
@@ -333,6 +335,13 @@ flow was finished already, no pause asks again: get the yes, and record it with 
 `uv run kit design show card` says of each what it is: the card of a sermon that a person said yes to, a sketch somebody liked, or something the church had before 0.8.3, with the yes it had then or none.
 
 A card in the collection that is **a picture alone** (one from before 0.8.3, a person's own, or one whose files are on another machine) shows what the church chose, and has nothing to begin from.
+
+### To try a card with no recording
+
+- **For no sermon:** a sketch. `uv run kit design sketch NAME --from WHAT` is drawn over the church's newest sermon, or a made-up one.
+- **For a real week that is early,** or for the whole step from its job to its yes: a flow that begins with the tool `plan`, such as the example `sunday`, begins a sermon at its date. A flow that begins from a
+  recording cannot. `cp flows/examples/sunday.toml flows/sunday.toml`, then `uv run kit start sunday --date 2027-01-03 --title "..." --passage "..." --speaker "..."`, and `uv run kit do 2027-01-03 slide`
+  ([Early in the week](early-in-the-week.md)). For a made-up sermon do this in a copy of the folder with no remote (`git remote remove origin` in the copy), so that none of it can be sent, and throw the copy away.
 
 ## Designed once: the yes, and the lock
 
@@ -390,7 +399,7 @@ the best thing you will ever be given. The same day:
 2. **Act on it.** For what is made new each week, that is all: the next card is made with those words before you. When the remark is against a card of the collection ("never like that one again"), take that one out. For what code fills, change the design, show it, and ask for its yes again; until then the plain one is used, so do this before the week's work and not during it.
 3. **Look at the other items.** If the title is too small on the card, look at the slides.
 
-Keep `language.md` short enough to read every time: when a remark is settled, fold it into "Settled" and take the old line out.
+Keep `language.md` short enough to read every time.
 
 ## Which way, for each item
 
@@ -399,7 +408,7 @@ uv run kit design way card weekly       # made new each week by the agent
 uv run kit design way card template     # designed once, and filled by code
 ```
 
-**Made new each week,** an item is yours to make from the church's words and its collection, and a person looks at it and says yes every week. **Designed once,** it has one design with one
+**Made new each week,** an item is yours to make, and a person looks at it and says yes every week. **Designed once,** it has one design with one
 yes and a lock, and code fills it with nobody looking.
 
 | | Made new each week | Designed once |
@@ -417,36 +426,41 @@ with one of the collection, then show it and get its yes. The other way, the des
 One step of a flow can be held to code whatever the church chose, with `with = { way = "template" }`: for a flow that brings
 in two hundred old sermons, where nobody will look at each card. That step fills the design in `design/templates/`, which then has a yes and a lock; without one it makes the kit's plain card.
 
-## Each week's picture
+<a id="each-weeks-picture"></a>
+## Each week's art
 
-A card made new each week usually has a picture. Where it comes from is the church's
-choice, written under "Each week's picture" in `language.md`:
+The art on a card is yours to make, in the way you and the church have come to. Two things about it concern the kit.
 
-- **Made by you,** from the sermon's passage and title, with whatever makes pictures in your own product. Say what made it.
-- **Found,** among pictures free to use. Write the address and the licence.
-- **The church's own:** a photograph somebody at the church took, sent to you for this.
+**What you draw in the card's own file** needs nothing more. It is a template in Typst, which draws lines, curves, shapes and fills
+([its page on drawing](https://typst.app/docs/reference/visualize/)), and the checks see it: a line drawn through words is noted, and words that cannot be read over a shape are a fault.
+
+```typ
+#let gold = 4pt + color("accent", on: ground)
+#place(top + left, dx: 1180pt, dy: 300pt, {
+  place(circle(radius: 210pt, stroke: gold))
+  place(dx: 210pt, dy: 420pt, line(end: (0pt, 200pt), stroke: gold))
+})
+```
+
+**A file is brought in,** whatever made it: your own picture-making, somebody's photograph, a painting that is free to use.
 
 ```sh
+uv run kit design picture harbour.jpg --for 2027-01-03-grace --is made --from "what made it, and from what words"
 uv run kit design picture harbour.jpg --for 2027-01-03-grace --is found \
     --from "https://example.org/photo/123, by A. Photographer" --licence "CC0"
 uv run kit design show card --week 2027-01-03-grace
 ```
 
-`picture` writes where it is from in `design/pictures.md`, and refuses one that is too
-small, the wrong shape or partly see-through. Then the card is drawn and checked as any
-is: there has to be room where the words go, and the words must be readable over the
-picture itself, measured round every word. When that fails, the picture is too busy or
-too near the words' colour there. Choose another, darken it, or move the words.
+`--is ours` is for the church's own. The template then draws it as `art`. `picture` writes where it is from in `design/pictures.md`, and refuses one that is too
+small, the wrong shape or partly see-through. The card is checked with it as any is: the words must be readable over the
+picture itself, measured round every word. When that fails, darken or lighten what is behind them, or move the words.
 
-Two things no program here can check, so they are yours, and then the person's at
-approval:
+No program here can see what is in a picture. So look, and then the person does at approval:
 
-- **No words in the picture.** A picture that was made often has letters in it, half-formed. Look for them at full size.
-- **What it shows.** Whether it suits the passage, and whether it shows anything the church said it must never show.
+- **Words in it.** A picture that was made often has letters in it, half-formed. Look for them at full size.
+- **What it shows.** Whether it suits the passage, and whether it shows anything the church does not want shown.
 
-The picture is the part of all this that most needs a person's eye. The yes each week is
-to the card with its picture, and what the person says about it is written down
-(`remark`), because it is how next week's is better.
+What the person says about it is written down (`remark`), and the next job has it.
 
 ## Slides
 
@@ -495,8 +509,6 @@ plainly that this way of making slides does not give them that, and let it choos
 ## Traps
 
 - **Approving what you only checked.** No faults is not a design. Look at the pictures.
-- **Last week's card with new words.** It passes every check. Look at it beside the last few before anybody else does.
-- **Looking for the one right card.** There is none to find. Two or three sketches that are plainly this church are a better beginning than one that is perfect.
 - **A design tried on one tidy week.** `show` draws the awkward ones for a reason: look at the long title and the missing speaker first.
 - **Changing a design that code fills during the week's work.** The yes no longer holds, and the plain one goes out until somebody has looked. Change it, show it and have it approved first.
 - **A picture nobody can account for.** If you cannot say where it is from and what allows its use, it does not go on the card.

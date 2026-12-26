@@ -578,6 +578,11 @@ def check(drawn, rules: dict, fonts: list, approved: set | None = None, own: lis
         if new:
             faults.append(f"Words are drawn that are not in this week's data and were not there when the church said yes: {_named(new, 10)}.")
 
+    code = [w for w in dict.fromkeys(standing) if fold(w) in CODE]
+    if len(code) > 1:  # said first, since what else is wrong comes of it
+        said = f"The template's own code is drawn as words ({_named(code)}): a # is missing in front of it, where it stands outside of any other code."
+        faults.insert(0, said) if faults else notes.append(said)
+
     # Small, or lost against what is behind them.
     tiny: dict = {}
     for word in words:
@@ -617,6 +622,10 @@ def check(drawn, rules: dict, fonts: list, approved: set | None = None, own: lis
         faults.append(f"On {where(page)}, {_named([s[0] for s in seen])} cannot be read surely against what is behind: {worst[1]:.1f} to 1 at \u201c{worst[0]}\u201d, and it needs {worst[2]:g} to 1 "
                       "all round each word. Darken or lighten what is behind the words (a panel, a wash over the picture), change their colour, or move them.")
     return {"faults": _once(faults), "notes": _once(notes), "standing": list(dict.fromkeys(standing)), "read": got, "pages": len(got.sizes), "lost": _once(lost)}
+
+
+CODE = {"place", "text", "block", "rect", "line", "circle", "image", "path", "polygon", "curve", "ellipse", "stack", "grid", "align", "fit", "ink", "color", "font", "fill", "stroke", "size", "width", "height",
+        "dx", "dy", "let", "set", "show", "horizon", "sermontitle", "sermonpassage", "sermonspeaker"}  # what a template is written in
 
 
 def _made_of(text: str, known: set) -> bool:

@@ -19,32 +19,9 @@ SHOWN = ROOT / "work" / "design"
 
 LANGUAGE = """# How this church looks
 
-For people and for models. Programs do not read this file: what a program needs is in
-design.toml and the templates. Keep it short enough to read every time.
-
-## In a few sentences
-
-(The look in words: what it should feel like, and what it must never be.)
-
-## What the church said
-
-(Newest first. Each with its date and who said it, in their own words where you can.
-`uv run kit design remark` writes here.)
-
-## Settled
-
-(What follows from that: colours, letters, where things go, what pictures suit. Name the
-colour and the font as design.toml does.)
-
-## Each week's picture
-
-(For whoever makes the card's picture: where it comes from, what it shows, in what manner,
-and what is never in it.)
-
-## Notes to myself
-
-(For the agent. What I tried, what the checks said, what I would do differently, how each
-template is put together. Newest first.)
+This is where the church's agent keeps what it and the church have agreed about how things
+look, in whatever form serves them. It goes into every job that makes something in the
+church's look, and no program reads it. `uv run kit design remark` adds what a person says.
 """
 
 
@@ -445,17 +422,19 @@ def cmd_show(args, find) -> int:
                 pass
         saved = _save([s for _, s in shown] + waiting, out / "week", item, keep=True)
         before = collection.last(record) if item == "card" else []
-        sheet = collection.beside(out / "week" / "beside" / f"{record['id']}.png", [(f"option {k}", s.drawn.pages[0]) for k, (_, s) in enumerate(shown, 1)], before)
-        for made, s in shown:
+        from_these = collection.begun_from(begun, before) if new and item == "card" else []
+        sheet = collection.beside(out / "week" / "beside" / f"{record['id']}.png", [(f"option {k}", s.drawn.pages[0]) for k, (_, s) in enumerate(shown, 1)], before, from_these)
+        for k, (made, s) in enumerate(shown, 1):
+            option = f"option {k}: " if len(shown) > 1 else ""
             which = {"week": "this week's own design", "own": "the church's design", "plain": "the kit's plain one: the church has no design of its own for it",
                      "instead": "the kit's plain one, IN PLACE OF the church's design"}[made.which]
-            print(f"{s.name}: {which}.")
+            print(f"{s.name}: {option}{which}.")
             for line in made.why:
                 print(f"  because {line}")
             for line in made.faults:
-                print(f"  FAULT: {line}")
+                print(f"  FAULT: {option}{line}")
             for line in dict.fromkeys(made.notes):
-                print(f"  note: {line}")
+                print(f"  note: {option}{line}")
         for line in alike:
             print(f"\n{line[0].upper()}{line[1:]}.")
         if not any(made.faults for made, _ in shown):
@@ -464,7 +443,7 @@ def cmd_show(args, find) -> int:
         for path in saved:
             print(f"  {path}")
         if sheet:
-            print(f"  {sheet}   (beside the last {len(before)} that were approved: the same church, and not the same card?)")
+            print(f"  {sheet}   (beside {collection.beside_what(before, from_these)})")
         if waiting:
             print("\nThe ones named `in-the-churchs-design` are this week in the church's own design, which is not used yet: it is what a person is shown before they say yes to the design.")
         return 1 if any(made.faults for made, _ in shown) else 0
@@ -609,6 +588,14 @@ def cards_by_another() -> str:
     return next((tool.name for tool, step in steps if "picture" in flows.sure(step)), "")
 
 
+def no_flow_makes_the_card() -> bool:
+    """Whether a church has flows, and none of them has a step that makes the sermon's card."""
+    from .. import flows
+
+    steps = [(flows.tool_of(step), step) for flow in flows.every().values() for step in flow.steps.values()]
+    return bool(steps) and not any(tool is not None and (tool.item == "card" or "picture" in flows.sure(step)) for tool, step in steps)
+
+
 def cmd_status(args) -> int:
     if not exists():
         print("This church has no design folder yet: everything is made in the kit's plain look. Begin: uv run kit design starts")
@@ -625,10 +612,12 @@ def cmd_status(args) -> int:
         print(f"\n{len(left)} of the church's own from before there was a collection {'is' if len(left) == 1 else 'are'} not in it yet: uv run kit migrate")
     if another := cards_by_another():
         print(f"\nThis church's flows make the card with {another}, which is not the kit's make-card: what is said of the card here is for a flow that uses make-card.")
+    elif no_flow_makes_the_card():
+        print("\nNo flow of this church makes a card, so nothing here waits for one: what the kit says of the card is for a church that has it made.")
     elif first := make_first():
         print(f"\nDO THIS FIRST, before the next card. {first}")
     card = held["card"]
-    print(f"\nThe card's picture: {'new each week' if card['picture'] == 'weekly' else 'none' if card['picture'] == 'none' else 'design/art/' + card['picture'] + ', every week'}."
+    print(f"\nThe card's art: {'of its own each week' if card['picture'] == 'weekly' else 'none' if card['picture'] == 'none' else 'design/art/' + card['picture'] + ', every week'}."
           f" Slides are {held['slides']['size']} pixels high.")
     print("\nChange who makes one: uv run kit design way ITEM template|weekly")
     return 0
@@ -655,7 +644,7 @@ def cmd_remark(args) -> int:
     else:
         rest = f"{line}\n{rest if rest.startswith('- ') else chr(10) + rest}"
     FOLDER.mkdir(parents=True, exist_ok=True)
-    path.write_text(f"{before}{head}\n\n{rest}", encoding="utf-8", newline="\n")
+    path.write_text(f"{before}{head}\n\n{rest}".rstrip("\n") + "\n", encoding="utf-8", newline="\n")
     print(f"Written in design/language.md: {line[2:]}")
     if args.about in DRAWN and way(args.about) == "template" and lock.has_own(args.about):
         print(f"\nWhen it asks for a change to {NAMES[args.about]}: change the design, look at it (uv run kit design show {args.about}), show the person the pictures, "
@@ -831,8 +820,7 @@ def cmd_week(args, find) -> int:
     _write_begun(folder, item, files, args.option)
     (folder / "began.json").write_text(json.dumps({**began(record, item), str(args.option): name}), encoding="utf-8")
     print(f"This week's own {NAMES[item].removeprefix('the ')} for {records.ref(record)}, begun from {name}: {weeks_own(record, item, args.option)}")
-    print("Make it this week's: keep what design/language.md calls settled, and vary what it leaves open: the picture, the arrangement, and the ground where the church has not fixed it.\n"
-          f"See it, and what is wrong with it: uv run kit design show {item} --week {record['id']}")
+    print(f"It is yours to change. See it, and what is wrong with it: uv run kit design show {item} --week {record['id']}")
     return 0
 
 

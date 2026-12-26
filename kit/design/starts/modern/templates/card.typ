@@ -23,7 +23,7 @@
     block(rect(width: 120pt, height: 10pt, fill: color("accent")))
   }
   // The title is as large as fits: a short one is very large, a long one smaller.
-  fit(width: wide, height: 560pt, sizes: (230pt, 190pt, 156pt, 128pt, 104pt, 86pt), s => text(size: s, upper(sermon.title)))
+  fit(width: wide, height: 560pt, sizes: (230pt, 190pt, 156pt, 128pt, 104pt, 86pt), s => block(inset: (bottom: 0.14 * s), text(size: s, upper(sermon.title))))
   if has(sermon.passage) {
     block(text(size: 70pt, fill: ink("band-muted"), upper(sermon.passage)))
   }

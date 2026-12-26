@@ -718,15 +718,23 @@ def store_picture(sermon_id: str, source: Path) -> dict:
     from PIL import Image
 
     PICTURE_DIR.mkdir(parents=True, exist_ok=True)
-    target = PICTURE_DIR / f"{sermon_id}.jpg"
     with Image.open(source) as image:
-        image = image.convert("RGB")
-        image.thumbnail(PICTURE_SIZE)
-        for quality in (86, 80, 72, 64, 56, 48, 40):
-            image.save(target, "JPEG", quality=quality, optimize=True, progressive=True)
-            if target.stat().st_size <= PICTURE_BYTES:
-                break
+        (PICTURE_DIR / f"{sermon_id}.jpg").write_bytes(as_stored(image))
     return {"file": f"pictures/{sermon_id}.jpg"}
+
+
+def as_stored(image) -> bytes:
+    """A picture as it is kept with a sermon: the same bytes each time for the same picture."""
+    import io
+
+    image = image.convert("RGB")
+    image.thumbnail(PICTURE_SIZE)
+    for quality in (86, 80, 72, 64, 56, 48, 40):
+        out = io.BytesIO()
+        image.save(out, "JPEG", quality=quality, optimize=True, progressive=True)
+        if out.tell() <= PICTURE_BYTES:
+            break
+    return out.getvalue()
 
 
 def _bring(source: Path, target: Path) -> None:

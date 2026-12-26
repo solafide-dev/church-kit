@@ -246,7 +246,7 @@ def problems(at: Path | None = None) -> list[str]:
 
 
 PLAIN = HERE / "starts" / "plain"
-WERE_PLAIN = {"card": ("a2cd16879a4b23a8c6c3",)}  # the kit's plain card as it was in 0.8.0 to 0.8.2: a church's copy of it is still no design of the church's
+WERE_PLAIN = {"card": ("a2cd16879a4b23a8c6c3", "c0760b1331d924bdc280")}  # the kit's plain card as it was in 0.8.0 to 0.8.2, and in 0.8.3: a church's copy of it is still no design of the church's
 
 
 def is_plain(item: str, path: Path) -> bool:
@@ -257,6 +257,19 @@ def is_plain(item: str, path: Path) -> bool:
     return held == (PLAIN / "templates" / f"{item}.typ").read_bytes().replace(b"\r\n", b"\n") or hashlib.sha256(held).hexdigest()[:20] in WERE_PLAIN.get(item, ())
 
 
+WERE_BLANK = """For people and for models. Programs do not read this file: what a program needs is in
+design.toml and the templates. Keep it short enough to read every time.
+(The look in words: what it should feel like, and what it must never be.)
+(Newest first. Each with its date and who said it, in their own words where you can.
+`uv run kit design remark` writes here.)
+(What follows from that: colours, letters, where things go, what pictures suit. Name the
+colour and the font as design.toml does.)
+(For whoever makes the card's picture: where it comes from, what it shows, in what manner,
+and what is never in it.)
+(For the agent. What I tried, what the checks said, what I would do differently, how each
+template is put together. Newest first.)"""  # what design/language.md had in it before a church wrote there, in 0.8.0 to 0.8.3
+
+
 def in_words(at: Path | None = None) -> list[str]:
     """What a church has of its look beside a design: its look in words and the cards it chose,
     each as it is said in a sentence. Nothing for a church that has only the empty page."""
@@ -264,7 +277,7 @@ def in_words(at: Path | None = None) -> list[str]:
 
     out, page, chosen = [], folder(at) / "language.md", folder(at) / "examples"
     try:
-        blank = {line.strip() for line in LANGUAGE.splitlines()}
+        blank = {line.strip() for line in (LANGUAGE + WERE_BLANK).splitlines()}
         if page.is_file() and any(line.strip() and line.strip() not in blank and not line.startswith("#") for line in page.read_text(encoding="utf-8").splitlines()):
             out.append("its look in words (design/language.md)")
     except UnicodeDecodeError:
@@ -305,8 +318,8 @@ def make_first(at: Path | None = None) -> str:
 
         if not has or collection.members("card") or collection.left_over():
             return ""
-        return (f"This church has {' and '.join(has)}, and no card in its collection yet. Make its first ones, once: two or three that differ in what the words leave open, and are all within what they "
-                "say (`uv run kit design sketch NAME`, `uv run kit design show card --sketch NAME`), show them to a person, and keep each that they like "
+        return (f"This church has {' and '.join(has)}, and no card in its collection yet. Before the next card, talk with the church about how it wants its cards, and make a "
+                "sketch or a few to talk over (`uv run kit design sketch NAME`, `uv run kit design show card --sketch NAME`), and keep each that a person likes "
                 "(`uv run kit design keep --sketch NAME --by \"WHO\"`). docs/design-language.md, \"The first talk\".")
     if not has or not begins_plain("card", at):
         return ""

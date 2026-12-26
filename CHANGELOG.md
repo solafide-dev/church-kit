@@ -3,6 +3,53 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.8.4: the card is the agent's to make, art and all, and the kit says less about how it should look (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses.
+2. **Take it in, then `uv run kit version --read`, and save** with `uv run kit save "Take in ChurchKit 0.8.4"`.
+
+Coming from 0.8.3 there is nothing to move. Coming from an older version, do what each entry between asks, the oldest first: one run of `uv run kit migrate` is enough for all of them. The church's
+collection, every yes and its own words stay as they are. A setting that was there goes on working.
+
+### For the church's agent
+
+Do now:
+
+- **Where a flow of the church makes a card new each week,** read the opening of `docs/design-language.md`, "Made new each week" and "Each week's art". The card is yours to make, art and all, as you and the church have
+  talked about it. It may want every week different, or one design that stays, or a script of yours that draws it the same. What 0.8.3 told you to vary, and to keep, is taken back: the kit has no opinion on that.
+- **Look at `design/language.md`.** It is where you keep what you and the church have agreed, in whatever form serves you. No heading in it is needed. Where it became a list of rules that no person asked for, write it
+  again by hand as you understand it. What a person said stays as they said it.
+- **A prompt of the church's own for the card** (`config/make-card.prompt.md`): compare it with `tools/make-card/prompt.md`, which has a new blank, `$art`.
+
+From now on:
+
+- **When a person chooses one of the options,** make it the sermon's with that option's own file, and record the yes. It is the answer to your question, so `--seen` is not needed for it. Take out a note of yours that says so.
+- The picture you send with the card shows it beside what it was begun from too, marked as such.
+
+Know: a church with no flow that makes a card passes all of that over. Your own safety check may ask the owner for a second yes to an update:
+[Updating](docs/updating.md#when-your-agent-asks-whether-the-update-is-really-meant) says how to compare it with what was released.
+
+Leave alone: the designs that code fills, the collection, and the cards that are published.
+
+### What changed
+
+- **The week's job no longer tells an agent to bring in a picture file.** The art is the agent's to make: drawn in the card, or brought in as a file, which is checked, and where it is from written down, as before.
+  `picture` under `[card]` has the values it had.
+- **The job, the guide and the commands no longer say what should vary or stay the same.** That a card is one of the collection over again, or that two options are one card, is said as a fact.
+- **`design/language.md` begins nearly empty** in a new church. The kit put headings there.
+- **To choose an option that the question offered no longer counts as a change after it.** `kit pass` refused the yes that was the answer. A picture that was not among them is still asked about afresh.
+- **The card is shown beside what it was begun from,** and "and made into another" is not said any more: the kit only knew what a card was begun from.
+- **A note says which option it is about,** and the notes on every option are given. Those on the first alone were.
+- **A card on which a person changed a letter or a digit joins the collection alone,** and not with the source that has the old one. So does a small copy of one of two options too alike to tell apart.
+- **A pause that asks about something else and only mentions the card** is not taken for the yes to it.
+- **The kit's plain card and the starting point Modern** keep their lines clear of a title's tail in a font whose letters reach low.
+- **A `#` that is missing in a template** is said to be that.
+- **`uv run kit setup website --yes`** speaks of a key, and of saving, only when it made or wrote something. Its guide says to look also that nothing is unsent.
+- **`uv run kit design status`** says so where no flow makes a card. `uv run kit update` names `kit migrate`. `expects` on a step is told where it belongs, and a flow that cannot begin a sermon is told of `plan`.
+- **[Updating](docs/updating.md)** says what to do when a version is skipped, and where a weekly card's old yes went. [The church's look](docs/design-language.md#to-try-a-card-with-no-recording) says how to try a card with no recording.
+
 ## 0.8.3: a weekly card from a collection that grows, and no longer from one design (December 2026)
 
 ### What a church has to do

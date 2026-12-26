@@ -188,7 +188,7 @@ def test_a_card_new_each_week_is_the_agents_and_goes_through_the_same_checks(wee
     own.write_text(good.replace("// The church's logo, small", '#place(bottom + left, dx: 140pt, dy: -90pt, text(size: 40pt, fill: plain("words"))[Vote on Tuesday])\n// The church\'s logo, small'), encoding="utf-8")
     (own.parent.parent.parent / "slide" / "answer.md").write_text("A lamp on a dark hill.", encoding="utf-8")
     code, said = church.kit("do", record["id"], "slide", capsys=capsys)
-    assert "are in none of the week's data: they are the agent's own" in church.kit("next", capsys=capsys)[1] and "Vote" in church.kit("next", capsys=capsys)[1], said
+    assert "are in none of the week's data, so the yes is to them too" in church.kit("next", capsys=capsys)[1] and "Vote" in church.kit("next", capsys=capsys)[1], said
     church.kit("do", record["id"], "slide", "--again", capsys=capsys)
     own.write_text(good, encoding="utf-8")
     (own.parent.parent.parent / "slide" / "answer.md").write_text("A lamp on a dark hill.", encoding="utf-8")
@@ -453,7 +453,7 @@ CARD_BROKEN = {
     "words at the edge": (("#place(left + horizon, dx: 140pt, block(width: 1640pt, {", "#place(left + horizon, dx: 6pt, block(width: 1640pt, {"), "nearer the edge than 48"),
     "words that cannot be read against the ground": (('set text(font: font("display"), fill: plain("words"))', 'set text(font: font("display"), fill: plain("ground").lighten(14%))'), "cannot be read surely against what is behind"),
     "words over other words": (("  fit(width: 1640pt, height: 560pt,", "  place(text(size: 110pt, sermon.speaker))\n  fit(width: 1640pt, height: 560pt,"), "words are drawn over other words"),
-    "a title cut by a box that clips": (("  fit(width: 1640pt, height: 560pt, sizes: (132pt, 116pt, 100pt, 84pt, 72pt, 60pt), s => text(size: s, weight: \"bold\", sermon.title))",
+    "a title cut by a box that clips": (("  fit(width: 1640pt, height: 560pt, sizes: (132pt, 116pt, 100pt, 84pt, 72pt, 60pt), s => block(inset: (bottom: 0.14 * s), text(size: s, weight: \"bold\", sermon.title)))",
                                          '  block(width: 900pt, height: 60pt, clip: true, text(size: 100pt, weight: "bold", sermon.title))'), "cut off: only a part of each is drawn"),
     "a speaker drawn at a third of the size": (('block(text(size: 46pt, font: font("body"), sermon.speaker))', 'scale(x: 30%, y: 30%, origin: left, reflow: true, block(text(size: 46pt, font: font("body"), sermon.speaker)))'), "and the least that can be read is 36"),
     "letters squeezed thin": (('block(text(size: 46pt, font: font("body"), sermon.speaker))', 'scale(x: 15%, y: 100%, origin: left, reflow: true, block(text(size: 46pt, font: font("body"), sermon.speaker)))'), "and the least that can be read is 36"),
@@ -562,7 +562,10 @@ def test_status_and_remark_say_what_is_there(church, capsys):
     assert church.kit("design", "remark", "The title is too small.", "--by", "the pastor", "--about", "card", capsys=capsys)[0] == 0
     text = church.read("design/language.md")
     first, second = text.index("The title is too small."), text.index("Nothing flashy.")
-    assert first < second and "\n\n## Settled" in text[second:] and "flashy.\u201d\n\n## Settled" in text, text
+    assert first < second and text.endswith("flashy.\u201d\n"), text
+    church.write("design/language.md", text + "\n## How they like it\n\nQuiet.\n")  # and what an agent wrote after it stays apart from it
+    church.kit("design", "remark", "Yes.", "--by", "the pastor", capsys=capsys)
+    assert "flashy.\u201d\n\n## How they like it\n\nQuiet.\n" in church.read("design/language.md")
     assert "the look in words in language.md" in church.kit("design", "status", capsys=capsys)[1]
 
 
@@ -1424,7 +1427,7 @@ def test_the_weeks_card_is_shown_beside_the_last_few_that_were_approved(based, c
     assert [name for name, _ in weeks.last(based.records.read(ID))] == [second, first], unasked
     job = (based.home / "work" / ID / "slide" / "job.md").read_text(encoding="utf-8")
     folder = based.home / "work" / ID / "design" / "card"
-    assert str(folder / "the-collection.png") in job and f"newest first ({second}, {first})" in job and "The same feel, and not the same card" in job and "the-last-few" not in job, job
+    assert str(folder / "the-collection.png") in job and f"newest first ({second}, {first})" in job and "Whose design it is" in job and "the-last-few" not in job, job
     assert "Yes to The Gate." in job and (folder / "the-collection.png").is_file()
     said = based.kit("next", ID, capsys=capsys)[1]
     assert f"{folder / 'beside-the-last-few.png'} has this week's card beside the last 2 that were approved" in said, said
@@ -1829,15 +1832,17 @@ def test_a_card_made_again_takes_the_place_of_the_first_at_its_own_yes(based, ca
     assert [p.read_text(encoding="utf-8") for p in (based.home / "design" / "dropped").rglob("card.typ")] == [BASE]
 
 
-def test_the_job_keeps_what_the_church_settled_and_says_what_each_member_is(based, capsys):
+def test_the_job_says_nothing_of_how_a_card_should_look_and_says_what_each_member_is(based, capsys):
     """89 and 93."""
     based.write("design/templates/card.typ", BASE)
     based.kit("migrate", capsys=capsys)
     first = _card(based, "2026-03-01", "The Vine", _dark, capsys=capsys)
     ID = _card(based, "2026-03-08", "The Gate", _dark, capsys=capsys, yes=False)
     job = " ".join((based.home / "work" / ID / "slide" / "job.md").read_text(encoding="utf-8").split())
-    assert "Keep whatever the church's language, above, settles" in job and "the ground where the church has not fixed it" in job and "light one week" not in job and "below calls settled" not in job, job
-    assert job.index("Settled") < job.index("Keep whatever the church's language, above")
+    assert "yours to make, with the church" in job and "Garamond and gold." in job, job
+    for word in ("vary", "Vary", "same church", "another week", "from something else", "Bring it in with"):  # what a church wants of its cards is not the kit's to say
+        assert word not in job, word
+    assert "The art is yours to make" in job and "is brought in with" in job and "$" not in job.replace("$ref", ""), job
     assert "- first-card: taken in from before 0.8.3, the design that weeks were begun from: nobody has said yes to it" in job and f"- {first}: the card for {first}: the pastor said yes to it on" in job, job
     assert "Every card a person said yes to" not in job
 
@@ -1902,3 +1907,151 @@ def test_no_starting_point_is_noted_with_a_title_that_has_a_tail(church, name):
             line["title"] = "Joy"
     drawn = kit.engine.draw("slides", week, template=folder / "templates" / "slides.typ", look=look, shapes=True)
     assert drawn.shapes and kit.checks.by_eye(drawn, kit.checks.read(drawn.pdf).words, where) == []
+
+
+# 0.8.4: the card is the agent's to make ------------------------------------------------------------------
+
+
+def _changed(church, tmp_path, was: str, now: str, wide: int = 1920):
+    """The light card of `_two` with a letter or a digit of it put right by a person, as it is sent back."""
+    path = tmp_path / "changed.typ"
+    path.write_text(BASE.replace("sermon.passage)) }", f'sermon.passage.replace("{was}", "{now}"))) }}').replace("block(sermon.speaker)", f'block(sermon.speaker.replace("{was}", "{now}"))'), encoding="utf-8")
+    page = design(church).engine.draw("card", WEEK, template=path).pages[0]
+    page.resize((wide, wide * 9 // 16), Image.LANCZOS).save(tmp_path / "sent.jpg", quality=80)
+    return tmp_path / "sent.jpg"
+
+
+def test_a_card_with_one_letter_changed_is_not_the_agents(based, capsys, tmp_path):
+    """94: it joined with the source that has the old one."""
+    record = based.records.read(_two(based, capsys))
+    chosen = design(based).collection.chosen_option
+    for was, now in (("15:1-8", "15:1-9"), ("15:1-8", "15:1-3"), ("Okafor", "Okafer"), ("Ruth", "Rutb")):
+        for wide in (1920, 1024):
+            assert chosen(record, _changed(based, tmp_path, was, now, wide)) == 0, (was, now, wide)
+    for wide in (1920, 1280, 1024):  # and the same card sent back is still known
+        assert chosen(record, _changed(based, tmp_path, "x", "x", wide)) == 1, wide
+
+
+def test_of_two_that_look_the_same_a_copy_is_neither_and_the_file_itself_is_the_right_one(based, capsys, tmp_path):
+    """96."""
+    based.write("design/design.toml", BOTH + "options = 2\n")
+    ID = based.sermon("2026-03-15-vine", flow="c", title="The Vine", passage="John 15:1-8", speaker="Ruth Okafor", date="2026-03-15")["id"]
+    based.kit("do", ID, "slide", capsys=capsys)
+    folder = based.home / "work" / ID / "design" / "card"
+    for name, colour in (("card.typ", "#e8e4da"), ("card-2.typ", "#e7e3d9")):
+        (folder / name).write_text(BASE.replace('color("bg", on: "light")', f'rgb("{colour}")'), encoding="utf-8")
+    (based.home / "work" / ID / "slide" / "answer.md").write_text("Done.", encoding="utf-8")
+    based.kit("do", ID, "slide", capsys=capsys)
+    second, chosen = based.home / "work" / ID / "slide" / "option-2.png", design(based).collection.chosen_option
+    Image.open(second).resize((1280, 720)).save(tmp_path / "sent.jpg", quality=60)
+    assert chosen(based.records.read(ID), tmp_path / "sent.jpg") == 0
+    based.kit("set", ID, "picture", second, capsys=capsys)
+    record = based.records.read(ID)
+    assert chosen(record, based.home / "data" / record["picture"]["file"]) == 2
+
+
+@pytest.mark.parametrize("sent, asked", [("option", False), ("option and a title", True), ("her own", True), ("made again", True)])
+def test_to_choose_an_option_answers_the_question_that_offered_it(based, capsys, tmp_path, sent, asked):
+    """`kit pass` refused it, as a change since the question was put."""
+    ID = _two(based, capsys)
+    option = based.home / "work" / ID / "slide" / "option-2.png"
+    if sent == "her own":
+        option = tmp_path / "hers.png"
+        Image.new("RGB", (1920, 1080), "#224466").save(option)
+    if sent == "made again":  # the options are other ones than the question was about
+        flow, record = based.flows.get("c"), based.records.read(ID)
+        based.progress.step(record, "c", "slide")["done"] = "2099-01-01T00:00:00+00:00"
+        based.records.save(record)
+    said = based.kit("set", ID, "picture", option, capsys=capsys)[1]
+    assert ("must be asked afresh" in said) == (asked and sent != "option and a title"), said
+    if sent == "option and a title":
+        based.kit("set", ID, "title", "The True Vine", capsys=capsys)
+    code, said = based.kit("pass", ID, "look", "--by", "the pastor", capsys=capsys)
+    assert ("not passed" in said) == asked and ("and passed" not in said), said
+    if not asked:
+        (one,) = design(based).collection.members("card")
+        assert one["option"] == 2, one
+
+
+@pytest.mark.parametrize("trim, look, right", [
+    ("Is the cut right? The slide comes later.", "Look at the card.", "look"),
+    ("Which of the two trim options is right?", "Look at the card.", "look"),
+    ("Is the cut right?", "The card is with it. All well?", "look"),
+    ("Is the cut right?", "Which option do you like?", "look"),
+    ("The card is attached. Is all this right?", "Is it all out?", "trim")])
+def test_a_pause_that_only_mentions_the_card_is_not_the_one_that_asks_about_it(based, trim, look, right):
+    """95."""
+    flow = based.flow("d", CUT_FLOW.replace("Is the cut right?", trim).replace("Look at the card.", look))
+    assert design(based).collection.pause_for(flow, "slide", "card") == right
+
+
+@pytest.mark.parametrize("name", ["plain", "modern"])
+@pytest.mark.parametrize("title", ["Joy", "Every Good and Perfect Gift"])
+def test_plain_and_modern_keep_clear_of_a_tail_in_a_font_with_long_ones(church, name, title):
+    """97."""
+    kit = design(church)
+    folder = kit.commands.starts()[name]["folder"]
+    look = kit.look(said={**kit.commands._toml(folder / "design.toml"), "fonts": {"display": "EB Garamond", "body": "Figtree"}})
+    drawn = kit.engine.draw("card", {**WEEK, "sermon": {**WEEK["sermon"], "title": title, "passage": "Luke 2:10-11"}}, template=folder / "templates" / "card.typ", look=look)
+    assert kit.checks.by_eye(drawn, kit.checks.read(drawn.pdf).words, str) == []
+
+
+def test_a_card_is_shown_beside_what_it_was_begun_from_and_each_note_says_its_option(based, capsys):
+    """The one it was begun from was on no sheet when it was of no recent sermon; and of two options
+    nothing said which a note was about, and the second's were not given."""
+    based.write("design/design.toml", BOTH + "options = 2\n")
+    based.write("design/templates/card.typ", BASE)
+    based.kit("migrate", capsys=capsys)
+    ID = based.sermon("2026-03-15-vine", flow="c", title="The Vine", passage="John 15:1-8", speaker="Ruth Okafor", date="2026-03-15")["id"]
+    based.kit("do", ID, "slide", capsys=capsys)
+    based.kit("design", "week", "card", ID, "--from", "first-card", capsys=capsys)
+    based.kit("design", "week", "card", ID, "--from", "blank", "--option", "2", capsys=capsys)
+    folder = based.home / "work" / ID / "design" / "card"
+    crossed = _dark(BASE) + '#place(top + left, dx: 100pt, dy: 300pt, line(length: 900pt, stroke: 3pt + color("accent")))\n'
+    (folder / "card.typ").write_text(_dark(BASE), encoding="utf-8")
+    (folder / "card-2.typ").write_text(crossed, encoding="utf-8")
+    shown = based.kit("design", "show", "card", "--week", ID, capsys=capsys)[1]
+    assert "beside what it was begun from (first-card)" in shown and "note: option 2: A line" in shown and "option 1: A line" not in shown, shown
+    (based.home / "work" / ID / "slide" / "answer.md").write_text("Done.", encoding="utf-8")
+    said = based.kit("do", ID, "slide", capsys=capsys)[1]
+    assert "option 1: begun from first-card" in said and "made into another" not in said and "note: option 2: A line" in said, said
+    said = based.kit("next", ID, capsys=capsys)[1]
+    assert "beside-the-last-few.png has this week's card beside what it was begun from (first-card)" in said, said
+    weeks = design(based).collection
+    assert [(name, which) for name, _, which in weeks.begun_from({"1": "first-card", "2": "blank"}, [])] == [("first-card", ["1"])]
+    with Image.open(folder / "beside-the-last-few.png") as sheet:  # two options in a row, and under them the member
+        assert sheet.height > 2 * 427
+
+
+def test_a_note_on_every_option_is_said_once(based):
+    say = design(based).collection.of_which
+    assert say([["font", "line"], ["font", "line", "near"]]) == ["every option: font", "every option: line", "option 2: near"] and say([["font", "font"]]) == ["font"]
+
+
+def test_a_new_churchs_page_asks_for_no_headings_and_an_old_empty_one_is_still_empty(church, capsys):
+    kit = design(church)
+    church.write("design/design.toml", BOTH)
+    church.write("design/language.md", kit.commands.LANGUAGE)
+    assert "\n## " not in kit.commands.LANGUAGE and kit.in_words() == []
+    church.write("design/language.md", "# How this church looks\n\n## Settled\n\n" + kit.WERE_BLANK + "\n")
+    assert kit.in_words() == []
+    church.kit("design", "remark", "Nothing flashy.", "--by", "the pastor", capsys=capsys)
+    assert "Nothing flashy." in church.read("design/language.md") and len(kit.in_words()) == 1
+
+
+def test_a_hash_that_is_missing_is_said_to_be_that(based, tmp_path):
+    kit = design(based)
+    path = tmp_path / "card.typ"
+    path.write_text(BASE.replace("#place(left + horizon", "#place(top + left, dx: 100pt, dy: 100pt)[place(top + left, circle(radius: 90pt))]\n#place(left + horizon", 1), encoding="utf-8")
+    made = kit.lock.make("card", WEEK, template=path)
+    assert any("a # is missing" in line for line in [*made.faults[:1], *made.notes]), (made.faults, made.notes)
+    path.write_text(BASE, encoding="utf-8")
+    made = kit.lock.make("card", {**WEEK, "sermon": {**WEEK["sermon"], "title": "A Place in the Line"}}, template=path)
+    assert not any("a # is missing" in line for line in [*made.faults, *made.notes])
+
+
+def test_status_says_where_no_flow_makes_a_card(based, capsys):
+    based.flow("c", 'title = "C"\nexpects = ["title"]\n[steps.website]\ntool = "make-website"\n')
+    assert "No flow of this church makes a card" in based.kit("design", "status", capsys=capsys)[1]
+    based.flow("c", CARD_FLOW)
+    assert "No flow of this church makes a card" not in based.kit("design", "status", capsys=capsys)[1]

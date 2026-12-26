@@ -17,6 +17,7 @@ to judge, and whether a card can be read is for checks.py."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -245,14 +246,15 @@ ABOUT = {"card": r"card|picture|slide|image|cover|thumbnail|artwork|design|optio
 
 
 def pause_for(flow, made_by: str, item: str) -> str:
-    """The pause at which a person says yes to what a step made: of those after it, the first
-    whose words speak of the item, so that a yes to the cut is no yes to the card; and where
-    none does, the first."""
+    """The pause at which a person says yes to what a step made: of those after it, the first that
+    asks about the item, so that a yes to the cut is no yes to the card, also where the cut's pause
+    mentions the card; then the first that mentions it; and where none does, the first."""
     from .. import flows
 
     after = [s for s in flows.order(flow) if s.is_pause and made_by in flows.ancestors(flow, s.id)]
     speaks = [s for s in after if re.search(rf"\b(?:{ABOUT[item]})s?\b", s.pause, re.I)]
-    return next((s.id for s in (speaks or after)), "")
+    asks = [s for s in speaks if re.search(rf"\b(?:{ABOUT[item].removesuffix('|design|option')})s?\b", " ".join(re.findall(r"[^.?!]*\?", s.pause)) or s.pause, re.I)]
+    return next((s.id for s in (asks or speaks or after)), "")
 
 
 def at_the_yes(flow, step, record: dict, by: str, note: str = "") -> list[str]:
@@ -303,27 +305,48 @@ def _join(item: str, record: dict, by: str, note: str, gives: list[str]) -> list
             *(f"it takes the place of the one this week had before, which is kept in {_rel(p)}" for p in aside)]
 
 
+def _mark_of(record: dict, option: int) -> Path:
+    return waiting(record, "card", option).with_suffix(".sha")
+
+
+def mark(record: dict, option: int, page) -> None:
+    """Keep what a card's own file comes to when it is made the sermon's: by that it is known surely."""
+    from .. import records
+
+    _mark_of(record, option).write_text(hashlib.sha256(records.as_stored(page)).hexdigest(), encoding="utf-8")
+
+
 def chosen_option(record: dict, picture: Path) -> int:
-    """Which of the week's cards a picture is: 0 when it is none of them. What a person sends back may
-    have been made smaller or saved again on the way, so the two are compared as they look; one that
-    was changed, or that only might be it, is none."""
+    """Which of the week's cards a picture is: 0 when it is none of them. An option's own file is known
+    by its mark. What a person sends back may have been made smaller or saved again on the way, so it
+    is compared as it looks; one that was changed, if only in a letter, or that may be either of
+    two, is none."""
     import numpy as np
-    from PIL import Image
+    from PIL import Image, ImageFilter
+
+    own = hashlib.sha256(picture.read_bytes()).hexdigest()
+    for path in sorted(waiting(record, "card").parent.glob("*.sha")):
+        if path.read_text(encoding="utf-8") == own:
+            return int(path.stem)
 
     def seen(path: Path):
         with Image.open(path) as held:
-            return np.asarray(held.convert("RGB").resize((960, 540)), dtype=np.int16)
+            small = held.convert("RGB").resize((960, 540))
+        return tuple(np.asarray(p, dtype=np.int16) for p in (small, small.filter(ImageFilter.BoxBlur(3))))
 
-    best, found = 4.0, 0
-    here = seen(picture)
+    alike = []
+    here, soft = seen(picture)
     for folder in sorted(waiting(record, "card").parent.glob("*")):
         shown = folder / "card.jpg"
         if not folder.name.isdigit() or not (folder / "about.json").is_file() or not opens(shown):
             continue
-        apart = np.abs(here - seen(shown)).max(axis=2)
-        if float((apart > 40).mean()) < 0.0002 and float(apart.mean()) < best:
-            best, found = float(apart.mean()), int(folder.name)
-    return found
+        there, softly = seen(shown)
+        apart = np.abs(here - there).max(axis=2)
+        # Saved again or made smaller, a card differs by a grain that is gone when both are blurred; a letter that was changed is not.
+        if float((apart > 40).mean()) < 0.0006 and float(apart.mean()) < 4 and np.abs(soft - softly).max() < 22:
+            alike.append((float(apart.mean()), int(folder.name)))
+    alike.sort()
+    return alike[0][1] if alike and (len(alike) == 1 or alike[1][0] > 2 * alike[0][0]) else 0
 
 
 def _made_before(item: str, record: dict, now: Path, option: int = 0) -> tuple[list[Path], Path]:
@@ -580,12 +603,31 @@ def _after(said, made: datetime | None) -> bool:
         return True
 
 
-def beside(target: Path, cards: list[tuple[str, object]], before: list[tuple[str, Path]]) -> Path | None:
-    """One picture to look over: this week's card or cards first, and under them the last few."""
+def begun_from(began: dict, before: list[tuple[str, Path]]) -> list[tuple[str, Path, list[str]]]:
+    """The cards of the collection that this week's were begun from: (its name, its picture, which
+    options). `before` is the last few, on which one of them may be: it is then marked there."""
+    out: dict = {}
+    for option, name in sorted(began.items()):
+        if (held := member("card", str(name))) and (path := picture_of(held, "card")):
+            out.setdefault(held["name"], (held["name"], path, []))[2].append(str(option))
+    return list(out.values())
+
+
+def beside_what(before: list, begun: list) -> str:
+    """What a card is shown beside, in words."""
+    more = [name for name, _, _ in begun if name not in {n for n, _ in before}]
+    return " and ".join([*(["the last one that was approved" if len(before) == 1 else f"the last {len(before)} that were approved"] if before else []), *([f"what it was begun from ({', '.join(more)})"] if more else [])])
+
+
+def beside(target: Path, cards: list[tuple[str, object]], before: list[tuple[str, Path]], begun: list[tuple[str, Path, list[str]]] = ()) -> Path | None:
+    """One picture to look over: this week's card or cards first, then what they were begun from, and the
+    last few."""
     from PIL import Image
 
-    if not before:
+    if not before and not begun:
         return None
+    mark = {name: "BEGUN FROM" + (f" (option{'s' if len(which) > 1 else ''} {' and '.join(which)})" if len(cards) > 1 else "") + f": {name}" for name, _, which in begun}
+    before = [*((mark[name], path) for name, path, _ in begun if name not in {n for n, _ in before}), *((mark.get(name, name), path) for name, path in before)]
     first = [(f"THIS WEEK{f': {name}' if len(cards) > 1 else ''}", page) for name, page in cards]
     first += [None] * (len(first) % 2)
     return _rows(target, [*first, *((name, Image.open(path).convert("RGB")) for name, path in before)], 2, 760)
@@ -604,7 +646,7 @@ def _rows(target: Path, cards: list, across: int, wide: int) -> Path:
     for row, tall in zip(rows, high):
         for n, held in enumerate(row):
             if held:
-                pen.text((gap + n * (wide + gap), y + 6), held[0][:44], fill="white", font=letters)
+                pen.text((gap + n * (wide + gap), y + 6), held[0][:wide // 13], fill="white", font=letters)
                 out.paste(held[1], (gap + n * (wide + gap), y + head))
         y += tall
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -655,7 +697,7 @@ def again(item: str, week: dict, template: Path, drawn: engine.Drawn, but: str =
             theirs = art_in(one)
             other = bool(week.get("art")) and not (theirs and sum(abs(x - y) for x, y in zip(_tell(theirs), _tell(Path(week["art"])))) < 144 * 4)
             return (f"this is {one['name']} of the collection over again, with this week's words{' and another picture' if other else ''}: "
-                    f"the same {'ground and arrangement' if other or not week.get('art') else 'picture, ground and arrangement'}. It can be read, so nothing refuses it")
+                    f"the same {'ground and arrangement' if other or not week.get('art') else 'picture, ground and arrangement'}")
     return ""
 
 
@@ -673,7 +715,15 @@ def _code(path: Path) -> str:
     return "\n".join(line for line in lines if line)
 
 
+def of_which(notes: list[list[str]]) -> list[str]:
+    """The notes on the cards of a week, each with the option it is about; one that is true of all of them, once."""
+    if len(notes) < 2:
+        return list(dict.fromkeys(line for held in notes for line in held))
+    every = [line for line in dict.fromkeys(notes[0]) if all(line in held for held in notes)]
+    return [*(f"every option: {line}" for line in every), *(f"option {n}: {line}" for n, held in enumerate(notes, 1) for line in dict.fromkeys(held) if line not in every)]
+
+
 def twice(cards: list[engine.Drawn]) -> list[str]:
     """Of cards made to choose from: each two that are one card."""
-    return [f"options {a + 1} and {b + 1} are the same picture in the same arrangement: that is one card twice, and no choice"
+    return [f"options {a + 1} and {b + 1} are the same picture in the same arrangement"
             for a in range(len(cards)) for b in range(a + 1, len(cards)) if same(cards[a], cards[b])]

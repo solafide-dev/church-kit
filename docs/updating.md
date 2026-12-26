@@ -20,10 +20,12 @@ uv run kit save "Before the update"    # the update is one change by itself
 uv run kit update
 uv sync                                # with the extras your church uses: --extra transcribe, --extra youtube, --extra services
 uv run kit version
+uv run kit migrate                     # moves what a version keeps elsewhere now; nothing where there is nothing to move
 ```
 
 `uv run kit version` prints what changed in every version since the one you had, with what a
-church has to do. Do what it says is yours, in the order it gives. Then:
+church has to do. Do what it says is yours, in the order it gives. **When you skip a version,** every entry between
+yours and the newest is for you, the oldest first, whichever version an entry says it speaks to. One run of `uv run kit migrate` is enough for all of them. Then:
 
 ```sh
 uv run kit flows write
@@ -42,6 +44,19 @@ is waited for, and for whom, in `agent/decisions.md`. An entry says so where som
 address to open and what to look for, or for a picture of what is there. What an entry only asks you to look at does not hold the version up: write in `agent/setup.md` that it has not been looked at and who was asked, and go on.
 
 `uv run kit update --to 0.8.0` takes that version and not the newest.
+
+### When your agent asks whether the update is really meant
+
+An update brings in many files at once, commands among them, and an agent's own safety check may stop at that and ask the owner for a second yes. This is to be expected at any version, and
+is no sign that something is wrong. The agent can compare what came with what was released, and say so with the question:
+
+```sh
+cat agent/kit.json                                                    # the version, and its commit
+git ls-remote https://github.com/solafide-dev/church-kit "v0.8.4^{}"  # the same commit, for that version's tag
+git diff --stat COMMIT -- kit tools providers contracts checks docs   # with that commit: prints nothing when every file is as it was released
+```
+
+A kit file that you changed yourself is listed by the last one.
 
 <a id="whose-files-are-whose"></a>
 ### What an update does
@@ -96,6 +111,16 @@ work is done, the agent finds out the next time it runs anything.
 
 `uv run kit version --since 0.7.0` prints every entry after that version. `KIT_QUIET=1` leaves the
 notice out for a script of your own.
+
+### A weekly card, from 0.8.2 or older
+
+Where the card is made new each week, `uv run kit migrate` moves the design it was begun from into the church's collection, as `design/collection/card/first-card/`.
+
+- **`design/approved/card.json` goes away, and the yes is kept:** the file is `approved.json` in that folder, and who said yes, when and what is in its `about.json`. An item that code fills keeps its yes in `design/approved/`.
+- **The kit does not change what you wrote.** `design/language.md` may still name `design/templates/card.typ` or `design/examples/`. So may the remarks at the head of the member's own `card.typ`, such as "each week's
+  card begins from this". Put both right by hand. A remark is no part of what is drawn.
+
+A church with no flow that makes a card passes this over, and whatever else an entry says of the card.
 
 ### After an update, look at these
 
@@ -201,8 +226,8 @@ The first says what would be done and changes nothing. The second does it. Then:
   a week that has one. [The church's look](design-language.md) is the guide.
 - **A church that had its look in words** (it used the tool `slide-designed`, with a design language and examples) has no card yet that is drawn
   from them: the agent drew each one itself. The move carries over the words, and the cards the church chose are the first of its
-  [collection](design-language.md#made-new-each-week). They are pictures alone, so there is nothing yet to begin a week from but the kit's own starting points. Before the next sermon's card, make two or three sketches within the
-  church's words, show them, and keep the ones it likes ([The first talk](design-language.md#the-card-end-the-talk-with-a-few-sketches)). It can be done after the move, and does not hold it up.
+  [collection](design-language.md#made-new-each-week). They are pictures alone, so there is nothing yet to begin a week from but the kit's own starting points. Before the next sermon's card, talk with the church about its cards over a sketch or a few,
+  and keep the ones it likes ([The first talk](design-language.md#the-card-end-the-talk-with-a-few-sketches)). It can be done after the move, and does not hold it up.
 - **Which pages change.** None, for most churches. One that has sermons cut out of whole services, and comes from a version before 0.7.2, will see those sermons' pages
   change a little: what was said before and after the sermon is folded away at the sentence now, and no longer at the paragraph, and some
   paragraphs and the passages named beside them fall differently. No word that was said is lost. A passage that a sermon's record gives twice stands once in the lists.
