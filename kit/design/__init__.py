@@ -305,7 +305,7 @@ def make_first(at: Path | None = None) -> str:
 
         if not has or collection.members("card") or collection.left_over():
             return ""
-        return (f"This church has {' and '.join(has)}, and no card in its collection yet. Make its first ones, once: two or three that differ in ground and arrangement and are all within what the words "
+        return (f"This church has {' and '.join(has)}, and no card in its collection yet. Make its first ones, once: two or three that differ in what the words leave open, and are all within what they "
                 "say (`uv run kit design sketch NAME`, `uv run kit design show card --sketch NAME`), show them to a person, and keep each that they like "
                 "(`uv run kit design keep --sketch NAME --by \"WHO\"`). docs/design-language.md, \"The first talk\".")
     if not has or not begins_plain("card", at):

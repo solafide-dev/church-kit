@@ -54,7 +54,8 @@
       if slide.kind == "sermon" {
         block(text(size: 34pt, tracking: 0.2em, fill: ink("band-muted"), upper(slide.label)))
       }
-      fit(width: 1560pt, height: 400pt, sizes: (130pt, 108pt, 88pt, 72pt), s => align(center, text(size: s, font: font("display"), slide.title)))
+      // The room under it is for the tail of a y or a g, which hangs below the line the letters stand on.
+      fit(width: 1560pt, height: 400pt, sizes: (130pt, 108pt, 88pt, 72pt), s => block(width: 100%, inset: (bottom: 0.2 * s), align(center, text(size: s, font: font("display"), slide.title))))
       if has(slide.detail) {
         block(text(size: 46pt, style: "italic", slide.detail))
       }

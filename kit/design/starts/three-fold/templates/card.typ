@@ -31,7 +31,8 @@
     block(text(size: 36pt, style: "italic", sermon.series))
   }
   // The title is as large as fits: a short one is large, a long one smaller.
-  fit(width: 1920pt - wide - 370pt, height: 480pt, sizes: (140pt, 116pt, 96pt, 80pt, 66pt, 56pt), s => align(center, text(size: s, sermon.title)))
+  // The room under it is for the tail of a y or a g, which hangs below the line the letters stand on.
+  fit(width: 1920pt - wide - 370pt, height: 480pt, sizes: (140pt, 116pt, 96pt, 80pt, 66pt, 56pt), s => block(width: 100%, inset: (bottom: 0.2 * s), align(center, text(size: s, sermon.title))))
   block(line(length: 160pt, stroke: 1.5pt + color("band-muted")))
   if has(sermon.passage) {
     block(text(size: 52pt, style: "italic", sermon.passage))

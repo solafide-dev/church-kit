@@ -13,8 +13,9 @@ $language
 $vary
 ## The church's collection
 
-Every card a person said yes to, and sketches the church liked. This is what its look has
-been so far. No one of them is *the* design.
+What the church's look has been so far: cards a person said yes to, sketches the church
+liked, and what it had before it kept a collection. Each is said below for what it is. No
+one of them is *the* design.
 
 $recent
 
@@ -55,7 +56,7 @@ $recent
 ## Rules
 
 - Make $options card(s). With more than one, each is a choice of its own: another picture,
-  another ground or another arrangement, and the same words. Begin each from something
+  another arrangement, or another ground where the church has not fixed it, and the same words. Begin each from something
   else: two that come out the same are said to be one card.
   `--option 2` on the commands above. The first is the sermon's; the
   others are shown beside it at approval, so the church can choose.

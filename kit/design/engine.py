@@ -421,11 +421,11 @@ def template_of(item: str, at: Path | None = None) -> Path:
 
 
 def draw(item: str, week: dict, at: Path | None = None, template: Path | None = None, plain: bool = False, scramble: set | None = None, look: dict | None = None,
-         settings: dict | None = None, quick: bool = False, resources: Path | None = None) -> Drawn:
+         settings: dict | None = None, quick: bool = False, resources: Path | None = None, shapes: bool = False) -> Drawn:
     """One item for one week. `template` draws with another file than the church's: the
     week's own (for a bulletin, the week's own design folder). `plain` draws the kit's plain
     one, in the church's colours: what goes out when the church's cannot. `quick` leaves out
-    the pictures."""
+    the pictures. `shapes` draws the lines and shapes alone of slides too, as is always done of a card."""
     if item not in DRAWN:
         raise Stop(f"There is nothing to draw of {item!r}. The items: {', '.join(DRAWN)}.")
     if look is None:
@@ -484,13 +484,13 @@ def draw(item: str, week: dict, at: Path | None = None, template: Path | None = 
                 return Drawn(item, pdf, [], [], data, must, scale, [], None, notes)
             pages = steady(lambda: press("png"))[0]
             grounds = steady(lambda: press("png", ground=1))[0]
-            shapes = steady(lambda: press("png", "shapes.typ"))[0] if item == "card" else []
+            lines = steady(lambda: press("png", "shapes.typ"))[0] if item == "card" or shapes else []
         except typst.TypstError as err:
             raise Stop(_plainly(err, root)) from None
         as_list = lambda made: made if isinstance(made, list) else [made]
         told = list(dict.fromkeys(str(getattr(w, "message", w)) for w in warned or []))
         opened = lambda made: [Image.open(io.BytesIO(p)).convert("RGB") for p in as_list(made)]
-        return Drawn(item, pdf, opened(pages), opened(grounds), data, must, scale, told, None, notes, shapes=opened(shapes))
+        return Drawn(item, pdf, opened(pages), opened(grounds), data, must, scale, told, None, notes, shapes=opened(lines))
     finally:
         shutil.rmtree(root, ignore_errors=True)
 

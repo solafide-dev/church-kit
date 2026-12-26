@@ -65,11 +65,12 @@ def _mode(item: str, values: dict) -> str:
 
 VARY = """## The same feel, and not the same card
 
-This church has its card made new each week so that each week has a card of its own. Keep
-what "Settled" below calls settled: that is what holds the weeks together. Vary the rest:
-**the picture, the ground (light one week, dark another) and the arrangement** (where the
-title and the picture stand). You may begin from any card of the collection, and what you
-hand in is this week's own: never last week's with new words. A dark ground is in the church's own colours too:
+This church has its card made new each week so that each week has a card of its own.
+**Keep whatever the church's language, above, settles:** that is what holds the weeks
+together. **Vary what it leaves open,** such as the picture, the arrangement (where the title
+and the picture stand), and the ground where the church has not fixed it. You may begin from any card of
+the collection, and what you hand in is this week's own: never last week's with new words.
+Where a ground is open and you want a dark one, it is in the church's own colours too:
 `#let ground = color("bg", on: "dark")`, then `ink("text", on: ground)` for words and
 `color("accent", on: ground)` for lines. No check asks whether a card is like
 another: they ask only whether it can be read.
@@ -102,16 +103,19 @@ def prepare(job, item: str, prompt: str) -> dict:
     if item in DRAWN and mode == "new":
         collection.draw_missing(item)
         seen, on_it = collection.sheet(folder / "the-collection.png", item)
+        wrong = collection.problems(item)
+        for line in wrong:
+            job.log(f"note: {line}")
         if seen:
             every = collection.members(item)
-            bare = [m["name"] for m in on_it if collection.source_of(m, item) is None]
             recent = (f"Open `{seen}` before you design anything: the church's collection, newest first ({', '.join(m['name'] for m in on_it)}"
-                      + (f"; {len(every) - len(on_it)} more are like these: `uv run kit design show {item}` lists all" if len(every) > len(on_it) else "") + "). Each was given a yes, or chosen by the church. "
+                      + (f"; {len(every) - len(on_it)} more are like these: `uv run kit design show {item}` lists all" if len(every) > len(on_it) else "") + "). "
                       "See what holds them together, and what the last weeks were."
-                      + (f" There is nothing to begin from in {', '.join(bare)}: a picture alone, to learn from." if bare else "")
-                      + "".join(f"\n- {m['name']}: \u201c{m['said']}\u201d" for m in on_it if m.get("said")))
+                      + " What each is:\n" + "".join(f"\n- {m['name']}: {collection.is_what(m, item)}" + (f". \u201c{m['said']}\u201d" if m.get("said") else "") for m in on_it)
+                      + "\n\nA picture alone has nothing to begin from.")
         else:
             recent = "The collection is empty. This week's joins it when it has its yes."
+        recent += "".join(f"\n\n{line}." for line in wrong)
     if item == "card":  # the last weeks, where they are not in the collection: they were made before there was one
         before, held_there = collection.last(job.record), {(m.get("sermon") or {}).get("id") for m in collection.members(item)}
         if any(name not in held_there for name, _ in before) or mode != "new":
@@ -198,7 +202,7 @@ def _hand_in(job, item: str, base: dict, out: list, given: list) -> None:
 
     record, began = job.record, commands.began(job.record, item)
     for old in collection.waiting(record, item).parent.glob("*"):
-        shutil.rmtree(old)  # what an earlier handing in left, and nobody said yes to
+        shutil.rmtree(old)  # of an earlier handing in: what had its yes is in the collection
     for n, (made, (own, art)) in enumerate(zip(out, given), 1):
         which, begun = f"option {n}: " if len(out) > 1 else "", began.get(str(n), "")
         if line := collection.again(item, {**base, "art": art} if item == "card" else base, own, made.drawn, but=record["id"], begun=begun):

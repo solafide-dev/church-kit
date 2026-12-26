@@ -25,7 +25,8 @@
     block(text(size: 36pt, tracking: 0.22em, fill: ink("muted", on: ground), upper(sermon.series)))
   }
   // The title is as large as fits the room it has: a short one is large, a long one smaller.
-  fit(width: 1640pt, height: if art != none { 250pt } else { 470pt }, sizes: (150pt, 124pt, 100pt, 84pt, 70pt, 58pt), s => align(center, text(size: s, sermon.title)))
+  // The room under it is for the tail of a y or a g, which hangs below the line the letters stand on.
+  fit(width: 1640pt, height: if art != none { 250pt } else { 470pt }, sizes: (150pt, 124pt, 100pt, 84pt, 70pt, 58pt), s => block(width: 100%, inset: (bottom: 0.2 * s), align(center, text(size: s, sermon.title))))
   // A small ornament between the title and what is under it.
   block(box(width: 360pt, {
     place(left + horizon, line(length: 150pt, stroke: 1.5pt + color("accent", on: ground)))

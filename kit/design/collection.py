@@ -1,7 +1,8 @@
 """What an item that is made new each week is made from: the church's look in words
 (design/language.md), and its collection, design/collection/ITEM/. There is no one design that
 every week begins from, and nothing here is locked. Each card that a person said yes to joins the
-collection by itself, with the source it was drawn from; so does a sketch the church liked. The
+collection by itself, with the source it was drawn from. A sketch the church liked is kept there too, and
+what a church had before there was a collection was taken in: `kind` says which each is. The
 agent looks at all of it each week, and begins from one of them or from nothing.
 
     design/collection/card/2026-03-08-the-gate/
@@ -20,6 +21,7 @@ import json
 import re
 import shutil
 from datetime import date, datetime
+from functools import lru_cache
 from pathlib import Path
 
 from .. import DATA, ROOT
@@ -39,25 +41,75 @@ NEWEST, MOST = 6, 18  # on a sheet: the newest, and how many in all
 def members(item: str) -> list[dict]:
     """Every member, newest first: what about.json says, with its `name` and `folder`."""
     out = []
-    for path in (HELD / item).glob("*/about.json"):
-        try:
-            said = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue  # `problems` says so
-        out.append({**(said if isinstance(said, dict) else {}), "name": path.parent.name, "folder": path.parent})
+    for folder in (HELD / item).glob("*"):
+        if folder.is_dir() and not _fault(folder):  # one that cannot be used is passed over, and `problems` says which
+            out.append({**json.loads((folder / "about.json").read_text(encoding="utf-8")), "name": folder.name, "folder": folder})
     day = lambda m: str((m.get("sermon") or {}).get("date") or "")
     return sorted(out, key=lambda m: (str(m.get("on") or day(m)), day(m), m["name"]), reverse=True)  # by the day of the yes, and of one day by the sermon's
 
 
-def problems() -> list[str]:
-    """Folders of the collection that cannot be read as members."""
-    out = []
-    for folder in sorted(p for item in DRAWN for p in (HELD / item).glob("*") if p.is_dir()):
-        try:
-            assert isinstance(json.loads((folder / "about.json").read_text(encoding="utf-8")), dict)
-        except (OSError, ValueError, AssertionError):
-            out.append(f"{_rel(folder)}/about.json is not there, or cannot be read, so this member of the collection is passed over")
-    return out
+def problems(item: str = "") -> list[str]:
+    """Each member of the collection that cannot be used, and is passed over: which, and why."""
+    folders = sorted(p for one in ([item] if item else DRAWN) for p in (HELD / one).glob("*") if p.is_dir())
+    return [f"{_rel(folder)} is passed over in the collection: {why}. Put that file back as git has it, or take the member out (uv run kit design drop {_rel(folder).removeprefix('design/')})"
+            for folder in folders if (why := _fault(folder))]
+
+
+def _fault(folder: Path) -> str:
+    """What is wrong with a member's files, or ""."""
+    try:
+        said = json.loads((folder / "about.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return "it has no about.json"
+    except (OSError, ValueError):
+        return "its about.json cannot be read"
+    texts = lambda held: all(isinstance(v, (str, int, float)) for v in held.values())
+    if not isinstance(said, dict):
+        return "its about.json is not a record of a member"
+    sermon, where = said.get("sermon", {}), said.get("layout", {})
+    if not isinstance(sermon, dict) or not texts(sermon):
+        return "`sermon` in its about.json is not a record of a sermon"
+    if not isinstance(where, dict) or "title" in where and not (isinstance(where["title"], list) and len(where["title"]) == 4 and all(isinstance(v, (int, float)) for v in where["title"])):
+        return "`layout` in its about.json is not what the kit writes there"
+    if wrong := next((k for k, v in said.items() if k not in ("sermon", "layout", "colors", "fonts") and not isinstance(v, (str, int, float))), None):
+        return f"`{wrong}` in its about.json is not a text"
+    for path in sorted(folder.iterdir()):
+        if path.suffix.lower() in PICTURES and not opens(path):
+            return f"{path.name} is not a picture that can be opened"
+    return ""
+
+
+def opens(path: Path) -> bool:
+    """Whether a picture can be opened, all of it."""
+    try:
+        held = path.stat()
+        return _opens(str(path), held.st_size, held.st_mtime_ns)
+    except OSError:
+        return False
+
+
+@lru_cache(maxsize=512)
+def _opens(path: str, size: int, when: int) -> bool:
+    from PIL import Image
+
+    try:
+        with Image.open(path) as picture:
+            picture.draft("L", (240, 135))  # a JPEG is read small, which is quick
+            picture.load()
+        return True
+    except Exception:
+        return False
+
+
+def is_what(held: dict, item: str) -> str:
+    """What a member is, for whoever looks at the list: nothing is called approved that nobody approved."""
+    sermon, who, on = held.get("sermon") or {}, held.get("by"), held.get("on")
+    what, whose = {"card": "card", "slides": "deck", "bulletin": "bulletin"}[item], f" for {sermon['id']}" if sermon.get("id") else ""
+    liked, yes = f"{who} liked it, {on}" if who else "", f"{who} said yes to it on {on}" if who else "nobody has said yes to it"
+    said = {"approved": f"the {what}{whose}: {yes}", "option": f"a {what} made{whose} and not used: {liked}", "sketch": f"a sketch, for no sermon: {liked}",
+            "design": f"taken in from before 0.8.3, the design that weeks were begun from: {yes}",
+            "example": f"taken in from before 0.8.3, a {what}{whose} that was kept as an example"}.get(held.get("kind"), f"a {what}{whose}: {yes}")
+    return said + ("; begun from " + str(held["began_from"]) if held.get("began_from") else "") + ("; a picture alone, to learn from" if source_of(held, item) is None else "")
 
 
 def member(item: str, name: str) -> dict | None:
@@ -189,9 +241,23 @@ def _said_there(what: str, path: Path) -> str:
     return line.partition(f"{what}. ")[2]
 
 
+ABOUT = {"card": r"card|picture|slide|image|cover|thumbnail|artwork|design|option", "slides": r"slide|deck|presentation|screen", "bulletin": r"bulletin"}
+
+
+def pause_for(flow, made_by: str, item: str) -> str:
+    """The pause at which a person says yes to what a step made: of those after it, the first
+    whose words speak of the item, so that a yes to the cut is no yes to the card; and where
+    none does, the first."""
+    from .. import flows
+
+    after = [s for s in flows.order(flow) if s.is_pause and made_by in flows.ancestors(flow, s.id)]
+    speaks = [s for s in after if re.search(rf"\b(?:{ABOUT[item]})s?\b", s.pause, re.I)]
+    return next((s.id for s in (speaks or after)), "")
+
+
 def at_the_yes(flow, step, record: dict, by: str, note: str = "") -> list[str]:
-    """A person said yes at a pause: what was made new for the week in the steps before it joins the
-    collection. Returns what to say of it. Whatever goes wrong here, the yes stands."""
+    """A person said yes at a pause: what was made new for the week, and is what this pause is
+    about, joins the collection. Returns what to say of it. Whatever goes wrong here, the yes stands."""
     from .. import flows, progress
 
     out, held = [], progress.steps(record, flow.name)
@@ -200,23 +266,79 @@ def at_the_yes(flow, step, record: dict, by: str, note: str = "") -> list[str]:
         if tool is None or tool.item not in DRAWN or "done" not in held.get(earlier, {}):
             continue
         item = tool.item
-        if (flows.settings(flow.steps[earlier]).get("way") or way(item)) != "weekly":
+        if (flows.settings(flow.steps[earlier]).get("way") or way(item)) != "weekly" or pause_for(flow, earlier, item) != step.id:
             continue
-        made = waiting(record, item)
         try:
-            if (made / "about.json").is_file():
-                target = add(item, record["id"], made, by=by, on=date.today().isoformat(), said=note, sermon=of_sermon(record))
-                shutil.rmtree(made)  # it has joined: a second pause does not add it again
-            elif item == "card" and (kept := _card_in_the_data(record)) and not any((m.get("sermon") or {}).get("id") == record["id"] for m in members(item)):
-                target = alone(item, record["id"], kept, by=by, on=date.today().isoformat(), said=note, sermon=of_sermon(record))
-                out.append(f"what drew it is not on this machine. On the one where it was made: uv run kit design keep {record['id']}")
-            else:
-                continue
+            out += _join(item, record, by, note, [p for p in flows.gives(flow.steps[earlier])])
         except OSError as err:
             out.append(f"{NAMES[item]} could not be put in the collection ({err}): uv run kit design keep {record['id']}")
-            continue
-        out.insert(0, f"{NAMES[item]} has joined the church's collection: {_rel(target)}")
     return out
+
+
+def _join(item: str, record: dict, by: str, note: str, gives: list[str]) -> list[str]:
+    """Put in what the person said yes to, and never another: of a card, the one whose picture the
+    sermon has, by whichever option it is; and a picture that is none of them, alone."""
+    from .. import records
+
+    said = {"by": by, "on": date.today().isoformat(), "said": note, "sermon": of_sermon(record), "kind": "approved"}
+    more = []
+    if item == "card":
+        picture = _card_in_the_data(record)
+        if picture is None or not opens(picture):
+            return []  # an address, or nothing: there is no card here to keep
+        if option := chosen_option(record, picture):
+            said["option"] = option
+            target = add(item, record["id"], waiting(record, item, option), **said)
+        else:
+            target = alone(item, record["id"], picture, **said)
+            more = ["it is a picture alone, to learn from: " + ("it is none of the cards that were made for this week" if waiting(record, item).is_dir() else
+                    f"what drew it is not on this machine. On the one where it was made: uv run kit design keep {record['id']} --by WHO")]
+    else:
+        made = waiting(record, item)
+        if not (made / "about.json").is_file() or any(records.source_of(record, piece).get("by") == "person" for piece in gives):
+            return []  # somebody put their own in its place
+        target = add(item, record["id"], made, **said)
+    aside, target = _made_before(item, record, target, said.get("option", 0))
+    return [f"{NAMES[item]} has joined the church's collection: {_rel(target)}", *more,
+            *(f"it takes the place of the one this week had before, which is kept in {_rel(p)}" for p in aside)]
+
+
+def chosen_option(record: dict, picture: Path) -> int:
+    """Which of the week's cards a picture is: 0 when it is none of them. What a person sends back may
+    have been made smaller or saved again on the way, so the two are compared as they look; one that
+    was changed, or that only might be it, is none."""
+    import numpy as np
+    from PIL import Image
+
+    def seen(path: Path):
+        with Image.open(path) as held:
+            return np.asarray(held.convert("RGB").resize((960, 540)), dtype=np.int16)
+
+    best, found = 4.0, 0
+    here = seen(picture)
+    for folder in sorted(waiting(record, "card").parent.glob("*")):
+        shown = folder / "card.jpg"
+        if not folder.name.isdigit() or not (folder / "about.json").is_file() or not opens(shown):
+            continue
+        apart = np.abs(here - seen(shown)).max(axis=2)
+        if float((apart > 40).mean()) < 0.0002 and float(apart.mean()) < best:
+            best, found = float(apart.mean()), int(folder.name)
+    return found
+
+
+def _made_before(item: str, record: dict, now: Path, option: int = 0) -> tuple[list[Path], Path]:
+    """The card a sermon had in the collection before, when another has its yes: set aside in
+    design/dropped/, and nothing of it lost. Another that was kept beside it because somebody liked it
+    stays. Returns what was set aside, and where the one with the yes is now."""
+    from . import commands
+
+    out = []
+    for held in members(item):
+        if (held.get("sermon") or {}).get("id") == record["id"] and held["folder"] != now and (held.get("kind") in ("approved", "example") or option and held.get("option") == option):
+            out.append(commands._set_aside(held["folder"]))
+    if out and now.name != record["id"] and not (HELD / item / record["id"]).exists():
+        now = now.rename(HELD / item / record["id"])  # it has the sermon's name, now that it is free
+    return out, now
 
 
 def _card_in_the_data(record: dict) -> Path | None:
@@ -267,7 +389,7 @@ def take_in(dry_run: bool = False, say=print) -> bool:
                 sermon = of_sermon(records.read(name))
             except (SystemExit, Exception):
                 sermon = {}
-            alone(item, name, path, sermon=sermon, note="a card the church chose, from before there was a collection")
+            alone(item, name, path, sermon=sermon, kind="example")
             path.unlink()  # it is in the collection, byte for byte
         else:
             name = f"first-{item}"
@@ -287,7 +409,7 @@ def take_in(dry_run: bool = False, say=print) -> bool:
                         yes = {k: v for k, v in json.loads(lock.read_text(encoding="utf-8")).items() if k in ("by", "on", "note")}
                     except ValueError:
                         pass
-                _write(Path(folder), {"by": yes.get("by"), "on": yes.get("on"), "said": yes.get("note"), "note": "the design that weeks were begun from until 0.8.3"})
+                _write(Path(folder), {"by": yes.get("by"), "on": yes.get("on"), "said": yes.get("note"), "kind": "design"})
                 add(item, name, Path(folder))
             path.unlink()
             lock.unlink(missing_ok=True)
@@ -405,7 +527,7 @@ def last(record: dict | None, most: int = FEW) -> list[tuple[str, Path]]:
         file = (other.get("picture") or {}).get("file")
         if not file or other["id"] == record.get("id") or record.get("date") and str(other.get("date") or "") > record["date"]:
             continue
-        if (DATA / file).is_file() and _approved(other):
+        if (DATA / file).is_file() and _approved(other) and opens(DATA / file):
             out.append((other["id"], DATA / file))
         if len(out) >= most:
             break
@@ -424,14 +546,23 @@ def _approved(record: dict) -> bool:
     for name in progress.flows(record):
         flow, held = flows.every().get(name), progress.steps(record, name)
         for step in flow.steps.values() if flow else ():
-            if step.is_pause and any("picture" in flows.gives(flow.steps[s]) for s in flows.ancestors(flow, step.id)):
+            if step.is_pause and step.id in _card_pauses(flow):
                 asked = True
                 yes = yes or _after(held.get(step.id, {}).get("done"), made)
     for line in history.lines(record, "finished"):
-        for one in line.get("approved") or ():
+        flow = flows.every().get(line.get("flow"))
+        about = _card_pauses(flow) if flow else set()
+        given = line.get("approved") or ()
+        for one in [g for g in given if g.get("step") in about] or given:  # a flow that was changed since names other pauses
             asked = True
             yes = yes or _after(one.get("at"), made)
     return yes or not asked and records.is_public(record)
+
+
+def _card_pauses(flow) -> set[str]:
+    from .. import flows
+
+    return {pause_for(flow, s.id, "card") for s in flow.steps.values() if "picture" in flows.gives(s)} - {""}
 
 
 def _time(said) -> datetime | None:

@@ -30,7 +30,8 @@
     block(text(size: 36pt, font: font("body"), tracking: 0.14em, fill: ink("muted", on: ground), upper(sermon.series)))
   }
   // The title is as large as fits: a short one is large, a long one smaller.
-  fit(width: 1920pt - panel - 200pt, height: 520pt, sizes: (156pt, 130pt, 108pt, 90pt, 76pt, 64pt), s => text(size: s, sermon.title))
+  // The room under it is for the tail of a y or a g, which hangs below the line the letters stand on.
+  fit(width: 1920pt - panel - 200pt, height: 520pt, sizes: (156pt, 130pt, 108pt, 90pt, 76pt, 64pt), s => block(width: 100%, inset: (bottom: 0.2 * s), text(size: s, sermon.title)))
   if has(sermon.passage) {
     // The passage, with a bar of the church's colour beside it.
     block(box(stroke: (left: 10pt + color("accent", on: ground)), inset: (left: 28pt, y: 10pt), text(size: 48pt, font: font("body"), sermon.passage)))

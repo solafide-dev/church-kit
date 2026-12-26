@@ -67,7 +67,7 @@ def _parts(folder: Path) -> dict[str, list[Path]]:
             "bulletin": [folder / "bulletin.toml", *sorted(p for p in (folder / "bulletin").rglob("*") if p.is_file())]}
 
 
-def _set_aside(path: Path) -> None:
+def _set_aside(path: Path) -> Path:
     """Nothing of a church's is deleted: what is replaced is kept in design/dropped/."""
     kept = FOLDER / "dropped" / date.today().isoformat()
     target = kept / path.relative_to(FOLDER)
@@ -77,6 +77,7 @@ def _set_aside(path: Path) -> None:
         target = kept / path.relative_to(FOLDER).with_name(f"{path.stem}-{n}{path.suffix}")
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.move(str(path), str(target))
+    return target
 
 
 def cmd_starts(args) -> int:
@@ -618,6 +619,8 @@ def cmd_status(args) -> int:
     for item in ITEMS:
         _, said = state(item)
         print(f"  {NAMES[item]}: {said}.")
+    for line in collection.problems():
+        print(f"\n{line}.")
     if left := collection.left_over():
         print(f"\n{len(left)} of the church's own from before there was a collection {'is' if len(left) == 1 else 'are'} not in it yet: uv run kit migrate")
     if another := cards_by_another():
@@ -828,7 +831,7 @@ def cmd_week(args, find) -> int:
     _write_begun(folder, item, files, args.option)
     (folder / "began.json").write_text(json.dumps({**began(record, item), str(args.option): name}), encoding="utf-8")
     print(f"This week's own {NAMES[item].removeprefix('the ')} for {records.ref(record)}, begun from {name}: {weeks_own(record, item, args.option)}")
-    print("Make it this week's: keep what design/language.md calls settled, and vary the picture, the ground and the arrangement.\n"
+    print("Make it this week's: keep what design/language.md calls settled, and vary what it leaves open: the picture, the arrangement, and the ground where the church has not fixed it.\n"
           f"See it, and what is wrong with it: uv run kit design show {item} --week {record['id']}")
     return 0
 
@@ -900,6 +903,8 @@ def _show_collection(item: str) -> int:
     collection.take_in()
     for line in collection.draw_missing(item):
         print(f"note: {line}")
+    for line in collection.problems(item):
+        print(f"note: {line}.")
     held = collection.members(item)
     if not held:
         print(f"{NAMES[item].capitalize()}: made new each week, and nothing is in the church's collection yet. Each week's joins it by itself when it has its yes."
@@ -908,9 +913,7 @@ def _show_collection(item: str) -> int:
     seen, on_it = collection.sheet(SHOWN / f"collection-{item}.png", item)
     print(f"The church's collection of {'cards' if item == 'card' else item}: {len(held)}, newest first. Any of them may be what a week begins from, and none has to be.\n")
     for m in held:
-        about = [f"{m['by']} said yes on {m['on']}" if m.get("by") and m.get("on") else "", f"begun from {m['began_from']}" if m.get("began_from") else "",
-                 "a picture alone: nothing draws it" if collection.source_of(m, item) is None else "", "" if m in on_it else "not on the sheet, which has one like it"]
-        print(f"  {m['name']}: " + ("; ".join(a for a in about if a) or m.get("note") or "chosen by the church"))
+        print(f"  {m['name']}: {collection.is_what(m, item)}" + ("" if m in on_it else "; not on the sheet, which has one like it"))
         if m.get("said"):
             print(f"      \u201c{m['said']}\u201d")
     if seen:
@@ -937,28 +940,36 @@ def cmd_keep(args, find) -> int:
         ready = folder / "ready"
         collection.stage(ready, "card", source=folder / "card.typ", art=art, drawn=made.drawn,
                          about={"began_from": json.loads((folder / "began.json").read_text(encoding="utf-8")).get("1") if (folder / "began.json").is_file() else "",
-                                "picture_from": collection.picture_of_sketch(args.sketch) if art else "", "kit": kit(), "note": "a sketch, made for no sermon"})
+                                "picture_from": collection.picture_of_sketch(args.sketch) if art else "", "kit": kit(), "kind": "sketch"})
         target = collection.add("card", args.sketch, ready, by=args.by, on=today, said=said)
     else:
         record = find(args.sermon)
-        name, sermon = record["id"] + (f"-option-{args.option}" if args.option > 1 else ""), collection.of_sermon(record)
-        there, own = collection.waiting(record, "card", args.option), weeks_own(record, "card", args.option)
-        held = records.get(record, "picture") or {}
-        picture = Path(args.file).expanduser() if args.file else Path(held["file"]) if isinstance(held, dict) and held.get("file") else None
-        if args.file or not (there / "about.json").is_file() and not own:
-            if args.option > 1 and not args.file or picture is None or not picture.is_file():
+        sermon, held = collection.of_sermon(record), collection._card_in_the_data(record)
+        chosen = collection.chosen_option(record, held) if held and collection.opens(held) else 0
+        option = args.option or chosen
+        there, own = collection.waiting(record, "card", option or 1), weeks_own(record, "card", option) if option else None
+        its = not args.file and option in (0, chosen)  # the card the sermon has, and not another that somebody liked
+        name = record["id"] + ("" if its else f"-option-{option}" if option and not args.file else "-another")
+        about = {"by": args.by, "on": today, "said": said, "sermon": sermon, "kind": "approved" if its else "option", "option": 0 if args.file else option}
+        if args.file or not option:  # a picture that nothing here draws
+            picture = Path(args.file).expanduser() if args.file else held
+            if picture is None or not picture.is_file() or not collection.opens(picture):
                 raise Stop(f"{records.ref(record)} has no such card on this machine to keep. Name the file: uv run kit design keep {record['id']} --by WHO --file PATH")
-            target = collection.alone("card", name, picture, by=args.by, on=today, said=said, sermon=sermon)
-            print("It is a picture alone, to learn from: what drew it is not on this machine.")
+            target = collection.alone("card", name, picture, **about)
+            print("It is a picture alone, to learn from: nothing on this machine draws it.")
         else:
             if not (there / "about.json").is_file():
-                art = art_of(record, args.option)
+                if own is None:
+                    raise Stop(f"{records.ref(record)} has no option {option} on this machine to keep. Name the file: uv run kit design keep {record['id']} --by WHO --file PATH")
+                art = art_of(record, option)
                 made = lock.make("card", {**engine.of_record(record, "card"), "art": str(art) if art else None}, template=own)
                 if made.faults:
                     raise Stop("This card has faults:\n" + "\n".join(f"  FAULT: {line}" for line in made.faults))
                 collection.stage(there, "card", source=own, art=art, drawn=made.drawn,
-                                 about={"sermon": sermon, "began_from": began(record, "card").get(str(args.option)), "picture_from": collection.picture_said(record, args.option) if art else "", "kit": kit()})
-            target = collection.add("card", name, there, by=args.by, on=today, said=said, sermon=sermon)
+                                 about={"began_from": began(record, "card").get(str(option)), "picture_from": collection.picture_said(record, option) if art else "", "kit": kit()})
+            target = collection.add("card", name, there, **about)
+        if its:
+            _, target = collection._made_before("card", record, target, option)
     print(f"In the church's collection: design/collection/card/{target.name}. There {'is' if len(collection.members('card')) == 1 else 'are'} {len(collection.members('card'))}. See them: uv run kit design show card")
     return 0
 
@@ -1018,7 +1029,7 @@ def add(sub) -> None:
     p.add_argument("--sketch", metavar="NAME", help="a sketch, in place of a sermon's card")
     p.add_argument("--by", help="who liked it")
     p.add_argument("--note", help="what they said")
-    p.add_argument("--option", type=int, default=1, help="which of the week's cards")
+    p.add_argument("--option", type=int, default=0, help="which of the week's cards; left out, the one the sermon has")
     p.add_argument("--file", help="a picture alone, that nothing here draws")
     p = sub.add_parser("week", help="begin this week's own design of an item, for a church that has it made new each week")
     p.add_argument("item")

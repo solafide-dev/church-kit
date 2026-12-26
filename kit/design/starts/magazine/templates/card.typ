@@ -33,11 +33,13 @@
     align(bottom, block(width: 100%, stroke: (top: 2pt + color("text", on: ground)), inset: (top: 22pt), {
       set text(font: font("body"), size: 36pt)
       set par(leading: 0.5em)
-      if has(sermon.passage) {
-        text(size: 44pt, font: font("display"), style: "italic", sermon.passage)
-        linebreak()
-      }
-      (sermon.speaker, sermon.day).filter(has).map(t => text(fill: ink("muted", on: ground), t)).join(linebreak())
+      // The passage is as large as leaves the rest its room, with some under it for the tail of a p or a y.
+      fit(width: 420pt, height: 288pt, sizes: (44pt, 40pt, 36pt), s => {
+        if has(sermon.passage) {
+          block(below: 24pt, text(size: s, font: font("display"), style: "italic", sermon.passage))
+        }
+        (sermon.speaker, sermon.day).filter(has).map(t => text(fill: ink("muted", on: ground), t)).join(linebreak())
+      })
     })),
   )
 }))

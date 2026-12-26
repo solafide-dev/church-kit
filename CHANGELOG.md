@@ -23,17 +23,19 @@ and [Updating](docs/updating.md#moving-from-07-to-08) say.
 
 Do now:
 
-- **`uv run kit migrate`, then `uv run kit design show card`:** look at the church's collection. A note of yours that names `design/templates/card.typ` or `design/examples/` for the weekly card is put right: they are
-  in `design/collection/card/` now.
-- **Read "Made new each week" in `docs/design-language.md`** where the card is. Then look at `design/language.md`: does "Settled" say what stays, and what is free to differ? If the church has not said, ask.
-- **If `uv run kit design status` says "DO THIS FIRST",** the church has its look in words and no card to begin from: make two or three sketches, show them, and keep the ones it likes.
+- **`uv run kit migrate`, then `uv run kit design show card`:** look at the church's collection. The kit moved files, and **did not change the church's words about them. Put those right by hand, also in
+  `design/language.md`**, which goes into every week's job: `design/templates/card.typ` and `design/examples/` are in `design/collection/card/` now, and no week has to begin at a base card. Look in `agent/` and your
+  flows' notes too. A person's own words stay as they are.
+- **Read "Made new each week" in `docs/design-language.md`** where the card is. Does "Settled" in `design/language.md` say what stays, and what is free to differ? If not, ask.
+- **If `uv run kit design status` says "DO THIS FIRST",** make two or three sketches, show them, and keep the ones the church likes.
 - **A prompt of the church's own for the card** (`config/make-card.prompt.md`): compare it with `tools/make-card/prompt.md`, which has two new blanks, `$vary` and `$recent`.
 
 From now on, each week:
 
 - **You begin the week's card:** `uv run kit design week card SERMON --from WHAT`, one of the collection, `blank`, or a starting point. The job does not put one there.
-- Keep what the church's words call settled. Vary the picture, the ground and the arrangement. No card is *the* design, and a new arrangement needs nobody's leave beforehand.
-- The yes is to the week's card, and there is no other: `uv run kit pass SERMON STEP --by WHO --note "what they said"`. The card then joins the collection by itself. Send the picture of it beside the last few when you ask.
+- Keep whatever the church's words settle. Vary what they leave open, such as the picture, the arrangement, and the ground where the church has not fixed it.
+- The yes is to the week's card, and there is no other: `uv run kit pass SERMON STEP --by WHO --note "what they said"`. The card then joins the collection by itself. When the person chooses
+  another option, first `uv run kit set SERMON picture PATH` with that option's picture: the one they chose joins, and no other. Send the picture of it beside the last few when you ask.
 - A dark card in the church's own colours: `#let ground = color("bg", on: "dark")`, then `ink("text", on: ground)` for words and `color("accent", on: ground)` for lines.
 
 Know:
@@ -46,7 +48,7 @@ Leave alone: the designs that code fills, and the cards that are published.
 
 ### What changed
 
-- **What is made new each week has no one design any more, and no lock.** It is made from the church's look in words and its collection: every card that got its yes, with what drew it, its picture and where that is from, and what was said. The
+- **What is made new each week has no one design any more, and no lock.** It is made from the church's look in words and its collection: every card that got its yes, with what drew it, its picture and where that is from, and what was said; sketches the church liked; and what it had before. Each is said for what it is. The
   collection grows by itself. `uv run kit design show card` shows it, `design sketch` makes a card for no sermon, `design keep` keeps one the church likes, and `design drop` takes one out.
 - **A week begins from any of the collection, from a blank file or from a starting point.** It began as a copy of one template, whose yes nothing spoke of.
 - **The card is seen beside the last few that were approved,** in `design show card --week` and at the approval. A card that is one of the collection over again, or two options that are one card, are said to be that. Neither is

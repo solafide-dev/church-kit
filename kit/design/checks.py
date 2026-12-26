@@ -292,6 +292,22 @@ def _edges(shapes: np.ndarray) -> np.ndarray:
     return out
 
 
+def by_eye(drawn, words: list[Word], where) -> list[str]:
+    """What a person should look at, of words that can all be read: a line drawn through them,
+    and two lines of words that nearly touch."""
+    notes, words, scale = [], [w for w in words if not w.shadow], drawn.scale
+    if close := _close(words):
+        page, tightest = next(w.page for w in words if w.seen == min(close, key=lambda found: found[2])[1]), min(close, key=lambda found: found[2])
+        notes.append(f"On {where(page)} \u201c{tightest[1]}\u201d stands {tightest[2]:.0f} pixels under \u201c{tightest[0]}\u201d, from the ink of one to the ink of the other: they nearly touch. "
+                     "Look at it. A block's room is measured from the line the letters stand on, so the tail of a y or a g takes from it: give the upper line more room under it, and try a title with a tail and a long one.")
+    for page, picture in enumerate(drawn.shapes):
+        full, ground, edges = np.asarray(drawn.pages[page]), np.asarray(drawn.grounds[page]), _edges(np.asarray(picture))
+        if seen := [w.seen for w in words if w.page == page and _crossed(w, full, ground, edges, scale)]:
+            notes.append(f"A line, or the edge of a shape, that the design draws runs through {_named(seen)} on {where(page)}, or touches {'it' if len(set(seen)) == 1 else 'them'}. "
+                         "Look at it. Unless it is meant, move the line or the words. (A line inside a picture is not measured: look for that yourself.)")
+    return notes
+
+
 def church_fonts(folders: list) -> tuple[set, list[str], list[str]]:
     """The names a font the church may draw with has in a PDF, the families, and what is
     wrong with the files: the kit's own fonts, and the church's in design/fonts/."""
@@ -591,15 +607,8 @@ def check(drawn, rules: dict, fonts: list, approved: set | None = None, own: lis
                 weak.setdefault(page, []).append((word.seen, 1.0, need))
             elif found[0] < need:
                 weak.setdefault(page, []).append((word.seen, found[0], need))
-    if item == "card" and (close := _close([w for w in words if not w.shadow])):  # no fault either: every word can be read
-        tightest = min(close, key=lambda found: found[2])
-        notes.append(f"On the card \u201c{tightest[1]}\u201d stands {tightest[2]:.0f} pixels under \u201c{tightest[0]}\u201d, from the ink of one to the ink of the other: they nearly touch. "
-                     "Look at it. A block's room is measured from the line the letters stand on, so the tail of a y or a g takes from it: give the upper line more room under it, and try a title with a tail and a long one.")
-    for page, picture in enumerate(getattr(drawn, "shapes", None) or []):  # no fault: a line through words may be meant, and they can be read
-        full, ground, edges = np.asarray(drawn.pages[page]), np.asarray(drawn.grounds[page]), _edges(np.asarray(picture))
-        if seen := [w.seen for w in words if w.page == page and not w.shadow and _crossed(w, full, ground, edges, scale)]:
-            notes.append(f"A line, or the edge of a shape, that the design draws runs through {_named(seen)} on {where(page)}, or touches {'it' if len(set(seen)) == 1 else 'them'}. "
-                         "Look at it. Unless it is meant, move the line or the words. (A line inside a picture is not measured: look for that yourself.)")
+    if item == "card":
+        notes += by_eye(drawn, words, where)  # no fault: it may be meant, and every word can be read
     for page, seen in cut.items():
         faults.append(f"On {where(page)}, {_named([s[0] for s in seen])} {'is' if len(seen) == 1 else 'are'} cut off: only a part of each is drawn (about {min(s[1] for s in seen):.0%} of “{min(seen, key=lambda s: s[1])[0]}”). "
                       "Something clips it, or lies over it: a box that is too small with `clip: true`, or a shape drawn after the words. Give the words room (fit()), or take the clip away.")

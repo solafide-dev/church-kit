@@ -148,7 +148,7 @@ uv run kit design start --from classic           # take its slides and its bulle
 ### The card: end the talk with a few sketches
 
 The card is made new each week, so nobody has to settle on one. What the talk ends in is **two or three sketches** that are all plainly this
-church, and are not one card: a light one and a dark one, a picture beside the words and a picture behind them.
+church, and are not one card: a picture beside the words and a picture behind them, and a light one and a dark one where the church has not fixed its ground.
 
 ```sh
 uv run kit design sketch arch --from classic     # or --from blank, or from another starting point
@@ -292,10 +292,11 @@ agreed to.
 This is how the card is made unless the church chooses otherwise. A church that chooses it wants to be known by its look, and wants each week to be its own.
 
 **What holds the weeks together is the church's words** in `language.md`. Under "Settled" is what stays: the letters, the colours, how the passage is
-set, whether there is a mark. Everything else is free: **the picture, the ground and the arrangement** may differ from last week's, and should.
+set, whether there is a mark, and the ground, where the church has chosen one. What it leaves open is free, such as **the picture, the arrangement, and a ground that the church has not fixed**, and may differ from last week's, and should.
+A church whose cards are always a deep blue keeps its deep blue, and differs in the rest.
 
 **What a week is made from is the collection.** Every card that a person said yes to joins it by itself at that yes, with what drew it, its picture and
-where that is from, and what the person said. So it grows as the church does, and shows what its look has come to be. No member of it is *the* design, and
+where that is from, and what the person said. The yes is the one at the pause that the flow puts after the card and that speaks of it; a yes to the cut is no yes to the card. So it grows as the church does, and shows what its look has come to be. No member of it is *the* design, and
 nothing in it is locked.
 
 ### A week, step by step
@@ -320,12 +321,18 @@ The week's own file is in `work/SERMON/design/card/`, yours to change. `--again`
 The checks never ask whether a card is like another. Two things are said to you and to the person, and refuse nothing: that a card **is one of the
 collection over again** but for its words, and that **two options are one card**.
 
-**More than one to choose from.** With `options = 2` or `3` under `[card]`, begin each with `--option 2`, from something else than the first. The first is the sermon's. The others do not join the collection, unless the person
-asks for it: `uv run kit design keep SERMON --option 2 --by "the pastor"`.
+**More than one to choose from.** With `options = 2` or `3` under `[card]`, begin each with `--option 2`, from something else than the first. The first is the sermon's until the person chooses. When they choose
+another, make it the sermon's before you record the yes: `uv run kit set SERMON picture PATH`, with the picture of that option. The one they chose joins the collection, and no other, unless the person
+asks for it: `uv run kit design keep SERMON --option 2 --by "the pastor"`. A picture of the person's own, sent in place of yours, joins as a picture alone.
 
-**Taking one out.** `uv run kit design drop collection/card/NAME`, when the church no longer wants it to be learned from. It is kept in `design/dropped/`. Nothing else takes one out.
+**A card made again after its yes** takes the place of the first in the collection once it has a yes of its own. The first is kept in `design/dropped/`. Where the
+flow was finished already, no pause asks again: get the yes, and record it with `uv run kit design keep SERMON --by "the pastor"`.
 
-A card in the collection that is **a picture alone** (one from before 0.8.3, or one whose files are on another machine) shows what the church chose, and has nothing to begin from.
+**Taking one out.** `uv run kit design drop collection/card/NAME`, when the church no longer wants it to be learned from. It is kept in `design/dropped/`. Nothing else does, but another card of the same sermon that has its yes.
+
+`uv run kit design show card` says of each what it is: the card of a sermon that a person said yes to, a sketch somebody liked, or something the church had before 0.8.3, with the yes it had then or none.
+
+A card in the collection that is **a picture alone** (one from before 0.8.3, a person's own, or one whose files are on another machine) shows what the church chose, and has nothing to begin from.
 
 ## Designed once: the yes, and the lock
 
