@@ -261,7 +261,7 @@ def make_first(at: Path | None = None) -> str:
     if not has or not begins_plain("card", at):
         return ""
     there = (folder(at) / "templates" / "card.typ").is_file()
-    return (f"This church has {' and '.join(has)}, and no card of its own made from it: " + ("design/templates/card.typ is still the kit's plain card, unchanged"
+    return (f"This church has {' and '.join(has)}, and no card of its own made from {'them' if len(has) > 1 else 'it'}: " + ("design/templates/card.typ is still the kit's plain card, unchanged"
             if there else "there is no design/templates/card.typ") + ". So a card begins from the kit's plain one, which does not look like this church. Make the church's card first, once: "
             + ("" if there else "`uv run kit design start card` puts a template there; ") + "change design/templates/card.typ until it is what the words and the examples say; look at it "
             "(`uv run kit design show card`); show it to the church; and when a person has said yes, `uv run kit design approve card --by \"WHO\"`. Each week's card then begins from it.")

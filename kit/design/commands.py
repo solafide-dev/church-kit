@@ -12,7 +12,7 @@ from datetime import date
 from pathlib import Path
 
 from .. import ROOT
-from . import DRAWN, FOLDER, ITEMS, NAMES, WAYS, Busy, Stop, begins_plain, exists, look, make_first, way
+from . import DRAWN, FOLDER, ITEMS, NAMES, WAYS, Busy, Stop, begins_plain, exists, in_words, look, make_first, way
 from . import engine, lock
 
 SHOWN = ROOT / "work" / "design"
@@ -536,7 +536,7 @@ def cmd_status(args) -> int:
         print("This church has no design folder yet: everything is made in the kit's plain look. Begin: uv run kit design starts")
         return 0
     held = look()
-    words = "the look in words in language.md" if (FOLDER / "language.md").is_file() else "and nothing yet of the look in words (language.md: docs/design-language.md, \"The first talk\")"
+    words = "the look in words in language.md" if any("language.md" in line for line in in_words()) else "and nothing yet of the look in words (language.md: docs/design-language.md, \"The first talk\")"
     print(f"design/: colours and fonts in design.toml (display {held['fonts']['display']}, body {held['fonts']['body']}), {words}.\n")
     for item in ITEMS:
         _, said = state(item)
