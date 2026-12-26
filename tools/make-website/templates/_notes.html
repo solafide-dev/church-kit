@@ -1,0 +1,6 @@
+{# Lines the kit words once: in the frame of a page (base.html), and among the facts for a website that puts its own frame around them (inside.py). #}
+{% macro about_site() %}Search every {{ church_name }} sermon{% if first_year %} since {{ first_year }}{% endif %} by word, topic or Scripture passage. {{ 'Video' if video else 'Audio' }} and full transcripts.{% endmacro %}
+{% macro bible_credit() %}Scripture text is from the {% if cfg.bible.display_url %}<a href="{{ cfg.bible.display_url }}">{{ cfg.bible.display_name }}</a>{% else %}{{ cfg.bible.display_name }}{% endif %}{% if cfg.bible.display_license %} ({{ cfg.bible.display_license }}){% endif %}.{% endmacro %}
+{% macro machine_made() %}Transcripts are machine-generated and may contain errors. {{ 'Watch the video' if video else 'Listen to the audio' }} to confirm a quote.{% endmacro %}
+{% macro made_with() %}Created with the Sermon Indexer tool from <a href="https://solafide.dev">solafide.dev</a>.{% endmacro %}
+{% macro listen() %}{{ "Watch" if video else "Listen" }} on {{ cfg.site.listen_label or "our channel" }}{% endmacro %}

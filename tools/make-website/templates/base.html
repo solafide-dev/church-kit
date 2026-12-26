@@ -1,3 +1,4 @@
+{% import "_notes.html" as notes with context %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -5,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>{% block title %}{{ site_title }}{% endblock %}</title>
-  <meta name="description" content="{% block description %}Search every {{ church_name }} sermon{% if first_year %} since {{ first_year }}{% endif %} by word, topic or Scripture passage. {{ 'Video' if video else 'Audio' }} and full transcripts.{% endblock %}">
+  <meta name="description" content="{% block description %}{{ notes.about_site() }}{% endblock %}">
   {# Link previews (Facebook, iMessage, Slack and others) #}
   <meta property="og:site_name" content="{{ site_title }}">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
@@ -56,10 +57,10 @@
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <p>{% if cfg.church.url %}<a href="{{ cfg.church.url }}">{{ church_name }}</a>{% else %}{{ church_name }}{% endif %}{% if cfg.church.location %} · {{ cfg.church.location }}{% endif %}{% if cfg.site.listen_url %} · <a href="{{ cfg.site.listen_url }}">{{ "Watch" if video else "Listen" }} on {{ cfg.site.listen_label or "our channel" }}</a>{% endif %}</p>
-      <p class="fine bible-credit">Scripture text is from the {% if cfg.bible.display_url %}<a href="{{ cfg.bible.display_url }}">{{ cfg.bible.display_name }}</a>{% else %}{{ cfg.bible.display_name }}{% endif %}{% if cfg.bible.display_license %} ({{ cfg.bible.display_license }}){% endif %}.</p>
-      <p class="fine">Transcripts are machine-generated and may contain errors. {{ 'Watch the video' if video else 'Listen to the audio' }} to confirm a quote.</p>
-      {% if cfg.site.credit %}<p class="fine">Created with the Sermon Indexer tool from <a href="https://solafide.dev">solafide.dev</a>.</p>{% endif %}
+      <p>{% if cfg.church.url %}<a href="{{ cfg.church.url }}">{{ church_name }}</a>{% else %}{{ church_name }}{% endif %}{% if cfg.church.location %} · {{ cfg.church.location }}{% endif %}{% if cfg.site.listen_url %} · <a href="{{ cfg.site.listen_url }}">{{ notes.listen() }}</a>{% endif %}</p>
+      <p class="fine bible-credit">{{ notes.bible_credit() }}</p>
+      <p class="fine">{{ notes.machine_made() }}</p>
+      {% if cfg.site.credit %}<p class="fine">{{ notes.made_with() }}</p>{% endif %}
     </div>
   </footer>
   {% block scripts %}{% endblock %}

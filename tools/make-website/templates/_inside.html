@@ -1,0 +1,4 @@
+{# What stands in for base.html where the pages have no frame: the parts of a page, one after another, for inside.py to take apart. #}
+{% import "_notes.html" as notes with context %}
+{{ cut }}{% block title %}{{ site_title }}{% endblock %}{{ cut }}{% block description %}{{ notes.about_site() }}{% endblock %}{{ cut }}{% block hero %}{% endblock %}{{ cut }}{% block main %}{% endblock %}{{ cut }}
+{% if false %}{% block og_type %}{% endblock %}{% block og_title %}{% endblock %}{% block og_image %}{% endblock %}{% block scripts %}{% endblock %}{% endif %}

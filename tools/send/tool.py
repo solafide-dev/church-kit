@@ -64,6 +64,10 @@ def run_all(job) -> dict:
     what = job.settings["what"]
     for each in files(job):
         job.through(what=what, name=each["name"], file=each["file"], **({"fewer": True} if job.args.get("fewer") else {}))
+    if what == "website" and job.args.get("build", True):
+        from kit import making
+
+        making.have_it_built(job.log)
     return {}
 
 

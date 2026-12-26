@@ -210,7 +210,8 @@ from there ([Listening and watching](players.md#what-a-page-can-play-from)).
   (`your-organisation.github.io/sermons`, or later `sermons.yourchurch.org`). It is not
   a page inside the church's main website, so whoever looks after that site has nothing
   to install or maintain. A link to it is all the main site needs
-  ([Putting it online](online.md)).
+  ([Putting it online](online.md)). If whoever looks after that site wants the pages in it one day, they can be
+  ([Inside the church's own website](inside.md)).
 - **It posts nothing.** The `website` flow has no step that does. If the church
   later wants more of the week done for it, that is a decision for the people who post,
   and [Automate the whole week](../../../docs/automate-the-week.md) is where it starts.

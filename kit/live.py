@@ -24,7 +24,12 @@ from . import CONFIG, DATA, DIST, ROOT, records, tools, version
 from .settings import settings
 
 MADE = "made.json"
+INSIDE = "inside"  # the pages without a frame, for the church's own website
+ITS_COPY = f"{INSIDE}/files/{MADE}"  # which that website serves
 WEBSITE = "make-website"
+
+
+ITS_SEARCH = f"{INSIDE}/files/pagefind/"
 
 
 def _site() -> dict:
@@ -99,6 +104,11 @@ def made(folder: Path = DIST) -> str:
     return hashlib.sha256(json.dumps(held, sort_keys=True).encode("utf-8")).hexdigest()[:10] if said else ""
 
 
+def pages_made(folder: Path = DIST) -> str:
+    """The letters of the pages that were made for the church's own website."""
+    return str(_held(folder).get("inside") or "")
+
+
 def fewer(before: str, after: str) -> str:
     """Why this website is not to be sent over the one that is there, or "": it has no
     sermons, or fewer than half, which is more often a mistake than meant."""
@@ -115,7 +125,28 @@ def mark(folder: Path, base: str) -> None:
     commit = subprocess.run(["git", "rev-parse", "--short=10", "HEAD"], cwd=ROOT, capture_output=True, text=True)
     said = {"base": base, "kit": version.current(), "at": records.now(), "from": commit.stdout.strip() if commit.returncode == 0 else "",
             "of": around(), "sermons": _now()}
-    (folder / MADE).write_text(json.dumps(said, indent=1) + "\n", encoding="utf-8", newline="\n")
+    if (folder / INSIDE).is_dir():
+        said["form"] = json.loads((folder / INSIDE / "site.json").read_text(encoding="utf-8"))["form"]
+        said["inside"] = _as_it_is(folder / INSIDE)
+    for name in marks(folder):
+        (folder / name).write_text(json.dumps(said, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+def marks(folder: Path) -> list[str]:
+    """Every place in this folder that says what was made: its top, and the pages for the
+    church's own website, which serves it so that it can be asked what it has."""
+    return [MADE, *([ITS_COPY] if (folder / INSIDE).is_dir() else [])]
+
+
+def _as_it_is(folder: Path) -> str:
+    """A few letters that change when anything of the pages for the church's own website does. Not
+    the search index, whose files have other names each time, though it finds the same."""
+    out = hashlib.sha256()
+    for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+        name = path.relative_to(folder).as_posix()
+        if not f"{INSIDE}/{name}".startswith(ITS_SEARCH) and path.name != MADE:
+            out.update(name.encode("utf-8") + b"\0" + path.read_bytes())
+    return out.hexdigest()[:12]
 
 
 def _read(text: str) -> dict:
@@ -161,11 +192,22 @@ def own_address(url: str) -> str:
     return "" if host.endswith(".github.io") or "." not in host else host
 
 
-def there() -> tuple[dict | None, str]:
+def in_the_churchs_own() -> str:
+    """The address of the sermon pages in the church's own website, or "" where they are not to be there."""
+    return str(_site().get("inside") or "").rstrip("/")
+
+
+def address() -> str:
+    """Where people find the sermons: the website by itself, until they have moved."""
+    site = _site()
+    return (in_the_churchs_own() if site.get("moved") else "") or str(site.get("url") or "").rstrip("/")
+
+
+def there(url: str = "") -> tuple[dict | None, str]:
     """What the live website holds, asked of the website; or None, and why it is not known."""
     from .web import trust
 
-    url = str(_site().get("url") or "").rstrip("/")
+    url = url or address()
     request = urllib.request.Request(f"{url}/{MADE}", headers={"User-Agent": "church-kit", "Cache-Control": "no-cache"})
     try:
         with urllib.request.urlopen(request, timeout=6, context=trust() if url.startswith("https:") else None) as answer:
@@ -173,6 +215,8 @@ def there() -> tuple[dict | None, str]:
         return held or None, (f"what came from {url}/{MADE} is not what the kit writes there. A network that lets only some addresses through may have "
                               "answered in its place")
     except urllib.error.HTTPError as err:
+        if err.code in (404, 410) and url == in_the_churchs_own():
+            return None, f"{url} has no {MADE}. The church's own website has not been built with the sermon pages yet, or leaves that file out"
         if err.code in (404, 410):
             return None, f"{url} has no {MADE} (the website may not be there yet, or was made by a kit older than 0.8)"
         return None, f"{url} answered {err.code} to this machine, which may not be let through to it"
@@ -181,18 +225,34 @@ def there() -> tuple[dict | None, str]:
                       "a browser. An agent's machine may have to be allowed to reach that address")
 
 
+def still_up(held: dict | None) -> list[str]:
+    """The sermons that a website still has and is not to have any more, by name."""
+    now = _now()
+    titles = {r["id"]: r.get("title") or r["id"] for r in records.every()}
+    return [titles.get(name, name) for name in (held or {}).get("sermons", {}) if name not in now]
+
+
 def said(record: dict) -> str:
     """Whether a sermon's page is live, and since when, in a line; "" where there is no
-    website to ask."""
-    url = str(_site().get("url") or "").rstrip("/")
+    website to ask. While the pages are in two places, both are asked."""
+    url, own = address(), in_the_churchs_own()
     if not url or url == "https://sermons.example.org":
         return ""
-    held, why = there()
+    line = _said_of(record, url)
+    return line if not own or own == url else f"{line}\n    in the church's own website: {_said_of(record, own)}"
+
+
+def _next(url: str) -> str:
+    return "the website is next made and sent" + (", and the church's own website is built again" if url == in_the_churchs_own() else "")
+
+
+def _said_of(record: dict, url: str) -> str:
+    held, why = there(url)
     if held is None:
         return f"not known: {why}"
     about, public = held["sermons"].get(record["id"]), records.is_public(record)
     if not about:
-        return "not yet. It goes live when the website is next made and sent" if public else "no"
+        return f"not yet. It goes live when {_next(url)}" if public else "no"
     since = str(about.get("since") or held.get("at") or "")
     try:
         at = datetime.fromisoformat(since).astimezone(ZoneInfo(settings()["church"]["timezone"]))
@@ -200,7 +260,7 @@ def said(record: dict) -> str:
     except ValueError:
         pass
     if not public:
-        return f"yes, since {since}, until the website is next made and sent: it is to come off"
+        return f"yes, since {since}, until {_next(url)}: it is to come off"
     if about.get("as") != page(record):
-        return f"yes, as it was on {since}. What changed since is not live until the website is next made and sent"
+        return f"yes, as it was on {since}. What changed since is not live until {_next(url)}"
     return f"yes, as it is now, since {since}"

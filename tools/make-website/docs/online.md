@@ -108,7 +108,11 @@ or its email. Within an hour GitHub has the certificate; run the set-up once mor
 and it turns on https.
 
 Choose the address before many people use it. A sermon's page keeps the last part of its address for
-good (`/sermon/2026-03-08-the-good-shepherd/`), but a change of the first part breaks old links.
+good (`/sermon/2026-03-08-the-good-shepherd/`), but a change of the first part breaks old links. The one move that
+keeps them is into the church's own website, below.
+
+**To have the sermon pages in the church's main website,** at an address such as `yourchurch.org/sermons`, with that website's
+menu and colours: [Inside the church's own website](inside.md).
 
 ## Taking a sermon down
 
@@ -120,6 +124,11 @@ uv run kit save "Take a sermon down"
 Its page leaves the website, the lists and the search, and is gone from the public repository, at the
 next making: some minutes. The sermon stays in the church's own repository, and `public true` puts it
 back.
+
+**Where the pages are in the church's own website too** ([Inside the church's own website](inside.md)), the sermon is up there until that website
+has been built again. ChurchKit starts that build when it has sent the pages. If it could not, the run in the **Actions** tab fails, and
+says which sermons are still up there, by name. Then build that website by hand. `uv run kit show SERMON` asks
+each place whether it still has the page.
 
 **GitHub may go on showing the old copy for a time** to somebody who has the exact address of the
 earlier version in the public repository. Nobody comes upon it by looking, and search engines are not
@@ -135,7 +144,9 @@ somebody):
    repository**. This takes every old copy with it. An owner does this, or tells the agent to.
 4. Make it again: first `uv run kit pull`, in a folder with nothing unsaved, since an older copy still has what must
    vanish. Then `uv run kit setup website --yes`. The website is away for some minutes, and comes
-   back at the same address.
+   back at the same address. Where the pages are in the church's own website, build that again now: the set-up does not start it. Its
+   host may keep earlier versions, each at an address of its own (Cloudflare Pages and Netlify do): delete those there. If its repository ever saved a
+   copy of the sermon pages, they are in its history too.
 5. Ask search engines to forget the page. Google has a form for it, "Remove outdated content".
 
 It also stays in the history of the church's own, private repository. Where it must not be there
@@ -144,6 +155,7 @@ either, ask the people who maintain ChurchKit.
 ## Linking to it from the church's main website
 
 - **A link in the menu** is enough for most churches.
+- **The sermon pages themselves,** inside that website: [Inside the church's own website](inside.md).
 - **The newest sermon, shown there.** The website has a small file at its top, `latest.json`
   (`https://sermons.yourchurch.org/latest.json`), which holds the newest sermon's title, date,
   speaker, passage, summary and address. Whoever looks after the main website can read it

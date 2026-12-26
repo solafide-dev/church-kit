@@ -20,6 +20,14 @@ about = "The website's full address, such as https://sermons.example.org."
 default = ""
 required = true
 
+[settings.inside]
+about = "The place in the church's own website where the sermon pages go, such as https://yourchurch.org/sermons, for a church whose website puts its own header, menu, footer, colours and fonts around them. The pages are then made for it as well, without a frame, in the folder `inside/` of what is made and sent (docs/inside.md). Leave it empty for none."
+default = ""
+
+[settings.moved]
+about = "The sermon pages are in the church's own website now, at `inside`, and people are to find them there. What is served at `url` then leads each old page to its new one. Turn it on only once the pages answer at `inside`."
+default = false
+
 [settings.made_by]
 about = "Who makes the website and sends it: \"github\" (a GitHub Action in the church's own repository, each time something the website is made from is saved) or \"agent\" (the church's agent, with the steps `make-website` and `send` in a flow, or the commands `uv run kit make website` and `uv run kit send website`). One of the two, so that they never overwrite each other: with \"agent\" the Action does nothing."
 default = "github"

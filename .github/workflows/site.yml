@@ -26,10 +26,12 @@ on:
       - config/make-website.toml
       - config/sermon-index.toml
       - config/github-pages.toml
+      - config/church-website.toml
       - custom/**
       - flows/*.toml
       - tools/make-website/**
       - providers/github-pages/**
+      - providers/church-website/**
       - kit/**
       - contracts/**
       - pyproject.toml
@@ -90,6 +92,8 @@ jobs:
         if: steps.look.outputs.how == 'send'
         env:
           WEBSITE_DEPLOY_KEY: ${{ secrets.WEBSITE_DEPLOY_KEY }}  # opens the website's repository and no other
+          CHURCH_WEBSITE_KEY: ${{ secrets.CHURCH_WEBSITE_KEY }}  # these two, where the sermon pages are in the church's own website: one of them has it built again
+          CHURCH_WEBSITE_HOOK: ${{ secrets.CHURCH_WEBSITE_HOOK }}
           GITHUB_TOKEN: ${{ github.token }}  # to ask GitHub which keys its machines answer with
         run: uv run kit send website --to github-pages --way key ${{ inputs.fewer && '--fewer' || '' }}
 

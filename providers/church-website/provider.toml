@@ -1,0 +1,51 @@
+name = "church-website"
+title = "The church's own website"
+about = "The church's main website, where the sermon pages are inside it. It takes them in when it is built, so after they are sent it has to be built again. The kit starts that build, and changes nothing there."
+
+[services.building]
+title = "Having a website built"
+about = "Starting a build of a website that is made somewhere else than here."
+
+[services.building.actions.start]
+about = "Have it built again, now."
+
+[[ways]]
+name = "key"
+kind = "program"
+about = "For a website that GitHub Actions builds. git moves one tag, `sermon-pages`, in the website's repository, with a key that opens that repository and no other, and a small workflow there starts the website's own build. No branch is touched."
+needs = "The website's repository named in `repository`; the workflow there that listens for the tag; and the key, as CHURCH_WEBSITE_KEY. `uv run kit setup website` makes the key and puts it where the Action finds it."
+
+[[ways.setup]]
+what = "git is installed"
+check = "program:git"
+how = "Install git from git-scm.com."
+
+[[ways.setup]]
+what = "The program ssh is installed"
+check = "program:ssh"
+how = "It comes with git for Windows, and with almost every other system. Otherwise install OpenSSH."
+
+[[ways.setup]]
+what = "The website's repository is named"
+check = "setting:repository"
+how = "Write `repository = \"owner/name\"` in config/church-website.toml."
+
+[[ways.setup]]
+what = "The key is here as CHURCH_WEBSITE_KEY"
+check = "secret:CHURCH_WEBSITE_KEY"
+how = "For the GitHub Action it is a secret of the church's repository: `uv run kit setup website --yes`, where an owner is signed in to GitHub, makes it. First `uv run kit pull` there, in a folder with nothing unsaved."
+
+[[ways]]
+name = "hook"
+kind = "program"
+about = "For a website that a host builds, such as Cloudflare Pages or Netlify. The host gives an address, a build hook, and builds the website each time that address is called."
+needs = "The hook's address, as CHURCH_WEBSITE_HOOK. Whoever has it can start a build and nothing else, so it is kept as a secret."
+
+[[ways.setup]]
+what = "The build hook's address is here as CHURCH_WEBSITE_HOOK"
+check = "secret:CHURCH_WEBSITE_HOOK"
+how = "Make a build hook at the host (at Cloudflare Pages: the project, Settings, Builds, Deploy hooks). For the GitHub Action keep it as a secret of the church's own repository: Settings, Secrets and variables, Actions, New repository secret. For a machine of the church's: in its .env."
+
+[settings.repository]
+about = "For the way `key`: the repository of the church's own website, as owner/name."
+default = ""

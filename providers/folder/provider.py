@@ -47,7 +47,8 @@ def copy_delivery_send(settings: dict, file: Path, what: str = "", name: str = "
         stamped = live.carried_on(file, was)
         if not fewer and (why := live.fewer(was, stamped.decode("utf-8"))):
             raise private.NotSaved(why)
-        (file / "made.json").write_bytes(stamped)
+        for name in live.marks(file):
+            (file / name).write_bytes(stamped)
     theirs = [rel for rel, source in files.items() if (there := folder / rel).exists() and _digest(there) != _digest(source)
               and _digest(there) != (listed.get(rel) or {}).get("as")]
     if theirs:

@@ -27,6 +27,8 @@ from .web import Redirected
 
 TITLE = "ChurchKit: the website"  # what the key is called on GitHub
 SECRET = "WEBSITE_DEPLOY_KEY"
+TAGS = "ChurchKit: the sermon pages are new"  # the key to the church's own website, where the pages are inside it
+TAGS_SECRET = "CHURCH_WEBSITE_KEY"
 EXAMPLE = "https://sermons.example.org"
 ELSEWHERE = ("On a machine that has only a token, that is not the way: a token for the church's repository cannot do this. The owner runs this command on their own "
              "computer (docs/updating.md, \"Step 4 on the owner's computer\"). Only where that cannot be: `uv run kit setup website --by-hand` prints the steps "
@@ -247,7 +249,25 @@ class Site:
         if _named_in(shown, self.owner).lower() == self.church.partition("/")[2].lower() and (self.renamed or shown.lower() != self.url.lower()):
             out.append(Step(f"have the page of {self.ours} on GitHub name the website where it is, {self.url}, and not an address that nothing answers at",
                             lambda: self.ask("PATCH", f"/repos/{self.church}", {"homepage": self.url})))
+        out += self.church_website()
         return out
+
+    def church_website(self) -> list[Step]:
+        """The key by which the church's own website is built again, where the sermon pages are
+        inside it and GitHub Actions builds it."""
+        about = providers.config("church-website")
+        name = str(about.get("repository") or "")
+        if about.get("way") != "key" or not name:
+            return []
+        if name.lower() in (self.name.lower(), self.church.lower(), self.renamed.lower()):
+            raise SystemExit(f"config/church-website.toml: {name} is not the church's own website's repository. It is the one that builds the website with the menu and the rest.")
+        if self.find(f"/repos/{name}") is None:
+            raise SystemExit(f"config/church-website.toml names {name}, and whoever is signed in here cannot see it on GitHub.")
+        ours = [k for k in self.find(f"/repos/{name}/keys") or [] if k.get("title") == TAGS and not k.get("read_only")]
+        if ours and not self.new_key and self.find(f"/repos/{self.church}/actions/secrets/{TAGS_SECRET}") is not None:
+            return []
+        return [Step(f"make a key that opens {name}, the church's own website, and nothing else, and keep it as the secret {TAGS_SECRET} of {self.ours}, so that the Action "
+                     "can have that website built again when the sermon pages are new", lambda: self.key(ours, name, TAGS, TAGS_SECRET))]
 
     def older_keys(self) -> str:
         """The keys that may write to a repository here and were turned off with the rest: they
@@ -295,22 +315,23 @@ class Site:
         if files := naming(old):
             print(f"    These files name the old one. Look at each, and put the new name where the church's own repository is meant: {', '.join(files)}")
 
-    def key(self, before: list[dict]) -> None:
+    def key(self, before: list[dict], name: str = "", title: str = TITLE, secret: str = SECRET) -> None:
         """A new key each time: the half that opens is never kept where it could be read again."""
+        name = name or self.name
         folder = Path(tempfile.mkdtemp(prefix="kit-key-"))
         try:
             made = subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "church-kit", "-f", str(folder / "key")], capture_output=True, text=True)
             if made.returncode != 0:
                 raise SystemExit(f"The key could not be made: {made.stderr.strip()[-300:]}")
-            new = self.ask("POST", f"/repos/{self.name}/keys", {"title": TITLE, "key": (folder / "key.pub").read_text().strip(), "read_only": False})
-            kept = subprocess.run(["gh", "secret", "set", SECRET, "--repo", self.church], input=(folder / "key").read_text(), capture_output=True, text=True)
+            new = self.ask("POST", f"/repos/{name}/keys", {"title": title, "key": (folder / "key.pub").read_text().strip(), "read_only": False})
+            kept = subprocess.run(["gh", "secret", "set", secret, "--repo", self.church], input=(folder / "key").read_text(), capture_output=True, text=True)
             if kept.returncode != 0:
-                self.ask("DELETE", f"/repos/{self.name}/keys/{new['id']}")
+                self.ask("DELETE", f"/repos/{name}/keys/{new['id']}")
                 raise SystemExit(f"The key could not be kept as a secret of {self.church}, so it was taken back: {kept.stderr.strip()[-300:]}")
         finally:
             shutil.rmtree(folder, ignore_errors=True)
         for old in before:
-            self.ask("DELETE", f"/repos/{self.name}/keys/{old['id']}")
+            self.ask("DELETE", f"/repos/{name}/keys/{old['id']}")
 
     def unwritten(self) -> bool:
         return (providers.config("github-pages").get("repository") != self.name
@@ -329,7 +350,7 @@ class Site:
         had = os.environ.get("WEBSITE_TOKEN")
         os.environ["WEBSITE_TOKEN"] = self.token  # for git, which asks for it; never on a command line
         try:
-            making.send("website", "github-pages", None, way="token")
+            making.send("website", "github-pages", None, way="token", build=False)  # a build is the Action's to start: it has the key
         finally:
             os.environ.pop("WEBSITE_TOKEN") if had is None else os.environ.update(WEBSITE_TOKEN=had)
 

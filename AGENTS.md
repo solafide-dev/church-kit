@@ -52,6 +52,7 @@ and private. Its website is served from another, a public one, which only the ki
 | Make the bulletin, and make it look like the church | `docs/bulletin.md`; `uv run kit make bulletin --example` shows it without a service |
 | Keep the church's songs, find one, join two that are one, send them to OpenLP | `docs/songs.md`, `uv run kit songs` |
 | Put the website online, or take a sermon down so that it is gone | `uv run kit setup website`, `tools/make-website/docs/online.md` |
+| Have the sermon pages inside the church's main website, or move them there | `tools/make-website/docs/inside.md`; for whoever builds that website, `tools/make-website/docs/form.md` |
 | Send what was made to a folder, a Drive or a person | `uv run kit send`, `docs/how-it-works.md` |
 | Save the church's work, and bring in what others saved | `uv run kit save`, `uv run kit pull`, `docs/saving.md` |
 | Tell the church something, ask it something, or take a request from one of its people | `uv run kit tell`, `uv run kit ask`, `uv run kit requests`, and `docs/providers-and-ways-in.md` |

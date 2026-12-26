@@ -73,7 +73,7 @@ def one_at_a_time(what: str) -> bool:
     return bool(contract and contract.single)
 
 
-def send(what: str, to: str, record: dict | None, way: str = "", fewer: bool = False) -> None:
+def send(what: str, to: str, record: dict | None, way: str = "", fewer: bool = False, build: bool = True) -> None:
     """Send what was made to a place, now."""
     from . import providers
 
@@ -89,7 +89,7 @@ def send(what: str, to: str, record: dict | None, way: str = "", fewer: bool = F
     if what != "website" and record is None:
         raise SystemExit(f"Say whose: uv run kit send {what} SERMON --to {to} (or service/..., for an order of service).")
     job = runner.make_job(flows.Step(id="send", tool="send", settings=values), record)
-    job.in_flow, job.args = False, {"fewer": fewer}
+    job.in_flow, job.args = False, {"fewer": fewer, "build": build}
     if way:
         job.way = job.provider.way(way)
         if job.way is None or not job.way.serves("delivery"):
@@ -108,6 +108,43 @@ def send(what: str, to: str, record: dict | None, way: str = "", fewer: bool = F
         return
     asked = runner.prepare(job)
     print(f"# Send what was made\n\n{asked['instructions'].strip()}\n\n## The material\n\n{asked['material']}")
+
+
+def have_it_built(log) -> None:
+    """After the website was sent: have the church's own website built again, where the sermon
+    pages are in it and it does not have these yet. It is asked what it has, so a build that could
+    not be started is tried again the next time, though nothing new was sent by then."""
+    from . import DIST, live, providers
+
+    own = live.in_the_churchs_own()
+    if not own:
+        return
+    held, why = live.there(own)
+    ours = live.pages_made(DIST)
+    if held and held.get("inside") == ours:
+        log(f"the church's own website has these pages already ({own})")
+        return
+    up = live.still_up(held)
+    names = f"{', '.join(up[:10])}{f' and {len(up) - 10} more' if len(up) > 10 else ''}"
+    until = f" STILL UP THERE until it is built, though not to be shown any more: {names}." if up else ""
+    if held is None:  # what is there is not known, and a sermon taken down may be among it
+        until = f" What it has now could not be asked ({why}). A sermon that was taken down may still be up there: look at {own}."
+    provider = providers.get("church-website")
+    way = providers.chosen(provider, "building")
+    if not providers.config(provider.name).get("way"):
+        log(f"NOBODY STARTS A BUILD of the church's own website, which takes these pages in when it is next built.{until} "
+            "docs/inside.md of the website's guides (tools/make-website/) says how the kit can start it")
+        return
+    failed = f"The pages were sent, but no build of the church's own website was started, so {own} stays as it is.{until}\nWhat stopped it: "
+    after = "\nPut that right and send the website again (where GitHub sends it: Actions, \"Make the website and send it\", Run workflow), or build the church's own website by hand."
+    if way is None or (lacking := providers.lacking(provider, way, "building", "building.start")):
+        raise SystemExit(failed + ("config/church-website.toml names no way there is" if way is None else " ".join(lacking)) + after)
+    try:
+        providers.call(provider, way, "building", "start", log=log)
+    except (SystemExit, Exception) as failure:
+        raise SystemExit(f"{failed}{failure or type(failure).__name__}{after}") from None
+    if until:
+        log(until.strip())
 
 
 def the_website_is_made() -> str:

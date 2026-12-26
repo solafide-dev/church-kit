@@ -40,8 +40,12 @@ church's own records. Nothing here is written by hand: each new website replaces
 class Place:
     """The public repository, reached one way, from a folder of its own that is gone afterwards."""
 
+    KEY = "WEBSITE_DEPLOY_KEY"  # church-website reaches the church's own website the same way, with a key of its own
+    NO_KEY = ("There is no key for the website's repository: WEBSITE_DEPLOY_KEY is not set. In the church's repository on "
+              "GitHub it is a secret the Action is given; `uv run kit setup website` makes it.")
+
     def __init__(self, settings: dict, way: str):
-        self.name, self.branch, self.way = _repository(settings), settings.get("branch") or "site", way
+        self.name, self.branch, self.way = self.named(settings), settings.get("branch") or "site", way
         self.folder = Path(tempfile.mkdtemp(prefix="kit-website-"))
         self.env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1"}
         for role in ("AUTHOR", "COMMITTER"):
@@ -55,6 +59,9 @@ class Place:
         except BaseException:
             self.close()
             raise
+
+    def named(self, settings: dict) -> str:
+        return _repository(settings)
 
     def close(self) -> None:
         shutil.rmtree(self.folder, ignore_errors=True)
@@ -75,10 +82,9 @@ class Place:
         self.how = ["-c", "credential.helper="]
 
     def _by_key(self) -> None:
-        key = secret("WEBSITE_DEPLOY_KEY")
+        key = secret(self.KEY)
         if not key:
-            raise SystemExit("There is no key for the website's repository: WEBSITE_DEPLOY_KEY is not set. In the church's repository on "
-                             "GitHub it is a secret the Action is given; `uv run kit setup website` makes it.")
+            raise SystemExit(self.NO_KEY)
         file = self.folder / "key"
         with os.fdopen(os.open(file, os.O_WRONLY | os.O_CREAT, 0o600), "w", encoding="ascii", newline="\n") as to:
             to.write(key.replace("\\n", "\n").replace("\r", "").strip() + "\n")  # .env keeps it on one line
@@ -219,9 +225,10 @@ def _send(settings: dict, way: str, file: Path, what: str = "website", log=print
             raise SystemExit(f"{place.name} holds something that is not a website the kit made ({', '.join(sorted(set(old) - BESIDE)[:3])}), and "
                              "sending would replace it. Nothing was sent. Give the website a repository of its own.")
         before = place.git("cat-file", "blob", old["made.json"]) if "made.json" in old else ""
-        extra = {"made.json": live.carried_on(file, before), ".nojekyll": b"",
+        stamped = live.carried_on(file, before)
+        extra = {**{name: stamped for name in live.marks(file)}, ".nojekyll": b"",
                  "README.md": README.format(title=site["title"], url=site["url"]).encode()}
-        if not fewer and (why := live.fewer(before, extra["made.json"].decode())):
+        if not fewer and (why := live.fewer(before, stamped.decode())):
             raise private.NotSaved(why)
         if last and not now:
             log(f"the website goes on the branch {place.branch} from now on. `uv run kit setup website` has GitHub serve that one")
@@ -229,8 +236,8 @@ def _send(settings: dict, way: str, file: Path, what: str = "website", log=print
             extra["CNAME"] = f"{host}\n".encode()
         tree = place.lay_down(file, extra)
         new = place.files(tree)
-        different = [p for p in {*old, *new} if old.get(p) != new.get(p) and p != "made.json" and not p.startswith("pagefind/")]
-        if now and not different and live.same(before, extra["made.json"].decode()):
+        different = [p for p in {*old, *new} if old.get(p) != new.get(p) and p not in live.marks(file) and not p.startswith(("pagefind/", live.ITS_SEARCH))]
+        if now and not different and live.same(before, stamped.decode()):
             log("the website is as it was, so nothing was sent")
             return now
         commit = place.git("commit-tree", tree, "-m", "The website").strip()

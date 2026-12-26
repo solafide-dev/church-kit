@@ -3,6 +3,45 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.8.5: the sermon pages can be inside the church's own website (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses, then `uv run kit flows write`.
+2. **Take it in, then `uv run kit version --read`, and save** with `uv run kit save "Take in ChurchKit 0.8.5"`.
+
+There is nothing to move, and the website stays as it is, page for page.
+
+**This version changes `.github/workflows/site.yml`.** A token with **Contents** alone cannot send that file, and `kit save` says so. [A change to a workflow](docs/providers/github.md#a-change-to-a-workflow) has the two ways:
+the token's permission, or that one file sent ahead.
+
+### For the church's agent
+
+Do now:
+
+- **Look at how the church saves** (`way` in `config/github.toml`). By a token that has no **Workflows** permission, the save of this version is refused until `.github/workflows/site.yml` has gone ahead:
+  `docs/providers/github.md`, "A change to a workflow". Nothing is lost by the refusal.
+- **Look whether the church has a main website of its own that somebody can change** (`url` under `[church]` in `church.toml`). If it is made from files, by GitHub or by a host such as Cloudflare Pages or Netlify, tell the
+  church in a sentence that its sermons can now be a part of it, at an address such as `yourchurch.org/sermons`, with its menu, its colours and its fonts, and that every old link goes on working. Offer it, and change nothing until they say yes.
+  A website made in a builder such as Squarespace or Wix cannot take the pages: say nothing there.
+
+If they say yes: `tools/make-website/docs/inside.md`, in its order. `moved = true` comes last, once the pages answer at the new address: it turns the old address into one that leads there.
+
+Leave alone: `url` in `config/make-website.toml`. It stays the address the website has now, also after a move. A church that does not want this has nothing to set.
+
+### What changed
+
+- **The sermon pages without a frame.** `inside = "https://yourchurch.org/sermons"` in `config/make-website.toml` has them made for the church's own website as well, beside the website that stands alone, in the folder `inside/` of what is
+  sent: what is on each page, the facts about it as data, a list of every sermon, and the lines that must be shown. The form has a number, so that a website can tell when it is newer than it knows. [The pages without a frame](tools/make-website/docs/form.md) describes it.
+- **Names of their own there.** Every class, id and variable begins with `ck-`, the stylesheet has no rule for anything but ChurchKit's parts, and the scripts act on nothing else. The website that stands alone keeps its names, so
+  a stylesheet and page templates of a church's own go on working.
+- **Old links go on working.** `moved = true` has the old address lead each page to its new one, with `?t=` and what else stands behind it. Nothing is asked of whoever manages the domain.
+- **The church's own website is built again by itself,** by the new provider [`church-website`](docs/providers/church-website.md): for a website that GitHub Actions builds, by a key that `uv run kit setup website` makes; for one that a host builds, by its build
+  hook. No token of a person's is needed. It asks the website what it has, so a build that could not be started is tried again.
+- **A sermon that was taken down and is still up in the church's own website is named,** where a build could not be started, and by `uv run kit show`, which asks both places.
+- **`uv run kit make website`** notes that a website was made only after its search was made too, so one whose search failed cannot be sent.
+- **[Inside the church's own website](tools/make-website/docs/inside.md)** is the new guide. [Putting it online](tools/make-website/docs/online.md) says what taking a sermon down is in both places.
+
 ## 0.8.4: the card is the agent's to make, art and all, and the kit says less about how it should look (December 2026)
 
 ### What a church has to do

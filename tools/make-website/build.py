@@ -11,16 +11,17 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
-from jinja2 import ChoiceLoader, Environment, FileSystemLoader, TemplateAssertionError, TemplateError, nodes, select_autoescape
+from jinja2 import ChoiceLoader, DictLoader, Environment, FileSystemLoader, TemplateAssertionError, TemplateError, nodes, select_autoescape
 from markupsafe import Markup, escape
 
 from kit import DATA, DIST, ROOT
-from kit import contracts, copies, live, records, tools, topics
+from kit import contracts, copies, live, records, tools, topics, version
 from kit.bible import BOOK_NAMES, CHAPTERS, TESTAMENT, Ref, book_aliases, find_refs, passage_refs, slug, written
 from kit.settings import ConfigError, settings
 from kit.text import clock, paragraphs, within
 from kit.themes import LENGTHS, STYLE, style_variables
 
+from . import inside
 from .readings import bible, find_readings
 
 HERE = Path(__file__).parent
@@ -45,6 +46,8 @@ def site() -> dict:
         if block.get("after", "summary") not in BLOCK_PLACES:
             raise ConfigError(f"block {n}: 'after' is {block['after']!r}. It is one of: {', '.join(BLOCK_PLACES)}.",
                               "config/make-website.toml")
+    if said := inside.wrong(found["inside"], found["moved"], found["url"]):
+        raise ConfigError(said, "config/make-website.toml")
     return found
 
 
@@ -315,6 +318,17 @@ def copy_static() -> None:
     css.write_bytes(themed_css(css.read_bytes().decode("utf-8"), branding).encode("utf-8"))
 
 
+def own_files(assets: Path) -> None:
+    """The church's own files that a page may name, such as a map or a handout, for pages inside
+    a website. What belongs to the frame or to the look stays behind: the website has its own."""
+    branding = settings()["branding"]
+    if not branding["assets"]:
+        return
+    kits = {p.name for p in (HERE / "static").iterdir()} | {branding["logo"], branding["stylesheet"]}
+    shutil.copytree(ROOT / branding["assets"], assets, dirs_exist_ok=True,
+                    ignore=lambda folder, names: {n for n in names if n.endswith(".md") or n == "templates" or Path(folder) == ROOT / branding["assets"] and n in kits})
+
+
 PLACE_LABELS = {"youtube": "YouTube", "facebook": "Facebook", "vimeo": "Vimeo", "spotify": "Spotify"}
 
 
@@ -502,10 +516,14 @@ def template_loader():
     return ChoiceLoader([FileSystemLoader(ROOT / folder), FileSystemLoader(HERE / "templates")])
 
 
-def environment() -> Environment:
-    """What reads the page templates, the church's own among them."""
+def environment(frame: bool = True) -> Environment:
+    """What reads the page templates, the church's own among them. Without a frame, a page
+    that asks for base.html is given one that has none."""
+    loader = template_loader()
+    if not frame:
+        loader = ChoiceLoader([DictLoader({"base.html": (HERE / "templates" / "_inside.html").read_text(encoding="utf-8")}), loader])
     env = Environment(
-        loader=template_loader(),
+        loader=loader,
         autoescape=select_autoescape(["html"]),
         trim_blocks=True,
         lstrip_blocks=True,
@@ -520,7 +538,6 @@ def build(base: str = "/", run_pagefind: bool = True) -> None:
     base = "/" + base.strip("/") + "/" if base.strip("/") else "/"
     if wrong := stops():  # before anything of the last one is taken away
         raise SystemExit("\n".join(wrong))
-    env = environment()
     chosen = site()
     sermons = load()
     # With no sermon ready, the site is still built: a home page in the church's look that
@@ -533,7 +550,8 @@ def build(base: str = "/", run_pagefind: bool = True) -> None:
     cfg["bible"].setdefault("link", {"label": "", "url": "", "note": ""})
     site_url = chosen["url"].rstrip("/")
     watched = sum(bool(s["players"]) and s["players"][0]["kind"] == "youtube" for s in sermons)
-    env.globals.update(
+    shared = dict(
+        cut="",
         base=base,
         cfg=cfg,
         site_title=chosen["title"],
@@ -543,24 +561,26 @@ def build(base: str = "/", run_pagefind: bool = True) -> None:
         video=watched * 2 > len(sermons),
     )
 
+    whole = not chosen["moved"]  # the website that stands by itself. Once the pages are in the church's own, its address leads there
+
     # Empty dist/ rather than deleting it, so a preview server running in it keeps working.
     DIST.mkdir(exist_ok=True)
     for child in DIST.iterdir():
         shutil.rmtree(child) if child.is_dir() else child.unlink()
-    copy_static()
-    # Each sermon's own picture, where the church keeps one with its data.
-    for s in sermons:
-        picture = (s.get("picture") or {}).get("file")
-        if picture and (DATA / picture).exists():
-            (DIST / "pictures").mkdir(exist_ok=True)
-            shutil.copy(DATA / picture, DIST / picture)
+    look_stops()
+    if whole:
+        copy_static()
+    env = environment()
+    pages: list[tuple[str, str, dict]] = []
 
     def render(template: str, out: str, **ctx) -> None:
+        pages.append((template, out, ctx))
+        if not whole:
+            return
         path = DIST / out
         path.parent.mkdir(parents=True, exist_ok=True)
-        ctx["page_url"] = f"{site_url}/{out.removesuffix('index.html')}"
         try:
-            html = env.get_template(template).render(**ctx).replace("%BASE%", base)
+            html = env.get_template(template).render(**ctx, page_url=f"{site_url}/{out.removesuffix('index.html')}").replace("%BASE%", base)
         except TemplateError as err:  # what a template does with a sermon shows only now
             raise SystemExit(f"The website was not made: the page {out} could not be, by the template {template} ({err.message or type(err).__name__}). "
                              "Put that right (design/design.toml, `templates` under [website]) and make it again. The one that is online stays as it is.") from None
@@ -576,10 +596,11 @@ def build(base: str = "/", run_pagefind: bool = True) -> None:
         if s["speaker"]:
             speakers[s["speaker"]].append(s)
     speaker_list = sorted(speakers.items(), key=lambda kv: (-len(kv[1]), kv[0]))
-    env.globals["first_year"] = min(years) if years else ""
+    shared["first_year"] = min(years) if years else ""
     # With one preacher (or none named) a Speakers page says nothing: leave it out.
     show_speakers = len(speakers) > 1
-    env.globals["show_speakers"] = show_speakers
+    shared["show_speakers"] = show_speakers
+    env.globals.update(shared)
 
     by_topic: dict[str, list] = defaultdict(list)
     for s in sermons:
@@ -624,6 +645,19 @@ def build(base: str = "/", run_pagefind: bool = True) -> None:
             }
         )
 
+    book_names = {alias.lower(): [name, slug(name)] for alias, name in book_aliases().items()}
+    topic_index = [
+        {
+            "name": t["name"],
+            "about": t["about"],
+            "synonyms": t["synonyms"],
+            "url": f"topics/{t['slug']}/",
+            "sermons": len(t["sermons"]),
+            "sections": len(t["parts"]),
+        }
+        for g in groups
+        for t in g["topics"]
+    ]
     render(
         "index.html",
         "index.html",
@@ -631,19 +665,8 @@ def build(base: str = "/", run_pagefind: bool = True) -> None:
         total=len(sermons),
         transcribed=transcribed,
         first_year=min(years) if years else "",
-        book_aliases={alias.lower(): [name, slug(name)] for alias, name in book_aliases().items()},
-        topic_index=[
-            {
-                "name": t["name"],
-                "about": t["about"],
-                "synonyms": t["synonyms"],
-                "url": f"topics/{t['slug']}/",
-                "sermons": len(t["sermons"]),
-                "sections": len(t["parts"]),
-            }
-            for g in groups
-            for t in g["topics"]
-        ],
+        book_aliases=book_names,
+        topic_index=topic_index,
     )
     render("all.html", "all/index.html", years=sorted(years.items(), reverse=True), total=len(sermons))
     if show_speakers:
@@ -682,51 +705,81 @@ def build(base: str = "/", run_pagefind: bool = True) -> None:
             chapters=chapters,
             chapter_word="Psalm" if name == "Psalms" else "Chapter",
         )
-    # One file per book of who preached from or mentioned each chapter, fetched when someone
-    # searches for a reference like "Matthew 12" or "John 1:23".
-    for name in BOOK_NAMES:
-        path = DIST / "refs" / f"{slug(name)}.json"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(chapter_refs(index[name]), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    # One small file per chapter, fetched when a reader opens a passage.
-    for name, chapters in bible(chosen["bible"]["display"]).items():
-        folder = DIST / "bible" / slug(name)
-        folder.mkdir(parents=True, exist_ok=True)
-        for n, verses in enumerate(chapters, 1):
-            (folder / f"{n}.json").write_text(
-                json.dumps(verses, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
-            )
-    # The newest sermon, for the church website's "Latest sermon" card. With none yet,
-    # every key is there and empty, and `count` is 0.
-    newest = sermons[0] if sermons else None
-    latest = {
-        "id": newest["id"] if newest else None,
-        "title": newest["title"] if newest else None,
-        "date": newest["date_long"] if newest else None,
-        "speaker": newest["speaker"] if newest else None,
-        "passage": newest["passage"] if newest else None,
-        "minutes": round(newest["duration"] / 60) if newest and newest["duration"] else None,
-        "summary": newest.get("summary", "") if newest else None,
-        "topics": newest["topics"] if newest else [],
-        "url": f"{site_url}/sermon/{newest['id']}/" if newest else None,
-        # What its page plays: "video", "audio", or "" for a sermon only to read (posted
-        # nowhere yet), so a card can say "Watch", "Listen" or "Read" and never promise sound.
-        "plays": ({"youtube": "video", "audio": "audio"}.get(newest["players"][0]["kind"], "") if newest and newest["players"] else ""),
-        "action": ({"youtube": "Watch", "audio": "Listen"}.get(newest["players"][0]["kind"], "Read")
-                   if newest and newest["players"] else "Read" if newest else None),
-        "count": len(sermons),
-    }
-    (DIST / "latest.json").write_text(json.dumps(latest, ensure_ascii=False), encoding="utf-8")
+
+    def beside_the_pages(to: Path) -> None:
+        """What the pages fetch, and their pictures: the same with a frame and without."""
+        # Each sermon's own picture, where the church keeps one with its data.
+        for s in sermons:
+            picture = (s.get("picture") or {}).get("file")
+            if picture and (DATA / picture).exists():
+                (to / "pictures").mkdir(parents=True, exist_ok=True)
+                shutil.copy(DATA / picture, to / picture)
+        # One file per book of who preached from or mentioned each chapter, fetched when someone
+        # searches for a reference like "Matthew 12" or "John 1:23".
+        for name in BOOK_NAMES:
+            path = to / "refs" / f"{slug(name)}.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(chapter_refs(index[name]), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        # One small file per chapter, fetched when a reader opens a passage.
+        for name, chapters in bible(chosen["bible"]["display"]).items():
+            folder = to / "bible" / slug(name)
+            folder.mkdir(parents=True, exist_ok=True)
+            for n, verses in enumerate(chapters, 1):
+                (folder / f"{n}.json").write_text(
+                    json.dumps(verses, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+                )
+
+    def latest(address: str) -> str:
+        """The newest sermon, for the church website's "Latest sermon" card. With none yet,
+        every key is there and empty, and `count` is 0."""
+        newest = sermons[0] if sermons else None
+        return json.dumps({
+            "id": newest["id"] if newest else None,
+            "title": newest["title"] if newest else None,
+            "date": newest["date_long"] if newest else None,
+            "speaker": newest["speaker"] if newest else None,
+            "passage": newest["passage"] if newest else None,
+            "minutes": round(newest["duration"] / 60) if newest and newest["duration"] else None,
+            "summary": newest.get("summary", "") if newest else None,
+            "topics": newest["topics"] if newest else [],
+            "url": f"{address}/sermon/{newest['id']}/" if newest else None,
+            **(inside.plays(newest) if newest else {"plays": "", "action": None}),
+            "count": len(sermons),
+        }, ensure_ascii=False)
+
+    if whole:
+        beside_the_pages(DIST)
+    (DIST / "latest.json").write_text(latest(site_url if whole else chosen["inside"].rstrip("/")), encoding="utf-8")
     (DIST / ".nojekyll").write_text("", encoding="utf-8")
+    if whole and run_pagefind:
+        subprocess.run(
+            [sys.executable, "-m", "pagefind", "--site", str(DIST)], check=True
+        )
+    if chosen["inside"]:
+        to = DIST / inside.FOLDER
+
+        def files(folder: Path, _base: str) -> None:
+            beside_the_pages(folder)
+            (folder / "latest.json").write_text(latest(chosen["inside"].rstrip("/")), encoding="utf-8")
+            own_files(folder / "assets")
+
+        bare = environment(frame=False)
+        bare.globals.update(shared)
+        try:
+            inside.make(to, bare, pages, chosen, {"sermons": sermons, "groups": groups, "topic_index": topic_index, "book_aliases": book_names,
+                                                  "church": cfg["church"]["name"], "kit": version.current()}, files, run_pagefind)
+        except TemplateError as err:
+            raise SystemExit(f"The website was not made: a page without its frame could not be, by the template {getattr(err, 'name', None) or 'of the church'} "
+                             f"({err.message or type(err).__name__}). Put that right (design/design.toml, `templates` under [website]) and make it again.") from None
+        if chosen["moved"]:
+            inside.lead_on(DIST, to, chosen, base)
+
+    live.mark(DIST, base)
     if not sermons:
         print(f"{records.NONE_READY} The site was built with a home page that says sermons will appear there -> {DIST}")
     else:
         print(f"built {len(sermons)} sermon pages ({transcribed} with transcripts) -> {DIST}")
 
-    live.mark(DIST, base)
-
-    if run_pagefind:
-        subprocess.run(
-            [sys.executable, "-m", "pagefind", "--site", str(DIST)], check=True
-        )
+    if chosen["inside"]:
+        print(f"The pages for {chosen['inside']} are in {DIST / inside.FOLDER}" + ("; what is at the old address leads there" if chosen["moved"] else ""))
 

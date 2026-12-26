@@ -76,6 +76,7 @@ The same guides are published at
 | Guide | What it covers |
 | --- | --- |
 | [Making it look like your church](docs/look.md) | Themes, the name and logo, colours, fonts, layout, and a stylesheet or page templates of your own. |
+| [Inside the church's own website](docs/inside.md) | The sermon pages in the church's main website, at an address such as `yourchurch.org/sermons`, with its menu and colours: moving there with no broken link, and having that website built again by itself. |
 | [Listening and watching](docs/players.md) | Which player a page shows, the switch between audio and video, and where people follow your sermons. |
 | [Scripture on the site](docs/scripture.md) | How references are found, the Bible that is shown, and a link out to another translation. |
 | [Sections of your own](docs/sections.md) | Adding a section to every sermon's page that shows something your church keeps about its sermons. |
@@ -85,6 +86,7 @@ The same guides are published at
 | Guide | What it covers |
 | --- | --- |
 | [The data it reads](docs/data.md) | Which sermons are on the site, what each part of a sermon's data adds to a page, and `latest.json`. |
+| [The pages without a frame](docs/form.md) | For whoever builds the church's own website: what ChurchKit hands over, and what to do with it. |
 | [Every setting](docs/settings.md) | Each setting in `config/make-website.toml`, with its default. |
 
 ## What it costs

@@ -240,7 +240,7 @@ def website_page(product: tools.Tool) -> str:
 
 
 # The order services are shown in, the one a church meets them in. Any other is shown after, by its title.
-SERVICE_ORDER = ["posting", "importing", "storage", "repository", "delivery", "notify", "answering"]
+SERVICE_ORDER = ["posting", "importing", "storage", "repository", "delivery", "building", "notify", "answering"]
 
 
 def _by_service(every: list) -> list:

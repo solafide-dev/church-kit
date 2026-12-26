@@ -30,6 +30,7 @@ A provider offers one or more **services**, and each service has **actions**.
 | --- | --- | --- | --- | --- |
 | `repository` | Repository | The church's own files, saved with their history. | `send`, `fetch` | `github` |
 | `delivery` | Sending what was made | Taking something the kit made (the website, a bulletin) to where it is needed. | `send` | `github-pages`, `folder`, `drive`, `email` |
+| `building` | Having a website built | Starting a build of a website that is made somewhere else, so that it takes the new sermon pages in. | `start` | `church-website` |
 | `posting` | Publishing | Putting a sermon up where people watch or listen, and finding a post already there. | `post`, `find` | `youtube`, `spotify`, `facebook` |
 | `importing` | Importing | Bringing in sermons already posted somewhere: the list of what is there, and each recording. | `list`, `fetch` | `youtube`, `podcast` |
 | `notify` | Notifying | Telling the church something, asking it something, and taking requests. | `tell`, `ask`, `requests` | `chat`, `email` |

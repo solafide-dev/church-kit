@@ -118,6 +118,11 @@ The footer names the church (`[church]` in `church.toml`: its `name`, `location`
 `credit = false` in `config/make-website.toml` removes the line "Created with the Sermon
 Indexer tool from solafide.dev".
 
+## Inside the church's own website
+
+Sermon pages that are inside the church's main website have that website's look, and nothing on this page reaches them but
+`sermon_list` and page templates of your own. [The pages without a frame](form.md#its-look) says how they are given their colours.
+
 ## Going further
 
 - `stylesheet = "custom.css"` under `[website]` loads a stylesheet of your own from

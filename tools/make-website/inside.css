@@ -1,0 +1,47 @@
+
+/* What only a page inside a website needs. Written with the names as they are there. */
+
+/* What floats over the words has a ground of its own, also where the website has named no colour. */
+.ck .ck-player, .ck .ck-match-nav, .ck .ck-verse-pop { background: var(--ck-surface, Canvas); color: var(--ck-text, CanvasText); }
+.ck .ck-player { top: var(--ck-sticky-top, 0.5rem); }
+.ck [id], .ck .ck-transcript p { scroll-margin-top: calc(var(--ck-sticky-top, 0.5rem) + 6.5rem); }
+
+/* Headings are the website's: its font, its colour, its weight. Only a heading among ChurchKit's parts has a size of its own. */
+.ck .ck-section-head h2 { margin: 0; font-size: var(--ck-heading-size, 1.35rem); text-transform: var(--ck-heading-case, none); letter-spacing: var(--ck-heading-spacing, normal); }
+.ck .ck-group-head { font-family: var(--ck-display, inherit); font-weight: 700; }
+.ck .ck-fine, .ck .ck-count { line-height: inherit; }
+.ck .ck-transcript p { max-width: none; }
+.ck :is(.ck-jump, .ck-pager, .ck-books) a, .ck :is(.ck-row-title, .ck-card-title, .ck-title, .ck-chip, .ck-pill, .ck-rtag, .ck-topic-card, .ck-cta) { text-decoration: none; }
+.ck .ck-books li, .ck .ck-topic-grid li { margin: 0; padding: 0; }
+
+.ck .ck-filters select { font: inherit; font-size: 0.92rem; max-width: 100%; padding: 0.4rem 0.6rem; border: 1px solid var(--ck-line, color-mix(in srgb, currentColor 25%, transparent)); border-radius: calc(var(--ck-radius, 0px) * 0.67); background: var(--ck-surface, Canvas); color: var(--ck-text, CanvasText); }
+.ck #ck-q { border-color: var(--ck-line, color-mix(in srgb, currentColor 40%, transparent)); background: var(--ck-surface, Canvas); color: var(--ck-text, CanvasText); }
+.ck #ck-q::placeholder { color: var(--ck-muted, inherit); opacity: 1; }
+.ck .ck-search-box svg { stroke: var(--ck-muted, var(--ck-text, currentColor)); }
+.ck .ck-num { background: var(--ck-accent, transparent); color: var(--ck-on-accent, var(--ck-text, currentColor)); border: 1px solid var(--ck-accent, currentColor); }
+.ck .ck-num.ck-alt { background: none; color: var(--ck-muted, inherit); border-color: var(--ck-line, color-mix(in srgb, currentColor 25%, transparent)); }
+.ck .ck-transcript mark, .ck .ck-excerpt mark { background: var(--ck-mark, Mark); color: var(--ck-on-mark, inherit); border-radius: 3px; padding: 0 2px; }
+.ck mark.ck-current { outline: 2px solid var(--ck-accent, currentColor); }
+
+/* The passage that opens at a reference is in the browser's top layer, so nothing of the website covers or moves it. */
+.ck .ck-verse-pop { inset: auto; margin: 0; padding: 0; height: auto; overflow: visible; }
+@media (max-width: 40rem) { .ck .ck-verse-pop { inset: auto 0 0 0; max-width: none; } }
+.ck [hidden] { display: none !important; }
+
+/* On paper: a plain document. "Save transcript as PDF" leaves the website's own header, menu and footer out. */
+@media print {
+  .ck { --ck-surface: #fff; --ck-text: #000; --ck-muted: #444; --ck-line: #bbb; --ck-accent: #000; --ck-accent-soft: #fff; --ck-reading: #fff; --ck-mark: #fff; --ck-shadow: none; color: #000; }
+  .ck :is(.ck-player, .ck-pager, .ck-verse-pop, .ck-match-nav, .ck-fold.ck-scripture, .ck-rtag, .ck-notice, .ck-ts, .ck-section-mark, .ck-outside, .ck-section-head .ck-count),
+  .ck .ck-fold.ck-about :is(summary, .ck-section-label, .ck-chips, .ck-parts) { display: none !important; }
+  .ck .ck-print-only { display: block; }
+  .ck .ck-fold.ck-about { border: 0; margin: 1rem 0 0; overflow: visible; }
+  .ck .ck-fold.ck-about > .ck-scripture-body { padding: 0; }
+  .ck .ck-fold.ck-about .ck-summary { margin: 0; font-size: inherit; font-style: italic; color: #000; }
+  .ck .ck-transcript p { padding: 0; margin: 0 0 0.7em; font-size: inherit; line-height: 1.5; background: none !important; box-shadow: none !important; orphans: 3; widows: 3; }
+  .ck .ck-transcript a.ck-ref { border: 0; }
+  .ck .ck-reading { background: none; padding: 0; }
+  .ck .ck-print-source { color: #444; font-size: 9pt; margin-top: 1.5em; }
+  html.ck-printing, html.ck-printing body { background: #fff; }
+  html.ck-printing body *:not(.ck, .ck *, :has(.ck)) { display: none !important; }
+  html.ck-printing body *:has(.ck) { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+}

@@ -54,6 +54,14 @@ Each provider offers one or more **services**, and a service is the same thing w
 | [A folder](providers/folder.md) | A folder this machine can reach: one on the church's own computer, on its network, or one that a program keeps level with a shared drive. | `delivery.send` |
 | [GitHub Pages](providers/github-pages.md) | The church's website, served free by GitHub from a public repository of its own. That repository holds the finished pages and nothing else, and only the kit writes to it. | `delivery.send` |
 
+### Having a website built
+
+`building`. Starting a build of a website that is made somewhere else than here. Its actions: `start`.
+
+| Provider | What it is | Its actions here |
+| --- | --- | --- |
+| [The church's own website](providers/church-website.md) | The church's main website, where the sermon pages are inside it. It takes them in when it is built, so after they are sent it has to be built again. The kit starts that build, and changes nothing there. | `building.start` |
+
 ### Notifying
 
 `notify`. Telling the church something, asking it something and waiting for the answer, and taking requests from its people. Its actions: `ask`, `requests`, `tell`. The kit uses [the agent's own chat](providers/chat.md) unless the church chooses another; nothing has to be set up for it.

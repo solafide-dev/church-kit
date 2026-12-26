@@ -160,6 +160,7 @@ Each has a page: which way in to choose, what to have ready, what to ask your ag
 | [The providers](docs/providers.md) | All of them, grouped by what they give. |
 | [GitHub](docs/providers/github.md) | The church's own repository: a token for it, and the routes that do not work for an agent. |
 | [GitHub Pages](docs/providers/github-pages.md) | The website's public repository, set up by one command. |
+| [The church's own website](docs/providers/church-website.md) | Having it built again when the sermon pages inside it are new. |
 | [YouTube](docs/providers/youtube.md) | Posting to the church's channel, and bringing in what is there. |
 | [Spotify](docs/providers/spotify.md) | Episodes at Spotify for Creators, and the show's feed. |
 | [Facebook](docs/providers/facebook.md) | Posting to the church's Page with a token that belongs to the church and does not run out, click by click. |
