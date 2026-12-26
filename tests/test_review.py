@@ -272,7 +272,7 @@ def test_a_pull_that_was_stopped_loses_nothing_and_the_next_command_says_so(push
     real = reading.run
 
     def run(*args, **more):
-        if " ".join(args).startswith(stop):
+        if " ".join(args[2:] if args[0] == "-c" else args).startswith(stop):  # what git is told for this once comes before the command
             raise KeyboardInterrupt
         return real(*args, **more)
 
