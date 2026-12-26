@@ -486,6 +486,7 @@ def test_the_website_is_set_up_only_on_a_yes_and_twice_does_no_harm(account, cap
     church, there = account, account.account
     before = {p: p.read_bytes() for p in church.home.rglob("*") if p.is_file()}
     code, said = church.kit("setup", "website", capsys=capsys)
+    assert "GitHub lists none now that may write: look once more afterwards" in said  # an empty list is no promise
     assert "goes on answering" in said and code == 0 and "PUBLIC repository, grace-chapel/sermons" in said and "Nothing has been done yet" in said and "--yes" in said, said
     assert there.did == [] and {p: p.read_bytes() for p in church.home.rglob("*") if p.is_file()} == before
 

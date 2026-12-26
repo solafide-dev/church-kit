@@ -259,7 +259,7 @@ class Site:
                 break
             page += 1
         return ("EVERY OLDER KEY WORKS AGAIN BY THIS, and these may write: " + "; ".join(found) + ". Ask the church which are still needed. One that is not is deleted in that repository's "
-                "settings, under Deploy keys" if found else "No older key that may write is there to work again by it" if not unknown else
+                "settings, under Deploy keys" if found else "Every older key works again by this. GitHub lists none now that may write: look once more afterwards, under Deploy keys in the settings of each repository" if not unknown else
                 "Every older key works again by this") + (". Not every repository's keys could be seen: look under Deploy keys in the settings of each" if unknown else "")
 
     def is_a_website(self) -> bool:
