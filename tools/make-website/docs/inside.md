@@ -155,9 +155,9 @@ Then put right what the church itself gives out: the link in its main menu, in i
 **Not before the pages answer there.** ChurchKit asks the church's own website first, and does not move until it knows. Meanwhile the website goes out as before the move, with what is new
 and without what was taken down, and each run fails and says why. `uv run kit show SERMON` says what each address has.
 
-- **The pages are not there:** nothing answers there, it leads to another place such as the old website, or it is some other page. Write `moved = false` until they are.
+- **The pages are not there:** nothing answers there, it leads to another place such as the old website, or it is some other page. The first page is asked for by itself, since an old redirect may be left on that alone. Write `moved = false` until they are.
 - **It could not be asked:** there is no such website (look at how `inside` is written), it is away, or its host turns programs away. Open that very address in a browser. If the sermons are there, with your website's menu, write
-  `looked = true` beside `moved = true`, and save. It is your word for it, and counts only where the kit can learn nothing itself.
+  `looked = "https://yourchurch.org/sermons"` beside `moved = true`, and save. It is your word for that one address, and counts only where the kit can learn nothing itself.
 
 After the move, a main website that is away for an hour holds nothing up.
 

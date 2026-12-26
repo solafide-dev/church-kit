@@ -95,7 +95,7 @@ def stale(folder: Path, but: list[str] = ()) -> str:
     told = [f"{what}: {named(ids)}" for what, ids in (
         ("on it now", [i for i in now if i not in was and i not in but]), ("off it now", [i for i in was if i not in now]),
         ("changed", [i for i in now if i in was and was[i].get("as") != now[i]["as"]])) if ids]
-    if said.get("of") != around():
+    if said.get("of") != around() or bool(said.get("moved")) != bool(_site().get("moved")):  # the latter after a refused move that was cut off
         told.append("its settings or its look")
     return "; ".join(told)
 
@@ -124,12 +124,14 @@ def too_early(before: str, after: str) -> None:
     if not now.get("moved") or was.get("moved") and was.get("inside_at") == now["inside_at"]:
         return
     own = now["inside_at"]
-    has, _, why = has_pages(own)
-    if has or has is None and _site().get("looked"):
+    has, held, why = has_pages(own)
+    if held and not (has := serves(own)):  # the rest may be there, and an old redirect be left on the first page
+        why = "the rest answers there, but the first page itself " + ("is another page, or leads to another place" if has is False else "could not be asked")
+    if has or has is None and str(_site().get("looked") or "").rstrip("/") == own:
         return
     raise TooEarly((f"`moved` is true, and there are no sermon pages at {own} ({why}). Every old link would lead to a page that is not there." if has is False else
                     f"`moved` is true, and whether the sermon pages are at {own} could not be asked ({why}). Look at that very address in a browser. If the sermons are there, with the menu of the church's own website, "
-                    "write `looked = true` beside `moved` in config/make-website.toml and save.")
+                    f"write `looked = \"{own}\"` beside `moved` in config/make-website.toml and save.")
                    + " Until the pages are there, write `moved = false`, or every run ends like this one (tools/make-website/docs/inside.md, \"Move\").")
 
 

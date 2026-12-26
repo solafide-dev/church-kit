@@ -550,11 +550,11 @@ def test_the_old_address_leads_nowhere_until_the_pages_are_there(parent, capsys,
     assert turn("false")[0] == 0 and "location.replace" not in page()
     church.host.away = True  # it does not let this machine ask: a person has to have looked
     code, said = turn("true")
-    assert code != 0 and "could not be asked" in said and "looked = true" in said and "location.replace" not in page(), said
+    assert code != 0 and "could not be asked" in said and f'looked = "{OWN}"' in said and "location.replace" not in page(), said
     church.host.away = False  # and what a person says does not stand against an answer
-    assert turn("true", "looked = true\n")[0] != 0 and "location.replace" not in page()
+    assert turn("true", f'looked = "{OWN}"\n')[0] != 0 and "location.replace" not in page()
     church.host.away = True
-    assert turn("true", "looked = true\n")[0] == 0 and "location.replace" in page()
+    assert turn("true", f'looked = "{OWN}"\n')[0] == 0 and "location.replace" in page()
 
 
 def test_the_passage_that_opens_takes_nothing_from_a_websites_plain_rules(site, capsys):  # noqa: F811
@@ -598,7 +598,7 @@ def test_a_place_that_leads_to_the_old_website_does_not_have_the_pages(parent, c
     assert code == 0 and "has these pages already" not in said and "There are no sermon pages there now" in said and church.host.called == 2, said
     shown = church.kit("show", "2026-03-15-the-vine", capsys=capsys)[1]
     assert "in the church's own website: no. There are no sermon pages" in shown and "another place" in shown, shown
-    config(church, "moved = true\nlooked = true\n")
+    config(church, f'moved = true\nlooked = "{OWN}"\n')
     code, said = send(church, capsys)
     assert code != 0 and "HAVE NOT MOVED" in said and "location.replace" not in git(church.hub, "show", "site:index.html"), said
     # Back to before, with the short address leading to the old website so that links to it live on: nothing is up there.
@@ -685,7 +685,7 @@ def test_a_refused_move_lets_everything_else_through(parent, capsys, monkeypatch
     church.host.answers = (404, b"")
     code, said = church.kit("send", "website", capsys=capsys)
     assert code != 0 and "HAVE NOT MOVED" in said and "answered 404" in said, said
-    church.host.made, church.host.answers = sent(church), (200, b"")
+    church.host.made, church.host.answers, church.host.pages["/"] = sent(church), (200, b""), b'data-ck-page="/"'
     code, said = church.kit("send", "website", capsys=capsys)
     assert code == 0 and "location.replace" in there("index.html"), said
     shown = church.kit("show", "2026-03-22-the-way", capsys=capsys)[1]
@@ -705,7 +705,7 @@ def test_a_host_that_does_not_exist_is_no_place_to_move_to(parent, capsys, monke
     monkeypatch.setattr(church.live, "ask", asked)
     config(church, "moved = true\n")
     code, said = send(church, capsys)
-    assert code != 0 and "Name or service not known" in said and "looked = true" in said and "location.replace" not in git(church.hub, "show", "site:index.html"), said
+    assert code != 0 and "Name or service not known" in said and f'looked = "{OWN}"' in said and "location.replace" not in git(church.hub, "show", "site:index.html"), said
 
 
 @needs_git
@@ -727,3 +727,36 @@ def test_the_asking_has_an_end_and_what_was_not_asked_is_said(parent, capsys, mo
     church.host.made = sent(church)
     code, said = church.kit("send", "website", capsys=capsys)
     assert code == 0 and "20 could not be asked about" in said and "Old 19" in said, said
+
+
+@needs_git
+def test_a_redirect_left_on_the_first_page_alone_holds_the_move(parent, capsys):
+    church = parent
+    put(church, capsys)
+    church.host.made, church.host.leads["/"] = sent(church), "/old/"
+    config(church, f'moved = true\nlooked = "{OWN}"\n')
+    code, said = send(church, capsys)
+    assert code != 0 and "the first page itself is another page, or leads to another place" in said and "location.replace" not in git(church.hub, "show", "site:index.html"), said
+    church.host.leads, church.host.pages["/"] = {}, b'data-ck-page="/"'
+    assert send(church, capsys)[0] == 0 and "location.replace" in git(church.hub, "show", "site:index.html")
+
+
+@needs_git
+def test_a_persons_word_is_for_the_address_it_was_said_of(parent, capsys):
+    church = parent
+    put(church, capsys)
+    church.host.away = True
+    config(church, 'moved = true\nlooked = "https://gracechapel.example/messages"\n')
+    assert send(church, capsys)[0] != 0 and "location.replace" not in git(church.hub, "show", "site:index.html")
+    config(church, f'moved = true\nlooked = "{OWN}/"\n')
+    assert send(church, capsys)[0] == 0 and "location.replace" in git(church.hub, "show", "site:index.html")
+
+
+@needs_git
+def test_a_refused_move_that_was_cut_off_is_still_a_refused_move(parent, capsys):
+    church = parent
+    put(church, capsys)
+    config(church, "moved = true\n")
+    church.making.make("website", {"moved": False, "quick": True})  # what lies there when the machine stops half way
+    code, said = church.kit("send", "website", capsys=capsys)
+    assert code != 0 and "HAVE NOT MOVED" in said, said

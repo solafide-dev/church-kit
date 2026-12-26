@@ -44,10 +44,10 @@ def base_of(url: str) -> str:
     return f"/{urlsplit(url).path.strip('/')}/"
 
 
-def wrong(address, moved, url: str, looked=False) -> str:
+def wrong(address, moved, url: str, looked="") -> str:
     """What is wrong with where the pages are said to go, or ""."""
-    if not isinstance(address, str) or not isinstance(moved, bool) or not isinstance(looked, bool):
-        return "'inside' is an address in quotes, and 'moved' and 'looked' are each true or false."
+    if not isinstance(address, str) or not isinstance(moved, bool) or not isinstance(looked, str):
+        return "'inside' and 'looked' are each an address in quotes, and 'moved' is true or false."
     if not address:
         return "'moved' is true, and 'inside' does not say where the pages are now." if moved else ""
     parts = urlsplit(address)
