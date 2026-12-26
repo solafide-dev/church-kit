@@ -44,20 +44,21 @@ def base_of(url: str) -> str:
     return f"/{urlsplit(url).path.strip('/')}/"
 
 
-def wrong(address, moved, url: str) -> str:
+def wrong(address, moved, url: str, looked=False) -> str:
     """What is wrong with where the pages are said to go, or ""."""
-    if not isinstance(address, str) or not isinstance(moved, bool):
-        return "'inside' is an address in quotes, and 'moved' is true or false."
+    if not isinstance(address, str) or not isinstance(moved, bool) or not isinstance(looked, bool):
+        return "'inside' is an address in quotes, and 'moved' and 'looked' are each true or false."
     if not address:
         return "'moved' is true, and 'inside' does not say where the pages are now." if moved else ""
     parts = urlsplit(address)
     if parts.scheme != "https" or not parts.hostname or not re.fullmatch(r"[a-z0-9.-]+(:\d+)?", parts.netloc.lower()) or not re.fullmatch(r"(/(?!\.+(/|$))[A-Za-z0-9_.~-]+)+/?", parts.path) or parts.query or parts.fragment:
         return f"'inside' is {address!r}. It is the place in the church's own website where the sermon pages go, such as https://yourchurch.org/sermons, in plain letters and digits."
     place, old = (urlsplit(a.rstrip("/").lower()) for a in (address, url))
-    if place.netloc.removesuffix(":443") == old.netloc.removesuffix(":443") and f"{place.path}/".startswith(f"{old.path}/") and place.path != old.path:
+    site = lambda parts: parts.netloc.removesuffix(":443").removeprefix("www.")  # one website, by either name
+    if site(place) == site(old) and f"{place.path}/".startswith(f"{old.path}/") and place.path != old.path:
         return (f"'inside' is {address!r}, which is below 'url' ({url}). What is at 'url' is to lead there one day, and would then lead to itself without end. "
                 "'inside' is in the church's main website, at that website's own address.")
-    if address.rstrip("/").lower() == url.rstrip("/").lower():
+    if site(place) == site(old) and place.path == old.path:
         return "'inside' and 'url' are the same address. 'url' is where the sermon website is, or was, by itself; 'inside' is its place in the church's own website."
     return ""
 
@@ -273,7 +274,7 @@ def make(to: Path, env, pages: list[tuple[str, str, dict]], chosen: dict, facts:
                 raise SystemExit(f"The website was not made: the page {out}, by the template {template}, does not begin with {{% extends \"base.html\" %}}, so for the "
                                  "church's own website it cannot be taken out of its frame. Put that right (design/design.toml, `templates` under [website]) and make it again.")
             _, title, description, top, main, _ = made
-            top, main = (f'<div class="ck {P}{part}">\n{marked(said, base).strip()}\n</div>\n' for part, said in (("top", top), ("main", main)))
+            top, main = (f'<div class="ck {P}{part}" data-ck-page="/{place}">\n{marked(said, base).strip()}\n</div>\n' for part, said in (("top", top), ("main", main)))
             for name, said in (("top", top), ("main", main)):
                 path = to / "pages" / place / f"{name}.html"
                 path.parent.mkdir(parents=True, exist_ok=True)

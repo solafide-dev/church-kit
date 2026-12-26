@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -14,7 +15,7 @@ import pytest
 
 from conftest import begin, git, needs_git, tool_file
 from test_build import AUDIO, SITE, STREAM, site  # noqa: F401
-from test_sending import OPENS, SITE as SENT, account, files, needs_keygen, public, put  # noqa: F401
+from test_sending import OPENS, SITE as SENT, URL, account, files, needs_keygen, public, put  # noqa: F401
 
 OWN = "https://gracechapel.example/sermons"
 INSIDE = SITE + f'inside = "{OWN}"\n'
@@ -55,7 +56,7 @@ def test_the_website_that_stands_alone_is_the_same_beside_them(site, capsys):  #
     assert {k for k in alone if alone[k] != both.get(k)} == {"made.json"}
     assert {k for k in both if k not in alone} == {k for k in both if k.startswith("inside/")} != set()
     assert "inside" not in json.loads(alone["made.json"]) and json.loads(both["made.json"])["form"] == 1
-    assert both["inside/files/made.json"] == both["made.json"]
+    assert json.loads(both["inside/files/made.json"]) == {"for": "inside", **json.loads(both["made.json"])}  # and so the one is not taken for the other
 
 
 def test_every_page_is_there_without_a_frame_and_with_names_of_its_own(site, capsys):  # noqa: F811
@@ -149,6 +150,7 @@ def test_the_old_address_leads_each_page_to_its_new_one(site, capsys):  # noqa: 
     ('inside = "https://sermons.example.org/x?y=1"\n', "the place in the church's own website"),
     ('inside = "https://sermons.example.org/sermons"\nmoved = true\n', "would then lead to itself without end"),
     ('inside = "https://Sermons.example.org:443/sermons/"\n', "would then lead to itself without end"),
+    ('inside = "https://www.sermons.example.org/sermons"\n', "would then lead to itself without end"),
     ('inside = "https://gracechapel.example/.."\n', "in plain letters and digits"),
     ('inside = "https://gracechapel.example/predigten-f\u00fcr"\n', "in plain letters and digits"),
 ])
@@ -184,9 +186,20 @@ class Host:
     def __init__(self):
         self.made, self.called, self.answers, here = None, 0, (200, b'{"success": true}'), self
         self.pages, self.away = {}, False  # its pages by their address below the place; and whether it lets nobody ask
+        self.leads, self.slow, self.old = {}, 0, lambda path: None  # where an address leads (or every one: "*"); how long it takes; and the old website
 
         class Answer(BaseHTTPRequestHandler):
             def do_GET(self):
+                if self.path.startswith("/old/"):
+                    found = here.old(self.path[5:])
+                    self.send_response(200 if found is not None else 404)
+                    self.end_headers()
+                    return self.wfile.write(found or b"")
+                time.sleep(here.slow if self.path != "/made.json" else 0)
+                if to := here.leads.get(self.path, here.leads.get("*")):
+                    self.send_response(302)
+                    self.send_header("Location", to.replace("{path}", self.path))
+                    return self.end_headers()
                 found = here.made if self.path == "/made.json" else here.pages.get(self.path)
                 status, body = (503, b"") if here.away else (200, found) if found else (404, b"")
                 self.send_response(status)
@@ -217,7 +230,13 @@ def parent(public, monkeypatch):  # noqa: F811
     church.tools.config.cache_clear()
     church.host = Host()
     ask = church.live.ask
-    monkeypatch.setattr(church.live, "ask", lambda url: ask(url.replace(OWN, church.host.address)))
+    monkeypatch.setattr(church.live, "ask", lambda url: ask(url.replace(OWN, church.host.address).replace(URL, church.host.address + "/old")))
+
+    def old(path):  # what is in the public repository, as GitHub serves it
+        done = subprocess.run(["git", "--git-dir", str(church.hub), "show", f"site:{path}{'index.html' if not path or path.endswith('/') else ''}"], capture_output=True)
+        return None if done.returncode else done.stdout
+
+    church.host.old = old
     church.building = church.providers.module(church.providers.get("church-website"))
     yield church
     church.host.server.shutdown()
@@ -270,7 +289,7 @@ def test_a_build_that_is_not_started_is_said_and_names_who_is_still_up_there(par
     church.host.answers = (200, b"")
     code, said = church.kit("send", "website", capsys=capsys)
     assert code == 0 and "The Vine" in said and "told to build" in said
-    church.host.made = None  # and where it cannot be asked, that is said
+    church.host.away = True  # and where it cannot be asked, that is said
     code, said = church.kit("send", "website", capsys=capsys)
     assert code == 0 and "may still be up there" in said
     monkeypatch.delenv("CHURCH_WEBSITE_HOOK")
@@ -315,7 +334,6 @@ def test_a_build_is_started_by_a_tag_and_only_where_something_listens(parent, ca
     assert code == 0 and "GitHub was told to build grace-chapel/website" in said, said
     first = git(theirs, "rev-parse", "sermon-pages")
     assert git(theirs, "rev-parse", "sermon-pages^{commit}") == main == git(theirs, "rev-parse", "main") and first != main
-    import time
     time.sleep(1.1)  # a tag has its second in it
     assert church.kit("send", "website", capsys=capsys)[0] == 0
     assert git(theirs, "rev-parse", "sermon-pages") != first and git(theirs, "rev-parse", "main") == main
@@ -332,7 +350,7 @@ def test_the_set_up_makes_the_key_to_the_churchs_own_website_and_leaves_that_alo
     code, said = church.kit("setup", "website", capsys=capsys)
     assert code != 0 and "grace-chapel/website" in said and "cannot see it" in said, said
     there.repos["grace-chapel/website"] = {"private": True, "size": 3, "pages": None, "keys": []}
-    monkeypatch.setattr(church.live, "ask", lambda url: '<div class="ck ck-top">')  # the pages are there already
+    monkeypatch.setattr(church.live, "ask", lambda url: '<div class="ck ck-top" data-ck-page="/">')  # the pages are there already
     code, said = church.kit("setup", "website", capsys=capsys)
     assert code == 0 and "make a key that opens grace-chapel/website" in said and there.did == [], said
     there.secrets.add(("grace-chapel/church-kit", "WEBSITE_DEPLOY_KEY"))
@@ -354,7 +372,7 @@ def test_a_folder_gets_them_too(parent, capsys, monkeypatch, tmp_path):
     church.write("config/folder.toml", 'way = "copy"\n')
     church.providers.config.cache_clear()
     assert "NOBODY STARTS A BUILD" in put(church, capsys, "--to", "folder")
-    assert (to / "made.json").read_bytes() == (to / "inside" / "files" / "made.json").read_bytes() and "since" in (to / "made.json").read_text()
+    assert json.loads((to / "inside" / "files" / "made.json").read_text()) == {"for": "inside", **json.loads((to / "made.json").read_text())} and "since" in (to / "made.json").read_text()
 
 
 def test_a_place_beside_the_old_one_at_the_same_host_is_let_through():
@@ -461,6 +479,9 @@ def test_the_lines_of_the_guide_take_a_page_away_and_one_that_is_kept_is_named(p
     assert "in the church's own website: yes, though it is not to be" in church.kit("show", "2026-03-15-the-vine", capsys=capsys)[1]
 
 
+VINE_PAGE = b'<main><div class="ck ck-top" data-ck-page="/sermon/2026-03-15-the-vine/">'
+
+
 @needs_git
 def test_going_back_to_before_is_not_done_until_the_pages_are_gone(parent, capsys, monkeypatch):
     church = parent
@@ -475,9 +496,7 @@ def test_going_back_to_before_is_not_done_until_the_pages_are_gone(parent, capsy
         code, said = church.kit("send", "website", capsys=capsys)
         assert code != 0 and "The website was sent" in said and OWN in said and "The Vine" in said and "Take them out" in said and church.host.called == 0, said
         assert not any(f.startswith("inside/") or "the-vine" in f for f in files(church))
-    church.host.pages["/sermon/2026-03-15-the-vine/"] = b'<div class="ck ck-main">'
-    monkeypatch.setattr(church.live, "address", lambda: OWN)  # the old address is not there to ask in this test; what it says is
-    church.host.made = git(church.hub, "show", "site:made.json").encode()
+    church.host.pages["/sermon/2026-03-15-the-vine/"] = VINE_PAGE
     assert f"yes, at {OWN}/sermon/2026-03-15-the-vine/" in church.kit("show", "2026-03-15-the-vine", capsys=capsys)[1]
     church.host.away = True
     code, said = church.kit("send", "website", capsys=capsys)
@@ -510,35 +529,32 @@ def test_the_old_address_leads_nowhere_until_the_pages_are_there(parent, capsys,
     monkeypatch.setenv("FOLDER_PATH", str(served))
     church.write("config/folder.toml", 'way = "copy"\n')
     church.providers.config.cache_clear()
-    church.write("config/make-website.toml", SENT + f'inside = "{OWN}"\nmoved = true\n')
-    church.tools.config.cache_clear()
-    assert church.kit("make", "website", "--quick", capsys=capsys)[0] == 0
-    code, said = church.kit("send", "website", "--to", to, capsys=capsys)  # nor by the first website that is sent: one from before 0.8 says nothing of itself
-    assert code != 0 and "Nothing was sent" in said and not (served / "index.html").exists() and git(church.hub, "branch") == "", said
-    church.write("config/make-website.toml", SENT + f'inside = "{OWN}"\n')
-    church.tools.config.cache_clear()
     page = lambda: (served / "index.html").read_text(encoding="utf-8") if to == "folder" else git(church.hub, "show", "site:index.html")
-    put(church, capsys, "--to", to)
 
-    def turn(moved):
-        church.write("config/make-website.toml", SENT + f'inside = "{OWN}"\nmoved = {moved}\n')
+    def turn(moved, more=""):
+        church.write("config/make-website.toml", SENT + f'inside = "{OWN}"\nmoved = {moved}\n{more}')
         church.tools.config.cache_clear()
         assert church.kit("make", "website", "--quick", capsys=capsys)[0] == 0
         return church.kit("send", "website", "--to", to, capsys=capsys)
 
-    code, said = turn("true")
-    assert code != 0 and "Nothing was sent" in said and "moved = false" in said and "location.replace" not in page(), said
+    code, said = turn("true")  # also by the first website that is sent: one from before 0.8 says nothing of itself
+    assert code != 0 and "HAVE NOT MOVED" in said and "moved = false" in said and "location.replace" not in page(), said
     church.host.pages["/"] = b"<h1>Every address of ours says this</h1>"  # a website that answers 200 to everything
     assert turn("true")[0] != 0 and "location.replace" not in page()
-    church.host.pages["/"] = b'<main><div class="ck ck-top">'  # the pages are there, without made.json
+    church.host.pages["/"] = b'<main><div class="ck ck-top" data-ck-page="/">'  # the pages are there, without made.json
     code, said = turn("true")
     assert code == 0 and "location.replace" in page(), said
     church.host.pages = {}  # away for an hour, after the move: nothing is held up by that
     code, said = turn("true")
     assert code == 0, said
     assert turn("false")[0] == 0 and "location.replace" not in page()
-    church.host.away = True  # it does not let this machine ask: that is no reason
-    assert turn("true")[0] == 0 and "location.replace" in page()
+    church.host.away = True  # it does not let this machine ask: a person has to have looked
+    code, said = turn("true")
+    assert code != 0 and "could not be asked" in said and "looked = true" in said and "location.replace" not in page(), said
+    church.host.away = False  # and what a person says does not stand against an answer
+    assert turn("true", "looked = true\n")[0] != 0 and "location.replace" not in page()
+    church.host.away = True
+    assert turn("true", "looked = true\n")[0] == 0 and "location.replace" in page()
 
 
 def test_the_passage_that_opens_takes_nothing_from_a_websites_plain_rules(site, capsys):  # noqa: F811
@@ -561,3 +577,153 @@ def test_a_control_character_in_a_sermon_is_no_fault_of_a_template(site, capsys)
 def test_the_guide_says_what_is_text_and_what_is_html():
     guide = (tool_file("make-website", "inside").HERE / "docs" / "form.md").read_text(encoding="utf-8")
     assert "Everything in `site.json`, `pages.json` and `sermons.json` is plain text" in guide
+
+
+def config(church, more=""):
+    church.write("config/make-website.toml", SENT + f'inside = "{OWN}"\n{more}')
+    church.tools.config.cache_clear()
+
+
+def send(church, capsys):
+    return church.kit("make", "website", "--quick", capsys=capsys)[0] or church.kit("send", "website", capsys=capsys)
+
+
+@needs_git
+def test_a_place_that_leads_to_the_old_website_does_not_have_the_pages(parent, capsys, monkeypatch):
+    church = parent
+    hook(church, monkeypatch)
+    church.host.leads["*"] = "/old{path}"
+    put(church, capsys)
+    code, said = send(church, capsys)
+    assert code == 0 and "has these pages already" not in said and "There are no sermon pages there now" in said and church.host.called == 2, said
+    shown = church.kit("show", "2026-03-15-the-vine", capsys=capsys)[1]
+    assert "in the church's own website: no. There are no sermon pages" in shown and "another place" in shown, shown
+    config(church, "moved = true\nlooked = true\n")
+    code, said = send(church, capsys)
+    assert code != 0 and "HAVE NOT MOVED" in said and "location.replace" not in git(church.hub, "show", "site:index.html"), said
+    # Back to before, with the short address leading to the old website so that links to it live on: nothing is up there.
+    church.write("config/make-website.toml", SENT)
+    church.tools.config.cache_clear()
+    code, said = send(church, capsys)
+    assert code == 0 and "STILL UP" not in said, said
+    assert "left" not in json.loads(git(church.hub, "show", "site:made.json"))
+
+
+@needs_git
+def test_the_old_websites_own_word_is_not_taken_for_the_new_places(parent, capsys):
+    """Also where nothing says that the answer came from elsewhere, such as a host that fetches the old website itself."""
+    church = parent
+    put(church, capsys)
+    church.host.made, church.host.pages["/"] = church.host.old("made.json"), church.host.old("")
+    assert church.live.has_pages(OWN)[0] is False
+    church.host.made = sent(church)
+    assert church.live.has_pages(OWN)[0] is True
+
+
+@pytest.mark.parametrize("asked, came, same", [
+    ("https://church.example/sermons/", "https://www.church.example/sermons/", True), ("https://church.example/sermons", "https://church.example/sermons/", True),
+    ("https://church.example/sermons/", "http://church.example/sermons/index.html", True), ("https://www.church.example/sermons/", "https://church.example:443/sermons/", True),
+    ("https://church.example/sermons/", "https://sermons.church.example/", False), ("https://church.example/sermons/made.json", "https://sermons.church.example/made.json", False),
+    ("https://church.example/sermons/sermon/x/", "https://church.example/sermons/", False), ("https://church.example/sermons/", "https://church.example/", False),
+    ("https://church.example/sermons/", "https://church.example:8443/sermons/", False), ("https://church.example/sermons/", "https://church.example.other.example/sermons/", False),
+])
+def test_which_answers_come_from_the_place_itself(church, asked, came, same):
+    assert church.live._same_place(asked, came) is same
+
+
+@needs_git
+def test_a_redirect_within_the_website_is_followed_and_one_in_a_ring_is_no_page(parent, capsys):
+    church = parent
+    put(church, capsys)
+    church.host.made = sent(church)
+    church.host.pages["/real"] = b'data-ck-page="/"'
+    church.host.leads["/x"] = "/x/"
+    church.host.pages["/x/"] = b"here"
+    assert church.live.ask(f"{OWN}/x") == "here"
+    church.host.leads["/"] = "/"
+    assert church.live.serves(OWN) is False
+    church.host.leads["/"] = "/real"
+    assert church.live.serves(OWN) is False
+
+
+@needs_git
+def test_a_website_that_shows_its_sermons_page_for_everything_keeps_no_sermon_up(parent, capsys, monkeypatch):
+    church, vine = parent, "/sermon/2026-03-15-the-vine/"
+    hook(church, monkeypatch)
+    assert church.kit("set", "2026-03-15-the-vine", "public", "false", capsys=capsys)[0] == 0
+    put(church, capsys)
+    church.host.made = sent(church)
+    church.host.pages["/"] = church.host.pages[vine] = b'<div class="ck ck-top" data-ck-page="/">'
+    code, said = send(church, capsys)
+    assert code == 0 and "has these pages already" in said, said
+    church.host.pages[vine] = b"<div class=ck data-ck-page=/sermon/2026-03-15-the-vine/>"  # made small by its host, and still that page
+    code, said = send(church, capsys)
+    assert code != 0 and "STILL UP" in said and "The Vine" in said, said
+
+
+@needs_git
+def test_a_refused_move_lets_everything_else_through(parent, capsys, monkeypatch):
+    church, there = parent, lambda path: git(church.hub, "show", f"site:{path}")
+    hook(church, monkeypatch)
+    put(church, capsys)
+    config(church, "moved = true\n")
+    assert church.kit("set", "2026-03-15-the-vine", "public", "false", capsys=capsys)[0] == 0
+    church.sermon("2026-03-22-the-way", title="The Way", date="2026-03-22", places={"youtube": {"id": "way12345678", "url": "https://www.youtube.com/watch?v=way12345678"}})
+    church.host.called = 0
+    code, said = send(church, capsys)
+    assert code != 0 and "The website was sent" in said and "HAVE NOT MOVED" in said and "moved = false" in said, said
+    assert not any("the-vine" in f for f in files(church)) and "sermon/2026-03-22-the-way/index.html" in files(church)
+    assert "moved" not in json.loads(there("made.json")) and json.loads(there("inside/pages.json"))[0]["canonical"] == f"{URL}/" and church.host.called == 1  # and the pages can get there
+    # What was made, and may have been said yes to, is as it was; nothing is left lying about.
+    assert json.loads(church.read("dist/made.json"))["moved"] is True and "location.replace" in church.read("dist/index.html")
+    assert not list((church.home / "work" / "_kit").glob("aside-*"))
+    shown = church.kit("show", "2026-03-22-the-way", capsys=capsys)[1]
+    assert "at the old address, which does not lead on yet though `moved` is true: yes, as it is now" in shown and "in the church's own website: no. There are no sermon pages" in shown, shown
+    assert ": no\n" in church.kit("show", "2026-03-15-the-vine", capsys=capsys)[1]
+    assert church.kit("send", "website", capsys=capsys)[0] != 0  # each time, until somebody sees to it
+    # A build that could not be started is said with it.
+    church.host.answers = (404, b"")
+    code, said = church.kit("send", "website", capsys=capsys)
+    assert code != 0 and "HAVE NOT MOVED" in said and "answered 404" in said, said
+    church.host.made, church.host.answers = sent(church), (200, b"")
+    code, said = church.kit("send", "website", capsys=capsys)
+    assert code == 0 and "location.replace" in there("index.html"), said
+    shown = church.kit("show", "2026-03-22-the-way", capsys=capsys)[1]
+    assert "old address" not in shown and "in the church's own website: yes" in shown, shown
+
+
+@needs_git
+def test_a_host_that_does_not_exist_is_no_place_to_move_to(parent, capsys, monkeypatch):
+    church, ask = parent, parent.live.ask
+    put(church, capsys)
+
+    def asked(url):
+        if url.startswith(OWN):
+            raise church.live.urllib.error.URLError("[Errno -2] Name or service not known")
+        return ask(url)
+
+    monkeypatch.setattr(church.live, "ask", asked)
+    config(church, "moved = true\n")
+    code, said = send(church, capsys)
+    assert code != 0 and "Name or service not known" in said and "looked = true" in said and "location.replace" not in git(church.hub, "show", "site:index.html"), said
+
+
+@needs_git
+def test_the_asking_has_an_end_and_what_was_not_asked_is_said(parent, capsys, monkeypatch):
+    church = parent
+    put(church, capsys)
+    for n in range(20):
+        church.sermon(f"2025-01-{n + 1:02d}-old", title=f"Old {n}", date=f"2025-01-{n + 1:02d}")
+        record = church.records.read(f"2025-01-{n + 1:02d}-old")
+        church.records.put(record, "public", False, by="person")
+        church.records.save(record)
+    monkeypatch.setattr(church.live, "ALTOGETHER", 1.0)
+    monkeypatch.setattr(church.live, "PATIENCE", 3.0)
+    church.host.slow = 5
+    begun = time.monotonic()
+    up, unasked = church.live.not_taken_down(OWN)
+    assert time.monotonic() - begun < 3 and not up and len(unasked) == 20
+    put(church, capsys)
+    church.host.made = sent(church)
+    code, said = church.kit("send", "website", capsys=capsys)
+    assert code == 0 and "20 could not be asked about" in said and "Old 19" in said, said

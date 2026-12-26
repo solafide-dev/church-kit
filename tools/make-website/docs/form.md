@@ -130,7 +130,7 @@ One that is not said follows the text around it, so the pages can be read before
 together:** what floats over the page has a light or a dark ground by the browser's choice until you do. For a dark look, give the variables other values;
 nothing in the pages asks the browser about it by itself.
 
-`top.html` is in `<div class="ck ck-top">` and `main.html` in `<div class="ck ck-main">`. A heading on a coloured ground has its own values:
+`top.html` is in `<div class="ck ck-top">` and `main.html` in `<div class="ck ck-main">`. Both also say which page they are, in `data-ck-page`: leave that, since ChurchKit tells by it whether a page is still up. A heading on a coloured ground has its own values:
 `.ck-top { --ck-text: #fff; --ck-muted: #cdd; }`.
 
 **To change one part,** begin the rule with `body .ck`: `body .ck .ck-player { border: 0; }`.
@@ -160,5 +160,5 @@ rm -rf sermon-pages && git clone --quiet --depth 1 --branch site https://github.
 It is then in `sermon-pages/inside`. Do that at the beginning of every build. How ChurchKit starts a build when the pages are new is in
 [Inside the church's own website](inside.md#having-the-website-built-again).
 
-**`files/made.json` has to be served with the rest** (`/sermons/made.json`). ChurchKit asks your website for it, to tell the church whether a sermon is live, and
+**`files/made.json` has to be served with the rest** (`/sermons/made.json`): that one, and not the one beside `inside/`, which is about the old website. ChurchKit asks your website for it, to tell the church whether a sermon is live, and
 whether a build is still needed. Its `inside` is a few letters that change whenever anything in the folder does.

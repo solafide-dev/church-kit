@@ -62,13 +62,42 @@ def seen_as_it_is(job, different: str) -> None:
 
 def run_all(job) -> dict:
     what = job.settings["what"]
+    try:
+        _send(job, what)
+    except live.TooEarly as early:
+        instead_of_moving(job, str(early))
+    return {}
+
+
+def _send(job, what: str) -> None:
     for each in files(job):
         job.through(what=what, name=each["name"], file=each["file"], **({"fewer": True} if job.args.get("fewer") else {}))
     if what == "website" and job.args.get("build", True):
         from kit import making
 
         making.have_it_built(job.log)
-    return {}
+
+
+def instead_of_moving(job, why: str) -> None:
+    """The old address is not to lead on yet. The website goes out as it was before the move, so
+    that nothing waits, a sermon taken down least of all; and the run fails, for somebody to hear why.
+    The one that was made, and that somebody may have said yes to, is put back afterwards."""
+    from kit import making
+
+    job.log("the old address does not lead on yet, so the website is made and sent as it is before the move")
+    with making.put_aside(DIST):
+        try:
+            making.make("website", {"moved": False})
+            job.through(what="website", name="the website", file=DIST, **({"fewer": True} if job.args.get("fewer") else {}))
+        except SystemExit as stop:
+            raise SystemExit(f"{why}\nAnd the website as it is before the move was not sent either: {stop}") from None
+        why = f"The website was sent as it is before the move, with what is new and without what was taken down. BUT THE SERMONS HAVE NOT MOVED: {why}"
+        try:
+            if job.args.get("build", True):
+                making.have_it_built(job.log)
+        except SystemExit as stop:
+            why += f"\nAnd: {stop}"
+    raise SystemExit(why)
 
 
 def prepare(job) -> dict:

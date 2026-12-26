@@ -46,7 +46,7 @@ def site() -> dict:
         if block.get("after", "summary") not in BLOCK_PLACES:
             raise ConfigError(f"block {n}: 'after' is {block['after']!r}. It is one of: {', '.join(BLOCK_PLACES)}.",
                               "config/make-website.toml")
-    if said := inside.wrong(found["inside"], found["moved"], found["url"]):
+    if said := inside.wrong(found["inside"], found["moved"], found["url"], found["looked"]):
         raise ConfigError(said, "config/make-website.toml")
     return found
 
@@ -534,11 +534,13 @@ def environment(frame: bool = True) -> Environment:
     return env
 
 
-def build(base: str = "/", run_pagefind: bool = True) -> None:
+def build(base: str = "/", run_pagefind: bool = True, moved: bool | None = None) -> None:
+    """`moved` is given where the website is to be as before the move, though the setting says otherwise."""
     base = "/" + base.strip("/") + "/" if base.strip("/") else "/"
     if wrong := stops():  # before anything of the last one is taken away
         raise SystemExit("\n".join(wrong))
     chosen = site()
+    chosen["moved"] = chosen["moved"] if moved is None else moved
     sermons = load()
     # With no sermon ready, the site is still built: a home page in the church's look that
     # says sermons will appear there, every asset, and empty lists and files, so a new
@@ -774,7 +776,7 @@ def build(base: str = "/", run_pagefind: bool = True) -> None:
         if chosen["moved"]:
             inside.lead_on(DIST, to, chosen, base)
 
-    live.mark(DIST, base)
+    live.mark(DIST, base, chosen["moved"])
     if not sermons:
         print(f"{records.NONE_READY} The site was built with a home page that says sermons will appear there -> {DIST}")
     else:

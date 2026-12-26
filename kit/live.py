@@ -12,16 +12,18 @@ from __future__ import annotations
 import hashlib
 import http.client
 import json
+import re
 import subprocess
+import time
 import urllib.error
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
-from . import CONFIG, DATA, DIST, ROOT, records, tools, version
+from . import CONFIG, DATA, DIST, ROOT, private, records, tools, version
 from .settings import settings
 
 MADE = "made.json"
@@ -110,17 +112,25 @@ def left(folder: Path = DIST) -> list[str]:
     return [str(url) for url in _held(folder).get("left") or []]
 
 
-def too_early(before: str, after: str) -> str:
-    """Why the old address is not to lead on yet, or "": it does not so far, and the pages are
-    not where it would lead. Once it does, a website that is away for an hour stops nothing. Where
-    the church's own website does not let this machine ask, that is no reason either."""
+class TooEarly(private.NotSaved):
+    """The old address is not to lead on yet, and why."""
+
+
+def too_early(before: str, after: str) -> None:
+    """Stops where the old address does not lead on so far, and it is not known that the pages are
+    where it would lead. Once it does, a website that is away for an hour stops nothing. A person
+    who has looked can say so where the church's own website does not let this machine ask."""
     was, now = _read(before), _read(after)
-    if not now.get("moved") or was.get("moved") and was.get("inside_at") == now["inside_at"] or has_pages(now["inside_at"])[0] is not False:
-        return ""
-    up = still_up(was)
-    return (f"`moved` is true, and the church's own website has no sermon pages at {now['inside_at']}: every old link would lead to a page that is not there. Nothing was sent, and "
-            "what is at the old address stays as it was" + (f", with what is not to be shown any more: {', '.join(up)}" if up else "") + ". Write `moved = false` in config/make-website.toml and save. When the church's own website "
-            "has been built with the pages, and they answer there, turn it on again (tools/make-website/docs/inside.md).")
+    if not now.get("moved") or was.get("moved") and was.get("inside_at") == now["inside_at"]:
+        return
+    own = now["inside_at"]
+    has, _, why = has_pages(own)
+    if has or has is None and _site().get("looked"):
+        return
+    raise TooEarly((f"`moved` is true, and there are no sermon pages at {own} ({why}). Every old link would lead to a page that is not there." if has is False else
+                    f"`moved` is true, and whether the sermon pages are at {own} could not be asked ({why}). Look at that very address in a browser. If the sermons are there, with the menu of the church's own website, "
+                    "write `looked = true` beside `moved` in config/make-website.toml and save.")
+                   + " Until the pages are there, write `moved = false`, or every run ends like this one (tools/make-website/docs/inside.md, \"Move\").")
 
 
 def pages_made(folder: Path = DIST) -> str:
@@ -139,7 +149,7 @@ def fewer(before: str, after: str) -> str:
             "(or, where GitHub sends it: the repository's page on GitHub, Actions, \"Make the website and send it\", Run workflow, and tick the box).")
 
 
-def mark(folder: Path, base: str) -> None:
+def mark(folder: Path, base: str, moved: bool = False) -> None:
     """Write what the website in this folder was made from into it."""
     commit = subprocess.run(["git", "rev-parse", "--short=10", "HEAD"], cwd=ROOT, capture_output=True, text=True)
     said = {"base": base, "kit": version.current(), "at": records.now(), "from": commit.stdout.strip() if commit.returncode == 0 else "",
@@ -148,16 +158,23 @@ def mark(folder: Path, base: str) -> None:
         said["form"] = json.loads((folder / INSIDE / "site.json").read_text(encoding="utf-8"))["form"]
         said["inside"] = _as_it_is(folder / INSIDE)
         said["inside_at"] = in_the_churchs_own()
-        if _site().get("moved"):
+        if moved:
             said["moved"] = True
-    for name in marks(folder):
-        (folder / name).write_text(json.dumps(said, indent=1) + "\n", encoding="utf-8", newline="\n")
+    for name, text in marked(folder, (json.dumps(said, indent=1) + "\n").encode("utf-8")).items():
+        (folder / name).write_bytes(text)
 
 
 def marks(folder: Path) -> list[str]:
     """Every place in this folder that says what was made: its top, and the pages for the
     church's own website, which serves it so that it can be asked what it has."""
     return [MADE, *([ITS_COPY] if (folder / INSIDE).is_dir() else [])]
+
+
+def marked(folder: Path, said: bytes) -> dict[str, bytes]:
+    """What each of those places says. The one for the church's own website says that it is that one, so
+    that the old website is not taken for it where the new address leads there."""
+    own = (json.dumps({"for": INSIDE, **json.loads(said)}, indent=1) + "\n").encode("utf-8")
+    return {name: own if name == ITS_COPY else said for name in marks(folder)}
 
 
 def _as_it_is(folder: Path) -> str:
@@ -233,40 +250,91 @@ def address() -> str:
     return (in_the_churchs_own() if site.get("moved") else "") or str(site.get("url") or "").rstrip("/")
 
 
+class Elsewhere(Exception):
+    """An answer that came from another place than the one that was asked."""
+
+    def __init__(self, to: str):
+        self.to = to
+        super().__init__(to)
+
+
+PATIENCE = 6.0  # seconds for one answer to begin
+WHOLE = 12.0  # and for all of it to come
+ALTOGETHER = 45.0  # for all the sermons that were taken down
+MOST = 8_000_000  # no page is longer
+
+
+def _same_place(asked: str, came: str) -> bool:
+    """Whether an answer is from the address that was asked, whatever led there: a website may lead on
+    to its name with www or without, to https, to a slash at the end."""
+    def place(url: str) -> tuple:
+        parts = urlsplit(url)
+        host = (parts.hostname or "").removeprefix("www.").rstrip(".")
+        return host, parts.port or {"http": 80, "https": 443}.get(parts.scheme), parts.path.removesuffix("index.html").rstrip("/")
+
+    one, other = place(asked), place(came)
+    if urlsplit(asked).scheme != urlsplit(came).scheme and {one[1], other[1]} == {80, 443}:
+        other = (other[0], one[1], other[2])
+    return one == other
+
+
+def _by_itself(url: str) -> bool:
+    """Whether this is an address of the website that stands by itself. That one may lead where it
+    likes: GitHub leads from its own address for it to the church's."""
+    old = str(_site().get("url") or "").rstrip("/")
+    return bool(old) and f"{url}/".startswith(f"{old}/")
+
+
 def ask(url: str) -> str:
-    """What a page of a live website says."""
+    """What a page of a live website says. Of the church's own website only an answer from the address
+    itself counts: `yourchurch.org/sermons` may lead to the old website, which has sermons too."""
     from .web import trust
 
     request = urllib.request.Request(url, headers={"User-Agent": "church-kit", "Cache-Control": "no-cache"})
-    with urllib.request.urlopen(request, timeout=6, context=trust() if url.startswith("https:") else None) as answer:
-        return answer.read().decode("utf-8", errors="replace")
+    end, text = time.monotonic() + WHOLE, b""
+    with urllib.request.urlopen(request, timeout=PATIENCE, context=trust() if url.startswith("https:") else None) as answer:
+        if not _by_itself(url) and not _same_place(url, answer.geturl()):
+            raise Elsewhere(answer.geturl())
+        while len(text) < MOST and (more := answer.read1(65536)):
+            text += more
+            if time.monotonic() > end:
+                raise TimeoutError("it did not end")
+    return text.decode("utf-8", errors="replace")
 
 
-def serves(url: str) -> bool | None:
-    """Whether one of the pages without a frame is at an address of the church's own website, or
-    None when that cannot be told. A website may answer every address with a page of its own."""
+def serves(url: str, page: str = "/") -> bool | None:
+    """Whether one of the pages without a frame is at its address in the church's own website, or None
+    when that cannot be told. It is known by what it says it is: a website may answer every
+    address with some page of its own, or with its page of sermons."""
     try:
-        return 'class="ck ck-' in ask(url)
+        return bool(re.search(rf"""data-ck-page=["']?{re.escape(page)}(?=["'\s>])""", ask(url + page)))
+    except Elsewhere:
+        return False
     except urllib.error.HTTPError as err:
-        return False if err.code in (404, 410) else None
+        return False if err.code in (404, 410) or 300 <= err.code < 400 else None  # one that leads round in a ring has no page
     except (OSError, ValueError, http.client.HTTPException):
         return None
 
 
-def has_pages(url: str) -> tuple[bool | None, dict | None]:
+def has_pages(url: str) -> tuple[bool | None, dict | None, str]:
     """Whether the church's own website has the sermon pages at this address, or None when that
-    cannot be told; and what it says that it has."""
-    held = there(url)[0]
-    return (True if held else serves(f"{url}/")), held
+    cannot be told; what it says that it has; and why that is not known."""
+    held, why = there(url)
+    return (True if held else serves(url)), held, why
 
 
-def not_taken_down(url: str) -> list[str]:
-    """The sermons a person has said are not to be shown whose page the church's own website serves all
-    the same, by name. It may have the newest pages and still keep an old one, where its build only adds."""
-    hidden = [r for r in records.every() if records.hidden(r)]
-    with ThreadPoolExecutor(4) as asking:
-        up = list(asking.map(lambda r: serves(f"{url}/sermon/{r['id']}/"), hidden))
-    return [r.get("title") or r["id"] for r, there in zip(hidden, up) if there]
+def not_taken_down(url: str) -> tuple[list[str], list[str]]:
+    """The sermons a person has said are not to be shown, by name: those whose page the church's own website
+    serves all the same, and those it could not be asked about in the time there is. It may have the newest
+    pages and still keep an old one, where its build only adds."""
+    hidden = [r for r in reversed(records.every()) if records.hidden(r)]
+    asking = ThreadPoolExecutor(8)
+    asked = [asking.submit(serves, url, f"/sermon/{r['id']}/") for r in hidden]
+    wait(asked, timeout=ALTOGETHER)
+    asking.shutdown(wait=False, cancel_futures=True)
+    said = [one.result() if one.done() and not one.cancelled() else None for one in asked]
+    named = lambda what: [r.get("title") or r["id"] for r, there in zip(hidden, said) if there is what]
+    return named(True), named(None)
 
 
 def there(url: str = "") -> tuple[dict | None, str]:
@@ -274,10 +342,14 @@ def there(url: str = "") -> tuple[dict | None, str]:
     url = url or address()
     try:
         held = _read(ask(f"{url}/{MADE}"))
+        if held and not _by_itself(url) and held.get("for") != INSIDE:
+            return None, f"what is at {url}/{MADE} is from the sermon website that stands by itself, and not from these pages"
         return held or None, (f"what came from {url}/{MADE} is not what the kit writes there. A network that lets only some addresses through may have "
                               "answered in its place")
+    except Elsewhere as led:
+        return None, f"{url}/{MADE} leads to {led.to}, which is another place"
     except urllib.error.HTTPError as err:
-        if err.code in (404, 410) and url == in_the_churchs_own():
+        if err.code in (404, 410) and not _by_itself(url):
             return None, f"{url} has no {MADE}. The church's own website has not been built with the sermon pages yet, or leaves that file out"
         if err.code in (404, 410):
             return None, f"{url} has no {MADE} (the website may not be there yet, or was made by a kit older than 0.8)"
@@ -296,18 +368,22 @@ def still_up(held: dict | None) -> list[str]:
 
 def said(record: dict) -> str:
     """Whether a sermon's page is live, and since when, in a line; "" where there is no
-    website to ask. While the pages are in two places, both are asked."""
-    url, own = address(), in_the_churchs_own()
-    if not url or url == "https://sermons.example.org":
+    website to ask. Where the pages are in two places, or were to have moved, both are asked."""
+    old, own = str(_site().get("url") or "").rstrip("/"), in_the_churchs_own()
+    if not old or old == "https://sermons.example.org":
         return ""
-    held, why = there(url)
-    line = _said_of(record, url, held, why)
-    if own and own != url:
-        line += f"\n    in the church's own website: {_said_of(record, own, *there(own))}"
+    held, why = there(old)
+    lines = []
+    if own:
+        has, there_now, reason = has_pages(own)
+        lines.append("in the church's own website: " + (f"no. There are no sermon pages there now: {reason}" if has is False else _said_of(record, own, there_now, reason)))
+    if not (held or {}).get("moved"):
+        waits = own and held and _site().get("moved")
+        lines.insert(0, ("at the old address, which does not lead on yet though `moved` is true: " if waits else "at the old address: " if own and _site().get("moved") else "") + _said_of(record, old, held, why))
     for gone in (held or {}).get("left") or []:  # the pages were there once, and may be still
-        if gone != own and serves(f"{gone}/sermon/{record['id']}/"):
-            line += f"\n    in the church's own website, which is to have no sermon pages any more: yes, at {gone}/sermon/{record['id']}/. Take them out of that website"
-    return line
+        if gone != own and serves(gone, f"/sermon/{record['id']}/"):
+            lines.append(f"in the church's own website, which is to have no sermon pages any more: yes, at {gone}/sermon/{record['id']}/. Take them out of that website")
+    return "\n    ".join(lines)
 
 
 KEPT = "That website was built with the newest pages, and kept an old one: its build has to empty its folder of sermon pages first (tools/make-website/docs/form.md)"
@@ -321,7 +397,7 @@ def _said_of(record: dict, url: str, held: dict | None, why: str) -> str:
     if held is None:
         return f"not known: {why}"
     about, public = held["sermons"].get(record["id"]), records.is_public(record)
-    if not about and not public and url == in_the_churchs_own() and serves(f"{url}/sermon/{record['id']}/"):
+    if not about and not public and url == in_the_churchs_own() and serves(url, f"/sermon/{record['id']}/"):
         return f"yes, though it is not to be. {KEPT}"
     if not about:
         return f"not yet. It goes live when {_next(url)}" if public else "no"

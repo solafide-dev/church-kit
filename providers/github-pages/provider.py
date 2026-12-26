@@ -226,10 +226,9 @@ def _send(settings: dict, way: str, file: Path, what: str = "website", log=print
                              "sending would replace it. Nothing was sent. Give the website a repository of its own.")
         before = place.git("cat-file", "blob", old["made.json"]) if "made.json" in old else ""
         stamped = live.carried_on(file, before)
-        extra = {**{name: stamped for name in live.marks(file)}, ".nojekyll": b"",
+        extra = {**live.marked(file, stamped), ".nojekyll": b"",
                  "README.md": README.format(title=site["title"], url=site["url"]).encode()}
-        if why := live.too_early(before, stamped.decode("utf-8")):
-            raise private.NotSaved(why)
+        live.too_early(before, stamped.decode("utf-8"))
         if not fewer and (why := live.fewer(before, stamped.decode())):
             raise private.NotSaved(why)
         if last and not now:

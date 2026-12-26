@@ -45,12 +45,11 @@ def copy_delivery_send(settings: dict, file: Path, what: str = "", name: str = "
         before = folder / "made.json"
         was = before.read_text(encoding="utf-8") if before.exists() and "made.json" in listed else ""
         stamped = live.carried_on(file, was)
-        if why := live.too_early(was, stamped.decode("utf-8")):
-            raise private.NotSaved(why)
+        live.too_early(was, stamped.decode("utf-8"))
         if not fewer and (why := live.fewer(was, stamped.decode("utf-8"))):
             raise private.NotSaved(why)
-        for name in live.marks(file):
-            (file / name).write_bytes(stamped)
+        for name, text in live.marked(file, stamped).items():
+            (file / name).write_bytes(text)
     theirs = [rel for rel, source in files.items() if (there := folder / rel).exists() and _digest(there) != _digest(source)
               and _digest(there) != (listed.get(rel) or {}).get("as")]
     if theirs:

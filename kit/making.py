@@ -7,6 +7,11 @@ commands run the same tools outside a flow.
 
 from __future__ import annotations
 
+import shutil
+import tempfile
+from contextlib import contextmanager
+from pathlib import Path
+
 from . import CUSTOM_PREFIX, contracts, flows, records, runner, tools
 
 WEBSITE = "make-website"
@@ -110,6 +115,25 @@ def send(what: str, to: str, record: dict | None, way: str = "", fewer: bool = F
     print(f"# Send what was made\n\n{asked['instructions'].strip()}\n\n## The material\n\n{asked['material']}")
 
 
+@contextmanager
+def put_aside(folder: Path):
+    """What is in this folder, out of the way for a time, and back as it was."""
+    from . import WORK
+
+    (WORK / "_kit").mkdir(parents=True, exist_ok=True)
+    aside = Path(tempfile.mkdtemp(prefix="aside-", dir=WORK / "_kit"))
+    for path in list(folder.iterdir()):
+        shutil.move(path, aside / path.name)
+    try:
+        yield
+    finally:
+        for path in list(folder.iterdir()):
+            shutil.rmtree(path) if path.is_dir() else path.unlink()
+        for path in list(aside.iterdir()):
+            shutil.move(path, folder / path.name)
+        aside.rmdir()
+
+
 def have_it_built(log) -> None:
     """After the website was sent: have the church's own website built again, where the sermon
     pages are in it and it does not have these yet. It is asked what it has, so a build that could
@@ -122,7 +146,7 @@ def have_it_built(log) -> None:
         _built(own, log)
     still = []
     for url in live.left(DIST):
-        has, held = live.has_pages(url)
+        has, held, _ = live.has_pages(url)
         if has is None:
             log(f"the sermon pages were at {url} in the church's own website, and are not to be there any more. Whether they still are could not be asked: look")
         elif has:
@@ -140,15 +164,21 @@ def _names(titles: list[str]) -> str:
 def _built(own: str, log) -> None:
     from . import DIST, live, providers
 
-    held, why = live.there(own)
+    has, held, why = live.has_pages(own)
     if held and held.get("inside") == live.pages_made(DIST):
-        if kept := live.not_taken_down(own):
-            raise SystemExit(f"The website was sent. But STILL UP in the church's own website ({own}), though not to be shown any more: {_names(kept)}. {live.KEPT}.")
+        kept, unasked = live.not_taken_down(own)
+        silent = (f"Of the sermons taken down, {len(unasked)} could not be asked about there, and may still be up: {_names(unasked)}. `uv run kit show SERMON` asks again" if unasked else "")
+        if kept:
+            raise SystemExit(f"The website was sent. But STILL UP in the church's own website ({own}), though not to be shown any more: {_names(kept)}. {live.KEPT}." + (f" {silent}." if silent else ""))
+        if silent:
+            log(silent)
         log(f"the church's own website has these pages already ({own})")
         return
     up = live.still_up(held)
     until = f" STILL UP THERE until it is built, though not to be shown any more: {_names(up)}." if up else ""
-    if held is None:  # what is there is not known, and a sermon taken down may be among it
+    if has is False:
+        until = f" There are no sermon pages there now ({why})."
+    elif held is None:  # what is there is not known, and a sermon taken down may be among it
         until = f" What it has now could not be asked ({why}). A sermon that was taken down may still be up there: look at {own}."
     provider = providers.get("church-website")
     way = providers.chosen(provider, "building")

@@ -19,5 +19,5 @@ def base_of(url: str) -> str:
 
 def run_all(job) -> dict:
     base = job.args.get("base") or base_of(str(job.settings.get("url") or ""))
-    build(base if base.endswith("/") else base + "/", run_pagefind=not job.args.get("quick"))
+    build(base if base.endswith("/") else base + "/", run_pagefind=not job.args.get("quick"), moved=job.args.get("moved"))
     return {}
