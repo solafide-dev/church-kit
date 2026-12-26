@@ -11,7 +11,7 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
-from jinja2 import ChoiceLoader, Environment, FileSystemLoader, TemplateError, nodes, select_autoescape
+from jinja2 import ChoiceLoader, Environment, FileSystemLoader, TemplateAssertionError, TemplateError, nodes, select_autoescape
 from markupsafe import Markup, escape
 
 from kit import DATA, DIST, ROOT
@@ -266,6 +266,12 @@ def template_stops() -> None:
         seen.add(name)
         env.get_template(name)
         tree = env.parse(env.loader.get_source(env, name)[0])
+        for kind, known in ((nodes.Test, env.tests), (nodes.Filter, env.filters)):  # in an `if`, one that is not there is met only when the page is made
+            if unknown := next((node for node in tree.find_all(kind) if node.name not in known), None):
+                raise TemplateAssertionError(f"there is no {'test' if kind is nodes.Test else 'filter'} named {unknown.name!r}", unknown.lineno, name)
+        for node in tree.find_all(nodes.Include):  # a list of templates: the first that is there is taken
+            if isinstance(node.template, (nodes.List, nodes.Tuple)) and not node.ignore_missing and all(isinstance(n, nodes.Const) for n in node.template.items):
+                env.select_template([n.value for n in node.template.items])
         waiting += [node.template.value for node in tree.find_all((nodes.Extends, nodes.Include, nodes.Import, nodes.FromImport))
                     if isinstance(node.template, nodes.Const) and isinstance(node.template.value, str) and not getattr(node, "ignore_missing", False)]
 
@@ -553,7 +559,11 @@ def build(base: str = "/", run_pagefind: bool = True) -> None:
         path = DIST / out
         path.parent.mkdir(parents=True, exist_ok=True)
         ctx["page_url"] = f"{site_url}/{out.removesuffix('index.html')}"
-        html = env.get_template(template).render(**ctx).replace("%BASE%", base)
+        try:
+            html = env.get_template(template).render(**ctx).replace("%BASE%", base)
+        except TemplateError as err:  # what a template does with a sermon shows only now
+            raise SystemExit(f"The website was not made: the page {out} could not be, by the template {template} ({err.message or type(err).__name__}). "
+                             "Put that right (design/design.toml, `templates` under [website]) and make it again. The one that is online stays as it is.") from None
         path.write_text(html, encoding="utf-8")
 
     index = scripture_index(sermons)

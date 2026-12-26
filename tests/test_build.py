@@ -283,6 +283,8 @@ BREAKS = {
     "a folder of templates that is not there": ('[website]\ntemplates = "design/website/templates"\n', {}, "templates for the website"),
     "a template that cannot be read": ('[website]\ntemplates = "design/website/templates"\n', {"design/website/templates/sermon.html": "{% if s %}\n"}, "sermon.html, line"),
     "a template that asks for one that is not there": ('[website]\ntemplates = "design/website/templates"\n', {"design/website/templates/sermon.html": '{% extends "ours.html" %}'}, "ours.html"),
+    "a test that there is none of": ('[website]\ntemplates = "design/website/templates"\n', {"design/website/templates/sermon.html": "{% if s is loud %}x{% endif %}\n"}, "no test named 'loud'"),
+    "a list of templates, none of them there": ('[website]\ntemplates = "design/website/templates"\n', {"design/website/templates/sermon.html": '{% include ["x.html", "y.html"] %}'}, "x.html"),
     "a style.css of its own with no place for the colours": ('[colors]\naccent = "#8a2f2f"\n', {"design/website/style.css": "body { margin: 0 }\n"}, "no matching :root block"),
     "colours that are no table": ('[colors]\ndark = "#000000"\n', {}, "[colors.dark] are tables"),
 }
@@ -299,6 +301,16 @@ def test_the_check_finds_what_would_stop_the_website_before_a_save_does(site, ca
     assert len(errors) == 1 and said_so in errors[0], errors
     code, said = site.kit("make", "website", "--quick", capsys=capsys)
     assert code != 0 and "Traceback" not in said, said
+
+
+def test_a_template_that_fails_only_on_a_real_sermon_is_said_plainly(site, capsys):
+    """84: the check cannot know it, and making the website ended in a raw error."""
+    site.write("church.toml", site.read("church.toml").replace("schema = 2", "schema = 3"))
+    site.write("design/design.toml", '[website]\ntemplates = "design/website/templates"\n')
+    site.write("design/website/templates/sermon.html", "{{ s.nothing.more }}")
+    assert site.check.before_sending() == []
+    code, said = site.kit("make", "website", "--quick", capsys=capsys)
+    assert code != 0 and "The website was not made" in said and "by the template sermon.html" in said and "The one that is online stays as it is" in said, said
 
 
 def test_a_template_of_the_churchs_own_that_is_right_passes(site, capsys):

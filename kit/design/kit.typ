@@ -13,14 +13,57 @@
 // A picture the design uses every week is read from where it is kept: image("/design/art/NAME.png").
 #let logo = data.at("logo", default: none) // the church's logo: a path for image(), or none
 
+#let _mix = color.mix // before `color` is a name of the kit's own
+
 // A colour and a font of the church's, by the name design/design.toml gives it. The names
 // every church has: bg, surface, text, muted, line, accent, accent-soft, band, band-text,
 // band-muted, band-line. A church may add any of its own.
-#let color(name) = rgb(design.colors.at(name))
-// The same colour for words: where the church's own cannot be read on the ground it is meant for
-// (text and muted on bg and surface, band-text and band-muted on band, on-accent on accent), the
-// nearest to it that can. Set words with ink("muted"); draw lines and shapes with color("muted").
-#let ink(name) = rgb(data.at("ink", default: (:)).at(name, default: design.colors.at(name)))
+//
+// A church has two sets of them: [colors], and [colors.dark] for a dark ground. Say what a
+// colour stands on, and it comes from the set for that:
+//   #let ground = color("bg", on: "dark")        the church's dark ground ("light": its light one)
+//   color("accent", on: ground)                  its accent for that ground
+// With no `on`, it is the one under [colors].
+
+// How two colours stand apart, from 1 (the same) to 21 (black on white). Words need 4.5.
+#let _shine(c) = {
+  let part(v) = { let v = v / 100%; if v <= 0.04045 { v / 12.92 } else { calc.pow((v + 0.055) / 1.055, 2.4) } }
+  let (r, g, b, ..) = rgb(c).components()
+  0.2126 * part(r) + 0.7152 * part(g) + 0.0722 * part(b)
+}
+#let contrast(one, other) = {
+  let (a, b) = (_shine(one), _shine(other))
+  (calc.max(a, b) + 0.05) / (calc.min(a, b) + 0.05)
+}
+#let is-dark(ground) = contrast(white, ground) >= contrast(black, ground)
+
+#let _set(on) = {
+  if type(on) == str {
+    assert(on in ("light", "dark"), message: "on: is \"light\", \"dark\" or the colour behind, and not " + repr(on))
+  }
+  if on == "dark" or on != none and type(on) != str and is-dark(on) { design.colors.dark } else { design.colors }
+}
+#let color(name, on: none) = rgb(_set(on).at(name))
+
+// The same colour for words: where the church's own cannot be read on the ground it stands on,
+// the nearest to it that can. Set words with ink("muted", on: ground); draw lines and shapes
+// with color("muted", on: ground). With no `on`, the ground is the one the name is meant for
+// (text and muted on bg and surface, band-text and band-muted on band, on-accent on accent).
+#let ink(name, on: none) = {
+  if on == none {
+    return rgb(data.at("ink", default: (:)).at(name, default: design.colors.at(name)))
+  }
+  let own = color(name, on: on)
+  let ground = if type(on) != str { on } else { color(if name.starts-with("band") { "band" } else if name == "on-accent" { "accent" } else { "bg" }, on: on) }
+  let least = 4.7 // a little over the 4.5 that is asked: the edge of a letter is softer than its colour
+  let pole = if is-dark(ground) { white } else { black }
+  let near = own
+  for step in range(1, 21) { // towards black or white, a twentieth at a time, as far as it has to go
+    if contrast(near, ground) >= least { break }
+    near = _mix((own, 100% - step * 5%), (pole, step * 5%), space: rgb)
+  }
+  near
+}
 #let font(name) = design.fonts.at(name)
 
 // Four colours worked out from the church's own that can always be read together: a ground,

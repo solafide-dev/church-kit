@@ -384,12 +384,13 @@ def test_two_different_feeds_are_not_merged_silently(church, capsys):
 def test_a_settings_file_calls_its_tool_by_its_name(church, capsys):
     """`kit update` renames config/sermon-index.toml by itself, and leaves what is written in it."""
     church.write("config/make-website.toml", "# This church's settings for the tool `sermon-index`. Anything left out takes the default.\n"
-                 "# `uv run kit tool sermon-index` shows every setting.\n\ntitle = \"The sermon-index of Grace\"\nurl = \"https://example.org\"\n")
+                 "# `uv run kit tool sermon-index` shows every setting.\n# It was called sermon-index until 0.8, at https://grace.example/sermon-index/.\n\ntitle = \"The sermon-index of Grace\"\nurl = \"https://example.org\"\n")
     church.write("config/save.toml", "# This church's settings for the tool `send`. `uv run kit tool send` shows them; send me a note.\nmessage = \"Saved\"\n")
     before = church.read("config/make-website.toml")
     assert "would: config/make-website.toml" in church.kit("migrate", "--dry-run", capsys=capsys)[1] and church.read("config/make-website.toml") == before
     assert church.kit("migrate", capsys=capsys)[0] == 0
     text = church.read("config/make-website.toml")
+    assert "# It was called sermon-index until 0.8, at https://grace.example/sermon-index/." in text  # 82: what the church wrote of its past
     assert "the tool `make-website`" in text and "kit tool make-website" in text and 'title = "The sermon-index of Grace"' in text
     assert church.read("config/save.toml").startswith("# This church's settings for the tool `save`. `uv run kit tool save` shows them; send me a note.")
     assert "Nothing to move" in church.kit("migrate", capsys=capsys)[1]

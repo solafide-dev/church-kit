@@ -541,6 +541,13 @@ def check_design(report: Report) -> None:
         report.error(path, line.removeprefix("design/design.toml: "))
     if not design.exists():
         return
+    from .design import collection
+
+    for line in collection.problems():
+        report.warn(path, f"{line}.")
+    if left := collection.left_over():
+        report.warn(path, f"{', '.join(where.relative_to(ROOT).as_posix() for _, _, where in left[:4])}{' and more' if len(left) > 4 else ''}: from before there was a collection, and not in it yet. "
+                    "Run `uv run kit migrate`: they become its first members, and nothing is asked again.")
     for line in design.inks(design.look())[1]:
         report.warn(path, line[0].upper() + line[1:] + ".")
     if any(tool.item == "card" for flow in flows.every().values() for step in flow.steps.values() if (tool := flows.tool_of(step))) and (first := design.make_first()):

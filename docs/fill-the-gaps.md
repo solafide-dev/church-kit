@@ -92,7 +92,7 @@ To find what an older version of the kit made, and a newer one makes better:
 
 - **Only transcripts and summaries:** delete the `slide` step and take it out of
   `publish`'s `after`.
-- **Pictures with their own artwork:** take `with = { way = "template" }` off the `slide` step, and the card is made as the church chose for its weekly one ([The church's look](design-language.md#both-ways-for-every-item)).
+- **Pictures with their own artwork:** take `with = { way = "template" }` off the `slide` step, and the card is made as the church chose for its weekly one ([The church's look](design-language.md#which-way-for-each-item)).
 - **Subtitles or videos for old sermons:** add `make-subtitles` or `make-video` steps,
   and a posting step for wherever they go.
 - **Anything else:** [Your own flow](your-own-flow.md).

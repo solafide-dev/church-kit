@@ -1,4 +1,4 @@
-0. **Give its name to the website.** The website's address goes with the name of the repository it is served from.
+${privacy}0. **Give its name to the website.** The website's address goes with the name of the repository it is served from.
    Open https://github.com/$church/settings. Under **Repository name** write `$new`, and press **Rename**. Then, in the
    church's folder:
 

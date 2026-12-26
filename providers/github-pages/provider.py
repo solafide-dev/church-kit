@@ -99,7 +99,8 @@ class Place:
         """When it was the key or the token that was refused: how to get one that works."""
         if self.way == "key" and re.search(r"Permission denied|read only|marked as read|Repository not found", said):
             return (f"\nGitHub did not take the key for {self.name}, so nothing was sent. `uv run kit setup website --new-key --yes`, where an owner "
-                    "is signed in to GitHub, makes a new one, and puts it where the Action finds it. Then run the Action again.")
+                    "is signed in to GitHub, makes a new one, and puts it where the Action finds it. First `uv run kit pull` there, in a folder with nothing unsaved: "
+                    "the command also makes the website from that folder, and sends it. Then run the Action again.")
         if self.way == "token" and re.search(r"Authentication failed|403|401|could not read|not found", said):
             return (f"\nGitHub did not take the token for {self.name}, so nothing was sent. It may have run out, or not open this repository: "
                     "docs/providers/github-pages.md says how to make one.")

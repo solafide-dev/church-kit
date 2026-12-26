@@ -4,11 +4,13 @@ the same checks."""
 
 from __future__ import annotations
 
+import json
+import shutil
 from pathlib import Path
 from string import Template
 
-from . import FOLDER, NAMES, begins_plain, in_words, look, make_first, way
-from . import commands, engine, lock
+from . import DRAWN, FOLDER, NAMES, begins_plain, look, make_first, way
+from . import collection, commands, engine, lock
 
 
 def week(job, item: str) -> dict:
@@ -61,6 +63,19 @@ def _mode(item: str, values: dict) -> str:
     return "new" if (values.get("way") or way(item)) == "weekly" else "picture"
 
 
+VARY = """## The same feel, and not the same card
+
+This church has its card made new each week so that each week has a card of its own. Keep
+what "Settled" below calls settled: that is what holds the weeks together. Vary the rest:
+**the picture, the ground (light one week, dark another) and the arrangement** (where the
+title and the picture stand). You may begin from any card of the collection, and what you
+hand in is this week's own: never last week's with new words. A dark ground is in the church's own colours too:
+`#let ground = color("bg", on: "dark")`, then `ink("text", on: ground)` for words and
+`color("accent", on: ground)` for lines. No check asks whether a card is like
+another: they ask only whether it can be read.
+"""
+
+
 def prepare(job, item: str, prompt: str) -> dict:
     from .. import records, runner
 
@@ -69,35 +84,45 @@ def prepare(job, item: str, prompt: str) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
     options = max(1, int(held["card"].get("options", 1))) if item == "card" else 1
     if mode == "new":
+        collection.take_in(say=job.log)
         first = make_first() if item == "card" else ""
-        wait = bool(first) and not lock.has_own(item) and commands.weeks_own(job.record, item) is None
-        kept = [path.name for n in (range(1, options + 1) if not wait else ()) for path in commands.begin_week(job.record, item, n)[1]]
-        if item == "bulletin":
-            mine = f"`{folder}` (bulletin.toml, and its templates in bulletin/)"
-        else:
-            mine = f"`{folder / (item + '.typ')}`" + (f" (and {item}-2.typ{' to ' + item + '-' + str(options) + '.typ' if options > 2 else ''}, one for each card you make)" if options > 1 else "")
-        how = f"This church has {NAMES[item]} made new each week. "
-        if wait:  # the kit's plain one is not put before the agent as if it were the church's
-            how += (f"**Do this first. {first[0].lower()}{first[1:]}** If nobody can say yes to it in time, go on from it all the same: this week's card has a yes of its own.\n\n"
-                    f"Then begin this week's from it: `uv run kit design week card {ref}`" + (f" (and with `--option 2`{' to ' + str(options) if options > 2 else ''})" if options > 1 else "")
-                    + f". It is then {mine}, yours to change for this week. The church's own design in design/ stays as it is.")
-        else:
-            how += (f"This week's own design is {mine}, yours to change for this week. " + (
-                "**It began as the kit's plain one, and not as a design of the church's**, which has none for it yet: do not hand it in looking like that. " if begins_plain(item) else
-                "It began as a copy of the church's. ") + "The church's own design in design/ stays as it is." + (f"\n\n{first} Then begin this week's again from it: `uv run kit design week card {ref} --again`." if first else ""))
-            if kept and not first:
-                how += (f" It was begun before, and is kept as it was: {', '.join(kept)} may lack what has changed in design/ since. To begin it again from the design as it is now: "
-                        f"`uv run kit design week {item} {ref} --again`.")
+        begin = f"uv run kit design week {item} {ref} --from WHAT"
+        how = (f"This church has {NAMES[item]} made new each week, from its look in words and its collection. " + (f"**Do this first. {first}** If nobody can answer in time, go on all the same: this week's has a yes of its own.\n\n" if first else "")
+               + f"**Begin it from what suits this week:** `{begin}`" + (f", and again with `--option 2`{' to ' + str(options) if options > 2 else ''} for the other card{'s' if options > 2 else ''} to choose from" if options > 1 else "")
+               + ". WHAT is any one of the collection, by its name; " + ("`blank`, a file with the church's colours, fonts and mark at hand and nothing decided; " if item == "card" else "")
+               + f"or one of the kit's starting points ({', '.join(commands.starts())}). None of them is the church's one design. "
+               + f"It is then in `{folder}`, yours to change. ")
+        if there := [p.name for n in range(1, options + 1) if (p := commands.weeks_own(job.record, item, n))]:
+            how += f"This week has {' and '.join(there)} already, begun before: go on with it, or add `--again` to begin afresh."
     else:
         how = (("This church has no card of its own yet, so its card is the kit's plain one, in the church's colours, with a new picture each week. " + make_first() if begins_plain(item) else
                 "This church's card is designed once (design/templates/card.typ) and has a new picture each week.") + " Beyond that, your part this week is the picture alone: "
                "do not change the design. If the design itself should change, that is a change to the church's look, with a yes of its own (docs/design-language.md).")
+    recent = ""
+    if item in DRAWN and mode == "new":
+        collection.draw_missing(item)
+        seen, on_it = collection.sheet(folder / "the-collection.png", item)
+        if seen:
+            every = collection.members(item)
+            bare = [m["name"] for m in on_it if collection.source_of(m, item) is None]
+            recent = (f"Open `{seen}` before you design anything: the church's collection, newest first ({', '.join(m['name'] for m in on_it)}"
+                      + (f"; {len(every) - len(on_it)} more are like these: `uv run kit design show {item}` lists all" if len(every) > len(on_it) else "") + "). Each was given a yes, or chosen by the church. "
+                      "See what holds them together, and what the last weeks were."
+                      + (f" There is nothing to begin from in {', '.join(bare)}: a picture alone, to learn from." if bare else "")
+                      + "".join(f"\n- {m['name']}: \u201c{m['said']}\u201d" for m in on_it if m.get("said")))
+        else:
+            recent = "The collection is empty. This week's joins it when it has its yes."
+    if item == "card":  # the last weeks, where they are not in the collection: they were made before there was one
+        before, held_there = collection.last(job.record), {(m.get("sermon") or {}).get("id") for m in collection.members(item)}
+        if any(name not in held_there for name, _ in before) or mode != "new":
+            if seen := collection.beside(folder / "the-last-few.png", [], before):
+                recent = f"{recent}\n\nOpen `{seen}` too: the last {len(before)} card{'s' if len(before) > 1 else ''} approved, newest first ({', '.join(name for name, _ in before)}).".strip()
     path = FOLDER / "language.md"
     language = path.read_text(encoding="utf-8").strip() if path.is_file() else "Nothing is written yet. docs/design-language.md says how the first talk with the church goes: have it before you make anything."
-    examples = sorted(p.name for p in (FOLDER / "examples").glob("*") if p.suffix.lower() in (".png", ".jpg", ".jpeg")) if (FOLDER / "examples").is_dir() else []
     values = {"how": how, "language": language, "ref": ref, "folder": str(folder), "options": options, "church": job.church["church"]["name"],
-              "examples": (f"Look at the pictures in `{FOLDER / 'examples'}` first ({len(examples)}): they are ones the church chose. Match what they have in common."
-                           if examples else "There are no examples yet: the church has not chosen any. What it says at approval is how they come."),
+              "recent": recent,
+              "examples": recent,  # what a prompt of the church's own, written before 0.8.3, calls it
+              "vary": VARY if mode == "new" else "",
               "picture": {"weekly": "new each week", "none": "none: words alone"}.get(held["card"]["picture"], f"design/art/{held['card']['picture']}, every week"),
               "width": held["card"]["width"], "height": held["card"]["height"]}
     material = runner._material(job)
@@ -114,36 +139,74 @@ def finish(job, item: str) -> list[lock.Made]:
     base = week(job, item)
     options = max(1, int(held["card"].get("options", 1))) if item == "card" else 1
     out: list[lock.Made] = []
+    given: list[tuple] = []
     for n in range(1, options + 1):
         this = dict(base)
         if item == "card":
             art = commands.art_of(record, n)
-            if art is None and n > 1:
-                break
+            if art is None and n > 1 and (mode == "picture" or commands.weeks_own(record, item, n) is None):
+                break  # nobody has made this one
             if art is None and mode == "picture":
                 raise runner.Refused([f"there is no picture for this sermon yet. Bring one in: uv run kit design picture FILE --for {record['id']} --is made|found|ours --from \"...\""])
             this["art"] = str(art) if art else None
         own = commands.weeks_own(record, item, n) if mode == "new" else None
+        if own is None and n > 1 and mode == "new":  # the first one's design, with another picture
+            own = commands.weeks_own(record, item)
         if mode == "new" and own is None:
             if n > 1:
                 break
-            raise runner.Refused([f"this week's own design is not there. Begin it: uv run kit design week {item} {record['id']}"])
+            raise runner.Refused([f"this week's own design is not there. Begin it: uv run kit design week {item} {record['id']} --from WHAT (one of the collection, blank, or a starting point)"])
         try:
             made = lock.make(item, this, template=own, settings=_settings(job, item))
         except engine.Stop as stop:
             raise runner.Refused([str(stop)]) from None
         if made.faults:
+            if mode == "new":
+                _wrong(record, item).write_text(json.dumps(made.faults), encoding="utf-8")
             raise runner.Refused([*((f"option {n}: {line}" if options > 1 else line) for line in made.faults),
                                   f"See it as it is, with every fault: uv run kit design show {item} --week {record['id']}"])
         out.append(made)
+        given.append((own, this.get("art")))
     if out[0].which == "instead":
         job.tell(out[0].said(item))
-    if item == "card" and make_first():  # the person who says yes is the one who can see it
-        job.tell(f"this church has {' and '.join(in_words())}, and no card of its own that each week's begins from, so this one was not made from any. Look whether it looks like the church: `uv run kit design status` says what to do")
+    if mode == "new":
+        _wrong(record, item).unlink(missing_ok=True)
+        _hand_in(job, item, base, out, given)
+    for line in collection.twice([made.drawn for made in out]):
+        job.tell(line)
+    if item == "card":
+        if len(out) < options:
+            job.tell(f"the church chooses from {options} cards each week, and {len(out)} {'was' if len(out) == 1 else 'were'} made")
+        before = collection.last(record)
+        if sheet := collection.beside(commands.week_folder(record, item) / "beside-the-last-few.png", [(f"option {n}", made.drawn.pages[0]) for n, made in enumerate(out, 1)], before):
+            job.tell(f"{sheet} has this week's card beside the last {len(before)} that were approved. Send it with the card: is it the same church, and not the same card again?")
     if words := list(dict.fromkeys(word for made in out for word in made.standing)):
         job.tell(f"these words on {NAMES[item]} are in none of the week's data: they are the agent's own, and the yes is to them too: " + ", ".join(f"\u201c{w}\u201d" for w in words[:30]))
     _say(job, item, out[0])
     return out
+
+
+def _wrong(record: dict, item: str) -> Path:
+    """What was wrong with a week's design when it was last handed in, for `next` to say."""
+    return commands.week_folder(record, item) / "wrong.json"
+
+
+def _hand_in(job, item: str, base: dict, out: list, given: list) -> None:
+    """Say of each what the person should know, and keep it as it was drawn: it joins the
+    collection when it has its yes."""
+    from ..history import kit
+
+    record, began = job.record, commands.began(job.record, item)
+    for old in collection.waiting(record, item).parent.glob("*"):
+        shutil.rmtree(old)  # what an earlier handing in left, and nobody said yes to
+    for n, (made, (own, art)) in enumerate(zip(out, given), 1):
+        which, begun = f"option {n}: " if len(out) > 1 else "", began.get(str(n), "")
+        if line := collection.again(item, {**base, "art": art} if item == "card" else base, own, made.drawn, but=record["id"], begun=begun):
+            job.tell(which + line)
+        elif begun:
+            job.log(f"{which}begun from {begun}, and made into another")
+        collection.stage(collection.waiting(record, item, n), item, source=own, art=Path(art) if art else None, drawn=made.drawn,
+                         about={"sermon": collection.of_sermon(record), "began_from": begun, "picture_from": collection.picture_said(record, n) if art else "", "kit": kit()})
 
 
 def will_be_plain(flow, record: dict) -> list[str]:
@@ -157,6 +220,10 @@ def will_be_plain(flow, record: dict) -> list[str]:
         return []
     out = []
     where = flows.state(flow, record)
+    for step in flow.steps.values():  # a week's own design that a check refused: nothing is put in its place, so the person hears that it waits
+        tool = flows.tool_of(step)
+        if tool is not None and tool.item and where.get(step.id, {}).get("state") == "ready" and (wrong := _wrong(record, tool.item)).is_file():
+            out.append(f"{NAMES[tool.item]} of this one is not made yet: what was handed in has a fault, and it waits until the agent has mended it. {json.loads(wrong.read_text(encoding='utf-8'))[0]}")
     for step in flow.steps.values():
         tool = flows.tool_of(step)
         if tool is None or not tool.item or where.get(step.id, {}).get("state") in ("done", "skipped") or not tools.by_design(tool, flows.settings(step)):

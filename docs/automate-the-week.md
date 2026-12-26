@@ -149,7 +149,7 @@ What to expect at each place is in [Posting to places](publishing.md).
 ## Make it yours
 
 - **A new card each week, or one design for every week:** `uv run kit design way card weekly` or `template`
-  ([The church's look](design-language.md#both-ways-for-every-item)). A new one, which is how it comes, needs an agent that
+  ([The church's look](design-language.md#which-way-for-each-item)). A new one, which is how it comes, needs an agent that
   can make or find pictures. It starts from the church's look and writes down what is said about each, so that the next is closer to
   what the church likes. With one design, code fills it, and nobody has to look at each.
 - **No agent for the thinking steps:** set `answered_by = "gemini"` in

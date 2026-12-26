@@ -223,6 +223,9 @@ def _another() -> None:
                      "https://github.com/OWNER/NAME.git, and the same in `repository` in config/github.toml where that is written. " + private.PUSHES)
 
 
+NO_GUESS = ("-c", "merge.directoryRenames=false")
+
+
 def _together(there: str) -> tuple[subprocess.CompletedProcess, list[str]]:
     """What was saved here and not yet sent, put together with what came, and the files that
     could not be. It goes on top of what came, one change after another, where that works.
@@ -231,13 +234,12 @@ def _together(there: str) -> tuple[subprocess.CompletedProcess, list[str]]:
     here (an update by a kit older than 0.8) is never made again, since what was settled in it
     would be lost. git is told not to guess that a new file belongs in the folder its neighbours
     went to: a file stays where whoever saved it put it, as `kit update` has it too."""
-    guess = ("-c", "merge.directoryRenames=false")
     if not git("rev-list", "--merges", f"{there}..HEAD").strip():
-        done = run(*guess, "rebase", "--quiet", there)
+        done = run(*NO_GUESS, "rebase", "--quiet", there)
         if done.returncode == 0:
             return done, []
         run("rebase", "--abort")
-    done = run(*guess, "merge", "--quiet", "--no-ff", "--no-edit", "-m", "What was saved here, and what others saved", there)
+    done = run(*NO_GUESS, "merge", "--quiet", "--no-ff", "--no-edit", "-m", "What was saved here, and what others saved", there)
     clash = [p for p in git("diff", "--name-only", "--diff-filter=U", "-z").split("\0") if p]
     if done.returncode != 0:
         run("merge", "--abort")
@@ -289,7 +291,7 @@ def _take_in(there: str, log) -> str:
                          + (f" of {', '.join(clash[:5])}" + (f" and {len(clash) - 5} more" if len(clash) > 5 else "") if clash else "") + ". "
                          f"This folder is as it was. The change on GitHub is {there[:7]}; `git merge {there[:7]}` shows each place, "
                          "to be settled by hand.\n" + (done.stderr or done.stdout).decode(errors="replace").strip()[-400:])
-    if kept and run("stash", "apply", "--quiet", kept).returncode != 0:
+    if kept and run(*NO_GUESS, "stash", "apply", "--quiet", kept).returncode != 0:
         both = [p for p in git("diff", "--name-only", "--diff-filter=U", "-z").split("\0") if p]
         back()
         raise SystemExit("Nothing was brought in: these files were changed here, and not saved, in the same places as on GitHub: "

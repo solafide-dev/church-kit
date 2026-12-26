@@ -760,9 +760,23 @@ def pass_pause(flow: flows.Flow, step: flows.Step, record: dict, by: str, note: 
     if note:
         entry["note"] = note
     progress.of(record).setdefault("flows", {}).setdefault(flow.name, {})[step.id] = entry
+    _join_the_collection(flow, step, record, by, note)
     flows.close(flow, record)
     records.save(record)
     return "passed"
+
+
+def _join_the_collection(flow: flows.Flow, step: flows.Step, record: dict, by: str, note: str) -> None:
+    """What was made new for the week, now that a person has said yes to it (kit/design/collection.py)."""
+    try:
+        from .design import collection
+
+        for line in collection.at_the_yes(flow, step, record, by, note):
+            machine.say(line)
+    except ImportError:  # the programs that draw are not on this machine, and what it made was made on another
+        pass
+    except (Exception, SystemExit) as err:  # a person has said yes, and that is written down whatever else is wrong
+        machine.say(f"the yes is recorded. What it was given to could not be put in the church's collection ({err}): uv run kit design keep {record.get('id')} --by \"{by}\"")
 
 
 # Beginning sermons -------------------------------------------------------------------

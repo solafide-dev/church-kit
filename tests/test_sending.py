@@ -182,6 +182,7 @@ sys.exit(subprocess.run(["sh", "-c", args[-1]]).returncode)
     stand_in.write_text("#!/bin/sh\necho 'git@github.com: Permission denied (publickey).' >&2\nexit 255\n")
     code, said = church.kit("send", "website", "--way", "key", capsys=capsys)
     assert code != 0 and "did not take the key" in said and "kit setup website --new-key --yes" in said, said
+    assert "First `uv run kit pull` there, in a folder with nothing unsaved" in said  # the command sends the website too
     stand_in.write_text(works)
     # GitHub does not say which keys are its own: the church's key is shown to nobody.
     log.unlink()
@@ -552,6 +553,33 @@ def test_a_set_up_says_which_older_keys_work_again_and_leaves_no_dead_address(at
         assert church.kit("setup", "website", "--yes", capsys=capsys)[0] == 0 and there.did == does
 
 
+@needs_keygen
+def test_a_set_up_stopped_right_after_the_renaming_still_knows_that_issues_were_on(at_githubs_address, capsys, monkeypatch):
+    """80."""
+    church, there = at_githubs_address, at_githubs_address.account
+    there.repos["grace-chapel/sermons"].update(has_issues=True)
+    real = there.answer
+    monkeypatch.setattr(there, "answer", lambda method, path, payload: (500, {"message": "try later"}) if path == "/orgs/grace-chapel/repos" else real(method, path, payload))
+    code, said = church.kit("setup", "website", "--yes", capsys=capsys)
+    assert code != 0 and "It stopped at step" in said and "grace-chapel/church-kit" in there.repos, said
+    monkeypatch.setattr(there, "answer", real)
+    church.providers.config.cache_clear()
+    church.tools.config.cache_clear()
+    assert "Its issues are on, as they are on grace-chapel/church-kit" in church.kit("setup", "website", capsys=capsys)[1]
+    assert church.kit("setup", "website", "--yes", capsys=capsys)[0] == 0 and there.repos["grace-chapel/sermons"]["has_issues"] is True
+
+
+@needs_keygen
+def test_keys_that_github_hides_are_not_counted_as_none(at_githubs_address, capsys, monkeypatch):
+    """81: GitHub answers "not found" where one may not look."""
+    church, there = at_githubs_address, at_githubs_address.account
+    there.repos["grace-chapel/other"] = {"private": True, "size": 1, "pages": None, "keys": []}
+    real = there.answer
+    monkeypatch.setattr(there, "answer", lambda method, path, payload: (404, {}) if path == "/repos/grace-chapel/other/keys" else real(method, path, payload))
+    said = church.kit("setup", "website", capsys=capsys)[1]
+    assert "Not every repository's keys could be seen" in said and "GitHub lists none" not in said, said
+
+
 def test_a_church_that_posts_with_an_app_hears_of_its_privacy_page_before_anything_is_private(at_githubs_address, capsys, monkeypatch):
     church = at_githubs_address
     assert "Privacy policy" not in church.kit("setup", "website", capsys=capsys)[1] + church.kit("setup", "website", "--by-hand", capsys=capsys)[1]
@@ -568,7 +596,8 @@ def test_a_church_that_posts_with_an_app_hears_of_its_privacy_page_before_anythi
     church.write("PRIVACY.md", "# Privacy\n")
     assert "Privacy policy URL" in church.kit("setup", "website", capsys=capsys)[1]
     said = church.kit("setup", "website", "--by-hand", capsys=capsys)[1]
-    assert said.index("Privacy policy URL") < said.index("Change to private") and "$" not in said, said
+    assert said.index("Privacy policy URL") < said.index("0. **Give its name to the website") < said.index("Change to private") and "$" not in said, said  # 79: the renaming takes the address away
+    assert said.count("Privacy policy URL") == 1
     # The save that stops because anyone can read the repository says it too, where it says to make it private.
     github = church.providers.module(church.providers.get("github"))
     monkeypatch.setattr(github, "is_private", lambda settings, way: False)

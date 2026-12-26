@@ -25,7 +25,7 @@ and private. Its website is served from another, a public one, which only the ki
 | `data/progress/` | The work still being done on each: which flows it is on, which steps are done, what waits and for whom. | Through the kit's commands. |
 | `data/topics.json` | The church's list of topics. | Yes, when the church asks. |
 | `resources/` | Files a tool's settings point at, and `resources/<provider>/notes.md`: your own notes on getting in to each provider. | Yes. |
-| `design/` | The church's look, said once for the sermon's card, the slides, the bulletin and the website: its colours, fonts and logo, its look in words, and a design for each. `design/approved/` holds what a person said yes to. | Yes, with the church, through `uv run kit design` (`docs/design-language.md`). Never `design/approved/`: `uv run kit design approve` writes it, when a person has said yes. |
+| `design/` | The church's look, said once for the sermon's card, the slides, the bulletin and the website: its colours, fonts and logo, its look in words, the collection of cards a person said yes to (`design/collection/`), and a design for each item that code fills, with its yes (`design/approved/`). | Yes, with the church, through `uv run kit design` (`docs/design-language.md`). Never `design/approved/`: `uv run kit design approve` writes it, when a person has said yes. |
 | `agent/` | What you know about doing this church's work; `agent/kit-version`, the version of the kit the church has taken in; `agent/kit.json`, the one that is here; and `agent/decisions-read`, which entries of `agent/decisions.md` you have read. | Yes. You write it. Leave `agent/README.md` alone. `uv run kit version --read` writes `agent/kit-version` and `agent/decisions-read`, and `uv run kit update` writes `agent/kit.json`. |
 | `custom/` | What the church has made for itself: types and pieces of data, tasks, tools, providers, checks, and blocks of the bulletin, each called with `custom-` in front of its name. | Yes. This is where anything you build goes. See `docs/custom.md`. |
 | `tools/`, `providers/`, `checks/` | The kit's tools, its providers (the outside systems and the ways in to each), and the checks a church can turn on (`docs/checks.md`). The website is the tool `tools/make-website/`. | No. See "Leave the kit alone". |
@@ -48,7 +48,7 @@ and private. Its website is served from another, a public one, which only the ki
 | Get in to an outside system, choose a way in, or fall back when one fails | `docs/providers-and-ways-in.md`, the provider's own page in `docs/providers/`, `uv run kit provider NAME` |
 | Post a sermon to YouTube, Spotify or Facebook | `docs/publishing.md`, and the place's page in `docs/providers/` |
 | Read an order of service, or write one down, and make the slides from it | `docs/orders-of-service.md` |
-| Settle the church's look with it, design its card, slides and bulletin, and change one when somebody says "the title is too small" | `docs/design-language.md`, `uv run kit design status` |
+| Settle the church's look with it, make each week's card from its words and its collection, design its slides and bulletin, and change one when somebody says "the title is too small" | `docs/design-language.md`, `uv run kit design status` |
 | Make the bulletin, and make it look like the church | `docs/bulletin.md`; `uv run kit make bulletin --example` shows it without a service |
 | Keep the church's songs, find one, join two that are one, send them to OpenLP | `docs/songs.md`, `uv run kit songs` |
 | Put the website online, or take a sermon down so that it is gone | `uv run kit setup website`, `tools/make-website/docs/online.md` |
@@ -106,7 +106,8 @@ uv run kit providers             # every outside system the work reaches, and th
 uv run kit pull                  # bring in what others saved; use it in place of `git pull`
 uv run kit save "..."            # save the church's work to its repository now, with that note
 uv run kit make WHAT WHOSE       # make a bulletin, slides, a video, the website
-uv run kit design status         # the church's look: what is approved, and who makes each item
+uv run kit design status         # the church's look: who makes each item, and from what
+uv run kit design show card      # the church's collection of cards
 uv run kit send WHAT WHOSE --to PLACE             # take it where it is needed
 uv run kit songs                 # the church's songs
 uv run kit tell "..."            # tell the church something, in the way it chose

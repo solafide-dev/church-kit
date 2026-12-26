@@ -470,8 +470,8 @@ def cards(move: Move, said: list[str]) -> None:
             path.write_text(new, encoding="utf-8", newline="\n")
     if (words or chosen) and not (FOLDER / "templates" / "card.typ").is_file():
         # The words and the examples are carried over, and what draws a card is not among them: the agent drew each one itself.
-        move.note("BEFORE THE NEXT CARD: " + (make_first() or "this church has its look in words, or cards it chose, and no card of its own made from them (design/templates/card.typ). "
-                  "Once this is moved, make that card first: `uv run kit design status` says how."))
+        move.note("BEFORE THE NEXT CARD: " + (make_first() or "this church has its look in words, or cards it chose, and nothing yet that draws a card like them. "
+                  "Once this is moved, `uv run kit design status` says what to make first."))
 
 
 def _step_renamed(text: str, name: str, tool: str, settings: dict, had: bool) -> str:

@@ -152,6 +152,17 @@ class Site:
                 return None
             raise
 
+    def gave_its_name(self) -> bool:
+        """Whether the website's name was the church's own repository's: a set-up that was stopped
+        right after the renaming. GitHub leads on from the old name until another has it."""
+        try:
+            self.ask("GET", f"/repos/{self.name}")
+        except Redirected as on:
+            return bool(on.path) and str(self.ask("GET", on.path).get("full_name", "")).lower() == self.church.lower()
+        except self.github.Answered:
+            pass
+        return False
+
     def own(self) -> dict | None:
         """The church's own repository. Where it was renamed and this folder does not know, that
         is said: another may have its old name by now, or soon."""
@@ -173,7 +184,7 @@ class Site:
     def steps(self) -> list[Step]:
         out: list[Step] = []
         own = self.own()
-        self.issues = bool(self.renamed) and bool(own) and bool(own.get("has_issues"))
+        self.issues = bool(own) and bool(own.get("has_issues")) and (bool(self.renamed) or self.gave_its_name())
         self.church_is_public = bool(own) and own.get("private") is False
         if own is None:
             raise SystemExit(f"Whoever is signed in here cannot see {self.church}. Sign in as an owner: `gh auth login`.")
@@ -249,8 +260,10 @@ class Site:
                 some = None
             for repo in some or []:
                 try:
-                    keys = self.find(f"/repos/{repo['full_name']}/keys") or []
+                    keys = self.find(f"/repos/{repo['full_name']}/keys")
                 except self.github.Answered:
+                    keys = None
+                if keys is None:  # GitHub says "not found" of what one may not look at, too
                     unknown = True
                     continue
                 found += [f"\"{k.get('title')}\" of {repo['full_name']}" + (f", made on {k['created_at'][:10]}" if k.get("created_at") else "") for k in keys if not k.get("read_only")]
@@ -412,11 +425,13 @@ def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bo
     if by_hand:
         folder = providers.get("github-pages").folder
         text = (folder / "by-hand.md").read_text(encoding="utf-8")
+        privacy = indented(site.privacy_page())  # said before the first step that takes the old address away: the renaming, where there is one
         rename = Template((folder / "by-hand-rename.md").read_text(encoding="utf-8")).safe_substitute(
-            church=site.church, ours=site.ours, new=site.ours.partition("/")[2], pushes=private.PUSHES, remote=remote_command(site.ours)) if site.renamed else ""
+            church=site.church, ours=site.ours, new=site.ours.partition("/")[2], pushes=private.PUSHES, remote=remote_command(site.ours),
+            privacy=f"{privacy.strip()}\n\n" if privacy else "") if site.renamed else ""
         print(Template(text).safe_substitute(website=site.name, owner=site.owner, name=site.repo, church=site.ours, url=site.url,
                                              rename=rename, branch=site.branch, address="\n\n".join(s for s in (site.of_the_address(by_hand=True), site.other_machines()) if s),
-                                             privacy=f"\n{indented(site.privacy_page())}\n" if posts_with_an_app() else "", host=site.host or "(none: the address is one of GitHub's own)", github=f"{site.owner.lower()}.github.io",
+                                             privacy=f"\n{privacy}\n" if privacy and not site.renamed else "", host=site.host or "(none: the address is one of GitHub's own)", github=f"{site.owner.lower()}.github.io",
                                              secret=SECRET, title=TITLE))
         return 0
     site.signed_in()

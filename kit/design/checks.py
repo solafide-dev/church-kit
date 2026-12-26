@@ -47,6 +47,7 @@ class Word:
     shadow: bool = False
     from_data: bool = True
     turned: str = ""  # "upside down", or "mirrored": which way it was drawn, when not the way it is read
+    letters: list = field(default_factory=list)  # each letter's own box: where its ink is, tails and all
 
 
 @dataclass
@@ -139,6 +140,7 @@ def _read(pdf: bytes) -> Read:
                     words.append(now)
                 else:
                     now.box = [min(now.box[0], c["box"][0]), min(now.box[1], c["box"][1]), max(now.box[2], c["box"][2]), max(now.box[3], c["box"][3])]
+                now.letters.append(c["box"])
                 now.text += c["letters"]
                 now.seen += c["seen"]
                 now.turned = now.turned or c["turned"]
@@ -246,6 +248,48 @@ def contrast(word: Word, full: np.ndarray, ground: np.ndarray, scale: float, oth
     lum = _luminance(here[round_it])
     ratio = (np.maximum(lum, ink) + 0.05) / (np.minimum(lum, ink) + 0.05)
     return float(np.percentile(ratio, 12)), float(ratio.min())
+
+
+def _crossed(word: Word, full: np.ndarray, ground: np.ndarray, edges: np.ndarray, scale: float) -> bool:
+    """Whether a line, or the edge of a shape, that the template draws runs through a word's
+    letters or touches them. `edges` is where one begins or ends."""
+    left, top = max(0, int(word.box[0] * scale)), max(0, int(word.box[1] * scale))
+    right, bottom = min(full.shape[1], int(word.box[2] * scale) + 1), min(full.shape[0], int(word.box[3] * scale) + 1)
+    if right - left < 2 or bottom - top < 2 or not edges[top:bottom, left:right].any():
+        return False
+    letters = np.abs(full[top:bottom, left:right].astype(np.int16) - ground[top:bottom, left:right].astype(np.int16)).max(axis=2) > 20
+    return int((edges[top:bottom, left:right] & _grow(letters, max(2, round(0.04 * word.size * scale)))).sum()) > 0.3 * word.size * scale
+
+
+def _close(words: list[Word]) -> list[tuple[str, str, float]]:
+    """Two lines of different kinds (a title, and the passage under it) with next to no room
+    between the ink of one and of the other: (the upper word, the lower one, the room). It is
+    measured from letter to letter, since a line's own height says nothing of the tail of a y."""
+    out = []
+    for one in words:
+        for two in words:
+            small = min(one.size, two.size)
+            if one.page != two.page or two.base - one.base < 0.6 * small or max(one.size, two.size) < 1.15 * small and one.fonts == two.fonts:
+                continue
+            near = CLOSE * small
+            if two.box[1] - one.box[3] >= near or two.box[0] - one.box[2] > near or one.box[0] - two.box[2] > near:
+                continue
+            rooms = [b[1] - a[3] for a in one.letters for b in two.letters if a[0] - near < b[2] and b[0] - near < a[2] and b[3] > a[3]]
+            if rooms and min(rooms) < near:
+                out.append((one.seen, two.seen, max(0.0, min(rooms))))
+    return out
+
+
+CLOSE = 0.2  # of the smaller line's size
+
+
+def _edges(shapes: np.ndarray) -> np.ndarray:
+    """Where the colour of what is drawn changes at once: a wash or a gradient has none."""
+    drawn = shapes.astype(np.int16)
+    out = np.zeros(drawn.shape[:2], dtype=bool)
+    out[:, 1:-1] |= np.abs(drawn[:, 2:] - drawn[:, :-2]).max(axis=2) > 24
+    out[1:-1, :] |= np.abs(drawn[2:] - drawn[:-2]).max(axis=2) > 24
+    return out
 
 
 def church_fonts(folders: list) -> tuple[set, list[str], list[str]]:
@@ -547,6 +591,15 @@ def check(drawn, rules: dict, fonts: list, approved: set | None = None, own: lis
                 weak.setdefault(page, []).append((word.seen, 1.0, need))
             elif found[0] < need:
                 weak.setdefault(page, []).append((word.seen, found[0], need))
+    if item == "card" and (close := _close([w for w in words if not w.shadow])):  # no fault either: every word can be read
+        tightest = min(close, key=lambda found: found[2])
+        notes.append(f"On the card \u201c{tightest[1]}\u201d stands {tightest[2]:.0f} pixels under \u201c{tightest[0]}\u201d, from the ink of one to the ink of the other: they nearly touch. "
+                     "Look at it. A block's room is measured from the line the letters stand on, so the tail of a y or a g takes from it: give the upper line more room under it, and try a title with a tail and a long one.")
+    for page, picture in enumerate(getattr(drawn, "shapes", None) or []):  # no fault: a line through words may be meant, and they can be read
+        full, ground, edges = np.asarray(drawn.pages[page]), np.asarray(drawn.grounds[page]), _edges(np.asarray(picture))
+        if seen := [w.seen for w in words if w.page == page and not w.shadow and _crossed(w, full, ground, edges, scale)]:
+            notes.append(f"A line, or the edge of a shape, that the design draws runs through {_named(seen)} on {where(page)}, or touches {'it' if len(set(seen)) == 1 else 'them'}. "
+                         "Look at it. Unless it is meant, move the line or the words. (A line inside a picture is not measured: look for that yourself.)")
     for page, seen in cut.items():
         faults.append(f"On {where(page)}, {_named([s[0] for s in seen])} {'is' if len(seen) == 1 else 'are'} cut off: only a part of each is drawn (about {min(s[1] for s in seen):.0%} of “{min(seen, key=lambda s: s[1])[0]}”). "
                       "Something clips it, or lies over it: a box that is too small with `clip: true`, or a shape drawn after the words. Give the words room (fit()), or take the clip away.")

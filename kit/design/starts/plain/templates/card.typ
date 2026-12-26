@@ -1,6 +1,13 @@
 // card.typ: the picture for one sermon, 1920 by 1080 (one point is one pixel).
 // This is the kit's plain card: what a church has until it has designed its own, and what
 // is drawn in its place when its own cannot be. In design/templates/ it is yours: change anything.
+//
+// This card uses plain(...): four colours the kit works out from the church's, so that it can be
+// read in any. A card of your own names the church's colours, and says what they stand on:
+//   #let ground = color("bg")                    or color("bg", on: "dark"): the church's dark ground
+//   #show: screen.with(fill: ground)
+//   text(fill: ink("muted", on: ground), ...)    ink(...) for words: the nearest to the colour that can be read there
+//   rect(fill: color("accent", on: ground))      color(...) for lines and shapes: the colour itself
 #import "/kit.typ": *
 #show: screen.with(fill: plain("ground"))
 

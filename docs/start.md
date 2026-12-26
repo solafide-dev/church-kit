@@ -323,9 +323,10 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
      the files in (`uv run kit design take`; the website's own go in `design/website/`). Each of the website's settings is in
      [Making it look like your church](../tools/make-website/docs/look.md).
    - **Show the result:** build the website on this computer
-     (`uv run kit make website --quick`) and show them the home page, and draw the card
-     (`uv run kit design show card`). Change what they would change, and show again. A design
-     of the church's own is used once a person has said yes to it (`uv run kit design approve`).
+     (`uv run kit make website --quick`) and show them the home page, and two or
+     three sketches of the sermon's card (`uv run kit design sketch NAME`, [The first talk](design-language.md#the-first-talk)). Change what they
+     would change, show again, and keep the ones they like. The slides and the bulletin have one design each, which is
+     used once a person has said yes to it (`uv run kit design approve`).
    - `uv run kit check` no longer warns about the example look once it is done.
 3. **The website.** In `config/make-website.toml`, set its `title`. Then give it a repository of its own,
    as [GitHub Pages](providers/github-pages.md) says: `uv run kit setup website` prints what it would do.

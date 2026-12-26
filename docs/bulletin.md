@@ -372,7 +372,7 @@ A church can have a bulletin made new by its agent for a service that is unlike 
 wedding): `uv run kit design week bulletin SERVICE` puts a copy of the church's design in that service's
 working folder to change, and it goes through the same checks and that service's own yes. A church that wants
 every week's made so chooses it with `uv run kit design way bulletin weekly`
-([The church's look](design-language.md#both-ways-for-every-item)).
+([The church's look](design-language.md#which-way-for-each-item)).
 
 ## What to ask your agent to do
 

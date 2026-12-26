@@ -2,7 +2,9 @@
 // Side panel: a panel of the church's colour down the left, with the church's name and the
 // day in it, and the title on a light page beside it. It is yours: change anything.
 #import "/kit.typ": *
-#show: screen.with(fill: color("bg"))
+// What the words stand on. For a dark card in the church's own colours: color("bg", on: "dark").
+#let ground = color("bg")
+#show: screen.with(fill: ground)
 #let panel = 640pt
 
 // The panel. With a picture, the picture fills it and the church's name moves beside it,
@@ -21,23 +23,23 @@
 }))
 
 #place(left + horizon, dx: panel + 100pt, block(width: 1920pt - panel - 200pt, {
-  set text(font: font("display"), fill: ink("text"))
+  set text(font: font("display"), fill: ink("text", on: ground))
   set par(leading: 0.22em)
   set block(spacing: 40pt)
   if has(sermon.series) {
-    block(text(size: 36pt, font: font("body"), tracking: 0.14em, fill: ink("muted"), upper(sermon.series)))
+    block(text(size: 36pt, font: font("body"), tracking: 0.14em, fill: ink("muted", on: ground), upper(sermon.series)))
   }
   // The title is as large as fits: a short one is large, a long one smaller.
   fit(width: 1920pt - panel - 200pt, height: 520pt, sizes: (156pt, 130pt, 108pt, 90pt, 76pt, 64pt), s => text(size: s, sermon.title))
   if has(sermon.passage) {
     // The passage, with a bar of the church's colour beside it.
-    block(box(stroke: (left: 10pt + color("accent")), inset: (left: 28pt, y: 10pt), text(size: 48pt, font: font("body"), sermon.passage)))
+    block(box(stroke: (left: 10pt + color("accent", on: ground)), inset: (left: 28pt, y: 10pt), text(size: 48pt, font: font("body"), sermon.passage)))
   }
   let under = if art != none { (sermon.speaker, sermon.day) } else { (sermon.speaker,) }
   if has(under.filter(has)) {
-    block(text(size: 36pt, font: font("body"), fill: ink("muted"), under.filter(has).join("  ·  ")))
+    block(text(size: 36pt, font: font("body"), fill: ink("muted", on: ground), under.filter(has).join("  ·  ")))
   }
 }))
 #if art != none {
-  place(bottom + left, dx: panel + 100pt, dy: -70pt, text(size: 36pt, font: font("body"), weight: "bold", tracking: 0.14em, fill: ink("muted"), upper(church.name)))
+  place(bottom + left, dx: panel + 100pt, dy: -70pt, text(size: 36pt, font: font("body"), weight: "bold", tracking: 0.14em, fill: ink("muted", on: ground), upper(church.name)))
 }

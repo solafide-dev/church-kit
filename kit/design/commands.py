@@ -1,5 +1,5 @@
 """`uv run kit design ...`: what an agent that designs for a church does, as commands: begin
-from a starting point, bring a font or a picture in, draw the design over many weeks and
+from a starting point, make a sketch and keep one the church likes in its collection, bring a font or a picture in, draw the design over many weeks and
 hear what is wrong, record the church's yes and what it says, and choose who makes each
 item each week."""
 
@@ -12,8 +12,8 @@ from datetime import date
 from pathlib import Path
 
 from .. import ROOT
-from . import DRAWN, FOLDER, ITEMS, NAMES, WAYS, Busy, Stop, begins_plain, exists, in_words, look, make_first, way
-from . import engine, lock
+from . import DRAWN, FOLDER, ITEMS, NAMES, WAYS, Busy, Stop, by_template, can_draw, exists, in_words, look, make_first, way
+from . import collection, engine, lock
 
 SHOWN = ROOT / "work" / "design"
 
@@ -90,12 +90,16 @@ def cmd_starts(args) -> int:
 def cmd_start(args) -> int:
     """Make the design folder, or bring one item's design in again from a starting point."""
     found = starts()
-    if args.start not in found:
-        raise Stop(f"There is no starting point {args.start!r}. They are: {', '.join(found)}. `uv run kit design starts` says what each is.")
-    start = found[args.start]
     items = args.items or list(DRAWN)
     if wrong := [i for i in items if i not in DRAWN]:
         raise Stop(f"{', '.join(wrong)}: there is nothing to design of that. The items: {', '.join(DRAWN)}.")
+    if args.start not in found:
+        if len(items) == 1 and (held := collection.member(items[0], args.start)):
+            return _start_from_member(items[0], held, args.again)
+        raise Stop(f"There is no starting point {args.start!r}. They are: {', '.join(found)}. `uv run kit design starts` says what each is.")
+    start = found[args.start]
+    new = [i for i in items if not by_template(i)] if exists() or args.items else [i for i in items if (look(said=_toml(start["folder"] / "design.toml"))[i]["way"]) != "template"]
+    items = [i for i in items if i not in new]  # what is made new each week has no design to put here: it has a collection
     put, kept = [], []
     for item in items:
         mine = [FOLDER / p.relative_to(start["folder"]) for p in _parts(start["folder"])[item]]
@@ -151,7 +155,38 @@ def cmd_start(args) -> int:
               f"uv run kit design start --from {args.start} {kept[0]} --again")
     for line in said:
         print(line)
-    print(f"\nIt is the church's now: change anything in design/. docs/design-language.md is the guide.\nNext: uv run kit design show {(items or ['card'])[0]}")
+    for item in new:
+        print(f"{NAMES[item].capitalize()} {'are' if item == 'slides' else 'is'} made new each week, and so {'have' if item == 'slides' else 'has'} no one design: "
+              + (f"begin a sketch from this starting point, uv run kit design sketch NAME --from {args.start}, and keep the ones the church likes." if item == "card" else f"a week may begin from this starting point, uv run kit design week {item} SERVICE --from {args.start}."))
+    print("\nIt is the church's now: change anything in design/. docs/design-language.md is the guide." + (f"\nNext: uv run kit design show {items[0]}" if items else ""))
+    return 0
+
+
+def _toml(path: Path) -> dict:
+    import tomllib
+
+    return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
+def _start_from_member(item: str, held: dict, again: bool) -> int:
+    """A design of the collection becomes the one that code fills: it wants a yes as that."""
+    if not by_template(item):
+        raise Stop(f"{NAMES[item].capitalize()} is made new each week. To begin a week from {held['name']}: uv run kit design week {item} WEEK --from {held['name']}. "
+                   f"To have code fill one design every week: uv run kit design way {item} template, and then this command again.")
+    source = collection.source_of(held, item)
+    if source is None:
+        raise Stop(f"{held['name']} is a picture alone: there is nothing that draws it.")
+    have = [p for p in _parts(FOLDER)[item] if p.exists()]
+    if have and not again:
+        raise Stop(f"The church has a design of {NAMES[item]} already. To put this in its place (the one there is kept in design/dropped/), add --again.")
+    for old in have + ([lock.path(item)] if lock.path(item).exists() else []):
+        _set_aside(old)
+    for name, content in collection.parts(source, item).items():
+        target = FOLDER / name if item == "bulletin" else FOLDER / "templates" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
+    print(f"{held['name']} of the collection is now the church's design of {NAMES[item]}, to be filled by code. It wants a yes as that: uv run kit design show {item}, "
+          f"and when a person has said yes, uv run kit design approve {item} --by \"WHO\".")
     return 0
 
 
@@ -243,10 +278,15 @@ def _source(what: str, origin: str | None, licence: str | None, where: str = "")
 
 
 def cmd_drop(args) -> int:
-    """Take a file out of the design folder. It is kept in design/dropped/, not deleted."""
+    """Take a file, or one of the collection, out of the design folder. It is kept in design/dropped/, not deleted."""
+    one = (FOLDER / args.file.removeprefix("design/")).resolve()
+    if one.is_dir() and one.parent.parent == collection.HELD.resolve():
+        _set_aside(FOLDER / one.relative_to(FOLDER.resolve()))
+        print(f"Taken out of the collection: {one.name}. It is kept in design/dropped/, which nothing reads. The sermon keeps its card.")
+        return 0
     path = (FOLDER / args.file.removeprefix("design/")).resolve()
-    if not path.is_file() or FOLDER.resolve() not in path.parents or path.relative_to(FOLDER.resolve()).parts[0] in ("approved", "dropped"):
-        raise Stop("Name a file of the design folder with the folder it is in: uv run kit design drop art/NAME.jpg, or fonts/NAME.ttf")
+    if not path.is_file() or FOLDER.resolve() not in path.parents or path.relative_to(FOLDER.resolve()).parts[0] in ("approved", "dropped", "collection"):
+        raise Stop("Name a file of the design folder with the folder it is in: uv run kit design drop art/NAME.jpg, or fonts/NAME.ttf, or one of the collection: collection/card/NAME")
     _set_aside(path)
     listed, name = FOLDER / "pictures.md", path.relative_to(FOLDER.resolve()).as_posix()
     if listed.is_file() and f"`design/{name}`" in (text := listed.read_text(encoding="utf-8")):
@@ -291,6 +331,8 @@ def week_folder(record: dict, item: str) -> Path:
 def weeks_own(record: dict, item: str, option: int = 1) -> Path | None:
     """The week's own template (for a bulletin, its design folder), when it has one."""
     folder = week_folder(record, item)
+    if item != "card" and option > 1:
+        return None  # there is one to choose from of anything but a card
     if item == "bulletin":
         return folder if (folder / "bulletin.toml").is_file() or (folder / "bulletin").is_dir() else None
     path = folder / (f"{item}.typ" if option == 1 else f"{item}-{option}.typ")
@@ -365,9 +407,17 @@ def cmd_show(args, find) -> int:
     if item not in DRAWN:
         raise Stop(f"There is nothing to draw of {item!r}. The items: {', '.join(DRAWN)}." + (" The website is seen by making it: uv run kit make website" if item == "website" else ""))
     out = SHOWN / item
+    if args.sketch:
+        return _show_sketch(args.sketch)
+    if not args.week and not args.start and not args.sample and not by_template(item):
+        return _show_collection(item)
     if args.week:
         record = find(args.week if item == "card" or "/" in args.week else f"service/{args.week}")
         week = engine.of_record(record, item)
+        new, begun = way(item) == "weekly", began(record, item)
+        if new and weeks_own(record, item) is None:
+            raise Stop(f"{NAMES[item].capitalize()} of {record['id']} is not begun. It is made new each week: uv run kit design week {item} {args.week} --from WHAT (one of the collection, "
+                       + ("blank, " if item == "card" else "") + "or a starting point).")
         shown, n = [], 1
         while n == 1 or weeks_own(record, item, n) or item == "card" and art_of(record, n):
             if item == "card":
@@ -376,8 +426,11 @@ def cmd_show(args, find) -> int:
             if own is None and item == "card" and n > 1:
                 own = weeks_own(record, item)
             made = lock.make(item, {**week, "name": week["name"] + (f"-option-{n}" if n > 1 else "")}, template=own)
+            if new and (line := collection.again(item, week, own, made.drawn, but=record["id"], begun=begun.get(str(n), ""))):
+                made.notes = [line, *made.notes]
             shown.append((made, lock.Shown(made.drawn.data.get("name", "") or f"{week['name']}" + (f"-option-{n}" if n > 1 else ""), dict(week), made.drawn, made.faults, made.notes, pages=len(made.drawn.pages))))
             n += 1
+        alike = collection.twice([made.drawn for made, _ in shown])
         waiting = []
         for made, s in shown:
             if made.which != "instead":
@@ -390,6 +443,8 @@ def cmd_show(args, find) -> int:
             except Stop:
                 pass
         saved = _save([s for _, s in shown] + waiting, out / "week", item, keep=True)
+        before = collection.last(record) if item == "card" else []
+        sheet = collection.beside(out / "week" / "beside" / f"{record['id']}.png", [(f"option {k}", s.drawn.pages[0]) for k, (_, s) in enumerate(shown, 1)], before)
         for made, s in shown:
             which = {"week": "this week's own design", "own": "the church's design", "plain": "the kit's plain one: the church has no design of its own for it",
                      "instead": "the kit's plain one, IN PLACE OF the church's design"}[made.which]
@@ -400,11 +455,15 @@ def cmd_show(args, find) -> int:
                 print(f"  FAULT: {line}")
             for line in dict.fromkeys(made.notes):
                 print(f"  note: {line}")
+        for line in alike:
+            print(f"\n{line[0].upper()}{line[1:]}.")
         if not any(made.faults for made, _ in shown):
             print("\nNo faults that a program can find. Whether it is good is for your eyes, and then the person's who approves.")
         print("\nLook at each before anyone else does:")
         for path in saved:
             print(f"  {path}")
+        if sheet:
+            print(f"  {sheet}   (beside the last {len(before)} that were approved: the same church, and not the same card?)")
         if waiting:
             print("\nThe ones named `in-the-churchs-design` are this week in the church's own design, which is not used yet: it is what a person is shown before they say yes to the design.")
         return 1 if any(made.faults for made, _ in shown) else 0
@@ -492,6 +551,9 @@ def cmd_approve(args) -> int:
     item = args.item
     if item not in DRAWN:
         raise Stop(f"There is nothing to approve of {item!r}. The items: {', '.join(DRAWN)}.")
+    if not by_template(item):
+        raise Stop(f"{NAMES[item].capitalize()} {'are' if item == 'slides' else 'is'} made new each week, so there is no one design to approve: the yes is to each week's own, at the flow's pause (uv run kit pass), and what "
+                   + "has it joins the collection. " + ("To keep a sketch that a person liked: uv run kit design keep --sketch NAME --by WHO." if item == "card" else ""))
     if not lock.has_own(item):
         raise Stop(f"The church has no design of its own for {NAMES[item]}: the kit's plain one is used, and needs no yes. Begin one: uv run kit design start")
     weeks = lock.weeks_for(item)
@@ -517,10 +579,14 @@ def state(item: str) -> tuple[str, str]:
     if item == "website":
         return "template", "made by code from design/design.toml and design/website/ each time the site is built"
     if how == "weekly":
-        begins = "" if item not in ("card", "slides") else ("; each week's begins from the kit's plain one" if begins_plain(item) else f"; each week's begins from the church's own (design/templates/{item}.typ)")
-        return "weekly", f"made new each week by the agent, checked as any design is, with that week's yes{begins}"
+        held = collection.members(item)
+        newest = held[0]["name"] if held else ""
+        return "weekly", (f"made new each week by the agent, from the look in words and the church's collection ({f'{len(held)} in it, the newest {newest}' if held else 'empty yet'}). "
+                          "It is checked as any design is, and the yes is each week's own")
     if not lock.has_own(item):
         return "plain", "the kit's plain one, in the church's colours: the church has no design of its own for it"
+    if (held := lock.read(item)) and not can_draw():
+        return "unknown", f"the church's own design, approved by {held['by']} on {held['on']}. Whether it is still as it was then cannot be seen here: this machine has not the programs that draw"
     try:
         good, why = lock.holds(item)
     except Busy:
@@ -529,6 +595,17 @@ def state(item: str) -> tuple[str, str]:
         held = lock.read(item)
         return "approved", f"the church's own design, approved by {held['by']} on {held['on']}"
     return ("open" if lock.read(item) else "unapproved"), f"NOT USED: {why}. The kit's plain one goes out until it is shown and approved"
+
+
+def cards_by_another() -> str:
+    """The tool a church's flows make the sermon's card with, where that is none of the kit's
+    make-card, or ""."""
+    from .. import flows
+
+    steps = [(tool, step) for flow in flows.every().values() for step in flow.steps.values() if (tool := flows.tool_of(step)) is not None]
+    if any(tool.item == "card" for tool, _ in steps):
+        return ""
+    return next((tool.name for tool, step in steps if "picture" in flows.sure(step)), "")
 
 
 def cmd_status(args) -> int:
@@ -541,7 +618,11 @@ def cmd_status(args) -> int:
     for item in ITEMS:
         _, said = state(item)
         print(f"  {NAMES[item]}: {said}.")
-    if first := make_first():
+    if left := collection.left_over():
+        print(f"\n{len(left)} of the church's own from before there was a collection {'is' if len(left) == 1 else 'are'} not in it yet: uv run kit migrate")
+    if another := cards_by_another():
+        print(f"\nThis church's flows make the card with {another}, which is not the kit's make-card: what is said of the card here is for a flow that uses make-card.")
+    elif first := make_first():
         print(f"\nDO THIS FIRST, before the next card. {first}")
     card = held["card"]
     print(f"\nThe card's picture: {'new each week' if card['picture'] == 'weekly' else 'none' if card['picture'] == 'none' else 'design/art/' + card['picture'] + ', every week'}."
@@ -605,8 +686,11 @@ def cmd_way(args) -> int:
         raise Stop(f"The ways: template (designed once, approved once, filled by code each week) or weekly (made new each week by the agent, with that week's yes).")
     set_value(FOLDER / "design.toml", item, "way", how)
     print(f"{NAMES[item].capitalize()}: {'designed once and filled by code each week' if how == 'template' else 'made new each week by the agent'}, from now on.")
+    if how == "weekly":
+        collection.take_in()
     if how == "template" and not lock.has_own(item):
-        print(f"There is no design of the church's own for it yet, so the kit's plain one is used. Begin one: uv run kit design start {item}")
+        print(f"There is no design of the church's own for it yet, so the kit's plain one is used. Begin one: uv run kit design start {item} --from WHAT, a starting point or one of the church's collection. "
+              "It wants one yes, and is then locked.")
     elif how == "template":
         try:
             if not lock.holds(item)[0]:
@@ -654,7 +738,9 @@ def cmd_picture(args, find) -> int:
     """Bring this week's picture in for a sermon's card, and write down where it is from."""
     from .. import records
 
-    record = find(args.sermon)
+    if bool(args.sermon) == bool(args.sketch):
+        raise Stop("Say what the picture is for: --for SERMON, or --sketch NAME.")
+    record = find(args.sermon) if args.sermon else None
     held = look()
     if held["card"]["picture"] != "weekly":
         raise Stop("This church's card has " + ("no picture" if held["card"]["picture"] == "none" else f"the same picture every week (design/art/{held['card']['picture']})")
@@ -670,7 +756,8 @@ def cmd_picture(args, find) -> int:
         raise Stop("A picture that was found needs what allows the church to use it: --licence \"CC0\" (or CC BY, with the name it must carry). One with no licence is not the church's to use.")
     if not args.trim and (faults := picture_faults(source, held["card"]["width"], held["card"]["height"])):
         raise Stop("This picture cannot be the card's:\n" + "\n".join(f"  FAULT: {line}" for line in faults))
-    folder = week_folder(record, "card")
+    folder = week_folder(record, "card") if record else _sketch(args.sketch)
+    whose = records.ref(record) if record else f"the sketch {args.sketch}"
     folder.mkdir(parents=True, exist_ok=True)
     stem = "art" if args.option == 1 else f"art-{args.option}"
     for old in folder.glob(f"{stem}.*"):
@@ -681,43 +768,76 @@ def cmd_picture(args, find) -> int:
         if faults := picture_faults(folder / f"{stem}{source.suffix.lower()}", held["card"]["width"], held["card"]["height"]):
             (folder / f"{stem}{source.suffix.lower()}").unlink()
             raise Stop("Cut so, this picture cannot be the card's:\n" + "\n".join(f"  FAULT: {line}" for line in faults))
-    _source(f"the picture of {records.ref(record)}" + (f", option {args.option}" if args.option > 1 else ""), f"{KINDS[args.kind]}: {args.origin}" if args.origin else None, args.licence)
-    print(f"Taken as the picture for {records.ref(record)}" + (f", option {args.option}" if args.option > 1 else "") + ", and where it is from is written in design/pictures.md.")
+    _source(f"the picture of {whose}" + (f", option {args.option}" if args.option > 1 else ""), f"{KINDS[args.kind]}: {args.origin}" if args.origin else None, args.licence)
+    print(f"Taken as the picture for {whose}" + (f", option {args.option}" if args.option > 1 else "") + ", and where it is from is written in design/pictures.md.")
     print("The kit cannot read a picture: look at it yourself. No words, letters, logos or faces of people who did not agree to it; nothing the church said it never wants (design/language.md).")
-    print(f"See the card with it, and what the checks say of the words over it: uv run kit design show card --week {record['id']}")
+    print(f"See the card with it, and what the checks say of the words over it: uv run kit design show card " + (f"--week {record['id']}" if record else f"--sketch {args.sketch}"))
     return 0
 
 
+def _from(item: str, what: str) -> tuple[str, dict[str, bytes]]:
+    """What a week, or a sketch, is begun from: the name of it, and the files that draw it."""
+    names = [m["name"] for m in collection.members(item) if collection.source_of(m, item)]
+    choices = ("One of the collection: " + ", ".join(names[:12]) + (f" and {len(names) - 12} more" if len(names) > 12 else "") + ". " if names else "The collection has none to begin from yet. ") + (
+        "Or blank: the church's colours, fonts and mark at hand, and nothing decided. " if item == "card" else "") + f"Or one of the kit's starting points: {', '.join(starts())}."
+    if not what:
+        raise Stop(f"Say what to begin from, with --from. {choices}\nLook at the collection first: uv run kit design show {item}")
+    if held := collection.member(item, what):
+        source = collection.source_of(held, item)
+        if source is None:
+            raise Stop(f"{what} is a picture alone, to learn from: there is nothing that draws it. {choices}")
+        return what, collection.parts(source, item)
+    if what == "blank" and item == "card":
+        return "blank", collection.parts(engine.BLANK / "card.typ", item)
+    if what in starts():
+        folder = starts()[what]["folder"]
+        return f"the starting point {what}", collection.parts(folder if item == "bulletin" else folder / "templates" / f"{item}.typ", item)
+    raise Stop(f"There is nothing called {what!r} to begin from. {choices}")
+
+
+def began(record: dict, item: str) -> dict:
+    """What each option of a week was begun from, by its number."""
+    try:
+        return json.loads((week_folder(record, item) / "began.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
 def cmd_week(args, find) -> int:
-    """Begin this week's own design of an item: a copy of the church's, to change for the week."""
+    """Begin this week's own design of an item, from whatever suits the week."""
     from .. import records
 
     item = args.item
     if item not in DRAWN:
         raise Stop(f"The items: {', '.join(DRAWN)}.")
     record = find(args.record if item == "card" or "/" in args.record else f"service/{args.record}")
-    folder = week_folder(record, item)
-    if args.again and (had := [p for p in _weeks_files(folder, item, args.option) if p.exists()]):
+    folder, own = week_folder(record, item), weeks_own(record, item, args.option)
+    if own and not args.again:
+        raise Stop(f"This week's {item} is begun already, and is left as it is: {own}. Go on with it, or begin afresh (what is there is kept aside) with --again.")
+    collection.take_in()
+    name, files = _from(item, args.start)
+    if own:
         n = 1
         while (aside := folder.parent / "earlier" / f"{item}-{n}").exists():
             n += 1
         aside.mkdir(parents=True)
-        for path in had:
-            shutil.move(str(path), str(aside / path.name))
+        for path in _weeks_files(folder, item, args.option):
+            if path.exists():
+                shutil.move(str(path), str(aside / path.name))
         print(f"What this week had is kept in {aside}, which nothing reads.")
-    made, kept = begin_week(record, item, args.option)
-    print(f"This week's own {NAMES[item].removeprefix('the ')} for {records.ref(record)}: {made}")
-    again = f"uv run kit design week {item} {args.record}" + (f" --option {args.option}" if args.option > 1 else "") + " --again"
-    if kept:
-        print(f"IT WAS BEGUN BEFORE, AND IS KEPT AS IT WAS: {', '.join(p.name for p in kept)}. What has changed in design/ since is not in it. "
-              f"To begin this week again from the design as it is now (what is there is kept aside): {again}")
-    elif begins_plain(item):
-        print(f"It is a copy of the KIT'S PLAIN {item}, and not a design of the church's: the church has none for it yet.")
-        if item == "card" and (first := make_first()):
-            print(f"{first} Then, for this week: {again}")
-    print(f"Change it for this week. The church's design in design/ is not touched.\n"
+    _write_begun(folder, item, files, args.option)
+    (folder / "began.json").write_text(json.dumps({**began(record, item), str(args.option): name}), encoding="utf-8")
+    print(f"This week's own {NAMES[item].removeprefix('the ')} for {records.ref(record)}, begun from {name}: {weeks_own(record, item, args.option)}")
+    print("Make it this week's: keep what design/language.md calls settled, and vary the picture, the ground and the arrangement.\n"
           f"See it, and what is wrong with it: uv run kit design show {item} --week {record['id']}")
     return 0
+
+
+def _write_begun(folder: Path, item: str, files: dict[str, bytes], option: int = 1) -> None:
+    for name, content in files.items():
+        target = folder / (f"{item}-{option}.typ" if name == f"{item}.typ" and option > 1 else name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
 
 
 def _weeks_files(folder: Path, item: str, option: int = 1) -> list[Path]:
@@ -727,48 +847,124 @@ def _weeks_files(folder: Path, item: str, option: int = 1) -> list[Path]:
     return [folder / (f"{item}.typ" if option == 1 else f"{item}-{option}.typ")]
 
 
-def begin_week(record: dict, item: str, option: int = 1) -> tuple[Path, list[Path]]:
-    """Put a copy of the church's design in the week's folder, and leave what is there. Returns
-    where it is, and the files that were there already and are not as the design is now. A copy
-    of the kit's plain one that nobody changed is no work of anybody's: the church's own, made
-    since, takes its place."""
-    folder, kept = week_folder(record, item), []
-    folder.mkdir(parents=True, exist_ok=True)
-    if item == "bulletin":
-        base = FOLDER if lock.has_own(item) else engine.STARTS / "classic"
-        pairs = [(source, folder / source.relative_to(base)) for source in _parts(base)[item] if source.is_file()]
-    else:
-        pairs = [(engine.template_of(item), _weeks_files(folder, item, option)[0])]
-    for source, target in pairs:
-        if target.exists() and target.read_bytes() != source.read_bytes():
-            if item == "bulletin" or target.read_bytes() != (engine.PLAIN / "templates" / f"{item}.typ").read_bytes():
-                kept.append(target)
-                continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(source, target)
-    return folder if item == "bulletin" else pairs[0][1], kept
+# The collection ----------------------------------------------------------------------------------------
+
+
+def _sketch(name: str) -> Path:
+    if not re.fullmatch(r"[\w-]+", name):
+        raise Stop("A sketch's name is one word, or words with - between them.")
+    return SHOWN / "sketches" / name
+
+
+def cmd_sketch(args) -> int:
+    """Begin a card that is for no sermon: a variation to show the church."""
+    folder = _sketch(args.name)
+    if (folder / "card.typ").is_file():
+        raise Stop(f"There is a sketch {args.name!r} already, and it is left as it is: {folder / 'card.typ'}. Give this one another name.")
+    name, files = _from("card", args.start)
+    _write_begun(folder, "card", files)
+    (folder / "began.json").write_text(json.dumps({"1": name}), encoding="utf-8")
+    print(f"A sketch, begun from {name}: {folder / 'card.typ'}. Change it.\nA picture for it, if it has one: uv run kit design picture FILE --sketch {args.name} --is made|found|ours --from \"...\"\n"
+          f"See it: uv run kit design show card --sketch {args.name}")
+    return 0
+
+
+def _draw_sketch(name: str) -> tuple[Path, Path | None, lock.Made]:
+    folder = _sketch(name)
+    if not (folder / "card.typ").is_file():
+        raise Stop(f"There is no sketch {name!r}. Begin it: uv run kit design sketch {name} --from WHAT")
+    art = next((p for p in sorted(folder.glob("art.*")) if p.suffix.lower() in collection.PICTURES), None)
+    return folder, art, lock.make("card", collection.a_week("card", art), template=folder / "card.typ")
+
+
+def _show_sketch(name: str) -> int:
+    folder, art, made = _draw_sketch(name)
+    made.drawn.pages[0].save(folder / "sketch.png")
+    others = lock.show("card", {k: w for k, w in engine.samples("card").items() if k in ("long", "bare")}, template=folder / "card.typ")
+    for line in made.faults:
+        print(f"FAULT: {line}")
+    for line in dict.fromkeys(made.notes):
+        print(f"note: {line}")
+    for s in others:  # a sketch is one card, and these say only what a week that begins from it will have to mend
+        s.drawn and s.drawn.pages[0].save(folder / f"with-{s.name}.png")
+        for line in s.faults:
+            print(f"with {'a long title' if s.name == 'long' else 'a title alone'}, a week that begins from this would have to mend: {line}")
+    print(("" if made.faults else "\nNo faults that a program can find. Whether it is good is for your eyes, and then the church's.\n") + f"\nLook at it: {folder / 'sketch.png'}"
+          + "".join(f"\n  and with {'a long title' if s.name == 'long' else 'a title alone'}: {folder / f'with-{s.name}.png'}" for s in others if s.drawn)
+          + f"\nWhen a person likes it: uv run kit design keep --sketch {name} --by \"WHO\" --note \"what they said\"")
+    return 1 if made.faults else 0
+
+
+def _show_collection(item: str) -> int:
+    """The church's collection of an item: a sheet to look at, and what is in it."""
+    collection.take_in()
+    for line in collection.draw_missing(item):
+        print(f"note: {line}")
+    held = collection.members(item)
+    if not held:
+        print(f"{NAMES[item].capitalize()}: made new each week, and nothing is in the church's collection yet. Each week's joins it by itself when it has its yes."
+              + (f"\n\n{first}" if item == "card" and (first := make_first()) else ""))
+        return 0
+    seen, on_it = collection.sheet(SHOWN / f"collection-{item}.png", item)
+    print(f"The church's collection of {'cards' if item == 'card' else item}: {len(held)}, newest first. Any of them may be what a week begins from, and none has to be.\n")
+    for m in held:
+        about = [f"{m['by']} said yes on {m['on']}" if m.get("by") and m.get("on") else "", f"begun from {m['began_from']}" if m.get("began_from") else "",
+                 "a picture alone: nothing draws it" if collection.source_of(m, item) is None else "", "" if m in on_it else "not on the sheet, which has one like it"]
+        print(f"  {m['name']}: " + ("; ".join(a for a in about if a) or m.get("note") or "chosen by the church"))
+        if m.get("said"):
+            print(f"      \u201c{m['said']}\u201d")
+    if seen:
+        print(f"\nLook at them: {seen}" + (f"   (the newest {collection.NEWEST}, and one of each other arrangement)" if len(on_it) < len(held) else ""))
+    print(f"\nBegin a week: uv run kit design week {item} WEEK --from NAME. Take one out that the church no longer wants: uv run kit design drop collection/{item}/NAME")
+    return 0
 
 
 def cmd_keep(args, find) -> int:
-    """Keep the card the church chose as an example to learn from."""
+    """Put a card in the collection that did not join it by itself: a sketch, an option that was not
+    chosen, a sermon's card whose yes was given elsewhere."""
     from .. import records
+    from ..history import kit
 
-    record = find(args.sermon)
-    held = records.get(record, "picture") or {}
-    source = Path(args.file).expanduser() if args.file else Path(held["file"]) if isinstance(held, dict) and held.get("file") else None
-    if source is None or not source.is_file():
-        raise Stop(f"{records.ref(record)} has no card on this machine to keep. Name the file: uv run kit design keep {record['id']} --file PATH")
-    target = FOLDER / "examples" / f"{record['id']}{source.suffix.lower()}"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy(source, target)
-    kept = sorted((p for p in target.parent.glob("*") if p.suffix.lower() in (".png", ".jpg", ".jpeg")), key=lambda p: p.name)
-    print(f"Kept as an example: design/examples/{target.name}. There are {len(kept)}; the agent looks at them before it makes a card."
-          + (" That is many to look at each week: take the oldest out with `uv run kit design drop examples/NAME`." if len(kept) > 12 else ""))
+    today, said = date.today().isoformat(), args.note or ""
+    if bool(args.sermon) == bool(args.sketch):
+        raise Stop("Say which: a sermon's card (uv run kit design keep SERMON), or a sketch (uv run kit design keep --sketch NAME).")
+    if not args.by:
+        raise Stop("Say who liked it, with --by: only what a person of the church said yes to is in its collection.")
+    if args.sketch:
+        folder, art, made = _draw_sketch(args.sketch)
+        if made.faults:
+            raise Stop("This sketch has faults, and a week that began from it would have them:\n" + "\n".join(f"  FAULT: {line}" for line in made.faults))
+        ready = folder / "ready"
+        collection.stage(ready, "card", source=folder / "card.typ", art=art, drawn=made.drawn,
+                         about={"began_from": json.loads((folder / "began.json").read_text(encoding="utf-8")).get("1") if (folder / "began.json").is_file() else "",
+                                "picture_from": collection.picture_of_sketch(args.sketch) if art else "", "kit": kit(), "note": "a sketch, made for no sermon"})
+        target = collection.add("card", args.sketch, ready, by=args.by, on=today, said=said)
+    else:
+        record = find(args.sermon)
+        name, sermon = record["id"] + (f"-option-{args.option}" if args.option > 1 else ""), collection.of_sermon(record)
+        there, own = collection.waiting(record, "card", args.option), weeks_own(record, "card", args.option)
+        held = records.get(record, "picture") or {}
+        picture = Path(args.file).expanduser() if args.file else Path(held["file"]) if isinstance(held, dict) and held.get("file") else None
+        if args.file or not (there / "about.json").is_file() and not own:
+            if args.option > 1 and not args.file or picture is None or not picture.is_file():
+                raise Stop(f"{records.ref(record)} has no such card on this machine to keep. Name the file: uv run kit design keep {record['id']} --by WHO --file PATH")
+            target = collection.alone("card", name, picture, by=args.by, on=today, said=said, sermon=sermon)
+            print("It is a picture alone, to learn from: what drew it is not on this machine.")
+        else:
+            if not (there / "about.json").is_file():
+                art = art_of(record, args.option)
+                made = lock.make("card", {**engine.of_record(record, "card"), "art": str(art) if art else None}, template=own)
+                if made.faults:
+                    raise Stop("This card has faults:\n" + "\n".join(f"  FAULT: {line}" for line in made.faults))
+                collection.stage(there, "card", source=own, art=art, drawn=made.drawn,
+                                 about={"sermon": sermon, "began_from": began(record, "card").get(str(args.option)), "picture_from": collection.picture_said(record, args.option) if art else "", "kit": kit()})
+            target = collection.add("card", name, there, by=args.by, on=today, said=said, sermon=sermon)
+    print(f"In the church's collection: design/collection/card/{target.name}. There {'is' if len(collection.members('card')) == 1 else 'are'} {len(collection.members('card'))}. See them: uv run kit design show card")
     return 0
 
 
 RUN = {"keep": cmd_keep, "starts": cmd_starts, "start": cmd_start, "take": cmd_take, "drop": cmd_drop, "fonts": cmd_fonts, "show": cmd_show, "approve": cmd_approve, "status": cmd_status,
-       "remark": cmd_remark, "way": cmd_way, "picture": cmd_picture, "week": cmd_week}
+       "remark": cmd_remark, "way": cmd_way, "picture": cmd_picture, "week": cmd_week, "sketch": cmd_sketch}
 
 
 def add(sub) -> None:
@@ -777,13 +973,14 @@ def add(sub) -> None:
     p = sub.add_parser("starts", help="the looks a church can begin from")
     p = sub.add_parser("start", help="make the design folder from a starting point, or bring one item in again from one")
     p.add_argument("items", nargs="*", metavar="ITEM", help="card, slides, bulletin; all three when none is named")
-    p.add_argument("--from", dest="start", default="plain", metavar="NAME", help="which starting point (`uv run kit design starts` lists them)")
+    p.add_argument("--from", dest="start", default="plain", metavar="NAME", help="which starting point (`uv run kit design starts` lists them); or, for one item that code fills, one of the collection")
     p.add_argument("--again", action="store_true", help="replace the design the church has for these items; the old one is kept in design/dropped/")
-    p = sub.add_parser("show", help="draw an item over made-up weeks and the church's own, save the pictures, and say what is wrong")
+    p = sub.add_parser("show", help="draw an item over made-up weeks and the church's own, save the pictures, and say what is wrong; of one made new each week, the church's collection")
     p.add_argument("item", help="card, slides or bulletin")
     p.add_argument("--sample", help="one made-up week only")
     p.add_argument("--week", metavar="SERMON-OR-SERVICE", help="one week of the church's, as it would go out; with this week's own design and picture, when it has them")
     p.add_argument("--from", dest="start", metavar="NAME", help="a starting point as it would look for this church, before taking it")
+    p.add_argument("--sketch", metavar="NAME", help="a sketch of a card, made for no sermon")
     p = sub.add_parser("approve", help="record that a person of the church said yes to an item's design")
     p.add_argument("item")
     p.add_argument("--by", required=True, help="who said yes: \"the pastor\"")
@@ -802,24 +999,33 @@ def add(sub) -> None:
     p.add_argument("--licence", help="for a picture that is someone else's: what allows the church to use it")
     p.add_argument("--trim", metavar="HUNDREDTHS", help="for a picture: cut a frame or a border off its sides, one number for all (5) or left,top,right,bottom (4,6,4,10)")
     p = sub.add_parser("drop", help="take a file out of the design folder; it is kept in design/dropped/")
-    p.add_argument("file", help="fonts/NAME.ttf, art/NAME.jpg")
+    p.add_argument("file", help="fonts/NAME.ttf, art/NAME.jpg, or one of the collection: collection/card/NAME")
     p = sub.add_parser("fonts", help="the fonts a design can draw in, as a template names them")
     p = sub.add_parser("picture", help="bring in this week's picture for a sermon's card, and write down where it is from")
     p.add_argument("file")
-    p.add_argument("--for", dest="sermon", required=True, metavar="SERMON")
+    p.add_argument("--for", dest="sermon", metavar="SERMON")
+    p.add_argument("--sketch", metavar="NAME", help="in place of --for: a sketch it is for")
     p.add_argument("--is", dest="kind", required=True, metavar="KIND", help="made, found or ours")
     p.add_argument("--from", dest="origin", required=True, help="what made it, where it was found, or who took it")
     p.add_argument("--licence", help="for one that was found: what allows the church to use it")
     p.add_argument("--option", type=int, default=1, help="when more than one card is made for the church to choose from: which")
     p.add_argument("--trim", metavar="HUNDREDTHS", help="cut a frame or a border off its sides first: one number for all (5), or left,top,right,bottom (4,6,4,10)")
-    p = sub.add_parser("keep", help="keep the card the church chose for a sermon in design/examples/, to learn from")
-    p.add_argument("sermon")
-    p.add_argument("--file", help="another picture than the sermon's own: one of the options")
+    p = sub.add_parser("sketch", help="begin a card that is for no sermon: a variation to show the church")
+    p.add_argument("name")
+    p.add_argument("--from", dest="start", default="", metavar="WHAT", help="one of the collection, blank, or a starting point")
+    p = sub.add_parser("keep", help="put a card in the church's collection that did not join it by itself: a sketch it liked, or an option that was not chosen")
+    p.add_argument("sermon", nargs="?")
+    p.add_argument("--sketch", metavar="NAME", help="a sketch, in place of a sermon's card")
+    p.add_argument("--by", help="who liked it")
+    p.add_argument("--note", help="what they said")
+    p.add_argument("--option", type=int, default=1, help="which of the week's cards")
+    p.add_argument("--file", help="a picture alone, that nothing here draws")
     p = sub.add_parser("week", help="begin this week's own design of an item, for a church that has it made new each week")
     p.add_argument("item")
     p.add_argument("record", metavar="SERMON-OR-SERVICE")
+    p.add_argument("--from", dest="start", default="", metavar="WHAT", help="what to begin from: one of the collection, blank, or a starting point")
     p.add_argument("--option", type=int, default=1)
-    p.add_argument("--again", action="store_true", help="begin it again from the design as it is now; what the week had is kept aside")
+    p.add_argument("--again", action="store_true", help="begin it afresh; what the week had is kept aside")
 
 
 def _before_the_move() -> None:

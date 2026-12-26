@@ -226,7 +226,7 @@ more.
 | Command | What it does |
 | --- | --- |
 | `make WHAT [WHOSE]` | Makes the website, a bulletin, slides, a video. |
-| `design status`, `design show ITEM`, `design approve ITEM --by WHO` | The church's look: where each item stands, an item drawn over many weeks, and a person's yes to it. [The church's look](design-language.md) has the rest. |
+| `design status`, `design show ITEM`, `design approve ITEM --by WHO` | The church's look: where each item stands; an item drawn over many weeks, or the collection of what is made new each week; and a person's yes to a design that code fills. [The church's look](design-language.md) has the rest. |
 | `send WHAT [WHOSE] --to PLACE` | Sends what was made. |
 | `setup website` | Gives the website a public repository, a key and an address. It asks first. |
 | `save "..."` | Saves the church's work to its repository. |
@@ -256,7 +256,7 @@ which: `weekly.approve`.
 | `flows/` | The church's flows, each with a page the kit writes. `flows/examples/` are the kit's. |
 | `data/` | What is kept ([The data format](data-format.md)). |
 | `resources/` | Files that settings point at, and the agent's notes on each provider. |
-| `design/` | The church's look: its colours, fonts and logo, and a design for its card, slides, bulletin and website. |
+| `design/` | The church's look: its colours, fonts and logo, its look in words, its collection of approved cards, and a design for each item that code fills. |
 | `custom/` | What the church has made for itself. |
 | `agent/` | What the church's agent has learned and decided. |
 | `work/` | Recordings, working files, and what was made. On this machine only. |

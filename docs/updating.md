@@ -33,6 +33,14 @@ uv run kit version --read
 uv run kit save "Take in the newest ChurchKit"
 ```
 
+**When something it asks for takes days,** such as a person's yes, a choice, or somebody who has to sign in, do the rest and save:
+`uv run kit save "Take in the newest ChurchKit, but for ..."`. Leave `uv run kit version --read` until that is done too, since it says
+that everything was. Every command goes on saying what is left, which is how it is not forgotten, and the week's work goes on meanwhile. Write what
+is waited for, and for whom, in `agent/decisions.md`. An entry says so where something need not be waited for.
+
+**When something needs an owner to be signed in and nobody is** (at GitHub, at Meta), do not sign in for them, and do not guess. Ask the owner for that one thing, with the
+address to open and what to look for, or for a picture of what is there. What an entry only asks you to look at does not hold the version up: write in `agent/setup.md` that it has not been looked at and who was asked, and go on.
+
 `uv run kit update --to 0.8.0` takes that version and not the newest.
 
 <a id="whose-files-are-whose"></a>
@@ -192,10 +200,9 @@ The first says what would be done and changes nothing. The second does it. Then:
   A font that `kit migrate` or `kit check` says has no file is brought in with `uv run kit design take`. Nobody is asked again for a yes to
   a week that has one. [The church's look](design-language.md) is the guide.
 - **A church that had its look in words** (it used the tool `slide-designed`, with a design language and examples) has no card yet that is drawn
-  from them: the agent drew each one itself. The move carries over the words and the examples, and each week's card would begin from the kit's plain one, which looks like
-  no church in particular. `kit migrate` says so under "BEFORE THE NEXT CARD", and `uv run kit design status` until it is done. Before the next sermon's card, make the church's own:
-  `uv run kit design start card`, change `design/templates/card.typ` until it is what the words and the examples say, look at it (`uv run kit design show card`), show it to the church, and
-  record its yes. It can be done after the move, and does not hold it up.
+  from them: the agent drew each one itself. The move carries over the words, and the cards the church chose are the first of its
+  [collection](design-language.md#made-new-each-week). They are pictures alone, so there is nothing yet to begin a week from but the kit's own starting points. Before the next sermon's card, make two or three sketches within the
+  church's words, show them, and keep the ones it likes ([The first talk](design-language.md#the-card-end-the-talk-with-a-few-sketches)). It can be done after the move, and does not hold it up.
 - **Which pages change.** None, for most churches. One that has sermons cut out of whole services, and comes from a version before 0.7.2, will see those sermons' pages
   change a little: what was said before and after the sermon is folded away at the sentence now, and no longer at the paragraph, and some
   paragraphs and the passages named beside them fall differently. No word that was said is lost. A passage that a sermon's record gives twice stands once in the lists.
@@ -534,7 +541,7 @@ being given them.
 | `data/flows/` | `data/progress/church/` |
 | `[branding]` in `church.toml`, and `branding/` | `design/design.toml`, and `design/website/` |
 | The tools `slide-plain` and `slide-designed` | `make-card`. `uv run kit design way card template` or `weekly` says how it is made. A flow with the old names goes on working. |
-| `resources/slide-designed/` | `design/language.md` and `design/examples/` |
+| `resources/slide-designed/` | `design/language.md` and `design/collection/card/` |
 | `design`, `colors`, `fonts`, `style`, `looks`, `stylesheet`, `templates` and `logo` in `config/make-bulletin.toml`; `custom/designs/` | `design/bulletin.toml` and `design/bulletin/` ([Make a bulletin](bulletin.md)) |
 | `background`, `text`, `accent`, `font` and `logo` in `config/make-presentation.toml` | `design/design.toml` ([The church's look](design-language.md#slides)) |
 | Orders of service in `work/` | `data/services/`, saved with the rest. `config/data.toml` can keep them on the machine ([Settings](settings.md#where-each-kind-of-thing-is-kept)). |

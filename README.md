@@ -40,8 +40,8 @@ are made from it, with the words of the songs and the passages. [Orders of servi
 
 ### "Make it all look like us."
 
-Colours, fonts, the logo and a design for the sermon's card, the slides, the bulletin and the website, settled with the church in one
-talk and kept in one place. The agent designs, the kit checks, and a person says yes. [The church's look](docs/design-language.md).
+Colours, fonts and the logo, settled with the church in one talk and kept in one place, for the sermon's card, the slides, the bulletin and the website. The agent
+designs, the kit checks, and a person says yes. The cards they said yes to become a collection that each week's is made from. [The church's look](docs/design-language.md).
 
 ### "We already post our sermons. We want the website."
 

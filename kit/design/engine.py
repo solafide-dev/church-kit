@@ -26,7 +26,13 @@ from . import DRAWN, HERE, KIT_FONTS, SIZES, Busy, Stop, folder, inks, look as w
 SAMPLES = HERE / "samples"
 STARTS = HERE / "starts"
 PLAIN = STARTS / "plain"
+BLANK = HERE / "blank"
 MAIN = """#show text: it => if sys.inputs.at("ground", default: "") == "1" { hide(it) } else { it }
+#include "/design/templates/%s.typ"
+"""
+# The same with no words and no pictures: what the template itself draws, its lines and its shapes.
+SHAPES = """#show text: hide
+#show image: hide
 #include "/design/templates/%s.typ"
 """
 THING = {"card": "card", "slides": "slide", "bulletin": "page"}
@@ -271,6 +277,7 @@ class Drawn:
     size: float | None = None
     notes: list[str] = field(default_factory=list)  # what a person should know, and is no fault
     sheets: bytes | None = None  # a bulletin on its sheets of paper, ready to print
+    shapes: list = field(default_factory=list)  # of a card: the lines and shapes alone, without words and pictures
 
 
 def font_places(at: Path | None = None) -> list[str]:
@@ -435,7 +442,7 @@ def draw(item: str, week: dict, at: Path | None = None, template: Path | None = 
     root = Path(tempfile.mkdtemp(prefix="design-"))
     try:
         if folder(at).is_dir():
-            shutil.copytree(folder(at), root / "design", ignore=shutil.ignore_patterns("approved", "examples", "dropped", "website", "bulletin", "fonts", "*.md"))
+            shutil.copytree(folder(at), root / "design", ignore=shutil.ignore_patterns("approved", "collection", "examples", "dropped", "website", "bulletin", "fonts", "*.md"))
         (root / "design" / "templates").mkdir(parents=True, exist_ok=True)
         if plain or template or not (folder(at) / "templates" / f"{item}.typ").is_file():
             for beside in source.parent.glob("*.typ"):  # a template may import others beside it
@@ -458,16 +465,17 @@ def draw(item: str, week: dict, at: Path | None = None, template: Path | None = 
             art = f"/week/art{path.suffix.lower()}"
         logo = look.get(item, {}).get("logo") or look.get("logo") or ""
         logo = f"/design/art/{logo}" if logo and (root / "design" / "art" / logo).is_file() and Path(logo).suffix.lower() in (".svg", ".png", ".jpg", ".jpeg") else None
-        data = {"item": item, "church": _church(at), "design": {**look, "fonts": _fonts_for(look, at, notes)}, "plain": _readable(look), "ink": inks(look)[0], "art": art, "logo": logo, **held}
+        data = {"item": item, "church": _church(at), "design": {**look, "colors": {**look["colors"], "dark": look["dark"]}, "fonts": _fonts_for(look, at, notes)}, "plain": _readable(look), "ink": inks(look)[0], "art": art, "logo": logo, **held}
         if scramble is not None:
             data = scrambled(data, scramble)
         (root / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         (root / "main.typ").write_text(MAIN % item, encoding="utf-8")
+        (root / "shapes.typ").write_text(SHAPES % item, encoding="utf-8")
         scale = SIZES.get(look["slides"].get("size", 1080), 1.0) if item == "slides" else look["card"].get("width", 1920) / 1920
         found = fonts(at)
 
-        def press(fmt: str, **inputs):
-            compiler = typst.Compiler(str(root / "main.typ"), root=str(root), font_paths=found, ignore_system_fonts=True, sys_inputs={k: str(v) for k, v in inputs.items()})
+        def press(fmt: str, main: str = "main.typ", **inputs):
+            compiler = typst.Compiler(str(root / main), root=str(root), font_paths=found, ignore_system_fonts=True, sys_inputs={k: str(v) for k, v in inputs.items()})
             return compiler.compile_with_warnings(format=fmt, ppi=72 * scale if fmt == "png" else None)
 
         try:
@@ -476,12 +484,13 @@ def draw(item: str, week: dict, at: Path | None = None, template: Path | None = 
                 return Drawn(item, pdf, [], [], data, must, scale, [], None, notes)
             pages = steady(lambda: press("png"))[0]
             grounds = steady(lambda: press("png", ground=1))[0]
+            shapes = steady(lambda: press("png", "shapes.typ"))[0] if item == "card" else []
         except typst.TypstError as err:
             raise Stop(_plainly(err, root)) from None
         as_list = lambda made: made if isinstance(made, list) else [made]
         told = list(dict.fromkeys(str(getattr(w, "message", w)) for w in warned or []))
-        return Drawn(item, pdf, [Image.open(io.BytesIO(p)).convert("RGB") for p in as_list(pages)],
-                     [Image.open(io.BytesIO(p)).convert("RGB") for p in as_list(grounds)], data, must, scale, told, None, notes)
+        opened = lambda made: [Image.open(io.BytesIO(p)).convert("RGB") for p in as_list(made)]
+        return Drawn(item, pdf, opened(pages), opened(grounds), data, must, scale, told, None, notes, shapes=opened(shapes))
     finally:
         shutil.rmtree(root, ignore_errors=True)
 

@@ -21,6 +21,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import re
 from functools import lru_cache
 from dataclasses import dataclass, field
 from datetime import date
@@ -60,7 +61,16 @@ def _said(item: str, at: Path | None) -> dict:
     """What design/design.toml says that an item's look hangs on."""
     look = whole_look(at)
     own = {k: v for k, v in look[item].items() if k not in ("way", "options")}
-    return {"colors": look["colors"], "fonts": look["fonts"], "logo": look.get("logo", ""), item: own}
+    dark = {"dark": look["dark"]} if item != "bulletin" and _asks_for_the_dark(item, at) else {}  # only where it can show: a yes from before 0.8.3 stands
+    return {"colors": look["colors"], **dark, "fonts": look["fonts"], "logo": look.get("logo", ""), item: own}
+
+
+def _asks_for_the_dark(item: str, at: Path | None) -> bool:
+    """Whether a church's template draws with the colours it has for a dark ground: it names
+    them, or says what a colour stands on (`on:`)."""
+    base = folder(at) / "templates"
+    beside = [p for p in base.glob("*.typ") if p.stem not in DRAWN]
+    return any(re.search(r"\bdark\b|\bon\s*:", re.sub(r"(?m)(?<!:)//.*$", "", p.read_text(encoding="utf-8", errors="replace"))) for p in (base / f"{item}.typ", *beside) if p.is_file())
 
 
 def has_own(item: str, at: Path | None = None) -> bool:

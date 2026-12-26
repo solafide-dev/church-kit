@@ -582,3 +582,24 @@ def test_no_network_is_no_error_and_no_wait(released, capsys, how):
     assert time.monotonic() - began < 2.5
     church.kit("next", capsys=capsys)
     assert len(church.asked) <= 1  # and not tried again the same day
+
+
+def test_a_new_file_given_to_git_and_not_saved_is_no_conflict_either(sending, tmp_path, capsys):
+    """83: the same guess of git's, when what was not saved is put back after a pull."""
+    church = sending
+    for name in ("one", "two", "three"):
+        church.write(f"resources/slide-designed/{name}.txt", f"{name}\n" * 9)
+    git(church.home, "add", "-A")
+    git(church.home, "commit", "-qm", "As it was")
+    by_way(church, "git-push")
+    other = elsewhere(church, tmp_path)
+    (other / "design").mkdir(exist_ok=True)
+    git(other, "mv", "resources/slide-designed", "design/examples")
+    git(other, "commit", "-qm", "The move")
+    git(other, "push", "-q")
+    church.write("resources/slide-designed/new.txt", "A new one\n")
+    git(church.home, "add", "resources/slide-designed/new.txt")
+    code, said = church.kit("pull", capsys=capsys)
+    assert code == 0 and "with what was not saved kept" in said, said
+    assert church.read("resources/slide-designed/new.txt") == "A new one\n" and church.read("design/examples/one.txt").startswith("one")
+    assert git(church.home, "stash", "list") == ""

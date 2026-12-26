@@ -3,6 +3,68 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.8.3: a weekly card from a collection that grows, and no longer from one design (December 2026)
+
+### What a church has to do
+
+**A church on 0.8.2** has little to do:
+
+1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses.
+2. **Run `uv run kit migrate` once.** Where the card is made new each week, the card template the church had and the cards it chose become the first of its **collection**. Nothing is lost, and nobody is
+   asked again.
+3. **Take it in, then `uv run kit version --read`, and save** with `uv run kit save "Take in ChurchKit 0.8.3"`.
+
+Slides, a bulletin or a card that code fills keep their design, their yes and their lock. A token with Contents alone is enough for this version.
+
+**A church still on 0.7 or 0.6** makes the move first, as the entry of [0.8.0](#080-everything-the-church-keeps-in-a-repository-of-its-own-december-2026)
+and [Updating](docs/updating.md#moving-from-07-to-08) say.
+
+### For the church's agent
+
+Do now:
+
+- **`uv run kit migrate`, then `uv run kit design show card`:** look at the church's collection. A note of yours that names `design/templates/card.typ` or `design/examples/` for the weekly card is put right: they are
+  in `design/collection/card/` now.
+- **Read "Made new each week" in `docs/design-language.md`** where the card is. Then look at `design/language.md`: does "Settled" say what stays, and what is free to differ? If the church has not said, ask.
+- **If `uv run kit design status` says "DO THIS FIRST",** the church has its look in words and no card to begin from: make two or three sketches, show them, and keep the ones it likes.
+- **A prompt of the church's own for the card** (`config/make-card.prompt.md`): compare it with `tools/make-card/prompt.md`, which has two new blanks, `$vary` and `$recent`.
+
+From now on, each week:
+
+- **You begin the week's card:** `uv run kit design week card SERMON --from WHAT`, one of the collection, `blank`, or a starting point. The job does not put one there.
+- Keep what the church's words call settled. Vary the picture, the ground and the arrangement. No card is *the* design, and a new arrangement needs nobody's leave beforehand.
+- The yes is to the week's card, and there is no other: `uv run kit pass SERMON STEP --by WHO --note "what they said"`. The card then joins the collection by itself. Send the picture of it beside the last few when you ask.
+- A dark card in the church's own colours: `#let ground = color("bg", on: "dark")`, then `ink("text", on: ground)` for words and `color("accent", on: ground)` for lines.
+
+Know:
+
+- **When something takes days,** such as a church's answer, save without `uv run kit version --read`, and run that when it has come.
+- **Two things that 0.8.2 asked you to look at need an owner who is signed in:** the address of the privacy policy at Meta, and the older keys at GitHub. If you
+  cannot sign in, ask the owner to look, with the address to open and what to look for, and write in `agent/setup.md` that you asked. Neither holds this version up.
+
+Leave alone: the designs that code fills, and the cards that are published.
+
+### What changed
+
+- **What is made new each week has no one design any more, and no lock.** It is made from the church's look in words and its collection: every card that got its yes, with what drew it, its picture and where that is from, and what was said. The
+  collection grows by itself. `uv run kit design show card` shows it, `design sketch` makes a card for no sermon, `design keep` keeps one the church likes, and `design drop` takes one out.
+- **A week begins from any of the collection, from a blank file or from a starting point.** It began as a copy of one template, whose yes nothing spoke of.
+- **The card is seen beside the last few that were approved,** in `design show card --week` and at the approval. A card that is one of the collection over again, or two options that are one card, are said to be that. Neither is
+  refused: the checks judge whether a card can be read, and never whether it is like another.
+- **An option drawn without a picture of its own counts.** It was left out without a word. The person hears how many cards there are.
+- **A card that a check refused is said to wait** by `uv run kit next`.
+- **`uv run kit design show bulletin --week`** ends, for a bulletin made new each week. It went on for ever.
+- **A template can draw in the church's dark colours.** `color(...)` and `ink(...)` take `on:`, which is `"light"`, `"dark"` or the colour behind, and give the church's colour for that ground.
+  `design.colors.dark` can be read. A card turned dark was refused for its contrast. The starting points Classic, Magazine and Side panel turn dark by one line.
+- **A line that the card draws through words, or against them, is noted,** and so are two lines of words that nearly touch, such as a passage under the tail of a title's y. Neither is a fault.
+- **`design status`** no longer says "DO THIS FIRST" to a church whose flows make the card with a tool of their own.
+- **[Updating](docs/updating.md#take-in-a-newer-version)** says what to do when something takes days, or needs an owner who is signed in.
+- **`uv run kit setup website`:** by hand, the privacy page comes before the renaming. A set-up that stopped after the renaming still turns issues on. Keys that GitHub hides are not counted as none. What says to
+  make a new key says to pull first.
+- **`uv run kit migrate`** changes a tool's old name only in the kit's own remarks, and leaves what the church wrote of its past.
+- **`uv run kit pull`** takes a new file that was given to git and not saved, in a folder that was moved on GitHub.
+- **`uv run kit check`** finds two more faults in a page template of the church's own, and one that shows only on a real sermon is said plainly when the website is made.
+
 ## 0.8.2: what the moves to 0.8 found (December 2026)
 
 ### What a church has to do

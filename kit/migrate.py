@@ -797,6 +797,18 @@ def to_sources(dry_run: bool) -> bool:
     return did
 
 
+def to_collection(dry_run: bool) -> bool:
+    """The cards a church chose and the design its weeks were begun from become the first members
+    of its collection (0.8.3), where the item is made new each week."""
+    from . import design
+
+    if not design.exists():
+        return False
+    from .design import collection
+
+    return collection.take_in(dry_run, lambda line: print(("would: " if dry_run else "") + line))
+
+
 # From 0.7: making and sending ----------------------------------------------------------
 
 
@@ -828,7 +840,7 @@ def to_make_and_send(dry_run: bool) -> bool:
             say(f"point {path.relative_to(ROOT).as_posix()} at tools/make-website/, where the website's files now are")
             if not dry_run:
                 path.write_text(text.replace("products/sermon-index/", "tools/make-website/"), encoding="utf-8", newline="\n")
-    # What the file says of itself in its remarks: `kit update` may have renamed it already, and leaves what is in it.
+    # What the file says of itself in its remarks, in the kit's own words (what the church wrote of its past is its own): `kit update` may have renamed it already, and leaves what is in it.
     for name, was, now in (("make-website", "sermon-index", "make-website"), ("save", "send", "save")):
         path = CONFIG / f"{name}.toml"
         if dry_run and not path.exists():
@@ -836,7 +848,7 @@ def to_make_and_send(dry_run: bool) -> bool:
         if not path.exists() or path.stem == "send":
             continue
         text = path.read_text(encoding="utf-8")
-        old_name = re.compile(r"\bsermon-index\b" if was == "sermon-index" else r"(?<=the tool `)send(?=`)|(?<=kit tool )send\b")
+        old_name = re.compile(r"(?<=the tool `)sermon-index(?=`)|(?<=the product `)sermon-index(?=`)|(?<=kit tool )sermon-index\b" if was == "sermon-index" else r"(?<=the tool `)send(?=`)|(?<=kit tool )send\b")
         new_text = "\n".join(old_name.sub(now, line) if line.lstrip().startswith("#") else line for line in text.split("\n"))
         if new_text != text:
             did = True
@@ -923,6 +935,7 @@ def main(dry_run: bool = False) -> int:
         did = to_blocks(dry_run) or did
         did = moving.move(dry_run, lambda line: print(("would: " if dry_run else "") + line)) or did
         did = to_design(dry_run) or did  # after the data: nothing is written while a record cannot be moved, and the marks of a yes are in the data
+        moved, did = did, to_collection(dry_run) or did
         if not did and dry_run:
             print("Nothing to move: this church is already in the new layout.")
         elif not did:
@@ -936,7 +949,7 @@ def main(dry_run: bool = False) -> int:
             print("Nothing was changed. Run `uv run kit migrate` to do it.")
         else:
             _write_pages()
-            print("Done. Now run `uv run kit check`. Then go on with the steps of the move: docs/updating.md, \"Moving from 0.7 to 0.8\".")
+            print("Done. Now run `uv run kit check`." + (" Then go on with the steps of the move: docs/updating.md, \"Moving from 0.7 to 0.8\"." if moved else ""))
         return 0
 
     def say(line: str) -> None:

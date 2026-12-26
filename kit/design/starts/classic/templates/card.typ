@@ -2,12 +2,14 @@
 // Classic: a book's title page. Everything centred, inside a fine double frame, on paper.
 // It is yours: change anything.
 #import "/kit.typ": *
-#show: screen.with(fill: color("bg"))
-#set text(font: font("display"), fill: ink("text"))
+// What the words stand on. For a dark card in the church's own colours: color("bg", on: "dark").
+#let ground = color("bg")
+#show: screen.with(fill: ground)
+#set text(font: font("display"), fill: ink("text", on: ground))
 
 // The frame: two fine lines, the inner one finer.
-#place(center + horizon, rect(width: 1832pt, height: 992pt, stroke: 3pt + color("text")))
-#place(center + horizon, rect(width: 1800pt, height: 960pt, stroke: 1pt + color("text")))
+#place(center + horizon, rect(width: 1832pt, height: 992pt, stroke: 3pt + color("text", on: ground)))
+#place(center + horizon, rect(width: 1800pt, height: 960pt, stroke: 1pt + color("text", on: ground)))
 
 // This week's picture, when there is one: a plate across the top, inside the frame. The
 // words never stand on it, so any picture will do.
@@ -20,21 +22,21 @@
   set par(leading: 0.28em)
   set block(spacing: 30pt)
   if has(sermon.series) {
-    block(text(size: 36pt, tracking: 0.22em, fill: ink("muted"), upper(sermon.series)))
+    block(text(size: 36pt, tracking: 0.22em, fill: ink("muted", on: ground), upper(sermon.series)))
   }
   // The title is as large as fits the room it has: a short one is large, a long one smaller.
   fit(width: 1640pt, height: if art != none { 250pt } else { 470pt }, sizes: (150pt, 124pt, 100pt, 84pt, 70pt, 58pt), s => align(center, text(size: s, sermon.title)))
   // A small ornament between the title and what is under it.
   block(box(width: 360pt, {
-    place(left + horizon, line(length: 150pt, stroke: 1.5pt + color("accent")))
-    place(center + horizon, rotate(45deg, rect(width: 14pt, height: 14pt, fill: color("accent"))))
-    place(right + horizon, line(length: 150pt, stroke: 1.5pt + color("accent")))
+    place(left + horizon, line(length: 150pt, stroke: 1.5pt + color("accent", on: ground)))
+    place(center + horizon, rotate(45deg, rect(width: 14pt, height: 14pt, fill: color("accent", on: ground))))
+    place(right + horizon, line(length: 150pt, stroke: 1.5pt + color("accent", on: ground)))
   }))
   if has(sermon.passage) {
     block(text(size: 54pt, style: "italic", sermon.passage))
   }
   let under = (sermon.speaker, sermon.day).filter(has).join("  ·  ")
   if has(under) {
-    block(text(size: 40pt, fill: ink("muted"), under))
+    block(text(size: 40pt, fill: ink("muted", on: ground), under))
   }
 })))
