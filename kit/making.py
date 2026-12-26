@@ -113,27 +113,51 @@ def send(what: str, to: str, record: dict | None, way: str = "", fewer: bool = F
 def have_it_built(log) -> None:
     """After the website was sent: have the church's own website built again, where the sermon
     pages are in it and it does not have these yet. It is asked what it has, so a build that could
-    not be started is tried again the next time, though nothing new was sent by then."""
-    from . import DIST, live, providers
+    not be started is tried again the next time, though nothing new was sent by then. Whatever leaves
+    a sermon up that is not to be shown ends as a failure, since a run that went well is read by nobody."""
+    from . import DIST, live
 
     own = live.in_the_churchs_own()
-    if not own:
-        return
+    if own:
+        _built(own, log)
+    still = []
+    for url in live.left(DIST):
+        has, held = live.has_pages(url)
+        if has is None:
+            log(f"the sermon pages were at {url} in the church's own website, and are not to be there any more. Whether they still are could not be asked: look")
+        elif has:
+            still.append(url + (f" (among them, not to be shown any more: {_names(up)})" if (up := live.still_up(held)) else ""))
+    if still:
+        raise SystemExit(f"The website was sent. But the sermon pages are STILL UP in the church's own website, where they are not to be any more: {'; '.join(still)}. The kit no longer makes pages for "
+                         "that place, so what is there stays as it is, also when a sermon is taken down. Take them out of that website and build it "
+                         "(tools/make-website/docs/inside.md, \"Back to before\"). This is said each time until they are gone.")
+
+
+def _names(titles: list[str]) -> str:
+    return ", ".join(titles[:10]) + (f" and {len(titles) - 10} more" if len(titles) > 10 else "")
+
+
+def _built(own: str, log) -> None:
+    from . import DIST, live, providers
+
     held, why = live.there(own)
-    ours = live.pages_made(DIST)
-    if held and held.get("inside") == ours:
+    if held and held.get("inside") == live.pages_made(DIST):
+        if kept := live.not_taken_down(own):
+            raise SystemExit(f"The website was sent. But STILL UP in the church's own website ({own}), though not to be shown any more: {_names(kept)}. {live.KEPT}.")
         log(f"the church's own website has these pages already ({own})")
         return
     up = live.still_up(held)
-    names = f"{', '.join(up[:10])}{f' and {len(up) - 10} more' if len(up) > 10 else ''}"
-    until = f" STILL UP THERE until it is built, though not to be shown any more: {names}." if up else ""
+    until = f" STILL UP THERE until it is built, though not to be shown any more: {_names(up)}." if up else ""
     if held is None:  # what is there is not known, and a sermon taken down may be among it
         until = f" What it has now could not be asked ({why}). A sermon that was taken down may still be up there: look at {own}."
     provider = providers.get("church-website")
     way = providers.chosen(provider, "building")
     if not providers.config(provider.name).get("way"):
-        log(f"NOBODY STARTS A BUILD of the church's own website, which takes these pages in when it is next built.{until} "
-            "docs/inside.md of the website's guides (tools/make-website/) says how the kit can start it")
+        nobody = (f"NOBODY STARTS A BUILD of the church's own website, which takes these pages in when it is next built.{until} "
+                  "docs/inside.md of the website's guides (tools/make-website/) says how the kit can start it")
+        if up:
+            raise SystemExit(f"The website was sent. But {nobody}. Until then, build that website by hand.")
+        log(nobody)
         return
     failed = f"The pages were sent, but no build of the church's own website was started, so {own} stays as it is.{until}\nWhat stopped it: "
     after = "\nPut that right and send the website again (where GitHub sends it: Actions, \"Make the website and send it\", Run workflow), or build the church's own website by hand."
@@ -141,8 +165,10 @@ def have_it_built(log) -> None:
         raise SystemExit(failed + ("config/church-website.toml names no way there is" if way is None else " ".join(lacking)) + after)
     try:
         providers.call(provider, way, "building", "start", log=log)
-    except (SystemExit, Exception) as failure:
-        raise SystemExit(f"{failed}{failure or type(failure).__name__}{after}") from None
+    except SystemExit as failure:
+        raise SystemExit(f"{failed}{failure}{after}") from None
+    except Exception as failure:  # its own words may have a key or an address in them
+        raise SystemExit(f"{failed}something that was not expected ({type(failure).__name__}){after}") from None
     if until:
         log(until.strip())
 

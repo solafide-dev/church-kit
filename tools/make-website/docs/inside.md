@@ -15,7 +15,7 @@ does there ([Linking to it](online.md#linking-to-it-from-the-churchs-main-websit
 
 ## The three stages
 
-The old address works at every one of them, and you can go back from each to the one before.
+The old address works at every one of them, and you can go back from each to the one before ([Going back](#going-back)).
 
 | Stage | In `config/make-website.toml` | At the old address (`url`) | In the church's own website | The page search engines are told of |
 | --- | --- | --- | --- | --- |
@@ -35,6 +35,8 @@ url = "https://sermons.yourchurch.org"        # as it was
 inside = "https://yourchurch.org/sermons"     # where the pages go
 ```
 
+`inside` is at the main website's own address, and never below `url`: the old address leads there one day, and would then lead to itself. `uv run kit check` refuses it.
+
 ```sh
 uv run kit check
 uv run kit save "Make the sermon pages for our own website too"
@@ -47,7 +49,8 @@ A church with no sermon website yet does the [ordinary set-up](online.md#put-it-
 ## 2. Put them in the church's own website
 
 Whoever builds that website, a person or an agent, follows [The pages without a frame](form.md). In short: at the beginning of each build it fetches the folder, puts its own
-header and footer around each page, and copies the rest as it is.
+header and footer around each page, and copies the rest as it is. **A build that keeps its output folder from one time to the next has to empty the folder of sermon pages first.**
+Otherwise a sermon that was taken down stays up.
 
 The church's look is that website's now. ChurchKit's settings for the look go on being used for the website that stands alone, the card, the slides and the bulletin.
 
@@ -118,8 +121,13 @@ way = "hook"
 **See that it works.** Save something the website shows, and look in the **Actions** tab of the church's own repository: the last step says that the build was started. Some minutes later `uv run kit show latest` says, for each place, whether the sermon is live
 as it is now.
 
-**When a build could not be started, the run fails, and GitHub writes to whoever looks after it.** It says why, and which sermons are still up in the church's own website though they were taken down.
-The next run tries again, also when nothing is new. What happens in a build after it was started, only the website's own list of builds says, and `uv run kit show` whether the pages came.
+**The run fails, and GitHub writes to whoever looks after it, when:**
+
+- a build could not be started. It says why, and which sermons are still up in the church's own website though they were taken down;
+- nobody starts builds (no `way` is chosen yet) and a sermon that was taken down is still up there;
+- the website has the newest pages and serves one of a sermon that was taken down all the same, because its build only adds.
+
+The website that ChurchKit sends has gone out by then. The next run looks again, also when nothing is new. What happens in a build after it was started, only the website's own list of builds says, and `uv run kit show` whether the pages came.
 
 ## 4. Move
 
@@ -141,14 +149,27 @@ that no page has any more leads there too, and the website says that there is no
 
 Then put right what the church itself gives out: the link in its main menu, in its emails, at YouTube, in a podcast's description. The old ones work, and a new one is shorter.
 
-**Not before the pages answer there.** The old address leads there from that moment.
+**Not before the pages answer there.** ChurchKit asks the church's own website first. Where the pages are not at the new address, it sends nothing, the old website stays as it was, and the run fails and says so. Then write `moved = false`
+and save, so that new sermons go out meanwhile. Where that website does not let GitHub's machines ask, the kit cannot know, and goes on: look yourself. After the move, a main website that is away for an hour holds nothing up.
 
-**To go back,** set `moved = false` and save. The website is at its old address again within some minutes.
+<a id="going-back"></a>
+## Going back
+
+**From moved to both:** set `moved = false` and save. The website is at its old address again within some minutes.
+
+<a id="back-to-before"></a>
+**Back to before,** with no sermon pages in the church's own website, in this order:
+
+1. Set `moved = false`, if it is `true`, save, and wait until the old address shows the website again.
+2. Take the pages out of the church's own website: the part that fetches them and makes them, the link in its menu, and `.github/workflows/sermon-pages.yml` where it is there. Build it, and see that `yourchurch.org/sermons` is gone.
+3. Take `inside` out of `config/make-website.toml`, delete `config/church-website.toml`, and save. Then delete the key or the hook, where one was made.
+
+With step 3 before step 2 the pages stay up there with nothing to change them, also when a sermon is taken down. So ChurchKit goes on looking: each run sends the website, and then fails and says that they are still there, until they are gone.
 
 ## Taking a sermon down
 
-As before: `uv run kit set SERMON public false`, and save. **The sermon is in the church's own website until that has been built again,** which the kit starts. If the build could not be started or failed, the page is still up there. The run names it, and
-`uv run kit show SERMON` asks. Build the website by hand then. [Putting it online](online.md#taking-a-sermon-down) has the rest, and what to do when something must vanish.
+As before: `uv run kit set SERMON public false`, and save. **The sermon is in the church's own website until that has been built again,** which the kit starts. If the build could not be started, the run fails and names the sermon. If a build
+was started and failed, only that website's own list of builds says so: `uv run kit show SERMON` asks whether the page is still there. Build the website by hand then. [Putting it online](online.md#taking-a-sermon-down) has the rest, and what to do when something must vanish.
 
 ## When something is wrong
 
@@ -156,4 +177,5 @@ As before: `uv run kit set SERMON public false`, and save. **The sermon is in th
 - **The search says its index is not available, or a passage does not open.** `files/` is not where `base` says, or the host changes the files. They have to be served as they are.
 - **The website's build stops at a form that is newer than it knows.** An update of ChurchKit changed the form. The website that is online stays as it is. Bring the website's part up to date by [The pages without a frame](form.md).
 - **`uv run kit show latest` says that it is not known.** The church's own website does not serve `made.json` from `files/`.
-- **"Nothing there listens".** The workflow above is not in the website's repository, or not on its main branch yet.
+- **"Nothing there listens".** The workflow above is not in the website's repository, or not on its main branch yet, or the tag is not under `on`, `push`, `tags`.
+- **"Kept an old one".** The website's build adds the new pages and never takes one away. It has to empty its folder of sermon pages first ([What to do with it](form.md#what-to-do-with-it)).

@@ -35,10 +35,11 @@ Leave alone: `url` in `config/make-website.toml`. It stays the address the websi
   sent: what is on each page, the facts about it as data, a list of every sermon, and the lines that must be shown. The form has a number, so that a website can tell when it is newer than it knows. [The pages without a frame](tools/make-website/docs/form.md) describes it.
 - **Names of their own there.** Every class, id and variable begins with `ck-`, the stylesheet has no rule for anything but ChurchKit's parts, and the scripts act on nothing else. The website that stands alone keeps its names, so
   a stylesheet and page templates of a church's own go on working.
-- **Old links go on working.** `moved = true` has the old address lead each page to its new one, with `?t=` and what else stands behind it. Nothing is asked of whoever manages the domain.
+- **Old links go on working.** `moved = true` has the old address lead each page to its new one, with `?t=` and what else stands behind it. Nothing is asked of whoever manages the domain. It is not done while the pages are not at the new address: the kit asks first, and sends nothing then.
 - **The church's own website is built again by itself,** by the new provider [`church-website`](docs/providers/church-website.md): for a website that GitHub Actions builds, by a key that `uv run kit setup website` makes; for one that a host builds, by its build
-  hook. No token of a person's is needed. It asks the website what it has, so a build that could not be started is tried again.
-- **A sermon that was taken down and is still up in the church's own website is named,** where a build could not be started, and by `uv run kit show`, which asks both places.
+  hook. No token of a person's is needed. It asks the website what it has, so a build that could not be started is tried again. A workflow that has the tag under `on`, `push`, `tags` has to be there, or the kit says that nothing listens.
+- **A sermon that was taken down and is still up in the church's own website is named, and the run fails:** where a build could not be started, where nobody starts one, and where that website was built and kept the old page. `uv run kit show` asks both places. A church that gives `inside` up again is
+  told each time until the pages are gone from there.
 - **`uv run kit make website`** notes that a website was made only after its search was made too, so one whose search failed cannot be sent.
 - **[Inside the church's own website](tools/make-website/docs/inside.md)** is the new guide. [Putting it online](tools/make-website/docs/online.md) says what taking a sermon down is in both places.
 

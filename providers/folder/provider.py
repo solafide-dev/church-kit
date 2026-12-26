@@ -45,6 +45,8 @@ def copy_delivery_send(settings: dict, file: Path, what: str = "", name: str = "
         before = folder / "made.json"
         was = before.read_text(encoding="utf-8") if before.exists() and "made.json" in listed else ""
         stamped = live.carried_on(file, was)
+        if why := live.too_early(was, stamped.decode("utf-8")):
+            raise private.NotSaved(why)
         if not fewer and (why := live.fewer(was, stamped.decode("utf-8"))):
             raise private.NotSaved(why)
         for name in live.marks(file):

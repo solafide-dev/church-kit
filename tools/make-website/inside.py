@@ -21,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -30,7 +31,7 @@ HERE = Path(__file__).parent
 FORM = 1  # goes up when a website that knew the last one would come out wrong. A fact more is not that
 FOLDER = "inside"
 P = "ck-"
-CUT = "\x1e"  # between the parts of a page: a character no page has
+CUT = f"[cut {uuid.uuid4().hex}]"  # between the parts of a page: another each time, so no page has it
 KINDS = {"index.html": "search", "all.html": "all", "speakers.html": "speakers", "scripture.html": "scripture", "book.html": "book",
          "topics.html": "topics", "topic.html": "topic", "sermon.html": "sermon"}
 SECTIONS = (("search", "Search", ""), ("scripture", "Scripture", "scripture/"), ("topics", "Topics", "topics/"), ("all", "Sermons", "all/"),
@@ -50,8 +51,12 @@ def wrong(address, moved, url: str) -> str:
     if not address:
         return "'moved' is true, and 'inside' does not say where the pages are now." if moved else ""
     parts = urlsplit(address)
-    if parts.scheme != "https" or not parts.hostname or not re.fullmatch(r"(/[\w.~-]+)+/?", parts.path) or parts.query or parts.fragment:
-        return f"'inside' is {address!r}. It is the place in the church's own website where the sermon pages go, such as https://yourchurch.org/sermons."
+    if parts.scheme != "https" or not parts.hostname or not re.fullmatch(r"[a-z0-9.-]+(:\d+)?", parts.netloc.lower()) or not re.fullmatch(r"(/(?!\.+(/|$))[A-Za-z0-9_.~-]+)+/?", parts.path) or parts.query or parts.fragment:
+        return f"'inside' is {address!r}. It is the place in the church's own website where the sermon pages go, such as https://yourchurch.org/sermons, in plain letters and digits."
+    place, old = (urlsplit(a.rstrip("/").lower()) for a in (address, url))
+    if place.netloc.removesuffix(":443") == old.netloc.removesuffix(":443") and f"{place.path}/".startswith(f"{old.path}/") and place.path != old.path:
+        return (f"'inside' is {address!r}, which is below 'url' ({url}). What is at 'url' is to lead there one day, and would then lead to itself without end. "
+                "'inside' is in the church's main website, at that website's own address.")
     if address.rstrip("/").lower() == url.rstrip("/").lower():
         return "'inside' and 'url' are the same address. 'url' is where the sermon website is, or was, by itself; 'inside' is its place in the church's own website."
     return ""
@@ -103,10 +108,14 @@ UNSAID = {
 SAME = {"band": "surface", "band-text": "text", "band-muted": "muted", "band-line": "line"}  # there is no band here
 # The website's own, or the frame's: a bare element, and the parts of base.html.
 LEFT_OUT = re.compile(r"^(\*|html|body|:root|:focus-visible|h1|h2|a|a:hover|select|mark|mark\.current|\.(wrap|bar|brand|mark|wordmark|site-footer|hero|band)\b.*)$")
+# Every element the pages have but headings, paragraphs and plain links, which are the website's to
+# style. Not what is in a drawing (circle, path): that would lose its shape.
+OWN = ("article", "aside", "audio", "b", "button", "details", "div", "footer", "form", "header", "iframe", "img", "input", "label", "li", "mark", "nav", "ol", "option",
+       "section", "select", "small", "span", "summary", "sup", "svg", "time", "ul")
 START = f"""/* ChurchKit's sermon pages, inside a website. Made by ChurchKit: it is replaced each time.
    Say your colours and fonts with the --ck- variables, and change a part with a rule that begins `body .ck`. */
 .ck, .ck *, .ck *::before, .ck *::after {{ box-sizing: border-box; }}
-.ck :is([class], ul, ol, li, small, b, sup, summary, details, button, select, input, img, svg, audio, section, article) {{ all: revert; box-sizing: border-box; }}
+.ck :is([class], {", ".join(OWN)}) {{ all: revert; box-sizing: border-box; }}
 """
 
 

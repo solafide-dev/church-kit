@@ -49,10 +49,12 @@ Sign in to GitHub as an owner, or to the host, to make the key or the hook.
 
 ## Traps
 
-- **"Nothing there listens".** The website's repository has no workflow that names the tag `sermon-pages`. A tag alone would start nothing, so the kit says so and stops.
+- **"Nothing there listens".** The website's repository has no workflow with the tag `sermon-pages` under `on`, `push`, `tags`. A tag alone would start nothing, so the kit says so and stops.
 - **The build was started and failed.** The kit cannot see that. `uv run kit show latest` asks the website itself whether the sermon is live, and the website's own list of builds
   says what went wrong.
-- **"STILL UP THERE".** A sermon was taken down, and the church's own website still has it, since it was not built again. Build it by hand, and then put right what stopped the kit.
+- **What the hook holds "is not one web address", or the host answered "with a redirect".** A space or a second line came along when it was copied, or it is an old one. Copy it from the host again. Its address is never printed.
+- **"STILL UP".** A sermon was taken down, and the church's own website still has it. It was not built again: build it by hand, and then put right what stopped the kit. Or its build only adds pages: it has to
+  empty the folder of sermon pages first.
 - **A key that opens the website's repository can also change it.** It is kept where only the church's own Action reads it. Delete it in that repository's **Settings**, **Deploy
   keys**, when the pages no longer go there.
 

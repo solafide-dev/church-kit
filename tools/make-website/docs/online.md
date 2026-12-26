@@ -126,9 +126,9 @@ next making: some minutes. The sermon stays in the church's own repository, and 
 back.
 
 **Where the pages are in the church's own website too** ([Inside the church's own website](inside.md)), the sermon is up there until that website
-has been built again. ChurchKit starts that build when it has sent the pages. If it could not, the run in the **Actions** tab fails, and
-says which sermons are still up there, by name. Then build that website by hand. `uv run kit show SERMON` asks
-each place whether it still has the page.
+has been built again. ChurchKit starts that build when it has sent the pages. Where it could not, or nobody has set that up, the run in the **Actions** tab fails, and
+says which sermons are still up there, by name. Then build that website by hand. A build that was started and failed is not seen from here, so look:
+`uv run kit show SERMON` asks each place whether it still has the page.
 
 **GitHub may go on showing the old copy for a time** to somebody who has the exact address of the
 earlier version in the public repository. Nobody comes upon it by looking, and search engines are not

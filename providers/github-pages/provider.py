@@ -228,6 +228,8 @@ def _send(settings: dict, way: str, file: Path, what: str = "website", log=print
         stamped = live.carried_on(file, before)
         extra = {**{name: stamped for name in live.marks(file)}, ".nojekyll": b"",
                  "README.md": README.format(title=site["title"], url=site["url"]).encode()}
+        if why := live.too_early(before, stamped.decode("utf-8")):
+            raise private.NotSaved(why)
         if not fewer and (why := live.fewer(before, stamped.decode())):
             raise private.NotSaved(why)
         if last and not now:

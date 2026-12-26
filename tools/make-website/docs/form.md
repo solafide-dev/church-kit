@@ -21,7 +21,8 @@ fonts. Everything is in one folder, `inside/`, and is replaced whole each time. 
 1. **Look at `form` in `site.json`.** This page is about form **1**. The number goes up only when a website that knew the last one
    would come out wrong, so stop your build with a plain message when it is higher than you know. A new fact beside the others does
    not raise it: pass over a key you do not know.
-2. **Copy everything in `files/` to `base`** (`/sermons/`). Do not bundle, rename or minify it. The scripts find the rest by where they
+2. **Empty the folder that is served at `base`** (`/sermons/`), where your build keeps its output from one time to the next. **A sermon that was taken down is not in the form any more, and
+   that is all that says so:** a page of it that was left lying there stays up. Then **copy everything in `files/` to it.** Do not bundle, rename or minify it. The scripts find the rest by where they
    are.
 3. **Make a page for each item of `pages.json`,** at its `href`. In your own layout, put in `pages/<path>top.html` and
    `pages/<path>main.html`, in that order, each as it is.
@@ -30,7 +31,7 @@ fonts. Everything is in one folder, `inside/`, and is replaced whole each time. 
 5. **Show each line of `must_show` on every sermon page.** Under the pages is a good place.
 6. **Link the `sections`** somewhere on the sermon pages: search, Scripture, topics, all sermons.
 
-Then say your colours and fonts, below. That is all of it, in twelve lines of Python:
+Then say your colours and fonts, below. That is all of it, in a few lines of Python:
 
 ```python
 import json, shutil
@@ -40,7 +41,10 @@ inside, out = Path("inside"), Path("public")
 site = json.loads((inside / "site.json").read_text())
 if site["form"] > 1:
     raise SystemExit("The sermon pages are newer than this website knows. See ChurchKit's guide, The pages without a frame.")
-shutil.copytree(inside / "files", out / site["base"].strip("/"), dirs_exist_ok=True)
+sermons = out / site["base"].strip("/")
+if sermons.exists():
+    shutil.rmtree(sermons)  # a sermon that was taken down must not stay
+shutil.copytree(inside / "files", sermons)
 for page in json.loads((inside / "pages.json").read_text()):
     parts = [(inside / "pages" / page["path"] / name).read_text() for name in ("top.html", "main.html")]
     to = out / page["href"].strip("/") / "index.html"
@@ -50,6 +54,9 @@ for page in json.loads((inside / "pages.json").read_text()):
 
 **The pages are made for one address.** Every address in the form begins with `base`, which comes from `inside` in the church's
 settings. A website that has them anywhere else stops working in small ways, so stop the build when `base` is not where you put them.
+
+**Everything in `site.json`, `pages.json` and `sermons.json` is plain text,** as somebody typed it, and has to be escaped before it stands in HTML: a title, a speaker, a summary, a topic. The one
+exception is `html` in `must_show`. `top.html` and `main.html` are HTML, and safe as they are.
 
 ## `site.json`
 
@@ -76,7 +83,7 @@ settings. A website that has them anywhere else stops working in small ways, so 
 | `kind` | `search` (the first page), `all`, `sermon`, `topics`, `topic`, `scripture`, `book` or `speakers`. |
 | `section` | The `kind` of the section it belongs to, to mark in a menu. |
 | `sermon` | For a sermon's page: its `id` in `sermons.json`. |
-| `title`, `description` | For the head of the page, as plain text to be escaped. The title is without the website's name. |
+| `title`, `description` | For the head of the page. The title is without the website's name. |
 | `picture` | The sermon's own picture, for link previews, or `""`: use your website's own then. |
 | `scripts` | What makes the player or the search work. |
 
@@ -97,7 +104,7 @@ What is not known is `""`, an empty list, or `null` for `minutes`. `picture` may
 **Every class, id and variable begins with `ck-`,** so nothing of yours reaches the pages by having the same name, and nothing of
 theirs reaches yours. The stylesheet has no rule for a bare `body`, `h1` or `a`.
 
-**Your headings, paragraphs and links are theirs.** `h1`, `h2`, running text and plain links follow your own rules. ChurchKit's own parts (a
+**Your headings, paragraphs and links are theirs.** `h1`, `h2`, `h3`, running text and plain links follow your own rules. ChurchKit's own parts (a
 player, a row in a list, a card) do not.
 
 **Colours and fonts are variables.** Say them on `.ck`, or on `:root`:
