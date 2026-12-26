@@ -13,6 +13,8 @@ when updating. See `docs/updating.md` for how to update.
 Coming from 0.8.3 there is nothing to move. Coming from an older version, do what each entry between asks, the oldest first: one run of `uv run kit migrate` is enough for all of them. The church's
 collection, every yes and its own words stay as they are. A setting that was there goes on working.
 
+**It is best to update when no week's cards are waiting for their yes.** Where a week's cards were made before the update, the first choice of another option than the first is refused once: the part below says how to go on.
+
 ### For the church's agent
 
 Do now:
@@ -26,6 +28,8 @@ Do now:
 From now on:
 
 - **When a person chooses one of the options,** make it the sermon's with that option's own file, and record the yes. It is the answer to your question, so `--seen` is not needed for it. Any other file, such as a smaller copy from an email, is asked about afresh. Take out a note of yours that `--seen` is needed.
+- **But for a week whose cards were made before the update,** the first choice of another option is refused, also when you ask after the update. Run `uv run kit next` after `uv run kit set`, not before it, and pass again; or pass with
+  `--seen` once the person has seen that card. Keep your note until that week has its yes.
 - The picture you send with the card shows it beside what it was begun from too, marked as such.
 
 Know: a church with no flow that makes a card passes all of that over. Your own safety check may ask the owner for a second yes to an update:
