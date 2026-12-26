@@ -84,15 +84,16 @@ class Site:
         """The church's own repository, as it is called when all is done."""
         return self.renamed or self.church
 
-    def of_the_address(self) -> str:
-        """Whether people find the website where they do now, said before anybody says yes."""
+    def of_the_address(self, by_hand: bool = False) -> str:
+        """Whether people find the website where they do now, said before anybody says yes. By hand
+        it is away for a while whatever its address, and those steps say so."""
         if not self.before:
             return ""
         if self.before.lower() == self.url.lower():
             return ("The address stays as it is, and with it every link to a sermon." + (
                 f" For that, the church's own repository, {self.church}, is renamed to {self.renamed}, and the website's new one takes the "
                 f"name {self.name}: an address of GitHub's own goes with the name. The website may not answer for some minutes in between."
-                if self.renamed else " The website goes on answering there meanwhile."))
+                if self.renamed else "" if by_hand else " The website goes on answering there meanwhile."))
         return (f"THE ADDRESS CHANGES, from {self.before} to {self.url}. Every link to the website, and to a sermon on it, that people have "
                 f"now stops working when {self.ours} turns private. Tell whoever looks after the church's main website: a link there, or "
                 f"what it reads from {self.before}/latest.json, has to be changed.")
@@ -102,8 +103,8 @@ class Site:
         takes another name or turns private, or ""."""
         if not posts_with_an_app():
             return ""
-        return (f"BEFORE {self.church} IS {'RENAMED OR ' if self.renamed else ''}MADE PRIVATE: this church posts to Facebook with an app of its own at Meta, and Meta asks a live app for a "
-                f"privacy policy that anyone can open. Look what address the app has (at Meta: App settings, Basic, Privacy policy URL). If it is PRIVACY.md in {self.church}, nobody can "
+        return (f"BEFORE {self.church} IS {'RENAMED OR ' if self.renamed else ''}MADE PRIVATE: {APP}, and Meta asks a live app for a privacy "
+                f"policy that anyone can open. Look what address the app has (at Meta: App settings, Basic, Privacy policy URL). If it is PRIVACY.md in {self.church}, nobody can "
                 f"open it afterwards. Put that page in a small public repository of its own first, and give Meta the new address: docs/providers/facebook.md, \"The privacy page\".")
 
     def other_machines(self) -> str:
@@ -230,8 +231,9 @@ class Site:
                                 lambda: self.ask("PUT", f"/repos/{self.name}/pages", {"cname": self.host})))
             if not pages.get("https_enforced"):
                 out.append(Step(f"turn on https for {self.host}, once GitHub has its certificate", self.https))
-        shown = str(own.get("homepage") or "").rstrip("/")  # GitHub writes it when it serves a repository, and again when that takes another name
-        if self.renamed and shown or shown.lower() != self.url.lower() and _named_in(shown, self.owner).lower() == self.church.partition("/")[2].lower():
+        # GitHub writes there where it serves a repository, and again when that takes another name. What the church wrote itself stays.
+        shown = str(own.get("homepage") or "").rstrip("/")
+        if _named_in(shown, self.owner).lower() == self.church.partition("/")[2].lower() and (self.renamed or shown.lower() != self.url.lower()):
             out.append(Step(f"have the page of {self.ours} on GitHub name the website where it is, {self.url}, and not an address that nothing answers at",
                             lambda: self.ask("PATCH", f"/repos/{self.church}", {"homepage": self.url})))
         return out
@@ -241,7 +243,10 @@ class Site:
         work again once keys are allowed. Said before anybody says yes."""
         found, unknown, page = [], False, 1
         while True:
-            some = self.find(f"/orgs/{self.owner}/repos?per_page=100&page={page}")
+            try:
+                some = self.find(f"/orgs/{self.owner}/repos?per_page=100&page={page}")
+            except self.github.Answered:
+                some = None
             for repo in some or []:
                 try:
                     keys = self.find(f"/repos/{repo['full_name']}/keys") or []
@@ -334,10 +339,14 @@ class Site:
             print("    GitHub has no certificate for it yet, which takes up to an hour. Run this command again then: it does what is left.")
 
 
+APP = "this church seems to post to Facebook with an app of its own at Meta (config/facebook.toml says so, or there is a PRIVACY.md here, which such an app asks for)"
+
+
 def posts_with_an_app() -> bool:
-    """Whether this church posts to Facebook with a token, which an app of its own at Meta gives."""
+    """Whether this church posts to Facebook with a token, which an app of its own at Meta gives: by
+    the kit's way, or by a tool of the church's own, of which only the page Meta asks for is known."""
     said = providers.config("facebook")
-    return "token" in (said.get("way"), *(said.get("fallback") or [])) or bool(said.get("page_id"))
+    return (ROOT / "PRIVACY.md").is_file() or "token" in (said.get("way"), *(said.get("fallback") or [])) or bool(said.get("page_id"))
 
 
 def _named_in(address: str, owner: str) -> str:
@@ -406,7 +415,7 @@ def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bo
         rename = Template((folder / "by-hand-rename.md").read_text(encoding="utf-8")).safe_substitute(
             church=site.church, ours=site.ours, new=site.ours.partition("/")[2], pushes=private.PUSHES, remote=remote_command(site.ours)) if site.renamed else ""
         print(Template(text).safe_substitute(website=site.name, owner=site.owner, name=site.repo, church=site.ours, url=site.url,
-                                             rename=rename, branch=site.branch, address="\n\n".join(s for s in (site.of_the_address(), site.other_machines()) if s),
+                                             rename=rename, branch=site.branch, address="\n\n".join(s for s in (site.of_the_address(by_hand=True), site.other_machines()) if s),
                                              privacy=f"\n{indented(site.privacy_page())}\n" if posts_with_an_app() else "", host=site.host or "(none: the address is one of GitHub's own)", github=f"{site.owner.lower()}.github.io",
                                              secret=SECRET, title=TITLE))
         return 0

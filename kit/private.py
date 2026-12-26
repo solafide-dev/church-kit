@@ -96,7 +96,7 @@ def make_sure(provider, way, log=print, on_purpose: int = 0) -> None:
         "takes the old one down when this turns private.\n"
         f"  2. An owner opens https://github.com/{name}/settings, and at the bottom, under \"Danger Zone\", chooses \"Leave fork network\" "
         "if it is there, then \"Change visibility\", \"Change to private\".\n"
-        + ("     First: this church posts to Facebook with an app of its own, and the app's privacy page has to be one that anyone can open. If it is PRIVACY.md in this "
+        + (f"     First: {setup_website.APP}. The app's privacy page has to be one that anyone can open. If it is PRIVACY.md in this "
            "repository, it is not, from then on: docs/providers/facebook.md, \"The privacy page\".\n" if setup_website.posts_with_an_app() else "") +
         "  3. Save again.\n"
         "To save this once while it is still public, on purpose: uv run kit save --still-public \"...\"")

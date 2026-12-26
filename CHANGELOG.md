@@ -11,7 +11,7 @@ when updating. See `docs/updating.md` for how to update.
 
 1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses.
 2. **Run `uv run kit migrate` once.** It moves nothing now. It puts the tool's new name in the remarks of a settings file that still said the old one, if there is such a file.
-3. **A church that posts to Facebook with an app of its own** (`way = "token"` in `config/facebook.toml`) looks today at the address of the app's privacy
+3. **A church that posts to Facebook with an app of its own** (`way = "token"` in `config/facebook.toml`, or a tool of its own that posts with a token) looks today at the address of the app's privacy
    policy. If it is `PRIVACY.md` in the church's own repository, nobody can open it since that repository is private, and Meta asks a live app for one that
    anyone can open. [The privacy page](docs/providers/facebook.md#the-privacy-page) has the few steps: a small public repository called `policy`, and one field at Meta, which
    a person signed in to Facebook changes.
@@ -28,7 +28,7 @@ and [Updating](docs/updating.md#moving-from-07-to-08) say. This version comes wi
 
 Do now:
 
-- **Facebook with `way = "token"`:** open the address of the app's privacy policy signed out of everything. If it does not open, follow "The privacy page" in
+- **Facebook with `way = "token"`, or by a tool of the church's own with a token:** open the address of the app's privacy policy signed out of everything. If it does not open, follow "The privacy page" in
   `docs/providers/facebook.md`. The page's line for questions must not lead to the church's own repository. Where the new repository has been made
   already, look only that Meta has its address and that the app is still live.
 - **`uv run kit design status`.** If it says "DO THIS FIRST", make the church's card from its words and examples, show it, and get the yes, before the next

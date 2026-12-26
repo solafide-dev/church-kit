@@ -486,7 +486,7 @@ def test_the_website_is_set_up_only_on_a_yes_and_twice_does_no_harm(account, cap
     church, there = account, account.account
     before = {p: p.read_bytes() for p in church.home.rglob("*") if p.is_file()}
     code, said = church.kit("setup", "website", capsys=capsys)
-    assert code == 0 and "PUBLIC repository, grace-chapel/sermons" in said and "Nothing has been done yet" in said and "--yes" in said, said
+    assert "goes on answering" in said and code == 0 and "PUBLIC repository, grace-chapel/sermons" in said and "Nothing has been done yet" in said and "--yes" in said, said
     assert there.did == [] and {p: p.read_bytes() for p in church.home.rglob("*") if p.is_file()} == before
 
     code, said = church.kit("setup", "website", "--yes", capsys=capsys)
@@ -543,7 +543,10 @@ def test_a_set_up_says_which_older_keys_work_again_and_leaves_no_dead_address(at
     # A church that did this with 0.8.1 has the dead address still: the command finds it, once.
     there.repos["grace-chapel/church-kit"]["homepage"] = "https://grace-chapel.github.io/church-kit/"
     there.secrets.add(("grace-chapel/church-kit", "WEBSITE_DEPLOY_KEY"))
-    for does in (["PATCH /repos/grace-chapel/church-kit"], []):
+    # And one that wrote an address of its own there keeps it.
+    for does in (["PATCH /repos/grace-chapel/church-kit"], [], []):
+        if not does:
+            there.repos["grace-chapel/church-kit"]["homepage"] = "https://gracechapel.example"
         there.did.clear()
         assert church.kit("setup", "website", "--yes", capsys=capsys)[0] == 0 and there.did == does
 
@@ -558,6 +561,11 @@ def test_a_church_that_posts_with_an_app_hears_of_its_privacy_page_before_anythi
     church.providers.config.cache_clear()
     said = church.kit("setup", "website", capsys=capsys)[1]
     assert "BEFORE grace-chapel/sermons IS RENAMED OR MADE PRIVATE" in said and said.index("Privacy policy URL") < said.index("Still to be done"), said
+    (church.home / "config" / "facebook.toml").unlink()  # a tool of the church's own posts: only the page Meta asks for says so
+    church.providers.config.cache_clear()
+    assert "Privacy policy URL" not in church.kit("setup", "website", capsys=capsys)[1]
+    church.write("PRIVACY.md", "# Privacy\n")
+    assert "Privacy policy URL" in church.kit("setup", "website", capsys=capsys)[1]
     said = church.kit("setup", "website", "--by-hand", capsys=capsys)[1]
     assert said.index("Privacy policy URL") < said.index("Change to private") and "$" not in said, said
     # The save that stops because anyone can read the repository says it too, where it says to make it private.
@@ -606,6 +614,7 @@ def test_the_steps_for_a_person_name_this_churchs_own_things(account, capsys, mo
     code, said = church.kit("setup", "website", "--by-hand", capsys=capsys)
     assert code == 0 and "https://github.com/grace-chapel/church-kit/settings/secrets/actions/new" in said and "$" not in said, said
     assert said.index("The command is the better way") < said.index("1. **A public repository") and "confirm that it is you" in said
+    assert "goes on answering" not in said  # by hand it does not
     assert URL in said and "Allow write access" in said and church.account.did == []
     code, said = church.kit("setup", "website", capsys=capsys)
     assert code != 0 and "gh auth login" in said and "--by-hand" in said and "on their own computer" in said  # the way for an agent with only a token

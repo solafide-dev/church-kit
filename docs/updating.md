@@ -221,7 +221,7 @@ Put that right and run it again.
 <a id="before-step-4-facebook"></a>
 ### Before step 4, where the church posts to Facebook with an app of its own
 
-Only for a church whose `config/facebook.toml` says `way = "token"`. Its app at Meta names the address of a privacy policy, and that is
+Only for a church whose `config/facebook.toml` says `way = "token"`, or that posts there with a token by a tool of its own. Its app at Meta names the address of a privacy policy, and that is
 often `PRIVACY.md` in the church's own repository. Nobody can open it once that repository takes another name (step 4) or turns private (step 5),
 and Meta asks a live app for one that anyone can open. So change it **first**:
 

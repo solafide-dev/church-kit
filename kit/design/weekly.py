@@ -90,7 +90,7 @@ def prepare(job, item: str, prompt: str) -> dict:
                         f"`uv run kit design week {item} {ref} --again`.")
     else:
         how = (("This church has no card of its own yet, so its card is the kit's plain one, in the church's colours, with a new picture each week. " + make_first() if begins_plain(item) else
-                "This church's card is designed once (design/templates/card.typ) and has a new picture each week.") + " Your part this week is the picture alone: "
+                "This church's card is designed once (design/templates/card.typ) and has a new picture each week.") + " Beyond that, your part this week is the picture alone: "
                "do not change the design. If the design itself should change, that is a change to the church's look, with a yes of its own (docs/design-language.md).")
     path = FOLDER / "language.md"
     language = path.read_text(encoding="utf-8").strip() if path.is_file() else "Nothing is written yet. docs/design-language.md says how the first talk with the church goes: have it before you make anything."
