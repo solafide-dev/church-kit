@@ -349,6 +349,10 @@ def test_migrate_moves_the_look_to_one_folder_and_the_website_reads_the_same(old
     assert look["fonts"] == {"display": "Lora", "body": "Figtree"} and look["card"]["way"] == "weekly" and look["card"]["options"] == 3
     language = old.read("design/language.md")
     assert "Navy and gold. A painting from the anchor verse" in language and "the title was too small" in language
+    assert "(Newest first." not in language and [line for line in language.splitlines() if line.startswith("## ")] == ["## What the church said", "## Settled"]  # no empty headings
+    assert "schema = 3\n\n[church]" in church  # the blank line is as the church had it
+    assert "No program can draw in Lora (`display`) yet" in said and "Figtree (`" not in said, said
+    assert "BEFORE THE NEXT CARD" in said and "uv run kit design start card" in said and "made as it was" not in said, said
     assert (old.home / "design" / "examples" / "example-joy.png").is_file()
     assert 'tool = "make-card"' in old.read("flows/weekly.toml") and not (old.home / "config" / "slide-designed.toml").exists()
     assert old.flows.doer(old.flows.get("weekly").steps["slide"]) == "agent"
@@ -1221,3 +1225,106 @@ def test_a_font_taken_in_says_where_its_licence_is_and_what_to_call_it(looked, c
     licence.write_text("A licence.")
     code, said = looked.kit("design", "take", str(licence), "--as", "OFL-PlayfairDisplay.txt", capsys=capsys)
     assert code == 0 and "Put in design/fonts/OFL-PlayfairDisplay.txt." in said and "licence beside it" not in said, said
+
+
+def test_a_licence_that_is_there_is_not_asked_for_again(looked, capsys, tmp_path):
+    font = next(design(looked).KIT_FONTS.glob("*.ttf")).read_bytes()
+    looked.write("design/fonts/OFL-PlayfairDisplay.txt", "A licence.")
+    for name, there in (("PlayfairDisplay-Bold.ttf", True), ("PlayfairDisplay[wght].ttf", True), ("Lora-Bold.ttf", False)):
+        (tmp_path / name).write_bytes(font)
+        said = looked.kit("design", "take", str(tmp_path / name), capsys=capsys)[1]
+        assert ("Its licence is there already: design/fonts/OFL-PlayfairDisplay.txt" in said) is there and ("Keep its licence beside it" in said) is not there, said
+
+
+def test_the_families_that_come_with_the_kit_are_the_ones_it_names(church):
+    made = design(church)
+    import typst
+
+    assert {f.family.replace(" ", "") for f in typst.Fonts(include_system_fonts=False, include_embedded_fonts=False, font_paths=[str(made.KIT_FONTS)]).fonts()} == {name.replace(" ", "") for name in made.KITS_FAMILIES}
+
+
+@pytest.fixture
+def in_words(church, capsys):
+    """A church after the move, which had its look in words and cards it chose, and never a card
+    of its own: the agent drew each one."""
+    church.write("design/design.toml", WEEKLY)
+    church.write("design/language.md", "# How this church looks\n\n## Settled\n\nGold on navy, an arch, and a painting.\n")
+    (church.home / "design" / "examples").mkdir()
+    Image.new("RGB", (64, 36), "#123").save(church.home / "design" / "examples" / "joy.png")
+    church.tools.every.cache_clear()
+    church.flow("c", CARD_FLOW)
+    return church, church.sermon(flow="c", passage="John 10:1-18", speaker="Ruth Okafor")
+
+
+def test_a_church_with_its_look_in_words_is_not_given_the_plain_card_as_its_own(in_words, capsys):
+    church, record = in_words
+    ID, own = record["id"], church.home / "work" / record["id"] / "design" / "card" / "card.typ"
+    said = church.kit("design", "status", capsys=capsys)[1]
+    assert "DO THIS FIRST" in said and "its look in words (design/language.md) and 1 card it chose (design/examples/)" in said and "begins from the kit's plain one" in said, said
+    code, said = church.kit("check", capsys=capsys)
+    assert code == 0 and "Make the church's card first" in said, said
+    # The week's job puts no plain file before the agent, and says what comes first.
+    church.kit("do", ID, "slide", capsys=capsys)
+    job = (church.home / "work" / ID / "slide" / "job.md").read_text(encoding="utf-8")
+    assert "Do this first" in job and "a copy of the church's" not in job and f"uv run kit design week card {ID}" in job and not own.exists(), job
+    # One who begins the week all the same hears what the copy is.
+    said = church.kit("design", "week", "card", ID, capsys=capsys)[1]
+    assert "KIT'S PLAIN card" in said and "--again" in said and own.is_file(), said
+    # The church's card is made. The copy nobody had changed makes way for it, and nothing is said any more.
+    church.kit("design", "start", "card", capsys=capsys)
+    assert "is still the kit's plain card, unchanged" in church.kit("design", "status", capsys=capsys)[1]
+    template = church.home / "design" / "templates" / "card.typ"
+    template.write_text(template.read_text(encoding="utf-8") + "// gold on navy\n", encoding="utf-8")
+    said = church.kit("design", "status", capsys=capsys)[1]
+    assert "DO THIS FIRST" not in said and "begins from the church's own" in said, said
+    assert "Make the church's card first" not in church.kit("check", capsys=capsys)[1]
+    church.kit("do", ID, "slide", "--again", capsys=capsys)
+    job = (church.home / "work" / ID / "slide" / "job.md").read_text(encoding="utf-8")
+    assert "It began as a copy of the church's" in job and own.read_text(encoding="utf-8").endswith("// gold on navy\n"), job
+
+
+def test_a_week_begun_again_says_that_it_keeps_what_was_there(in_words, capsys):
+    church, record = in_words
+    own = church.home / "work" / record["id"] / "design" / "card" / "card.typ"
+    church.kit("design", "start", "card", capsys=capsys)
+    template = church.home / "design" / "templates" / "card.typ"
+    church.kit("design", "week", "card", record["id"], capsys=capsys)
+    own.write_text(own.read_text(encoding="utf-8") + "// this week's\n", encoding="utf-8")
+    template.write_text(template.read_text(encoding="utf-8") + "// newer\n", encoding="utf-8")
+    said = church.kit("design", "week", "card", record["id"], capsys=capsys)[1]
+    assert "KEPT AS IT WAS: card.typ" in said and own.read_text(encoding="utf-8").endswith("// this week's\n"), said
+    church.kit("do", record["id"], "slide", capsys=capsys)
+    assert "is kept as it was: card.typ may lack" in (church.home / "work" / record["id"] / "slide" / "job.md").read_text(encoding="utf-8")
+    said = church.kit("design", "week", "card", record["id"], "--again", capsys=capsys)[1]
+    assert own.read_text(encoding="utf-8").endswith("// newer\n") and "KEPT AS IT WAS" not in said, said
+    assert (own.parent.parent / "earlier" / "card-1" / "card.typ").read_text(encoding="utf-8").endswith("// this week's\n")
+
+
+def test_a_reading_of_the_fonts_that_fails_is_tried_again_and_then_said_plainly(looked, capsys, monkeypatch):
+    """74: two readings of the fonts were tried once alone, and `kit go` could end on a raw error."""
+    import typst
+
+    assert looked.kit("design", "show", "card", capsys=capsys)[0] == 0 and looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)[0] == 0
+    looked.flow("c", 'title = "C"\nexpects = ["title", "date"]\n[steps.slide]\ntool = "make-card"\n')
+    record = looked.sermon(flow="c", passage="John 10:1-18", speaker="Ruth Okafor")
+    real, checks = typst.Fonts, design(looked).checks
+    fails = {"left": 1}
+
+    def fonts(*args, **more):
+        import sys
+
+        if sys._getframe(1).f_code.co_filename.endswith(("checks.py", "commands.py")) and fails["left"]:
+            fails["left"] -= 1
+            raise Panic("The global thread pool has not been initialized")
+        return real(*args, **more)
+
+    monkeypatch.setattr(typst, "Fonts", fonts)
+    assert checks.church_fonts([design(looked).KIT_FONTS])[1] and fails["left"] == 0  # once: it is tried again
+    fails["left"] = 1000
+    code, said = looked.kit("go", capsys=capsys)
+    assert "stopped twice" in said and "plain version" not in said and not looked.records.get(looked.records.read(record["id"]), "picture"), said
+    code, said = looked.kit("design", "fonts", capsys=capsys)
+    assert code == 1 and "stopped twice" in said, said
+    fails["left"] = 0
+    code, said = looked.kit("go", capsys=capsys)
+    assert code == 0 and "picture: saved" in said, said

@@ -78,7 +78,9 @@ way = "template"
 
 The names of the colours are the website's, and every item draws with them: `bg`,
 `surface`, `text`, `muted`, `line`, `accent`, `accent-soft`, `band`, `band-text`,
-`band-muted`, `band-line`. A church may add names of its own for its templates.
+`band-muted`, `band-line`, `on-accent`. A church may add names of its own for its templates (`card-navy = "#1b2a49"`,
+and then `color("card-navy")`): the website passes over them. `uv run kit check` asks about one that is nearly
+a name of the kit's, in case it is misspelt.
 
 **What the website shares, honestly:** the colours, the fonts and the logo. Its pages are
 laid out by its own templates and stylesheet, because a web page that must work on a phone
@@ -300,7 +302,17 @@ uv run kit design way card weekly       # made new each week by the agent, with 
 
 A weekly item begins from the church's design and is the week's own from there:
 `uv run kit design week card SERMON` puts a copy in `work/SERMON/design/card/` to change.
-The church's templates in `design/` stay as they were. One step of a flow can be held to
+The church's templates in `design/` stay as they were. Run again, it keeps what the week has and says so; `--again`
+begins the week from the design as it is now, and keeps the other aside.
+
+**So a card that is new each week still needs a card of the church's own to begin from.** Without
+`design/templates/card.typ`, each week begins from the kit's plain one, however well `language.md` says how the
+church looks. A church that has its look in words, or cards it chose, and no such file, has one made
+from them first: `uv run kit design start card`, change it until it is what the words and the examples say,
+show it, and ask for the yes. `uv run kit design status` says when that is still to be done, and so do the week's job and
+`uv run kit check`.
+
+One step of a flow can be held to
 code whatever the church chose, with `with = { way = "template" }`: for a flow that brings
 in two hundred old sermons, where nobody will look at each card.
 

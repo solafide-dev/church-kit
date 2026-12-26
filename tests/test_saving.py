@@ -255,6 +255,32 @@ def test_a_file_that_is_the_same_on_both_sides_is_no_conflict(sending, tmp_path,
     assert not (church.home / ".git" / "MERGE_HEAD").exists()
 
 
+@pytest.mark.parametrize("joined", [False, True], ids=["changes one after another", "a join of an older kit's"])
+def test_a_new_file_in_a_folder_the_move_emptied_is_no_conflict(sending, tmp_path, capsys, joined):
+    """76: git guesses that a new file belongs where its neighbours went, and calls it a conflict
+    on a path nobody has."""
+    church = sending
+    for name in ("one", "two", "three"):
+        church.write(f"resources/slide-designed/{name}.txt", f"{name}\n" * 9)
+    git(church.home, "add", "-A")
+    git(church.home, "commit", "-qm", "As it was")
+    by_way(church, "git-push")
+    (church.home / "design").mkdir(exist_ok=True)
+    git(church.home, "mv", "resources/slide-designed", "design/examples")
+    git(church.home, "commit", "-qm", "The move")
+    if joined:
+        git(church.home, "checkout", "-q", "-b", "kits", "HEAD~1")
+        church.write("kit/one.py", "newer\n")
+        git(church.home, "add", "-A")
+        git(church.home, "commit", "-qm", "The kit's")
+        git(church.home, "checkout", "-q", "main")
+        git(church.home, "merge", "-q", "--no-ff", "-m", "Take in", "kits")
+    save(elsewhere(church, tmp_path), **{"resources__slide-designed__new_dot_txt": "A new one\n"})
+    code, said = church.kit("pull", capsys=capsys)
+    assert code == 0 and "brought in" in said, said
+    assert church.read("resources/slide-designed/new.txt") == "A new one\n" and church.read("design/examples/one.txt").startswith("one")
+
+
 def test_what_an_older_kits_update_settled_is_not_asked_or_lost_when_others_changes_come(sending, tmp_path, capsys):
     """A kit older than 0.8 took a new version in by joining the two histories, and settled there what both had
     changed. One file sent ahead by another machine does not make that join be made again."""

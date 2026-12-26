@@ -256,6 +256,18 @@ def _check(settings: dict, way: str) -> str:
         place.close()
 
 
+def by_itself(settings: dict) -> tuple[str, str]:
+    """The way the website goes with nobody choosing one, and that in words: GitHub's Action sends
+    it, by the key. ("", "") where there is no website of its own yet, or the church's agent sends it."""
+    from kit import tools
+
+    if not settings.get("repository") or tools.config("make-website").get("made_by") == "agent":
+        return "", ""
+    return "key", (f"No way has to be chosen: GitHub's Action makes the website and sends it to {settings['repository']} each time something it shows is saved, by the way \"key\". "
+                   "That key is a secret of the church's own repository, which cannot be read back, so this machine does not have it and cannot try it. Whether what was sent is live: "
+                   "`uv run kit show latest`. What the Action did: the Actions tab of the church's repository on GitHub.")
+
+
 def key_delivery_send(settings, file, what="website", name="", log=print, fewer=False, **_):
     return _send(settings, "key", file, what, log, fewer)
 

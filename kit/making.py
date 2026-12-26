@@ -95,6 +95,9 @@ def send(what: str, to: str, record: dict | None, way: str = "", fewer: bool = F
         if job.way is None or not job.way.serves("delivery"):
             raise SystemExit(f"{job.provider.title} has no way {way!r}. Its ways in: "
                              f"{', '.join(w.name for w in providers.ways_for(job.provider, 'delivery'))}.")
+    if job.way is None and (alone := providers.by_itself(job.provider)[1]):
+        raise SystemExit(f"Nothing was sent. {alone}\nTo send it from this machine all the same, say how this machine gets in: `uv run kit send {what} --way git-push` where it is signed in to "
+                         "GitHub, or `--way token` where it has a token for that repository. For a church whose agent is to send it each time, write `made_by = \"agent\"` in config/make-website.toml.")
     if lacking := providers.lacking(job.provider, job.way, "delivery", "delivery.send"):
         raise SystemExit("\n".join(lacking))
     if job.way.kind == "program":

@@ -15,6 +15,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import textwrap
 from dataclasses import dataclass
 from pathlib import Path
 from string import Template
@@ -76,7 +77,7 @@ class Site:
             raise SystemExit(f"The website's address is {self.url!r}. It begins with https://.")
         self.before = given  # where people find it now, as far as this folder knows
         self.branch = providers.settings_for(providers.get("github-pages"))["branch"]
-        self.token, self.new_key, self.church_is_public = "", False, False
+        self.token, self.new_key, self.church_is_public, self.issues = "", False, False, False
 
     @property
     def ours(self) -> str:
@@ -90,11 +91,20 @@ class Site:
         if self.before.lower() == self.url.lower():
             return ("The address stays as it is, and with it every link to a sermon." + (
                 f" For that, the church's own repository, {self.church}, is renamed to {self.renamed}, and the website's new one takes the "
-                f"name {self.name}: an address of GitHub's own goes with the name. The website does not answer for some minutes in between."
-                if self.renamed else ""))
+                f"name {self.name}: an address of GitHub's own goes with the name. The website may not answer for some minutes in between."
+                if self.renamed else " The website goes on answering there meanwhile."))
         return (f"THE ADDRESS CHANGES, from {self.before} to {self.url}. Every link to the website, and to a sermon on it, that people have "
                 f"now stops working when {self.ours} turns private. Tell whoever looks after the church's main website: a link there, or "
                 f"what it reads from {self.before}/latest.json, has to be changed.")
+
+    def privacy_page(self) -> str:
+        """What a church that posts to Facebook with an app of its own does before its repository
+        takes another name or turns private, or ""."""
+        if not posts_with_an_app():
+            return ""
+        return (f"BEFORE {self.church} IS {'RENAMED OR ' if self.renamed else ''}MADE PRIVATE: this church posts to Facebook with an app of its own at Meta, and Meta asks a live app for a "
+                f"privacy policy that anyone can open. Look what address the app has (at Meta: App settings, Basic, Privacy policy URL). If it is PRIVACY.md in {self.church}, nobody can "
+                f"open it afterwards. Put that page in a small public repository of its own first, and give Meta the new address: docs/providers/facebook.md, \"The privacy page\".")
 
     def other_machines(self) -> str:
         """What to find out before the church's own repository is renamed, or ""."""
@@ -162,6 +172,7 @@ class Site:
     def steps(self) -> list[Step]:
         out: list[Step] = []
         own = self.own()
+        self.issues = bool(self.renamed) and bool(own) and bool(own.get("has_issues"))
         self.church_is_public = bool(own) and own.get("private") is False
         if own is None:
             raise SystemExit(f"Whoever is signed in here cannot see {self.church}. Sign in as an owner: `gh auth login`.")
@@ -179,7 +190,9 @@ class Site:
             raise SystemExit(f"GitHub knows no {self.owner!r}. Look at --repository.")
         organisation = people.get("type") == "Organization"
         if there is None:
-            out.append(Step(f"make a new PUBLIC repository, {self.name}, for the finished pages. Anyone can read it", lambda: self.make(organisation)))
+            out.append(Step(f"make a new PUBLIC repository, {self.name}, for the finished pages. Anyone can read it. " + (
+                f"Its issues are on, as they are on {self.church}: a link that people have to that page goes on working, and what stands there now stays with {self.ours}" if self.issues else
+                f"Its issues are off: where the church asks people to write there, turn them on in its settings"), lambda: self.make(organisation)))
         elif there.get("private"):
             raise SystemExit(f"{self.name} is there already, and private. The kit does not make something public that exists: name a new one "
                              "with --repository owner/name.")
@@ -189,7 +202,7 @@ class Site:
         if organisation:
             about = self.find(f"/orgs/{self.owner}") or {}
             if about.get("deploy_keys_enabled_for_repositories") is False:
-                out.append(Step(f"let the repositories of {self.owner} have keys of their own (GitHub turns that off in a new organisation)",
+                out.append(Step(f"let the repositories of {self.owner} have keys of their own (GitHub turns that off in a new organisation). {self.older_keys()}",
                                 lambda: self.ask("PATCH", f"/orgs/{self.owner}", {"deploy_keys_enabled_for_repositories": True})))
         keys = (self.find(f"/repos/{self.name}/keys") or []) if there else []
         ours = [k for k in keys if k.get("title") == TITLE and not k.get("read_only")]
@@ -210,14 +223,39 @@ class Site:
             if pages.get("cname") != self.host:
                 old = (self.find(f"/repos/{self.church}/pages") or {}).get("cname") == self.host
                 if old:
-                    out.append(Step(f"take the address {self.host} off {self.church}, which serves the website now. For some minutes nothing "
-                                    "answers there", lambda: self.ask("PUT", f"/repos/{self.church}/pages", {"cname": None})))
+                    out.append(Step(f"take the address {self.host} off {self.church}, which serves the website now, so that the next step can "
+                                    "give it to the new one", lambda: self.ask("PUT", f"/repos/{self.church}/pages", {"cname": None})))
                 out.append(Step(f"give the address {self.host} to {self.name}" + ("" if old else f". Whoever manages the church's domain adds "
                                 f"one record, once: {self.host} CNAME {self.owner.lower()}.github.io"),
                                 lambda: self.ask("PUT", f"/repos/{self.name}/pages", {"cname": self.host})))
             if not pages.get("https_enforced"):
                 out.append(Step(f"turn on https for {self.host}, once GitHub has its certificate", self.https))
+        shown = str(own.get("homepage") or "").rstrip("/")  # GitHub writes it when it serves a repository, and again when that takes another name
+        if self.renamed and shown or shown.lower() != self.url.lower() and _named_in(shown, self.owner).lower() == self.church.partition("/")[2].lower():
+            out.append(Step(f"have the page of {self.ours} on GitHub name the website where it is, {self.url}, and not an address that nothing answers at",
+                            lambda: self.ask("PATCH", f"/repos/{self.church}", {"homepage": self.url})))
         return out
+
+    def older_keys(self) -> str:
+        """The keys that may write to a repository here and were turned off with the rest: they
+        work again once keys are allowed. Said before anybody says yes."""
+        found, unknown, page = [], False, 1
+        while True:
+            some = self.find(f"/orgs/{self.owner}/repos?per_page=100&page={page}")
+            for repo in some or []:
+                try:
+                    keys = self.find(f"/repos/{repo['full_name']}/keys") or []
+                except self.github.Answered:
+                    unknown = True
+                    continue
+                found += [f"\"{k.get('title')}\" of {repo['full_name']}" + (f", made on {k['created_at'][:10]}" if k.get("created_at") else "") for k in keys if not k.get("read_only")]
+            if not isinstance(some, list) or len(some) < 100:
+                unknown = unknown or some is None
+                break
+            page += 1
+        return ("EVERY OLDER KEY WORKS AGAIN BY THIS, and these may write: " + "; ".join(found) + ". Ask the church which are still needed. One that is not is deleted in that repository's "
+                "settings, under Deploy keys" if found else "No older key that may write is there to work again by it" if not unknown else
+                "Every older key works again by this") + (". Not every repository's keys could be seen: look under Deploy keys in the settings of each" if unknown else "")
 
     def is_a_website(self) -> bool:
         return any(self.find(f"/repos/{self.name}/contents/{name}") for name in ("made.json", "latest.json"))
@@ -226,7 +264,7 @@ class Site:
 
     def make(self, organisation: bool) -> None:
         self.ask("POST", f"/orgs/{self.owner}/repos" if organisation else "/user/repos", {
-            "name": self.repo, "private": False, "homepage": self.url, "has_issues": False, "has_wiki": False, "has_projects": False,
+            "name": self.repo, "private": False, "homepage": self.url, "has_issues": self.issues, "has_wiki": False, "has_projects": False,
             "description": "The church's sermon website: finished pages, made by ChurchKit."})
 
     def rename(self) -> None:
@@ -296,6 +334,12 @@ class Site:
             print("    GitHub has no certificate for it yet, which takes up to an hour. Run this command again then: it does what is left.")
 
 
+def posts_with_an_app() -> bool:
+    """Whether this church posts to Facebook with a token, which an app of its own at Meta gives."""
+    said = providers.config("facebook")
+    return "token" in (said.get("way"), *(said.get("fallback") or [])) or bool(said.get("page_id"))
+
+
 def _named_in(address: str, owner: str) -> str:
     """The repository that an address of GitHub's own belongs to, by its name; "" for another address."""
     parts = urlsplit(address)
@@ -337,6 +381,10 @@ def naming(old: str) -> list[str]:
     return [f for f in found if f not in ("config/github.toml", "config/github-pages.toml")]
 
 
+def indented(text: str) -> str:
+    return "\n".join(f"   {line}" for line in textwrap.wrap(text, 110, break_long_words=False, break_on_hyphens=False))
+
+
 def _write(path: Path, key: str, value: str, head: str) -> None:
     """Set one line of a settings file, and leave the rest as the church wrote it."""
     text = path.read_text(encoding="utf-8") if path.exists() else head
@@ -359,7 +407,7 @@ def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bo
             church=site.church, ours=site.ours, new=site.ours.partition("/")[2], pushes=private.PUSHES, remote=remote_command(site.ours)) if site.renamed else ""
         print(Template(text).safe_substitute(website=site.name, owner=site.owner, name=site.repo, church=site.ours, url=site.url,
                                              rename=rename, branch=site.branch, address="\n\n".join(s for s in (site.of_the_address(), site.other_machines()) if s),
-                                             host=site.host or "(none: the address is one of GitHub's own)", github=f"{site.owner.lower()}.github.io",
+                                             privacy=f"\n{indented(site.privacy_page())}\n" if posts_with_an_app() else "", host=site.host or "(none: the address is one of GitHub's own)", github=f"{site.owner.lower()}.github.io",
                                              secret=SECRET, title=TITLE))
         return 0
     site.signed_in()
@@ -367,7 +415,7 @@ def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bo
     steps = site.steps()
     if not yes:
         print(f"The website, at {site.url}, from a repository of its own: {site.name}.\n"
-              + "".join(f"\n{said}\n" for said in (site.of_the_address(), site.other_machines()) if said) + "\nStill to be done:")
+              + "".join(f"\n{said}\n" for said in (site.of_the_address(), site.other_machines(), site.privacy_page() if site.church_is_public else "") if said) + "\nStill to be done:")
         for n, step in enumerate(steps, 1):
             print(f"  {n}. {step.says}")
         print("\nNothing has been done yet. The pages, and nothing else, can then be read by anyone, on GitHub as on the website.\n"
@@ -384,7 +432,10 @@ def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bo
           "which makes it again too.")
     if site.church_is_public:
         print(f"Next, once the website answers there: an owner makes {site.church} private, which is still public (docs/updating.md, "
-              "\"Moving from 0.7 to 0.8\", step 5). Save after that and not before: until then anyone could read what is saved.")
+              "\"Moving from 0.7 to 0.8\", step 5). Save after that and not before: until then anyone could read what is saved. GitHub then stops serving pages from that repository, "
+              "which is as it should be: the website is served from the other one.")
+        if said := site.privacy_page():
+            print(f"\n{said}")
     else:
         print('Then: uv run kit save "The website has a repository of its own"')
     return 0

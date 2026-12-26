@@ -41,7 +41,8 @@ uv run kit save "Take in the newest ChurchKit"
 It fetches the kit from its own repository, works out what changed since the version you have,
 and puts that into your folder as one ordinary change. It sends nothing: your next
 `uv run kit save` does. Your repository can be private and need not be a fork of the kit's.
-`agent/kit.json` says which version you have; only `kit update` writes it.
+`agent/kit.json` says which version you have; only `kit update` writes it. An update by a kit older than 0.8 writes none, and none has to be made by hand: the next
+update finds the version by itself, and writes it.
 
 - **Your files are never changed:** `church.toml`; everything in `config/`, `data/`,
   `resources/`, `design/`, `custom/` and `agent/`; your flows in `flows/`; and a workflow of
@@ -112,6 +113,10 @@ week that is half done goes on where it was.
 **Who does what.** You do every step but two: a person says yes to the website's new repository,
 and an owner of the church's organisation on GitHub changes two settings there.
 
+**A church still on 0.7 or older has this page in its folder only after step 2.** Read it first where it is always the newest:
+https://solafide.dev/church-kit/updating/. The kit you have knows nothing of the move: what its `kit update` prints at the end goes from
+`uv sync` straight to `uv run kit version --read` and a save, and names no `kit migrate`. **Go by this page, and not by that list.**
+
 **When.** Take an hour in which nobody else is working on the church's sermons, and stop whatever runs by itself on another
 machine until step 7 is done there. Do it on the
 machine that has the recordings (its `work/` folder), since that machine knows most. Between step 2
@@ -126,6 +131,9 @@ git status --short
 
 The second should print nothing. If it lists a file, it is one the kit does not send: move it into
 `work/`.
+
+**git needs a name for what it saves.** The update of a kit older than 0.8 stops without one ("Committer identity unknown", or "unable to auto-detect email address").
+If `git config user.email` prints nothing, [give it one](#a-name-for-git) now, and not one you made up.
 
 **If you save by a token** (`way = "token"` in `config/github.toml`), look now at what it may do. 0.8.0 changes
 `.github/workflows/site.yml`, and GitHub takes that file only from a token with **Workflows: Read and write** beside **Contents: Read
@@ -147,7 +155,8 @@ uv sync
 ```
 
 Give `uv sync` the extras this machine uses (`--extra transcribe`, `--extra youtube`), and `--extra services` with them where it
-makes sermons' pictures, bulletins or slides: a sermon's picture, now called its card, is drawn by the same programs as the bulletin. From here until step 3 is done every command says that the data has not been
+makes sermons' pictures, bulletins or slides: a sermon's picture, now called its card, is drawn by the same programs as the bulletin. Do nothing else that the
+old kit's last message says: step 3 comes next, and `uv run kit version --read` waits until step 6. From here until step 3 is done every command says that the data has not been
 moved. That is expected. `design/design.toml` came with the update and is the kit's example for a new church. Leave it: step 3 puts the
 church's own look in its place, and the website reads the old settings until then.
 
@@ -180,8 +189,16 @@ The first says what would be done and changes nothing. The second does it. Then:
 - **The church's look is in one folder now, `design/`:** its colours, fonts and logo, what the slide tools and the bulletin knew of it,
   and the website's own files. Run `uv run kit design status`. Read what `kit migrate` printed, and put right what it named: a tool or
   a prompt of the church's own that still says `branding/`, `slide-plain` or `slide-designed`, or a setting that has no place any more.
-  A font that `kit check` says has no file is brought in with `uv run kit design take`. The card is
-  made as it was, and nobody is asked again for a yes. [The church's look](design-language.md) is the guide.
+  A font that `kit migrate` or `kit check` says has no file is brought in with `uv run kit design take`. Nobody is asked again for a yes to
+  a week that has one. [The church's look](design-language.md) is the guide.
+- **A church that had its look in words** (it used the tool `slide-designed`, with a design language and examples) has no card yet that is drawn
+  from them: the agent drew each one itself. The move carries over the words and the examples, and each week's card would begin from the kit's plain one, which looks like
+  no church in particular. `kit migrate` says so under "BEFORE THE NEXT CARD", and `uv run kit design status` until it is done. Before the next sermon's card, make the church's own:
+  `uv run kit design start card`, change `design/templates/card.typ` until it is what the words and the examples say, look at it (`uv run kit design show card`), show it to the church, and
+  record its yes. It can be done after the move, and does not hold it up.
+- **Which pages change.** None, for most churches. One that has sermons cut out of whole services, and comes from a version before 0.7.2, will see those sermons' pages
+  change a little: what was said before and after the sermon is folded away at the sentence now, and no longer at the paragraph, and some
+  paragraphs and the passages named beside them fall differently. No word that was said is lost. A passage that a sermon's record gives twice stands once in the lists.
 - **Look for the line about the website** near the end of what `kit migrate` printed. `Compared: the website reads the same look as
   before the move, setting for setting.` is what you want: the website looks as it did. **At `NOT THE SAME`, stop.** It names what
   differs. Save nothing, go no further, and tell the person, with that line. Where it says that the look could not be compared, run
@@ -201,6 +218,19 @@ What the church had written in `[branding]`, with its remarks, is kept in `desig
 If `kit migrate` says "Nothing was moved", it names the file that stopped it and what is wrong.
 Put that right and run it again.
 
+<a id="before-step-4-facebook"></a>
+### Before step 4, where the church posts to Facebook with an app of its own
+
+Only for a church whose `config/facebook.toml` says `way = "token"`. Its app at Meta names the address of a privacy policy, and that is
+often `PRIVACY.md` in the church's own repository. Nobody can open it once that repository takes another name (step 4) or turns private (step 5),
+and Meta asks a live app for one that anyone can open. So change it **first**:
+
+1. Put the page in a small public repository of the church's own, `policy`, as [The privacy page](providers/facebook.md#the-privacy-page) says.
+   Its line for questions must not lead to the church's own repository.
+2. Change the address at Meta, and see there that the app is still live. A person signed in to Facebook with a role on the app does this, if
+   your browser is not.
+3. Only then go on.
+
 ### 4. Give the website its own repository
 
 ```sh
@@ -213,13 +243,13 @@ with the names it printed.
 **"The address stays as it is", and nothing is renamed:**
 
 > Our sermon website will be served from a new repository of its own, which anyone can read. It holds only the finished pages, the
-> same ones people see now. The address stays the same, and for a few minutes it may not answer. May I go ahead?
+> same ones people see now. The address stays the same, and the website goes on answering meanwhile. May I go ahead?
 
 **"The address stays as it is", and the church's own repository is renamed:**
 
 > Our sermon website will be served from a new repository of its own, which anyone can read. It holds only the finished pages, the
 > same ones people see now. So that its address and every link to a sermon stay the same, the new repository takes the name of our
-> present one, and ours is called OWNER/church-kit from then on. For some minutes the website will not answer. Before I begin: which
+> present one, and ours is called OWNER/church-kit from then on. For some minutes the website may not answer. Before I begin: which
 > other computers have a copy of our sermon folder, and does any of them save by itself? Each has to be told the new name. May I go
 > ahead?
 
@@ -240,7 +270,18 @@ uv run kit setup website --yes
 
 It needs an owner of the church's organisation to be signed in to GitHub on the machine it runs on, which
 `gh auth login` does in a browser. An address of the church's own moves only when the new website is made
-and served, so there is hardly a gap. Where the church's repository is renamed, the website is away for some minutes.
+and served, so the website is not away at all. Where the church's repository is renamed, it can be away for some minutes, and often
+nobody would notice.
+
+**What it changes on GitHub besides,** which it says before you say yes:
+
+- **Keys.** GitHub turns keys off in a new organisation, and the Action needs one. Turning them on makes every older key of every
+  repository there work again. The command names those that may write. Ask the church which are still needed, and have the others deleted: in that repository's
+  **Settings**, **Deploy keys**.
+- **Issues.** The new repository has them off, unless the church's own had them on and gives it its name. A church that asks people to
+  write at that page, on its profile or its website, looks that the link still leads somewhere: on in the new repository's **Settings**, under **Features**.
+- **The address on the church's own repository's page.** GitHub writes there where it serves a repository, and after a renaming that address
+  is dead. The command puts the website's in its place.
 
 **If nobody can be signed in on your machine,** as when you work by a token alone, use the owner's own computer
 ([below](#step-4-on-the-owners-computer)). The command does not say what it would do there, on yours. `--by-hand` only prints, and does
@@ -348,6 +389,9 @@ Then:
 > 3. In the same place press "Change visibility", then "Change to private", and follow what it asks.
 >    Tell me when it says Private beside the name.
 
+**GitHub stops serving pages from this repository when it turns private.** That is meant: the website is served from its own repository by now. Nothing has to be
+turned off, and the address `OWNER.github.io/church-kit`, if there was one, answers nobody from then on.
+
 **What leaving the fork network loses.** Nothing that the kit needs. The repository stays the same one: its files and every saved change, its
 secrets, its owners, the website's key and a token's access. GitHub does not keep issues, pull requests, the wiki,
 comments, stars and watchers, "or other metadata". Say so before 2 if the church uses any of them. Look afterwards
@@ -418,8 +462,8 @@ keeps both and says where each is.
 
 ### 8. Write it down, and tell the church
 
-- In `agent/setup.md`: that the repository is private, its name if that is new, where the website's repository is, and how
-  its key is made again (`uv run kit setup website --new-key --yes`).
+- In `agent/setup.md` (a church that has none gets one now: `agent/README.md` says what goes in it): that the repository is private, its name if that is new, where the website's repository is, and how
+  its key is made again (`uv run kit setup website --new-key --yes`). Where the church posts to Facebook with an app of its own: the address of its privacy page.
 - In `agent/decisions.md`: what was done, on which day, and who said yes.
 - Anywhere in your notes that says `git pull`, `sermon-index`, `kit build`, or that the repository is
   public.

@@ -25,7 +25,7 @@ import tomllib
 from pathlib import Path
 
 from .. import CONFIG, CUSTOM, RESOURCES, ROOT
-from . import FOLDER
+from . import FOLDER, KITS_FAMILIES, make_first
 from .commands import LANGUAGE, set_value
 
 CHURCH = ROOT / "church.toml"
@@ -290,6 +290,12 @@ def _nobody_elses(assets: Path) -> bool:
     return first not in OTHERS
 
 
+def _drawable(family: str) -> bool:
+    """Whether a font's files are here, by their names: this runs also where no program that draws is."""
+    plain = lambda name: re.sub(r"[^a-z0-9]", "", str(name).casefold())
+    return plain(family) in map(plain, KITS_FAMILIES) or any(plain(family) in plain(p.stem) for p in (FOLDER / "fonts").glob("*") if p.suffix.lower() in (".ttf", ".otf"))
+
+
 def _same_but(old: dict, new: dict, gone: tuple) -> bool:
     return {k: v for k, v in old.items() if k not in gone and k != "schema"} == {k: v for k, v in new.items() if k != "schema"}
 
@@ -323,6 +329,9 @@ def branding(move: Move, card: dict) -> None:
         return
     if not there and not (target.is_file() and target.read_text(encoding="utf-8") == wanted) and not (move.dry and the_kits_own(target)):
         move.put(target, wanted, "the church's colours, fonts and what the website has of its own, from [branding] in church.toml")
+    if missing := [f"{name} (`{role}`)" for role, name in (tomllib.loads(wanted).get("fonts") or {}).items() if not _drawable(name)]:
+        move.note(f"No program can draw in {' or '.join(missing)} yet: the website loads its fonts from the web, and what is drawn (the card, the slides, the bulletin) needs a font's own files. Until they "
+                  "are in design/fonts/, the kit's Figtree is drawn in place of each. Bring them in, with their licence: uv run kit design take FILE-OR-ADDRESS (docs/design-language.md, \"Fonts\").")
     said = _only_tables(text, lambda name: name == "branding" or name.startswith("branding."))
     if re.search(r"(?m)#", said):  # what the church wrote beside its settings is kept as it was written
         move.put(MOVED / "branding-as-it-was.toml", said, "[branding] as the church wrote it, with its remarks, which a settings file made anew cannot carry: read them, and write beside the settings in design/design.toml what still holds")
@@ -334,7 +343,7 @@ def branding(move: Move, card: dict) -> None:
             move.note(f"[branding] named `{str(old.get('assets'))}` as the folder of the website's files, and that folder holds other things as well: it was left where it is, "
                       "and the website goes on reading it (`assets` under [website] in design/design.toml). Everything in it is published with the website, as before.")
     new = _without_tables(text, lambda name: name == "branding" or name.startswith("branding."))
-    new = re.sub(r"(?m)^schema\s*=\s*\d+\s*$", "schema = 3", new, count=1) if re.search(r"(?m)^schema\s*=", new) else "schema = 3\n\n" + new
+    new = re.sub(r"(?m)^schema[ \t]*=[ \t]*\d+[ \t]*$", "schema = 3", new, count=1) if re.search(r"(?m)^schema\s*=", new) else "schema = 3\n\n" + new
     new = new.replace("who the church is, and how its pages and pictures look.", "who the church is. How its pages and pictures look is in design/.")
     if new != text:
         try:  # read back before it is written: everything but [branding] as it was
@@ -401,9 +410,13 @@ def cards(move: Move, said: list[str]) -> None:
         if (old / name).is_file() and (text := (old / name).read_text(encoding="utf-8").strip()):
             words.append(("## What the church said", f"{about}\n\n{text}"))
     text = LANGUAGE
-    for head, body in words:
-        before, after = text.split(head, 1)
-        text = f"{before}{head}\n\n{body}\n{after}"
+    if words:  # what the church said, under its headings, and no empty ones round it
+        text = (LANGUAGE.split("\n## ", 1)[0] + "\nOther headings it may have, once there is something to write there: In a few sentences; Each week's picture (where\n"
+                "it comes from, what it shows and what is never in it); Notes to myself. docs/design-language.md says what each is for.\n")
+        for head in ("## What the church said", "## Settled"):
+            if said_here := [body for under, body in reversed(words) if under == head]:
+                text += f"\n{head}\n\n" + "\n\n".join(said_here) + "\n"
+    chosen = [p for p in old.glob("*") if p.suffix.lower() in PICTURES] if old.is_dir() else []
     if words or not (FOLDER / "language.md").is_file():
         move.put(FOLDER / "language.md", text, "the church's design language for its cards, and what it has said since" if words else "a page for the church's look in words, empty until it is talked through")
     move.folder(old, FOLDER / "examples", only=lambda p: p.suffix.lower() in PICTURES)
@@ -450,11 +463,15 @@ def cards(move: Move, said: list[str]) -> None:
             move.note(f"{_rel(path)}: the step{'s' if len(steps) > 1 else ''} {', '.join(steps)} still name{'s' if len(steps) == 1 else ''} a tool that is gone, and the kit could not rewrite this file safely. "
                       "It goes on working as it did. When you next change it, write: " + "; ".join(f"[steps.{n}] tool = \"make-card\"" + (f", with = {_emit(wanted['steps'][n]['with'])}" if wanted["steps"][n].get("with") else "") for n in steps))
             continue
-        move.say(f"{_rel(path)}: the step that makes the sermon's picture names the tool `make-card`, which makes it the way it was made")
+        move.say(f"{_rel(path)}: the step that makes the sermon's picture names the tool `make-card`, and " + ("the agent makes it new for each sermon, as before" if weekly else "code makes it, as before"))
         for line in dropped:
             move.note(f"{_rel(path)}, step {line} was a setting of the old tool for that step alone, and the new one has none like it: the card's look is the church's design (design/). It was taken out.")
         if not move.dry:
             path.write_text(new, encoding="utf-8", newline="\n")
+    if (words or chosen) and not (FOLDER / "templates" / "card.typ").is_file():
+        # The words and the examples are carried over, and what draws a card is not among them: the agent drew each one itself.
+        move.note("BEFORE THE NEXT CARD: " + (make_first() or "this church has its look in words, or cards it chose, and no card of its own made from them (design/templates/card.typ). "
+                  "Once this is moved, make that card first: `uv run kit design status` says how."))
 
 
 def _step_renamed(text: str, name: str, tool: str, settings: dict, had: bool) -> str:

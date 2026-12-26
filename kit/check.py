@@ -17,6 +17,8 @@ obvious ones only, so it does not replace care.
 
 from __future__ import annotations
 
+import difflib
+import importlib
 import json
 import re
 import subprocess
@@ -502,6 +504,32 @@ def check_branding(report: Report) -> None:
                     "\"The church's look\".")
 
 
+def check_website(report: Report) -> None:
+    """What would stop the website from being made: said here, before a save, and not by the
+    GitHub Action after it. Making it is quick to stop on one line of its settings."""
+    from . import design, making
+
+    tool = tools.get(making.WEBSITE)
+    if tool.problems:  # said above
+        return
+    has_one = bool(providers.config("github-pages").get("repository")) or tools.config(tool.name).get("made_by") == "agent"
+    build = importlib.import_module(f"{tools.module(tool).__name__}.build")
+    for line in build.stops(has_one):
+        if line not in report.errors:
+            report.errors.append(line)
+    try:
+        said = design.read().get("colors") or {}
+        named = {name for held in (said, said.get("dark") or {}) for name, value in held.items() if isinstance(value, str)}
+    except (design.Stop, AttributeError):  # said with the rest of the design
+        return
+    known = build.colour_names()
+    for name in sorted(named - known):
+        near = [k for k in difflib.get_close_matches(name, known, 1, 0.85) if k not in named]
+        if near:
+            report.warn(design.FOLDER / "design.toml", f"[colors] has {name!r}, which is no colour the kit draws with. A church may name colours of its own for its templates. "
+                        f"If {near[0]!r} was meant, it is spelled so.")
+
+
 def check_design(report: Report) -> None:
     """The church's look (design/): what is wrong with what it says, a font it names that no
     program can draw in, and each design of the church's own that is not used because nobody
@@ -515,6 +543,8 @@ def check_design(report: Report) -> None:
         return
     for line in design.inks(design.look())[1]:
         report.warn(path, line[0].upper() + line[1:] + ".")
+    if any(tool.item == "card" for flow in flows.every().values() for step in flow.steps.values() if (tool := flows.tool_of(step))) and (first := design.make_first()):
+        report.warn(path, first)
     if not design.can_draw():  # the programs that draw are not on this machine (the one that only makes the website): the fonts and the yes are checked where they are
         return
     from .design import engine, lock
@@ -629,6 +659,7 @@ def check(report: Report | None = None) -> Report:
     for name in PUBLIC_FOLDERS:
         check_private(ROOT / name, report)
     check_branding(report)
+    check_website(report)
     check_design(report)
     from .transcripts import unsure
 

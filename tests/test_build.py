@@ -260,6 +260,56 @@ def test_the_website_needs_its_title_and_address(church, capsys):
     assert code == 1 and "config/make-website.toml" in said and "'title' is filled in" in said
 
 
+def test_a_colour_name_of_the_churchs_own_stops_neither_the_website_nor_the_check(site, capsys):
+    """docs/design-language.md lets a church name colours of its own for its templates."""
+    site.write("design/design.toml", '[colors]\naccent = "#8a2f2f"\ncard-navy = "#1b2a49"\nwidth = "#222222"\n\n[colors.dark]\ncard-navy = "#0b1220"\naccent = "#d98a7a"\nsurface = "#101010"\n')
+    site.write("church.toml", site.read("church.toml").replace("schema = 2", "schema = 3"))
+    report = site.check.check()
+    assert report.errors == [] and not any("card-navy" in line for line in report.warnings), report.warnings
+    code, said = site.kit("make", "website", "--quick", capsys=capsys)
+    assert code == 0, said
+    css = page(site, "assets/style.css")
+    assert "--accent: #8a2f2f;" in css and "--accent: #d98a7a;" in css and "card-navy" not in css and "--width: 56rem;" in css
+    # A name that is nearly one of the kit's is said, and stops nothing.
+    site.write("design/design.toml", '[colors]\nacent = "#8a2f2f"\n')
+    site.settings.settings.cache_clear()
+    report = site.check.check()
+    assert report.errors == [] and any("'acent'" in line and "'accent' was meant" in line for line in report.warnings), report.warnings
+
+
+BREAKS = {
+    "a logo that is not there": ('[website]\nlogo = "gone.svg"\n', {}, "logo is 'gone.svg'"),
+    "a stylesheet that is not there": ('[website]\nstylesheet = "gone.css"\n', {}, "stylesheet is 'gone.css'"),
+    "a folder of templates that is not there": ('[website]\ntemplates = "design/website/templates"\n', {}, "templates for the website"),
+    "a template that cannot be read": ('[website]\ntemplates = "design/website/templates"\n', {"design/website/templates/sermon.html": "{% if s %}\n"}, "sermon.html, line"),
+    "a template that asks for one that is not there": ('[website]\ntemplates = "design/website/templates"\n', {"design/website/templates/sermon.html": '{% extends "ours.html" %}'}, "ours.html"),
+    "a style.css of its own with no place for the colours": ('[colors]\naccent = "#8a2f2f"\n', {"design/website/style.css": "body { margin: 0 }\n"}, "no matching :root block"),
+    "colours that are no table": ('[colors]\ndark = "#000000"\n', {}, "[colors.dark] are tables"),
+}
+
+
+@pytest.mark.parametrize("what", BREAKS)
+def test_the_check_finds_what_would_stop_the_website_before_a_save_does(site, capsys, what):
+    design, files, said_so = BREAKS[what]
+    site.write("church.toml", site.read("church.toml").replace("schema = 2", "schema = 3"))
+    site.write("design/design.toml", design)
+    for path, text in files.items():
+        site.write(path, text)
+    errors = site.check.before_sending()
+    assert len(errors) == 1 and said_so in errors[0], errors
+    code, said = site.kit("make", "website", "--quick", capsys=capsys)
+    assert code != 0 and "Traceback" not in said, said
+
+
+def test_a_template_of_the_churchs_own_that_is_right_passes(site, capsys):
+    site.write("church.toml", site.read("church.toml").replace("schema = 2", "schema = 3"))
+    site.write("design/design.toml", '[website]\ntemplates = "design/website/templates"\n')
+    site.write("design/website/templates/topics.html", '{% extends "base.html" %}{% block main %}{% include "perhaps.html" ignore missing %}Ours{% endblock %}')
+    site.write("design/website/templates/notes.html", "{% if left half done")  # nothing reads it, so it stops nothing
+    assert site.check.check().errors == []
+    assert site.kit("make", "website", "--quick", capsys=capsys)[0] == 0
+
+
 def test_a_sermon_with_no_speaker_names_no_one(church, capsys):
     church.write("config/make-website.toml", SITE)
     record = church.format3.convert({"id": AUDIO, "title": "The Good Shepherd", "date": AUDIO[:10], "passage": "John 10:1-18",

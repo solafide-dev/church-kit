@@ -38,6 +38,7 @@ NAMES = {"card": "the sermon's card", "slides": "the slides", "bulletin": "the b
 COLOURS = {"bg": "#f5f6f8", "surface": "#ffffff", "text": "#15171a", "muted": "#626975", "line": "#e2e5ea", "accent": "#1a7fc8", "accent-soft": "#e4f1fb",
            "band": "#0a0a0b", "band-text": "#ffffff", "band-muted": "#a3a8b0", "band-line": "#26282c", "on-accent": "#ffffff"}
 FONTS = {"display": "Figtree", "body": "Figtree"}
+KITS_FAMILIES = ("Figtree", "EB Garamond", "Bebas Neue", "Anton")  # what comes with the kit in KIT_FONTS; tests/test_design.py holds this to the files
 
 CARD = {"way": "weekly", "picture": "weekly", "options": 1, "width": 1920, "height": 1080}
 SLIDES = {"way": "template", "size": 1080, "readings": "words", "lines": "all"}
@@ -219,6 +220,51 @@ def problems(at: Path | None = None) -> list[str]:
         if name in COLOURS and not (isinstance(colour, str) and len(colour) in (4, 7) and colour.startswith("#")):
             out.append(f"design/design.toml: [colors] {name} is {colour!r}. A colour is written \"#8a2f2f\"")
     return out
+
+
+PLAIN = HERE / "starts" / "plain"
+
+
+def in_words(at: Path | None = None) -> list[str]:
+    """What a church has of its look beside a design: its look in words and the cards it chose,
+    each as it is said in a sentence. Nothing for a church that has only the empty page."""
+    from .commands import LANGUAGE
+
+    out, page, chosen = [], folder(at) / "language.md", folder(at) / "examples"
+    try:
+        blank = {line.strip() for line in LANGUAGE.splitlines()}
+        if page.is_file() and any(line.strip() and line.strip() not in blank and not line.startswith("#") for line in page.read_text(encoding="utf-8").splitlines()):
+            out.append("its look in words (design/language.md)")
+    except UnicodeDecodeError:
+        pass
+    if chosen.is_dir() and (n := sum(p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") for p in chosen.iterdir())):
+        out.append(f"{n} card{'s' if n > 1 else ''} it chose (design/examples/)")
+    return out
+
+
+def begins_plain(item: str, at: Path | None = None) -> bool:
+    """Whether a card or the slides made for a week begin from the kit's plain one: the church
+    has no template of its own, or one that is the kit's to the letter and that nobody has
+    said yes to."""
+    own, kits = folder(at) / "templates" / f"{item}.typ", PLAIN / "templates" / f"{item}.typ"
+    if item not in ("card", "slides"):
+        return False
+    if not own.is_file():
+        return True
+    return own.read_bytes().replace(b"\r\n", b"\n") == kits.read_bytes().replace(b"\r\n", b"\n") and not (folder(at) / "approved" / f"{item}.json").is_file()
+
+
+def make_first(at: Path | None = None) -> str:
+    """What to do before the next card, where a church has its look in words and no card made
+    from it; "" where there is nothing to say."""
+    has = in_words(at)
+    if not has or not begins_plain("card", at):
+        return ""
+    there = (folder(at) / "templates" / "card.typ").is_file()
+    return (f"This church has {' and '.join(has)}, and no card of its own made from it: " + ("design/templates/card.typ is still the kit's plain card, unchanged"
+            if there else "there is no design/templates/card.typ") + ". So a card begins from the kit's plain one, which does not look like this church. Make the church's card first, once: "
+            + ("" if there else "`uv run kit design start card` puts a template there; ") + "change design/templates/card.typ until it is what the words and the examples say; look at it "
+            "(`uv run kit design show card`); show it to the church; and when a person has said yes, `uv run kit design approve card --by \"WHO\"`. Each week's card then begins from it.")
 
 
 def by_code(item: str, at: Path | None = None) -> bool:

@@ -34,8 +34,8 @@ portfolio cannot be made.
   in the browser the work is done in. They will type their Facebook password once.
 - **The church's own mailbox,** one the church owns and the agent or the person can
   read. Meta sends a confirmation code there.
-- **The church's repository on GitHub,** where a short privacy page will go
-  (`PRIVACY.md`).
+- **The church's organisation on GitHub,** where a short privacy page will go, in a small
+  public repository of its own ([The privacy page](#the-privacy-page)).
 - **Where the token will be kept:** the agent's own secure store, or `.env` on the
   machine that runs the work ([Settings](../settings.md), "Keys").
 - About an hour, with the person close by for the three moments below.
@@ -125,18 +125,9 @@ The token is made for an app, and the app must belong to the church's portfolio.
    their password and press **Submit**. The app is not made until they do. Then Meta
    opens the app's dashboard; close **Welcome to the app dashboard**. The app's id is in
    the address.
-4. **The privacy page.** Meta will not let the app go live without a public link to a
-   privacy policy. Write `PRIVACY.md` at the top of the church's repository and save it.
-   It needs only a few lines, in the church's name:
-   - the app is the church's own, used by the church's agent to post the church's
-     sermons to the church's own Page, and for nothing else;
-   - it collects nothing about anyone and keeps nothing from Facebook;
-   - how to ask a question: the church's website, or the repository's issues (a copy of
-     the kit has issues turned off; turn them on in the repository's **Settings** if the
-     page names them).
-
-   Its address on GitHub (`https://github.com/<organisation>/<repository>/blob/main/PRIVACY.md`)
-   is the link. It does not need to be on the church's own website.
+4. **The privacy page.** Meta will not let the app go live without a link to a privacy
+   policy that anyone can open. Make it as [The privacy page](#the-privacy-page) says, and
+   open its address signed out of GitHub before you give it to Meta.
 5. **App settings**, **Basic**: put that address in **Privacy policy URL** and **Save
    changes**. Change nothing else.
 6. **The permissions.** On the dashboard, open the use case (**Customize the Manage
@@ -237,6 +228,54 @@ answers with into the store.
    `uv run kit go` posts nothing to Facebook, however many sermons are approved: the
    trial is posted on purpose, one sermon, with `uv run kit do SERMON STEP`.
 
+<a id="the-privacy-page"></a>
+## The privacy page
+
+A live app has to have a privacy policy that anyone can open, for as long as it is live. The
+church's own repository is private, so nothing in it will do. The page goes in **a small
+public repository of the church's own, called `policy`, which holds this page and nothing
+else.**
+
+1. Make the repository. Where an owner is signed in with GitHub's program `gh`:
+
+   ```sh
+   gh repo create OWNER/policy --public --add-readme --description "The privacy policy of our sermon posting"
+   ```
+
+   In a browser: `https://github.com/organizations/OWNER/repositories/new`, the name `policy`,
+   **Public**, **Add README**, **Create repository**.
+2. In it, on GitHub, **Add file**, **Create new file**, called `PRIVACY.md`, with the church's
+   own name in place of CHURCH and OWNER:
+
+   ```md
+   # Privacy
+
+   CHURCH uses an app of its own to post its sermons to its own Facebook Page, and for nothing
+   else. Only the church uses it.
+
+   The app collects nothing about anyone, and keeps nothing from Facebook.
+
+   A question about this: write at https://github.com/OWNER/policy/issues.
+   ```
+
+   **The line for questions must lead somewhere that anyone can reach:** this repository's own
+   issues, which are on in a new one, or a page of the church's website. Never the issues of the
+   church's own repository, which is private.
+3. Its address is `https://github.com/OWNER/policy/blob/main/PRIVACY.md`. Open it in a private
+   window, signed in to nothing.
+4. Put it at Meta: **App settings**, **Basic**, **Privacy policy URL**, **Save changes**, and
+   nothing else on that page. Reload it. The address should be there, and the app still live: the left menu
+   has **Unpublish** then. Whoever does this is signed in to Facebook as somebody with a role
+   on the app.
+5. Write the address and the day in `agent/setup.md`.
+
+**A church whose app names a `PRIVACY.md` in its own repository** does this before that repository is
+made private or takes another name: from then on the old address answers nobody. Where that has happened already, do it now.
+The old `PRIVACY.md` may then be deleted from the church's repository.
+
+A file in `design/website/` is not the way: it lands in the website's `assets/` folder and not
+at its top, and leaves the website whenever that folder is changed.
+
 ## What only a person can do
 
 The agent does everything else, and stops at each of these with the screen left in
@@ -284,8 +323,9 @@ Tell the person what each is before they agree.
   upload.** The video is on the Page and not yet readable. The kit keeps looking for half
   an hour before it gives up; when a try did stop there, the next finds the video on the
   Page, posts nothing again, and adds the captions if it has none.
-- **A privacy page that names issues** on a repository whose issues are off. Turn them
-  on, or name the church's website instead.
+- **A privacy page that nobody can open.** One in the church's own repository stops answering
+  when that turns private, and so does a line for questions that leads to its issues
+  ([The privacy page](#the-privacy-page)).
 
 ## The older route: a token from a person's own profile
 

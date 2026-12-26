@@ -384,9 +384,11 @@ class Account:
             if method == "PATCH":
                 self.keys_allowed = payload["deploy_keys_enabled_for_repositories"]
             return 200, {"deploy_keys_enabled_for_repositories": self.keys_allowed}
+        if path.startswith("/orgs/grace-chapel/repos?"):
+            return 200, [{"full_name": name} for name in self.repos]
         if path == "/orgs/grace-chapel/repos":
             assert payload["private"] is False
-            self.repos[f"grace-chapel/{payload['name']}"] = {"private": False, "size": 0, "pages": None, "keys": []}
+            self.repos[f"grace-chapel/{payload['name']}"] = {"private": False, "size": 0, "pages": None, "keys": [], "homepage": payload["homepage"], "has_issues": payload["has_issues"]}
             begin(self.hub / "grace-chapel" / f"{payload['name']}.git", "--bare")
             git(self.hub / "grace-chapel" / f"{payload['name']}.git", "config", "http.receivepack", "true")
             return 201, {}
@@ -406,12 +408,17 @@ class Account:
             assert git(hub, "symbolic-ref", "HEAD") != rest.removeprefix("/git/")  # GitHub refuses to take the default branch away
             git(hub, "update-ref", "-d", rest.removeprefix("/git/"))
             return 204, {}
+        if rest == "" and method == "PATCH" and "homepage" in payload:
+            repo["homepage"] = payload["homepage"]
+            return 200, {}
         if rest == "" and method == "PATCH":
             self.repos[f"grace-chapel/{payload['name']}"] = self.repos.pop(name)
+            if repo.get("homepage"):  # GitHub writes where it would serve the repository under its new name
+                repo["homepage"] = f"https://grace-chapel.github.io/{payload['name']}/"
             self.once[name] = payload["name"]
             return 200, {}
         if rest == "":
-            return 200, {"private": repo["private"], "size": repo["size"]}
+            return 200, {"private": repo["private"], "size": repo["size"], "homepage": repo.get("homepage"), "has_issues": repo.get("has_issues", False)}
         if rest == "/keys" and method == "POST":
             if not self.keys_allowed:
                 return 422, {"message": "Deploy keys are disabled for this repository"}
@@ -516,6 +523,69 @@ def test_the_website_is_set_up_only_on_a_yes_and_twice_does_no_harm(account, cap
     assert "still public" in said
     there.repos["grace-chapel/church-kit"]["private"] = True
     assert "still public" not in church.kit("setup", "website", "--yes", capsys=capsys)[1]
+
+
+@needs_keygen
+def test_a_set_up_says_which_older_keys_work_again_and_leaves_no_dead_address(at_githubs_address, capsys):
+    """Turning keys on for the organisation makes every older one work again; renaming the church's
+    repository leaves an address on its page that nothing answers at, and a link to its issues
+    would lead nowhere."""
+    church, there = at_githubs_address, at_githubs_address.account
+    own = there.repos["grace-chapel/sermons"]
+    own.update(homepage="https://grace-chapel.github.io/sermons/", has_issues=True)
+    own["keys"] = [{"id": 7, "title": "an old agent's", "read_only": False, "created_at": "2026-01-14T10:00:00Z"}, {"id": 8, "title": "reads alone", "read_only": True}]
+    code, said = church.kit("setup", "website", capsys=capsys)
+    assert code == 0 and "EVERY OLDER KEY WORKS AGAIN" in said and '"an old agent\'s" of grace-chapel/sermons, made on 2026-01-14' in said and "reads alone" not in said, said
+    assert "Its issues are on, as they are on grace-chapel/sermons" in said and there.did == []
+    code, said = church.kit("setup", "website", "--yes", capsys=capsys)
+    assert code == 0 and "GitHub then stops serving pages from that repository" in said, said
+    assert there.repos["grace-chapel/church-kit"]["homepage"] == "https://grace-chapel.github.io/sermons" and there.repos["grace-chapel/sermons"]["has_issues"] is True
+    # A church that did this with 0.8.1 has the dead address still: the command finds it, once.
+    there.repos["grace-chapel/church-kit"]["homepage"] = "https://grace-chapel.github.io/church-kit/"
+    there.secrets.add(("grace-chapel/church-kit", "WEBSITE_DEPLOY_KEY"))
+    for does in (["PATCH /repos/grace-chapel/church-kit"], []):
+        there.did.clear()
+        assert church.kit("setup", "website", "--yes", capsys=capsys)[0] == 0 and there.did == does
+
+
+def test_a_church_that_posts_with_an_app_hears_of_its_privacy_page_before_anything_is_private(at_githubs_address, capsys, monkeypatch):
+    church = at_githubs_address
+    assert "Privacy policy" not in church.kit("setup", "website", capsys=capsys)[1] + church.kit("setup", "website", "--by-hand", capsys=capsys)[1]
+    church.write("config/facebook.toml", 'way = "website"\n')
+    church.providers.config.cache_clear()
+    assert "Privacy policy" not in church.kit("setup", "website", capsys=capsys)[1]  # nobody made an app for that way
+    church.write("config/facebook.toml", 'way = "token"\npage_id = "1"\n')
+    church.providers.config.cache_clear()
+    said = church.kit("setup", "website", capsys=capsys)[1]
+    assert "BEFORE grace-chapel/sermons IS RENAMED OR MADE PRIVATE" in said and said.index("Privacy policy URL") < said.index("Still to be done"), said
+    said = church.kit("setup", "website", "--by-hand", capsys=capsys)[1]
+    assert said.index("Privacy policy URL") < said.index("Change to private") and "$" not in said, said
+    # The save that stops because anyone can read the repository says it too, where it says to make it private.
+    github = church.providers.module(church.providers.get("github"))
+    monkeypatch.setattr(github, "is_private", lambda settings, way: False)
+    monkeypatch.setattr(github, "is_the_website", lambda settings: False)
+    with pytest.raises(church.private.NotSaved, match="privacy page has to be one that anyone can open"):
+        church.private.make_sure(church.providers.get("github"), church.providers.get("github").way("token"))
+
+
+def test_a_finished_set_up_does_not_read_as_unfinished(public, capsys, monkeypatch):
+    """The Action sends the website by its key, and no way has to be chosen for that."""
+    church = public
+    church.write("config/github-pages.toml", 'repository = "grace-chapel/website"\n')
+    church.providers.config.cache_clear()
+    code, said = church.kit("provider", "github-pages", capsys=capsys)
+    assert "No way has to be chosen" in said and "No way is chosen" not in said and "[TO DO]" not in said and "how it goes by itself" in said, said
+    code, said = church.kit("provider", "github-pages", "--check", capsys=capsys)
+    assert code == 0 and "No way has to be chosen" in said, said
+    line = next(line for line in church.kit("providers", capsys=capsys)[1].splitlines() if line.startswith("github-pages"))
+    assert "set up" in line and "key (by itself)" in line, line
+    church.kit("make", "website", "--quick", capsys=capsys)
+    code, said = church.kit("send", "website", capsys=capsys)
+    assert code != 0 and "Nothing was sent" in said and "--way git-push" in said and "choose how this church gets in" not in said, said
+    # Where the church's agent is to send it, a way is to be chosen, and that is said.
+    church.write("config/make-website.toml", SITE + 'made_by = "agent"\n')
+    church.tools.config.cache_clear()
+    assert "No way is chosen" in church.kit("provider", "github-pages", capsys=capsys)[1]
 
 
 def test_nothing_that_exists_is_made_public_or_replaced(account, capsys, monkeypatch):

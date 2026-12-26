@@ -4,11 +4,10 @@ the same checks."""
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 from string import Template
 
-from . import FOLDER, NAMES, look, way
+from . import FOLDER, NAMES, begins_plain, in_words, look, make_first, way
 from . import commands, engine, lock
 
 
@@ -70,23 +69,28 @@ def prepare(job, item: str, prompt: str) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
     options = max(1, int(held["card"].get("options", 1))) if item == "card" else 1
     if mode == "new":
+        first = make_first() if item == "card" else ""
+        wait = bool(first) and not lock.has_own(item) and commands.weeks_own(job.record, item) is None
+        kept = [path.name for n in (range(1, options + 1) if not wait else ()) for path in commands.begin_week(job.record, item, n)[1]]
         if item == "bulletin":
-            base = FOLDER if lock.has_own(item) else engine.STARTS / "classic"
-            for source in commands._parts(base)[item]:
-                if source.is_file() and not (folder / source.relative_to(base)).exists():
-                    (folder / source.relative_to(base)).parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy(source, folder / source.relative_to(base))
             mine = f"`{folder}` (bulletin.toml, and its templates in bulletin/)"
         else:
-            for n in range(1, options + 1):
-                path = folder / (f"{item}.typ" if n == 1 else f"{item}-{n}.typ")
-                if not path.exists():
-                    shutil.copy(engine.template_of(item), path)
             mine = f"`{folder / (item + '.typ')}`" + (f" (and {item}-2.typ{' to ' + item + '-' + str(options) + '.typ' if options > 2 else ''}, one for each card you make)" if options > 1 else "")
-        how = (f"This church has {NAMES[item]} made new each week. This week's own design is {mine}: a copy of the church's, yours to change for this week. "
-               "The church's own design in design/ stays as it is.")
+        how = f"This church has {NAMES[item]} made new each week. "
+        if wait:  # the kit's plain one is not put before the agent as if it were the church's
+            how += (f"**Do this first. {first[0].lower()}{first[1:]}** If nobody can say yes to it in time, go on from it all the same: this week's card has a yes of its own.\n\n"
+                    f"Then begin this week's from it: `uv run kit design week card {ref}`" + (f" (and with `--option 2`{' to ' + str(options) if options > 2 else ''})" if options > 1 else "")
+                    + f". It is then {mine}, yours to change for this week. The church's own design in design/ stays as it is.")
+        else:
+            how += (f"This week's own design is {mine}, yours to change for this week. " + (
+                "**It began as the kit's plain one, and not as a design of the church's**, which has none for it yet: do not hand it in looking like that. " if begins_plain(item) else
+                "It began as a copy of the church's. ") + "The church's own design in design/ stays as it is." + (f"\n\n{first} Then begin this week's again from it: `uv run kit design week card {ref} --again`." if first else ""))
+            if kept and not first:
+                how += (f" It was begun before, and is kept as it was: {', '.join(kept)} may lack what has changed in design/ since. To begin it again from the design as it is now: "
+                        f"`uv run kit design week {item} {ref} --again`.")
     else:
-        how = (f"This church's card is designed once (design/templates/card.typ) and has a new picture each week. Your part this week is the picture alone: "
+        how = (("This church has no card of its own yet, so its card is the kit's plain one, in the church's colours, with a new picture each week. " + make_first() if begins_plain(item) else
+                "This church's card is designed once (design/templates/card.typ) and has a new picture each week.") + " Your part this week is the picture alone: "
                "do not change the design. If the design itself should change, that is a change to the church's look, with a yes of its own (docs/design-language.md).")
     path = FOLDER / "language.md"
     language = path.read_text(encoding="utf-8").strip() if path.is_file() else "Nothing is written yet. docs/design-language.md says how the first talk with the church goes: have it before you make anything."
@@ -134,6 +138,8 @@ def finish(job, item: str) -> list[lock.Made]:
         out.append(made)
     if out[0].which == "instead":
         job.tell(out[0].said(item))
+    if item == "card" and make_first():  # the person who says yes is the one who can see it
+        job.tell(f"this church has {' and '.join(in_words())}, and no card of its own that each week's begins from, so this one was not made from any. Look whether it looks like the church: `uv run kit design status` says what to do")
     if words := list(dict.fromkeys(word for made in out for word in made.standing)):
         job.tell(f"these words on {NAMES[item]} are in none of the week's data: they are the agent's own, and the yes is to them too: " + ", ".join(f"\u201c{w}\u201d" for w in words[:30]))
     _say(job, item, out[0])

@@ -11,7 +11,7 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
-from jinja2 import ChoiceLoader, Environment, FileSystemLoader, select_autoescape
+from jinja2 import ChoiceLoader, Environment, FileSystemLoader, TemplateError, nodes, select_autoescape
 from markupsafe import Markup, escape
 
 from kit import DATA, DIST, ROOT
@@ -19,11 +19,13 @@ from kit import contracts, copies, live, records, tools, topics
 from kit.bible import BOOK_NAMES, CHAPTERS, TESTAMENT, Ref, book_aliases, find_refs, passage_refs, slug, written
 from kit.settings import ConfigError, settings
 from kit.text import clock, paragraphs, within
-from kit.themes import style_variables
+from kit.themes import LENGTHS, STYLE, style_variables
 
 from .readings import bible, find_readings
 
 HERE = Path(__file__).parent
+# What style.css keeps among its variables that is no colour.
+NO_COLOURS = {"display", "sans", *LENGTHS.values(), *(name for choices in STYLE.values() for made in choices.values() for name in made)}
 
 
 def site() -> dict:
@@ -190,11 +192,16 @@ def themed_css(css: str, branding: dict) -> str:
     """style.css with the colours, fonts and style settings from church.toml put into its two
     :root blocks (the first for light mode, the one inside prefers-color-scheme: dark for
     dark mode). A dark-mode value for a variable that only the first block lists is added
-    to the dark block."""
+    to the dark block. A colour the website has no use for is one the church named for its own
+    templates (docs/design-language.md): it is passed over."""
     fonts = {"display": branding["fonts"].get("display"), "sans": branding["fonts"].get("body")}
     style = style_variables(branding.get("style", {}))
-    light = {k: v for k, v in {**branding["colors"], **fonts, **style}.items() if k != "dark" and v}
-    dark = branding["colors"]["dark"]
+    if not isinstance(branding["colors"], dict) or not isinstance(branding["colors"]["dark"], dict):
+        raise ConfigError("[colors] and [colors.dark] are tables: a name and a colour on each line.", "design/design.toml")
+    # What the church calls `width` is a colour of its own, and never how wide a page is.
+    own, dark = ({k: v for k, v in held.items() if k not in NO_COLOURS and v} for held in (branding["colors"], branding["colors"]["dark"]))
+    own.pop("dark", None)
+    light = {**own, **{k: v for k, v in {**fonts, **style}.items() if v}}
 
     def block_at(which: str) -> tuple[int, int]:
         start = css.find(":root {")
@@ -202,7 +209,7 @@ def themed_css(css: str, branding: dict) -> str:
             media = css.find("@media (prefers-color-scheme: dark)")
             start = css.find(":root {", media) if media >= 0 else -1
         if start < 0:
-            raise ConfigError("design/design.toml sets colours, but the website's style.css has no matching :root block.")
+            raise ConfigError("it sets colours, but the website's style.css has no matching :root block.", "design/design.toml")
         return start, css.index("}", start)
 
     known = css[slice(*block_at("light"))] if light or dark else ""
@@ -216,29 +223,88 @@ def themed_css(css: str, branding: dict) -> str:
             block, found = re.subn(pattern, lambda m: f"{m.group(1)}{value};", block)
             if not found and which == "dark" and re.search(rf"\n\s*--{re.escape(name)}:", known):
                 block = block.rstrip() + f"\n    --{name}: {value};\n  "
-            elif not found:
-                raise ConfigError(f"design/design.toml: '{name}' is not a colour or style variable the website has.")
+            elif not found and name not in own and name not in dark:
+                raise ConfigError(f"the website's style.css has no '--{name}:' in its {which} :root block, so this cannot be set.", "design/design.toml")
         css = css[:start] + block + css[end:]
     return css
+
+
+def look_stops() -> None:
+    """Stop where the church's look would stop the website: a folder, a logo or a stylesheet that
+    is not there, or a style.css of the church's own that has no place for what is said. Nothing
+    is made, so `kit check` asks it before a save as `copy_static` does before the pages."""
+    branding = settings()["branding"]
+    own = ROOT / branding["assets"] if branding["assets"] else None
+    if own and not own.is_dir():
+        raise ConfigError(f"The folder of the website's own files, {own}, was not found.", "design/design.toml")
+
+    def there(name: str) -> Path | None:
+        return next((f / name for f in (own, HERE / "static") if f and (f / name).is_file()), None)
+
+    for key in ("logo", "stylesheet"):
+        if branding[key] and not there(branding[key]):
+            raise ConfigError(f"[website] {key} is {branding[key]!r}, and there is no such file in {branding['assets'] or 'design/website'}/ or among the website's own.", "design/design.toml")
+    themed_css(there("style.css").read_bytes().decode("utf-8"), branding)
+
+
+def colour_names() -> set[str]:
+    """The names under [colors] that the website draws with."""
+    css = (HERE / "static" / "style.css").read_text(encoding="utf-8")
+    start = css.index(":root {")
+    return {*re.findall(r"\n\s*--([\w-]+):", css[start:css.index("}", start)])} - NO_COLOURS
+
+
+def template_stops() -> None:
+    """Stop where a page template, the church's own among them, cannot be read, or asks for
+    another that is not there. What a template does with a sermon shows only when it is made."""
+    env = environment()
+    waiting, seen = [p.name for p in sorted((HERE / "templates").glob("*.html")) if not p.name.startswith("_")], set()
+    while waiting:
+        name = waiting.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        env.get_template(name)
+        tree = env.parse(env.loader.get_source(env, name)[0])
+        waiting += [node.template.value for node in tree.find_all((nodes.Extends, nodes.Include, nodes.Import, nodes.FromImport))
+                    if isinstance(node.template, nodes.Const) and isinstance(node.template.value, str) and not getattr(node, "ignore_missing", False)]
+
+
+def stops(whole: bool = True) -> list[str]:
+    """What would stop the website from being made, as far as its settings, its look and its
+    templates say, each in plain words. Nothing is made: `kit check` asks this, so that it is
+    known before a save. `whole` is whether the church has a website already: until then, one
+    with no title or address is not a fault."""
+    found, out = tools.settings_for(tools.get("make-website")), []
+    if not whole and not (found.get("title") and found.get("url")):
+        return []
+    for look in (site, look_stops, template_stops):
+        try:
+            look()
+        except SystemExit as stop:
+            out.append(str(stop.code))
+        except TemplateError as err:
+            where = next((str(at) for at in (getattr(err, "filename", None), getattr(err, "name", None)) if at), "one of them")
+            out.append(f"design/design.toml: the website's page templates cannot be used, by {where}"
+                       + (f", line {err.lineno}" if getattr(err, "lineno", None) else "") + f": {err.message or type(err).__name__}")
+        except Exception as err:  # whatever it is, making the website would end on it too
+            out.append(f"design/design.toml: the website cannot be made with what this church has said of its look ({type(err).__name__}: {err})")
+    return out
 
 
 def copy_static() -> None:
     """static/ into dist/assets/, then the church's own assets over it, then the colours
     and fonts from church.toml into style.css."""
+    look_stops()
     branding = settings()["branding"]
     assets = DIST / "assets"
     shutil.copytree(HERE / "static", assets)
     if branding["assets"]:
         folder = ROOT / branding["assets"]
-        if not folder.is_dir():
-            raise ConfigError(f"The folder of the website's own files, {folder}, was not found.")
         # Notes and the church's own page templates may sit in the same folder; neither is served.
         skip = shutil.ignore_patterns("*.md", "templates")
         shutil.copytree(folder, assets, dirs_exist_ok=True, ignore=skip)
     shutil.copy(assets / "favicon.ico", DIST / "favicon.ico")  # browsers ask for /favicon.ico
-    for key in ("logo", "stylesheet"):
-        if branding[key] and not (assets / branding[key]).is_file():
-            raise ConfigError(f"[branding] {key} {branding[key]!r} is not in the tool's static/ folder or the assets folder.")
     css = assets / "style.css"
     css.write_bytes(themed_css(css.read_bytes().decode("utf-8"), branding).encode("utf-8"))
 
@@ -430,8 +496,8 @@ def template_loader():
     return ChoiceLoader([FileSystemLoader(ROOT / folder), FileSystemLoader(HERE / "templates")])
 
 
-def build(base: str = "/", run_pagefind: bool = True) -> None:
-    base = "/" + base.strip("/") + "/" if base.strip("/") else "/"
+def environment() -> Environment:
+    """What reads the page templates, the church's own among them."""
     env = Environment(
         loader=template_loader(),
         autoescape=select_autoescape(["html"]),
@@ -441,6 +507,14 @@ def build(base: str = "/", run_pagefind: bool = True) -> None:
     env.filters["clock"] = clock
     env.filters["bookslug"] = slug
     env.filters["topicslug"] = topics.topic_slug
+    return env
+
+
+def build(base: str = "/", run_pagefind: bool = True) -> None:
+    base = "/" + base.strip("/") + "/" if base.strip("/") else "/"
+    if wrong := stops():  # before anything of the last one is taken away
+        raise SystemExit("\n".join(wrong))
+    env = environment()
     chosen = site()
     sermons = load()
     # With no sermon ready, the site is still built: a home page in the church's look that

@@ -3,6 +3,72 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.8.2: what the moves to 0.8 found (December 2026)
+
+### What a church has to do
+
+**A church on 0.8.0 or 0.8.1:**
+
+1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses.
+2. **Run `uv run kit migrate` once.** It moves nothing now. It puts the tool's new name in the remarks of a settings file that still said the old one, if there is such a file.
+3. **A church that posts to Facebook with an app of its own** (`way = "token"` in `config/facebook.toml`) looks today at the address of the app's privacy
+   policy. If it is `PRIVACY.md` in the church's own repository, nobody can open it since that repository is private, and Meta asks a live app for one that
+   anyone can open. [The privacy page](docs/providers/facebook.md#the-privacy-page) has the few steps: a small public repository called `policy`, and one field at Meta, which
+   a person signed in to Facebook changes.
+4. **A church that had its look in words** before 0.8 (it used the tool `slide-designed`) makes a card of its own from them before the next
+   sermon's card: until then each week's begins from the kit's plain one. `uv run kit design status` says whether this is so, and what to do.
+5. **Take it in, then `uv run kit version --read`, and save** with `uv run kit save "Take in ChurchKit 0.8.2"`.
+
+A token with Contents alone is enough for this version.
+
+**A church still on 0.7 or 0.6** makes the move first, as the entry of [0.8.0](#080-everything-the-church-keeps-in-a-repository-of-its-own-december-2026)
+and [Updating](docs/updating.md#moving-from-07-to-08) say. This version comes with it, and points 3 and 4 are steps of that guide.
+
+### For the church's agent
+
+Do now:
+
+- **Facebook with `way = "token"`:** open the address of the app's privacy policy signed out of everything. If it does not open, follow "The privacy page" in
+  `docs/providers/facebook.md`. The page's line for questions must not lead to the church's own repository. Where the new repository has been made
+  already, look only that Meta has its address and that the app is still live.
+- **`uv run kit design status`.** If it says "DO THIS FIRST", make the church's card from its words and examples, show it, and get the yes, before the next
+  sermon's card.
+- **`uv run kit migrate`, then `uv run kit check`.** The check now finds what would stop the website: a logo, a template or a stylesheet that is not there.
+- **Older keys.** If `kit setup website` turned keys on for the church's organisation, every older key there works again. Look under
+  **Settings**, **Deploy keys**, of each of its repositories. One that may write and that nothing needs: ask the church, and have it deleted.
+- **A dead address on the church's own repository's page** (`...github.io/church-kit`), after a renaming: `uv run kit setup website`, where an owner is signed
+  in, lists it, and `--yes` mends it. Only those who are let in see it.
+
+Know:
+
+- The church may name colours of its own under `[colors]`. If a note of yours says that this stops the website, take it out.
+- `uv run kit design week card SERMON` keeps a week that was begun, and says so. `--again` begins it afresh.
+- `uv run kit send website` from your machine wants `--way git-push` or `--way token`. The Action needs nothing chosen.
+
+Leave alone: how the website is sent, and everything the move did.
+
+### What changed
+
+- **A colour name of the church's own stops nothing.** The guide allowed one under `[colors]`; the website stopped on it, and `kit check` was silent. The website passes over it now.
+- **`uv run kit check` finds what would stop the website** in its settings, its look and its page templates, so a save stops and not the Action after it. Making the website
+  stops on the same things before it takes the last one away.
+- **A look in words is not taken for a card.** `kit migrate`, `kit design status`, `kit check` and the week's own job say when the church has no card of its own to begin from, and what
+  to do. The job no longer calls the kit's plain card the church's. The person who approves is told as well.
+- **`uv run kit design week`** says when it keeps what the week has, and has `--again`. A copy of the plain card that nobody changed makes way for the church's own by itself.
+- **The privacy page of a Facebook app** has a repository of its own, in the [Facebook guide](docs/providers/facebook.md#the-privacy-page), as a step of the move before anything is
+  renamed or private, and in what `kit setup website` and a refused `kit save` say.
+- **`uv run kit setup website`** names the older keys that work again when keys are turned on, keeps issues on where the church's repository had them on and gives its name away, and
+  leaves no dead address on the church's own repository's page.
+- **A finished set-up reads as one:** `kit provider github-pages`, `kit providers` and `kit send website` no longer ask for a way to be chosen.
+- **`uv run kit version --read` waits for the move.** An older kit's last message goes from the update to that command, and never names `kit migrate`.
+- **`uv run kit migrate`** names a font that has no file, writes `design/language.md` without empty headings round the church's words, keeps the blank line in `church.toml`, and
+  puts right a settings file's remarks that say `sermon-index` or `send`.
+- **`uv run kit design take`** asks for a font's licence once, and not for every weight.
+- **`uv run kit pull`** takes a new file that somebody saved in a folder the move emptied, where it refused.
+- **A reading of the fonts that fails on a busy machine** is tried again, and then said plainly. It could end `kit go` with a raw error.
+- **The guide of the move** ([Updating](docs/updating.md#moving-from-07-to-08)) says what a church on 0.7 or older sees and in which order, that git needs a name before the update,
+  which pages change, that GitHub stops serving pages from the church's own repository, and that an address of the church's own is not away at all.
+
 ## 0.8.1: what the first church through the move ran into (December 2026)
 
 ### What a church has to do
@@ -115,7 +181,7 @@ Know:
 - Orders of service and songs are saved too. Change them with `uv run kit set`: what a person changed stays.
 - `uv run kit show SERMON` says whether its page is live. Say why you change something: `--note "..."`.
 
-Leave alone: `data/progress/`, `design/approved/` and `agent/kit.json`.
+Leave alone: `data/progress/`, `design/approved/` and `agent/kit.json`, once it is there.
 
 ### Still to be done from earlier versions
 
@@ -125,7 +191,8 @@ Only what fits the church. The entry it came from says more.
   trial post to confirm, a feed.
 - **Transcripts,** where the church took in a version before 0.6.7. Mark each that a person corrected by hand:
   `uv run kit transcripts --corrected SERMON`. Then `uv run kit transcripts` lists what older versions left out or made up, and
-  `--fix` puts it right.
+  `--fix` puts it right. Both fetch the recordings they have to hear and that are not on this machine: with many sermons that takes long,
+  so ask first, or name one sermon.
 - **Two rules in `AGENTS.md`** (0.6.9): you are never the voice, and teaching that seems to depart from the creeds is flagged and
   never judged. If a flow, a tool or a schedule of the church's has you write a sermon, a prayer or counsel, tell the church, and
   ask what they want in its place. Tell them of both rules.

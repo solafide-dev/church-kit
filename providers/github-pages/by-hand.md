@@ -14,7 +14,8 @@ $rename
    https://github.com/new for a person's own account). Name: `$name`. Choose **Public**. Add nothing
    to it. **Create repository**. Only the website's finished pages go in it, and anyone can read them.
 2. **Let repositories have keys.** Open https://github.com/organizations/$owner/settings/deploy_keys
-   and, if they are turned off, turn them on. GitHub turns them off in new organisations.
+   and, if they are turned off, turn them on. GitHub turns them off in new organisations. Every older key of every repository
+   there works again by it: look under **Settings**, **Deploy keys**, of each, and delete one with write access that nothing needs.
 3. **A key.** Make it on the computer whose browser is signed in to GitHub, so that its private half never travels. In the church's
    folder there, or in any other without `work/` in front:
 
@@ -30,8 +31,8 @@ $rename
      computer, their agent shows it to them once, in the chat that is theirs alone, by itself, with the address above where it goes.
 4. **Make the church's own repository private,** if it is not. Its settings and data are saved in the next step, and
    anyone could read them. From here until step 7 the website does not answer: a quarter of an hour, when the steps are
-   done one after another.
-   - The church's own address: $host. If there is one, open https://github.com/$church/settings/pages first and
+   done one after another. GitHub stops serving pages from this repository by itself, and that is meant.
+$privacy   - The church's own address: $host. If there is one, open https://github.com/$church/settings/pages first and
      **Remove** it there.
    - Open https://github.com/$church/settings. At the bottom, under **Danger Zone**: **Leave fork network**, if it is
      there (docs/updating.md, step 5, says what that loses); then **Change visibility**, **Change to private**.

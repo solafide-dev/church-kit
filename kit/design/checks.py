@@ -255,10 +255,12 @@ def church_fonts(folders: list) -> tuple[set, list[str], list[str]]:
 
     import typst
 
+    from .engine import steady
+
     names, families, wrong = set(), [], []
     folders = [Path(f) for f in folders if Path(f).is_dir()]
     if folders:
-        for info in typst.Fonts(include_system_fonts=False, include_embedded_fonts=False, font_paths=[str(f) for f in folders]).fonts():
+        for info in steady(lambda: typst.Fonts(include_system_fonts=False, include_embedded_fonts=False, font_paths=[str(f) for f in folders]).fonts()):
             names.add(fold(info.family))
             if info.family not in families:
                 families.append(info.family)

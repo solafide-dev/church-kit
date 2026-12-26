@@ -92,6 +92,7 @@ def old(church):
                                              'listen_url = "https://open.spotify.com/show/your-show-id"\n')
     church.write("agent/flow.md", "# How the work is done\n")
     church.write("agent/tools/post.py", "print('posted')\n")
+    church.write("tools/make-website/templates/base.html", "<html></html>\n")  # a church's folder has the kit in it
     return church
 
 
@@ -378,3 +379,17 @@ def test_two_different_feeds_are_not_merged_silently(church, capsys):
     code, said = church.kit("migrate", capsys=capsys)
     assert "config/podcast.toml keeps the second. Check it is the right one." in said
     assert tomllib.loads((church.home / "config" / "podcast.toml").read_text(encoding="utf-8")) == {"feed": "https://example.org/feed.xml"}
+
+
+def test_a_settings_file_calls_its_tool_by_its_name(church, capsys):
+    """`kit update` renames config/sermon-index.toml by itself, and leaves what is written in it."""
+    church.write("config/make-website.toml", "# This church's settings for the tool `sermon-index`. Anything left out takes the default.\n"
+                 "# `uv run kit tool sermon-index` shows every setting.\n\ntitle = \"The sermon-index of Grace\"\nurl = \"https://example.org\"\n")
+    church.write("config/save.toml", "# This church's settings for the tool `send`. `uv run kit tool send` shows them; send me a note.\nmessage = \"Saved\"\n")
+    before = church.read("config/make-website.toml")
+    assert "would: config/make-website.toml" in church.kit("migrate", "--dry-run", capsys=capsys)[1] and church.read("config/make-website.toml") == before
+    assert church.kit("migrate", capsys=capsys)[0] == 0
+    text = church.read("config/make-website.toml")
+    assert "the tool `make-website`" in text and "kit tool make-website" in text and 'title = "The sermon-index of Grace"' in text
+    assert church.read("config/save.toml").startswith("# This church's settings for the tool `save`. `uv run kit tool save` shows them; send me a note.")
+    assert "Nothing to move" in church.kit("migrate", capsys=capsys)[1]

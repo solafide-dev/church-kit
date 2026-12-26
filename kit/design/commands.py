@@ -12,7 +12,7 @@ from datetime import date
 from pathlib import Path
 
 from .. import ROOT
-from . import DRAWN, FOLDER, ITEMS, NAMES, WAYS, Busy, Stop, exists, look, way
+from . import DRAWN, FOLDER, ITEMS, NAMES, WAYS, Busy, Stop, begins_plain, exists, look, make_first, way
 from . import engine, lock
 
 SHOWN = ROOT / "work" / "design"
@@ -208,10 +208,24 @@ def cmd_take(args) -> int:
         _source(f"design/art/{name}", args.origin, args.licence, where=source if source.startswith("https://") else "")
     said = ""
     if name.lower().endswith((".ttf", ".otf")):
-        said = (f" `uv run kit design fonts` says what it is called in a template.\nKeep its licence beside it: uv run kit design take FILE-OR-ADDRESS --as OFL-{re.split(r'[-_.]', name)[0]}.txt. "
+        said = " `uv run kit design fonts` says what it is called in a template."
+        family = re.split(r"[-_.\[]", name)[0]
+        if there := _licence_of(family):
+            said += f" Its licence is there already: design/fonts/{there}."
+        else:
+            said += (f"\nKeep its licence beside it, once for the family: uv run kit design take FILE-OR-ADDRESS --as OFL-{family}.txt. "
                 "For a font from Google it is at https://raw.githubusercontent.com/google/fonts/main/ofl/NAME/OFL.txt, with the font's name in small letters and without spaces.")
     print(f"Put in design/{kind}/{name}.{said}")
     return 0
+
+
+def _licence_of(family: str) -> str:
+    """The licence in design/fonts/ that is kept for a font's family, by its name; "" for none."""
+    wanted = re.sub(r"[^a-z0-9]", "", family.casefold())
+    for path in sorted((FOLDER / "fonts").glob("*")):
+        if (path.name.upper().startswith("OFL") or "licen" in path.name.lower()) and wanted and wanted in re.sub(r"[^a-z0-9]", "", path.stem.casefold()):
+            return path.name
+    return ""
 
 
 def _source(what: str, origin: str | None, licence: str | None, where: str = "") -> None:
@@ -261,7 +275,7 @@ def _own_fonts() -> list:
 
     if not (FOLDER / "fonts").is_dir():
         return []
-    return typst.Fonts(include_system_fonts=False, include_embedded_fonts=False, font_paths=[str(FOLDER / "fonts")]).fonts()
+    return engine.steady(lambda: typst.Fonts(include_system_fonts=False, include_embedded_fonts=False, font_paths=[str(FOLDER / "fonts")]).fonts())
 
 
 # Showing, and the yes ---------------------------------------------------------------------------------
@@ -503,7 +517,8 @@ def state(item: str) -> tuple[str, str]:
     if item == "website":
         return "template", "made by code from design/design.toml and design/website/ each time the site is built"
     if how == "weekly":
-        return "weekly", "made new each week by the agent, checked as any design is, with that week's yes"
+        begins = "" if item not in ("card", "slides") else ("; each week's begins from the kit's plain one" if begins_plain(item) else f"; each week's begins from the church's own (design/templates/{item}.typ)")
+        return "weekly", f"made new each week by the agent, checked as any design is, with that week's yes{begins}"
     if not lock.has_own(item):
         return "plain", "the kit's plain one, in the church's colours: the church has no design of its own for it"
     try:
@@ -526,6 +541,8 @@ def cmd_status(args) -> int:
     for item in ITEMS:
         _, said = state(item)
         print(f"  {NAMES[item]}: {said}.")
+    if first := make_first():
+        print(f"\nDO THIS FIRST, before the next card. {first}")
     card = held["card"]
     print(f"\nThe card's picture: {'new each week' if card['picture'] == 'weekly' else 'none' if card['picture'] == 'none' else 'design/art/' + card['picture'] + ', every week'}."
           f" Slides are {held['slides']['size']} pixels high.")
@@ -680,22 +697,56 @@ def cmd_week(args, find) -> int:
         raise Stop(f"The items: {', '.join(DRAWN)}.")
     record = find(args.record if item == "card" or "/" in args.record else f"service/{args.record}")
     folder = week_folder(record, item)
-    folder.mkdir(parents=True, exist_ok=True)
-    if item == "bulletin":
-        for source in _parts(FOLDER if lock.has_own(item) else engine.STARTS / "classic")[item]:
-            base = FOLDER if lock.has_own(item) else engine.STARTS / "classic"
-            target = folder / source.relative_to(base)
-            if source.is_file() and not target.exists():
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy(source, target)
-        made = folder
-    else:
-        made = folder / (f"{item}.typ" if args.option == 1 else f"{item}-{args.option}.typ")
-        if not made.exists():
-            shutil.copy(engine.template_of(item), made)
-    print(f"This week's own {NAMES[item].removeprefix('the ')} for {records.ref(record)}: {made}\nChange it for this week. The church's design in design/ is not touched.\n"
+    if args.again and (had := [p for p in _weeks_files(folder, item, args.option) if p.exists()]):
+        n = 1
+        while (aside := folder.parent / "earlier" / f"{item}-{n}").exists():
+            n += 1
+        aside.mkdir(parents=True)
+        for path in had:
+            shutil.move(str(path), str(aside / path.name))
+        print(f"What this week had is kept in {aside}, which nothing reads.")
+    made, kept = begin_week(record, item, args.option)
+    print(f"This week's own {NAMES[item].removeprefix('the ')} for {records.ref(record)}: {made}")
+    again = f"uv run kit design week {item} {args.record}" + (f" --option {args.option}" if args.option > 1 else "") + " --again"
+    if kept:
+        print(f"IT WAS BEGUN BEFORE, AND IS KEPT AS IT WAS: {', '.join(p.name for p in kept)}. What has changed in design/ since is not in it. "
+              f"To begin this week again from the design as it is now (what is there is kept aside): {again}")
+    elif begins_plain(item):
+        print(f"It is a copy of the KIT'S PLAIN {item}, and not a design of the church's: the church has none for it yet.")
+        if item == "card" and (first := make_first()):
+            print(f"{first} Then, for this week: {again}")
+    print(f"Change it for this week. The church's design in design/ is not touched.\n"
           f"See it, and what is wrong with it: uv run kit design show {item} --week {record['id']}")
     return 0
+
+
+def _weeks_files(folder: Path, item: str, option: int = 1) -> list[Path]:
+    """What a week's own design of an item is made of: its pictures are not among it."""
+    if item == "bulletin":
+        return [folder / "bulletin.toml", folder / "bulletin"]
+    return [folder / (f"{item}.typ" if option == 1 else f"{item}-{option}.typ")]
+
+
+def begin_week(record: dict, item: str, option: int = 1) -> tuple[Path, list[Path]]:
+    """Put a copy of the church's design in the week's folder, and leave what is there. Returns
+    where it is, and the files that were there already and are not as the design is now. A copy
+    of the kit's plain one that nobody changed is no work of anybody's: the church's own, made
+    since, takes its place."""
+    folder, kept = week_folder(record, item), []
+    folder.mkdir(parents=True, exist_ok=True)
+    if item == "bulletin":
+        base = FOLDER if lock.has_own(item) else engine.STARTS / "classic"
+        pairs = [(source, folder / source.relative_to(base)) for source in _parts(base)[item] if source.is_file()]
+    else:
+        pairs = [(engine.template_of(item), _weeks_files(folder, item, option)[0])]
+    for source, target in pairs:
+        if target.exists() and target.read_bytes() != source.read_bytes():
+            if item == "bulletin" or target.read_bytes() != (engine.PLAIN / "templates" / f"{item}.typ").read_bytes():
+                kept.append(target)
+                continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(source, target)
+    return folder if item == "bulletin" else pairs[0][1], kept
 
 
 def cmd_keep(args, find) -> int:
@@ -768,6 +819,7 @@ def add(sub) -> None:
     p.add_argument("item")
     p.add_argument("record", metavar="SERMON-OR-SERVICE")
     p.add_argument("--option", type=int, default=1)
+    p.add_argument("--again", action="store_true", help="begin it again from the design as it is now; what the week had is kept aside")
 
 
 def _before_the_move() -> None:

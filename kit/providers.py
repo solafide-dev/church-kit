@@ -368,6 +368,13 @@ def chosen(provider: Provider, service: str = "") -> Way | None:
     return able[0] if len(able) == 1 else None
 
 
+def by_itself(provider: Provider) -> tuple[str, str]:
+    """The way a provider's work goes with nobody choosing one, and that in words, where its
+    provider.py says there is such a way (`by_itself`); else ("", "")."""
+    said = getattr(module(provider), "by_itself", None) if not provider.problems else None
+    return said(settings_for(provider)) if said else ("", "")
+
+
 def fallbacks(provider: Provider, service: str = "") -> list[Way]:
     """The other ways the church has set up to fall back on, in order."""
     first = chosen(provider, service)

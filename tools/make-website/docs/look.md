@@ -59,7 +59,7 @@ body = '"Figtree", system-ui, sans-serif'
 
 Change `accent` first: links, buttons and highlights follow it. `band` is the header.
 These are the same colours the card, the slides and the bulletin draw with, so a sermon's
-picture and its page match.
+picture and its page match. A name of the church's own under `[colors]` is for its cards, slides and bulletin, and the website passes over it.
 
 `[fonts]` names the church's fonts by family, for everything. A web page loads a font from
 an address and names what to show while it loads, which a slide does not, so the website
@@ -88,6 +88,8 @@ logo = "mark.svg"
 - A file in `design/website/` replaces the built-in file of the same name: `favicon.svg`,
   `favicon.ico`, `apple-touch-icon.png` (180×180) and `share.png` (1200×630, the picture
   shown when a link is shared).
+- Every file there is sent with the website, to its folder `assets/`: `design/website/map.pdf` is at
+  `/assets/map.pdf`, and not at the top. Pages of notes (`.md`) and a folder `templates/` are left out.
 
 The website's name in the browser tab and in link previews is `title` in
 `config/make-website.toml`.

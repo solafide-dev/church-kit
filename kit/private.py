@@ -60,7 +60,7 @@ def _for_the_church_alone() -> str:
 
 def make_sure(provider, way, log=print, on_purpose: int = 0) -> None:
     """Stop, with what to do, where the public can read the church's repository."""
-    from . import providers
+    from . import providers, setup_website
 
     code = providers.module(provider)
     if code is None or not hasattr(code, "is_private"):  # a place of the church's own that has no way to say
@@ -96,5 +96,7 @@ def make_sure(provider, way, log=print, on_purpose: int = 0) -> None:
         "takes the old one down when this turns private.\n"
         f"  2. An owner opens https://github.com/{name}/settings, and at the bottom, under \"Danger Zone\", chooses \"Leave fork network\" "
         "if it is there, then \"Change visibility\", \"Change to private\".\n"
+        + ("     First: this church posts to Facebook with an app of its own, and the app's privacy page has to be one that anyone can open. If it is PRIVACY.md in this "
+           "repository, it is not, from then on: docs/providers/facebook.md, \"The privacy page\".\n" if setup_website.posts_with_an_app() else "") +
         "  3. Save again.\n"
         "To save this once while it is still public, on purpose: uv run kit save --still-public \"...\"")

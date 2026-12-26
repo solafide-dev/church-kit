@@ -376,6 +376,16 @@ def test_every_command_says_first_what_the_agent_has_still_to_take_in(church, ca
     assert church.err == ""
 
 
+def test_a_version_is_not_recorded_as_taken_in_before_the_data_is_moved(church, capsys):
+    """An older kit's last words after its update go from the check to `version --read`, and never
+    name `kit migrate`. Recorded then, the notice that does would be gone."""
+    church.sermon()
+    church.write("data/kit.json", '{"format": 2}')
+    church.write("agent/kit-version", "0.6.8\n")
+    code, said = church.kit("version", "--read", capsys=capsys)
+    assert code != 0 and "Not recorded" in said and "uv run kit migrate" in said and church.read("agent/kit-version") == "0.6.8\n", said
+
+
 def test_a_decision_someone_else_wrote_is_shown_until_it_is_marked_read(church, capsys):
     """Work someone else did in the church's repository is in agent/decisions.md. Each entry
     not yet marked as read is printed by every command, and `kit version --read` marks it."""

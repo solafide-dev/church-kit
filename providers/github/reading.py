@@ -229,13 +229,15 @@ def _together(there: str) -> tuple[subprocess.CompletedProcess, list[str]]:
     Where it does not, the two are joined as they stand now: only a file that differs in both
     can clash then, and not one that came to be the same by another road. A join that was made
     here (an update by a kit older than 0.8) is never made again, since what was settled in it
-    would be lost."""
+    would be lost. git is told not to guess that a new file belongs in the folder its neighbours
+    went to: a file stays where whoever saved it put it, as `kit update` has it too."""
+    guess = ("-c", "merge.directoryRenames=false")
     if not git("rev-list", "--merges", f"{there}..HEAD").strip():
-        done = run("rebase", "--quiet", there)
+        done = run(*guess, "rebase", "--quiet", there)
         if done.returncode == 0:
             return done, []
         run("rebase", "--abort")
-    done = run("merge", "--quiet", "--no-ff", "--no-edit", "-m", "What was saved here, and what others saved", there)
+    done = run(*guess, "merge", "--quiet", "--no-ff", "--no-edit", "-m", "What was saved here, and what others saved", there)
     clash = [p for p in git("diff", "--name-only", "--diff-filter=U", "-z").split("\0") if p]
     if done.returncode != 0:
         run("merge", "--abort")

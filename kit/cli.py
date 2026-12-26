@@ -168,6 +168,8 @@ def cmd_version(args) -> int:
 
     now = version.current()
     if args.read:
+        if stop := _not_moved():  # it would say that all was done, and quiet the notice that says what is left
+            raise SystemExit(f"Not recorded: what this version asks is not done yet. {stop}")
         version.mark()
         print(f"Recorded in agent/kit-version: this church has taken in version {now}"
               + (", and in agent/decisions-read: every entry of agent/decisions.md is read" if version.DECISIONS.exists() else "")
@@ -398,11 +400,13 @@ def cmd_providers(args) -> int:
         by_service = {s: providers.chosen(provider, s) for s in provider.services}  # a way may serve some services only
         ways = [w for w in dict.fromkeys(by_service.values()) if w is not None]
         needs_setup = any(providers.lacking(provider, w) for w in ways)
+        alone = "" if ways else providers.by_itself(provider)[0]
         state = ("has problems" if provider.problems or providers.config_problems(provider)
+                 else "set up" if alone
                  else "not in use" if provider.name not in used and (not ways or needs_setup)
                  else "not chosen" if not ways else "needs set-up" if needs_setup
                  else "to confirm" if any(i["done"] is None for w in ways for i in providers.setup_state(provider, w)) else "set up")
-        shown = ("no way in chosen" if not ways else f"way: {ways[0].name}" if len(set(by_service.values())) == 1
+        shown = (f"way: {alone} (by itself)" if alone else "no way in chosen" if not ways else f"way: {ways[0].name}" if len(set(by_service.values())) == 1
                  else "; ".join(f"{s}: {w.name if w else 'none chosen'}" for s, w in by_service.items()))
         offers = ", ".join(f"{s} ({', '.join(spec['actions'])})" for s, spec in provider.services.items())
         print(f"{provider.name:22} {state:13} {shown:24} {offers}")
@@ -428,8 +432,12 @@ def cmd_provider(args) -> int:
     split = len(set(providers.chosen(provider, s) for s in provider.services)) > 1
     others = list(dict.fromkeys(w for s in provider.services for w in providers.fallbacks(provider, s) if w not in chosen))
     listed = [str(n) for n in providers.config(provider.name).get("fallback") or []]
+    alone, how_alone = providers.by_itself(provider) if not chosen else ("", "")
     if args.check:
         ways = list(dict.fromkeys([*chosen, *others]))
+        if not ways and alone:
+            print(how_alone)
+            return 0
         if not ways:
             raise SystemExit(f"No way in to {provider.title} is chosen yet. Write `way = \"...\"` in config/{provider.name}.toml.")
         failed = 0
@@ -455,6 +463,7 @@ def cmd_provider(args) -> int:
     print("\nWays in, in the order they are preferred:")
     for way in provider.ways:
         role = (("  <- THE WAY THIS CHURCH USES" + (f" for {chosen[way]}" if split else "")) if way in chosen
+                else "  <- how it goes by itself" if way.name == alone
                 else "  <- a fallback" if way in others
                 else "  <- listed as a fallback, not yet checked" if way.name in listed else "")
         print(f"  {way.name} ({'a program' if way.kind == 'program' else 'instructions for the agent, ' + provider.where + '/' + way.name + '.md'}){role}")
@@ -462,11 +471,13 @@ def cmd_provider(args) -> int:
         if way.needs:
             print(f"      Needs: {way.needs}")
         for item in providers.setup_state(provider, way):
-            mark = {True: "done", False: "TO DO", None: "TO CONFIRM"}[item["done"]]
+            mark = {True: "done", False: "not on this machine" if alone else "TO DO", None: "TO CONFIRM"}[item["done"]]
             print(f"      [{mark}] {item['what']}")
             if not item["done"] and item.get("how"):
                 print(f"          {item['how']}")
-    if not chosen and len(provider.ways) > 1:
+    if alone:
+        print(f"\n{how_alone}")
+    elif not chosen and len(provider.ways) > 1:
         print(f"\nNo way is chosen. Weigh them with the church, then write `way = \"...\"` in config/{provider.name}.toml,")
         print("and any other way that has been set up and checked as `fallback = [\"...\"]`.")
     values, own = providers.settings_for(provider), providers.config(provider.name)
