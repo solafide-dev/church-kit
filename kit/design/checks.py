@@ -578,9 +578,8 @@ def check(drawn, rules: dict, fonts: list, approved: set | None = None, own: lis
         if new:
             faults.append(f"Words are drawn that are not in this week's data and were not there when the church said yes: {_named(new, 10)}.")
 
-    code = [w for w in dict.fromkeys(standing) if fold(w) in CODE]
-    if len(code) > 1:  # said first, since what else is wrong comes of it
-        said = f"The template's own code is drawn as words ({_named(code)}): a # is missing in front of it, where it stands outside of any other code."
+    if standing and (code := _code_as_words(drawn.pdf)):  # said first, since what else is wrong comes of it
+        said = f"The template's own code is drawn as words (\u201c{code}\u201d): a # is missing in front of it, where it stands outside of any other code."
         faults.insert(0, said) if faults else notes.append(said)
 
     # Small, or lost against what is behind them.
@@ -624,8 +623,17 @@ def check(drawn, rules: dict, fonts: list, approved: set | None = None, own: lis
     return {"faults": _once(faults), "notes": _once(notes), "standing": list(dict.fromkeys(standing)), "read": got, "pages": len(got.sizes), "lost": _once(lost)}
 
 
-CODE = {"place", "text", "block", "rect", "line", "circle", "image", "path", "polygon", "curve", "ellipse", "stack", "grid", "align", "fit", "ink", "color", "font", "fill", "stroke", "size", "width", "height",
-        "dx", "dy", "let", "set", "show", "horizon", "sermontitle", "sermonpassage", "sermonspeaker"}  # what a template is written in
+CODE = re.compile(r"\b(?:place|text|block|rect|line|circle|image|path|polygon|curve|ellipse|stack|grid|align|fit)\([^()]{0,120}?(?:\w:\s|\w \+ \w)")
+
+
+def _code_as_words(pdf: bytes) -> str:
+    """The beginning of a piece of the template that is drawn as words: a call as Typst writes it, with a named
+    value in it, which no church's sentence is. "" when there is none."""
+    with PDFIUM:
+        doc = pypdfium2.PdfDocument(pdf)
+        words = " ".join(" ".join(page.get_textpage().get_text_range() for page in doc).split())
+    found = CODE.search(words)
+    return found[0][:40] if found else ""
 
 
 def _made_of(text: str, known: set) -> bool:

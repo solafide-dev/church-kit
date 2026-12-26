@@ -210,7 +210,7 @@ copy can be played when it has a `file_url` or is a video on YouTube, and does n
 
 | Key | What it holds |
 | --- | --- |
-| `flows` | Each flow it is on, with what is noted of each step: `done`, the `tool` and who (`by`), a `note`; `showed`, a short digest of what could be seen in what it made; `again`, when it is to be done over; for a question, when it was `asked` and about what; and why a tool said `not_yet`. |
+| `flows` | Each flow it is on, with what is noted of each step: `done`, the `tool` and who (`by`), a `note`; `showed`, a short digest of what could be seen in what it made; `again`, when it is to be done over; for a question, when it was `asked`, about what, and the mark of each card it `offered` to choose from; and why a tool said `not_yet`. |
 | `finished` | The flows it has finished, where another is still going on. |
 | `files` | The working files: their names in `work/<id>/` on the machine that made them, and of the recording its length, loudness and where the sermon is in it. |
 | `words` | The title and words written for each place and not posted yet. They move to the post when it goes out. |

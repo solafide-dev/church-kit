@@ -405,7 +405,7 @@ def cards(move: Move, said: list[str]) -> None:
     old = RESOURCES / "slide-designed"
     words = []
     if str(held.get("design") or "").strip():
-        words.append(("## Settled", "The design language the church agreed for the sermon's card (it was `design` in config/slide-designed.toml until 0.8):\n\n" + str(held["design"]).strip()))
+        words.append(("## What the church agreed", "The design language the church agreed for the sermon's card (it was `design` in config/slide-designed.toml until 0.8):\n\n" + str(held["design"]).strip()))
     for name, about in (("brief.md", "What the church said when it was asked (it was resources/slide-designed/brief.md):"),
                         ("learned.md", "What the church has said about its cards since, newest first (it was resources/slide-designed/learned.md):")):
         if (old / name).is_file() and (text := (old / name).read_text(encoding="utf-8").strip()):
@@ -413,7 +413,7 @@ def cards(move: Move, said: list[str]) -> None:
     text = LANGUAGE
     if words:  # what the church said, under its headings, and no empty ones round it
         text = LANGUAGE
-        for head in ("## What the church said", "## Settled"):
+        for head in ("## What the church said", "## What the church agreed"):
             if said_here := [body for under, body in reversed(words) if under == head]:
                 text += f"\n{head}\n\n" + "\n\n".join(said_here) + "\n"
     chosen = [p for p in old.glob("*") if p.suffix.lower() in PICTURES] if old.is_dir() else []

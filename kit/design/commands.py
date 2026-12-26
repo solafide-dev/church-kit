@@ -324,6 +324,25 @@ def art_of(record: dict, option: int = 1) -> Path | None:
     return next((p for p in sorted(folder.glob(f"{stem}.*")) if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")), None)
 
 
+def finished_of(record: dict, option: int = 1) -> Path | None:
+    """The whole card of a week as a finished picture, words and all, where it was handed in as one."""
+    stem = "finished" if option == 1 else f"finished-{option}"
+    return next((p for p in sorted(week_folder(record, "card").glob(f"{stem}.*")) if p.suffix.lower() in collection.PICTURES), None)
+
+
+UNREAD = "this card was handed in as a finished picture. The kit could not read the words in it, and so checked nothing: look at every word"
+
+
+def as_finished(path: Path) -> lock.Made:
+    """A finished picture as a card. Nothing of it is checked but that it is a picture of a card's size."""
+    from PIL import Image
+
+    card = look()["card"]
+    with Image.open(path) as picture:
+        page = picture.convert("RGB").resize((card["width"], card["height"]), Image.LANCZOS)
+    return lock.Made(engine.Drawn("card", b"", [page], [page], {}, [], 1.0), "finished", notes=[UNREAD])
+
+
 def _save(shown: list[lock.Shown], out: Path, item: str, keep: bool = False) -> list[Path]:
     """Save the pictures of what was shown. `keep`: leave what other weeks drew there."""
     out.mkdir(parents=True, exist_ok=True)
@@ -393,22 +412,24 @@ def cmd_show(args, find) -> int:
         record = find(args.week if item == "card" or "/" in args.week else f"service/{args.week}")
         week = engine.of_record(record, item)
         new, begun = way(item) == "weekly", began(record, item)
-        if new and weeks_own(record, item) is None:
+        if new and weeks_own(record, item) is None and not (item == "card" and finished_of(record)):
             raise Stop(f"{NAMES[item].capitalize()} of {record['id']} is not begun. It is made new each week: uv run kit design week {item} {args.week} --from WHAT (one of the collection, "
                        + ("blank, " if item == "card" else "") + "or a starting point).")
         shown, n = [], 1
-        while n == 1 or weeks_own(record, item, n) or item == "card" and art_of(record, n):
+        while n == 1 or weeks_own(record, item, n) or item == "card" and (art_of(record, n) or new and finished_of(record, n)):
+            if new and item == "card" and (whole := finished_of(record, n)):
+                made, name = as_finished(whole), week["name"] + (f"-option-{n}" if n > 1 else "")
+                shown.append((made, lock.Shown(name, dict(week), made.drawn, [], made.notes, pages=1)))
+                n += 1
+                continue
             if item == "card":
                 week = {**week, "art": str(art) if (art := art_of(record, n)) else None}
             own = weeks_own(record, item, n)
             if own is None and item == "card" and n > 1:
                 own = weeks_own(record, item)
             made = lock.make(item, {**week, "name": week["name"] + (f"-option-{n}" if n > 1 else "")}, template=own)
-            if new and (line := collection.again(item, week, own, made.drawn, but=record["id"], begun=begun.get(str(n), ""))):
-                made.notes = [line, *made.notes]
             shown.append((made, lock.Shown(made.drawn.data.get("name", "") or f"{week['name']}" + (f"-option-{n}" if n > 1 else ""), dict(week), made.drawn, made.faults, made.notes, pages=len(made.drawn.pages))))
             n += 1
-        alike = collection.twice([made.drawn for made, _ in shown])
         waiting = []
         for made, s in shown:
             if made.which != "instead":
@@ -426,7 +447,7 @@ def cmd_show(args, find) -> int:
         sheet = collection.beside(out / "week" / "beside" / f"{record['id']}.png", [(f"option {k}", s.drawn.pages[0]) for k, (_, s) in enumerate(shown, 1)], before, from_these)
         for k, (made, s) in enumerate(shown, 1):
             option = f"option {k}: " if len(shown) > 1 else ""
-            which = {"week": "this week's own design", "own": "the church's design", "plain": "the kit's plain one: the church has no design of its own for it",
+            which = {"week": "this week's own design", "finished": "a finished picture, handed in whole", "own": "the church's design", "plain": "the kit's plain one: the church has no design of its own for it",
                      "instead": "the kit's plain one, IN PLACE OF the church's design"}[made.which]
             print(f"{s.name}: {option}{which}.")
             for line in made.why:
@@ -435,9 +456,7 @@ def cmd_show(args, find) -> int:
                 print(f"  FAULT: {option}{line}")
             for line in dict.fromkeys(made.notes):
                 print(f"  note: {option}{line}")
-        for line in alike:
-            print(f"\n{line[0].upper()}{line[1:]}.")
-        if not any(made.faults for made, _ in shown):
+        if not any(made.faults for made, _ in shown) and any(made.which != "finished" for made, _ in shown):
             print("\nNo faults that a program can find. Whether it is good is for your eyes, and then the person's who approves.")
         print("\nLook at each before anyone else does:")
         for path in saved:
@@ -734,7 +753,9 @@ def cmd_picture(args, find) -> int:
         raise Stop("Say what the picture is for: --for SERMON, or --sketch NAME.")
     record = find(args.sermon) if args.sermon else None
     held = look()
-    if held["card"]["picture"] != "weekly":
+    if args.whole and (record is None or by_template_alone()):
+        raise Stop("--whole hands in a sermon's card as a finished picture, where the card is made new each week: it goes with --for SERMON, and not where code fills the card.")
+    if held["card"]["picture"] != "weekly" and not args.whole:
         raise Stop("This church's card has " + ("no picture" if held["card"]["picture"] == "none" else f"the same picture every week (design/art/{held['card']['picture']})")
                    + ". To have one new each week, write picture = \"weekly\" under [card] in design/design.toml.")
     source = Path(args.file).expanduser()
@@ -748,6 +769,8 @@ def cmd_picture(args, find) -> int:
         raise Stop("A picture that was found needs what allows the church to use it: --licence \"CC0\" (or CC BY, with the name it must carry). One with no licence is not the church's to use.")
     if not args.trim and (faults := picture_faults(source, held["card"]["width"], held["card"]["height"])):
         raise Stop("This picture cannot be the card's:\n" + "\n".join(f"  FAULT: {line}" for line in faults))
+    if args.whole:
+        return _take_whole(args, record, source)
     folder = week_folder(record, "card") if record else _sketch(args.sketch)
     whose = records.ref(record) if record else f"the sketch {args.sketch}"
     folder.mkdir(parents=True, exist_ok=True)
@@ -762,8 +785,38 @@ def cmd_picture(args, find) -> int:
             raise Stop("Cut so, this picture cannot be the card's:\n" + "\n".join(f"  FAULT: {line}" for line in faults))
     _source(f"the picture of {whose}" + (f", option {args.option}" if args.option > 1 else ""), f"{KINDS[args.kind]}: {args.origin}" if args.origin else None, args.licence)
     print(f"Taken as the picture for {whose}" + (f", option {args.option}" if args.option > 1 else "") + ", and where it is from is written in design/pictures.md.")
-    print("The kit cannot read a picture: look at it yourself. No words, letters, logos or faces of people who did not agree to it; nothing the church said it never wants (design/language.md).")
+    print("The kit cannot read a picture: look at it yourself. A word or a letter in it is checked by nobody but you. No faces of people who did not agree to it; nothing the church said it never wants (design/language.md).")
     print(f"See the card with it, and what the checks say of the words over it: uv run kit design show card " + (f"--week {record['id']}" if record else f"--sketch {args.sketch}"))
+    return 0
+
+
+def by_template_alone() -> bool:
+    return way("card") != "weekly"
+
+
+def _take_whole(args, record: dict, source: Path) -> int:
+    """Take a finished picture as the week's card."""
+    from PIL import Image
+
+    from .. import records
+
+    card = look()["card"]
+    with Image.open(source) as picture:
+        wide, high = picture.size
+    if args.trim or abs(wide / high - card["width"] / card["height"]) > 0.01:
+        raise Stop(f"A finished card is {card['width']} by {card['height']}, or larger in the same shape, and is taken as it is: this one is {wide} by {high}. Have it drawn in that shape, since to cut it might cut its words.")
+    which = f", option {args.option}" if args.option > 1 else ""
+    _source(f"the picture of {records.ref(record)}{which}", f"{KINDS[args.kind]}: {args.origin}" if args.origin else None, args.licence)
+    folder, stem = week_folder(record, "card"), "finished" if args.option == 1 else f"finished-{args.option}"
+    folder.mkdir(parents=True, exist_ok=True)
+    data = source.read_bytes()  # it may be the very file that is there
+    if old := finished_of(record, args.option):
+        old.unlink()
+    (folder / f"{stem}{source.suffix.lower()}").write_bytes(data)
+    (folder / "began.json").write_text(json.dumps({k: v for k, v in began(record, "card").items() if k != str(args.option)}), encoding="utf-8")
+    print(f"Taken as the card for {records.ref(record)}{which}, finished as it is, and where it is from is written in design/pictures.md. The kit cannot read the words in a picture, so it checks nothing on it: look at every word yourself.\n"
+          f"It is used in place of a card's own file, until one is begun again: uv run kit design week card {record['id']} --from WHAT --again{f' --option {args.option}' if args.option > 1 else ''}\n"
+          f"See it beside the others: uv run kit design show card --week {record['id']}")
     return 0
 
 
@@ -803,7 +856,7 @@ def cmd_week(args, find) -> int:
     if item not in DRAWN:
         raise Stop(f"The items: {', '.join(DRAWN)}.")
     record = find(args.record if item == "card" or "/" in args.record else f"service/{args.record}")
-    folder, own = week_folder(record, item), weeks_own(record, item, args.option)
+    folder, own = week_folder(record, item), (finished_of(record, args.option) if item == "card" else None) or weeks_own(record, item, args.option)
     if own and not args.again:
         raise Stop(f"This week's {item} is begun already, and is left as it is: {own}. Go on with it, or begin afresh (what is there is kept aside) with --again.")
     collection.take_in()
@@ -813,7 +866,7 @@ def cmd_week(args, find) -> int:
         while (aside := folder.parent / "earlier" / f"{item}-{n}").exists():
             n += 1
         aside.mkdir(parents=True)
-        for path in _weeks_files(folder, item, args.option):
+        for path in [*_weeks_files(folder, item, args.option), *([whole] if item == "card" and (whole := finished_of(record, args.option)) else [])]:
             if path.exists():
                 shutil.move(str(path), str(aside / path.name))
         print(f"What this week had is kept in {aside}, which nothing reads.")
@@ -901,11 +954,11 @@ def _show_collection(item: str) -> int:
     seen, on_it = collection.sheet(SHOWN / f"collection-{item}.png", item)
     print(f"The church's collection of {'cards' if item == 'card' else item}: {len(held)}, newest first. Any of them may be what a week begins from, and none has to be.\n")
     for m in held:
-        print(f"  {m['name']}: {collection.is_what(m, item)}" + ("" if m in on_it else "; not on the sheet, which has one like it"))
+        print(f"  {m['name']}: {collection.is_what(m, item)}" + ("" if m in on_it else "; not on the sheet"))
         if m.get("said"):
             print(f"      \u201c{m['said']}\u201d")
     if seen:
-        print(f"\nLook at them: {seen}" + (f"   (the newest {collection.NEWEST}, and one of each other arrangement)" if len(on_it) < len(held) else ""))
+        print(f"\nLook at them: {seen}" + (f"   (the newest {collection.NEWEST}, and some of the others)" if len(on_it) < len(held) else ""))
     print(f"\nBegin a week: uv run kit design week {item} WEEK --from NAME. Take one out that the church no longer wants: uv run kit design drop collection/{item}/NAME")
     return 0
 
@@ -1005,6 +1058,7 @@ def add(sub) -> None:
     p.add_argument("--for", dest="sermon", metavar="SERMON")
     p.add_argument("--sketch", metavar="NAME", help="in place of --for: a sketch it is for")
     p.add_argument("--is", dest="kind", required=True, metavar="KIND", help="made, found or ours")
+    p.add_argument("--whole", action="store_true", help="the file is the whole card, words and all, as a script of yours drew it: nothing on it can be checked")
     p.add_argument("--from", dest="origin", required=True, help="what made it, where it was found, or who took it")
     p.add_argument("--licence", help="for one that was found: what allows the church to use it")
     p.add_argument("--option", type=int, default=1, help="when more than one card is made for the church to choose from: which")

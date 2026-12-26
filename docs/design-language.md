@@ -238,8 +238,7 @@ and one sheet of them all in `work/design/ITEM/`, and a card also 320 pixels wid
 there and can be read; it does not mean the design is any good. Before you show a person
 anything, ask of each picture:
 
-- What is seen first? It should be the title, or on a slide the words to be sung or read.
-- Is it this church, or could it be anyone's? Compare it with what they sent you.
+- Is it what you and the church talked about?
 - Does the long title look meant, or squeezed? Does the sermon with no speaker and no passage look finished, or like something is missing?
 - At 320 pixels wide, as in a list of sermons, can the title still be read?
 - Is anything there only because the template had it?
@@ -304,7 +303,7 @@ it is *the* design, and nothing in it is locked.
 
 ### A week, step by step
 
-`uv run kit do SERMON STEP` writes you the job, with `language.md` in it and one picture of the collection: the newest cards, and one of each other arrangement, so that sixty can still be seen at a glance.
+`uv run kit do SERMON STEP` writes you the job, with `language.md` in it and one picture of the collection: the newest cards and some of the others, so that sixty can still be seen at a glance.
 
 ```sh
 uv run kit design show card                                            # the collection: the picture, and a list with what was said of each
@@ -321,7 +320,17 @@ The week's own file is in `work/SERMON/design/card/`, yours to change. `--again`
 - **Mend what a check refuses.** Nothing is put in its place: the step stops and says what is wrong, `uv run kit next` says that the card waits, and the flow goes no further without it.
 - **Ask for the yes.** Send the card, and the picture of it beside the others. The yes is to this week's card, and there is no other. Record it with what they said: `uv run kit pass SERMON STEP --by "the pastor" --note "..."`.
 
-The checks never ask whether a card is like another. When a card is one of the collection over again but for its words, or two options are one card, that is said, as a fact and no more.
+The checks never ask whether a card is like another, and nothing says so.
+
+**A card that a script of yours draws.** The script can write the card's own file (`card.typ` in the week's folder), and the card is then checked as any is. Or it draws the whole card, words and all, and you hand in
+the finished picture:
+
+```sh
+uv run kit design picture card.png --for 2027-01-03-grace --whole --is made --from "custom/tools/our-card, our script"
+```
+
+It is 1920 by 1080, or larger in the same shape. The kit cannot read the words in a picture. So it checks nothing on it, says so to the person who approves, and takes it as the week's card. At its yes it joins the collection as a
+picture alone, with where it is from. `--option 2` hands in the second.
 
 **More than one to choose from.** With `options = 2` or `3` under `[card]`, begin the second with `--option 2`. The first is the sermon's until the person chooses. When they choose
 another, make it the sermon's, and then record the yes: `uv run kit set SERMON picture PATH`, with the option's own file, which `uv run kit next` names. To choose one of the options is to answer the question, so it is not asked again. The one they chose joins the collection, and no other, unless the person
@@ -399,7 +408,6 @@ the best thing you will ever be given. The same day:
 2. **Act on it.** For what is made new each week, that is all: the next card is made with those words before you. When the remark is against a card of the collection ("never like that one again"), take that one out. For what code fills, change the design, show it, and ask for its yes again; until then the plain one is used, so do this before the week's work and not during it.
 3. **Look at the other items.** If the title is too small on the card, look at the slides.
 
-Keep `language.md` short enough to read every time.
 
 ## Which way, for each item
 
@@ -415,7 +423,7 @@ yes and a lock, and code fills it with nobody looking.
 | --- | --- | --- |
 | Who makes it | You, as a job the kit writes (`uv run kit do`). | Code. It takes seconds and costs nothing. |
 | A person's yes | Each week, at the flow's pause. | Once, to the design. |
-| Suits | A card with a picture of its own each week; a bulletin for a church that has each one made. | Slides and bulletins, where the same shape every week is a kindness; a card for a church with nobody to look each week. |
+| Suits | A card with a picture of its own each week; a bulletin for a church that has each one made. | A church that wants one design to stay, or has nobody to look each week. |
 | When a check finds a fault | It is refused, and you mend it. | The kit's plain one goes out, and the church is told. |
 
 Recommend, and let the church choose ("Where more than one way can do a job", in `AGENTS.md`).

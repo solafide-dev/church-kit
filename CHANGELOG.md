@@ -7,7 +7,7 @@ when updating. See `docs/updating.md` for how to update.
 
 ### What a church has to do
 
-1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses.
+1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses, then `uv run kit flows write`.
 2. **Take it in, then `uv run kit version --read`, and save** with `uv run kit save "Take in ChurchKit 0.8.4"`.
 
 Coming from 0.8.3 there is nothing to move. Coming from an older version, do what each entry between asks, the oldest first: one run of `uv run kit migrate` is enough for all of them. The church's
@@ -25,7 +25,7 @@ Do now:
 
 From now on:
 
-- **When a person chooses one of the options,** make it the sermon's with that option's own file, and record the yes. It is the answer to your question, so `--seen` is not needed for it. Take out a note of yours that says so.
+- **When a person chooses one of the options,** make it the sermon's with that option's own file, and record the yes. It is the answer to your question, so `--seen` is not needed for it. Any other file, such as a smaller copy from an email, is asked about afresh. Take out a note of yours that `--seen` is needed.
 - The picture you send with the card shows it beside what it was begun from too, marked as such.
 
 Know: a church with no flow that makes a card passes all of that over. Your own safety check may ask the owner for a second yes to an update:
@@ -37,12 +37,14 @@ Leave alone: the designs that code fills, the collection, and the cards that are
 
 - **The week's job no longer tells an agent to bring in a picture file.** The art is the agent's to make: drawn in the card, or brought in as a file, which is checked, and where it is from written down, as before.
   `picture` under `[card]` has the values it had.
-- **The job, the guide and the commands no longer say what should vary or stay the same.** That a card is one of the collection over again, or that two options are one card, is said as a fact.
+- **The job, the guide and the commands no longer say what should vary or stay the same.** Nothing says any more that a card is one of the collection over again, or that two options are one card.
 - **`design/language.md` begins nearly empty** in a new church. The kit put headings there.
-- **To choose an option that the question offered no longer counts as a change after it.** `kit pass` refused the yes that was the answer. A picture that was not among them is still asked about afresh.
+- **To choose an option that the question offered no longer counts as a change after it.** `kit pass` refused the yes that was the answer. Anything else is still asked about afresh, also a card made or kept after the question, and one with a letter changed. `kit next` puts the question
+  anew when another card is there to choose from.
+- **A script of the church's own may hand in the whole card as a finished picture:** `uv run kit design picture FILE --for SERMON --whole`. The kit says that it could not read the words and so checked nothing, and it goes to the person's yes as any card does.
 - **The card is shown beside what it was begun from,** and "and made into another" is not said any more: the kit only knew what a card was begun from.
 - **A note says which option it is about,** and the notes on every option are given. Those on the first alone were.
-- **A card on which a person changed a letter or a digit joins the collection alone,** and not with the source that has the old one. So does a small copy of one of two options too alike to tell apart.
+- **A card on which a person changed a letter or a digit is told from the agent's more often,** and then joins the collection alone. In small type it can still be missed. A small copy of one of two options too alike to tell apart joins alone.
 - **A pause that asks about something else and only mentions the card** is not taken for the yes to it.
 - **The kit's plain card and the starting point Modern** keep their lines clear of a title's tail in a font whose letters reach low.
 - **A `#` that is missing in a template** is said to be that.

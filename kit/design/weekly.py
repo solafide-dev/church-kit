@@ -68,7 +68,11 @@ YOURS = """## Whose design it is
 This church's cards are yours to make, with the church. Its words, above, and its
 collection, below, are what the two of you have so far. A church may want every week
 different, or one design that stays, or a script of yours that draws it the same each week.
-All of these are fine. Where you do not know what this church wants, talk with it. (To have
+All of these are fine. A script can write the card's own file, which is checked as any is. Or
+it draws the whole card itself, words and all, and you hand in the finished picture:
+`uv run kit design picture FILE --for $ref --whole --is made --from "the script's name"`.
+The kit cannot read the words in it, so it checks nothing on it, and says so to the person
+who approves. Where you do not know what this church wants, talk with it. (To have
 code fill one design with nobody looking, the kit keeps a template with a yes and a lock:
 docs/design-language.md, "Which way, for each item".)
 
@@ -83,8 +87,8 @@ ART = {
    file, whatever made it, is brought in with
    `uv run kit design picture FILE --for $ref --is made|found|ours --from "..."`
    (and `--licence "..."` for one that is somebody else's): it writes down where the file is
-   from, and refuses one that is too small. The kit cannot see what is in it, and you can:
-   no words, letters or logos.""",
+   from, and refuses one that is too small. The kit cannot see what is in it: a
+   word or a letter there is checked by nobody but you.""",
     "none": """This church's cards are words alone (`picture = "none"` under [card] in design/design.toml).""",
     "": """The picture is the same every week, and is there already: $picture.""",
 }
@@ -106,7 +110,7 @@ def prepare(job, item: str, prompt: str) -> dict:
                + ". WHAT is any one of the collection, by its name; " + ("`blank`, a file with the church's colours, fonts and mark at hand and nothing decided; " if item == "card" else "")
                + f"or one of the kit's starting points ({', '.join(commands.starts())}). None of them is the church's one design. "
                + f"It is then in `{folder}`, yours to change. ")
-        if there := [p.name for n in range(1, options + 1) if (p := commands.weeks_own(job.record, item, n))]:
+        if there := [p.name for n in range(1, options + 1) if (p := (commands.finished_of(job.record, n) if item == "card" else None) or commands.weeks_own(job.record, item, n))]:
             how += f"This week has {' and '.join(there)} already, begun before: go on with it, or add `--again` to begin afresh."
     else:
         how = (("This church has no card of its own yet, so its card is the kit's plain one, in the church's colours, with a new picture each week. " + make_first() if begins_plain(item) else
@@ -122,7 +126,7 @@ def prepare(job, item: str, prompt: str) -> dict:
         if seen:
             every = collection.members(item)
             recent = (f"Open `{seen}` before you design anything: the church's collection, newest first ({', '.join(m['name'] for m in on_it)}"
-                      + (f"; {len(every) - len(on_it)} more are like these: `uv run kit design show {item}` lists all" if len(every) > len(on_it) else "") + "). "
+                      + (f"; {len(every) - len(on_it)} more are not on it: `uv run kit design show {item}` lists all" if len(every) > len(on_it) else "") + "). "
                       "What each is:\n" + "".join(f"\n- {m['name']}: {collection.is_what(m, item)}" + (f". \u201c{m['said']}\u201d" if m.get("said") else "") for m in on_it)
                       + "\n\nA picture alone has nothing to begin from.")
         else:
@@ -138,7 +142,7 @@ def prepare(job, item: str, prompt: str) -> dict:
     values = {"how": how, "language": language, "ref": ref, "folder": str(folder), "options": options, "church": job.church["church"]["name"],
               "recent": recent,
               "examples": recent,  # what a prompt of the church's own, written before 0.8.3, calls it
-              "vary": YOURS if mode == "new" else "",  # the name it had in 0.8.3, which a prompt of a church's own may use
+              "vary": Template(YOURS).safe_substitute(ref=ref) if mode == "new" else "",  # the name it had in 0.8.3, which a prompt of a church's own may use
               "picture": {"weekly": "of its own each week", "none": "none: words alone"}.get(held["card"]["picture"], f"design/art/{held['card']['picture']}, every week"),
               "width": held["card"]["width"], "height": held["card"]["height"]}
     values["art"] = Template(ART.get(held["card"]["picture"], ART[""])).safe_substitute(values)
@@ -159,6 +163,12 @@ def finish(job, item: str) -> list[lock.Made]:
     given: list[tuple] = []
     for n in range(1, options + 1):
         this = dict(base)
+        if mode == "new" and item == "card" and (whole := commands.finished_of(record, n)):
+            made = commands.as_finished(whole)
+            job.tell((f"option {n}: " if options > 1 else "") + commands.UNREAD + f". {collection.picture_said(record, n)}")
+            out.append(made)
+            given.append((None, None))
+            continue
         if item == "card":
             art = commands.art_of(record, n)
             if art is None and n > 1 and (mode == "picture" or commands.weeks_own(record, item, n) is None):
@@ -188,9 +198,7 @@ def finish(job, item: str) -> list[lock.Made]:
         job.tell(out[0].said(item))
     if mode == "new":
         _wrong(record, item).unlink(missing_ok=True)
-        _hand_in(job, item, base, out, given)
-    for line in collection.twice([made.drawn for made in out]):
-        job.tell(line)
+        _hand_in(job, item, out, given)
     if item == "card":
         if len(out) < options:
             job.tell(f"the church chooses from {options} cards each week, and {len(out)} {'was' if len(out) == 1 else 'were'} made")
@@ -210,9 +218,8 @@ def _wrong(record: dict, item: str) -> Path:
     return commands.week_folder(record, item) / "wrong.json"
 
 
-def _hand_in(job, item: str, base: dict, out: list, given: list) -> None:
-    """Say of each what the person should know, and keep it as it was drawn: it joins the
-    collection when it has its yes."""
+def _hand_in(job, item: str, out: list, given: list) -> None:
+    """Keep each as it was drawn: it joins the collection when it has its yes."""
     from ..history import kit
 
     record, began = job.record, commands.began(job.record, item)
@@ -220,12 +227,10 @@ def _hand_in(job, item: str, base: dict, out: list, given: list) -> None:
         shutil.rmtree(old) if old.is_dir() else old.unlink()  # of an earlier handing in: what had its yes is in the collection
     for n, (made, (own, art)) in enumerate(zip(out, given), 1):
         which, begun = f"option {n}: " if len(out) > 1 else "", began.get(str(n), "")
-        if line := collection.again(item, {**base, "art": art} if item == "card" else base, own, made.drawn, but=record["id"], begun=begun):
-            job.tell(which + line)
-        elif begun:
+        if begun:
             job.log(f"{which}begun from {begun}")
         collection.stage(collection.waiting(record, item, n), item, source=own, art=Path(art) if art else None, drawn=made.drawn,
-                         about={"sermon": collection.of_sermon(record), "began_from": begun, "picture_from": collection.picture_said(record, n) if art else "", "kit": kit()})
+                         about={"sermon": collection.of_sermon(record), "began_from": begun, "picture_from": collection.picture_said(record, n) if art or own is None else "", "kit": kit()})
         if item == "card":
             collection.mark(record, n, made.drawn.pages[0])
 

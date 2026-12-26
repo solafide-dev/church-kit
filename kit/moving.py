@@ -102,7 +102,7 @@ def _fold_notes(record: records.Record, notes: dict) -> bool:
     for step, entry in progress.steps(fresh, names[0]).items():
         there = progress.steps(record, names[0]).setdefault(step, {})
         if "asked" in entry and ("done" in there and "again" not in there or "asked" in there):
-            entry = {k: v for k, v in entry.items() if k not in ("asked", "asked_about", "waits_for")}
+            entry = {k: v for k, v in entry.items() if k not in ("asked", "asked_about", "offered", "waits_for")}
         for key, value in entry.items():
             if key not in there:
                 there[key], did = value, True

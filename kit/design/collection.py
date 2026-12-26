@@ -12,8 +12,8 @@ agent looks at all of it each week, and begins from one of them or from nothing.
         about.json      which sermon, who said yes and when, what they said, where the picture is
                         from, its colours and fonts, and what it was begun from
 
-Nothing here refuses a card. It is said when one is another over again: likeness is for a person
-to judge, and whether a card can be read is for checks.py."""
+Nothing here refuses a card, or says that one is like another: that is for a person to see, and
+whether a card can be read is for checks.py."""
 
 from __future__ import annotations
 
@@ -110,7 +110,7 @@ def is_what(held: dict, item: str) -> str:
     said = {"approved": f"the {what}{whose}: {yes}", "option": f"a {what} made{whose} and not used: {liked}", "sketch": f"a sketch, for no sermon: {liked}",
             "design": f"taken in from before 0.8.3, the design that weeks were begun from: {yes}",
             "example": f"taken in from before 0.8.3, a {what}{whose} that was kept as an example"}.get(held.get("kind"), f"a {what}{whose}: {yes}")
-    return said + ("; begun from " + str(held["began_from"]) if held.get("began_from") else "") + ("; a picture alone, to learn from" if source_of(held, item) is None else "")
+    return said + ("; begun from " + str(held["began_from"]) if held.get("began_from") else "") + ("; a picture alone, to learn from" + (f" ({held['picture_from'].rstrip('. ')})" if held.get("picture_from") else "") if source_of(held, item) is None else "")
 
 
 def member(item: str, name: str) -> dict | None:
@@ -155,13 +155,13 @@ def parts(source: Path, item: str) -> dict[str, bytes]:
     return out
 
 
-def stage(folder: Path, item: str, *, source: Path, art: Path | None, drawn: engine.Drawn, about: dict) -> None:
+def stage(folder: Path, item: str, *, source: Path | None, art: Path | None, drawn: engine.Drawn, about: dict) -> None:
     """Keep, in a folder of this machine's, all that a member is made of, as it was drawn: what was
     looked at is what joins, whatever is changed in the week's folder afterwards."""
     if folder.is_dir():
         shutil.rmtree(folder)  # ours alone, and made anew
     folder.mkdir(parents=True)
-    for name, content in parts(source, item).items():
+    for name, content in (parts(source, item) if source else {}).items():  # a finished picture has nothing here that draws it
         (folder / name).parent.mkdir(parents=True, exist_ok=True)
         (folder / name).write_bytes(content)
     shown = drawn.pages[0] if item == "card" else engine.sheet(drawn.pages[:12], 4, 420)
@@ -169,7 +169,7 @@ def stage(folder: Path, item: str, *, source: Path, art: Path | None, drawn: eng
     if art:
         _smaller(art, folder / "art.jpg")
     held = look()
-    about = {**about, "colors": {**held["colors"], "dark": held["dark"]}, "fonts": held["fonts"], "layout": layout(drawn) if item == "card" else None}
+    about = {**about, "colors": {**held["colors"], "dark": held["dark"]}, "fonts": held["fonts"], "layout": layout(drawn) if item == "card" and source else None}
     _write(folder, about)
 
 
@@ -316,6 +316,11 @@ def mark(record: dict, option: int, page) -> None:
     _mark_of(record, option).write_text(hashlib.sha256(records.as_stored(page)).hexdigest(), encoding="utf-8")
 
 
+def marks(record: dict) -> dict[str, str]:
+    """The cards that were handed in for a week, on this machine: each option's number, and its mark."""
+    return {path.stem: path.read_text(encoding="utf-8") for path in sorted(waiting(record, "card").parent.glob("*.sha"))}
+
+
 def chosen_option(record: dict, picture: Path) -> int:
     """Which of the week's cards a picture is: 0 when it is none of them. An option's own file is known
     by its mark. What a person sends back may have been made smaller or saved again on the way, so it
@@ -325,9 +330,8 @@ def chosen_option(record: dict, picture: Path) -> int:
     from PIL import Image, ImageFilter
 
     own = hashlib.sha256(picture.read_bytes()).hexdigest()
-    for path in sorted(waiting(record, "card").parent.glob("*.sha")):
-        if path.read_text(encoding="utf-8") == own:
-            return int(path.stem)
+    if known := next((n for n, held in marks(record).items() if held == own), ""):
+        return int(known)
 
     def seen(path: Path):
         with Image.open(path) as held:
@@ -654,76 +658,9 @@ def _rows(target: Path, cards: list, across: int, wide: int) -> Path:
     return target
 
 
-# One card twice ---------------------------------------------------------------------------------------
-
-
-def same(one: engine.Drawn, two: engine.Drawn) -> bool:
-    """Whether two drawings of one week are the same picture, ground and arrangement: every word
-    where it was, and next to nothing changed behind them. Only what is surely so counts."""
-    import numpy as np
-
-    from . import checks
-
-    if len(one.grounds) != len(two.grounds) or any(a.size != b.size for a, b in zip(one.grounds, two.grounds)):
-        return False
-    a, b = ([w for w in checks.read(d.pdf).words if not w.shadow] for d in (one, two))
-    if [w.text for w in a] != [w.text for w in b]:
-        return False
-    if any(w.page != v.page or max(abs(p - q) for p, q in zip(w.box, v.box)) > 40 for w, v in zip(a, b)):
-        return False
-    return all(float((np.abs(np.asarray(p, dtype=np.int16) - np.asarray(q, dtype=np.int16)).max(axis=2) > 24).mean()) < 0.001 for p, q in zip(one.grounds, two.grounds))
-
-
-def again(item: str, week: dict, template: Path, drawn: engine.Drawn, but: str = "", begun: str = "") -> str:
-    """What to say of a week's design that is a member of the collection over again, but for its
-    words; "" when it is none. The one it was begun from and the newest are drawn over this week
-    to see; of the rest, one that is written the same is known by that. `but` is the week's own
-    sermon, which may be a member already."""
-    if item == "bulletin":
-        return ""
-    held = [m for m in members(item) if source_of(m, item) and (m.get("sermon") or {}).get("id") != but]
-    near = sorted(held, key=lambda m: m["name"] != begun)[:NEWEST + 1]
-    for one in held:
-        source = source_of(one, item)
-        alike = _code(source) == _code(template)
-        if not alike and one in near:
-            try:
-                alike = same(drawn, engine.draw(item, week, template=source))
-            except Busy:
-                raise
-            except Stop:
-                continue
-        if alike:
-            theirs = art_in(one)
-            other = bool(week.get("art")) and not (theirs and sum(abs(x - y) for x, y in zip(_tell(theirs), _tell(Path(week["art"])))) < 144 * 4)
-            return (f"this is {one['name']} of the collection over again, with this week's words{' and another picture' if other else ''}: "
-                    f"the same {'ground and arrangement' if other or not week.get('art') else 'picture, ground and arrangement'}")
-    return ""
-
-
-def _tell(path: Path) -> list:
-    """A picture by which the same one is known again, whatever its size and format."""
-    from PIL import Image
-
-    with Image.open(path) as picture:
-        return list(picture.convert("L").resize((12, 12)).getdata())
-
-
-def _code(path: Path) -> str:
-    """A template without its remarks and the spaces round its lines."""
-    lines = (re.sub(r"(?<!:)//.*$", "", line).strip() for line in path.read_text(encoding="utf-8", errors="replace").splitlines())
-    return "\n".join(line for line in lines if line)
-
-
 def of_which(notes: list[list[str]]) -> list[str]:
     """The notes on the cards of a week, each with the option it is about; one that is true of all of them, once."""
     if len(notes) < 2:
         return list(dict.fromkeys(line for held in notes for line in held))
     every = [line for line in dict.fromkeys(notes[0]) if all(line in held for held in notes)]
     return [*(f"every option: {line}" for line in every), *(f"option {n}: {line}" for n, held in enumerate(notes, 1) for line in dict.fromkeys(held) if line not in every)]
-
-
-def twice(cards: list[engine.Drawn]) -> list[str]:
-    """Of cards made to choose from: each two that are one card."""
-    return [f"options {a + 1} and {b + 1} are the same picture in the same arrangement"
-            for a in range(len(cards)) for b in range(a + 1, len(cards)) if same(cards[a], cards[b])]

@@ -48,7 +48,7 @@ and private. Its website is served from another, a public one, which only the ki
 | Get in to an outside system, choose a way in, or fall back when one fails | `docs/providers-and-ways-in.md`, the provider's own page in `docs/providers/`, `uv run kit provider NAME` |
 | Post a sermon to YouTube, Spotify or Facebook | `docs/publishing.md`, and the place's page in `docs/providers/` |
 | Read an order of service, or write one down, and make the slides from it | `docs/orders-of-service.md` |
-| Settle the church's look with it, make each week's card from its words and its collection, design its slides and bulletin, and change one when somebody says "the title is too small" | `docs/design-language.md`, `uv run kit design status` |
+| Design the church's card, slides and bulletin with it, keep what it said yes to, and change one when somebody says "the title is too small" | `docs/design-language.md`, `uv run kit design status` |
 | Make the bulletin, and make it look like the church | `docs/bulletin.md`; `uv run kit make bulletin --example` shows it without a service |
 | Keep the church's songs, find one, join two that are one, send them to OpenLP | `docs/songs.md`, `uv run kit songs` |
 | Put the website online, or take a sermon down so that it is gone | `uv run kit setup website`, `tools/make-website/docs/online.md` |

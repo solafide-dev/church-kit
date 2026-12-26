@@ -744,13 +744,13 @@ def _old(record: dict, entry: dict, values: dict | None = None) -> list[str]:
 def asked(flow: Flow, record: dict) -> dict[str, dict]:
     """The questions that were put at this flow's pauses and not yet answered: when, and what
     each was about, in the form a step keeps it."""
-    return {s: {"at": e["asked"], "showed": e.get("asked_about") or {}} for s, e in ledger(flow, record).items() if e.get("asked") and s in flow.steps}
+    return {s: {"at": e["asked"], "showed": e.get("asked_about") or {}, "offered": e.get("offered") or {}} for s, e in ledger(flow, record).items() if e.get("asked") and s in flow.steps}
 
 
 def _put(flow: Flow, step: Step, record: dict) -> None:
-    showed = shown(flow, step, record)
-    if (asked(flow, record).get(step.id) or {}).get("showed") != showed:
-        records.jot(record, flow.name, step.id, waits_for="a person", asked=records.now(), asked_about=showed)
+    showed, offers, held = shown(flow, step, record), _offers(flow, step, record), asked(flow, record).get(step.id) or {}
+    if held.get("showed") != showed or offers and held.get("offered") != offers:
+        records.jot(record, flow.name, step.id, waits_for="a person", asked=records.now(), asked_about=showed, offered=offers or None)
 
 
 def note_waiting(flow: Flow | None, record: dict) -> None:
@@ -792,24 +792,30 @@ def since_put(flow: Flow, step: Step, record: dict) -> list[str]:
     the question offered to choose from is the answer to it, and no change."""
     question = asked(flow, record).get(step.id) or {}
     different = changed(step, record, question)
-    if "picture" in different and _was_offered(flow, step, record, question):
+    if "picture" in different and _was_offered(record, question):
         different.remove("picture")
     return different
 
 
-def _was_offered(flow: Flow, step: Step, record: dict, question: dict) -> bool:
-    """Whether the card a sermon has is one of those made for the week before the question was put."""
-    held = ledger(flow, record)
-    made = [held.get(a, {}).get("done") for a in ancestors(flow, step.id) if (tool := tool_of(flow.steps[a])) and tool.item == "card"]
-    if not any(made) or any(at and at > question.get("at", "") for at in made):
-        return False
-    try:
-        from .design import collection
+def _was_offered(record: dict, question: dict) -> bool:
+    """Whether the card a sermon has is, to the last byte, one that the question offered to choose from."""
+    return bool(question.get("offered")) and _card_mark(record) in question["offered"].values()
 
-        picture = collection._card_in_the_data(record)
-        return bool(picture and collection.opens(picture) and collection.chosen_option(record, picture))
-    except ImportError:  # the programs that draw are not on this machine
-        return False
+
+def _card_mark(record: dict) -> str:
+    file = (record.get("picture") or {}).get("file")
+    return hashlib.sha256((DATA / file).read_bytes()).hexdigest() if file and (DATA / file).is_file() else ""
+
+
+def _offers(flow: Flow, step: Step, record: dict) -> dict[str, str]:
+    """The cards a pause has to choose from as things are now, each by the mark it was handed in with. {} when there
+    is no choice, when another machine made them, or when the sermon has a card that is none of them."""
+    from .design import collection
+
+    if not any((tool := tool_of(flow.steps[a])) and tool.item == "card" for a in ancestors(flow, step.id)):
+        return {}
+    marks = collection.marks(record)
+    return marks if len(marks) > 1 and _card_mark(record) in marks.values() else {}
 
 
 def asked_again(flow: Flow, step: Step, record: dict) -> str:
@@ -821,6 +827,8 @@ def asked_again(flow: Flow, step: Step, record: dict) -> str:
     if question and (different := since_put(flow, step, record)):
         out.append(f"The {names(different)} changed since the question was put, so it must be asked afresh, about what is there now. "
                    "A yes to the old one does not count.")
+    elif question and (offers := _offers(flow, step, record)) and question["offered"] != offers:
+        out.append("The cards to choose from are not the ones the question was put with" + ("" if question["offered"] else ", as far as is known") + ", so it must be asked afresh, with the cards that are there now.")
     return " ".join(out)
 
 

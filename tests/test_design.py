@@ -353,7 +353,7 @@ def test_migrate_moves_the_look_to_one_folder_and_the_website_reads_the_same(old
     assert look["fonts"] == {"display": "Lora", "body": "Figtree"} and look["card"]["way"] == "weekly" and look["card"]["options"] == 3
     language = old.read("design/language.md")
     assert "Navy and gold. A painting from the anchor verse" in language and "the title was too small" in language
-    assert "(Newest first." not in language and [line for line in language.splitlines() if line.startswith("## ")] == ["## What the church said", "## Settled"]  # no empty headings
+    assert "(Newest first." not in language and [line for line in language.splitlines() if line.startswith("## ")] == ["## What the church said", "## What the church agreed"]  # no empty headings
     assert "schema = 3\n\n[church]" in church  # the blank line is as the church had it
     assert "No program can draw in Lora (`display`) yet" in said and "Figtree (`" not in said, said
     assert "BEFORE THE NEXT CARD" in said and "uv run kit design status" in said and "made as it was" not in said, said
@@ -1437,7 +1437,7 @@ def test_the_weeks_card_is_shown_beside_the_last_few_that_were_approved(based, c
     assert [name for name, _ in weeks.last({"id": "x", "date": "2026-03-05"})] == [first]
 
 
-def test_two_options_that_are_one_card_are_said_to_be_that(based, capsys):
+def test_how_many_cards_there_are_to_choose_from_is_said(based, capsys):
     """5."""
     based.write("design/design.toml", BOTH + "options = 2\n")
     record = based.sermon("2026-03-15-vine", flow="c", passage="John 15:1-8", speaker="Ruth Okafor")
@@ -1452,14 +1452,8 @@ def test_two_options_that_are_one_card_are_said_to_be_that(based, capsys):
     based.kit("do", ID, "slide", capsys=capsys)
     said = based.kit("next", ID, capsys=capsys)[1]
     assert "chooses from 2 cards each week, and 1 was made" in said, said
-    # The same picture in the same arrangement, and then not.
     for option in ("1", "2"):
         based.kit("design", "picture", ART / "dark.jpg", "--for", ID, "--is", "made", "--from", "a test", "--option", option, capsys=capsys)
-    (folder / "card-2.typ").write_text(_dark(BASE) + "// mine\n", encoding="utf-8")
-    said = based.kit("design", "show", "card", "--week", ID, capsys=capsys)[1]
-    assert "Options 1 and 2 are the same picture in the same arrangement" in said, said
-    (folder / "card-2.typ").write_text(BASE, encoding="utf-8")
-    assert "same arrangement" not in based.kit("design", "show", "card", "--week", ID, capsys=capsys)[1]
     # A second one drawn with no picture of its own is a card too: it was left out without a word.
     (folder / "art-2.jpg").unlink()
     (folder / "card-2.typ").write_text(BASE.replace("left + horizon", "left + bottom").replace("dx: 140pt", "dx: 140pt, dy: -140pt"), encoding="utf-8")
@@ -1576,19 +1570,22 @@ def test_a_card_that_nobody_said_yes_to_does_not_join_and_options_only_when_aske
     assert code == 0 and held(based) == [ID] and list((based.home / "design" / "dropped").rglob("card.typ")), said
 
 
-def test_a_week_that_is_a_member_over_again_is_taken_and_said_to_be_that(based, capsys):
-    """An exact copy passed, and nothing said so."""
+def test_nothing_says_that_a_card_is_like_another(based, capsys):
+    """101: a church with one design that stays heard every week that its card was another over again."""
+    based.write("design/design.toml", BOTH + "options = 2\n")
     first = _card(based, "2026-03-01", "The Vine", art=ART / "dark.jpg", capsys=capsys)
-    copy = _card(based, "2026-03-08", "The Gate", art=ART / "dark.jpg", capsys=capsys, yes=False)
-    said = based.kit("next", copy, capsys=capsys)[1]
-    assert f"this is {first} of the collection over again, with this week's words: the same picture, ground and arrangement" in said, said
-    own = based.home / "work" / copy / "design" / "card" / "card.typ"
-    based.kit("design", "picture", ART / "bright.jpg", "--for", copy, "--is", "made", "--from", "a test", capsys=capsys)
-    own.write_text("// quite new\n" + BASE.replace("dx: 140pt", "dx: 142pt"), encoding="utf-8")
-    said = based.kit("design", "show", "card", "--week", copy, capsys=capsys)[1]
-    assert "over again, with this week's words and another picture: the same ground and arrangement" in said and "No faults" in said, said
-    own.write_text(_dark(BASE), encoding="utf-8")
-    assert "over again" not in based.kit("design", "show", "card", "--week", copy, capsys=capsys)[1]
+    ID = based.sermon("2026-03-08-gate", flow="c", title="The Gate", passage="John 15:1-8", speaker="Ruth Okafor", date="2026-03-08")["id"]
+    based.kit("do", ID, "slide", capsys=capsys)
+    folder = based.home / "work" / ID / "design" / "card"
+    for option in ("1", "2"):
+        based.kit("design", "week", "card", ID, "--from", first, "--option", option, capsys=capsys)
+        based.kit("design", "picture", ART / "dark.jpg", "--for", ID, "--is", "made", "--from", "a test", "--option", option, capsys=capsys)
+    said = based.kit("design", "show", "card", "--week", ID, capsys=capsys)[1]
+    (based.home / "work" / ID / "slide" / "answer.md").write_text("Done.", encoding="utf-8")
+    said += based.kit("do", ID, "slide", capsys=capsys)[1] + based.kit("next", ID, capsys=capsys)[1] + based.kit("design", "show", "card", capsys=capsys)[1]
+    assert "2 cards were made to choose from" in said and (folder / "beside-the-last-few.png").is_file(), said
+    for word in ("over again", "the same picture", "arrangement", "one card twice", "one like it"):
+        assert word not in said, (word, said)
 
 
 def test_the_first_talk_ends_in_sketches_and_the_ones_the_church_likes_are_its_first_members(in_words, capsys):
@@ -1950,7 +1947,114 @@ def test_of_two_that_look_the_same_a_copy_is_neither_and_the_file_itself_is_the_
     assert chosen(record, based.home / "data" / record["picture"]["file"]) == 2
 
 
-@pytest.mark.parametrize("sent, asked", [("option", False), ("option and a title", True), ("her own", True), ("made again", True)])
+LOW = BASE.replace("left + horizon, dx: 140pt", "left + bottom, dx: 700pt, dy: -140pt")
+
+
+def _handed_in(church, capsys, ID):
+    """The week's cards as they are now, handed in afresh."""
+    church.kit("do", ID, "slide", "--again", capsys=capsys)
+    (church.home / "work" / ID / "slide" / "answer.md").write_text("Done.", encoding="utf-8")
+    said = church.kit("do", ID, "slide", capsys=capsys)[1]
+    assert "picture: saved" in said, said
+
+
+def _sent(church, capsys, ID, picture) -> str:
+    church.kit("set", ID, "picture", picture, capsys=capsys)
+    return church.kit("pass", ID, "look", "--by", "the pastor", capsys=capsys)[1]
+
+
+def test_an_option_made_after_the_question_and_kept_is_asked_about(based, capsys, tmp_path):
+    """98: `design keep` put it among the week's cards, and it passed on a yes to the others."""
+    ID = _two(based, capsys)
+    path = based.home / "work" / ID / "design" / "card" / "card-3.typ"
+    path.write_text(LOW, encoding="utf-8")
+    assert based.kit("design", "keep", ID, "--option", "3", "--by", "a deacon", capsys=capsys)[0] == 0
+    design(based).engine.draw("card", WEEK, template=path).pages[0].save(tmp_path / "third.png")
+    assert "not passed" in _sent(based, capsys, ID, tmp_path / "third.png")
+    assert not any(m["kind"] == "approved" for m in design(based).collection.members("card"))
+    assert "passed" in _sent(based, capsys, ID, based.home / "work" / ID / "slide" / "option-2.png")  # and one that was offered still is the answer
+    assert next(m for m in design(based).collection.members("card") if m["kind"] == "approved")["option"] == 2
+
+
+@pytest.mark.parametrize("was, now", [("Price", "Prico"), ("Clark", "Clerk"), ("Jos\u00e9", "Jose")])
+def test_an_option_with_a_small_letter_changed_is_asked_about(based, capsys, tmp_path, was, now):
+    """99: in small type it looked like the option that was offered, and passed."""
+    small = BASE.replace("size: 44pt", "size: 36pt")
+    ID = based.sermon("2026-03-15-vine", flow="c", title="The Vine", passage="John 15:1-8", speaker=f"Chris {was}", date="2026-03-15")["id"]
+    based.write("design/design.toml", BOTH + "options = 2\n")
+    based.kit("do", ID, "slide", capsys=capsys)
+    folder = based.home / "work" / ID / "design" / "card"
+    (folder / "card.typ").write_text(small, encoding="utf-8")
+    (folder / "card-2.typ").write_text(_dark(small), encoding="utf-8")
+    (based.home / "work" / ID / "slide" / "answer.md").write_text("Done.", encoding="utf-8")
+    based.kit("do", ID, "slide", capsys=capsys)
+    based.kit("next", ID, capsys=capsys)
+    week = {**WEEK, "sermon": {**WEEK["sermon"], "speaker": f"Chris {now}"}}
+    design(based).engine.draw("card", week, template=folder / "card-2.typ").pages[0].save(tmp_path / "changed.png")
+    assert "not passed" in _sent(based, capsys, ID, tmp_path / "changed.png")
+
+
+def test_a_question_is_put_anew_when_another_card_is_there_to_choose(based, capsys):
+    """100: a new second option was shown and chosen, and refused, since the first had stayed the same."""
+    ID = _two(based, capsys)
+    assert "asked afresh" not in based.kit("next", ID, capsys=capsys)[1]
+    (based.home / "work" / ID / "design" / "card" / "card-2.typ").write_text(LOW, encoding="utf-8")
+    _handed_in(based, capsys, ID)
+    assert "The cards to choose from are not the ones the question was put with, so it must be asked afresh" in based.kit("next", ID, capsys=capsys)[1]
+    assert "asked afresh" not in based.kit("next", ID, capsys=capsys)[1]
+    assert "not passed" not in _sent(based, capsys, ID, based.home / "work" / ID / "slide" / "option-2.png")
+    (one,) = design(based).collection.members("card")
+    assert one["option"] == 2 and (one["folder"] / "card.typ").read_text(encoding="utf-8") == LOW
+
+
+def test_a_question_an_older_kit_put_does_not_take_a_card_for_offered(based, capsys):
+    ID = _two(based, capsys)
+    path = based.home / "data" / "progress" / "sermon" / f"{ID}.json"
+    held = json.loads(path.read_text(encoding="utf-8"))
+    assert held["flows"]["c"]["look"].pop("offered")
+    path.write_text(json.dumps(held), encoding="utf-8")
+    option = based.home / "work" / ID / "slide" / "option-2.png"
+    assert "not passed" in _sent(based, capsys, ID, option)
+    based.kit("next", ID, capsys=capsys)
+    assert "not passed" not in _sent(based, capsys, ID, option)
+
+
+@pytest.mark.parametrize("option", [1, 2])
+def test_a_finished_picture_of_the_churchs_script_goes_to_the_yes_and_joins(based, capsys, tmp_path, option):
+    """105: it was refused, since its words could not be read."""
+    based.write("design/design.toml", BOTH + "options = 2\n")
+    ID = based.sermon("2026-03-15-vine", flow="c", title="The Vine", passage="John 15:1-8", speaker="Ruth Okafor", date="2026-03-15")["id"]
+    job = based.kit("do", ID, "slide", capsys=capsys) and (based.home / "work" / ID / "slide" / "job.md").read_text(encoding="utf-8")
+    assert f"uv run kit design picture FILE --for {ID} --whole" in job, job
+    Image.new("RGB", (1920, 1080), "#224466").save(tmp_path / "by-script.png")
+    Image.new("RGB", (1920, 1200), "#224466").save(tmp_path / "tall.png")
+    if option == 2:
+        (based.home / "work" / ID / "design" / "card" / "card.typ").write_text(BASE, encoding="utf-8")
+    whole = ("--for", ID, "--whole", "--is", "made", "--from", "custom/our-card.py", "--option", str(option))
+    code, said = based.kit("design", "picture", tmp_path / "tall.png", *whole, capsys=capsys)
+    assert code != 0 and "1920 by 1200" in said, said
+    code, said = based.kit("design", "picture", tmp_path / "by-script.png", *whole, capsys=capsys)
+    assert code == 0 and "checks nothing" in said, said
+    code, said = based.kit("design", "show", "card", "--week", ID, capsys=capsys)
+    assert code == 0 and "a finished picture, handed in whole" in said and "checked nothing" in said, said
+    (based.home / "work" / ID / "slide" / "answer.md").write_text("Our script.", encoding="utf-8")
+    assert "picture: saved" in based.kit("do", ID, "slide", capsys=capsys)[1]
+    said = based.kit("next", ID, capsys=capsys)[1]
+    assert "tell them as you ask" in said and "could not read the words in it, and so checked nothing" in said and "custom/our-card.py" in said, said
+    if option == 2:
+        based.kit("set", ID, "picture", based.home / "work" / ID / "slide" / "option-2.png", capsys=capsys)
+    assert "not passed" not in based.kit("pass", ID, "look", "--by", "the pastor", capsys=capsys)[1]
+    (one,) = design(based).collection.members("card")
+    kit = design(based)
+    assert one["kind"] == "approved" and one["option"] == option and kit.collection.source_of(one, "card") is None and "custom/our-card.py" in one["picture_from"], one
+    assert "custom/our-card.py" in based.kit("design", "show", "card", capsys=capsys)[1]
+    # Begun again from a template, it is the kit's to draw and to check as before.
+    assert based.kit("design", "week", "card", ID, "--from", "blank", "--option", str(option), capsys=capsys)[0] != 0
+    assert based.kit("design", "week", "card", ID, "--from", "blank", "--option", str(option), "--again", capsys=capsys)[0] == 0
+    assert "handed in whole" not in based.kit("design", "show", "card", "--week", ID, capsys=capsys)[1]
+
+
+@pytest.mark.parametrize("sent, asked", [("option", False), ("option and a title", True), ("her own", True), ("made again", True), ("from an email", True)])
 def test_to_choose_an_option_answers_the_question_that_offered_it(based, capsys, tmp_path, sent, asked):
     """`kit pass` refused it, as a change since the question was put."""
     ID = _two(based, capsys)
@@ -1959,9 +2063,11 @@ def test_to_choose_an_option_answers_the_question_that_offered_it(based, capsys,
         option = tmp_path / "hers.png"
         Image.new("RGB", (1920, 1080), "#224466").save(option)
     if sent == "made again":  # the options are other ones than the question was about
-        flow, record = based.flows.get("c"), based.records.read(ID)
-        based.progress.step(record, "c", "slide")["done"] = "2099-01-01T00:00:00+00:00"
-        based.records.save(record)
+        (based.home / "work" / ID / "design" / "card" / "card-2.typ").write_text(LOW, encoding="utf-8")
+        _handed_in(based, capsys, ID)
+    if sent == "from an email":
+        Image.open(option).resize((1280, 720)).save(tmp_path / "small.jpg", quality=80)
+        option = tmp_path / "small.jpg"
     said = based.kit("set", ID, "picture", option, capsys=capsys)[1]
     assert ("must be asked afresh" in said) == (asked and sent != "option and a title"), said
     if sent == "option and a title":
@@ -2045,9 +2151,10 @@ def test_a_hash_that_is_missing_is_said_to_be_that(based, tmp_path):
     path.write_text(BASE.replace("#place(left + horizon", "#place(top + left, dx: 100pt, dy: 100pt)[place(top + left, circle(radius: 90pt))]\n#place(left + horizon", 1), encoding="utf-8")
     made = kit.lock.make("card", WEEK, template=path)
     assert any("a # is missing" in line for line in [*made.faults[:1], *made.notes]), (made.faults, made.notes)
-    path.write_text(BASE, encoding="utf-8")
-    made = kit.lock.make("card", {**WEEK, "sermon": {**WEEK["sermon"], "title": "A Place in the Line"}}, template=path)
-    assert not any("a # is missing" in line for line in [*made.faults, *made.notes])
+    for own in ("A place to show mercy", "Set your text and show the image in line (place: the hall)"):  # 103: a church's own words, and no code
+        path.write_text(BASE + f"#place(bottom + left, dx: 140pt, dy: -90pt, text(size: 36pt, fill: ink(\"text\", on: ground))[{own}])\n", encoding="utf-8")
+        made = kit.lock.make("card", WEEK, template=path)
+        assert made.standing and not any("a # is missing" in line for line in [*made.faults, *made.notes]), (made.faults, made.notes)
 
 
 def test_status_says_where_no_flow_makes_a_card(based, capsys):
