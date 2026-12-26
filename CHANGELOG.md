@@ -18,6 +18,10 @@ when updating. See `docs/updating.md` for how to update.
 4. **A church that had its look in words** before 0.8 (it used the tool `slide-designed`) makes a card of its own from them before the next
    sermon's card: until then each week's begins from the kit's plain one. `uv run kit design status` says whether this is so, and what to do.
 5. **Take it in, then `uv run kit version --read`, and save** with `uv run kit save "Take in ChurchKit 0.8.2"`.
+6. **A church whose own repository was renamed** may have an address on that repository's page on GitHub that nothing answers at. `uv run kit setup website --yes`, where an
+   owner is signed in, mends it. **That command also makes the website from the folder it is run in, and sends it.** So first `uv run kit pull`, in a folder with nothing
+   unsaved (`git status --short` prints nothing): an older copy would put an older website up, and a change that is not saved would be public. It can wait, since only those who are
+   let in see that address.
 
 A token with Contents alone is enough for this version.
 
@@ -37,7 +41,8 @@ Do now:
 - **Older keys.** If `kit setup website` turned keys on for the church's organisation, every older key there works again. Look under
   **Settings**, **Deploy keys**, of each of its repositories. One that may write and that nothing needs: ask the church, and have it deleted.
 - **A dead address on the church's own repository's page** (`...github.io/church-kit`), after a renaming: `uv run kit setup website`, where an owner is signed
-  in, lists it, and `--yes` mends it. Only those who are let in see it.
+  in, lists it, and `--yes` mends it. **`--yes` also makes the website from that folder and sends it:** first `uv run kit pull` there, with nothing unsaved
+  (`git status --short` prints nothing), or an older or unsaved website goes up. Only those who are let in see the address, so it can wait.
 
 Know:
 

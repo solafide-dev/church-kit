@@ -17,8 +17,12 @@ uv run kit setup website
 ```
 
 It says what it will do, and does nothing until it is run again with `--yes`, because it makes
-something public. Every step may be done again safely. Where a step cannot be done by a
+something public. Each step looks whether it is done already. Where a step cannot be done by a
 command, it says what to press.
+
+**Run again for a website that is up, with `--yes` or `--new-key --yes`, it makes the website from the folder it is run in, and sends it.** So first
+`uv run kit pull`, in a folder with nothing unsaved (`git status --short` prints nothing). An older copy would put an older website up, and a
+change that is not saved yet would be public.
 
 **Where the agent's own machine has only a token,** the owner's computer can run the command
 ([how](../updating.md#step-4-on-the-owners-computer)). `uv run kit setup website --by-hand` prints every step for a browser, and
@@ -71,7 +75,7 @@ repositories**, the website's alone, with **Contents: Read and write**. Keep it 
 
 ## Traps
 
-- **The Action says GitHub did not take the key.** `uv run kit setup website --new-key --yes` makes a new
+- **The Action says GitHub did not take the key.** First `uv run kit pull`, in a folder with nothing unsaved. Then `uv run kit setup website --new-key --yes` makes a new
   one, in place of the old, and keeps it as the secret.
 - **Deploy keys turned off.** GitHub turns them off in new organisations. `uv run kit setup
   website` turns them on, when an owner is signed in, and says so before it does. **Every older key works again by that,**

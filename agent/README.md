@@ -150,7 +150,8 @@ could follow them and have it working again in a few minutes.
 
 - What it can do: put the finished pages in the website's public repository, and nothing else.
 - Kept: as the secret `WEBSITE_DEPLOY_KEY` of the church's own repository. Nobody can read it again.
-- To make it again: `uv run kit setup website --new-key --yes`, on a machine where an owner is signed in with
+- To make it again: first `uv run kit pull`, in a folder with nothing unsaved, since the command also sends the website as
+  that folder has it. Then `uv run kit setup website --new-key --yes`, on a machine where an owner is signed in with
   `gh auth login`.
 
 ### YouTube, the way `website`

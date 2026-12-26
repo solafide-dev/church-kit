@@ -39,8 +39,15 @@ address: the church's own repository is renamed, to `church-kit` or what you say
 old name. It says so first. Where the address cannot be kept, it says from what to what it changes.
 
 It makes the public repository, a key that opens it and nothing else, sends the first website, turns
-on GitHub Pages, and gives it the address. It can be run again at any time: it does what is still to
-be done. It needs an owner of the church's organisation signed in to GitHub on that computer
+on GitHub Pages, and gives it the address. It can be run again: it does what is still to
+be done.
+
+<a id="before-it-is-run-again"></a>
+**Before it is run again with `--yes`, for a website that is up: `uv run kit pull`, in a folder with nothing unsaved** (`git status --short` prints
+nothing). It makes the website from that folder and sends it each time. An older copy would put an older website up, with a sermon that
+was taken down since, and a change that is not saved yet would be public.
+
+It needs an owner of the church's organisation signed in to GitHub on that computer
 (`gh auth login`), which can be the owner's own and not the agent's. Where nobody can be, `uv run kit setup website --by-hand` prints each
 step for a browser; a website that is up already is then away until the last of them is done. [GitHub Pages](../../../docs/providers/github-pages.md) has more.
 
@@ -97,8 +104,8 @@ Without an address of its own it is at `https://OWNER.github.io/sermons`.
 For `sermons.yourchurch.org`, run the set-up with `--address`, as above. Whoever manages the church's
 domain adds one record, which `kit setup website` prints: a `CNAME` for `sermons` that points at
 `OWNER.github.io`. (At Cloudflare, set it to "DNS only".) It does not touch the church's main website
-or its email. Within an hour GitHub has the certificate; run the set-up once more, and it turns on
-https.
+or its email. Within an hour GitHub has the certificate; run the set-up once more ([first `uv run kit pull`](#before-it-is-run-again)),
+and it turns on https.
 
 Choose the address before many people use it. A sermon's page keeps the last part of its address for
 good (`/sermon/2026-03-08-the-good-shepherd/`), but a change of the first part breaks old links.
@@ -126,7 +133,8 @@ somebody):
 2. Take down the recording where it is posted. The website only plays it from there.
 3. Delete the website's public repository: on GitHub, its **Settings**, at the bottom **Delete this
    repository**. This takes every old copy with it. An owner does this, or tells the agent to.
-4. Make it again: `uv run kit setup website --yes`. The website is away for some minutes, and comes
+4. Make it again: first `uv run kit pull`, in a folder with nothing unsaved, since an older copy still has what must
+   vanish. Then `uv run kit setup website --yes`. The website is away for some minutes, and comes
    back at the same address.
 5. Ask search engines to forget the page. Google has a form for it, "Remove outdated content".
 

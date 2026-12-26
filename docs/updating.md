@@ -396,7 +396,8 @@ turned off, and the address `OWNER.github.io/church-kit`, if there was one, answ
 secrets, its owners, the website's key and a token's access. GitHub does not keep issues, pull requests, the wiki,
 comments, stars and watchers, "or other metadata". Say so before 2 if the church uses any of them. Look afterwards
 whether what you wrote down is there. If the secret
-`WEBSITE_DEPLOY_KEY` is gone, `uv run kit setup website --new-key --yes` makes the key again, where an owner is signed in. If your token
+`WEBSITE_DEPLOY_KEY` is gone, `uv run kit setup website --new-key --yes` makes the key again, where an owner is signed in. It also sends the website as the folder has it, so run it
+in the folder that step 4 was run in, and in no older copy. If your token
 no longer opens the repository, a person chooses the repository again in the token's settings.
 
 If "Leave fork network" is not offered though the page says that the repository is a fork, it is private already, larger than 1 GB, or
@@ -463,7 +464,7 @@ keeps both and says where each is.
 ### 8. Write it down, and tell the church
 
 - In `agent/setup.md` (a church that has none gets one now: `agent/README.md` says what goes in it): that the repository is private, its name if that is new, where the website's repository is, and how
-  its key is made again (`uv run kit setup website --new-key --yes`). Where the church posts to Facebook with an app of its own: the address of its privacy page.
+  its key is made again (first `uv run kit pull`, in a folder with nothing unsaved, since the command also sends the website as that folder has it; then `uv run kit setup website --new-key --yes`). Where the church posts to Facebook with an app of its own: the address of its privacy page.
 - In `agent/decisions.md`: what was done, on which day, and who said yes.
 - Anywhere in your notes that says `git pull`, `sermon-index`, `kit build`, or that the repository is
   public.
@@ -507,8 +508,8 @@ Once the repository is private, take the three lines out, run `uv run kit migrat
 ### If something goes wrong
 
 - **The website does not answer after step 4.** GitHub takes up to an hour to make a certificate for
-  an address of the church's own. Run `uv run kit setup website` again: it says what is still to be
-  done.
+  an address of the church's own. Run `uv run kit setup website` again, in the folder that step 4 was run in: it says what is still to be
+  done. With `--yes` it does that, and sends the website as that folder has it. Once the move is saved, first `uv run kit pull`, with nothing unsaved.
 - **You have to stop half way.** Every step can be begun again. The website goes on as it was until
   step 4, and from the new repository after it.
 - **Everything as it was before.** What was saved in step 1 is in git. Until step 6 nothing of the
