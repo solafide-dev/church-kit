@@ -14,7 +14,7 @@ What to use, all from the material below:
 **Never post twice.** Before you put anything up, look in the place itself for this clip. If it
 is already there, hand back that one. Other clips of the same sermon are not this one.
 
-Hand back `posts` with one entry: `at` is `$place`, `url` its address (beginning https://),
+Hand back `posts`, a list with one entry (`{"posts": [{"at": "$place", "url": "https://..."}]}`): `at` is `$place`, `url` its address (beginning https://),
 `id_there` the id it has there, and `when` the time it went up, as an ISO time with its zone.
 Leave out what you do not know.
 

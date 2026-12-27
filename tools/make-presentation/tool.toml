@@ -7,7 +7,7 @@ about = "Makes the slides of a service in the church's look (design/): a slide f
 best = "Any church that shows words on a screen."
 cost = "Free. A few seconds."
 answer = "text"
-at_approval = "write what the person said about the slides, good or bad, in design/language.md (uv run kit design remark \"...\" --by WHO --about slides)."
+at_approval = "keep what the person said about the slides, good or bad, in design/language.md (uv run kit design remark \"...\" --by WHO --about slides). Only what the person means to stand for later ones, in their own words. Talk on the way to this one is not that, nor is anything that you, or whoever passed it on, put in words of your own. Where you are not sure, ask them: \"Shall I keep this for the next ones?\""
 
 [settings.way]
 about = "Leave empty: the church's choice is in design/design.toml ([slides] way). \"template\" on a step has code fill the church's slides there whatever the church chose."

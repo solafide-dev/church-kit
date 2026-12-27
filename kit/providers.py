@@ -613,7 +613,7 @@ def repair(provider: Provider, way: Way, service: str, action: str, failure: str
         f"    {failure.strip()}",
         "Do these in order. The work still has to be done.",
         f"1. **Repair it.** `agent/setup.md` has the steps by which each key and connection was made. Follow them to make "
-        f"it work again (a key that has run out is made again; a sign-in that has lapsed is signed in again), run "
+        f"it work again (a key that has run out is made again; a sign-in that has lapsed is signed in again; where the message speaks of neither, both stay as they are), run "
         f"`uv run kit provider {provider.name} --check`, and then run this step again. Do not ask a person to type a "
         f"password or a sign-in code into the chat.",
     ]

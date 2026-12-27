@@ -97,8 +97,10 @@ def send(settings: dict, request: urllib.request.Request) -> dict:
             return json.loads(answer.read().decode() or "{}")
     except urllib.error.HTTPError as err:
         said = err.read().decode(errors="replace")[:400]
-        hint = {400: " If it speaks of the session or the token, the token has run out or was withdrawn: make it again. If it says the "
-                     "object does not exist, page_id may be the number in the Page's address: use the id Business settings show.",
+        about = said.replace(" ", "").lower()
+        hint = {400: " The token has run out or was withdrawn: make it again." if '"code":190' in about or "accesstoken" in about else
+                     " page_id may be the number in the Page's address: use the id Business settings show." if "doesnotexist" in about else
+                     " This does not speak of the token, so leave the token as it is.",
                 401: " The token was refused: it has run out or was withdrawn.",
                 403: " The token may not do this: it needs pages_manage_posts and pages_read_engagement for this Page."}.get(err.code, "")
         raise Failed(f"Facebook answered {err.code}.{hint} {said}", err.code, said) from None

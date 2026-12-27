@@ -1,7 +1,7 @@
 Write what $church puts out with this clip, a short piece of one of its sermons, once for each
 of these places: $places.
 
-For each place give:
+Hand back `wording`, by the name of each place (`{"wording": {"PLACE": {"title": "...", "words": "..."}}}`). For each place give:
 
 - `title`: made from this pattern, leaving out any part there is none of, and the punctuation
   that would be left hanging: `$title`. 100 letters at the most. A place that shows no title

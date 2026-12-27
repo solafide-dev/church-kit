@@ -7,7 +7,7 @@ about = "Makes the picture that stands for one sermon on the website, on its vid
 best = "Every church. A church with nobody to look at a card each week has it designed once: uv run kit design way card template."
 cost = "Free by code. New each week: whatever the agent's own tools cost, when it uses one for the art."
 answer = "text"
-at_approval = "write what the person said about the card, good or bad, in design/language.md (uv run kit design remark \"...\" --by WHO --about card), and pass the pause with --note \"what they said\". The card joins the church's collection by itself. One of the options that was not chosen joins only when they ask: uv run kit design keep SERMON --option 2 --by WHO."
+at_approval = "keep what the person said about the card, good or bad, in design/language.md (uv run kit design remark \"...\" --by WHO --about card). Only what the person means to stand for later ones, in their own words. Talk on the way to this one is not that, nor is anything that you, or whoever passed it on, put in words of your own. Where you are not sure, ask them: \"Shall I keep this for the next ones?\" Pass the pause with --note only where they gave a reason that is to be kept with the card: the note is shown as their words. The card joins the church's collection by itself. One of the options that was not chosen joins only when they ask: uv run kit design keep SERMON --option 2 --by WHO."
 
 [settings.way]
 about = "Leave empty: the church's choice is in design/design.toml ([card] way). \"template\" on one step of a flow has code fill the church's card there whatever the church chose, with no picture of the week: for a flow that works through many old sermons."

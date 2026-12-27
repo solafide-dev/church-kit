@@ -537,6 +537,28 @@ def test_a_sermon_goes_up_on_facebook_by_the_page_token(church, capsys, monkeypa
     assert "already posted to facebook" in said and "Nothing was posted" in said
 
 
+@pytest.mark.parametrize("answer, wanted, never", [
+    ('{"error":{"message":"Error validating access token: Session has expired","code":190}}', "make it again", "leave the token"),
+    ('{"debug_info":{"type":"NotAuthorizedError","message":"User not authorized to perform this request"}}', "leave the token as it is", "make it again"),
+    ('{"error":{"message":"Object with ID 1 does not exist","code":100,"error_subcode":33}}', "Business settings show", "make it again")])
+def test_a_400_sends_nobody_to_make_a_good_token_again(church, monkeypatch, answer, wanted, never):
+    import io
+    import urllib.error
+    import urllib.request
+
+    _, code_of = facebook_sermon(church)
+    monkeypatch.setenv("FACEBOOK_PAGE_TOKEN", "a-secret")
+
+    class Refuses:
+        def open(self, request, timeout):
+            raise urllib.error.HTTPError(request.full_url, 400, "Bad", {}, io.BytesIO(answer.encode()))
+
+    monkeypatch.setattr(code_of.urllib.request, "build_opener", lambda *_: Refuses())
+    with pytest.raises(SystemExit) as failed:
+        code_of.send({}, urllib.request.Request("https://graph.facebook.com/x"))
+    assert wanted in str(failed.value) and never not in str(failed.value) and "a-secret" not in str(failed.value)
+
+
 def test_a_sermon_that_is_up_has_the_label_for_ai_put_on_and_is_not_posted_again(church, capsys, monkeypatch):
     record, code_of = facebook_sermon(church)
     there, label = Facebook(), []
@@ -1127,7 +1149,7 @@ def test_what_the_church_says_at_approval_is_written_back(church, capsys):
     flow = church.flow("designed", 'title = "D"\n[steps.slide]\ntool = "slide-designed"\n'
                                    '[steps.approve]\npause = "Someone looks."\nafter = ["slide"]\n')
     lines = church.flows.at_approval(flow, "approve")
-    assert len(lines) == 1 and lines[0].startswith("slide: write what the person said about the card, good or bad, in design/language.md"), lines
+    assert len(lines) == 1 and lines[0].startswith("slide: keep what the person said about the card, good or bad, in design/language.md"), lines
     assert "uv run kit design remark" in lines[0] and "uv run kit design keep" in lines[0]
     record = church.records.new("sermon", "2026-03-08-t", title="T", date="2026-03-08")
     record.work["flows"] = {"designed": {"slide": {"done": "2026-03-08T10:00:00+00:00", "tool": "slide-designed", "by": "agent"}}}
@@ -1135,7 +1157,7 @@ def test_what_the_church_says_at_approval_is_written_back(church, capsys):
     code, said = church.kit("next", capsys=capsys)
     assert "design/language.md" in said
     code, said = church.kit("pass", "2026-03-08-t", "approve", "--by", "the pastor", capsys=capsys)
-    assert code == 0 and "now, with what they said: slide: write what the person said" in said
+    assert code == 0 and "now, with what they said: slide: keep what the person said" in said
     by_code = church.flow("plain", 'title = "P"\n[steps.slide]\ntool = "slide-plain"\n[steps.approve]\npause = "Someone looks."\nafter = ["slide"]\n')
     assert church.flows.at_approval(by_code, "approve") == []
 

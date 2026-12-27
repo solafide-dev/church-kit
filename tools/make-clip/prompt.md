@@ -43,7 +43,8 @@ $recent
 4. Look at the sheet, and at single moments at their full size (`--at 0,3.2`). See how it moves:
    `--at 3-4` draws ten moments of that second, side by side, in some seconds, and checks nothing. Look at the very first moment (is there
    something that makes one stay?), at each place where one thing gives way to another, at the
-   longest pause, at the last word, and at the closing card.
+   longest pause, at the last word, and at the closing card. Then look once as a stranger who has not read what it
+   is meant to be: simple shapes can join into a figure that nobody meant.
 5. Change it, and look again, until you would be glad to see it go out in the church's name.
 6. What the kit marks FOR WHOEVER SAYS YES (no name on it, small words, words under the apps' buttons, a long
    clip) is not refused: a church may want it so. Change it unless you mean it, and if you mean it, say why. That

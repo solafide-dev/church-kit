@@ -119,7 +119,7 @@ Every part takes `during=(from, to)`, either of which may be `None`, `fade=` in 
 | | |
 | --- | --- |
 | `Ground(colour, foot=, middle=, at=, size=)` | One colour; or going over into another at the foot; or with another round a place |
-| `Picture(file, start=(0.5, 0.5, 1), end=(0.4, 0.4, 1.3))` | A picture that is moved slowly. The three numbers: how far across and down is its middle, and how close. `wash=("#0a1020", 0.5)` lays a colour over it so that words can be read. `tone=(dark, light)` has it in two colours, for an engraving. `lit=clip.voice` has the brightest parts shine with the voice: for small bright things on a dark ground, such as windows at dusk, and not for a wide soft surface such as wool or a sky, which goes dull in patches when the voice is silent. `seen_by=Glow(...)`: seen only as far as that light reaches. `box=` gives it a part of the clip |
+| `Picture(file, start=(0.5, 0.5, 1), end=(0.4, 0.4, 1.3))` | A picture that is moved slowly. The three numbers: how far across and down is its middle, and how close. `wash=("#0a1020", 0.5)` lays a colour over it so that words can be read. `tone=(dark, light)` has it in two colours, for an engraving. `lit=clip.voice` has the brightest parts shine with the voice: for small bright things on a dark ground, such as windows at dusk, and not for a wide soft surface such as wool or a sky, which goes dull in patches when the voice is silent. In a pause and on the closing card the voice is 0: `lit=lambda t: 0.35 + 0.65 * clip.voice(t)` keeps some light there. `seen_by=Glow(...)`: seen only as far as that light reaches. `box=` gives it a part of the clip |
 | `Shade(box, colour, much, soft=)` | Darker behind words |
 | `Footage()` | The video of a clip that has one |
 
@@ -220,6 +220,8 @@ only that it can be read.
 4. **The end of the voice, and the second after it.** Do the last words go before the closing card
    comes?
 5. **All of it at once, on the sheet.** Is it one thing from beginning to end? Is it this church's?
+6. **Once more as a stranger,** who has not read what it is meant to be. What would they say it shows? Simple shapes join into figures: a round light over an arc is soon a
+   person with a halo.
 
 Then change it, and look again. It is seldom right the second time either.
 
