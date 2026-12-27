@@ -309,7 +309,7 @@ Given when a sermon is begun (`uv run kit start FLOW --name value`):
 
 - **Task:** [Time the words](tasks.md#time-the-words).
 - **Works best for:** Every clip. It works with the transcriber of the tool `transcribe` and its settings.
-- **Cost:** Free. A minute or two for a clip on a machine with two processors, most of it loading the model.
+- **Cost:** Free. About five minutes for a clip of forty seconds on a machine with two processors, and about one where there are many.
 
 Settings (the church's go in `config/time-words.toml`):
 
@@ -601,7 +601,7 @@ Settings (the church's go in `config/words-in-lines.toml`):
 
 `write-clip-posts`. Writes the title and the few words a clip is put out with, for each place it goes to, from what is said in the clip and the details of its sermon. The words are kept with the clip, under each place.
 
-- **Task:** [Write the clip's posts](tasks.md#write-the-clip's-posts).
+- **Task:** [Write the posts of a clip](tasks.md#write-the-posts-of-a-clip).
 - **Works best for:** A church that puts out clips of its sermons.
 - **Cost:** The agent's own effort for a few lines, or nothing on Gemini's free tier.
 

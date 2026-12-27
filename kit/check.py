@@ -292,7 +292,10 @@ def check_things(known_flows: dict, report: Report) -> None:
             if kind.name == "clip" and not contracts.validate("sermon", record.get("sermon")):
                 from . import clips
 
-                if not history.finished(record) and (changed := clips.told(record)):
+                sermon = clips.sermon_of(record)
+                if sermon is not None and records.hidden(sermon) and record.get("posts"):
+                    report.warn(path, f"is posted ({', '.join(p['at'] for p in record['posts'])}), and {clips.told(record)} Take it down there, by hand.")
+                elif not history.finished(record) and (changed := clips.told(record)):
                     report.warn(path, changed)
             if "lines" in kind.pieces and record.get("lines"):
                 for problem in services.not_in_library(record, services.library_for(record)):

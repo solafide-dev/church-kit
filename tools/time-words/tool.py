@@ -165,3 +165,11 @@ def _even(source: Path, start: float, length: float, pan: str, aim: float, out: 
     fades = f"afade=t=in:d=0.03,afade=t=out:st={max(length - 0.1, 0):.3f}:d=0.1"
     media.ffmpeg(*cut, "-af", ",".join(filter(None, [pan, norm, "aresample=48000", fades, f"apad=whole_len={samples}", f"atrim=end_sample={samples}"])),
                  "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", out)
+
+
+def minutes_for_an_hour(job) -> None:
+    """Said here by itself, since it goes by the clip and not by the recording's length."""
+    from kit import machine
+
+    each = 5 if machine.processors() <= 4 else 2
+    job.log(f"this step may take about {each} minutes. It prints little while it works. Do not stop it.")
