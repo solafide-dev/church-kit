@@ -231,21 +231,29 @@ def _mark(design: Path, held: dict) -> str:
     return said.hexdigest()[:16]
 
 
-def _free() -> float:
-    """MB of memory that are free, as far as is known."""
-    free = float("inf")
+MEMINFO, CGROUP = Path("/proc/meminfo"), Path("/sys/fs/cgroup")  # where Linux says what is free, and what a container may have
+UNKNOWN = 2  # how many draw at once where the machine does not say what it has free: macOS and Windows
+
+
+def _free() -> float | None:
+    """MB of memory that are free; None where the machine does not say."""
+    free = None
     try:
-        free = next(int(line.split()[1]) / 1000 for line in Path("/proc/meminfo").read_text().splitlines() if line.startswith("MemAvailable"))
-        top, used = (Path("/sys/fs/cgroup") / name for name in ("memory.max", "memory.current"))
-        free = min(free, (int(top.read_text()) - int(used.read_text())) / 1e6)
+        free = next(int(line.split()[1]) / 1000 for line in MEMINFO.read_text().splitlines() if line.startswith("MemAvailable"))
     except (OSError, ValueError, StopIteration):
+        pass
+    try:
+        room = (int((CGROUP / "memory.max").read_text()) - int((CGROUP / "memory.current").read_text())) / 1e6
+        free = room if free is None else min(free, room)
+    except (OSError, ValueError):  # no container, or one with no limit
         pass
     return free
 
 
 def side_by_side() -> int:
-    """How many draw at once: each wants a processor, and half of another for its ffmpeg."""
-    return max(1, min(8, int(machine.threads() / 1.5), int(_free() / EACH)))
+    """How many draw at once: each wants a processor and half of another for its ffmpeg, and room in memory."""
+    free = _free()
+    return max(1, min(8, int(machine.threads() / 1.5), UNKNOWN if free is None else int(free / EACH)))
 
 
 def spoken(seconds: float) -> str:

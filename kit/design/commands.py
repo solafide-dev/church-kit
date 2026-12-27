@@ -415,6 +415,8 @@ def _said(shown: list[lock.Shown], item: str, between: list[str]) -> int:
         print(f"\n{s.name}: {made}" + ("" if s.week.get("made_up") else "   (the church's own week)"))
         for line in s.faults:
             print(f"  FAULT: {line}")
+        for line in (line for said in s.tell.values() for line in said):
+            print(f"  FOR WHOEVER SAYS YES: {line}")
         for line in dict.fromkeys(s.notes):
             print(f"  note: {line}")
         faults += len(s.faults)
@@ -480,6 +482,8 @@ def cmd_show(args, find) -> int:
                 print(f"  because {line}")
             for line in made.faults:
                 print(f"  FAULT: {option}{line}")
+            for line in made.told():
+                print(f"  FOR WHOEVER SAYS YES: {option}{line}")
             for line in dict.fromkeys(made.notes):
                 print(f"  note: {option}{line}")
         if not any(made.faults for made, _ in shown) and any(made.which != "finished" for made, _ in shown):
@@ -1037,6 +1041,8 @@ def _show_sketched_clip(name: str, folder: Path, made: lock.Made) -> int:
     others = lock.show("clip", {k: w for k, w in engine.samples("clip").items() if k in ("long", "bare")}, template=folder / drawn_by("clip"))
     for line in made.faults:
         print(f"FAULT: {line}")
+    for line in made.told():
+        print(f"FOR WHOEVER SAYS YES: {line}")
     for line in dict.fromkeys(made.notes):
         print(f"note: {line}")
     for s in others:

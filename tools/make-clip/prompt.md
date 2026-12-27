@@ -45,7 +45,11 @@ $recent
    something that makes one stay?), at each place where one thing gives way to another, at the
    longest pause, at the last word, and at the closing card.
 5. Change it, and look again, until you would be glad to see it go out in the church's name.
-6. Write a line or two for the person who approves in the answer: what is seen and why, where any
+6. What the kit marks FOR WHOEVER SAYS YES (no name on it, small words, words under the apps' buttons, a long
+   clip) is not refused: a church may want it so. Change it unless you mean it, and if you mean it, say why. That
+   person is told of it too. Most clips have the church's name and the sermon's title on them, so that somebody who sees
+   only this can find the rest.
+7. Write a line or two for the person who approves in the answer: what is seen and why, where any
    picture is from, and what it was begun from. The kit then draws the whole of it, which takes some
    minutes, and says how many before it begins.
 
@@ -53,10 +57,14 @@ $recent
 
 - The words are the preacher's, as they are given, all of them. Nothing is added to them, and none
   of the words of Scripture are put on it that he does not say.
-- The church's name and the sermon's title are on it, so that somebody who sees only this can find
-  the rest. A detail the sermon does not have is left off, with the room it would take.
+- A detail the sermon does not have is left off, with the room it would take.
 - His voice is not altered, and no music is laid under it.
 - What the church said it never wants to see is never in it, in a drawing as in a picture.
 - Never a picture you cannot say the source of, and never one whose licence does not allow this use.
 - No likeness of a real person who has not agreed to it.
-- Nothing goes out without a person's yes, and that person hears it with its sound.
+
+## What you cannot do
+
+**You cannot hear it.** Nor can the kit. Whether the words light on time, how the clip ends, and whether what
+is seen goes with how he says it, only somebody who listens can tell. Say so to the person who decides about this clip, and
+advise them to play it with its sound, above all the church's first ones.

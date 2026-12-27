@@ -18,7 +18,7 @@ import traceback
 from pathlib import Path
 
 LOADING, MOMENT = 150, 75  # seconds the design may take to begin, and for one moment
-MUCH = 3000  # MB: a design that takes more holds on to what it should let go
+MUCH = 3000  # MB since it began: a design that takes more holds on to what it should let go
 
 
 def _told(err: BaseException, design: str) -> str:
@@ -33,14 +33,77 @@ def _told(err: BaseException, design: str) -> str:
     return where + said + (f"\n    {lines[-1].line}" if lines and lines[-1].line and not isinstance(err, Stop) else "")
 
 
-def _memory() -> float:
-    """The most this program has held, in MB; 0 where it cannot be known."""
+def _holds() -> float:
+    """MB of memory that this program holds now; where only the most it ever held is known, that; 0 where nothing is."""
+    try:
+        return int(Path("/proc/self/statm").read_text().split()[1]) * os.sysconf("SC_PAGE_SIZE") / 1e6
+    except (OSError, ValueError, AttributeError):
+        pass
+    if sys.platform == "win32":
+        return _holds_on_windows()
     try:
         import resource
     except ImportError:
         return 0.0
     held = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return held / 1e6 if sys.platform == "darwin" else held / 1e3
+
+
+def _holds_on_windows() -> float:
+    import ctypes
+    from ctypes import wintypes
+
+    class Counters(ctypes.Structure):  # PROCESS_MEMORY_COUNTERS
+        _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD),
+                    *((name, ctypes.c_size_t) for name in ("PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage", "QuotaPagedPoolUsage", "QuotaPeakNonPagedPoolUsage",
+                                                           "QuotaNonPagedPoolUsage", "PagefileUsage", "PeakPagefileUsage"))]
+
+    try:
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.GetCurrentProcess.restype = wintypes.HANDLE
+        ask = kernel.K32GetProcessMemoryInfo
+        ask.argtypes, ask.restype = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD], wintypes.BOOL
+        held = Counters(cb=ctypes.sizeof(Counters))
+        return held.PagefileUsage / 1e6 if ask(kernel.GetCurrentProcess(), ctypes.byref(held), held.cb) else 0.0
+    except (OSError, AttributeError):
+        return 0.0
+
+
+class Memory:
+    """What the design has taken since the program began: what the kit that started it had held is not its
+    doing, and a system may count that in. It is looked at after every moment, and a few times a second
+    besides, for a moment that takes without end."""
+
+    def __init__(self, design: str, say):
+        self.design, self.say, self.began, self.over = design, say, _holds(), False
+
+    def too_much(self) -> str:
+        held = _holds() - self.began
+        return f"it holds {held:.0f} MB, and grows. What does not change is made once, in design(); what is drawn at a moment is let go after it." if held > MUCH else ""
+
+    def watch(self) -> None:
+        main = threading.main_thread().ident
+        while True:
+            time.sleep(0.2)
+            if not self.over and (wrong := self.too_much()):
+                self.over = True
+                frame, line = sys._current_frames().get(main), 0
+                while frame:  # the line of the design that is at work just now
+                    if os.path.abspath(frame.f_code.co_filename) == self.design:
+                        line = frame.f_lineno
+                        break
+                    frame = frame.f_back
+                self.say(fault=(f"line {line}: " if line else "") + wrong)
+                _leave(1)
+
+
+def _leave(code: int) -> None:
+    """End at once, and the ffmpeg that is being written to with it."""
+    from .. import media
+
+    for each in list(media._running):
+        each.kill()
+    os._exit(code)
 
 
 def load(design: str, clip):
@@ -67,9 +130,15 @@ def main(held: str, design: str) -> int:
     os.dup2(2, 1)  # whatever a design prints goes with the errors, and not among the answers
     design = os.path.abspath(design)
 
+    one = threading.Lock()
+
     def say(**what) -> None:
-        say_to.write(json.dumps(what, ensure_ascii=False) + "\n")
-        say_to.flush()
+        with one:
+            say_to.write(json.dumps(what, ensure_ascii=False) + "\n")
+            say_to.flush()
+
+    memory = Memory(design, say)
+    threading.Thread(target=memory.watch, daemon=True).start()
 
     faulthandler.dump_traceback_later(LOADING, exit=True)
     try:
@@ -101,10 +170,7 @@ def main(held: str, design: str) -> int:
             with more:
                 waiting.append(json.loads(line))
                 more.notify()
-        with media.ending_ffmpeg():  # who started this is gone: so is the work
-            for each in list(media._running):
-                each.kill()
-        os._exit(3)
+        _leave(3)  # who started this is gone: so is the work
 
     threading.Thread(target=listen, daemon=True).start()
 
@@ -112,9 +178,12 @@ def main(held: str, design: str) -> int:
         faulthandler.dump_traceback_later(MOMENT, exit=True)
         try:
             stage.draw(canvas, t)
-            return canvas.picture
+            picture = canvas.picture
         except Exception as err:
             raise RuntimeError(f"at {t:.2f} seconds, {_told(err, design)}") from err
+        if wrong := memory.too_much():
+            raise RuntimeError(f"at {t:.2f} seconds, {wrong}")
+        return picture
 
     while True:
         faulthandler.cancel_dump_traceback_later()
@@ -147,9 +216,7 @@ def main(held: str, design: str) -> int:
                         film.write(moment(shown, n / FPS).tobytes())
                         if (n - ask["first"]) % 5 == 4:
                             say(at=n)
-                        if (much := _memory()) > MUCH:
-                            raise RuntimeError(f"it holds {much:.0f} MB, and grows. What does not change is made once, in design(); what is drawn at a moment is let go after it.")
-                say(done=ask["n"], memory=round(_memory()))
+                say(done=ask["n"], memory=round(_holds()))
         except BaseException as err:
             faulthandler.cancel_dump_traceback_later()
             say(fault=str(err))

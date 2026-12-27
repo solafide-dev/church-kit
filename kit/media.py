@@ -367,7 +367,7 @@ class Film:
             self._since = 0.0
 
     def read(self) -> bytes | None:
-        """The next picture; None after the last."""
+        """The next picture; None after the last. Raises when ffmpeg ended for another reason than the video's end."""
         self._since = time.monotonic()
         try:
             held = self.running.stdout.read(self.size)
@@ -375,7 +375,11 @@ class Film:
             self._since = 0.0
         if self._stuck:
             raise self._failed()
-        return held if held and len(held) == self.size else None
+        if held and len(held) == self.size:
+            return held
+        if self.running.wait():
+            raise self._failed()
+        return None
 
     def end(self) -> None:
         """Let it finish what it writes; raises when it could not."""

@@ -44,6 +44,8 @@ def given(job) -> list[dict] | None:
     if there := _there(sermon, stretch):
         raise Refused([f"That piece is a clip already: {records.ref(there)}. To move its ends: uv run kit set {records.ref(there)} stretch {stretch['start']}-{stretch['end']}"])
     job.log(f"the words there: {clips.ends(stretch['said'])}")
+    if long := _too_long(stretch, clips.MOST - clips.CARD):  # a person chose it, and it may be for another place
+        job.log(f"caution: it {long}. Facebook takes no more than {clips.MOST} from a program")
     return [{"by": "person", "pieces": {"sermon": sermon["id"], "title": title, "stretch": stretch, **({"why": str(job.args["why"])} if job.args.get("why") else {})}}]
 
 
@@ -56,6 +58,16 @@ def _wrong(sermon: dict, stretch: dict) -> str:
     if not clips.said_in(transcript, stretch["start"], stretch["end"]):
         return f"The transcript has no words between {clock(stretch['start'])} and {clock(stretch['end'])}."
     return ""
+
+
+def _longest(settings: dict) -> float:
+    """The most seconds that a piece may take to say: the clip goes on after it, for its closing card."""
+    return min(settings["longest"], clips.MOST) - clips.CARD
+
+
+def _too_long(stretch: dict, most: float) -> str:
+    long = stretch["end"] - stretch["start"]
+    return f"is {long:.0f} seconds long, and {long + clips.CARD:.0f} with its closing card" if long > most else ""
 
 
 def _there(sermon: dict, stretch: dict) -> dict | None:
@@ -73,6 +85,7 @@ SHAPE = """A JSON list, the best first, and `[]` when there is none. Each is an 
 def prepare(job) -> dict:
     sermon, values = _sermon(job), dict(job.settings)
     values["church"] = job.church["church"]["name"]
+    values["longest"] = int(_longest(job.settings))  # of what is said
     look = str(values.get("look_for") or "").strip()
     values["look_for"] = f"What this church looks for:\n\n> {look}" if look else ""
     transcript = records.read_transcript(sermon)
@@ -89,7 +102,8 @@ def take(job, found: list[dict]) -> list[dict]:
     from kit.runner import Refused
 
     sermon, out, reasons = _sermon(job), [], []
-    low, high = job.settings["shortest"], job.settings["longest"]
+    high = _longest(job.settings)
+    low = min(job.settings["shortest"], high)
     if len(found) > job.settings["how_many"]:
         reasons.append(f"{len(found)} pieces, and this church asks for {job.settings['how_many']} at most (`how_many`). Hand back the best.")
     for n, item in enumerate(found, 1):
@@ -106,13 +120,18 @@ def take(job, found: list[dict]) -> list[dict]:
             reasons.append(f"{name}: {wrong}")
             continue
         long = stretch["end"] - stretch["start"]
-        if not low - 1 <= long <= high + 1:
-            reasons.append(f"{name}: is {long:.0f} seconds long, and this church asks for {low} to {high} (`shortest`, `longest`).")
+        spare = 1 if high + 1 + clips.CARD <= clips.MOST else 0  # a second more is no matter, but where a place would not take it
+        if not low - 1 <= long <= high + spare:
+            reasons.append(f"{name}: is {long:.0f} seconds long. This church asks for {low} to {job.settings['longest']} (`shortest`, `longest`), and the closing card takes about {clips.CARD:.0f} of them: {high:.0f} at the most.")
             continue
         for m, other in enumerate(out, 1):
             if clips.the_same(stretch, other["pieces"]["stretch"]):
                 reasons.append(f"{name}: is the same piece as piece {m}.")
-        out.append({**item, "pieces": {**pieces, "sermon": sermon["id"], "stretch": clips.filled(clips.to_sentences(stretch, sermon), sermon)}})
+        whole = clips.filled(clips.to_sentences(stretch, sermon), sermon)
+        if wrong := _too_long(whole, clips.MOST - clips.CARD):  # taken to the ends of its sentences, it may be longer
+            reasons.append(f"{name}: taken to the ends of its sentences it {wrong}. Facebook takes no more than {clips.MOST}.")
+            continue
+        out.append({**item, "pieces": {**pieces, "sermon": sermon["id"], "stretch": whole}})
     if reasons:
         raise Refused(reasons)
     kept, spent = [], [i["taken"] for i in found if i.get("taken")]

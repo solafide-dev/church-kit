@@ -3,7 +3,7 @@ themselves: short pieces that will be put out alone, before people who have not 
 rest and may never.
 
 Hand back at most $how_many, the best first, each between $shortest and $longest seconds
-long. Hand back fewer when fewer are good, and an empty list when none is.
+long (a closing card comes after it, and is counted already). Hand back fewer when fewer are good, and an empty list when none is.
 
 $look_for
 

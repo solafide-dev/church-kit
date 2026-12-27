@@ -112,6 +112,20 @@ def test_a_piece_that_is_a_clip_already_is_not_begun_again(church, capsys):
     assert not (church.home / "work/_kit/find/answer.json").exists()  # taken: it is not looked at again
 
 
+def test_the_closing_card_is_counted_when_a_piece_is_found(church, capsys):
+    """`longest = 90` had pieces found, timed and put in lines that were too long with their closing card."""
+    from kit.stage.clip import AFTER
+
+    find = church.tool("find-clips")
+    assert church.clips.CARD == AFTER, "what a design comes with"
+    assert find._longest({"longest": 90}) == find._longest({"longest": 400}) == 90 - AFTER and find._longest({"longest": 60}) == 60 - AFTER
+    code, said = begun(church, GOOD, capsys=capsys, settings="shortest = 5\nlongest = 14\n")  # 13.2 seconds of words
+    assert code == 1 and "the closing card takes about 3 of them: 11 at the most" in said, said
+    church.write("config/find-clips.toml", "shortest = 5\nlongest = 17\n")
+    code, said = church.kit("start", "clips", "--sermon", ID, capsys=capsys)
+    assert code == 0 and "1 new" in said, said
+
+
 def test_nothing_found_is_an_answer(church, capsys):
     code, said = begun(church, capsys=capsys)
     assert code == 0 and "0 new" in said and not (church.home / "work/_kit/find/answer.json").exists()
