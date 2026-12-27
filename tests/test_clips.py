@@ -1,0 +1,658 @@
+"""Clips: found in a sermon, timed, put in lines, cut from video, written for, posted and sent."""
+
+from __future__ import annotations
+
+import json
+import math
+import struct
+import subprocess
+import wave
+
+import pytest
+
+from conftest import needs_ffmpeg, put_file
+
+ID = "2026-03-08-the-good-shepherd"
+CLIP = f"clip/{ID}-his-voice"
+ROWS = [[0.0, 4.0, "Good morning, church."], [10.0, 14.0, "Imagine a man with a hundred sheep."], [14.5, 18.0, "One of them is gone."],
+        [18.5, 24.0, "He leaves the rest and goes after it."], [25.0, 30.0, "But why does he go?"], [40.0, 44.0, "Let us pray."]]
+FLOW = '''title = "Trial"
+on = "clip"
+[steps.find]
+tool = "find-clips"
+[steps.time]
+tool = "time-words"
+[steps.lines]
+tool = "words-in-lines"
+'''
+POSTING = '''title = "Trial"
+on = "clip"
+expects = ["video", "wording", "stretch"]
+[steps.facebook]
+tool = "post-clip"
+with = { place = "facebook" }
+'''
+
+
+def a_sermon(church, rows=ROWS, **more):
+    record = church.sermon(ID, speaker="John Doe", passage="John 10:1-18", **more)
+    church.records.put(record, "transcript", {"model": "test", "duration": 60.0, "segments": rows}, by="tool", tool="transcribe")
+    church.records.save(record)
+    return record
+
+
+def a_clip(church, start=10.0, end=24.0, name="his-voice", flow="", **pieces):
+    sermon = church.records.read(ID)
+    record = church.records.new("clip", f"{ID}-{name}", sermon=ID, title=name.replace("-", " ").capitalize(), stretch=church.clips.filled({"start": start, "end": end}, sermon), **pieces)
+    if flow:
+        record.work["flows"] = {flow: {}}
+    church.records.save(record)
+    return record
+
+
+def answer(church, where, value) -> None:
+    text = value if isinstance(value, str) else json.dumps(value)
+    church.write(f"work/{where}/{'answer.md' if isinstance(value, str) else 'answer.json'}", text)
+
+
+# Finding them ----------------------------------------------------------------------------
+
+
+GOOD = {"title": "His voice", "stretch": {"start": 10.4, "end": 23.6}, "why": "A whole story.", "misheard": []}
+
+
+def begun(church, *found, capsys, settings="shortest = 5\n"):
+    church.write("config/find-clips.toml", settings)
+    church.flow("clips", FLOW)
+    a_sermon(church)
+    code, said = church.kit("start", "clips", "--sermon", "latest", capsys=capsys)
+    assert code == 1 and "This one is the agent's" in said
+    answer(church, "_kit/find", list(found))
+    return church.kit("start", "clips", "--sermon", ID, capsys=capsys)
+
+
+def test_what_the_agent_finds_becomes_clips_with_the_words_that_are_there(church, capsys):
+    code, said = begun(church, GOOD, capsys=capsys)
+    assert code == 0 and CLIP in said and "Imagine a man with a hundred" in said, said
+    job = church.read("work/_kit/find/job.md")
+    assert "[10.0 - 14.0] Imagine a man with a hundred sheep." in job and "John 10:1-18" in job and f"--sermon \"{ID}\"" in job  # not "latest", which may be another by then
+    clip = church.records.read(CLIP)
+    assert clip["sermon"] == ID and clip["stretch"]["start"] == 10.0 and clip["stretch"]["end"] == 24.0  # where a sentence begins and ends
+    assert clip["stretch"]["said"] == "Imagine a man with a hundred sheep. One of them is gone. He leaves the rest and goes after it."
+    assert church.records.who_gave(clip, "stretch") == "agent" and list(church.steps(clip)) == ["find"]
+    assert "found nothing" in church.clips.to_tell(clip)[0]
+    code, said = church.kit("clips", ID, capsys=capsys)
+    assert code == 0 and "0:10 to 0:24" in said
+
+
+@pytest.mark.parametrize("piece, why", [
+    ({**GOOD, "stretch": {"start": 10, "end": 12}}, "asks for 5 to 60"),
+    ({**GOOD, "stretch": {"start": 24, "end": 10}}, "start"),
+    ({**GOOD, "stretch": {"start": 50, "end": 70}}, "after the end"),
+    ({k: v for k, v in GOOD.items() if k != "misheard"}, "missing misheard"),
+])
+def test_a_piece_that_cannot_be_one_is_refused_and_the_answer_kept(church, capsys, piece, why):
+    code, said = begun(church, piece, capsys=capsys)
+    assert code == 1 and why in said and not church.records.every(on="clip")
+    assert (church.home / "work/_kit/find/answer.json").exists()
+
+
+def test_more_than_asked_for_and_the_same_piece_twice_are_refused(church, capsys):
+    code, said = begun(church, GOOD, {**GOOD, "title": "Again"}, capsys=capsys, settings="shortest = 5\nhow_many = 1\n")
+    assert code == 1 and "asks for 1 at most" in said and "mostly the same piece as piece 1" in said
+
+
+def test_a_piece_that_is_a_clip_already_is_not_begun_again(church, capsys):
+    begun(church, GOOD, capsys=capsys)
+    church.kit("start", "clips", "--sermon", ID, capsys=capsys)
+    assert "clips already" in church.read("work/_kit/find/job.md")
+    answer(church, "_kit/find", [{**GOOD, "title": "Another name"}])
+    code, said = church.kit("start", "clips", "--sermon", ID, capsys=capsys)
+    assert code == 0 and "is a clip already" in said and len(church.records.every(on="clip")) == 1
+    assert not (church.home / "work/_kit/find/answer.json").exists()  # taken: it is not looked at again
+
+
+def test_nothing_found_is_an_answer(church, capsys):
+    code, said = begun(church, capsys=capsys)
+    assert code == 0 and "0 new" in said and not (church.home / "work/_kit/find/answer.json").exists()
+
+
+def test_a_person_can_choose_the_piece(church, capsys):
+    church.flow("clips", FLOW)
+    a_sermon(church)
+    code, said = church.kit("start", "clips", "--sermon", ID, "--start", "0:10", "--end", "0:24", "--title", "His voice", capsys=capsys)
+    assert code == 0 and CLIP in said, said
+    assert church.records.who_gave(church.records.read(CLIP), "stretch") == "person"
+    code, said = church.kit("start", "clips", "--sermon", ID, "--start", "0:11", "--end", "0:24", capsys=capsys)
+    assert code == 1 and "is a clip already" in said
+
+
+def test_no_clip_is_made_of_a_sermon_that_is_not_to_be_shown(church, capsys):
+    church.flow("clips", FLOW)
+    a_sermon(church)
+    church.kit("set", ID, "public", "false", capsys=capsys)
+    code, said = church.kit("start", "clips", "--sermon", ID, capsys=capsys)
+    assert code == 1 and "not to be shown" in said
+
+
+# The sermon under it ---------------------------------------------------------------------
+
+
+def rewrite(church, rows) -> None:
+    sermon = church.records.read(ID)
+    church.records.write_transcript(ID, {"model": "test", "duration": 60.0, "segments": rows})
+    church.records.save(sermon)
+
+
+def test_a_clip_notices_when_the_sermon_changes_under_it(church):
+    a_sermon(church)
+    clip = a_clip(church)
+    assert church.clips.under(clip)["state"] == "same"
+    before = church.flows.digest(clip, "stretch")
+    rewrite(church, [[a - 5, b - 5, t] for a, b, t in ROWS[1:]])  # it was cut
+    held = church.clips.under(clip)
+    assert held["state"] == "moved" and held["to"] == {"start": 5.0, "end": 19.0} and "are now at 5.0" in church.clips.told(clip)
+    assert church.flows.digest(clip, "stretch") != before
+    rewrite(church, [ROWS[0], [10.0, 24.0, "Something else is said here now, and nothing of what was."]])
+    assert church.clips.under(clip)["state"] == "changed" and "other words there now" in church.clips.told(clip)
+    rewrite(church, ROWS)
+    assert church.flows.digest(clip, "stretch") == before
+
+
+def test_a_word_put_right_elsewhere_in_the_sermon_changes_nothing(church):
+    a_sermon(church)
+    clip = a_clip(church)
+    before = church.flows.digest(clip, "stretch")
+    rewrite(church, [*ROWS[:-1], [40.0, 44.0, "Let us all pray."]])
+    assert church.flows.digest(clip, "stretch") == before
+
+
+def test_another_recording_under_a_clip_is_noticed(church):
+    sermon = a_sermon(church)
+    put_file(sermon, "recording", {"file": "a.mp3", "kind": "audio", "fingerprint": "sha256:" + "a" * 64})
+    church.records.save(sermon)
+    clip = a_clip(church)
+    assert clip["stretch"]["of"].endswith("a" * 64)
+    before = church.flows.digest(clip, "stretch")
+    put_file(sermon, "recording", {"file": "a.mp3", "kind": "audio", "fingerprint": "sha256:" + "b" * 64})
+    church.records.save(sermon)
+    assert church.flows.digest(clip, "stretch") != before
+
+
+def test_the_end_of_a_clip_in_the_quiet_takes_no_word_of_the_next_sentence(church):
+    a_sermon(church)
+    transcript = church.records.read_transcript(church.records.read(ID))
+    assert church.clips.said_in(transcript, 18.4, 25.4) == "He leaves the rest and goes after it."
+
+
+def test_what_shows_the_sermon_is_made_again_when_its_title_changes(church):
+    a_sermon(church)
+    clip = a_clip(church)
+    before = church.flows.digest(clip, "sermon")
+    sermon = church.records.read(ID)
+    sermon["title"] = "The Shepherd"
+    church.records.save(sermon)
+    assert church.flows.digest(clip, "sermon") != before
+
+
+def test_a_clip_goes_with_its_sermon_to_another_id(church):
+    record = a_sermon(church)
+    a_clip(church)
+    church.records.rename(record, "2026-03-08-the-shepherd")
+    clip = church.records.read(CLIP)
+    assert clip["sermon"] == "2026-03-08-the-shepherd" and church.clips.sermon_of(clip)["id"] == clip["sermon"]
+
+
+def test_a_person_moves_a_clip_with_one_command(church, capsys):
+    a_sermon(church)
+    a_clip(church)
+    code, said = church.kit("set", CLIP, "stretch", "0:14.5-0:24", capsys=capsys)
+    clip = church.records.read(CLIP)
+    assert code == 0 and "One of them is gone" in said and clip["stretch"]["start"] == 14.5 and clip["stretch"]["said"].startswith("One of them")
+    code, said = church.kit("set", CLIP, "stretch", "soon", capsys=capsys)
+    assert code == 1 and "7:27-8:02" in said
+
+
+def test_check_says_what_changed_under_a_clip(church, capsys):
+    a_sermon(church)
+    a_clip(church)
+    rewrite(church, [[0.0, 24.0, "Nothing of it is left."]])
+    code, said = church.kit("check", capsys=capsys)
+    assert "other words there now" in said
+
+
+# When each word is said --------------------------------------------------------------------
+
+
+def loudness(*parts) -> list[float]:
+    """Levels from (seconds, decibels)."""
+    return [db for seconds, db in parts for _ in range(round(seconds / 0.02))]
+
+
+def test_silences_are_measured_against_the_voice_and_the_room(church):
+    quiet = church.clip_words.quiet
+    assert quiet(loudness((1, -20), (0.3, -70), (1, -20), (0.1, -70), (1, -20))) == [(1.0, 1.3)]
+    assert quiet(loudness((2, -20), (0.5, -40), (2, -20))) == [(2.0, 2.5)]  # a room that is never still
+    assert quiet([]) == []
+
+
+def test_no_word_is_lit_in_a_silence(church):
+    fix = church.clip_words.out_of_the_quiet
+    silences = [(2.0, 2.6)]
+    assert fix([[1.0, 1.9, "for,"], [1.92, 3.0, "even"]], silences)[1][0] == 2.6  # begins a moment before it, ends after it
+    assert fix([[1.0, 1.5, "for,"], [2.1, 3.0, "even"]], silences)[1][0] == 2.6  # begins in it
+    assert fix([[1.0, 2.2, "gift,"], [2.6, 3.0, "wrapped"]], silences)[0][1] == 2.0  # runs on into it
+    assert fix([[1.0, 1.5, "a"], [1.5, 1.8, "b"]], silences) == [[1.0, 1.5, "a"], [1.5, 1.8, "b"]]
+
+
+def test_a_long_pause_always_parts_what_is_heard_by_itself(church):
+    parts = church.clip_words.stretches([(4.0, 4.5), (8.0, 11.0), (12.0, 12.6)], 20.0)
+    assert parts == [(0.0, 8.0), (11.0, 20.0)]  # short pauses are heard across, and a bit of speech goes with what is beside it
+
+
+def test_a_word_put_into_a_pause_is_put_right_by_hearing_the_piece_by_itself(church):
+    whole = [[0.0, 0.5, "Come"], [0.5, 1.0, "with"], [1.2, 1.6, "empty"], [4.5, 5.0, "hands."]]  # "empty" is said after the pause
+
+    def alone(a, b):
+        return [w for w in ([0.0, 0.5, "Come"], [0.5, 1.0, "with"], [4.0, 4.4, "empty"], [4.5, 5.0, "hands."]) if a <= w[0] < b]
+
+    got = church.clip_words.hear(alone, [(1.0, 4.0)], 5.2, "Come with empty hands.", whole)
+    assert [w[0] for w in got if w[2] == "empty"] == [4.0]
+
+
+def test_what_was_heard_is_written_as_the_transcript_has_it_and_each_difference_listed(church):
+    words, differ = church.clip_words.beside([[0, 1, "imagine"], [1, 2, "a"], [2, 3, "a"], [3, 4, "man"]], "Imagine a man.")
+    assert [w[2] for w in words] == ["Imagine", "a", "a", "man."] and len(differ) == 1 and differ[0]["heard"] == "a" and differ[0]["transcript"] == ""
+
+
+HEARD = [[0.0, 0.5, "What"], [0.5, 1.0, "a"], [1.0, 1.5, "a"], [1.5, 2.0, "friend"], [2.0, 2.4, "we'll"], [2.4, 3.0, "hear."]]
+
+
+def timed(church, text, said="What a friend will hear."):
+    return church.clip_words.timed(church.clip_words.in_lines(text), HEARD, said)
+
+
+def test_the_agent_writes_words_and_the_kit_gives_them_their_times(church):
+    phrases, notes = timed(church, "What a a / “friend”\nwill hear.")
+    assert phrases == [[[[0.0, 0.5, "What"], [0.5, 1.0, "a"], [1.0, 1.5, "a"]], [[1.5, 2.0, "“friend”"]]], [[[2.0, 2.4, "will"], [2.4, 3.0, "hear."]]]]
+    assert notes == [] and not church.contracts.validate("timed_words", phrases)
+
+
+def test_words_nobody_said_and_words_left_out_are_refused(church):
+    Wrong = church.clip_words.Wrong
+    with pytest.raises(Wrong, match="was not heard"):
+        timed(church, "What a a dear friend will hear.")
+    with pytest.raises(Wrong, match="has only \"will\""):
+        timed(church, "What a a friend will")
+    with pytest.raises(Wrong, match="is left out"):
+        timed(church, "What friend we'll hear.")
+    with pytest.raises(Wrong, match="stands by itself"):
+        timed(church, "What a a friend — will hear.")
+    _, notes = timed(church, "What a a friend shall hear.")
+    assert "Listen there" in notes[0]  # in neither: taken, and a person is told
+    _, notes = timed(church, "What a friend will hear.")  # he said "a" twice, and the clip shows it once
+    assert notes == [] or "Listen there" in notes[0]
+
+
+def with_heard(church, **pieces):
+    a_sermon(church)
+    church.flow("clips", FLOW)
+    clip = a_clip(church, flow="clips", **pieces)
+    path = church.write(f"work/{CLIP}/heard.json", json.dumps({"words": HEARD, "quiet": [[2.9, 3.0]], "differ": [{"at": 2.0, "heard": "we'll", "transcript": "will"}], "transcript": "What a a friend will hear."}))
+    church.records.put(clip, "heard", {"file": str(path)}, by="tool", tool="time-words")
+    church.records.save(clip)
+    return clip
+
+
+def test_the_words_step_from_job_to_record(church, capsys):
+    with_heard(church)
+    code, said = church.kit("use", "words-in-lines", CLIP, capsys=capsys)
+    job = church.read(f"work/{CLIP}/words-in-lines/job.md")
+    assert "heard \"we'll\", the transcript \"will\"" in job and "John 10:1-18" in job
+    answer(church, f"{CLIP}/words-in-lines", "What a a friend\nwill / hear.\n\nListen: \"will hear\": it was also heard as \"we'll hear\".")
+    code, said = church.kit("use", "words-in-lines", CLIP, capsys=capsys)
+    assert code == 0 and "listen to this place in the clip" in said, said
+    clip = church.records.read(CLIP)
+    assert len(clip["timed_words"]) == 2 and [w[2] for w in church.clips.words(clip["timed_words"])] == ["What", "a", "a", "friend", "will", "hear."]
+    assert church.read(f"data/clips/{ID}-his-voice.json").count("\n") < 60  # a phrase to a line, not a number to a line
+    held = church.clips.material(clip)
+    assert held["length"] == 14.0 and held["sermon"]["speaker"] == "John Doe" and held["quiet"] == [[2.9, 3.0]] and held["sound"] is None
+
+
+# Hearing it: the whole step, with a transcriber that is told what to hear ---------------------
+
+
+def tone(path, seconds, spans, rate=16000) -> None:
+    """A sound with a tone in these spans, and silence elsewhere."""
+    with wave.open(str(path), "wb") as out:
+        out.setnchannels(1), out.setsampwidth(2), out.setframerate(rate)
+        out.writeframes(b"".join(struct.pack("<h", int(9000 * math.sin(i / 8)) if any(a <= i / rate < b for a, b in spans) else 0) for i in range(int(seconds * rate))))
+
+
+@needs_ffmpeg
+def test_a_clips_words_are_timed_from_the_sermons_recording(church, capsys, monkeypatch):
+    pytest.importorskip("numpy")
+    sermon = a_sermon(church, [[3.0, 5.0, "Come with empty hands."], [6.0, 8.0, "But why?"]])
+    folder = church.home / "work" / ID
+    folder.mkdir(parents=True)
+    tone(folder / "a.wav", 10, [(1.0, 2.0), (3.2, 4.0), (4.5, 5.0), (6.0, 8.0)])
+    put_file(sermon, "recording", {"file": "a.wav", "kind": "audio", "duration": 10.0})
+    church.records.save(sermon)
+    clip = a_clip(church, 3.0, 5.2)
+    said = [[1.0, 2.0, "Amen."], [3.2, 3.6, "Come"], [3.6, 4.0, "with"], [4.05, 4.8, "empty"], [4.8, 5.0, "hands."], [6.0, 7.0, "But"], [7.0, 8.0, "why?"]]
+    transcribe = church.tools.module(church.tools.get("transcribe"))
+
+    def open_for(settings, file):
+        whole = church.media.probe(file)["duration"]
+        begin = 0.5 if whole > 4 else held["start"]  # what is around the clip, and then the clip by itself
+        return lambda a, b: [[w[0] - begin, w[1] - begin, w[2]] for w in said if begin + a <= (w[0] + w[1]) / 2 < begin + b]
+
+    held = {"start": 3.05}
+    monkeypatch.setattr(transcribe, "open_for", open_for, raising=False)
+    monkeypatch.setattr(church.tools, "lacking", lambda *a, **k: [])
+    code, printed = church.kit("use", "time-words", CLIP, capsys=capsys)
+    assert code == 0, printed
+    clip = church.records.read(CLIP)
+    assert abs(clip["stretch"]["start"] - 3.05) < 0.05 and 5.2 < clip["stretch"]["end"] < 5.5 and clip["stretch"]["said"] == "Come with empty hands."
+    heard = json.loads(church.records.file_of(clip, "heard").read_text())
+    assert [w[2] for w in heard["words"]] == ["Come", "with", "empty", "hands."]
+    assert abs(heard["words"][2][0] - (4.5 - clip["stretch"]["start"])) < 0.06  # after the pause it was put into
+    with wave.open(str(church.records.file_of(clip, "sound"))) as sound:
+        assert sound.getframerate() == 48000 and sound.getnchannels() == 2
+        assert abs(sound.getnframes() / 48000 - (clip["stretch"]["end"] - clip["stretch"]["start"])) < 0.002
+
+
+# Words and posts --------------------------------------------------------------------------
+
+
+def ready_to_post(church, way="website", name="his-voice", start=10.0, end=24.0, words="Hear his voice."):
+    if not church.records.path_for(ID).exists():
+        a_sermon(church)
+    church.write("config/facebook.toml", f'way = "{way}"\npage = "Grace Chapel"\npage_id = "1234567890"\n')
+    church.flow("posting", POSTING)
+    clip = a_clip(church, start, end, name=name, flow="posting")
+    video = church.write(f"work/clip/{clip['id']}/clip.mp4", "a video")
+    church.records.put(clip, "video", {"file": str(video)}, by="tool", tool="make-clip")
+    church.records.put(clip, "wording", {"facebook": {"title": "His voice", "words": words}}, by="agent", tool="write-clip-posts")
+    church.records.save(clip)
+    return clip
+
+
+def test_the_words_of_the_posts_are_kept_with_the_clip(church, capsys):
+    a_sermon(church)
+    a_clip(church, timed_words=[[[[0.0, 1.0, "Imagine"], [1.0, 2.0, "a"], [2.0, 3.0, "man."]]]], misheard=["That he has only one sheep."])
+    church.write("config/write-clip-posts.toml", 'places = ["facebook", "instagram"]\n')
+    church.kit("use", "write-clip-posts", CLIP, capsys=capsys)
+    job = church.read(f"work/{CLIP}/write-clip-posts/job.md")
+    assert "Imagine a man." in job and "That he has only one sheep." in job and "facebook, instagram" in job
+    answer(church, f"{CLIP}/write-clip-posts", {"wording": {"facebook": {"title": "x" * 101, "words": "W"}}})
+    code, said = church.kit("use", "write-clip-posts", CLIP, capsys=capsys)
+    assert code == 1 and "longer than 100" in said
+    answer(church, f"{CLIP}/write-clip-posts", {"wording": {p: {"title": "His voice", "words": f"For {p}."} for p in ("facebook", "instagram")}})
+    code, said = church.kit("use", "write-clip-posts", CLIP, capsys=capsys)
+    assert code == 0 and church.records.written_words(church.records.read(CLIP))["instagram"]["words"] == "For instagram.", said
+
+
+def test_by_the_website_the_agent_is_told_which_button_is_right_for_a_clip(church, capsys):
+    ready_to_post(church)
+    code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
+    job = church.read(f"work/{CLIP}/facebook/job.md")
+    assert "**Create reel** is the right button" in job and "clip.mp4" in job and "Hear his voice." in job
+    assert "do not use **Create reel**" not in job and "Other clips" in job.replace("other clips", "Other clips")
+    answer(church, f"{CLIP}/facebook", {"posts": [{"at": "facebook", "url": "https://www.facebook.com/reel/9/", "id_there": "9"}]})
+    code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
+    clip = church.records.read(CLIP)
+    assert code == 0 and clip["posts"][0]["words"] == "Hear his voice." and "media" not in clip, said
+
+
+def test_a_clip_is_never_posted_twice_nor_another_that_is_the_same_piece(church, capsys):
+    clip = ready_to_post(church)
+    church.records.put(clip, "posts", [{"at": "facebook", "url": "https://www.facebook.com/reel/9/", "id_there": "9"}], by="agent", tool="post-clip")
+    church.records.save(clip)
+    code, said = church.kit("do", CLIP, "facebook", "--again", capsys=capsys)
+    assert code == 1 and "already posted to facebook" in said
+    ready_to_post(church, name="the-same", start=11.0, end=24.0)
+    code, said = church.kit("do", f"clip/{ID}-the-same", "facebook", capsys=capsys)
+    assert code == 1 and "mostly the same piece" in said and "reel/9" in said
+    ready_to_post(church, name="another", start=25.0, end=30.0)
+    code, said = church.kit("do", f"clip/{ID}-another", "facebook", capsys=capsys)
+    assert "mostly the same piece" not in said  # another piece of the same sermon goes
+
+
+def test_a_clip_does_not_go_out_when_its_sermon_was_taken_down_or_changed(church, capsys):
+    ready_to_post(church)
+    rewrite(church, [[0.0, 24.0, "Nothing of it is left."]])
+    code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
+    assert code == 1 and "Nothing was posted" in said and "other words there now" in said
+    rewrite(church, ROWS)
+    church.kit("set", ID, "public", "false", capsys=capsys)
+    code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
+    assert code == 1 and "not to be shown" in said
+
+
+class Reels:
+    """Facebook's side of the conversation, for a Reel."""
+
+    def __init__(self, reels=(), broken=""):
+        self.reels, self.broken, self.asked, self.looks = list(reels), broken, [], 0
+
+    def __call__(self, settings, request):
+        url, body = request.full_url, request.data or b""
+        self.asked.append((request.get_method(), url, body, dict(request.header_items())))
+        if "/video_reels?fields=" in url:
+            return {"data": self.reels}
+        if "/videos?fields=" in url:
+            return {"data": []}
+        if url.startswith("https://rupload.facebook.com/"):
+            return {"success": True}
+        if url.endswith("/1234567890/video_reels"):
+            return {"video_id": "9", "upload_url": "https://rupload.facebook.com/video-upload/9"} if b"upload_phase=start" in body else {"success": True}
+        if "/9?fields=status" in url:
+            self.looks += 1
+            if self.broken:
+                return {"status": {"video_status": "processing", "processing_phase": {"status": "error", "error": {"message": self.broken}}}}
+            return {"status": {"publishing_phase": {"status": "complete", "publish_status": "published"}}, "permalink_url": "/reel/9/"} if self.looks > 1 else {"status": {"video_status": "processing"}}
+        raise AssertionError(url)
+
+
+def by_token(church, monkeypatch, there, size=(1080, 1920), seconds=35.0):
+    monkeypatch.setenv("FACEBOOK_PAGE_TOKEN", "a-secret")
+    clip = ready_to_post(church, way="token")
+    code_of = church.providers.module(church.providers.get("facebook"))
+    monkeypatch.setattr(code_of, "send", there)
+    monkeypatch.setattr(code_of, "WAIT", 0)
+    monkeypatch.setattr(church.media, "probe", lambda path: {"kind": "video", "width": size[0], "height": size[1], "duration": seconds})
+    return clip, code_of
+
+
+def test_a_clip_goes_up_as_a_reel_by_the_page_token(church, capsys, monkeypatch):
+    there = Reels()
+    by_token(church, monkeypatch, there)
+    code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
+    assert code == 0, said
+    sent = next(a for a in there.asked if a[1].startswith("https://rupload."))
+    assert sent[2] == b"a video" and sent[3]["File_size"] == "7" and sent[3]["Offset"] == "0"
+    finish = there.asked[-3][2]
+    assert b"video_state=PUBLISHED" in finish and b"description=Hear+his+voice." in finish and b"title=His+voice" in finish and b"is_ai_generated" not in finish
+    assert church.records.read(CLIP)["posts"][0]["url"] == "https://www.facebook.com/reel/9/"
+
+
+def test_a_reel_that_is_there_already_is_taken_and_not_made_again(church, capsys, monkeypatch):
+    there = Reels(reels=[{"id": "4", "description": "Hear  his voice.", "permalink_url": "/reel/4/", "created_time": "2026-03-09T10:00:00+0000"}])
+    by_token(church, monkeypatch, there)
+    code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
+    assert code == 0 and "not posted again" in said and not any(a[0] == "POST" for a in there.asked)
+    assert church.records.read(CLIP)["posts"][0]["id_there"] == "4"
+    # Another clip with the very same words is not that one.
+    ready_to_post(church, way="token", name="another", start=25.0, end=30.0)
+    code, said = church.kit("do", f"clip/{ID}-another", "facebook", capsys=capsys)
+    assert code == 0 and church.records.read(f"clip/{ID}-another")["posts"][0]["id_there"] == "9", said
+
+
+@pytest.mark.parametrize("size, seconds, why", [((1920, 1080), 35, "not an upright video"), ((1080, 1920), 95, "3 to 90 seconds"), ((360, 640), 35, "at least 540")])
+def test_what_facebook_would_refuse_is_not_sent(church, capsys, monkeypatch, size, seconds, why):
+    there = Reels()
+    by_token(church, monkeypatch, there, size, seconds)
+    church.kit("do", CLIP, "facebook", capsys=capsys)
+    assert why in church.read(f"work/{CLIP}/facebook/job.md") and not any(a[0] == "POST" for a in there.asked)
+    assert "posts" not in church.records.read(CLIP)
+
+
+def test_a_clip_facebook_cannot_process_says_why(church, capsys, monkeypatch):
+    by_token(church, monkeypatch, Reels(broken="Resolution too low."))
+    code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
+    assert "Resolution too low." in said and "Look at the Page before trying again" in said
+
+
+def test_the_token_goes_to_the_upload_in_the_words_that_host_asks_for(church, monkeypatch):
+    import urllib.request
+
+    monkeypatch.setenv("FACEBOOK_PAGE_TOKEN", "a-secret")
+    code_of = church.providers.module(church.providers.get("facebook"))
+    for host, scheme in (("rupload", "OAuth"), ("graph", "Bearer")):
+        request = urllib.request.Request(f"https://{host}.facebook.com/x")
+        code_of.authorise(request, {})
+        assert request.get_header("Authorization") == f"{scheme} a-secret"
+
+
+def test_go_posts_no_clip_until_a_trial_clip_was_seen(church, capsys, monkeypatch):
+    """A sermon that was posted as a trial says nothing of a clip."""
+    there = Reels()
+    by_token(church, monkeypatch, there)
+    settings = 'way = "token"\npage = "Grace Chapel"\npage_id = "1234567890"\n\n[setup]\ntoken_reads = true\ntrial_post = true\n'
+    church.write("config/facebook.toml", settings)
+    church.providers.config.cache_clear()
+    code, said = church.kit("go", capsys=capsys)
+    assert "trial clip is not confirmed yet" in said and "trial_clip = true" in said and not there.asked, said
+    church.write("config/facebook.toml", settings + "trial_clip = true\n")
+    church.providers.config.cache_clear()
+    code, said = church.kit("go", capsys=capsys)
+    assert church.records.read(CLIP)["posts"], said
+
+
+# To a phone ---------------------------------------------------------------------------------
+
+
+def test_a_clip_is_sent_to_a_folder_with_its_words_and_under_its_own_name(church, capsys, tmp_path):
+    folder = tmp_path / "phone"
+    folder.mkdir()
+    church.write("config/folder.toml", f'path = "{folder.as_posix()}"\n')
+    ready_to_post(church)
+    ready_to_post(church, name="another", start=25.0, end=30.0)
+    for clip in (CLIP, f"clip/{ID}-another"):
+        code, said = church.kit("send", "video", clip, "--to", "folder", capsys=capsys)
+        assert code == 0, said
+    names = sorted(p.name for p in folder.iterdir() if not p.name.startswith("."))
+    assert names == [f"{ID}-another.mp4", f"{ID}-another.txt", f"{ID}-his-voice.mp4", f"{ID}-his-voice.txt"]
+    assert "== facebook ==\n\nHis voice\n\nHear his voice." in (folder / f"{ID}-his-voice.txt").read_text(encoding="utf-8")
+
+
+# From video -----------------------------------------------------------------------------------
+
+
+def looks(count, person, others=()):
+    """Looks at a picture of 1920 by 1080: `person(i)` is where the preacher's face is across it, or None."""
+    out = []
+    for i in range(count):
+        people, faces = [[*box, 0.9] for box in others], []
+        if (x := person(i)) is not None:
+            people.append([x - 100, 300, x + 100, 900, 0.8])
+            faces.append([x - 40, 320, x + 40, 420, 0.9])
+        out.append({"people": people, "faces": faces})
+    return {"size": [1920, 1080], "shots": [[0.0, count / 5]], "looks": out}
+
+
+def test_the_frame_stands_still_for_a_preacher_who_stands(church):
+    f = church.following
+    seen = f.camera(looks(50, lambda i: 960 + (i % 3) * 10, others=[[0, 500, 500, 1080]]), [{"start": 0.0, "end": 10.0, "x": 0.5, "y": 0.34}], True)
+    assert not seen["moves"] and len(seen["path"]) == 1 and abs(seen["path"][0][1] + seen["width"] / 2 - 970) < 5
+    assert (seen["width"], seen["height"]) == (606, 1080) and seen["found"] == 1.0 and 140 < seen["face"] < 145
+
+
+def test_the_frame_goes_after_one_who_walks_and_not_after_somebody_else(church):
+    f = church.following
+    held = looks(100, lambda i: 400 + i * 8 if i % 7 else None, others=[[0, 500, 500, 1080]])  # not found in every look
+    seen = f.camera(held, [{"start": 0.0, "end": 20.0, "x": 800 / 1920, "y": 0.34}], True)
+    lefts = [p[1] for p in seen["path"]]
+    assert seen["moves"] and lefts[0] < lefts[-1] and seen["found"] > 0.8
+    for t, left, _ in seen["path"]:
+        assert left <= 400 + t * 5 * 8 <= left + seen["width"]
+    steps = [(b[1] - a[1]) / max(b[0] - a[0], 1e-6) for a, b in zip(seen["path"], seen["path"][1:])]
+    assert max(steps) <= f.QUICK * 1.5 + 8  # gently
+    assert not f.camera(held, [{"start": 0.0, "end": 20.0, "x": 800 / 1920, "y": 0.34}], False)["moves"]
+
+
+def test_a_shot_nobody_preaches_in_and_a_machine_without_the_finders(church):
+    f = church.following
+    held = {"size": [1920, 1080], "shots": [[0.0, 4.0]], "looks": None}
+    assert f.camera(held, [{"start": 0.0, "end": 4.0}], True)["path"][0][1] == (1920 - 606) / 2
+    seen = f.camera(held, [{"start": 0.0, "end": 4.0, "x": 0.9, "y": 0.3}], True)
+    assert seen["path"][0][1] == 1920 - 606 and seen["face"] == 0  # stays inside the picture
+
+
+def test_a_recording_that_is_upright_already_is_taken_whole(church):
+    assert church.following.frame([1080, 1920]) == (1080, 1920) and church.following.frame([1920, 1080], 2.0)[0] == 302
+
+
+def test_cuts_are_found_and_a_moving_preacher_is_none(church):
+    a, b = [40] * 2304, [150] * 2304
+    f = church.following
+    assert f.shots([a] * 20 + [b] * 30, None, 10.0) == [[0.0, 4.0], [4.0, 10.0]]
+    assert f.shots([[40 + (i % 5)] * 2304 for i in range(50)], None, 10.0) == [[0.0, 10.0]]
+
+
+def test_the_same_person_found_twice_is_one(church):
+    pytest.importorskip("numpy")
+    assert len(church.following._once([[0, 0, 100, 200], [5, 5, 102, 205], [400, 0, 500, 200]], [0.9, 0.8, 0.7])) == 2
+
+
+def test_a_finder_that_is_not_the_file_it_should_be_is_thrown_away(church, monkeypatch):
+    f = church.following
+    monkeypatch.setattr(church.media, "download", lambda url, to: to.write_bytes(b"something else"))
+    with pytest.raises(church.media.MediaError, match="is not the file the kit knows"):
+        f.get_models(lambda *_: None)
+    assert not list(f.models_folder().iterdir())
+
+
+def filmed(church, monkeypatch):
+    a_sermon(church)
+    a_clip(church)
+    tool = church.tools.module(church.tools.get("who-is-preaching"))
+    folder = church.home / "work" / CLIP / "looked"
+    folder.mkdir(parents=True)
+    seen = [{"shot": 1, "start": 0.0, "end": 6.0, "file": "shot-1.jpg", "people": [{"who": 1, "x": 0.2, "y": 0.6, "high": 0.5, "face": False}, {"who": 2, "x": 0.5, "y": 0.3, "high": 0.4, "face": True}]},
+            {"shot": 2, "start": 6.0, "end": 14.0, "file": "shot-2.jpg", "people": []}]
+    monkeypatch.setattr(tool, "looked", lambda job: ({}, folder, folder / "a.mp4", 0.0))
+    monkeypatch.setattr(church.following, "pictures", lambda held, where: seen)
+    monkeypatch.setattr(church.tools, "lacking", lambda *a, **k: [])
+
+
+def test_the_agent_says_who_is_preaching_in_each_shot(church, capsys, monkeypatch):
+    filmed(church, monkeypatch)
+    church.kit("use", "who-is-preaching", CLIP, capsys=capsys)
+    job = church.read(f"work/{CLIP}/who-is-preaching/job.md")
+    assert "number 2: at x 0.50, y 0.30" in job and "Nobody was found in it" in job and "If you cannot see pictures" in job
+    answer(church, f"{CLIP}/who-is-preaching", {"shots": [{"shot": 1, "who": 5}]})
+    code, said = church.kit("use", "who-is-preaching", CLIP, capsys=capsys)
+    assert code == 1 and "no number 5" in said and "shot 2: there is no entry" in said
+    answer(church, f"{CLIP}/who-is-preaching", {"shots": [{"shot": 1, "nobody": True}, {"shot": 2, "nobody": True}]})
+    code, said = church.kit("use", "who-is-preaching", CLIP, capsys=capsys)
+    assert code == 1 and "Make it from the sound" in said
+    answer(church, f"{CLIP}/who-is-preaching", {"shots": [{"shot": 1, "who": 2}, {"shot": 2, "x": 0.4, "y": 0.2}], "remarks": "A child is beside him."})
+    code, said = church.kit("use", "who-is-preaching", CLIP, capsys=capsys)
+    assert code == 0 and "A child is beside him." in said, said
+    assert church.records.read(CLIP)["preacher"] == [{"start": 0.0, "end": 6.0, "x": 0.5, "y": 0.3}, {"start": 6.0, "end": 14.0, "x": 0.4, "y": 0.2}]
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize("path", [[[0.0, 100.0, 0.0]], [[0.0, 0.0, 0.0], [0.5, 200.0, 0.0]]])
+def test_a_video_is_cut_upright_with_the_clips_sound(church, tmp_path, path):
+    source, sound = tmp_path / "it's wide.mp4", tmp_path / "a.wav"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=640x360:rate=25:duration=2", "-pix_fmt", "yuv420p", str(source)], check=True)
+    tone(sound, 1.0, [(0, 1)], 48000)
+    folder = tmp_path / "it's here"
+    folder.mkdir()
+    f = church.following
+    f.upright(source, 0.5, 1.0, {"size": [640, 360]}, {"width": 202, "height": 358, "path": path}, sound, folder / "out.mp4", folder)
+    about = church.media.probe(folder / "out.mp4")
+    assert (about["width"], about["height"]) == (1080, 1920) and abs(about["duration"] - 1.0) < 0.05

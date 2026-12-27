@@ -40,20 +40,12 @@ def run(job) -> dict:
 
     upright, _ = cut(job)
     out = job.folder / "clip.mp4"
-    done = stage.over_video(upright, clips.material(job.record), out)
+    done = stage.over_video(upright, clips.material(job.record), out, say=job.log)
     for note in done["notes"]:
-        job.tell(note)
+        job.log(note)
+    for line in done["tell"]:
+        job.tell(line)
     upright.unlink(missing_ok=True)
-    cover = done.get("cover") or _moment(done["path"], job)
-    about = media.probe(Path(done["path"]))
-    job.log(f"{Path(done['path']).name}: {about['width']} by {about['height']}, {about['duration']:.0f} seconds")
-    return {"video": {"file": str(done["path"])}, "cover": {"file": str(cover)}}
-
-
-def _moment(video, job) -> Path:
-    """A moment of the clip to stand for it: when its first phrase has been said."""
-    phrases = job.needs["timed_words"]
-    at = max(phrases[0][-1][-1][1] - 0.05, 0.0)
-    target = job.folder / "cover.jpg"
-    media.ffmpeg("-ss", f"{at:.2f}", "-i", video, "-frames:v", "1", "-q:v", "2", target)
-    return target
+    about = media.probe(Path(done["file"]))
+    job.log(f"{Path(done['file']).name}: {about['width']} by {about['height']}, {about['duration']:.0f} seconds")
+    return {"video": {"file": str(done["file"])}, **({"cover": {"file": str(done["cover"])}} if done.get("cover") else {})}

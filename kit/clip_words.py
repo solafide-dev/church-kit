@@ -212,6 +212,14 @@ def timed(phrases: list[list[list[str]]], heard: list[list], said: str) -> tuple
         raise Wrong([f"{loose[0]!r} stands by itself between spaces. Write a dash or a quotation mark against the word it belongs to."])
     has = [plain(t) for t in said.split() if plain(t)]
     match = difflib.SequenceMatcher(None, [plain(t) for t in given], [plain(w[2]) for w in heard], autojunk=False)
+    # Where each word heard stands in the transcript, for those that are in both.
+    both = {i + k: j + k for i, j, size in difflib.SequenceMatcher(None, [plain(w[2]) for w in heard], has, autojunk=False).get_matching_blocks() for k in range(size)}
+
+    def there(c: int, d: int) -> int:
+        """How many words the transcript has where these were heard."""
+        before, after = [both[k] for k in range(c) if k in both], [both[k] for k in range(d, len(heard)) if k in both]
+        return (after[0] if after else len(has)) - (before[-1] + 1 if before else 0)
+
     times: list = [None] * len(given)
     reasons, notes = [], []
     for how, a, b, c, d in match.get_opcodes():
@@ -231,12 +239,15 @@ def timed(phrases: list[list[list[str]]], heard: list[list], said: str) -> tuple
             _share(times, given, a, b, low, max(high, low + 0.08 * len(ours)))
         elif how == "insert":  # words that were heard and are not here
             left_out = [w[2] for w in theirs]
-            if _run(left_out, has):
+            if there(c, d) > 0:
                 reasons.append(f"\"{' '.join(left_out)}\"{where} was said, and is left out.")
             else:
                 notes.append(f"\"{' '.join(left_out)}\" was heard{where}, and is neither in the transcript nor on the clip. Listen there")
         else:
             _share(times, given, a, b, theirs[0][0], theirs[-1][1])
+            if len(ours) < min(len(theirs), there(c, d)):
+                reasons.append(f"\"{' '.join(w[2] for w in theirs)}\"{where} was said, and the clip has only \"{' '.join(ours)}\".")
+                continue
             if not _run(ours, has):
                 notes.append(f"the clip says \"{' '.join(ours)}\"{where}; what was heard is \"{' '.join(w[2] for w in theirs)}\". Listen there")
     if reasons:
