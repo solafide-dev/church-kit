@@ -234,8 +234,8 @@ A clip of a sermon ([Clips](../clips.md)) goes up as a **Reel**. A token that po
 no other permission, and nothing in the app changes.
 
 - By the way `token`, Meta takes a Reel of 3 to 90 seconds, upright, 9 wide to 16 high, and at least 540 by 960. The
-  kit looks at the file first, and sends nothing that would be refused. Until a Reel is published nobody sees it,
-  so a try that stops half way leaves nothing on the Page.
+  kit looks at the file first, and sends nothing that would be refused. Before the last request, the one that puts it out, the kit writes down the
+  number Facebook gave it. When the answer is lost, or Facebook is still at work, the next try asks after that one, and posts no other.
 - Its cover is a moment that Facebook chooses. A cover of its own needs two more permissions, which the kit
   does not ask for. By the way `website` you choose it yourself.
 - Meta takes 30 Reels from programs in a day.
@@ -338,6 +338,9 @@ Tell the person what each is before they agree.
   upload.** The video is on the Page and not yet readable. The kit keeps looking for half
   an hour before it gives up; when a try did stop there, the next finds the video on the
   Page, posts nothing again, and adds the captions if it has none.
+- **"An earlier try may have put this out, and Facebook does not say how it stands".** The last request was sent and its answer never came. Nothing new
+  is posted until it is known. Look at the Page: when the post is there, note its address with `uv run kit set`; when it is not there after an
+  hour, delete the file the message names, and do the step again.
 - **A privacy page that nobody can open.** One in the church's own repository stops answering
   when that turns private, and so does a line for questions that leads to its issues
   ([The privacy page](#the-privacy-page)).

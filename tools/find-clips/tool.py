@@ -110,15 +110,15 @@ def take(job, found: list[dict]) -> list[dict]:
             reasons.append(f"{name}: is {long:.0f} seconds long, and this church asks for {low} to {high} (`shortest`, `longest`).")
             continue
         for m, other in enumerate(out, 1):
-            if clips.shared(stretch, other["pieces"]["stretch"]) > clips.THE_SAME:
-                reasons.append(f"{name}: is mostly the same piece as piece {m}.")
+            if clips.the_same(stretch, other["pieces"]["stretch"]):
+                reasons.append(f"{name}: is the same piece as piece {m}.")
         out.append({**item, "pieces": {**pieces, "sermon": sermon["id"], "stretch": clips.filled(clips.to_sentences(stretch, sermon), sermon)}})
     if reasons:
         raise Refused(reasons)
     kept, spent = [], [i["taken"] for i in found if i.get("taken")]
     for item in out:
         if there := _there(sermon, item["pieces"]["stretch"]):
-            job.log(f"\"{item['pieces']['title']}\" is mostly {records.ref(there)}, which is a clip already, so it was not begun again")
+            job.log(f"\"{item['pieces']['title']}\" is {records.ref(there)}, which is a clip already, so it was not begun again")
         else:
             job.log(f"\"{item['pieces']['title']}\": {clips.ends(item['pieces']['stretch']['said'])}")
             kept.append(item)

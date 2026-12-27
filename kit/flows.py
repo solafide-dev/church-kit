@@ -1085,6 +1085,13 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
                 out[step.id]["not_yet"] = later
             if "left" in entry and entry["left"] == shown(flow, step, record):
                 out[step.id]["left"] = True
+    if flow.on == "clip" and not over and any(w["state"] in ("ready", "waiting") for w in out.values()):
+        from . import clips
+
+        if why := clips.stopped(record):  # its sermon was taken down: nothing more is done with it, and nobody is asked
+            for step_id, where in out.items():
+                if where["state"] in ("ready", "waiting"):
+                    out[step_id] = {"state": "blocked", "why": why}
     # A step that gives only working files (a recording, subtitles) is a means to the
     # steps after it. When those are all done or skipped, it has nothing left to do.
     for step in reversed(order(flow)):

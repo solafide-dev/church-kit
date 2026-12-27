@@ -618,6 +618,11 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
                                                "to ask the church, in the way it chose: uv run kit ask \"...\"",
                                                f"when it has happened: uv run kit pass {records.ref(record)} {step.id} --by WHO",
                                                *(f"and with what they say, {line}" for line in flows.at_approval(flow, step.id))]}
+    if record is not None and records.kind_of(record) == "clip":
+        from . import clips
+
+        if why := clips.stopped(record):
+            return {"state": "not ready", "notes": [f"nothing more is done with this clip: {why}"]}
     job = make_job(step, record, args, flow)
     if again:
         job.gives = flows.gives(step)  # asked for by name: all of it
@@ -985,7 +990,7 @@ def _start(flow: flows.Flow, step: flows.Step, args: dict | None) -> dict:
                        f"chosen, {job.way.name if job.way else 'none'}, is not: `uv run kit provider {job.provider.name}` lists the ways."])
     # A tool with no `start` of its own may take what a person gave with the command (`given`),
     # and look at what was handed back before it is taken in (`take`).
-    given = module.given(job) if hasattr(module, "given") else None
+    given = module.given(job) if not own and hasattr(module, "given") else None
     try:
         found = module.start(job) if own else given if given is not None else _handed_back(flow, job)
     except media.MediaError as unreadable:
@@ -1008,7 +1013,7 @@ def _start(flow: flows.Flow, step: flows.Step, args: dict | None) -> dict:
                        f"so this is now the agent's. What to do is written in {path}"]) from None
     kept = ([f"The answer is still there. Correct it in {job.folder / 'answer.json'}, and run the same command again."]
             if not own and any(item.get("taken") for item in found) else [])
-    if given is None and hasattr(module, "take"):
+    if not own and given is None and hasattr(module, "take"):
         try:
             found = module.take(job, found)
         except Refused as refused:

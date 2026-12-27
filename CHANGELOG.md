@@ -7,7 +7,7 @@ when updating. See `docs/updating.md` for how to update.
 
 ### What a church has to do
 
-1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses, then `uv run kit flows write`.
+1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses, then `uv run kit migrate`, then `uv run kit flows write`.
 2. **Take it in, then `uv run kit version --read`, and save** with `uv run kit save "Take in ChurchKit 0.9.0"`.
 
 There is nothing to move, and no flow of the church's changes. A church that wants no clips has nothing more to do. One that does also needs the extras `transcribe` and `services` on the machine that makes them:
@@ -35,13 +35,13 @@ Leave alone: the flows, the card and the sermons that are published. Make no cli
 - **A new type, `clip`.** A clip is a record of its own in `data/clips/`, since one sermon may have several. It names its sermon and where it begins and ends, and keeps why it was chosen, what could be misheard, its words with a time for each, and where it was posted. A flow can work on
   clips, as on services and songs. `uv run kit clips` lists them.
 - **`find-clips`:** the agent reads a sermon and hands back the pieces that are good by themselves, with what somebody who did not hear the sermon could take wrongly from each. The church says what it looks for. A person who knows the piece names its two times.
-- **`time-words` and `words-in-lines`:** a clip's piece is heard again by itself, between one pause and the next, so that no word lights before it is said. The agent sees where the new hearing and the transcript differ, and breaks the words into lines. A word that nobody said is refused, and so is one that was left out.
+- **`time-words` and `words-in-lines`:** a clip's piece is heard again by itself, between one pause and the next, so that no word lights before it is said. The agent sees where the new hearing and the transcript differ, and breaks the words into lines. Where the two agree, no other word is taken and none may be left out; where they differ, the person who is asked is told of the place and of what was chosen.
 - **`make-clip`:** a clip from sound alone, a picture that moves with the voice, in the church's look. `clip` is an item of `design/`, made new each time or designed once, with a collection and a yes as the card has them. [How a clip looks](docs/clips-look.md).
 - **`who-is-preaching` and `clip-from-video`:** a clip cut from the sermon's own video. The agent says once who is preaching, and the frame keeps to that person. The kit says so when the preacher comes out too small. The two programs that find people are fetched from their own projects the first time, and run on the church's machine.
-- **`write-clip-posts` and `post-clip`:** the words for each place, and the clip as a Reel on Facebook or a Short on YouTube. A clip is never posted twice to a place, nor is another that is mostly the same piece, and none goes out when its sermon was taken down or changed under it.
+- **`write-clip-posts` and `post-clip`:** the words for each place, and the clip as a Reel on Facebook or a Short on YouTube. A clip is never posted twice to a place, nor is another that is the same piece, and none goes out, to a place or to a phone, when its sermon was taken down or has other words there now.
 - **To a phone:** `uv run kit send video clip/... --to drive` sends the clip, its cover and its words under the clip's own name, for a person to post where the kit does not.
 - **A trial for clips by itself,** `trial_clip`, beside `trial_post`.
-- **Facebook:** Graph API v27.0 in place of v21.0, for whole sermons as well.
+- **Facebook:** Graph API v27.0 in place of v21.0, for whole sermons as well. And a post whose last answer was lost, a sermon's or a clip's, is asked after by the next try and not put up a second time.
 - **A provider's set-up can be for one action** (`needed_for` and `not_for` on an item of `[[ways.setup]]`), and a tool that begins records may look at what the agent handed back before it is taken in ([Make your own](docs/custom.md)).
 
 ## 0.8.5: the sermon pages can be inside the church's own website (December 2026)

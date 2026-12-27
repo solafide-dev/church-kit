@@ -68,15 +68,16 @@ When you know the piece already, name its two times, and nothing is read:
 uv run kit start FLOW --sermon latest --start 7:27 --end 8:02 --title "Empty hands"
 ```
 
-**A piece that is a clip already is not begun again,** also when it comes back under another name. A clip that nobody
+**A piece that is a clip already is not begun again,** also when it comes back under another name, or after its sermon was cut and every time
+in it moved. One piece is the same words, or nearly all of the same stretch; a short piece inside a longer one is a clip of its own when somebody asks for it. A clip that nobody
 wants is taken off the flow: `uv run kit leave FLOW clip/...`.
 
 **To move an end:** `uv run kit set clip/... stretch 7:25-8:02`. What was made of it is then made again.
 
 ### What the person who says yes is told
 
-At a pause, `uv run kit next` prints what could be misheard, every place in the words the agent was not sure of, and
-whether he runs straight on where the clip ends. Give the person the clip itself, with its sound: how it ends, and
+At a pause, `uv run kit next` prints what could be misheard, every place where the hearing and the transcript differ, whether he runs
+straight on where the clip ends, and whether the sermon itself still waits for its own yes. Give the person the clip itself, with its sound: how it ends, and
 whether the words are on time, is heard and not read.
 
 ## The words
@@ -93,8 +94,9 @@ Imagine a man / who is handed / a priceless gift,
 wrapped and ready.
 ```
 
-The kit puts the times to them. It refuses a word that nobody said, and one that was left out: a clip is what was
-said, and all of it.
+The kit puts the times to them. Where the hearing and the transcript agree, it takes those words and no others: a clip is what was
+said, and all of it. Where they differ, the agent chooses one of the two, and the person who is asked about the clip is told of each such
+place, and which was chosen. A word that both have wrong, a name perhaps, is put right in [the sermon's transcript](fixing-things.md) first.
 
 ## From video
 
@@ -124,7 +126,7 @@ A clip keeps the words that were there when it was chosen, and looks at its serm
 - **The transcript was put right inside the clip,** or the sermon has another title or passage: what shows it is made again, and a
   yes is asked for again.
 - **Other words are there now:** the clip stops, and says so.
-- **The sermon was taken down:** no clip of it is made or posted. A clip that is out already is taken down by hand, in the
+- **The sermon was taken down:** nothing more is done with its clips; none is made, posted or sent. A clip that is out already is taken down by hand, in the
   place itself.
 
 `uv run kit clips` and `uv run kit check` say which clips this is true of.
@@ -144,7 +146,7 @@ A link under a YouTube Short, or on Instagram, does not open, so where the whole
 `post-clip` puts a clip up in one place, by the way in the church chose there. **Look at a trial clip first:** a sermon
 that was posted says nothing of a clip. When the church has seen one, write `trial_clip = true` under `[setup]` in the place's
 settings; until then `uv run kit go` posts none by itself. A clip is never posted twice to a place, and nor is another that is
-mostly the same piece.
+the same piece.
 
 - **Facebook:** a Reel, 3 to 90 seconds by the way `token` ([Facebook](providers/facebook.md#clips)).
 - **YouTube:** an upright video of three minutes or less is a Short by itself ([YouTube](providers/youtube.md#clips)).

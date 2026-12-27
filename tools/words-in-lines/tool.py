@@ -18,13 +18,12 @@ def _heard(job) -> dict:
 
 def prepare(job) -> dict:
     held, about = _heard(job), clips.details(clips.sermon_of(job.record))
-    pauses = {round(b, 2): b - a for a, b in held["quiet"] if b - a >= 0.4}
-    text, last = [], 0.0
+    pauses, text = [(b, b - a) for a, b in held["quiet"] if b - a >= 0.4], []
     for w in held["words"]:
-        if gap := next((g for at, g in pauses.items() if last - 0.05 <= at <= w[0] + 0.05), None):
+        while pauses and pauses[0][0] <= w[0] + 0.05:  # each once, before the first word that comes after it
+            gap = pauses.pop(0)[1]
             text.append(f"[{gap:.1f} s]" if text else "")
         text.append(w[2])
-        last = w[0]
     parts = [f"### The sermon\n\n" + "\n".join(f"- {k.capitalize()}: {v}" for k, v in about.items()),
              "### What was heard\n\nIn brackets, how long he pauses.\n\n" + " ".join(t for t in text if t),
              f"### What the transcript has\n\n{held['transcript']}"]

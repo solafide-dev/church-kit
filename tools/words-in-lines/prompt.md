@@ -25,6 +25,10 @@ both below. Where they differ, neither is always right: the transcript may leave
 he repeats, and the one that heard it again may have misheard a name. Take the one that fits the
 sentence, the passage and the sermon.
 
+Where the two agree, those are the words, and no other is taken. Where both are wrong, a name perhaps, have the
+sermon's transcript put right first, and then come back to this. Where they differ, the person who is asked about the clip is told of the
+place and of what you chose.
+
 If you can play sound, listen there: the file is named below. Where you cannot be sure, write
 the more likely one, and add a line at the end for a person to listen to:
 

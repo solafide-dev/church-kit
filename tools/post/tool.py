@@ -69,5 +69,6 @@ def run(job) -> dict:
         picture=picture_for(job),
         subtitles=(job.needs.get("subtitles") or {}).get("file") or "",
         date=str(job.needs.get("date") or ""),
+        kept=str(job.work / f"begun-{place}.json"),  # where the place's program notes a post it sent off and has not seen through
     )
     return {"posts": [handed_back(place, handed)]}

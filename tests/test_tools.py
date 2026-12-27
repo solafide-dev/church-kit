@@ -537,6 +537,32 @@ def test_a_sermon_goes_up_on_facebook_by_the_page_token(church, capsys, monkeypa
     assert "already posted to facebook" in said and "Nothing was posted" in said
 
 
+def test_a_sermon_that_was_cut_off_at_the_end_is_asked_after_and_not_put_up_again(church, capsys, monkeypatch):
+    """The answer to the last request was lost, and the Page's list does not have the video yet."""
+    record, code_of = facebook_sermon(church)
+    monkeypatch.setattr(code_of, "WAIT", 0)
+    there, state = Facebook(), {"finishes": 0, "ready": False}
+
+    def flaky(settings, request):
+        if b"upload_phase=finish" in (request.data or b""):
+            state["finishes"] += 1
+            raise code_of.Failed("Facebook could not be reached (timed out).")
+        if "/777?fields=status" in request.full_url and not state["ready"]:
+            raise code_of.Failed("Facebook answered 500.", 500)
+        return there(settings, request)
+
+    monkeypatch.setattr(code_of, "send", flaky)
+    for _ in range(3):
+        church.kit("do", record["id"], "facebook", capsys=capsys)
+    began = lambda: sum(b"upload_phase=start" in body for _, _, body in there.asked)
+    assert state["finishes"] == 1 and began() == 1
+    assert "Nothing new was posted" in church.read(f"work/{record['id']}/facebook/job.md")
+    state["ready"] = True
+    code, said = church.kit("do", record["id"], "facebook", capsys=capsys)
+    assert code == 0 and began() == 1 and places(church.records.read(record["id"]))["facebook"]["id"] == "777", said
+    assert any(path == "777/captions" for _, path, _ in there.asked)
+
+
 def test_a_sermon_already_on_the_page_is_handed_back_and_not_posted_again(church, capsys, monkeypatch):
     record, code_of = facebook_sermon(church)
     there = Facebook(newest=[{"id": "555", "title": "the good shepherd", "description": "Other words.",

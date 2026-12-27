@@ -12,13 +12,10 @@ def may_go(job) -> tuple[str, dict]:
     if there := copies.posted(clip, place):
         raise SystemExit(f"This clip is already posted to {place}: {copies.link(clip, there) or 'its record says so'}. Nothing was posted.")
     if other := clips.twin(clip, place):
-        raise SystemExit(f"{records.ref(other)} is mostly the same piece of the same sermon, and is posted to {place} already: "
+        raise SystemExit(f"{records.ref(other)} is the same piece of the same sermon, and is posted to {place} already: "
                          f"{copies.link(other, copies.posted(other, place)) or 'its record says so'}. Nothing was posted.")
-    sermon = clips.sermon_of(clip)
-    if sermon is None or records.hidden(sermon) or clips.under(clip, sermon)["state"] in ("changed", "moved"):
-        raise SystemExit(f"Nothing was posted: {clips.told(clip)}")
-    if records.hidden(clip):
-        raise SystemExit("A person has said that this clip is not to be used. Nothing was posted.")
+    if why := clips.may_go(clip):
+        raise SystemExit(f"Nothing was posted: {why}")
     wording = (job.needs.get("wording") or {}).get(place) or {}
     if not wording.get("words"):
         raise SystemExit(f"There is no wording for the place '{place}'. A step that writes the clip's posts has to come first, with '{place}' among its places.")
@@ -47,13 +44,14 @@ def run(job) -> dict:
     place, wording = may_go(job)
     title = wording.get("title") or job.record["title"]
     # Look first, where the way in can: a post made by hand or by an earlier try is taken, not made again.
-    others = [p["id_there"] for c in records.every(on=clips.KIND) if c["id"] != job.record["id"] for p in copies.posts(c, place) if p.get("id_there")]
+    # By id and by address: a post that somebody noted by hand often has the address alone.
+    others = [p[k] for c in records.every(on=clips.KIND) if c["id"] != job.record["id"] for p in copies.posts(c, place) for k in ("id_there", "url") if p.get(k)]
     if there := job.also("find-clip", place=place, title=title, words=wording["words"], others=others):
         job.log(f"already in {place}, so it was not posted again: {there.get('url')}")
         return {"posts": [handed_back(place, there)]}
     handed = job.through(place=place, title=title, words=wording["words"], file=job.needs["video"]["file"],
                          cover=(job.needs.get("cover") or {}).get("file") or "", others=others,
-                         ai=bool(clips.sermon_of(job.record).get("ai_content")))
+                         kept=str(job.work / f"begun-{place}.json"), ai=bool(clips.sermon_of(job.record).get("ai_content")))
     return {"posts": [handed_back(place, handed)]}
 
 

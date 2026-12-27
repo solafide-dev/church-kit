@@ -21,7 +21,7 @@ KIND = "clip"
 SIZE = (1080, 1920)
 FPS = 30
 A_HAIR = 0.7  # seconds of a sentence that a stretch may reach into without taking a word of it
-THE_SAME = 0.5  # of the shorter of two stretches: shared by more than this, they are one clip twice
+THE_SAME = 0.85  # of the longer of two stretches: with more than this in both, they are one piece
 
 
 def sermon_of(clip: dict) -> dict | None:
@@ -116,13 +116,10 @@ def _tokens(text: str) -> list[str]:
 
 
 def _alike(one: str, other: str) -> bool:
-    """Whether two readings of a stretch are the same words, but for one at either end, which a
-    hair's difference in time can add or leave out."""
-    a, b = _tokens(one), _tokens(other)
-    if not a or not b:
-        return a == b
-    match = difflib.SequenceMatcher(None, a, b, autojunk=False).find_longest_match(0, len(a), 0, len(b))
-    return match.size >= max(len(a), len(b)) - 2 and match.size >= 1
+    """Whether two readings of a stretch are the same words, but that one of them may lack a word at
+    either end, which a hair's difference in time can leave out. Another word there is a change."""
+    a, b = sorted((_tokens(one), _tokens(other)), key=len)
+    return a == b or bool(a) and any(b[i:i + len(a)] == a for i in (0, 1)) and len(b) - len(a) <= 2
 
 
 def under(clip: dict, sermon: dict | None = None) -> dict:
@@ -161,6 +158,8 @@ def _found(stretch: dict, transcript: dict, heard: list[list]) -> dict | None:
     if len(places) != 1:
         return None
     first, last = max(places[0], 0), min(places[0] + len(wanted) - 1, len(every) - 1)
+    if skip and (names[first], names[last]) != (wanted[0], wanted[-1]):
+        return None  # there, and with another word at an end: that is a change, for somebody to look at
     start, end = every[first][1][0], every[last][1][1]
     length = stretch["end"] - stretch["start"]
     if abs((end - start) - length) > 3:
@@ -191,21 +190,46 @@ def details(sermon: dict | None) -> dict:
 # Never twice ------------------------------------------------------------------------------
 
 
-def shared(one: dict, other: dict) -> float:
-    """How much of the shorter of two stretches is in the other too, from 0 to 1."""
+def the_same(one: dict | None, other: dict | None) -> bool:
+    """Whether two stretches of a sermon are one piece: the same words, or nearly all of the same time.
+    A short piece inside a longer one is a piece of its own."""
     if not one or not other:
-        return 0.0
+        return False
+    if one.get("said") and _tokens(one["said"]) == _tokens(other.get("said") or ""):
+        return abs((one["end"] - one["start"]) - (other["end"] - other["start"])) < 3
     both = min(one["end"], other["end"]) - max(one["start"], other["start"])
-    return max(both, 0) / max(min(one["end"] - one["start"], other["end"] - other["start"]), 0.01)
+    return both > THE_SAME * max(one["end"] - one["start"], other["end"] - other["start"], 0.01)
+
+
+def where_now(clip: dict, sermon: dict | None = None) -> dict:
+    """A clip's stretch by the sermon's times as they are now."""
+    stretch = clip.get("stretch") or {}
+    return {**stretch, **under(clip, sermon).get("to", {})}
 
 
 def twin(clip: dict, place: str = "") -> dict | None:
     """Another clip of the same sermon that is the same piece of it; with `place`, one that was
     posted there."""
+    sermon = sermon_of(clip)
+    mine = where_now(clip, sermon)
     for other in of_sermon(clip.get("sermon") or ""):
-        if other["id"] != clip.get("id") and shared(clip.get("stretch"), other.get("stretch")) > THE_SAME and (not place or copies.posted(other, place)):
+        if other["id"] != clip.get("id") and (not place or copies.posted(other, place)) and the_same(mine, where_now(other, sermon)):
             return other
     return None
+
+
+# Whether it may go on --------------------------------------------------------------------
+
+
+def stopped(clip: dict) -> str:
+    """Why nothing more is done with a clip, or "": its sermon is gone, or was taken down."""
+    sermon = sermon_of(clip)
+    return told(clip) if sermon is None or records.hidden(sermon) else ""
+
+
+def may_go(clip: dict) -> str:
+    """Why a clip must not go out to anybody, or "": that, or its sermon has other words there now."""
+    return stopped(clip) or (told(clip) if under(clip)["state"] in ("changed", "moved") else "")
 
 
 # What it is made of -----------------------------------------------------------------------
@@ -349,7 +373,7 @@ def line(clip: dict) -> list[str]:
     if warn := told(clip):
         out.append(f"  {warn}")
     if other := twin(clip):
-        out.append(f"  {records.ref(other)} is mostly the same piece. Only one of them can be posted to a place.")
+        out.append(f"  {records.ref(other)} is the same piece. Only one of them can be posted to a place.")
     return out
 
 
@@ -381,6 +405,12 @@ def to_tell(clip: dict) -> list[str]:
     out = [f"this could be misheard by somebody who did not hear the sermon: {line}" for line in misheard]
     if not out and history.source(clip, "stretch").get("by") == "agent":
         out.append("whoever chose this piece looked for what could be misheard in it, and found nothing")
+    sermon = sermon_of(clip)
+    if sermon is not None and not records.hidden(sermon) and not sermon.get("public"):
+        from . import flows
+
+        waits = flows.unapproved(sermon)
+        out.append(f"the sermon it is from, {sermon['id']}, has not had its own yes yet" + (f" (it waits at '{waits}')" if waits else ""))
     return [*out, *([line] if (line := told(clip)) else [])]
 
 

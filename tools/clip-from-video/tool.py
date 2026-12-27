@@ -21,6 +21,9 @@ def cut(job) -> tuple[Path, dict]:
     larger = 1080 / seen["width"]
     job.log(f"cut {seen['width']} by {seen['height']} out of {held['size'][0]} by {held['size'][1]}, made {larger:.1f} times larger. "
             + ("The frame goes after the preacher" if seen["moves"] else "The frame stands still") + (f"; the face comes out {seen['face']} pixels wide" if seen["face"] else ""))
+    if not held["looks"]:
+        job.tell("the kit could not look for the preacher in this video by itself on this machine, so the frame stands still where they were pointed out, and nothing was measured. "
+                 "Watch the clip to the end: are they in the picture all through, and large enough to watch on a phone?")
     if held["looks"] and seen["found"] < 0.7:
         job.tell(f"the preacher was found in only {seen['found'] * 100:.0f}% of the looks in one shot of this clip, so the frame may not be on them all the way through. Watch it to the end")
     if seen["face"] and seen["face"] < following.SMALL:

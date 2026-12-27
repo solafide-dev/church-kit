@@ -204,54 +204,35 @@ def in_lines(text: str) -> list[list[list[str]]]:
 
 
 def timed(phrases: list[list[list[str]]], heard: list[list], said: str) -> tuple[list, list[str]]:
-    """The phrases with a time for each word, and what a person should be told: a word that is
-    neither what was heard nor what the transcript has. Raises Wrong when words were left out
-    or put in: a clip is what was said, and all of it."""
+    """The phrases with a time for each word, and what a person should be told: each place where the
+    hearing and the transcript differ, and which of the two the clip has. Raises Wrong for any word
+    that neither of them has in that place, and for one that both have and the clip has not: a clip
+    is what was said, and all of it."""
     given = [t for phrase in phrases for line in phrase for t in line]
     if loose := [t for t in given if not plain(t)]:
         raise Wrong([f"{loose[0]!r} stands by itself between spaces. Write a dash or a quotation mark against the word it belongs to."])
-    has = [plain(t) for t in said.split() if plain(t)]
-    match = difflib.SequenceMatcher(None, [plain(t) for t in given], [plain(w[2]) for w in heard], autojunk=False)
-    # Where each word heard stands in the transcript, for those that are in both.
-    both = {i + k: j + k for i, j, size in difflib.SequenceMatcher(None, [plain(w[2]) for w in heard], has, autojunk=False).get_matching_blocks() for k in range(size)}
-
-    def there(c: int, d: int) -> int:
-        """How many words the transcript has where these were heard."""
-        before, after = [both[k] for k in range(c) if k in both], [both[k] for k in range(d, len(heard)) if k in both]
-        return (after[0] if after else len(has)) - (before[-1] + 1 if before else 0)
-
+    ours, ears, page = [plain(t) for t in given], [plain(w[2]) for w in heard], [t for t in said.split() if plain(t)]
+    places = [p[1:] + (p[0] == "equal",) for p in difflib.SequenceMatcher(None, ears, [plain(t) for t in page], autojunk=False).get_opcodes()]
+    chosen = _through(ours, ears, [plain(t) for t in page], places)
+    if isinstance(chosen, tuple):
+        at, ear = chosen
+        around = " ".join(given[max(at - 3, 0):at])
+        raise Wrong([f"{f'after {chr(34)}{around}{chr(34)}' if around else 'at the beginning'} the clip has \"{' '.join(given[at:at + 4]) or '(nothing more)'}\", and what was said is "
+                     f"\"{' '.join(w[2] for w in heard[ear:ear + 4]) or '(nothing more)'}\". Hand back what was heard, or what the transcript has. Where both are wrong, the sermon's transcript is put right first."])
     times: list = [None] * len(given)
-    reasons, notes = [], []
-    for how, a, b, c, d in match.get_opcodes():
-        ours, theirs = given[a:b], heard[c:d]
-        if how == "equal":
-            for k in range(b - a):
-                times[a + k] = (theirs[k][0], theirs[k][1])
-            continue
-        around = " ".join(given[max(a - 3, 0):a])
-        where = f" after \"{around}\"" if around else " at the beginning"
-        if how == "delete":  # words that nobody heard
-            if not _run(ours, has):
-                reasons.append(f"\"{' '.join(ours)}\"{where} was not heard, and the transcript does not have it.")
-                continue
-            low = times[a - 1][1] if a else 0.0
-            high = heard[c][0] if c < len(heard) else heard[-1][1]
-            _share(times, given, a, b, low, max(high, low + 0.08 * len(ours)))
-        elif how == "insert":  # words that were heard and are not here
-            left_out = [w[2] for w in theirs]
-            if there(c, d) > 0:
-                reasons.append(f"\"{' '.join(left_out)}\"{where} was said, and is left out.")
-            else:
-                notes.append(f"\"{' '.join(left_out)}\" was heard{where}, and is neither in the transcript nor on the clip. Listen there")
-        else:
-            _share(times, given, a, b, theirs[0][0], theirs[-1][1])
-            if len(ours) < min(len(theirs), there(c, d)):
-                reasons.append(f"\"{' '.join(w[2] for w in theirs)}\"{where} was said, and the clip has only \"{' '.join(ours)}\".")
-                continue
-            if not _run(ours, has):
-                notes.append(f"the clip says \"{' '.join(ours)}\"{where}; what was heard is \"{' '.join(w[2] for w in theirs)}\". Listen there")
-    if reasons:
-        raise Wrong(reasons)
+    notes = []
+    for (c, d, e, f, both), (a, b) in zip(places, chosen):
+        if both or ours[a:b] == ears[c:d]:
+            times[a:b] = [(w[0], w[1]) for w in heard[c:d]]
+        elif a < b:
+            low = heard[c][0] if c < d else heard[c - 1][1] if c else 0.0
+            high = heard[d - 1][1] if c < d else heard[c][0] if c < len(heard) else heard[-1][1] + 0.3 * (b - a)
+            _share(times, given, a, b, low, max(high, low + 0.08 * (b - a)))
+        if not both and "".join(ears[c:d]) != "".join(plain(t) for t in page[e:f]):
+            around = " ".join(given[max(a - 3, 0):a])
+            named = lambda words: f"\"{' '.join(words)}\"" if words else "nothing"
+            notes.append(f"{f'after {chr(34)}{around}{chr(34)}' if around else 'at the beginning'}, {named([w[2] for w in heard[c:d]])} was heard, the transcript has "
+                         f"{named(page[e:f])}, and the clip has {named(given[a:b])}. Listen there")
     flat = in_order([[t[0], t[1], w] for t, w in zip(times, given)])
     out, at = [], 0
     for phrase in phrases:
@@ -263,10 +244,55 @@ def timed(phrases: list[list[list[str]]], heard: list[list], said: str) -> tuple
     return out, notes
 
 
-def _run(words: list[str], among: list[str]) -> bool:
-    """Whether these words stand one after another in the transcript."""
-    wanted = [plain(w) for w in words if plain(w)]
-    return bool(wanted) and any(among[i:i + len(wanted)] == wanted for i in range(len(among) - len(wanted) + 1))
+def _through(ours: list[str], ears: list[str], page: list[str], places: list[tuple]) -> list[tuple[int, int]] | tuple[int, int]:
+    """Which of our words stand at each place of the two hearings; or, when they cannot, how far they
+    go: (our word, the word heard there). Where the two agree there is no choice."""
+    furthest = [0, 0]
+    seen = set()
+
+    def reached(at: int, ear: int) -> None:
+        if at > furthest[0] or at == furthest[0] == 0:
+            furthest[:] = [at, ear]
+
+    def fits(some: list[str], one: list[str], other: list[str]) -> bool:
+        if "".join(some) in ("".join(one), "".join(other)):
+            return True
+        if one and other:
+            return len(some) >= min(len(one), len(other)) and _within(some, one, other)
+        return _within(some, one or other, [])
+
+    def go(n: int, at: int):
+        if (n, at) in seen:
+            return None
+        seen.add((n, at))
+        if n == len(places):
+            reached(at, len(ears))
+            return [] if at == len(ours) else None
+        c, d, e, f, both = places[n]
+        if both:
+            k = 0
+            while c + k < d and at + k < len(ours) and ours[at + k] == ears[c + k]:
+                k += 1
+            reached(at + k, c + k)
+            if c + k < d:
+                return None
+            rest = go(n + 1, at + k)
+            return None if rest is None else [(at, at + k), *rest]
+        for size in range(min(d - c + f - e, len(ours) - at), -1, -1):
+            if fits(ours[at:at + size], ears[c:d], page[e:f]) and (rest := go(n + 1, at + size)) is not None:
+                return [(at, at + size), *rest]
+        return None
+
+    found = go(0, 0)
+    return tuple(furthest) if found is None else found
+
+
+def _within(some: list[str], one: list[str], other: list[str]) -> bool:
+    """Whether these words come from the one and the other, each in its order."""
+    if not some:
+        return True
+    return any(some[0] in side and _within(some[1:], *((side[side.index(some[0]) + 1:], rest) if first else (rest, side[side.index(some[0]) + 1:])))
+               for side, rest, first in ((one, other, True), (other, one, False)))
 
 
 def _share(times: list, given: list[str], a: int, b: int, low: float, high: float) -> None:

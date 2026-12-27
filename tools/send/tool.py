@@ -41,8 +41,10 @@ def files(job) -> list[dict]:
 def _a_clip(job, record: dict, video) -> list[dict]:
     """A clip as somebody posts it from a phone: its video, its cover, and its words in a text to be
     copied, all under the clip's own name, since a folder may hold many."""
-    from kit import copies
+    from kit import clips, copies
 
+    if why := clips.may_go(record):
+        raise SystemExit(f"Nothing was sent: {why}")
     folder = records.work_folder(record) / "to-send"
     folder.mkdir(parents=True, exist_ok=True)
     name, out = records.called(record), []

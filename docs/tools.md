@@ -837,7 +837,7 @@ Settings (the church's go in `config/post.toml`):
 
 ### <a id="post-clip"></a>Post a clip to a place
 
-`post-clip`. Puts a clip's upright video up in one place with the title and words written for that place, and brings back the link: a Reel on the church's Facebook Page, a Short on its YouTube channel. A flow uses it once for each place. It never posts a clip where it is already, nor another clip that is mostly the same piece of the same sermon.
+`post-clip`. Puts a clip's upright video up in one place with the title and words written for that place, and brings back the link: a Reel on the church's Facebook Page, a Short on its YouTube channel. A flow uses it once for each place. It never posts a clip where it is already, nor another clip that is the same piece of the same sermon.
 
 - **Task:** [Post a clip](tasks.md#post-a-clip).
 - **Works best for:** A church that wants its clips posted for it. Each place needs its provider set up, and a trial clip the church has seen. For a place the kit does not post to, send the clip to a phone (`send`).
