@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from pathlib import Path
 
 from . import contracts, flows, media, punctuation, records, unheard
@@ -195,6 +196,24 @@ def broken(transcript: dict | None, bounds: dict | None = None) -> list[str]:
             for a, b in punctuation.chopped([w[2] for w in words], punctuation.MANY)]
 
 
+MADE = re.compile(r"\bA\.?I\.?[- ](?:generated|made|created|voiced?)\b|\b(?i:generated|made|created|read|voiced|spoken|produced) (?i:by|with|using) (?i:an? |the )?(?:A\.?I\b|(?i:artificial intelligence))"
+                  r"|\b(?i:synthetic|computer[- ]generated|artificial|cloned) (?i:voice|speech)\b")
+
+
+def says_it_is_made(sermon: dict | None) -> list[str]:
+    """That a recording says of itself, in its first or last minute and a half, that it is made by AI, while
+    nothing in its sermon's record says whether it is. A sermon may speak of such things, so it is asked and not taken."""
+    if not sermon or "ai_content" in sermon or not (transcript := records.read_transcript(sermon)):
+        return []
+    rows = transcript.get("segments") or []
+    if not rows:
+        return []
+    line = next((r for r in rows if (r[0] < rows[0][0] + 90 or r[1] > rows[-1][1] - 90) and MADE.search(str(r[2]))), None)
+    return [] if line is None else [
+        f"the recording says at {clock(line[0])}, \u201c{str(line[2]).strip()[:140]}\u201d, and the sermon's record does not say whether it is made by AI, so no post is marked as that. "
+        f"If it is: uv run kit set {sermon['id']} ai_content true. If it is not: uv run kit set {sermon['id']} ai_content false"]
+
+
 # Telling it -------------------------------------------------------------------------------
 
 
@@ -208,7 +227,7 @@ def _told(flow: flows.Flow, record: dict) -> list[str]:
         out = [line.replace(HARDLY_HEARD, "the flow makes it louder before it is posted, and its noise with it") for line in out]
     if on_sermon and record.get("transcript"):
         cut = records.get(record, "sermon_bounds")
-        out += broken(records.read_transcript(record), cut if cut and cut.get("of") != "whole" else None)
+        out += broken(records.read_transcript(record), cut if cut and cut.get("of") != "whole" else None) + says_it_is_made(record)
     return out
 
 
@@ -221,4 +240,8 @@ def to_tell(flow: flows.Flow, step: flows.Step, record: dict) -> list[str]:
 def unasked(flow: flows.Flow, step: flows.Step, record: dict) -> list[str]:
     """The same, as a step is about to post it, in a flow that asks nobody first."""
     asked = any(flow.steps[a].is_pause for a in flows.ancestors(flow, step.id))
-    return _told(flow, record) if flows._posts(step) and not asked else []
+    if asked or not flows._posts(step):
+        return []
+    from . import clips
+
+    return [*_told(flow, record), *(says_it_is_made(clips.sermon_of(record)) if clips.is_clip(record) else [])]

@@ -365,6 +365,10 @@ def test_every_command_says_first_what_the_agent_has_still_to_take_in(church, ca
     code, said = church.kit("check", capsys=capsys)
     assert "YOU ARE NOW ON CHURCHKIT" in church.err  # and the command still ran
     assert "checked 0 sermons" in said
+    assert len(church.err.strip().splitlines()) == 2 and "uv run kit version" in church.err  # whole once, and then in short
+
+    code, said = church.kit("show", "no-such-sermon", capsys=capsys)
+    assert code != 0 and "no-such-sermon" in church.err.strip().splitlines()[-1] + said
 
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     church.kit("check", capsys=capsys)
@@ -404,6 +408,12 @@ def test_a_decision_someone_else_wrote_is_shown_until_it_is_marked_read(church, 
     assert "1 entry not yet marked as read" in church.err
     assert "## 2026-12-20: ChurchKit 0.6.5 taken in" in church.err and "Done by an agent" in church.err
     assert "approves every post" not in church.err and "YOU ARE NOW" not in church.err
+    church.kit("tools", capsys=capsys)  # said whole once; then by its name, until it is marked
+    assert "Done by an agent" not in church.err and "ChurchKit 0.6.5 taken in" in church.err and "uv run kit version --read" in church.err
+    church.write("agent/decisions.md", church.read("agent/decisions.md") + "\n## 2026-12-21: Another\n\nThe elder said so.\n")
+    church.kit("tools", capsys=capsys)  # a new one is whole, though the other was shown
+    assert "The elder said so." in church.err and "Done by an agent" not in church.err
+    church.write("agent/decisions.md", church.read("agent/decisions.md").partition("\n## 2026-12-21")[0] + "\n")
     code, said = church.kit("version", capsys=capsys)
     assert "Nothing has changed since." in said and "ChurchKit 0.6.5 taken in" in said
     church.kit("version", "--read", capsys=capsys)

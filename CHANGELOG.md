@@ -3,34 +3,47 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
-## 0.9.0: clips, short upright pieces of a sermon with the words lit as they are said (December 2026)
+## 0.9.0: clips of a sermon, sermon pages inside the church's own website, and sentences that no longer break (December 2026)
+
+This follows 0.8.4.
 
 ### What a church has to do
 
 1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses, then `uv run kit migrate`, then `uv run kit flows write`.
-2. **Take it in, then `uv run kit version --read`, and save** with `uv run kit save "Take in ChurchKit 0.9.0"`.
+2. **See to the part below,** `uv run kit version --read`, and save with `uv run kit save "Take in ChurchKit 0.9.0"`.
 
-There is nothing to move, and no flow of the church's changes. A church that wants no clips has nothing more to do. One that does also needs the extras `transcribe` and `services` on the machine that makes them:
-`uv sync --extra transcribe --extra services`, with any other it uses.
+Coming from 0.8.4 there is nothing to move, no flow of the church's changes, and the website stays as it is, page for page.
+
+- **A sermon transcribed since 0.8.0 may have a few sentences wrong on its page.** Its agent transcribes it again: below.
+- **This version changes `.github/workflows/site.yml`.** A token with **Contents** alone cannot send that file, and `kit save` says so. [A change to a workflow](docs/providers/github.md#a-change-to-a-workflow) has the two ways: the token's permission, or that one file sent ahead.
+- **Only a church that wants clips** needs the extras `transcribe` and `services` on the machine that makes them: `uv sync --extra transcribe --extra services`, with any other it uses.
 
 ### For the church's agent
 
-Do now:
+Do now, in this order:
 
-- **Where the church posts to Facebook by the way `token`,** run `uv run kit provider facebook --check`. The kit speaks to a newer version of Meta's web address now, for whole sermons too: the one it used ends on 21 January 2027. The token, the app
-  and the settings stay as they are. After the next sermon is posted, look at it as you did at the trial: its title, its words, its cover and its captions.
-- **Tell the church in a sentence or two that you can make clips now:** short upright pieces of its sermons, from the sound alone or from the video, posted as a Reel or a Short, or sent to a phone. Offer it, and make none until they say yes.
+1. **Before you save this version,** look at `way` in `config/github.toml`. By a token with no **Workflows** permission the save is refused, and nothing is lost: `docs/providers/github.md`, "A change to a workflow".
+2. **Run `uv run kit check`.** It names each sermon whose transcript was made by 0.8.0 to 0.8.4, and the command that transcribes it again, some minutes for each. A few sentences there may be wrong or said twice, where two pieces of what was heard met. Subtitles
+   that are posted were made from the old one: tell the church, and put them right there if it wants that. A transcript that a person corrected is left as it is: read it through.
+3. **Where the church posts to Facebook by the way `token`,** run `uv run kit provider facebook --check`. The kit speaks to a newer version of Meta's address; the old one ends on 21 January 2027. Nothing of yours changes. Look at the next sermon posted as you did at the trial.
 
-If they say yes, read [Clips](docs/clips.md) and [How a clip looks](docs/clips-look.md), then with the church:
+Then offer the church two things, a sentence each, and do neither until it says yes:
 
-- **What they look for** in a piece, how many of a sermon, how long: `config/find-clips.toml`. Where they go, and how the words under them sound: `config/write-clip-posts.toml`.
-- **From sound or from video?** Look at a frame of the church's recording. Is the camera framed on the preacher? From one at the back of the room, the sound is the better choice.
-- **A flow of the church's own** that works on clips, written with them ([Your own flow](docs/your-own-flow.md)). Whether somebody listens to each clip before it goes out is theirs to say. Advise it for the first ones: whether the words are on time, and how a clip ends, is heard and not read.
-- **One clip as a trial** in each place, before `trial_clip = true` is written in its settings.
+- **Its sermon pages inside its main website** (`url` in `church.toml`), with its menu and look, at an address such as `yourchurch.org/sermons`; old links go on working. Only for a website made from files, by GitHub or by a host such as Cloudflare Pages or Netlify. Of one made in a builder such as
+  Squarespace or Wix, say nothing. If yes: `tools/make-website/docs/inside.md`, in its order; `moved = true` comes last.
+- **Clips:** short upright pieces of its sermons, from the sound or the video, posted as a Reel or a Short, or sent to a phone. If yes: `docs/clips.md` and `docs/clips-look.md`. Settle with it what it looks for, where they go, sound or video, and who listens to each before it goes out;
+  then a flow of its own, and one trial in each place.
 
-Leave alone: the flows, the card and the sermons that are published. Make no clips of old sermons unless the church asks.
+Leave alone: `url` in `config/make-website.toml`, the church's flows, its card, and what is published. Make no clips of old sermons unless asked.
 
 ### What changed
+
+**Transcripts**
+
+- **Sentences broken where two hearings met are put right.** Whisper hears half a minute at a time. Where such a window ended inside a sentence it could guess the rest, and where a stretch without words was heard again, the new words and the old were laid side by side, also in the
+  middle of a word. Now the few seconds around such a place are heard in one, and taken only between words that both hearings have. Words that were written twice, and a few that were dropped, are put right in the same way. It adds some seconds for each place, about a minute for a sermon. [Words missing from a transcript](docs/fixing-things.md#words-missing-from-a-transcript) has more.
+
+**Clips**
 
 - **A new type, `clip`.** A clip is a record of its own in `data/clips/`, since one sermon may have several. It names its sermon and where it begins and ends, and keeps why it was chosen, what could be misheard, its words with a time for each, and where it was posted. A flow can work on
   clips, as on services and songs. `uv run kit clips` lists them.
@@ -44,41 +57,8 @@ Leave alone: the flows, the card and the sermons that are published. Make no cli
 - **Facebook:** Graph API v27.0 in place of v21.0, for whole sermons as well. And a post whose last answer was lost, a sermon's or a clip's, is asked after by the next try and not put up a second time.
 - **A provider's set-up can be for one action** (`needed_for` and `not_for` on an item of `[[ways.setup]]`), and a tool that begins records may look at what the agent handed back before it is taken in ([Make your own](docs/custom.md)).
 
-## 0.8.5: the sermon pages can be inside the church's own website (December 2026)
+**The sermon pages inside the church's own website**
 
-### What a church has to do
-
-1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses, then `uv run kit flows write`.
-2. **Take it in, then `uv run kit version --read`, and save** with `uv run kit save "Take in ChurchKit 0.8.5"`.
-
-There is nothing to move, and the website stays as it is, page for page.
-
-**A sermon transcribed since 0.8.0 may have a few sentences wrong on its page.** Its agent transcribes it again: below.
-
-**This version changes `.github/workflows/site.yml`.** A token with **Contents** alone cannot send that file, and `kit save` says so. [A change to a workflow](docs/providers/github.md#a-change-to-a-workflow) has the two ways:
-the token's permission, or that one file sent ahead.
-
-### For the church's agent
-
-Do now:
-
-- **Run `uv run kit check`.** It names each sermon whose transcript was made by 0.8.0 to 0.8.4, and the command that transcribes it again, some minutes for each. A few sentences in those may be wrong or said twice, where two pieces of what was
-  heard met: "a woman saw the sheep. searched for the coin", for "a woman searched for the coin". `kit transcripts --again` says how much changed. Where the sermon is posted with subtitles, they are made from the old one: tell the church, and put
-  them right there if it wants that. A transcript that a person corrected is left as it is. Read that one through.
-- **Look at how the church saves** (`way` in `config/github.toml`). By a token that has no **Workflows** permission, the save of this version is refused until `.github/workflows/site.yml` has gone ahead:
-  `docs/providers/github.md`, "A change to a workflow". Nothing is lost by the refusal.
-- **Look whether the church has a main website of its own that somebody can change** (`url` under `[church]` in `church.toml`). If it is made from files, by GitHub or by a host such as Cloudflare Pages or Netlify, tell the
-  church in a sentence that its sermons can now be a part of it, at an address such as `yourchurch.org/sermons`, with its menu, its colours and its fonts, and that every old link goes on working. Offer it, and change nothing until they say yes.
-  A website made in a builder such as Squarespace or Wix cannot take the pages: say nothing there.
-
-If they say yes: `tools/make-website/docs/inside.md`, in its order. `moved = true` comes last, once the pages answer at the new address: it turns the old address into one that leads there.
-
-Leave alone: `url` in `config/make-website.toml`. It stays the address the website has now, also after a move. A church that does not want this has nothing to set.
-
-### What changed
-
-- **Sentences broken where two hearings met are put right.** Whisper hears half a minute at a time. Where such a window ended inside a sentence it could guess the rest, and where a stretch without words was heard again, the new words and the old were laid side by side, also in the
-  middle of a word. Now the few seconds around such a place are heard in one, and taken only between words that both hearings have. Words that were written twice, and a few that were dropped, are put right in the same way. It adds some seconds for each place, about a minute for a sermon. [Words missing from a transcript](docs/fixing-things.md#words-missing-from-a-transcript) has more.
 - **The sermon pages without a frame.** `inside = "https://yourchurch.org/sermons"` in `config/make-website.toml` has them made for the church's own website as well, beside the website that stands alone, in the folder `inside/` of what is
   sent: what is on each page, the facts about it as data, a list of every sermon, and the lines that must be shown. The form has a number, so that a website can tell when it is newer than it knows. [The pages without a frame](tools/make-website/docs/form.md) describes it.
 - **Names of their own there.** Every class, id and variable begins with `ck-`, the stylesheet has no rule for anything but ChurchKit's parts, and the scripts act on nothing else. The website that stands alone keeps its names, so
@@ -90,6 +70,13 @@ Leave alone: `url` in `config/make-website.toml`. It stays the address the websi
   told each time until the pages are gone from there.
 - **`uv run kit make website`** notes that a website was made only after its search was made too, so one whose search failed cannot be sent.
 - **[Inside the church's own website](tools/make-website/docs/inside.md)** is the new guide. [Putting it online](tools/make-website/docs/online.md) says what taking a sermon down is in both places.
+
+**Working with the kit**
+
+- **The notice of a new version is printed whole once** on a machine, and after that in two lines, so that what went wrong is not lost under it. `uv run kit version` prints all of it.
+- **Drawing on a machine that is short of threads.** Typst and numpy each opened one for every processor, and where a container had none left the kit could not draw, or ended as if somebody had stopped it. Each has one now, which is as fast. Where even that is not to be had it is waited for, and then the kit says how many are in use.
+- **A step that is done says how to do it again,** and one that is opened again says where the answer handed in before is kept.
+- **A recording that says of itself that it is made by AI** is asked about at the pause, or before it is posted, when its sermon's record says nothing of it.
 
 ## 0.8.4: the card is the agent's to make, art and all, and the kit says less about how it should look (December 2026)
 

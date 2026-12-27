@@ -33,7 +33,8 @@ def moved(church, capsys):
 
 
 def everything(church) -> dict:
-    return {p.relative_to(church.home).as_posix(): p.read_bytes() for p in church.home.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+    return {p.relative_to(church.home).as_posix(): p.read_bytes() for p in church.home.rglob("*") if p.is_file() and "__pycache__" not in p.parts
+            and p.name != "notice.json"}  # which notice was printed whole on this machine
 
 
 def without_times(files: dict) -> dict:

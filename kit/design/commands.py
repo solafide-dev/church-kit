@@ -486,7 +486,9 @@ def cmd_show(args, find) -> int:
                 print(f"  FOR WHOEVER SAYS YES: {option}{line}")
             for line in dict.fromkeys(made.notes):
                 print(f"  note: {option}{line}")
-        if not any(made.faults for made, _ in shown) and any(made.which != "finished" for made, _ in shown):
+        if item == "clip" and args.at:
+            print(f"\n{ALONE}: uv run kit design show clip --week {args.week}")
+        elif not any(made.faults for made, _ in shown) and any(made.which != "finished" for made, _ in shown):
             print("\nNo faults that a program can find. Whether it is good is for your eyes, and then the person's who approves.")
         print("\nLook at each before anyone else does:")
         for path in saved:
@@ -1017,6 +1019,9 @@ def _draw_sketch(name: str, times: list[float] | None = None) -> tuple[Path, Pat
     return folder, art, lock.make(item, collection.a_week(item, art), template=folder / drawn_by(item), times=times)
 
 
+ALONE = "These moments alone were drawn, and nothing was checked. For what a program can find wrong, leave out --at"
+
+
 def _show_sketch(name: str, times: list[float] | None = None) -> int:
     folder, art, made = _draw_sketch(name, times)
     if _sketch_of(name) == "clip":
@@ -1038,6 +1043,10 @@ def _show_sketch(name: str, times: list[float] | None = None) -> int:
 
 
 def _show_sketched_clip(name: str, folder: Path, made: lock.Made) -> int:
+    if made.drawn.seen.partly:
+        saved = _save([lock.Shown("sketch", {}, made.drawn, [], [], pages=len(made.drawn.pages))], folder / "seen", "clip")
+        print(f"{ALONE}: uv run kit design show clip --sketch {name}\n\nLook at it: {saved[0]}")
+        return 0
     others = lock.show("clip", {k: w for k, w in engine.samples("clip").items() if k in ("long", "bare")}, template=folder / drawn_by("clip"))
     for line in made.faults:
         print(f"FAULT: {line}")

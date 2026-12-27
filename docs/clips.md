@@ -42,6 +42,12 @@ sound, its video and its cover stay in `work/`, on the machine that made them.
 [The tools](tools.md) has the settings and the set-up of each. Making the words needs the transcriber
 (`uv sync --extra transcribe`), and drawing them needs the extra `services`. No graphics card is needed.
 
+**In a flow** they mostly come in this order. For a clip from sound: `find-clips`, `time-words`, `words-in-lines`, `make-clip`. For one from video:
+`find-clips`, `time-words`, `words-in-lines`, `who-is-preaching`, `clip-from-video`. After either, `write-clip-posts`, then `post-clip` for each place, or `send`. Whether a pause for a person
+stands before those last ones is the church's to say. [Your own flow](your-own-flow.md) says how a flow is written.
+
+**To go on with one clip alone,** name it: `uv run kit go clip/...`. Without a name, `uv run kit go` does whatever is ready on every flow of the church, the sermon's own included.
+
 ## Finding them
 
 A flow that begins with `find-clips` is started with the sermon:
@@ -176,5 +182,6 @@ uv run kit set clip/... posts '[{"at": "instagram", "url": "https://www.instagra
 
 - **Music in a clip** can have it silenced or blocked. Choose a piece with speech alone.
 - **Children, and people who did not come to be filmed,** may be beside the preacher. Look at the whole clip before you say yes.
-- **A sermon read by a made-up voice** (`ai_content`) is said to be that where the place asks, for its clips too. Cutting and
-  lettering a real sermon is not that.
+- **A sermon read by a made-up voice** is said to be that where the place asks, for its clips too, once its record has it:
+  `uv run kit set SERMON ai_content true`. Where a recording says of itself, near its beginning or its end, that it is made by AI, and the record says nothing
+  of it, the kit says so at the pause, or before it posts. Cutting and lettering a real sermon is not that.

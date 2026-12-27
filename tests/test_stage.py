@@ -459,9 +459,13 @@ def test_a_clip_made_new_is_checked_drawn_and_joins_the_collection_at_its_yes(ch
     low = good.replace("(80, 560, 960, 1300)", "(80, 1500, 960, 1850)")
     own.write_text(low.replace("def design(clip, stage):\n", "def design(clip, stage):\n    stage.after = 0.7\n"), encoding="utf-8")
     code, said = church.kit("design", "show", "clip", "--week", "a-gift", "--at", "0,1.2", capsys=capsys)
-    assert code == 0 and "01.20s.jpg" in said and "FOR WHOEVER SAYS YES: words that are said stand at the foot" in said, said
+    assert code == 0 and "01.20s.jpg" in said and "nothing was checked" in said and "No faults" not in said and "FOR WHOEVER" not in said, said
+    code, said = church.kit("design", "show", "clip", "--week", "a-gift", capsys=capsys)
+    assert code == 0 and "nothing was checked" not in said and "FOR WHOEVER SAYS YES: words that are said stand at the foot" in said, said
     code, said = church.kit("do", ref, "draw", capsys=capsys)
     assert code == 0 and "video: saved" in said and "cover: saved" in said, said
+    code, said = church.kit("do", ref, "draw", capsys=capsys)
+    assert code == 0 and "already done" in said and "--again" in said, said
     assert "where the apps lay their own" in church.kit("next", capsys=capsys)[1], "the person who is asked hears it"
     code, said = church.kit("pass", ref, "look", "--by", "the pastor", "--note", "good and still", capsys=capsys)
     assert code == 0, said
@@ -489,6 +493,26 @@ def test_words_go_over_a_video(church, short, tmp_path, capsys):
     assert made["kind"] == "video" and abs(made["duration"] - 7.0) < 0.2
 
 
+def test_a_long_look_is_shared_and_finds_the_same(tmp_path, monkeypatch):
+    path = tmp_path / "clip.py"
+    path.write_text(GOOD, encoding="utf-8")
+    monkeypatch.setattr(run, "WORTH", 10 ** 9)
+    alone = run.look(path, held(), times=[1.0], grounds=False)
+    monkeypatch.setattr(run, "WORTH", 0)
+    monkeypatch.setattr(run, "side_by_side", lambda: 3)
+    begun, real = [], run.Worker
+    monkeypatch.setattr(run, "Worker", lambda *a: begun.append(real(*a)) or begun[-1])
+    shared = run.look(path, held(), times=[1.0], grounds=False)
+    same = lambda log: [{**m, "said": [{k: v for k, v in one.items() if k != "by"} for one in m["said"]]} for m in log]  # `by` is a name for that run alone
+    assert len(begun) == 3 and same(shared.log) == same(alone.log) and [m["t"] for m in shared.log] == sorted(m["t"] for m in shared.log)
+    assert all(worker.running.poll() is not None for worker in begun)
+    begun.clear()
+    path.write_text(GOOD + "\n\n_design = design\n\n\ndef design(clip, stage):\n    _design(clip, stage)\n\n    @stage.paint\n    def late(canvas, t):\n        assert t < 2.0, 'too far'\n", encoding="utf-8")
+    with pytest.raises(run.Fault, match="too far"):
+        run.look(path, held(), times=[1.0], grounds=False)
+    assert all(worker.running.poll() is not None for worker in begun)
+
+
 @pytest.mark.parametrize("name", ["plain", "classic", "modern", "magazine", "side-panel", "three-fold"])
 def test_each_starting_point_holds_much_and_little(name):
     from kit.design import clips, engine, look
@@ -499,7 +523,8 @@ def test_each_starting_point_holds_much_and_little(name):
     folder = starts()[name]["folder"]
     own = look(said=tomllib.loads((folder / "design.toml").read_text(encoding="utf-8")))
     for sample in ("bare", "long"):
-        drawn = clips.draw(engine.samples("clip")[sample], own, None, folder / "templates" / "clip.py", times=[0.0, 8.0, 14.0])
+        drawn = clips.draw(engine.samples("clip")[sample], own, None, folder / "templates" / "clip.py")
+        assert not drawn.seen.partly  # moments asked for by name are drawn and not checked
         got = clips.check(drawn, engine.rules("clip"))
         assert got["faults"] == [] and got["standing"] == [], (name, sample, got)
 

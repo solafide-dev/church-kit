@@ -19,7 +19,7 @@ import typst
 from fontTools.ttLib import TTCollection, TTFont
 from PIL import Image, ImageStat
 
-from kit import CUSTOM, RESOURCES, ROOT, bulletins
+from kit import CUSTOM, RESOURCES, ROOT, bulletins, machine
 from kit.colours import READABLE, contrast, readable
 from kit.design import Busy
 
@@ -33,9 +33,12 @@ LAYOUTS = {"flat": (1, 1), "folded": (2, 4), "threefold": (3, 6), "half": (2, 2)
 
 def steady(work):
     """Do something with Typst. A fault in what it was given is said as it is. Any other
-    failure is the program's own, or the machine's: a busy one may not give it the threads it
-    asks for, and it then stops in a way that is no ordinary Python exception. That is tried
-    once more, and then said in plain words, so that it is one failed step and no more."""
+    failure is the program's own, or the machine's: a busy one may not give it the thread it
+    asks for, and it then stops in a way that is no ordinary Python exception. The thread is
+    waited for, any other stop is tried once more, and then it is said in plain words, so that
+    it is one failed step and no more."""
+    if not machine.room_for_a_thread():
+        raise Busy(machine.too_busy("The program that prints the bulletin could not begin"))
     for last in (False, True):
         try:
             return work()
@@ -43,8 +46,7 @@ def steady(work):
             raise
         except BaseException as err:
             if last:
-                raise Busy(f"The program that prints the bulletin stopped twice, and not for anything in the bulletin: {str(err).strip()[:300] or type(err).__name__}. "
-                           "A machine that is very busy, or short of memory, does this. Do the step again when it is less so.") from None
+                raise Busy(machine.too_busy("The program that prints the bulletin stopped twice, and not for anything in the bulletin", str(err).strip()[:300] or type(err).__name__)) from None
             time.sleep(1)
 
 

@@ -274,7 +274,7 @@ def test_what_a_run_of_bits_is():
     assert punctuation.chopped(("Come to him. " * 12).split(), punctuation.MANY) == []
 
 
-# Where two hearings meet (0.8.5) -------------------------------------------------------------------
+# Where two hearings meet (0.9.0) -------------------------------------------------------------------
 
 
 def at(*parts) -> list:

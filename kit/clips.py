@@ -413,7 +413,9 @@ def to_tell(clip: dict) -> list[str]:
 
         waits = flows.unapproved(sermon)
         out.append(f"the sermon it is from, {sermon['id']}, has not had its own yes yet" + (f" (it waits at '{waits}')" if waits else ""))
-    return [*out, *([line] if (line := told(clip)) else [])]
+    from . import sound
+
+    return [*out, *sound.says_it_is_made(sermon), *([line] if (line := told(clip)) else [])]
 
 
 def moved_with(old: str, new: str) -> None:

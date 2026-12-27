@@ -602,7 +602,8 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
     if in_flow and not again:
         where = flows.state(flow, record)[step.id]
         if where["state"] in ("done", "skipped"):
-            return {"state": "done", "already": True, "notes": [f"already {where['state']}" + (f": {where['why']}" if where["why"] else "")]}
+            return {"state": "done", "already": True, "notes": [f"already {where['state']}" + (f": {where['why']}" if where["why"] else ""),
+                                                             *([f"to do it again: uv run kit do {records.ref(record)} {step.id} --again"] if where["state"] == "done" and not step.is_pause else [])]}
         if where["state"] != "ready":
             return {"state": "not ready", "notes": [where["why"]]}
     elif in_flow and (first := [a for a in flows.ancestors(flow, step.id) if "again" in (flows.ledger(flow, record).get(a) or {}) and flow.steps[a].is_pause]):
@@ -715,8 +716,10 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
                     progress.of(record).setdefault("flows", {}).setdefault(flow.name, {})[step.id] = {"again": records.now()}
                     records.save(record)
             path = write_job(job, prepare(job))
+            before = next((p for name in ("answer.md", "answer.json") if (p := job.folder / f"accepted-{name}").exists()), None)
             return {"state": "waiting", "job": str(path),
-                    "notes": [f"this one is the agent's. The job is written in {path}"]}
+                    "notes": [f"this one is the agent's. The job is written in {path}",
+                              *([f"what was handed in before is kept as {before.name}. To change it, copy it to {before.name.removeprefix('accepted-')} and work on that"] if before else [])]}
         written = job.folder / "showed.json"
         if written.exists() and not done:
             job.showed = json.loads(written.read_text(encoding="utf-8"))

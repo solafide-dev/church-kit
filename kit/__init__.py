@@ -1,6 +1,6 @@
 """ChurchKit: one church's data, and the tasks, tools and flows that work on it.
 
-Paths only, and what the programs the kit uses may not send. Everything else asks for
+Paths only, and what the programs the kit uses may not send, and may not take. Everything else asks for
 them from here, and nothing of the kit runs before this does.
 """
 
@@ -15,7 +15,13 @@ QUIET = {
     "HF_HUB_DISABLE_TELEMETRY": "1",  # huggingface_hub, which downloads the Whisper model: usage data, and which agent runs it
     "DENO_NO_UPDATE_CHECK": "1",  # deno, which yt-dlp runs for YouTube: a look for a newer deno
 }
-for _name, _value in QUIET.items():
+# Two of them open a thread for every processor as they begin, and end the kit where a machine or a container
+# has none left to give: Typst for good, and numpy as if somebody had stopped it. Neither is faster for them here.
+FEW_THREADS = {
+    "RAYON_NUM_THREADS": "1",  # typst, which draws cards, slides and bulletins
+    "OPENBLAS_NUM_THREADS": "1",  # numpy
+}
+for _name, _value in {**QUIET, **FEW_THREADS}.items():
     os.environ.setdefault(_name, _value)
 
 # The copy of the kit this code is in: contracts/, tools/ and the code itself.

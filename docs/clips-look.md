@@ -24,7 +24,7 @@ graphics card and no picture.
 uv run kit design week clip CLIP --from blank      # begin: a file with the church's colours and the words in it
 uv run kit design show clip --week CLIP            # draw some of its moments, and hear what is wrong
 uv run kit design show clip --week CLIP --at 3-4   # ten moments of that second, side by side: how it moves
-uv run kit do clip/CLIP STEP                       # hand it in: the whole is drawn, with its sound
+uv run kit do clip/CLIP STEP                       # hand it in, with a line or two in answer.md: the whole is drawn, with its sound
 ```
 
 `CLIP` is a clip's id, or a part of it that no other has. Instead of `blank`: one of the church's
@@ -237,10 +237,30 @@ page for the words that say so. The sermon's card is wide and has words on it, s
 upright clip: a part of it may do, in a `box`. Look for a figure or a symbol that the church
 does not show, also a small one, and for faces of people who have not agreed.
 
+## How long it takes
+
+A design of light and shapes that is worked out afresh for each moment takes about a third of a second a moment. For such a clip of a minute:
+
+| | Where 8 can draw side by side | Where one draws alone |
+| --- | --- | --- |
+| Some moments (`show --at 3-4`) | 10 seconds | 10 seconds |
+| A preview (`show`), which also goes through the whole clip for its words | under a minute | 3 to 4 minutes |
+| The whole, with that same look before it | 2 to 3 minutes | about 15 minutes |
+
+On a machine that is busy with other things each may take a few times as long. So look at a change with `--at`, which draws those
+moments and checks nothing, and at the whole with `show` when you think it is right. What does not change, made once in `design()`, saves the most.
+
 ## The whole of it
 
-Handing in draws the clip. The kit says how long that will take before it begins: a few minutes on a
-small machine. A run that is stopped goes on where it was. Then:
+To hand it in, write a line or two for the person who approves, what is seen and why, into `answer.md` in the step's
+folder (`work/clip/CLIP/STEP/`, where the job is), and run `uv run kit do clip/CLIP STEP`. The design itself stays where it is. The kit looks at the
+whole clip once more, as `show` does, and then draws it. It says how long each will take before it begins, and how much is left as it goes on. A run
+that is stopped goes on where it was.
+
+To hand in another one after that, change the design, and the lines if they are no longer true (what was handed in is kept beside
+the job as `accepted-answer.md`: copy it to `answer.md`), and run the same command with `--again`. The words in lines are done again in the same way.
+
+Then:
 
 - **You cannot hear it, and nor can the kit.** Say so, and advise the church to have somebody play it with its sound before it
   goes out, above all the first ones. Whether each clip waits for that is the church's to say: it is a pause in its

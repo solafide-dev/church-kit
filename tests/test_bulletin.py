@@ -806,7 +806,7 @@ def test_a_printing_program_that_stops_is_one_failed_step_with_plain_words(print
     stops.times = 10 ** 6
     printed.write("resources/make-bulletin/giving.md", "By the font.")
     code, said = printed.kit("go", capsys=capsys)
-    assert code == 1 and "stopped twice, and not for anything in the bulletin: The global thread pool" in said and "Traceback" not in said, said
+    assert code == 1 and "stopped twice, and not for anything in the bulletin: this machine has no thread to spare" in said and "The global thread pool" in said and "Traceback" not in said, said
     assert len(tries) == 2
 
 

@@ -524,7 +524,8 @@ expected to be told. The kit tells you.
 **Every `kit` command begins with what you have still to take in,** until you have done
 it: the part "For the church's agent" of each version since the one this church took in
 (`agent/kit-version`), in the order they are to be done, and each entry of `agent/decisions.md` that is not
-yet marked as read (`agent/decisions-read`). The command then does its work as usual.
+yet marked as read (`agent/decisions-read`). It is said whole once on a machine, and after that in a line or two:
+`uv run kit version` prints all of it at any time. The command then does its work as usual.
 When you see it, stop and see to it before the week's work:
 
 1. **Do what each version's part asks, in the order the notice gives.** Where two versions
@@ -555,7 +556,7 @@ were done. A decision you write yourself is shown to you too until you run it; w
 version is already taken in, running it then records only that you have read it.
 
 The notice is printed on the error stream, so what a command prints for a script is
-unchanged, and never where CI runs.
+unchanged, and never where CI runs. Do not throw that stream away to be rid of it: what goes wrong is said there too.
 
 ## Updating the kit
 

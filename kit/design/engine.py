@@ -43,12 +43,17 @@ def rules(item: str) -> dict:
 
 
 def steady(work):
-    """Do something with Typst. A machine that is very busy may not give it the threads it
-    asks for, and it then stops in a way that is no fault of the template: try once more."""
+    """Do something with Typst. A machine that is very busy may not give it the thread it asks
+    for, and it then stops in a way that is no fault of the template: that is waited for, and any
+    other stop of its own is tried once more."""
     import time
 
     import typst
 
+    from .. import machine
+
+    if not machine.room_for_a_thread():
+        raise Busy(machine.too_busy("The program that draws could not begin"))
     for last in (False, True):
         try:
             return work()
@@ -56,8 +61,7 @@ def steady(work):
             raise
         except BaseException as err:
             if last:
-                raise Busy(f"The program that draws stopped twice, and not for anything in the design: {str(err).strip()[:300] or type(err).__name__}. "
-                           "A machine that is very busy does this. Do it again when it is less so.") from None
+                raise Busy(machine.too_busy("The program that draws stopped twice, and not for anything in the design", str(err).strip()[:300] or type(err).__name__)) from None
             time.sleep(1)
 
 

@@ -395,7 +395,7 @@ week fits, show it over that very week (`uv run kit design show slides --week SE
 ask for a new yes. Until it is given, `show --week` saves that week twice: as it goes out now, and in the
 church's design that waits for its yes.
 
-**When the step stops, and says that the program that draws (or prints the bulletin) stopped twice,** the machine was too busy to draw. That says nothing of the
+**When the step stops, and says that the program that draws (or prints the bulletin) stopped twice, or could not begin,** the machine was too busy to draw. Where it had no thread to spare, the kit says how many are in use, if it can tell: other programs have them, and the kit asks for one. That says nothing of the
 week or the design, so no plain one is made in its place. Wait until the machine has less to do, and run `uv run kit go` again. Change nothing in
 the design, and ask nobody for a new yes. If it goes on, see what else is running on the machine, or tell the person.
 

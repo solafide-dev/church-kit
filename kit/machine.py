@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import os
 import threading
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -52,6 +53,40 @@ def threads(most: bool = False) -> int:
     if most:
         return max(1, min(16, processors() - others))
     return max(1, min(16, processors() // (others + 1)))
+
+
+def room_for_a_thread(wait: float = 20) -> bool:
+    """Whether this machine gives the kit one more thread; it is asked again for a while. Typst wants one
+    when it is first used, and where it gets none, it does not work again in the same run of the kit."""
+    until = time.monotonic() + wait
+    while True:
+        try:
+            threading.Thread(target=int, daemon=True).start()
+            return True
+        except RuntimeError:  # "can't start new thread"
+            if time.monotonic() >= until:
+                return False
+            time.sleep(0.5)
+
+
+def crowded() -> str:
+    """How many threads are in use, of how many, where a container has a limit on them and it is nearly reached; otherwise ""."""
+    try:
+        most, now = (int((CGROUP / f"pids.{name}").read_text()) for name in ("max", "current"))
+    except (OSError, ValueError):  # no container, or no limit
+        return ""
+    if now < 0.9 * most:
+        return ""
+    return f"{now} of the {most} threads it may have are in use"
+
+
+def too_busy(doing_what: str, err: str = "") -> str:
+    """What to say when the program that draws got no thread, or stopped for another reason of the machine's."""
+    if err and "thread" not in err:
+        return f"{doing_what}: {err}. A machine that is very busy, or short of memory, does this. Do it again when it is less so."
+    held = crowded()
+    return (f"{doing_what}: this machine has no thread to spare" + (f" ({held})" if held else "") + (f". It said: {err}" if err else "")
+            + ". The kit asks for one alone, so fewer cannot help: end something else that is running here, or wait until it is done, and do this again.")
 
 
 @contextmanager

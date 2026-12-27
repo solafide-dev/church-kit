@@ -1839,18 +1839,19 @@ def commands() -> argparse.ArgumentParser:
     return parser
 
 
-def _what_to_take_in() -> None:
+def _what_to_take_in() -> bool:
     """While the church's agent has a version or a decision still to take in, say so before
-    anything else, on the error stream, so that what the command prints is unchanged."""
+    anything else, on the error stream, so that what the command prints is unchanged. Whether it said something."""
     from . import version
 
     try:
         said = version.banner()
     except Exception:  # never let the notice stop the work
-        return
+        return False
     if said:
         sys.stdout.flush()
         print(said + "\n", file=sys.stderr, flush=True)
+    return bool(said)
 
 
 # What can be done before the church's data is in the format this kit reads: the way there,
@@ -1886,8 +1887,7 @@ def main(argv: list[str] | None = None) -> None:
     if given[:1] == ["design"] and not {"-h", "--help"} & set(given) and (stop := _not_moved()):
         raise SystemExit(stop)  # before its parts are read: none of them works on data that is not moved
     args = commands().parse_args(argv)
-    if args.command not in ("version", "update"):  # `kit version` says it all itself
-        _what_to_take_in()
+    noticed = args.command not in ("version", "update") and _what_to_take_in()  # `kit version` says it all itself
     from . import unsaved
 
     if args.command != "pull" and unsaved.NOTE.exists() and (line := unsaved.said()):
@@ -1898,6 +1898,9 @@ def main(argv: list[str] | None = None) -> None:
 
     with ending_ffmpeg():
         code = args.run(args)
+    if code and noticed:  # somebody who reads the error stream alone would find the notice there, and nothing of this
+        sys.stdout.flush()
+        print("This command did not succeed. Why is in what it printed, on the ordinary stream.", file=sys.stderr, flush=True)
     raise SystemExit(code or 0)
 
 

@@ -11,22 +11,27 @@ every machine and for every agent.
 Until then, every `kit` command begins by printing what is still to be done (`banner`): the
 prompt of each version since the one taken in, oldest first (from 0.8.0 on: `ENOUGH`), and each entry of
 agent/decisions.md not yet marked as read, which is how an agent learns of work someone
-else did in the church's repository. It goes to the error stream, so what a command prints
+else did in the church's repository. Each is printed whole once on a machine (`SHOWN` keeps which),
+and from then on in a line or two that names what is left, so that what a command says of its
+own is not lost under it. It goes to the error stream, so what a command prints
 for a script is unchanged, and it is not printed where CI runs.
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import re
 import tomllib
 from collections import Counter
 
-from . import KIT, ROOT, SERMON_DIR
+from . import KIT, ROOT, SERMON_DIR, WORK
 
 SEEN = ROOT / "agent" / "kit-version"
 DECISIONS = ROOT / "agent" / "decisions.md"
 DECISIONS_READ = ROOT / "agent" / "decisions-read"
+SHOWN = WORK / "_kit" / "notice.json"  # what was printed whole on this machine
 CHANGELOG = KIT / "CHANGELOG.md"
 HEADING = re.compile(r"^## (\d+(?:\.\d+)+)\b.*$", re.MULTILINE)
 PROMPT = "### For the church's agent"
@@ -168,46 +173,78 @@ def _quiet() -> bool:
     return any(os.environ.get(name) for name in ("CI", "GITHUB_ACTIONS", "KIT_QUIET"))
 
 
+def _shown() -> set[str]:
+    try:
+        return set(json.loads(SHOWN.read_text(encoding="utf-8")))
+    except (OSError, ValueError, TypeError):
+        return set()
+
+
+def _mark(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
 def banner() -> str | None:
     """What every `kit` command prints first while the church's agent has something to take
     in: the prompt of each version since the one recorded, oldest first, and the entries of
-    agent/decisions.md not marked as read. None when there is nothing."""
+    agent/decisions.md not marked as read. What was printed whole on this machine before is
+    named, and no more. None when there is nothing."""
     if _quiet():
         return None
     was, now = seen(), current()
+    before, showing = _shown(), set()
     parts: list[str] = []
     changed = was != now and (was is not None or any(SERMON_DIR.glob("*.json")))
     if changed and was is None:
         parts.append(f"ChurchKit is at version {now}, and nothing records which version this church last took in.\n"
                      "Run `uv run kit version`, and do what it says before the week's work.")
     elif changed:
-        parts.append(f"YOU ARE NOW ON CHURCHKIT {now}; this church last took in {was}. Do this first, before the week's work,\n"
-                     "version by version (AGENTS.md, \"Know which version you are on\"):")
         entries_now, passed = to_do()
+        head = f"YOU ARE NOW ON CHURCHKIT {now}; this church last took in {was}."
+        whole = []
         for number, text in entries_now:
             title = text.splitlines()[0].removeprefix("## ")
             said = prompt(text) or "Read its entry: `uv run kit version`, and do what it says a church has to do."
-            parts.append(f"--- {title}\n\n{said}")
+            whole.append(f"--- {title}\n\n{said}")
             if passed and number == ENOUGH:
-                parts.insert(1, passed_over(passed))
+                whole.insert(0, passed_over(passed))
+        showing.add(mark_ := _mark("\n".join([head, *whole])))
+        if mark_ in before:
+            parts.append(f"{head} What that asks comes before the week's work: uv run kit version")
+        else:
+            parts += [f"{head} Do this first, before the week's work,\nversion by version (AGENTS.md, \"Know which version you are on\"):", *whole]
     unseen = decisions_unread()
     if unseen is None:
         parts.append("Nothing records which entries of agent/decisions.md you have read. Read it all: it is how the\n"
                      "church's work is done, and someone else may have changed it.")
     elif unseen:
-        parts.append(f"In agent/decisions.md, {len(unseen)} entr{'y' if len(unseen) == 1 else 'ies'} not yet marked as read "
-                     "(written by a person, another agent, the\npeople who maintain ChurchKit, or you since you last "
-                     "marked it). Read each; it stands as written:\n\n"
-                     + "\n\n".join(text for _, text in unseen))
+        new = [text for _, text in unseen if _mark(text) not in before]
+        old = [heading for heading, text in unseen if _mark(text) in before]
+        showing |= {_mark(text) for _, text in unseen}
+        if new:
+            parts.append(f"In agent/decisions.md, {len(new)} entr{'y' if len(new) == 1 else 'ies'} not yet marked as read "
+                         "(written by a person, another agent, the\npeople who maintain ChurchKit, or you since you last "
+                         "marked it). Read each; it stands as written:\n\n"
+                         + "\n\n".join(new))
+        if old:
+            parts.append(f"In agent/decisions.md, {len(old)} entr{'y' if len(old) == 1 else 'ies'} shown before and not yet marked as read: "
+                         + "; ".join(f"\u201c{h}\u201d" for h in old[:3]) + (f"; and {len(old) - 3} more" if len(old) > 3 else ""))
     if not parts:
         return None
-    if changed:
-        end = ("When every step above is done, the church told and its answer written in agent/decisions.md:\n"
-               "    uv run kit version --read\n"
-               "Every kit command says this until then. Do not run it only to quiet this.")
-    else:
-        end = "Once you have read them:\n    uv run kit version --read"
-    return "\n\n".join(parts + [end])
+    if not showing <= before:
+        try:
+            SHOWN.parent.mkdir(parents=True, exist_ok=True)
+            SHOWN.write_text(json.dumps(sorted(showing)), encoding="utf-8")
+        except OSError:  # then it is shown whole again
+            pass
+        if changed:
+            end = ("When every step above is done, the church told and its answer written in agent/decisions.md:\n"
+                   "    uv run kit version --read\n"
+                   "Every kit command says this in short until then. `uv run kit version` says it whole. Do not run it with --read only to quiet this.")
+        else:
+            end = "Once you have read them:\n    uv run kit version --read"
+        return "\n\n".join(parts + [end])
+    return "\n".join(parts + ["Every command says this until it is done and recorded: uv run kit version --read"])
 
 
 def mark() -> str:

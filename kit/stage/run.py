@@ -18,6 +18,7 @@ import sys
 import tempfile
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -161,6 +162,7 @@ class Seen:
     took: float  # seconds for one moment, as a rule
     end: float
     steady: bool = True  # a moment that is drawn again is the same
+    partly: bool = False  # only the moments asked for were drawn, and nothing was checked
 
 
 def moments(held: dict, after: float, most: int = 9) -> list[float]:
@@ -176,36 +178,80 @@ def moments(held: dict, after: float, most: int = 9) -> list[float]:
     return [t for n, t in enumerate(wanted) if n + 1 == len(wanted) or wanted[n + 1] - t > 0.4]
 
 
-def look(design: Path, held: dict, times: list[float] | None = None, grounds: bool = True, every: float = 0.1) -> Seen:
-    """Draw some moments of a clip, and go through all of it for its words."""
+def look(design: Path, held: dict, times: list[float] | None = None, grounds: bool = True, every: float = 0.1, say=machine.say) -> Seen:
+    """Draw some moments of a clip, and go through all of it for its words. With `every` 0, the moments alone."""
     from PIL import Image
 
     folder = Path(tempfile.mkdtemp(prefix="stage-"))
+    workers: list = []
     try:
-        with Worker(write_held(held, folder), design) as worker:
-            after = worker.about["after"]
-            end = float(held["length"]) + after
-            times = [min(max(0.0, t), end - 0.01) for t in times] if times is not None else moments(held, after)
-            pages, bare, took = [], [], []
-            open_ = lambda path: Image.frombytes("RGB", (W, H), path.read_bytes())
-            for n, t in enumerate(times):
-                took.append(worker.ask(do="frame", t=t, to=str(folder / f"{n}.rgb"))["took"])
-                pages.append(open_(folder / f"{n}.rgb"))
-                if grounds:
-                    worker.ask(do="frame", t=t, words=False, to=str(folder / f"{n}-bare.rgb"))
-                    bare.append(open_(folder / f"{n}-bare.rgb"))
-            steady = True
-            if grounds and len(times) > 2:  # once more, out of its order
-                worker.ask(do="frame", t=times[1], to=str(folder / "again.rgb"))
-                steady = open_(folder / "again.rgb").tobytes() == pages[1].tobytes()
-            log = []
-            if every:
-                starts = [round(float(w[0]) + 0.06, 3) for w in held["words"]]
-                worker.ask(do="log", times=sorted({*(round(n * every, 3) for n in range(int(end / every) + 1)), *starts}), to=str(folder / "log.json"))
-                log = json.loads((folder / "log.json").read_text(encoding="utf-8"))
-        return Seen(times, pages, bare, log, worker.about, sorted(took)[len(took) // 2] if took else 0.0, end, steady)
+        path = write_held(held, folder)
+        worker = Worker(path, design)
+        workers.append(worker)
+        after = worker.about["after"]
+        end = float(held["length"]) + after
+        times = [min(max(0.0, t), end - 0.01) for t in times] if times is not None else moments(held, after)
+        pages, bare, took = [], [], []
+        open_ = lambda path: Image.frombytes("RGB", (W, H), path.read_bytes())
+        for n, t in enumerate(times):
+            took.append(worker.ask(do="frame", t=t, to=str(folder / f"{n}.rgb"))["took"])
+            pages.append(open_(folder / f"{n}.rgb"))
+            if grounds:
+                worker.ask(do="frame", t=t, words=False, to=str(folder / f"{n}-bare.rgb"))
+                bare.append(open_(folder / f"{n}-bare.rgb"))
+        steady = True
+        if grounds and len(times) > 2:  # once more, out of its order
+            worker.ask(do="frame", t=times[1], to=str(folder / "again.rgb"))
+            steady = open_(folder / "again.rgb").tobytes() == pages[1].tobytes()
+        log = []
+        if every:
+            starts = [round(float(w[0]) + 0.06, 3) for w in held["words"]]
+            log = _log(workers, path, design, folder, sorted({*(round(n * every, 3) for n in range(int(end / every) + 1)), *starts}), say)
+        return Seen(times, pages, bare, log, worker.about, sorted(took)[len(took) // 2] if took else 0.0, end, steady, partly=not every)
     finally:
+        for worker in workers:
+            worker.close()
         shutil.rmtree(folder, ignore_errors=True)
+
+
+SAMPLE = 6  # moments that say how long the rest will take
+WORTH = 8  # seconds of looking from which on more than one is set to it
+
+
+def _log(workers: list, path: Path, design: Path, folder: Path, times: list[float], say) -> list[dict]:
+    """What is drawn at each of `times`. What a design draws for itself is worked out again for every moment, and may
+    take minutes for them all: then a few look side by side, as they draw, each at a part of the clip."""
+    def read(worker, some: list[float], n: int) -> list[dict]:
+        to = folder / f"log-{n}.json"
+        worker.ask(do="log", times=some, to=str(to))
+        return json.loads(to.read_text(encoding="utf-8"))
+
+    first, rest = times[::max(1, len(times) // SAMPLE)][:SAMPLE], []
+    begun = time.monotonic()
+    out = read(workers[0], first, 0)
+    each = (time.monotonic() - begun) / len(first)
+    if left := [t for t in times if t not in set(first)]:
+        many = min(side_by_side(), len(left)) if len(left) * each > WORTH else 1
+        if (long := len(left) * each / many) > 20:
+            say(f"going through all of it for its words: {spoken(long)}")
+        parts = [left[len(left) * n // many:len(left) * (n + 1) // many] for n in range(many)]
+
+        def one(n: int, worker) -> list[dict]:
+            if worker is None:
+                worker = Worker(path, design)
+                workers.append(worker)
+            return read(worker, parts[n], n + 1)
+
+        with ThreadPoolExecutor(many) as pool:
+            doing = [pool.submit(one, n, workers[0] if n == 0 else None) for n in range(many)]
+            try:
+                for part in doing:
+                    rest += part.result()
+            except BaseException:  # the others need not go on
+                for worker in list(workers):
+                    worker.close()
+                raise
+    return sorted(out + rest, key=lambda moment: moment["t"])
 
 
 # The whole of it --------------------------------------------------------------------------------------------
@@ -312,9 +358,18 @@ def _all(workers: list, path: Path, design: Path, folder: Path, left: list, at_o
     for piece in left:
         todo.put(piece)
     wrong: list = []
-    made = [0]
-    told = [time.monotonic(), 0]
+    made: dict[int, int] = {}  # the pictures that are drawn of each piece
+    began = time.monotonic()
+    told = [began]
     lock = threading.Lock()
+
+    def far(n: int, many: int) -> None:
+        with lock:
+            made[n] = many
+            now, drawn = time.monotonic(), sum(made.values())
+            if now - told[0] > 45 and drawn < 0.99 * pictures:
+                told[0] = now
+                say(f"{round(100 * drawn / pictures)}% is drawn, {spoken((now - began) * (pictures - drawn) / drawn)} to go")
 
     def one(worker) -> None:
         try:
@@ -327,13 +382,9 @@ def _all(workers: list, path: Path, design: Path, folder: Path, left: list, at_o
                     n, first, last = todo.get_nowait()
                 except queue.Empty:
                     return
-                worker.ask(do="part", first=first, last=last, to=str(folder / f"{n:03d}.mp4"), threads=1 if at_once > 1 or machine.threads() < 2 else 2)
-                with lock:
-                    made[0] += last - first
-                    share = round(100 * made[0] / pictures)
-                    if time.monotonic() - told[0] > 45 and share < 100:
-                        told[0] = time.monotonic()
-                        say(f"{share}% is drawn")
+                worker.ask(do="part", first=first, last=last, to=str(folder / f"{n:03d}.mp4"), threads=1 if at_once > 1 or machine.threads() < 2 else 2,
+                           told=lambda got: far(n, got["at"] + 1 - first) if "at" in got else None)
+                far(n, last - first)
         except BaseException as err:
             wrong.append(err)
 
