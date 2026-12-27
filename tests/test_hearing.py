@@ -413,3 +413,30 @@ def test_a_few_words_written_twice_are_put_right_when_one_of_them_took_no_time()
 def test_what_a_preacher_says_twice_is_not_even_looked_into():
     for words in (at(("He says it twice. Not to us, not to us. We are so", 470.0, 474.5)), at(("put it on him. Put it on him. The boy", 752.0, 755.0)), at(("Continue. Continue in the things", 589.0, 592.0))):
         assert hearing.where_it_guessed(words) == []
+
+
+def test_a_guess_before_a_song_does_not_bring_the_song_in():
+    song = ("holy holy holy Lord God almighty early in the morning our song shall rise to thee", 112.0, 122.0)
+    before, after = ("now let us stand together and sing to the Lord", 100.0, 104.0), ("please be seated and open your Bibles", 127.0, 130.0)
+    alone = hears(before, song, after)
+    words = [*at(before)[:-1], (104.0, 104.0, " Lord"), (104.0, 104.02, " today."), *at(after)]
+    assert "holy" not in text(hearing.put_right(words, alone))
+    words = [*at(before), *at(after)]
+    assert hearing.dropped(words, [1000 <= i for i in range(1400)], alone) == words
+
+
+def test_a_second_hearing_that_lost_words_is_not_taken():
+    truth = at(("when you pray say our father who art in heaven hallowed be thy name amen", 50.0, 57.0))
+    words = [*truth[:8], (truth[8][0], truth[8][0], " x"), (truth[8][0], truth[8][0], " y."), *truth[8:]]
+    assert hearing.put_right(words, lambda a, b: truth) == truth
+    assert hearing.put_right(words, lambda a, b: truth[:7] + truth[9:]) == words
+    assert hearing.lost("the coin the coin she".split(), "the coin she".split()) == 0  # what stood twice
+    assert hearing.lost("there are christians there".split(), "the shepherd there are".split()) == 0  # heard otherwise
+
+
+def test_words_said_over_and_over_are_joined_where_they_belong():
+    truth = at(("lord truly and no no no no holy holy holy them he the my lord", 0.0, 5.7))
+    words = [*truth[:5], (truth[5][0], truth[5][0], " uh"), (truth[5][0], truth[5][0], " huh."), *truth[5:]]
+    for off in (-0.35, 0.0, 0.35):
+        got = text(hearing.put_right(words, lambda a, b: [(s + off, e + off, w) for s, e, w in truth]))
+        assert got in (text(truth), text(words)), (off, got)

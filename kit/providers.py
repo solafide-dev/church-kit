@@ -599,7 +599,12 @@ def instructions(provider: Provider, way: Way, service: str, action: str, more: 
     return "\n\n".join(part for part in out if part.strip())
 
 
-def repair(provider: Provider, way: Way, service: str, action: str, failure: str, more: dict | None = None) -> str:
+class MayYetCome(SystemExit):
+    """A post was sent off, and it is not known whether it is out: it may still appear. Nobody is sent to put it
+    up by another way."""
+
+
+def repair(provider: Provider, way: Way, service: str, action: str, failure: str, more: dict | None = None, may_come: bool = False) -> str:
     """What the agent is told when the chosen way has failed: repair it, and if that
     cannot be done, do the work by the next way the church set up, and say so."""
     lines = [
@@ -613,7 +618,12 @@ def repair(provider: Provider, way: Way, service: str, action: str, failure: str
         f"password or a sign-in code into the chat.",
     ]
     others = fallbacks(provider, service)
-    if others:
+    if may_come:
+        lines[3] = f"**Do not post it by another way, and not by hand.** It was sent off, and may still appear on {provider.title}, also where it is not to be seen there yet: posted again, it would be there twice."
+        lines[4] = (f"1. **Wait, and run this step again** in half an hour, and once more after that. It asks {provider.title} after the post that was sent, and puts up no other. "
+                    f"If the message above speaks of the key, repair that first (`agent/setup.md`), and run `uv run kit provider {provider.name} --check`.")
+        lines.append("2. **If it still does not know after an hour or more,** do what the message above says, and leave the step undone until then.")
+    elif others:
         lines.append(f"2. **If you cannot repair it now, fall back.** This church has also set up: "
                      f"{', '.join(w.name for w in others)}. Use the first that works. Before you do anything that puts "
                      "something up, look at the place itself: if the failed try got part of the way, finish that one; "
@@ -628,6 +638,6 @@ def repair(provider: Provider, way: Way, service: str, action: str, failure: str
         lines.append(f"2. **There is no other way set up for {provider.title}**, so if you cannot repair it, stop here "
                      "and leave the step undone.")
     lines.append("3. **Tell the church**, in the way it chose to be told (`uv run kit tell`): that the usual way failed, "
-                 "what you did instead, and what needs fixing. Write it in `agent/hurdles.md` too. The next run starts "
+                 + ("that the post may still come, " if may_come else "") + "what you did instead, and what needs fixing. Write it in `agent/hurdles.md` too. The next run starts "
                  f"from \"{way.name}\" again.")
     return "\n\n".join(lines)

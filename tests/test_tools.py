@@ -563,6 +563,27 @@ def test_a_sermon_that_was_cut_off_at_the_end_is_asked_after_and_not_put_up_agai
     assert any(path == "777/captions" for _, path, _ in there.asked)
 
 
+def test_a_sermon_made_again_since_it_was_cut_off_goes_out_as_it_is_now(church, capsys, monkeypatch):
+    record, code_of = facebook_sermon(church)
+    monkeypatch.setattr(code_of, "WAIT", 0)
+    there, finishes = Facebook(), []
+
+    def flaky(settings, request):
+        if b"upload_phase=finish" in (request.data or b"") or b'name="upload_phase"\r\n\r\nfinish' in (request.data or b""):
+            finishes.append(1)
+            if len(finishes) == 1:
+                raise code_of.Failed("Facebook could not be reached (timed out).")
+        if "/777?fields=status" in request.full_url and len(finishes) == 1:
+            return {"status": {"video_status": "upload_complete"}}
+        return there(settings, request)
+
+    monkeypatch.setattr(code_of, "send", flaky)
+    church.kit("do", record["id"], "facebook", capsys=capsys)
+    (church.home / "work" / record["id"] / "a.mp4").write_bytes(b"NEW FILM")
+    code, said = church.kit("do", record["id"], "facebook", capsys=capsys)
+    assert code == 0 and sum(b"upload_phase=start" in body for _, _, body in there.asked) == 2 and any(b"NEW FILM" in body for _, _, body in there.asked), said
+
+
 def test_a_sermon_already_on_the_page_is_handed_back_and_not_posted_again(church, capsys, monkeypatch):
     record, code_of = facebook_sermon(church)
     there = Facebook(newest=[{"id": "555", "title": "the good shepherd", "description": "Other words.",

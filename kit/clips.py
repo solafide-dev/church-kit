@@ -117,11 +117,14 @@ def _tokens(text: str) -> list[str]:
     return [t for t in (plain(w) for w in text.split()) if t]
 
 
-def _alike(one: str, other: str) -> bool:
-    """Whether two readings of a stretch are the same words, but that one of them may lack a word at
-    either end, which a hair's difference in time can leave out. Another word there is a change."""
-    a, b = sorted((_tokens(one), _tokens(other)), key=len)
-    return a == b or bool(a) and any(b[i:i + len(a)] == a for i in (0, 1)) and len(b) - len(a) <= 2
+EDGE = 0.4  # seconds beside an end in which a word may fall on the one side or the other from one reading to the next
+
+
+def _still_there(stretch: dict, transcript: dict, heard: list[list]) -> bool:
+    """Whether the words of a stretch are the ones it was chosen with. A word whose time is right at one of its two
+    ends can be in it by a hair, or out of it. A word that was taken away there, or is another now, is a change."""
+    said = _tokens(stretch["said"])
+    return any(_tokens(said_in(transcript, stretch["start"] + a, stretch["end"] + b, heard)) == said for a in (0, -EDGE, EDGE) for b in (0, EDGE, -EDGE))
 
 
 def under(clip: dict, sermon: dict | None = None) -> dict:
@@ -137,7 +140,7 @@ def under(clip: dict, sermon: dict | None = None) -> dict:
 
     heard = edges.words_in(records.work_folder(sermon))
     now = said_in(transcript, stretch["start"], stretch["end"], heard)
-    if not stretch.get("said") or _alike(stretch["said"], now):
+    if not stretch.get("said") or _still_there(stretch, transcript, heard):
         return {"state": "same", "now": now}
     if to := _found(stretch, transcript, heard):
         return {"state": "moved", "now": now, "to": to}

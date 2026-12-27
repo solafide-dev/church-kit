@@ -10,6 +10,7 @@ The token is never printed, and never written anywhere by this code.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import time
@@ -17,9 +18,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
+from kit.providers import MayYetCome
 from kit.web import NoRedirect, trust
 
 GRAPH = "https://graph.facebook.com/v27.0"
@@ -177,6 +180,32 @@ def note(kept: str, **said) -> None:
         Path(kept).write_text(json.dumps({**said, "at": datetime.now(timezone.utc).isoformat()}), encoding="utf-8")
 
 
+def mark_of(file: Path) -> str:
+    """Which file it is, by what is in it."""
+    with Path(file).open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()
+
+
+def another(held: dict, file: Path) -> bool:
+    """Whether the video was made again since the one that was sent off."""
+    return bool(held.get("file")) and held["file"] != mark_of(file)
+
+
+OLDER = "caution: what Facebook has is the video as it was before it was made again. Tell the church: to have the new one there, a person takes that post down first"
+
+
+@contextmanager
+def may_yet_come(kept: str):
+    """While a post was sent off and it is not known whether it is out, a failure says so to the kit,
+    which then sends nobody to post it by another way."""
+    try:
+        yield
+    except SystemExit as failure:
+        if begun(kept):
+            raise MayYetCome(str(failure)) from None
+        raise
+
+
 def over(kept: str) -> None:
     if kept:
         Path(kept).unlink(missing_ok=True)
@@ -207,7 +236,7 @@ def upload(settings: dict, file: Path, title: str, words: str, picture: Path | N
                          files={"video_file_chunk": ("part.mp4", part)})
             start, end = int(said.get("start_offset", start + len(part))), int(said.get("end_offset", size))
     if video:
-        note(kept, id=str(video), session=str(session))
+        note(kept, id=str(video), session=str(session), file=mark_of(file))
     return finished(settings, session, video, title, words, picture, log)
 
 
@@ -232,17 +261,25 @@ def up(settings: dict, video: str, log=print) -> dict:
     return {"id": video, "url": _address(about.get("permalink_url") or f"/{page}/videos/{video}"), "at": datetime.now(timezone.utc).isoformat()}
 
 
-def taken_up(settings: dict, kept: str, title: str, words: str, picture: Path | None, log=print) -> dict | None:
+def taken_up(settings: dict, file: Path, kept: str, title: str, words: str, picture: Path | None, log=print) -> dict | None:
     """The sermon's post that an earlier try sent off and did not see through, or None when there
-    is none, or Facebook has given it up."""
+    is none, Facebook has given it up, or its
+    last request never arrived and the video was made again since: nobody has seen that one, so it is left where it is."""
     if not (held := begun(kept)):
         return None
     state = (asked_after(settings, held, kept).get("status") or {}).get("video_status")
     if state in ("error", "upload_failed", "expired"):
         over(kept)
         return None
+    unfinished, newer = state in ("uploading", "upload_complete") and held.get("session"), another(held, file)
+    if unfinished and newer:
+        log("an earlier try sent an older video to Facebook, which was never put out. The video was made again since, so this one is sent in its place")
+        over(kept)
+        return None
     log("an earlier try sent this to Facebook and did not see it through; that one is taken up, and nothing is sent twice")
-    if state in ("uploading", "upload_complete") and held.get("session"):  # the last request never arrived: it is made again, for the same video
+    if newer:
+        log(OLDER)
+    if unfinished:  # the last request never arrived: it is made again, for the same video
         return finished(settings, held["session"], held["id"], title, words, picture, log)
     return up(settings, held["id"], log)
 
@@ -315,7 +352,7 @@ def upload_reel(settings: dict, file: Path, title: str, words: str, ai: bool, lo
         "offset": "0", "file_size": str(len(data)), "Content-Type": "application/octet-stream", "Content-Length": str(len(data))}))
     if not said.get("success", True):
         raise SystemExit(f"Facebook did not take the clip's file: {json.dumps(said)[:300]}. Nothing was posted.")
-    note(kept, id=video)
+    note(kept, id=video, file=mark_of(file))
     return publish_reel(settings, video, title, words, ai, log)
 
 
@@ -330,9 +367,10 @@ def publish_reel(settings: dict, video: str, title: str, words: str, ai: bool, l
     return reel_out(settings, video, log)
 
 
-def reel_taken_up(settings: dict, kept: str, title: str, words: str, ai: bool, log=print) -> dict | None:
+def reel_taken_up(settings: dict, file: Path, kept: str, title: str, words: str, ai: bool, log=print) -> dict | None:
     """The clip's post that an earlier try sent off and did not see through, or None when there is
-    none, or Facebook has given it up."""
+    none, Facebook has given it up, or its
+    last request never arrived and the video was made again since: nobody has seen that one, so it is left where it is."""
     if not (held := begun(kept)):
         return None
     status = asked_after(settings, held, kept).get("status") or {}
@@ -340,8 +378,15 @@ def reel_taken_up(settings: dict, kept: str, title: str, words: str, ai: bool, l
     if status.get("video_status") in ("error", "upload_failed", "expired") or any(p.get("status") == "error" or p.get("error") for p in phases):
         over(kept)
         return None
+    unfinished, newer = phases[2].get("status") == "not_started" and status.get("video_status") != "processing", another(held, file)
+    if unfinished and newer:
+        log("an earlier try sent an older video of this clip to Facebook, which was never put out. The clip was made again since, so this one is sent in its place")
+        over(kept)
+        return None
     log("an earlier try sent this clip to Facebook and did not see it through; that one is taken up, and nothing is sent twice")
-    if phases[2].get("status") == "not_started" and status.get("video_status") != "processing":  # the last request never arrived: it is made again, for the same video
+    if newer:
+        log(OLDER)
+    if unfinished:  # the last request never arrived: it is made again, for the same video
         return publish_reel(settings, held["id"], title, words, ai, log)
     return reel_out(settings, held["id"], log)
 
@@ -387,7 +432,8 @@ def token_posting_clip(settings: dict, log=print, title: str = "", words: str = 
     if not file or not video.is_file():
         raise SystemExit("There is no video file to post. A step that makes the clip has to come first.")
     fits_a_reel(video)
-    posted = reel_taken_up(settings, kept, title, words, ai, log) or upload_reel(settings, video, title, words, ai, log=log, kept=kept)
+    with may_yet_come(kept):
+        posted = reel_taken_up(settings, video, kept, title, words, ai, log) or upload_reel(settings, video, title, words, ai, log=log, kept=kept)
     over(kept)
     log(f"posted to Facebook as a Reel: {posted['url']}")
     return posted
@@ -415,7 +461,8 @@ def token_posting_post(settings: dict, log=print, title: str = "", words: str = 
     if not file or not video.is_file():
         raise SystemExit("There is no video file to post. A step that makes the video has to come first.")
     cover = Path(picture) if picture and Path(picture).is_file() else None
-    posted = taken_up(settings, kept, title, words, cover, log) or upload(settings, video, title, words, cover, log=log, kept=kept)
+    with may_yet_come(kept):
+        posted = taken_up(settings, video, kept, title, words, cover, log) or upload(settings, video, title, words, cover, log=log, kept=kept)
     over(kept)
     if srt:
         captions(settings, posted["id"], srt, log=log)

@@ -732,7 +732,45 @@ def test_a_word_put_right_at_the_very_end_asks_for_the_yes_again(church):
         rows[n][2] = words
         rewrite(church, rows)
         assert church.flows.digest(clip, "stretch") != before and "other words there now" in church.clips.told(clip)
-    assert church.clips._alike("goes after it", "he goes after it") and not church.clips._alike("goes after it", "goes after her")
+    for n, words in ((3, "He leaves the rest and goes after."), (1, "A man with a hundred sheep.")):  # a word taken away: it could be a "not"
+        rows = [list(r) for r in ROWS]
+        rows[n][2] = words
+        rewrite(church, rows)
+        assert church.flows.digest(clip, "stretch") != before and "other words there now" in church.clips.told(clip)
+    rows = [list(r) for r in ROWS]
+    rows[3][0] = rows[2][1] = 18.2  # the same words, and an end that is timed a little otherwise
+    rewrite(church, rows)
+    assert church.flows.digest(clip, "stretch") == before
+
+
+def test_a_clip_made_again_since_it_was_cut_off_goes_out_as_it_is_now(church, capsys, monkeypatch):
+    there = cut_off(church, monkeypatch, "never arrived")
+    church.kit("go", capsys=capsys)
+    film = next(p for p in (church.home / "work").rglob("*.mp4"))
+    film.write_bytes(film.read_bytes() + b"MADE AGAIN")
+    code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
+    assert code == 0 and there.starts == 2 and "never put out" in said and "nothing is sent twice" not in said, said
+
+
+def test_a_clip_that_facebook_has_already_is_said_to_be_the_older_one(church, capsys, monkeypatch):
+    there = cut_off(church, monkeypatch, "answer lost")
+    church.kit("go", capsys=capsys)
+    film = next(p for p in (church.home / "work").rglob("*.mp4"))
+    film.write_bytes(film.read_bytes() + b"MADE AGAIN")
+    there.how = "out at last"
+    code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
+    assert code == 0 and there.starts == 1 and "as it was before it was made again" in said, said
+
+
+def test_nobody_is_sent_to_post_by_hand_what_may_yet_come(church, capsys, monkeypatch):
+    there = cut_off(church, monkeypatch, "answer lost")
+    church.write("config/facebook.toml", SET.replace("\n", '\nfallback = ["website"]\n', 1))
+    church.providers.config.cache_clear()
+    for _ in range(2):
+        church.kit("go", capsys=capsys)
+        job = church.read(f"work/{CLIP}/facebook/job.md")
+        assert "Do not post it by another way" in job and "fall back" not in job and 'the way "website"' not in job, job
+    there.failed, there.how = None, "x"
 
 
 def test_nothing_more_is_done_with_a_clip_whose_sermon_was_taken_down(church, capsys):

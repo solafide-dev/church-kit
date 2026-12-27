@@ -33,7 +33,12 @@ ELSEWHERE = "being done just now by another run of the kit"
 
 
 class WayFailed(Exception):
-    """The provider's way in failed while doing the work. The tool's own checks did not."""
+    """The provider's way in failed while doing the work. The tool's own checks did not. `may_come`: what
+    it was putting up was sent off, and may appear yet."""
+
+    def __init__(self, why, may_come: bool = False):
+        super().__init__(why)
+        self.may_come = may_come
 
 
 class AgentsJob(Exception):
@@ -180,7 +185,7 @@ class Job:
         except private.NotSaved:  # the way in works, and what it was given is not to go
             raise
         except (SystemExit, Exception) as failure:
-            raise WayFailed(str(failure) or type(failure).__name__) from None
+            raise WayFailed(str(failure) or type(failure).__name__, isinstance(failure, providers.MayYetCome)) from None
 
     def also(self, action: str, **what):
         """Have the provider do another action of the same service by the same way, when
@@ -468,7 +473,7 @@ def prepare(job: Job) -> dict:
         service, action = job.tool.through.split(".", 1)
         values = {k: (", ".join(map(str, v)) if isinstance(v, list) else v) for k, v in job.settings.items()}
         failure = getattr(job, "failure", "")
-        way = (providers.repair(job.provider, job.way, service, action, failure, values) if failure
+        way = (providers.repair(job.provider, job.way, service, action, failure, values, getattr(job, "may_come", False)) if failure
                else providers.instructions(job.provider, job.way, service, action, values))
         asked["instructions"] = f"{asked['instructions'].rstrip()}\n\n{way}"
         # What the place will refuse, said before anything is done (a provider's `cautions`).
@@ -670,7 +675,7 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
                 notes = accept(job, output if isinstance(output, dict) else {}, by="tool", in_flow=in_flow)
                 return {"state": "done", "notes": notes}
             except WayFailed as failure:
-                job.failure = str(failure)
+                job.failure, job.may_come = str(failure), failure.may_come
                 path = write_job(job, prepare(job))
                 return {"state": "waiting", "job": str(path),
                         "notes": [f"{job.provider.title}, the way \"{job.way.name}\", failed: {job.failure}",

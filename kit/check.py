@@ -701,8 +701,10 @@ def check(report: Report | None = None) -> Report:
                             "could leave out a sentence of two or three seconds. To transcribe them again: "
                             "uv run kit transcripts --fix")
     if joined := badly_joined():
+        newest = sorted(joined, reverse=True)[:10]  # each takes many minutes: some at a time, and those that are looked at most
         report.notes.append(f"{len(joined)} transcript{' was' if len(joined) == 1 else 's were'} made by 0.8.0 to 0.8.4, which could write a few sentences wrong where two "
-                            f"pieces of what was heard met. To transcribe {'it' if len(joined) == 1 else 'them'} again: uv run kit transcripts --again {' '.join(joined)}")
+                            f"pieces of what was heard met. To transcribe {'it' if len(joined) == 1 else 'them' if len(joined) <= 10 else 'the newest ten'} again: uv run kit transcripts --again {' '.join(newest)}"
+                            + (f" (and {len(joined) - 10} more, named here when these are done)" if len(joined) > 10 else ""))
     if unpunctuated:
         report.notes.append(f"{unpunctuated} transcript{' runs' if unpunctuated == 1 else 's run'} on for a minute or more "
                             "without a full stop (Whisper left out the punctuation, most often in 0.6.3 and 0.6.4). "

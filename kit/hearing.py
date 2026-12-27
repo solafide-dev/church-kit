@@ -316,6 +316,8 @@ SIDE_BY_SIDE = (0.13, 0.2, 0.2, 0.2)
 AROUND = 12  # words, at most, on each side of a join that are heard with it
 NEAR = 6.0  # and seconds
 IN_BOTH = 3  # words in a row that two hearings have alike, from which the one is gone over to the other
+BREAK = 4.0  # seconds without a word that are not heard across: what is after them may be a song
+LOST = 2  # words that were heard in their time and are not in a second hearing, from which that one is not taken
 APART = 1.0  # seconds between them, at most, for the same words to be the same place
 
 
@@ -347,11 +349,12 @@ def across(words: list, first: int, last: int, alone) -> list | None:
     """The words with `words[first:last]`, which are in doubt, as they are heard in one with what is
     before and after them. What is heard takes the place of the old only from `IN_BOTH` words that
     both have before the doubtful ones, to as many after them. None when there are none such on
-    both sides, or when words were guessed there again: then nothing is known to be better."""
+    both sides, when words were guessed there again, or when it has lost what was heard before (`lost`):
+    then nothing is known to be better."""
     low, high = first, last
-    while low > 0 and first - low < AROUND and words[first - 1][1] - words[low - 1][0] <= NEAR and words[low][0] - words[low - 1][1] < PAUSE:
+    while low > 0 and first - low < AROUND and words[first - 1][1] - words[low - 1][0] <= NEAR and words[low][0] - words[low - 1][1] < BREAK:
         low -= 1
-    while high < len(words) and high - last < AROUND and words[high][1] - words[min(last, len(words) - 1)][0] <= NEAR:
+    while high < len(words) and high - last < AROUND and words[high][1] - words[min(last, len(words) - 1)][0] <= NEAR and (not high or words[high][0] - words[high - 1][1] < BREAK):
         high += 1
     if first - low < IN_BOTH or high - last < IN_BOTH:
         return None
@@ -369,10 +372,27 @@ def across(words: list, first: int, last: int, alone) -> list | None:
     pairs = [(b, a) for b in before for a in after if a[1] >= b[1] + IN_BOTH]
     if not pairs:
         return None
-    (b, there), (a, back) = min(pairs, key=lambda pair: (first - pair[0][0]) + (pair[1][0] - last))
+    off = lambda n, m: new[m][0] - words[n][0]
+    # The nearest to the join; where the same words come more than once, those that lie equally far off on both sides of it.
+    (b, there), (a, back) = min(pairs, key=lambda pair: ((first - pair[0][0]) + (pair[1][0] - last), abs(off(*pair[0]) - off(*pair[1])), abs(off(*pair[0]))))
     # From the second of the words before to the last but one of those after: so the full stops and the capitals at the join are of one hearing.
     fresh = new[there + 1: back + IN_BOTH - 1]
-    return None if where_it_guessed(fresh) else words[: b + 1] + fresh + words[a + IN_BOTH - 1:]
+    doubt = range(first, last) if last > first else range(first - 1, first + 1)  # at a join, the word on each side: either may be half of one
+    was = [plain(w[2]) for n, w in enumerate(words[b + 1: a + IN_BOTH - 1], b + 1) if w[1] - w[0] >= NO_LENGTH and n not in doubt]
+    return None if where_it_guessed(fresh) or lost(was, [plain(w[2]) for w in fresh]) >= LOST else words[: b + 1] + fresh + words[a + IN_BOTH - 1:]
+
+
+def lost(was: list[str], now: list[str]) -> int:
+    """How many words of the first are gone from the second. One that is another word now is not, and nor
+    is what stood there twice and is there once."""
+    if len(now) >= len(was):  # heard otherwise, and none the fewer
+        return 0
+    gone = 0
+    for _tag, i, j, k, m in difflib.SequenceMatcher(None, was, now, autojunk=False).get_opcodes():
+        n = (j - i) - (m - k)
+        if n > 0 and not (was[i: i + n] == was[i + n: i + 2 * n] or was[j - n: j] == was[max(j - 2 * n, 0): j - n]):
+            gone += n
+    return gone
 
 
 def put_right(words: list, alone, tried: list | None = None) -> list:

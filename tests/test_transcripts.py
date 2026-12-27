@@ -724,4 +724,11 @@ def test_check_names_the_transcripts_that_were_joined_badly_and_no_others(church
         record["sources"]["transcript"].update(kit=version, by=by)
         church.records.save(record)
     code, said = church.kit("check", capsys=capsys)
-    assert "2 transcripts were made by 0.8.0 to 0.8.4" in said and "uv run kit transcripts --again 2026-03-02-s 2026-03-03-s" in said, said
+    assert "2 transcripts were made by 0.8.0 to 0.8.4" in said and "uv run kit transcripts --again 2026-03-03-s 2026-03-02-s" in said, said
+    for n in range(10, 22):
+        record = church.sermon(f"2026-04-{n}-s", title=f"T{n}", date=f"2026-04-{n}", transcript=True)
+        record["sources"]["transcript"].update(kit="0.8.4", by="tool")
+        church.records.save(record)
+    code, said = church.kit("check", capsys=capsys)
+    line = next(l for l in said.splitlines() if "0.8.0 to 0.8.4" in l)
+    assert "14 transcripts" in line and "2026-04-21-s" in line and line.count("-s ") == 10 and "2026-04-11-s" not in line and "4 more" in line, line

@@ -41,7 +41,7 @@ Leave alone: `url` in `config/make-website.toml`, the church's flows, its card, 
 **Transcripts**
 
 - **Sentences broken where two hearings met are put right.** Whisper hears half a minute at a time. Where such a window ended inside a sentence it could guess the rest, and where a stretch without words was heard again, the new words and the old were laid side by side, also in the
-  middle of a word. Now the few seconds around such a place are heard in one, and taken only between words that both hearings have. Words that were written twice, and a few that were dropped, are put right in the same way. It adds some seconds for each place, about a minute for a sermon. [Words missing from a transcript](docs/fixing-things.md#words-missing-from-a-transcript) has more.
+  middle of a word. Now the few seconds around such a place are heard in one, and taken only between words that both hearings have. Words that were written twice, and a few that were dropped, are put right in the same way. A sermon takes a tenth to a third longer to transcribe for it. [Words missing from a transcript](docs/fixing-things.md#words-missing-from-a-transcript) has more.
 
 **Clips**
 
@@ -54,7 +54,7 @@ Leave alone: `url` in `config/make-website.toml`, the church's flows, its card, 
 - **`write-clip-posts` and `post-clip`:** the words for each place, and the clip as a Reel on Facebook or a Short on YouTube. A clip is never posted twice to a place, nor is another that is the same piece, and none goes out, to a place or to a phone, when its sermon was taken down or has other words there now.
 - **To a phone:** `uv run kit send video clip/... --to drive` sends the clip, its cover and its words under the clip's own name, for a person to post where the kit does not.
 - **A trial for clips by itself,** `trial_clip`, beside `trial_post`.
-- **Facebook:** Graph API v27.0 in place of v21.0, for whole sermons as well. And a post whose last answer was lost, a sermon's or a clip's, is asked after by the next try and not put up a second time.
+- **Facebook:** Graph API v27.0 in place of v21.0, for whole sermons as well. And a post whose last answer was lost, a sermon's or a clip's, is asked after by the next try and not put up a second time, by another way neither. Where its video was made again since and nobody has seen the first, the new one goes out.
 - **A provider's set-up can be for one action** (`needed_for` and `not_for` on an item of `[[ways.setup]]`), and a tool that begins records may look at what the agent handed back before it is taken in ([Make your own](docs/custom.md)).
 
 **The sermon pages inside the church's own website**

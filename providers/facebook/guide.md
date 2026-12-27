@@ -339,7 +339,7 @@ Tell the person what each is before they agree.
   an hour before it gives up; when a try did stop there, the next finds the video on the
   Page, posts nothing again, and adds the captions if it has none.
 - **"An earlier try may have put this out, and Facebook does not say how it stands".** The last request was sent and its answer never came. Nothing new
-  is posted until it is known. Look at the Page: when the post is there, note its address with `uv run kit set`; when it is not there after an
+  is posted until it is known, and it is not to be posted by another way or by hand either: it may still come. Look at the Page: when the post is there, note its address with `uv run kit set`; when it is not there after an
   hour, delete the file the message names, and do the step again.
 - **A privacy page that nobody can open.** One in the church's own repository stops answering
   when that turns private, and so does a line for questions that leads to its issues

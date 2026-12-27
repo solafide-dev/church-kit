@@ -24,8 +24,8 @@ def hint(job) -> str:
 def minutes_for_an_hour(job) -> tuple:
     """By the processors it will have. In order, an hour took about 40 minutes on 4 of them and
     22 on 12; a slower machine takes longer, and so does a service with many songs. How long it
-    takes on a graphics card is not measured."""
-    hour = 60 * (0.2 + 1.8 / machine.threads(most=True))
+    takes on a graphics card is not measured. Hearing again what was guessed adds a tenth to a third."""
+    hour = 1.2 * 60 * (0.2 + 1.8 / machine.threads(most=True))
     return (2 if _card(job.settings["device"]) else hour * 0.8), hour * 1.6
 
 
