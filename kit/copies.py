@@ -35,6 +35,16 @@ def _in_order(entry: dict, keys: tuple[str, ...]) -> dict:
     return {**{k: entry[k] for k in keys if k in entry}, **{k: v for k, v in entry.items() if k not in keys}}
 
 
+def others_there(record: dict, place: str, kinds: tuple[str, ...]) -> list[str]:
+    """The ids and the addresses that the records of these kinds have for their posts in a place, but for this record's
+    own: so that a look at the place does not take a clip for its sermon, nor one clip for another. By both, because
+    a post that somebody noted by hand often has the address alone."""
+    from . import records
+
+    return [p[k] for kind in kinds for r in records.every(on=kind) if records.ref(r) != records.ref(record)
+            for p in posts(r, place) for k in ("id_there", "url") if p.get(k)]
+
+
 # Media ---------------------------------------------------------------------------------
 
 

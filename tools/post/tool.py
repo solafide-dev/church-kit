@@ -56,7 +56,8 @@ def run(job) -> dict:
         raise SystemExit(f"There is no wording for the place '{place}'. A step that writes the posts has to come first, with '{place}' among its places.")
     title = wording.get("title") or job.needs.get("title") or ""
     # Look first, where the way in can: a post made by hand or by an earlier try is taken, not made again.
-    there = job.also("find", place=place, title=title, words=wording["words"], date=str(job.needs.get("date") or ""))
+    others = copies.others_there(job.record, place, ("clip",))  # a clip stands among a place's videos too, and may have its sermon's title
+    there = job.also("find", place=place, title=title, words=wording["words"], date=str(job.needs.get("date") or ""), others=others)
     if there:
         job.log(f"already in {place}, so it was not posted again: {there.get('url')}")
         return {"posts": [handed_back(place, there)]}
@@ -69,6 +70,7 @@ def run(job) -> dict:
         picture=picture_for(job),
         subtitles=(job.needs.get("subtitles") or {}).get("file") or "",
         date=str(job.needs.get("date") or ""),
+        others=others,
         kept=str(job.work / f"begun-{place}.json"),  # where the place's program notes a post it sent off and has not seen through
     )
     return {"posts": [handed_back(place, handed)]}

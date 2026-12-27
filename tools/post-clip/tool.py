@@ -44,8 +44,7 @@ def run(job) -> dict:
     place, wording = may_go(job)
     title = wording.get("title") or job.record["title"]
     # Look first, where the way in can: a post made by hand or by an earlier try is taken, not made again.
-    # By id and by address: a post that somebody noted by hand often has the address alone.
-    others = [p[k] for c in records.every(on=clips.KIND) if c["id"] != job.record["id"] for p in copies.posts(c, place) for k in ("id_there", "url") if p.get(k)]
+    others = copies.others_there(job.record, place, (clips.KIND, "sermon"))
     if there := job.also("find-clip", place=place, title=title, words=wording["words"], others=others):
         job.log(f"already in {place}, so it was not posted again: {there.get('url')}")
         return {"posts": [handed_back(place, there)]}

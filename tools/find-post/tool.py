@@ -20,6 +20,7 @@ def run(job) -> dict:
         title=wording.get("title") or job.needs.get("title") or "",
         words=wording.get("words") or "",
         date=str(job.needs.get("date") or ""),
+        others=copies.others_there(job.record, place, ("clip",)),  # a clip stands among a place's videos too, and may have its sermon's title
     )
     if handed:
         job.log(f"found in {place}: {handed.get('url')}")

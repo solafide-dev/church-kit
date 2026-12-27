@@ -2,8 +2,10 @@
 
 The way "token" posts through Meta's Graph API. A sermon is a full-length widescreen video: it goes
 to the Page's videos in parts, Facebook processes it, and the post's address comes back.
-Facebook may still show it among the Page's Reels. A clip is short and upright, and goes the way
-Meta has for Reels, which takes nothing else.
+Facebook may still show it among the Page's Reels. A clip goes up in the same way, with its cover:
+Facebook makes a Reel of it. Only a clip whose sermon is marked as made by AI goes the way
+Meta has for Reels alone, because the label for that can be given nowhere else; its file goes to another
+address, which a token in a secure store may not be allowed to reach.
 
 The token is never printed, and never written anywhere by this code.
 """
@@ -30,6 +32,7 @@ HOSTS = ["graph.facebook.com", "graph-video.facebook.com", "rupload.facebook.com
 PART = 8 * 1024 * 1024  # how much of the video goes in one request
 WAIT = 15  # seconds between looks at a video Facebook is still processing
 PATIENCE = 30 * 60  # how long processing is waited for
+LONG_ENOUGH = 60 * 60  # after this a post that is not out, and whose last request is refused, is given up
 REEL = (3, 90)  # seconds, least and most, that Meta takes as a Reel from a program
 REEL_SMALLEST = (540, 960)
 
@@ -48,6 +51,23 @@ class Failed(SystemExit):
         if self.status is None or self.status >= 500:
             return True
         return self.status == 400 and '"error_subcode":33' in self.said.replace(" ", "")
+
+    def refused(self) -> bool:
+        """A plain no: Facebook read the request and did not do it. Not so when it did not answer,
+        was busy, or says itself that the trouble goes by (its codes 1 and 2)."""
+        if self.passing() or self.status == 408 or not 400 <= (self.status or 0) < 500:
+            return False
+        said = self.said.replace(" ", "")
+        return '"is_transient":true' not in said and not re.search(r'"code":[12]\b', said)
+
+
+@contextmanager
+def asking(what: str):
+    """Name the request that failed, in front of what Facebook said of it."""
+    try:
+        yield
+    except Failed as failure:
+        raise Failed(f"The request that failed: {what}. {failure}", failure.status, failure.said) from None
 
 
 def page_id(settings: dict) -> str:
@@ -84,6 +104,9 @@ def send(settings: dict, request: urllib.request.Request) -> dict:
                      "object does not exist, page_id may be the number in the Page's address: use the id Business settings show.",
                 401: " The token was refused: it has run out or was withdrawn.",
                 403: " The token may not do this: it needs pages_manage_posts and pages_read_engagement for this Page."}.get(err.code, "")
+        if (request.host or "").startswith("rupload.") and err.code in (400, 401, 403):
+            hint = (" This address is not the one that everything else goes to. Where the token is in an agent's secure store, the store has to allow it "
+                    "for rupload.facebook.com too, and to fill it in behind the word OAuth. A token in this machine's .env needs neither.")
         raise Failed(f"Facebook answered {err.code}.{hint} {said}", err.code, said) from None
     except (urllib.error.URLError, TimeoutError, ConnectionError) as err:  # a reset connection is a ConnectionError
         raise Failed(f"Facebook could not be reached ({getattr(err, 'reason', err)}).") from None
@@ -122,14 +145,20 @@ def _address(permalink: str) -> str:
     return permalink if permalink.startswith("http") else f"https://www.facebook.com{permalink}"
 
 
-def already_there(settings: dict, title: str, words: str) -> dict | None:
+def one_of(video: dict, others) -> bool:
+    """Whether it is the post of something else, by its id or by the number in its address."""
+    return any(str(video["id"]) in (str(o), *re.findall(r"\d{4,}|(?<=/reel/)\d+|(?<=/videos/)\d+|(?<=v=)\d+", str(o))) for o in others)
+
+
+def already_there(settings: dict, title: str, words: str, others: list | tuple = ()) -> dict | None:
     """This sermon among the Page's newest videos: one with the same title, or the same
-    words. So that a second try never posts it twice."""
+    words. So that a second try never posts it twice. `others` are the ids and the addresses of the posts
+    of clips, which stand among the videos too and may have the sermon's title."""
     newest = graph(settings, f"{page_id(settings)}/videos?fields=id,title,description,permalink_url,created_time&limit=25")
     for video in newest.get("data", []):
         same_title = title and (video.get("title") or "").strip().lower() == title.strip().lower()
         same_words = words and (video.get("description") or "").strip() == words.strip()
-        if (same_title or same_words) and video.get("permalink_url"):
+        if (same_title or same_words) and video.get("permalink_url") and not one_of(video, others):
             return {"id": str(video["id"]), "url": _address(video["permalink_url"]), "at": _when(video.get("created_time"))}
     return None
 
@@ -148,11 +177,14 @@ def wait_until_ready(settings: dict, video: str, log=print) -> dict:
             log(f"Facebook did not answer the look at the video this time; trying again ({str(failure)[:120]})")
             time.sleep(WAIT)
             continue
-        state = (about.get("status") or {}).get("video_status")
+        status = about.get("status") or {}
+        state = status.get("video_status")
         if state == "ready":
             return about
-        if state in ("error", "upload_failed", "expired"):
-            raise SystemExit(f"Facebook took the video and then could not process it ({state}). Look at the Page before trying again.")
+        wrong = next((p for n in ("uploading", "processing", "publishing") if (p := status.get(f"{n}_phase") or {}) and (p.get("status") == "error" or p.get("error"))), None)
+        if wrong or state in ("error", "upload_failed", "expired"):
+            why = ((wrong or {}).get("error") or {}).get("message") or state or "no reason given"
+            raise SystemExit(f"Facebook took the video and then could not process it ({why}). Look at the Page before trying again.")
         if time.time() > until:
             raise SystemExit("Facebook is still processing the video after half an hour. It may yet appear. Do the step again later: it asks after this one, and posts no other.")
         time.sleep(WAIT)
@@ -206,6 +238,41 @@ def may_yet_come(kept: str):
         raise
 
 
+class NotOut(Failed):
+    """Facebook refused the last request of a post, the one that puts it out."""
+
+
+@contextmanager
+def last():
+    try:
+        with asking("the last one, which puts the post out"):
+            yield
+    except Failed as failure:
+        if failure.refused():
+            raise NotOut(str(failure), failure.status, failure.said) from None
+        raise
+
+
+@contextmanager
+def put_out(kept: str, since: str = ""):
+    """What a refusal of the last request means. Made for the first time, the post is not out, and
+    nothing is left to wait for. Made again for a post of `since`, the first may have arrived after all and be
+    the reason: that is waited for an hour, and then the post is given up."""
+    try:
+        yield
+    except NotOut:
+        if not since or _age(since) > LONG_ENOUGH:
+            over(kept)
+        raise
+
+
+def _age(at: str) -> float:
+    try:
+        return (datetime.now(timezone.utc) - datetime.fromisoformat(at)).total_seconds()
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def over(kept: str) -> None:
     if kept:
         Path(kept).unlink(missing_ok=True)
@@ -223,7 +290,8 @@ def asked_after(settings: dict, held: dict, kept: str) -> dict:
 def upload(settings: dict, file: Path, title: str, words: str, picture: Path | None, log=print, kept: str = "") -> dict:
     """Send the video in parts, finish the post, and wait for Facebook to process it."""
     page, size = page_id(settings), file.stat().st_size
-    began = graph(settings, f"{page}/videos", {"upload_phase": "start", "file_size": str(size)})
+    with asking("the start of the upload"):
+        began = graph(settings, f"{page}/videos", {"upload_phase": "start", "file_size": str(size)})
     session, video = began["upload_session_id"], began.get("video_id")
     start, end = int(began.get("start_offset", 0)), int(began.get("end_offset", size))
     with file.open("rb") as source:
@@ -232,12 +300,14 @@ def upload(settings: dict, file: Path, title: str, words: str, picture: Path | N
             part = source.read(min(end - start, PART) or PART)
             if not part:
                 break
-            said = graph(settings, f"{page}/videos", {"upload_phase": "transfer", "upload_session_id": session, "start_offset": str(start)},
-                         files={"video_file_chunk": ("part.mp4", part)})
+            with asking(f"sending the file, from byte {start} of {size}"):
+                said = graph(settings, f"{page}/videos", {"upload_phase": "transfer", "upload_session_id": session, "start_offset": str(start)},
+                             files={"video_file_chunk": ("part.mp4", part)})
             start, end = int(said.get("start_offset", start + len(part))), int(said.get("end_offset", size))
     if video:
         note(kept, id=str(video), session=str(session), file=mark_of(file))
-    return finished(settings, session, video, title, words, picture, log)
+    with put_out(kept):
+        return finished(settings, session, video, title, words, picture, log)
 
 
 def finished(settings: dict, session: str, video, title: str, words: str, picture: Path | None, log=print) -> dict:
@@ -247,7 +317,8 @@ def finished(settings: dict, session: str, video, title: str, words: str, pictur
     if title:
         finish["title"] = title
     cover = {"thumb": (picture.name, picture.read_bytes())} if picture else None
-    done = graph(settings, f"{page}/videos", finish, files=cover)
+    with last():
+        done = graph(settings, f"{page}/videos", finish, files=cover)
     if not done.get("success", True):
         raise SystemExit(f"Facebook did not finish the post: {json.dumps(done)[:300]}")
     video = str(video or done.get("id") or done.get("video_id") or "")
@@ -280,7 +351,8 @@ def taken_up(settings: dict, file: Path, kept: str, title: str, words: str, pict
     if newer:
         log(OLDER)
     if unfinished:  # the last request never arrived: it is made again, for the same video
-        return finished(settings, held["session"], held["id"], title, words, picture, log)
+        with put_out(kept, held.get("at") or ""):
+            return finished(settings, held["session"], held["id"], title, words, picture, log)
     return up(settings, held["id"], log)
 
 
@@ -302,23 +374,22 @@ def captions(settings: dict, video: str, file: Path, log=print) -> None:
         log(f"the post is up, but its captions were not added: {failure}")
 
 
-# A clip, as a Reel --------------------------------------------------------------------
+# A clip -------------------------------------------------------------------------------
+#
+# It goes up as a sermon does (`upload`), and Facebook makes a Reel of it. What is below that sends to
+# `video_reels` is for a clip that has to carry Meta's label for what AI made.
 
 
 def reel_there(settings: dict, words: str, others: list | tuple = ()) -> dict | None:
     """This clip among the Page's newest Reels and videos, by its words: Meta gives back no title
-    for a Reel. `others` are the ids and the addresses of posts known to be other clips."""
+    for a Reel. `others` are the ids and the addresses of posts known to be something else."""
     def plain(text) -> str:
         return " ".join(str(text or "").split())
-
-    def known(video: dict) -> bool:
-        """Whether it is the post of another clip, by its id or by the number in its address."""
-        return any(str(video["id"]) in (str(o), *re.findall(r"\d{4,}|(?<=/reel/)\d+|(?<=/videos/)\d+|(?<=v=)\d+", str(o))) for o in others)
 
     for edge in ("video_reels", "videos"):
         newest = graph(settings, f"{page_id(settings)}/{edge}?fields=id,description,permalink_url,created_time&limit=25")
         for video in newest.get("data", []):
-            if words and plain(video.get("description")) == plain(words) and not known(video):
+            if words and plain(video.get("description")) == plain(words) and not one_of(video, others):
                 return {"id": str(video["id"]), "url": _address(video.get("permalink_url") or f"/reel/{video['id']}/"), "at": _when(video.get("created_time"))}
     return None
 
@@ -342,25 +413,29 @@ def upload_reel(settings: dict, file: Path, title: str, words: str, ai: bool, lo
     """Begin, send the file, publish, and wait until Facebook has it on the Page. Until it is
     published nobody sees it, so a try that stops before that leaves nothing on the Page."""
     page = page_id(settings)
-    began = graph(settings, f"{page}/video_reels", {"upload_phase": "start"})
+    with asking("the start of the upload"):
+        began = graph(settings, f"{page}/video_reels", {"upload_phase": "start"})
     video = str(began["video_id"])
     to = began.get("upload_url") or f"https://rupload.facebook.com/video-upload/{GRAPH.rpartition('/')[2]}/{video}"
     if urllib.parse.urlsplit(to).scheme != "https" or urllib.parse.urlsplit(to).hostname not in HOSTS:
         raise SystemExit(f"Facebook named an address for the upload that is not one of its own known ones ({urllib.parse.urlsplit(to).hostname}). Nothing was sent.")
     data = file.read_bytes()
-    said = send(settings, urllib.request.Request(to, data=data, method="POST", headers={
-        "offset": "0", "file_size": str(len(data)), "Content-Type": "application/octet-stream", "Content-Length": str(len(data))}))
+    with asking(f"sending the file, to {urllib.parse.urlsplit(to).hostname}"):
+        said = send(settings, urllib.request.Request(to, data=data, method="POST", headers={
+            "offset": "0", "file_size": str(len(data)), "Content-Type": "application/octet-stream", "Content-Length": str(len(data))}))
     if not said.get("success", True):
         raise SystemExit(f"Facebook did not take the clip's file: {json.dumps(said)[:300]}. Nothing was posted.")
     note(kept, id=video, file=mark_of(file))
-    return publish_reel(settings, video, title, words, ai, log)
+    with put_out(kept):
+        return publish_reel(settings, video, title, words, ai, log)
 
 
 def publish_reel(settings: dict, video: str, title: str, words: str, ai: bool, log=print) -> dict:
     """The last request of a clip's post, and the wait for it."""
     page = page_id(settings)
-    done = graph(settings, f"{page}/video_reels", {"video_id": video, "upload_phase": "finish", "video_state": "PUBLISHED", "description": words,
-                                                   **({"title": title} if title else {}), **({"is_ai_generated": "true"} if ai else {})})
+    with last():
+        done = graph(settings, f"{page}/video_reels", {"video_id": video, "upload_phase": "finish", "video_state": "PUBLISHED", "description": words,
+                                                       **({"title": title} if title else {}), **({"is_ai_generated": "true"} if ai else {})})
     if not done.get("success", True):
         raise SystemExit(f"Facebook did not finish the post: {json.dumps(done)[:300]}. Look at the Page before trying again.")
     log("uploaded; waiting for Facebook to put it on the Page")
@@ -387,7 +462,8 @@ def reel_taken_up(settings: dict, file: Path, kept: str, title: str, words: str,
     if newer:
         log(OLDER)
     if unfinished:  # the last request never arrived: it is made again, for the same video
-        return publish_reel(settings, held["id"], title, words, ai, log)
+        with put_out(kept, held.get("at") or ""):
+            return publish_reel(settings, held["id"], title, words, ai, log)
     return reel_out(settings, held["id"], log)
 
 
@@ -424,7 +500,7 @@ def wait_until_out(settings: dict, video: str, log=print) -> dict:
 # The way "token" ---------------------------------------------------------------------
 
 
-def token_posting_clip(settings: dict, log=print, title: str = "", words: str = "", file: str = "", ai: bool = False, others=(), kept: str = "", **_) -> dict:
+def token_posting_clip(settings: dict, log=print, title: str = "", words: str = "", file: str = "", cover: str = "", ai: bool = False, others=(), kept: str = "", **_) -> dict:
     if there := reel_there(settings, words, others):
         log(f"already on the Page, so it was not posted again: {there['url']}")
         return there
@@ -432,10 +508,15 @@ def token_posting_clip(settings: dict, log=print, title: str = "", words: str = 
     if not file or not video.is_file():
         raise SystemExit("There is no video file to post. A step that makes the clip has to come first.")
     fits_a_reel(video)
+    picture = Path(cover) if cover and Path(cover).is_file() else None
     with may_yet_come(kept):
-        posted = reel_taken_up(settings, video, kept, title, words, ai, log) or upload_reel(settings, video, title, words, ai, log=log, kept=kept)
+        # A post begun earlier is seen through on the road it was begun on: only the sermon's has a session.
+        again = (taken_up(settings, video, kept, title, words, picture, log) if begun(kept).get("session")
+                 else reel_taken_up(settings, video, kept, title, words, ai, log))
+        posted = again or (upload_reel(settings, video, title, words, ai, log=log, kept=kept) if ai
+                           else upload(settings, video, title, words, picture, log=log, kept=kept))
     over(kept)
-    log(f"posted to Facebook as a Reel: {posted['url']}")
+    log(f"posted to Facebook: {posted['url']}")
     return posted
 
 
@@ -448,8 +529,8 @@ def token_posting_find_clip(settings: dict, log=print, words: str = "", others=(
 
 
 def token_posting_post(settings: dict, log=print, title: str = "", words: str = "", file: str = "",
-                       picture: str = "", subtitles: str = "", kept: str = "", **_) -> dict:
-    there = already_there(settings, title, words)
+                       picture: str = "", subtitles: str = "", others=(), kept: str = "", **_) -> dict:
+    there = already_there(settings, title, words, others)
     srt = Path(subtitles) if subtitles and Path(subtitles).is_file() and Path(subtitles).suffix.lower() == ".srt" else None
     if there:
         log(f"already on the Page, so it was not posted again: {there['url']}")
@@ -470,9 +551,9 @@ def token_posting_post(settings: dict, log=print, title: str = "", words: str = 
     return posted
 
 
-def token_posting_find(settings: dict, log=print, title: str = "", words: str = "", **_) -> dict:
+def token_posting_find(settings: dict, log=print, title: str = "", words: str = "", others=(), **_) -> dict:
     """This sermon among the Page's newest videos, by its title or its words. Reads only."""
-    there = already_there(settings, title, words)
+    there = already_there(settings, title, words, others)
     if there:
         log(f"found on the Page: {there['url']}")
     return there or {}
