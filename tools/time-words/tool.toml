@@ -1,0 +1,26 @@
+name = "time-words"
+task = "time-the-words"
+kind = "program"
+title = "Time a clip's words"
+about = "Cuts the clip's stretch out of the sermon's sound and hears it again by itself, one stretch of speech between two pauses at a time, so that each word can light up as it is said. Moves the clip's two ends into the quiet beside its first and last word, evens its loudness, and lists where what it hears differs from the transcript. Where the sermon's times have changed since the clip was begun, it finds the same words again and moves the clip there."
+best = "Every clip. It works with the transcriber of the tool `transcribe` and its settings."
+cost = "Free. A minute or two for a clip on a machine with two processors, most of it loading the model."
+
+[settings.loudness]
+about = "The loudness the clip's sound is brought to, in LUFS. -14 is about what the places for short videos play at."
+default = -14.0
+
+[[setup]]
+what = "The transcriber is installed"
+check = "python:faster_whisper"
+how = "Run `uv sync --extra transcribe`, with any other extra this machine uses."
+
+[[setup]]
+what = "ffmpeg is installed"
+check = "program:ffmpeg"
+how = "Install ffmpeg from ffmpeg.org, or with the machine's package manager (`winget install ffmpeg`, `brew install ffmpeg`, `apt install ffmpeg`)."
+
+[[setup]]
+what = "The transcriber's model is on this machine"
+check = "tool:model_here"
+how = "It is downloaded once, the first time it is needed: about 1.6 GB for the default model, from huggingface.co."

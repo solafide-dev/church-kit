@@ -1209,6 +1209,16 @@ def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
         value = text
     if contracts.pieces()[piece].kept == "work" and isinstance(value, str):
         value = {"file": value}
+    if piece == "stretch":
+        from . import clips
+
+        try:
+            value = clips.as_stretch(value)
+        except ValueError as wrong:
+            raise SystemExit(str(wrong)) from None
+        if (sermon := clips.sermon_of(record)) and not contracts.validate(piece, value):
+            value = clips.filled(value, sermon)
+            print(f"  the words there: {clips.ends(value.get('said', '')) or 'none that the transcript has'}")
     if contracts.validate(piece, value) and not contracts.validate(piece, text):
         value = text
     if problems := contracts.validate(piece, value):

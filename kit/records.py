@@ -37,7 +37,7 @@ LEFT = "leave"  # what gave `public` when a sermon was taken off a flow that wai
 # The order keys are written in, so every record reads the same way. What is not named here
 # (the pieces of the other types, a church's own) comes before the last two.
 KEYS = (
-    "id", "type", "title", "name", "date", "time", "speaker", "passage", "topical", "description", "summary",
+    "id", "type", "sermon", "title", "name", "date", "time", "speaker", "passage", "topical", "description", "summary",
     "topics", "sections", "picture", "ai_content", "public", "note", "from", "media", "transcript", "posts",
 )
 LAST = ("sources", "history")
@@ -400,6 +400,10 @@ def rename(record: dict, new: str) -> None:
     save(record)
     path_for(old).unlink(missing_ok=True)
     progress.path_for(old).unlink(missing_ok=True)
+    if is_sermon(record) and "clip" in contracts.types():
+        from . import clips
+
+        clips.moved_with(old, new)
 
 
 # Transcripts -------------------------------------------------------------------------
@@ -1079,4 +1083,4 @@ def take_off(record: dict, piece: str) -> bool:
 
 def sort_key(record: dict) -> str:
     """Newest first is by the day it was preached, and on one day by when it went out."""
-    return f"{record.get('date', '')} {copies.first_out(record)}"
+    return f"{record.get('date') or str(record.get('sermon') or '')[:10]} {copies.first_out(record)}"

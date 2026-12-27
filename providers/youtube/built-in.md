@@ -23,6 +23,20 @@ description, after the words given:
 Otherwise say no and add nothing. If your connection cannot answer the question, say so in what
 you hand back.
 
+## posting.clip
+
+Upload the clip's video with the title and the words exactly as given. It is upright and shorter
+than three minutes, so YouTube makes it a Short by itself. Who can see it is `$visibility`, "made
+for kids" is `$made_for_kids`, and it goes in no playlist of whole sermons. Whether it is altered
+or synthetic is answered as for a sermon, above. Add no captions: its words are on it.
+
+## posting.find-clip
+
+List the channel's recent videos through the connection, unlisted ones included, and look for this
+clip by its title and the first line of its words. Other clips of the same sermon are not this one.
+If it is there, hand back its `id_there`, `url` and `when`, and put nothing up. If it is not there,
+say so.
+
 ## Check
 
 List the channel's five newest videos through the connection and confirm they are the

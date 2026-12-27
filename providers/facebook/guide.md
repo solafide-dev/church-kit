@@ -179,7 +179,7 @@ That token is the system user's. The kit posts with the **Page's** token, which 
 with it, once:
 
 ```sh
-curl -s -H "Authorization: Bearer $SYSTEM_USER_TOKEN" "https://graph.facebook.com/v21.0/PAGE_ID?fields=id,name,access_token"
+curl -s -H "Authorization: Bearer $SYSTEM_USER_TOKEN" "https://graph.facebook.com/v27.0/PAGE_ID?fields=id,name,access_token"
 ```
 
 `access_token` in the answer is the Page's token. It never expires either. Do not print

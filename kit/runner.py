@@ -900,11 +900,12 @@ def _ask_to_begin(flow: flows.Flow, job: Job) -> Path:
     given = "\n".join(f"- {name}: {value}" for name, value in job.args.items()) or "Nothing."
     source = ('\n- `source`: `{"id": "..."}`, the id it has in ' + job.provider.title + ", so that it is known again next time. "
               "Leave it out if it has none." if job.provider else "")
+    material = f"## The material\n\n{asked['material'].strip()}\n" if asked.get("material", "").strip() else ""
     path = job.folder / "job.md"
     path.write_text(
         f"# {job.tool.title}\n\nWrite your answer, and nothing else, to the file `answer.json` in this folder. Then run this, "
         f"so the kit can check it and save it:\n\n    {_again(flow, job.args)}\n\n## What to do\n\n{asked['instructions'].strip()}\n\n"
-        f"## What to hand back\n\n{_shape(job)}{source}\n\n## What was given\n\n{given}\n", encoding="utf-8", newline="\n")
+        f"## What to hand back\n\n{asked.get('shape') or _shape(job)}{source}\n\n## What was given\n\n{given}\n\n{material}".rstrip() + "\n", encoding="utf-8", newline="\n")
     records.write_json(job.folder / "asked.json", job.args)
     return path
 
@@ -931,6 +932,8 @@ def _handed_back(flow: flows.Flow, job: Job) -> list[dict]:
             if (job.folder / name).exists():
                 (job.folder / name).replace(job.folder / f"accepted-{name}")
 
+    if handed and not output:  # looked for, and nothing there: that is an answer too
+        spent()
     found = []
     for pieces in output:
         if not isinstance(pieces, dict):
@@ -980,8 +983,11 @@ def _start(flow: flows.Flow, step: flows.Step, args: dict | None) -> dict:
     if own and tool.kind == "provider" and tools.does(tool, job.settings) != "program" and hand_back is None:
         raise Refused([f"{tool.name} begins sermons, so its way in to {job.provider.title} must be a program. The way "
                        f"chosen, {job.way.name if job.way else 'none'}, is not: `uv run kit provider {job.provider.name}` lists the ways."])
+    # A tool with no `start` of its own may take what a person gave with the command (`given`),
+    # and look at what was handed back before it is taken in (`take`).
+    given = module.given(job) if hasattr(module, "given") else None
     try:
-        found = module.start(job) if own else _handed_back(flow, job)
+        found = module.start(job) if own else given if given is not None else _handed_back(flow, job)
     except media.MediaError as unreadable:
         raise Refused([str(unreadable)]) from None
     except AgentsJob as asked_of_agent:
@@ -1002,6 +1008,11 @@ def _start(flow: flows.Flow, step: flows.Step, args: dict | None) -> dict:
                        f"so this is now the agent's. What to do is written in {path}"]) from None
     kept = ([f"The answer is still there. Correct it in {job.folder / 'answer.json'}, and run the same command again."]
             if not own and any(item.get("taken") for item in found) else [])
+    if given is None and hasattr(module, "take"):
+        try:
+            found = module.take(job, found)
+        except Refused as refused:
+            raise Refused([*refused.reasons, *kept]) from None
     if flow.on == "song":
         from . import library
 
@@ -1156,7 +1167,7 @@ def _take_things(flow: flows.Flow, found: list[dict], tool: tools.Tool | None, s
             used = {r["id"] for r in known}
             first, *more = [str(pieces[p]) for p in kind.told_by]
             record = records.new(kind.name, records.new_id(slugify(first), " ".join(more), used) if more else _free(slugify(first), used))
-            history.add(record, "made", at=at, by=by, tool=name)
+            history.add(record, "made", at=at, by=item.get("by", by), tool=name)
             known.append(record)
         elif flow.name in progress.flows(record):
             flows.note_waiting(flow, record)
@@ -1172,7 +1183,7 @@ def _take_things(flow: flows.Flow, found: list[dict], tool: tools.Tool | None, s
             before = (record.get("from") or {}).get("seen") or {}
             record["from"] = {"at": source["from"], **{k: v for k, v in source.items() if k != "from" and v}, "tool": name, "fetched": at, "seen": seen}
         for piece, value in pieces.items():
-            outcome = records.put(record, piece, value, by=by, tool=name, at=at)
+            outcome = records.put(record, piece, value, by=item.get("by", by), tool=name, at=at)
             if outcome == "set":
                 changed.append(piece)
             elif outcome == "kept" and source and record.get(piece) != value:
@@ -1288,10 +1299,12 @@ def awaiting_trial(step: flows.Step) -> str:
     if tool is None or tool.kind != "provider" or flows.doer(step) != "code":
         return ""
     for item in tools.setup_state(tool, step.settings):
-        if item["check"] == "confirm:trial_post" and item["done"] is None and item.get("provider"):
-            return (f"{item['provider']}'s trial post is not confirmed yet, so `kit go` posts nothing there. Post the one "
-                    f"sermon chosen for the trial with `uv run kit do SERMON {step.id}`, look at it signed out, and when the "
-                    f"church has seen it write trial_post = true under [setup] in config/{item['provider']}.toml.")
+        name = item["check"].removeprefix("confirm:")
+        if name in ("trial_post", "trial_clip") and item["done"] is None and item.get("provider"):
+            kind = "clip" if name == "trial_clip" else "sermon"
+            return (f"{item['provider']}'s trial {'clip' if kind == 'clip' else 'post'} is not confirmed yet, so `kit go` posts {'no clip' if kind == 'clip' else 'nothing'} there. Post the one "
+                    f"{kind} chosen for the trial with `uv run kit do {kind.upper()} {step.id}`, look at it signed out, and when the "
+                    f"church has seen it write {name} = true under [setup] in config/{item['provider']}.toml.")
     return ""
 
 

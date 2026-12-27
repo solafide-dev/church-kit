@@ -1,0 +1,16 @@
+name = "words-in-lines"
+task = "put-the-words-in-lines"
+kind = "agent"
+answer = "text"
+title = "Put a clip's words in lines"
+about = "The agent looks at the words that were heard beside the transcript, settles which were said, and breaks them into the phrases and lines they are shown in. It writes the words only: the kit puts the times to them, and refuses a word nobody said and one that was left out."
+best = "Every clip whose words are shown. The words need their times first (time-words)."
+cost = "The agent's own effort, for a hundred words or so."
+
+[settings.longest_line]
+about = "About the most letters in one line, spaces included."
+default = 24
+
+[settings.most_lines]
+about = "About the most lines on the screen at one time."
+default = 4

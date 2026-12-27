@@ -447,6 +447,9 @@ def setup_state(provider: Provider, way: Way, need: str = "") -> list[dict]:
             items.append({"what": f"The setting '{key}' is filled in", "check": f"setting:{key}", "done": False,
                           "how": f"Write it in config/{provider.name}.toml. It is: {spec['about']}"})
     for item in way.setup:
+        # A trial of one action says nothing of another: a sermon that was posted, of a clip.
+        if need in (item.get("not_for") or []) or item.get("needed_for") and need not in item["needed_for"]:
+            continue
         kind, _, arg = item["check"].partition(":")
         if kind == "program":
             done = shutil.which(arg) is not None
@@ -584,8 +587,8 @@ def instructions(provider: Provider, way: Way, service: str, action: str, more: 
     section = parts.get(f"{service}.{action}")
     if section:
         out.append(section)
-    looking = parts.get(f"{service}.find")
-    if looking and action != "find":  # what puts something up looks first, so nothing is done twice
+    looking = parts.get(f"{service}.find-clip" if action == "clip" else f"{service}.find")
+    if looking and not action.startswith("find"):  # what puts something up looks first, so nothing is done twice
         out.append(f"**Before you do it, look first.**\n\n{looking}")
     own = notes(provider)
     where = notes_path(provider).relative_to(RESOURCES.parent).as_posix()

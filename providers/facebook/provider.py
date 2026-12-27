@@ -1,9 +1,9 @@
-"""Facebook: putting a sermon's video up on the church's Page with a Page token.
+"""Facebook: putting a sermon's video, or a clip of one, up on the church's Page with a Page token.
 
-The way "token" posts through Meta's Graph API: the video goes to the Page's videos in
-parts, Facebook processes it, and the post's address comes back. A sermon is a
-full-length widescreen video, so this is the Page's videos and never its Reels, which
-take only short upright clips. Facebook may still show the post among the Page's Reels.
+The way "token" posts through Meta's Graph API. A sermon is a full-length widescreen video: it goes
+to the Page's videos in parts, Facebook processes it, and the post's address comes back.
+Facebook may still show it among the Page's Reels. A clip is short and upright, and goes the way
+Meta has for Reels, which takes nothing else.
 
 The token is never printed, and never written anywhere by this code.
 """
@@ -21,11 +21,13 @@ from pathlib import Path
 
 from kit.web import NoRedirect, trust
 
-GRAPH = "https://graph.facebook.com/v21.0"
+GRAPH = "https://graph.facebook.com/v27.0"
 HOSTS = ["graph.facebook.com", "graph-video.facebook.com", "rupload.facebook.com"]
 PART = 8 * 1024 * 1024  # how much of the video goes in one request
 WAIT = 15  # seconds between looks at a video Facebook is still processing
 PATIENCE = 30 * 60  # how long processing is waited for
+REEL = (3, 90)  # seconds, least and most, that Meta takes as a Reel from a program
+REEL_SMALLEST = (540, 960)
 
 
 class Failed(SystemExit):
@@ -60,6 +62,9 @@ def authorise(request: urllib.request.Request, settings: dict) -> None:
     credentials.authorise(request, settings, provider="facebook", key_name="FACEBOOK_PAGE_TOKEN", hosts=HOSTS, missing=(
         "There is no Page token. Set FACEBOOK_PAGE_TOKEN in this machine's .env or environment (docs/providers/facebook.md says how "
         "to make one), or, on an agent with a secure store of its own, name the stored token as 'credential' in config/facebook.toml."))
+    held = request.get_header("Authorization") or ""
+    if (request.host or "").startswith("rupload.") and held.startswith("Bearer "):  # where a Reel's file goes asks for it in these words
+        request.add_header("Authorization", f"OAuth {held.removeprefix('Bearer ')}")
 
 
 def send(settings: dict, request: urllib.request.Request) -> dict:
@@ -195,7 +200,108 @@ def captions(settings: dict, video: str, file: Path, log=print) -> None:
         log(f"the post is up, but its captions were not added: {failure}")
 
 
+# A clip, as a Reel --------------------------------------------------------------------
+
+
+def reel_there(settings: dict, words: str, others: list | tuple = ()) -> dict | None:
+    """This clip among the Page's newest Reels and videos, by its words: Meta gives back no title
+    for a Reel. `others` are the ids of posts known to be other clips."""
+    def plain(text) -> str:
+        return " ".join(str(text or "").split())
+
+    for edge in ("video_reels", "videos"):
+        newest = graph(settings, f"{page_id(settings)}/{edge}?fields=id,description,permalink_url,created_time&limit=25")
+        for video in newest.get("data", []):
+            if words and plain(video.get("description")) == plain(words) and str(video["id"]) not in others:
+                return {"id": str(video["id"]), "url": _address(video.get("permalink_url") or f"/reel/{video['id']}/"), "at": _when(video.get("created_time"))}
+    return None
+
+
+def fits_a_reel(file: Path) -> None:
+    """Stop before anything is sent when Meta would refuse the file as a Reel."""
+    from kit import media
+
+    about = media.probe(file)
+    wide, high, long = about.get("width") or 0, about.get("height") or 0, about["duration"]
+    if about["kind"] != "video" or abs(wide * 16 - high * 9) > high * 0.2:
+        raise SystemExit(f"{file.name} is not an upright video, 9 wide to 16 high ({wide} by {high}), so Facebook does not take it as a Reel. Nothing was posted.")
+    if wide < REEL_SMALLEST[0] or high < REEL_SMALLEST[1]:
+        raise SystemExit(f"{file.name} is {wide} by {high}. A Reel is at least {REEL_SMALLEST[0]} by {REEL_SMALLEST[1]}. Nothing was posted.")
+    if not REEL[0] <= long <= REEL[1]:
+        raise SystemExit(f"{file.name} is {long:.0f} seconds long. By its web address for programs, Facebook takes a Reel of {REEL[0]} to {REEL[1]} seconds. "
+                         "Nothing was posted. Make the clip shorter, or post it in a browser.")
+
+
+def upload_reel(settings: dict, file: Path, title: str, words: str, ai: bool, log=print) -> dict:
+    """Begin, send the file, publish, and wait until Facebook has it on the Page. Until it is
+    published nobody sees it, so a try that stops before that leaves nothing on the Page."""
+    page = page_id(settings)
+    began = graph(settings, f"{page}/video_reels", {"upload_phase": "start"})
+    video = str(began["video_id"])
+    to = began.get("upload_url") or f"https://rupload.facebook.com/video-upload/{GRAPH.rpartition('/')[2]}/{video}"
+    if urllib.parse.urlsplit(to).scheme != "https" or urllib.parse.urlsplit(to).hostname not in HOSTS:
+        raise SystemExit(f"Facebook named an address for the upload that is not one of its own known ones ({urllib.parse.urlsplit(to).hostname}). Nothing was sent.")
+    data = file.read_bytes()
+    said = send(settings, urllib.request.Request(to, data=data, method="POST", headers={
+        "offset": "0", "file_size": str(len(data)), "Content-Type": "application/octet-stream", "Content-Length": str(len(data))}))
+    if not said.get("success", True):
+        raise SystemExit(f"Facebook did not take the clip's file: {json.dumps(said)[:300]}. Nothing was posted.")
+    done = graph(settings, f"{page}/video_reels", {"video_id": video, "upload_phase": "finish", "video_state": "PUBLISHED", "description": words,
+                                                   **({"title": title} if title else {}), **({"is_ai_generated": "true"} if ai else {})})
+    if not done.get("success", True):
+        raise SystemExit(f"Facebook did not finish the post: {json.dumps(done)[:300]}. Look at the Page before trying again.")
+    log("uploaded; waiting for Facebook to put it on the Page")
+    about = wait_until_out(settings, video, log=log)
+    return {"id": video, "url": _address(about.get("permalink_url") or f"/reel/{video}/"), "at": datetime.now(timezone.utc).isoformat()}
+
+
+def wait_until_out(settings: dict, video: str, log=print) -> dict:
+    """Look at a Reel until Facebook has published it."""
+    until = time.time() + PATIENCE
+    while True:
+        about, status = {}, {}
+        try:
+            about = graph(settings, f"{video}?fields=status,permalink_url")
+            status = about.get("status") or {}
+        except Failed as failure:
+            if not failure.passing() or time.time() > until:
+                raise
+            log(f"Facebook did not answer the look at the clip this time; trying again ({str(failure)[:120]})")
+        phases = {name: status.get(f"{name}_phase") or {} for name in ("uploading", "processing", "publishing")}
+        out = phases["publishing"]
+        if out.get("publish_status") == "published" or str(out.get("status", "")).startswith("complete"):
+            return about
+        wrong = next((p for p in phases.values() if p.get("status") == "error" or p.get("error")), None)
+        if wrong or status.get("video_status") in ("error", "upload_failed", "expired"):
+            why = ((wrong or {}).get("error") or {}).get("message") or status.get("video_status") or "no reason given"
+            raise SystemExit(f"Facebook took the clip and then could not put it out ({why}). Look at the Page before trying again.")
+        if time.time() > until:
+            raise SystemExit("Facebook is still processing the clip after half an hour. It may yet appear: look at the Page before trying again.")
+        time.sleep(WAIT)
+
+
 # The way "token" ---------------------------------------------------------------------
+
+
+def token_posting_clip(settings: dict, log=print, title: str = "", words: str = "", file: str = "", ai: bool = False, others=(), **_) -> dict:
+    if there := reel_there(settings, words, others):
+        log(f"already on the Page, so it was not posted again: {there['url']}")
+        return there
+    video = Path(file)
+    if not file or not video.is_file():
+        raise SystemExit("There is no video file to post. A step that makes the clip has to come first.")
+    fits_a_reel(video)
+    posted = upload_reel(settings, video, title, words, ai, log=log)
+    log(f"posted to Facebook as a Reel: {posted['url']}")
+    return posted
+
+
+def token_posting_find_clip(settings: dict, log=print, words: str = "", others=(), **_) -> dict:
+    """This clip among the Page's newest Reels, by its words. Reads only."""
+    there = reel_there(settings, words, others)
+    if there:
+        log(f"found on the Page: {there['url']}")
+    return there or {}
 
 
 def token_posting_post(settings: dict, log=print, title: str = "", words: str = "", file: str = "",

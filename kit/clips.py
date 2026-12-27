@@ -60,6 +60,38 @@ def said_in(transcript: dict | None, start: float, end: float, words: list[list]
     return " ".join(" ".join(out).split())
 
 
+def sentences(transcript: dict | None, words: list[list] = ()) -> list[list]:
+    """A transcript a sentence at a time, each [begins, ends, text]: what stands as one piece in it
+    may be two sentences or three. The times inside one are the words' own where they are known."""
+    from . import edges
+    from .punctuation import ends_sentence
+
+    out = []
+    for segment in (transcript or {}).get("segments") or []:
+        held: list = []
+        timed, _ = edges.timed(segment, list(words))
+        for n, word in enumerate(timed):
+            held.append(word)
+            if ends_sentence(word[2]) and n + 1 < len(timed) and timed[n + 1][2][:1].strip("\"'“‘(").isupper() and len(held) > 1 or n + 1 == len(timed):
+                out.append([round(held[0][0], 2) if held[0] is not timed[0] else segment[0], round(held[-1][1], 2) if n + 1 < len(timed) else segment[1], " ".join(w[2] for w in held)])
+                held = []
+    return out
+
+
+def to_sentences(stretch: dict, sermon: dict) -> dict:
+    """A stretch whose ends are put where a sentence begins and ends, when one does within a second
+    and a half of them. An end that somebody put in the middle of a sentence stays there."""
+    from . import edges
+
+    rows = sentences(records.read_transcript(sermon), edges.words_in(records.work_folder(sermon)))
+    if not rows:
+        return stretch
+    start = min((r[0] for r in rows), key=lambda t: abs(t - stretch["start"]))
+    end = min((r[1] for r in rows), key=lambda t: abs(t - stretch["end"]))
+    out = {"start": start if abs(start - stretch["start"]) <= 1.5 else stretch["start"], "end": end if abs(end - stretch["end"]) <= 1.5 else stretch["end"]}
+    return out if out["start"] < out["end"] else stretch
+
+
 def recording_mark(sermon: dict) -> str:
     """The fingerprint of the recording a sermon was taken in with, where it is known."""
     return next((r["fingerprint"] for r in records.recordings(sermon) if r.get("fingerprint")), "")
@@ -205,3 +237,146 @@ def material(clip: dict) -> dict:
         "phrases": clip.get("timed_words"), "sound": records.file_of(clip, "sound"),
         "quiet": json.loads(Path(heard).read_text(encoding="utf-8")).get("quiet", []) if heard else [],
     }
+
+
+# The recording it is cut from --------------------------------------------------------------
+
+
+NOT_HERE = ("the sermon's recording is not on this machine, and no copy of it can be fetched. Do this on the machine that has it, or bring the "
+            "sermon's folder in work/ here (docs/fixing-things.md, \"A sermon's files on another machine\")")
+
+
+def _working(sermon: dict) -> tuple[Path, float, dict] | None:
+    """The recording in work/, with the seconds to add to the transcript's times to find a place in it."""
+    path = records.recording_path(sermon)
+    if path is None:
+        return None
+    held, on = records._file(sermon, copies.WORKING), (sermon.get("transcript") or {}).get("timed_on", "")
+    if on in ("", copies.WORKING) or on == held.get("copy_of") or not held.get("sermon_bounds"):
+        return path, 0.0, held
+    clock = copies.bounds(sermon) or held["sermon_bounds"]
+    return path, round(held["sermon_bounds"]["start"] - clock["start"], 2), held
+
+
+def source(sermon: dict, want: str = "audio", log=print, height: int = 1080) -> tuple[Path, float]:
+    """The recording a clip is cut from, and the seconds to add to the transcript's times to find
+    a place in it: the one in work/, or a copy that can be fetched, which is then kept there.
+    `want` is "audio" (a video will do for it) or "video"."""
+    from . import media, providers
+
+    if (held := _working(sermon)) and (want == "audio" or held[2].get("kind") == "video"):
+        return held[0], held[1]
+    folder = records.work_folder(sermon) / "for-clips"
+    ways = [w for w in copies.playable(sermon) if w["kind"] == ("youtube" if want == "video" else "audio")] or (
+        [w for w in copies.playable(sermon) if w["kind"] == "youtube"] if want == "audio" else [])
+    for way in ways:
+        for there in sorted(folder.glob(f"{want}-{way['media']}.*")) if folder.is_dir() else []:
+            if ".part" not in there.name:
+                return there, way["offset"]
+    for way in ways:
+        folder.mkdir(parents=True, exist_ok=True)
+        if way["kind"] == "audio":
+            ending = Path(way["url"].split("?")[0]).suffix.lower()
+            target = folder / f"{want}-{way['media']}{ending if 2 <= len(ending) <= 5 else '.mp3'}"
+            log(f"fetching the sermon's sound from {way['media']}")
+            part = target.with_name(f"{target.stem}.part{target.suffix}")
+            media.download(way["url"], part)
+            part.replace(target)
+            return target, way["offset"]
+        youtube = providers.every().get("youtube")
+        by = providers.chosen(youtube, "importing") if youtube else None
+        if by is None or providers.lacking(youtube, by, "importing", "importing.fetch"):
+            raise SystemExit("The sermon's video is on YouTube and not on this machine, and the kit cannot fetch it yet: run `uv sync --extra youtube`, with any other extra this machine uses.")
+        log(f"fetching the sermon's {'video' if want == 'video' else 'sound'} from {way['media']}")
+        got = folder / f"fetched-{want}"
+        got.mkdir(exist_ok=True)
+        file = Path(providers.call(youtube, by, "importing", "fetch", log=log, url=way["url"], want=want, height=height, folder=str(got)))
+        target = folder / f"{want}-{way['media']}{file.suffix}"
+        file.replace(target)
+        return target, way["offset"]
+    if want == "video":
+        raise SystemExit("This sermon has no video on this machine or on YouTube, so a clip of it is made from its sound.")
+    raise SystemExit(NOT_HERE[:1].upper() + NOT_HERE[1:] + ".")
+
+
+# A stretch as a person writes it ----------------------------------------------------------
+
+
+def seconds(text) -> float:
+    """A time as it is typed: 447.3, "7:27", "1:07:27.5"."""
+    parts = str(text).strip().split(":")
+    if not 1 <= len(parts) <= 3:
+        raise ValueError(f"{text!r} is not a time. Write it like 7:27, or in seconds.")
+    try:
+        total = 0.0
+        for part in parts:
+            total = total * 60 + float(part)
+    except ValueError:
+        raise ValueError(f"{text!r} is not a time. Write it like 7:27, or in seconds.") from None
+    return round(total, 2)
+
+
+def as_stretch(value) -> dict:
+    """A stretch from what a person gave: {"start", "end"}, or "7:27-8:02"."""
+    if isinstance(value, dict):
+        return {k: v if k in ("said", "of") else seconds(v) for k, v in value.items()}
+    first, dash, last = str(value).replace("–", "-").partition("-")
+    if not dash:
+        raise ValueError(f"{value!r} is not a stretch. Write it like 7:27-8:02.")
+    return {"start": seconds(first), "end": seconds(last)}
+
+
+def ends(text: str, words_: int = 6) -> str:
+    """The first and the last words of a stretch, to be read back."""
+    held = text.split()
+    return text if len(held) <= 2 * words_ + 2 else f"{' '.join(held[:words_])} ... {' '.join(held[-words_:])}"
+
+
+def line(clip: dict) -> list[str]:
+    """One clip in a list, for `kit clips`."""
+    from .text import clock
+
+    stretch, out = clip.get("stretch") or {}, []
+    long = f"{clock(stretch['start'])} to {clock(stretch['end'])} ({stretch['end'] - stretch['start']:.0f} s)" if stretch else "nowhere yet"
+    where = ", ".join(f"{p['at']}: {copies.link(clip, p) or 'out'}" for p in copies.posts(clip))
+    out.append(f"{records.ref(clip)}: \"{clip.get('title', '')}\", {long}{f'. Posted: {where}' if where else ''}{'. Not to be used' if records.hidden(clip) else ''}")
+    if stretch.get("said"):
+        out.append(f"  {ends(stretch['said'], 8)}")
+    if warn := told(clip):
+        out.append(f"  {warn}")
+    if other := twin(clip):
+        out.append(f"  {records.ref(other)} is mostly the same piece. Only one of them can be posted to a place.")
+    return out
+
+
+def told(clip: dict) -> str:
+    """What a person or an agent has to know of the sermon under a clip; "" when nothing changed."""
+    sermon, ref = sermon_of(clip), records.ref(clip)
+    if sermon is None:
+        return f"its sermon, {clip.get('sermon')}, is not there any more."
+    if records.hidden(sermon):
+        return f"a person has said that its sermon, {sermon['id']}, is not to be shown."
+    held = under(clip, sermon)
+    if held["state"] == "moved":
+        return (f"the sermon's times have changed: these words are now at {held['to']['start']} to {held['to']['end']} seconds. The step that times the words "
+                f"moves the clip by itself; or: uv run kit set {ref} stretch {held['to']['start']}-{held['to']['end']}")
+    if held["state"] == "changed":
+        return f"the sermon's transcript has other words there now: \"{ends(held['now']) or '(none)'}\". If the clip is somewhere else now: uv run kit set {ref} stretch START-END"
+    return ""
+
+
+def to_tell(clip: dict) -> list[str]:
+    """What the person who is asked about a clip is told with the question: what could be misheard
+    in it, and whether the sermon changed under it."""
+    misheard = clip.get("misheard") or []
+    out = [f"this could be misheard by somebody who did not hear the sermon: {line}" for line in misheard]
+    if not out and history.source(clip, "stretch").get("by") == "agent":
+        out.append("whoever chose this piece looked for what could be misheard in it, and found nothing")
+    return [*out, *([line] if (line := told(clip)) else [])]
+
+
+def moved_with(old: str, new: str) -> None:
+    """A sermon took another id: its clips name the new one."""
+    for clip in of_sermon(old):
+        clip["sermon"] = new
+        records.save(clip)

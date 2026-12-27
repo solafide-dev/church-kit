@@ -42,6 +42,37 @@ A window then shows the video's link. The video's id is the part after `youtu.be
 `v=`. A long video goes on processing for some minutes after this, and YouTube's own
 checks can take ten; that is expected, and the link already works.
 
+## posting.clip
+
+An upright video of three minutes or less becomes a **Short** by itself: there is nothing to
+choose for it. It is uploaded as any video is.
+
+1. **Create**, then **Upload videos**, and choose the clip's video.
+2. **Details.** The title and the words, exactly as given. Links in them do not open under a Short.
+   Then the question about children: `$made_for_kids`. Under "Show more", **Altered content**:
+   **Yes** when the church's answer for every video, `$altered`, or **Altered or AI-made** in the
+   material says so; then also add this as the last line of the description:
+
+   > $altered_note
+
+   Otherwise **No**. Put it in no playlist of whole sermons.
+3. **Related video**, further down in Details (YouTube shows it once it knows the video is a
+   Short, and only to a channel that has its advanced features): choose the whole sermon, when the
+   material gives its address. It is the one link under a Short that opens. Where it is not
+   offered, leave it, and say so in what you hand back.
+4. The cover: Studio may offer only moments of the video itself. Choose one like the clip's own cover.
+5. **Video elements**: nothing. The clip's words are on it already.
+6. **Checks**, then **Visibility**: `$visibility`, and **Publish** (or **Save** when it is not public).
+
+Its address is `https://www.youtube.com/shorts/` with the video's id after it.
+
+## posting.find-clip
+
+In YouTube Studio, open **Content** and look under **Shorts**, and under **Videos** in case it is
+still being processed, for this clip: the title given, and the first line of its words. Other
+clips of the same sermon are not this one. If it is there, hand back its `id_there`, its address
+as the `url`, and when it went up as `when`, and put nothing up. If it is not there, say so.
+
 ## Check
 
 Open https://studio.youtube.com. You are in if you see the channel's dashboard, with
