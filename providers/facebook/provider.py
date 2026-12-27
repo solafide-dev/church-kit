@@ -160,7 +160,10 @@ def already_there(settings: dict, title: str, words: str, others: list | tuple =
 
 
 def given_up(status: dict) -> str:
-    """Why Facebook will not put a video out that it took, or "" while it may."""
+    """Why Facebook will not put a video out that it took, or "" while it may. One that is ready is out, whatever
+    is said of its phases."""
+    if status.get("video_status") == "ready":
+        return ""
     wrong = next((p for n in ("uploading", "processing", "publishing") if (p := status.get(f"{n}_phase") or {}) and (p.get("status") == "error" or p.get("error"))), None)
     if wrong or status.get("video_status") in ("error", "upload_failed", "expired"):
         return ((wrong or {}).get("error") or {}).get("message") or status.get("video_status") or "no reason given"
@@ -197,7 +200,8 @@ def wait_until_ready(settings: dict, video: str, log=print) -> dict:
 # The last request of a post is the one that puts it out. Its answer can be lost, or the kit stopped
 # while Facebook is at work, and the Page's own lists may not have the post yet. So the id Facebook
 # gave is written down before that request goes, and the next try asks after it: nothing new is
-# begun while the one before may still appear.
+# begun while the one before may still appear. The kit takes the note away once the post is in the record
+# (`runner._write_down`): stopped before that, the next try finds the post by it.
 
 
 def begun(kept: str) -> dict:
@@ -209,9 +213,10 @@ def begun(kept: str) -> dict:
 
 
 def note(kept: str, **said) -> None:
+    """Write down what was begun, with the time of now unless `at` is given."""
     if kept:
         Path(kept).parent.mkdir(parents=True, exist_ok=True)
-        Path(kept).write_text(json.dumps({**said, "at": datetime.now(timezone.utc).isoformat()}), encoding="utf-8")
+        Path(kept).write_text(json.dumps({"at": datetime.now(timezone.utc).isoformat(), **said}), encoding="utf-8")
 
 
 def mark_of(file: Path) -> str:
@@ -256,15 +261,20 @@ def last():
 
 
 @contextmanager
-def put_out(kept: str, since: str = ""):
+def put_out(kept: str, before: dict | None = None):
     """What a refusal of the last request means. Made for the first time, the post is not out, and
-    nothing is left to wait for. Made again for a post of `since`, the first may have arrived after all and be
-    the reason: that is waited for an hour, and then the post is given up."""
+    nothing is left to wait for. Made again, an earlier one may have arrived after all and be the reason: `before`
+    is what was noted of it. That is waited for an hour from the last one that was not refused, and then the post is given up."""
+    since = (before or {}).get("at")
+    if since:  # this one may arrive too, and its answer be lost: the hour begins anew with it
+        note(kept, **{k: v for k, v in before.items() if k != "at"})
     try:
         yield
     except NotOut:
         if not since or _age(since) > LONG_ENOUGH:
             over(kept)
+        else:
+            note(kept, **before)
         raise
 
 
@@ -357,7 +367,7 @@ def taken_up(settings: dict, file: Path, kept: str, title: str, words: str, pict
     if newer:
         log(OLDER)
     if unfinished:  # the last request never arrived: it is made again, for the same video
-        with put_out(kept, held.get("at") or ""):
+        with put_out(kept, held):
             return finished(settings, held["session"], held["id"], title, words, picture, log)
     return up(settings, held["id"], log)
 
@@ -365,7 +375,7 @@ def taken_up(settings: dict, file: Path, kept: str, title: str, words: str, pict
 def has_captions(settings: dict, video: str) -> bool:
     try:
         return bool(graph(settings, f"{video}/captions").get("data"))
-    except SystemExit:
+    except (SystemExit, Exception):
         return False
 
 
@@ -376,7 +386,7 @@ def captions(settings: dict, video: str, file: Path, log=print) -> None:
     try:
         graph(settings, f"{video}/captions", {"default_locale": locale}, files={"captions_file": (f"{file.stem}.{locale}.srt", file.read_bytes())})
         log("captions added")
-    except SystemExit as failure:
+    except (SystemExit, Exception) as failure:  # an answer that cannot be read is no reason to stop either
         log(f"the post is up, but its captions were not added: {failure}")
 
 
@@ -428,7 +438,6 @@ def token_posting_clip(settings: dict, log=print, title: str = "", words: str = 
     picture = Path(cover) if cover and Path(cover).is_file() else None
     with may_yet_come(kept):
         posted = taken_up(settings, video, kept, title, words, picture, log) or upload(settings, video, title, words, picture, log=log, kept=kept)
-    over(kept)
     log(f"posted to Facebook: {posted['url']}")
     return posted
 
@@ -456,9 +465,9 @@ def token_posting_post(settings: dict, log=print, title: str = "", words: str = 
         raise SystemExit("There is no video file to post. A step that makes the video has to come first.")
     cover = Path(picture) if picture and Path(picture).is_file() else None
     with may_yet_come(kept):
-        posted = taken_up(settings, video, kept, title, words, cover, log) or upload(settings, video, title, words, cover, log=log, kept=kept)
-    over(kept)
-    if srt:
+        earlier = taken_up(settings, video, kept, title, words, cover, log)
+        posted = earlier or upload(settings, video, title, words, cover, log=log, kept=kept)
+    if srt and not (earlier and has_captions(settings, posted["id"])):
         captions(settings, posted["id"], srt, log=log)
     log(f"posted to Facebook: {posted['url']}")
     return posted

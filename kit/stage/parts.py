@@ -220,7 +220,7 @@ class Picture(Part):
     lit             a number or a function of time, 0 to 1: how bright the brightest parts of it shine,
                     such as windows at dusk. lit=clip.voice has them follow the voice. It is for small bright things on a
                     dark ground, not for a wide soft surface such as wool, a wall or a sky.
-    lit_from        how bright a part begins to be one of those, 0 to 1; 0.3 brighter, it is one altogether. lit_like: only those near this colour.
+    lit_from        how bright a part begins to be one of those, 0 to 1; 0.3 brighter, it is one altogether, so above 0.7 nothing shines fully. lit_like: only those near this colour.
     blur            in pixels.
     """
 

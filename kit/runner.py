@@ -376,6 +376,8 @@ def _write_down(job: Job, output: dict, by: str, model: str, in_flow: bool) -> l
     if renamed := settle_id(record):
         notes.append(renamed)
     records.save(record)
+    if (place := job.settings.get("place")) and any(p.get("at") == place for p in output.get("posts") or []):
+        (records.work_folder(record) / f"begun-{place}.json").unlink(missing_ok=True)  # what the way in noted of a post not seen through
     if "sermon_bounds" in task.changes:
         edges.cut_is_written(record)
     if owed:

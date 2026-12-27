@@ -836,6 +836,69 @@ def test_a_last_request_made_again_and_refused_is_waited_for_an_hour(church, cap
     assert ("Do not post it by another way" in church.read(f"work/{CLIP}/facebook/job.md")) is not given_up
 
 
+@pytest.mark.parametrize("phase", ["processing_phase", "publishing_phase"])
+def test_a_post_that_is_ready_is_out_whatever_is_said_of_its_phases(church, capsys, monkeypatch, phase):
+    """149: it was given up for an error in a phase, and put up a second time."""
+    there = cut_off(church, monkeypatch, "answer lost")
+    church.kit("do", CLIP, "facebook", capsys=capsys)
+    monkeypatch.setattr(church.providers.module(church.providers.get("facebook")), "send", lambda settings, request: (
+        {"status": {"video_status": "ready", phase: {"status": "error", "error": {"message": "Low sound."}}}, "permalink_url": "/reel/9/"}
+        if "?fields=status" in request.full_url else there(settings, request)))
+    code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
+    assert code == 0 and there.starts == 1 and church.records.read(CLIP)["posts"][0]["id_there"] == "9", said
+
+
+def test_the_hour_begins_anew_with_a_last_request_made_again(church, capsys, monkeypatch):
+    """150: the first never arrives; a day later the second does, and its answer is lost; so the third is refused."""
+    there = cut_off(church, monkeypatch, "never arrived")
+    kept, tries = church.home / f"work/{CLIP}/begun-facebook.json", []
+
+    def send(settings, request):
+        if b"upload_phase=finish" in (request.data or b""):
+            tries.append(1)
+            raise there.failed("Facebook answered 403.", 403, "{}") if len(tries) > 2 else there.failed("Facebook could not be reached (timed out).")
+        if "?fields=status" in request.full_url:
+            return {"status": {"video_status": "upload_complete"}}
+        return there(settings, request)
+
+    def earlier(**time):
+        held = json.loads(kept.read_text(encoding="utf-8"))
+        kept.write_text(json.dumps({**held, "at": (datetime.fromisoformat(held["at"]) - timedelta(**time)).isoformat()}), encoding="utf-8")
+
+    monkeypatch.setattr(church.providers.module(church.providers.get("facebook")), "send", send)
+    church.kit("do", CLIP, "facebook", capsys=capsys)
+    earlier(days=1)
+    for _ in range(3):
+        church.kit("do", CLIP, "facebook", capsys=capsys)
+    assert len(tries) == 4 and there.starts == 1 and json.loads(kept.read_text(encoding="utf-8"))["id"] == "9"
+    earlier(minutes=50)
+    church.kit("do", CLIP, "facebook", capsys=capsys)
+    earlier(minutes=20)  # a refusal does not put it off: that one was not the one that arrived
+    church.kit("do", CLIP, "facebook", capsys=capsys)
+    assert not kept.exists() and there.starts == 1
+
+
+def test_a_post_that_is_out_is_known_until_it_is_in_the_record(church, capsys, monkeypatch):
+    """153: stopped while the label is put on, with a list that does not show the post yet."""
+    there = Reels()
+    _, code_of = by_token(church, monkeypatch, there)
+    made_by_ai(church)
+
+    def stopped(*_):
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as now:
+        now.setattr(code_of, "_posts_of", stopped)
+        with pytest.raises(KeyboardInterrupt):
+            church.kit("do", CLIP, "facebook", capsys=capsys)
+    kept = church.home / f"work/{CLIP}/begun-facebook.json"
+    assert kept.exists() and "posts" not in church.records.read(CLIP)
+    monkeypatch.setattr(code_of, "_posts_of", lambda *_: [])
+    code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
+    assert code == 0 and sum(b"upload_phase=start" in a[2] for a in there.asked) == 1 and not kept.exists(), said
+    assert church.records.read(CLIP)["posts"][0]["id_there"] == "9"
+
+
 def test_a_reel_that_facebook_gave_up_is_begun_afresh(church, capsys, monkeypatch):
     there = cut_off(church, monkeypatch, "still at work")
     church.kit("go", capsys=capsys)

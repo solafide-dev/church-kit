@@ -3,75 +3,35 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
-## 0.9.1: a clip goes up on Facebook as a sermon does, and Facebook's label for AI (December 2026)
+## 0.9.1: clips of a sermon, sermon pages inside the church's own website, and sentences that no longer break (December 2026)
 
-This follows 0.9.0.
-
-### What a church has to do
-
-1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses, then `uv run kit flows write`.
-2. **See to the part below,** `uv run kit version --read`, and save with `uv run kit save "Take in ChurchKit 0.9.1"`.
-
-There is nothing to move, and no setting, token or flow changes. Coming from 0.8.4, do what 0.9.0 asks first.
-
-### For the church's agent
-
-Only for a church that posts to Facebook by the way `token`. For any other there is nothing to do.
-
-- **A clip that Facebook refused** ("User not authorized to perform this request"): run its step again. Nothing of it went up. Change nothing in your secure store.
-- **Look at the first clip** signed out of Facebook: that it is there, upright, with its own cover.
-- **Where a sermon's record says `ai_content`,** Facebook's own label is put on once the post is up. Facebook may refuse it, or take it and show it only in its app, or not at all. So do not tell the church that the label is to be seen, and let the words of the post say it themselves, near their beginning. The question at the pause says whether they do.
-- **A post that is up already without that label:** ask the church. If it wants it, `uv run kit do SERMON STEP --again`, with the step that posts to Facebook, puts it on and posts nothing. Do not post again for it.
-- **Read "What the church said" in `design/language.md` once,** and the notes on the clips and cards kept in `design/collection/`. Until now the kit told you to write down whatever was said at a yes. Where a line there is talk on the way to one card or clip, or your own words, show it to the person whose name is on it and ask whether it is to stand. Take out what they do not mean.
-- **A clip not yet posted whose picture is lit by the voice** (`lit=` in its design): made again, it may look a little calmer. Make none again for that alone.
-
-Leave alone: posts that are up, and clips that have their yes.
-
-### What changed
-
-- **A clip goes to Facebook by the road whole sermons take,** with its cover. The one Meta has for Reels alone wants the file at another address, and a token in an agent's secure store may not be allowed to go there. Facebook makes a Reel of it all the same.
-- **Facebook's label for what AI made** is put on the post of a sermon marked `ai_content`, and on those of its clips, as soon as it is up; and on one that is up already, when its step is done again. A label that is refused is told, and is never a reason to post again. [A recording made by AI](docs/providers/facebook.md#a-recording-made-by-ai) has more.
-- **What Facebook refused is named:** the start of the upload, the file, or the last request.
-- **A last request that Facebook plainly refuses is not waited for.** The post is not out, so the next try begins afresh, and the next way in may be used. An answer that was lost is still asked after, and nothing goes up twice.
-- **A clip is not taken for its sermon's post,** nor the sermon's for the clip's, where both have the same title or words.
-- **What a person says is kept only when they mean it to stand.** The pauses told the agent to write all of it in `design/language.md`, and working talk became the church's word there. Now it keeps what is meant for later ones, in the person's own words, and asks where it is not sure.
-- **A refusal by Facebook that does not speak of the token** no longer tells the agent to make a new one.
-- **`find-clips` says plainly how long a piece may take to say,** with the closing card's time taken off. The jobs that write and post for a place show the form of their answer.
-- **[How a clip looks](docs/clips-look.md#look-at-it)** advises to look once as a stranger: simple shapes can join into a figure that nobody meant.
-- **A picture lit by the voice** goes from bright to dull over a wider step, so that a soft surface shows fewer stains when the voice is silent. The guide says what `lit` is for.
-
-## 0.9.0: clips of a sermon, sermon pages inside the church's own website, and sentences that no longer break (December 2026)
-
-This follows 0.8.4.
+This follows 0.8.4. A church that took in 0.9.0, which was tried before this one, finds what is new since then in the first lines for its agent.
 
 ### What a church has to do
 
 1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses, then `uv run kit migrate`, then `uv run kit flows write`.
-2. **See to the part below,** `uv run kit version --read`, and save with `uv run kit save "Take in ChurchKit 0.9.0"`.
+2. **See to the part below,** in its order. It ends with `uv run kit version --read` and one save.
 
-Coming from 0.8.4 there is nothing to move, no flow of the church's changes, and the website stays as it is, page for page.
+There is nothing to move, no flow or setting of the church's changes, and the website stays as it is, page for page.
 
-- **A sermon transcribed since 0.8.0 may have a few sentences wrong on its page.** Its agent transcribes it again: below.
+- **A sermon transcribed since 0.8.0 may have a few sentences wrong on its page,** or said twice, where two pieces of what was heard met. Its agent transcribes it again, some minutes for each: below.
 - **This version changes `.github/workflows/site.yml`.** A token with **Contents** alone cannot send that file, and `kit save` says so. [A change to a workflow](docs/providers/github.md#a-change-to-a-workflow) has the two ways: the token's permission, or that one file sent ahead.
 - **Only a church that wants clips** needs the extras `transcribe` and `services` on the machine that makes them: `uv sync --extra transcribe --extra services`, with any other it uses.
 
 ### For the church's agent
 
-Do now, in this order:
+**If this church took in 0.9.0 already,** new since are step 3, the label for AI in step 4, and the road of a clip to Facebook. One it refused ("User not authorized") is not up: do its step again, and leave your secure store as it is. Then step 6. Any other church does every step, in this order:
 
-1. **Before you save this version,** look at `way` in `config/github.toml`. By a token with no **Workflows** permission the save is refused, and nothing is lost: `docs/providers/github.md`, "A change to a workflow".
-2. **Run `uv run kit check`.** It names each sermon whose transcript was made by 0.8.0 to 0.8.4, and the command that transcribes it again, some minutes for each. A few sentences there may be wrong or said twice, where two pieces of what was heard met. Subtitles
-   that are posted were made from the old one: tell the church, and put them right there if it wants that. A transcript that a person corrected is left as it is: read it through.
-3. **Where the church posts to Facebook by the way `token`,** run `uv run kit provider facebook --check`. The kit speaks to a newer version of Meta's address; the old one ends on 21 January 2027. Nothing of yours changes. Look at the next sermon posted as you did at the trial.
+1. **Before anything is saved, look at `way` in `config/github.toml`.** By a token with no **Workflows** permission the save is refused: `docs/providers/github.md`, "A change to a workflow".
+2. **Run `uv run kit check`.** It names each sermon whose transcript 0.8.0 to 0.8.4 made, and the command that makes it again. Subtitles that are posted came from the old one: tell the church. One that a person corrected is left: read it through.
+3. **Read "What the church said" in `design/language.md` and the notes in `design/collection/`.** The kit told you to write down all that was said at a yes. Where a line is talk on the way to one card or clip, or your own words, ask the person named whether it is to stand.
+4. **Only where the church posts to Facebook by the way `token`:** run `uv run kit provider facebook --check`; Meta's old address ends on 21 January 2027. Look at the next post, and a first clip, as at the trial. A sermon marked `ai_content` now gets Facebook's label for AI once it is up. Do not promise that it shows: the words of the post say it. For a post that is up, ask the church; `uv run kit do SERMON STEP --again` adds the label and posts nothing.
+5. **Offer two things,** a sentence each, and do neither until the church says yes:
+   - **Its sermon pages inside its main website:** only for one made from files (GitHub, Cloudflare Pages, Netlify), not in a builder such as Wix. `tools/make-website/docs/inside.md`, in its order; `moved = true` last.
+   - **Clips:** short upright pieces of its sermons, for a Reel, a Short or a phone. `docs/clips.md`, `docs/clips-look.md`. Settle what it looks for, where they go and who listens to each first; then a flow of its own, and one trial in each place.
+6. **Last,** `uv run kit version --read`, and one save: `uv run kit save "Take in ChurchKit 0.9.1"`.
 
-Then offer the church two things, a sentence each, and do neither until it says yes:
-
-- **Its sermon pages inside its main website** (`url` in `church.toml`), with its menu and look, at an address such as `yourchurch.org/sermons`; old links go on working. Only for a website made from files, by GitHub or by a host such as Cloudflare Pages or Netlify. Of one made in a builder such as
-  Squarespace or Wix, say nothing. If yes: `tools/make-website/docs/inside.md`, in its order; `moved = true` comes last.
-- **Clips:** short upright pieces of its sermons, from the sound or the video, posted as a Reel or a Short, or sent to a phone. If yes: `docs/clips.md` and `docs/clips-look.md`. Settle with it what it looks for, where they go, sound or video, and who listens to each before it goes out;
-  then a flow of its own, and one trial in each place.
-
-Leave alone: `url` in `config/make-website.toml`, the church's flows, its card, and what is published. Make no clips of old sermons unless asked.
+Leave alone: `url` in `config/make-website.toml`, the flows, the card, what is published, and clips that have their yes. Make no clips of old sermons unless asked.
 
 ### What changed
 
@@ -88,11 +48,18 @@ Leave alone: `url` in `config/make-website.toml`, the church's flows, its card, 
 - **`time-words` and `words-in-lines`:** a clip's piece is heard again by itself, between one pause and the next, so that no word lights before it is said. The agent sees where the new hearing and the transcript differ, and breaks the words into lines. Where the two agree, no other word is taken and none may be left out; where they differ, the person who is asked is told of the place and of what was chosen.
 - **`make-clip`:** a clip from sound alone, a picture that moves with the voice, in the church's look. `clip` is an item of `design/`, made new each time or designed once, with a collection and a yes as the card has them. [How a clip looks](docs/clips-look.md).
 - **`who-is-preaching` and `clip-from-video`:** a clip cut from the sermon's own video. The agent says once who is preaching, and the frame keeps to that person. The kit says so when the preacher comes out too small. The two programs that find people are fetched from their own projects the first time, and run on the church's machine.
-- **`write-clip-posts` and `post-clip`:** the words for each place, and the clip as a Reel on Facebook or a Short on YouTube. A clip is never posted twice to a place, nor is another that is the same piece, and none goes out, to a place or to a phone, when its sermon was taken down or has other words there now.
+- **`write-clip-posts` and `post-clip`:** the words for each place, and the clip as a Reel on Facebook or a Short on YouTube. A clip is never posted twice to a place, nor is another that is the same piece, nor is a clip taken for its sermon's post or the sermon's for the clip's, and none goes out, to a place or to a phone, when its sermon was taken down or has other words there now.
 - **To a phone:** `uv run kit send video clip/... --to drive` sends the clip, its cover and its words under the clip's own name, for a person to post where the kit does not.
 - **A trial for clips by itself,** `trial_clip`, beside `trial_post`.
-- **Facebook:** Graph API v27.0 in place of v21.0, for whole sermons as well. And a post whose last answer was lost, a sermon's or a clip's, is asked after by the next try and not put up a second time, by another way neither. Where its video was made again since and nobody has seen the first, the new one goes out.
 - **A provider's set-up can be for one action** (`needed_for` and `not_for` on an item of `[[ways.setup]]`), and a tool that begins records may look at what the agent handed back before it is taken in ([Make your own](docs/custom.md)).
+
+**Facebook**
+
+- **Graph API v27.0** in place of v21.0, for whole sermons as well.
+- **A clip goes up by the road whole sermons take,** with its cover, and Facebook makes a Reel of it.
+- **A post whose last answer was lost,** a sermon's or a clip's, is asked after by the next try and not put up a second time, by another way neither. Where its video was made again since and nobody has seen the first, the new one goes out. What the kit noted of such a post is kept until the post is in the record.
+- **What Facebook refused is named:** the start of the upload, the file, or the last request. A last request that it plainly refuses is not waited for: the post is not out, so the next try begins afresh, and the next way in may be used. A refusal that does not speak of the token no longer tells the agent to make a new one.
+- **Facebook's label for what AI made** is put on the post of a sermon marked `ai_content`, and on those of its clips, as soon as it is up; and on one that is up already, when its step is done again. A label that is refused is told, and is never a reason to post again. [A recording made by AI](docs/providers/facebook.md#a-recording-made-by-ai) has more.
 
 **The sermon pages inside the church's own website**
 
@@ -110,10 +77,12 @@ Leave alone: `url` in `config/make-website.toml`, the church's flows, its card, 
 
 **Working with the kit**
 
+- **What a person says is kept only when they mean it to stand.** The pauses told the agent to write all of it in `design/language.md`, and working talk became the church's word there. Now it keeps what is meant for later ones, in the person's own words, and asks where it is not sure.
 - **The notice of a new version is printed whole once** on a machine, and after that in two lines, so that what went wrong is not lost under it. `uv run kit version` prints all of it.
 - **Drawing on a machine that is short of threads.** Typst and numpy each opened one for every processor, and where a container had none left the kit could not draw, or ended as if somebody had stopped it. Each has one now, which is as fast. Where even that is not to be had it is waited for, and then the kit says how many are in use.
 - **A step that is done says how to do it again,** and one that is opened again says where the answer handed in before is kept.
 - **A recording that says of itself that it is made by AI** is asked about at the pause, or before it is posted, when its sermon's record says nothing of it.
+- **The job that posts a sermon to a place** shows the form of its answer.
 
 ## 0.8.4: the card is the agent's to make, art and all, and the kit says less about how it should look (December 2026)
 
