@@ -13,7 +13,7 @@ def design(clip, stage):
     if clip.video:  # the words go low, on the picture; who it is from at the top
         quiet = words
         stage.add(Footage())
-        stage.add(Shade((0, 1000, W, 1400), band, 0.78, soft=260), Shade((0, 230, W, 330), band, 0.5, soft=140, during=(None, clip.length)))
+        stage.add(Shade((0, 1000, W, 1400), band, 0.78, soft=260), Shade((0, 200, W, 330), band, 0.74, soft=150, during=(None, clip.length)))
         stage.add(Words(box=(80, 960, 960, 1330), stand="foot", size=112, on=band, colour=words, now=accent, shade=0.6, shade_colour=band))
     else:
         stage.add(Ground(band, middle=mix(band, words, 0.07), at=(300, 760), size=1000))

@@ -40,8 +40,8 @@ def standing(seen, held: dict) -> list[str]:
         for one in moment["said"]:
             if one["word"] is None and one["alpha"] > FAINT:
                 for word in re.split(r"[\s\u2013\u2014/]+", one["text"]):
-                    if (t := fold(word)) and t not in data and not re.fullmatch(r"\W*", word):
-                        out.setdefault(t, word.strip(".,:;!?\u00b7\u201c\u201d\""))
+                    if any(t not in data for t in _tokens(word)):  # "2:1-10" is as good as "2:1" and "10"
+                        out.setdefault(fold(word), word.strip(".,:;!?\u00b7\u201c\u201d\""))
     return list(out.values())
 
 
@@ -238,18 +238,19 @@ def _contrast(one: dict, ground) -> float:
 
 
 def _steps(ground) -> bool:
-    """Whether a soft dark ground goes down in steps: wide flat places, each a shade from the next."""
+    """Whether soft dark light goes down in steps: many places side by side that have no grain at all,
+    each a shade from the next. One plain colour has none, and neither has light with a grain in it."""
     import numpy as np
 
-    held = np.asarray(ground.crop((0, 0, 1080, 1920)).convert("RGB"), np.int16)
+    held = np.asarray(ground.convert("RGB"), np.int16)
     tiles = held[:1920 // 24 * 24, :1080 // 24 * 24].reshape(80, 24, 45, 24, 3)
-    flat = (tiles.max(axis=(1, 3)) == tiles.min(axis=(1, 3))).all(axis=2)  # tiles that are all one colour
     middle = tiles.mean(axis=(1, 3))
-    if flat.mean() < 0.25:
-        return False
-    down, across = np.abs(np.diff(middle, axis=0)).max(axis=2) * (flat[1:] & flat[:-1]), np.abs(np.diff(middle, axis=1)).max(axis=2) * (flat[:, 1:] & flat[:, :-1])  # between two that are
-    softly = ((down > 0) & (down < 4)).sum() + ((across > 0) & (across < 4)).sum()
-    return bool(softly > 160 and middle.max(axis=2).min() < 110)  # many neighbours a shade apart: a gradient, and not one plain colour
+    calm = ((tiles.max(axis=(1, 3)) - tiles.min(axis=(1, 3))) <= 1).all(axis=2) & (middle.max(axis=2) < 110)
+    many = 0
+    for axis, both in ((0, calm[1:] & calm[:-1]), (1, calm[:, 1:] & calm[:, :-1])):
+        apart = np.abs(np.diff(middle, axis=axis)).max(axis=2)
+        many += int((both & (apart > 0.02) & (apart < 1.7)).sum())
+    return many > 400
 
 
 def of_file(path: Path, length: float, sound: bool) -> list[str]:

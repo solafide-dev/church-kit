@@ -473,7 +473,7 @@ def cmd_show(args, find) -> int:
         sheet = collection.beside(out / "week" / "beside" / f"{record['id']}.png", [(f"option {k}", s.drawn.pages[0]) for k, (_, s) in enumerate(shown, 1)], before, from_these)
         for k, (made, s) in enumerate(shown, 1):
             option = f"option {k}: " if len(shown) > 1 else ""
-            which = {"week": "this week's own design", "finished": "a finished picture, handed in whole", "own": "the church's design", "plain": "the kit's plain one: the church has no design of its own for it",
+            which = {"week": "this clip's own design" if item == "clip" else "this week's own design", "finished": "a finished picture, handed in whole", "own": "the church's design", "plain": "the kit's plain one: the church has no design of its own for it",
                      "instead": "the kit's plain one, IN PLACE OF the church's design"}[made.which]
             print(f"{s.name}: {option}{which}.")
             for line in made.why:
@@ -626,8 +626,8 @@ def state(item: str) -> tuple[str, str]:
     if how == "weekly":
         held = collection.members(item)
         newest = held[0]["name"] if held else ""
-        return "weekly", (f"made new each week by the agent, from the look in words and the church's collection ({f'{len(held)} in it, the newest {newest}' if held else 'empty yet'}). "
-                          "It is checked as any design is, and the yes is each week's own")
+        return "weekly", (f"made new each {'time' if item == 'clip' else 'week'} by the agent, from the look in words and the church's collection ({f'{len(held)} in it, the newest {newest}' if held else 'empty yet'}). "
+                          "It is checked as any design is, and the yes is each " + ("clip's own" if item == "clip" else "week's own"))
     if not lock.has_own(item):
         return "plain", "the kit's plain one, in the church's colours: the church has no design of its own for it"
     if (held := lock.read(item)) and not can_draw():
@@ -956,7 +956,7 @@ def cmd_week(args, find) -> int:
         print(f"What this week had is kept in {aside}, which nothing reads.")
     _write_begun(folder, item, files, args.option)
     (folder / "began.json").write_text(json.dumps({**began(record, item), str(args.option): name}), encoding="utf-8")
-    print(f"This week's own {NAMES[item].removeprefix('the ')} for {records.ref(record)}, begun from {name}: {weeks_own(record, item, args.option)}")
+    print(f"{'The design' if item == 'clip' else f'This week{chr(39)}s own ' + NAMES[item].removeprefix('the ')} for {records.ref(record)}, begun from {name}: {weeks_own(record, item, args.option)}")
     print(f"It is yours to change. See it, and what is wrong with it: uv run kit design show {item} --week {record['id']}")
     return 0
 
@@ -1063,7 +1063,7 @@ def _show_collection(item: str) -> int:
               + (f"\n\n{first}" if item == "card" and (first := make_first()) else ""))
         return 0
     seen, on_it = collection.sheet(SHOWN / f"collection-{item}.png", item)
-    print(f"The church's collection of {'cards' if item == 'card' else item}: {len(held)}, newest first. Any of them may be what a week begins from, and none has to be.\n")
+    print(f"The church's collection of {'cards' if item == 'card' else 'clips' if item == 'clip' else item}: {len(held)}, newest first. Any of them may be what a week begins from, and none has to be.\n")
     for m in held:
         print(f"  {m['name']}: {collection.is_what(m, item)}" + ("" if m in on_it else "; not on the sheet"))
         if m.get("said"):

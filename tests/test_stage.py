@@ -1,0 +1,393 @@
+"""A clip that moves: the library a design is written with, what it says of a design that is
+wrong, the item `clip` of the church's look, and a clip drawn from start to end. Every church,
+voice and video here is made up."""
+
+from __future__ import annotations
+
+import json
+import math
+import struct
+import wave
+
+import conftest
+import pytest
+from conftest import needs_ffmpeg
+
+pytest.importorskip("typst")
+np = pytest.importorskip("numpy")
+
+from kit.stage import canvas as canvases  # noqa: E402
+from kit.stage import checks, clip as clips_, parts, run, words  # noqa: E402
+
+LOOK = {"colors": {"bg": "#f8f4ea", "surface": "#ffffff", "text": "#1f1c18", "muted": "#6a6257", "accent": "#7a2e2e", "band": "#1f1c18", "band-text": "#f6f1e7", "band-muted": "#b9b0a0"},
+        "dark": {"bg": "#111111", "text": "#eeeeee", "accent": "#d9a441", "band": "#1f1c18", "band-text": "#f6f1e7", "band-muted": "#b9b0a0"}, "fonts": {"display": "EB Garamond", "body": "Figtree"}, "ink": {}}
+RULES = None
+SAID = [[[0.2, 0.6, "Grace"], [0.6, 0.8, "is"]], [[0.8, 1.0, "a"], [1.0, 1.5, "gift."]]], [[[2.2, 2.6, "Come"], [2.6, 3.0, "and"], [3.0, 3.5, "see."]]]
+HEAD = "from kit.stage import *\ndef design(clip, stage):\n"
+GOOD = HEAD + """    stage.add(Ground(clip.color("band")))
+    stage.add(Words(box=(80, 600, 960, 1200)))
+    stage.add(Text(clip.church, at=(80, 300), size=40), Text(clip.title, at=(80, 1400), size=40))
+"""
+
+
+def held(said=SAID, **more) -> dict:
+    from kit.design import engine
+
+    flat, phrases = [], []
+    for phrase in said:
+        lines = []
+        for line in phrase:
+            lines.append(list(range(len(flat), len(flat) + len(line))))
+            flat += line
+        phrases.append(lines)
+    return {"words": flat, "phrases": phrases, "length": flat[-1][1] + 0.3, "title": "Empty Hands", "name": "A gift", "passage": "", "speaker": "", "day": "", "series": "", "quiet": [],
+            "church": {"name": "Grace Chapel"}, "art": [], "pictures": [], "look": {**LOOK, "places": engine.font_places()}, **more}
+
+
+def rules():
+    from kit.design import engine
+
+    return engine.rules("clip")
+
+
+def looked(tmp_path, body: str, **more):
+    """What a program finds wrong with a design, over a short made-up clip."""
+    path = tmp_path / "clip.py"
+    path.write_text(body, encoding="utf-8")
+    given = held(**more)
+    return checks.check(run.look(path, given), given, rules())
+
+
+# A clip, as a design is given it --------------------------------------------------------------------------
+
+
+def test_a_design_asks_when_a_word_is_said():
+    clip = clips_.Clip(held())
+    assert clip.at("gift") == 1.0 and clip.at("Come and") == 2.2 and clip.at("mercy", otherwise=2) == 2
+    with pytest.raises(clips_.Stop, match="not said in this clip.*Grace is a gift"):
+        clip.at("mercy")
+    with pytest.raises(clips_.Stop, match="said 1 time in this clip"):
+        clip.at("gift", nth=2)
+    assert clip.saying(0.7) == 1 and clip.saying(1.9) is None
+    assert clip.voice(-1) == 0 and clip.voice(1.2) > 0.3 > clip.voice(2.1)
+
+
+def test_words_that_nobody_put_in_lines_become_phrases():
+    said = [clips_.Word(n * 0.4, n * 0.4 + 0.3, w) for n, w in enumerate("He did not wait for us to clean ourselves up. He came down, and he paid for it, once and for all, with his own blood.".split())]
+    phrases = clips_.phrases_of(said)
+    assert [n for p in phrases for n in p.words] == list(range(len(said)))
+    assert max(len(p.words) for p in phrases) <= 12 and phrases[1].start == said[phrases[1].words[0]].start
+    assert any(said[p.words[-1]].text == "up." for p in phrases), "a sentence ends a phrase"
+
+
+def test_a_colour_for_words_can_be_read_and_a_font_has_its_weight():
+    from kit.colours import contrast
+
+    clip = clips_.Clip(held())
+    assert contrast(clip.ink("accent", on=(31, 28, 24)), (31, 28, 24)) >= 4.5
+    assert clip.color("accent", on="dark") == (217, 164, 65) and clip.color("accent") == (122, 46, 46)
+    assert "Bold" in clip.font("display", 40, 700).path and "Regular" in clip.font("display", 40, 400).path and "Italic" in clip.font("body", 40, italic=True).path
+    with pytest.raises(clips_.Stop, match="no font 'Papyrus' here. There are: .*Figtree"):
+        clip.font("Papyrus")
+    with pytest.raises(clips_.Stop, match="no colour 'gold'"):
+        clip.color("gold")
+
+
+# Drawing ----------------------------------------------------------------------------------------------------
+
+
+def test_words_that_are_half_there_are_half_seen():
+    """Pillow draws a text in a colour that is see-through as if it were not."""
+    clip = clips_.Clip(held())
+    seen = []
+    for alpha in (0.0, 0.25, 0.5, 1.0):
+        canvas = canvases.Canvas(clip, grain=0)
+        canvas.fill((0, 0, 0))
+        canvas.text(100, 300, "Grace", clip.font("display", 200), (255, 255, 255), alpha)
+        seen.append(max(top for _, top in canvas.picture.getextrema()))
+    assert seen[0] == 0 and 55 <= seen[1] <= 75 and 115 <= seen[2] <= 140 and seen[3] == 255
+
+
+def test_a_light_ground_is_not_dimmed_and_soft_dark_light_has_no_steps():
+    clip = clips_.Clip(held())
+    canvas = canvases.Canvas(clip, grain=0)
+    canvas.fill("#f8f4ea")
+    canvas.light(np.zeros((480, 270), np.float32), "#ffffff")
+    assert canvas.picture.getpixel((500, 900)) == (248, 244, 234)
+    for grain, stepped in ((0, True), (1, False)):
+        canvas = canvases.Canvas(clip, grain=grain)
+        stage = parts.Stage(clip)
+        stage.add(parts.Ground((8, 12, 30), middle=(26, 34, 66), size=1300))
+        stage.draw(canvas, 1.0)
+        assert checks._steps(canvas.picture) is stepped
+
+
+def test_what_has_nothing_to_show_takes_no_room():
+    clip = clips_.Clip(held())
+    stage = parts.Stage(clip)
+    full = stage.add(parts.Stack(parts.Text("A title"), parts.Text("Romans 8"), parts.Text("Ruth Cole"), at=(80, 700)))
+    bare = stage.add(parts.Stack(parts.Mark(), parts.Text("A title"), parts.Text(""), parts.Text(None), at=(80, 700)))
+    stage.ready()
+    assert len(bare.placed) == 1 and bare.high < full.high / 2
+
+
+def test_long_names_are_made_smaller_and_a_strip_is_cut():
+    clip = clips_.Clip(held())
+    stage = parts.Stage(clip)
+    long = "What Shall We Say to These Things? Suffering, Glory, and the Love That Will Not Let Us Go"
+    stack = stage.add(parts.Stack(parts.Text(long, size=250, least=60, rows=6), parts.Text("Romans 8"), at=(80, 1300), foot=True))
+    strip = stage.add(parts.Text(long, size=40, least=30, rows=1, cut=True))
+    stage.ready()
+    assert stack.high <= 1300 - 225 and strip.shown[0].endswith("\u2026") and long.startswith(strip.shown[0][:-1])
+    with pytest.raises(clips_.Stop, match="has no room"):
+        parts.Stage(clip).add(parts.Text(long, size=40, least=30, rows=1)).ready(clip, stage)
+
+
+def test_a_phrase_that_has_no_room_is_shown_in_two():
+    many = [[[[n * 0.3, n * 0.3 + 0.25, "righteousness"] for n in range(24)]]]
+    clip = clips_.Clip(held(many[0:1]))
+    stage = parts.Stage(clip)
+    stage.ground = (0, 0, 0)
+    shown = stage.add(words.Words(box=(80, 700, 960, 1100), size=140, least=70))
+    stage.ready()
+    assert len(shown.shown) > 1 and [n for s in shown.shown for row in s.rows for n in row] == list(range(24))
+    assert all(s.comes < clip.words[s.rows[0][0]].start for s in shown.shown)
+
+
+# What is said of a design that is wrong ---------------------------------------------------------------------
+
+
+def test_a_good_design_has_no_fault(tmp_path):
+    got = looked(tmp_path, GOOD + "    stage.add(Text(clip.passage, at=(80, 1450), size=40))\n", passage="Ephesians 2:1-10; 1 John 4:9\u201310")
+    assert got["faults"] == [] and got["standing"] == []
+
+
+@pytest.mark.parametrize("body, said", [
+    (HEAD + "    stage.add(Ground('#000000'))\n    stage.add(Wrods())\n", "line 4: NameError: name 'Wrods'"),
+    (HEAD + "    stage.add(Ground('#000000')\n", "line 3: "),
+    (HEAD + "    stage.add(Ground('#000000'))\n    clip.at('mercy')\n", "line 4: \u201cmercy\u201d is not said in this clip"),
+    ("x = 1\n", "no function `design`"),
+    (HEAD + "    pass\n", "puts nothing on the stage"),
+    (HEAD + "    stage.add(Ground('#000000'))\n    @stage.paint\n    def it(canvas, t):\n        canvas.disc(1 / (t - t), 5, 5, 'red')\n", "line 6: ZeroDivisionError"),
+    (HEAD + "    stage.add(Footage())\n", "only sound"),
+])
+def test_a_slip_is_a_sentence_with_its_line(tmp_path, body, said):
+    with pytest.raises(run.Fault) as wrong:
+        looked(tmp_path, body)
+    assert said in str(wrong.value), str(wrong.value)
+
+
+def test_a_moment_that_never_ends_is_stopped(tmp_path, monkeypatch):
+    from kit.stage import worker
+
+    path = tmp_path / "clip.py"
+    path.write_text(HEAD + "    stage.add(Ground('#000000'))\n    @stage.paint\n    def it(canvas, t):\n        while t > 1:\n            pass\n", encoding="utf-8")
+    code = tmp_path / "quick.py"  # the same program, that waits two seconds and not seventy-five
+    code.write_text("import sys\nfrom kit.stage import worker\nworker.MOMENT = 2\nsys.exit(worker.main(sys.argv[1], sys.argv[2]))\n", encoding="utf-8")
+    popen = run.subprocess.Popen
+    monkeypatch.setattr(run.subprocess, "Popen", lambda args, **how: popen([args[0], str(code), *args[3:]], **how))
+    with pytest.raises(run.Fault, match="still at work on one moment.*line 7, in it"):
+        run.look(path, held())
+    assert worker.MOMENT > 30
+
+
+CHECKED = {
+    "words under the buttons": (GOOD.replace("(80, 600, 960, 1200)", "(80, 1500, 960, 1800)"), "stand at the foot, where the apps lay their own"),
+    "words over the closing card": (GOOD + "    stage.add(Text('Empty Hands', at=(80, 950), size=120, during=(clip.length - 1, None)))\n", "lie over each other"),
+    "words nobody can read": (GOOD.replace('clip.color("band")))', 'clip.color("band")))\n    stage.add(Glow(at=(400, 900), size=2000, colour="#f6f1e7", strength=1.0))'), "cannot be read against what is behind them"),
+    "a church without a name": (GOOD.replace("Text(clip.church, at=(80, 300), size=40), ", ""), "the church's name, \u201cGrace Chapel\u201d, is not on it anywhere"),
+    "small words": (GOOD.replace("1200))", "1200), size=40, least=40)"), "40 pixels, and 54 is the least"),
+    "words that come late": (GOOD.replace("1200)))", "1200), during=(1.5, None)))"), "not shown while they are said"),
+    "a design that remembers": (GOOD + "    seen = []\n    @stage.paint\n    def it(canvas, t):\n        seen.append(t)\n        canvas.disc(540, 1000, 20 * len(seen), '#804020')\n", "comes out different"),
+}
+
+
+@pytest.mark.parametrize("name", CHECKED)
+def test_what_a_program_can_see_is_said(tmp_path, name):
+    body, said = CHECKED[name]
+    got = looked(tmp_path, body)
+    assert any(said in line for line in got["faults"]), got
+
+
+def test_notes_and_words_of_its_own(tmp_path):
+    got = looked(tmp_path, GOOD + "    stage.add(Stroke([(60, 1385), (900, 1385)], 3, '#445566'), Text('Listen again', at=(80, 1450), size=40))\n", quiet=[[0.7, 0.9]])
+    assert got["faults"] == [] and got["standing"] == ["Listen", "again"]
+    assert any("runs through \u201cEmpty Hands\u201d" in n for n in got["notes"]) and any("begins in a silence" in n and "\u201ca\u201d" in n for n in got["notes"])
+    assert "it draws words the church did not approve" in " ".join(checks.check(run.look(tmp_path / "clip.py", held()), held(), rules(), approved=set())["faults"])
+
+
+# The whole of it --------------------------------------------------------------------------------------------
+
+
+def a_voice(path, seconds: float) -> None:
+    with wave.open(str(path), "wb") as out:
+        out.setnchannels(2)
+        out.setsampwidth(2)
+        out.setframerate(48000)
+        out.writeframes(b"".join(struct.pack("<hh", *[int(9000 * math.sin(n / 40) * (1 if n % 24000 < 15000 else 0))] * 2) for n in range(int(seconds * 48000))))
+
+
+@needs_ffmpeg
+def test_a_clip_goes_on_where_it_was_stopped(tmp_path, monkeypatch):
+    from kit import media
+
+    (tmp_path / "clip.py").write_text(HEAD + "    stage.after = 0.6\n" + GOOD.removeprefix(HEAD), encoding="utf-8")
+    monkeypatch.setattr(run, "PIECE", 45)
+    monkeypatch.setattr(run, "side_by_side", lambda: 2)
+    given = held()
+    a_voice(tmp_path / "sound.wav", given["length"])
+    given["voice"] = run.loudness(tmp_path / "sound.wav", given["length"])
+    assert max(given["voice"]) > 0.8
+    asked, ask = [], run.Worker.ask
+
+    def stops(self, told=None, **what):
+        if what["do"] == "part":
+            asked.append(what["first"])
+            if len(asked) == 2:
+                raise KeyboardInterrupt
+        return ask(self, told, **what)
+
+    said: list = []
+    how = {"sound": tmp_path / "sound.wav", "say": said.append, "cover": tmp_path / "cover.jpg"}
+    monkeypatch.setattr(run, "side_by_side", lambda: 1)
+    monkeypatch.setattr(run.Worker, "ask", stops)
+    with pytest.raises(KeyboardInterrupt):
+        run.draw(tmp_path / "clip.py", given, tmp_path / "out.mp4", tmp_path / "work", **how)
+    assert not (tmp_path / "out.mp4").exists() and len(list((tmp_path / "work").glob("pieces-*/*.mp4"))) == 1
+    asked.append("again")
+    whole = run.draw(tmp_path / "clip.py", given, tmp_path / "out.mp4", tmp_path / "work", **how)
+    assert asked[asked.index("again") + 1] == 45 and any("1 of its 3 pieces are there from before" in line for line in said)
+    made = media.probe(whole.video)
+    assert (made["width"], made["height"]) == (1080, 1920) and abs(made["duration"] - given["length"] - 0.6) < 0.1
+    assert (tmp_path / "cover.jpg").is_file() and not list((tmp_path / "work").glob("pieces-*"))
+    assert run.moving(whole.video, tmp_path / "it.webp").stat().st_size > 5000
+
+
+@needs_ffmpeg
+def test_a_picture_of_a_video_is_the_same_looked_up_or_read_through_to(tmp_path):
+    from kit import media
+    from kit.stage.film import Reader
+
+    media.ffmpeg("-f", "lavfi", "-i", "testsrc2=s=108x192:r=30:d=4", "-c:v", "libx264", "-bf", "3", "-g", "50", "-pix_fmt", "yuv420p", tmp_path / "v.mp4")
+    through = Reader(str(tmp_path / "v.mp4"), 108, 192, 30, 4.0)
+    every = [through.frame(n / 30).tobytes() for n in range(100)]
+    assert len(set(every)) == 100
+    for n in (0, 1, 49, 50, 51, 99):
+        assert Reader(str(tmp_path / "v.mp4"), 108, 192, 30, 4.0).frame(n / 30).tobytes() == every[n]
+    assert through.frame(20 / 30).tobytes() == every[20] and through.frame(9.0).shape == (192, 108, 3)
+
+
+# As an item of the church's look --------------------------------------------------------------------------------
+
+
+DESIGN = '[colors]\naccent = "#8a2f2f"\nband = "#1d2a3a"\nband-text = "#f4efe6"\n[fonts]\ndisplay = "EB Garamond"\nbody = "Figtree"\n[clip]\nway = "template"\n'
+
+
+@pytest.fixture
+def short(monkeypatch):
+    """Two short samples: what takes time in the kit's own has nothing to do with these tests."""
+    def of(church):
+        __import__("kit.design.clips")
+        made = church.design.clips
+        two = {n: {"name": n, "made_up": True, "art": [], "clip": {"title": "A gift", "length": 3.8, "phrases": SAID}, "sermon": {"title": t, "passage": p, "speaker": s, "date": "2027-01-10", "series": ""}}
+               for n, t, p, s in (("plain", "Empty Hands", "Ephesians 2:1\u201310", "Ruth Cole"), ("bare", "Wait", "", ""), ("long", "Empty Hands and Full Barns", "Luke 12", "Ruth Cole"))}
+        monkeypatch.setattr(made, "samples", lambda: dict(two))
+    return of
+
+
+def a_clip(church) -> str:
+    church.write("data/sermons/2027-01-10-empty-hands.json", json.dumps({"id": "2027-01-10-empty-hands", "type": "sermon", "title": "Empty Hands", "date": "2027-01-10", "speaker": "Ruth Cole", "passage": "Ephesians 2:1\u201310"}))
+    church.write("data/clips/2027-01-10-a-gift.json", json.dumps({"id": "2027-01-10-a-gift", "type": "clip", "sermon": "2027-01-10-empty-hands", "title": "A gift", "stretch": {"start": 10.0, "end": 13.8}, "timed_words": SAID}))
+    record = church.records.read("clip/2027-01-10-a-gift")
+    folder = church.records.work_folder(record)
+    folder.mkdir(parents=True, exist_ok=True)
+    a_voice(folder / "sound.wav", 3.8)
+    conftest.put_file(record, "sound", {"file": "sound.wav"})
+    church.records.save(record)
+    return "clip/2027-01-10-a-gift"
+
+
+def test_a_clip_is_designed_once_approved_and_changed(church, short, capsys):
+    church.write("design/design.toml", DESIGN)
+    short(church)
+    code, said = church.kit("design", "start", "clip", capsys=capsys)
+    assert code == 0 and (church.home / "design/templates/clip.py").is_file(), said
+    code, said = church.kit("design", "show", "clip", capsys=capsys)
+    assert code == 0 and "No faults" in said and "approve clip" in said, said
+    code, said = church.kit("design", "approve", "clip", "--by", "the pastor", capsys=capsys)
+    assert code == 0 and "Approved: the clip" in said, said
+    lock = church.design.lock
+    assert lock.holds("clip") == (True, "")
+    path = church.home / "design/templates/clip.py"
+    path.write_text(path.read_text(encoding="utf-8") + "# only a word to whoever reads this\n", encoding="utf-8")
+    assert lock.holds("clip")[0], "the yes was to the pictures, and they are the same"
+    path.write_text(path.read_text(encoding="utf-8").replace("size=138", "size=90"), encoding="utf-8")
+    assert not lock.holds("clip")[0]
+    made = lock.make("clip", church.design.engine.samples("clip")["bare"])
+    assert made.which == "instead" and "is not what the pastor said yes to" in made.said("clip")
+
+
+CLIPS = 'title = "Clips"\non = "clip"\nexpects = ["sermon", "title", "stretch", "timed_words", "sound"]\n[steps.draw]\ntool = "make-clip"\n[steps.look]\npause = "Do you like this clip?"\nafter = ["draw"]\n'
+
+
+@needs_ffmpeg
+def test_a_clip_made_new_is_checked_drawn_and_joins_the_collection_at_its_yes(church, short, capsys):
+    church.write("design/design.toml", DESIGN.replace('"template"', '"weekly"'))
+    short(church)
+    ref = a_clip(church)
+    church.flow("clips", CLIPS)
+    assert church.kit("join", "clips", ref, capsys=capsys)[0] == 0
+    code, said = church.kit("do", ref, "draw", capsys=capsys)
+    job = church.read(f"work/{ref}/draw/job.md")
+    assert "Grace / is" not in job and "Grace is / a gift." in job and "kit design week clip" in job and "$" not in job, job
+    assert church.kit("design", "week", "clip", ref, "--from", "blank", capsys=capsys)[0] == 0
+    own = church.home / f"work/{ref}/design/clip/clip.py"
+    good = own.read_text(encoding="utf-8")
+    own.write_text(good.replace("(80, 560, 960, 1300)", "(80, 1500, 960, 1850)"), encoding="utf-8")
+    church.write(f"work/{ref}/draw/answer.md", "Words on a plain ground.")
+    code, said = church.kit("do", ref, "draw", capsys=capsys)
+    assert code != 0 and "where the apps lay their own" in said, said
+    own.write_text(good.replace("def design(clip, stage):\n", "def design(clip, stage):\n    stage.after = 0.7\n"), encoding="utf-8")
+    code, said = church.kit("design", "show", "clip", "--week", "a-gift", "--at", "0,1.2", capsys=capsys)
+    assert code == 0 and "01.20s.jpg" in said, said
+    code, said = church.kit("do", ref, "draw", capsys=capsys)
+    assert code == 0 and "video: saved" in said and "cover: saved" in said, said
+    code, said = church.kit("pass", ref, "look", "--by", "the pastor", "--note", "good and still", capsys=capsys)
+    assert code == 0, said
+    kept = church.home / "design/collection/clip/2027-01-10-a-gift"
+    about = json.loads((kept / "about.json").read_text(encoding="utf-8"))
+    assert (kept / "clip.py").is_file() and (kept / "clip.jpg").is_file() and about["said"] == "good and still" and about["began_from"] == "blank"
+
+
+@needs_ffmpeg
+def test_words_go_over_a_video(church, short, tmp_path, capsys):
+    from kit import media
+
+    church.write("design/design.toml", DESIGN)
+    short(church)
+    ref = a_clip(church)
+    media.ffmpeg("-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=30:d=3.8", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", tmp_path / "upright.mp4")
+    church.write("design/templates/clip.py", GOOD)  # a design for sound alone
+    given = church.clips.material(church.records.read(ref))
+    __import__("kit.stage.over")
+    out = church.home / f"work/{ref}/cut/clip.mp4"
+    out.parent.mkdir(parents=True)
+    got = church.stage.over_video(tmp_path / "upright.mp4", given, out, say=lambda line: None)
+    assert got["which"] == "instead" and "no part for the video" in got["tell"][0] and len(got["tell"]) == 1, got
+    made = media.probe(out)
+    assert made["kind"] == "video" and abs(made["duration"] - 7.0) < 0.2
+
+
+@pytest.mark.parametrize("name", ["plain", "classic", "modern", "magazine", "side-panel", "three-fold"])
+def test_each_starting_point_holds_much_and_little(name):
+    from kit.design import clips, engine, look
+    from kit.design.commands import starts
+
+    import tomllib
+
+    folder = starts()[name]["folder"]
+    own = look(said=tomllib.loads((folder / "design.toml").read_text(encoding="utf-8")))
+    for sample in ("bare", "long"):
+        drawn = clips.draw(engine.samples("clip")[sample], own, None, folder / "templates" / "clip.py", times=[0.0, 8.0, 14.0])
+        got = clips.check(drawn, engine.rules("clip"))
+        assert got["faults"] == [] and got["standing"] == [], (name, sample, got)

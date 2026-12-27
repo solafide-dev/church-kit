@@ -12,8 +12,8 @@ def design(clip, stage):
     night = mix(band, "#000814", 0.72)
     words, gold = clip.ink("band-text", on=night), "#ffd27a"
     over = clip.length  # when the voice has ended
-    opens = over + 0.55  # when the night opens
-    stage.after = 4.0
+    opens = over + 1.05  # when the night opens: the last words have gone by then
+    stage.after = 4.6
 
     if clip.video:
         stage.add(Footage(colour=night, closing=0.88), Shade((0, 960, W, 1500), night, 0.86, soft=260), Shade((0, 200, W, 320), night, 0.6, soft=150, during=(None, over)))
@@ -36,7 +36,7 @@ def design(clip, stage):
         home = (108, first + (last - first) * (n / (shown - 1) if shown > 1 else 0.5))
         turn = n / shown * 2 * math.pi
         ring = (540 + 190 * math.cos(turn), 700 + 190 * math.sin(turn))
-        begins = over - 0.25 + 0.015 * n
+        begins = over + 0.35 + 0.012 * n
 
         def at(t, home=home, ring=ring, begins=begins):
             return path(t, (begins, home), (opens - 0.18, ring), (opens + 0.05, (540, 700))) if not clip.video else home
