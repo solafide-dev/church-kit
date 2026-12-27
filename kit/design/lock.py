@@ -28,7 +28,7 @@ from datetime import date
 from pathlib import Path
 
 from .. import KIT, ROOT
-from . import DRAWN, HERE, NAMES, Busy, Stop, folder, look as whole_look
+from . import DRAWN, HERE, NAMES, Busy, Stop, folder, look as whole_look, source_of
 from . import engine
 
 SMALL = (32, 18)
@@ -41,7 +41,7 @@ def _sha(data: bytes) -> str:
 def _text(path: Path) -> bytes:
     """A file as it is compared: the same whichever way its lines end."""
     data = path.read_bytes()
-    return data.replace(b"\r\n", b"\n") if path.suffix in (".typ", ".toml", ".md", ".svg", ".json") else data
+    return data.replace(b"\r\n", b"\n") if path.suffix in (".typ", ".py", ".toml", ".md", ".svg", ".json") else data
 
 
 def _small(picture) -> str:
@@ -68,6 +68,8 @@ def _said(item: str, at: Path | None) -> dict:
 def _asks_for_the_dark(item: str, at: Path | None) -> bool:
     """Whether a church's template draws with the colours it has for a dark ground: it names
     them, or says what a colour stands on (`on:`)."""
+    if item == "clip":
+        return True  # a design in Python may ask for them in many ways
     base = folder(at) / "templates"
     beside = [p for p in base.glob("*.typ") if p.stem not in DRAWN]
     return any(re.search(r"\bdark\b|\bon\s*:", re.sub(r"(?m)(?<!:)//.*$", "", p.read_text(encoding="utf-8", errors="replace"))) for p in (base / f"{item}.typ", *beside) if p.is_file())
@@ -78,7 +80,7 @@ def has_own(item: str, at: Path | None = None) -> bool:
     base = folder(at)
     if item == "bulletin":
         return (base / "bulletin.toml").is_file() or (base / "bulletin").is_dir()
-    return (base / "templates" / f"{item}.typ").is_file()
+    return (base / "templates" / source_of(item)).is_file()
 
 
 def files(item: str, at: Path | None = None) -> dict[str, str]:
@@ -87,6 +89,8 @@ def files(item: str, at: Path | None = None) -> dict[str, str]:
     paths = [*sorted((base / "fonts").glob("*")), *sorted(p for p in (base / "art").rglob("*") if p.is_file())]
     if item == "bulletin":
         paths += [base / "bulletin.toml", *sorted(p for p in (base / "bulletin").rglob("*") if p.is_file())]
+    elif item == "clip":
+        paths += [base / "templates" / source_of(item)]
     else:
         paths += [base / "templates" / f"{item}.typ", *sorted(p for p in (base / "templates").glob("*.typ") if p.stem not in DRAWN)]
     out = {p.relative_to(base.parent).as_posix(): _sha(_text(p)) for p in paths if p.is_file() and p.suffix != ".md"}
@@ -98,13 +102,21 @@ def kit_mark(item: str) -> str:
     """A mark for the kit's own part in how an item is drawn."""
     import typst
 
+    if item == "clip":
+        import PIL
+
+        return _sha(b"".join(_text(p) for p in sorted((KIT / "kit" / "stage").glob("*.py")) if p.name in ("canvas.py", "clip.py", "parts.py", "words.py")) + _kits_fonts() + PIL.__version__.encode())
     if item == "bulletin":
         tool = KIT / "tools" / "make-bulletin"
         own = [tool / "kit.typ", tool / "designs" / "classic.toml", *sorted((tool / "templates").glob("*.typ")), *sorted((tool / "blocks").glob("*.toml"))]
     else:
         own = [HERE / "kit.typ"]
-    fonts = b"".join(f"{p.name}:{p.stat().st_size}:".encode() + _file_mark(p) for p in sorted(engine.KIT_FONTS.glob("*")) if p.suffix.lower() in (".ttf", ".otf"))  # the kit's own fonts draw it too
-    return _sha(b"".join(_text(p) for p in own) + fonts + getattr(typst, "__version__", "").encode())
+    return _sha(b"".join(_text(p) for p in own) + _kits_fonts() + getattr(typst, "__version__", "").encode())
+
+
+def _kits_fonts() -> bytes:
+    """The kit's own fonts draw it too."""
+    return b"".join(f"{p.name}:{p.stat().st_size}:".encode() + _file_mark(p) for p in sorted(engine.KIT_FONTS.glob("*")) if p.suffix.lower() in (".ttf", ".otf"))
 
 
 @lru_cache(maxsize=64)
@@ -147,7 +159,7 @@ def show(item: str, weeks: dict[str, dict], at: Path | None = None, template: Pa
         name, week = pair
         try:
             drawn = engine.draw(item, week, at, **how)
-            own = engine.own_words(item, week, at, **how)
+            own = _own(drawn, week, at, **how)
         except Busy:
             raise
         except Stop as err:
@@ -155,8 +167,38 @@ def show(item: str, weeks: dict[str, dict], at: Path | None = None, template: Pa
         result = checks.check(drawn, rules, places, approved=approved, own=own)
         return Shown(name, week, drawn, result["faults"], result["notes"], own, result["read"], result["pages"])
 
-    with ThreadPoolExecutor(max(1, min(len(weeks), 6))) as pool:  # side by side; reading a PDF is one at a time
+    if item == "clip" and template is None and not plain and FROM_VIDEO in weeks and not _for_video(at):
+        weeks = {k: w for k, w in weeks.items() if k != FROM_VIDEO}  # its design is for sound: a clip from video has the kit's
+    if item == "clip" and template is not None and not _for_video(at, template):
+        weeks = {k: w for k, w in weeks.items() if k != FROM_VIDEO}
+    with ThreadPoolExecutor(max(1, min(len(weeks), _side_by_side(item)))) as pool:  # side by side; reading a PDF is one at a time
         return list(pool.map(one, weeks.items()))
+
+
+FROM_VIDEO = "from-video"
+
+
+def _side_by_side(item: str) -> int:
+    if item != "clip":
+        return 6
+    from ..stage import run
+
+    return run.side_by_side()
+
+
+def _for_video(at: Path | None, template: Path | None = None) -> bool:
+    from . import clips
+
+    return clips.for_video(template or engine.template_of("clip", at))
+
+
+def _own(drawn, week: dict, at: Path | None, **how) -> list[str]:
+    """The words a design draws of its own. Of a clip they are known from the drawing itself."""
+    if drawn.item == "clip":
+        from ..stage.checks import standing
+
+        return standing(drawn.seen, drawn.data["held"])
+    return engine.own_words(drawn.item, week, at, **how)
 
 
 def across(shown: list[Shown]) -> list[str]:
@@ -218,7 +260,9 @@ def _kept(week: dict) -> dict:
     held = {k: week[k] for k in ("sermon",) if week.get(k)}
     if week.get("service"):
         held["service"] = week["raw"] if "raw" in week else week["service"]
-    if week.get("art"):
+    if week.get("clip"):
+        held |= {k: week[k] for k in ("clip", "video") if week.get(k)}
+    elif week.get("art"):
         held["art"] = Path(week["art"]).name
     return held
 
@@ -226,6 +270,8 @@ def _kept(week: dict) -> dict:
 def _again(name: str, held: dict) -> dict | None:
     """A week kept in a lock, as it is drawn. None when its picture is no longer there."""
     out = {"name": name, "made_up": True, "sermon": held.get("sermon")}
+    if held.get("clip"):
+        return {**out, "clip": held["clip"], "video": held.get("video"), "art": []}
     if held.get("service"):
         out["service"] = engine._service(held["service"])
     if held.get("art"):
@@ -241,8 +287,8 @@ def state(item: str, weeks: dict[str, dict], at: Path | None = None) -> str:
     tool's settings, and every week it is drawn over, with its picture."""
     held = []
     for name, week in sorted(weeks.items()):
-        art = Path(week["art"]) if week.get("art") else None
-        held.append([name, week.get("sermon"), week.get("raw") or week.get("service"), _sha(art.read_bytes()) if art and art.is_file() else ""])
+        art = Path(week["art"]) if week.get("art") and not week.get("clip") else None
+        held.append([name, week.get("sermon"), week.get("raw") or week.get("service") or week.get("clip"), _sha(art.read_bytes()) if art and art.is_file() else ""])
     return _sha(json.dumps([item, files(item, at), kit_mark(item), _settings(item), held, engine._church(at)], sort_keys=True, default=str).encode())  # and who the church is: a design may print its name
 
 
@@ -381,7 +427,7 @@ class Made:
                 f"To use the church's own: put the design right, show the church (uv run kit design show {item}) and record its yes (uv run kit design approve {item} --by WHO)")
 
 
-def make(item: str, week: dict, at: Path | None = None, template: Path | None = None, quick: bool = False, settings: dict | None = None) -> Made:
+def make(item: str, week: dict, at: Path | None = None, template: Path | None = None, quick: bool = False, settings: dict | None = None, times: list[float] | None = None) -> Made:
     """One item for one week, as the church has it made. `template` is the week's own;
     `settings` are the tool's, when a step of a flow has its own."""
     from . import checks
@@ -389,15 +435,17 @@ def make(item: str, week: dict, at: Path | None = None, template: Path | None = 
     rules, places = engine.rules(item), engine.font_places(at)
 
     def checked(drawn: engine.Drawn, approved: set | None = None, **how) -> dict:
-        return checks.check(drawn, rules, places, approved=approved, own=engine.own_words(item, week, at, settings=settings, **how) if approved is not None else None)
+        return checks.check(drawn, rules, places, approved=approved, own=_own(drawn, week, at, settings=settings, **how) if approved is not None else None)
 
     if template is not None:
-        drawn = engine.draw(item, week, at, template=template, quick=quick, settings=settings)
+        drawn = engine.draw(item, week, at, template=template, quick=quick, settings=settings, times=times)
         result = checked(drawn)
         return Made(drawn, "week", faults=result["faults"], notes=result["notes"], standing=result["standing"])
     why: list[str] = []
     held_back = None
-    if has_own(item, at):
+    if has_own(item, at) and week.get("video") and not _for_video(at):
+        why = ["it has no part for the video a clip was cut from (Footage), and this clip has one"]
+    elif has_own(item, at):
         good, reason = holds(item, at)
         if good:
             try:
@@ -433,19 +481,21 @@ def fits(item: str, record: dict) -> list[str]:
         return [reason]
     try:
         week = engine.of_record(record, item)
-        if item == "card" and not week["sermon"]["title"] or item != "card" and not week["service"].get("lines"):
+        if item == "clip" and not week["clip"].get("phrases"):
+            return []
+        if item == "card" and not week["sermon"]["title"] or item in ("slides", "bulletin") and not week["service"].get("lines"):
             return []
     except (SystemExit, Exception):
         return []
-    state = _sha(json.dumps([week.get("sermon"), week.get("service"), files(item), kit_mark(item), _settings(item)], sort_keys=True, default=str).encode())
+    state = _sha(json.dumps([week.get("sermon"), week.get("service") or week.get("clip"), files(item), kit_mark(item), _settings(item)], sort_keys=True, default=str).encode())
     cached = _cache(None) / f"{item}-fits-{record['id']}.json"
     if cached.is_file() and (held := json.loads(cached.read_text(encoding="utf-8")))["state"] == state:
         return held["why"]
     try:
         # A card is one picture, and is drawn whole: what cannot be read against what is behind it is foreseen too. Slides
         # and a bulletin are many pages, and the words alone are looked at: is everything there, whole, on the page, large enough.
-        drawn = engine.draw(item, week, quick=item != "card")
-        faults = checks.check(drawn, engine.rules(item), engine.font_places(), approved=set(read(item)["words"]), own=engine.own_words(item, week))["faults"]
+        drawn = engine.draw(item, week, quick=item not in ("card", "clip"))
+        faults = checks.check(drawn, engine.rules(item), engine.font_places(), approved=set(read(item)["words"]), own=_own(drawn, week, None))["faults"]
         why = [f"this week does not fit it: {' '.join(faults[:3])}"] if faults else []
     except Busy:
         return []  # the machine was too busy to draw: nothing is foreseen and nothing kept, and the next command tries again

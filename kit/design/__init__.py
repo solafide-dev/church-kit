@@ -4,7 +4,7 @@
                            sermon's card, the slides, the bulletin, the website) which way it
                            is made and what only that item has
     design/language.md     the look in words: what the church said, and has said since
-    design/templates/      card.typ and slides.typ: what draws them
+    design/templates/      card.typ, slides.typ and clip.py: what draws them
     design/bulletin.toml   the bulletin's shape; design/bulletin/ holds its templates
     design/website/        the website's own files: icons, a stylesheet, page templates
     design/fonts/, art/    the church's fonts, its logo and its pictures
@@ -29,11 +29,12 @@ FOLDER = ROOT / "design"
 KIT_FONTS = KIT / "tools" / "make-bulletin" / "fonts"
 
 # What is made in the church's look. The website is always made by code.
-ITEMS = ("card", "slides", "bulletin", "website")
-DRAWN = ("card", "slides", "bulletin")
+ITEMS = ("card", "slides", "bulletin", "clip", "website")
+DRAWN = ("card", "slides", "bulletin", "clip")
+SOURCE = {"clip": "clip.py"}  # the file that draws it; of the others, ITEM.typ
 WAYS = ("template", "weekly")
-WAY = {"card": "weekly", "slides": "template", "bulletin": "template", "website": "template"}
-NAMES = {"card": "the sermon's card", "slides": "the slides", "bulletin": "the bulletin", "website": "the website"}
+WAY = {"card": "weekly", "slides": "template", "bulletin": "template", "clip": "weekly", "website": "template"}
+NAMES = {"card": "the sermon's card", "slides": "the slides", "bulletin": "the bulletin", "clip": "the clip", "website": "the website"}
 
 # The colours every item can count on, as the website has them when a church says nothing.
 COLOURS = {"bg": "#f5f6f8", "surface": "#ffffff", "text": "#15171a", "muted": "#626975", "line": "#e2e5ea", "accent": "#1a7fc8", "accent-soft": "#e4f1fb",
@@ -123,6 +124,7 @@ def look(at: Path | None = None, church: dict | None = None, said: dict | None =
     out["card"] = {**CARD, **(said.get("card") or {})}
     out["slides"] = {**SLIDES, **(said.get("slides") or {})}
     out["bulletin"] = {"way": "template", **(said.get("bulletin") or {})}
+    out["clip"] = {"way": WAY["clip"], **(said.get("clip") or {})}
     out["website"] = {"way": "template", **(said.get("website") or {})}
     return out
 
@@ -249,12 +251,17 @@ PLAIN = HERE / "starts" / "plain"
 WERE_PLAIN = {"card": ("a2cd16879a4b23a8c6c3", "c0760b1331d924bdc280")}  # the kit's plain card as it was in 0.8.0 to 0.8.2, and in 0.8.3: a church's copy of it is still no design of the church's
 
 
+def source_of(item: str) -> str:
+    """The name of the file that draws an item: card.typ, slides.typ, clip.py."""
+    return SOURCE.get(item, f"{item}.typ")
+
+
 def is_plain(item: str, path: Path) -> bool:
     """Whether a template is the kit's plain one to the letter, as it is now or as it was."""
     import hashlib
 
     held = path.read_bytes().replace(b"\r\n", b"\n")
-    return held == (PLAIN / "templates" / f"{item}.typ").read_bytes().replace(b"\r\n", b"\n") or hashlib.sha256(held).hexdigest()[:20] in WERE_PLAIN.get(item, ())
+    return held == (PLAIN / "templates" / source_of(item)).read_bytes().replace(b"\r\n", b"\n") or hashlib.sha256(held).hexdigest()[:20] in WERE_PLAIN.get(item, ())
 
 
 WERE_BLANK = """For people and for models. Programs do not read this file: what a program needs is in
@@ -342,4 +349,4 @@ def by_code(item: str, at: Path | None = None) -> bool:
 
 def item_of(tool) -> str:
     """Which item a tool makes, or ""."""
-    return {"make-card": "card", "make-presentation": "slides", "make-bulletin": "bulletin", "make-website": "website"}.get(getattr(tool, "name", tool), "")
+    return {"make-card": "card", "make-presentation": "slides", "make-bulletin": "bulletin", "make-clip": "clip", "make-website": "website"}.get(getattr(tool, "name", tool), "")

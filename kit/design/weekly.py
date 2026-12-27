@@ -17,6 +17,8 @@ def week(job, item: str) -> dict:
     """The week a job is for, as the engine draws it."""
     from .. import services
 
+    if item == "clip":
+        return engine.of_record(job.record, item)
     if item == "card":
         sermon = {k: job.needs.get(k) or "" for k in ("title", "passage", "speaker", "date")}
         return {"name": job.record["id"], "sermon": {**sermon, "series": str(job.record.get("custom-series") or "")}, "art": None}
@@ -107,7 +109,7 @@ def prepare(job, item: str, prompt: str) -> dict:
         begin = f"uv run kit design week {item} {ref} --from WHAT"
         how = (f"This church has {NAMES[item]} made new each week, from its look in words and its collection. " + (f"**Do this first. {first}** If nobody can answer in time, go on all the same: this week's has a yes of its own.\n\n" if first else "")
                + f"**Begin it from what suits this week:** `{begin}`" + (f", and again with `--option 2`{' to ' + str(options) if options > 2 else ''} for the other card{'s' if options > 2 else ''} to choose from" if options > 1 else "")
-               + ". WHAT is any one of the collection, by its name; " + ("`blank`, a file with the church's colours, fonts and mark at hand and nothing decided; " if item == "card" else "")
+               + ". WHAT is any one of the collection, by its name; " + ("`blank`, a file with the church's colours, fonts and mark at hand and nothing decided; " if item in ("card", "clip") else "")
                + f"or one of the kit's starting points ({', '.join(commands.starts())}). None of them is the church's one design. "
                + f"It is then in `{folder}`, yours to change. ")
         if there := [p.name for n in range(1, options + 1) if (p := (commands.finished_of(job.record, n) if item == "card" else None) or commands.weeks_own(job.record, item, n))]:
@@ -130,7 +132,7 @@ def prepare(job, item: str, prompt: str) -> dict:
                       "What each is:\n" + "".join(f"\n- {m['name']}: {collection.is_what(m, item)}" + (f". \u201c{m['said']}\u201d" if m.get("said") else "") for m in on_it)
                       + "\n\nA picture alone has nothing to begin from.")
         else:
-            recent = "The collection is empty. This week's joins it when it has its yes."
+            recent = f"The collection is empty. {'This one' if item == 'clip' else 'This week'}{'' if item == 'clip' else chr(39) + 's'} joins it when it has its yes."
         recent += "".join(f"\n\n{line}." for line in wrong)
     if item == "card":  # the last weeks, where they are not in the collection: they were made before there was one
         before, held_there = collection.last(job.record), {(m.get("sermon") or {}).get("id") for m in collection.members(item)}
@@ -229,8 +231,8 @@ def _hand_in(job, item: str, out: list, given: list) -> None:
         which, begun = f"option {n}: " if len(out) > 1 else "", began.get(str(n), "")
         if begun:
             job.log(f"{which}begun from {begun}")
-        collection.stage(collection.waiting(record, item, n), item, source=own, art=Path(art) if art else None, drawn=made.drawn,
-                         about={"sermon": collection.of_sermon(record), "began_from": begun, "picture_from": collection.picture_said(record, n) if art or own is None else "", "kit": kit()})
+        collection.stage(collection.waiting(record, item, n), item, source=own, art=art if isinstance(art, list) else Path(art) if art else None, drawn=made.drawn,
+                         about={"sermon": collection.of_sermon(record), "began_from": begun, "picture_from": collection.picture_said(record, n) if item != "clip" and (art or own is None) else "", "kit": kit()})
         if item == "card":
             collection.mark(record, n, made.drawn.pages[0])
 
