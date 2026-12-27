@@ -110,6 +110,7 @@ uv run kit save "..."            # save the church's work to its repository now,
 uv run kit make WHAT WHOSE       # make a bulletin, slides, a video, the website
 uv run kit design status         # the church's look: who makes each item, and from what
 uv run kit design show card      # the church's collection of cards
+uv run kit design moving CLIP    # a clip as a moving picture with no sound, for a chat that shows no video
 uv run kit send WHAT WHOSE --to PLACE             # take it where it is needed
 uv run kit songs                 # the church's songs
 uv run kit clips SERMON          # its clips: where each is, where it was posted, and whether the sermon changed under it

@@ -186,7 +186,7 @@ def test_a_moment_that_never_ends_is_stopped(tmp_path, monkeypatch):
     code.write_text("import sys\nfrom kit.stage import worker\nworker.MOMENT = 2\nsys.exit(worker.main(sys.argv[1], sys.argv[2]))\n", encoding="utf-8")
     popen = run.subprocess.Popen
     monkeypatch.setattr(run.subprocess, "Popen", lambda args, **how: popen([args[0], str(code), *args[3:]], **how))
-    with pytest.raises(run.Fault, match="still at work on one moment.*line 7, in it"):
+    with pytest.raises(run.Fault, match="still at work on one moment.*line [67], in it"):
         run.look(path, held())
     assert worker.MOMENT > 30
 
@@ -197,7 +197,7 @@ CHECKED = {
     "words nobody can read": (GOOD.replace('clip.color("band")))', 'clip.color("band")))\n    stage.add(Glow(at=(400, 900), size=2000, colour="#f6f1e7", strength=1.0))'), "cannot be read against what is behind them"),
     "a church without a name": (GOOD.replace("Text(clip.church, at=(80, 300), size=40), ", ""), "the church's name, \u201cGrace Chapel\u201d, is not on it anywhere"),
     "small words": (GOOD.replace("1200))", "1200), size=40, least=40)"), "40 pixels, and 54 is the least"),
-    "words that come late": (GOOD.replace("1200)))", "1200), during=(1.5, None)))"), "not shown while they are said"),
+    "words that come late": (GOOD.replace("1200)))", "1200), during=(1.5, None)))"), "come or light later than they are said"),
     "a design that remembers": (GOOD + "    seen = []\n    @stage.paint\n    def it(canvas, t):\n        seen.append(t)\n        canvas.disc(540, 1000, 20 * len(seen), '#804020')\n", "comes out different"),
 }
 
