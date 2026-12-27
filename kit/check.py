@@ -62,10 +62,12 @@ PUBLIC_FOLDERS = ("agent", "config", "custom", "design", "flows", "resources")
 # custom/ existed, and `uv run kit migrate` moves it there. tests/test_contracts.py holds
 # this list to the folder.
 KIT_TOOLS = (
-    "cut-recording", "details-from-service", "fetch-recording", "file-in-storage", "find-post", "grab-frame", "hand-over", "hide-stream", "import-archive",
-    "import-podcast", "import-youtube", "keep-what-was-sung", "level-audio", "library-from-openlp", "library-from-planner", "make-bulletin", "make-card", "make-openlp", "make-presentation", "make-subtitles", "make-video", "make-website", "plan", "post", "read-picture", "read-transcript",
-    "save", "send", "service-from-a-person", "service-from-planner", "service-from-saved-order", "songs-from-library", "songs-from-planner", "take-from-storage", "take-in", "transcribe",
-    "words-for-service", "write-posts",
+    "clip-from-video", "cut-recording", "details-from-service", "fetch-recording", "file-in-storage", "find-clips", "find-post", "grab-frame",
+    "hand-over", "hide-stream", "import-archive", "import-podcast", "import-youtube", "keep-what-was-sung", "level-audio", "library-from-openlp",
+    "library-from-planner", "make-bulletin", "make-card", "make-clip", "make-openlp", "make-presentation", "make-subtitles", "make-video", "make-website",
+    "plan", "post", "post-clip", "read-picture", "read-transcript", "save", "send", "service-from-a-person", "service-from-planner",
+    "service-from-saved-order", "songs-from-library", "songs-from-planner", "take-from-storage", "take-in", "time-words", "transcribe",
+    "who-is-preaching", "words-for-service", "words-in-lines", "write-clip-posts", "write-posts",
 )
 
 

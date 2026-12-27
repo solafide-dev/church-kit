@@ -31,6 +31,7 @@ A church can make tools of its own in `custom/tools/`, called with `custom-` in 
 | [library-from-planner](#library-from-planner) | Take in songs from the planning system | code or the agent, by the provider's way in |
 | [make-bulletin](#make-bulletin) | Make the bulletin | the agent |
 | [make-card](#make-card) | Make the sermon's card | the agent |
+| [make-clip](#make-clip) | Make a clip from its sound | the agent |
 | [make-openlp](#make-openlp) | Make a song file for OpenLP | code |
 | [make-presentation](#make-presentation) | Make the slides | the agent |
 | [make-subtitles](#make-subtitles) | Make subtitles from the transcript | code |
@@ -459,6 +460,26 @@ Settings (the church's go in `config/make-card.toml`):
 Set-up:
 
 - The programs that draw and check a card are installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
+
+### <a id="make-clip"></a>Make a clip from its sound
+
+`make-clip`. Makes a short upright video from one piece of a sermon: a picture that moves with the voice, in the church's look (design/), with the words lit as they are said and a closing card. The church chooses the way in design/design.toml. New each time (the way it comes): the agent makes the design for this clip, from drawn light, shapes, a photograph, old art, or no picture at all; the kit draws it, checks what a program can measure, and a person says yes to it; it then joins the collection. Designed once: code fills the church's clip (design/templates/clip.py) each time, once a person has said yes to the design; when that cannot be used the kit's plain clip is made in its place, and the person who approves is told. `uv run kit design status` says which it is.
+
+- **Task:** [Make a clip from sound](tasks.md#make-a-clip-from-sound).
+- **Works best for:** A church whose sermons are kept as sound. It needs no graphics card: on two processors the drawing takes some minutes, and it says how many before it begins.
+- **Cost:** Free by code. New each time: whatever the agent's own tools cost, when it uses one for a picture. A clip needs none.
+
+Settings (the church's go in `config/make-clip.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `way` | Leave empty: the church's choice is in design/design.toml ([clip] way). "template" on one step of a flow has code fill the church's clip there whatever the church chose. | `""` |
+| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
+
+Set-up:
+
+- The programs that draw a clip are installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
+- ffmpeg is installed. Install ffmpeg (ffmpeg.org), which the kit uses for every recording and video.
 
 ### <a id="make-presentation"></a>Make the slides
 

@@ -360,6 +360,8 @@ def test_the_words_step_from_job_to_record(church, capsys):
     clip = church.records.read(CLIP)
     assert len(clip["timed_words"]) == 2 and [w[2] for w in church.clips.words(clip["timed_words"])] == ["What", "a", "a", "friend", "will", "hear."]
     assert church.read(f"data/clips/{ID}-his-voice.json").count("\n") < 60  # a phrase to a line, not a number to a line
+    code, said = church.kit("show", CLIP, capsys=capsys)
+    assert "What a a friend | will / hear." in said and "0:10 to 0:24 of the sermon's recording, 14.0 seconds" in said
     held = church.clips.material(clip)
     assert held["length"] == 14.0 and held["sermon"]["speaker"] == "John Doe" and held["quiet"] == [[2.9, 3.0]] and held["sound"] is None
 

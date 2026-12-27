@@ -1396,6 +1396,10 @@ def cmd_show(args) -> int:
             value = records._file(record, piece.name)
         if piece.name == "summary" and isinstance(value, str) and len(value) > 90:
             value = value[:87] + "..."
+        if piece.name == "timed_words" and isinstance(value, list):
+            value = " | ".join(" / ".join(" ".join(w[2] for w in line) for line in phrase) for phrase in value)
+        if piece.name == "stretch" and isinstance(value, dict):
+            value = f"{_clock(value['start'])} to {_clock(value['end'])} of the sermon's recording, {value['end'] - value['start']:.1f} seconds"
         if piece.name in ("sections", "topics") and isinstance(value, list):
             value = f"{len(value)}: " + ", ".join(v["topic"] if isinstance(v, dict) else v for v in value)
         print(f"  {piece.name:13} {json.dumps(value, ensure_ascii=False) if not isinstance(value, str) else value}"
