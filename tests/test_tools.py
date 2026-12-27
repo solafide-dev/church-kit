@@ -576,7 +576,7 @@ def test_a_sermon_that_is_up_has_the_label_for_ai_put_on_and_is_not_posted_again
     assert code == 0 and not label, said
     church.kit("set", record["id"], "ai_content", "true", capsys=capsys)
     code, said = church.kit("do", record["id"], "facebook", "--again", capsys=capsys)
-    assert code == 0 and label == ["1234567890_777"] and "somebody looks at the post" in said, said
+    assert code == 0 and label == ["1234567890_777"] and "does not say that people see it" in said, said
     after = church.records.read(record["id"])
     assert len(after["posts"]) == 1 and places(after)["facebook"]["id"] == "777" and sum(b"upload_phase=start" in b for _, _, b in there.asked) == 1
 
@@ -588,7 +588,7 @@ def test_who_is_asked_hears_that_facebooks_label_comes_later_and_may_be_refused(
     assert "label for what AI made" not in said, said
     church.kit("set", record["id"], "ai_content", "true", capsys=capsys)
     code, said = church.kit("next", capsys=capsys)
-    assert "only once the post is up, and may refuse it" in said and "does not find in the words" in said, said
+    assert "only once the post is up. It may refuse it, or not show it" in said and "does not find in the words" in said, said
 
 
 def test_a_sermon_that_was_cut_off_at_the_end_is_asked_after_and_not_put_up_again(church, capsys, monkeypatch):

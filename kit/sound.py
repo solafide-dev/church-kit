@@ -228,7 +228,7 @@ def label_after(steps, record: dict) -> list[str]:
         if not flows._posts(step) or not place or (provider := providers.every().get(place)) is None or not provider.offers("posting", "label"):
             continue
         words = (records.written_words(record).get(place) or {}).get("words") or ""
-        out.append(f"{provider.title} takes its own label for what AI made only once the post is up, and may refuse it, so do not count on it. "
+        out.append(f"{provider.title} takes its own label for what AI made only once the post is up. It may refuse it, or not show it, so do not count on it. "
                    + ("The words of the post say that it is made by AI" if MADE.search(words) else "The kit does not find in the words of the post that it is made by AI: let them say so near their beginning"))
     return list(dict.fromkeys(out))
 

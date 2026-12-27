@@ -247,8 +247,8 @@ no other permission, and nothing in the app changes.
 Where a sermon's record says `ai_content`, its post and the posts of its clips get Facebook's own label for that. By the way `token`:
 
 - The label cannot be sent with a video. The kit puts it on as soon as the post is up. Facebook may refuse it, and then the kit says so and gives Facebook's reason. The post stands and
-  is not made again; a person can put the label on in the post's own settings.
-- Facebook gives a program no sure way to read the label back. Look at the post, signed out.
+  is not made again; a person may be able to put the label on in the post's own settings.
+- **That Facebook took the label does not say that people see it.** It may show only in Facebook's app, or not at all, and it may not show to somebody who is signed out. Facebook gives a program no sure way to read it back.
 - So **the words of the post say it themselves,** near their beginning: the end of long words is hidden behind "See more". Whoever is asked for the yes is told whether the words say it.
 - **A post that is up already,** whose sermon was marked only later: `uv run kit set SERMON ai_content true`, then `uv run kit do SERMON STEP --again` with the step that posts to Facebook. It puts the label on and posts
   nothing. Facebook lets a program change only the posts that the same app made.

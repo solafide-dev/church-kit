@@ -493,16 +493,16 @@ def token_posting_label(settings: dict, log=print, id: str = "", url: str = "", 
                 time.sleep(WAIT)
                 continue
             if _reads_as_ai(settings, post):
-                log("Facebook's label for AI is on the post, and was read back")
+                log("Facebook has its label for AI on the post, and gave it back when asked. It may still show only in its app, or not at all: the words of the post are what tells people")
                 return {"labelled": True, "read_back": True}
-            log("Facebook took its label for AI for this post. It gives a program no way to read it back, so somebody looks at the post, signed out, whether it shows")
+            log("Facebook took its label for AI for this post. That does not say that people see it: it may show only in Facebook's app, or not at all. The words of the post are what tells them")
             return {"labelled": True, "read_back": False}
     log(f"to tell the church: {NO_LABEL}. {BY_HAND} Facebook's reason: {why}")
     return {"labelled": False}
 
 
 NO_LABEL = "the post is up, and Facebook's own label for AI could not be put on it"
-BY_HAND = "A person can put it on in the post's own settings on Facebook. Do not post it again for that."
+BY_HAND = "A person may be able to put it on in the post's own settings on Facebook. Do not post it again for that."
 
 
 def _posts_of(settings: dict, page: str, video: str) -> list[str]:

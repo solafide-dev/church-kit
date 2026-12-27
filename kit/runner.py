@@ -353,7 +353,7 @@ def _write_down(job: Job, output: dict, by: str, model: str, in_flow: bool) -> l
             "set": f"{title}: saved",
             "same": f"{title}: unchanged",
             "kept": f"{title}: not changed, because a person gave what is there",
-            "none": f"{title}: not found",
+            "none": f"{title}: as before" if records.has(record, piece) else f"{title}: not found",
             "cleared": f"{title}: cleared",
         }[outcome])
         if again and outcome == "set":

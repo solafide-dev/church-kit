@@ -20,7 +20,7 @@ Only for a church that posts to Facebook by the way `token`. For any other there
 
 - **A clip that Facebook refused** ("User not authorized to perform this request"): run its step again. Nothing of it went up. Change nothing in your secure store.
 - **Look at the first clip** signed out of Facebook: that it is there, upright, with its own cover.
-- **Where a sermon's record says `ai_content`,** Facebook's own label is put on once the post is up. Read what the step prints: Facebook may refuse it. Look at the post signed out, and let the words of the post say it themselves, near their beginning. The question at the pause says whether they do.
+- **Where a sermon's record says `ai_content`,** Facebook's own label is put on once the post is up. Facebook may refuse it, or take it and show it only in its app, or not at all. So do not tell the church that the label is to be seen, and let the words of the post say it themselves, near their beginning. The question at the pause says whether they do.
 - **A post that is up already without that label:** ask the church. If it wants it, `uv run kit do SERMON STEP --again`, with the step that posts to Facebook, puts it on and posts nothing. Do not post again for it.
 - **Read "What the church said" in `design/language.md` once,** and the notes on the clips and cards kept in `design/collection/`. Until now the kit told you to write down whatever was said at a yes. Where a line there is talk on the way to one card or clip, or your own words, show it to the person whose name is on it and ask whether it is to stand. Take out what they do not mean.
 - **A clip not yet posted whose picture is lit by the voice** (`lit=` in its design): made again, it may look a little calmer. Make none again for that alone.

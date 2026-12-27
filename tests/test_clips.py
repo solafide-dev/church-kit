@@ -605,7 +605,7 @@ class Labels(Reels):
 
 
 @pytest.mark.parametrize("how, tried, told", [
-    ("reads back", ["1234567890_77"], "was read back"), ("not yet", ["1234567890_77"] * 2, "no way to read it back"), ("names no post", ["1234567890_9"], "no way to read it back"),
+    ("reads back", ["1234567890_77"], "gave it back when asked"), ("not yet", ["1234567890_77"] * 2, "does not say that people see it"), ("names no post", ["1234567890_9"], "does not say that people see it"),
     ("refuses", ["1234567890_77", "1234567890_9"], "could not be put on it")])
 def test_a_clip_made_by_ai_has_the_label_put_on_once_it_is_up(church, capsys, monkeypatch, how, tried, told):
     there = Labels(how)
@@ -626,7 +626,7 @@ def test_a_post_that_is_up_has_the_label_put_on_when_its_record_says_ai_later(ch
     assert code == 0 and not there.label, said
     made_by_ai(church)
     code, said = church.kit("do", CLIP, "facebook", "--again", capsys=capsys)
-    assert code == 0 and there.label == ["1234567890_77"] and "only its label" in said, said
+    assert code == 0 and there.label == ["1234567890_77"] and "only its label" in said and "not found" not in said and "posts: as before" in said, said
     assert sum(b"upload_phase=start" in a[2] for a in there.asked) == 1 and church.records.read(CLIP)["posts"][0]["id_there"] == "9"
     code, said = church.kit("next", capsys=capsys)
     assert "facebook" not in said, said
