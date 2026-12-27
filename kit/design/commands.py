@@ -364,14 +364,14 @@ def _ref(item: str, given: str) -> str:
 def _save(shown: list[lock.Shown], out: Path, item: str, keep: bool = False) -> list[Path]:
     """Save the pictures of what was shown. `keep`: leave what other weeks drew there."""
     out.mkdir(parents=True, exist_ok=True)
-    for old in ([] if keep else out.glob("*.png")):
+    for old in ([] if keep else [*out.glob("*.png"), *out.glob("*.jpg")]):
         old.unlink()
     saved, small, names = [], [], []
     for s in shown:
         times = s.drawn.seen.times if s.drawn and s.drawn.seen else None
         for n, page in enumerate(s.drawn.pages if s.drawn else [], 1):
-            path = out / (f"{s.name}.png" if len(s.drawn.pages) == 1 and not times else f"{s.name}-{times[n - 1]:04.1f}s.png" if times else f"{s.name}-{n:02d}.png")
-            page.save(path)
+            path = out / (f"{s.name}.png" if len(s.drawn.pages) == 1 and not times else f"{s.name}-{times[n - 1]:05.2f}s.jpg" if times else f"{s.name}-{n:02d}.png")
+            page.save(path, quality=93) if times else page.save(path)  # a moment with a grain in it is slow to save as a PNG
             saved.append(path)
             small.append(page)
             names.append(path.stem)
@@ -384,7 +384,7 @@ def _save(shown: list[lock.Shown], out: Path, item: str, keep: bool = False) -> 
 
         for n, s in enumerate(s for s in shown if s.drawn and s.drawn.pages):
             sheet = out / f"{s.name}.png"
-            clips.sheet(s.drawn).save(sheet)
+            clips.sheet(s.drawn).save(sheet, compress_level=1)
             saved.insert(n, sheet)
     elif len(small) > 1:
         wide = 420 if item != "bulletin" else 360
@@ -1147,7 +1147,26 @@ def _keep_clip(args, record: dict, today: str, said: str) -> int:
     return 0
 
 
-RUN = {"keep": cmd_keep, "starts": cmd_starts, "start": cmd_start, "take": cmd_take, "drop": cmd_drop, "fonts": cmd_fonts, "show": cmd_show, "approve": cmd_approve, "status": cmd_status,
+def cmd_moving(args, find) -> int:
+    """A finished clip as a moving picture without sound, for a chat that shows no video."""
+    from .. import records
+    from ..stage import run
+
+    if Path(args.clip).suffix.lower() in (".mp4", ".mov", ".webm") and Path(args.clip).expanduser().is_file():
+        video = Path(args.clip).expanduser()
+        out = Path(args.out).expanduser() if args.out else video.with_suffix(".webp")
+    else:
+        record = find(_ref("clip", args.clip))
+        video = records.file_of(record, "video")
+        if video is None:
+            raise Stop(f"{records.ref(record)} has no video on this machine yet.")
+        out = Path(args.out).expanduser() if args.out else records.work_folder(record) / "moving.webp"
+    run.moving(video, out)
+    print(f"{out}: the whole clip as a moving picture, {out.stat().st_size / 1e6:.1f} MB, without its sound. A person hears the clip itself before it goes out: {video}")
+    return 0
+
+
+RUN = {"moving": cmd_moving, "keep": cmd_keep, "starts": cmd_starts, "start": cmd_start, "take": cmd_take, "drop": cmd_drop, "fonts": cmd_fonts, "show": cmd_show, "approve": cmd_approve, "status": cmd_status,
        "remark": cmd_remark, "way": cmd_way, "picture": cmd_picture, "week": cmd_week, "sketch": cmd_sketch}
 
 
@@ -1207,6 +1226,9 @@ def add(sub) -> None:
     p.add_argument("--note", help="what they said")
     p.add_argument("--option", type=int, default=0, help="which of the week's cards; left out, the one the sermon has")
     p.add_argument("--file", help="a picture alone, that nothing here draws")
+    p = sub.add_parser("moving", help="a finished clip as a moving picture without sound, for a chat that shows no video")
+    p.add_argument("clip", help="a clip, or a video file")
+    p.add_argument("--out", metavar="FILE", help="where to put it (.webp); left out, beside the clip")
     p = sub.add_parser("week", help="begin this week's own design of an item, for a church that has it made new each week")
     p.add_argument("item")
     p.add_argument("record", metavar="SERMON-SERVICE-OR-CLIP")
@@ -1235,6 +1257,6 @@ def run(args, find) -> int:
         if args.part not in ("starts", "fonts", "status"):
             _before_the_move()
         work = RUN[args.part]
-        return work(args, find) if work in (cmd_show, cmd_picture, cmd_week, cmd_keep) else work(args)
+        return work(args, find) if work in (cmd_show, cmd_picture, cmd_week, cmd_keep, cmd_moving) else work(args)
     except Stop as stop:
         raise SystemExit(str(stop.code if isinstance(stop.code, str) else stop)) from None

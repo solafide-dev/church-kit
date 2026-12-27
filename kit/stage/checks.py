@@ -142,7 +142,7 @@ def check(seen, held: dict, rules: dict, approved: set | None = None) -> dict:
                 if one["by"] != other["by"] and min(one["alpha"], other["alpha"]) > 0.25 and _over(_letters_of(one), _letters_of(other)) > 0.06:
                     over.setdefault((_short(one["text"], 24), _short(other["text"], 24)), []).append(moment["t"])
             for line in moment["lines"]:
-                if one["alpha"] > 0.4 and _crosses(line, one["box"]):
+                if one["alpha"] > 0.4 and abs(line[2] - line[0]) + abs(line[3] - line[1]) > 60 and _crosses(line, one["box"]):
                     crossed.setdefault(name_of(one), []).append(moment["t"])
                     break
     for name, times in list(off.items())[:4]:
@@ -156,7 +156,7 @@ def check(seen, held: dict, rules: dict, approved: set | None = None) -> dict:
         faults.append(f"{name if name.startswith('the words') else f'\u201c{name}\u201d'}: {have:.0f} pixels, and {least} is the least that is read on a phone")
     for (one, other), times in list(over.items())[:4]:
         faults.append(f"\u201c{one}\u201d and \u201c{other}\u201d lie over each other, {_at(times)}")
-    for name, times in list(crossed.items())[:4]:
+    for name, times in [(k, v) for k, v in crossed.items() if len(v) > 2][:4]:  # and not one that only passes
         notes.append(f"a line that is drawn runs through \u201c{name}\u201d, {_at(times)}")
     # Can they be read against what is behind them? --------------------------------------------------------------------
     unread: dict = {}
