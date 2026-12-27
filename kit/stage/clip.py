@@ -235,11 +235,34 @@ class Clip:
 
     colour = color
 
+    def ground(self, kind: str = "dark") -> tuple:
+        """A ground of the church's own to draw on: its band where that is dark, or what it has for the
+        dark; "light" for its paper. One church's band is black and another's is bone, so a design that
+        needs the dark asks for it here."""
+        if kind not in ("dark", "light"):
+            raise Stop(f"clip.ground({kind!r}): it is \"dark\" or \"light\".")
+        light, dark = self._look["colors"], self._look["dark"]
+        pole, tries = ("#ffffff", (light.get("band"), dark.get("band"), dark.get("bg"), light.get("text"))) if kind == "dark" else ("#000000", (light.get("bg"), light.get("surface"), light.get("band")))
+        found = [c for c in tries if isinstance(c, str)]
+        good = next((c for c in found if contrast(pole, rgb(c)) >= 6.0), None)
+        if good:
+            return rgb(good)
+        best = max(found, key=lambda c: contrast(pole, rgb(c))) if found else "#808080"
+        end = (0, 0, 0) if kind == "dark" else (255, 255, 255)
+        for step in range(1, 21):  # its nearest colour, taken as far down (or up) as words need
+            near = tuple(round(c + (e - c) * step / 20) for c, e in zip(rgb(best), end))
+            if contrast(pole, near) >= 6.0:
+                break
+        return near
+
     def ink(self, name, on) -> tuple:
         """The same colour for words: where it cannot be read on `on`, the nearest to it that can."""
         own = self.color(name, on) if isinstance(name, str) and not name.startswith("#") else rgb(name)
         ground = self.color("bg", on) if on in ("light", "dark") else rgb(on)
         pole = (255, 255, 255) if contrast("#ffffff", ground) >= contrast("#000000", ground) else (0, 0, 0)
+        same = {"band-text": "text", "text": "band-text", "band-muted": "muted", "muted": "band-muted"}.get(name) if isinstance(name, str) else None
+        if same and contrast(own, ground) < INK and isinstance(other := self._set(on).get(same), str) and contrast(rgb(other), ground) >= INK:
+            return rgb(other)  # the church's own for such a ground, before one that is worked out
         for step in range(21):
             near = tuple(round(c + (p - c) * step / 20) for c, p in zip(own, pole))
             if contrast(near, ground) >= INK:

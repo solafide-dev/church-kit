@@ -11,7 +11,7 @@ from kit.stage import *
 
 
 def design(clip, stage):
-    ground = clip.color("band")  # the church's colours: bg, surface, text, muted, line, accent, band, band-text ...
+    ground = clip.ground("dark")  # or "light". The church's colours: bg, surface, text, muted, line, accent, band, band-text ...
     words = clip.ink("band-text", on=ground)  # a colour for words, so that it can be read on what is behind it
 
     stage.add(Ground(ground))
@@ -21,7 +21,7 @@ def design(clip, stage):
     stage.add(Words(box=(80, 560, 960, 1300), on=ground, colour=words))
 
     before = (None, clip.length + 0.4)
-    stage.add(Text(clip.church, at=(80, 280), size=36, colour=words, during=before))
+    stage.add(Sign(at=(80, 284), colour=words, during=before))  # the church's mark and its name
     stage.add(Text(" \u00b7 ".join(filter(None, (clip.title, clip.passage))), at=(80, 1440), size=36, rows=1, least=28, cut=True, wide=860, colour=words, during=before))
 
     # After the voice: a closing card. clip.length is when it has ended, and stage.after how long the clip goes on (3.2).

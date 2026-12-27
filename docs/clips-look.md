@@ -8,6 +8,9 @@ designs one from the sound of a sermon: a picture that moves with the preacher's
 words as he says them. The words on a clip from real video are done the same way
 ([below](#over-a-video)).
 
+How a piece is found, how its words get their times, and how a clip is posted: [Clips](clips.md). It is all
+done in that order, and the design comes when the words have their times.
+
 You write one short Python file, `clip.py`. The kit has parts to put in it, draws it, and says what
 a program can see is wrong. **It has no opinion on what a clip should look like.** That comes from
 the piece, from the church (`design/language.md`), and from you.
@@ -60,13 +63,13 @@ from kit.stage import *
 
 
 def design(clip, stage):
-    ground = clip.color("band")
+    ground = clip.ground("dark")
     words = clip.ink("band-text", on=ground)
 
     stage.add(Ground(ground))
     stage.add(Glow(at=(540, 500), size=600, colour=clip.color("accent"), strength=0.3, voice=0.8))
     stage.add(Words(box=(80, 700, 960, 1300), on=ground, colour=words))
-    stage.add(Text(clip.church, at=(80, 280), size=38, colour=words))
+    stage.add(Sign(at=(80, 284), size=38, colour=words))
     stage.add(Text(clip.title, at=(80, 1440), size=38, colour=words))
 ```
 
@@ -92,6 +95,7 @@ def design(clip, stage):
 | `clip.name` | The clip's own title |
 | `clip.church`, `clip.address` | The church's name, and its website |
 | `clip.color("accent")` | A colour of the church's, by its name in `design/design.toml`. `on="dark"`, or `on=` the colour behind it, for the church's colours on that ground |
+| `clip.ground("dark")`, `clip.ground("light")` | A ground of the church's own to draw on. One church's `band` is black and another's is bone, so ask for what the design needs |
 | `clip.ink("accent", on=ground)` | The same for words: where it cannot be read there, the nearest that can |
 | `clip.font("display", 120, "bold")` | A font, for drawing words yourself |
 | `clip.card`, `clip.art[0]`, `clip.picture("window.jpg")` | The sermon's card (or `None`), a picture brought in for this clip, and one in `design/art/` |
@@ -137,7 +141,8 @@ Every part takes `during=(from, to)`, either of which may be `None`, `fade=` in 
 | `Stroke(points, width, colour, grows=)` | A line. `arch(left, right, top, foot)` and `circle(x, y, size)` give points. `grows=lambda t: ramp(t, 2, 3)` has it draw itself |
 | `Rule`, `Progress` | A short line; and one that fills as the clip goes on |
 | `Drawing(what, at=, wide=, turn=, closer=)` | Something drawn once and then moved: an SVG, a PNG, or a piece of Typst, as a card is written: `Drawing('#circle(radius: 40pt, fill: rgb("#c9a45c"))')` |
-| `Mark(at=, high=)` | The church's mark. A church that has none has no hole there |
+| `Sign(at=, size=)` | Whose clip it is: the church's mark and its name beside it, or its name alone |
+| `Mark(at=, high=)` | The mark by itself. A church that has none has no hole there |
 
 **Words that stand**
 
@@ -268,9 +273,9 @@ both asks which it is:
 
 ```python
     if clip.video:
-        stage.add(Footage(), Shade((0, 1000, W, 1400), clip.color("band"), 0.8))
+        stage.add(Footage(), Shade((0, 1000, W, 1400), clip.ground("dark"), 0.8))
     else:
-        stage.add(Ground(clip.color("band")))
+        stage.add(Ground(clip.ground("dark")))
 ```
 
 `Footage()` is the video. After the voice, its last picture stays, darker, behind the closing card. The

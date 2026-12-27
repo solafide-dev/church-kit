@@ -8,7 +8,8 @@ from kit.stage import *
 
 
 def design(clip, stage):
-    paper, ink, accent = clip.color("bg"), clip.ink("text", on=clip.color("bg")), clip.ink("accent", on=clip.color("bg"))
+    paper = clip.ground("light")
+    ink, accent = clip.ink("text", on=paper), clip.ink("accent", on=paper)
     quiet, line = clip.ink("muted", on=paper), clip.color("line")
 
     if clip.video:

@@ -22,7 +22,7 @@ This file and those three have no look. run.py runs a design, always in a progra
 
 from .canvas import FPS, H, W, Canvas
 from .clip import Clip, Phrase, Stop, Word
-from .parts import (Drawing, Footage, Glow, Ground, Lamp, Light, Mark, Part, Picture, Progress, Rays, Rule, Shade, Sky, Stack, Stage, Stroke, Text, arch, circle, ease, mix, path,
+from .parts import (Drawing, Footage, Glow, Ground, Lamp, Light, Mark, Part, Picture, Progress, Rays, Rule, Shade, Sign, Sky, Stack, Stage, Stroke, Text, arch, circle, ease, mix, path,
                     ramp, value, wave)
 from .words import Page, Words
 
@@ -34,5 +34,5 @@ def over_video(video, clip: dict, out, say=print) -> dict:
     return work(video, clip, out, say)
 
 
-__all__ = ["W", "H", "FPS", "Canvas", "Clip", "Phrase", "Word", "Stop", "Part", "Stage", "Ground", "Picture", "Footage", "Shade", "Glow", "Rays", "Light", "Lamp", "Sky", "Drawing", "Mark",
+__all__ = ["W", "H", "FPS", "Canvas", "Clip", "Phrase", "Word", "Stop", "Part", "Stage", "Ground", "Picture", "Footage", "Shade", "Glow", "Rays", "Light", "Lamp", "Sky", "Drawing", "Mark", "Sign",
            "Stroke", "Rule", "Text", "Stack", "Words", "Page", "Progress", "ramp", "ease", "wave", "mix", "path", "arch", "circle", "value"]

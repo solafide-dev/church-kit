@@ -8,7 +8,7 @@ LEFT, RIGHT, TOP, FOOT = 200, 880, 330, 960
 
 
 def design(clip, stage):
-    band = clip.color("band")
+    band = clip.ground("dark")
     words, quiet = clip.ink("band-text", on=band), clip.ink("band-muted", on=band)
     gold = "#f0c878" if clip.color("accent") == band else clip.ink("accent", on=band)
     window = arch(LEFT, RIGHT, TOP, FOOT)

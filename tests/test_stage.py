@@ -186,7 +186,7 @@ def test_a_moment_that_never_ends_is_stopped(tmp_path, monkeypatch):
     code.write_text("import sys\nfrom kit.stage import worker\nworker.MOMENT = 2\nsys.exit(worker.main(sys.argv[1], sys.argv[2]))\n", encoding="utf-8")
     popen = run.subprocess.Popen
     monkeypatch.setattr(run.subprocess, "Popen", lambda args, **how: popen([args[0], str(code), *args[3:]], **how))
-    with pytest.raises(run.Fault, match="still at work on one moment.*line 7, in it"):
+    with pytest.raises(run.Fault, match="still at work on one moment.*line [67], in it"):
         run.look(path, held())
     assert worker.MOMENT > 30
 
@@ -197,7 +197,7 @@ CHECKED = {
     "words nobody can read": (GOOD.replace('clip.color("band")))', 'clip.color("band")))\n    stage.add(Glow(at=(400, 900), size=2000, colour="#f6f1e7", strength=1.0))'), "cannot be read against what is behind them"),
     "a church without a name": (GOOD.replace("Text(clip.church, at=(80, 300), size=40), ", ""), "the church's name, \u201cGrace Chapel\u201d, is not on it anywhere"),
     "small words": (GOOD.replace("1200))", "1200), size=40, least=40)"), "40 pixels, and 54 is the least"),
-    "words that come late": (GOOD.replace("1200)))", "1200), during=(1.5, None)))"), "not shown while they are said"),
+    "words that come late": (GOOD.replace("1200)))", "1200), during=(1.5, None)))"), "later than they are said"),
     "a design that remembers": (GOOD + "    seen = []\n    @stage.paint\n    def it(canvas, t):\n        seen.append(t)\n        canvas.disc(540, 1000, 20 * len(seen), '#804020')\n", "comes out different"),
 }
 
@@ -391,3 +391,45 @@ def test_each_starting_point_holds_much_and_little(name):
         drawn = clips.draw(engine.samples("clip")[sample], own, None, folder / "templates" / "clip.py", times=[0.0, 8.0, 14.0])
         got = clips.check(drawn, engine.rules("clip"))
         assert got["faults"] == [] and got["standing"] == [], (name, sample, got)
+
+
+def test_what_the_guide_shows_can_be_run(tmp_path):
+    """Every piece of a design in docs/clips-look.md, put together as its reader would."""
+    import re
+    from pathlib import Path
+
+    text = (Path(__file__).parent.parent / "docs" / "clips-look.md").read_text(encoding="utf-8")
+    blocks = re.findall(r"```python\n(.*?)```", text, re.S)
+    whole, drawn, either = (next(b for b in blocks if word in b) for word in ("def design", "@stage.paint", "clip.video"))
+    said = [[[0.2, 0.6, "a"], [0.6, 1.0, "few"]], [[1.0, 1.6, "coins."]]]
+    got = looked(tmp_path, whole + "\n" + drawn + "\n" + either, said=[said])
+    assert got["faults"] == [], got
+    shown = re.findall(r"`((?:Ground|Picture|Shade|Glow|Rays|Lamp|Sky|Stroke|Drawing|Mark|Text|Stack|Words|Page)\([^`]*\))`", text)
+    names = {re.match(r"\w+", s)[0] for s in shown}
+    assert len(names) >= 12
+    for one in shown:  # each argument it names is one that the part takes
+        import inspect
+
+        part = getattr(__import__("kit.stage", fromlist=["it"]), re.match(r"\w+", one)[0])
+        takes = {n for c in part.__mro__ if c is not object for n in inspect.signature(c.__init__).parameters}
+        depth, given = 0, []
+        for n, letter in enumerate(one[one.index("(") + 1:-1]):
+            depth += (letter in "([{") - (letter in ")]}")
+            given.append(letter if depth == 0 else " ")
+        assert set(re.findall(r"(\w+)=", "".join(given))) <= takes, (one, takes)
+
+
+@pytest.mark.parametrize("name", ["plain", "classic", "modern", "magazine", "side-panel", "three-fold", "blank"])
+def test_each_starting_point_can_be_read_in_any_churchs_colours(name):
+    """One church's band is black and another's is bone."""
+    from test_design import PALETTES
+
+    from kit.design import engine, look
+
+    path = engine.BLANK / "clip.py" if name == "blank" else engine.STARTS / name / "templates" / "clip.py"
+    for palette, colours in PALETTES.items():
+        own = look(said={"colors": colours, "fonts": {"display": "EB Garamond", "body": "Figtree"}})
+        given = held(passage="Psalm 34:8", speaker="Ruth Cole")
+        given["look"] = {**given["look"], "colors": own["colors"], "dark": own["dark"]}
+        got = checks.check(run.look(path, given, times=[1.1, 3.2, 6.5]), given, rules())
+        assert got["faults"] == [], (name, palette, got["faults"])

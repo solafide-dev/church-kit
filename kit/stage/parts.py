@@ -653,6 +653,30 @@ class Mark(Drawing):
             super().draw(canvas, t, (x, y + self.held.height / 2), alpha)
 
 
+class Sign(Part):
+    """Whose clip it is: the church's mark, and its name beside it. A church with no mark has its name alone.
+    `at` is the left end (or the middle, with align="center"), on the line the name stands on."""
+
+    def __init__(self, at=(80, 280), size: float = 36, colour="#ffffff", mark=None, wide: float = 800, align: str = "left", weight=700, track: float = 0, upper: bool = False, font: str = "body", **more):
+        super().__init__(**more)
+        self.at, self.size, self.colour, self.align = at, size, colour, align
+        self.mark = Mark(high=size * 1.75, colour=colour if mark is None else mark)
+        self.how = dict(size=size, colour=colour, weight=weight, track=track, upper=upper, font=font, wide=wide, rows=1, least=28, cut=True)
+
+    def ready(self, clip, stage):
+        self.mark.ready(clip, stage)
+        self.mark.clip = clip
+        self.gap = self.mark.width + (self.size * 0.55 if self.mark.width else 0)
+        self.name = Text(clip.church, **{**self.how, "wide": self.how["wide"] - self.gap})
+        self.name.ready(clip, stage)
+
+    def draw(self, canvas, t):
+        seen, (x, y) = self.seen(t), value(self.at, t)
+        x -= (self.gap + self.name.room()[0]) / 2 if self.align == "center" else 0
+        self.mark.draw(canvas, t, (x, y - self.size * 0.36 - self.mark.high / 2), seen)
+        self.name.draw(canvas, t, (x + self.gap, y), seen)
+
+
 # Words that stand ---------------------------------------------------------------------------------------
 
 

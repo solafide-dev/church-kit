@@ -7,8 +7,8 @@ EVERY = 3  # which phrases stand on the church's colour
 
 
 def design(clip, stage):
-    band, accent = clip.color("band"), clip.color("accent")
-    white, dark = clip.ink("band-text", on=band), clip.color("band")
+    band, accent = clip.ground("dark"), clip.color("accent")
+    white, dark = clip.ink("band-text", on=band), band
     turned = lambda n: n % EVERY == EVERY - 1 and n < len(clip.phrases) - 1  # never the last
     on_accent = clip.ink("on-accent", on=accent)
 

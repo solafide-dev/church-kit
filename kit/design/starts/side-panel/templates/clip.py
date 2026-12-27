@@ -8,7 +8,7 @@ from kit.stage import *
 
 
 def design(clip, stage):
-    band = clip.color("band")
+    band = clip.ground("dark")
     night = mix(band, "#000814", 0.72)
     words, gold = clip.ink("band-text", on=night), "#ffd27a"
     over = clip.length  # when the voice has ended
@@ -48,7 +48,7 @@ def design(clip, stage):
     stage.add(said)
 
     before = dict(during=(None, over + 0.4))
-    stage.add(Stack(Mark(high=70, colour=words), Text(clip.church, size=36, weight=700, wide=800, rows=1, least=28, cut=True, colour=words), at=(80, 232), gap=16))
+    stage.add(Sign(at=(80, 284), colour=words))
     stage.add(Text(clip.title, at=(80, 1424), size=42, font="display", italic=True, wide=860, rows=1, least=28, cut=True, colour=words, **before))
     stage.add(Text(" \u00b7 ".join(filter(None, (clip.passage, clip.speaker))), at=(80, 1472), size=32, wide=860, rows=1, least=28, cut=True, colour=clip.ink("band-muted", on=night) if not clip.video else words, **before))
 

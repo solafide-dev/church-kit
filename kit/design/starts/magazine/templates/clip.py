@@ -10,7 +10,8 @@ EDGE = 930  # where the paper begins
 
 
 def design(clip, stage):
-    paper, ink, accent, band = clip.color("surface"), clip.ink("text", on=clip.color("surface")), clip.color("accent"), clip.color("band")
+    paper, accent, band = clip.ground("light"), clip.color("accent"), clip.ground("dark")
+    ink = clip.ink("text", on=paper)
     quiet = clip.ink("muted", on=paper)
 
     if clip.video:
