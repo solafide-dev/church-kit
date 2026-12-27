@@ -41,16 +41,25 @@ def prepare(job) -> dict:
 
 
 def run(job) -> dict:
+    made = bool(clips.sermon_of(job.record).get("ai_content")) if clips.sermon_of(job.record) else False
+    place = job.settings["place"]
+    if made and (there := copies.posted(job.record, place)) and job.also("label", id=there.get("id_there", ""), url=copies.link(job.record, there)):
+        job.log(f"already posted to {place}, and not posted again: only its label for AI was seen to")
+        return {}
     place, wording = may_go(job)
     title = wording.get("title") or job.record["title"]
     # Look first, where the way in can: a post made by hand or by an earlier try is taken, not made again.
     others = copies.others_there(job.record, place, (clips.KIND, "sermon"))
     if there := job.also("find-clip", place=place, title=title, words=wording["words"], others=others):
         job.log(f"already in {place}, so it was not posted again: {there.get('url')}")
+        if made:
+            job.also("label", id=there.get("id", ""), url=there.get("url", ""))
         return {"posts": [handed_back(place, there)]}
     handed = job.through(place=place, title=title, words=wording["words"], file=job.needs["video"]["file"],
                          cover=(job.needs.get("cover") or {}).get("file") or "", others=others,
-                         kept=str(job.work / f"begun-{place}.json"), ai=bool(clips.sermon_of(job.record).get("ai_content")))
+                         kept=str(job.work / f"begun-{place}.json"))
+    if made:  # a place that takes no label with the video has it put on now; the post stands whatever comes of it
+        job.also("label", id=handed.get("id", ""), url=handed.get("url", ""))
     return {"posts": [handed_back(place, handed)]}
 
 

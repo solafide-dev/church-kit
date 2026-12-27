@@ -3,9 +3,9 @@
 The way "token" posts through Meta's Graph API. A sermon is a full-length widescreen video: it goes
 to the Page's videos in parts, Facebook processes it, and the post's address comes back.
 Facebook may still show it among the Page's Reels. A clip goes up in the same way, with its cover:
-Facebook makes a Reel of it. Only a clip whose sermon is marked as made by AI goes the way
-Meta has for Reels alone, because the label for that can be given nowhere else; its file goes to another
-address, which a token in a secure store may not be allowed to reach.
+Facebook makes a Reel of it. The way Meta has for Reels alone is not used: it wants the file at another
+address, which a token in a secure store may not be allowed to reach. Meta's label for what AI made
+cannot be sent with a video either, so it is put on the post once that is up (`token_posting_label`).
 
 The token is never printed, and never written anywhere by this code.
 """
@@ -28,7 +28,7 @@ from kit.providers import MayYetCome
 from kit.web import NoRedirect, trust
 
 GRAPH = "https://graph.facebook.com/v27.0"
-HOSTS = ["graph.facebook.com", "graph-video.facebook.com", "rupload.facebook.com"]
+HOSTS = ["graph.facebook.com", "graph-video.facebook.com"]
 PART = 8 * 1024 * 1024  # how much of the video goes in one request
 WAIT = 15  # seconds between looks at a video Facebook is still processing
 PATIENCE = 30 * 60  # how long processing is waited for
@@ -86,9 +86,6 @@ def authorise(request: urllib.request.Request, settings: dict) -> None:
     credentials.authorise(request, settings, provider="facebook", key_name="FACEBOOK_PAGE_TOKEN", hosts=HOSTS, missing=(
         "There is no Page token. Set FACEBOOK_PAGE_TOKEN in this machine's .env or environment (docs/providers/facebook.md says how "
         "to make one), or, on an agent with a secure store of its own, name the stored token as 'credential' in config/facebook.toml."))
-    held = request.get_header("Authorization") or ""
-    if (request.host or "").startswith("rupload.") and held.startswith("Bearer "):  # where a Reel's file goes asks for it in these words
-        request.add_header("Authorization", f"OAuth {held.removeprefix('Bearer ')}")
 
 
 def send(settings: dict, request: urllib.request.Request) -> dict:
@@ -104,9 +101,6 @@ def send(settings: dict, request: urllib.request.Request) -> dict:
                      "object does not exist, page_id may be the number in the Page's address: use the id Business settings show.",
                 401: " The token was refused: it has run out or was withdrawn.",
                 403: " The token may not do this: it needs pages_manage_posts and pages_read_engagement for this Page."}.get(err.code, "")
-        if (request.host or "").startswith("rupload.") and err.code in (400, 401, 403):
-            hint = (" This address is not the one that everything else goes to. Where the token is in an agent's secure store, the store has to allow it "
-                    "for rupload.facebook.com too, and to fill it in behind the word OAuth. A token in this machine's .env needs neither.")
         raise Failed(f"Facebook answered {err.code}.{hint} {said}", err.code, said) from None
     except (urllib.error.URLError, TimeoutError, ConnectionError) as err:  # a reset connection is a ConnectionError
         raise Failed(f"Facebook could not be reached ({getattr(err, 'reason', err)}).") from None
@@ -342,7 +336,10 @@ def taken_up(settings: dict, file: Path, kept: str, title: str, words: str, pict
     if state in ("error", "upload_failed", "expired"):
         over(kept)
         return None
-    unfinished, newer = state in ("uploading", "upload_complete") and held.get("session"), another(held, file)
+    unfinished, newer = state in ("uploading", "upload_complete"), another(held, file)
+    if unfinished and not held.get("session"):  # begun by 0.9.0 in the way for Reels alone, and never put out
+        over(kept)
+        return None
     if unfinished and newer:
         log("an earlier try sent an older video to Facebook, which was never put out. The video was made again since, so this one is sent in its place")
         over(kept)
@@ -376,8 +373,7 @@ def captions(settings: dict, video: str, file: Path, log=print) -> None:
 
 # A clip -------------------------------------------------------------------------------
 #
-# It goes up as a sermon does (`upload`), and Facebook makes a Reel of it. What is below that sends to
-# `video_reels` is for a clip that has to carry Meta's label for what AI made.
+# It goes up as a sermon does (`upload`), and Facebook makes a Reel of it.
 
 
 def reel_there(settings: dict, words: str, others: list | tuple = ()) -> dict | None:
@@ -409,98 +405,10 @@ def fits_a_reel(file: Path) -> None:
                          "Nothing was posted. Make the clip shorter, or post it in a browser.")
 
 
-def upload_reel(settings: dict, file: Path, title: str, words: str, ai: bool, log=print, kept: str = "") -> dict:
-    """Begin, send the file, publish, and wait until Facebook has it on the Page. Until it is
-    published nobody sees it, so a try that stops before that leaves nothing on the Page."""
-    page = page_id(settings)
-    with asking("the start of the upload"):
-        began = graph(settings, f"{page}/video_reels", {"upload_phase": "start"})
-    video = str(began["video_id"])
-    to = began.get("upload_url") or f"https://rupload.facebook.com/video-upload/{GRAPH.rpartition('/')[2]}/{video}"
-    if urllib.parse.urlsplit(to).scheme != "https" or urllib.parse.urlsplit(to).hostname not in HOSTS:
-        raise SystemExit(f"Facebook named an address for the upload that is not one of its own known ones ({urllib.parse.urlsplit(to).hostname}). Nothing was sent.")
-    data = file.read_bytes()
-    with asking(f"sending the file, to {urllib.parse.urlsplit(to).hostname}"):
-        said = send(settings, urllib.request.Request(to, data=data, method="POST", headers={
-            "offset": "0", "file_size": str(len(data)), "Content-Type": "application/octet-stream", "Content-Length": str(len(data))}))
-    if not said.get("success", True):
-        raise SystemExit(f"Facebook did not take the clip's file: {json.dumps(said)[:300]}. Nothing was posted.")
-    note(kept, id=video, file=mark_of(file))
-    with put_out(kept):
-        return publish_reel(settings, video, title, words, ai, log)
-
-
-def publish_reel(settings: dict, video: str, title: str, words: str, ai: bool, log=print) -> dict:
-    """The last request of a clip's post, and the wait for it."""
-    page = page_id(settings)
-    with last():
-        done = graph(settings, f"{page}/video_reels", {"video_id": video, "upload_phase": "finish", "video_state": "PUBLISHED", "description": words,
-                                                       **({"title": title} if title else {}), **({"is_ai_generated": "true"} if ai else {})})
-    if not done.get("success", True):
-        raise SystemExit(f"Facebook did not finish the post: {json.dumps(done)[:300]}. Look at the Page before trying again.")
-    log("uploaded; waiting for Facebook to put it on the Page")
-    return reel_out(settings, video, log)
-
-
-def reel_taken_up(settings: dict, file: Path, kept: str, title: str, words: str, ai: bool, log=print) -> dict | None:
-    """The clip's post that an earlier try sent off and did not see through, or None when there is
-    none, Facebook has given it up, or its
-    last request never arrived and the video was made again since: nobody has seen that one, so it is left where it is."""
-    if not (held := begun(kept)):
-        return None
-    status = asked_after(settings, held, kept).get("status") or {}
-    phases = [status.get(f"{name}_phase") or {} for name in ("uploading", "processing", "publishing")]
-    if status.get("video_status") in ("error", "upload_failed", "expired") or any(p.get("status") == "error" or p.get("error") for p in phases):
-        over(kept)
-        return None
-    unfinished, newer = phases[2].get("status") == "not_started" and status.get("video_status") != "processing", another(held, file)
-    if unfinished and newer:
-        log("an earlier try sent an older video of this clip to Facebook, which was never put out. The clip was made again since, so this one is sent in its place")
-        over(kept)
-        return None
-    log("an earlier try sent this clip to Facebook and did not see it through; that one is taken up, and nothing is sent twice")
-    if newer:
-        log(OLDER)
-    if unfinished:  # the last request never arrived: it is made again, for the same video
-        with put_out(kept, held.get("at") or ""):
-            return publish_reel(settings, held["id"], title, words, ai, log)
-    return reel_out(settings, held["id"], log)
-
-
-def reel_out(settings: dict, video: str, log=print) -> dict:
-    about = wait_until_out(settings, video, log=log)
-    return {"id": video, "url": _address(about.get("permalink_url") or f"/reel/{video}/"), "at": datetime.now(timezone.utc).isoformat()}
-
-
-def wait_until_out(settings: dict, video: str, log=print) -> dict:
-    """Look at a Reel until Facebook has published it."""
-    until = time.time() + PATIENCE
-    while True:
-        about, status = {}, {}
-        try:
-            about = graph(settings, f"{video}?fields=status,permalink_url")
-            status = about.get("status") or {}
-        except Failed as failure:
-            if not failure.passing() or time.time() > until:
-                raise
-            log(f"Facebook did not answer the look at the clip this time; trying again ({str(failure)[:120]})")
-        phases = {name: status.get(f"{name}_phase") or {} for name in ("uploading", "processing", "publishing")}
-        out = phases["publishing"]
-        if out.get("publish_status") == "published" or str(out.get("status", "")).startswith("complete"):
-            return about
-        wrong = next((p for p in phases.values() if p.get("status") == "error" or p.get("error")), None)
-        if wrong or status.get("video_status") in ("error", "upload_failed", "expired"):
-            why = ((wrong or {}).get("error") or {}).get("message") or status.get("video_status") or "no reason given"
-            raise SystemExit(f"Facebook took the clip and then could not put it out ({why}). Look at the Page before trying again.")
-        if time.time() > until:
-            raise SystemExit("Facebook is still processing the clip after half an hour. It may yet appear. Do the step again later: it asks after this one, and posts no other.")
-        time.sleep(WAIT)
-
-
 # The way "token" ---------------------------------------------------------------------
 
 
-def token_posting_clip(settings: dict, log=print, title: str = "", words: str = "", file: str = "", cover: str = "", ai: bool = False, others=(), kept: str = "", **_) -> dict:
+def token_posting_clip(settings: dict, log=print, title: str = "", words: str = "", file: str = "", cover: str = "", others=(), kept: str = "", **_) -> dict:
     if there := reel_there(settings, words, others):
         log(f"already on the Page, so it was not posted again: {there['url']}")
         return there
@@ -510,11 +418,7 @@ def token_posting_clip(settings: dict, log=print, title: str = "", words: str = 
     fits_a_reel(video)
     picture = Path(cover) if cover and Path(cover).is_file() else None
     with may_yet_come(kept):
-        # A post begun earlier is seen through on the road it was begun on: only the sermon's has a session.
-        again = (taken_up(settings, video, kept, title, words, picture, log) if begun(kept).get("session")
-                 else reel_taken_up(settings, video, kept, title, words, ai, log))
-        posted = again or (upload_reel(settings, video, title, words, ai, log=log, kept=kept) if ai
-                           else upload(settings, video, title, words, picture, log=log, kept=kept))
+        posted = taken_up(settings, video, kept, title, words, picture, log) or upload(settings, video, title, words, picture, log=log, kept=kept)
     over(kept)
     log(f"posted to Facebook: {posted['url']}")
     return posted
@@ -557,6 +461,56 @@ def token_posting_find(settings: dict, log=print, title: str = "", words: str = 
     if there:
         log(f"found on the Page: {there['url']}")
     return there or {}
+
+
+def token_posting_label(settings: dict, log=print, id: str = "", url: str = "", **_) -> dict:
+    """Put Meta's label for what AI made on a post that is up. The post stands whatever comes of it, so
+    nothing here stops a step: what came of it is said, and handed back as `labelled`, and `read_back` where
+    Facebook also shows the label. Doing it again changes nothing."""
+    video = str(id or "") or next(iter(re.findall(r"(?:/reel/|/videos/(?:[^/]+/)?|[?&]v=)(\d+)", str(url or ""))), "")
+    if not video:
+        log(f"to tell the church: {NO_LABEL}, because its record has no number for the post. {BY_HAND}")
+        return {"labelled": False}
+    page, why = page_id(settings), None
+    for post in _posts_of(settings, page, video):
+        for left in (2, 1, 0):  # a post just made may not be there to change yet
+            try:
+                if graph(settings, post, {"is_ai_generated": "true"}).get("success") is not True:
+                    raise Failed("Facebook did not say that it was done.", 400)
+            except Failed as failure:
+                why = failure
+                if not failure.passing() or not left:
+                    break
+                time.sleep(WAIT)
+                continue
+            if _reads_as_ai(settings, post):
+                log("Facebook's label for AI is on the post, and was read back")
+                return {"labelled": True, "read_back": True}
+            log("Facebook took its label for AI for this post. It gives a program no way to read it back, so somebody looks at the post, signed out, whether it shows")
+            return {"labelled": True, "read_back": False}
+    log(f"to tell the church: {NO_LABEL}. {BY_HAND} Facebook's reason: {why}")
+    return {"labelled": False}
+
+
+NO_LABEL = "the post is up, and Facebook's own label for AI could not be put on it"
+BY_HAND = "A person can put it on in the post's own settings on Facebook. Do not post it again for that."
+
+
+def _posts_of(settings: dict, page: str, video: str) -> list[str]:
+    """What a video's post may be called: as Facebook says, where it says so, and as it names a Page's posts."""
+    try:
+        said = str(graph(settings, f"{video}?fields=post_id").get("post_id") or "")
+    except Failed:
+        said = ""
+    return list(dict.fromkeys(p for p in (said if "_" in said or not said else f"{page}_{said}", f"{page}_{video}") if p))
+
+
+def _reads_as_ai(settings: dict, post: str) -> bool:
+    """Meta's pages name no way to read the label. Where Facebook answers all the same, that is worth having."""
+    try:
+        return graph(settings, f"{post}?fields=is_ai_generated").get("is_ai_generated") is True
+    except Failed:
+        return False
 
 
 def token_check(settings: dict) -> str:

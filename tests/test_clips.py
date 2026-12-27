@@ -520,7 +520,7 @@ def test_a_clip_does_not_go_out_when_its_sermon_was_taken_down_or_changed(church
 
 
 class Reels:
-    """Facebook's side of the conversation, for a clip: by the road of a sermon's video, and by the Reel's own."""
+    """Facebook's side of the conversation, for a clip."""
 
     def __init__(self, reels=(), broken="", refuse=""):
         self.reels, self.broken, self.refuse, self.asked, self.looks = list(reels), broken, refuse, [], 0
@@ -537,12 +537,8 @@ class Reels:
             return {"data": []}
         if self.refuse and self.refuse.encode() in body:
             raise self.failed("Facebook answered 403. (#200) Not allowed.", 403, '{"error":{"code":200}}')
-        if url.startswith("https://rupload.facebook.com/"):
-            return {"success": True}
         if url.endswith("/1234567890/videos"):
             return {"upload_session_id": "s1", "video_id": "9", "start_offset": "0", "end_offset": "7"} if b"upload_phase=start" in body else {"start_offset": "1000", "end_offset": "1000"} if b"transfer" in body else {"success": True}
-        if url.endswith("/1234567890/video_reels"):
-            return {"video_id": "9", "upload_url": "https://rupload.facebook.com/video-upload/9"} if b"upload_phase=start" in body else {"success": True}
         if "/9?fields=status" in url:
             self.looks += 1
             if self.broken:
@@ -553,12 +549,6 @@ class Reels:
 
 def made_by_ai(church):
     church.kit("set", ID, "ai_content", "true")
-
-
-@pytest.fixture(params=["as a sermon goes", "with the label for AI"])
-def road(request):
-    """The two roads a clip may go. What is said of a post cut off holds on both."""
-    return request.param
 
 
 def by_token(church, monkeypatch, there, size=(1080, 1920), seconds=35.0):
@@ -589,16 +579,57 @@ def test_a_clip_goes_up_by_the_road_of_a_sermon_with_its_cover(church, capsys, m
     assert not (church.home / f"work/{CLIP}/begun-facebook.json").exists()
 
 
-def test_a_clip_made_by_ai_goes_the_road_that_has_the_label(church, capsys, monkeypatch):
-    there = Reels()
+class Labels(Reels):
+    """Facebook's side, with its label for AI: `how` is what it does with one."""
+
+    def __init__(self, how, **more):
+        super().__init__(**more)
+        self.how, self.label = how, []
+
+    def __call__(self, settings, request):
+        url, body = request.full_url, request.data or b""
+        if url.endswith("/9?fields=post_id"):
+            if self.how == "names no post":
+                raise self.failed("Facebook answered 400.", 400, '{"error":{"code":100}}')
+            return {"post_id": "1234567890_77"}
+        if b"is_ai_generated=true" in body:
+            self.label.append(url.rpartition("/")[2])
+            if self.how == "refuses" or self.how == "not yet" and len(self.label) == 1:
+                raise self.failed("Facebook answered 400. Content editing is not supported.", 400, '{"error":{"code":100%s}}' % (',"error_subcode":33' if self.how == "not yet" else ""))
+            return {"success": True}
+        if url.endswith("?fields=is_ai_generated"):
+            if self.how == "reads back":
+                return {"is_ai_generated": True}
+            raise self.failed("Facebook answered 400.", 400, '{"error":{"code":100}}')
+        return super().__call__(settings, request)
+
+
+@pytest.mark.parametrize("how, tried, told", [
+    ("reads back", ["1234567890_77"], "was read back"), ("not yet", ["1234567890_77"] * 2, "no way to read it back"), ("names no post", ["1234567890_9"], "no way to read it back"),
+    ("refuses", ["1234567890_77", "1234567890_9"], "could not be put on it")])
+def test_a_clip_made_by_ai_has_the_label_put_on_once_it_is_up(church, capsys, monkeypatch, how, tried, told):
+    there = Labels(how)
     by_token(church, monkeypatch, there)
     made_by_ai(church)
     code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
-    assert code == 0, said
-    sent = next(a for a in there.asked if a[1].startswith("https://rupload."))
-    assert sent[2] == b"a video" and sent[3]["File_size"] == "7" and sent[3]["Offset"] == "0"
-    finish = next(a[2] for a in there.asked if b"upload_phase=finish" in a[2])
-    assert b"video_state=PUBLISHED" in finish and b"description=Hear+his+voice." in finish and b"title=His+voice" in finish and b"is_ai_generated=true" in finish
+    assert code == 0 and told in said and there.label == tried, said
+    assert church.records.read(CLIP)["posts"][0]["id_there"] == "9"  # up, and noted, whatever came of the label
+    uploads = lambda: sum(b"upload_phase=start" in a[2] for a in there.asked)
+    code, said = church.kit("do", CLIP, "facebook", "--again", capsys=capsys)
+    assert uploads() == 1 and len(there.label) > len(tried) and len(church.records.read(CLIP)["posts"]) == 1, said
+
+
+def test_a_post_that_is_up_has_the_label_put_on_when_its_record_says_ai_later(church, capsys, monkeypatch):
+    there = Labels("reads back")
+    by_token(church, monkeypatch, there)
+    code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
+    assert code == 0 and not there.label, said
+    made_by_ai(church)
+    code, said = church.kit("do", CLIP, "facebook", "--again", capsys=capsys)
+    assert code == 0 and there.label == ["1234567890_77"] and "only its label" in said, said
+    assert sum(b"upload_phase=start" in a[2] for a in there.asked) == 1 and church.records.read(CLIP)["posts"][0]["id_there"] == "9"
+    code, said = church.kit("next", capsys=capsys)
+    assert "facebook" not in said, said
 
 
 @pytest.mark.parametrize("phase, named", [("start", "the start of the upload"), ("transfer", "sending the file, from byte 0 of 7"), ("finish", "the last one, which puts the post out")])
@@ -671,17 +702,6 @@ def test_a_clip_facebook_cannot_process_says_why(church, capsys, monkeypatch):
     assert "Resolution too low." in said and "Look at the Page before trying again" in said
 
 
-def test_the_token_goes_to_the_upload_in_the_words_that_host_asks_for(church, monkeypatch):
-    import urllib.request
-
-    monkeypatch.setenv("FACEBOOK_PAGE_TOKEN", "a-secret")
-    code_of = church.providers.module(church.providers.get("facebook"))
-    for host, scheme in (("rupload", "OAuth"), ("graph", "Bearer")):
-        request = urllib.request.Request(f"https://{host}.facebook.com/x")
-        code_of.authorise(request, {})
-        assert request.get_header("Authorization") == f"{scheme} a-secret"
-
-
 def test_go_posts_no_clip_until_a_trial_clip_was_seen(church, capsys, monkeypatch):
     """A sermon that was posted as a trial says nothing of a clip."""
     there = Reels()
@@ -744,11 +764,9 @@ class CutOff(Reels):
         return super().__call__(settings, request)
 
 
-def cut_off(church, monkeypatch, how, road=""):
+def cut_off(church, monkeypatch, how):
     there = CutOff(how)
     _, code_of = by_token(church, monkeypatch, there)
-    if "AI" in road:
-        made_by_ai(church)
     there.failed = code_of.Failed
     monkeypatch.setattr(code_of, "PATIENCE", -1)
     church.write("config/facebook.toml", SET)
@@ -757,8 +775,8 @@ def cut_off(church, monkeypatch, how, road=""):
 
 
 @pytest.mark.parametrize("how", ["answer lost", "still at work"])
-def test_a_clip_that_was_cut_off_at_the_end_is_asked_after_and_never_put_up_again(church, capsys, monkeypatch, how, road):
-    there = cut_off(church, monkeypatch, how, road)
+def test_a_clip_that_was_cut_off_at_the_end_is_asked_after_and_never_put_up_again(church, capsys, monkeypatch, how):
+    there = cut_off(church, monkeypatch, how)
     for _ in range(3):
         church.kit("go", capsys=capsys)
         (church.home / f"work/{CLIP}/facebook/answer.json").unlink(missing_ok=True)
@@ -769,17 +787,17 @@ def test_a_clip_that_was_cut_off_at_the_end_is_asked_after_and_never_put_up_agai
     assert not (church.home / f"work/{CLIP}/begun-facebook.json").exists()
 
 
-def test_a_last_request_that_never_arrived_is_made_again_for_the_same_reel(church, capsys, monkeypatch, road):
-    there = cut_off(church, monkeypatch, "never arrived", road)
+def test_a_last_request_that_never_arrived_is_made_again_for_the_same_reel(church, capsys, monkeypatch):
+    there = cut_off(church, monkeypatch, "never arrived")
     church.kit("go", capsys=capsys)
     code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
-    assert code == 0 and there.starts == 1 and len(there.finished) == 2 and all(b"video_id=9" in f or b"upload_session_id=s1" in f for f in there.finished), said
+    assert code == 0 and there.starts == 1 and len(there.finished) == 2 and all(b"upload_session_id=s1" in f for f in there.finished), said
 
 
 @pytest.mark.parametrize("hours, given_up", [(0, False), (2, True)])
-def test_a_last_request_made_again_and_refused_is_waited_for_an_hour(church, capsys, monkeypatch, road, hours, given_up):
+def test_a_last_request_made_again_and_refused_is_waited_for_an_hour(church, capsys, monkeypatch, hours, given_up):
     """The first may have arrived after all, and be why the second is refused."""
-    there = cut_off(church, monkeypatch, "never arrived", road)
+    there = cut_off(church, monkeypatch, "never arrived")
     church.kit("go", capsys=capsys)
     kept = church.home / f"work/{CLIP}/begun-facebook.json"
     held = json.loads(kept.read_text(encoding="utf-8"))
@@ -799,8 +817,8 @@ def test_a_last_request_made_again_and_refused_is_waited_for_an_hour(church, cap
     assert ("Do not post it by another way" in church.read(f"work/{CLIP}/facebook/job.md")) is not given_up
 
 
-def test_a_reel_that_facebook_gave_up_is_begun_afresh(church, capsys, monkeypatch, road):
-    there = cut_off(church, monkeypatch, "still at work", road)
+def test_a_reel_that_facebook_gave_up_is_begun_afresh(church, capsys, monkeypatch):
+    there = cut_off(church, monkeypatch, "still at work")
     church.kit("go", capsys=capsys)
     there.how = "given up"
     church.kit("go", capsys=capsys)
@@ -847,8 +865,8 @@ def test_a_word_put_right_at_the_very_end_asks_for_the_yes_again(church):
     assert church.flows.digest(clip, "stretch") == before
 
 
-def test_a_clip_made_again_since_it_was_cut_off_goes_out_as_it_is_now(church, capsys, monkeypatch, road):
-    there = cut_off(church, monkeypatch, "never arrived", road)
+def test_a_clip_made_again_since_it_was_cut_off_goes_out_as_it_is_now(church, capsys, monkeypatch):
+    there = cut_off(church, monkeypatch, "never arrived")
     church.kit("go", capsys=capsys)
     film = next(p for p in (church.home / "work").rglob("*.mp4"))
     film.write_bytes(film.read_bytes() + b"MADE AGAIN")
@@ -856,8 +874,8 @@ def test_a_clip_made_again_since_it_was_cut_off_goes_out_as_it_is_now(church, ca
     assert code == 0 and there.starts == 2 and "never put out" in said and "nothing is sent twice" not in said, said
 
 
-def test_a_clip_that_facebook_has_already_is_said_to_be_the_older_one(church, capsys, monkeypatch, road):
-    there = cut_off(church, monkeypatch, "answer lost", road)
+def test_a_clip_that_facebook_has_already_is_said_to_be_the_older_one(church, capsys, monkeypatch):
+    there = cut_off(church, monkeypatch, "answer lost")
     church.kit("go", capsys=capsys)
     film = next(p for p in (church.home / "work").rglob("*.mp4"))
     film.write_bytes(film.read_bytes() + b"MADE AGAIN")

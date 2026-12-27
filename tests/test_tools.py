@@ -537,6 +537,38 @@ def test_a_sermon_goes_up_on_facebook_by_the_page_token(church, capsys, monkeypa
     assert "already posted to facebook" in said and "Nothing was posted" in said
 
 
+def test_a_sermon_that_is_up_has_the_label_for_ai_put_on_and_is_not_posted_again(church, capsys, monkeypatch):
+    record, code_of = facebook_sermon(church)
+    there, label = Facebook(), []
+
+    def answer(settings, request):
+        if b"is_ai_generated=true" in (request.data or b""):
+            label.append(request.full_url.rpartition("/")[2])
+            return {"success": True}
+        if request.full_url.endswith(("?fields=post_id", "?fields=is_ai_generated")):
+            raise code_of.Failed("Facebook answered 400.", 400, '{"error":{"code":100}}')
+        return there(settings, request)
+
+    monkeypatch.setattr(code_of, "send", answer)
+    code, said = church.kit("do", record["id"], "facebook", capsys=capsys)
+    assert code == 0 and not label, said
+    church.kit("set", record["id"], "ai_content", "true", capsys=capsys)
+    code, said = church.kit("do", record["id"], "facebook", "--again", capsys=capsys)
+    assert code == 0 and label == ["1234567890_777"] and "somebody looks at the post" in said, said
+    after = church.records.read(record["id"])
+    assert len(after["posts"]) == 1 and places(after)["facebook"]["id"] == "777" and sum(b"upload_phase=start" in b for _, _, b in there.asked) == 1
+
+
+def test_who_is_asked_hears_that_facebooks_label_comes_later_and_may_be_refused(church, capsys, monkeypatch):
+    record, _ = facebook_sermon(church)
+    church.flow("post", FACEBOOK.replace("[steps.facebook]", '[steps.yes]\npause = "ok?"\n[steps.facebook]\nafter = ["yes"]'))
+    code, said = church.kit("next", capsys=capsys)
+    assert "label for what AI made" not in said, said
+    church.kit("set", record["id"], "ai_content", "true", capsys=capsys)
+    code, said = church.kit("next", capsys=capsys)
+    assert "only once the post is up, and may refuse it" in said and "does not find in the words" in said, said
+
+
 def test_a_sermon_that_was_cut_off_at_the_end_is_asked_after_and_not_put_up_again(church, capsys, monkeypatch):
     """The answer to the last request was lost, and the Page's list does not have the video yet."""
     record, code_of = facebook_sermon(church)

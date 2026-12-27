@@ -214,6 +214,25 @@ def says_it_is_made(sermon: dict | None) -> list[str]:
         f"If it is: uv run kit set {sermon['id']} ai_content true. If it is not: uv run kit set {sermon['id']} ai_content false"]
 
 
+def label_after(steps, record: dict) -> list[str]:
+    """What is to be known of a post of what AI made, in a place that takes no label with the video: it is
+    put on once the post is up, and the place may refuse it. So the words are to say it themselves."""
+    from . import clips, providers
+
+    sermon = clips.sermon_of(record) if clips.is_clip(record) else record
+    if not (sermon or {}).get("ai_content"):
+        return []
+    out = []
+    for step in steps:
+        place = flows.settings(step).get("place")
+        if not flows._posts(step) or not place or (provider := providers.every().get(place)) is None or not provider.offers("posting", "label"):
+            continue
+        words = (records.written_words(record).get(place) or {}).get("words") or ""
+        out.append(f"{provider.title} takes its own label for what AI made only once the post is up, and may refuse it, so do not count on it. "
+                   + ("The words of the post say that it is made by AI" if MADE.search(words) else "The kit does not find in the words of the post that it is made by AI: let them say so near their beginning"))
+    return list(dict.fromkeys(out))
+
+
 # Telling it -------------------------------------------------------------------------------
 
 
@@ -233,8 +252,8 @@ def _told(flow: flows.Flow, record: dict) -> list[str]:
 
 def to_tell(flow: flows.Flow, step: flows.Step, record: dict) -> list[str]:
     """What a person is told of the recording at a pause that comes before it is posted."""
-    to_come = any(flows._posts(s) and step.id in flows.ancestors(flow, s.id) for s in flow.steps.values())
-    return _told(flow, record) if to_come else []
+    to_come = [s for s in flow.steps.values() if flows._posts(s) and step.id in flows.ancestors(flow, s.id)]
+    return [*_told(flow, record), *label_after(to_come, record)] if to_come else []
 
 
 def unasked(flow: flows.Flow, step: flows.Step, record: dict) -> list[str]:
@@ -244,4 +263,4 @@ def unasked(flow: flows.Flow, step: flows.Step, record: dict) -> list[str]:
         return []
     from . import clips
 
-    return [*_told(flow, record), *(says_it_is_made(clips.sermon_of(record)) if clips.is_clip(record) else [])]
+    return [*_told(flow, record), *label_after([step], record), *(says_it_is_made(clips.sermon_of(record)) if clips.is_clip(record) else [])]

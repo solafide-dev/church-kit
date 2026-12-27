@@ -49,7 +49,11 @@ def handed_back(place: str, there: dict) -> dict:
 
 def run(job) -> dict:
     place = job.settings["place"]
+    made = bool(job.record.get("ai_content"))
     if there := copies.posted(job.record, place):
+        if made and job.also("label", id=there.get("id_there", ""), url=copies.link(job.record, there)):
+            job.log(f"already posted to {place}, and not posted again: only its label for AI was seen to")
+            return {}
         raise SystemExit(f"This sermon is already posted to {place}: {copies.link(job.record, there) or 'its record says so'}. Nothing was posted.")
     wording = (job.needs.get("wording") or {}).get(place) or {}
     if not wording.get("words"):
@@ -60,6 +64,8 @@ def run(job) -> dict:
     there = job.also("find", place=place, title=title, words=wording["words"], date=str(job.needs.get("date") or ""), others=others)
     if there:
         job.log(f"already in {place}, so it was not posted again: {there.get('url')}")
+        if made:
+            job.also("label", id=there.get("id", ""), url=there.get("url", ""))
         return {"posts": [handed_back(place, there)]}
     file = (job.needs.get("video") or job.needs.get("recording") or {}).get("file") or ""
     handed = job.through(
@@ -73,4 +79,6 @@ def run(job) -> dict:
         others=others,
         kept=str(job.work / f"begun-{place}.json"),  # where the place's program notes a post it sent off and has not seen through
     )
+    if made:  # a place that takes no label with the video has it put on now; the post stands whatever comes of it
+        job.also("label", id=handed.get("id", ""), url=handed.get("url", ""))
     return {"posts": [handed_back(place, handed)]}
