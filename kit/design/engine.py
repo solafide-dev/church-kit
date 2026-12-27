@@ -21,7 +21,7 @@ from pathlib import Path
 from PIL import Image
 
 from .. import ROOT
-from . import DRAWN, HERE, KIT_FONTS, SIZES, Busy, Stop, folder, inks, look as whole_look
+from . import DRAWN, HERE, KIT_FONTS, SIZES, Busy, Stop, folder, inks, look as whole_look, source_of
 
 SAMPLES = HERE / "samples"
 STARTS = HERE / "starts"
@@ -35,7 +35,7 @@ SHAPES = """#show text: hide
 #show image: hide
 #include "/design/templates/%s.typ"
 """
-THING = {"card": "card", "slides": "slide", "bulletin": "page"}
+THING = {"card": "card", "slides": "slide", "bulletin": "page", "clip": "moment"}
 
 
 def rules(item: str) -> dict:
@@ -101,6 +101,10 @@ def _samples(item: str) -> tuple:
 
 def samples(item: str) -> dict[str, dict]:
     """The kit's made-up weeks, some of them awkward on purpose."""
+    if item == "clip":
+        from . import clips
+
+        return clips.samples()
     return {held["name"]: dict(held) for held in _samples(item)}
 
 
@@ -108,6 +112,10 @@ def of_record(record: dict, item: str) -> dict:
     """A week from what the church keeps: a sermon for a card, an order of service for the rest."""
     from .. import records, services
 
+    if item == "clip":
+        from . import clips
+
+        return clips.of_record(record)
     if item == "card":
         held = {k: records.get(record, k) or "" for k in ("title", "passage", "speaker", "date")}
         return {"name": record["id"], "sermon": {**held, "series": str(record.get("custom-series") or "")}, "art": None}  # a series is a piece of the church's own
@@ -121,6 +129,10 @@ def past(item: str, most: int = 4) -> dict[str, dict]:
     """The church's own last weeks, newest first: what its design really has to hold."""
     from .. import contracts, records
 
+    if item == "clip":
+        from . import clips
+
+        return clips.past(most)
     kind = contracts.SERMON if item == "card" else "service"
     if kind not in contracts.types():
         return {}
@@ -277,6 +289,8 @@ class Drawn:
     size: float | None = None
     notes: list[str] = field(default_factory=list)  # what a person should know, and is no fault
     sheets: bytes | None = None  # a bulletin on its sheets of paper, ready to print
+    seen: object = None  # of a clip: its moments, and every word of it (kit/stage/run.py)
+    source: Path | None = None  # of a clip: what draws it
     shapes: list = field(default_factory=list)  # of a card: the lines and shapes alone, without words and pictures
 
 
@@ -343,9 +357,14 @@ def scrambled(value, made: set, key: str = "", free: bool = True):
 
 def own_words(item: str, week: dict, at: Path | None = None, **how) -> list[str]:
     """The words the template draws that are not data: found by drawing it with data in
-    which every word is nonsense."""
+    which every word is nonsense. Of a clip every text it draws is known, with what it is."""
     from . import checks
 
+    if item == "clip":
+        from ..stage.checks import standing
+
+        drawn = draw(item, week, at, **{**how, "quick": True})
+        return standing(drawn.seen, drawn.data["held"])
     made: set = set()
     drawn = draw(item, week, at, scramble=made, **{**how, "quick": True})  # the words alone: no picture of it is looked at
     out = []
@@ -416,20 +435,29 @@ def lacking(text: str, at: Path | None = None) -> list[str]:
 
 def template_of(item: str, at: Path | None = None) -> Path:
     """The church's template for a card or the slides; the kit's plain one until it has one."""
-    own = folder(at) / "templates" / f"{item}.typ"
-    return own if own.is_file() else PLAIN / "templates" / f"{item}.typ"
+    own = folder(at) / "templates" / source_of(item)
+    return own if own.is_file() else PLAIN / "templates" / source_of(item)
 
 
 def draw(item: str, week: dict, at: Path | None = None, template: Path | None = None, plain: bool = False, scramble: set | None = None, look: dict | None = None,
-         settings: dict | None = None, quick: bool = False, resources: Path | None = None, shapes: bool = False) -> Drawn:
+         settings: dict | None = None, quick: bool = False, resources: Path | None = None, shapes: bool = False, times: list[float] | None = None) -> Drawn:
     """One item for one week. `template` draws with another file than the church's: the
     week's own (for a bulletin, the week's own design folder). `plain` draws the kit's plain
     one, in the church's colours: what goes out when the church's cannot. `quick` leaves out
-    the pictures. `shapes` draws the lines and shapes alone of slides too, as is always done of a card."""
+    the pictures. `shapes` draws the lines and shapes alone of slides too, as is always done of a card. `times`: of a clip, the moments to draw."""
     if item not in DRAWN:
         raise Stop(f"There is nothing to draw of {item!r}. The items: {', '.join(DRAWN)}.")
     if look is None:
         look = whole_look(at)
+    if item == "clip":
+        from . import clips
+
+        source = PLAIN / "templates" / "clip.py" if plain else Path(template) if template else template_of(item, at)
+        if not source.is_file():
+            raise Stop(f"There is no {source}.")
+        drawn = clips.draw(week, look, at, source, quick=quick, times=times)
+        drawn.source = source
+        return drawn
     if item == "bulletin":
         return _bulletin(week, at, plain, scramble, settings, template, quick, resources, look if template is not None else None)
     import typst

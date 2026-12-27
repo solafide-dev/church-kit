@@ -26,7 +26,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from .. import DATA, ROOT
-from . import DRAWN, FOLDER, NAMES, Busy, Stop, is_plain, look, way
+from . import DRAWN, FOLDER, NAMES, Busy, Stop, is_plain, look, source_of as drawn_by, way
 from . import engine
 
 HELD = FOLDER / "collection"
@@ -105,7 +105,7 @@ def _opens(path: str, size: int, when: int) -> bool:
 def is_what(held: dict, item: str) -> str:
     """What a member is, for whoever looks at the list: nothing is called approved that nobody approved."""
     sermon, who, on = held.get("sermon") or {}, held.get("by"), held.get("on")
-    what, whose = {"card": "card", "slides": "deck", "bulletin": "bulletin"}[item], f" for {sermon['id']}" if sermon.get("id") else ""
+    what, whose = {"card": "card", "slides": "deck", "bulletin": "bulletin", "clip": "clip"}[item], f" for {sermon['id']}" if sermon.get("id") else ""
     liked, yes = f"{who} liked it, {on}" if who else "", f"{who} said yes to it on {on}" if who else "nobody has said yes to it"
     said = {"approved": f"the {what}{whose}: {yes}", "option": f"a {what} made{whose} and not used: {liked}", "sketch": f"a sketch, for no sermon: {liked}",
             "design": f"taken in from before 0.8.3, the design that weeks were begun from: {yes}",
@@ -125,7 +125,7 @@ def source_of(held: dict, item: str) -> Path | None:
     """What draws it: its template (of a bulletin, its folder); None for a member that is a picture alone."""
     if item == "bulletin":
         return held["folder"] if (held["folder"] / "bulletin.toml").is_file() or (held["folder"] / "bulletin").is_dir() else None
-    path = held["folder"] / f"{item}.typ"
+    path = held["folder"] / drawn_by(item)
     return path if path.is_file() else None
 
 
@@ -145,6 +145,8 @@ def parts(source: Path, item: str) -> dict[str, bytes]:
     if item == "bulletin":
         found = [p for p in (source / "bulletin.toml", *sorted((source / "bulletin").rglob("*"))) if p.is_file()]
         return {p.relative_to(source).as_posix(): p.read_bytes() for p in found}
+    if item == "clip":
+        return {drawn_by(item): source.read_bytes()}
     out, waiting = {f"{item}.typ": source.read_bytes()}, [source.read_text(encoding="utf-8", errors="replace")]
     while waiting:
         for name in re.findall(r'(?:import|include)\s+"(?:/design/templates/)?([\w-]+\.typ)"', waiting.pop()):
@@ -155,7 +157,7 @@ def parts(source: Path, item: str) -> dict[str, bytes]:
     return out
 
 
-def stage(folder: Path, item: str, *, source: Path | None, art: Path | None, drawn: engine.Drawn, about: dict) -> None:
+def stage(folder: Path, item: str, *, source: Path | None, art: Path | list | None, drawn: engine.Drawn, about: dict) -> None:
     """Keep, in a folder of this machine's, all that a member is made of, as it was drawn: what was
     looked at is what joins, whatever is changed in the week's folder afterwards."""
     if folder.is_dir():
@@ -164,13 +166,21 @@ def stage(folder: Path, item: str, *, source: Path | None, art: Path | None, dra
     for name, content in (parts(source, item) if source else {}).items():  # a finished picture has nothing here that draws it
         (folder / name).parent.mkdir(parents=True, exist_ok=True)
         (folder / name).write_bytes(content)
-    shown = drawn.pages[0] if item == "card" else engine.sheet(drawn.pages[:12], 4, 420)
-    shown.convert("RGB").save(folder / f"{item}.jpg", quality=88, optimize=True)
-    if art:
-        _smaller(art, folder / "art.jpg")
+    _shown(item, drawn).convert("RGB").save(folder / f"{item}.jpg", quality=88, optimize=True)
+    for n, one in enumerate(art if isinstance(art, list) else [art] if art else [], 1):
+        _smaller(one, folder / ("art.jpg" if n == 1 else f"art-{n}.jpg"))
     held = look()
     about = {**about, "colors": {**held["colors"], "dark": held["dark"]}, "fonts": held["fonts"], "layout": layout(drawn) if item == "card" and source else None}
     _write(folder, about)
+
+
+def _shown(item: str, drawn: engine.Drawn):
+    """What a member is seen by: a card; or some of a deck's slides, or of a clip's moments."""
+    if item == "clip":
+        from . import clips
+
+        return clips.sheet(drawn)
+    return drawn.pages[0] if item == "card" else engine.sheet(drawn.pages[:12], 4, 420)
 
 
 def _smaller(source: Path, target: Path) -> None:
@@ -242,7 +252,7 @@ def _said_there(what: str, path: Path) -> str:
     return line.partition(f"{what}. ")[2]
 
 
-ABOUT = {"card": r"card|picture|slide|image|cover|thumbnail|artwork|design|option", "slides": r"slide|deck|presentation|screen", "bulletin": r"bulletin"}
+ABOUT = {"card": r"card|picture|slide|image|cover|thumbnail|artwork|design|option", "slides": r"slide|deck|presentation|screen", "bulletin": r"bulletin", "clip": r"clip|reel|short|video"}
 
 
 def pause_for(flow, made_by: str, item: str) -> str:
@@ -516,8 +526,7 @@ def draw_missing(item: str) -> list[str]:
             except Stop as stop:
                 out.append(f"{held['name']} cannot be drawn: {stop}")
                 continue
-            shown = drawn.pages[0] if item == "card" else engine.sheet(drawn.pages[:12], 4, 420)
-            shown.convert("RGB").save(held["folder"] / f"{item}.jpg", quality=88, optimize=True)
+            _shown(item, drawn).convert("RGB").save(held["folder"] / f"{item}.jpg", quality=88, optimize=True)
             if item == "card" and not held.get("layout"):
                 _write(held["folder"], {**held, "layout": layout(drawn)})
     return out
@@ -526,6 +535,8 @@ def draw_missing(item: str) -> list[str]:
 def a_week(item: str, art: Path | None = None) -> dict:
     """A week to draw a design over that was made for none: the church's own newest, or a made-up one."""
     week = next(iter(engine.past(item, 1).values()), None) or engine.samples(item)["plain"]
+    if item == "clip":
+        return {**week, "art": [str(p) for p in sorted(art.parent.glob("art*")) if p.suffix.lower() in PICTURES] if art else []}
     return {**week, "art": str(art) if art else None} if item == "card" else dict(week)
 
 

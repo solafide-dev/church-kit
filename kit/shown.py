@@ -219,7 +219,7 @@ def _file(path: Path) -> str:
 @lru_cache(maxsize=256)
 def _bytes(path: Path, when: int, size: int) -> str:
     held = path.read_bytes()
-    if path.suffix in (".typ", ".toml", ".md", ".txt", ".svg"):  # git may end its lines another way on another machine
+    if path.suffix in (".typ", ".py", ".toml", ".md", ".txt", ".svg"):  # git may end its lines another way on another machine
         held = held.replace(b"\r\n", b"\n")
     return hashlib.sha256(held).hexdigest()[:16]
 
@@ -250,8 +250,8 @@ def _look(name: str, values: dict) -> list:
     except SystemExit:
         logo = None
     files = {logo} if logo else set()
-    if item in ("card", "slides"):
-        files |= {look.folder() / "design.toml", look.folder() / "templates" / f"{item}.typ"}
+    if item in ("card", "slides", "clip"):
+        files |= {look.folder() / "design.toml", look.folder() / "templates" / look.source_of(item)}
     if name == "make-bulletin":
         files |= _bulletins(values)
     else:

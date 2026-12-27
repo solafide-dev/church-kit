@@ -323,3 +323,105 @@ def date_in(name: str) -> str:
         if 1990 <= found.year <= 2100:
             return found.isoformat()
     return ""
+
+
+# A video picture by picture ----------------------------------------------------------------
+
+
+class Film:
+    """An ffmpeg that takes pictures through a pipe, or gives them. A picture is its bytes, red, green
+    and blue, row by row. One that stops taking or giving them is stopped, as any other ffmpeg is."""
+
+    def __init__(self, args: list[str], size: int, writes: bool):
+        self.size, self._err = size, tempfile.TemporaryFile()
+        self._since, self._stuck = 0.0, False  # when the picture under way was begun; 0 between two
+        self.running = subprocess.Popen([need("ffmpeg"), "-hide_banner", "-nostats", "-loglevel", "error", "-y", *map(str, args)],
+                                        stdin=subprocess.PIPE if writes else subprocess.DEVNULL, stdout=subprocess.DEVNULL if writes else subprocess.PIPE, stderr=self._err, bufsize=0 if writes else size)
+        _running.add(self.running)
+        self._over = threading.Event()
+        threading.Thread(target=self._watch, daemon=True).start()
+
+    def _watch(self) -> None:
+        while not self._over.wait(2):
+            if self._since and time.monotonic() - self._since > STUCK:
+                self._stuck = True
+                self.running.kill()
+                return
+
+    def _failed(self) -> MediaError:
+        if self._stuck:
+            return MediaError(f"ffmpeg got stuck: it took no further picture for {STUCK} seconds, so it was stopped. This machine has {ffmpeg_version()}. Run the step again.")
+        self.running.wait()
+        self._err.seek(0)
+        return MediaError(f"ffmpeg failed: {self._err.read().decode('utf-8', 'replace').strip()[-600:] or 'it ended before its last picture'}")
+
+    def write(self, picture: bytes) -> None:
+        self._since = time.monotonic()
+        try:
+            held = memoryview(picture)
+            while held:
+                held = held[self.running.stdin.write(held):]
+        except (OSError, ValueError):
+            raise self._failed() from None
+        finally:
+            self._since = 0.0
+
+    def read(self) -> bytes | None:
+        """The next picture; None after the last."""
+        self._since = time.monotonic()
+        try:
+            held = self.running.stdout.read(self.size)
+        finally:
+            self._since = 0.0
+        if self._stuck:
+            raise self._failed()
+        return held if held and len(held) == self.size else None
+
+    def end(self) -> None:
+        """Let it finish what it writes; raises when it could not."""
+        if self.running.stdin:
+            try:
+                self.running.stdin.close()
+            except OSError:
+                pass
+        self._since = time.monotonic()
+        self.running.wait()
+        self._since = 0.0
+        if self.running.returncode:
+            raise self._failed()
+
+    def close(self) -> None:
+        self._over.set()
+        if self.running.poll() is None:
+            self.running.kill()
+            self.running.wait()
+        for pipe in (self.running.stdin, self.running.stdout, self._err):
+            try:
+                pipe and pipe.close()
+            except OSError:
+                pass
+        _running.discard(self.running)
+
+
+FILM = ["-c:v", "libx264", "-preset", "faster", "-crf", "19", "-pix_fmt", "yuv420p", "-bf", "2", "-x264-params", "aq-mode=3:rc-lookahead=20",  # aq-mode 3 keeps dark ground from breaking into steps
+        "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
+
+
+@contextmanager
+def film_to(target: Path, width: int, height: int, rate: int, threads: int = 1):
+    """Write a video without sound picture by picture: `film.write(bytes)` for each. The file is
+    there only once it is whole."""
+    with _own(Path(target)) as part:
+        film = Film(["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}", "-r", rate, "-threads", threads, "-i", "-", *FILM, "-g", rate * 2, "-threads", threads, "-an", part], width * height * 3, True)
+        try:
+            yield film
+            film.end()
+        finally:
+            film.close()
+        part.replace(target)
+
+
+def film_from(source: Path, width: int, height: int, rate: int, start: float = 0.0, threads: int = 1) -> Film:
+    """The pictures of a video from a time on: `film.read()` until it is None. Close it when done."""
+    return Film(["-ss", f"{max(0.0, start):.4f}", "-threads", threads, "-i", source, "-map", "0:v:0", "-vf", f"fps={rate},scale={width}:{height}:flags=bicubic", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                width * height * 3, False)

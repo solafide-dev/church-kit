@@ -371,6 +371,10 @@ def check(drawn, rules: dict, fonts: list, approved: set | None = None, own: lis
     """Everything wrong with what was drawn. `fonts` are the folders of the fonts it may be
     drawn in. `approved` is the words the church said yes to that are not the week's data:
     given, any other word is a fault."""
+    if drawn.item == "clip":
+        from . import clips
+
+        return clips.check(drawn, rules, approved)
     checks = rules["checks"]
     item = drawn.item
     page_name = {"card": "the card", "slides": "slide {n}", "bulletin": "page {n}"}[item]
@@ -667,7 +671,7 @@ def worst_places(shown: list, rules: dict) -> list[str]:
     areas: dict = {}  # (the background, the kind of words) -> where they are drawn, on which background, and one of them
     for s in shown:
         drawn, got = getattr(s, "drawn", None), getattr(s, "read", None)
-        if drawn is None or got is None or not drawn.grounds or drawn.item == "card":
+        if drawn is None or got is None or not drawn.grounds or drawn.item in ("card", "clip"):
             continue  # a card is one picture: its samples are drawn over the lightest and the darkest picture instead
         item = drawn.item
         for page, ground in enumerate(drawn.grounds):
