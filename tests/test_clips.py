@@ -648,6 +648,25 @@ def test_the_request_that_facebook_refused_is_named_and_the_next_try_begins_afre
     assert code == 0 and sum(b"upload_phase=start" in a[2] for a in there.asked) == 1, said
 
 
+def test_a_post_facebook_could_not_process_is_begun_afresh(church, capsys, monkeypatch):
+    there = Reels(broken="Resolution too low.")
+    by_token(church, monkeypatch, there)
+    church.kit("do", CLIP, "facebook", capsys=capsys)
+    there.broken = ""
+    monkeypatch.setattr(church.providers.module(church.providers.get("facebook")), "asked_after",
+                        lambda *_: {"status": {"video_status": "processing", "processing_phase": {"status": "error", "error": {"message": "Resolution too low."}}}})
+    code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
+    assert code == 0 and sum(b"upload_phase=start" in a[2] for a in there.asked) == 2, said
+
+
+def test_a_label_that_breaks_leaves_the_post_noted(church, capsys, monkeypatch):
+    by_token(church, monkeypatch, Reels())
+    made_by_ai(church)
+    monkeypatch.setattr(church.providers.module(church.providers.get("facebook")), "_posts_of", lambda *_: 1 / 0)
+    code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
+    assert code == 0 and "could not be put on it" in said and church.records.read(CLIP)["posts"][0]["id_there"] == "9", said
+
+
 @pytest.mark.parametrize("status, said, out", [(403, "{}", True), (400, '{"error":{"code":100}}', True), (400, '{"error": {"code": 190, "error_subcode": 463}}', True),
                                               (None, "", False), (500, "", False), (408, "", False), (400, '{"error":{"code":1}}', False), (400, '{"error":{"code":2,"message":"x"}}', False),
                                               (400, '{"error":{"code": 368, "is_transient": true}}', False), (400, '{"error":{"code":100,"error_subcode":33}}', False)])

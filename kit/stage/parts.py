@@ -218,8 +218,9 @@ class Picture(Part):
     tone            (dark, light): two colours in place of its own, for an engraving or an old photograph.
     seen_by         lights (Glow, Rays): the picture is seen only as far as they reach, and is dark elsewhere.
     lit             a number or a function of time, 0 to 1: how bright the brightest parts of it shine,
-                    such as windows at dusk. lit=clip.voice has them follow the voice.
-    lit_from        how bright a part must be to be one of those, 0 to 1. lit_like: only those near this colour.
+                    such as windows at dusk. lit=clip.voice has them follow the voice. It is for small bright things on a
+                    dark ground, not for a wide soft surface such as wool, a wall or a sky.
+    lit_from        how bright a part begins to be one of those, 0 to 1; 0.3 brighter, it is one altogether. lit_like: only those near this colour.
     blur            in pixels.
     """
 
@@ -252,7 +253,7 @@ class Picture(Part):
         if self.lit is not None:
             own = np.asarray(held, np.float32)
             bright = own.max(axis=2) / 255
-            shines = np.clip((bright - self.lit_from) / 0.12, 0, 1)
+            shines = np.clip((bright - self.lit_from) / 0.3, 0, 1)  # over a wide step: a narrow one shows stains where a soft surface lies about lit_from
             if self.lit_like is not None:
                 far = np.abs(own / np.maximum(own.max(axis=2, keepdims=True), 1) - np.array(rgb(self.lit_like), np.float32) / max(1, *rgb(self.lit_like))).max(axis=2)
                 shines *= np.clip((0.42 - far) / 0.15, 0, 1)

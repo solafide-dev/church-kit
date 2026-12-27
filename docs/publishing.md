@@ -139,6 +139,8 @@ For one sermon alone, leave `altered` false and mark that sermon:
 uv run kit set SERMON ai_content true
 ```
 
+Facebook's own label goes by that mark too ([A recording made by AI](providers/facebook.md#a-recording-made-by-ai)).
+
 ## Spotify, and the podcast's feed
 
 Spotify is its own place, `spotify`, reached only through its website, and what is

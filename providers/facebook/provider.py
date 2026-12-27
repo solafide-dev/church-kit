@@ -157,6 +157,14 @@ def already_there(settings: dict, title: str, words: str, others: list | tuple =
     return None
 
 
+def given_up(status: dict) -> str:
+    """Why Facebook will not put a video out that it took, or "" while it may."""
+    wrong = next((p for n in ("uploading", "processing", "publishing") if (p := status.get(f"{n}_phase") or {}) and (p.get("status") == "error" or p.get("error"))), None)
+    if wrong or status.get("video_status") in ("error", "upload_failed", "expired"):
+        return ((wrong or {}).get("error") or {}).get("message") or status.get("video_status") or "no reason given"
+    return ""
+
+
 def wait_until_ready(settings: dict, video: str, log=print) -> dict:
     """Look at the video until Facebook has processed it. A look that fails in passing
     (the video not readable yet, a dropped connection) is tried again: the video is
@@ -175,9 +183,7 @@ def wait_until_ready(settings: dict, video: str, log=print) -> dict:
         state = status.get("video_status")
         if state == "ready":
             return about
-        wrong = next((p for n in ("uploading", "processing", "publishing") if (p := status.get(f"{n}_phase") or {}) and (p.get("status") == "error" or p.get("error"))), None)
-        if wrong or state in ("error", "upload_failed", "expired"):
-            why = ((wrong or {}).get("error") or {}).get("message") or state or "no reason given"
+        if why := given_up(status):
             raise SystemExit(f"Facebook took the video and then could not process it ({why}). Look at the Page before trying again.")
         if time.time() > until:
             raise SystemExit("Facebook is still processing the video after half an hour. It may yet appear. Do the step again later: it asks after this one, and posts no other.")
@@ -332,8 +338,9 @@ def taken_up(settings: dict, file: Path, kept: str, title: str, words: str, pict
     last request never arrived and the video was made again since: nobody has seen that one, so it is left where it is."""
     if not (held := begun(kept)):
         return None
-    state = (asked_after(settings, held, kept).get("status") or {}).get("video_status")
-    if state in ("error", "upload_failed", "expired"):
+    status = asked_after(settings, held, kept).get("status") or {}
+    state = status.get("video_status")
+    if given_up(status):
         over(kept)
         return None
     unfinished, newer = state in ("uploading", "upload_complete"), another(held, file)

@@ -119,7 +119,7 @@ Every part takes `during=(from, to)`, either of which may be `None`, `fade=` in 
 | | |
 | --- | --- |
 | `Ground(colour, foot=, middle=, at=, size=)` | One colour; or going over into another at the foot; or with another round a place |
-| `Picture(file, start=(0.5, 0.5, 1), end=(0.4, 0.4, 1.3))` | A picture that is moved slowly. The three numbers: how far across and down is its middle, and how close. `wash=("#0a1020", 0.5)` lays a colour over it so that words can be read. `tone=(dark, light)` has it in two colours, for an engraving. `lit=clip.voice` has the brightest parts (windows at dusk) shine with the voice. `seen_by=Glow(...)`: seen only as far as that light reaches. `box=` gives it a part of the clip |
+| `Picture(file, start=(0.5, 0.5, 1), end=(0.4, 0.4, 1.3))` | A picture that is moved slowly. The three numbers: how far across and down is its middle, and how close. `wash=("#0a1020", 0.5)` lays a colour over it so that words can be read. `tone=(dark, light)` has it in two colours, for an engraving. `lit=clip.voice` has the brightest parts shine with the voice: for small bright things on a dark ground, such as windows at dusk, and not for a wide soft surface such as wool or a sky, which goes dull in patches when the voice is silent. `seen_by=Glow(...)`: seen only as far as that light reaches. `box=` gives it a part of the clip |
 | `Shade(box, colour, much, soft=)` | Darker behind words |
 | `Footage()` | The video of a clip that has one |
 

@@ -238,12 +238,22 @@ no other permission, and nothing in the app changes.
 - By the way `token`, Meta takes a Reel of 3 to 90 seconds, upright, 9 wide to 16 high, and at least 540 by 960. The
   kit looks at the file first, and sends nothing that would be refused. Before the last request, the one that puts it out, the kit writes down the
   number Facebook gave it. When the answer is lost, or Facebook is still at work, the next try asks after that one, and posts no other.
-- Its cover is a moment that Facebook chooses. A cover of its own needs two more permissions, which the kit
-  does not ask for. By the way `website` you choose it yourself.
-- Meta takes 30 Reels from programs in a day.
+- It goes up as a sermon does, with its title, its words and its own cover, and Facebook makes a Reel of it. So a token in a secure store is
+  needed for `graph.facebook.com` alone, as before.
 - **A trial of its own:** post one clip with `uv run kit do clip/... STEP`, look at it signed out, and write
   `trial_clip = true` under `[setup]` in `config/facebook.toml`. The trial of a sermon says nothing of a clip.
 - By `website`, **Create reel** is the right button for a clip, and the wrong one for a whole sermon.
+
+## A recording made by AI
+
+Where a sermon's record says `ai_content`, its post and the posts of its clips get Facebook's own label for that. By the way `token`:
+
+- The label cannot be sent with a video. The kit puts it on as soon as the post is up. Facebook may refuse it, and then the kit says so and gives Facebook's reason. The post stands and
+  is not made again; a person can put the label on in the post's own settings.
+- Facebook gives a program no sure way to read the label back. Look at the post, signed out.
+- So **the words of the post say it themselves,** near their beginning: the end of long words is hidden behind "See more". Whoever is asked for the yes is told whether the words say it.
+- **A post that is up already,** whose sermon was marked only later: `uv run kit set SERMON ai_content true`, then `uv run kit do SERMON STEP --again` with the step that posts to Facebook. It puts the label on and posts
+  nothing. Facebook lets a program change only the posts that the same app made.
 
 <a id="the-privacy-page"></a>
 ## The privacy page
@@ -343,6 +353,7 @@ Tell the person what each is before they agree.
 - **"An earlier try may have put this out, and Facebook does not say how it stands".** The last request was sent and its answer never came. Nothing new
   is posted until it is known, and it is not to be posted by another way or by hand either: it may still come. Look at the Page: when the post is there, note its address with `uv run kit set`; when it is not there after an
   hour, delete the file the message names, and do the step again.
+- **What Facebook refused** is named in the message: the start of the upload, the file, or the last request, which puts the post out. A post whose last request was refused is not out, and the next try begins afresh.
 - **A privacy page that nobody can open.** One in the church's own repository stops answering
   when that turns private, and so does a line for questions that leads to its issues
   ([The privacy page](#the-privacy-page)).
@@ -378,6 +389,7 @@ The provider is `facebook`. The church's Facebook Page, where a sermon's video i
 - **`posting.find`:** Look in the place for this sermon's post, made by hand or by an earlier try, and bring back its link. Nothing is put up. Hands back: The post that was found: `at` (the place), `id_there`, `url` and `when`, or nothing when it is not there.
 - **`posting.clip`:** Put a clip of a sermon, a short upright video, up on the church's Page as a Reel, with its title and words. Hands back: The post: `at` (the place), `id_there` (the Reel's id), `url` (its address) and `when` it went up, with its zone.
 - **`posting.find-clip`:** Look in the place for this clip, put up by hand or by an earlier try, and bring back its link. Nothing is put up. Hands back: The post that was found: `at` (the place), `id_there`, `url` and `when`, or nothing when it is not there.
+- **`posting.label`:** Put the place's own label for what AI made on a post that is up already, a sermon's or a clip's. Nothing is posted. Hands back: `labelled`: whether the place took it.
 
 ### Ways in
 

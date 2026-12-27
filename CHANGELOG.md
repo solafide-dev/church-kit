@@ -3,6 +3,38 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.9.1: a clip goes up on Facebook as a sermon does, and Facebook's label for AI (December 2026)
+
+This follows 0.9.0.
+
+### What a church has to do
+
+1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses, then `uv run kit flows write`.
+2. **See to the part below,** `uv run kit version --read`, and save with `uv run kit save "Take in ChurchKit 0.9.1"`.
+
+There is nothing to move, and no setting, token or flow changes. Coming from 0.8.4, do what 0.9.0 asks first.
+
+### For the church's agent
+
+Only for a church that posts to Facebook by the way `token`. For any other there is nothing to do.
+
+- **A clip that Facebook refused** ("User not authorized to perform this request"): run its step again. Nothing of it went up. Change nothing in your secure store.
+- **Look at the first clip** signed out of Facebook: that it is there, upright, with its own cover.
+- **Where a sermon's record says `ai_content`,** Facebook's own label is put on once the post is up. Read what the step prints: Facebook may refuse it. Look at the post signed out, and let the words of the post say it themselves, near their beginning. The question at the pause says whether they do.
+- **A post that is up already without that label:** ask the church. If it wants it, `uv run kit do SERMON STEP --again`, with the step that posts to Facebook, puts it on and posts nothing. Do not post again for it.
+- **A clip not yet posted whose picture is lit by the voice** (`lit=` in its design): made again, it may look a little calmer. Make none again for that alone.
+
+Leave alone: posts that are up, and clips that have their yes.
+
+### What changed
+
+- **A clip goes to Facebook by the road whole sermons take,** with its cover. The one Meta has for Reels alone wants the file at another address, and a token in an agent's secure store may not be allowed to go there. Facebook makes a Reel of it all the same.
+- **Facebook's label for what AI made** is put on the post of a sermon marked `ai_content`, and on those of its clips, as soon as it is up; and on one that is up already, when its step is done again. A label that is refused is told, and is never a reason to post again. [A recording made by AI](docs/providers/facebook.md#a-recording-made-by-ai) has more.
+- **What Facebook refused is named:** the start of the upload, the file, or the last request.
+- **A last request that Facebook plainly refuses is not waited for.** The post is not out, so the next try begins afresh, and the next way in may be used. An answer that was lost is still asked after, and nothing goes up twice.
+- **A clip is not taken for its sermon's post,** nor the sermon's for the clip's, where both have the same title or words.
+- **A picture lit by the voice** goes from bright to dull over a wider step, so that a soft surface shows fewer stains when the voice is silent. The guide says what `lit` is for.
+
 ## 0.9.0: clips of a sermon, sermon pages inside the church's own website, and sentences that no longer break (December 2026)
 
 This follows 0.8.4.

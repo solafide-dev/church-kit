@@ -35,6 +35,16 @@ def _in_order(entry: dict, keys: tuple[str, ...]) -> dict:
     return {**{k: entry[k] for k in keys if k in entry}, **{k: v for k, v in entry.items() if k not in keys}}
 
 
+def label_made(job, there: dict) -> bool:
+    """Have a place that offers it put its own label for what AI made on a post that is up. Whether it could be
+    asked. The post stands whatever comes of it, so a failure is said and stops nothing."""
+    try:
+        return job.also("label", id=there.get("id") or there.get("id_there") or "", url=there.get("url") or "") is not None
+    except Exception as failure:  # noqa: BLE001
+        job.log(f"to tell the church: the post is up, and the place's own label for AI could not be put on it: {failure}. Do not post it again for that")
+        return True
+
+
 def others_there(record: dict, place: str, kinds: tuple[str, ...]) -> list[str]:
     """The ids and the addresses that the records of these kinds have for their posts in a place, but for this record's
     own: so that a look at the place does not take a clip for its sermon, nor one clip for another. By both, because
