@@ -12,6 +12,7 @@ flows, pauses, what to ask people for, the history, the picture for a phone.
 | `sermon` | A sermon ([the data format](data-format.md)). | Its date and title. |
 | `service` | An order of service ([Orders of service](orders-of-service.md)). | Its date and name. |
 | `song` | A song the church sings ([Songs](songs.md)). | Where it was read from, and its title. |
+| `clip` | One short piece of a sermon, to be put out by itself ([Clips](clips.md)). | Its sermon and its title; and two that are mostly the same piece are one. |
 | `saved-order` | An order that services begin from ([Orders of service](orders-of-service.md#the-same-order-every-week)). | Its name. |
 | `custom-...` | One of the church's own. | What you say. |
 

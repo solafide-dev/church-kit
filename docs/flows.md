@@ -425,7 +425,7 @@ A sermon still part-way through when the flow changes takes up the flow as it no
 
 ## A flow for something other than a sermon
 
-A flow that says `on = "service"` works on orders of service, `on = "song"` on songs, and
+A flow that says `on = "service"` works on orders of service, `on = "song"` on songs, `on = "clip"` on clips, and
 `on = "custom-..."` on a type of the church's own ([Data types](data-types.md)). Each one goes through the
 steps as a sermon does: the same states, the same pauses, the same list of what to ask for.
 

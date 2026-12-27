@@ -13,7 +13,7 @@ goes.
 
 | Word | What it is |
 | --- | --- |
-| **Record** | One thing the church keeps, as a small file: a sermon, an order of service, a song. |
+| **Record** | One thing the church keeps, as a small file: a sermon, an order of service, a song, a clip. |
 | **Type** | A kind of record. The church can have its own: a retreat, a class ([Data types](data-types.md)). |
 | **Piece** | One part of a record, with a fixed shape: a title, a transcript, the lines of a service. |
 | **Flow** | A job of the church's, written down step by step ([Flows](flows.md)). |
@@ -51,7 +51,7 @@ the card again, then the video, and asks again for a yes that was given to the o
 posted is never posted twice.
 
 A sermon can be on more than one flow at a time: the week's, and one that fills in what old sermons
-lack. A flow can also work on orders of service, on songs, on a type of the church's own, or on
+lack. A flow can also work on orders of service, on songs, on clips of a sermon, on a type of the church's own, or on
 nothing at all: a reminder to whoever preaches next.
 
 ## What is kept
@@ -59,7 +59,7 @@ nothing at all: a reminder to whoever preaches next.
 Each sermon has a record in `data/sermons/`. It holds what the sermon is, where its recording exists
 (`media`), what was posted (`posts`), who gave each part (`sources`) and what has happened to it
 (`history`). The work still being done on it is in a file beside it, in `data/progress/`, and goes when
-the work is finished. Orders of service, songs and the church's own types are kept the same way.
+the work is finished. Orders of service, songs, clips and the church's own types are kept the same way.
 [The data format](data-format.md) shows a whole one.
 
 Four rules hold everywhere:
@@ -162,7 +162,8 @@ is for, to the provider it is for: a post to its place, the data to the church's
 where the church chose Gemini for a step, that step's material to Google. The agent that runs the kit is
 a product of its own: what it reads, it reads under its own maker's terms.
 
-Some things are fetched: programs when they are installed, the transcriber's model once, the kit's list
+Some things are fetched: programs when they are installed, the transcriber's model once, the two programs that find people in a
+video once where a church cuts [clips](clips.md) from it, the kit's list
 of versions once a day, a recording or a feed that a step asks for. A site that is asked sees the
 request. `uv`, which installs the programs, says in it which `uv`, Python, operating system and
 processor are asking.
@@ -219,6 +220,7 @@ more.
 | `run FLOW` | Begins a run of a flow that works for the church as a whole. |
 | `plan NAME --from START --want GOAL...` | Drafts a flow from what the church wants to end with. |
 | `songs` | The church's library of songs ([Songs](songs.md)). |
+| `clips [SERMON]` | The clips of a sermon: where each is, where it was posted, and whether the sermon changed under it ([Clips](clips.md)). |
 | `save-order SERVICE "NAME"` | Keeps a service's order to begin others from. |
 
 **Making, sending, saving**

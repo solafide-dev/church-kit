@@ -1,7 +1,7 @@
 # YouTube
 
 The church's YouTube channel. The kit does two things with it: it **publishes** each
-sermon's video there, with its title, words, picture and subtitles; and it **imports**
+sermon's video there, with its title, words, picture and subtitles, and [clips](../clips.md) of it as Shorts; and it **imports**
 sermons the church has already posted, from a playlist or the whole channel, so they
 get transcripts, summaries and a page on the website.
 
@@ -83,6 +83,17 @@ For the agent:
 7. **For importing,** run `uv sync --extra youtube`, write `import_from`, and bring one
    sermon in first ([A website from what you already post](../website-from-posts.md)).
 
+## Clips
+
+A clip of a sermon ([Clips](../clips.md)) is an upright video of three minutes or less, and YouTube makes that a
+**Short** by itself. It is uploaded like any video, by the same way in; nothing more is set up, and the channel need not
+be verified for it.
+
+- **A link in its words does not open.** The one that does is **Related video**, which can lead to the whole
+  sermon. YouTube offers it to a channel that has its advanced features.
+- **A trial of its own:** one clip that only people with the link can see. When the church has seen it, write
+  `trial_clip = true` under `[setup]` in `config/youtube.toml`.
+
 ## What only a person can do
 
 - Type the Google password, and approve the sign-in on their phone if Google asks.
@@ -118,7 +129,7 @@ For the agent:
 
 This part is written from `providers/youtube/provider.toml` by `uv run kit reference`. `uv run kit provider youtube` prints the same, with the way in this church chose and what is still to set up.
 
-The provider is `youtube`. The church's YouTube channel, where a sermon's video is put up.
+The provider is `youtube`. The church's YouTube channel, where a sermon's video is put up, and a clip of one as a Short.
 
 ### What it gives
 
@@ -126,6 +137,8 @@ The provider is `youtube`. The church's YouTube channel, where a sermon's video 
 
 - **`posting.post`:** Put the sermon's video up on the church's channel with its title, words, picture and captions. Hands back: The post: `at` (the place), `id_there` (the video's id), `url` (its address) and `when` it went up, with its zone.
 - **`posting.find`:** Look in the place for this sermon's post, made by hand or by an earlier try, and bring back its link. Nothing is put up. Hands back: The post that was found: `at` (the place), `id_there`, `url` and `when`, or nothing when it is not there.
+- **`posting.clip`:** Put a clip of a sermon, a short upright video, up on the church's channel with its title and words. YouTube makes an upright video of three minutes or less a Short by itself. Hands back: The post: `at` (the place), `id_there` (the video's id), `url` (its address) and `when` it went up, with its zone.
+- **`posting.find-clip`:** Look in the place for this clip, put up by hand or by an earlier try, and bring back its link. Nothing is put up. Hands back: The post that was found: `at` (the place), `id_there`, `url` and `when`, or nothing when it is not there.
 
 **Importing** (`importing`). Bringing in sermons that are already posted somewhere: the list of what is there, and each one's recording.
 
@@ -139,9 +152,11 @@ In the order they are preferred. The church chooses one, as `way` in `config/you
 - **`built-in`** (instructions for the agent, in `providers/youtube/built-in.md`; for publishing only). The agent uploads through a connection to YouTube that its own product gives it. *Needs:* An agent whose product has a connection to YouTube that can upload a video and set its title, description, thumbnail, captions and who can see it. Few do.
   - Set-up: The agent has posted to YouTube once as a trial by its built-in connection, and the church has seen it. Post one sermon as a trial, set so that only people with the link can see it, show the church, and write what you learned in resources/youtube/notes.md.
   - Set-up: The channel is verified, so it can put up a video longer than 15 minutes and a custom thumbnail. A channel that has not verified a phone number cannot put up a video longer than 15 minutes (YouTube takes it and then abandons it as "Video is too long") or set a custom thumbnail. In YouTube Studio: Settings, Channel, Feature eligibility, Intermediate features, Verify phone number. YouTube sends a code to the phone, so a person at the church does it. Then write verified = true under [setup] in config/youtube.toml.
+  - Set-up: A clip has been posted to the channel once as a trial by the agent's built-in connection, and the church has seen it. Post one clip as a trial, set so that only people with the link can see it, and show the church. Then set who can see it as the church has it.
 - **`website`** (instructions for the agent, in `providers/youtube/website.md`; for publishing only). The agent uploads in a browser, in YouTube Studio, signed in to the church's channel. *Needs:* A browser the agent can use that stays signed in to the church's Google account, and that can choose a file to upload. Nothing else to set up.
   - Set-up: The agent has posted to YouTube once as a trial in the browser, and the church has seen it. Post one sermon as a trial, set so that only people with the link can see it, show the church, and write what you learned in resources/youtube/notes.md.
   - Set-up: The channel is verified, so it can put up a video longer than 15 minutes and a custom thumbnail. A channel that has not verified a phone number cannot put up a video longer than 15 minutes (YouTube takes it and then abandons it as "Video is too long") or set a custom thumbnail. In YouTube Studio: Settings, Channel, Feature eligibility, Intermediate features, Verify phone number. YouTube sends a code to the phone, so a person at the church does it. Then write verified = true under [setup] in config/youtube.toml.
+  - Set-up: A clip has been posted to the channel once as a trial in the browser, and the church has seen it. Post one clip as a trial, set so that only people with the link can see it, and show the church. Then set who can see it as the church has it.
 - **`yt-dlp`** (a program; for importing only). The kit reads YouTube with yt-dlp, a free program. There is no account and nothing to sign in to: it sees only what anyone could see. It is the way in for bringing sermons in, and needs no choosing. *Needs:* yt-dlp, installed with `uv sync --extra youtube`, and a home or office connection: YouTube refuses requests for a video's details, and downloads, from GitHub and other hosted servers. Listing a playlist works anywhere.
   - Set-up: The program that reads YouTube (yt-dlp) is installed. Run `uv sync --extra youtube` in the church's folder.
 

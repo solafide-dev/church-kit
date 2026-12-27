@@ -1,6 +1,6 @@
 The church's Facebook Page, where each sermon's video goes up as a post with its title,
-its words, its picture as the cover and its subtitles as captions. The kit looks on the
-Page first, so a sermon is never posted twice.
+its words, its picture as the cover and its subtitles as captions, and a [clip](../clips.md) of one as a
+Reel. The kit looks on the Page first, so nothing is posted twice.
 
 This page is for the church and for its agent. The church can hand the agent the
 section "What to ask your agent to do" as it stands.
@@ -227,6 +227,21 @@ answers with into the store.
    When the church has seen it, write `trial_post = true` under `[setup]`. Until then
    `uv run kit go` posts nothing to Facebook, however many sermons are approved: the
    trial is posted on purpose, one sermon, with `uv run kit do SERMON STEP`.
+
+## Clips
+
+A clip of a sermon ([Clips](../clips.md)) goes up as a **Reel**. A token that posts sermons posts clips too: it needs
+no other permission, and nothing in the app changes.
+
+- By the way `token`, Meta takes a Reel of 3 to 90 seconds, upright, 9 wide to 16 high, and at least 540 by 960. The
+  kit looks at the file first, and sends nothing that would be refused. Until a Reel is published nobody sees it,
+  so a try that stops half way leaves nothing on the Page.
+- Its cover is a moment that Facebook chooses. A cover of its own needs two more permissions, which the kit
+  does not ask for. By the way `website` you choose it yourself.
+- Meta takes 30 Reels from programs in a day.
+- **A trial of its own:** post one clip with `uv run kit do clip/... STEP`, look at it signed out, and write
+  `trial_clip = true` under `[setup]` in `config/facebook.toml`. The trial of a sermon says nothing of a clip.
+- By `website`, **Create reel** is the right button for a clip, and the wrong one for a whole sermon.
 
 <a id="the-privacy-page"></a>
 ## The privacy page

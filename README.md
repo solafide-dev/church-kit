@@ -125,6 +125,7 @@ The same guides are published at [solafide.dev/church-kit](https://solafide.dev/
 | [The church's look](docs/design-language.md) | One folder for how the sermon's card, the slides, the bulletin and the website look: worked out with the church, checked by the kit, approved by a person. |
 | [Make a bulletin](docs/bulletin.md) | From settings alone to templates of your own, on any paper, flat, folded or cut. |
 | [Songs](docs/songs.md) | The church's library of songs, to and from OpenLP, and what was sung when. |
+| [Clips](docs/clips.md) | Short upright pieces of a sermon, from its sound or its video, with the words lit as they are said: found, made, posted or sent to a phone. |
 
 ### Everything else you do with it
 
