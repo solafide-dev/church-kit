@@ -272,3 +272,144 @@ def test_what_a_run_of_bits_is():
     long = len((WHOLE_ * 5).split())
     assert punctuation.chopped((WHOLE_ * 5 + "Come to him. " * 12 + WHOLE_ * 5).split()) == [(long, long + 36)]
     assert punctuation.chopped(("Come to him. " * 12).split(), punctuation.MANY) == []
+
+
+# Where two hearings meet (0.8.5) -------------------------------------------------------------------
+
+
+def at(*parts) -> list:
+    """Words with their times: ("a few words", from, to), the time shared out between them."""
+    out = []
+    for text_, a, b in parts:
+        each = text_.split()
+        out += [(round(a + (b - a) * i / len(each), 3), round(a + (b - a) * (i + 1) / len(each), 3), " " + w) for i, w in enumerate(each)]
+    return out
+
+
+def hears(*parts):
+    """What is heard of a stretch by itself, from a recording where this was said."""
+    really = at(*parts)
+    asked = []
+
+    def alone(start, end):
+        asked.append((start, end))
+        return [w for w in really if start <= (w[0] + w[1]) / 2 < end]
+
+    alone.asked = asked
+    return alone
+
+
+COIN = ("sheep. In the second story, a woman searched for the coin. In this one the younger", 718.9, 726.0)
+
+
+def test_the_end_of_a_window_that_was_guessed_is_put_right():
+    """ "a woman saw the sheep. searched for the coin": the window ended after "a woman"."""
+    alone = hears(("went out after the", 717.0, 718.9), COIN)
+    truth = alone(0, 999)
+    cut = next(i for i, w in enumerate(truth) if w[2] == " searched")
+    t = truth[cut][0]
+    words = [*truth[:cut], (t, t, " saw"), (t, t, " the"), (t, t, " sheep."), *truth[cut:]]
+    assert hearing.where_it_guessed(words) == [(cut, cut + 3)]
+    assert text(hearing.put_right(words, alone)) == text(truth)
+
+
+def test_one_guessed_word_that_ends_a_sentence_that_goes_on_is_put_right():
+    alone = hears(("We have looked down on people you were glad to welcome. Thank you that you come out", 953.0, 962.0))
+    truth = alone(0, 999)
+    k = next(i for i, w in enumerate(truth) if w[2] == " to")
+    words = [*truth[:k], (truth[k][0], truth[k][0] + 0.02, " for."), *truth[k:]]
+    assert text(hearing.put_right(words, alone)) == text(truth)
+
+
+def test_what_was_said_quickly_and_heard_so_again_stays_as_it_is():
+    alone = hears(("he is working. Somebody", 145.0, 146.3), ("had to. While", 146.3, 146.42), ("his brother was away spending the money", 146.42, 149.0))
+    words = alone(0, 999)
+    assert hearing.where_it_guessed(words) and hearing.put_right(words, alone) == words
+
+
+def test_nothing_is_changed_where_the_two_hearings_do_not_meet_on_both_sides():
+    truth = at(("In the second story a woman searched for the coin", 100.0, 105.0))
+    words = [*truth[:6], (103.0, 103.0, " saw"), (103.0, 103.0, " it."), *truth[6:]]
+    assert hearing.put_right(words, lambda a, b: []) == words
+    assert hearing.put_right(words, lambda a, b: at(("something else altogether was heard here now", 100.0, 105.0))) == words
+    assert hearing.put_right(words, lambda a, b: truth[:7]) == words  # it stops short
+    late = [(a + 3, b + 3, t) for a, b, t in truth]  # the same words, and another place
+    assert hearing.put_right(words, lambda a, b: late) == words
+    assert hearing.put_right(words[5:8], lambda a, b: truth) == words[5:8]  # with nothing around it to go by
+
+
+def test_what_is_heard_again_and_guessed_again_is_not_taken():
+    truth = at(("In the second story a woman searched for the coin", 100.0, 105.0))
+    guess = [*truth[:6], (103.0, 103.0, " saw"), (103.0, 103.0, " it."), *truth[6:]]
+    other = [*truth[:6], (103.0, 103.0, " lost"), (103.0, 103.0, " one."), *truth[6:]]
+    assert hearing.put_right(guess, lambda a, b: other) == guess
+
+
+def test_a_filled_stretch_that_ends_inside_a_sentence_is_joined_where_both_hearings_agree():
+    """ "go after the one": the stretch without words ended in the middle of "ninety-nine"."""
+    alone = hears(("What man among you if he has a hundred sheep and loses one of them", 76.0, 82.0),
+                  ("does not leave the ninety-nine in the pasture and go after the one that is lost", 82.0, 88.6), ("until he finds it", 88.6, 90.0))
+    truth = alone(0, 999)
+    cut = next(i for i, w in enumerate(truth) if w[2] == " ninety-nine")
+    late = [(truth[cut][1] - 0.1, truth[cut][1], " 9"), *truth[cut + 1:]]
+
+    def first(start, end):  # the stretch by itself ends in a guess
+        return [w for w in truth[:cut] if w[0] >= start] + [(truth[cut][0], end - 0.1, " nine"), (end - 0.1, end, " sheep?")]
+
+    heard = [True] * 900
+    words, filled, _left = hearing.fill([(0.0, 75.0, " x"), *late], [i >= 755 for i in range(900)], first, alone)
+    assert text(words).endswith("does not leave the ninety-nine in the pasture and go after the one that is lost until he finds it"), text(words)
+    assert len(filled) == 1 and heard
+
+
+def test_a_filled_stretch_with_a_pause_on_both_sides_is_heard_once():
+    alone = hears(("There is a river", 21.5, 23.0))
+    words, filled, _ = hearing.fill(at((" ".join(["one two three four"] * 10), 0.0, 20.0), ("five six seven", 25.0, 28.0)), [i < 200 or 212 <= i < 232 or 250 <= i for i in range(280)], alone)
+    assert len(alone.asked) == 1 and "There is a river" in text(words) and len(filled) == 1
+
+
+def test_a_repeat_that_took_no_time_is_not_kept_because_the_sentence_has_the_words_twice():
+    """ "We are lost, and it is our own fault that we are lost" was written as "We are lost" three times."""
+    real = [line("Got into the habit of thinking about him.", 0.0), line("We are lost, and it is our own fault that we are lost.", 4.0), line("And here is the other thing about a lost sheep.", 10.0)]
+    guess = Line(4.0, 6.4, " We are lost. We are lost. We are lost.", [*said("We are lost.", 4.0), *said("We are lost.", 5.2), *((6.4, 6.4, w) for w in (" We", " are", " lost."))])
+    program = Program([real[0], guess, real[2]], alone=real)
+    segments = hearing.transcribe(program)[0]["segments"]
+    assert "about him. We are lost, and it is our own fault that we are lost. And here" in " ".join(s[2] for s in segments), segments
+    assert len(program.asked) == 1  # the reading goes on as it was: only this place is heard again
+
+
+def test_a_refrain_that_is_heard_again_as_often_stays():
+    refrain = Line(4.0, 8.0, "", [*said("We are lost.", 4.0), *said("We are lost.", 5.2), *((6.4, 6.4, w) for w in (" We", " are", " lost."))])
+    program = Program([refrain], alone=[refrain])
+    assert text(hearing.in_order(program)[0]) == "We are lost. We are lost. We are lost."
+
+
+def test_a_few_words_dropped_in_a_short_gap_come_back_and_nothing_else_is_changed():
+    """ "He says, I have sinned. And he puts heaven first": the window ended after "He says"."""
+    alone = hears(("He has nothing to slip in. He says,", 434.0, 437.0), ("I have sinned.", 437.2, 438.4), ("And he puts heaven first. He has wronged his father", 438.6, 443.0))
+    truth = alone(0, 999)
+    short = [w for w in truth if not 437.1 < w[0] < 438.5]
+    heard = [4340 <= i for i in range(4430)]
+    assert text(hearing.dropped(short, heard, alone)) == text(truth)
+    assert hearing.dropped(truth, heard, alone) == truth
+    fewer = hears(("He has nothing to slip in. He says,", 434.0, 437.0), ("And he puts first. He has wronged his father", 438.6, 443.0))
+    assert hearing.dropped(short, heard, fewer) == short  # a hearing that has less is not taken
+
+
+def test_a_noisy_service_is_not_heard_all_over_again():
+    asked = []
+    words = [w for i in range(100) for w in at((f"one two three four w{i}", i * 6.0, i * 6.0 + 4.5))]
+    hearing.dropped(words, [True] * 6000, lambda a, b: asked.append(a) or [])
+    assert 0 < len(asked) <= 11
+
+
+def test_a_few_words_written_twice_are_put_right_when_one_of_them_took_no_time():
+    alone = hears(("That is a question", 136.0, 137.2), ("every generation asks about everything good", 137.3, 141.0))
+    truth = alone(0, 999)
+    twice = [*truth[:4], (137.3, 137.8, " every"), (137.8, 138.3, " generation."), (138.3, 138.4, " Every"), (138.4, 138.6, " generation"), *[(a + 0.3, b + 0.3, t) for a, b, t in truth[6:]]]
+    assert hearing.where_it_guessed(twice) == [(4, 8)] and text(hearing.put_right(twice, alone)).lower() == text(truth).lower()
+
+
+def test_what_a_preacher_says_twice_is_not_even_looked_into():
+    for words in (at(("He says it twice. Not to us, not to us. We are so", 470.0, 474.5)), at(("put it on him. Put it on him. The boy", 752.0, 755.0)), at(("Continue. Continue in the things", 589.0, 592.0))):
+        assert hearing.where_it_guessed(words) == []
