@@ -422,6 +422,30 @@ def film_to(target: Path, width: int, height: int, rate: int, threads: int = 1):
 
 
 def film_from(source: Path, width: int, height: int, rate: int, start: float = 0.0, threads: int = 1) -> Film:
-    """The pictures of a video from a time on: `film.read()` until it is None. Close it when done."""
-    return Film(["-ss", f"{max(0.0, start):.4f}", "-threads", threads, "-i", source, "-map", "0:v:0", "-vf", f"fps={rate},scale={width}:{height}:flags=bicubic", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
-                width * height * 3, False)
+    """The pictures of a video from a time on: `film.read()` until it is None. Close it when done.
+    Of a video that has `rate` pictures a second already, the first is the very one that is there at
+    that time, also when it was looked up and not read through to."""
+    steady = _pictures_a_second(Path(source)) == rate
+    begin = (round(start * rate) - 0.5) / rate if steady else start  # half a picture early: the next is the one, whichever way its time is rounded
+    keep = ["-vf", f"{'' if steady else f'fps={rate},'}scale={width}:{height}:flags=bicubic", *(_as_they_come() if steady else [])]
+    return Film([*(["-ss", f"{begin:.5f}"] if begin > 0 else []), "-threads", threads, "-i", source, "-map", "0:v:0", *keep, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], width * height * 3, False)
+
+
+def _as_they_come() -> list[str]:
+    """How this ffmpeg is told to leave the pictures as they are: before 5.1 it had another word for it."""
+    known = re.search(r"version n?(\d+)\.(\d+)", ffmpeg_version())
+    return ["-vsync", "0"] if known and (int(known[1]), int(known[2])) < (5, 1) else ["-fps_mode", "passthrough"]
+
+
+def _pictures_a_second(path: Path) -> float:
+    """How many pictures a second a video has, where it is the same all through; 0 where it is not."""
+    done = subprocess.run([need("ffprobe"), "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate,avg_frame_rate", "-of", "default=nw=1:nk=1", str(path)],
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
+    rates = []
+    for said in done.stdout.split():
+        over, _, under = said.partition("/")
+        try:
+            rates.append(float(over) / float(under or 1))
+        except (ValueError, ZeroDivisionError):
+            return 0.0
+    return rates[0] if len(rates) == 2 and abs(rates[0] - rates[1]) < 0.01 else 0.0
