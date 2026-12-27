@@ -3,7 +3,7 @@ task = "send-what-was-made"
 kind = "provider"
 through = "delivery.send"
 title = "Send what was made to where it is needed"
-about = "Takes one thing the kit made from the church's data (`what`: the website, a bulletin, a presentation, a video, any other piece that is a file) to one place (`to`). It changes nothing in the data. How it gets there is the place's own: its provider's way in."
+about = "Takes one thing the kit made from the church's data (`what`: the website, a bulletin, a presentation, a video, any other piece that is a file) to one place (`to`). A clip's video goes with its cover and with the words of its posts in a text beside it, so that a person can post it from a phone. It changes nothing in the data. How it gets there is the place's own: its provider's way in."
 best = "The website, in a church whose agent sends it; and anything made each week that has to be somewhere else."
 cost = "Free. From a few seconds to a few minutes."
 

@@ -287,6 +287,11 @@ def check_things(known_flows: dict, report: Report) -> None:
                 if told in seen:
                     report.error(path, f"has the same {' and '.join(kind.told_by)} as {seen[told]}, so one is recorded twice.")
                 seen[told] = records.ref(record)
+            if kind.name == "clip" and not contracts.validate("sermon", record.get("sermon")):
+                from . import clips
+
+                if not history.finished(record) and (changed := clips.told(record)):
+                    report.warn(path, changed)
             if "lines" in kind.pieces and record.get("lines"):
                 for problem in services.not_in_library(record, services.library_for(record)):
                     report.warn(path, f"{problem}.")

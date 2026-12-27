@@ -1,0 +1,26 @@
+name = "who-is-preaching"
+task = "point-out-the-preacher"
+kind = "agent"
+title = "Say who is preaching in a clip's video"
+about = "The kit finds where the picture changes from one camera to another in the clip's stretch of the video, takes one picture of each shot and puts a number on every person it finds. The agent looks, and says which number is preaching, or points at them. From there a program keeps to that person. An agent that cannot see pictures sends them to a person, who answers with the numbers."
+best = "A clip from a sermon that was filmed. It needs the sermon's video, on this machine or on YouTube."
+cost = "The agent's own effort for a glance at one picture a shot; most clips are one or two shots."
+
+[settings.height]
+about = "How many pixels high the video is at the most, when it is fetched from YouTube: 1080, or 2160 where there is one. An upright clip uses a third of its width, so more is better."
+default = 1080
+
+[[setup]]
+what = "ffmpeg is installed"
+check = "program:ffmpeg"
+how = "Install ffmpeg from ffmpeg.org, or with the machine's package manager (`winget install ffmpeg`, `brew install ffmpeg`, `apt install ffmpeg`)."
+
+[[setup]]
+what = "The program that runs the two finders of people is installed"
+check = "python:onnxruntime"
+how = "Run `uv sync --extra transcribe`, with any other extra this machine uses."
+
+[[setup]]
+what = "The two finders of people are on this machine"
+check = "tool:models_here"
+how = "They are fetched once, the first time they are needed, from their own projects: YOLOX-tiny (20 MB, Apache 2.0, github.com/Megvii-BaseDetection/YOLOX) and YuNet (0.2 MB, MIT, github.com/opencv/opencv_zoo)."

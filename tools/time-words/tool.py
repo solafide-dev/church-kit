@@ -28,14 +28,15 @@ def where(job, sermon: dict) -> dict:
         raise SystemExit(f"{sermon['id']} has no transcript, so it cannot be told what is said in this clip.")
     if held["state"] == "moved":
         job.log(f"the sermon's times have changed since this clip was begun. The same words are now at {clock(held['to']['start'])}, and the clip is moved there")
-        return held["to"]
+        return {**held["to"], "said": stretch["said"]}
     if held["state"] == "changed" and clip_words.alike(_plain(stretch["said"]), _plain(held["now"])) < STILL_IT:
         raise SystemExit(f"{clips.told(clip)[:1].upper()}{clips.told(clip)[1:]}")
     if held["state"] == "changed":
         job.tell(f"the sermon's transcript was corrected in this clip since it was begun. It has now: \"{clips.ends(held['now'])}\"")
     if not held["now"]:
         raise SystemExit("The transcript has no words in this stretch.")
-    return {"start": stretch["start"], "end": stretch["end"]}
+    # Its words as it was begun with them: its ends may since have been moved into the quiet beside the next sentence.
+    return {"start": stretch["start"], "end": stretch["end"], "said": stretch["said"] if held["state"] == "same" and stretch.get("said") else held["now"]}
 
 
 def _plain(text: str) -> list[str]:
@@ -79,9 +80,7 @@ def run(job) -> dict:
     if sermon is None:
         raise SystemExit(f"The clip's sermon, {job.record.get('sermon')}, is not there.")
     stretch = where(job, sermon)
-    from kit import edges
-
-    said = clips.said_in(records.read_transcript(sermon), stretch["start"], stretch["end"], edges.words_in(records.work_folder(sermon)))
+    said = stretch["said"]
     file, shift = clips.source(sermon, "audio", job.log)
     length = media.probe(file)["duration"]
     a = max(stretch["start"] + shift - AROUND, 0.0)
@@ -123,7 +122,7 @@ def run(job) -> dict:
         _even(around, low, size, pan, float(job.settings["loudness"]), out)
     words, differ = clip_words.beside(words, said)
     heard = job.folder / "heard.json"
-    records.write_json(heard, {"words": words, "quiet": [list(s) for s in inside], "differ": differ, "transcript": said})
+    heard.write_text(json.dumps({"words": words, "quiet": [list(s) for s in inside], "differ": differ, "transcript": said}, ensure_ascii=False), encoding="utf-8", newline="\n")
     now = {"start": round(a + low - shift, 2), "end": round(a + low - shift + size, 2)}
     job.log(f"{len(words)} words in {size:.1f} seconds, from {clock(now['start'])}. " + (f"In {len(differ)} place{'s' if len(differ) != 1 else ''} what was heard differs from the transcript" if differ
             else "What was heard is what the transcript has"))

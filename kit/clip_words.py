@@ -20,6 +20,8 @@ from .punctuation import plain
 
 HOP = 0.02  # seconds in each measurement of loudness
 BELOW = 26.0  # decibels below the loud parts of the voice that are quiet
+OVER_THE_ROOM = 4.0  # decibels over the noise of the room that still count as quiet
+NEVER = 15.0  # and nothing within this of the voice does
 SHORT = 0.15  # seconds of quiet that no word is lit in
 PAUSE = 0.45  # seconds of quiet that a stretch of speech is heard up to
 LONG = 1.2  # seconds of quiet that always part two stretches: words go astray in these the most
@@ -48,7 +50,10 @@ def quiet(heard: list[float], shortest: float = SHORT) -> list[tuple[float, floa
     """Each silence: (begins, ends)."""
     if not heard:
         return []
-    limit = sorted(heard)[min(int(len(heard) * 0.9), len(heard) - 1)] - BELOW
+    ranked = sorted(heard)
+    loud, floor = ranked[min(int(len(ranked) * 0.9), len(ranked) - 1)], ranked[int(len(ranked) * 0.05)]
+    # In a room that is never still, a pause is where the voice has gone down to the noise of the room.
+    limit = min(max(loud - BELOW, floor + OVER_THE_ROOM), loud - NEVER)
     out, i = [], 0
     while i < len(heard):
         j = i

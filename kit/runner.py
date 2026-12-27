@@ -491,7 +491,7 @@ def write_job(job: Job, asked: dict) -> Path:
         picture = job.folder / f"picture.{mime.rpartition('/')[2].replace('jpeg', 'jpg')}"
         picture.write_bytes(data)
         look = f"\nThe picture the instructions mention is the file `{picture.name}` in this folder. Look at it.\n"
-    shape = "" if job.tool.answer == "text" else f"\n## What to hand back\n\n{_shape(job)}\n"
+    shape = "" if job.tool.answer == "text" else f"\n## What to hand back\n\n{asked.get('shape') or _shape(job)}\n"
     # A step of a flow is handed back with `do`; a tool run by itself, with `use` again.
     name = records.ref(sermon) if sermon else ""
     again = f"uv run kit do {name} {job.step}" if job.in_flow else f"uv run kit use {job.tool.name} {name}"

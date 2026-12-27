@@ -20,6 +20,7 @@ from .punctuation import plain
 KIND = "clip"
 SIZE = (1080, 1920)
 FPS = 30
+A_HAIR = 0.7  # seconds of a sentence that a stretch may reach into without taking a word of it
 THE_SAME = 0.5  # of the shorter of two stretches: shared by more than this, they are one clip twice
 
 
@@ -55,7 +56,10 @@ def said_in(transcript: dict | None, start: float, end: float, words: list[list]
         if start <= segment[0] and segment[1] <= end:
             out.append(segment[2])
         else:
-            timed, _ = edges.timed(segment, list(words))
+            timed, known = edges.timed(segment, list(words))
+            inside = min(end, segment[1]) - max(start, segment[0])
+            if not known and inside < min(A_HAIR, (segment[1] - segment[0]) / 2):
+                continue  # an end in the quiet beside a sentence, which the transcript begins a little early or ends a little late
             out.append(" ".join(w[2] for w in timed if start <= (w[0] + w[1]) / 2 < end))
     return " ".join(" ".join(out).split())
 

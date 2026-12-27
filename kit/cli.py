@@ -1544,6 +1544,24 @@ def cmd_songs(args) -> int:
         return library.command(args)
 
 
+def cmd_clips(args) -> int:
+    from . import clips
+
+    sermon = _sermon(args.sermon) if args.sermon else None
+    if sermon is not None and not records.is_sermon(sermon):
+        raise SystemExit(f"{records.ref(sermon)} is not a sermon. `uv run kit show {records.ref(sermon)}` has what it holds.")
+    found = clips.of_sermon(sermon["id"]) if sermon else sorted(records.every(on=clips.KIND), key=lambda c: (c.get("sermon", ""), (c.get("stretch") or {}).get("start", 0)))
+    of = None
+    for clip in found:
+        if clip.get("sermon") != of:
+            of = clip.get("sermon")
+            print(f"{of}: {(clips.sermon_of(clip) or {}).get('title', '(not there)')}")
+        print("\n".join(f"  {line}" for line in clips.line(clip)))
+    if not found:
+        print(f"No clips of {sermon['id']} yet." if sermon else "No clips yet.")
+    return 0
+
+
 def cmd_use(args) -> int:
     record = _sermon(args.sermon)
     step = flows.Step(id=args.tool, tool=args.tool, settings=_pairs(args.rest))
@@ -1776,6 +1794,9 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("sermon")
     p.add_argument("rest", nargs=argparse.REMAINDER, help="settings for this run, as --name value")
     p.set_defaults(run=cmd_use)
+    p = sub.add_parser("clips", help="the clips of a sermon, or all of them: where each is in it, where it was posted, and whether the sermon changed under it")
+    p.add_argument("sermon", nargs="?")
+    p.set_defaults(run=cmd_clips)
     p = sub.add_parser("edges", help="hear the few seconds around a sermon's start and end again, and say which words are there")
     p.add_argument("sermon")
     p.set_defaults(run=cmd_edges)
