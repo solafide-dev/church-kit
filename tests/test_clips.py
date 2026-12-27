@@ -213,6 +213,16 @@ def test_a_person_moves_a_clip_with_one_command(church, capsys):
     assert code == 1 and "7:27-8:02" in said
 
 
+def test_a_sermon_that_is_taken_down_names_its_clips_that_are_out(church, capsys):
+    a_sermon(church)
+    a_clip(church, posts=[{"at": "facebook", "url": "https://www.facebook.com/reel/9/", "id_there": "9"}])
+    church.kit("set", ID, "public", "true", capsys=capsys)
+    code, said = church.kit("set", ID, "public", "false", capsys=capsys)
+    assert "stay where they are" in said and "reel/9" in said, said
+    code, said = church.kit("check", capsys=capsys)
+    assert "Take it down there, by hand" in said
+
+
 def test_check_says_what_changed_under_a_clip(church, capsys):
     a_sermon(church)
     a_clip(church)

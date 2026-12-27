@@ -992,6 +992,10 @@ def _say_of_the_page(before: str, record: dict, name: str = "") -> None:
     until = f" until someone says yes at '{now}'" if now else (", because it is hidden" if records.hidden(record) else
                                                                " until it has a title, a date, and something to play or to read")
     print(f"  {name}its page {'comes off the website' if before == 'on' else 'is held back from the website'}{until}")
+    from . import clips
+
+    if records.hidden(record) and (still := clips.out_there(record)):
+        print("  clips of it that are posted stay where they are until somebody takes them down there:\n" + "\n".join(f"    {line}" for line in still))
 
 
 def _states(record: dict) -> dict:

@@ -353,6 +353,11 @@ def line(clip: dict) -> list[str]:
     return out
 
 
+def out_there(sermon: dict) -> list[str]:
+    """Every post of a clip of this sermon: the clip, the place and the address."""
+    return [f"{records.ref(c)}: {p['at']}, {copies.link(c, p) or 'no address noted'}" for c in of_sermon(sermon["id"]) for p in copies.posts(c)]
+
+
 def told(clip: dict) -> str:
     """What a person or an agent has to know of the sermon under a clip; "" when nothing changed."""
     sermon, ref = sermon_of(clip), records.ref(clip)
