@@ -678,7 +678,7 @@ def check(report: Report | None = None) -> Report:
     check_branding(report)
     check_website(report)
     check_design(report)
-    from .transcripts import unsure
+    from .transcripts import badly_joined, unsure
 
     unmeasured, older, unpunctuated, made_up = unsure()
     try:
@@ -700,6 +700,9 @@ def check(report: Report | None = None) -> Report:
         report.notes.append(f"{older} transcript{' was' if older == 1 else 's were'} made by 0.6.0 to 0.6.2, whose transcriber "
                             "could leave out a sentence of two or three seconds. To transcribe them again: "
                             "uv run kit transcripts --fix")
+    if joined := badly_joined():
+        report.notes.append(f"{len(joined)} transcript{' was' if len(joined) == 1 else 's were'} made by 0.8.0 to 0.8.4, which could write a few sentences wrong where two "
+                            f"pieces of what was heard met. To transcribe {'it' if len(joined) == 1 else 'them'} again: uv run kit transcripts --again {' '.join(joined)}")
     if unpunctuated:
         report.notes.append(f"{unpunctuated} transcript{' runs' if unpunctuated == 1 else 's run'} on for a minute or more "
                             "without a full stop (Whisper left out the punctuation, most often in 0.6.3 and 0.6.4). "

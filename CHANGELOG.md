@@ -53,6 +53,8 @@ Leave alone: the flows, the card and the sermons that are published. Make no cli
 
 There is nothing to move, and the website stays as it is, page for page.
 
+**A sermon transcribed since 0.8.0 may have a few sentences wrong on its page.** Its agent transcribes it again: below.
+
 **This version changes `.github/workflows/site.yml`.** A token with **Contents** alone cannot send that file, and `kit save` says so. [A change to a workflow](docs/providers/github.md#a-change-to-a-workflow) has the two ways:
 the token's permission, or that one file sent ahead.
 
@@ -60,6 +62,9 @@ the token's permission, or that one file sent ahead.
 
 Do now:
 
+- **Run `uv run kit check`.** It names each sermon whose transcript was made by 0.8.0 to 0.8.4, and the command that transcribes it again, some minutes for each. A few sentences in those may be wrong or said twice, where two pieces of what was
+  heard met: "a woman saw the sheep. searched for the coin", for "a woman searched for the coin". `kit transcripts --again` says how much changed. Where the sermon is posted with subtitles, they are made from the old one: tell the church, and put
+  them right there if it wants that. A transcript that a person corrected is left as it is. Read that one through.
 - **Look at how the church saves** (`way` in `config/github.toml`). By a token that has no **Workflows** permission, the save of this version is refused until `.github/workflows/site.yml` has gone ahead:
   `docs/providers/github.md`, "A change to a workflow". Nothing is lost by the refusal.
 - **Look whether the church has a main website of its own that somebody can change** (`url` under `[church]` in `church.toml`). If it is made from files, by GitHub or by a host such as Cloudflare Pages or Netlify, tell the
@@ -72,6 +77,8 @@ Leave alone: `url` in `config/make-website.toml`. It stays the address the websi
 
 ### What changed
 
+- **Sentences broken where two hearings met are put right.** Whisper hears half a minute at a time. Where such a window ended inside a sentence it could guess the rest, and where a stretch without words was heard again, the new words and the old were laid side by side, also in the
+  middle of a word. Now the few seconds around such a place are heard in one, and taken only between words that both hearings have. Words that were written twice, and a few that were dropped, are put right in the same way. It adds some seconds for each place, about a minute for a sermon. [Words missing from a transcript](docs/fixing-things.md#words-missing-from-a-transcript) has more.
 - **The sermon pages without a frame.** `inside = "https://yourchurch.org/sermons"` in `config/make-website.toml` has them made for the church's own website as well, beside the website that stands alone, in the folder `inside/` of what is
   sent: what is on each page, the facts about it as data, a list of every sermon, and the lines that must be shown. The form has a number, so that a website can tell when it is newer than it knows. [The pages without a frame](tools/make-website/docs/form.md) describes it.
 - **Names of their own there.** Every class, id and variable begins with `ck-`, the stylesheet has no rule for anything but ChurchKit's parts, and the scripts act on nothing else. The website that stands alone keeps its names, so

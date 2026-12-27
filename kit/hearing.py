@@ -6,6 +6,10 @@ so that another such program can be a tool of its own without copying any of it:
 
 - it leaves sound without words: heard again on its own (`fill`), and a long stretch once more
   for what is spoken in it, between songs or over music (`between_songs`);
+- where one of its windows ends inside a sentence it guesses the rest, in no time, and the next
+  window begins with what was said (`where_it_guessed`); there, and at the two ends of a stretch
+  that was filled, a few seconds are heard across the join, and take its place only between words
+  that both hearings have (`across`);
 - it gives a word a time in a silence, or stretches one over speech it dropped (`place`, `settle`);
 - given its own text to read on from, it can say the same thing again and again (`in_order`);
 - it runs on without a full stop, or puts one after every few words (`punctuate`);
@@ -302,13 +306,109 @@ def in_order(reading: Reading) -> tuple[list, list, list]:
     return words, left_out, loops
 
 
+# Where two hearings meet ---------------------------------------------------------------------
+
+NO_LENGTH = 0.05  # seconds: a word that is given less was not heard there, but guessed
+# Seconds a word, at most, of one of two that stand side by side ("every generation every generation"),
+# by which it is looked into: of one word, and of two to four. In sermons whose words are known, a
+# preacher who did say something twice took more than that each time.
+SIDE_BY_SIDE = (0.13, 0.2, 0.2, 0.2)
+AROUND = 12  # words, at most, on each side of a join that are heard with it
+NEAR = 6.0  # and seconds
+IN_BOTH = 3  # words in a row that two hearings have alike, from which the one is gone over to the other
+APART = 1.0  # seconds between them, at most, for the same words to be the same place
+
+
+def where_it_guessed(words: list) -> list[tuple[int, int]]:
+    """(first, past the last) of each run of words the program gave no time to: two or more, or one
+    that ends a sentence ("a woman saw the sheep. searched for the coin"); and of each few words that
+    stand there twice, one of them said quicker than anybody speaks (`SIDE_BY_SIDE`). It is most often where one
+    window ends and the next begins. Many of them were said for all that, so this only says where to listen."""
+    out, i = [], 0
+    said = [plain(w[2]) for w in words]
+    pace = lambda some: (some[-1][1] - some[0][0]) / len(some)
+    while i < len(words):
+        size = next((n for n in range(len(SIDE_BY_SIDE), 0, -1) if all(said[i: i + n]) and said[i: i + n] == said[i + n: i + 2 * n]
+                     and min(pace(words[i: i + n]), pace(words[i + n: i + 2 * n])) <= SIDE_BY_SIDE[n - 1]), 0)
+        if size:
+            out.append((i, i + 2 * size))
+            i += 2 * size
+            continue
+        j = i
+        while j < len(words) and words[j][1] - words[j][0] < NO_LENGTH:
+            j += 1
+        if j - i >= 2 or j > i and punctuation.ends_sentence(words[j - 1][2].strip()):
+            out.append((i, j))
+        i = max(j, i + 1)
+    return out
+
+
+def across(words: list, first: int, last: int, alone) -> list | None:
+    """The words with `words[first:last]`, which are in doubt, as they are heard in one with what is
+    before and after them. What is heard takes the place of the old only from `IN_BOTH` words that
+    both have before the doubtful ones, to as many after them. None when there are none such on
+    both sides, or when words were guessed there again: then nothing is known to be better."""
+    low, high = first, last
+    while low > 0 and first - low < AROUND and words[first - 1][1] - words[low - 1][0] <= NEAR and words[low][0] - words[low - 1][1] < PAUSE:
+        low -= 1
+    while high < len(words) and high - last < AROUND and words[high][1] - words[min(last, len(words) - 1)][0] <= NEAR:
+        high += 1
+    if first - low < IN_BOTH or high - last < IN_BOTH:
+        return None
+    new = [w for w in alone(max(words[low][0] - 0.1, 0.0), words[high - 1][1] + 0.1) if plain(w[2])]
+    place = {}
+    for m in range(len(new) - IN_BOTH + 1):
+        place.setdefault(tuple(plain(w[2]) for w in new[m: m + IN_BOTH]), []).append(m)
+
+    def alike(starts) -> list[tuple[int, int]]:
+        """Where three words of the old are in the new too, at the same time: nearest to the join first."""
+        return [(n, m) for n in starts for m in place.get(tuple(plain(w[2]) for w in words[n: n + IN_BOTH]), ())
+                if abs(new[m][0] - words[n][0]) <= APART]
+
+    before, after = alike(range(first - IN_BOTH, low - 1, -1)), alike(range(last, high - IN_BOTH + 1))
+    pairs = [(b, a) for b in before for a in after if a[1] >= b[1] + IN_BOTH]
+    if not pairs:
+        return None
+    (b, there), (a, back) = min(pairs, key=lambda pair: (first - pair[0][0]) + (pair[1][0] - last))
+    # From the second of the words before to the last but one of those after: so the full stops and the capitals at the join are of one hearing.
+    fresh = new[there + 1: back + IN_BOTH - 1]
+    return None if where_it_guessed(fresh) else words[: b + 1] + fresh + words[a + IN_BOTH - 1:]
+
+
+def put_right(words: list, alone, tried: list | None = None) -> list:
+    """Each place where the program guessed, heard again with what is around it. `tried` keeps when
+    each was, so that a second look asks for none of them twice."""
+    tried = [] if tried is None else tried
+    while True:
+        spot = next((s for s in where_it_guessed(words) if not any(abs(words[s[0]][0] - t) < 0.5 for t in tried)), None)
+        if spot is None:
+            return words
+        tried.append(words[spot[0]][0])
+        words = across(words, *spot, alone) or words
+
+
+DROPPED = 0.6  # seconds of sound without words, too short to be filled, in which a few words may still be lost: "He says, [I have sinned.] And he"
+
+
+def dropped(words: list, heard: list[bool], alone) -> list:
+    """What was said in the short gaps between words, where hearing across one gives more words than
+    there were. One for each minute at the most, the longest first: a service may be full of noises."""
+    gaps = sorted(unheard.find(words, heard, longest=DROPPED), key=lambda g: -g[2])[: int(len(heard) * unheard.HOP / 60) + 1]
+    for start, _end, _seconds in gaps:
+        at = next((i for i, w in enumerate(words) if w[0] >= start), 0)
+        new = across(words, at, at, alone) if at else None
+        if new and len(new) > len(words):
+            words = new
+    return words
+
+
 # What was left out, and full stops ----------------------------------------------------------
 
 
-def fill(words: list, heard: list[bool], again) -> tuple[list, list, list]:
+def fill(words: list, heard: list[bool], again, over=None) -> tuple[list, list, list]:
     """Transcribe again each stretch with sound and no words, and put what comes back in
     its place. `again(start, end)` gives the words for one stretch, timed from the start
-    of the recording. Returns the words, the stretches filled, and what still has no words."""
+    of the recording, and `over` the same for the few seconds across a join, which are then heard in one. Returns the words, the stretches filled, and what still has no words."""
     filled: list[list[float]] = []
     tried: list[tuple[float, float]] = []
     for _ in range(2):  # a second round for what the first one shows up
@@ -320,14 +420,21 @@ def fill(words: list, heard: list[bool], again) -> tuple[list, list, list]:
             tried.append((start, end))
             new = again(start, end)
             if new:
-                words = [w for w in words if not start <= w[0] < end] + new
+                old = [w for w in words if not start <= w[0] < end]
+                words = sorted(old + new, key=lambda w: w[0])
                 # what was filled is where the new words are, not the whole stretch: a
                 # word said between songs is not the whole of the singing
                 filled.append([round(max(start, min(w[0] for w in new)), 2), round(min(end, max(w[1] for w in new)), 2)])
-        words = sorted(words, key=lambda w: w[0])
+                # A stretch without words seldom begins and ends where a sentence does, or even a word.
+                first = next(i for i, w in enumerate(words) if w == new[0])
+                last = max(i for i, w in enumerate(words) if w == new[-1]) + 1
+                for join in (last, first) if over else ():  # the later one first, so that the other stays where it is
+                    if 0 < join < len(words) and words[join][0] - words[join - 1][1] < CLOSE:
+                        words = across(words, join, join, over) or words
     return words, filled, unheard.find(words, heard)
 
 
+CLOSE = 1.0  # seconds between what was filled and the words beside it, from which there is a pause between and nothing to join
 AT_A_TIME = 200  # words of a run broken into bits that are read again at once: a minute or more
 LONG = 20.0  # seconds without words, from which a stretch is heard once more for speech
 # Words a second, over so many words, that are spoken and not sung. Measured on 80 minutes of
@@ -459,15 +566,19 @@ def transcribe(reading: Reading, heard: list[bool] | None = None) -> tuple[dict,
 
     The recording is heard in order. Then every stretch of sound that has no words is heard again
     on its own and put in its place (`filled`), and a long one once more for what is spoken in it
-    between songs; what still has none is `unheard`: music, or noise,
+    between songs. Where words were guessed, the few seconds around them are heard in one (`put_right`); what still has none is `unheard`: music, or noise,
     or speech that cannot be made out. A run of `punctuation.AGAIN` words or more with no sentence
     end is read again for its punctuation (`punctuated` says how long a run was looked for), and so is
     a run of sentences broken into bits. Each
     line the program was unsure of, and each it said over though nobody did, is left out
     and noted in `invented` with its times."""
+    def over(start: float, end: float) -> list:
+        return [w for line in reading.alone(start, end) if not line.unsure for w in line.words]
+
     words, left_out, loops = in_order(reading)
-    words, over = once(words)
-    left_out += over
+    tried: list = []
+    words, twice = once(put_right(words, over, tried))  # before what was said over is taken out, which can hide a guess
+    left_out += twice
 
     def alone(start: float, end: float) -> list:
         out = []
@@ -481,10 +592,12 @@ def transcribe(reading: Reading, heard: list[bool] | None = None) -> tuple[dict,
     filled: list = []
     left: list = []
     if heard is not None:
-        words, filled, left = fill(words, heard, alone)
+        words, filled, left = fill(words, heard, alone, over)
         if hasattr(reading, "unfiltered"):
             words, more, left = between_songs(words, heard, reading.unfiltered)
             filled = sorted(filled + more)
+        words = dropped(words, heard, over)
+    words = put_right(words, over, tried)  # and in what was filled
     words, _read = punctuate(words, reading.again)
     words = with_the_next(place(words, heard or []))
     out = {"duration": round(reading.length, 2), "segments": sentences(words), "filled": filled, "unheard": left,

@@ -715,3 +715,13 @@ def test_kit_transcripts_puts_a_line_back_and_the_transcript_stays_the_kit_s(chu
     assert code == 1 and "No line left out is" in said
     code, said = church.kit("transcripts", capsys=capsys)
     assert "made up" not in said  # a line put back is not taken out again
+
+
+def test_check_names_the_transcripts_that_were_joined_badly_and_no_others(church, capsys):
+    """0.8.0 to 0.8.4 could write a sentence wrong where two pieces of the hearing met."""
+    for n, (version, by) in enumerate((("0.6.4", "tool"), ("0.8.0", "tool"), ("0.8.4", "tool"), ("0.8.4", "person"), ("0.8.5", "tool")), 1):
+        record = church.sermon(f"2026-03-0{n}-s", title=f"S{n}", date=f"2026-03-0{n}", transcript=True)
+        record["sources"]["transcript"].update(kit=version, by=by)
+        church.records.save(record)
+    code, said = church.kit("check", capsys=capsys)
+    assert "2 transcripts were made by 0.8.0 to 0.8.4" in said and "uv run kit transcripts --again 2026-03-02-s 2026-03-03-s" in said, said

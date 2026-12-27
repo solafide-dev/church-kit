@@ -168,6 +168,17 @@ def unsure() -> tuple[int, int, int, int]:
     return to_measure, older, unpunctuated, made_up
 
 
+def badly_joined() -> list[str]:
+    """For `kit check`: the sermons whose transcript was made by 0.8.0 to 0.8.4. A few sentences in it
+    may be wrong where two pieces of the hearing met. Most of those read like any others, so they
+    are not told from the text, and these are told by the version alone. A person's is left out."""
+    try:
+        return [r["id"] for r in records.every() if r.get("transcript") and not persons(r)
+                and (0, 8, 0) <= _version(str(history.source(r, "transcript").get("kit") or "")) < (0, 8, 5)]
+    except (OSError, ValueError, SystemExit):  # a record that cannot be read is reported elsewhere
+        return []
+
+
 # Fetching a recording ------------------------------------------------------------------
 
 
