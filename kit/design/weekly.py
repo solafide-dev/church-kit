@@ -114,6 +114,8 @@ def prepare(job, item: str, prompt: str) -> dict:
                + f"It is then in `{folder}`, yours to change. ")
         if there := [p.name for n in range(1, options + 1) if (p := (commands.finished_of(job.record, n) if item == "card" else None) or commands.weeks_own(job.record, item, n))]:
             how += f"This week has {' and '.join(there)} already, begun before: go on with it, or add `--again` to begin afresh."
+        if item == "clip":  # it belongs to no week
+            how = how.replace("has the clip made new each week", "has each clip made new").replace("what suits this week", "what suits this clip").replace("This week has", "This clip has")
     else:
         how = (("This church has no card of its own yet, so its card is the kit's plain one, in the church's colours, with a new picture each week. " + make_first() if begins_plain(item) else
                 "This church's card is designed once (design/templates/card.typ) and has a new picture each week.") + " Beyond that, your part this week is the picture alone: "

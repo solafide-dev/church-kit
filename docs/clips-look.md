@@ -1,0 +1,291 @@
+# How a clip looks, and how it moves
+
+> "Could that part be a short video, for people who never come across the whole sermon?"
+
+A clip is a short upright video of one piece of a sermon. It is seen on a phone, for a moment,
+between other people's videos, and often with the sound off. This guide is for the agent that
+designs one from the sound of a sermon: a picture that moves with the preacher's voice, and his
+words as he says them. The words on a clip from real video are done the same way
+([below](#over-a-video)).
+
+You write one short Python file, `clip.py`. The kit has parts to put in it, draws it, and says what
+a program can see is wrong. **It has no opinion on what a clip should look like.** That comes from
+the piece, from the church (`design/language.md`), and from you.
+
+It needs `uv sync --extra services`, with any other extra this machine uses, and ffmpeg. It needs no
+graphics card and no picture.
+
+## In short
+
+```sh
+uv run kit design week clip CLIP --from blank      # begin: a file with the church's colours and the words in it
+uv run kit design show clip --week CLIP            # draw some of its moments, and hear what is wrong
+uv run kit design show clip --week CLIP --at 3-4   # ten moments of that second, side by side: how it moves
+uv run kit do clip/CLIP STEP                       # hand it in: the whole is drawn, with its sound
+```
+
+`CLIP` is a clip's id, or a part of it that no other has. Instead of `blank`: one of the church's
+collection (`uv run kit design show clip`), or one of the kit's starting points
+(`plain`, `classic`, `modern`, `magazine`, `side-panel`, `three-fold`). Their files are in
+`kit/design/starts/NAME/templates/clip.py`, and are good to read: each is about a page.
+
+To try something for no clip in particular: `uv run kit design sketch NAME --of clip --from blank`, and then
+`uv run kit design show clip --sketch NAME`.
+
+## Before you write anything
+
+Read the words slowly, with their times. The job has them. Then answer these in a sentence each:
+
+- **What happens in it?** A man is handed a gift and gets out his money. That can be drawn.
+- **Where does it turn?** Something should be seen to change there, and not only the words.
+- **Where does he pause?** A pause is the strongest place there is. Let something happen in it, or
+  let everything be still.
+- **What is the last thing said?** What is on the screen then is what is remembered.
+- **What would be lost if the picture were taken away?** If the answer is nothing, it is wallpaper.
+  Words on a plain ground are better than that.
+
+**One idea, carried all the way through,** does more than five. Some that began from the words alone,
+with nothing but drawn light and shapes:
+
+| The piece | What is seen |
+| --- | --- |
+| A gift that somebody tries to pay for | A parcel in light from above. Coins are set beside it as he says so, and the light goes. At "come with empty hands" it returns, and the ribbon was a cross all along |
+| Names called out one after another | A small lamp is lit for each. When the last has been said they rise together, and the night over them is full of lights |
+| Rest, and a voice that slows | A window. The light in it comes down with the voice, and each pause goes down it as a shadow |
+
+## The file
+
+```python
+from kit.stage import *
+
+
+def design(clip, stage):
+    ground = clip.color("band")
+    words = clip.ink("band-text", on=ground)
+
+    stage.add(Ground(ground))
+    stage.add(Glow(at=(540, 500), size=600, colour=clip.color("accent"), strength=0.3, voice=0.8))
+    stage.add(Words(box=(80, 700, 960, 1300), on=ground, colour=words))
+    stage.add(Text(clip.church, at=(80, 280), size=38, colour=words))
+    stage.add(Text(clip.title, at=(80, 1440), size=38, colour=words))
+```
+
+- The picture is **1080 wide and 1920 high**. A place is `(across, down)`, from the top left.
+- Every time is **in seconds from where the clip begins**.
+- What is put on the stage first is **furthest back**.
+- **A number that may change can be a function of the time** instead:
+  `strength=lambda t: ramp(t, 3, 1.5)`. Everything moves this way.
+- **A moment is worked out from its time alone.** The clip is drawn in pieces, out of their order. So
+  nothing is counted up from one moment to the next, and chance has a fixed seed
+  (`numpy.random.default_rng(7)`).
+
+### What `clip` knows
+
+| | |
+| --- | --- |
+| `clip.at("coins")` | When a word begins to be said. A few words too: `clip.at("empty hands")`. The second time it is said: `nth=2` |
+| `clip.voice(t)` | How loud the voice is, 0 to 1 |
+| `clip.length`, `clip.end` | When the voice has ended, and when the clip has. Between them is the closing card: `stage.after = 3.2` seconds, or what you make it |
+| `clip.words` | Each with `.start`, `.end`, `.text` |
+| `clip.phrases` | What is seen together: `.start`, `.end`, and `.words`, the numbers of its words |
+| `clip.title`, `clip.passage`, `clip.speaker`, `clip.day`, `clip.series` | Of the sermon; `""` for what it has not |
+| `clip.name` | The clip's own title |
+| `clip.church`, `clip.address` | The church's name, and its website |
+| `clip.color("accent")` | A colour of the church's, by its name in `design/design.toml`. `on="dark"`, or `on=` the colour behind it, for the church's colours on that ground |
+| `clip.ink("accent", on=ground)` | The same for words: where it cannot be read there, the nearest that can |
+| `clip.font("display", 120, "bold")` | A font, for drawing words yourself |
+| `clip.card`, `clip.art[0]`, `clip.picture("window.jpg")` | The sermon's card (or `None`), a picture brought in for this clip, and one in `design/art/` |
+
+### Time
+
+| | |
+| --- | --- |
+| `ramp(t, 3, 0.5)` | 0 until 3 seconds, 1 half a second later, soft at both ends. `back=8`: down again at 8 |
+| `wave(t, 6)` | Slowly there and back, every 6 seconds |
+| `mix(a, b, by)` | Between two numbers, places or colours |
+| `path(t, (0, (100, 900)), (2, (540, 700)))` | Where something is that goes from place to place |
+
+## The parts
+
+Every part takes `during=(from, to)`, either of which may be `None`, `fade=` in seconds, and
+`alpha=`. The first lines of each in `kit/stage/parts.py` and `kit/stage/words.py` say all that it takes.
+
+**Behind**
+
+| | |
+| --- | --- |
+| `Ground(colour, foot=, middle=, at=, size=)` | One colour; or going over into another at the foot; or with another round a place |
+| `Picture(file, start=(0.5, 0.5, 1), end=(0.4, 0.4, 1.3))` | A picture that is moved slowly. The three numbers: how far across and down is its middle, and how close. `wash=("#0a1020", 0.5)` lays a colour over it so that words can be read. `tone=(dark, light)` has it in two colours, for an engraving. `lit=clip.voice` has the brightest parts (windows at dusk) shine with the voice. `seen_by=Glow(...)`: seen only as far as that light reaches. `box=` gives it a part of the clip |
+| `Shade(box, colour, much, soft=)` | Darker behind words |
+| `Footage()` | The video of a clip that has one |
+
+**Light.** It is added to what is behind it. `voice=0.8` has eight tenths of it follow the voice.
+`travels=600` has it go outward from its source as the voice is heard, so many pixels a second.
+`within=arch(...)` keeps it inside a shape.
+
+| | |
+| --- | --- |
+| `Glow(at=, size=, colour=, strength=)` | Soft and round, or `size=(700, 80)` for a pool on a table |
+| `Rays(at=(540, -300), toward=0, spread=30, count=9, reach=1500)` | In rays from a place, which may be outside the picture. `toward` is in degrees: 0 is down, 90 to the right |
+| `Lamp(at=, size=7)` | One small bright light. `at=` may be a function, and so it can travel |
+| `Sky(many=4000, opens=20, bursts=True, clear=[(80, 700, 960, 1300)])` | Thousands of lights that come slowly toward one; out of a single point, with `bursts`. `clear`: faint where words stand |
+
+**Drawn**
+
+| | |
+| --- | --- |
+| `Stroke(points, width, colour, grows=)` | A line. `arch(left, right, top, foot)` and `circle(x, y, size)` give points. `grows=lambda t: ramp(t, 2, 3)` has it draw itself |
+| `Rule`, `Progress` | A short line; and one that fills as the clip goes on |
+| `Drawing(what, at=, wide=, turn=, closer=)` | Something drawn once and then moved: an SVG, a PNG, or a piece of Typst, as a card is written: `Drawing('#circle(radius: 40pt, fill: rgb("#c9a45c"))')` |
+| `Mark(at=, high=)` | The church's mark. A church that has none has no hole there |
+
+**Words that stand**
+
+| | |
+| --- | --- |
+| `Text(text, at=, size=, font=, weight=, italic=, align=, wide=, rows=, least=, track=, upper=)` | A name, a title. Too long for its room, it is made smaller, down to `least`, and goes over `rows` rows. `cut=True` leaves off what still has no room: for a small line whose words are whole on the closing card |
+| `Stack(Text(...), Rule(...), 20, Text(...), at=, gap=, foot=)` | Things under one another. **What is not there takes no room**, so a sermon with no speaker leaves no hole. With `foot=True`, `at` is where the last one ends |
+
+**The words that are said**
+
+| | |
+| --- | --- |
+| `Words(box=, size=, align=, stand=)` | A phrase at a time, each word lit as it is said. `style="built"`: a word is there only once it is said. `shade=0.6`: a soft shadow behind them, on a picture. `size=lambda n: 190 if n == 4 else 130`: the fifth phrase larger |
+| `Page(box=, size=)` | A page that moves up a row at a time |
+
+Both choose colours that can be read on `on=`. Give your own with `colour` (said), `now` (being
+said) and `waiting`. Use one of the two, once.
+
+## Drawing for yourself
+
+What the parts do not do, you draw. Put this at its place among the parts:
+
+```python
+    falls = clip.at("coins")
+
+    @stage.paint
+    def coin(canvas, t):
+        if t < falls:
+            return
+        down = min(1, (t - falls) / 0.4) ** 2          # it falls, faster and faster
+        canvas.disc(300, 700 + 500 * down, 50, "#c9a45c")
+        canvas.ring(300, 700 + 500 * down, 40, 4, "#8a6a2c")
+```
+
+`canvas` has `rect`, `box`, `disc`, `ring`, `line`, `polygon` and `text`, each with `alpha=`; `paste` for
+a picture; `light` and `spots` for light of your own; and `picture`, everything so far, to change and
+give back. Work out once, above the function, whatever does not change.
+
+## Where things may stand
+
+The apps lay their own buttons and words over a clip. The kit says so when words stand there:
+
+- **the top 210** and **the bottom 420** pixels: words go from 210 to 1500 down;
+- **the right 100**, below the middle: words go to 980 across, below 1000 down;
+- 40 from either side, everywhere.
+
+What is drawn may go anywhere, and should: an empty foot looks unfinished. Only what has to be read or
+understood keeps clear.
+
+**Somebody who sees only this clip should be able to find the rest.** The church's name and the
+sermon's title have to be on it for a second or more, and the kit refuses a clip without them.
+The passage and the preacher are worth having too. Most clips have them small all the way through,
+and large on the closing card.
+
+## Look at it
+
+`show` saves a sheet of moments, and each of them at its full size. **Open them.** No fault means
+only that it can be read.
+
+**What the kit sees for you:** a word that is not shown while it is said, or comes late; words too
+small, or that cannot be read on what is behind them; words over each other, out of the picture or
+under the apps' buttons; a line through words; dark light that goes down in steps; a design that
+remembers. A **fault** has to be mended. A **note** is something you may have meant.
+
+**What only you see.** Look at these moments, with `--at 0,8.4,33` or a stretch of them, `--at 8-9`:
+
+1. **The first one.** It is what most people see and no more. Is there something to look at, and
+   something to read?
+2. **Each turn, and each change from one phrase to the next.** Does anything jump, cross the words, or
+   lie over a face?
+3. **The longest pause.**
+4. **The end of the voice, and the second after it.** Do the last words go before the closing card
+   comes?
+5. **All of it at once, on the sheet.** Is it one thing from beginning to end? Is it this church's?
+
+Then change it, and look again. It is seldom right the second time either.
+
+## Pictures
+
+A clip needs none. Where one serves:
+
+```sh
+uv run kit design picture FILE --for clip/CLIP --is made|found|ours --from "who made it, or where it is from"
+```
+
+A second one is `--option 2`, and is `clip.art[1]`. One that was found needs its licence (`--licence CC0`).
+Large museums give photographs of old paintings and engravings away for any use; look on the museum's own
+page for the words that say so. The sermon's card is wide and has words on it, so little of it can fill an
+upright clip: a part of it may do, in a `box`. Look for a figure or a symbol that the church
+does not show, also a small one, and for faces of people who have not agreed.
+
+## The whole of it
+
+Handing in draws the clip. The kit says how long that will take before it begins: a few minutes on a
+small machine. A run that is stopped goes on where it was. Then:
+
+- **A person hears it, with its sound, before it goes out.** You cannot. Where the chat shows no video,
+  `uv run kit design moving CLIP` makes a moving picture of it without sound, to see it by.
+- Their yes, at the flow's pause, puts the design in the church's collection, where the next clip may begin
+  from it. What they said of it goes there too, with `--note`.
+
+## Designed once, and filled by code
+
+A church that wants every clip in one design has it made and approved once:
+
+```sh
+uv run kit design way clip template
+uv run kit design start clip --from side-panel     # or one of the collection
+uv run kit design show clip                        # over made-up clips, and the church's own last ones
+uv run kit design approve clip --by "the pastor"
+```
+
+It is then `design/templates/clip.py`, and has to hold whatever comes: twenty seconds and sixty, long
+names, a sermon with no passage and no speaker. `show` tries those. So:
+
+- time things by `clip.phrases`, `clip.voice` and `clip.length`, and not by a word. Where you do use one,
+  say what holds when it is not said: `clip.at("light", otherwise=clip.length / 2)`;
+- put names in a `Stack`, with `rows`, `least` and, for the small lines, `cut=True`;
+- ask before you use a picture: `if clip.art: ... else: ...`.
+
+A design that was changed after its yes, and draws differently, is not used: the kit's plain clip is made
+in its place, and the person who approves is told.
+
+## Over a video
+
+A clip that is cut from the sermon's own video has the same words, names and closing card. A design for
+both asks which it is:
+
+```python
+    if clip.video:
+        stage.add(Footage(), Shade((0, 1000, W, 1400), clip.color("band"), 0.8))
+    else:
+        stage.add(Ground(clip.color("band")))
+```
+
+`Footage()` is the video. After the voice, its last picture stays, darker, behind the closing card. The
+preacher's face is as a rule in the upper half, so the words go below it. `plain` and the other starting
+points all have both. The words on a video are then laid on in the church's design where it has a part
+for one, and in the kit's plain one otherwise.
+
+## When something is wrong
+
+| What is said | What it is |
+| --- | --- |
+| `line 34: ...` | A slip in your file, on that line |
+| "“mercy” is not said in this clip" | `clip.at` was asked for a word that is not there as it is written; the words it has are listed |
+| "it was still at work on one moment after more than a minute" | A loop that never ends, or work that belongs above the function and not in it |
+| "a moment that is drawn twice comes out different" | Something is counted up from moment to moment, or left to chance |
+| "one moment takes 2.4 seconds" | The whole will be slow. Make once what does not change: a `Drawing`, a picture made ready above the function |
+| "words begin in a silence" | The times of the words want putting right, before the design |
+| "has no room" | Give the text more (`wide`, `rows`), or let it be smaller (`least`) |
