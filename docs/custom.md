@@ -723,7 +723,8 @@ A place to post is a provider that offers `posting.post`. The kit's one posting 
    agent ahead of every post, so nothing is posted twice; it also lets the tool
    `find-post` pick up a post the church made by hand. A program has
    `<way>_posting_find(settings, title="", words="", date="", **what)`, which hands back
-   the post or `{}`; `post` asks it before it posts.
+   the post or `{}`; `post` asks it before it posts. It is also handed `kept`, the name of a file of its own in `work/`: a place
+   whose last request can be lost on the way writes there which post it sent off, and asks after that one the next time.
 
    For [clips](clips.md) of a sermon the place offers `posting.clip` and `posting.find-clip` in the same way, and the
    tool is `post-clip`.
