@@ -476,7 +476,7 @@ The exact shape of each piece is in `contracts/pieces/<name>.json`, and [the dat
 - **Done again when these change:** [recording](#recording) (another one, not the same one levelled or cut).
 - **Tools that do it:** [transcribe](tools.md#transcribe).
 
-### Write the clip's posts
+### Write the posts of a clip
 
 `write-the-clips-posts`. Write the title and words for each place a clip will be posted, from what is said in it and adding nothing the preacher did not say.
 
