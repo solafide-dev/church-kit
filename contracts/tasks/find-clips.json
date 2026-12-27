@@ -1,0 +1,20 @@
+{
+ "name": "find-clips",
+ "title": "Find clips",
+ "about": "Read a sermon's whole transcript and begin a clip for each piece of it that is good by itself: one stretch, why it is good, and what could be misheard by somebody who did not hear the sermon.",
+ "scope": "start",
+ "on": "clip",
+ "needs": [],
+ "uses": [],
+ "gives": [
+  "sermon",
+  "title",
+  "stretch"
+ ],
+ "may_give": [
+  "why",
+  "misheard"
+ ],
+ "changes": [],
+ "shows": []
+}

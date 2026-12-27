@@ -294,7 +294,7 @@ def ordered(record: dict) -> dict:
     return {**first, **{key: value for key, value in record.items() if key not in first and key not in last}, **last}
 
 
-_LISTED = ("media", "posts", "sections", "history", "lines", "parts", "arrangements")
+_LISTED = ("media", "posts", "sections", "history", "lines", "parts", "arrangements", "timed_words")
 
 
 def record_text(record: dict) -> str:

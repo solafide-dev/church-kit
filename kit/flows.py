@@ -535,6 +535,10 @@ def digest(record: dict, what: str, values: dict | None = None) -> str:
     elif piece == "picture" and held and held.get("file"):
         path = DATA / held["file"]
         held = hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else held["file"]
+    elif piece in ("sermon", "stretch") and held and records.kind_of(record) == "clip":  # what a clip shows of its sermon as it is now
+        from . import clips
+
+        held = clips.details(clips.sermon_of(record)) or held if piece == "sermon" else clips.mark(record)
     elif piece == "transcript" and held:
         words = records.read_transcript(record)
         held = records.words_fingerprint(words) if words else None

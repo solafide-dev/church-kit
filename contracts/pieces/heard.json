@@ -1,0 +1,20 @@
+{
+ "name": "heard",
+ "title": "What was heard",
+ "about": "What the transcriber hears in a clip's stretch when it is played by itself, pause by pause: each word with its times, the silences, and where it differs from the sermon's transcript.",
+ "kept": "work",
+ "on_record": "In the work's file, under `files`: its name in the working folder. The file is JSON: `words` ([begins, ends, word]), `quiet` ([begins, ends]) and `differ` (each with `at`, `heard` and `transcript`), in seconds from the clip's beginning.",
+ "schema": {
+  "type": "object",
+  "required": [
+   "file"
+  ],
+  "additionalProperties": false,
+  "properties": {
+   "file": {
+    "type": "string",
+    "minLength": 1
+   }
+  }
+ }
+}

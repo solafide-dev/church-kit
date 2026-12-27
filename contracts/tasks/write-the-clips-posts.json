@@ -1,0 +1,26 @@
+{
+ "name": "write-the-clips-posts",
+ "title": "Write the clip's posts",
+ "about": "Write the title and words for each place a clip will be posted, from what is said in it and adding nothing the preacher did not say.",
+ "scope": "clip",
+ "needs": [
+  "sermon",
+  "title",
+  "stretch",
+  "timed_words"
+ ],
+ "uses": [
+  "why",
+  "misheard"
+ ],
+ "gives": [
+  "wording"
+ ],
+ "may_give": [],
+ "changes": [],
+ "shows": [
+  "sermon",
+  "title",
+  "timed_words"
+ ]
+}

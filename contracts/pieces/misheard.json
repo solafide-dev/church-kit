@@ -1,0 +1,16 @@
+{
+ "name": "misheard",
+ "title": "What could be misheard",
+ "about": "What somebody who did not hear the sermon could take from this stretch that the preacher did not mean, one line each. The person who says yes needs it most.",
+ "kept": "record",
+ "on_record": "A list under `misheard`. Not there when nothing was found.",
+ "schema": {
+  "type": "array",
+  "items": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 1000
+  }
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "name": "clip",
+ "title": "Clip",
+ "about": "One short piece of a sermon, made to be put out by itself: where it is in the recording, its words with a time for each, its upright video and the words of its posts. One sermon may have several.",
+ "folder": "clips",
+ "told_by": [
+  "sermon",
+  "title"
+ ],
+ "pieces": [
+  "sermon",
+  "title",
+  "stretch",
+  "why",
+  "misheard",
+  "timed_words",
+  "preacher",
+  "notes",
+  "posts",
+  "sound",
+  "heard",
+  "video",
+  "cover",
+  "wording"
+ ],
+ "kept": "repository"
+}

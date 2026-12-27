@@ -1,0 +1,30 @@
+{
+ "name": "cut-a-clip",
+ "title": "Cut a clip from video",
+ "about": "Make a clip's upright video from the sermon's own video: cut around the person preaching, with the words as they are said.",
+ "scope": "clip",
+ "needs": [
+  "sermon",
+  "title",
+  "stretch",
+  "timed_words",
+  "sound",
+  "preacher"
+ ],
+ "uses": [],
+ "gives": [
+  "video"
+ ],
+ "may_give": [
+  "cover"
+ ],
+ "changes": [],
+ "shows": [
+  "sermon",
+  "title",
+  "stretch",
+  "timed_words",
+  "sound",
+  "preacher"
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "name": "post-a-clip",
+ "title": "Post a clip",
+ "about": "Put a clip's upright video up in one place with its wording, and bring back the link.",
+ "scope": "clip",
+ "needs": [
+  "sermon",
+  "title",
+  "stretch",
+  "video",
+  "wording"
+ ],
+ "uses": [
+  "cover"
+ ],
+ "gives": [
+  "posts"
+ ],
+ "may_give": [],
+ "changes": [],
+ "shows": [
+  "title",
+  "wording",
+  "video"
+ ]
+}

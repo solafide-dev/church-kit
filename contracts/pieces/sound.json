@@ -1,0 +1,20 @@
+{
+ "name": "sound",
+ "title": "Sound",
+ "about": "The sound of a clip: its stretch of the recording, evened to a usual loudness, as a WAV file of 48000 samples a second and two channels. It begins where the clip's timed words begin to count.",
+ "kept": "work",
+ "on_record": "In the work's file, under `files`: its name in the working folder. The file is never put in the repository.",
+ "schema": {
+  "type": "object",
+  "required": [
+   "file"
+  ],
+  "additionalProperties": false,
+  "properties": {
+   "file": {
+    "type": "string",
+    "minLength": 1
+   }
+  }
+ }
+}

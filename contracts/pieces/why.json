@@ -1,0 +1,13 @@
+{
+ "name": "why",
+ "title": "Why",
+ "about": "Why this stretch was chosen, in a sentence or two, for the person who says yes to it.",
+ "kept": "record",
+ "on_record": "Under `why`.",
+ "schema": {
+  "type": "string",
+  "minLength": 1,
+  "pattern": "\\S",
+  "maxLength": 2000
+ }
+}

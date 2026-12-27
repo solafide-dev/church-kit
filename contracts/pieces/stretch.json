@@ -1,0 +1,34 @@
+{
+ "name": "stretch",
+ "title": "Stretch",
+ "about": "Where a clip begins and ends, in seconds of its sermon's transcript: one stretch, never two joined. `said` is what the transcript has there, by which the kit notices that the sermon changed under the clip, and finds the words again when they have moved.",
+ "kept": "record",
+ "on_record": "Under `stretch`: `start`, `end`, `said`, and `of`, the fingerprint of the recording it was taken from, where it is known. The kit fills in the last two.",
+ "schema": {
+  "type": "object",
+  "required": [
+   "start",
+   "end"
+  ],
+  "additionalProperties": false,
+  "properties": {
+   "start": {
+    "type": "number",
+    "minimum": 0
+   },
+   "end": {
+    "type": "number",
+    "minimum": 0
+   },
+   "said": {
+    "type": "string",
+    "description": "The words of the transcript in this stretch, when it was chosen."
+   },
+   "of": {
+    "type": "string",
+    "pattern": "^sha256:[0-9a-f]{64}$",
+    "description": "The fingerprint of the sermon's recording then."
+   }
+  }
+ }
+}

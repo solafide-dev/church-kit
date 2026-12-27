@@ -1,0 +1,39 @@
+{
+ "name": "timed_words",
+ "title": "Timed words",
+ "about": "The words of a clip as they are shown, each with when it begins and ends, in seconds from the clip's own beginning. They are in phrases, and each phrase in lines: a phrase is what is on the screen at one time, and a line is one line of it.",
+ "kept": "record",
+ "on_record": "A list of phrases under `timed_words`; a phrase is a list of lines, and a line a list of words, each [begins, ends, word]. The clip's length is the end of its `stretch` less the start.",
+ "schema": {
+  "type": "array",
+  "minItems": 1,
+  "items": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "array",
+     "minItems": 3,
+     "maxItems": 3,
+     "prefixItems": [
+      {
+       "type": "number",
+       "minimum": 0
+      },
+      {
+       "type": "number",
+       "minimum": 0
+      },
+      {
+       "type": "string",
+       "minLength": 1,
+       "pattern": "^\\S+$"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

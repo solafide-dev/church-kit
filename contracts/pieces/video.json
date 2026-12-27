@@ -1,7 +1,7 @@
 {
   "name": "video",
   "title": "Video",
-  "about": "A video of the sermon made for places that only take video: the sermon's picture over its audio. For a sermon recorded on video it is the recording itself.",
+  "about": "A video made of the sermon for places that only take video: the sermon's picture over its audio. For a sermon recorded on video it is the recording itself. A clip's is upright, 1080 by 1920, with its words on it.",
   "kept": "work",
   "on_record": "In the work's file, under `files`: its name in the working folder. The file is never put in the repository.",
   "schema": {

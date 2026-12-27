@@ -299,7 +299,7 @@ def problems() -> list[str]:
             if name not in known:
                 hint = f" A piece of the church's own is named with {CUSTOM_PREFIX!r} in front." if (CUSTOM_PREFIX + name) in known else ""
                 found.append(f"{spot}: names a piece {name!r} that is not there.{hint}")
-            elif kind.name != SERMON and known[name].kept in ("file", "progress"):
+            elif kind.name != SERMON and known[name].kept in ("file", "progress") and name != "wording":
                 found.append(f"{spot}: lists {name!r}, which is kept in a way only a sermon has.")
         if not kind.told_by:
             found.append(f"{spot}: needs 'told_by', the pieces that tell one from another, such as [\"date\", \"name\"].")
@@ -397,7 +397,7 @@ def validate(piece: str, value) -> list[str]:
             line = f"{piece}{where}: {_plain(err)}."
             if line not in out:
                 out.append(line)
-    if piece == "sermon_bounds" and not out and not value["start"] < value["end"]:
+    if piece in ("sermon_bounds", "stretch") and not out and not value["start"] < value["end"]:
         out.append(f"{piece}: 'start' must come before 'end'.")
     if piece == "media" and not out:
         out += [f"media[{n}]: where the sermon is should start before it ends." for n, m in enumerate(value)

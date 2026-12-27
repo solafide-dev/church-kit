@@ -1,0 +1,26 @@
+{
+ "name": "put-the-words-in-lines",
+ "title": "Put the words in lines",
+ "about": "Look at what was heard beside the transcript, settle which words were said, and break them into the phrases and lines they are shown in.",
+ "scope": "clip",
+ "needs": [
+  "sermon",
+  "stretch",
+  "heard"
+ ],
+ "uses": [
+  "title",
+  "sound"
+ ],
+ "gives": [
+  "timed_words"
+ ],
+ "may_give": [
+  "misheard"
+ ],
+ "changes": [],
+ "shows": [
+  "stretch",
+  "heard"
+ ]
+}
