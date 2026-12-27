@@ -43,6 +43,7 @@ class Planner:
         self.maybe: set[str] = set()  # pieces the first step gives only when they are there to be found
         self.prefer, self.said = prefer, []
         self.places: list[str] = []
+        self.on = contracts.SERMON  # the type of thing the flow is for
         if start == EXISTING:
             self.expects = HAS_ALREADY
         else:
@@ -50,6 +51,9 @@ class Planner:
             if tool.contract.scope != "start":
                 starters = ", ".join(t.name for t in tools.every().values() if t.contract and t.contract.scope == "start")
                 raise SystemExit(f"{start} does not begin a sermon. Tools that do: {starters}. Or --from existing.")
+            if tool.contract.on == "clip":
+                raise SystemExit("`kit plan` drafts flows for sermons. A flow for clips is written with the church: docs/clips.md has the tools, and docs/flows.md the file.")
+            self.on = tool.contract.on
             self.add(tool)
 
     # Finding tools -------------------------------------------------------------------
@@ -70,7 +74,7 @@ class Planner:
     def pool(self, piece: str, sure: bool = False) -> list[tools.Tool]:
         """The tools that can give a piece: the ones whose task always gives it, or, when
         there is none (and `sure` is not asked for), the ones that give it when they can."""
-        found = [(task, tool) for task in contracts.tasks().values() if task.single and piece in task.can_give
+        found = [(task, tool) for task in contracts.tasks().values() if task.single and task.on == self.on and piece in task.can_give
                  for tool in tools.for_task(task.name) if tool.kind != "person"]  # a person's handing-over is asked for by name
         always = [tool for task, tool in found if piece in task.gives]
         return always if always or sure else [tool for _, tool in found]

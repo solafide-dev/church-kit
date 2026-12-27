@@ -34,8 +34,32 @@ def files(job) -> list[dict]:
         path = records.file_of(record, what)
         if path is None:
             raise SystemExit(f"{records.ref(record)} has no {piece.title.lower()} on this machine. Make it first, or send it from the machine that made it.")
-        found.append({"name": records.called(record), "file": path})
+        found += _a_clip(job, record, path) if records.kind_of(record) == "clip" and what == "video" else [{"name": records.called(record), "file": path}]
     return found
+
+
+def _a_clip(job, record: dict, video) -> list[dict]:
+    """A clip as somebody posts it from a phone: its video, its cover, and its words in a text to be
+    copied, all under the clip's own name, since a folder may hold many."""
+    from kit import copies
+
+    folder = records.work_folder(record) / "to-send"
+    folder.mkdir(parents=True, exist_ok=True)
+    name, out = records.called(record), []
+    for piece, path in (("video", video), ("cover", records.file_of(record, "cover"))):
+        if path is not None:
+            named = folder / f"{record['id']}{path.suffix.lower()}"
+            named.unlink(missing_ok=True)
+            records._bring(path, named)
+            out.append({"name": name if piece == "video" else f"{name}: its cover", "file": named})
+    words = {place: w for place, w in records.written_words(record).items() if not copies.posted(record, place)}
+    if words:
+        text = folder / f"{record['id']}.txt"
+        text.write_text("\n\n".join(f"== {place} ==\n\n" + "\n\n".join(filter(None, [w.get("title"), w["words"]])) for place, w in words.items()) + "\n", encoding="utf-8", newline="\n")
+        out.append({"name": f"{name}: its words", "file": text})
+    elif not copies.posts(record):
+        job.log(f"{records.ref(record)} has no words written for a post, so its video goes without any")
+    return out
 
 
 def seen_as_it_is(job, different: str) -> None:

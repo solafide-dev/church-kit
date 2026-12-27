@@ -12,10 +12,12 @@ A church can make tools of its own in `custom/tools/`, called with `custom-` in 
 
 | Tool | Does | Who does it |
 | --- | --- | --- |
+| [clip-from-video](#clip-from-video) | Make a clip from the sermon's video | code |
 | [cut-recording](#cut-recording) | Cut the recording to the sermon | code |
 | [details-from-service](#details-from-service) | Take the sermon's details from the order of service | code |
 | [fetch-recording](#fetch-recording) | Fetch the recording | code or the agent, by the provider's way in |
 | [file-in-storage](#file-in-storage) | File the recording in the church's storage | code or the agent, by the provider's way in |
+| [find-clips](#find-clips) | Find clips in a sermon | the agent |
 | [find-post](#find-post) | Find the sermon's post in a place | code or the agent, by the provider's way in |
 | [grab-frame](#grab-frame) | Grab a frame from the video | code |
 | [hand-over](#hand-over) | Hand over the recording | a person |
@@ -29,6 +31,7 @@ A church can make tools of its own in `custom/tools/`, called with `custom-` in 
 | [library-from-planner](#library-from-planner) | Take in songs from the planning system | code or the agent, by the provider's way in |
 | [make-bulletin](#make-bulletin) | Make the bulletin | the agent |
 | [make-card](#make-card) | Make the sermon's card | the agent |
+| [make-clip](#make-clip) | Make a clip from its sound | the agent |
 | [make-openlp](#make-openlp) | Make a song file for OpenLP | code |
 | [make-presentation](#make-presentation) | Make the slides | the agent |
 | [make-subtitles](#make-subtitles) | Make subtitles from the transcript | code |
@@ -36,6 +39,7 @@ A church can make tools of its own in `custom/tools/`, called with `custom-` in 
 | [make-website](#make-website) | Sermon Indexer: the website | code |
 | [plan](#plan) | Plan a sermon | a person |
 | [post](#post) | Post the sermon to a place | code or the agent, by the provider's way in |
+| [post-clip](#post-clip) | Post a clip to a place | code or the agent, by the provider's way in |
 | [read-picture](#read-picture) | Read the sermon's details from its picture | the agent |
 | [read-transcript](#read-transcript) | Read the transcript | the agent |
 | [save](#save) | Save the church's work to its repository | code or the agent, by the provider's way in |
@@ -47,13 +51,38 @@ A church can make tools of its own in `custom/tools/`, called with `custom-` in 
 | [songs-from-planner](#songs-from-planner) | Add the words of the songs | code or the agent, by the provider's way in |
 | [take-from-storage](#take-from-storage) | Take in the newest recording from the church's storage | code or the agent, by the provider's way in |
 | [take-in](#take-in) | Take in a recording | a person |
+| [time-words](#time-words) | Time a clip's words | code |
 | [transcribe](#transcribe) | Transcribe with Whisper | code |
+| [who-is-preaching](#who-is-preaching) | Say who is preaching in a clip's video | the agent |
 | [words-for-service](#words-for-service) | Add the words of the passages | code |
+| [words-in-lines](#words-in-lines) | Put a clip's words in lines | the agent |
+| [write-clip-posts](#write-clip-posts) | Write a clip's posts | the agent |
 | [write-posts](#write-posts) | Write the posts | the agent |
 
 ## Tools that are code
 
 They run with no agent and no person: `uv run kit go` runs them.
+
+### <a id="clip-from-video"></a>Make a clip from the sermon's video
+
+`clip-from-video`. Cuts the sermon's own video upright around the person who is preaching, and lays the clip's words over it as they are said, with the closing card, in the church's look. The frame stands still, and goes gently after a preacher who leaves the middle of it. It measures how large the preacher's face comes out, and says so when it is too small to be worth watching on a phone: a clip from the sound is then the better one.
+
+- **Task:** [Cut a clip from video](tasks.md#cut-a-clip-from-video).
+- **Works best for:** A church that films its sermons with a camera that is framed on the preacher. From one at the back of the room the preacher comes out small and soft.
+- **Cost:** Free. About two minutes for a one-minute clip on four processors, before the words are drawn over it.
+
+Settings (the church's go in `config/clip-from-video.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `camera` | "follow": the frame stands still while the preacher is in the middle of it, and moves with one who walks. "still": it never moves; it stands where they are most of the time. | `"follow"` |
+| `closer` | How much closer the frame is than the whole height of the picture: 1 is the whole height, 1.5 is half as close again. Closer is larger and softer: a 1080p recording is made 1.8 times larger already at 1. | `1.0` |
+| `height` | How many pixels high the video is at the most, when it is fetched from YouTube. | `1080` |
+
+Set-up:
+
+- ffmpeg is installed. Install ffmpeg from ffmpeg.org, or with the machine's package manager (`winget install ffmpeg`, `brew install ffmpeg`, `apt install ffmpeg`).
+- The programs that draw the words are installed. Run `uv sync --extra services --extra transcribe`, with any other extra this machine uses.
 
 ### <a id="cut-recording"></a>Cut the recording to the sermon
 
@@ -274,6 +303,26 @@ Given when a sermon is begun (`uv run kit start FLOW --name value`):
 - **Works best for:** A church that keeps its songs in the library here.
 - **Cost:** Free. Instant.
 
+### <a id="time-words"></a>Time a clip's words
+
+`time-words`. Cuts the clip's stretch out of the sermon's sound and hears it again by itself, one stretch of speech between two pauses at a time, so that each word can light up as it is said. Moves the clip's two ends into the quiet beside its first and last word, evens its loudness, and lists where what it hears differs from the transcript. Where the sermon's times have changed since the clip was begun, it finds the same words again and moves the clip there.
+
+- **Task:** [Time the words](tasks.md#time-the-words).
+- **Works best for:** Every clip. It works with the transcriber of the tool `transcribe` and its settings.
+- **Cost:** Free. A minute or two for a clip on a machine with two processors, most of it loading the model.
+
+Settings (the church's go in `config/time-words.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `loudness` | The loudness the clip's sound is brought to, in LUFS. -14 is about what the places for short videos play at. | `-14.0` |
+
+Set-up:
+
+- The transcriber is installed. Run `uv sync --extra transcribe`, with any other extra this machine uses.
+- ffmpeg is installed. Install ffmpeg from ffmpeg.org, or with the machine's package manager (`winget install ffmpeg`, `brew install ffmpeg`, `apt install ffmpeg`).
+- The transcriber's model is on this machine. It is downloaded once, the first time it is needed: about 1.6 GB for the default model, from huggingface.co.
+
 ### <a id="transcribe"></a>Transcribe with Whisper
 
 `transcribe`. Turns the recording into a transcript of timed sentences, with the Whisper speech-to-text model running on this machine. Uses a graphics card when there is one, and the processor otherwise. It reads the recording in order, each part with the text before it. A very quiet recording is made louder first, in a copy, and a long silence, a recording far too quiet, an empty channel or two channels that cancel each other is said. Where Whisper leaves a stretch of sound without words, often a reading of Scripture, it transcribes that stretch again on its own, and a long one between songs once more for what is said there (docs/fixing-things.md, "Words missing from a transcript").
@@ -315,6 +364,32 @@ Settings (the church's go in `config/words-for-service.toml`):
 ## Tools the agent does
 
 The kit writes the job (what to do, with what, and what to hand back), the agent does it and writes its answer, and the kit checks the answer against the task's contract before anything is saved.
+
+### <a id="find-clips"></a>Find clips in a sermon
+
+`find-clips`. The agent reads a sermon's whole transcript and hands back the pieces that are good by themselves: where each begins and ends, why it is good, and what somebody who did not hear the sermon could take wrongly from it. Each becomes a clip of its own, on the flow that asked. A piece that is a clip already is not begun twice. A person who knows which piece they want gives its two times, and nothing is read.
+
+- **Task:** [Find clips](tasks.md#find-clips).
+- **Works best for:** A church that puts short pieces of its sermons where people come across them. The sermon needs its transcript.
+- **Cost:** The agent's own effort: about 15,000 words of reading for an hour's sermon.
+
+Given when a sermon is begun (`uv run kit start FLOW --name value`):
+
+- `--sermon` (required): The sermon to look in: its id, any part of the id that no other sermon shares, or "latest".
+- `--start`: Where the piece begins, when a person has chosen it: 7:27, or seconds of the transcript.
+- `--end`: Where it ends.
+- `--title`: With 'start' and 'end': a short name for the clip.
+- `--why`: With 'start' and 'end': why it was chosen.
+
+Settings (the church's go in `config/find-clips.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `look_for` | What this church looks for in a clip, in its own words: who it is for, what it should do for them, what it would rather not put out. | `""` |
+| `how_many` | The most clips to hand back for one sermon. Fewer, or none, when fewer are good. | `3` |
+| `shortest` | The fewest seconds a clip is to last. | `20` |
+| `longest` | The most seconds a clip is to last. Facebook's web address for programs takes no more than 90. | `60` |
+| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
 
 ### <a id="hide-stream"></a>Hide the live stream
 
@@ -385,6 +460,26 @@ Settings (the church's go in `config/make-card.toml`):
 Set-up:
 
 - The programs that draw and check a card are installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
+
+### <a id="make-clip"></a>Make a clip from its sound
+
+`make-clip`. Makes a short upright video from one piece of a sermon: a picture that moves with the voice, in the church's look (design/), with the words lit as they are said and a closing card. The church chooses the way in design/design.toml. New each time (the way it comes): the agent makes the design for this clip, from drawn light, shapes, a photograph, old art, or no picture at all; the kit draws it, checks what a program can measure, and a person says yes to it; it then joins the collection. Designed once: code fills the church's clip (design/templates/clip.py) each time, once a person has said yes to the design; when that cannot be used the kit's plain clip is made in its place, and the person who approves is told. `uv run kit design status` says which it is.
+
+- **Task:** [Make a clip from sound](tasks.md#make-a-clip-from-sound).
+- **Works best for:** A church whose sermons are kept as sound. It needs no graphics card: on two processors the drawing takes some minutes, and it says how many before it begins.
+- **Cost:** Free by code. New each time: whatever the agent's own tools cost, when it uses one for a picture. A clip needs none.
+
+Settings (the church's go in `config/make-clip.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `way` | Leave empty: the church's choice is in design/design.toml ([clip] way). "template" on one step of a flow has code fill the church's clip there whatever the church chose. | `""` |
+| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
+
+Set-up:
+
+- The programs that draw a clip are installed. Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`).
+- ffmpeg is installed. Install ffmpeg (ffmpeg.org), which the kit uses for every recording and video.
 
 ### <a id="make-presentation"></a>Make the slides
 
@@ -463,6 +558,64 @@ Settings (the church's go in `config/service-from-a-person.toml`):
 
 | Setting | What it is | Default |
 | --- | --- | --- |
+| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
+
+### <a id="who-is-preaching"></a>Say who is preaching in a clip's video
+
+`who-is-preaching`. The kit finds where the picture changes from one camera to another in the clip's stretch of the video, takes one picture of each shot and puts a number on every person it finds. The agent looks, and says which number is preaching, or points at them. From there a program keeps to that person. An agent that cannot see pictures sends them to a person, who answers with the numbers.
+
+- **Task:** [Point out the preacher](tasks.md#point-out-the-preacher).
+- **Works best for:** A clip from a sermon that was filmed. It needs the sermon's video, on this machine or on YouTube.
+- **Cost:** The agent's own effort for a glance at one picture a shot; most clips are one or two shots.
+
+Settings (the church's go in `config/who-is-preaching.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `height` | How many pixels high the video is at the most, when it is fetched from YouTube: 1080, or 2160 where there is one. An upright clip uses a third of its width, so more is better. | `1080` |
+| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
+
+Set-up:
+
+- ffmpeg is installed. Install ffmpeg from ffmpeg.org, or with the machine's package manager (`winget install ffmpeg`, `brew install ffmpeg`, `apt install ffmpeg`).
+- The program that runs the two finders of people is installed. Run `uv sync --extra transcribe`, with any other extra this machine uses.
+- The two finders of people are on this machine. They are fetched once, the first time they are needed, from their own projects: YOLOX-tiny (20 MB, Apache 2.0, github.com/Megvii-BaseDetection/YOLOX) and YuNet (0.2 MB, MIT, github.com/opencv/opencv_zoo).
+
+### <a id="words-in-lines"></a>Put a clip's words in lines
+
+`words-in-lines`. The agent looks at the words that were heard beside the transcript, settles which were said, and breaks them into the phrases and lines they are shown in. It writes the words only: the kit puts the times to them, and refuses a word nobody said and one that was left out.
+
+- **Task:** [Put the words in lines](tasks.md#put-the-words-in-lines).
+- **Works best for:** Every clip whose words are shown. The words need their times first (time-words).
+- **Cost:** The agent's own effort, for a hundred words or so.
+
+Settings (the church's go in `config/words-in-lines.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `longest_line` | About the most letters in one line, spaces included. | `24` |
+| `most_lines` | About the most lines on the screen at one time. | `4` |
+| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
+
+### <a id="write-clip-posts"></a>Write a clip's posts
+
+`write-clip-posts`. Writes the title and the few words a clip is put out with, for each place it goes to, from what is said in the clip and the details of its sermon. The words are kept with the clip, under each place.
+
+- **Task:** [Write the clip's posts](tasks.md#write-the-clip's-posts).
+- **Works best for:** A church that puts out clips of its sermons.
+- **Cost:** The agent's own effort for a few lines, or nothing on Gemini's free tier.
+
+Settings (the church's go in `config/write-clip-posts.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `answered_by` | Who answers: a provider that offers the service `answering` (`uv run kit providers`). "agent", the default, is the church's own agent, which does the job itself; "gemini" is a model the kit asks in the agent's place. | `"agent"` |
+| `model` | With a provider that answers, the model to ask; left empty, the provider's own `model` setting. With the agent, a label saved with the answer. | `""` |
+| `places` | The places to write for, by the names they have in a clip's record, such as ["facebook", "youtube"]. A place where a person posts it by hand from a phone, such as "instagram", can be among them. | none: the church gives it |
+| `voice` | How the church's words with a clip should sound, in a sentence or two. Written with the church. | see `uv run kit tool write-clip-posts` |
+| `title` | How a clip's title is made up, using {clip} (the clip's own title), {title} (the sermon's), {speaker} and {passage}. A part the sermon does not have is left out with its punctuation. | `"{clip}"` |
+| `whole_sermon` | What a clip says of where the whole sermon is, as the church would say it: "The whole sermon is on our YouTube channel and at sermons.example.org." Written out as words, since a link under a YouTube Short, or on Instagram, does not open. Left empty, nothing is said. | `""` |
+| `per_place` | For a place whose words differ from the rest: a table for that place with its own 'voice', its own 'title' pattern, or both. | `{}` |
 | `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
 
 ### <a id="write-posts"></a>Write the posts
@@ -682,6 +835,22 @@ Settings (the church's go in `config/post.toml`):
 | `place` | The place this step posts to, as it is named in a sermon's record: "youtube", "spotify", "facebook", or the name of another the church has a provider for. Each step that posts says its own: with = { place = "youtube" }. | none: the church gives it |
 | `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
 
+### <a id="post-clip"></a>Post a clip to a place
+
+`post-clip`. Puts a clip's upright video up in one place with the title and words written for that place, and brings back the link: a Reel on the church's Facebook Page, a Short on its YouTube channel. A flow uses it once for each place. It never posts a clip where it is already, nor another clip that is mostly the same piece of the same sermon.
+
+- **Task:** [Post a clip](tasks.md#post-a-clip).
+- **Works best for:** A church that wants its clips posted for it. Each place needs its provider set up, and a trial clip the church has seen. For a place the kit does not post to, send the clip to a phone (`send`).
+- **Cost:** The agent's own effort where the way in is the website or the agent's own connection. The places themselves are free to post to.
+
+Settings (the church's go in `config/post-clip.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `provider` | The provider the place is reached through. Left empty, it is the provider named like the place. | `""` |
+| `place` | The place this step posts to, as it is named in a clip's record: "facebook", "youtube", or another the church has a provider for. Each step that posts says its own: with = { place = "facebook" }. | none: the church gives it |
+| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
+
 ### <a id="save"></a>Save the church's work to its repository
 
 `save`. Sends what has changed in the church's folder (the sermon data, flows, settings, resources, the church's look in design/, the agent's notes and everything in custom/) to the church's repository, as one saved change. The website is made from it afterwards, by GitHub or by the agent. How it gets there is the repository provider's: by `git push`, by a token, or by the agent's own connection.
@@ -700,7 +869,7 @@ Settings (the church's go in `config/save.toml`):
 
 ### <a id="send"></a>Send what was made to where it is needed
 
-`send`. Takes one thing the kit made from the church's data (`what`: the website, a bulletin, a presentation, a video, any other piece that is a file) to one place (`to`). It changes nothing in the data. How it gets there is the place's own: its provider's way in.
+`send`. Takes one thing the kit made from the church's data (`what`: the website, a bulletin, a presentation, a video, any other piece that is a file) to one place (`to`). A clip's video goes with its cover and with the words of its posts in a text beside it, so that a person can post it from a phone. It changes nothing in the data. How it gets there is the place's own: its provider's way in.
 
 - **Task:** [Send what was made](tasks.md#send-what-was-made).
 - **Works best for:** The website, in a church whose agent sends it; and anything made each week that has to be somewhere else.

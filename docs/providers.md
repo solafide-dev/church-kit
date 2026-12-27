@@ -10,13 +10,13 @@ Each provider offers one or more **services**, and a service is the same thing w
 
 ### Publishing
 
-`posting`. Putting a sermon up where people watch or listen, or finding one put up already, and bringing back its link. Its actions: `find`, `post`.
+`posting`. Putting a sermon up where people watch or listen, or finding one put up already, and bringing back its link. Its actions: `clip`, `find`, `find-clip`, `post`.
 
 | Provider | What it is | Its actions here |
 | --- | --- | --- |
-| [Facebook](providers/facebook.md) | The church's Facebook Page, where a sermon's video is put up as a post. | `posting.post`, `posting.find` |
+| [Facebook](providers/facebook.md) | The church's Facebook Page, where a sermon's video is put up as a post, and a clip of one as a Reel. | `posting.post`, `posting.find`, `posting.clip`, `posting.find-clip` |
 | [Spotify](providers/spotify.md) | Spotify for Creators, where the church's podcast is hosted and each sermon is put up as an episode. Spotify also publishes the podcast's feed, which other podcast apps read. | `posting.post`, `posting.find` |
-| [YouTube](providers/youtube.md) | The church's YouTube channel, where a sermon's video is put up. | `posting.post`, `posting.find` |
+| [YouTube](providers/youtube.md) | The church's YouTube channel, where a sermon's video is put up, and a clip of one as a Short. | `posting.post`, `posting.find`, `posting.clip`, `posting.find-clip` |
 
 ### Importing
 
@@ -25,7 +25,7 @@ Each provider offers one or more **services**, and a service is the same thing w
 | Provider | What it is | Its actions here |
 | --- | --- | --- |
 | [A podcast's feed](providers/podcast.md) | Any podcast, read through its feed: the public address every podcast host publishes, which lists each episode with its audio file. It is how sermons that are already posted to a podcast are brought in, whichever host the church uses. Nothing can be posted through a feed; posting is the host's own provider (Spotify has one). | `importing.list`, `importing.fetch` |
-| [YouTube](providers/youtube.md) | The church's YouTube channel, where a sermon's video is put up. | `importing.list`, `importing.fetch` |
+| [YouTube](providers/youtube.md) | The church's YouTube channel, where a sermon's video is put up, and a clip of one as a Short. | `importing.list`, `importing.fetch` |
 
 ### Storage
 

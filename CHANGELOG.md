@@ -3,6 +3,47 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.9.0: clips, short upright pieces of a sermon with the words lit as they are said (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses, then `uv run kit flows write`.
+2. **Take it in, then `uv run kit version --read`, and save** with `uv run kit save "Take in ChurchKit 0.9.0"`.
+
+There is nothing to move, and no flow of the church's changes. A church that wants no clips has nothing more to do. One that does also needs the extras `transcribe` and `services` on the machine that makes them:
+`uv sync --extra transcribe --extra services`, with any other it uses.
+
+### For the church's agent
+
+Do now:
+
+- **Where the church posts to Facebook by the way `token`,** run `uv run kit provider facebook --check`. The kit speaks to a newer version of Meta's web address now, for whole sermons too: the one it used ends on 21 January 2027. The token, the app
+  and the settings stay as they are. After the next sermon is posted, look at it as you did at the trial: its title, its words, its cover and its captions.
+- **Tell the church in a sentence or two that you can make clips now:** short upright pieces of its sermons, from the sound alone or from the video, posted as a Reel or a Short, or sent to a phone. Offer it, and make none until they say yes.
+
+If they say yes, read [Clips](docs/clips.md) and [How a clip looks](docs/clips-look.md), then with the church:
+
+- **What they look for** in a piece, how many of a sermon, how long: `config/find-clips.toml`. Where they go, and how the words under them sound: `config/write-clip-posts.toml`.
+- **From sound or from video?** Look at a frame of the church's recording. Is the camera framed on the preacher? From one at the back of the room, the sound is the better choice.
+- **A flow of the church's own** that works on clips, written with them ([Your own flow](docs/your-own-flow.md)). Whether somebody listens to each clip before it goes out is theirs to say. Advise it for the first ones: whether the words are on time, and how a clip ends, is heard and not read.
+- **One clip as a trial** in each place, before `trial_clip = true` is written in its settings.
+
+Leave alone: the flows, the card and the sermons that are published. Make no clips of old sermons unless the church asks.
+
+### What changed
+
+- **A new type, `clip`.** A clip is a record of its own in `data/clips/`, since one sermon may have several. It names its sermon and where it begins and ends, and keeps why it was chosen, what could be misheard, its words with a time for each, and where it was posted. A flow can work on
+  clips, as on services and songs. `uv run kit clips` lists them.
+- **`find-clips`:** the agent reads a sermon and hands back the pieces that are good by themselves, with what somebody who did not hear the sermon could take wrongly from each. The church says what it looks for. A person who knows the piece names its two times.
+- **`time-words` and `words-in-lines`:** a clip's piece is heard again by itself, between one pause and the next, so that no word lights before it is said. The agent sees where the new hearing and the transcript differ, and breaks the words into lines. A word that nobody said is refused, and so is one that was left out.
+- **`make-clip`:** a clip from sound alone, a picture that moves with the voice, in the church's look. `clip` is an item of `design/`, made new each time or designed once, with a collection and a yes as the card has them. [How a clip looks](docs/clips-look.md).
+- **`who-is-preaching` and `clip-from-video`:** a clip cut from the sermon's own video. The agent says once who is preaching, and the frame keeps to that person. The kit says so when the preacher comes out too small. The two programs that find people are fetched from their own projects the first time, and run on the church's machine.
+- **`write-clip-posts` and `post-clip`:** the words for each place, and the clip as a Reel on Facebook or a Short on YouTube. A clip is never posted twice to a place, nor is another that is mostly the same piece, and none goes out when its sermon was taken down or changed under it.
+- **To a phone:** `uv run kit send video clip/... --to drive` sends the clip, its cover and its words under the clip's own name, for a person to post where the kit does not.
+- **A trial for clips by itself,** `trial_clip`, beside `trial_post`.
+- **Facebook:** Graph API v27.0 in place of v21.0, for whole sermons as well.
+- **A provider's set-up can be for one action** (`needed_for` and `not_for` on an item of `[[ways.setup]]`), and a tool that begins records may look at what the agent handed back before it is taken in ([Make your own](docs/custom.md)).
+
 ## 0.8.5: the sermon pages can be inside the church's own website (December 2026)
 
 ### What a church has to do

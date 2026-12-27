@@ -1,0 +1,17 @@
+name = "post-clip"
+task = "post-a-clip"
+kind = "provider"
+through = "posting.clip"
+title = "Post a clip to a place"
+about = "Puts a clip's upright video up in one place with the title and words written for that place, and brings back the link: a Reel on the church's Facebook Page, a Short on its YouTube channel. A flow uses it once for each place. It never posts a clip where it is already, nor another clip that is mostly the same piece of the same sermon."
+best = "A church that wants its clips posted for it. Each place needs its provider set up, and a trial clip the church has seen. For a place the kit does not post to, send the clip to a phone (`send`)."
+cost = "The agent's own effort where the way in is the website or the agent's own connection. The places themselves are free to post to."
+
+[settings.place]
+about = "The place this step posts to, as it is named in a clip's record: \"facebook\", \"youtube\", or another the church has a provider for. Each step that posts says its own: with = { place = \"facebook\" }."
+default = ""
+required = true
+
+[settings.provider]
+about = "The provider the place is reached through. Left empty, it is the provider named like the place."
+default = ""

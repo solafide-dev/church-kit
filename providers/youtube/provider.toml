@@ -1,6 +1,6 @@
 name = "youtube"
 title = "YouTube"
-about = "The church's YouTube channel, where a sermon's video is put up."
+about = "The church's YouTube channel, where a sermon's video is put up, and a clip of one as a Short."
 
 [services.posting]
 title = "Publishing"
@@ -12,6 +12,14 @@ hands_back = "The post: `at` (the place), `id_there` (the video's id), `url` (it
 
 [services.posting.actions.find]
 about = "Look in the place for this sermon's post, made by hand or by an earlier try, and bring back its link. Nothing is put up."
+hands_back = "The post that was found: `at` (the place), `id_there`, `url` and `when`, or nothing when it is not there."
+
+[services.posting.actions.clip]
+about = "Put a clip of a sermon, a short upright video, up on the church's channel with its title and words. YouTube makes an upright video of three minutes or less a Short by itself."
+hands_back = "The post: `at` (the place), `id_there` (the video's id), `url` (its address) and `when` it went up, with its zone."
+
+[services.posting.actions.find-clip]
+about = "Look in the place for this clip, put up by hand or by an earlier try, and bring back its link. Nothing is put up."
 hands_back = "The post that was found: `at` (the place), `id_there`, `url` and `when`, or nothing when it is not there."
 
 [services.importing]
@@ -36,12 +44,20 @@ needs = "An agent whose product has a connection to YouTube that can upload a vi
 [[ways.setup]]
 what = "The agent has posted to YouTube once as a trial by its built-in connection, and the church has seen it"
 check = "confirm:trial_post"
+not_for = ["posting.clip", "posting.find-clip"]
 how = "Post one sermon as a trial, set so that only people with the link can see it, show the church, and write what you learned in resources/youtube/notes.md."
 
 [[ways.setup]]
 what = "The channel is verified, so it can put up a video longer than 15 minutes and a custom thumbnail"
 check = "confirm:verified"
+not_for = ["posting.clip", "posting.find-clip"]
 how = "A channel that has not verified a phone number cannot put up a video longer than 15 minutes (YouTube takes it and then abandons it as \"Video is too long\") or set a custom thumbnail. In YouTube Studio: Settings, Channel, Feature eligibility, Intermediate features, Verify phone number. YouTube sends a code to the phone, so a person at the church does it. Then write verified = true under [setup] in config/youtube.toml."
+
+[[ways.setup]]
+what = "A clip has been posted to the channel once as a trial by the agent's built-in connection, and the church has seen it"
+check = "confirm:trial_clip"
+needed_for = ["posting.clip"]
+how = "Post one clip as a trial, set so that only people with the link can see it, and show the church. Then set who can see it as the church has it."
 
 [[ways]]
 name = "website"
@@ -53,12 +69,20 @@ needs = "A browser the agent can use that stays signed in to the church's Google
 [[ways.setup]]
 what = "The agent has posted to YouTube once as a trial in the browser, and the church has seen it"
 check = "confirm:trial_post"
+not_for = ["posting.clip", "posting.find-clip"]
 how = "Post one sermon as a trial, set so that only people with the link can see it, show the church, and write what you learned in resources/youtube/notes.md."
 
 [[ways.setup]]
 what = "The channel is verified, so it can put up a video longer than 15 minutes and a custom thumbnail"
 check = "confirm:verified"
+not_for = ["posting.clip", "posting.find-clip"]
 how = "A channel that has not verified a phone number cannot put up a video longer than 15 minutes (YouTube takes it and then abandons it as \"Video is too long\") or set a custom thumbnail. In YouTube Studio: Settings, Channel, Feature eligibility, Intermediate features, Verify phone number. YouTube sends a code to the phone, so a person at the church does it. Then write verified = true under [setup] in config/youtube.toml."
+
+[[ways.setup]]
+what = "A clip has been posted to the channel once as a trial in the browser, and the church has seen it"
+check = "confirm:trial_clip"
+needed_for = ["posting.clip"]
+how = "Post one clip as a trial, set so that only people with the link can see it, and show the church. Then set who can see it as the church has it."
 
 [[ways]]
 name = "yt-dlp"

@@ -21,7 +21,7 @@ and private. Its website is served from another, a public one, which only the ki
 | `flows/*.toml` | The church's flows: its jobs, step by step. | Yes, with the church. Then run `uv run kit flows write`. |
 | `flows/*.md`, `flows/README.md` | Each flow's page, written by `uv run kit flows write`. | No. Change the `.toml` and run that again. |
 | `flows/examples/` | The example flows that come with the kit. | No. Copy one into `flows/` to use it. |
-| `data/sermons/`, `data/transcripts/`, `data/pictures/`, `data/services/`, `data/songs/`, `data/saved-orders/`, `data/custom-<type>/` | What the church keeps: one record for each thing (`docs/data-format.md`). | Through the kit's commands (`uv run kit set`, `uv run kit unset`, `uv run kit do`, `uv run kit songs`). By hand only where `docs/fixing-things.md` or `docs/songs.md` says so. |
+| `data/sermons/`, `data/transcripts/`, `data/pictures/`, `data/services/`, `data/songs/`, `data/saved-orders/`, `data/clips/`, `data/custom-<type>/` | What the church keeps: one record for each thing (`docs/data-format.md`). | Through the kit's commands (`uv run kit set`, `uv run kit unset`, `uv run kit do`, `uv run kit songs`). By hand only where `docs/fixing-things.md` or `docs/songs.md` says so. |
 | `data/progress/` | The work still being done on each: which flows it is on, which steps are done, what waits and for whom. | Through the kit's commands. |
 | `data/topics.json` | The church's list of topics. | Yes, when the church asks. |
 | `resources/` | Files a tool's settings point at, and `resources/<provider>/notes.md`: your own notes on getting in to each provider. | Yes. |
@@ -53,6 +53,7 @@ and private. Its website is served from another, a public one, which only the ki
 | Keep the church's songs, find one, join two that are one, send them to OpenLP | `docs/songs.md`, `uv run kit songs` |
 | Put the website online, or take a sermon down so that it is gone | `uv run kit setup website`, `tools/make-website/docs/online.md` |
 | Have the sermon pages inside the church's main website, or move them there | `tools/make-website/docs/inside.md`; for whoever builds that website, `tools/make-website/docs/form.md` |
+| Find good short pieces of a sermon, make clips of them from its sound or its video, and post them or send them to a phone | `docs/clips.md`, `docs/clips-look.md`, `uv run kit clips` |
 | Send what was made to a folder, a Drive or a person | `uv run kit send`, `docs/how-it-works.md` |
 | Save the church's work, and bring in what others saved | `uv run kit save`, `uv run kit pull`, `docs/saving.md` |
 | Tell the church something, ask it something, or take a request from one of its people | `uv run kit tell`, `uv run kit ask`, `uv run kit requests`, and `docs/providers-and-ways-in.md` |
@@ -81,7 +82,7 @@ title, a passage or a recording comes, put it in and run `uv run kit go`: what w
 for it is done. You do not switch anything on.
 
 Most flows work on a sermon: each sermon goes through the steps. One that says
-`on = "service"` works on orders of service, `on = "song"` on songs, and a church may have types of its own. One
+`on = "service"` works on orders of service, `on = "song"` on songs, `on = "clip"` on clips, and a church may have types of its own. One
 that says `on = "church"` runs for the church as a whole (a reminder, a rota). A sermon can be on
 more than one flow at a time: a step that two of them have is typed `flow.step`.
 
@@ -111,6 +112,7 @@ uv run kit design status         # the church's look: who makes each item, and f
 uv run kit design show card      # the church's collection of cards
 uv run kit send WHAT WHOSE --to PLACE             # take it where it is needed
 uv run kit songs                 # the church's songs
+uv run kit clips SERMON          # its clips: where each is, where it was posted, and whether the sermon changed under it
 uv run kit tell "..."            # tell the church something, in the way it chose
 uv run kit ask "..."             # ask the church something, in the way it chose
 uv run kit ask --missing SERMON  # ask for what that sermon still needs a person to give

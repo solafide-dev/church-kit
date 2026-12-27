@@ -1,5 +1,5 @@
 The church's YouTube channel. The kit does two things with it: it **publishes** each
-sermon's video there, with its title, words, picture and subtitles; and it **imports**
+sermon's video there, with its title, words, picture and subtitles, and [clips](../clips.md) of it as Shorts; and it **imports**
 sermons the church has already posted, from a playlist or the whole channel, so they
 get transcripts, summaries and a page on the website.
 
@@ -80,6 +80,17 @@ For the agent:
    `[setup]`. ([Posting to places](../publishing.md#the-trial-post))
 7. **For importing,** run `uv sync --extra youtube`, write `import_from`, and bring one
    sermon in first ([A website from what you already post](../website-from-posts.md)).
+
+## Clips
+
+A clip of a sermon ([Clips](../clips.md)) is an upright video of three minutes or less, and YouTube makes that a
+**Short** by itself. It is uploaded like any video, by the same way in; nothing more is set up, and the channel need not
+be verified for it.
+
+- **A link in its words does not open.** The one that does is **Related video**, which can lead to the whole
+  sermon. YouTube offers it to a channel that has its advanced features.
+- **A trial of its own:** one clip that only people with the link can see. When the church has seen it, write
+  `trial_clip = true` under `[setup]` in `config/youtube.toml`.
 
 ## What only a person can do
 

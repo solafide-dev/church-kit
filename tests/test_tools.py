@@ -496,7 +496,7 @@ class Facebook:
 
     def __call__(self, settings, request):
         url, body = request.full_url, request.data or b""
-        self.asked.append((request.get_method(), url.split("/v21.0/")[1], body))
+        self.asked.append((request.get_method(), url.split("/v27.0/")[1], body))
         if self.fail:
             raise SystemExit(self.fail)
         if "videos?fields=" in url:
@@ -694,7 +694,7 @@ def test_the_page_token_is_checked_by_reading_the_page(church, capsys, monkeypat
     assert code == 0 and "Page: Grace Chapel (1234567890)" in said and "do the trial post" in said
     import urllib.request
 
-    request = urllib.request.Request("https://graph.facebook.com/v21.0/1234567890")
+    request = urllib.request.Request("https://graph.facebook.com/v27.0/1234567890")
     monkeypatch.delenv("FACEBOOK_PAGE_TOKEN", raising=False)
     settings = church.providers.settings_for(church.providers.get("facebook"))
     with pytest.raises(SystemExit, match="There is no Page token"):
@@ -702,7 +702,7 @@ def test_the_page_token_is_checked_by_reading_the_page(church, capsys, monkeypat
     monkeypatch.setenv("FACEBOOK_PAGE_TOKEN", "a-token")
     code_of.authorise(request, settings)
     assert request.get_header("Authorization") == "Bearer a-token"
-    request = urllib.request.Request("https://graph.facebook.com/v21.0/1234567890")
+    request = urllib.request.Request("https://graph.facebook.com/v27.0/1234567890")
     code_of.authorise(request, {**settings, "credential": "custom.facebook-page"})  # Muse's store named, this machine's key used (K15)
     assert request.get_header("Authorization") == "Bearer a-token"
     with pytest.raises(SystemExit, match="page_id"):
@@ -1170,7 +1170,7 @@ def test_a_redirect_is_named_and_never_followed(church, monkeypatch, name, title
                 monkeypatch.setattr(provider, "API", here)
                 provider.call({"repository": "a/b"}, "POST", "/git/blobs?key=hidden-query", {"x": 1})
             else:
-                provider.send({}, urllib.request.Request(f"{here}/v21.0/1/videos?key=hidden-query", data=b"x", method="POST"))
+                provider.send({}, urllib.request.Request(f"{here}/v27.0/1/videos?key=hidden-query", data=b"x", method="POST"))
     finally:
         server.shutdown()
         server.server_close()

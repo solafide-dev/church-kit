@@ -72,7 +72,8 @@ uv run kit save "Take a sermon down"
 ```
 
 Its page is off the website some minutes later, and nobody is asked to work on it. Nothing is deleted:
-`public true` puts it back. Where it is posted, it stays until you take it down there.
+`public true` puts it back. Where it is posted, it stays until you take it down there, and so does each
+[clip](clips.md) of it: `uv run kit clips SERMON` says where they are. No new clip of it is made or posted.
 
 GitHub may show the old copy for a time to somebody who has its exact address. When something must vanish, see
 [Taking a sermon down](../tools/make-website/docs/online.md#taking-a-sermon-down).

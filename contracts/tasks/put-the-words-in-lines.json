@@ -15,9 +15,7 @@
  "gives": [
   "timed_words"
  ],
- "may_give": [
-  "misheard"
- ],
+ "may_give": [],
  "changes": [],
  "shows": [
   "stretch",

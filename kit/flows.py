@@ -343,7 +343,7 @@ def problems(flow: Flow) -> list[str]:
             have.update(leaves(flow.steps[earlier]))
         for piece in needs(step):
             if piece not in have and piece in known_pieces:
-                ways = ", ".join(sorted({t.name for task in contracts.givers(piece) for t in tools.for_task(task.name)})) or "nothing in the kit yet"
+                ways = ", ".join(sorted({t.name for task in contracts.givers(piece) if flow.on not in contracts.types() or task.on in (flow.on, contracts.ANY) for t in tools.for_task(task.name)})) or "nothing in the kit yet"
                 out.append(
                     f"step '{step.id}': {tool.name} needs the {known_pieces[piece].title.lower()} ({piece}), and no step before it gives that. "
                     f"Tools that give it: {ways}. Or list it in 'ask' if a person gives it, or in 'expects' if a sermon already has it when it joins."
@@ -374,7 +374,7 @@ def _cautions(flow: Flow) -> list[str]:
                 if piece in task.shows and piece in needs(step):
                     out.append(f"step '{step.id}' works from the {_words([piece])}, step '{other.id}' changes it, and neither comes after the "
                                f"other. If '{step.id}' should work from what '{other.id}' leaves, write after = [\"{other.id}\"] on it.")
-        if task.scope != "collection" and task.name != "post-to-a-place" or task.name == "make-the-website":  # which stays here
+        if task.scope != "collection" and task.name not in ("post-to-a-place", "post-a-clip") or task.name == "make-the-website":  # which stays here
             continue
         pauses = [p.id for p in flow.steps.values() if p.is_pause]
         if pauses and not any(p in before or step.id in ancestors(flow, p) for p in pauses):
@@ -844,7 +844,13 @@ def at_the_question(flow: Flow, step: Step, record: dict) -> list[str]:
     from . import edges, sound
 
     return [*([line] if (line := asked_again(flow, step, record)) else []),
-            *(f"tell them as you ask: {line}" for line in (*edges.to_tell(flow, step, record), *sound.to_tell(flow, step, record), *told(flow, step.id, record), *still_old(flow, record)))]
+            *(f"tell them as you ask: {line}" for line in (*edges.to_tell(flow, step, record), *sound.to_tell(flow, step, record), *told(flow, step.id, record), *_of_a_clip(record), *still_old(flow, record)))]
+
+
+def _of_a_clip(record: dict) -> list[str]:
+    from . import clips
+
+    return clips.to_tell(record) if clips.is_clip(record) else []
 
 
 def names(pieces: list[str]) -> str:

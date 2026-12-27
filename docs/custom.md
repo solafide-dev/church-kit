@@ -440,6 +440,11 @@ For another type (`"on": "service"` in the task), each entry has the `pieces`, a
 `{"from": "churchtrac", "id": its id there}`. The same thing read again is known by that, or by the pieces its type is
 told by. What changed there is taken; what a person changed here stays, and is said.
 
+An agent's tool (`kind = "agent"`) that begins records of another type needs no `start`: its job says what to hand back, one or a list, and what comes
+back is taken in. Two functions, where it has them, stand on either side of that. `given(job)` returns the entries when a person gave them with the
+command, and otherwise `None`; `take(job, found)` looks at what was handed back and returns what is to be taken in, or raises
+`runner.Refused([...])` with the reasons, and the answer stays to be corrected. `tools/find-clips/` is the one to read.
+
 A tool that begins sermons through a provider (`kind = "provider"`) calls
 `job.through(...)`. When the way in fails, the kit writes the agent a job to repair it
 or fall back, in `work/_kit/<step>/job.md`, and nothing is begun. Its way in has to be a
@@ -625,7 +630,7 @@ What goes where:
 | `[services.<name>]` | Something it offers, with a short `title` and an `about`. Use a name the kit already has where one fits (`repository`, `posting`, `importing`, `notify`, `storage`, `answering`, `service-planning`), with the same title as the kit's providers give it (`uv run kit check` says when two differ), so the kit's tools can use your provider. |
 | `[services.<name>.actions.<action>]` | One thing that can be asked of it: `about`, and `hands_back` in words. On `posting.post`, `picture = "square"` says the place crops art to a square: the kit then hands over a square copy of the sermon's picture. |
 | `[[ways]]` | A way in: `name`, `kind` (`"agent"` for instructions, `"program"` for code), `about`, and `needs`, which says what a church must have for it. List them in the order you would prefer them. A way for only some of the services lists them: `services = ["importing"]`. |
-| `[[ways.setup]]` | What must be true before that way is used: `what`, `check` and `how`, as for a tool. |
+| `[[ways.setup]]` | What must be true before that way is used: `what`, `check` and `how`, as for a tool. `needed_for = ["posting.clip"]` keeps one to those actions, and `not_for = [...]` keeps it from them: a sermon posted as a trial says nothing of a clip. |
 | `[settings.<key>]` | A setting of the provider: `about` and `default`, and `needed_for = ["service.action"]` for one that only those actions cannot do without. `way`, `fallback` and `setup` are the kit's own words. |
 
 A way whose kind is `agent` needs a file named for it beside `provider.toml`:
@@ -719,6 +724,9 @@ A place to post is a provider that offers `posting.post`. The kit's one posting 
    `find-post` pick up a post the church made by hand. A program has
    `<way>_posting_find(settings, title="", words="", date="", **what)`, which hands back
    the post or `{}`; `post` asks it before it posts.
+
+   For [clips](clips.md) of a sermon the place offers `posting.clip` and `posting.find-clip` in the same way, and the
+   tool is `post-clip`.
 2. Choose the way in `config/custom-vimeo.toml`.
 3. Have the words written for the place: in the flow's `write-posts` step,
    `with = { places = ["youtube", "vimeo"] }`. `post` is given the wording for its own

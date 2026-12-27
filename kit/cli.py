@@ -1209,6 +1209,16 @@ def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
         value = text
     if contracts.pieces()[piece].kept == "work" and isinstance(value, str):
         value = {"file": value}
+    if piece == "stretch":
+        from . import clips
+
+        try:
+            value = clips.as_stretch(value)
+        except ValueError as wrong:
+            raise SystemExit(str(wrong)) from None
+        if (sermon := clips.sermon_of(record)) and not contracts.validate(piece, value):
+            value = clips.filled(value, sermon)
+            print(f"  the words there: {clips.ends(value.get('said', '')) or 'none that the transcript has'}")
     if contracts.validate(piece, value) and not contracts.validate(piece, text):
         value = text
     if problems := contracts.validate(piece, value):
@@ -1386,6 +1396,10 @@ def cmd_show(args) -> int:
             value = records._file(record, piece.name)
         if piece.name == "summary" and isinstance(value, str) and len(value) > 90:
             value = value[:87] + "..."
+        if piece.name == "timed_words" and isinstance(value, list):
+            value = " | ".join(" / ".join(" ".join(w[2] for w in line) for line in phrase) for phrase in value)
+        if piece.name == "stretch" and isinstance(value, dict):
+            value = f"{_clock(value['start'])} to {_clock(value['end'])} of the sermon's recording, {value['end'] - value['start']:.1f} seconds"
         if piece.name in ("sections", "topics") and isinstance(value, list):
             value = f"{len(value)}: " + ", ".join(v["topic"] if isinstance(v, dict) else v for v in value)
         print(f"  {piece.name:13} {json.dumps(value, ensure_ascii=False) if not isinstance(value, str) else value}"
@@ -1532,6 +1546,24 @@ def cmd_songs(args) -> int:
 
     with records.BOOKS:
         return library.command(args)
+
+
+def cmd_clips(args) -> int:
+    from . import clips
+
+    sermon = _sermon(args.sermon) if args.sermon else None
+    if sermon is not None and not records.is_sermon(sermon):
+        raise SystemExit(f"{records.ref(sermon)} is not a sermon. `uv run kit show {records.ref(sermon)}` has what it holds.")
+    found = clips.of_sermon(sermon["id"]) if sermon else sorted(records.every(on=clips.KIND), key=lambda c: (c.get("sermon", ""), (c.get("stretch") or {}).get("start", 0)))
+    of = None
+    for clip in found:
+        if clip.get("sermon") != of:
+            of = clip.get("sermon")
+            print(f"{of}: {(clips.sermon_of(clip) or {}).get('title', '(not there)')}")
+        print("\n".join(f"  {line}" for line in clips.line(clip)))
+    if not found:
+        print(f"No clips of {sermon['id']} yet." if sermon else "No clips yet.")
+    return 0
 
 
 def cmd_use(args) -> int:
@@ -1766,6 +1798,9 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("sermon")
     p.add_argument("rest", nargs=argparse.REMAINDER, help="settings for this run, as --name value")
     p.set_defaults(run=cmd_use)
+    p = sub.add_parser("clips", help="the clips of a sermon, or all of them: where each is in it, where it was posted, and whether the sermon changed under it")
+    p.add_argument("sermon", nargs="?")
+    p.set_defaults(run=cmd_clips)
     p = sub.add_parser("edges", help="hear the few seconds around a sermon's start and end again, and say which words are there")
     p.add_argument("sermon")
     p.set_defaults(run=cmd_edges)

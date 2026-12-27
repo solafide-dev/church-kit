@@ -1,8 +1,8 @@
 # Facebook
 
 The church's Facebook Page, where each sermon's video goes up as a post with its title,
-its words, its picture as the cover and its subtitles as captions. The kit looks on the
-Page first, so a sermon is never posted twice.
+its words, its picture as the cover and its subtitles as captions, and a [clip](../clips.md) of one as a
+Reel. The kit looks on the Page first, so nothing is posted twice.
 
 This page is for the church and for its agent. The church can hand the agent the
 section "What to ask your agent to do" as it stands.
@@ -181,7 +181,7 @@ That token is the system user's. The kit posts with the **Page's** token, which 
 with it, once:
 
 ```sh
-curl -s -H "Authorization: Bearer $SYSTEM_USER_TOKEN" "https://graph.facebook.com/v21.0/PAGE_ID?fields=id,name,access_token"
+curl -s -H "Authorization: Bearer $SYSTEM_USER_TOKEN" "https://graph.facebook.com/v27.0/PAGE_ID?fields=id,name,access_token"
 ```
 
 `access_token` in the answer is the Page's token. It never expires either. Do not print
@@ -229,6 +229,21 @@ answers with into the store.
    When the church has seen it, write `trial_post = true` under `[setup]`. Until then
    `uv run kit go` posts nothing to Facebook, however many sermons are approved: the
    trial is posted on purpose, one sermon, with `uv run kit do SERMON STEP`.
+
+## Clips
+
+A clip of a sermon ([Clips](../clips.md)) goes up as a **Reel**. A token that posts sermons posts clips too: it needs
+no other permission, and nothing in the app changes.
+
+- By the way `token`, Meta takes a Reel of 3 to 90 seconds, upright, 9 wide to 16 high, and at least 540 by 960. The
+  kit looks at the file first, and sends nothing that would be refused. Until a Reel is published nobody sees it,
+  so a try that stops half way leaves nothing on the Page.
+- Its cover is a moment that Facebook chooses. A cover of its own needs two more permissions, which the kit
+  does not ask for. By the way `website` you choose it yourself.
+- Meta takes 30 Reels from programs in a day.
+- **A trial of its own:** post one clip with `uv run kit do clip/... STEP`, look at it signed out, and write
+  `trial_clip = true` under `[setup]` in `config/facebook.toml`. The trial of a sermon says nothing of a clip.
+- By `website`, **Create reel** is the right button for a clip, and the wrong one for a whole sermon.
 
 <a id="the-privacy-page"></a>
 ## The privacy page
@@ -350,7 +365,7 @@ Run `uv run kit provider facebook --check` again the next day: a token made with
 
 This part is written from `providers/facebook/provider.toml` by `uv run kit reference`. `uv run kit provider facebook` prints the same, with the way in this church chose and what is still to set up.
 
-The provider is `facebook`. The church's Facebook Page, where a sermon's video is put up as a post.
+The provider is `facebook`. The church's Facebook Page, where a sermon's video is put up as a post, and a clip of one as a Reel.
 
 ### What it gives
 
@@ -358,6 +373,8 @@ The provider is `facebook`. The church's Facebook Page, where a sermon's video i
 
 - **`posting.post`:** Put the sermon's video up on the church's Page with its title, words, cover and captions. Hands back: The post: `at` (the place), `id_there` (the post's id), `url` (its address) and `when` it went up, with its zone.
 - **`posting.find`:** Look in the place for this sermon's post, made by hand or by an earlier try, and bring back its link. Nothing is put up. Hands back: The post that was found: `at` (the place), `id_there`, `url` and `when`, or nothing when it is not there.
+- **`posting.clip`:** Put a clip of a sermon, a short upright video, up on the church's Page as a Reel, with its title and words. Hands back: The post: `at` (the place), `id_there` (the Reel's id), `url` (its address) and `when` it went up, with its zone.
+- **`posting.find-clip`:** Look in the place for this clip, put up by hand or by an earlier try, and bring back its link. Nothing is put up. Hands back: The post that was found: `at` (the place), `id_there`, `url` and `when`, or nothing when it is not there.
 
 ### Ways in
 
@@ -365,11 +382,14 @@ In the order they are preferred. The church chooses one, as `way` in `config/fac
 
 - **`built-in`** (instructions for the agent, in `providers/facebook/built-in.md`). The agent posts through a connection to Facebook that its own product gives it. *Needs:* An agent whose product has a connection to the church's Page that can post a full-length video. Some can post only a short Reel with little text, which will not do for a sermon; try the check before choosing it.
   - Set-up: The agent has posted to the Page once as a trial by its built-in connection, and the church has seen it. Post one sermon as a trial, show the church, and write what you learned in resources/facebook/notes.md.
+  - Set-up: A clip has been posted to the Page once as a trial by the agent's built-in connection, and the church has seen it. Post one clip as a trial, show the church, and look at it signed out of Facebook as well.
 - **`website`** (instructions for the agent, in `providers/facebook/website.md`). The agent posts in a browser, on the Page itself or in Meta Business Suite, signed in as someone who manages the Page. *Needs:* A browser the agent can use that stays signed in to an account that manages the church's Page, and that can choose a file to upload.
   - Set-up: The agent has posted to the Page once as a trial in the browser, and the church has seen it. Post one sermon as a trial, show the church, and write what you learned in resources/facebook/notes.md.
+  - Set-up: A clip has been posted to the Page once as a trial in the browser, and the church has seen it. Post one clip as a trial, show the church, and look at it signed out of Facebook as well.
 - **`token`** (a program). A program sends the video to Facebook's own web address with a token for the Page, waits while Facebook processes it, and brings back the link. Nobody is asked to approve each post. *Needs:* A Page token that can post to the church's Page, best made with a Meta system user so that it belongs to the church's Business portfolio and never expires (docs/providers/facebook.md), and the Page's id. For a church whose agent works with nobody watching, or whose agent's own connection asks a person to approve every post or cuts a sermon down to a Reel.
   - Set-up: The token reads the church's Page. Make the token and keep it as docs/providers/facebook.md says, write page_id in config/facebook.toml, and run `uv run kit provider facebook --check`. It reads the Page back and changes nothing.
   - Set-up: A sermon has been posted to the Page once as a trial with the token, and the church has seen it. Post one sermon as a trial and show the church. Look at the post signed out as well: a post only its makers can see means the Meta app is not yet live.
+  - Set-up: A clip has been posted to the Page once as a trial with the token, and the church has seen it. Post one clip as a trial, show the church, and look at it signed out of Facebook as well.
 
 ### Settings
 

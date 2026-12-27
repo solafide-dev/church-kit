@@ -14,7 +14,8 @@ What you will see, in order. Names of buttons change; the order has not.
 
 1. **Create post**, then **Add video** (or, on the Page itself, **Photo/video**).
    Choose the video. A sermon is a full-length video: do not use **Create reel**,
-   which is for short clips and cuts the words short.
+   which is for short clips and cuts the words short. (For a clip it is the right button:
+   see below.)
 2. The title, and the text of the post. Paste them exactly as given.
 3. **Thumbnail** or cover: upload the sermon's picture when it has one.
 4. **Captions**: upload the subtitle file when the sermon has one. Facebook wants the
@@ -30,6 +31,35 @@ afterwards. That is Facebook's choice, and nothing is wrong.
 Signing in on a machine Facebook has not seen asks the account's owner to approve on
 their own phone. An account that belongs to the church and manages the Page avoids
 asking one person every time.
+
+## posting.clip
+
+A clip is short and upright, so here **Create reel** is the right button. What you will see, in
+order. Names of buttons change; the order has not.
+
+1. **Create reel** (it may stand beside **Create post**, or under its menu). Choose the clip's
+   video. Make sure that the reel goes to the Page alone: where Meta Business Suite offers the
+   church's Instagram account beside it, leave that off unless the church has asked for it.
+2. The words, exactly as given, in the box for the description. Where there is a box for a title,
+   the title too; where there is none, leave the title out, and do not put it in the words.
+3. The cover: upload the clip's own when it has one, or choose a moment of the video that looks
+   like it.
+4. **Next** past the page that edits the video. Add no music, no text, no effect and no captions,
+   and cut nothing: the clip is finished, and its words are on it.
+5. Where Facebook asks whether it was made with AI: yes when the material says **Altered or
+   AI-made: yes** of the sermon, and otherwise no.
+6. **Share** or **Publish** (not "Schedule").
+
+Open it from the Page when it is there: its address is the `url`, and the number in it is the
+`id_there`.
+
+## posting.find-clip
+
+Look down the Page's **Reels**, or the reels in Meta Business Suite's **Content**, for this clip:
+the first line of its words, and the picture. The church may have put up other clips of the same
+sermon; those are not this one. If it is there, open it, and hand back its address as the `url`,
+the number in it as the `id_there`, and when it went up as `when`. Put nothing up. If it is not
+there, say so.
 
 ## posting.find
 

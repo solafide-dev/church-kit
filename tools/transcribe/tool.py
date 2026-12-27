@@ -117,3 +117,14 @@ def model_here(settings) -> bool:
         return whisper.model_path(settings["model"]) is not None
     except (ImportError, SystemExit):  # faster-whisper not installed, or no such model: said elsewhere
         return False
+
+
+def open_for(settings, file):
+    """A piece of sound, open to be heard by itself with the church's own model: a function that gives
+    the words between two times in it, each [begins, ends, text] (kit.clip_words)."""
+    reading = _model(settings).reading(file, settings["language"])
+
+    def alone(start: float, end: float) -> list[list]:
+        return edges.joined([w for line in reading.alone(start, end) if not line.unsure for w in line.words])
+
+    return alone

@@ -14,6 +14,19 @@ in a browser is not the same thing. Giving that control is the Page owner's step
 Post the video to the Page with the title and the words exactly as given, the sermon's
 picture as its cover, and its subtitle file as captions.
 
+## posting.clip
+
+A clip is short and upright, and a Reel is what it should become. Post its video as a Reel on the
+Page, with the words exactly as given and its cover where your connection takes one. If your
+connection cuts the words short or adds something of its own, do not post: say so, and set up the
+way "website" or "token" for clips. Add no music and no captions: the clip's words are on it.
+
+## posting.find-clip
+
+List the Page's recent Reels and videos through the connection, and look for this clip by its
+words. Other clips of the same sermon are not this one. If it is there, hand back its `id_there`,
+`url` and `when`, and put nothing up. If it is not there, say so.
+
 ## posting.find
 
 List the Page's recent posts through the connection and look for this sermon: the
