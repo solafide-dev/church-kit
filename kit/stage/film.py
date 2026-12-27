@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 import numpy as np
 
 from .. import media
@@ -17,6 +19,16 @@ class Reader:
 
     def frame(self, t: float) -> np.ndarray:
         n = min(self.last, max(0, int(t * self.rate + 1e-6)))
+        try:
+            return self._frame(n, t)
+        except media.MediaError:  # a machine that is very busy may not give ffmpeg what it asks for: once more
+            if self._film:
+                self._film.close()
+            self._film = None
+            time.sleep(2)
+            return self._frame(n, t)
+
+    def _frame(self, n: int, t: float) -> np.ndarray:
         if self._held is not None and n == self._next - 1:
             return self._held
         if self._film is None or n < self._next or n - self._next > FAR:

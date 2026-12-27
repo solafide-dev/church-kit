@@ -355,6 +355,21 @@ def test_a_picture_of_a_video_is_the_same_looked_up_or_read_through_to(tmp_path)
     assert through.frame(20 / 30).tobytes() == every[20] and through.frame(9.0).shape == (192, 108, 3)
 
 
+@needs_ffmpeg
+def test_a_video_that_cannot_be_read_just_now_is_tried_again_and_says_why(tmp_path, monkeypatch):
+    from kit import media
+    from kit.stage import film
+
+    monkeypatch.setattr(film.time, "sleep", lambda seconds: None)
+    (tmp_path / "no.mp4").write_bytes(b"this is no video")
+    with pytest.raises(media.MediaError, match="(?s)ffmpeg failed: .*Invalid data"):
+        film.Reader(str(tmp_path / "no.mp4"), 108, 192, 30, 2.0).frame(0.0)
+    media.ffmpeg("-f", "lavfi", "-i", "testsrc2=s=108x192:r=30:d=2", "-c:v", "libx264", "-pix_fmt", "yuv420p", tmp_path / "v.mp4")
+    opened, open_ = [], media.film_from
+    monkeypatch.setattr(media, "film_from", lambda video, *how: opened.append(1) or open_(tmp_path / "no.mp4" if len(opened) == 1 else video, *how))
+    assert film.Reader(str(tmp_path / "v.mp4"), 108, 192, 30, 2.0).frame(1.9).shape == (192, 108, 3) and len(opened) == 2
+
+
 # As an item of the church's look --------------------------------------------------------------------------------
 
 
