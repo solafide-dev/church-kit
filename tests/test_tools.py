@@ -1230,7 +1230,7 @@ def test_a_redirect_is_named_and_never_followed(church, monkeypatch, name, title
 
 @pytest.mark.parametrize("name, kind, settings, says", [
     ("make-video", "audio", {}, "from about 4 to 17 for this recording"), ("make-video", "video", {}, ""),
-    ("transcribe", "audio", {"device": "cpu"}, "from about 13 to 26 for this recording"),
+    ("transcribe", "audio", {"device": "cpu"}, "from about 16 to 31 for this recording"),
     ("cut-recording", "video", {"copy": False}, "from about 1 to 12 for this recording"), ("cut-recording", "video", {"copy": True}, ""),
     ("cut-recording", "audio", {"copy": False}, "")])
 def test_a_long_step_says_so_before_it_begins(church, capsys, monkeypatch, name, kind, settings, says):
