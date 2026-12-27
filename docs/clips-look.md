@@ -183,7 +183,7 @@ give back. Work out once, above the function, whatever does not change.
 
 ## Where things may stand
 
-The apps lay their own buttons and words over a clip. The kit says so when words stand there:
+The apps lay their own buttons and words over a clip. The kit tells you, and whoever says yes, when words stand there:
 
 - **the top 210** and **the bottom 420** pixels: words go from 210 to 1500 down;
 - **the right 100**, below the middle: words go to 980 across, below 1000 down;
@@ -192,9 +192,9 @@ The apps lay their own buttons and words over a clip. The kit says so when words
 What is drawn may go anywhere, and should: an empty foot looks unfinished. Only what has to be read or
 understood keeps clear.
 
-**Somebody who sees only this clip should be able to find the rest.** The church's name and the
-sermon's title have to be on it for a second or more, and the kit refuses a clip without them.
-The passage and the preacher are worth having too. Most clips have them small all the way through,
+**Think of somebody who sees only this clip, and wants the rest.** The church's name and the sermon's
+title lead there, and a clip that has either for less than a second is told of. The passage and the
+preacher are worth having too. Most clips have them small all the way through,
 and large on the closing card.
 
 ## Look at it
@@ -202,10 +202,13 @@ and large on the closing card.
 `show` saves a sheet of moments, and each of them at its full size. **Open them.** No fault means
 only that it can be read.
 
-**What the kit sees for you:** a word that is not shown while it is said, or comes late; words too
-small, or that cannot be read on what is behind them; words over each other, out of the picture or
-under the apps' buttons; a line through words; dark light that goes down in steps; a design that
-remembers. A **fault** has to be mended. A **note** is something you may have meant.
+**What the kit sees for you,** in three kinds:
+
+| | What | And then |
+| --- | --- | --- |
+| **FAULT** | A word that is not shown while it is said, or comes late. Words that cannot be read on what is behind them, run out of the picture, or lie over each other. A design that remembers | It is not taken until it is mended |
+| **FOR WHOEVER SAYS YES** | No church's name on it, or no title. Words set in less than 54 pixels, or names in less than 28. Words where the apps have their buttons. More than 90 seconds with the closing card, which Facebook does not take from a program | You may mean it. The person is told of it at the flow's pause, and their yes is enough |
+| **note** | A line through words, dark light that goes down in steps, and the like | For you alone |
 
 **What only you see.** Look at these moments, with `--at 0,8.4,33` or a stretch of them, `--at 8-9`:
 
@@ -239,9 +242,11 @@ does not show, also a small one, and for faces of people who have not agreed.
 Handing in draws the clip. The kit says how long that will take before it begins: a few minutes on a
 small machine. A run that is stopped goes on where it was. Then:
 
-- **A person hears it, with its sound, before it goes out.** You cannot. Where the chat shows no video,
-  `uv run kit design moving CLIP` makes a moving picture of it without sound, to see it by.
-- Their yes, at the flow's pause, puts the design in the church's collection, where the next clip may begin
+- **You cannot hear it, and nor can the kit.** Say so, and advise the church to have somebody play it with its sound before it
+  goes out, above all the first ones. Whether each clip waits for that is the church's to say: it is a pause in its
+  flow. Where the chat shows no video, `uv run kit design moving CLIP` makes a moving picture of it without sound, to
+  see it by.
+- A person's yes, at a pause in the flow, puts the design in the church's collection, where the next clip may begin
   from it. What they said of it goes there too, with `--note`.
 
 ## Designed once, and filled by code

@@ -1,7 +1,10 @@
 """What a program can find wrong with a clip. The numbers are in kit/design/items/clip.toml.
 
-A fault is something that cannot be read, is not there, or is somebody else's words. What may be
-meant is a note. Nothing here has a taste."""
+A **fault** cannot be right, and the clip is refused for it: words that cannot be read, are cut off or lie over
+each other, words that are said and are not there or not in time, somebody else's words. What a church may
+want all the same, though most would not, is **told**, to the agent and to the person who says yes, and a yes
+is enough: a clip with no name on it, small words, words where the apps have their buttons, a long clip. A
+**note** is for the agent alone. Nothing here has a taste."""
 
 from __future__ import annotations
 
@@ -90,7 +93,10 @@ def timing(held: dict) -> list[str]:
 
 
 def check(seen, held: dict, rules: dict, approved: set | None = None) -> dict:
-    """Everything a program can say of what was seen: {"faults", "notes", "standing", "lost"}."""
+    """Everything a program can say of what was seen: {"faults", "tell", "notes", "standing", "lost"}. `tell` is
+    by what it is about ("name", "title", "small", "buttons", "long"), so that a design a person said yes to
+    with one of them is not told of again."""
+    tell: dict[str, list[str]] = {}
     size, clear, faults, notes = rules["checks"], rules["clear"], [], timing(held)
     words, lost = held["words"], []
     # Is every word there and lit as it is said? ----------------------------------------------------------
@@ -115,12 +121,12 @@ def check(seen, held: dict, rules: dict, approved: set | None = None) -> dict:
         faults.append(f"{len(early)} word{'s are' if len(early) > 1 else ' is'} lit before {'they are' if len(early) > 1 else 'it is'} said: " + ", ".join(f"\u201c{words[n][2]}\u201d ({words[n][0]:.1f} s)" for n in sorted(early)[:6]))
     # Who it is from --------------------------------------------------------------------------------------------
     step = 0.1
-    for what, text, must in (("the church's name", (held.get("church") or {}).get("name"), True), ("the sermon's title", held.get("title"), True), ("the sermon's passage", held.get("passage"), False), ("who preached it", held.get("speaker"), False)):
+    for what, text, about in (("the church's name", (held.get("church") or {}).get("name"), "name"), ("the sermon's title", held.get("title"), "title"), ("the sermon's passage", held.get("passage"), ""), ("who preached it", held.get("speaker"), "")):
         if not (wanted := _tokens(text or "")):
             continue
         long = sum(step for moment in seen.log if _has(moment, wanted) and abs(moment["t"] * 10 - round(moment["t"] * 10)) < 1e-6)
         if long < size["together"]:
-            (faults if must else notes).append(f"{what}, \u201c{_short(str(text))}\u201d, is " + ("not on it anywhere" if long <= 0 else f"on it for only {long:.1f} seconds") + ("" if must else ": somebody who sees only this clip cannot tell"))
+            (tell.setdefault(about, []) if about else notes).append(f"{what}, \u201c{_short(str(text))}\u201d, is " + ("not on it anywhere" if long <= 0 else f"on it for only {long:.1f} seconds") + (": somebody who sees only this clip cannot tell" if about else ""))
     # Where words stand ---------------------------------------------------------------------------------------------
     hidden, off, small, over, crossed, faint_hidden = {}, {}, {}, {}, {}, {}
     for moment in seen.log:
@@ -149,11 +155,11 @@ def check(seen, held: dict, rules: dict, approved: set | None = None) -> dict:
         faults.append(f"\u201c{name}\u201d runs out of the picture, {_at(times)}")
     for (name, where), times in list(hidden.items())[:6]:
         said = name if name == "words that are said" else f"\u201c{name}\u201d"
-        faults.append(f"{said} {'stand' if name == 'words that are said' else 'stands'} {where}, " + ("too near the side" if where == "at the edge" else "where the apps lay their own buttons and words") + f", {_at(times)}. Clear of them: {clear['top']} to {1920 - clear['foot']} from the top, and to {1080 - clear['right']} across below {clear['beside']}")
+        tell.setdefault("buttons", []).append(f"{said} {'stand' if name == 'words that are said' else 'stands'} {where}, " + ("too near the side" if where == "at the edge" else "where the apps lay their own buttons and words") + f", {_at(times)}. Clear of them: {clear['top']} to {1920 - clear['foot']} from the top, and to {1080 - clear['right']} across below {clear['beside']}")
     for (name, where), times in list(faint_hidden.items())[:2]:
         notes.append(f"words that wait to be said are {where} for a while, where the apps lay their own things, {_at(times)}. They are clear of it when they are said")
     for (name, have, least), times in list(small.items())[:4]:
-        faults.append(f"{name if name.startswith('the words') else f'\u201c{name}\u201d'}: {have:.0f} pixels, and {least} is the least that is read on a phone")
+        tell.setdefault("small", []).append(f"{name if name.startswith('the words') else f'\u201c{name}\u201d'}: set in {have:.0f} pixels. Under {least} is hard to read on a phone")
     for (one, other), times in list(over.items())[:4]:
         faults.append(f"\u201c{one}\u201d and \u201c{other}\u201d lie over each other, {_at(times)}")
     for name, times in [(k, v) for k, v in crossed.items() if len(v) > 2][:4]:  # and not one that only passes
@@ -182,12 +188,12 @@ def check(seen, held: dict, rules: dict, approved: set | None = None) -> dict:
         faults.append("it draws words the church did not approve: " + ", ".join(f"\u201c{w}\u201d" for w in new[:8]))
     total = seen.end
     if total > 90:
-        faults.append(f"it is {total:.0f} seconds long, and 90 is the most that is taken everywhere")
+        tell.setdefault("long", []).append(f"it is {total:.0f} seconds long, with its closing card. Facebook takes no Reel over 90 from a program")
     elif total > 60:
         notes.append(f"it is {total:.0f} seconds long. Some places keep to 60 for a short video")
     if seen.took > 1.5:
         notes.append(f"one moment takes {seen.took:.1f} seconds to draw on this machine, so the whole is slow. What does not change is best made once, in design()")
-    return {"faults": faults, "notes": list(dict.fromkeys(notes)), "standing": own, "lost": lost}
+    return {"faults": faults, "tell": tell, "notes": list(dict.fromkeys(notes)), "standing": own, "lost": lost}
 
 
 def name_of(one: dict) -> str:

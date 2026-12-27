@@ -33,4 +33,4 @@ def over_video(video, clip: dict, out, say=print) -> dict:
     cover = out.with_suffix(".jpg")
     whole = clips.make(week, made.drawn.source, out, out.parent, say=say, cover=cover)
     return {"file": str(out), "cover": str(cover), "which": made.which, "notes": list(dict.fromkeys([*made.notes, *whole.notes])),
-            "tell": [*([made.said("clip")] if made.which == "instead" else []), *(f"the kit's plain clip has a fault here: {line}" for line in made.plain_faults)]}
+            "tell": [*([made.said("clip")] if made.which == "instead" else []), *(f"the kit's plain clip has a fault here: {line}" for line in made.plain_faults), *made.told()]}

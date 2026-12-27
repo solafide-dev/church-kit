@@ -388,7 +388,7 @@ Settings (the church's go in `config/find-clips.toml`):
 | `look_for` | What this church looks for in a clip, in its own words: who it is for, what it should do for them, what it would rather not put out. | `""` |
 | `how_many` | The most clips to hand back for one sermon. Fewer, or none, when fewer are good. | `3` |
 | `shortest` | The fewest seconds a clip is to last. | `20` |
-| `longest` | The most seconds a clip is to last. Facebook's web address for programs takes no more than 90. | `60` |
+| `longest` | The most seconds a clip is to last, its closing card of about 3 seconds with it: at 60, a piece takes no more than about 57 to say. Facebook's web address for programs takes no more than 90, and the kit finds none that would be longer. | `60` |
 | `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
 
 ### <a id="hide-stream"></a>Hide the live stream

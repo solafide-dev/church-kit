@@ -51,6 +51,8 @@ def by_code(job, item: str, held: dict | None = None) -> lock.Made:
 def _say(job, item: str, made: lock.Made) -> None:
     """What was noted while it was made. Of a bulletin, the person who approves hears it
     (its type made smaller to fit, a page left empty); of the rest, it is for the agent."""
+    for line in made.told():
+        job.tell(line)
     for line in dict.fromkeys(made.notes):
         job.tell(line) if item == "bulletin" else job.log(f"note: {line}")
 
@@ -212,6 +214,8 @@ def finish(job, item: str) -> list[lock.Made]:
             job.tell(f"{sheet} has this week's card beside {collection.beside_what(before, begun)}. Send it with the card")
     if words := list(dict.fromkeys(word for made in out for word in made.standing)):
         job.tell(f"these words on {NAMES[item]} are in none of the week's data, so the yes is to them too: " + ", ".join(f"\u201c{w}\u201d" for w in words[:30]))
+    for line in collection.of_which([made.told() for made in out]):
+        job.tell(line)
     for line in collection.of_which([made.notes for made in out]):
         job.tell(line) if item == "bulletin" else job.log(f"note: {line}")
     return out

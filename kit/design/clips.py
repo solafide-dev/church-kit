@@ -196,7 +196,7 @@ def check(drawn, rules: dict, approved: set | None = None) -> dict:
 
     seen = getattr(drawn, "seen", None)
     if seen is None:
-        return {"faults": [], "notes": [], "standing": [], "lost": [], "read": None, "pages": len(drawn.pages)}
+        return {"faults": [], "tell": {}, "notes": [], "standing": [], "lost": [], "read": None, "pages": len(drawn.pages)}
     got = of_clips.check(seen, drawn.data["held"], rules, approved)
     from . import engine
 

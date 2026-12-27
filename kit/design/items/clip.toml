@@ -3,10 +3,9 @@ about = "A short upright video of one piece of a sermon, that moves with the voi
 size = "1080 by 1920 pixels, 30 pictures a second. It is looked at on a phone, about 390 pixels wide."
 must = [
   "Every word that is said, as it is said, while it is said.",
-  "The church's name.",
-  "The title of the sermon it is from, when it has one.",
 ]
 may = [
+  "The church's name, and the title of the sermon it is from. Most clips have them: without, nobody can tell whose it is. A clip that leaves one out is not refused, and the person who says yes is told.",
   "The sermon's passage: the reference. Its speaker, its date. The church's mark, and its website.",
   "Art: drawn by code, a picture, the sermon's card. Or none.",
   "A closing card, after the voice has ended.",
@@ -17,14 +16,14 @@ never = [
 ]
 
 [checks]
-words = 54           # the least size of the words that are said, in pixels
-detail = 28          # the least size of a name, a title or a passage
-contrast = 4.5       # words against what is behind them, measured round each
+words = 54           # words that are said and are smaller than this, in pixels, are told of
+detail = 28          # and a name, a title or a passage smaller than this
+contrast = 4.5       # refused: words against what is behind them, measured round each
 contrast_large = 3.0 # the same, for words of 72 pixels and more
-late = 0.25          # seconds after a word began to be said by which it is there and lit
-together = 1.0       # seconds, together, that the church's name and the sermon's title are there
+late = 0.25          # refused: seconds after a word began to be said by which it is there and lit
+together = 1.0       # seconds, together, that the church's name and the sermon's title are there; less is told of
 
-[clear]              # where the apps lay their own buttons and words over a clip
+[clear]              # where the apps lay their own buttons and words over a clip: words that stand there are told of
 top = 210            # pixels from the top
 foot = 420           # from the foot
 right = 100          # from the right side, below `beside`

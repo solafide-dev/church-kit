@@ -35,5 +35,5 @@ about = "The fewest seconds a clip is to last."
 default = 20
 
 [settings.longest]
-about = "The most seconds a clip is to last. Facebook's web address for programs takes no more than 90."
+about = "The most seconds a clip is to last, its closing card of about 3 seconds with it: at 60, a piece takes no more than about 57 to say. Facebook's web address for programs takes no more than 90, and the kit finds none that would be longer."
 default = 60

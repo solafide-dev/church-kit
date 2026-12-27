@@ -142,6 +142,7 @@ class Shown:
     own: list[str] = field(default_factory=list)
     read: object = None
     pages: int = 0
+    tell: dict = field(default_factory=dict)  # of a clip: what a person may say yes to all the same, by what it is about
 
 
 def show(item: str, weeks: dict[str, dict], at: Path | None = None, template: Path | None = None, approved: set | None = None, plain: bool = False, settings: dict | None = None,
@@ -165,7 +166,7 @@ def show(item: str, weeks: dict[str, dict], at: Path | None = None, template: Pa
         except Stop as err:
             return Shown(name, week, faults=[str(err.code if isinstance(err.code, str) else err)])
         result = checks.check(drawn, rules, places, approved=approved, own=own)
-        return Shown(name, week, drawn, result["faults"], result["notes"], own, result["read"], result["pages"])
+        return Shown(name, week, drawn, result["faults"], result["notes"], own, result["read"], result["pages"], result.get("tell") or {})
 
     if item == "clip" and template is None and not plain and FROM_VIDEO in weeks and not _for_video(at):
         weeks = {k: w for k, w in weeks.items() if k != FROM_VIDEO}  # its design is for sound: a clip from video has the kit's
@@ -325,6 +326,7 @@ def _prepared(item: str, shown: list[Shown], at: Path | None, settings: dict | N
     words = list(dict.fromkeys(w for s in shown for w in s.own))
     return {"item": item, "files": files(item, at), "kit": kit_mark(item), "words": sorted({checks.fold(w) for w in words}), "words_as_drawn": words,
             **({"settings": settings} if settings is not None else {}),
+            **({"told": sorted({about for s in shown for about in s.tell})} if item == "clip" else {}),  # what the yes was given with, and is not said again of each clip
             "samples": {s.name: {**_kept(s.week), "marks": [_sha(p.tobytes()) for p in s.drawn.pages], "small": [_small(p) for p in s.drawn.pages]}
                         for s in shown if s.week.get("made_up") and s.drawn is not None},
             "ours": sorted(s.name.removeprefix("ours-") for s in shown if not s.week.get("made_up"))}
@@ -417,7 +419,12 @@ class Made:
     held_back: engine.Drawn | None = None  # the church's own, which was not used, to look at
     lost: list[str] = field(default_factory=list)  # words the week must show that the kit's plain one could not draw either
     plain_faults: list[str] = field(default_factory=list)  # what is wrong with the kit's plain one itself
+    tell: dict = field(default_factory=dict)  # of a clip: what the person who says yes should know, by what it is about
     standing: list[str] = field(default_factory=list)  # words on a week's own that are in no data: the agent's
+
+    def told(self) -> list[str]:
+        """What the person who says yes should know, a line for each."""
+        return [line for said in self.tell.values() for line in said]
 
     def said(self, item: str) -> str:
         """For the person who approves: which one this is."""
@@ -440,7 +447,7 @@ def make(item: str, week: dict, at: Path | None = None, template: Path | None = 
     if template is not None:
         drawn = engine.draw(item, week, at, template=template, quick=quick, settings=settings, times=times)
         result = checked(drawn)
-        return Made(drawn, "week", faults=result["faults"], notes=result["notes"], standing=result["standing"])
+        return Made(drawn, "week", faults=result["faults"], notes=result["notes"], tell=result.get("tell") or {}, standing=result["standing"])
     why: list[str] = []
     held_back = None
     if has_own(item, at) and week.get("video") and not _for_video(at):
@@ -450,9 +457,10 @@ def make(item: str, week: dict, at: Path | None = None, template: Path | None = 
         if good:
             try:
                 drawn = engine.draw(item, week, at, quick=quick, settings=settings)
-                result = checked(drawn, set(read(item, at)["words"]))
+                yes = read(item, at)
+                result = checked(drawn, set(yes["words"]))
                 if not result["faults"]:
-                    return Made(drawn, "own", notes=result["notes"])
+                    return Made(drawn, "own", notes=result["notes"], tell={about: said for about, said in (result.get("tell") or {}).items() if about not in yes.get("told", ())})
                 why, held_back = [f"this week does not fit it: {' '.join(result['faults'][:3])}" + (f" (and {len(result['faults']) - 3} more)" if len(result["faults"]) > 3 else "")], drawn
             except Busy:
                 raise  # the plain one is for a week that does not fit, and not for a machine too busy to draw: the step stops, and is run again
@@ -462,7 +470,7 @@ def make(item: str, week: dict, at: Path | None = None, template: Path | None = 
             why = [reason]
     drawn = engine.draw(item, week, at, plain=True, quick=quick, settings=settings)
     result = checked(drawn)
-    return Made(drawn, "instead" if why else "plain", why, [], result["notes"], held_back, lost=result["lost"], plain_faults=result["faults"])
+    return Made(drawn, "instead" if why else "plain", why, [], result["notes"], held_back, lost=result["lost"], plain_faults=result["faults"], tell=result.get("tell") or {})
 
 
 def fits(item: str, record: dict) -> list[str]:

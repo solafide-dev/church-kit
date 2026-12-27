@@ -191,12 +191,68 @@ def test_a_moment_that_never_ends_is_stopped(tmp_path, monkeypatch):
     assert worker.MOMENT > 30
 
 
+GREEDY = """    stage.add(Ground('#000000'))
+    held = []
+    @stage.paint
+    def it(canvas, t):
+        import numpy
+        held.append(numpy.ones(4_000_000))
+"""
+
+
+def limited(tmp_path, monkeypatch, much: int, first: str = "") -> None:
+    """The same program, that lets a design take less."""
+    code = tmp_path / "less.py"
+    code.write_text(f"import sys\n{first}\nfrom kit.stage import worker\nworker.MUCH = {much}\nsys.exit(worker.main(sys.argv[1], sys.argv[2]))\n", encoding="utf-8")
+    popen = run.subprocess.Popen
+    monkeypatch.setattr(run.subprocess, "Popen", lambda args, **how: popen([args[0], str(code), *args[3:]], **how) if "kit.stage.worker" in args else popen(args, **how))
+
+
+def test_a_design_that_holds_on_to_everything_is_stopped_while_it_is_looked_at(tmp_path, monkeypatch):
+    path = tmp_path / "clip.py"
+    path.write_text(HEAD + GREEDY, encoding="utf-8")
+    limited(tmp_path, monkeypatch, 900)
+    with pytest.raises(run.Fault, match="it holds 9.. MB, and grows"):
+        run.look(path, held())
+
+
+def test_a_moment_that_takes_without_end_is_stopped_with_its_line(tmp_path, monkeypatch):
+    path = tmp_path / "clip.py"
+    path.write_text(HEAD + GREEDY.replace("        held.append", "        while True:\n            held.append"), encoding="utf-8")
+    limited(tmp_path, monkeypatch, 900)
+    with pytest.raises(run.Fault, match=r"^line [89]: it holds \d+ MB, and grows"):
+        run.look(path, held())
+
+
+def test_what_the_kit_held_before_is_not_the_designs(tmp_path, monkeypatch):
+    """A transcriber's three gigabytes, let go, were laid to a good design drawn after it."""
+    path = tmp_path / "clip.py"
+    path.write_text(GOOD, encoding="utf-8")
+    limited(tmp_path, monkeypatch, 700, "import numpy\nbig = numpy.ones(120_000_000)\ndel big")  # 960 MB, held and let go in the very program
+    assert len(run.look(path, held(), times=[1.0], every=0).pages) == 1
+
+
+def test_a_machine_that_does_not_say_what_it_has_free_draws_two_at_once(tmp_path, monkeypatch):
+    """macOS and Windows have no /proc and no /sys."""
+    monkeypatch.setattr(run, "MEMINFO", tmp_path / "nothing")
+    monkeypatch.setattr(run, "CGROUP", tmp_path / "nowhere")
+    monkeypatch.setattr(run.machine, "threads", lambda most=False: 12)
+    assert run._free() is None and run.side_by_side() == 2
+    monkeypatch.setattr(run.machine, "threads", lambda most=False: 1)
+    assert run.side_by_side() == 1
+    monkeypatch.setattr(run.machine, "threads", lambda most=False: 12)
+    (tmp_path / "meminfo").write_text("MemTotal: 8000000 kB\nMemAvailable:    2200000 kB\n")
+    monkeypatch.setattr(run, "MEMINFO", tmp_path / "meminfo")
+    assert run.side_by_side() == 3
+    for name, held_ in (("memory.max", "900000000"), ("memory.current", "100000000")):
+        (tmp_path / name).write_text(held_)
+    monkeypatch.setattr(run, "CGROUP", tmp_path)
+    assert run.side_by_side() == 1, "a container's own limit is the one that counts"
+
+
 CHECKED = {
-    "words under the buttons": (GOOD.replace("(80, 600, 960, 1200)", "(80, 1500, 960, 1800)"), "stand at the foot, where the apps lay their own"),
     "words over the closing card": (GOOD + "    stage.add(Text('Empty Hands', at=(80, 950), size=120, during=(clip.length - 1, None)))\n", "lie over each other"),
     "words nobody can read": (GOOD.replace('clip.color("band")))', 'clip.color("band")))\n    stage.add(Glow(at=(400, 900), size=2000, colour="#f6f1e7", strength=1.0))'), "cannot be read against what is behind them"),
-    "a church without a name": (GOOD.replace("Text(clip.church, at=(80, 300), size=40), ", ""), "the church's name, \u201cGrace Chapel\u201d, is not on it anywhere"),
-    "small words": (GOOD.replace("1200))", "1200), size=40, least=40)"), "40 pixels, and 54 is the least"),
     "words that come late": (GOOD.replace("1200)))", "1200), during=(1.5, None)))"), "come or light later than they are said"),
     "a design that remembers": (GOOD + "    seen = []\n    @stage.paint\n    def it(canvas, t):\n        seen.append(t)\n        canvas.disc(540, 1000, 20 * len(seen), '#804020')\n", "comes out different"),
 }
@@ -207,6 +263,28 @@ def test_what_a_program_can_see_is_said(tmp_path, name):
     body, said = CHECKED[name]
     got = looked(tmp_path, body)
     assert any(said in line for line in got["faults"]), got
+
+
+TOLD = {
+    "buttons": (GOOD.replace("(80, 600, 960, 1200)", "(80, 1500, 960, 1800)"), "stand at the foot, where the apps lay their own"),
+    "name": (GOOD.replace("Text(clip.church, at=(80, 300), size=40), ", ""), "the church's name, \u201cGrace Chapel\u201d, is not on it anywhere"),
+    "title": (GOOD.replace(", Text(clip.title, at=(80, 1400), size=40)", ""), "the sermon's title, \u201cEmpty Hands\u201d, is not on it anywhere"),
+    "small": (GOOD.replace("1200))", "1200), size=40, least=40)"), "set in 40 pixels. Under 54 is hard to read"),
+    "long": (GOOD.replace(HEAD, HEAD + "    stage.after = 15\n"), "Facebook takes no Reel over 90"),
+}
+
+
+@pytest.mark.parametrize("about", TOLD)
+def test_what_a_church_may_want_is_told_and_not_refused(tmp_path, about):
+    body, said = TOLD[about]
+    more = {"length": 80.0} if about == "long" else {}
+    got = looked(tmp_path, body, **more)
+    assert got["faults"] == [] and list(got["tell"]) == [about] and any(said in line for line in got["tell"][about]), got
+
+
+def test_words_out_of_the_picture_are_refused(tmp_path):
+    got = looked(tmp_path, GOOD + "    stage.add(Text('Empty Hands', at=(900, 1250), size=90, wide=2000))\n")
+    assert any("runs out of the picture" in line for line in got["faults"]), got
 
 
 def test_notes_and_words_of_its_own(tmp_path):
@@ -327,6 +405,22 @@ def test_a_clip_is_designed_once_approved_and_changed(church, short, capsys):
     assert made.which == "instead" and "is not what the pastor said yes to" in made.said("clip")
 
 
+def test_what_a_yes_was_given_with_is_not_told_again(church, short, capsys):
+    church.write("design/design.toml", DESIGN)
+    short(church)
+    church.write("design/templates/clip.py", GOOD.replace(", Text(clip.title, at=(80, 1400), size=40)", ""))
+    code, said = church.kit("design", "show", "clip", capsys=capsys)
+    assert code == 0 and "FOR WHOEVER SAYS YES: the sermon's title" in said, said
+    lock, week = church.design.lock, church.design.engine.samples("clip")["plain"]
+    assert church.kit("design", "approve", "clip", "--by", "the pastor", capsys=capsys)[0] == 0
+    assert lock.read("clip")["told"] == ["title"]
+    made = lock.make("clip", week)
+    assert made.which == "own" and made.told() == []
+    held_ = json.loads(church.read("design/approved/clip.json"))
+    church.write("design/approved/clip.json", json.dumps({**held_, "told": []}))
+    assert "the sermon's title" in lock.make("clip", week).told()[0]
+
+
 CLIPS = 'title = "Clips"\non = "clip"\nexpects = ["sermon", "title", "stretch", "timed_words", "sound"]\n[steps.draw]\ntool = "make-clip"\n[steps.look]\npause = "Do you like this clip?"\nafter = ["draw"]\n'
 
 
@@ -343,15 +437,17 @@ def test_a_clip_made_new_is_checked_drawn_and_joins_the_collection_at_its_yes(ch
     assert church.kit("design", "week", "clip", ref, "--from", "blank", capsys=capsys)[0] == 0
     own = church.home / f"work/{ref}/design/clip/clip.py"
     good = own.read_text(encoding="utf-8")
-    own.write_text(good.replace("(80, 560, 960, 1300)", "(80, 1500, 960, 1850)"), encoding="utf-8")
+    own.write_text(good.replace("on=ground, colour=words)", "on=ground, colour=ground, now=ground)"), encoding="utf-8")
     church.write(f"work/{ref}/draw/answer.md", "Words on a plain ground.")
     code, said = church.kit("do", ref, "draw", capsys=capsys)
-    assert code != 0 and "where the apps lay their own" in said, said
-    own.write_text(good.replace("def design(clip, stage):\n", "def design(clip, stage):\n    stage.after = 0.7\n"), encoding="utf-8")
+    assert code != 0 and "cannot be read against what is behind them" in said, said
+    low = good.replace("(80, 560, 960, 1300)", "(80, 1500, 960, 1850)")
+    own.write_text(low.replace("def design(clip, stage):\n", "def design(clip, stage):\n    stage.after = 0.7\n"), encoding="utf-8")
     code, said = church.kit("design", "show", "clip", "--week", "a-gift", "--at", "0,1.2", capsys=capsys)
-    assert code == 0 and "01.20s.jpg" in said, said
+    assert code == 0 and "01.20s.jpg" in said and "FOR WHOEVER SAYS YES: words that are said stand at the foot" in said, said
     code, said = church.kit("do", ref, "draw", capsys=capsys)
     assert code == 0 and "video: saved" in said and "cover: saved" in said, said
+    assert "where the apps lay their own" in church.kit("next", capsys=capsys)[1], "the person who is asked hears it"
     code, said = church.kit("pass", ref, "look", "--by", "the pastor", "--note", "good and still", capsys=capsys)
     assert code == 0, said
     kept = church.home / "design/collection/clip/2027-01-10-a-gift"

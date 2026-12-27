@@ -20,6 +20,8 @@ from .punctuation import plain
 KIND = "clip"
 SIZE = (1080, 1920)
 FPS = 30
+CARD = 3.2  # seconds of closing card after the voice, as a design comes (kit.stage.clip.AFTER)
+MOST = 90  # seconds, with its closing card: the most that Facebook takes as a Reel from a program
 A_HAIR = 0.7  # seconds of a sentence that a stretch may reach into without taking a word of it
 THE_SAME = 0.5  # of the shorter of two stretches: shared by more than this, they are one clip twice
 
