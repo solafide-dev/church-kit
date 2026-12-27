@@ -343,7 +343,7 @@ def problems(flow: Flow) -> list[str]:
             have.update(leaves(flow.steps[earlier]))
         for piece in needs(step):
             if piece not in have and piece in known_pieces:
-                ways = ", ".join(sorted({t.name for task in contracts.givers(piece) for t in tools.for_task(task.name)})) or "nothing in the kit yet"
+                ways = ", ".join(sorted({t.name for task in contracts.givers(piece) if flow.on not in contracts.types() or task.on in (flow.on, contracts.ANY) for t in tools.for_task(task.name)})) or "nothing in the kit yet"
                 out.append(
                     f"step '{step.id}': {tool.name} needs the {known_pieces[piece].title.lower()} ({piece}), and no step before it gives that. "
                     f"Tools that give it: {ways}. Or list it in 'ask' if a person gives it, or in 'expects' if a sermon already has it when it joins."

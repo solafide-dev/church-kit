@@ -411,4 +411,4 @@ def upright(video: Path, start: float, length: float, held: dict, seen: dict, so
         named = str(told.resolve()).replace("\\", "/").replace(":", "\\:").replace("'", "'\\\\\\''")
         picture = f"fps={fps},scale={wide}:{high}:flags=bicubic,sendcmd=f='{named}',crop=1080:1920:{path[0][1] * k:.1f}:{path[0][2] * k:.1f}"
     media.ffmpeg("-ss", f"{start:.3f}", "-i", video, "-i", sound, "-t", f"{length:.3f}", "-map", "0:v:0", "-map", "1:a:0", "-vf", f"{picture},setsar=1",
-                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", out)
+                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", *media.AAC_CODER, "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", out)

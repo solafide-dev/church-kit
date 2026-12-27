@@ -724,6 +724,9 @@ A place to post is a provider that offers `posting.post`. The kit's one posting 
    `find-post` pick up a post the church made by hand. A program has
    `<way>_posting_find(settings, title="", words="", date="", **what)`, which hands back
    the post or `{}`; `post` asks it before it posts.
+
+   For [clips](clips.md) of a sermon the place offers `posting.clip` and `posting.find-clip` in the same way, and the
+   tool is `post-clip`.
 2. Choose the way in `config/custom-vimeo.toml`.
 3. Have the words written for the place: in the flow's `write-posts` step,
    `with = { places = ["youtube", "vimeo"] }`. `post` is given the wording for its own

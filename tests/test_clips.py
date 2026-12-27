@@ -221,6 +221,51 @@ def test_check_says_what_changed_under_a_clip(church, capsys):
     assert "other words there now" in said
 
 
+def test_a_clip_that_moved_with_its_sermon_is_timed_where_its_words_are_now(church):
+    a_sermon(church)
+    clip = a_clip(church)
+    rewrite(church, [[a - 5, b - 5, t] for a, b, t in ROWS[1:]])
+    tool = church.tool("time-words")
+    said = []
+
+    class Job:
+        record, needs = clip, {"stretch": clip["stretch"]}
+        log, tell = said.append, said.append
+
+    now = tool.where(Job, church.records.read(ID))
+    assert (now["start"], now["end"]) == (5.0, 19.0) and now["said"] == clip["stretch"]["said"] and "moved there" in said[0]
+    rewrite(church, [*ROWS[:2], [14.5, 18.0, "One of them has gone."], *ROWS[3:]])  # put right, and the same piece still
+    assert "has gone" in tool.where(Job, church.records.read(ID))["said"] and "was corrected" in said[1]
+    rewrite(church, [ROWS[0], [10.0, 24.0, "Something else is said here now, and nothing of what was."]])
+    with pytest.raises(SystemExit, match="other words there now"):
+        tool.where(Job, church.records.read(ID))
+
+
+def test_the_sound_is_found_where_the_sermon_is_however_long_ago_it_was(church, monkeypatch):
+    sermon = a_sermon(church, media=[{"id": "podcast", "at": "podcast", "kind": "audio", "url": "https://example.org/1", "file_url": "https://example.org/1.mp3?x=1",
+                                      "duration": 100.0, "sermon_bounds": {"start": 12.0, "end": 72.0}}])
+    sermon["transcript"].update(timed_on="podcast")
+    church.records.save(sermon)
+    asked = []
+    monkeypatch.setattr(church.media, "download", lambda url, to: (asked.append(url), to.write_bytes(b"sound"))[0])
+    for _ in range(2):  # fetched once, and kept
+        path, shift = church.clips.source(church.records.read(ID), log=lambda *_: None)
+        assert path.name == "audio-podcast.mp3" and shift == 0 and path.read_bytes() == b"sound"
+    assert len(asked) == 1
+    church.write(f"work/{ID}/a.mp3", "the recording")  # cut to begin two seconds before the sermon does
+    put_file(sermon, "recording", {"file": "a.mp3", "kind": "audio", "duration": 64.0, "sermon_bounds": {"start": 2.0, "end": 62.0}})
+    church.records.save(sermon)
+    assert church.clips.source(church.records.read(ID))[1] == -10.0
+    with pytest.raises(SystemExit, match="made from its sound"):
+        church.clips.source(church.records.read(ID), "video")
+
+
+def test_with_no_recording_anywhere_it_says_what_to_do(church):
+    a_sermon(church)
+    with pytest.raises(SystemExit, match="not on this machine"):
+        church.clips.source(church.records.read(ID))
+
+
 # When each word is said --------------------------------------------------------------------
 
 
