@@ -27,8 +27,15 @@ not links to go and find, and in front of it, with the person's name:
 Where the kit wrote no question, as when something small is asked in passing, write one that says who asks, for which
 church, why, and what follows from the answer.
 
-A yes to showing a file, or to being asked, is no yes to what is in it. If what comes back is
-not in the person's own words ("they accepted it"), ask their Muse once more for the words. If it
+Their answer comes to you as a quote, since it is their Muse that writes to you and not they. That
+is how this way works, and no reason to hold it back: a word for word quote, in answer to the question
+you asked over this connection, is that person's answer, by this way. Write it down with
+`--way muse-network`, in the words that were quoted. A bare "approved", or a retelling ("they are happy with it"), is
+not their answer: ask their Muse once more for the words.
+
+This changes nothing else. It has to be that very connection and that question, your owner has to have
+told you that you may go by this person's words, and what the other Muse says of its own is not the person's.
+A yes to showing a file, or to being asked, is no yes to what is in it. If it
 says that it has no answer yet, that is no answer: wait.
 
 "Yes, but ..." is a yes with a change in it: it is written down as unclear. Make the change, send what is there then, and ask again.

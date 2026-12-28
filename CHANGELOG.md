@@ -23,7 +23,8 @@ There is nothing to move, and none of the church's flows changes.
 4. **Before you change a flow, show the change:** change a copy in `work/`, and send the picture from `uv run kit map FLOW --to work/COPY.toml`. Say in `--means` what each change means for people. If a reminder or a check goes away, say so.
 5. **If `uv run kit check` says that something "notes a step" its flow no longer has,** and the step was taken out on purpose: `uv run kit flows tidy FLOW`. If you once left that warning alone, or worked around it, this settles it (#3).
 6. **Read `docs/looking-after-flows.md`,** which is new, with "A job you only do once" in it.
-7. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.12.0"`.
+7. **Where you ask somebody over Muse Network:** their Muse sends you their answer as a quote. Word for word, and in answer to the question you asked there, it is their answer: do not hold it back because a Muse wrote it. After a bare "approved" or a retelling, ask for the words. Nothing else is looser.
+8. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.12.0"`.
 
 Leave alone: what flows did before, and everything that is posted or approved.
 
@@ -52,6 +53,7 @@ Leave alone: what flows did before, and everything that is posted or approved.
 **Guides**
 
 - **[Looking after your flows](docs/looking-after-flows.md)** is new.
+- **[Muse Network](docs/providers/muse-network.md)** says when an answer counts. The other person's Muse passes it on as a quote. If that's word for word, and answers the question asked there, it's their answer. A bare "approved" or a retelling isn't.
 
 ## 0.11.1: questions that read like a note, and reports that get through (December 2026)
 

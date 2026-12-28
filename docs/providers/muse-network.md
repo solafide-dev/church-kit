@@ -37,6 +37,8 @@ uv run kit people change john-carter --at-once      # by this and by their email
 
 ## Traps
 
+- **The answer comes back as a quote.** The other Muse writes it, so it looks like "John says: 'Looks good, go ahead.'" If that quotes the person word for word and answers the question that was
+  asked there, it counts as their answer. If it just says "approved," or tells you about the answer in other words, it doesn't count yet. The agent asks for the person's exact words.
 - **Ask what they think, not for "a yes."** Muse might bring back a yes that was really about something else, like opening the
   picture.
 - **"I don't have an answer yet" isn't an answer.** The real one could come a minute later, or the next day.

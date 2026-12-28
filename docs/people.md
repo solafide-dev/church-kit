@@ -274,6 +274,7 @@ What the agent keeps to:
 - **"Yes, but..." isn't a yes yet.** If someone says "Yes, but make the title larger," the agent records it as `unclear`, makes the change, shows them the new version, and asks again.
 - **The answer has to come from the right place.** It only counts if it comes from the address or connection you saved for
   that person. The agent has to check this, because ChurchKit can't see where a message came from.
+  Over [Muse Network](providers/muse-network.md#traps), the person's Muse passes the answer on as a quote. A word-for-word quote counts. A bare "approved" doesn't.
 - **It leaves out addresses and phone numbers,** because people's answers are saved. It writes `[left out]` instead.
   ChurchKit refuses an email address, a phone number that starts with `+`, or a ten-digit American number. It can't recognize
   other phone numbers, so the agent checks for those.
