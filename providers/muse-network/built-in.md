@@ -16,8 +16,15 @@ happened first; what, if anything, they need to do.
 ## notify.ask
 
 Send their Muse what the person has to see: the picture, the video or the words themselves,
-and not a link to go and find. Then ask it in this form:
+and not a link to go and find. Their Muse knows nothing of your church's work, and one that is
+sent a question alone answers that it has no context for it. So the message stands by itself:
+who asks, for which church, why, and what follows from the answer. Ask it in this form, with what is in
+brackets filled in:
 
+> I am the Muse of [the church], and I help with [its sermons]. Your owner, [their name], is one of
+> those whom the church asks before [this clip goes out]. [Here is the clip, and the words that go with it.]
+> If they are content, [it goes out on Friday at noon]; if not, [it stays where it is].
+>
 > Please ask your owner what they say to this, show it to them, and send me back what they say
 > in their own words, word for word. Please do not answer for them, and do not send me only a
 > yes or a no.
@@ -25,6 +32,8 @@ and not a link to go and find. Then ask it in this form:
 A yes to showing a file, or to being asked, is no yes to what is in it. If what comes back is
 not in the person's own words ("they accepted it"), ask their Muse once more for the words. If it
 says that it has no answer yet, that is no answer: wait.
+
+"Yes, but ..." is a yes with a change in it: it is written down as unclear. Make the change, send what is there then, and ask again.
 
 Hand back their words, and when they came.
 

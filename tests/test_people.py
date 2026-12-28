@@ -475,3 +475,35 @@ def test_what_the_agent_checked_is_no_yes_that_a_new_place_goes_by(folk):
     folk.do("pass", ID, "sermon-out", "--by", "the agent")
     now = folk.flows.state(folk.flows.get("sunday"), folk.records.read(ID))
     assert now["facebook"].get("new") == "facebook" and not now["youtube"].get("new"), now
+
+
+def test_every_command_that_next_prints_for_the_church_as_a_whole_can_be_run_as_printed(folk):
+    import re
+    import shlex
+
+    begin(folk, table='approve = { title = "elder" }\n"choose the trial mug" = { title = "admin", yes = 1 }\n"paint the hall" = { title = "elder" }\n')
+    code, said = folk.do("run", "paint the hall", "--about", "Green.")
+    assert code == 1 and "without `yes`" in said and "yes = 1 means that one is enough" in said, said
+    assert folk.do("run", "choose the trial mug", "--about", "The blue one, for the welcome table.")[0] == 0
+    _, said = folk.do("next")
+    seen = []
+    for _ in range(4):  # what one prints is typed, and what comes of it is looked at again
+        for line in re.findall(r"uv run kit ((?:ask|asked|answer|show|next|pass) [^\n(]*church/flow-[^\n(]*)", said):
+            typed = [w.replace("their own words", "The blue one is good.") for w in shlex.split(line.split(" (or")[0].strip())]
+            typed = ["ada-vale" if w == "WHO" else "chat" if w == "WAY" else w for w in typed]
+            if typed in seen:
+                continue
+            seen.append(typed)
+            code, out = folk.do(*typed)
+            assert code == 0 and "There is no type" not in out, (typed, out)
+            said += "\n" + out
+    assert {t[0] for t in seen} >= {"ask", "asked", "answer"}, seen
+    record = folk.records.run_of("choose-the-trial-mug")
+    assert folk.flows.closed(folk.flows.every()["choose-the-trial-mug"], record) or folk.flows.state(folk.flows.every()["choose-the-trial-mug"], record), seen
+
+
+def test_a_question_that_is_asked_elsewhere_stands_by_itself(folk):
+    begin(folk)
+    folk.do("next", ID)
+    code, said = folk.do("ask", "--at", ID, "approve")
+    assert code == 0 and "stands by itself" in said and "for which church" in said and "A yes with a change in it" in said, said

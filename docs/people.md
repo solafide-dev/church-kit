@@ -20,7 +20,7 @@ Three words, each for one thing:
 ## Writing somebody down
 
 The first person is the church's **admin**, whoever answers for the agent and its flows. Everything
-the church has set up so far counts as it stands.
+the church has set up so far counts as it stands. Ask them under what name they want to stand: it is written beside each yes they give, in the church's repository.
 
 ```sh
 uv run kit people add "Ada Vale" --title admin --reach chat
@@ -166,6 +166,8 @@ uv run kit run "change what the church believes" --about "The statement of faith
 uv run kit next
 ```
 
+`yes` is what makes it a question that is put to people: `yes = 1` means that one is enough. A line without it says only who may ask the agent for that.
+
 It is asked, answered and kept as a pause is. What stands after `--about` is what is put to each of them, whole, and
 their yes is to that and to nothing else. Every one that had an answer is kept, and `uv run kit show change-what-the-church-believes` prints
 what was put to them and what each said. Put the same words to them again later, and a no that nobody took back still stands.
@@ -209,6 +211,9 @@ names whoever was asked too, so that they can be told.
 
 - **Their own words.** The agent asks what somebody says to it, and not for "a yes". A yes to opening a file is no
   yes to what is in it. The words are kept with the sermon, with who, when and by which way.
+- **A question that goes to somebody elsewhere stands by itself.** They, and whatever carries it to them, know nothing of what was said in your chat. It says who asks, and for which church; why; the thing itself, and not a link to go and find; and what follows from a
+  yes and from a no.
+- **A yes with a change in it** ("yes, but make the title larger") is written down as `unclear`. The change is made, what is there then is shown, and it is asked again.
 - **By a way that is theirs.** An answer counts from the address, or the connection, that is written down for
   that person. The agent has to look: the kit cannot see where a message came from.
 - **An address or a phone number** in their words is left out by the agent, since the words are kept: `[left out]` stands in its place. The

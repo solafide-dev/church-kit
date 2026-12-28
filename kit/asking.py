@@ -467,7 +467,10 @@ def _before(p: Person, ways: list[str]) -> str:
 
 
 HEAR = ("Ask for what they say to it, in their own words, and not for \"a yes\". Whoever or whatever carries the question for you is asked for their words too: a yes to "
-        "opening a file, or to being asked, is no yes to what is in it.")
+        "opening a file, or to being asked, is no yes to what is in it.\n\n"
+        "**The question stands by itself.** Whoever reads it there, or carries it, knows nothing of what was said here. So it says who asks, and for which church; why it is asked; "
+        "the thing itself; and what follows from a yes and from a no.\n\n"
+        "**A yes with a change in it** (\"yes, but make the title larger\") is no yes yet, and no no: write it down as unclear, make the change, show what is there then, and ask again.")
 
 
 def how(flow, step, record: dict, typed: str, question: str, of: str = "") -> str:
