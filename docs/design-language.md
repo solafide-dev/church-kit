@@ -109,7 +109,7 @@ whether it's misspelled.
 
 **Dark backgrounds.** Under `[colors.dark]`, the same names set the church's colors on a dark background. The website uses them in
 dark mode, and a card or slide can use them too. A gold that looks right on paper is too dim on black, so most churches need a
-lighter one here. If you leave a name out, ChurchKit uses its own dark value, except for the accent and the band, which stay the church's. "Light and dark", below, shows how a template asks for them.
+lighter one here. If you leave a name out, ChurchKit uses its own dark value for page colors such as `bg` and `text`. The accent, the band colors and any names you added stay the church's. If the church's page is already dark, all its colors stay. "Light and dark", below, shows how a template asks for them.
 
 ```toml
 [colors.dark]
@@ -136,7 +136,7 @@ with your font's name in it, prints the addresses of the regular, bold and itali
 Take each one with `--as`, such as `--as PlayfairDisplay-Bold.ttf`. Or do it by hand: the download
 from fonts.google.com often has them in a folder called `static/`.
 
-Keep the font's license next to it, with a name that starts with `OFL` or has `licence` in it:
+Keep the font's license next to it, with a name that starts with `OFL` or has `license` in it:
 `uv run kit design take https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplay/OFL.txt --as OFL-PlayfairDisplay.txt`,
 with the font's name in lower case and no spaces. (A few Google fonts are under `apache/` instead of `ofl/`, with a `LICENSE.txt`.)
 
@@ -206,7 +206,7 @@ What each item has to show is the same for every church, and has nothing to do w
 | Item | Must show | May show | Never |
 | --- | --- | --- | --- |
 | **card** (1920 by 1080, also seen 320 wide) | The sermon's title. Its passage and speaker, if it has them. | Date, series, the church's name and logo, a picture in the background. | A label for something that's missing ("with", and no speaker). Words of Scripture. Any word that isn't in the data or approved. |
-| **slides** (1920 by 1080 each, or larger) | Every line that's sung, each time it's sung, never cut off. What everyone says together, set apart from what one person says. Readings, if the church shows them. Who wrote each song, once. The sermon's title. | An opening slide, the song's title and verse number, the logo, a picture or color in the background. | Notes for the people serving. Words that run off the screen or overlap. |
+| **slides** (1920 by 1080 each, or larger) | Every line that's sung, each time it's sung, never cut off. What everyone says together, set apart from what one person says. Readings, if the church shows them. Each song's credits, once: who wrote it, its copyright and the license number. The sermon's title. | An opening slide, the song's title and verse number, the logo, a picture or color in the background. | Notes for the people serving. Words that run off the screen or overlap. |
 | **bulletin** (the church's paper size) | The church, the service, the day. Every line of the order of service that the church prints, in order. Everything that's said together, in full. The song lyrics, if the church prints them. Pages that fold. | The words of the readings, who's serving, the church's standard text, room for notes. | Notes for the people serving. Words closer to the edge than a printer can print. |
 
 Cards and slides are templates in [Typst](https://typst.app/docs), 1920 by 1080, where
@@ -453,7 +453,7 @@ A church can switch at any time. To go from a collection to one design, run `uv 
 with a card from the collection. Then show it and get it approved. If you switch the other way, the old design joins the collection.
 
 You can make one step of a flow use code no matter what the church chose, with `with = { way = "template" }`. That helps with a flow that brings
-in two hundred old sermons, when nobody will look at each card. That step fills in the design in `design/templates/`, which then needs an approval and has a lock. If there's no design there, it makes ChurchKit's plain card.
+in two hundred old sermons, when nobody will look at each card. That step fills in the design in `design/templates/`, so get that design approved first. If there's no design there, or nobody has approved it, the step makes ChurchKit's plain card.
 
 <a id="each-weeks-picture"></a>
 ## Each week's art

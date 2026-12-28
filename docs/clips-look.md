@@ -215,7 +215,7 @@ people can read it.
 
 | | What | What happens |
 | --- | --- | --- |
-| **FAULT** | A word that isn't shown while it's spoken, or shows up late. Words that are hard to read against the background, run off the picture, or overlap. A design that depends on earlier frames | You have to fix it before you can hand it in |
+| **FAULT** | A word that isn't shown while it's spoken, shows up late, or lights up too early. Words that are hard to read against the background, run off the picture, or overlap. A design that depends on earlier frames | You have to fix it before you can hand it in |
 | **FOR WHOEVER SAYS YES** | No church name, or no title. Captions smaller than 54 pixels, or names smaller than 28. Words where the apps put their buttons. More than 90 seconds with the closing screen, which Facebook doesn't accept from a program | You may have done it on purpose. The person hears about it when they're asked to approve the clip, and their yes is enough |
 | **note** | A line through words, dark areas that fade in visible steps, and similar things | Only you see this |
 
@@ -259,7 +259,7 @@ A design with light and shapes takes about a third of a second per frame. So doe
 | The whole clip, including that same check | 2 to 3 minutes | about 15 minutes |
 
 If the computer is busy, this can take a few times longer. So check a small change with `--at`. It only draws those
-frames, and only checks that their words are readable and don't overlap. Use `show` for the whole clip when you think it's right. You save the most time if you make anything that doesn't change just once, in `design()`.
+frames, and only checks that their words are readable and don't overlap. It checks up to twelve frames at a time, and a range like `3-4` is ten. If you ask for more, it draws them but doesn't check them. Use `show` for the whole clip when you think it's right. You save the most time if you make anything that doesn't change just once, in `design()`.
 
 ## Handing it in
 
