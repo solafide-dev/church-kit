@@ -1,0 +1,18 @@
+{
+ "id": "ada-vale",
+ "type": "person",
+ "name": "Ada Vale",
+ "titles": [
+  "admin"
+ ],
+ "reach": [
+  {
+   "by": "chat"
+  }
+ ],
+ "owner": true,
+ "history": [
+  {"at": "2026-12-20T15:00:00+00:00", "kit": "0.12.0", "what": "made", "by": "person"},
+  {"at": "2026-12-20T15:00:00+00:00", "kit": "0.12.0", "what": "changed", "by": "person", "parts": ["owner"]}
+ ]
+}

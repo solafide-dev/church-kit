@@ -1,0 +1,11 @@
+{
+ "of": "church.toml",
+ "value": {
+  "schema": 2,
+  "church": {
+   "name": "Grace Chapel",
+   "location": "Springfield, Ohio",
+   "timezone": "America/Chicago"
+  }
+ }
+}

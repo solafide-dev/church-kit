@@ -1,0 +1,17 @@
+{
+ "id": "2027-01-03-sunday-service",
+ "type": "service",
+ "name": "Sunday service",
+ "date": "2027-01-03",
+ "serving": [
+  {
+   "role": "media",
+   "names": [
+    "Mia Lund"
+   ]
+  }
+ ],
+ "sources": {
+  "serving": {"by": "person", "at": "2026-12-20T15:00:00+00:00", "kit": "0.12.0"}
+ }
+}

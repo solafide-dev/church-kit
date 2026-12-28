@@ -1,0 +1,29 @@
+{
+ "of": "config/make-website.toml",
+ "value": {
+  "title": "Grace Community Church Sermons",
+  "url": "https://sermons.example.org",
+  "player": "audio",
+  "switch": true,
+  "listen_label": "Spotify",
+  "listen_url": "https://open.spotify.com/show/your-show-id",
+  "credit": true,
+  "bible": {
+   "display": "bsb",
+   "display_name": "Berean Standard Bible",
+   "display_abbreviation": "BSB",
+   "display_url": "https://berean.bible",
+   "display_license": "public domain",
+   "match": [
+    "bsb",
+    "kjv",
+    "asv"
+   ],
+   "link": {
+    "label": "ESV",
+    "url": "https://www.esv.org/{ref}/",
+    "note": "Due to licensing from Crossway, the ESV can't be shown here."
+   }
+  }
+ }
+}
