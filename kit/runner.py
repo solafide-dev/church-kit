@@ -1315,9 +1315,10 @@ def awaiting_trial(step: flows.Step) -> str:
         return ""
     for item in tools.setup_state(tool, step.settings):
         name = item["check"].removeprefix("confirm:")
-        if name in ("trial_post", "trial_clip") and item["done"] is None and item.get("provider"):
-            kind = "clip" if name == "trial_clip" else "sermon"
-            return (f"{item['provider']}'s trial {'clip' if kind == 'clip' else 'post'} is not confirmed yet, so `kit go` posts {'no clip' if kind == 'clip' else 'nothing'} there. Post the one "
+        if name in ("trial_post", "trial_clip", "trial_story") and item["done"] is None and item.get("provider"):
+            kind = "sermon" if name == "trial_post" else "clip"
+            what = name.removeprefix("trial_")
+            return (f"{item['provider']}'s trial {what} is not confirmed yet, so `kit go` posts {'nothing' if what == 'post' else f'no {what}'} there. Post the one "
                     f"{kind} chosen for the trial with `uv run kit do {kind.upper()} {step.id}`, look at it signed out, and when the "
                     f"church has seen it write {name} = true under [setup] in config/{item['provider']}.toml.")
     return ""

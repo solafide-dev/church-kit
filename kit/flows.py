@@ -374,7 +374,7 @@ def _cautions(flow: Flow) -> list[str]:
                 if piece in task.shows and piece in needs(step):
                     out.append(f"step '{step.id}' works from the {_words([piece])}, step '{other.id}' changes it, and neither comes after the "
                                f"other. If '{step.id}' should work from what '{other.id}' leaves, write after = [\"{other.id}\"] on it.")
-        if task.scope != "collection" and task.name not in ("post-to-a-place", "post-a-clip") or task.name == "make-the-website":  # which stays here
+        if task.scope != "collection" and task.name not in POSTING or task.name == "make-the-website":  # which stays here
             continue
         pauses = [p.id for p in flow.steps.values() if p.is_pause]
         if pauses and not any(p in before or step.id in ancestors(flow, p) for p in pauses):
@@ -643,6 +643,9 @@ def _stays(record: dict, different: list[str]) -> bool:
 
 def _posts(step: Step) -> bool:
     return "posts" in gives(step)
+
+
+POSTING = ("post-to-a-place", "post-a-clip", "post-a-story")  # the tasks that put something out in a place
 
 
 def is_posting(step: Step) -> bool:

@@ -10,11 +10,11 @@ Each provider offers one or more **services**, and a service is the same thing w
 
 ### Publishing
 
-`posting`. Putting a sermon up where people watch or listen, or finding one put up already, and bringing back its link. Its actions: `clip`, `find`, `find-clip`, `label`, `post`.
+`posting`. Putting a sermon up where people watch or listen, or finding one put up already, and bringing back its link. Its actions: `clip`, `find`, `find-clip`, `label`, `post`, `story`.
 
 | Provider | What it is | Its actions here |
 | --- | --- | --- |
-| [Facebook](providers/facebook.md) | The church's Facebook Page, where a sermon's video is put up as a post, and a clip of one as a Reel. | `posting.post`, `posting.find`, `posting.clip`, `posting.find-clip`, `posting.label` |
+| [Facebook](providers/facebook.md) | The church's Facebook Page, where a sermon's video is put up as a post, and a clip of one as a Reel, as a story, or as both. | `posting.post`, `posting.find`, `posting.clip`, `posting.find-clip`, `posting.story`, `posting.label` |
 | [Spotify](providers/spotify.md) | Spotify for Creators, where the church's podcast is hosted and each sermon is put up as an episode. Spotify also publishes the podcast's feed, which other podcast apps read. | `posting.post`, `posting.find` |
 | [YouTube](providers/youtube.md) | The church's YouTube channel, where a sermon's video is put up, and a clip of one as a Short. | `posting.post`, `posting.find`, `posting.clip`, `posting.find-clip` |
 

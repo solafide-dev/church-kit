@@ -318,7 +318,8 @@ def provider_of(tool: Tool, values: dict | None = None):
         return providers.every().get(named)
     place = values.get("place") or values.get("to") or ""
     found = providers.every()
-    for guess in (place, CUSTOM_PREFIX + place):
+    home = place.removesuffix("-story")  # a Page's stories are kept as a place of their own
+    for guess in (place, CUSTOM_PREFIX + place, home, CUSTOM_PREFIX + home):
         if guess and guess in found and found[guess].offers(service, action):
             return found[guess]
     able = providers.offering(service, action)

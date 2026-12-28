@@ -22,6 +22,7 @@ SIZE = (1080, 1920)
 FPS = 30
 CARD = 3.2  # seconds of closing card after the voice, as a design comes (kit.stage.clip.AFTER)
 MOST = 90  # seconds, with its closing card: the most that Facebook takes as a Reel from a program
+STORY = 59.9  # seconds: the most that goes up as a story, which Facebook ends at 60
 A_HAIR = 0.7  # seconds of a sentence that a stretch may reach into without taking a word of it
 THE_SAME = 0.85  # of the longer of two stretches: with more than this in both, they are one piece
 
@@ -235,6 +236,79 @@ def stopped(clip: dict) -> str:
 def may_go(clip: dict) -> str:
     """Why a clip must not go out to anybody, or "": that, or its sermon has other words there now."""
     return stopped(clip) or (told(clip) if under(clip)["state"] in ("changed", "moved") else "")
+
+
+def may_post(job) -> str:
+    """The place a posting step's clip is to go to. Stops when it must not go there."""
+    place, clip = job.settings["place"], job.record
+    if there := copies.posted(clip, place):
+        raise SystemExit(f"This clip is already posted to {place}: {copies.link(clip, there) or 'its record says so'}. Nothing was posted.")
+    if other := twin(clip, place):
+        raise SystemExit(f"{records.ref(other)} is the same piece of the same sermon, and is posted to {place} already: "
+                         f"{copies.link(other, copies.posted(other, place)) or 'its record says so'}. Nothing was posted.")
+    if why := may_go(clip):
+        raise SystemExit(f"Nothing was posted: {why}")
+    return place
+
+
+def about_its_sermon(clip: dict, place: str) -> str:
+    """The sermon a clip is a piece of, for an agent that posts it."""
+    sermon = sermon_of(clip)
+    rows = [f"- {k.capitalize()}: {v}" for k, v in details(sermon).items()]
+    if "ai_content" in sermon:
+        rows.append(f"- Altered or AI-made: {'yes' if sermon['ai_content'] else 'no'}")
+    if whole := next((copies.link(sermon, p) for p in copies.posts(sermon, place)), ""):
+        rows.append(f"- The whole sermon in the same place: {whole}")
+    return "### The sermon it is a piece of\n\n" + "\n".join(rows)
+
+
+# As a story ------------------------------------------------------------------------------
+
+
+def story_ends(clip: dict, long: float) -> float:
+    """Where the video of a clip ends as a story, in seconds: at its own end, or, when that is more than a
+    story may last, inside its closing card, never inside what is said. 0 when what is said is too long."""
+    stretch = clip.get("stretch") or {}
+    said = round(stretch["end"] - stretch["start"], 2) if stretch else long
+    if long <= STORY:
+        return long
+    if said > STORY:
+        return 0
+    return STORY if STORY - said >= 1.2 else min(said + 0.1, STORY)  # less of the card than that is only a flash
+
+
+def told_of_a_story(clip: dict) -> str:
+    """What is to be known before a yes to a clip that will be a story too; "" when all of it fits."""
+    from . import media
+
+    video = records.file_of(clip, "video")
+    try:
+        long = media.probe(video)["duration"] if video else 0
+    except (Exception, SystemExit):
+        return ""
+    ends_at = story_ends(clip, long)
+    if ends_at >= long:
+        return ""
+    if not ends_at:
+        return f"it is {long:.0f} seconds long, and a story may last 60, so it cannot be a story"
+    return f"it is {long:.1f} seconds long, and a story may last 60: as a story it ends {long - ends_at:.1f} seconds sooner, in its closing card. All that is said is in it"
+
+
+def as_a_story(clip: dict, video: Path, folder: Path, log=print) -> Path:
+    """The clip's video as it goes up as a story: itself, or a copy that ends in time."""
+    from . import media
+
+    long = media.probe(video)["duration"]
+    ends_at = story_ends(clip, long)
+    if ends_at >= long:
+        return video
+    if not ends_at:
+        raise SystemExit(f"{told_of_a_story(clip) or 'What is said in it is longer than a story may last'}. Nothing was posted. It can go up as a Reel; for a story, choose a piece that is said in less.")
+    folder.mkdir(parents=True, exist_ok=True)
+    short = folder / f"story{video.suffix}"
+    media.ffmpeg("-y", "-i", str(video), "-t", f"{ends_at:.2f}", "-map", "0", "-c", "copy", "-movflags", "+faststart", str(short))
+    log(f"a story may last 60 seconds and the clip lasts {long:.1f}, so the story ends {long - ends_at:.1f} seconds sooner, in the closing card")
+    return short
 
 
 # What it is made of -----------------------------------------------------------------------

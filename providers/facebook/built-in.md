@@ -21,6 +21,13 @@ Page, with the words exactly as given and its cover where your connection takes 
 connection cuts the words short or adds something of its own, do not post: say so, and set up the
 way "website" or "token" for clips. Add no music and no captions: the clip's words are on it.
 
+## posting.story
+
+Look first at the stories the Page has now, where your connection shows them: if this clip is among
+them, put up no other. Then put the file named in the material up as a story of the Page, with
+nothing added. If your connection has no way to make a story of a Page, do not post the clip as
+anything else: say so, and set up the way "website" or "token".
+
 ## posting.find-clip
 
 List the Page's recent Reels and videos through the connection, and look for this clip by its

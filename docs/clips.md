@@ -37,13 +37,14 @@ sound, its video and its cover stay in `work/`, on the machine that made them.
 | `clip-from-video` | A program | From video: cuts it upright around the preacher, with the words over it. |
 | `write-clip-posts` | The agent | Writes the title and the few words for each place. |
 | `post-clip` | The place's provider | Puts it up as a Reel on Facebook or a Short on YouTube. |
+| `post-story` | The place's provider | Puts it up as a story of the church's Facebook Page, beside the Reel or without one. |
 | `send` | The place's provider | Takes the finished clip, its cover and its words to a folder, a Drive or a mailbox. |
 
 [The tools](tools.md) has the settings and the set-up of each. Making the words needs the transcriber
 (`uv sync --extra transcribe`), and drawing them needs the extra `services`. No graphics card is needed.
 
 **In a flow** they mostly come in this order. For a clip from sound: `find-clips`, `time-words`, `words-in-lines`, `make-clip`. For one from video:
-`find-clips`, `time-words`, `words-in-lines`, `who-is-preaching`, `clip-from-video`. After either, `write-clip-posts`, then `post-clip` for each place, or `send`. Whether a pause for a person
+`find-clips`, `time-words`, `words-in-lines`, `who-is-preaching`, `clip-from-video`. After either, `write-clip-posts`, then `post-clip` for each place, `post-story`, or `send`. Whether a pause for a person
 stands before those last ones is the church's to say. [Your own flow](your-own-flow.md) says how a flow is written.
 
 **To go on with one clip alone,** name it: `uv run kit go clip/...`. Without a name, `uv run kit go` does whatever is ready on every flow of the church, the sermon's own included.
@@ -155,6 +156,8 @@ settings; until then `uv run kit go` posts none by itself. A clip is never poste
 the same piece.
 
 - **Facebook:** a Reel, 3 to 90 seconds by the way `token` ([Facebook](providers/facebook.md#clips)).
+- **Facebook, as a story:** `post-story`, a step of its own, of 60 seconds at the most ([A story](providers/facebook.md#a-story)). It is gone after a day, has no words, and needs
+  a trial of its own, `trial_story = true`.
 - **YouTube:** an upright video of three minutes or less is a Short by itself ([YouTube](providers/youtube.md#clips)).
 
 ### From a phone: Instagram, or anywhere else

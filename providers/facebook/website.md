@@ -53,6 +53,23 @@ order. Names of buttons change; the order has not.
 Open it from the Page when it is there: its address is the `url`, and the number in it is the
 `id_there`.
 
+## posting.story
+
+A story is a post of its own, beside the clip's Reel or without one. What you will see, in order.
+Names of buttons change; the order has not.
+
+1. Look at the stories the Page has now: the ring around its picture, or **Stories** in Meta Business
+   Suite's **Content**. If this clip is among them, put up no other.
+2. **Create story** (it may stand beside **Create post**, or under its menu). Make sure that it goes to
+   the Page alone: leave the church's Instagram account off unless the church has asked for it.
+3. Choose the file named in the material. It is a minute at the most: a longer one is cut in pieces.
+4. Add nothing: no text, no music, no sticker, no link.
+5. Where Facebook asks whether it was made with AI: yes when the material says **Altered or
+   AI-made: yes** of the sermon, and otherwise no.
+6. **Share** or **Publish** (not "Schedule").
+
+It is gone after a day. Write down the time it went up as `when`; an address is not needed.
+
 ## posting.find-clip
 
 Look down the Page's **Reels**, or the reels in Meta Business Suite's **Content**, for this clip:

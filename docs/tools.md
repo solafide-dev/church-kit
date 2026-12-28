@@ -40,6 +40,7 @@ A church can make tools of its own in `custom/tools/`, called with `custom-` in 
 | [plan](#plan) | Plan a sermon | a person |
 | [post](#post) | Post the sermon to a place | code or the agent, by the provider's way in |
 | [post-clip](#post-clip) | Post a clip to a place | code or the agent, by the provider's way in |
+| [post-story](#post-story) | Post a clip as a story | code or the agent, by the provider's way in |
 | [read-picture](#read-picture) | Read the sermon's details from its picture | the agent |
 | [read-transcript](#read-transcript) | Read the transcript | the agent |
 | [save](#save) | Save the church's work to its repository | code or the agent, by the provider's way in |
@@ -849,6 +850,22 @@ Settings (the church's go in `config/post-clip.toml`):
 | --- | --- | --- |
 | `provider` | The provider the place is reached through. Left empty, it is the provider named like the place. | `""` |
 | `place` | The place this step posts to, as it is named in a clip's record: "facebook", "youtube", or another the church has a provider for. Each step that posts says its own: with = { place = "facebook" }. | none: the church gives it |
+| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
+
+### <a id="post-story"></a>Post a clip as a story
+
+`post-story`. Puts a clip's upright video up as a story of the church's Facebook Page. A story has no words with it, lasts a minute at the most, and is gone after a day. It is a post of its own, beside the clip's Reel or without one, and the clip's record keeps that it was there, so that it is never a story twice. A clip that is longer by its closing card alone ends inside that card.
+
+- **Task:** [Post a clip as a story](tasks.md#post-a-clip-as-a-story).
+- **Works best for:** A church that wants its clips among its Page's stories. It needs its provider set up, and a trial story the church has seen.
+- **Cost:** The agent's own effort where the way in is the website or the agent's own connection. Facebook is free to post to.
+
+Settings (the church's go in `config/post-story.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `provider` | The provider the story is put up through. Left empty, it is the one named like the place, without "-story". | `""` |
+| `place` | What the story is called in the clip's record. The place that has the stories, with "-story" behind it. | `"facebook-story"` |
 | `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
 
 ### <a id="save"></a>Save the church's work to its repository

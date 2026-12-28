@@ -253,7 +253,14 @@ def _told(flow: flows.Flow, record: dict) -> list[str]:
 def to_tell(flow: flows.Flow, step: flows.Step, record: dict) -> list[str]:
     """What a person is told of the recording at a pause that comes before it is posted."""
     to_come = [s for s in flow.steps.values() if flows._posts(s) and step.id in flows.ancestors(flow, s.id)]
-    return [*_told(flow, record), *label_after(to_come, record)] if to_come else []
+    return [*_told(flow, record), *label_after(to_come, record), *_as_a_story(to_come, record)] if to_come else []
+
+
+def _as_a_story(steps, record: dict) -> list[str]:
+    from . import clips
+
+    line = clips.told_of_a_story(record) if clips.is_clip(record) and any(flows.tool_of(s).contract.name == "post-a-story" for s in steps) else ""
+    return [line] if line else []
 
 
 def unasked(flow: flows.Flow, step: flows.Step, record: dict) -> list[str]:

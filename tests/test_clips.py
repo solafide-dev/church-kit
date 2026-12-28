@@ -736,6 +736,231 @@ def test_go_posts_no_clip_until_a_trial_clip_was_seen(church, capsys, monkeypatc
     assert church.records.read(CLIP)["posts"], said
 
 
+# As a story -------------------------------------------------------------------------------
+
+
+STORIES = """title = "Trial"
+on = "clip"
+expects = ["video", "wording", "stretch"]
+[steps.reel]
+tool = "post-clip"
+with = { place = "facebook" }
+[steps.story]
+tool = "post-story"
+"""
+
+
+class Stories:
+    """Facebook's side of a story, by Meta's page on them. `keys` are the ways it takes the file: "" with
+    no token, or how the header begins."""
+
+    def __init__(self, keys=("", "OAuth"), refuse="", last="", state="out"):
+        self.keys, self.refuse, self.last, self.state, self.asked, self.files = keys, refuse, last, state, [], []
+
+    def count(self, phase):
+        return sum(f"upload_phase={phase}".encode() in a for a in self.asked)
+
+    def ask(self, request):
+        url, body, key = request.full_url, request.data or b"", (request.get_header("Authorization") or "")
+        if request.host == "rupload.facebook.com":
+            self.files.append((key, body, dict(request.header_items())))
+            if key.partition(" ")[0] not in self.keys:
+                raise self.failed("Facebook answered 400. User not authorized", 400, '{"debug_info":{"type":"NotAuthorizedError"}}')
+            return {"success": True}
+        assert request.host == "graph.facebook.com" and key.startswith("Bearer "), url
+        self.asked.append(body)
+        if url.endswith("/1234567890/video_stories"):
+            if b"start" in body:
+                if self.refuse == "start":
+                    raise self.failed("Facebook answered 403. (#200) Permissions error", 403, '{"error":{"code":200}}')
+                return {"video_id": "55", "upload_url": "https://rupload.facebook.com/video-upload/v27.0/55"}
+            if self.last == "refused":
+                raise self.failed("Facebook answered 403.", 403, '{"error":{"code":200}}')
+            if self.last == "lost":
+                raise self.failed("Facebook could not be reached (timed out).")
+            return {"success": True, "post_id": 777}
+        if "/55?fields=status" in url:
+            return {"status": {"out": {"video_status": "ready", "publishing_phase": {"status": "complete", "publish_status": "published"}},
+                               "at work": {"video_status": "processing", "publishing_phase": {"status": "in_progress"}},
+                               "never": {"video_status": "ready", "publishing_phase": {"status": "not_started", "publish_status": "not_published"}},
+                               "over": {"video_status": "expired"},
+                               "broken": {"video_status": "error", "processing_phase": {"status": "error", "error": {"message": "Resolution too low."}}}}[self.state]}
+        if "/stories?" in url:
+            return {"data": [{"post_id": "1234567890_777", "media_id": "55", "url": "https://www.facebook.com/stories/1/", "status": "PUBLISHED"}]}
+        raise AssertionError(url)
+
+
+def a_story(church, monkeypatch, there, seconds=17.0, size=(1080, 1920), more="", token="a-secret", start=10.0, end=24.0):
+    clip = ready_to_post(church, way="token", start=start, end=end)
+    church.write("config/facebook.toml", f'way = "token"\npage_id = "1234567890"\n{more}[setup]\ntoken_reads = true\ntrial_story = true\n')
+    church.flow("posting", STORIES)
+    church.providers.config.cache_clear()
+    monkeypatch.setenv("FACEBOOK_PAGE_TOKEN", token)
+    code_of = church.providers.module(church.providers.get("facebook"))
+    there.failed = code_of.Failed
+    monkeypatch.setattr(code_of, "ask", there.ask)
+    monkeypatch.setattr(code_of, "WAIT", 0)
+    monkeypatch.setattr(code_of, "PATIENCE", -1)
+    monkeypatch.setattr(church.media, "probe", lambda path: {"kind": "video", "width": size[0], "height": size[1], "duration": seconds})
+    return clip, code_of
+
+
+def of_the_story(church):
+    return church.copies.posted(church.records.read(CLIP), "facebook-story")
+
+
+def test_a_clip_goes_up_as_a_story_beside_its_reel_and_never_twice(church, capsys, monkeypatch):
+    there = Stories()
+    a_story(church, monkeypatch, there)
+    code, said = church.kit("do", CLIP, "story", capsys=capsys)
+    assert code == 0, said
+    post = of_the_story(church)
+    assert post["id_there"] == "777" and post["url"] == "https://www.facebook.com/stories/1/" and post["when"]
+    [(key, body, headers)] = there.files
+    assert key == "OAuth a-secret" and body == b"a video" and {k.lower(): v for k, v in headers.items()}["file_size"] == "7"
+    assert b"is_ai_generated" not in b"".join(there.asked) and church.copies.posted(church.records.read(CLIP), "facebook") is None
+    code, said = church.kit("do", CLIP, "story", "--again", capsys=capsys)
+    assert code == 1 and "already posted to facebook-story" in said and there.count("start") == 1
+    assert not (church.home / f"work/{CLIP}/begun-facebook-story.json").exists()
+
+
+def test_a_story_made_by_ai_says_so_with_its_last_request(church, capsys, monkeypatch):
+    there = Stories()
+    a_story(church, monkeypatch, there)
+    made_by_ai(church)
+    code, said = church.kit("do", CLIP, "story", capsys=capsys)
+    assert code == 0 and b"is_ai_generated=true" in there.asked[1] and "label" not in said, said
+
+
+@pytest.mark.parametrize("keys, tried", [(("",), [""]), (("Bearer",), ["", "Bearer the-stored-one"])])
+def test_a_stored_key_is_used_for_a_storys_file_only_where_none_will_not_do(church, capsys, monkeypatch, keys, tried):
+    there = Stories(keys)
+    a_story(church, monkeypatch, there, more='credential = "custom.facebook-page"\n', token="")
+    monkeypatch.setattr(church.credentials, "_store", lambda: lambda request, name, allowed_hosts: request.add_header("Authorization", "Bearer the-stored-one"))
+    code, said = church.kit("do", CLIP, "story", capsys=capsys)
+    assert code == 0 and [f[0] for f in there.files] == tried and of_the_story(church), said
+
+
+def test_a_storys_file_that_is_refused_says_what_the_owner_has_to_type_and_where(church, capsys, monkeypatch):
+    there = Stories(())
+    a_story(church, monkeypatch, there, more='credential = "custom.facebook-page"\n', token="")
+    monkeypatch.setattr(church.credentials, "_store", lambda: lambda request, name, allowed_hosts: request.add_header("Authorization", "Bearer the-stored-one"))
+    church.kit("do", CLIP, "story", capsys=capsys)
+    job = church.read(f"work/{CLIP}/story/job.md")
+    assert "The request that failed: the story's file, sent to rupload.facebook.com" in job and "with no token" in job and "with the stored key 'custom.facebook-page'" in job
+    assert "adds: rupload.facebook.com" in job and "the-stored-one" not in job and "Do not post it by another way" not in job, job
+    assert there.count("finish") == 0 and not of_the_story(church)
+
+
+def test_the_start_of_a_story_that_is_refused_names_the_permission(church, capsys, monkeypatch):
+    a_story(church, monkeypatch, Stories(refuse="start"))
+    code, said = church.kit("do", CLIP, "story", capsys=capsys)
+    assert "the start of the story" in said and "business_management" in said and not of_the_story(church)
+
+
+def test_a_story_whose_last_answer_was_lost_is_asked_after(church, capsys, monkeypatch):
+    there = Stories(last="lost", state="at work")
+    a_story(church, monkeypatch, there)
+    for _ in range(2):
+        church.kit("do", CLIP, "story", capsys=capsys)
+        assert "Do not post it by another way" in church.read(f"work/{CLIP}/story/job.md")
+    assert there.count("start") == there.count("finish") == 1 and not of_the_story(church)
+    there.state = "over"  # a day has gone by, and nobody knows
+    code, said = church.kit("do", CLIP, "story", capsys=capsys)
+    assert "may have put this story out" in said and there.count("start") == 1
+    there.state = "out"
+    code, said = church.kit("do", CLIP, "story", capsys=capsys)
+    assert code == 0 and there.count("start") == 1 and of_the_story(church)["id_there"] == "55", said
+
+
+def test_a_last_request_of_a_story_that_never_arrived_is_made_again(church, capsys, monkeypatch):
+    there = Stories(last="lost", state="never")
+    a_story(church, monkeypatch, there)
+    church.kit("do", CLIP, "story", capsys=capsys)
+    there.last = ""
+    code, said = church.kit("do", CLIP, "story", capsys=capsys)
+    assert code == 0 and there.count("start") == 1 and there.count("finish") == 2 and of_the_story(church), said
+
+
+def test_a_story_that_facebook_said_yes_to_is_noted_however_slow_it_is(church, capsys, monkeypatch):
+    a_story(church, monkeypatch, Stories(state="at work"))
+    code, said = church.kit("do", CLIP, "story", capsys=capsys)
+    assert code == 0 and "has not said yet" in said and of_the_story(church)["id_there"] == "777"
+
+
+def test_a_story_facebook_cannot_process_or_plainly_refused_is_not_out(church, capsys, monkeypatch):
+    there = Stories(state="broken")
+    a_story(church, monkeypatch, there)
+    code, said = church.kit("do", CLIP, "story", capsys=capsys)
+    assert "Resolution too low." in said and not of_the_story(church) and not (church.home / f"work/{CLIP}/begun-facebook-story.json").exists()
+    there.state, there.last = "out", "refused"
+    code, said = church.kit("do", CLIP, "story", capsys=capsys)
+    assert "the last one, which puts the post out" in said and not (church.home / f"work/{CLIP}/begun-facebook-story.json").exists()
+
+
+@pytest.mark.parametrize("said, long, ends", [(14, 17.2, 17.2), (57.5, 60.7, 59.9), (56, 60.4, 59.9), (59.5, 62.7, 59.6), (59.9, 63.1, 59.9), (60.2, 63.4, 0), (70, 73.2, 0)])
+def test_a_story_ends_in_its_closing_card_and_never_in_what_is_said(church, said, long, ends):
+    assert round(church.clips.story_ends({"stretch": {"start": 100.0, "end": 100.0 + said}}, long), 2) == ends
+
+
+@needs_ffmpeg
+def test_a_clip_of_a_minute_and_its_card_fits_a_story(church, tmp_path):
+    film = tmp_path / "clip.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=navy:s=90x160:r=30:d=60.7", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", "60.7", "-threads", "2", str(film)], check=True)
+    short = church.clips.as_a_story({"stretch": {"start": 0, "end": 57.5}}, film, tmp_path / "story", log=lambda _: None)
+    assert short != film and 59.5 < church.media.probe(short)["duration"] <= 60 and church.media.probe(film)["duration"] > 60
+
+
+def test_who_is_asked_hears_that_the_story_ends_sooner(church, capsys, monkeypatch):
+    a_story(church, monkeypatch, Stories(), seconds=61.0)
+    clip = church.records.read(CLIP)
+    clip["stretch"].update(start=0.0, end=57.8)
+    church.records.save(clip)
+    church.flow("posting", STORIES.replace("[steps.reel]", '[steps.look]\npause = "Is it right?"\nafter = "words"\n[steps.words]\ntool = "write-clip-posts"\n[steps.reel]').replace('tool = "post-story"', 'tool = "post-story"\nafter = "look"'))
+    church.write("config/write-clip-posts.toml", 'places = ["facebook"]\n')
+    code, said = church.kit("next", CLIP, capsys=capsys)
+    assert "as a story it ends 1.1 seconds sooner, in its closing card" in said, said
+
+
+def test_go_puts_up_no_story_until_a_trial_story_was_seen(church, capsys, monkeypatch):
+    there = Stories()
+    a_story(church, monkeypatch, there)
+    church.write("config/facebook.toml", 'way = "token"\npage_id = "1234567890"\n[setup]\ntoken_reads = true\ntrial_post = true\n')
+    church.providers.config.cache_clear()
+    code, said = church.kit("go", capsys=capsys)
+    assert "trial story is not confirmed yet" in said and "trial_story = true" in said and not there.asked, said
+
+
+def test_by_the_website_a_story_has_its_own_lines(church, capsys, monkeypatch):
+    a_story(church, monkeypatch, Stories())
+    church.write("config/facebook.toml", 'way = "website"\npage = "Grace Chapel"\n')
+    church.providers.config.cache_clear()
+    church.kit("do", CLIP, "story", capsys=capsys)
+    job = church.read(f"work/{CLIP}/story/job.md")
+    assert "**Create story**" in job and "clip.mp4" in job and "Hear his voice." not in job and "Create reel" not in job, job
+    answer(church, f"{CLIP}/story", {"posts": [{"at": "facebook-story", "when": "2026-12-28T09:00:00-06:00"}]})
+    code, said = church.kit("do", CLIP, "story", capsys=capsys)
+    assert code == 0 and of_the_story(church)["when"], said
+
+
+def test_an_answer_that_breaks_off_at_the_end_sends_nobody_to_post_by_hand(church, capsys, monkeypatch):
+    """155: only the kit's own errors were taken for a post that may yet come."""
+    there = cut_off(church, monkeypatch, "answer lost")
+    church.write("config/facebook.toml", SET.replace("\n", '\nfallback = ["website"]\n', 1))
+    church.providers.config.cache_clear()
+    code_of = church.providers.module(church.providers.get("facebook"))
+
+    def broken(settings, request):
+        if b"upload_phase=finish" in (request.data or b""):
+            raise json.JSONDecodeError("Expecting value", "", 0)
+        return Reels.__call__(there, settings, request)
+
+    monkeypatch.setattr(code_of, "send", broken)
+    church.kit("do", CLIP, "facebook", capsys=capsys)
+    job = church.read(f"work/{CLIP}/facebook/job.md")
+    assert "Do not post it by another way" in job and "could not be read" in job and "fall back" not in job, job
+
+
 # To a phone ---------------------------------------------------------------------------------
 
 

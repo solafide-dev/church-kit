@@ -588,7 +588,7 @@ def instructions(provider: Provider, way: Way, service: str, action: str, more: 
     if section:
         out.append(section)
     looking = parts.get(f"{service}.find-clip" if action == "clip" else f"{service}.find")
-    if looking and not action.startswith("find"):  # what puts something up looks first, so nothing is done twice
+    if looking and action != "story" and not action.startswith("find"):  # (a story says itself how to look)  # what puts something up looks first, so nothing is done twice
         out.append(f"**Before you do it, look first.**\n\n{looking}")
     own = notes(provider)
     where = notes_path(provider).relative_to(RESOURCES.parent).as_posix()

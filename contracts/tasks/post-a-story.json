@@ -1,0 +1,21 @@
+{
+ "name": "post-a-story",
+ "title": "Post a clip as a story",
+ "about": "Put a clip's upright video up as a story, which has no words with it and is gone after a day, and note that it was there.",
+ "scope": "clip",
+ "needs": [
+  "sermon",
+  "title",
+  "stretch",
+  "video"
+ ],
+ "uses": [],
+ "gives": [
+  "posts"
+ ],
+ "may_give": [],
+ "changes": [],
+ "shows": [
+  "video"
+ ]
+}

@@ -347,6 +347,16 @@ The exact shape of each piece is in `contracts/pieces/<name>.json`, and [the dat
 - **When these change,** the kit says the post is out of date, and does not post again: [title](#title), [wording](#wording), [video](#video).
 - **Tools that do it:** [post-clip](tools.md#post-clip).
 
+### Post a clip as a story
+
+`post-a-story`. Put a clip's upright video up as a story, which has no words with it and is gone after a day, and note that it was there.
+
+- **Works on:** one clip at a time.
+- **Needs:** [sermon](#sermon), [title](#title), [stretch](#stretch), [video](#video).
+- **Gives:** [posts](#posts).
+- **When these change,** the kit says the post is out of date, and does not post again: [video](#video).
+- **Tools that do it:** [post-story](tools.md#post-story).
+
 ### Post to a place
 
 `post-to-a-place`. Put the recording up in one place with its wording, and bring back the link.

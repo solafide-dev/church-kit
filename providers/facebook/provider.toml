@@ -1,6 +1,6 @@
 name = "facebook"
 title = "Facebook"
-about = "The church's Facebook Page, where a sermon's video is put up as a post, and a clip of one as a Reel."
+about = "The church's Facebook Page, where a sermon's video is put up as a post, and a clip of one as a Reel, as a story, or as both."
 
 [services.posting]
 title = "Publishing"
@@ -22,6 +22,10 @@ hands_back = "The post: `at` (the place), `id_there` (the Reel's id), `url` (its
 about = "Look in the place for this clip, put up by hand or by an earlier try, and bring back its link. Nothing is put up."
 hands_back = "The post that was found: `at` (the place), `id_there`, `url` and `when`, or nothing when it is not there."
 
+[services.posting.actions.story]
+about = "Put a clip of a sermon, an upright video of a minute at the most, up as a story of the church's Page. A story has no words with it, and is gone after a day."
+hands_back = "The post: `at` (the place), `when` it went up, with its zone, and `id_there` and `url` where Facebook gives them."
+
 [services.posting.actions.label]
 about = "Put the place's own label for what AI made on a post that is up already, a sermon's or a clip's. Nothing is posted."
 hands_back = "`labelled`: whether the place took it."
@@ -35,7 +39,7 @@ needs = "An agent whose product has a connection to the church's Page that can p
 [[ways.setup]]
 what = "The agent has posted to the Page once as a trial by its built-in connection, and the church has seen it"
 check = "confirm:trial_post"
-not_for = ["posting.clip", "posting.find-clip", "posting.label"]
+not_for = ["posting.clip", "posting.find-clip", "posting.story", "posting.label"]
 how = "Post one sermon as a trial, show the church, and write what you learned in resources/facebook/notes.md."
 
 [[ways.setup]]
@@ -43,6 +47,12 @@ what = "A clip has been posted to the Page once as a trial by the agent's built-
 check = "confirm:trial_clip"
 needed_for = ["posting.clip"]
 how = "Post one clip as a trial, show the church, and look at it signed out of Facebook as well."
+
+[[ways.setup]]
+what = "A clip has been a story of the Page once as a trial by the agent's built-in connection, and the church has seen it"
+check = "confirm:trial_story"
+needed_for = ["posting.story"]
+how = "Post one clip as a story as a trial, and show the church on the same day: a story is gone after a day."
 
 [[ways]]
 name = "website"
@@ -53,7 +63,7 @@ needs = "A browser the agent can use that stays signed in to an account that man
 [[ways.setup]]
 what = "The agent has posted to the Page once as a trial in the browser, and the church has seen it"
 check = "confirm:trial_post"
-not_for = ["posting.clip", "posting.find-clip", "posting.label"]
+not_for = ["posting.clip", "posting.find-clip", "posting.story", "posting.label"]
 how = "Post one sermon as a trial, show the church, and write what you learned in resources/facebook/notes.md."
 
 [[ways.setup]]
@@ -61,6 +71,12 @@ what = "A clip has been posted to the Page once as a trial in the browser, and t
 check = "confirm:trial_clip"
 needed_for = ["posting.clip"]
 how = "Post one clip as a trial, show the church, and look at it signed out of Facebook as well."
+
+[[ways.setup]]
+what = "A clip has been a story of the Page once as a trial in the browser, and the church has seen it"
+check = "confirm:trial_story"
+needed_for = ["posting.story"]
+how = "Post one clip as a story as a trial, and show the church on the same day: a story is gone after a day."
 
 [[ways]]
 name = "token"
@@ -76,7 +92,7 @@ how = "Make the token and keep it as docs/providers/facebook.md says, write page
 [[ways.setup]]
 what = "A sermon has been posted to the Page once as a trial with the token, and the church has seen it"
 check = "confirm:trial_post"
-not_for = ["posting.clip", "posting.find-clip", "posting.label"]
+not_for = ["posting.clip", "posting.find-clip", "posting.story", "posting.label"]
 how = "Post one sermon as a trial and show the church. Look at the post signed out as well: a post only its makers can see means the Meta app is not yet live."
 
 [[ways.setup]]
@@ -84,6 +100,12 @@ what = "A clip has been posted to the Page once as a trial with the token, and t
 check = "confirm:trial_clip"
 needed_for = ["posting.clip"]
 how = "Post one clip as a trial, show the church, and look at it signed out of Facebook as well."
+
+[[ways.setup]]
+what = "A clip has been a story of the Page once as a trial with the token, and the church has seen it"
+check = "confirm:trial_story"
+needed_for = ["posting.story"]
+how = "Post one clip as a story as a trial, and show the church on the same day: a story is gone after a day."
 
 [settings.page]
 about = "The church's Page, by its name, so the agent can tell it is posting as the Page and not as a person."
