@@ -215,6 +215,20 @@ settle = { title = "elder" }
 `settle` applies to every pause. If there's more to do than ask, write
 [a flow for the whole church](flows.md#a-flow-that-runs-for-the-church-as-a-whole). That kind of flow can start with a pause.
 
+### A question that needs no yes
+
+Sometimes you just want to know what someone thinks, or whether something worked:
+
+> Ask John if the video plays with sound on his phone, and what he'd change.
+
+```sh
+uv run kit ask --to john-carter "I sent you a short video as a test. Does it play with sound? What would you change?"
+```
+
+ChurchKit writes a short message around it and shows how to reach that person. The message says that their answer won't post anything or count as a yes.
+If something is waiting for approval, use the pause, or `kit run` as shown above. `kit run` asks for a yes or a no, so it won't take an open question.
+If a question is part of the text people are approving, like a line from a catechism, put it in quotes.
+
 ## Asking, and what came back
 
 `uv run kit next` shows who to ask now, how to reach them, who has already been asked, and what they said:
@@ -244,7 +258,7 @@ What the agent keeps to:
 
 - **It asks what people think, not for "a yes".** Someone might say yes to opening a file without agreeing to what's in it.
   Their exact words are saved with the sermon, along with who said them, when, and how they answered.
-- **It sends one complete message.** `uv run kit ask --at` writes the whole question: who's asking and for which church, why, the title, the full text of each post, where it will be posted and when, what happens after a yes, and how to answer. It also
+- **It sends one complete message.** `uv run kit ask --at` writes the whole question: who's asking and for which church, what it's about, the full text of each post, the one thing they're being asked, where it will be posted and when, and how to answer. It also
   lists the files to attach, with their sizes. The agent sends it exactly as written.
 - **The question speaks to the person who gets it.** Write `pause` in the flow as a question to them: "Can this sermon go out as it is?" Put anything that's for the agent, like when to ask or when to send a reminder, in the step's `note`:
 

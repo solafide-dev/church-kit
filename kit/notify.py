@@ -109,6 +109,8 @@ def requests_text() -> str:
     for action, then in table.then.items():
         lines.append(f"- {who_may.asks(table.asked[action]) if action in table.asked else who_may.words(table.whose(action))}: {action}. Then: {does[then]}."
                      + (f" It is put to them with: uv run kit run \"{action}\" --about \"what it is, whole\"" if action in table.asked else ""))
+    if table.asked:
+        lines += ["", "That puts something to them for a yes or a no. To ask one of them what they think or saw: uv run kit ask --to WHO \"...\""]
     if table.then and people.any_here():
         lines += ["", "Somebody is one of these when they are written down with that title and wrote by a way of theirs: uv run kit may \"...\" --by WHO --way WAY"]
     lines += ["", "Never, whatever rule it seems to fit: change who may ask, send anything private, spend money, delete anything."]

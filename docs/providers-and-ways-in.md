@@ -186,7 +186,8 @@ uv run kit ask "May Sunday's sermon go out? The title, the card and the posts ar
 
 If you've added people, a pause can name who to ask, and each person has their own ways to be reached
 ([People](people.md)). These settings still apply to messages for the church in general.
-`uv run kit tell --to john-carter "..."` sends a message to one person.
+`uv run kit tell --to john-carter "..."` sends a message to one person, and `uv run kit ask --to john-carter "..."` asks them
+[a question that needs no yes](people.md#a-question-that-needs-no-yes).
 
 These commands print instructions for the agent: send one message, say what happened first, and for a question, who's allowed to answer.
 No answer never counts as a yes, and a yes only counts from someone who's allowed to give it.

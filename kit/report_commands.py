@@ -39,28 +39,38 @@ def add(sub) -> None:
         if kind != "security":
             q.add_argument("--same", type=int, default=0, metavar="NUMBER", help="it is the same as this one: put yours under it")
             q.add_argument("--new", action="store_true", help="none of those you were shown is the same")
+            _looked(q)
         _fine(q)
         q.set_defaults(run=_write, part=kind)
     q = parts.add_parser("comment", help="say something under an issue or a discussion that is there")
     q.add_argument("number", type=int)
     q.add_argument("words")
     q.add_argument("--mended", choices=["yes", "no"], default="", help="you tried what a new version mended: whether it is")
+    _looked(q)
     _fine(q)
     q.set_defaults(run=_comment)
     q = parts.add_parser("post", help="post a report, once you have read its finished text")
     q.add_argument("id")
-    q.set_defaults(run=_locked(lambda args: reports.post(args.id)))
+    _looked(q)
+    q.set_defaults(run=_locked(lambda args: reports.post(args.id, args.looked)))
     q = parts.add_parser("drop", help="take away a report that was written and is not to be posted")
     q.add_argument("id")
-    q.set_defaults(run=_locked(lambda args: reports.drop(args.id)))
+    _looked(q)
+    q.set_defaults(run=_locked(lambda args: reports.drop(args.id, args.looked)))
     q = parts.add_parser("posted", help="write down where a report stands, once you have posted it")
     q.add_argument("id")
     q.add_argument("--url", required=True)
-    q.set_defaults(run=_locked(lambda args: reports.posted(args.id, args.url)))
+    _looked(q)
+    q.set_defaults(run=_locked(lambda args: reports.posted(args.id, args.url, args.looked)))
     q = parts.add_parser("again", help="go on with a report that broke off: it is looked for first")
     q.add_argument("id")
     q.add_argument("--way", default="", help="another way this once: browser, or link for a person")
-    q.set_defaults(run=_locked(lambda args: reports.again(args.id, args.way)))
+    _looked(q)
+    q.set_defaults(run=_locked(lambda args: reports.again(args.id, args.way, args.looked)))
+
+
+def _looked(q) -> None:
+    q.add_argument("--looked", default="", metavar="WHAT-YOU-SAW", help="only where the kit could not ask GitHub, and sent you to look with your browser: what you saw there")
 
 
 def _fine(q) -> None:
@@ -88,9 +98,9 @@ def _write(args) -> int:
     kind = args.part
     with records.BOOKS:
         return _say(reports.write(kind, args.title, {name: getattr(args, name) for name, _ in reports.PARTS[kind]}, getattr(args, "files", []), getattr(args, "output", ""), args.fine,
-                                  getattr(args, "same", 0), getattr(args, "new", False)))
+                                  getattr(args, "same", 0), getattr(args, "new", False), looked=getattr(args, "looked", "")))
 
 
 def _comment(args) -> int:
     with records.BOOKS:
-        return _say(reports.write("comment", "", {"words": args.words}, fine=args.fine, on=args.number, mended=args.mended))
+        return _say(reports.write("comment", "", {"words": args.words}, fine=args.fine, on=args.number, mended=args.mended, looked=args.looked))

@@ -3,6 +3,47 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.11.1: questions that read like a note, and reports that get through (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses, then `uv run kit flows write`.
+2. **See to the part below.** It ends with `uv run kit version --read` and one save.
+
+There is nothing to move, and no flow or setting of the church's changes. The messages that ask somebody for a yes read differently from now on.
+
+### For the church's agent
+
+1. **A report that was stopped with "asked too often from here in this hour"** can go now. Run the same command again. If the kit still cannot ask GitHub, it names the pages to look at: open them in your browser, look, and run the command again with `--looked "what you saw"` and
+   `--new`, or `--same NUMBER`. Never say that you looked when you did not (`docs/reports.md`). If the church has not been asked about reports yet, that comes first: `uv run kit report ask`.
+2. **To ask somebody what they think or saw,** where nothing waits for a yes: `uv run kit ask --to WHO "..."` (`docs/people.md`, "A question that needs no yes"). Do not put such a question with `uv run kit run`, which asks for a yes or a no and now refuses it.
+   An answer to an open question is no yes to anything.
+3. **If a question of that kind is still waiting under `uv run kit next`** from before, and its answer has come, leave it as it is. The next `uv run kit run` of that line, with `--again`, takes its place.
+4. **Read the next question that `uv run kit ask --at` writes** before you send it. If a `pause` in a flow of yours reads oddly in its new place, after what it is about, word it anew with the church.
+5. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.11.1"`.
+
+Leave alone: questions that were sent already, and their answers. They stand.
+
+### What changed
+
+**Asking people**
+
+- **A question now reads as one short note:** what it is about, with the words of each post, then the one thing that is asked, then what a yes does. The question came first before, when the person did not know yet what it was about. All that an honest yes needs is still said: that the church's AI
+  agent writes, whose yes it takes, what goes out, where and when, whether a yes posts anything, and that a change is shown again.
+- **An open question has a way of its own:** `uv run kit ask --to WHO "..."` goes to one person by the ways they are reached, and says that the answer posts nothing and is no yes. Put with `uv run kit run`, "Does the video play?" was sent as "Do you say yes to this?".
+- **`uv run kit run "..." --about "..."` refuses a text that asks something,** and says what to use. A question that is part of what is agreed to goes in quotes.
+
+**Reports**
+
+- **GitHub's limit no longer stops a report.** GitHub answers 60 requests an hour from one internet address with no sign-in, and a hosted agent shares its address with others. The kit now uses the church's GitHub token for this reading alone, where it can reach one, and otherwise has the agent look with its
+  browser and keeps what it saw with the report. Nothing is posted without that look, as before.
+- **A word is no longer taken for a name because it ends in "s".** "Does" was held back where somebody is called Doe, and "this" was taken out where somebody is called Thi.
+- **A name that is also a word is held back in more places:** "Will asked for it" and "Will's slides" went through where somebody is called Will. "Will it print?" still does. The message says which word it is, where it stands, and what to write in its place.
+
+**Guides**
+
+- **[Start here](docs/start.md)** says what to do when a site asks for two-factor sign-in.
+
 ## 0.11.0: your agent can report what is wrong, and share what it builds (December 2026)
 
 ### What a church has to do

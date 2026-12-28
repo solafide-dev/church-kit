@@ -145,6 +145,9 @@ people change. Ask whether the church already has an account or an organization 
 whichever of these are missing, yourself, in your browser. The person signs in when GitHub asks, and
 you carry on.
 
+**If a site asks for two-factor sign-in,** the person sets it up with an authenticator app on their phone. Whenever the site asks for the 6-digit code, they type it into the page you left open, never into the
+chat. Make sure two people at the church can get the code, and keep the recovery codes where both can find them.
+
 1. **An account.** Only if there is none. Open https://github.com/signup and fill in what you can; the
    person chooses the password and enters the code GitHub emails. Use an email address that belongs to
    the church, not someone's own, if they have one.

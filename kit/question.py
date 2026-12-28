@@ -1,8 +1,8 @@
 """The question at a pause as one text, ready to be sent: the same by every way, so that whoever is asked
 sees all that goes out in one message, and nobody has to put it together twice. Whoever gets it reads it on a
-phone and knows nothing of the kit. So it stands by itself, it is short, and it says only what is true: who
-writes and why, the question, the words that go out, where and when, what a yes and a no do, and how to answer.
-Beside it, the files to attach.
+phone and knows nothing of the kit. So it reads as one short note, and says only what is true: who writes, what it
+is about with the words that go out, then the one question, then what a yes does, where and when, and how to answer.
+Beside it, the files to attach. A question that asks for no yes is a note of its own (`open_question`).
 
 No address is in it, no path, no command, no name of a step, and nothing that is for the agent to do. What was
 noted for the agent along the way is put in a person's words (`_PLAIN`) or left out, and the agent is shown what was."""
@@ -19,7 +19,6 @@ from .text import clock
 
 SHOWN = (".mp4", ".mov", ".jpg", ".jpeg", ".png", ".webp", ".pdf", ".pptx")  # what somebody can look at
 MAIL = 20_000_000  # bytes: about the most that goes with an email
-DETAILS = (("title", "Title"), ("passage", "Passage"), ("speaker", "Preacher"), ("name", "Name"), ("date", "Date"), ("summary", "Summary"))
 ABOUT = {"title": "the title", "passage": "the passage", "speaker": "the preacher's name", "sermon_bounds": "where the sermon starts and ends", "picture": "the picture", "summary": "the summary",
          "wording": "the words of each post", "video": "the video", "bulletin": "the bulletin", "presentation": "the slides"}  # what a later question is about, as somebody would say it
 CALLED = {"video": "the video", "cover": "the cover picture", "picture": "the picture", "bulletin": "the bulletin", "presentation": "the slides"}
@@ -223,7 +222,7 @@ def _words(record: dict, places: list[str]) -> list[str]:
     for place, held in progress.words(record).items():
         if not places or place in places:
             alike.setdefault((str(held.get("title") or "").strip(), str(held.get("words") or "").strip()), []).append(place)
-    return [f"The post for {_list([_called(n) for n in names])}:\n\n" + "\n\n".join(filter(None, given)) for given, names in alike.items() if any(given)]
+    return [f"Here's the post for {_list([_called(n) for n in names])}:\n\n" + "\n\n".join(filter(None, given)) for given, names in alike.items() if any(given)]
 
 
 def _whose(rule: who_may.Rule) -> str:
@@ -322,7 +321,7 @@ def _asks(flow, step, record: dict, now: dict, places: list[str]) -> tuple[str, 
         return own, short
     if "?" in pause:
         return pause, short
-    return f"{own} What we need to be sure of: {pause}", short
+    return f"{own} Please check this: {pause}", short
 
 
 def _rebased(path: str, record: dict) -> Path:
@@ -376,39 +375,44 @@ def _subject(asked: str, record: dict) -> str:
     return f"{f'{first}: ' if first else ''}{asked} \u201c{records.called(record)}\u201d"
 
 
+def _thing(record: dict, what: str) -> str:
+    """One thing as somebody would name it in a sentence: the sermon "Saved by Grace" on Ephesians 2:8, by Pastor Tom, for Sunday, January 3."""
+    given = lambda key: str(record[key]).strip() if record.get(key) and isinstance(record[key], str) else ""
+    title, name = given("title"), given("name")
+    out = f"the {what}" + (f" \u201c{title or name}\u201d" if title or name else "") + (f" ({name})" if title and name and name != title else "")
+    out += f" on {given('passage')}" if given("passage") else ""
+    out += f", by {given('speaker')}" if given("speaker") else ""
+    if day := given("date"):
+        past = day[:10] < days.now().date().isoformat()
+        out += f"{',' if title or name or given('passage') or given('speaker') else ''} {'from' if past else 'for'} {_day(day)}"
+    return out
+
+
+def _hello() -> str:
+    return f"Hi! This is the AI agent that helps {settings()['church']['name']}."
+
+
+def open_question(text: str) -> str:
+    """A question that asks what somebody thinks or knows, and for no yes: nothing waits for it, and nothing goes out by it."""
+    return "\n\n".join([_hello() + " I have a question for you.", text.strip(),
+                        "Just reply in your own words. This is only a question, so your answer won't post anything, and it won't count as a yes to anything."])
+
+
 def question(flow, step, record: dict, rule: who_may.Rule | None, more: list[str] = (), finds: bool = False, instead: bool = False) -> Question:
     """The whole question. `more` is what else is to be said with it: the agent's own sentence, and what the steps
     before the pause said a person should know. `finds`: it goes to somebody who is sent to find the answer out, and
     whose yes does not count. `instead`: to somebody who may answer in place of those who were to be asked first."""
     from . import clips
 
-    church, now = settings()["church"]["name"], flows.state(flow, record)
+    now = flows.state(flow, record)
     after = _after(flow, step, now)
     places = _places(s for s in after if flows.is_posting(s))
     sermon = clips.sermon_of(record) if clips.is_clip(record) else None
     asked, short = _asks(flow, step, record, now, places)
-    hello = f"Hi! This is the AI agent that helps {church}."
-    if finds:
-        parts = [f"{hello} I need an answer that I don't have yet, and I hope you can find it out for me.", f"This is what I'm asking {_whose(rule)}: {asked}"]
-    else:
-        why = f" I haven't been able to get an answer from {_whose(rule)}, so I'm asking you." if rule and instead else f" This needs a yes from {_whose(rule)}, so I'm asking you." if rule else ""
-        parts = [hello + why, asked]
     # What is written for later stays out of a question that is not about it, such as one about the card alone.
     # Where a part goes out by this yes, that part's words are here.
     going, waiting = _parted(flow, step, now)
     shown, all_of_it = flows.shown(flow, step, record), bool(going) or not waiting
-    if about := flows.about(record):
-        parts.append(f"{records.called(record)}:\n\n{about}")
-    else:
-        lines = [] if sermon is None and not clips.is_clip(record) else [f"Clip: \u201c{records.called(record)}\u201d"]
-        lines += [f"{label}: {_day(record[key]) if key == 'date' else record[key]}" for key, label in DETAILS if record.get(key) and isinstance(record[key], str) and not (lines and key == "title") and (key != "summary" or key in shown or all_of_it)]
-        if sermon:
-            lines.append(f"Sermon: \u201c{sermon.get('title', '')}\u201d" + "".join(v for v in (f", {sermon['passage']}" if sermon.get("passage") else "", f", preached by {sermon['speaker']}" if sermon.get("speaker") else "", f", {_day(sermon['date'])}" if sermon.get("date") else "")))
-        if said := (record.get("stretch") or {}).get("said"):
-            lines.append(f"What's said in it: \u201c{said}\u201d")
-        parts.append("\n".join(lines))
-    if "wording" in shown or all_of_it:
-        parts += _words(record, _places(going) if going and "wording" not in shown else places)
     settled = [line for line in more if _CHOICE.search(line)] if _card_is_settled(flow, step, now) else []
     more = [line for line in more if line not in settled]
     choice = any("cards were made to choose from" in line for line in more)
@@ -416,17 +420,42 @@ def question(flow, step, record: dict, rule: who_may.Rule | None, more: list[str
         more = [re.sub(r"option \d+: (?=this card)", "", line) for line in more]
     know, mine = _to_know(more, days.line(record))
     mine += [line.strip().removeprefix("tell them as you ask: ") for line in settled]
+    files, away = _files(flow, step, record, more, "card 1" if choice else "the card" if _of_a_card(flow, step) else "")
+
+    # What it is.
+    hello, about = _hello(), flows.about(record)
+    if finds:
+        hello += " I need an answer that I don't have yet, and I hope you can find it out for me."
+    if flow.action:
+        parts = [f"{hello} There's a decision to make: {flow.action.rstrip('.')}. Here's what's proposed:", about]
+    elif records.is_run(record):
+        parts = [f"{hello} I'm writing about \u201c{records.called(record)}\u201d.", *([about] if about else [])]
+    else:
+        parts = [f"{hello} I'm writing about {_thing(record, _kind(record))}" + (f", from {_thing(sermon, 'sermon')}" if sermon else "") + "."]
+        if said := (record.get("stretch") or {}).get("said"):
+            parts.append(f"Here's what's said in it: \u201c{said}\u201d")
+        if (summary := record.get("summary")) and isinstance(summary, str) and ("summary" in shown or all_of_it):
+            parts.append(f"Here's the summary: {summary}")
+    if files:
+        parts.append(f"I've attached {_list([title for title, _ in files])}.")
+    if "wording" in shown or all_of_it:
+        posts = _words(record, _places(going) if going and "wording" not in shown else places)
+        parts += [*posts, "That's the whole post." if len(posts) == 1 else "Those are all the posts."] if posts else []  # so that nobody takes what comes next for a part of it
     if know:
         parts.append("Good to know:\n" + "\n".join(f"- {line}" for line in know))
-    files, away = _files(flow, step, record, more, "card 1" if choice else "the card" if _of_a_card(flow, step) else "")
-    if files:
-        parts.append(f"Attached: {_list([title for title, _ in files])}.")
+
+    # The one question.
     if finds:
-        parts.append(f"You don't have to approve this yourself, and a yes from you won't count as one. Please ask {_whose(rule)}, and tell me what they say, in their own words. Until I have their answer, this waits.")
+        parts += [f"This is what I'm asking {_whose(rule)}: {asked}",
+                  f"You don't have to approve this yourself, and a yes from you won't count as one. Please ask {_whose(rule)}, and tell me what they say, in their own words. Until I have their answer, this waits."]
     else:
-        parts.append(_follows(flow, step, record, rule, now, places))
-        change = "" if re.search(r"\b(?:not right|different|change)\b", asked) else " If something isn't right, tell me what to change."
-        parts.append(f"Just reply in your own words.{change} I'll show you anything I change before it goes further. " + ("Nothing goes out without a yes." if places else "Until I have an answer, this waits."))
+        why = f"I haven't been able to get an answer from {_whose(rule)}, so I'm asking you. " if rule and instead else f"This needs a yes from {_whose(rule)}, so I'm asking you. " if rule else ""
+        parts.append(why + asked)
+
+        # What a yes does.
+        change = "If you'd like it another way, tell me how, and I'll show you the new version before I do anything." if flow.action else "I'll show you anything I change before it goes further." if re.search(r"\b(?:not right|different|change)\b", asked) else "If something isn't right, tell me what to change, and I'll show it to you again before it goes further."
+        parts.append(f"{_follows(flow, step, record, rule, now, places)} {change}")
+        parts.append("Just reply in your own words. " + ("Nothing goes out without a yes." if places else "Until I have an answer, this waits."))
     return Question(_subject(short, record), "\n\n".join(parts), files, away, step.pause.strip() if not flow.action and to_the_agent(step.pause) else "", mine)
 
 

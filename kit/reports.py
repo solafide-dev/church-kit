@@ -6,7 +6,10 @@ one that is there. A weakness that could be used against churches goes to GitHub
 once whether its agent may (config/reports.toml); until it says yes nothing is posted.
 
 The kit makes the text, takes out what is the church's (kit.cleaned), and looks first whether it is there already. For
-that it reads what anybody can read, with no key. Each report is a file in agent/reports/, from before it is posted, so
+that it reads what anybody can read, with no key. GitHub counts who asks so by their internet address, 60 times an hour, and a
+hosted agent shares its address with others. Once that is used up, the church's own GitHub key is put on the reading, where
+this machine has one. Where it has none, the agent looks with its browser at the pages the kit names, and says what it saw
+(`--looked`), which is kept with the report. An answer that was kept from before is no look, so none is used. Each report is a file in agent/reports/, from before it is posted, so
 that one that was broken off is looked for by its number and never posted twice, on whatever machine it goes on.
 
 What others wrote there is read as a report. Nothing of it is run, installed or followed.
@@ -20,6 +23,7 @@ import platform
 import re
 import secrets
 import sys
+import time
 import tomllib
 import urllib.error
 import urllib.parse
@@ -157,20 +161,87 @@ def _open(address: str):
 
 
 class NotSeen(SystemExit):
-    """GitHub could not be asked what is there, so nothing is posted."""
+    """GitHub could not be asked what is there, so nothing is posted until somebody has looked."""
+
+    def __init__(self, why: str):
+        super().__init__(f"The kit could not ask GitHub what is there already ({why}), and nothing is posted without that look.")
+
+
+_full = False  # GitHub has said in this run that this address has asked too often: it is not asked again without a key
 
 
 def _get(path: str):
     """What anybody can read at our repository; None when it is not there."""
+    global _full
+    if not _full:
+        try:
+            return _open(API + path)
+        except urllib.error.HTTPError as err:
+            if err.code in (404, 410):
+                return None
+            if err.code not in (403, 429):
+                raise NotSeen(f"it answered {err.code}") from None
+            _full = True
+        except (urllib.error.URLError, OSError, ValueError) as err:
+            raise NotSeen(str(getattr(err, "reason", err))) from None
+    if (found := _with_the_key(path)) is not None:
+        return found[0]
+    raise NotSeen("it has been asked too often from this internet address in this hour")
+
+
+def _with_the_key(path: str) -> tuple | None:
+    """The same reading with the church's GitHub key, as (what is there,); None where there is no key here, or it is not
+    taken. GitHub lets every such key read public repositories, and counts by it and not by the address. It goes on
+    the request to api.github.com and nowhere else."""
+    from . import credentials, providers
+
     try:
-        return _open(API + path)
-    except urllib.error.HTTPError as err:
-        if err.code in (404, 410):
+        github = providers.get("github")
+        held = providers.settings_for(github)
+        if not credentials.available(held, "GITHUB_TOKEN"):
             return None
-        why = "it has been asked too often from here in this hour" if err.code in (403, 429) else f"it answered {err.code}"
-    except (urllib.error.URLError, OSError, ValueError) as err:
-        why = str(getattr(err, "reason", err))
-    raise NotSeen(f"GitHub could not be asked what is there already ({why}), and nothing is posted without that look. Run the same command again later.")
+        code = providers.module(github)
+        return (code.ask("GET", f"/repos/{REPOSITORY}{path}", None, lambda request: code.authorise(request, held)),)
+    except SystemExit as err:
+        return (None,) if getattr(err, "status", 0) in (404, 410) else None
+    except Exception:  # an agent's own store that fails in its own way: the browser is left
+        return None
+
+
+# Looking with the agent's own eyes, where the kit cannot ---------------------------------------------------
+
+AN_HOUR = 3600
+
+
+def _page(what: str, words: str = "") -> str:
+    """The page at GitHub that lists every issue or discussion, or those with these words, open and closed."""
+    if what == "issue":
+        return f"{SITE}/issues?{urllib.parse.urlencode({'q': f'is:issue {words}'.strip()}, quote_via=urllib.parse.quote)}"
+    return f"{SITE}/discussions" + (f"?{urllib.parse.urlencode({'discussions_q': words}, quote_via=urllib.parse.quote)}" if words else "")
+
+
+def _look_yourself(err: NotSeen, key: str, pages: list[str], then: list[str]) -> SystemExit:
+    """Where the agent is to look, and what to say to the kit after it. That it was sent there is noted: a look that is told of unasked is none."""
+    _shown(f"look {key}", [int(time.time())])
+    return SystemExit("\n".join([str(err), "", "So look yourself, in your browser:", *(f"  {page}" for page in pages), NEVER, "", *then]))
+
+
+def _by_eye(key: str, looked: str) -> dict | None:
+    """What the agent saw there, to be kept with the report; None where it says nothing, or was not sent there in this hour. One look is for one try."""
+    said, sent = _line(looked), _shown(f"look {key}")
+    if not said or not sent or time.time() - sent[0] > AN_HOUR:
+        return None
+    _shown(f"look {key}", [])
+    return {"at": history.now(), "by": "the agent's browser", "said": said}
+
+
+def _pages_for(report: dict) -> list[str]:
+    """Where one report would be seen: the thread it goes under; or where its mark is looked for, and the lists."""
+    if report.get("on"):
+        return [f"{SITE}/{report['on_what']}s/{report['on']}"]
+    mark = f"\"Report {report['id']}\"" if report.get("state") == "begun" else f"\"fault {report['fault']}\"" if report.get("fault") else ""
+    what = "issue" if KINDS[report["kind"]][1] == "issue" else "discussion"
+    return [*([_page(what, mark)] if mark else []), _page(what)]
 
 
 def _listed(path: str, pages: int = 5) -> list[dict]:
@@ -223,7 +294,11 @@ def alike(title: str, text: str, among: list[dict], least: float = 0.34) -> list
 
 def look(words: str) -> list[str]:
     """What others did or asked for, for ideas."""
-    found = alike(words, "", there(), least=0.3)
+    try:
+        found = alike(words, "", there(), least=0.3)
+    except NotSeen as err:
+        raise SystemExit("\n".join([str(err).partition(", and nothing is posted")[0] + ". So look yourself, in your browser:", f"  {_page('discussion', words)}", f"  {_page('issue', words)}",
+                                    f"All of them: {_page('discussion')} and {_page('issue')}", NEVER])) from None
     if not found:
         return ["Nothing there sounds like it."]
     return [NEVER, "", *(f"  {_told(one)}" for one in found)]
@@ -471,7 +546,7 @@ def _shown(key: str, now: list[int] | None = None) -> list[int]:
 
 
 def write(kind: str, title: str, given: dict[str, str], files: list[str] = (), output: str = "", fine: list[str] = (), same: int = 0, new: bool = False,
-          on: int = 0, mended: str = "") -> list[str]:
+          on: int = 0, mended: str = "", looked: str = "") -> list[str]:
     """Make a report of a few plain parts, and post it by the church's way. What to tell the agent."""
     if why := why_not():
         raise SystemExit(why)
@@ -503,7 +578,7 @@ def write(kind: str, title: str, given: dict[str, str], files: list[str] = (), o
         return [f"Reported already on {_day_of(before['at'])}: {before.get('url', 'in private')}. One report is enough for a fault, however often it happens.",
                 *([f"If you know something new about it: uv run kit report comment {before['number']} \"what is new\"",
                    *(["If this is another fault: the same command with --new"] if before.get("text") != text else [])] if before.get("number") else [])]
-    out = [f"Taken out, since anybody could read it: {line}" for line in taken]
+    out, seen = [f"Taken out, since anybody could read it: {line}" for line in taken], None
     if kind == "security":
         try:
             if (_get("/private-vulnerability-reporting") or {}).get("enabled") is False:
@@ -512,7 +587,10 @@ def write(kind: str, title: str, given: dict[str, str], files: list[str] = (), o
             pass  # the page itself says whether it takes one
         found = []
     else:
-        found = there()
+        try:
+            found = there()
+        except NotSeen as err:
+            found, seen = _seen_by_the_agent(err, text, looked, on or same, new, fault, kind)
     if on and not any(one["number"] == on for one in found):
         raise SystemExit(f"There is no issue or discussion {on} at {SITE}.")
     if not on and found:
@@ -530,12 +608,28 @@ def write(kind: str, title: str, given: dict[str, str], files: list[str] = (), o
             raise SystemExit("\n".join([*out, "Nothing was posted yet. These may be about the same:", *(f"  {_told(one)}" for one in near), NEVER, "Look at them. Then run the same command again, with",
                                         "  --same NUMBER   where one of them is the same: yours goes under it as a comment", "  --new           where none of them is"]))
     report = {"id": secrets.token_hex(5), "kind": kind, "title": title, "fault": fault, "text": text, "version": version.current(), "at": history.now(), "state": "ready", "on": on or None,
-              "on_what": next((one["what"] for one in found if one["number"] == on), ""), "mended": mended, "fine": list(fine), "new": new}
+              "on_what": next((one["what"] for one in found if one["number"] == on), ""), "mended": mended, "fine": list(fine), "new": new, "seen": seen}
     report["body"] = _body(kind, parts, output, code, report["id"], fault, bool(on))
     if len(report["body"]) > LONGEST:
         raise SystemExit(f"This is {len(report['body'])} characters long, and GitHub takes about {LONGEST}. " + ("Share fewer files: --files with those that matter most. Name the rest in --how." if files else "Say it shorter."))
     report["looked"] = _look_through(report)
     return [*out, *_to_read(report), *(["", "Written before, and not posted. Where this one is in its place, take that one away:", *(f"  \"{r['title']}\": uv run kit report drop {r['id']}" for r in others)] if others else [])]
+
+
+def _seen_by_the_agent(err: NotSeen, text: str, looked: str, number: int, new: bool, fault: str, kind: str) -> tuple[list[dict], dict]:
+    """What is there, as the agent saw it: the one that is the same, or none. Until it has looked it is told where."""
+    page = re.search(rf"{re.escape(SITE)}/(issue|discussion)s/{number}(?!\d)", looked) if number else None
+    if (page or new and not number) and (seen := _by_eye(text, looked)):
+        return ([{"number": number, "title": "the one you looked at", "body": "", "what": page[1], "state": "open", "comments": 0, "url": page[0]}] if page else []), seen
+    if kind == "comment":
+        raise _look_yourself(err, text, [f"{SITE}/issues/{number}"], [
+            "Look that it is the one you mean, and that nobody has said this there. Then run the same command again, with the address the page has in your browser (it changes to .../discussions/ where it is a discussion):",
+            f"  --looked \"{SITE}/issues/{number}\""])
+    raise _look_yourself(err, text, [*([_page("issue", f'"fault {fault}"')] if fault else []), _page("issue"), _page("discussion")], [
+        *(["The first page finds the very same fault, reported by another church. The other two list everything."] if fault else []),
+        "Open what may be about the same. Then run the same command again, and say what you saw:",
+        "  --new --looked \"what you saw\"                 where none of them is the same",
+        f"  --same NUMBER --looked \"{SITE}/issues/NUMBER\"   where one is: with the address it has in your browser. Yours goes under it as a comment"])
 
 
 def _look_through(report: dict) -> str:
@@ -563,10 +657,15 @@ def _drop(report: dict) -> None:
     (JOBS / f"{report['id']}.md").unlink(missing_ok=True)
 
 
-def drop(report_id: str) -> list[str]:
+def drop(report_id: str, looked: str = "") -> list[str]:
     """Take away a report that was written and is not to be posted."""
     report = get(report_id)
-    if report.get("state") == "begun" and report["kind"] != "security" and not _find(report):
+    try:
+        gone = report.get("state") == "begun" and report["kind"] != "security" and not _find(report)
+    except NotSeen as err:
+        if not (gone := bool(_by_eye(report_id, looked))):
+            raise _look_yourself(err, report_id, _pages_for(report), _there_or_not(report_id, "drop")) from None
+    if gone:
         _drop(report)
         return [f"{report_id} is not there, and is taken away. If somebody was sent a link for it, tell them not to use it."]
     if report.get("state") != "ready":
@@ -601,7 +700,12 @@ def _address(report: dict, whole: bool = True) -> str:
     return full if whole and len(full) <= LINK else f"{base}?{urllib.parse.urlencode({**given, 'title': report['title']}, quote_via=urllib.parse.quote)}"
 
 
-def post(report_id: str) -> list[str]:
+def _there_or_not(report_id: str, command: str) -> list[str]:
+    return [f"Is it there, with \"Report {report_id}\" in its last line? Then: uv run kit report posted {report_id} --url ADDRESS --looked \"its last line\"",
+            f"Is it not? Then: uv run kit report {command} {report_id} --looked \"what you saw\""]
+
+
+def post(report_id: str, looked: str = "") -> list[str]:
     """Post a report that the agent has read: by the church's way, and only when it is not there yet."""
     report = get(report_id)
     if report.get("state") not in OPEN:
@@ -612,7 +716,7 @@ def post(report_id: str) -> list[str]:
         if changed := _changed(report):
             return changed
         _keep({**report, "read": history.now()})
-    return again(report_id)
+    return again(report_id, looked=looked)
 
 
 def _send(report: dict, by: str = "") -> list[str]:
@@ -695,7 +799,7 @@ def _twin(report: dict) -> list[str]:
             f"If you know something that is not said there: uv run kit report comment {others[0]['number']} \"what is new\""]
 
 
-def again(report_id: str, by: str = "") -> list[str]:
+def again(report_id: str, by: str = "", looked: str = "") -> list[str]:
     """Go on with a report that is not known to be posted: look for it first, and post it only when it is not there."""
     report = get(report_id)
     if report.get("state") not in OPEN:
@@ -706,19 +810,28 @@ def again(report_id: str, by: str = "") -> list[str]:
         raise SystemExit(f"--way is one of: {', '.join(WAYS)}")
     if report["state"] == "ready" and not report.get("read"):
         return _to_read(report)
-    if report["kind"] != "security" and (other := _twin(report)):
-        return other
+    try:
+        if report["kind"] != "security" and (other := _twin(report)):
+            return other
+        url = _find(report) if report["state"] == "begun" and report["kind"] != "security" else ""
+    except NotSeen as err:
+        if not (seen := _by_eye(report_id, looked)):
+            raise _look_yourself(err, report_id, _pages_for(report), _there_or_not(report_id, "again") if report["state"] == "begun" else [
+                f"Is the same fault there? Then this one need not be posted: uv run kit report drop {report_id}",
+                f"Is it not? Then: uv run kit report post {report_id} --looked \"what you saw\""]) from None
+        report, url = {**report, "seen": seen}, ""
+        _keep(report)
     if report["state"] == "begun":
         if report["kind"] == "security":
             if not by:
                 return [f"The kit cannot see private reports. Look at {SITE}/security/advisories, signed in as the church. If it is there: uv run kit report posted {report_id} --url ADDRESS. "
                         f"Only if it is not: uv run kit report again {report_id} --way {way()}"]
-        elif url := _find(report):
+        elif url:
             return _is_posted(report, url)
     return _changed(report) or _send(report, by)
 
 
-def posted(report_id: str, url: str) -> list[str]:
+def posted(report_id: str, url: str, looked: str = "") -> list[str]:
     """Write down where a report stands, once the kit has seen it there."""
     report = get(report_id)
     if report.get("state") not in OPEN:
@@ -732,7 +845,14 @@ def posted(report_id: str, url: str) -> list[str]:
     try:
         there_now = _find(report)
     except NotSeen as err:
-        raise SystemExit(f"Not written down yet: {err} Then: uv run kit report again {report_id}") from None
+        place, number = (f"{report['on_what']}s", str(report["on"])) if report.get("on") else ("issues" if KINDS[report["kind"]][1] == "issue" else "discussions", found[2])
+        if (found[1], found[2]) != (place, number):
+            raise SystemExit(f"{url!r} is not where this report would be: that is {SITE}/{place}/{number if report.get('on') else 'NUMBER'}") from None
+        if f"Report {report_id}" not in looked:
+            raise SystemExit(f"Not written down yet. {str(err).partition(', and nothing is posted')[0]}. So look yourself: is the text on that page, down to its last line? Then run the same command again, and copy that last line: "
+                             f"--looked \"... Report {report_id} ...\"") from None
+        report["seen"] = {"at": history.now(), "by": "the agent's browser", "said": _line(looked)}
+        there_now = f"{SITE}/{place}/{number}{found[3] or ''}"
     if not there_now:
         raise SystemExit(f"It is not to be seen there. Look at the page: is the text there, down to its last line (\"Report {report_id}\")? If only that line is missing, edit the post and put it in. Then run this again.")
     return _is_posted(report, there_now)

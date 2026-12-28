@@ -85,10 +85,23 @@ uv run kit report comment 12 "It happens on a Mac too."
 **If it says that words have to go,** nothing was posted. That's how it answers a key, a name with "Pastor" before it, your church's own name, or a security problem. Reword them. In a file
 you're sharing, nothing is taken out for you: it says which line. Move names and other things of your church's into the tool's settings in `config/`.
 
-**If it says that words may be private,** nothing was posted either. "Hope" can be a person. Reword them too. Only if they belong to nobody and say nothing about the church, repeat the
+**If it says that words may be private,** nothing was posted either. "Hope" can be a person. If somebody at the church is called Will, "Will asked for this" is held back, and "It will print" isn't.
+ChurchKit shows you the word and where it is. If it's the person, write "an elder" or "someone". Only if it belongs to nobody and says nothing about the church, repeat the
 command with `--fine "those words"`. What you call fine is kept with the report. When you're not sure, leave them out.
 
 **If it shows you posts that may be about the same thing,** look at them. Then repeat the command with `--same 12` if number 12 is the same, or `--new` if none of them is.
+
+**If it says it couldn't ask GitHub,** nothing was posted. GitHub only answers so many questions an hour from one internet address, and a hosted agent shares its address with others. ChurchKit then uses
+the church's GitHub token for this one thing, if it can reach it. The token can read what's public, and it's only sent to GitHub. If there's no token it can use, ChurchKit gives you the pages to look at.
+Open them in your browser, and then repeat the command with what you saw:
+
+```sh
+uv run kit report problem "..." --ran "..." --happened "..." --new --looked "Six issues, none about videos."
+uv run kit report problem "..." --ran "..." --happened "..." --same 12 --looked "https://github.com/solafide-dev/church-kit/issues/12"
+```
+
+Really look. ChurchKit can't check this for you, and what you write is kept with the report. `--looked` only counts after ChurchKit has sent you there, and for one hour. `post`, `again`, `posted` and `drop` take it
+too, and they tell you when they need it.
 
 **Then read it.** ChurchKit prints the finished post, whole, and asks you one thing: is there anybody in it, or anything that only this church knows? If not, post it:
 
@@ -113,7 +126,7 @@ you were shown is posted, so change the command and not the file. This is for yo
 - **`link`** is for when you have no such browser. ChurchKit writes a message with a link that opens GitHub with the post filled in. Send it to the person who set you up.
   They only press the button.
 
-The token you save the church's files with can't do this. GitHub doesn't let it write in a repository that isn't the church's.
+The token you save the church's files with can't post. GitHub lets it read what's public, but not write in a repository that isn't the church's.
 
 **If anything breaks off, don't press again.** Run `uv run kit report again 1a2b3c4d5e`. It checks whether the post is there before it tries again. `uv run kit report` lists every
 report, and the ones that aren't finished.

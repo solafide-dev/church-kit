@@ -347,7 +347,7 @@ def test_how_to_ask_gives_the_address_and_asks_for_their_words(folk):
     begin(folk)
     code, said = folk.do("ask", "--at", ID, "approve")
     assert code == 0, said
-    assert "What we need to be sure of: The card is right." in said and "1. muse-network: John Carter\n2. email: john@example.org" in said
+    assert "Please check this: The card is right." in said and "1. muse-network: John Carter\n2. email: john@example.org" in said
     assert 'and not for "a yes"' in said and "no yes to what is in it" in said and "Getting in to Muse Network" in said and "Getting in to Email" in said
     code, said = folk.do("ask", "--at", ID, "approve", "--of", "paul-reed")
     assert "paul@example.org" in said and "john@example.org" not in said
@@ -662,8 +662,8 @@ def test_the_question_for_a_clip_is_one_text_with_all_that_goes_out(folk):
     assert code == 0, said
     text = said.partition("~~~text\n")[2].partition("\n~~~")[0]
     church = folk.settings.settings()["church"]["name"]
-    for part in (f"the AI agent that helps {church}", "This needs a yes from an elder", "Can this clip go out? Please watch it to the end with the sound on", "The clip and its words are right.", "Clip: \u201cA gift\u201d", "Sermon: \u201cSaved by Grace\u201d, Ephesians 2:8", "Come with empty hands.",
-                 "The post for Facebook and YouTube:\n\nA gift\n\nHear it.\n\nThe whole sermon is on our channel.", "Attached: the video and the cover picture.", "If you say yes, it goes out on Facebook and YouTube on", ", from noon.", "Just reply in your own words"):
+    for part in (f"the AI agent that helps {church}", "This needs a yes from an elder", "Can this clip go out? Please watch it to the end with the sound on", "The clip and its words are right.", "I'm writing about the clip \u201cA gift\u201d, from the sermon \u201cSaved by Grace\u201d on Ephesians 2:8", "Come with empty hands.",
+                 "Here's the post for Facebook and YouTube:\n\nA gift\n\nHear it.\n\nThe whole sermon is on our channel.", "I've attached the video and the cover picture.", "If you say yes, it goes out on Facebook and YouTube on", ", from noon.", "Just reply in your own words"):
         assert part in text, (part, text)
     assert text.count("The whole sermon is on our channel.") == 1 and "example.org" not in text and "uv run" not in text and ID not in text, text
     assert "Subject, for an email: Sermons: Can this clip go out? \u201cA gift\u201d\n" in said, "with what the church finds these emails by"
@@ -673,16 +673,55 @@ def test_the_question_for_a_clip_is_one_text_with_all_that_goes_out(folk):
     assert "on the machine that made it and not here" in folk.do("ask", "--at", ref, "approve")[1]
     assert folk.do("set", ref, "goes_to", "facebook")[0] == 0
     text = folk.do("ask", "--at", ref, "approve")[1].partition("~~~text\n")[2].partition("\n~~~")[0]
-    assert "The post for Facebook:" in text and "YouTube" not in text, text
+    assert "Here's the post for Facebook:" in text and "YouTube" not in text, text
 
 
 def test_the_question_for_a_sermon_and_for_the_church_as_a_whole(folk):
     begin(folk, table='approve = { title = "elder" }\n"choose the trial mug" = { title = "admin", yes = 1 }\n')
     text = folk.do("ask", "--at", ID, "approve", "Mind the second line. To change it: uv run kit set X title Y")[1].partition("~~~text\n")[2].partition("\n~~~")[0]
-    assert "Title: Saved by Grace" in text and "Passage: Ephesians 2:8" in text and "Preacher: Pastor Tom" in text and "The card is right." in text and "- Mind the second line.\n" in text and "uv run" not in text and "If you say yes" in text, text
+    assert "the sermon \u201cSaved by Grace\u201d on Ephesians 2:8, by Pastor Tom, " in text and "The card is right." in text and "- Mind the second line.\n" in text and "uv run" not in text and "If you say yes" in text, text
     folk.do("run", "choose the trial mug", "--about", "The blue one, for the welcome table.")
     text = folk.do("ask", "--at", "choose-the-trial-mug", "agreed")[1].partition("~~~text\n")[2].partition("\n~~~")[0]
-    assert "Choose the trial mug:\n\nThe blue one, for the welcome table." in text and "a yes from an admin" in text and "If you say yes, I'll" in text, text
+    assert "There's a decision to make: choose the trial mug. Here's what's proposed:\n\nThe blue one, for the welcome table." in text and "a yes from an admin" in text and "If you say yes, I'll" in text, text
+
+
+# One short note, in the order somebody reads it -----------------------------------------------------------
+
+
+def in_order(text, *parts):
+    at = [text.find(p) for p in parts]
+    assert -1 not in at and at == sorted(at), (at, text)
+
+
+def test_what_it_is_comes_first_then_the_one_question_then_what_a_yes_does(folk):
+    begin(folk, table='approve = { title = "elder" }\n"choose the trial mug" = { title = "admin", yes = 1 }\n')
+    text = the_text(folk.do("ask", "--at", ID, "approve", "Mind the second line.")[1])
+    in_order(text, "Hi! This is the AI agent that helps", "Saved by Grace", "Mind the second line.", "This needs a yes from an elder", "The card is right.", "If you say yes", "Just reply in your own words.")
+    folk.do("run", "choose the trial mug", "--about", "The blue one, for the welcome table.")
+    text = the_text(folk.do("ask", "--at", "choose-the-trial-mug", "agreed")[1])
+    in_order(text, "Hi! This is", "choose the trial mug", "The blue one", "This needs a yes from an admin", "Do you say yes to this?", "If you say yes, I'll", "ask once more before I do it", "Until I have an answer, this waits.")
+
+
+# A question that is only a question ------------------------------------------------------------------------
+
+
+def test_a_question_is_not_put_as_something_to_say_yes_to(folk):
+    begin(folk, table='approve = { title = "elder" }\n"choose the trial mug" = { title = "admin", yes = 1 }\n')
+    code, said = folk.do("run", "choose the trial mug", "--about", "This is a trial. Can you see the card? What would you change?")
+    assert code == 1 and "kit ask --to WHO" in said and "Can you see the card?" in said and folk.records.run_of("choose-the-trial-mug") is None, said
+    assert folk.do("run", "choose the trial mug", "--about", 'The catechism begins: "What is the chief end of man?"')[0] == 0
+
+
+def test_an_open_question_goes_to_somebody_by_their_ways_and_asks_for_no_yes(folk):
+    begin(folk)
+    code, said = folk.do("ask", "--to", "john-carter", "This is a trial. Can you see the card? What would you change?")
+    text = the_text(said)
+    assert code == 0 and "muse-network: John Carter" in said and "email: john@example.org" in said and "example.org" not in text, said
+    in_order(text, "Hi! This is the AI agent that helps", "This is a trial. Can you see the card? What would you change?", "Just reply in your own words.", "won't count as a yes")
+    assert "say yes" not in text and "needs a yes" not in text and "get it ready" not in text, text
+    assert "kit answer" not in said and "agent/log/" in said, said
+    assert folk.do("ask", "--to", "john-carter")[0] == 1 and folk.do("ask", "--to", "nobody-here", "What?")[0] == 1
+    assert folk.do("ask", "--to", "john-carter", "--at", ID, "approve")[0] == 1, "one that waits for a yes is put with --at alone"
 
 
 # What a person gets, on a phone ---------------------------------------------------------------------------

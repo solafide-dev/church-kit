@@ -48,6 +48,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -393,9 +394,11 @@ def cmd_tell(args) -> int:
 
     message = " ".join(args.message)
     if getattr(args, "to", None):
+        if getattr(args, "at", None) or getattr(args, "missing", None):
+            raise SystemExit("--to is for a question that waits for no yes. With --at or --missing the kit says whom to ask; --of names one of them.")
         if not message:
-            raise SystemExit("Say what to tell them: uv run kit tell --to WHO \"...\"")
-        print(asking.tell(message, args.to, args.way))
+            raise SystemExit(f"Say what to {args.command} them: uv run kit {args.command} --to WHO \"...\"")
+        print((asking.ask_openly if args.command == "ask" else asking.tell)(message, args.to, args.way))
         return 0
     if getattr(args, "at", None):
         print(people_commands.how_to_ask(_sermon(args.at[0]), args.at[1], _step_of, message, args.of or ""))
@@ -698,6 +701,10 @@ def cmd_run(args) -> int:
         raise SystemExit(f"{'config/who-may.toml' if flow.action else f'flows/{flow.name}.toml'} has problems:\n  " + "\n  ".join(problems))
     if flow.action and not about:
         raise SystemExit(f"Say what it is, whole, since a yes is to that: uv run kit run \"{flow.action}\" --about \"...\"")
+    if flow.action and (asks := re.search(r"([^.?!]*\?)(?=[\s)]|$)", re.sub(r"\"[^\"]*\"|\u201c[^\u201d]*\u201d", "", about))):
+        raise SystemExit(f"Nothing was put to anybody: that asks something (\"{asks[1].strip()}\"), and here people are asked for a yes or a no.\n"
+                         "If you want to know what somebody thinks or saw, ask them: uv run kit ask --to WHO \"...\"\n"
+                         f"If it takes their yes, say what is to be done, whole and with no question in it, and run this again. A question that is part of the text itself goes in quotes.")
     before = records.run_of(flow.name)
     if before and about and flows.about(before) == about and not flows.closed(flow, before) and any(e.get("answers") for e in progress.steps(before, flow.name).values()):
         raise SystemExit(f"That is what was put to them already, and what they said to it stands: uv run kit next {flow.name}")
@@ -1882,6 +1889,8 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--missing", metavar="SERMON", help="ask for what this sermon still needs a person to give")
     p.add_argument("--at", nargs=2, metavar=("SERMON", "STEP"), help="ask at a pause that says whom it asks: whom now, where they are reached, and how")
     p.add_argument("--of", metavar="WHO", help="with --at: this one of them")
+    p.add_argument("--to", metavar="WHO", help="an open question to one person who is written down, by the ways they are reached: what they think or saw, and no yes")
+    p.add_argument("--way", default="", help="with --to: by this way of theirs")
     p.set_defaults(run=cmd_tell)
     sub.add_parser("requests", help="who may ask the agent for what").set_defaults(run=cmd_requests)
     p = sub.add_parser("provider", help="one provider: what it offers, its ways in, its set-up")
@@ -1898,7 +1907,7 @@ def commands() -> argparse.ArgumentParser:
     p.set_defaults(run=cmd_start)
     p = sub.add_parser("run", help="begin a run of a flow that works for the church as a whole, on no sermon; or put a sentence of config/who-may.toml to those it names")
     p.add_argument("flow", metavar="FLOW-OR-SENTENCE")
-    p.add_argument("--about", default="", help="what is put to people in this run, whole and in words: a yes is to that")
+    p.add_argument("--about", default="", help="what is put to people in this run, whole and in words: a yes is to that. To ask what somebody thinks: kit ask --to")
     p.add_argument("--again", action="store_true", help="begin afresh though the last run is not finished")
     p.set_defaults(run=cmd_run)
     p = sub.add_parser("map", help="a picture of where a sermon is in its flow, or of a flow alone")

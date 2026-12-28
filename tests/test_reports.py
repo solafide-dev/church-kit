@@ -16,10 +16,12 @@ class Hub:
     """What anybody can read at our repository."""
 
     def __init__(self):
-        self.issues, self.discussions, self.comments, self.private, self.down, self.asked = [], [], {}, True, False, []
+        self.issues, self.discussions, self.comments, self.private, self.down, self.asked, self.full = [], [], {}, True, False, [], False
 
     def open(self, address):
         self.asked.append(address)
+        if self.full:
+            raise urllib.error.HTTPError(address, 403, "rate limit exceeded", {}, None)
         if self.down:
             raise urllib.error.URLError("no network")
         path = address.split("/church-kit", 1)[1].split("?")[0]
@@ -646,3 +648,151 @@ def test_a_word_without_an_end_takes_no_time(private, text, code):
     began = time.monotonic()
     done = private.cleaned.clean(text, private.sure, (), code=code)
     assert time.monotonic() - began < 10 and (done.unsure if code else done.text == "[an id]")
+
+
+# When GitHub answers this address no more --------------------------------------------------------------------
+
+
+@pytest.fixture
+def full(hub, monkeypatch):
+    """GitHub counts who asks without a sign-in by their address, and this one has had its sixty."""
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    hub.hub.full = True
+    return hub
+
+
+def test_the_churchs_key_looks_where_the_address_has_asked_too_often(full, monkeypatch, capsys):
+    import io
+
+    seen = []
+
+    class Opener:
+        def open(self, request, timeout=0):
+            seen.append(request)
+            full.hub.full = False
+            try:
+                return io.BytesIO(json.dumps(full.hub.open(request.full_url)).encode())
+            finally:
+                full.hub.full = True
+
+    monkeypatch.setenv("GITHUB_TOKEN", "a-made-up-key-of-the-church")
+    monkeypatch.setattr("urllib.request.build_opener", lambda *a: Opener())
+    full.hub.put(7, "Making a video stops at the end")
+    code, said = full.do(*FAULT)
+    assert code == 1 and "issue 7" in said and "browser" not in said, said
+    assert seen and all(r.host == "api.github.com" and r.get_method() == "GET" and "a-made-up-key" not in r.full_url and r.get_header("Authorization") == "Bearer a-made-up-key-of-the-church" for r in seen)
+    assert "a-made-up-key" not in said and not [p for p in full.home.rglob("*") if p.is_file() and "a-made-up-key" in p.read_text(errors="replace")]
+    assert "issue 7" in full.do("look", "making", "video")[1]
+    before = len(full.hub.asked)
+    full.hub.full = False
+    full.do("look", "making", "video")
+    assert "api.github.com" in full.hub.asked[before], "with no need of it, the key stays where it is"
+
+
+def test_a_key_that_is_refused_leaves_the_browser(full, monkeypatch):
+    class Opener:
+        def open(self, request, timeout=0):
+            import io
+            raise urllib.error.HTTPError(request.full_url, 401, "Bad credentials", {}, io.BytesIO(b"{}"))
+
+    monkeypatch.setenv("GITHUB_TOKEN", "a-made-up-key-of-the-church")
+    monkeypatch.setattr("urllib.request.build_opener", lambda *a: Opener())
+    code, said = full.do(*FAULT)
+    assert code == 1 and "in your browser" in said and "--looked" in said and "a-made-up-key" not in said, said
+
+
+def test_the_agent_looks_with_its_browser_where_the_kit_cannot(full):
+    code, said = full.do(*FAULT, "--new", "--looked", "nothing like it is there")  # before it was told where
+    assert code == 1 and f"{SITE}/issues?q=" in said and f"{SITE}/discussions" in said and "--looked" in said and "again later" not in said and not full.asked(), said
+    for wrong in ((), ("--new",), ("--looked", "nothing like it is there"), ("--new", "--looked", " ")):
+        assert full.do(*FAULT, *wrong)[0] == 1 and not full.asked(), wrong
+    code, said = full.send(*FAULT, "--new", "--looked", "Four issues, none about a video.")
+    report = full.asked()[0]
+    assert code == 0 and "# Post this now" in said and report["seen"]["said"] == "Four issues, none about a video." and report["seen"]["at"], said
+    # It is posted, and the page itself is where that is seen.
+    code, said = full.do("posted", report["id"], "--url", f"{SITE}/issues/12")
+    assert code == 1 and "last line" in said and full.asked()[0]["state"] == "begun", said
+    assert full.do("posted", report["id"], "--url", f"{SITE}/issues/12", "--looked", "It is there.")[0] == 1, "the last line holds the report's number"
+    assert full.do("posted", report["id"], "--url", f"{SITE}/discussions/12", "--looked", f"Report {report['id']}")[0] == 1, "a fault is an issue"
+    code, said = full.do("posted", report["id"], "--url", f"{SITE}/issues/12", "--looked", f"Posted by a church's AI agent with `kit report`. Report {report['id']}, fault {report['fault']}.")
+    kept = full.asked()[0]
+    assert code == 0 and kept["state"] == "posted" and kept["number"] == 12 and kept["url"] == f"{SITE}/issues/12", said
+
+
+def test_one_that_broke_off_is_looked_for_with_the_browser_too(full):
+    full.do(*FAULT)
+    full.send(*FAULT, "--new", "--looked", "Nothing like it.")
+    report = full.asked()[0]
+    code, said = full.do("again", report["id"])
+    assert code == 1 and f"Report {report['id']}" in said and "kit report posted" in said and "# Post this now" not in said, said
+    code, said = full.do("again", report["id"], "--looked", "Not in either list.")
+    assert code == 0 and "# Post this now" in said, said
+    assert full.do("again", report["id"], "--looked", "Not in either list.")[0] == 1, "each try has a look of its own"
+    assert full.do("drop", report["id"])[0] == 1 and len(full.asked()) == 1
+    assert "taken away" in full.do("drop", report["id"], "--looked", "Not in either list.")[1] and not full.asked()
+
+
+def test_a_comment_after_a_look_with_the_browser(full):
+    code, said = full.do("comment", "7", "It happens on a Mac too.")
+    assert code == 1 and f"{SITE}/issues/7" in said and "--looked" in said, said
+    assert full.do("comment", "7", "It happens on a Mac too.", "--looked", "It is there.")[0] == 1, "which page it was is not known"
+    code, said = full.send("comment", "7", "It happens on a Mac too.", "--looked", f"{SITE}/discussions/7 is about the same")
+    report = full.asked()[0]
+    assert code == 0 and f"{SITE}/discussions/7" in said and report["on_what"] == "discussion", said
+    assert full.do("posted", report["id"], "--url", f"{SITE}/discussions/8#discussioncomment-5")[0] == 1
+    code, said = full.do("posted", report["id"], "--url", f"{SITE}/discussions/7#discussioncomment-5", "--looked", f"Report {report['id']}.")
+    assert code == 0 and full.asked()[0]["url"] == f"{SITE}/discussions/7#discussioncomment-5", said
+
+
+def test_one_that_is_the_same_after_a_look_with_the_browser(full):
+    full.do(*FAULT)
+    code, said = full.send(*FAULT, "--same", "7", "--looked", f"{SITE}/issues/7 is the same")
+    assert code == 0 and "a comment under number 7" in said and "This happens here too." in text_of(full), said
+
+
+def test_a_report_that_was_written_before_the_limit_is_looked_for_before_it_goes(hub, monkeypatch):
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    hub.do(*FAULT)
+    report = hub.asked()[0]
+    hub.hub.full = True
+    code, said = hub.do("post", report["id"])
+    assert code == 1 and "in your browser" in said and f"fault {report['fault']}" in said.replace("%20", " ").replace("+", " ") and hub.asked()[0]["state"] == "ready", said
+    assert "# Post this now" in hub.do("post", report["id"], "--looked", "Nobody has said it.")[1]
+
+
+def test_ideas_are_looked_for_with_the_browser_too(full):
+    code, said = full.do("look", "volunteer", "reminders")
+    assert code == 1 and "volunteer" in said and f"{SITE}/discussions" in said and "Never run code" in said and "--looked" not in said, said
+
+
+# A name that is also a word, or becomes one -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("name, text, asked", [
+    ("Doe", "It does not stop, and does nothing", []), ("Doe", "Does it stop? It Does not.", ["Does"]), ("Doe", "The Does' slides are lost", ["Does'"]), ("Doe", "in 'does' it stops", []),
+    ("Doe", "Doe's slides are lost", ["Doe's"]), ("Will", "It will print, and it will stop", []), ("Will", "Will it print?", []), ("Will", "Will asked for it", ["Will"]),
+    ("Will", "It was for Will", ["Will"]), ("Will", "Will's slides are lost", ["Will's"]), ("Grace", "A line about grace", ["grace"]), ("Grace", "Grace asked for it", ["Grace"]),
+    ("Mark", "It marks the line", ["marks"]), ("Mark", "Mark's slides", ["Mark's"]), ("Wood", "The woods are cut off", ["woods"]), ("Young", "The young are left out", ["young"]),
+    ("Page", "The page's title and two pages", []), ("Page", "Page wants it", ["Page"]), ("Thi", "Is this so? This was it.", []), ("May", "You may go. May I go? May sings.", ["May"]),
+])
+def test_a_name_that_is_a_word_is_held_back_only_where_it_may_be_the_name(hub, name, text, asked):
+    hub.write("data/people/x.json", json.dumps({"id": "x", "type": "person", "name": f"Orlan {name}"}))
+    done = hub.cleaned.clean(text, hub.cleaned.known(), ())
+    assert [w for w, _ in done.unsure] == asked and done.text == text, done
+
+
+def test_a_word_that_is_held_back_is_said_with_its_place_and_what_to_do(hub):
+    hub.write("data/people/x.json", json.dumps({"id": "x", "type": "person", "name": "Orlan Will"}))
+    code, said = hub.do("idea", "Reminders by the evening before", "--wanted", "Will asked for this.")
+    assert code == 1 and '"Will"' in said and "Will asked for this" in said and "an elder" in said and "--fine" in said, said
+
+
+def test_a_whole_report_goes_through_with_neither_a_key_nor_github_answering(full):
+    """A hosted agent whose key cannot be reached, at an address that is always full: from the first command to the last."""
+    assert "advisories/new" in full.send("security", "A key can be read by a visitor", "--happened", "Anybody can read the key.")[1]
+    full.do("idea", "Reminders by the evening before", "--wanted", "To be reminded")
+    code, said = full.do("idea", "Reminders by the evening before", "--wanted", "To be reminded", "--new", "--looked", "Two posts, about lawns.")
+    name = re.search(r"kit report post (\w+)", said)[1]
+    assert "# Post this now" in full.do("post", name)[1], "the look that was just made is enough"
+    code, said = full.do("posted", name, "--url", f"{SITE}/discussions/9", "--looked", f"Report {name}.")
+    assert code == 0 and f"{SITE}/discussions/9" in full.do()[1], said

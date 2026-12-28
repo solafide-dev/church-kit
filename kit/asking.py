@@ -550,6 +550,25 @@ def tell(text: str, to: str, way: str = "") -> str:
                       "", "Write the address in no note, log, file or message.", "", *_ways(ways[:1], "tell")])
 
 
+def ask_openly(text: str, to: str, way: str = "") -> str:
+    """The job for the agent when one person is asked something that waits for no yes: what they think, or what they saw."""
+    from . import question
+
+    person = people.find(to)
+    if way:
+        agreed.check_way(person, way)
+    ways = [way] if way else person.ways
+    if not ways:
+        raise SystemExit(f"No way to reach {person.name or person.id} is written down, or none that was agreed to.")
+    each = (" **By each of these, now:** it is one question, and they answer by whichever they see first." if person.at_once else " By the first of these; by the next, where that one cannot be used or brings no answer.") if len(ways) > 1 else ""
+    return "\n".join(["# Ask this, and wait for the answer", "", "## The question, ready to send", "", "Send this as it stands. If it speaks of a picture or a video, attach that, and not as a link.", "",
+                      "~~~text", question.open_question(text), "~~~", "",
+                      "**Their answer is no yes to anything that waits,** also when it is \"yes\". What needs a yes is put with `uv run kit ask --at SERMON STEP`, or with `uv run kit run` for a line in config/who-may.toml.", "",
+                      f"## Whom\n\n**{person.name or person.id}**.{each}", *(f"{n}. {w}" + (f": {person.at(w)}" if person.at(w) else "") for n, w in enumerate(ways, 1)), "",
+                      TAKE, "", "The addresses above are for this and nothing else: write them in no note, log, file or message.", "", *_ways(ways, "ask"),
+                      "", "Write what they answered, and when, in this run's file in `agent/log/`."])
+
+
 # Writing it down -------------------------------------------------------------------------------------
 
 

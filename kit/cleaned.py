@@ -53,6 +53,7 @@ STREET = r"(?:Street|St|Avenue|Ave|Road|Rd|Lane|Ln|Drive|Dr|Boulevard|Blvd|Court
 _THING = r"(?:keys?|passwords?|tokens?|secrets?|credentials?|sign-ins?|private|addresses|emails?|names|phone|accounts?|personal)"
 WEAK = re.compile(rf"(?i)\b(?:vulnerab\w+|exploit\w*|security (?:hole|flaw|bug|issue|problem)|(?:leak|expos)\w*\W+(?:\w+\W+){{0,5}}{_THING}\b|{_THING}\W+(?:\w+\W+){{0,3}}(?:leaks?|leaked|exposed)\b"
                   r"|(?:shell|code|command|prompt|sql) injection|bypass\w*\W+(?:\w+\W+){0,4}(?:yes|approval|admin|pause|check|password|sign-in|login)\b|(?:any|no)(?:one|body) (?:can|could|may) (?:read|see|write|post|change|get|open|run|use|say|sign)\b)")
+AFTER_A_VERB = frozenset("the a an it its this that these those you your we our they their i he she there here not no any all every each one some be".split())  # "Will it print", "May I": the word, and not Will or May
 HOLD = re.compile(r"\[(?:a person|the church|a key|a path|a record|a title|a link(?: to [\w.-]+)?|an id|an address|an email address|a phone number|a machine's address|this machine|words of the church's own|the church's website)\]")
 DAYS = frozenset("monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december easter christmas advent lent pentecost".split())
 HOLY = frozenset("jesus christ god lord holy spirit scripture bible psalm psalms israel jerusalem christian christians gospel testament".split())
@@ -570,6 +571,7 @@ def _names(done: Cleaned, held: Known, code: bool, ask, take, told: list) -> Non
     glued = [w for w in of if len(w) > 5 and w not in _ordinary()]
     kept = [*(m.span() for m in HOLD.finditer(done.text)), *told]
     put: list[tuple[int, int, str]] = []
+    asked: dict[tuple[str, str], tuple[bool, list[str]]] = {}
     for token in re.finditer(r"[^\W\d_]+(?:['\u2019][^\W\d_]+)?", done.text):
         if any(a <= token.start() < b for a, b in kept):
             continue
@@ -583,18 +585,33 @@ def _names(done: Cleaned, held: Known, code: bool, ask, take, told: list) -> Non
             here, what = done.text[start:end], of[word]
             if len(word) < 3 and (here[0].islower() or word in _ordinary()):
                 continue  # "Jo", and not every "jo"
-            small, often = here[:1].islower(), _in_small()[word] >= OFTEN
+            # "Doe's" and "Does'" are somebody's; "does" is a word of its own, and counts as that word and not as Doe.
+            form = _fold(here).replace("\u2019", "'")
+            owns = form == word + "'s"
+            if form == word + "s" and done.text[end:end + 1] in ("'", "\u2019") and not re.search(r"(?:^|[^\w'\u2019])['\u2018][^'\u2018\u2019\n]*$", done.text[:start]):
+                owns, here = True, done.text[start:end + 1]
+            itself = not owns and form != word and form in _ordinary()
+            small, often = here[:1].islower(), _in_small()[form if itself else word] >= OFTEN
             begins = re.search(r"(?:^|[.?!:]\s+|\n\W*|[\"\u201c(]\s*)$", done.text[:start]) is not None
             if word in _books() and re.match(r"\s+\d", done.text[end:]):
                 continue  # John 3:16
-            if often and (small or begins):
-                continue  # "will", "may"
-            if word in _ordinary() or word in _books():
-                ask(here, f"stands in {'the church' if what == 'the church' else 'somebody'}'s name{', or its place' if what == 'the church' else ''}", what == "the church" and not small)
+            if often and small and (not owns or _in_the_guides(form)):
+                continue  # "will", "may", "the page's title"
+            if often and begins and not owns and (itself or what == "the church" or (after := re.match(r"\s+([^\W\d_]+)", done.text[end:])) and after[1].lower() in AFTER_A_VERB):
+                continue  # "Will it print?", and not "Will asked for it"
+            if itself or word in _ordinary() or word in _books():
+                line = done.text[done.text.rfind("\n", 0, start) + 1:].partition("\n")[0]
+                at = start - (done.text.rfind("\n", 0, start) + 1)
+                near = " ".join([*line[:at].split()[-3:], line[at:].split(" ")[0], *line[at:].split()[1:4]])
+                asked.setdefault((here, what), (what == "the church" and not small, []))[1].append(near)
             elif code:
                 ask(here, f"looks like {what} (line {done.text.count(chr(10), 0, start) + 1})", True)
             else:
                 put.append((start, end, what))
+    for (here, what), (never, near) in asked.items():
+        places = ", and in ".join(f"'{n}'" for n in dict.fromkeys(near[:3])) + (f", and {len(near) - 3} more" if len(near) > 3 else "")
+        ask(here, f"stands in the church's name, or its place (in {places})" if what == "the church" else
+            f"is a word, and may be somebody at the church too (in {places}). If it is them, write \"an elder\" or \"someone\" there. If it is only the word: --fine \"{here}\"", never)
     for start, end, what in reversed(put):
         done.out[what] = done.out.get(what, 0) + 1
         done.text = done.text[:start] + f"[{what}]" + done.text[end:]
