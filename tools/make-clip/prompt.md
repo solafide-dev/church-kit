@@ -41,7 +41,7 @@ $recent
    says everything a program can find wrong: words that cannot be read, that come late, or that
    stand where the apps lay their buttons.
 4. Look at the sheet, and at single moments at their full size (`--at 0,3.2`). See how it moves:
-   `--at 3-4` draws ten moments of that second, side by side, in some seconds, and checks nothing. Look at the very first moment (is there
+   `--at 3-4` draws ten moments of that second, side by side, in some seconds, and says only where words cannot be read or lie on others: the closing card too, when you name a moment of it. Look at the very first moment (is there
    something that makes one stay?), at each place where one thing gives way to another, at the
    longest pause, at the last word, and at the closing card. Then look once as a stranger who has not read what it
    is meant to be: simple shapes can join into a figure that nobody meant.

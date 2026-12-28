@@ -52,7 +52,7 @@ is no sign that something is wrong. The agent can compare what came with what wa
 
 ```sh
 cat agent/kit.json                                                    # the version, and its commit
-git ls-remote https://github.com/solafide-dev/church-kit "v0.9.1^{}"  # the same commit, for that version's tag
+git ls-remote https://github.com/solafide-dev/church-kit "v0.9.2^{}"  # the same commit, for that version's tag
 git diff --stat COMMIT -- kit tools providers contracts checks docs   # with that commit: prints nothing when every file is as it was released
 ```
 

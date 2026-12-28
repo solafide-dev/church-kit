@@ -129,6 +129,10 @@ worked out from the copies and written nowhere else.
 
 A date, with an hour behind it or without, by the church's clock: `"2026-12-28"`, `"2026-12-28 18:00"`. The steps that post it wait for that day. A sermon or a clip without one waits for nothing.
 
+### Where it goes: `goes_to`
+
+A list of places, `["facebook", "facebook-story"]`, by the names of the steps that post. Left out, it goes wherever its flow takes it.
+
 ### What was put out: `posts`
 
 One entry for each post. Whether a sermon is posted to a place is read here, so that nothing is

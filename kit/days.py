@@ -1,4 +1,4 @@
-"""The day something goes out: `goes_out` on a sermon or a clip, "2026-12-28", or "2026-12-28 18:00".
+"""When something goes out, and where. The day is `goes_out` on a sermon or a clip, "2026-12-28", or "2026-12-28 18:00".
 
 The steps that put it out in a place wait for that day, by the clock of the church (`timezone` in
 church.toml), and from that hour on where one is given. They may run until the day is over. After that
@@ -6,6 +6,10 @@ they do not run by themselves: a machine that slept for a week would otherwise p
 when it wakes. That a day went by is told, and somebody gives another.
 
 It is no part of what a person says yes to, so a yes holds whichever day it is moved to.
+
+Where it goes is what the steps of its flow say, unless its record names the places itself (`goes_to`). A
+step that posts to another place is settled without doing anything, and so is one that was put into the
+flow after its yes, or after it was posted: a step that is new must not reach back to what was finished before.
 """
 
 from __future__ import annotations
@@ -14,7 +18,7 @@ import re
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-PIECE = "goes_out"
+PIECE, WHERE = "goes_out", "goes_to"
 WEEK = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 _WRITTEN = re.compile(r"(\d{4}-\d{2}-\d{2}|[a-z]+)(?:[ T](\d{1,2}:\d{2}))?")
 
@@ -87,6 +91,69 @@ def holds(step, record: dict) -> dict:
                                f"To put it out on another: uv run kit set {records.ref(record)} {PIECE} DAY (a date, today, or friday)"}
 
 
+def place_of(step) -> str:
+    from . import flows
+
+    return str(flows.settings(step).get("place") or step.id)
+
+
+def places(flow) -> list[str]:
+    """Every place that the steps of a flow post to, kept with a yes and with each post: what was there to go to then."""
+    from . import flows
+
+    return list(dict.fromkeys(place_of(s) for s in flow.steps.values() if flows.is_posting(s)))
+
+
+def settled(flow, step, record: dict) -> dict:
+    """Why a posting step is not done for this one, though it is not posted there: {"why"}, with `new` where the step
+    came later than its yes. {} when it is to be done."""
+    from . import flows, records
+
+    if flow is None or not flows.is_posting(step) or (records.work_folder(record) / f"begun-{place_of(step)}.json").exists():
+        return {}
+    place, ref = place_of(step), records.ref(record)
+    if record.get(WHERE):
+        return {} if place in record[WHERE] else {"why": f"it does not go to {place}. If it should: uv run kit set {ref} {WHERE} \"also {place}\""}
+    if step.only_when_named:
+        return {"why": f"it goes to {place} only when that is said of it: uv run kit set {ref} {WHERE} \"also {place}\""}
+    held = flows.ledger(flow, record)
+    asked = [held[a] for a in flows.ancestors(flow, step.id) if flow.steps[a].is_pause and "done" in (held.get(a) or {})]
+    # A yes, or where nobody was asked a post, from before the kit kept the places: a story was none of them.
+    unknown = [] if flows.tool_of(step).contract.name == "post-a-story" else [place]
+    before = asked or [e for s, e in held.items() if s != step.id and s in flow.steps and flows.is_posting(flow.steps[s]) and "done" in (e or {})]
+    if any(place not in e.get("places", unknown) for e in before):
+        return {"new": place, "why": f"the step that posts to {place} is newer than {'its yes' if asked else 'its first post'}, so it was not done for this one. If it should go there too: uv run kit set {ref} {WHERE} \"also {place}\""}
+    return {}
+
+
+def read_places(record: dict, text) -> list[str]:
+    """The places as they are typed: "facebook, youtube"; "also facebook-story" and "not facebook-story", beside or
+    without what it goes to now; or a list. Raises ValueError."""
+    from . import copies, flows
+
+    if isinstance(text, list):
+        return text
+    on = [flows.every()[n] for n in flows.names_on(record) if n in flows.every()]
+    known = list(dict.fromkeys(p for f in on for p in places(f)))
+    first, _, rest = " ".join(str(text).split()).partition(" ")
+    named = [p for p in re.split(r"[\s,]+", rest if first in ("also", "not") else str(text).strip()) if p]
+    if not named:
+        raise ValueError(f"{text!r} names no place. Write it like \"facebook, youtube\", \"also facebook-story\" or \"not facebook-story\".")
+    if wrong := [p for p in named if p not in known and not copies.posted(record, p)]:
+        raise ValueError(f"No step of a flow it is on posts to {', '.join(wrong)}. Its places: {', '.join(known) or 'none'}.")
+    now_ = record.get(WHERE) or [p for f in on for s in f.steps.values() if flows.is_posting(s) and (p := place_of(s)) and (copies.posted(record, p) or not settled(f, s, record))]
+    out = named if first not in ("also", "not") else [*now_, *named] if first == "also" else [p for p in now_ if p not in named]
+    if not out:
+        raise ValueError(f"It would go nowhere then. To be done with it: uv run kit leave FLOW {_ref(record)}")
+    return list(dict.fromkeys(out))
+
+
+def _ref(record: dict) -> str:
+    from . import records
+
+    return records.ref(record)
+
+
 def open_places(record: dict) -> list[str]:
     """The places it is still to be put out in, by the flows it is on."""
     from . import flows
@@ -94,7 +161,7 @@ def open_places(record: dict) -> list[str]:
     out = []
     for flow in flows.under_way(record):
         if any(flows.is_posting(s) for s in flow.steps.values()):
-            out += [flows.settings(flow.steps[s]).get("place") or s for s, w in flows.state(flow, record).items()
+            out += [place_of(flow.steps[s]) for s, w in flows.state(flow, record).items()
                     if flows.is_posting(flow.steps[s]) and w["state"] not in ("done", "skipped")]
     return list(dict.fromkeys(out))
 
@@ -102,7 +169,7 @@ def open_places(record: dict) -> list[str]:
 def line(record: dict) -> str:
     """What is to be said of its day in a list; "" when it has none, or is out everywhere it goes."""
     if not (day := stands(record)):
-        return ""
+        return f"goes to {', '.join(record[WHERE])} alone" if record.get(WHERE) and open_places(record) else ""
     if not (places := open_places(record)):
         return "" if record.get("posts") else f"its day is {said(record[PIECE])}, and no step of a flow it is on puts it out"
     where, when = ", ".join(places), said(record[PIECE])
@@ -114,9 +181,12 @@ def to_tell(flow, step, record: dict) -> list[str]:
     from . import flows
 
     after = [s for s in flow.steps.values() if flows.is_posting(s) and step.id in flows.ancestors(flow, s.id)]
-    if not after or not (told := line(record)):
+    if not after:
         return []
-    return [told + (". With a yes it still waits for another day" if stands(record) == "over" else "")]
+    asks = [] if record.get(WHERE) else [f"it is not put out at {place_of(s)} unless that is said: ask. If it should be: uv run kit set {_ref(record)} {WHERE} \"also {place_of(s)}\"" for s in after if s.only_when_named]
+    if not (told := line(record)):
+        return asks
+    return [*asks, told + (". With a yes it still waits for another day" if stands(record) == "over" else "")]
 
 
 def missed(sermons: list[dict]) -> list[str]:
@@ -125,7 +195,7 @@ def missed(sermons: list[dict]) -> list[str]:
 
     out = []
     for record in sermons:
-        late = [flows.settings(flow.steps[s]).get("place") or s for flow in flows.under_way(record) for s, w in flows.state(flow, record).items() if w.get("day") == "over"]
+        late = [place_of(flow.steps[s]) for flow in flows.under_way(record) for s, w in flows.state(flow, record).items() if w.get("day") == "over"]
         if late:
             out.append(f"{records.ref(record)} was to go out on {said(record[PIECE]).partition(' from ')[0]}, and is not out: {', '.join(dict.fromkeys(late))}. It was not put out late. "
                        f"Ask for another day: uv run kit set {records.ref(record)} {PIECE} DAY")

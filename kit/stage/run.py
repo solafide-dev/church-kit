@@ -162,7 +162,7 @@ class Seen:
     took: float  # seconds for one moment, as a rule
     end: float
     steady: bool = True  # a moment that is drawn again is the same
-    partly: bool = False  # only the moments asked for were drawn, and nothing was checked
+    partly: bool = False  # only the moments asked for were drawn, and what is said is said of them alone
 
 
 def moments(held: dict, after: float, most: int = 9) -> list[float]:
@@ -200,13 +200,16 @@ def look(design: Path, held: dict, times: list[float] | None = None, grounds: bo
                 worker.ask(do="frame", t=t, words=False, to=str(folder / f"{n}-bare.rgb"))
                 bare.append(open_(folder / f"{n}-bare.rgb"))
         steady = True
-        if grounds and len(times) > 2:  # once more, out of its order
+        if grounds and every and len(times) > 2:  # once more, out of its order
             worker.ask(do="frame", t=times[1], to=str(folder / "again.rgb"))
             steady = open_(folder / "again.rgb").tobytes() == pages[1].tobytes()
         log = []
         if every:
             starts = [round(float(w[0]) + 0.06, 3) for w in held["words"]]
             log = _log(workers, path, design, folder, sorted({*(round(n * every, 3) for n in range(int(end / every) + 1)), *starts}), say)
+        elif bare:
+            worker.ask(do="log", times=times, to=str(folder / "log.json"))
+            log = json.loads((folder / "log.json").read_text(encoding="utf-8"))
         return Seen(times, pages, bare, log, worker.about, sorted(took)[len(took) // 2] if took else 0.0, end, steady, partly=not every)
     finally:
         for worker in workers:

@@ -93,3 +93,24 @@ def test_a_churchs_own_colour_wins_over_its_theme(tmp_path):
     cfg = load(write(tmp_path, CHURCH_TOML + '\n[branding]\ntheme = "midnight"\n[branding.colors]\naccent = "#123456"\n'))
     assert cfg["branding"]["colors"]["accent"] == "#123456"
     assert cfg["branding"]["fonts"]  # the rest of the theme is still there
+
+
+@pytest.mark.parametrize("name, text, said", [
+    ("make-website", 'title = "S"\nurl = "https://s.example.org"\n[bible.link]\nurl = ""\ninside = "https://example.org/sermons"\n', "'inside' stands below [bible.link]"),
+    ("make-website", 'title = "S"\nurl = "https://s.example.org"\n[bible]\ndisplai = "bsb"\n', "'displai' below [bible] is read by nobody"),
+    ("facebook", 'way = "website"\n[setup]\ntrial_clip = true\npage_id = "12"\n', "'page_id' stands below [setup]"),
+    ("write-posts", 'places = ["facebook"]\n[per_place.facebook]\nvoice = "Short."\ninstructions = "x"\n', "'instructions' stands below [per_place.facebook]"),
+])
+def test_a_setting_below_a_section_is_named(church, capsys, name, text, said):
+    church.write(f"config/{name}.toml", text)
+    code, printed = church.kit("check", capsys=capsys)
+    assert said in printed and code == 0, printed  # said, and no save is stopped for it
+
+
+def test_what_stands_rightly_in_a_section_is_let_be(church, capsys):
+    church.write("config/make-website.toml", (REPO / "config" / "make-website.toml").read_text(encoding="utf-8"))
+    church.write("config/facebook.toml", 'way = "token"\npage_id = "12"\n[setup]\ntoken_reads = true\nan_old_one = true\n')
+    church.write("config/write-posts.toml", '[per_place.facebook]\nvoice = "Short."\ntitle = "{title}"\n')
+    church.write("config/make-bulletin.toml", '[postures]\nstand = "stehen"\n')
+    code, printed = church.kit("check", capsys=capsys)
+    assert "stands below" not in printed and "read by nobody" not in printed, printed

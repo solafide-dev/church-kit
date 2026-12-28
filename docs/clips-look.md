@@ -241,7 +241,7 @@ does not show, also a small one, and for faces of people who have not agreed.
 
 ## How long it takes
 
-A design of light and shapes that is worked out afresh for each moment takes about a third of a second a moment. For such a clip of a minute:
+A design of light and shapes that is worked out afresh for each moment takes about a third of a second a moment, and a photograph that moves and is lit by the voice about as long. For such a clip of a minute:
 
 | | Where 8 can draw side by side | Where one draws alone |
 | --- | --- | --- |
@@ -250,7 +250,7 @@ A design of light and shapes that is worked out afresh for each moment takes abo
 | The whole, with that same look before it | 2 to 3 minutes | about 15 minutes |
 
 On a machine that is busy with other things each may take a few times as long. So look at a change with `--at`, which draws those
-moments and checks nothing, and at the whole with `show` when you think it is right. What does not change, made once in `design()`, saves the most.
+moments and looks only at whether their words can be read and lie clear of each other, and at the whole with `show` when you think it is right. What does not change, made once in `design()`, saves the most.
 
 ## The whole of it
 

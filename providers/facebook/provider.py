@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from kit.providers import MayYetCome
+from kit.settings import secret
 from kit.web import NoRedirect, trust
 
 GRAPH = "https://graph.facebook.com/v27.0"
@@ -461,58 +462,27 @@ def _story_is_out(status: dict) -> bool:
     return is_ready(status) and phase.get("status") != "not_started" and phase.get("publish_status") != "not_published"
 
 
-def _ways_with_the_file(settings: dict) -> list[tuple[str, str]]:
-    """How the file of a story is sent, in the order they are tried. Meta shows its upload with no token, and
-    a Reel's, to the same address, with one. A token held here is put on as for a Reel. A secure store fills its
-    key in only for the addresses and the header it was told of, so there it is tried without first."""
-    from kit.settings import secret
-
-    none = ("none", "with no token, as Meta shows it for a story")
-    if secret("FACEBOOK_PAGE_TOKEN"):
-        return [("own", "with the Page's token"), none]
-    return [none, ("stored", f"with the stored key {settings.get('credential')!r}")]
-
-
-def send_the_file(settings: dict, to: str, file: Path, log=print) -> None:
-    """Send a story's file to the address Facebook gave for it. Nothing is out by this. Stops with what
-    Facebook said to each way it was tried."""
+def send_the_file(settings: dict, to: str, file: Path) -> None:
+    """Send a story's file to the address Facebook gave for it. Nothing is out by this. Facebook takes the token there in
+    the form a secure store puts on, `Authorization: Bearer`, though its page on Reels writes it otherwise."""
     from kit import credentials
 
     address = urllib.parse.urlsplit(to)
     if address.scheme != "https" or address.hostname != FILES:
         raise Failed(f"Facebook named an address for the file that is not the one it is known to use ({address.hostname}). The file was not sent.")
-    data, said, last_one = file.read_bytes(), [], None
-    for way, words in _ways_with_the_file(settings):
-        request = urllib.request.Request(to, data=data, method="POST", headers={
-            "offset": "0", "file_size": str(len(data)), "Content-Type": "application/octet-stream", "Content-Length": str(len(data))})
-        try:
-            if way != "none":
-                try:
-                    credentials.authorise(request, settings, provider="facebook", key_name="FACEBOOK_PAGE_TOKEN", hosts=[*HOSTS, FILES])
-                except (SystemExit, Exception) as failure:
-                    raise Failed(f"The store did not put its key on it ({failure}).", 401) from None
-            if way == "own":  # this address asks for it in these words
-                request.add_header("Authorization", f"OAuth {(request.get_header('Authorization') or '').removeprefix('Bearer ')}")
-            answer = ask(request)
-            if answer.get("success") is not True:
-                raise Failed(f"Facebook did not say that it has it: {json.dumps(answer)[:300]}", 400)
-        except Failed as failure:
-            if way == "own" and failure.passing():
-                raise
-            said.append(f"{words}: {failure}")
-            last_one = failure
-            continue
-        log(f"Facebook took the file, sent {words}")
-        return
-    raise Failed("Each way was tried:\n" + "\n".join(f"- {line}" for line in said) + (f"\n{THE_STORE.format(key=settings.get('credential'))}" if settings.get("credential") and way == "stored" else ""),
-                 last_one.status, last_one.said)
+    data = file.read_bytes()
+    request = urllib.request.Request(to, data=data, method="POST", headers={
+        "offset": "0", "file_size": str(len(data)), "Content-Type": "application/octet-stream", "Content-Length": str(len(data))})
+    try:
+        credentials.authorise(request, settings, provider="facebook", key_name="FACEBOOK_PAGE_TOKEN", hosts=[*HOSTS, FILES])
+        answer = ask(request)
+    except Failed as failure:
+        raise Failed(f"{failure}{ELSEWHERE if failure.refused() and settings.get('credential') and not secret('FACEBOOK_PAGE_TOKEN') else ''}", failure.status, failure.said) from None
+    if answer.get("success") is not True:
+        raise Failed(f"Facebook did not say that it has it: {json.dumps(answer)[:300]}", 400)
 
 
-THE_STORE = ("The key itself is right, and stays: it only has to be let through to one more address. The owner opens the entry {key} in the agent's secure store, "
-             "and beside graph.facebook.com, where the addresses it may go to are listed, adds: rupload.facebook.com . The header stays as it is, Authorization, with Bearer. Then do this step again. "
-             "Where that address is there already, the store cannot do this: post the story in a browser (docs/providers/facebook.md, \"A story\").")
-MAY_NOT = (" Meta's page on stories asks a token of a system user for business_management as well, beside pages_manage_posts, pages_read_engagement and pages_show_list. "
-           "If this speaks of a permission, make the token again with that one ticked too (docs/providers/facebook.md, \"A story\").")
+ELSEWHERE = f" The rest went through, so the key is right. A secure store that lets a key go only to addresses it was told of has to be told of {FILES} too."
 
 
 def _finish_the_story(settings: dict, video: str, ai: bool, kept: str, held: dict, log=print) -> dict:
@@ -595,14 +565,11 @@ def token_posting_story(settings: dict, log=print, file: str = "", ai: bool = Fa
     with may_yet_come(kept):
         if posted := _story_taken_up(settings, video, kept, ai, log):
             return posted
-        try:
-            with asking("the start of the story"):
-                began = graph(settings, f"{page_id(settings)}/video_stories", {"upload_phase": "start"})
-        except Failed as failure:
-            raise Failed(f"{failure}{MAY_NOT if failure.refused() else ''}", failure.status, failure.said) from None
+        with asking("the start of the story"):
+            began = graph(settings, f"{page_id(settings)}/video_stories", {"upload_phase": "start"})
         story = str(began["video_id"])
         with asking("the story's file, sent to " + FILES):
-            send_the_file(settings, began.get("upload_url") or f"https://{FILES}/video-upload/{GRAPH.rpartition('/')[2]}/{story}", video, log)
+            send_the_file(settings, began.get("upload_url") or f"https://{FILES}/video-upload/{GRAPH.rpartition('/')[2]}/{story}", video)
         held = {"id": story, "file": mark_of(video)}
         note(kept, **held)
         with put_out(kept):

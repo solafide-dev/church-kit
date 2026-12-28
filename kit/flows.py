@@ -40,6 +40,7 @@ class Step:
     settings: dict = field(default_factory=dict)
     note: str = ""
     needs: tuple[str, ...] = ()  # pieces this church insists on, on top of the task's own
+    only_when_named: bool = False  # a posting step that is done only for those whose record names its place (`goes_to`)
 
     @property
     def is_pause(self) -> bool:
@@ -83,11 +84,13 @@ def load(path: Path) -> Flow:
             flow.problems.append(f"step '{step_id}' should be a table: [steps.{step_id}].")
             continue
         for key in body:
-            if key not in ("tool", "pause", "after", "gives", "with", "note", "needs", "what", "to"):
+            if key not in ("tool", "pause", "after", "gives", "with", "note", "needs", "what", "to", "only_when_named"):
                 of_all = key in ("title", "about", "starts", "expects", "ask", "on")
-                flow.problems.append(f"step '{step_id}': unknown key '{key}'. " + ("It is said of the whole flow: put it at the top of the file, above the first [steps.<id>]." if of_all else "A step has tool or pause, after, needs, gives, with and note."))
+                flow.problems.append(f"step '{step_id}': unknown key '{key}'. " + ("It is said of the whole flow: put it at the top of the file, above the first [steps.<id>]." if of_all else "A step has tool or pause, after, needs, gives, with, only_when_named and note."))
         after = body.get("after", [])
         asked = {k: body[k] for k in ("what", "to") if k in body}  # what is sent and where, written on the step itself
+        if body.get("only_when_named", False) not in (True, False):
+            flow.problems.append(f"step '{step_id}': 'only_when_named' is true or false.")
         if asked and body.get("tool") != "send":
             flow.problems.append(f"step '{step_id}': '{next(iter(asked))}' is for the tool `send`.")
         flow.steps[step_id] = Step(
@@ -95,7 +98,7 @@ def load(path: Path) -> Flow:
             after=tuple([after] if isinstance(after, str) else after),
             gives=_called_now(body["gives"], given=True) if "gives" in body else None,
             settings={**(was := tools.meant(body.get("tool", ""))), **asked, **{k: v for k, v in dict(body.get("with", {})).items() if not was or k == "way"}},
-            note=body.get("note", ""), needs=_called_now(body.get("needs", [])),  # (an old tool's own settings went with it: only `way` is kept of them)
+            only_when_named=body.get("only_when_named") is True, note=body.get("note", ""), needs=_called_now(body.get("needs", [])),  # (an old tool's own settings went with it: only `way` is kept of them)
         )
     _work_out_after(flow)
     return flow
@@ -300,6 +303,8 @@ def problems(flow: Flow) -> list[str]:
                 out.append(f"{where}: a pause holds back what comes after something, so it needs 'after'.")
             continue
         tool = tool_of(step)
+        if step.only_when_named and tool is not None and not is_posting(step):
+            out.append(f"{where}: 'only_when_named' is for a step that posts to a place, and this one does not.")
         if tool is None:
             gone = step.tool in ("sermon-index", "post-youtube", "post-podcast", "post-facebook", "push-to-github", "send-to-github")
             out.append(f"{where}: names the tool {step.tool!r}, which does not exist. "
@@ -493,7 +498,7 @@ def under_way(record: dict) -> list[Flow]:
 # digests. When something changes that they may show, `old` beside them keeps the digest it
 # had, so that the kit can say so (`mark_old`, `still_old`). It never makes them again.
 
-_NOT_LOOKED_AT = ("media", "posts", "filed", "goes_out")  # where it was posted or moved to, and on which day, is not something to approve
+_NOT_LOOKED_AT = ("media", "posts", "filed", "goes_out", "goes_to")  # where it was posted or moved to, on which day and where it goes, is not something to approve
 
 
 def digest(record: dict, what: str, values: dict | None = None) -> str:
@@ -1030,6 +1035,9 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
             out[step.id] = {"state": "done", "why": ""}
             continue
         tool = tool_of(step)
+        if not again and not step.is_pause and (settled := days.settled(flow, step, record)) and not copies.posted(record, days.place_of(step)):
+            out[step.id] = {"state": "skipped", **settled}
+            continue
         waiting_on = [a for a in step.after if out.get(a, {}).get("state") not in ("done", "skipped")]
         if step.is_pause:
             out[step.id] = ({"state": "waiting", "why": f"after {', '.join(waiting_on)}"} if waiting_on
@@ -1644,6 +1652,8 @@ def page(flow: Flow) -> str:
                     lines.append(f"- **Gives when it is there to be found:** {_words(found)}.")
                 if task.changes:
                     lines.append(f"- **Changes:** {_words(task.changes)}.")
+            if step.only_when_named:
+                lines.append(f"- **Only when it is said:** it is done for those whose `goes_to` names `{days.place_of(step)}`, and is settled for the rest.")
             if step.settings:
                 shown = ", ".join(f"`{k}` = `{v}`" for k, v in step.settings.items())
                 lines.append(f"- **Set for this step:** {shown}.")

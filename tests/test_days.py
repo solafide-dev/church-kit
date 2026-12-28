@@ -242,3 +242,138 @@ def test_a_save_does_no_step_that_still_waits(church, capsys, monkeypatch):
     church.records.save(clip)
     code, said = church.kit("save", "Two clips", capsys=capsys)
     assert code == 0 and "publish" not in said and church.flows.state(flow, church.records.read(CLIP))["publish"]["state"] == "waiting", said
+
+
+# Where it goes -----------------------------------------------------------------------------------
+
+
+LOOKED = """title = "Trial"
+on = "clip"
+expects = ["video", "wording", "stretch", "timed_words"]
+[steps.words]
+tool = "write-clip-posts"
+[steps.look]
+pause = "Is it right?"
+after = "words"
+[steps.reel]
+tool = "post-clip"
+after = "look"
+with = { place = "facebook" }
+"""
+STORY = '[steps.story]\ntool = "post-story"\nafter = "look"\n'
+
+
+def by_flow(church, monkeypatch, text, approved=True):
+    """A clip on a flow, with the yes, and a Facebook that takes a Reel and a story."""
+    from test_clips import Stories
+
+    stories = Stories()
+    clip, code_of = by_token(church, monkeypatch, Reels())
+    stories.failed = code_of.Failed
+    monkeypatch.setattr(code_of, "ask", stories.ask)
+    reels = code_of.send
+
+    def send(settings, request):
+        if "_stories" in request.full_url or "/55?" in request.full_url or "/stories?" in request.full_url:
+            code_of.authorise(request, settings)
+            return stories.ask(request)
+        return reels(settings, request)
+
+    monkeypatch.setattr(code_of, "send", send)
+    church.write("config/facebook.toml", SEEN + "trial_story = true\n")
+    church.write("config/write-clip-posts.toml", 'places = ["facebook"]\n')
+    church.providers.config.cache_clear()
+    church.flow("posting", text)
+    if approved:
+        code, said = church.kit("pass", CLIP, "look", "--by", "the pastor")
+        assert code == 0, said
+    return stories
+
+
+def at(church):
+    return [p["at"] for p in church.records.read(CLIP).get("posts") or []]
+
+
+@pytest.mark.parametrize("when", ["the yes was given", "it was posted"])
+def test_a_step_that_is_new_does_not_reach_back(church, capsys, monkeypatch, clock, when):
+    """Faith Alone, 0.9.2: with the story's step in the flow, the next `kit go` was about to put up every old clip."""
+    end = '[steps.keep]\npause = "Is it there?"\nafter = "reel"\n'
+    stories = by_flow(church, monkeypatch, LOOKED + end)
+    if when == "it was posted":
+        church.kit("go", capsys=capsys)
+        assert at(church) == ["facebook"]
+    church.flow("posting", LOOKED + STORY + end)
+    code, said = church.kit("next", CLIP, capsys=capsys)
+    assert "note    story: the step that posts to facebook-story is newer than its yes" in said and 'goes_to "also facebook-story"' in said, said
+    church.kit("go", capsys=capsys)
+    assert at(church) == ["facebook"] and not stories.asked
+    code, said = church.kit("set", CLIP, "goes_to", "also facebook-story", capsys=capsys)
+    assert code == 0 and church.records.read(CLIP)["goes_to"] == ["facebook", "facebook-story"], said
+    code, said = church.kit("go", capsys=capsys)
+    assert at(church) == ["facebook", "facebook-story"], said
+
+
+def test_a_new_step_does_not_reach_back_where_nobody_is_asked(church, capsys, monkeypatch, clock):
+    plain = LOOKED.replace('[steps.look]\npause = "Is it right?"\nafter = "words"\n', "").replace('after = "look"\n', "")
+    stories = by_flow(church, monkeypatch, plain + '[steps.keep]\npause = "Is it there?"\nafter = "reel"\n', approved=False)
+    church.kit("go", capsys=capsys)
+    church.flow("posting", plain + STORY.replace('after = "look"\n', "") + '[steps.keep]\npause = "Is it there?"\nafter = "reel"\n')
+    code, said = church.kit("go", capsys=capsys)
+    assert at(church) == ["facebook"] and not stories.asked, said
+
+
+def test_a_yes_of_an_older_kit_covers_every_place_but_a_story(church, capsys, monkeypatch, clock):
+    by_flow(church, monkeypatch, LOOKED + STORY)
+    clip = church.records.read(CLIP)
+    del clip.work["flows"]["posting"]["look"]["places"]
+    church.records.save(clip)
+    now = church.flows.state(church.flows.get("posting"), church.records.read(CLIP))
+    assert now["reel"]["state"] == "ready" and now["story"]["state"] == "skipped" and now["story"]["new"] == "facebook-story"
+
+
+def test_a_step_that_was_there_at_the_yes_is_done(church, capsys, monkeypatch, clock):
+    by_flow(church, monkeypatch, LOOKED + STORY)
+    code, said = church.kit("go", capsys=capsys)
+    assert at(church) == ["facebook", "facebook-story"] and not church.flows.names_on(church.records.read(CLIP)) == [] and church.flows.closed("posting", church.records.read(CLIP)), said
+
+
+def test_a_step_for_those_that_are_named_asks_and_settles_the_rest(church, capsys, monkeypatch, clock):
+    stories = by_flow(church, monkeypatch, LOOKED + STORY + "only_when_named = true\n", approved=False)
+    code, said = church.kit("next", CLIP, capsys=capsys)
+    assert "it is not put out at facebook-story unless that is said: ask" in said, said
+    church.kit("pass", CLIP, "look", "--by", "the pastor", capsys=capsys)
+    church.kit("go", capsys=capsys)
+    assert at(church) == ["facebook"] and not stories.asked and church.flows.closed("posting", church.records.read(CLIP))  # and nothing of it stands ready for ever
+    code, said = church.kit("set", CLIP, "goes_to", "also facebook-story", capsys=capsys)
+    assert code == 0 and f"uv run kit do {CLIP} story --again" in said, said
+    code, said = church.kit("do", CLIP, "story", "--again", capsys=capsys)
+    assert code == 0 and at(church) == ["facebook", "facebook-story"], said
+
+
+def test_not_this_one_is_said_once_and_the_yes_holds(church, capsys, monkeypatch, clock):
+    stories = by_flow(church, monkeypatch, LOOKED + STORY)
+    code, said = church.kit("set", CLIP, "goes_to", "not facebook-story", capsys=capsys)
+    assert code == 0 and "goes to facebook alone" in said and "asked again" not in said, said
+    church.kit("go", capsys=capsys)
+    assert at(church) == ["facebook"] and not stories.asked and church.flows.closed("posting", church.records.read(CLIP))
+
+
+@pytest.mark.parametrize("typed, kept", [("facebook", ["facebook"]), ("facebook, facebook-story", ["facebook", "facebook-story"]), ('["facebook"]', ["facebook"]), ("facebok", None), ("not facebook facebook-story", None), ("also", None)])
+def test_places_are_typed_by_their_names(church, capsys, monkeypatch, clock, typed, kept):
+    by_flow(church, monkeypatch, LOOKED + STORY, approved=False)
+    code, said = church.kit("set", CLIP, "goes_to", typed, capsys=capsys)
+    assert (code == 0) is (kept is not None) and church.records.read(CLIP).get("goes_to") == kept, said
+
+
+def test_what_was_sent_off_is_asked_after_though_it_goes_elsewhere_now(church, capsys, monkeypatch, clock):
+    by_flow(church, monkeypatch, LOOKED + STORY)
+    church.write(f"work/{CLIP}/begun-facebook-story.json", json.dumps({"id": "55", "at": "2026-12-27T14:00:00+00:00"}))
+    church.kit("set", CLIP, "goes_to", "not facebook-story", capsys=capsys)
+    church.kit("go", capsys=capsys)
+    assert "facebook-story" in at(church)
+
+
+def test_the_flag_is_for_a_step_that_posts(church):
+    church.flow("posting", LOOKED + 'only_when_named = "yes"\n[steps.send]\ntool = "send"\nwhat = "video"\nto = "folder"\nonly_when_named = true\n')
+    said = " ".join(church.flows.problems(church.flows.get("posting")))
+    assert "is true or false" in said and "is for a step that posts to a place" in said

@@ -35,6 +35,8 @@ url = "https://sermons.yourchurch.org"        # as it was
 inside = "https://yourchurch.org/sermons"     # where the pages go
 ```
 
+**Write the line above the first `[section]` of the file,** such as `[bible]`: below one, it would belong to that section, and nothing would see it. `uv run kit check` names a line that stands so.
+
 `inside` is at the main website's own address, and never below `url`, with `www.` or without: the old address leads there one day, and would then lead to itself. `uv run kit check` refuses it.
 
 **Does `yourchurch.org/sermons` lead to the old sermon website today?** Take that redirect out when the pages are put there (step 2). The kit is not misled by it: only an answer from that very address counts as the pages.
@@ -120,7 +122,7 @@ site's **Build hooks**. Keep the address as the secret `CHURCH_WEBSITE_HOOK` of 
 way = "hook"
 ```
 
-**See that it works.** Save something the website shows, and look in the **Actions** tab of the church's own repository: the last step says that the build was started. Some minutes later `uv run kit show latest` says, for each place, whether the sermon is live
+**See that it works.** Change something these pages show, and save it. `uv run kit show latest` lists what the newest sermon has: a line of its summary will do. (Its title may not be on the church's own website at all.) Then look in the **Actions** tab of the church's own repository: the last step says that the build was started. Some minutes later `uv run kit show latest` says, for each place, whether the sermon is live
 as it is now.
 
 **The run fails, and GitHub writes to whoever looks after it, when:**

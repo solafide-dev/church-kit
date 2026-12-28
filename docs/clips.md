@@ -176,7 +176,27 @@ out when, and whoever is asked for the yes hears it. A yes holds when the day is
 **A day that went by is told, and nothing is posted late.** When the machine slept from Sunday to Friday, Friday's clip goes out, and `kit go` says of the other two that they did not. Give each another day; `today` is one.
 A clip that reached one place on its day and not another waits, for that other place, in the same way.
 
+One day holds for every place a clip goes to.
+
 A sermon can have a day too: `uv run kit set SERMON goes_out ...`. Its posts wait for it, and its page on the website does not.
+
+### Where it goes
+
+A clip goes to every place that its flow has a step for. When one is to go elsewhere, its record says so, and the steps for the other places are settled without doing anything:
+
+```sh
+uv run kit set clip/... goes_to "not facebook-story"    # everywhere but there
+uv run kit set clip/... goes_to "also facebook-story"   # there as well
+uv run kit set clip/... goes_to "facebook, youtube"     # these and no others
+```
+
+- **A step that is for some clips only** says `only_when_named = true` in the flow. It is done for a clip whose `goes_to` names its place, and is settled for the rest. Whoever is asked for the yes is asked about it too.
+- **A step that is new in a flow does not reach back.** A clip that had its yes before the step was there, or was posted already where nobody is asked, does not go to the new place. `uv run kit next` says so while the clip is on its flow, with
+  the line that sends it there after all.
+- For a clip that has finished its flow: `uv run kit do clip/... STEP --again`.
+- Adding a place is the church's word, as the yes is. Taking one away, or moving the day, asks nobody again.
+
+A sermon has `goes_to` in the same way.
 
 ### From a phone: Instagram, or anywhere else
 

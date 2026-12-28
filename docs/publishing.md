@@ -115,7 +115,7 @@ under `[per_place.facebook]` if it matters ([Settings](settings.md)).
 
 ## Clips
 
-A short upright piece of a sermon is posted by a tool of its own, `post-clip`, as a Reel on Facebook and a Short on YouTube, with a
+A short upright piece of a sermon is posted by a tool of its own, `post-clip`, as a Reel on Facebook and a Short on YouTube, and by `post-story` as a story on Facebook, each with a
 trial of its own: `trial_clip`. [Clips](clips.md#posting) has it, and how a person posts one from a phone where the kit posts nothing.
 
 ## AI-generated or altered recordings

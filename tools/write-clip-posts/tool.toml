@@ -26,4 +26,5 @@ default = ""
 
 [settings.per_place]
 about = "For a place whose words differ from the rest: a table for that place with its own 'voice', its own 'title' pattern, or both."
+each = ["voice", "title"]
 default = {}

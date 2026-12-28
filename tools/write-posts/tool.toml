@@ -22,6 +22,7 @@ default = "{title} | {passage}"
 
 [settings.per_place]
 about = "For a place whose posts differ from the rest: a table for that place with its own 'voice', its own 'title' pattern, or both. They stand in for the ones above for that place only. For example: per_place = { facebook = { voice = \"Two short lines. No speaker, no link.\", title = \"{title}\" } }."
+each = ["voice", "title"]
 default = {}
 
 [settings.from_transcript]

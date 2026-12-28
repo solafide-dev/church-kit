@@ -14,6 +14,7 @@ from . import HERE, Busy, Stop, folder, inks
 
 SAMPLES = HERE / "samples" / "clips.json"
 FROM_VIDEO = "from-video"
+FEW = 12  # moments asked for by name that are also looked at, and not only drawn
 PICTURES = (".jpg", ".jpeg", ".png", ".webp")
 
 
@@ -141,7 +142,8 @@ def _plainly(design: Path, at: Path | None, fault: Exception) -> Stop:
 
 def draw(week: dict, look: dict, at: Path | None, source: Path, scramble: set | None = None, quick: bool = False, times: list[float] | None = None):
     """Some moments of a clip, and all of its words: what a showing, a check and the yes go by. The moments
-    somebody asked for (`times`) are drawn alone and nothing is checked, so that they are there in seconds."""
+    somebody asked for (`times`) are drawn alone, so that they are there in seconds, and looked at by
+    themselves (`stage.checks.of_moments`) when they are few."""
     from .. import media
     from ..stage import run
     from . import engine
@@ -153,7 +155,7 @@ def draw(week: dict, look: dict, at: Path | None, source: Path, scramble: set | 
     try:
         if week.get("sound") and Path(week["sound"]).is_file():
             held["voice"] = run.loudness(Path(week["sound"]), held["length"])
-        seen = run.look(Path(source), held, times=[] if quick else times, grounds=not quick and times is None, every=0 if times is not None and not quick else 0.1)
+        seen = run.look(Path(source), held, times=[] if quick else times, grounds=not quick and len(times or ()) <= FEW, every=0 if times is not None and not quick else 0.1)
     except run.Fault as fault:
         raise _plainly(Path(source), at, fault) from None
     except media.MediaError as err:
@@ -197,7 +199,8 @@ def check(drawn, rules: dict, approved: set | None = None) -> dict:
 
     seen = getattr(drawn, "seen", None)
     if seen is None or seen.partly:
-        return {"faults": [], "tell": {}, "notes": [], "standing": [], "lost": [], "read": None, "pages": len(drawn.pages)}
+        got = of_clips.of_moments(seen, drawn.data["held"], rules) if seen is not None and seen.grounds else {}
+        return {"faults": [], "tell": {}, "notes": [], "standing": [], "lost": [], "read": None, "pages": len(drawn.pages), **got}
     got = of_clips.check(seen, drawn.data["held"], rules, approved)
     from . import engine
 

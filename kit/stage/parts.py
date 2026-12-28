@@ -269,24 +269,32 @@ class Picture(Part):
             self.unlit = self.unlit and Image.blend(self.unlit, colour, much)
         self.held, self.close = held, close
 
-    def _view(self, held, t):
+    def _view(self, t, much: float = 1.0):
+        """What of it is seen at a time; `much` is how lit it is, where it has an unlit side."""
+        held = self.held
         begin, stop = self.over or (0.0, self.clip.end)
         by = ease((t - begin) / max(0.01, stop - begin)) * 0.35 + min(1, max(0, (t - begin) / max(0.01, stop - begin))) * 0.65  # nearly even, and soft at its ends
         x, y, close = mix(tuple(map(float, self.start)), tuple(map(float, self.end)), by)
         cover = max(self.wide / held.width, self.high / held.height) * close
         w, h = self.wide / cover, self.high / cover
         left, top = min(max(x * held.width - w / 2, 0), held.width - w), min(max(y * held.height - h / 2, 0), held.height - h)
+
+        def part(box):  # the two sides are mixed before they are moved: moving them is what takes long
+            lit = held.crop(box)
+            return lit if self.unlit is None or much >= 1 else Image.blend(self.unlit.crop(box), lit, max(0.0, much))
+
         if (round(w), round(h)) == (self.wide, self.high) and self.start == self.end:
-            return held.crop((round(left), round(top), round(left) + self.wide, round(top) + self.high))
-        return held.transform((self.wide, self.high), Image.EXTENT, (left, top, left + w, top + h), Image.BICUBIC)
+            return part((round(left), round(top), round(left) + self.wide, round(top) + self.high))
+        a, b = max(0, math.floor(left) - 4), max(0, math.floor(top) - 4)  # with a few pixels beside it, for its edges
+        near = part((a, b, min(held.width, math.ceil(left + w) + 4), min(held.height, math.ceil(top + h) + 4)))
+        box = (max(0.0, left - a), max(0.0, top - b), min(float(near.width), left - a + w), min(float(near.height), top - b + h))
+        return near.resize((self.wide, self.high), Image.BICUBIC, box=box)
 
     def draw(self, canvas, t):
         seen = self.seen(t)
         if seen <= 0.004 or canvas.dry:
             return
-        view = self._view(self.held, t)
-        if self.unlit is not None:
-            view = Image.blend(self._view(self.unlit, t), view, min(1.0, max(0.0, float(value(self.lit, t)))))
+        view = self._view(t, 1.0 if self.unlit is None else min(1.0, max(0.0, float(value(self.lit, t)))))
         through = None
         if self.seen_by:
             field = np.clip(sum(light.field(t) for light in self.seen_by), 0, 1)

@@ -420,6 +420,8 @@ def check_tools(report: Report) -> None:
             report.error(f"{provider.where}/provider.toml", problem)
         for problem in providers.config_problems(provider):
             report.errors.append(problem)
+        for line in tools.below_a_section(provider.settings, providers.config(provider.name), ("way", "fallback")):
+            report.warn(f"config/{provider.name}.toml", line)
         if providers.config(provider.name):
             # The way chosen is reported with its step where a flow reaches the provider.
             for line in providers.unconfirmed(provider, fallbacks_only=provider.name in providers.in_flows()):
@@ -466,6 +468,8 @@ def check_tools(report: Report) -> None:
                 continue
             for problem in tools.settings_problems(tool, tools.config(tool.name), _name(path)):
                 report.errors.append(problem)
+            for line in tools.below_a_section(tool.settings, tools.config(tool.name)):
+                report.warn(path, line)
         for path in sorted(p for p in CONFIG.iterdir() if p.is_file() and p.suffix != ".toml" and p.name != "README.md"):
             if path.name.endswith(".prompt.md"):
                 tool = tools.every().get(path.name[: -len(".prompt.md")])

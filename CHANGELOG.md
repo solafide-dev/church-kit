@@ -3,6 +3,47 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## 0.9.2: a clip as a story, on its day, and only where it is to go (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses, then `uv run kit flows write`.
+2. **See to the part below.** It ends with `uv run kit version --read` and one save.
+
+There is nothing to move, and no flow or setting of the church's changes. A sermon or a clip with no day and no places of its own is posted as before. Coming from 0.8.4 or older, do what each entry between asks, the oldest first.
+
+### For the church's agent
+
+1. **Run `uv run kit check`.** It now names a setting that stands below a `[section]` in a file of `config/`, where nothing reads it. Move the line above the first `[section]`. If it is one the church thought was in force, tell them what changes before you move it.
+2. **Where the church makes clips,** read "On its day" and "Where it goes" in `docs/clips.md`. Then offer, and do only what the church says yes to:
+   - **A day for each clip:** `uv run kit set clip/... goes_out monday`. One yes holds for several clips on several days. Something has to run `uv run kit go` on the day: `docs/on-a-schedule.md`. Pass on what it prints after "to tell the church:"; nothing goes out late by itself.
+   - **A story on its Facebook Page:** the step `post-story` (`docs/providers/facebook.md`, "A story"), and one trial. By the way `token` it needs no new key. Where only some clips are to be stories, write `only_when_named = true` on the step.
+3. **A clip or a sermon that should not go to one of its flow's places:** `uv run kit set ... goes_to "not PLACE"`. If you gave a step a pause of its own only so that it could be left undone, take the pause out and use this, or `only_when_named`.
+4. **If a flow gets a new posting step,** what had its yes before is not posted there. `uv run kit next` names each while it is on the flow. Do not name the new place for an old one unless the church asks for it.
+5. **A save step that stood ready though all was saved** is done by the next `uv run kit save`.
+6. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.9.2"`.
+
+Leave alone: posts that are out, clips that have their yes, and the designs. No clip has to be drawn again.
+
+### What changed
+
+**Posting**
+
+- **A clip as a story of the church's Facebook Page:** the new tool `post-story`, beside the clip's Reel or without one, by a token, in a browser or by the agent's own connection. A story has no words and is gone after a day, so the clip's record is what keeps it from being one twice. Its own trial is `trial_story`. A clip
+  that is longer than a minute by its closing card alone ends inside that card, and whoever is asked is told. Facebook's label for AI goes with it. [A story](docs/providers/facebook.md#a-story).
+- **A day to go out:** `goes_out` on a clip or a sermon, with an hour or without, by the church's clock. Its posting steps wait for it. A day that went by is told by `kit go`, `kit next` and `kit clips`, and is not made up for. [On its day](docs/clips.md#on-its-day).
+- **Where it goes:** `goes_to` on a clip or a sermon names its places, and `only_when_named` on a posting step has it done for those alone. [Where it goes](docs/clips.md#where-it-goes).
+- **A posting step that is new in a flow does not reach back** to what had its yes, or was posted, before it was there. For yeses given on an older version this is known of stories only.
+- **An answer that breaks off at the end of a post** counts as a post that may yet come, so nobody is sent to post it by another way. What the kit notes of such a post is not lost when a disk is full.
+
+**Working with the kit**
+
+- **`uv run kit save` does the steps that only save** and are ready, and says which.
+- **`uv run kit check` names a setting below a `[section]`** that nothing reads there. It is a warning, and stops no save.
+- **A clip with a photograph that moves or is lit by the voice** is drawn in about half the time.
+- **`uv run kit design show clip --at`** says where words cannot be read or lie on others at the moments it draws, the closing card among them. A large line whose letters stand on a small one under it is told of.
+- **[Inside the church's own website](tools/make-website/docs/inside.md)** says where the line `inside` stands in the file, and what to change to see that the website is built again.
+
 ## 0.9.1: clips of a sermon, sermon pages inside the church's own website, and sentences that no longer break (December 2026)
 
 This follows 0.8.4. A church that took in 0.9.0, which was tried before this one, finds what is new since then in the first lines for its agent.

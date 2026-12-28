@@ -292,6 +292,37 @@ def settings_problems(tool: Tool, given: dict, where: str) -> list[str]:
     return out
 
 
+def below_a_section(settings: dict, given: dict, own: tuple[str, ...] = ()) -> list[str]:
+    """What stands below a [section] of a settings file and is read by nobody. In TOML every line after a section's
+    heading is the section's, so a setting added at the foot of the file is lost there without a word. `own` are
+    the names the file knows beside its settings (`way`)."""
+    out = []
+
+    def look(held: dict, known, section: str) -> None:
+        for key, value in held.items():
+            if known is not None and key not in known:
+                if key in settings or key in own:
+                    out.append(f"'{key}' stands below [{section}], so it is taken as a part of that, and is not seen. Move the line above the first line of the file that begins with [.")
+                elif section != "setup":  # (what was confirmed there of an older version may stay)
+                    out.append(f"'{key}' below [{section}] is read by nobody. That section has: {', '.join(known) or 'nothing'}.")
+            elif isinstance(value, dict) and known is not None:
+                inside = known[key] if isinstance(known, dict) else None
+                look(value, inside if isinstance(inside, dict) else None, f"{section}.{key}")
+
+    for key, value in given.items():
+        if not isinstance(value, dict):
+            continue
+        spec = settings.get(key) or {}
+        if key == "setup":
+            look(value, {k: None for k in value if k not in settings and k not in own}, key)
+        elif each := spec.get("each"):  # a table for each of something the church names
+            for name, held in value.items():
+                look(held if isinstance(held, dict) else {name: held}, dict.fromkeys(each), f"{key}.{name}" if isinstance(held, dict) else key)
+        elif isinstance(spec.get("default"), dict) and spec["default"]:
+            look(value, spec["default"], key)
+    return out
+
+
 def settings_for(tool: Tool, step_with: dict | None = None) -> dict:
     """The settings in force: the tool's defaults, then the church's config, then the step's."""
     out = {key: copy.deepcopy(spec.get("default")) for key, spec in tool.settings.items()}

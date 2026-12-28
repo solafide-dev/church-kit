@@ -207,7 +207,8 @@ class Job:
 def _done(job: Job, record: dict, by: str) -> None:
     """Note in the work that a job's step is done, in place of what was noted of it before."""
     progress.of(record).setdefault("flows", {}).setdefault(job.flow.name, {})[job.step] = {
-        "done": job.at or records.now(), "tool": job.tool.name, "by": by, **_showed(job), **({"told": job.told} if job.told else {})}
+        "done": job.at or records.now(), "tool": job.tool.name, "by": by, **_showed(job), **({"told": job.told} if job.told else {}),
+        **({"places": days.places(job.flow)} if job.step in job.flow.steps and flows.is_posting(job.flow.steps[job.step]) else {})}
 
 
 def _asked_for(step: flows.Step, record: dict | None, flow: flows.Flow | None) -> tuple[str, ...]:
@@ -779,7 +780,7 @@ def pass_pause(flow: flows.Flow, step: flows.Step, record: dict, by: str, note: 
         since = "the question was put" if step.id in flows.asked(flow, record) else "it was passed before, and that yes does not count for what is there now"
         return (f"not passed. The {flows.names(different)} changed since {since}. Show the person what is there now and ask again "
                 f"(`uv run kit next {records.ref(record)}` says what to tell them). When they have seen it and said yes: uv run kit pass {records.ref(record)} {step.id} --by {json.dumps(by, ensure_ascii=False)} --seen")
-    entry = {"done": records.now(), "by": by, "showed": flows.shown(flow, step, record)}
+    entry = {"done": records.now(), "by": by, "showed": flows.shown(flow, step, record), **({"places": there} if (there := days.places(flow)) else {})}
     if note:
         entry["note"] = note
     progress.of(record).setdefault("flows", {}).setdefault(flow.name, {})[step.id] = entry

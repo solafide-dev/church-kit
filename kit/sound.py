@@ -11,7 +11,7 @@ import math
 import re
 from pathlib import Path
 
-from . import contracts, flows, media, punctuation, records, unheard
+from . import contracts, days, flows, media, punctuation, records, unheard
 from .text import clock, lasting
 
 # The loud parts of a recording are at the 95th percentile of its loudness, a tenth of a second at
@@ -253,7 +253,7 @@ def _told(flow: flows.Flow, record: dict) -> list[str]:
 def to_tell(flow: flows.Flow, step: flows.Step, record: dict) -> list[str]:
     """What a person is told of the recording at a pause that comes before it is posted."""
     to_come = [s for s in flow.steps.values() if flows._posts(s) and step.id in flows.ancestors(flow, s.id)]
-    return [*_told(flow, record), *label_after(to_come, record), *_as_a_story(to_come, record)] if to_come else []
+    return [*_told(flow, record), *label_after(to_come, record), *_as_a_story([s for s in to_come if not days.settled(flow, s, record)], record)] if to_come else []
 
 
 def _as_a_story(steps, record: dict) -> list[str]:

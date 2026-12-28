@@ -1019,7 +1019,7 @@ def _draw_sketch(name: str, times: list[float] | None = None) -> tuple[Path, Pat
     return folder, art, lock.make(item, collection.a_week(item, art), template=folder / drawn_by(item), times=times)
 
 
-ALONE = "These moments alone were drawn, and nothing was checked. For what a program can find wrong, leave out --at"
+ALONE = "These moments alone were drawn, and looked at for words that cannot be read there or lie on others (up to twelve moments are). For the rest that a program can find wrong, leave out --at"
 
 
 def _show_sketch(name: str, times: list[float] | None = None) -> int:
@@ -1045,6 +1045,10 @@ def _show_sketch(name: str, times: list[float] | None = None) -> int:
 def _show_sketched_clip(name: str, folder: Path, made: lock.Made) -> int:
     if made.drawn.seen.partly:
         saved = _save([lock.Shown("sketch", {}, made.drawn, [], [], pages=len(made.drawn.pages))], folder / "seen", "clip")
+        for line in made.faults:
+            print(f"FAULT: {line}")
+        for line in made.told():
+            print(f"FOR WHOEVER SAYS YES: {line}")
         print(f"{ALONE}: uv run kit design show clip --sketch {name}\n\nLook at it: {saved[0]}")
         return 0
     others = lock.show("clip", {k: w for k, w in engine.samples("clip").items() if k in ("long", "bare")}, template=folder / drawn_by("clip"))

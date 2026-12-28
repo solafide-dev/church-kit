@@ -79,6 +79,7 @@ by hyphens. It is what you type in `uv run kit do SERMON <id>`.
 | `with` | Settings for the tool, for this step alone: `with = { places = ["youtube"] }`. See [Settings](settings.md). |
 | `what`, `to` | For the tool `send`: what is sent, and to which provider. `what = "bulletin"`, `to = "folder"`. |
 | `gives` | Only some of what the tool's task can give: `gives = ["sermon_bounds"]`. Leave it out to ask for everything. |
+| `only_when_named` | For a step that posts to a place: `true` has it done only for a sermon or a clip whose `goes_to` names that place ([Where it goes](clips.md#where-it-goes)). The rest are settled without it. |
 | `note` | Anything a reader should know about this step. It is printed on the flow's page. |
 
 A step has either `tool` or `pause`, never both.
@@ -358,6 +359,10 @@ has to remember what was made from it.
 made: for a card, the title, the passage, the speaker and the date. When one of them is
 different, the step is open again, and says why: "the title changed since this was done".
 What is made from that is made again after it: the video, because the card changed.
+
+**A yes lets out what there was to let out.** With each yes the kit keeps the places the flow posted to then. A step for another
+place that is put into the flow later is not done for what had its yes before, unless its `goes_to` names the place
+([Where it goes](clips.md#where-it-goes)).
 
 **What was approved is asked again.** A pause keeps a note of what was looked at: the
 sermon's details, and what the steps before it gave. When any of that changes before the

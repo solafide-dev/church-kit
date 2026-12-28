@@ -167,7 +167,7 @@ A system user is a member of the portfolio that is not a person. The token is it
 2. **Select app:** the church's app. **Next**.
 3. **Token expiration:** **Never**. **Next**.
 4. **Select permissions:** tick `pages_manage_posts`, `pages_read_engagement` and
-   `pages_show_list`, and `business_management` where the church will put up stories ([A story](#a-story)). Nothing else. **Generate token** (this installs the app for the
+   `pages_show_list`. Nothing else. **Generate token** (this installs the app for the
    system user).
 5. The token is shown once, under **Token**, with **Copy**. Do not press **Done** until
    it is kept.
@@ -256,23 +256,21 @@ with = { place = "facebook" }
 
 [steps.story]
 tool = "post-story"
+only_when_named = true      # where only some clips are to be stories
 ```
+
+With `only_when_named`, a clip is a story only when its record says so: `uv run kit set clip/... goes_to "also facebook-story"`. Without it, every clip on the flow is one
+([Where it goes](../clips.md#where-it-goes)).
 
 - **A story has no words with it, and is gone after a day.** So the Page cannot be asked later whether a clip was one. The clip's record keeps it, as a post at `facebook-story`,
   and that is what the kit goes by: a clip is a story once. To have it there again on purpose, `uv run kit unset clip/... posts.facebook-story`, and do the step again.
 - **It lasts 3 to 60 seconds.** A clip of a minute that is longer by its closing card alone ends inside that card, and whoever is asked for the yes is told so. One in which more than
   a minute is said cannot be a story. A Reel may take 90 seconds.
 - Facebook takes no file for a story that was in a post before, so the kit sends the file again.
-- **A trial of its own:** one clip with `uv run kit do clip/... STEP`. Look at it on the same day, and write `trial_story = true` under `[setup]` in `config/facebook.toml`.
+- **A trial of its own:** one clip with `uv run kit do clip/... STEP`. Look at it on the same day, signed in to Facebook: to somebody signed out Facebook shows no story. Then write `trial_story = true` under `[setup]` in `config/facebook.toml`.
 - For a clip made by AI, Facebook's own label goes with a story's last request.
 
-**By the way `token`,** a story needs what a sermon needs, and two things may be asked for once:
-
-- **A permission.** For a token made with a system user, Meta's page on stories names `business_management` as well. Where Facebook refuses *the start of the story* and speaks of a permission,
-  generate the token again as in step 5, with `business_management` ticked beside the other three, and ask for the Page's token with it.
-- **An address, for a key in a secure store.** The file of a story goes to `rupload.facebook.com`, and everything else to `graph.facebook.com`. The kit sends the file without a key first,
-  as Meta shows it, and then with the stored one. Where both are refused, the message says so. Then the owner opens the entry of this key in the store, and beside `graph.facebook.com`, where the addresses it may go to are listed,
-  adds `rupload.facebook.com`. The key and its header (`Authorization`, with `Bearer`) stay as they are. A token in `.env` needs nothing.
+By the way `token`, a story needs nothing that a sermon does not: the same token, the same permissions.
 
 **By hand:** on the Page, or in Meta Business Suite, **Create story**, choose the clip's video, add nothing, **Share**. Then tell the kit, so that nobody does it again:
 

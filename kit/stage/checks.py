@@ -94,7 +94,7 @@ def timing(held: dict) -> list[str]:
 
 def check(seen, held: dict, rules: dict, approved: set | None = None) -> dict:
     """Everything a program can say of what was seen: {"faults", "tell", "notes", "standing", "lost"}. `tell` is
-    by what it is about ("name", "title", "small", "buttons", "long"), so that a design a person said yes to
+    by what it is about ("name", "title", "small", "buttons", "touch", "long"), so that a design a person said yes to
     with one of them is not told of again."""
     tell: dict[str, list[str]] = {}
     size, clear, faults, notes = rules["checks"], rules["clear"], [], timing(held)
@@ -128,7 +128,7 @@ def check(seen, held: dict, rules: dict, approved: set | None = None) -> dict:
         if long < size["together"]:
             (tell.setdefault(about, []) if about else notes).append(f"{what}, \u201c{_short(str(text))}\u201d, is " + ("not on it anywhere" if long <= 0 else f"on it for only {long:.1f} seconds") + (": somebody who sees only this clip cannot tell" if about else ""))
     # Where words stand ---------------------------------------------------------------------------------------------
-    hidden, off, small, over, crossed, faint_hidden = {}, {}, {}, {}, {}, {}
+    hidden, off, small, crossed, faint_hidden = {}, {}, {}, {}, {}
     for moment in seen.log:
         there = [s for s in moment["said"] if s["alpha"] > FAINT]
         for one in there:
@@ -143,10 +143,7 @@ def check(seen, held: dict, rules: dict, approved: set | None = None) -> dict:
             least = size["words"] if one["role"] == "words" else size["detail"]
             if one["size"] < least - 0.5:
                 small.setdefault((name if one["role"] != "words" else "the words that are said", one["size"], least), []).append(moment["t"])
-        for a, one in enumerate(there):
-            for other in there[a + 1:]:
-                if one["by"] != other["by"] and min(one["alpha"], other["alpha"]) > 0.25 and _over(_letters_of(one), _letters_of(other)) > 0.06:
-                    over.setdefault((_short(one["text"], 24), _short(other["text"], 24)), []).append(moment["t"])
+        for one in there:
             for line in moment["lines"]:
                 if one["alpha"] > 0.4 and abs(line[2] - line[0]) + abs(line[3] - line[1]) > 60 and _crosses(line, one["box"]):
                     crossed.setdefault(name_of(one), []).append(moment["t"])
@@ -160,24 +157,14 @@ def check(seen, held: dict, rules: dict, approved: set | None = None) -> dict:
         notes.append(f"words that wait to be said are {where} for a while, where the apps lay their own things, {_at(times)}. They are clear of it when they are said")
     for (name, have, least), times in list(small.items())[:4]:
         tell.setdefault("small", []).append(f"{name if name.startswith('the words') else f'\u201c{name}\u201d'}: set in {have:.0f} pixels. Under {least} is hard to read on a phone")
-    for (one, other), times in list(over.items())[:4]:
+    for (one, other), times in list(_lying_over(seen).items())[:4]:
         faults.append(f"\u201c{one}\u201d and \u201c{other}\u201d lie over each other, {_at(times)}")
     for name, times in [(k, v) for k, v in crossed.items() if len(v) > 2][:4]:  # and not one that only passes
         notes.append(f"a line that is drawn runs through \u201c{name}\u201d, {_at(times)}")
+    for (one, other), times in list(standing_on(seen).items())[:4]:
+        tell.setdefault("touch", []).append(f"\u201c{one}\u201d stands on \u201c{other}\u201d: their letters touch, {_at(times)}")
     # Can they be read against what is behind them? --------------------------------------------------------------------
-    unread: dict = {}
-    for t, ground in zip(seen.times, seen.grounds):
-        moment = min(seen.log, key=lambda m: abs(m["t"] - t), default=None)
-        for one in (moment or {"said": []})["said"]:
-            if one["alpha"] < 0.85 or one["lit"] is False and one["word"] is not None and t < words[one["word"]][0]:
-                continue  # one that waits is meant to be faint
-            least = size["contrast_large"] if one["size"] >= 72 else size["contrast"]
-            if (got := _contrast(one, ground)) < least:
-                key = "the words that are said" if one["role"] == "words" else f"\u201c{_short(one['text'], 30)}\u201d"
-                if key not in unread or got < unread[key][0]:
-                    unread[key] = (got, least, t)
-    for key, (got, least, t) in list(unread.items())[:6]:
-        faults.append(f"{key} cannot be read against what is behind {'them' if key.startswith('the words') else 'it'} at {t:.1f} seconds: {got:.1f} to 1, and {least} is the least")
+    faults += unreadable(seen, held, size)
     if stepped := [t for t, ground in zip(seen.times, seen.grounds) if _steps(ground)]:
         notes.append(f"soft dark light shows steps, {_at(stepped)}: leave stage.grain at 1, and let light come from the stage's own parts and not from a picture with a smooth gradient in it")
     if not seen.steady:
@@ -194,6 +181,90 @@ def check(seen, held: dict, rules: dict, approved: set | None = None) -> dict:
     if seen.took > 1.5:
         notes.append(f"one moment takes {seen.took:.1f} seconds to draw on this machine, so the whole is slow. What does not change is best made once, in design()")
     return {"faults": faults, "tell": tell, "notes": list(dict.fromkeys(notes)), "standing": own, "lost": lost}
+
+
+def of_moments(seen, held: dict, rules: dict) -> dict:
+    """What can be said of single moments that somebody asked for: words over each other, and words that cannot
+    be read there. Whether every word is there and in time takes the whole clip."""
+    faults = [f"\u201c{one}\u201d and \u201c{other}\u201d lie over each other, {_at(times)}" for (one, other), times in list(_lying_over(seen).items())[:4]]
+    return {"faults": faults + unreadable(seen, held, rules["checks"]), "tell": {"touch": said} if (said := [f"\u201c{one}\u201d stands on \u201c{other}\u201d: their letters touch, {_at(times)}" for (one, other), times in list(standing_on(seen).items())[:4]]) else {}}
+
+
+def unreadable(seen, held: dict, size: dict) -> list[str]:
+    """The words that cannot be read against what is behind them, at the moments that were drawn without words."""
+    words, unread = held["words"], {}
+    for t, ground in zip(seen.times, seen.grounds):
+        moment = min(seen.log, key=lambda m: abs(m["t"] - t), default=None)
+        for one in (moment or {"said": []})["said"]:
+            if one["alpha"] < 0.85 or one["lit"] is False and one["word"] is not None and t < words[one["word"]][0]:
+                continue  # one that waits is meant to be faint
+            least = size["contrast_large"] if one["size"] >= 72 else size["contrast"]
+            if (got := _contrast(one, ground)) < least:
+                key = "the words that are said" if one["role"] == "words" else f"\u201c{_short(one['text'], 30)}\u201d"
+                if key not in unread or got < unread[key][0]:
+                    unread[key] = (got, least, t)
+    return [f"{key} cannot be read against what is behind {'them' if key.startswith('the words') else 'it'} at {t:.1f} seconds: {got:.1f} to 1, and {least} is the least" for key, (got, least, t) in list(unread.items())[:6]]
+
+
+def _pairs(seen):
+    """Two texts of two parts that are both seen at a moment."""
+    for moment in seen.log:
+        there = [s for s in moment["said"] if s["alpha"] > 0.25]
+        for a, one in enumerate(there):
+            for other in there[a + 1:]:
+                if one["by"] != other["by"]:
+                    yield moment["t"], one, other
+
+
+def _lying_over(seen) -> dict:
+    over: dict = {}
+    for t, one, other in _pairs(seen):
+        if _over(_letters_of(one), _letters_of(other)) > 0.06:
+            over.setdefault((_short(one["text"], 24), _short(other["text"], 24)), []).append(t)
+    return over
+
+
+NEAR = 3  # pixels between two letters that are taken to touch
+
+
+def standing_on(seen) -> dict:
+    """The texts whose letters touch though their boxes hardly meet: the foot of a large line on a small one
+    beneath it. It is looked at letter by letter, since a large line without a g or a y has room there."""
+    out, known = {}, {}
+    for t, one, other in _pairs(seen):
+        a, b = one["box"], other["box"]
+        if min(a[2], b[2]) + NEAR <= max(a[0], b[0]) or min(a[3], b[3]) + NEAR <= max(a[1], b[1]) or _over(_letters_of(one), _letters_of(other)) > 0.06:
+            continue
+        key = (one["text"], one["size"], one["font"], other["text"], other["size"], other["font"], b[0] - a[0], b[1] - a[1])
+        if key not in known:
+            known[key] = _touch(one, other)
+        if known[key]:
+            upper, lower = (one, other) if a[1] <= b[1] else (other, one)
+            out.setdefault((_short(upper["text"], 24), _short(lower["text"], 24)), []).append(t)
+    return out
+
+
+def _ink(one: dict, corner: tuple, size: tuple, wider: int = 0):
+    """The letters of a text as a mask on a piece of the picture; None where they are set apart and not known."""
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+    a, b, c, _ = one["box"]
+    face = ImageFont.truetype(one["font"], one["size"])
+    ink = face.getbbox(one["text"], anchor="ls")
+    if abs((ink[2] - ink[0]) - (c - a)) >= 8:
+        return None
+    held = Image.new("L", size)
+    ImageDraw.Draw(held).text((a - corner[0] - ink[0], b - corner[1] - ink[1]), one["text"], font=face, fill=255, anchor="ls")
+    return held.filter(ImageFilter.MaxFilter(2 * wider + 1)) if wider else held
+
+
+def _touch(one: dict, other: dict) -> bool:
+    import numpy as np
+
+    a, b = one["box"], other["box"]
+    left, top, right, foot = max(a[0], b[0]) - 8, max(a[1], b[1]) - 8, min(a[2], b[2]) + 8, min(a[3], b[3]) + 8
+    first, second = (_ink(text, (left, top), (max(1, right - left), max(1, foot - top)), wider) for text, wider in ((one, NEAR), (other, 0)))
+    return first is not None and second is not None and int(((np.asarray(first) > 128) & (np.asarray(second) > 128)).sum()) > 12
 
 
 def name_of(one: dict) -> str:

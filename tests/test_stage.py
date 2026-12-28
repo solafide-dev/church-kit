@@ -282,6 +282,46 @@ def test_what_a_church_may_want_is_told_and_not_refused(tmp_path, about):
     assert got["faults"] == [] and list(got["tell"]) == [about] and any(said in line for line in got["tell"][about]), got
 
 
+@pytest.mark.parametrize("word, touches", [("gypsy", True), ("Hands", False)])
+def test_a_large_line_whose_letters_stand_on_a_small_one_is_told(tmp_path, word, touches):
+    """The foot of a large line was left out of the look, and a whole small line is no higher than that."""
+    body = HEAD + f"""    stage.add(Ground(clip.color("band")))
+    stage.add(Words(box=(80, 600, 960, 1200)), Text(clip.church, at=(80, 300), size=40))
+    stage.add(Text(clip.title, at=(80, 1400), size=40), Text({word!r}, at=(80, 1358), size=130))
+"""
+    got = looked(tmp_path, body)
+    assert ("touch" in got["tell"]) is touches and got["faults"] == [], got
+    if touches:
+        assert "\u201cgypsy\u201d stands on \u201cEmpty Hands\u201d" in got["tell"]["touch"][0]
+
+
+def test_a_few_moments_asked_for_say_what_cannot_be_read_there(tmp_path):
+    path = tmp_path / "clip.py"
+    path.write_text(GOOD + "    stage.add(Text('Empty Hands', at=(80, 900), size=60, colour='#2a2622', during=(clip.length + 0.4, None)))\n", encoding="utf-8")
+    given = held()
+    seen = run.look(path, given, times=[1.0, given["length"] + 2.5], every=0)
+    got = checks.of_moments(seen, given, rules())
+    assert seen.partly and len(got["faults"]) == 1 and "\u201cEmpty Hands\u201d cannot be read against what is behind it" in got["faults"][0], got
+
+
+def test_a_lit_picture_is_the_same_mixed_before_it_is_moved_or_after():
+    from PIL import Image
+
+    chance = np.random.default_rng(3)
+    picture = Image.fromarray(chance.integers(0, 255, (60, 90, 3), dtype=np.uint8)).resize((2400, 2200), Image.BICUBIC)
+    from kit.stage import Clip
+
+    clip = Clip(held())
+    seen = []
+    for lit in (0.0, 0.5, 1.0):
+        part = parts.Picture(picture, start=(0.4, 0.5, 1.03), end=(0.6, 0.5, 1.2), lit=lit)
+        part.clip = clip
+        part.ready(clip, None)
+        seen.append(np.asarray(part._view(1.3, lit), np.float32))
+    assert seen[0].shape == (1920, 1080, 3) and abs(seen[0] - seen[2]).mean() > 5
+    assert abs(seen[1] - (seen[0] + seen[2]) / 2).max() < 3
+
+
 def test_words_out_of_the_picture_are_refused(tmp_path):
     got = looked(tmp_path, GOOD + "    stage.add(Text('Empty Hands', at=(900, 1250), size=90, wide=2000))\n")
     assert any("runs out of the picture" in line for line in got["faults"]), got
@@ -459,7 +499,7 @@ def test_a_clip_made_new_is_checked_drawn_and_joins_the_collection_at_its_yes(ch
     low = good.replace("(80, 560, 960, 1300)", "(80, 1500, 960, 1850)")
     own.write_text(low.replace("def design(clip, stage):\n", "def design(clip, stage):\n    stage.after = 0.7\n"), encoding="utf-8")
     code, said = church.kit("design", "show", "clip", "--week", "a-gift", "--at", "0,1.2", capsys=capsys)
-    assert code == 0 and "01.20s.jpg" in said and "nothing was checked" in said and "No faults" not in said and "FOR WHOEVER" not in said, said
+    assert code == 0 and "01.20s.jpg" in said and "These moments alone were drawn" in said and "No faults" not in said and "FOR WHOEVER" not in said, said
     code, said = church.kit("design", "show", "clip", "--week", "a-gift", capsys=capsys)
     assert code == 0 and "nothing was checked" not in said and "FOR WHOEVER SAYS YES: words that are said stand at the foot" in said, said
     code, said = church.kit("do", ref, "draw", capsys=capsys)
@@ -524,7 +564,7 @@ def test_each_starting_point_holds_much_and_little(name):
     own = look(said=tomllib.loads((folder / "design.toml").read_text(encoding="utf-8")))
     for sample in ("bare", "long"):
         drawn = clips.draw(engine.samples("clip")[sample], own, None, folder / "templates" / "clip.py")
-        assert not drawn.seen.partly  # moments asked for by name are drawn and not checked
+        assert not drawn.seen.partly  # moments asked for by name are looked at by themselves
         got = clips.check(drawn, engine.rules("clip"))
         assert got["faults"] == [] and got["standing"] == [], (name, sample, got)
 

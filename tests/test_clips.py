@@ -754,7 +754,7 @@ class Stories:
     """Facebook's side of a story, by Meta's page on them. `keys` are the ways it takes the file: "" with
     no token, or how the header begins."""
 
-    def __init__(self, keys=("", "OAuth"), refuse="", last="", state="out"):
+    def __init__(self, keys=("Bearer",), refuse="", last="", state="out"):
         self.keys, self.refuse, self.last, self.state, self.asked, self.files = keys, refuse, last, state, [], []
 
     def count(self, phase):
@@ -817,7 +817,7 @@ def test_a_clip_goes_up_as_a_story_beside_its_reel_and_never_twice(church, capsy
     post = of_the_story(church)
     assert post["id_there"] == "777" and post["url"] == "https://www.facebook.com/stories/1/" and post["when"]
     [(key, body, headers)] = there.files
-    assert key == "OAuth a-secret" and body == b"a video" and {k.lower(): v for k, v in headers.items()}["file_size"] == "7"
+    assert key == "Bearer a-secret" and body == b"a video" and {k.lower(): v for k, v in headers.items()}["file_size"] == "7"
     assert b"is_ai_generated" not in b"".join(there.asked) and church.copies.posted(church.records.read(CLIP), "facebook") is None
     code, said = church.kit("do", CLIP, "story", "--again", capsys=capsys)
     assert code == 1 and "already posted to facebook-story" in said and there.count("start") == 1
@@ -832,30 +832,24 @@ def test_a_story_made_by_ai_says_so_with_its_last_request(church, capsys, monkey
     assert code == 0 and b"is_ai_generated=true" in there.asked[1] and "label" not in said, said
 
 
-@pytest.mark.parametrize("keys, tried", [(("",), [""]), (("Bearer",), ["", "Bearer the-stored-one"])])
-def test_a_stored_key_is_used_for_a_storys_file_only_where_none_will_not_do(church, capsys, monkeypatch, keys, tried):
-    there = Stories(keys)
+def test_a_storys_file_goes_with_the_stored_key_and_a_refusal_says_what_the_store_lacks(church, capsys, monkeypatch):
+    there = Stories()
     a_story(church, monkeypatch, there, more='credential = "custom.facebook-page"\n', token="")
     monkeypatch.setattr(church.credentials, "_store", lambda: lambda request, name, allowed_hosts: request.add_header("Authorization", "Bearer the-stored-one"))
-    code, said = church.kit("do", CLIP, "story", capsys=capsys)
-    assert code == 0 and [f[0] for f in there.files] == tried and of_the_story(church), said
-
-
-def test_a_storys_file_that_is_refused_says_what_the_owner_has_to_type_and_where(church, capsys, monkeypatch):
-    there = Stories(())
-    a_story(church, monkeypatch, there, more='credential = "custom.facebook-page"\n', token="")
-    monkeypatch.setattr(church.credentials, "_store", lambda: lambda request, name, allowed_hosts: request.add_header("Authorization", "Bearer the-stored-one"))
+    there.keys = ()
     church.kit("do", CLIP, "story", capsys=capsys)
     job = church.read(f"work/{CLIP}/story/job.md")
-    assert "The request that failed: the story's file, sent to rupload.facebook.com" in job and "with no token" in job and "with the stored key 'custom.facebook-page'" in job
-    assert "adds: rupload.facebook.com" in job and "the-stored-one" not in job and "Do not post it by another way" not in job, job
-    assert there.count("finish") == 0 and not of_the_story(church)
+    assert "The request that failed: the story's file, sent to rupload.facebook.com" in job and "has to be told of rupload.facebook.com" in job
+    assert "the-stored-one" not in job and "Do not post it by another way" not in job and there.count("finish") == 0 and not of_the_story(church), job
+    there.keys = ("Bearer",)
+    code, said = church.kit("do", CLIP, "story", capsys=capsys)
+    assert code == 0 and there.files[-1][0] == "Bearer the-stored-one" and len(there.files) == 2 and of_the_story(church), said
 
 
-def test_the_start_of_a_story_that_is_refused_names_the_permission(church, capsys, monkeypatch):
+def test_the_start_of_a_story_that_is_refused_is_named(church, capsys, monkeypatch):
     a_story(church, monkeypatch, Stories(refuse="start"))
     code, said = church.kit("do", CLIP, "story", capsys=capsys)
-    assert "the start of the story" in said and "business_management" in said and not of_the_story(church)
+    assert "the start of the story" in said and not of_the_story(church)
 
 
 def test_a_story_whose_last_answer_was_lost_is_asked_after(church, capsys, monkeypatch):

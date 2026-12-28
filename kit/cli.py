@@ -752,6 +752,8 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
             lines.append(f"  later   {step_id}: {label} ({who}), not yet: {where['not_yet']}")
         elif where["state"] == "ready":
             lines.append(f"  ready   {step_id}: {label} ({who}){f', again: {where['why']}' if where['why'] else ''}\n            uv run kit do {records.ref(record)} {_typed(flow, step_id, record)}")
+        elif where.get("new"):
+            lines.append(f"  note    {step_id}: {where['why']}")
         elif where["state"] == "blocked":
             lines.append(f"  blocked {step_id}: {label}: {where['why']}")
         elif where["state"] == "waiting":
@@ -1093,8 +1095,8 @@ def _set(record: dict, args) -> int:
         value = args.value
     if args.piece in ("transcript", "recording", "video", "picture", "subtitles") and not isinstance(value, dict):
         value = {"file": str(value)} if args.piece != "picture" or not str(value).startswith("https://") else {"url": value}
-    if args.piece == days.PIECE:
-        value = _day_of(args.value)
+    if args.piece in (days.PIECE, days.WHERE):
+        value = _day_or_places(record, args.piece, value)
     if args.piece == "recording":
         from . import media
 
@@ -1124,8 +1126,8 @@ def _set(record: dict, args) -> int:
     renamed = runner.settle_id(record)  # a sermon taken in with no title takes its real id once it has one
     records.save(record)
     print(f"{records.ref(record)}: {args.piece} {outcome}")
-    if args.piece == days.PIECE:
-        print(f"  {days.line(record) or 'it is out already in every place it goes to'}")
+    if args.piece in (days.PIECE, days.WHERE):
+        _say_when_and_where(record)
     for m in copies.media(record) if args.piece == "media" else ():
         if m["id"] not in there and (others := [o["id"] for o in copies.media(record, m["at"]) if o["id"] != m["id"]]):
             print(f"  there are {len(others) + 1} copies at {m['at']} now: {', '.join([*others, m['id']])}. If the new one is there in place of the other: "
@@ -1212,9 +1214,18 @@ def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> 
                           "To cut it again from the whole recording, which is transcribed and read afresh:", *lines])
 
 
-def _day_of(text: str) -> str:
+def _say_when_and_where(record: dict) -> None:
+    over = [(s, place) for f in _flows_of(record) if flows.closed(f, record) for s in f.steps.values()
+            if flows.is_posting(s) and (place := days.place_of(s)) in (record.get(days.WHERE) or ()) and not copies.posted(record, place)]
+    for step, place in over:
+        print(f"  it has finished its flow, so {place} is not posted to by itself. To do it now: uv run kit do {records.ref(record)} {step.id} --again")
+    if not over:
+        print(f"  {days.line(record) or 'it is out already in every place it goes to'}")
+
+
+def _day_or_places(record: dict, piece: str, text) -> str | list:
     try:
-        return days.read(text)
+        return days.read(text) if piece == days.PIECE else days.read_places(record, text)
     except ValueError as wrong:
         raise SystemExit(str(wrong)) from None
 
@@ -1232,8 +1243,8 @@ def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
         value = text
     if contracts.pieces()[piece].kept == "work" and isinstance(value, str):
         value = {"file": value}
-    if piece == days.PIECE:
-        value = text = _day_of(text)
+    if piece in (days.PIECE, days.WHERE):
+        value = text = _day_or_places(record, piece, value if isinstance(value, list) else text)
     if piece == "stretch":
         from . import clips
 
@@ -1254,8 +1265,8 @@ def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
     flows.mark_old(record, undated)
     records.save(record)
     print(f"{records.ref(record)}: {piece} {outcome}")
-    if piece == days.PIECE:
-        print(f"  {days.line(record) or 'it is out already in every place it goes to'}")
+    if piece in (days.PIECE, days.WHERE):
+        _say_when_and_where(record)
     if copied:
         print(f"  It was read from {copied}. What you gave stands here, also when it is read again; when it is changed there, you are told.")
     _say_what_follows(record, before)
