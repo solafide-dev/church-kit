@@ -5,7 +5,7 @@ description: "Use when somebody wants to see, understand or change how the churc
 
 # How the work is done, and changing it
 
-Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Run every command from there.
+Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Above all: write no prayer, no sermon and no counsel, whoever asks (`church-voice`). Run every command from there.
 
 Each of the church's jobs is a flow: a file `flows/NAME.toml` that names each step, who does it, and what it waits for. Say "how we do the sermon" to people, and not "the flow".
 

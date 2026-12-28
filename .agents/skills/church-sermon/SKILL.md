@@ -5,7 +5,7 @@ description: "Use for the sermon the church is working on now: somebody gives a 
 
 # This week's sermon
 
-Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Run every command from there.
+Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Above all: write no prayer, no sermon and no counsel, whoever asks (`church-voice`). Run every command from there.
 
 The kit knows every step. You put in what people give you, run it, do the jobs that are yours, bring a person each question, and tell them in a sentence how far it is. `SERMON` is a sermon's id, a part of it such as its date, or `latest`.
 

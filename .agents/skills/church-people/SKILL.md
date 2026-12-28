@@ -5,7 +5,7 @@ description: "Use when somebody at the church talks about its people or about wh
 
 # People, and who decides
 
-Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Run every command from there.
+Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Above all: write no prayer, no sermon and no counsel, whoever asks (`church-voice`). Run every command from there.
 
 The kit knows each person's titles, how they are reached, and what they may decide. `WHO` is a person as `churchkit people` lists them, and `OWNER` the one it calls the owner.
 

@@ -5,7 +5,7 @@ description: "Use when somebody talks about the website that shows the sermons: 
 
 # The sermon website
 
-Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Run every command from there.
+Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Above all: write no prayer, no sermon and no counsel, whoever asks (`church-voice`). Run every command from there.
 
 Begin with `churchkit tool make-website`. Read the part you need, and then do it:
 
