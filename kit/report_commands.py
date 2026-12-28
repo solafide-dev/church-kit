@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from . import records, reports, reports_app
+from . import records, reports
 
 
 def add(sub) -> None:
@@ -55,9 +55,6 @@ def add(sub) -> None:
     q.add_argument("id")
     q.add_argument("--way", default="", help="another way this once: browser, or link for a person")
     q.set_defaults(run=_locked(lambda args: reports.again(args.id, args.way)))
-    if reports_app.on():
-        q = parts.add_parser("sign-in", help="sign the church's GitHub account in for reports, by a code")
-        q.set_defaults(run=lambda args: _say([reports_app.sign_in()]))
 
 
 def _fine(q) -> None:

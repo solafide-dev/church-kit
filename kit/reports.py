@@ -72,15 +72,9 @@ def problems() -> list[str]:
     out = [f"{SETTINGS}: '{key}' is not known. It takes: post, way." for key in given if key not in ("post", "way")]
     if "post" in given and not isinstance(given["post"], bool):
         out.append(f"{SETTINGS}: 'post' is true or false.")
-    if given.get("way", WAYS[0]) not in _ways():
-        out.append(f"{SETTINGS}: 'way' is {given['way']!r}. It is one of: {', '.join(_ways())}.")
+    if given.get("way", WAYS[0]) not in WAYS:
+        out.append(f"{SETTINGS}: 'way' is {given['way']!r}. It is one of: {', '.join(WAYS)}.")
     return out
-
-
-def _ways() -> tuple[str, ...]:
-    from . import reports_app
-
-    return (*WAYS, "app") if reports_app.on() else WAYS
 
 
 def _waits_for_a_word() -> bool:
@@ -98,7 +92,7 @@ def answered() -> bool | None:
 
 def way() -> str:
     said = _config().get("way", WAYS[0])
-    return said if said in _ways() else WAYS[0]
+    return said if said in WAYS else WAYS[0]
 
 
 def why_not() -> str:
@@ -198,7 +192,7 @@ def there() -> list[dict]:
         for one in _listed(path):
             if isinstance(one.get("number"), int) and "pull_request" not in one:
                 out.append({"number": one["number"], "title": _line(one.get("title")), "body": str(one.get("body") or ""), "what": what, "state": str(one.get("state") or "open"),
-                            "comments": one.get("comments") or 0, "node": str(one.get("node_id") or ""), "url": f"{SITE}/{what}s/{one['number']}"})
+                            "comments": one.get("comments") or 0, "url": f"{SITE}/{what}s/{one['number']}"})
     return sorted(out, key=lambda one: -one["number"])
 
 
@@ -483,15 +477,6 @@ def _send(report: dict, by: str = "") -> list[str]:
     if report["kind"] != "security" and (full := _full_today(but=report["id"])):
         return [f"Not posted yet: {full}. It is kept as {report['id']}. Tomorrow: uv run kit report again {report['id']}"]
     by = by or way()
-    if by == "app":
-        from . import reports_app
-
-        if report["kind"] == "security":
-            by = WAYS[0]  # the app has no right to these
-        else:
-            begun = {**report, "state": "begun", "begun": history.now()}
-            _keep(begun)
-            return _is_posted(begun, reports_app.post(begun, KINDS[report["kind"]][1]))
     begun = {**report, "state": "begun", "begun": history.now()}
     _keep(begun)
     JOBS.mkdir(parents=True, exist_ok=True)
@@ -564,13 +549,13 @@ def again(report_id: str, by: str = "") -> list[str]:
         return [f"{report_id} is posted: {report.get('url', '')}"]
     if why := why_not():
         raise SystemExit(why)
-    if by and by not in _ways():
-        raise SystemExit(f"--way is one of: {', '.join(_ways())}")
+    if by and by not in WAYS:
+        raise SystemExit(f"--way is one of: {', '.join(WAYS)}")
     if report["state"] == "begun":
         if report["kind"] == "security":
             if not by:
                 return [f"The kit cannot see private reports. Look at {SITE}/security/advisories, signed in as the church. If it is there: uv run kit report posted {report_id} --url ADDRESS. "
-                        f"Only if it is not: uv run kit report again {report_id} --way {way() if way() != 'app' else WAYS[0]}"]
+                        f"Only if it is not: uv run kit report again {report_id} --way {way()}"]
         elif url := _find(report):
             return _is_posted(report, url)
     return _send(report, by)

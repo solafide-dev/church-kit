@@ -34,7 +34,7 @@ class Hub:
         raise urllib.error.HTTPError(address, 404, "gone", {}, None)
 
     def put(self, number, title, body="", what="issues", state="open"):
-        getattr(self, what).append({"number": number, "title": title, "body": body, "state": state, "comments": 0, "node_id": f"N{number}"})
+        getattr(self, what).append({"number": number, "title": title, "body": body, "state": state, "comments": 0})
 
 
 @pytest.fixture
@@ -319,66 +319,3 @@ def test_a_version_that_names_a_report_asks_to_try_it(hub, monkeypatch, capsys):
 def test_settings_that_are_wrong_are_said_and_nothing_is_posted(hub):
     hub.write("config/reports.toml", 'post = "yes"\nway = "app"\nwho = 1\n')
     assert len(hub.reports.problems()) == 3 and hub.do(*FAULT)[0] == 1 and not hub.asked()
-
-
-# The app -------------------------------------------------------------------------------------
-
-
-@pytest.fixture
-def app(hub, monkeypatch):
-    app = hub.reports_app
-    monkeypatch.setattr(app, "CLIENT_ID", "Iv1.made-up")
-    hub.sent, hub.turn = [], 0
-
-    def post(address, payload, token=""):
-        hub.sent.append((address, payload, token))
-        if address.endswith("/device/code"):
-            return {"device_code": "D", "user_code": "AB-12", "verification_uri": "https://github.com/login/device", "interval": 5, "expires_in": 900}
-        if address.endswith("/access_token"):
-            assert "client_secret" not in payload
-            hub.turn += 1
-            return {"error": "authorization_pending"} if payload["grant_type"] == app.DEVICE and hub.turn == 1 else {"access_token": f"ghu_{hub.turn}", "refresh_token": f"ghr_{hub.turn}"}
-        if address.endswith("/graphql"):
-            if "createDiscussion" in payload["query"]:
-                return {"data": {"createDiscussion": {"discussion": {"url": f"{SITE}/discussions/21"}}}}
-            if "addDiscussionComment" in payload["query"]:
-                return {"data": {"addDiscussionComment": {"comment": {"url": f"{SITE}/discussions/9#discussioncomment-1"}}}}
-            return {"data": {"repository": {"id": "R", "discussionCategories": {"nodes": [{"id": "C", "slug": "ideas"}]}}}}
-        return {"html_url": f"{SITE}/issues/20"}
-
-    monkeypatch.setattr(app, "_post", post)
-    hub.write("config/reports.toml", 'post = true\nway = "app"\n')
-    return hub
-
-
-def test_the_app_is_off_and_named_nowhere_until_it_has_an_id(hub):
-    assert hub.reports_app.CLIENT_ID == "" and hub.reports._ways() == ("browser", "link") and hub.do("sign-in")[0] != 0
-
-
-def test_the_app_signs_in_by_a_code_and_keeps_the_newest_token_beside_the_other_keys(app, monkeypatch):
-    app.write(".env", "OTHER=keep-me\n")
-    said = []
-    app.reports_app.sign_in(say=said.append, wait=lambda s: None)
-    assert "AB-12" in said[0] and app.read(".env") == "OTHER=keep-me\nCHURCHKIT_REPORTS_TOKEN=ghr_2\n"
-    assert "posted:" in app.do(*FAULT)[1]
-    assert "ghr_3" in app.read(".env") and "ghr_2" not in app.read(".env") and "keep-me" in app.read(".env"), "a refresh token is good for one use"
-    assert app.sent[-1][0].endswith("/issues") and app.sent[-1][2] == "ghu_3" and app.asked()[0]["number"] == 20
-    assert not [p for p in app.home.iterdir() if p.name.startswith(".env.")]
-    assert "discussions/21" in app.do("idea", "Something about picnics", "--wanted", "To plan picnics")[1]
-    app.hub.put(9, "Who mows", what="discussions")
-    assert "discussioncomment-1" in app.do("comment", "9", "We use it too.")[1]
-    assert "security/advisories/new" in app.do("security", "A key can be read", "--happened", "Anybody can.")[1], "the app has no right to these"
-    monkeypatch.setattr(app.credentials, "store_here", lambda: True)
-    with pytest.raises(SystemExit, match="Post with your browser"):
-        app.reports_app.sign_in()
-
-
-def test_a_post_of_the_app_whose_answer_was_lost_is_looked_for(app, monkeypatch):
-    app.write(".env", "CHURCHKIT_REPORTS_TOKEN=ghr_0\n")
-    good = app.reports_app._post
-    monkeypatch.setattr(app.reports_app, "_post", lambda a, p, t="": (_ for _ in ()).throw(SystemExit("its answer was lost")) if a.endswith("/issues") else good(a, p, t))
-    assert app.do(*FAULT)[0] == 1
-    report = app.asked()[0]
-    assert report["state"] == "begun"
-    app.hub.put(20, report["title"], report["body"])
-    assert "issues/20" in app.do("again", report["id"])[1] and app.asked()[0]["state"] == "posted"
