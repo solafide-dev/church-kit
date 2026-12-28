@@ -114,7 +114,7 @@ a line that isn't printed, text too close to the edge for a printer, text that's
 faint, or a responsive reading split between two pages. Look at every picture after each change.
 If you don't have some information yet, the example makes it up so you can see that part.
 
-## The design's own yes
+## Approving a design
 
 If you use one of ChurchKit's designs with your own colors and fonts, you don't have to approve the design. If you've
 changed it (anything in `design/bulletin.toml` or `design/bulletin/`), someone has to approve it before it's used:
@@ -128,7 +128,7 @@ Until then, ChurchKit prints its own plain design instead, and
 always told which design you got ([Your church's look](design-language.md#when-a-week-does-not-fit)). If the
 computer is just too busy, the step stops, and you run it again.
 
-## A yes is for what was seen
+## Approving a bulletin
 
 An approval only covers the bulletin that person saw. If anything on it changes afterward, like a line of the
 service, a lyric, an event, an announcement or the design, `uv run kit go` makes a new one and asks for approval again.
@@ -149,8 +149,8 @@ like = "classic"
 
 | Design | Look |
 | --- | --- |
-| `classic` | A book's letters, headings in spaced capitals between two fine lines, a row of dots from each item to what it is. All in black. |
-| `modern` | Clean letters set from the left, each item's name in a column of its own, headings in the church's color. |
+| `classic` | Type like a book's, headings in spaced capitals between two thin lines, and a row of dots from each item to its details. All in black. |
+| `modern` | Clean, left-aligned type, with item names in their own column and headings in your church's color. |
 
 Everything else in that file is laid over the design it is `like`. A
 [starting point](design-language.md#the-first-talk) (`uv run kit design starts`) brings a bulletin that goes with its
@@ -450,12 +450,11 @@ stylesheet in `bulletin/`. To give it to another church, give them those.
 
 A church can have a bulletin made new by its agent for a service that is unlike the others (Christmas Eve, a
 wedding): `uv run kit design week bulletin SERVICE` puts a copy of the church's design in that service's
-working folder to change, and it goes through the same checks and that service's own yes. A church that wants
-every week's made so chooses it with `uv run kit design way bulletin weekly`
+working folder to change, and it goes through the same checks. You approve it for that service. To have every week's bulletin made this way, use `uv run kit design way bulletin weekly`
 ([Your church's look](design-language.md#which-way-for-each-item)).
 
 ## Traps
 
-- **A code to scan that nobody tried.** Scan the printed page with a phone.
+- **A QR code nobody tested.** Scan the printed page with a phone.
 - **A page printed on the long edge** comes out upside down on one side. Choose the short edge.
 - **Songs in copyright.** `songs = "words"` needs a license.

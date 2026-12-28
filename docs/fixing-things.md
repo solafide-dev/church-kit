@@ -293,8 +293,7 @@ is missing. ChurchKit never transcribes a sermon again by itself, even after an 
 Whisper sometimes writes a minute of speech with no periods or capital letters. The words are right, but the website shows
 one long sentence. ChurchKit reads any passage of 40 words or more without a
 sentence end again, and only takes the punctuation and capitals from the second reading, so no words are lost. The transcript notes this (`punctuated`).
-Transcripts from versions 0.6.3 and 0.6.4 have this problem most often. `uv run kit transcripts` lists them if a twentieth or more of the words
-are in passages of 60 words or more with no period, and `--fix` transcribes them again.
+Transcripts from versions 0.6.3 and 0.6.4 have this problem most often. `uv run kit transcripts` lists them if 5 percent or more of the words are in passages of 60 words or more with no period, and `--fix` transcribes them again.
 
 <a id="sentences-broken-into-bits"></a>
 ### Choppy sentences
@@ -459,7 +458,7 @@ the ones in the message.
    git push https://github.com/OWNER/WEBSITE --delete BRANCH
    ```
 
-   Where it is the branch the website is on, take it out with an ordinary change, in a copy of its own. Never force a push. `COMMIT` is the first one
+   If it's the branch the website is on, remove the files with a normal commit, in a separate copy. Never force a push. `COMMIT` is the first one
    named, and `COMMIT^` is the website as it was just before it. If `git config user.email` prints nothing on that machine,
    [give git a name](updating.md#a-name-for-git) first:
 
@@ -583,5 +582,5 @@ It's safer to use `uv run kit set` and `uv run kit unset`, because they check wh
 ([the data format](data-format.md)), and you can edit it in any text editor. If you do:
 
 - never change `id`, or the file's name;
-- take out the entry under `sources` for what you changed, so that the kit knows it is a person's word;
+- delete the entry under `sources` for what you changed, so ChurchKit knows a person entered it;
 - run `uv run kit check` before saving.

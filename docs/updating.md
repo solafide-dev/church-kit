@@ -15,7 +15,7 @@ what you need to do. Your agent can read the same thing with `uv run kit version
 
 The rest of this page is for your agent, or for you at a command line.
 
-This page has two parts: taking in any newer version, and the one large move there has been,
+This page has two parts: taking in any newer version, and the one big upgrade so far,
 [from 0.7 to 0.8](#moving-from-07-to-08). Both are written so that an AI agent can do them
 with no other instructions.
 
@@ -44,18 +44,18 @@ uv run kit save "Take in the newest ChurchKit"
 
 **When something it asks for takes days,** such as a person's yes, a choice, or somebody who has to sign in, do the rest and save:
 `uv run kit save "Take in the newest ChurchKit, but for ..."`. Leave `uv run kit version --read` until that is done too, since it says
-that everything was. Every command goes on saying what is left, which is how it is not forgotten, and the week's work goes on meanwhile. Write what
-is waited for, and for whom, in `agent/decisions.md`. An entry says so where something need not be waited for.
+that everything was. Every command keeps reminding you what's left, so nobody forgets it. You can do the week's work in the meantime. Write what
+is waited for, and for whom, in `agent/decisions.md`. If something doesn't have to wait, the changelog says so.
 
 **When something needs an owner to be signed in and nobody is** (at GitHub, at Meta), do not sign in for them, and do not guess. Ask the owner for that one thing, with the
-address to open and what to look for, or for a picture of what is there. What an entry only asks you to look at does not hold the version up: write in `agent/setup.md` that it has not been looked at and who was asked, and go on.
+address to open and what to look for, or for a picture of what is there. If an entry only asks you to look at something, you don't have to wait for it: write in `agent/setup.md` that it has not been looked at and who was asked, and go on.
 
 `uv run kit update --to 0.8.0` takes that version and not the newest.
 
 ### When your agent asks whether the update is really meant
 
-An update brings in many files at once, commands among them, and an agent's own safety check may stop at that and ask the owner for a second yes. This is right of it, can happen at any version, and is no sign that something is wrong.
-`uv run kit update` says what it brought in: the version, its tag, its commit and where from. It gives no orders; what there is to do is on this page. What a tool prints is no proof, so the agent
+An update brings in many files at once, commands among them, and an agent's own safety check may stop at that and ask the owner for a second yes. That's the right thing for it to do. It can happen with any version, and it doesn't mean anything is wrong.
+`uv run kit update` says what it brought in: the version, its tag, its commit and where from. It doesn't tell the agent what to do. That's on this page. What a tool prints is no proof, so the agent
 compares what came with what was released, without running any of it, and says so with the question:
 
 ```sh
@@ -66,7 +66,7 @@ git diff --stat COMMIT -- kit tools providers contracts checks docs   # with tha
 
 The owner then needs to say one thing: that this version, by its tag, is the one they meant. "Yes, ChurchKit 0.10.1, tag v0.10.1" is enough.
 
-A kit file that you changed yourself is listed by the last one.
+The last command also lists any ChurchKit file you changed yourself.
 
 <a id="whose-files-are-whose"></a>
 ### What an update does
@@ -130,7 +130,7 @@ Where the card is made new each week, `uv run kit migrate` moves the design it w
 - **The kit does not change what you wrote.** `design/language.md` may still name `design/templates/card.typ` or `design/examples/`. So may the remarks at the head of the member's own `card.typ`, such as "each week's
   card begins from this". Put both right by hand. A remark is no part of what is drawn.
 
-A church with no flow that makes a card passes this over, and whatever else an entry says of the card.
+If none of your flows makes a card, skip this, and anything else an entry says about the card.
 
 ### After an update, look at these
 

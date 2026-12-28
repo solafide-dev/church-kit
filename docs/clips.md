@@ -82,7 +82,7 @@ with = { place = "youtube" }
 after = ["approve"]
 ```
 
-**From video,** put these two in place of `draw`, and `cut` for it in `after`:
+**For clips from video,** replace the `draw` step with these two, and change `draw` to `cut` in `after`:
 
 ```toml
 [steps.who]

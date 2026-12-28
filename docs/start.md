@@ -38,7 +38,7 @@ If you cannot open this page's links, the same guides are plain text at
 
 - **One question at a time,** in plain words. Never ask them to open a terminal, edit a
   file or read an error message. Never show them a command and ask them to run it.
-- **Do the set-up steps yourself, in your own browser, on their behalf.** Making an
+- **Do the setup steps yourself, in your own browser, on their behalf.** Making an
   organization, a repository, changing a setting, creating an access token, connecting an
   account: these are outside most people's comfort, and they are your job. Say in one
   sentence what you are about to do and why, then do it.
@@ -58,7 +58,7 @@ If you cannot open this page's links, the same guides are plain text at
   done. Never open another tab in front of a screen that is waiting for them.
 - **Never ask for a password or a sign-in code in the chat.** They type it into the
   sign-in page themselves. Never write one down anywhere.
-- **Keys and tokens are your job, not theirs.** When set-up makes a key, a token or
+- **Keys and tokens are your job, not theirs.** When setup makes a key, a token or
   some other long string that has to be kept, keep it yourself, wherever your product
   keeps such things, and tell the person only that it is saved. Do not ask them to find
   it, copy it or paste it; most people cannot tell which part of the screen is the key.
@@ -109,7 +109,7 @@ sermon website, but I cannot post videos for you") and carry on with what you ca
 section for any kind of agent you are: one whose machine asks its person to approve
 what it does, or one that keeps keys in a secure store of its own. What is particular to
 a system the work reaches is on that provider's page, and what a tool needs is in its
-own set-up (`uv run kit tool NAME`). Try everything in stage 9 before relying on it, and
+own setup (`uv run kit tool NAME`). Try everything in stage 9 before relying on it, and
 write what you find in `agent/hurdles.md`.
 
 **How to read these guides.** A sentence that says what happened ("Facebook showed it
@@ -211,7 +211,7 @@ and confirm it instead.
   Creed; tell the person so in a sentence, with the link to
   [What We Confess](https://solafide.dev/what-we-confess/). If something in the statement
   seems to depart from the creeds, flag it as `AGENTS.md` says ("Rules that must not be
-  broken"), and carry on with the set-up.
+  broken"), and carry on with the setup.
 
 **What takes up their time**
 
@@ -231,8 +231,7 @@ Then follow where they lead. For the job they'd most like to hand over, find out
 - where the things it needs are now (a planning system, a folder, somebody's head);
 - who has to see it before anyone else does.
 
-Before you offer anything, read [What you could do with it](ideas.md). It has what churches commonly want, and says of each
-whether it comes with the kit or is something you'd put together. Offer two or three ideas that fit what they told you ("Some
+Before you offer anything, read [What you could do with it](ideas.md). It lists what churches often want, and says whether each one comes with the kit or is something you'd build. Offer two or three ideas that fit what they told you ("Some
 churches have me make the bulletin from a photo of the order of service. Would that help?"), and always leave room for something that
 isn't there: "Or tell me how you'd like it to work, and I'll tell you what I can do."
 
@@ -360,7 +359,7 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
      it with little for them to do.
    - **For something that is not about sermons,** nothing here changes: the flow says what it is about with `on`
      ([Your own flow](your-own-flow.md#it-doesnt-have-to-be-about-sermons)).
-5. **Each tool's set-up.** Run `uv run kit flows`. It lists what every step of the flow
+5. **Each tool's setup.** Run `uv run kit flows`. It lists what every step of the flow
    still needs: a program to install, a setting only the church can give, something to
    confirm. Do each one. `uv run kit tool NAME` shows a tool's settings and what each
    means; the church's answers go in `config/<tool>.toml` ([Settings](settings.md)).
@@ -441,7 +440,7 @@ Only for a church that wants its sermons here. Ask whether they want their past 
 
 ### Stage 9. Rehearse the week, and look for what will trip you up
 
-Set-up rarely ends on the day a new sermon arrives. Before you hand over, prove that
+Setup rarely ends on the day a new sermon arrives. Before you hand over, prove that
 every step of the church's flow can be done, without posting or changing anything
 public. The person may not be technical, so finding trouble now is your job, not theirs.
 
@@ -521,7 +520,7 @@ result in the run's log.
 **Last, make yourself replaceable.** You may lose your machine or your memory, and the
 church may change agents. Write `agent/setup.md`, in the format in `agent/README.md`:
 everything outside the repository that this work depends on, and how to put each back.
-That is your own set-up, each account and who owns it, each connection and key by name
+That is your own setup, each account and who owns it, each connection and key by name
 with when it ends and how to make another, the programs you installed, any file kept
 outside the repository, and what starts the work each week. Put no password, code or
 token in it.

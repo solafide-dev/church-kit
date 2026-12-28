@@ -135,7 +135,7 @@ The token is made for an app, and the app must belong to the church's portfolio.
 
 ### 4. The system user
 
-A system user is a member of the portfolio that is not a person. The token is its.
+A system user is a member of the portfolio that is not a person. The token belongs to it.
 
 1. **Settings**, then under **Users**, **System users**. The **+ Add** buttons are grayed
    out until the portfolio has an app, which is why the app comes first.
@@ -165,7 +165,7 @@ A system user is a member of the portfolio that is not a person. The token is it
 The lists under **Select app** and **Select permissions** do not always answer an agent
 that drives the browser through its accessibility controls rather than the mouse. If
 yours do not, type the name into the list's search box so it is the only row, and ask
-the person to click it, or ask leave to use the mouse.
+the person to click it, or ask permission to use the mouse.
 
 That token is the system user's. The kit posts with the **Page's** token, which you get
 with it, once:
@@ -310,7 +310,7 @@ public repository called `policy`, with nothing else in it.**
 5. Write the address and the day in `agent/setup.md`.
 
 **A church whose app names a `PRIVACY.md` in its own repository** does this before that repository is
-made private or takes another name: from then on the old address answers nobody. Where that has happened already, do it now.
+made private or takes another name: after that, the old address stops working. Where that has happened already, do it now.
 The old `PRIVACY.md` may then be deleted from the church's repository.
 
 Don't put the page in `design/website/`. It would end up in the website's `assets/` folder,

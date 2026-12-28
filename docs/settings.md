@@ -132,7 +132,7 @@ which file it's in:
 config/level-audio.toml: 'loudness' is not a setting of level-audio. Its settings: bitrate, peak, range, target.
 ```
 
-## Set-up that someone has to vouch for
+## Setup that someone has to vouch for
 
 Each tool lists what it needs. ChurchKit can check most of it, like whether ffmpeg is
 installed or a setting is filled in. Some things only a

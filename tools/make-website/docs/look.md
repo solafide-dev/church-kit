@@ -64,7 +64,7 @@ body = '"Figtree", system-ui, sans-serif'
 
 Change `accent` first: links, buttons and highlights follow it. `band` is the header.
 These are the same colors the card, the slides and the bulletin draw with, so a sermon's
-picture and its page match. A name of the church's own under `[colors]` is for its cards, slides and bulletin, and the website passes over it.
+picture and its page match. If you add your own color names under `[colors]`, your cards, slides and bulletins can use them. The website ignores them.
 
 `[fonts]` names the church's fonts by family, for everything. A web page loads a font from
 an address and names what to show while it loads, which a slide does not, so the website
@@ -125,8 +125,7 @@ Indexer tool from solafide.dev".
 
 ## Inside the church's own website
 
-Sermon pages that are inside the church's main website have that website's look, and nothing on this page reaches them but
-`sermon_list` and page templates of your own. [The pages without a frame](form.md#its-look) says how they are given their colors.
+Sermon pages that are inside the church's main website have that website's look, and the only settings on this page that affect them are `sermon_list` and your own page templates. [The pages without a frame](form.md#its-look) says how they are given their colors.
 
 ## Going further
 

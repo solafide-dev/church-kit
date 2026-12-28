@@ -86,7 +86,7 @@ To finish a sermon on another computer, see
 | Way | What it is | Choose it when |
 | --- | --- | --- |
 | `git-push` | git saves your changes to GitHub. | `git push` works on the computer without asking for anything. This is usually your own computer, after you've signed in once with `gh auth login`. |
-| `token` | ChurchKit sends the files to GitHub with a token that only opens this repository. | git can't have the token, because your agent keeps its keys in secure storage. |
+| `token` | ChurchKit sends the files to GitHub with a token that only opens this repository. | Your agent works on its own, or it keeps its keys in secure storage, where git can't use them. |
 | `built-in` | Your agent uses its own connection to GitHub. | That connection can save every changed file, including pictures and deleted files. Many can't. |
 
 Write down the one you chose, and test it. The check doesn't change anything.

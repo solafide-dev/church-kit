@@ -177,7 +177,7 @@ If your flow posts sermons, put a pause before the posting steps, at least at fi
 
 ```toml
 [steps.approve]
-pause = "Someone from the church looks at the title, the summary, the slide and the posts, and says they can go out."
+pause = "Someone from the church looks at the title, the summary, the card and the posts, and says they can go out."
 after = ["slide", "posts"]
 ```
 

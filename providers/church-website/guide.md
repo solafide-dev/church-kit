@@ -51,7 +51,6 @@ Sign in to GitHub as an owner, or to the web host, to make the key or the hook.
 - **The rebuild started, but it failed.** ChurchKit can't see that. `uv run kit show latest` checks the website to see whether the sermon is live, and the website's own list of builds
   shows what went wrong.
 - **What the hook holds "is not one web address", or the host answered "with a redirect".** Someone copied an extra space or line along with the address, or the address is old. Copy it from the web host again. ChurchKit never prints it.
-- **"STILL UP".** You took a sermon down, but the main website still has it. Rebuild the website by hand, then fix whatever stopped ChurchKit from doing it. If the rebuild doesn't remove the page, the build only adds pages. It has to
-  empty the folder of sermon pages first.
+- **"STILL UP".** You took a sermon down, but the main website still has it. Rebuild the website by hand, then fix whatever stopped ChurchKit from doing it. If the page is still there after a rebuild, your build only adds pages. It has to empty the folder of sermon pages first.
 - **The key can also change the website's files.** That's why only your church's own GitHub Action can read it. If you stop putting sermon pages there, delete the key in that repository's **Settings**, **Deploy
   keys**.

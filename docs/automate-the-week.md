@@ -83,8 +83,8 @@ channel = "the church's channel, not a personal one"
 visibility = "public"
 ```
 
-For each place, choose how your agent signs in: its own connection or the website. Do the same in `config/spotify.toml` and
-`config/facebook.toml`. The first post in each place is a
+For each place, choose how to sign in. YouTube can use the website or your agent's own connection, Spotify only has the website, and Facebook can also use a token,
+which is best if you want it to run by itself. Set these in `config/spotify.toml` and `config/facebook.toml` too. The first post in each place is a
 test that you check together.
 [Posting your sermons](publishing.md) explains all of this.
 

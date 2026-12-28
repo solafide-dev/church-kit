@@ -181,7 +181,7 @@ have with your agent.
 ```sh
 uv run kit tell "The usual way in to Spotify failed, so I posted through the website."
 uv run kit tell --urgent "Sunday's recording has not arrived."
-uv run kit ask "May Sunday's sermon go out? The title, the slide and the posts are below."
+uv run kit ask "May Sunday's sermon go out? The title, the card and the posts are below."
 ```
 
 If you've added people, a pause can name who to ask, and each person has their own ways to be reached
@@ -226,8 +226,7 @@ then = "do"
 Use a title for `who`, not an address. The agent keeps the
 addresses. If you've added people, you can write the same rule in one line of `config/who-may.toml`,
 `"a change of wording on the church's website" = { title = "elder", then = "propose" }`
-([People](people.md#who-may-do-what)), and `uv run kit may` tells you whether someone is allowed. ChurchKit reads both places. With `"propose"`, the agent prepares the change, shows it to the owner,
-and waits for a yes. With `"do"`, the agent makes the change and
+([People](people.md#who-may-do-what)), and `uv run kit may` tells you whether someone is allowed. ChurchKit reads both places. With `"propose"`, the agent prepares the change, shows it to the owner (the person who set up the agent), and waits for a yes. With `"do"`, the agent makes the change and
 tells the owner afterward. `uv run kit requests` lists the rules.
 
 Before you write a rule:

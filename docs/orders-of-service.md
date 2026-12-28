@@ -53,7 +53,7 @@ uv run kit flows
 `uv sync --extra services --extra transcribe`.
 
 If the order does not come from a planning system, change `tool` in the step `read`. If the church keeps no
-songs here, take the step `songs` out, and write `after = ["read"]` on `passages`: a song then has the words its line brings, or its title and its number in the hymnal.
+songs here, take the step `songs` out, and write `after = ["read"]` on `passages`: each song then shows the lyrics from the order of service, if there are any, or just its title and hymnal number.
 
 **For a church with no screen, and hymn books in the pews,** the whole flow is this:
 

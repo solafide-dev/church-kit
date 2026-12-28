@@ -191,7 +191,7 @@ A tool is a folder in `custom/tools/`. Inside it:
 
 | File | What it is |
 | --- | --- |
-| `tool.toml` | Always there. Says which task the tool does, what kind of thing does the work, its settings and its set-up. |
+| `tool.toml` | Always there. Says which task the tool does, what kind of thing does the work, its settings and its setup. |
 | `tool.py` | For a program: the code. |
 | `prompt.md` | For a job the agent does: the instructions the agent follows. |
 
@@ -340,7 +340,7 @@ agent's tool also has the setting `instructions` without declaring it
 the command line, as `[takes.<name>]` with `about` and, if it must be given,
 `required = true`. `uv run kit start FLOW --name value` hands them over as `job.args`.
 
-**Set-up.** Each `[[setup]]` item is one thing that must be true before the tool can
+**Setup.** Each `[[setup]]` item is one thing that must be true before the tool can
 run:
 
 | Key | What it holds |
@@ -359,7 +359,7 @@ run:
 | `confirm:trial_post` | Someone has written `trial_post = true` under `[setup]` in `config/<tool>.toml`. For what only a person can vouch for. |
 | `tool:model_here` | The function `model_here(settings)` in the tool's `tool.py` returns true. For what the tool does by itself on its first run, such as downloading a model: the `how` says what the first run will do and what to allow for it. |
 
-A step whose tool lacks set-up is not run; the kit says what is needed first. A
+A step whose tool lacks setup is not run; the kit says what is needed first. A
 `confirm:` item does not stop a run, since the trial it asks for is itself a run, and
 nor does a `tool:` item, since the run does it. `uv run kit check` warns until each is
 done.
@@ -415,7 +415,7 @@ The rules a program keeps:
 - **Do nothing twice.** A step may be run again. Write over your own earlier file; do
   not make a second one.
 - **Keep keys out.** A key comes from the environment: `from kit.settings import secret`,
-  then `secret("NAME")`, with a `secret:NAME` set-up item. Never print it, and never
+  then `secret("NAME")`, with a `secret:NAME` setup item. Never print it, and never
   write it to a file.
 
 `from kit import media` has helpers for recordings: `media.probe(path)` says what a file
@@ -716,7 +716,7 @@ and `folder`, and takes back the downloaded file's path. Take what you use by na
 
 `<way>_check` is what `uv run kit provider NAME --check` runs for that way. A program
 takes its key with `secret("NAME")`, which reads the machine's environment and `.env`,
-and declares it in the way's set-up: `check = "secret:VIMEO_TOKEN"`.
+and declares it in the way's setup: `check = "secret:VIMEO_TOKEN"`.
 
 When a program fails, raise an error that says what went wrong in plain words. The kit
 gives those words to the agent, with the steps to repair the way and the next way to
@@ -898,7 +898,7 @@ hands it over.
 
 - `uv run kit check` reports anything in `custom/` that is not well formed, in plain
   words.
-- `uv run kit tool NAME` shows a tool's settings in force and each set-up item, done or
+- `uv run kit tool NAME` shows a tool's settings in force and each setup item, done or
   to do.
 - `uv run kit use NAME SERMON` runs a tool on one sermon outside any flow. Add
   `--setting value` to try a setting for that run.

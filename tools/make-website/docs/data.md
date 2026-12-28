@@ -55,7 +55,7 @@ can read it:
 | `summary`, `topics` | Its summary and topics. Until a summary has been written, the words the church posted with the recording stand in for it. |
 | `url` | The address of its page. |
 | `plays` | What its page plays: `"video"`, `"audio"`, or `""` when it has nothing to play yet and is only there to read. |
-| `action` | The word for a button to it: "Watch", "Listen", or "Read" when there is nothing to play. A card that says "Listen now" over a sermon with nothing to play sends people to a page with no sound; use this instead. |
+| `action` | The word for a button to it: "Watch", "Listen", or "Read" when there is nothing to play. If your home page always says "Listen now", it may send people to a page with nothing to play. Use this instead. |
 | `count` | How many sermons are on the site. |
 
 ## Where the data comes from

@@ -1,7 +1,6 @@
 # GitHub Pages
 
-GitHub Pages puts your sermon website online for free. The website gets its own public folder on GitHub, which holds only the finished
-pages. Your church's other files stay in a separate, private one.
+GitHub Pages puts your sermon website online for free. The website gets its own public repository (a folder with a history) on GitHub, which holds only the finished pages. Your church's other files stay in a separate, private one.
 
 ## What to ask your agent to do
 
@@ -59,7 +58,7 @@ password or a code before it accepts a key.
 
 Anyone can see what's in the website's repository: the finished pages, the pictures, and `made.json`, which
 lists the sermons on the website, when each one was added, and which version of ChurchKit built it. Each new version of the website replaces
-the last one. When you take a sermon down, it's gone from both places. For a while, GitHub may
+the last one. When you take a sermon down, it's gone from both the website and the repository. For a while, GitHub may
 still show the old copy to someone who has its exact address.
 [Putting it online](../../tools/make-website/docs/online.md#taking-a-sermon-down) explains what to do if something has to be
 completely gone.

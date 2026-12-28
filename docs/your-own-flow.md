@@ -3,7 +3,7 @@
 > "That's close, but it's not how we do it."
 
 A flow is one of your church's jobs, written down step by step. The ones that come with the kit are starting points.
-Yours can borrow a piece from each of them, or be something none of them is.
+Yours can borrow a piece from each of them, or be completely different.
 
 ## What to say to your agent
 
@@ -26,7 +26,7 @@ where it stops to ask someone. That's the easiest way to see whether it's what y
 
 | You want | It's a flow for |
 | --- | --- |
-| Something done for each sermon | sermons (what a flow is about if it doesn't say) |
+| Something done for each sermon | sermons (the default) |
 | The bulletin and the slides for each service | orders of service: `on = "service"` |
 | Something done with your songs, or with clips | `on = "song"`, `on = "clip"` |
 | The same steps for each retreat, wedding or event | [something your church keeps track of](data-types.md): `on = "custom-..."` |
@@ -140,7 +140,7 @@ at or decides:
 
 ```toml
 [steps.approve]
-pause = "The pastor reads the summary and looks at the slide, and says they can go out."
+pause = "The pastor reads the summary and looks at the card, and says they can go out."
 after = ["read", "slide"]
 
 [steps.youtube]
@@ -160,7 +160,7 @@ second pause for that.
 ### Leave a note
 
 ```toml
-note = "The slide comes after the reading so that it shows the tidied title."
+note = "The card comes after the summary, so it shows the cleaned-up title."
 ```
 
 The note shows up under the step on the flow's page. Use it to explain why you did something, so
