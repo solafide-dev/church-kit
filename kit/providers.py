@@ -605,6 +605,11 @@ class MayYetCome(SystemExit):
     up by another way."""
 
 
+class NotNow(SystemExit):
+    """A post that was sent off is not out, and today is not its day, or it is not to go there any more. Nothing
+    was put out, and no way failed."""
+
+
 def repair(provider: Provider, way: Way, service: str, action: str, failure: str, more: dict | None = None, may_come: bool = False) -> str:
     """What the agent is told when the chosen way has failed: repair it, and if that
     cannot be done, do the work by the next way the church set up, and say so."""

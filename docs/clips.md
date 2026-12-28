@@ -174,9 +174,10 @@ The steps that post it, to every place, wait for that day by the church's own cl
 out when, and whoever is asked for the yes hears it. A yes holds when the day is moved. On the day, `uv run kit go` posts what is due, so something has to run it then: [Something that goes out on a day](on-a-schedule.md#something-that-goes-out-on-a-day).
 
 **A day that went by is told, and nothing is posted late.** When the machine slept from Sunday to Friday, Friday's clip goes out, and `kit go` says of the other two that they did not. Give each another day; `today` is one.
+So it is with a post that broke off at its last request: on another day the kit asks Facebook after it and notes it if it is there, but does not put it out.
 A clip that reached one place on its day and not another waits, for that other place, in the same way.
 
-One day holds for every place a clip goes to.
+One day holds for every place a clip goes to. It holds the steps that do one of the kit's own tasks for posting, also by a tool of the church's own. A step with a task of the church's own, or a tool that somebody runs by itself (`uv run kit use`), does not wait.
 
 A sermon can have a day too: `uv run kit set SERMON goes_out ...`. Its posts wait for it, and its page on the website does not.
 
@@ -191,7 +192,7 @@ uv run kit set clip/... goes_to "facebook, youtube"     # these and no others
 ```
 
 - **A step that is for some clips only** says `only_when_named = true` in the flow. It is done for a clip whose `goes_to` names its place, and is settled for the rest. Whoever is asked for the yes is asked about it too.
-- **A step that is new in a flow does not reach back.** A clip that had its yes before the step was there, or was posted already where nobody is asked, does not go to the new place. `uv run kit next` says so while the clip is on its flow, with
+- **A step that is new in a flow does not reach back,** nor one that was for some clips only and is for all of them now. A clip that had its yes before the step was there, or was posted already where nobody is asked, does not go to the new place. `uv run kit next` says so while the clip is on its flow, with
   the line that sends it there after all.
 - For a clip that has finished its flow: `uv run kit do clip/... STEP --again`.
 - Adding a place is the church's word, as the yes is. Taking one away, or moving the day, asks nobody again.

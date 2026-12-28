@@ -68,9 +68,9 @@ Leave alone: posts that are out, clips that have their yes, and the designs. No 
 
 - **A clip as a story of the church's Facebook Page:** the new tool `post-story`, beside the clip's Reel or without one, by a token, in a browser or by the agent's own connection. A story has no words and is gone after a day, so the clip's record is what keeps it from being one twice. Its own trial is `trial_story`. A clip
   that is longer than a minute by its closing card alone ends inside that card, and whoever is asked is told. Facebook's label for AI goes with it. [A story](docs/providers/facebook.md#a-story).
-- **A day to go out:** `goes_out` on a clip or a sermon, with an hour or without, by the church's clock. Its posting steps wait for it. A day that went by is told by `kit go`, `kit next` and `kit clips`, and is not made up for. [On its day](docs/clips.md#on-its-day).
+- **A day to go out:** `goes_out` on a clip or a sermon, with an hour or without, by the church's clock. Its posting steps wait for it. A day that went by is told by `kit go`, `kit next` and `kit clips`, and is not made up for, neither by a post that broke off on its day. [On its day](docs/clips.md#on-its-day).
 - **Where it goes:** `goes_to` on a clip or a sermon names its places, and `only_when_named` on a posting step has it done for those alone. [Where it goes](docs/clips.md#where-it-goes).
-- **A posting step that is new in a flow does not reach back** to what had its yes, or was posted, before it was there. For yeses given on an older version this is known of stories only.
+- **A posting step that is new in a flow does not reach back** to what had its yes, or was posted, before it was there, and neither does one whose `only_when_named` is taken off. For yeses given on an older version this is known of stories only.
 - **An answer that breaks off at the end of a post** counts as a post that may yet come, so nobody is sent to post it by another way. What the kit notes of such a post is not lost when a disk is full.
 
 **Working with the kit**
