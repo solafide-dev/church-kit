@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import agreed, asking, contracts, flows, history, people, records, runner, who_may
+from . import agreed, asking, contracts, days, flows, history, people, records, runner, who_may
 from .people import KIND
 
 
@@ -291,7 +291,7 @@ def _admin(args) -> int:
         path.parent.mkdir(parents=True, exist_ok=True)
         before = path.read_text(encoding="utf-8").rstrip() + "\n\n" if path.exists() else "# Decisions\n\n"
         who, was = (record["name"], old.name or old.id if old else gone) if contracts.kept(KIND) == "repository" else ("somebody", "the admin who has gone")
-        path.write_text(f"{before}## {history.now()[:10]}: {who} is an admin in the place of {was}\n\n{args.why.strip()}\n\n"
+        path.write_text(f"{before}## {days.now().date().isoformat()}: {who} is an admin in the place of {was}\n\n{args.why.strip()}\n\n"
                         "This took nobody's word, since there was no admin left to ask (`uv run kit people admin --instead-of`). Whoever reads this and did not know of it: ask.\n", encoding="utf-8", newline="\n")
     print(f"{record['id']}: {record['name']} is an admin. That took nobody's word, and is written in agent/decisions.md, where whoever works here next is shown it.")
     if old:

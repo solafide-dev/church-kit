@@ -295,3 +295,14 @@ def test_a_congregation_is_read_quickly(folk, tmp_path):
     began = time.monotonic()
     folk.do("next", ID)
     assert time.monotonic() - began < 3
+
+
+@pytest.mark.parametrize("answer, says", [(True, "written down"), (False, "anyone can read grace/church"), (None, "could not see that")])
+def test_github_is_asked_whether_the_repository_is_private(church, capsys, monkeypatch, answer, says):
+    church.write("config/github.toml", 'way = "git-push"\n')
+    github = church.providers.module(church.providers.get("github"))
+    asked = []
+    monkeypatch.setattr(github, "repository", lambda settings: "grace/church")
+    monkeypatch.setattr(github, "is_private", lambda settings, way: asked.append(way) or answer)
+    code, said = church.kit("people", "add", "Ada Vale", "--title", "admin", "--reach", "chat", capsys=capsys)
+    assert says in said and asked == ["git-push"] and (code == 0) is (answer is True)

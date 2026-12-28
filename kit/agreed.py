@@ -332,7 +332,7 @@ def show() -> list[str]:
         for c in mine:
             if c.only_ways:
                 had = (_people_lock().get(c.person) or {}).get("reach", {})
-                out.insert(len(out) - 1, f"    or {c.person}'s own word, for how they are reached, by a way they had: {', '.join(had) or 'none'} (`uv run kit people show {c.person}` says where that was)")
+                out.insert(len(out) - 1, f"    or {next((p.name for p in people.every() if p.id == c.person), '') or c.person}'s own word, for how they are reached, by a way they had: {', '.join(had) or 'none'} (`uv run kit people show {c.person}` says where that was)")
     out += [f"When they have said yes to this, in words about this: {HOW} --by WHO --way WAY --words \"...\"",
             "If they say no, put the files back as they were (`git diff` shows them)."]
     records.write_json(SHOWN, {"mark": _mark_of(found)})
