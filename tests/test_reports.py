@@ -94,6 +94,18 @@ def test_nothing_is_posted_until_the_church_says_yes_and_a_no_is_for_good(hub):
     assert "0 errors" in hub.kit("check")[1] or hub.reports.problems() == []
 
 
+def test_a_skill_of_ones_own_is_told_of_as_an_issue_with_nothing_of_the_churchs(private):
+    gap = ("gap", "Two services on one Sunday", "--wanted", "John Carter wants the two told apart.", "--missing", "The skill speaks of one service.", "--does", "Asks which one.")
+    code, said = private.do(*gap[:-2])
+    assert code != 0 and not private.asked()  # what it does has to be said
+    code, said = private.do(*gap, "--beside", "church-service")
+    assert "John Carter" not in "".join(r["body"] for r in private.asked()), said
+    private.do("gap", "Two services on one Sunday", "--wanted", "An elder wants the two told apart.", *gap[4:])
+    body = text_of(private)
+    assert "**What was missing in ChurchKit**" in body and "**What the skill I wrote does**" in body
+    assert private.reports.KINDS["gap"][1] == "issue"
+
+
 def test_in_a_church_with_an_admin_the_admins_word_counts(folk, monkeypatch):
     begin(folk)
     hub = Hub()

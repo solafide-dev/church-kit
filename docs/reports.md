@@ -23,6 +23,7 @@ Everything goes to [ChurchKit's page on GitHub](https://github.com/solafide-dev/
 
 - **Something broke, or a guide is wrong.** What it did, what happened, and which version you have.
 - **Something ChurchKit can't do yet** that your church wanted.
+- **A gap it had to fill.** If ChurchKit didn't tell it how to do something for you, and it wrote its own instructions, it says what was missing and what it wrote.
 - **Something it built for you:** what it does, who it helps, and the code. If it's a good fit for other churches, we may add it to ChurchKit.
 
 Before posting, it checks whether someone has already said the same thing. If so, it adds a comment instead. It reports each problem once, and it posts five times a day at
@@ -73,6 +74,7 @@ Say it in a few plain parts. ChurchKit adds the version and the system, and writ
 uv run kit report problem "Making a video stops at the last picture" --ran "uv run kit make video latest" --happened "It stopped, and no file was made." --around "I freed some space."
 uv run kit report guide "The page for tokens has a new button" --page docs/providers/github.md --says "Press Generate token." --happened "The page asks for a name first."
 uv run kit report idea "Remind volunteers by text message" --wanted "A text to each volunteer on Friday." --now "Somebody calls them."
+uv run kit report gap "Two services on one Sunday" --wanted "The early and the late service told apart." --missing "The skill for services speaks of one." --does "Asks which service, and names it in each answer." --beside church-service
 uv run kit report built "A list of who mows the lawn" --does "Keeps turns, and reminds whoever is next." --helps "A church with a lawn." --files custom/tools/mow
 uv run kit report comment 12 "It happens on a Mac too."
 ```
@@ -80,6 +82,7 @@ uv run kit report comment 12 "It happens on a Mac too."
 - **Report a problem when ChurchKit is at fault,** or a guide is. A wrong password, a service that's down or a setting of your own isn't a problem with ChurchKit.
 - **Leave people out from the start.** Write "an elder", not a name. ChurchKit looks for what it knows, but it can't know everything.
 - **`--output work/what-it-said.txt`** adds what a command printed. It takes only the lines that say what went wrong, where in ChurchKit that was, and the versions.
+- **`gap` is for a skill you wrote** in `custom/skills/`, also when you wrote it because one of ChurchKit's fell short. Say why you needed it. The skill itself isn't posted.
 - **Share what you built as soon as it works,** and only what's in `custom/`. Pictures, fonts and tables (`.csv`) aren't sent.
 
 **If it says that words have to go,** nothing was posted. That's how it answers a key, a name with "Pastor" before it, your church's own name, or a security problem. Reword them. In a file

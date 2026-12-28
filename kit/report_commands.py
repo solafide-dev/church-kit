@@ -23,9 +23,11 @@ def add(sub) -> None:
     q.set_defaults(run=lambda args: _say(reports.look(" ".join(args.words))))
 
     said = {"problem": "something in ChurchKit broke", "guide": "a guide says something that is not so", "idea": "something the church wanted and ChurchKit cannot do",
+            "gap": "a gap you had to fill: you wrote a skill of your own, because ChurchKit had none or its own fell short",
             "built": "something you built, for other churches", "security": "a weakness somebody could use against a church. It goes to GitHub in private"}
     helps = {"ran": "the command you ran, or what you did", "happened": "what happened", "expected": "what you expected", "around": "how you got around it", "page": "which guide, such as docs/clips.md",
              "says": "what it says", "wanted": "what the church wanted", "now": "how they do it now", "could": "what would help; for a weakness, what could be done with it", "does": "what it does",
+             "missing": "what ChurchKit lacked, or where its own skill fell short", "beside": "the skill of ChurchKit's that it stands beside, such as church-people",
              "helps": "who it helps", "how": "how it is built"}
     for kind, what in said.items():
         q = parts.add_parser(kind, help=what)
