@@ -377,7 +377,7 @@ def question(flow, step, record: dict, rule: who_may.Rule | None, more: list[str
     if not choice:  # an "option 1" that is the only one
         more = [re.sub(r"option \d+: (?=this card)", "", line) for line in more]
     know, mine = _to_know(more, days.line(record))
-    mine += settled
+    mine += [line.strip().removeprefix("tell them as you ask: ") for line in settled]
     if know:
         parts.append("Good to know:\n" + "\n".join(f"- {line}" for line in know))
     files, away = _files(flow, step, record, more, "card 1" if choice else "the card" if _of_a_card(flow, step) else "")
