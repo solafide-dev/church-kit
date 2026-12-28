@@ -74,8 +74,9 @@ tool = "make-bulletin"
 after = ["passages"]
 
 [steps.approve]
-pause = "Someone from the church looks at the bulletin, and says it can be printed."
+pause = "Can this bulletin be printed? If something isn't right, what should be different?"
 after = ["bulletin"]
+note = "For the agent: send the bulletin itself, as a PDF."
 ```
 
 The steps of the example:

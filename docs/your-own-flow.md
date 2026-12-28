@@ -135,13 +135,14 @@ in `config/` ([Settings](settings.md)).
 
 ### Stop for approval
 
-A pause is a step with no tool. In your own words, write what the person looks
-at or decides:
+A pause is a step with no tool. Write it as a question to the person who gets it.
+Anything meant for the agent goes in `note`, which is never sent:
 
 ```toml
 [steps.approve]
-pause = "The pastor reads the summary and looks at the card, and says they can go out."
+pause = "Can this sermon go out with this summary and this card? If something isn't right, what should be different?"
 after = ["read", "slide"]
+note = "For the agent: ask the pastor."
 
 [steps.youtube]
 tool = "post"

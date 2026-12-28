@@ -134,8 +134,9 @@ ask = ["date", "speaker"]
 tool = "custom-packing-list"
 
 [steps.approve]
-pause = "Whoever runs the retreat reads the list, and says it can go out."
+pause = "Can this packing list go out? If something isn't right, what should be different?"
 after = ["packing"]
+note = "For the agent: ask whoever runs the retreat."
 
 [steps.keep]
 tool = "save"

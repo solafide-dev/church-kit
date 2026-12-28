@@ -44,8 +44,9 @@ tool = "make-video"
 after = ["level"]
 
 [steps.approve]
-pause = "The pastor watches the video, and says it can go out."
+pause = "Can this video go out? Please watch it to the end. If something isn't right, what should be different?"
 after = ["video"]
+note = "For the agent: ask the pastor, and send the video itself."
 
 [steps.publish]
 tool = "save"
@@ -496,7 +497,7 @@ Without `tool.py` the job holds the prompt alone: such a task works on no record
 [written down](people.md), with how each is reached. The kit sends nothing itself and does not see whether something was sent, so the prompt has the agent write down
 who was reminded. A church that wants to read the messages first has the agent show them in the chat.
 
-A flow like this can wait for an answer, too: the agent asks the preacher in one step, and a pause after it says "The preacher has answered with a title and a passage."
+A flow like this can wait for an answer, too: the agent asks the preacher in one step, and a pause after it asks "What are the title and the passage?"
 
 It may begin with a pause. `uv run kit run FLOW --about "..."` says what is put to people in that run, whole.
 
