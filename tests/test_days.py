@@ -296,7 +296,7 @@ def at(church):
 
 @pytest.mark.parametrize("when", ["the yes was given", "it was posted"])
 def test_a_step_that_is_new_does_not_reach_back(church, capsys, monkeypatch, clock, when):
-    """Faith Alone, 0.9.2: with the story's step in the flow, the next `churchkit go` was about to put up every old clip."""
+    """At one church, 0.9.2: with the story's step in the flow, the next `churchkit go` was about to put up every old clip."""
     end = '[steps.keep]\npause = "Is it there?"\nafter = "reel"\n'
     stories = by_flow(church, monkeypatch, LOOKED + end)
     if when == "it was posted":

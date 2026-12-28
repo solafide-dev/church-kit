@@ -77,10 +77,10 @@ def test_strict_refs(text, expected):
         ("<p>Ephesians 3:20</p><p>John Smith</p>", "John Smith", "Ephesians 3:20"),
         ("<p><strong>Pastor John Smith - Acts 7:9-22</strong></p>", "John Smith", "Acts 7:9-22"),
         ("<p>John Smith - A look at Matthew 2:13-23</p>", "John Smith", "Matthew 2:13-23"),
-        ("<p>Chase Comeaux</p>", "Chase Comeaux", ""),
+        ("<p>Andre Fontaine</p>", "Andre Fontaine", ""),
         ("<p>Mark Smith - Romans 5:6-8</p>", "Mark Smith", "Romans 5:6-8"),
         ("<p>Phil Jones - Revelation 20:15</p>", "Phil Jones", "Revelation 20:15"),
-        ("<p>Mike Stewart - 1 Peter</p>", "Mike Stewart", "1 Peter"),
+        ("<p>Mark Stone - 1 Peter</p>", "Mark Stone", "1 Peter"),
         ("", "", ""),
     ],
 )
@@ -91,10 +91,10 @@ def test_parse_description(html, speaker, passage):
 
 def test_what_follows_the_speaker_and_passage_is_the_description():
     got = parse_description(
-        "<p><strong>Chris Price - 1 Kings 19:1-18</strong></p><p>In this sermon on 1 Kings 19, "
+        "<p><strong>Paul Reed - 1 Kings 19:1-18</strong></p><p>In this sermon on 1 Kings 19, "
         "we see Elijah's journey from fear and discouragement to restoration.</p>"
     )
-    assert got["speaker"] == "Chris Price"
+    assert got["speaker"] == "Paul Reed"
     assert got["passage"] == "1 Kings 19:1-18"
     assert got["description"].startswith("In this sermon on 1 Kings 19")
 

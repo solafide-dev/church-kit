@@ -1,0 +1,6 @@
+# Written by `churchkit reference` from SKILL.md. Change that, and run it again.
+name: "church_build"
+title: "Church Build"
+description: "Use when the church wants something the kit does not come with: keep track of events, a retreat, weddings, funerals, visitors, volunteers or building maintenance; a checklist that comes around; small group questions, daily readings, a Spanish summary or a large-print copy from a sermon; a rule nothing may go out without; a system that is not supported; or when you find yourself doing something by hand a second time."
+category: "Communication"
+include_in_prompt: true

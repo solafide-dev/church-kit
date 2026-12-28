@@ -1,0 +1,6 @@
+# Written by `churchkit reference` from SKILL.md. Change that, and run it again.
+name: "church_reminders"
+title: "Church Reminders"
+description: "Use when something should happen on its own or come around: remind a person or whoever serves, every week or before a date; look for the new recording on Sunday afternoon; post on a certain day; do a job at a set time without anybody asking; or when something that should have happened did not."
+category: "Communication"
+include_in_prompt: true

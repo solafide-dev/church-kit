@@ -40,8 +40,7 @@ Don't press **Fork**. GitHub doesn't let you make a fork private.
 ```sh
 git clone https://github.com/grace-chapel/church-kit.git    # if gh did not do it
 cd church-kit
-uv sync
-churchkit check
+./churchkit check
 ```
 
 `check` should say 0 errors. Run every command in these guides from this folder.

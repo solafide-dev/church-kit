@@ -82,8 +82,8 @@ programs they run. It's safe to approve the ones below. If you can choose
 - **Running ChurchKit's programs** for the first time. The agent's safety check may stop at the
   downloaded files, because setting up ChurchKit means running programs from them. It may ask again when it runs `churchkit pull` or installs an
   update.
-- **Installing** (`uv sync`) connects to pypi.org and files.pythonhosted.org for a lot of files, and to github.com if the computer needs a newer
-  version of Python.
+- **Installing** happens by itself the first time `./churchkit` runs. It connects to pypi.org and files.pythonhosted.org for a lot of files. If the computer doesn't have `uv`, the
+  program that installs the rest, it gets that from astral.sh and github.com. It also uses github.com if the computer needs a newer version of Python.
 - **Transcribing for the first time** downloads a model, about 1.6 GB, from huggingface.co
   and one other Hugging Face server (its name ends in hf.co). Choose "always allow" for both before you start
   (`churchkit tool transcribe` lists them). After that, it doesn't connect to anything.

@@ -842,7 +842,7 @@ def test_the_logo_for_what_is_drawn_is_not_asked_of_the_website(church, capsys):
 
 
 def test_the_old_folder_keeps_a_page_so_that_no_update_moves_a_churchs_files_by_itself():
-    """The Pursuit's copy, on the road from 0.6.8: when the kit only renamed branding/README.md to
+    """One church's copy, on the road from 0.6.8: when the kit only renamed branding/README.md to
     design/website/README.md, git took the whole folder for renamed, the older kit's update (which did
     not forbid that) carried the church's logo and stylesheet along to a place it then held to be the
     kit's, and they were gone. So the old page stays where it was, and the new one is another page."""

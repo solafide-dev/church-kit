@@ -42,9 +42,9 @@ def test_the_recogniser_is_given_no_hint_but_the_churchs_own():
     job = SimpleNamespace(
         church={"church": {"name": "Grace Chapel", "location": "Springfield, Ohio"}},
         needs={"title": "The Good Shepherd", "passage": "John 10:1-18"},
-        settings={"hint": "Pastor Chad preaches."},
+        settings={"hint": "Pastor Amos preaches."},
     )
-    assert tool("transcribe").hint(job) == "Pastor Chad preaches."
+    assert tool("transcribe").hint(job) == "Pastor Amos preaches."
     job.settings = {"hint": ""}
     assert tool("transcribe").hint(job) == ""
 
@@ -978,7 +978,7 @@ def test_the_churchs_work_is_saved_outside_a_flow_with_one_command(pushed, capsy
 
 @needs_git
 def test_a_settings_file_that_cannot_be_read_is_not_sent(pushed, capsys):
-    """Providence, 2026-12-20: a hand-edited settings file with a broken string was saved,
+    """At one church, 2026-12-20: a hand-edited settings file with a broken string was saved,
     and the website's run failed on it twice. `churchkit save` now runs the whole check first."""
     church = pushed
     before = git(church.remote, "log", "-1", "--format=%H")
@@ -1109,8 +1109,8 @@ def _chosen_branding() -> dict:
     from kit import settings
     from kit.themes import THEMES
 
-    given = {"church": {"name": "Faith Alone Church", "timezone": "America/Chicago"},
-             "branding": {"wordmark_bold": "Faith Alone", "wordmark_plain": "Church", "theme": "paper",
+    given = {"church": {"name": "Stone Harbor Church", "timezone": "America/Chicago"},
+             "branding": {"wordmark_bold": "Stone Harbor", "wordmark_plain": "Church", "theme": "paper",
                           "colors": {"band": "#e8e4da", "band-text": "#070707", "accent": "#7d6019"},
                           "fonts": {"display": '"Cormorant Garamond", Garamond, serif', "body": '"Inter", sans-serif'}}}
     return settings.merge(settings.merge(settings.DEFAULTS, {"branding": THEMES["paper"]}), given)
@@ -1125,11 +1125,11 @@ def test_the_starters_example_look_is_told_from_the_churchs_own():
     assert unchosen({"church": {"name": "Grace Chapel"}, "branding": {"theme": "classic", "colors": {}}}) == []
     # The example's colours with a stylesheet of the church's own over them: chosen.
     own = _starter_branding()
-    own["church"]["name"], own["branding"]["wordmark_bold"], own["branding"]["wordmark_plain"] = "Providence", "Providence", "Fellowship"
+    own["church"]["name"], own["branding"]["wordmark_bold"], own["branding"]["wordmark_plain"] = "Riverside", "Riverside", "Fellowship"
     assert len(unchosen(own)) == 1
     own["branding"]["wordmark_bold"], own["branding"]["wordmark_plain"] = "Grace", "Community Church"  # only the name was changed
     assert "`wordmark_plain`" in unchosen(own)[0] and "at the top of the website" in unchosen(own)[0]
-    own["branding"]["wordmark_bold"] = "Providence"
+    own["branding"]["wordmark_bold"] = "Riverside"
     own["branding"]["stylesheet"] = "custom.css"
     assert unchosen(own) == []
 

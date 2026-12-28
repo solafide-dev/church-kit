@@ -15,16 +15,16 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Speech to text on this machine: `uv sync --extra transcribe`.
+# Speech to text on this machine: `churchkit fetch transcribe`.
 transcribe = [
     "av<16",
     "faster-whisper>=1.1",
 ]
-# Reading a YouTube playlist and fetching its videos: `uv sync --extra youtube`.
+# Reading a YouTube playlist and fetching its videos: `churchkit fetch youtube`.
 youtube = [
     "yt-dlp[default,deno]>=2026.12.6",
 ]
-# Drawing a sermon's card, printing a bulletin and making slides: `uv sync --extra services`.
+# Drawing a sermon's card, printing a bulletin and making slides: `churchkit fetch services`.
 services = [
     "fonttools>=4.55",
     "numpy>=2",

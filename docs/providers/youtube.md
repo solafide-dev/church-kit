@@ -109,8 +109,8 @@ A [clip](../clips.md) is a vertical video of three minutes or less, so YouTube a
   in the church office.
 - **A certificate error** from `yt-dlp` on an agent's machine behind a proxy: yt-dlp
   does not read `SSL_CERT_FILE`, so the machine's proxy certificate has to be added to
-  the certificate bundle inside the kit's `.venv`. `uv sync` makes the `.venv` again and
-  undoes it: write the fix in `agent/setup.md`, where the repair job sends the agent, and
+  the certificate bundle inside the kit's `.venv`. An update can put a new bundle there and
+  undo it: write the fix in `agent/setup.md`, where the repair job sends the agent, and
   what the error looks like in `resources/youtube/notes.md`.
 - **Don't mix up `playlist` and `import_from`.** New sermons get added to `playlist`. Past sermons come in from `import_from`.
 

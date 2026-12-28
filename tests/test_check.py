@@ -256,7 +256,7 @@ PRIVATE_LINES = [
     "The form is https://forms.gle/abc123",
 ]
 PLAIN_LINES = [
-    "Posted to YouTube: https://youtu.be/eGIWKk1LMQ0",
+    "Posted to YouTube: https://youtu.be/aBcDeF1gH20",
     "Publish run 49166781387 succeeded on 2026-12-13 at 20:09:24.",
     "The sign-in code is read from the church mailbox; it is never written here.",
     "The key is in .env as GEMINI_API_KEY. The token is stored by the connector.",

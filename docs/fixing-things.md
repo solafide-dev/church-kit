@@ -206,7 +206,7 @@ If it gets the same name wrong in every sermon, you can give it a hint in
 test it on two or three sermons first:
 
 ```sh
-churchkit transcripts --hint --words "Pastor Cronin, Habakkuk" SERMON SERMON
+churchkit transcripts --hint --words "Pastor Okafor, Habakkuk" SERMON SERMON
 ```
 
 This transcribes each sermon with the hint and without it, and doesn't save anything. It shows
@@ -214,7 +214,7 @@ how each name came out both ways, how many parts were left without words, where 
 if it says so. Then add it, and it applies to new sermons:
 
 ```toml
-hint = "Pastor Cronin, Habakkuk"
+hint = "Pastor Okafor, Habakkuk"
 ```
 
 Once you've set a `hint`, `churchkit transcripts --hint SERMON` tests that one. ChurchKit doesn't give the transcriber

@@ -374,23 +374,23 @@ def test_a_hint_is_tried_with_and_without(church, capsys, monkeypatch):
 
     def run(job):
         hinted = bool(job.settings["hint"])
-        words = "Pastor Cronin read Numbers six." if hinted else "Pastor Cronan read Numbers six."
+        words = "Pastor Okafor read Numbers six." if hinted else "Pastor Okafer read Numbers six."
         return {"transcript": {"model": "large-v3-turbo", "duration": 204.0, "unheard": [], "refill": 2.0,
                                "filled": [[10.0, 13.0]] if hinted else [], "segments": [[0.0, 4.0, words]]}}
 
     transcriber(church, monkeypatch, run)
-    code, said = church.kit("transcripts", "--hint", "--words", "Cronin", record["id"], capsys=capsys)
-    assert code == 0 and '"Cronin": 1 times with the hint, 0 without' in said
-    assert "left without words: 1 with the hint, 0 without" in said and "without: cronan  |  with: cronin" in said
+    code, said = church.kit("transcripts", "--hint", "--words", "Okafor", record["id"], capsys=capsys)
+    assert code == 0 and '"Okafor": 1 times with the hint, 0 without' in said
+    assert "left without words: 1 with the hint, 0 without" in said and "without: okafer  |  with: okafor" in said
     assert "but the first pass left out more" in said
 
     monkeypatch.setattr(church.tools.module(church.tools.get("transcribe")), "run", lambda job: {"transcript": {
         "model": "large-v3-turbo", "duration": 204.0, "unheard": [], "refill": 2.0, "filled": [],
-        "segments": [[0.0, 4.0, "Pastor Cronin read." if job.settings["hint"] else "Pastor Cronan read."]]}})
-    church.write("config/transcribe.toml", 'hint = "Cronin"\n')
+        "segments": [[0.0, 4.0, "Pastor Okafor read." if job.settings["hint"] else "Pastor Okafer read."]]}})
+    church.write("config/transcribe.toml", 'hint = "Okafor"\n')
     church.tools.config.cache_clear()
     code, said = church.kit("transcripts", "--hint", record["id"], capsys=capsys)
-    assert "Keep the hint: with it, Cronin came out as written" in said
+    assert "Keep the hint: with it, Okafor came out as written" in said
     church.write("config/transcribe.toml", "")
     church.tools.config.cache_clear()
     code, said = church.kit("transcripts", "--hint", record["id"], capsys=capsys)

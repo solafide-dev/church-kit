@@ -385,7 +385,7 @@ def _foot(report_id: str, fault: str = "") -> str:
 RAISED = re.compile(r"^\s*(?:[\w.]+\.)?\w*(?:Error|Exception|Exit|Interrupt|Timeout|Warning)\b\s*(?::.*)?$")  # as a program in Python ends
 WRONG = re.compile(r"(?i)\b(?:\w*error|fail(?:s|ed|ure)?|refused|denied|rejected|crash(?:ed)?|fatal|panic|invalid|unrecogni[sz]ed|unsupported|unexpected|not found|no such|could not|can(?:no|')t|cannot|unable to|not done|"
                    r"answered [1-9]\d\d+|exit(?:ed)?(?: with)?(?: code| status)? [1-9]\d*|timed out|does not apply)\b")
-SUMMARY = re.compile(r"(?i)^\s*(?:ran \d+ steps?\b|this command did not succeed|uv run kit |(?:\./)?churchkit [a-z]every command says|log saved|see the log)")
+SUMMARY = re.compile(r"(?i)^\s*(?:ran \d+ steps?\b|this command did not succeed|uv run kit |(?:\./)?churchkit [a-z]|every command says|log saved|see the log)")
 NOT_DONE = re.compile(r"(?i)\b(?<!\(it )did not finish\b")
 LEFT_OVER = re.compile(r"^\s+(\S+)\s+\S+: .*\(it did not finish\)")  # as `churchkit go` lists it at its end
 FRAME = re.compile(r"^\s*File \"(?:[^\"]*?[/\\])??((?:custom[/\\](?:tools|providers|checks|blocks)|(?:kit|tools|providers|checks)(?![^\"]*[/\\](?:kit|custom|tools|providers|checks)[/\\]))[/\\][^\"]*)\", line (\d+), in (\S+)")
@@ -695,8 +695,10 @@ def _to_read(report: dict) -> list[str]:
     _keep({**report, "shown": _seen(report)})
     where = f"as a comment under number {report['on']}" if report.get("on") else PLACES[KINDS[report["kind"]][1]]
     return [f"# Read this once before it is posted ({where})", "", *([f"Title: {report['title']}", ""] if report.get("title") else []), "~" * 60, report["body"], "~" * 60, "",
-            f"{READ} A program has looked, and it does not find everything: a first name, a place, what somebody told you. This look is yours. Do not ask the church for a yes: the one it gave to reports covers the post.",
-            f"  There is nothing: churchkit report post {report['id']}   (now, and then go on with your work)",
+            f"{READ} A program has looked, and it does not find everything: a first name, a place, what somebody told you. This look is yours, and nobody else's.",
+            f"  There is nothing: churchkit report post {report['id']}",
+            "    Run it now. The church has said yes to every report already. Do not ask the church again, and do not offer it as a choice: tell the person afterwards, in a sentence, that it is reported.",
+            "    No browser or sign-in here? Run it all the same. It says what to do then.",
             "  There is something: run the command again with other words, and this one is dropped. Not to be posted at all: churchkit report drop " + report["id"]]
 
 
@@ -772,7 +774,8 @@ def _in_a_browser(report: dict, text: Path) -> list[str]:
             f"4. Press \"{_what_to_press(report)}\" once.",
             f"5. Copy the address of the page that comes, and write it down: churchkit report posted {name} --url ADDRESS", "",
             f"If anything breaks off, do not press again. Run: churchkit report again {name}. It looks whether it is there first.",
-            f"If your browser cannot sign in to GitHub, a person can post it by a link: churchkit report again {name} --way link",
+            f"If your browser cannot sign in to GitHub, a person can post it by a link: churchkit report again {name} --way link. That asks for their help, and not for a yes.",
+            "If there is no browser here at all, leave it: it is kept, and `churchkit next` names it until it is posted. Say that it is written and waits for a browser, and go on.",
             *(["", "Your notes on GitHub:", "", notes] if notes else [])]
 
 

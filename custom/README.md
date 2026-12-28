@@ -12,6 +12,7 @@ replaced when the kit is updated.
 | `providers/<name>/` | A system the church uses, and the ways in to it. | `custom-<name>` |
 | `checks/<name>.toml` | A rule every sermon is held to by `churchkit check`. | `custom-<name>` |
 | `blocks/<name>.typ` | A part of the bulletin. | `custom-<name>` |
+| `skills/<name>/SKILL.md` | A skill for the church's agent: how this church does one job (`AGENTS.md`, "Skills of your own"). | by its own name |
 
 Make a folder when there is something to put in it. The kit puts `custom-` in front of
 each name, so a flow names the tool in `tools/slide-church/` as `custom-slide-church`,

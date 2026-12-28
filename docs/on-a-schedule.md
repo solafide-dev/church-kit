@@ -182,7 +182,7 @@ jobs:
       - name: Find new sermons, and do every step a program can
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: churchkit go --start --limit 3
+        run: ./churchkit go --start --limit 3
 
       - name: Have the website made
         env:

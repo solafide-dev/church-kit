@@ -1,0 +1,6 @@
+# Written by `churchkit reference` from SKILL.md. Change that, and run it again.
+name: "church_clips"
+title: "Church Clips"
+description: "Use when somebody wants short videos from a sermon, for Facebook, Reels, Shorts, stories, Instagram or a phone: find good moments, make a clip of a part they name, change how it looks or where it starts and ends, choose its day or its places, drop one. Not for the full sermon's video (church-sermon)."
+category: "Communication"
+include_in_prompt: true

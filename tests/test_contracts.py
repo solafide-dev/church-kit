@@ -92,10 +92,10 @@ def test_settings_come_from_the_tool_then_the_church_then_the_step(church):
     tools = church.tools
     tool = tools.get("transcribe")
     assert tools.settings_for(tool)["model"] == "large-v3-turbo"
-    church.write("config/transcribe.toml", 'model = "small"\nhint = "Pastor Chad"\n')
+    church.write("config/transcribe.toml", 'model = "small"\nhint = "Pastor Amos"\n')
     tools.config.cache_clear()
     assert tools.settings_for(tool)["model"] == "small"
     assert tools.settings_for(tool, {"model": "tiny"}) == {**tools.settings_for(tool), "model": "tiny"}
-    assert tools.settings_for(tool)["hint"] == "Pastor Chad"
+    assert tools.settings_for(tool)["hint"] == "Pastor Amos"
     assert any("'colour' is not a setting" in p for p in tools.settings_problems(tool, {"colour": "red"}, "config/transcribe.toml"))
     assert any("device" in p for p in tools.settings_problems(tool, {"device": 5}, "config/transcribe.toml"))

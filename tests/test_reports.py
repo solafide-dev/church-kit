@@ -434,10 +434,16 @@ def test_a_second_machine_does_not_post_it_again(hub):
 # Read before it is posted -------------------------------------------------------------------------
 
 
+def test_a_line_that_only_names_the_command_is_no_error(church):
+    for line in ("uv run kit check failed", "churchkit go stopped", "./churchkit next", "every command says it failed"):
+        assert church.reports.SUMMARY.match(line), line
+    assert not church.reports.SUMMARY.match("ValueError: churchkit is not a number")
+
+
 def test_the_finished_text_is_read_before_it_is_posted(hub):
     code, said = hub.do(*FAULT)
     report = hub.asked()[0]
-    assert code == 0 and report["body"] in said and hub.reports.READ in said and "# Post this now" not in said and report["state"] == "ready" and "Do not ask the church" in said
+    assert code == 0 and report["body"] in said and hub.reports.READ in said and "# Post this now" not in said and report["state"] == "ready" and "Do not ask the church again" in said and "do not offer it as a choice" in said and "Run it all the same" in said
     assert "# Post this now" not in hub.do("again", report["id"])[1] and "read" not in hub.asked()[0]
     code, said = hub.do(*FAULT[:-1], "It stopped with an error, and no file was made.\nOSError: 28 no space for pictures")  # with other words: the first is dropped
     assert len(hub.asked()) == 1 and hub.asked()[0]["id"] != report["id"]

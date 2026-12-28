@@ -117,7 +117,7 @@ def test_a_since_that_is_not_a_day_is_refused(church, capsys, monkeypatch):
 # --- YouTube ---------------------------------------------------------------------------
 
 
-def info(video_id="PyBpWQ2Qz8I", **extra):
+def info(video_id="aBcDeFg1h2I", **extra):
     return {
         "id": video_id,
         "title": "How to Defend Yourself Against Spiritual Attacks (Ephesians 6) ",
@@ -136,14 +136,14 @@ def info(video_id="PyBpWQ2Qz8I", **extra):
 def test_a_video_becomes_pieces():
     found = tool("import-youtube").found(provider("youtube").video(info()), TZ)
     pieces = found["pieces"]
-    assert found["match"] == {"place": "youtube", "id": "PyBpWQ2Qz8I"}
+    assert found["match"] == {"place": "youtube", "id": "aBcDeFg1h2I"}
     assert pieces["title"] == "How to Defend Yourself Against Spiritual Attacks (Ephesians 6)"
     assert pieces["date"] == "2026-11-15" and pieces["posts"][0]["when"] == "2026-11-16T03:00:00+00:00"
     assert pieces["passage"] == "Ephesians 6" and pieces["speaker"] == "" and pieces["media"][0]["duration"] == 1709
     assert "description" not in pieces  # a video's description is not the church's words about the sermon
-    assert pieces["picture"] == {"url": "https://i.ytimg.com/vi/PyBpWQ2Qz8I/hqdefault.jpg"}
-    assert pieces["media"] == [{"id": "youtube", "at": "youtube", "kind": "video", "url": "https://www.youtube.com/watch?v=PyBpWQ2Qz8I",
-                                "id_there": "PyBpWQ2Qz8I", "duration": 1709}]
+    assert pieces["picture"] == {"url": "https://i.ytimg.com/vi/aBcDeFg1h2I/hqdefault.jpg"}
+    assert pieces["media"] == [{"id": "youtube", "at": "youtube", "kind": "video", "url": "https://www.youtube.com/watch?v=aBcDeFg1h2I",
+                                "id_there": "aBcDeFg1h2I", "duration": 1709}]
 
 
 def test_a_videos_date_and_details():
