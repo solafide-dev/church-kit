@@ -5,6 +5,9 @@ Code by .claude/skills, Grok Build by .grok/skills, Codex as they stand). One th
 Muse, has a folder of skills of its own: there each gets a link, so that an update of the kit reaches it by itself. And the
 agent's own standing instructions get one line, which says to read the church's AGENTS.md first.
 
+The church's own skills are in custom/skills/, where they are saved with the church's work and an update leaves them alone. They are
+listed and linked like the kit's.
+
 It is safe to run at any time. What is the agent's own is never touched: not a skill, not a link to somewhere else, not a line.
 Where this machine stands is noted in work/, since it is this machine's.
 """
@@ -19,9 +22,10 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import KIT, ROOT, WORK
+from . import CUSTOM, KIT, ROOT, WORK
 
 FOLDER = ROOT / ".agents" / "skills"
+CHURCHS = CUSTOM / "skills"
 NOTED = WORK / "_kit" / "skills.json"
 PAGE = "SKILL.md"
 # Where each agent looks for skills of its own, and its own standing instructions, by its docs. "" where they do not say.
@@ -50,8 +54,13 @@ class Stand:
 
 
 def ours() -> dict[str, Path]:
-    """Every skill in the church's folder, the kit's and any that was made there, by name."""
-    return {p.parent.name: p.parent for p in sorted(FOLDER.glob(f"*/{PAGE}"))} if FOLDER.is_dir() else {}
+    """Every skill in the church's folder, the kit's and those that were made there, by name. Where two have one name, the kit's."""
+    return {p.parent.name: p.parent for folder in (CHURCHS, FOLDER) if folder.is_dir() for p in sorted(folder.glob(f"*/{PAGE}"))}
+
+
+def _same_name() -> list[str]:
+    """The church's own that have the name of one of the kit's, and so are not linked."""
+    return [p.parent.name for p in sorted(CHURCHS.glob(f"*/{PAGE}")) if of_the_kit(p.parent.name)] if CHURCHS.is_dir() else []
 
 
 def of_the_kit(name: str) -> bool:
@@ -109,14 +118,14 @@ def here(agent: str = "", folder: str = "", page: str = "") -> tuple[Path, Path 
 
 
 def _leads_here(path: Path) -> bool:
-    """Whether a link is one of ours: it leads into this church's folder of skills, also where nothing is there any more."""
+    """Whether a link is one of ours: it leads into one of this church's two folders of skills, also where nothing is there any more."""
     try:
         to = Path(os.readlink(path))
     except OSError:
         return False
     to = Path(str(to).removeprefix("\\\\?\\"))
     to = to if to.is_absolute() else path.parent / to
-    return Path(os.path.normpath(to)).parent == Path(os.path.normpath(FOLDER))
+    return Path(os.path.normpath(to)).parent in (Path(os.path.normpath(FOLDER)), Path(os.path.normpath(CHURCHS)))
 
 
 def _is_link(path: Path) -> bool:
@@ -177,7 +186,7 @@ def _make_link(to: Path, at: Path) -> None:
 def link(agent: str = "", folder: str = "", page: str = "") -> tuple[list[str], bool]:
     """Make every link that is missing, take out the dead ones, and see to the line. What to say, and whether all of it stands now."""
     if not ours():
-        return ["There are no skills in .agents/skills/, so there is nothing to link."], True
+        return ["There are no skills in .agents/skills/ or custom/skills/, so there is nothing to link."], True
     if (spot := here(agent, folder, page)) is None:
         return (["Which agent are you? The kit's skills are to be linked in the folder where you look for skills of your own:",
                  *(f"  {title}: churchkit skills link --agent {name}   ({skills})" for name, (title, skills, _) in AGENTS.items()),
@@ -189,7 +198,7 @@ def link(agent: str = "", folder: str = "", page: str = "") -> tuple[list[str], 
         try:
             path.unlink() if path.is_symlink() else os.rmdir(path)
             if path.name not in ours():
-                out.append(f"taken out, since the kit has it no more: {path.name}")
+                out.append(f"taken out, since it is no more in the church's folder: {path.name}")
         except OSError as err:
             failed.append(f"{path} leads nowhere and could not be taken out ({err.strerror or err}). Take it out yourself.")
     made = []
@@ -212,7 +221,7 @@ def link(agent: str = "", folder: str = "", page: str = "") -> tuple[list[str], 
     if own is None:
         out.append(f"Where you keep standing instructions of your own, put this line in, once:\n\n{line()}\n")
     for name in after.taken:
-        out.append(f"{skills / name} is your own and has the name of a skill of the kit's, so that one has no link. Put yours aside: churchkit skills aside {name}")
+        out.append(f"{skills / name} is your own and has the name of a skill in the church's folder, so that one has no link. Put yours aside: churchkit skills aside {name}")
     out += failed + _of_your_own(after)
     return out, after.whole and not failed and not after.taken
 
@@ -263,7 +272,7 @@ def aside(name: str) -> list[str]:
     if Path(name).name != name or not (path / PAGE).is_file():
         raise SystemExit(f"There is no skill {name!r} of yours in {folder}.")
     if _is_link(path) and _leads_here(path):
-        raise SystemExit(f"{name} is the kit's own, and is not to be put aside.")
+        raise SystemExit(f"{name} is linked from the church's folder, and is not to be put aside.")
     kept = folder.parent / f"{folder.name}-aside" / name
     if kept.exists():
         raise SystemExit(f"{kept} is there already, from before. Move that away first.")
@@ -291,7 +300,7 @@ def not_shared() -> list[str]:
     new = [n for n in ours() if not of_the_kit(n) and n not in _noted().get("shared", []) and n.casefold() not in told]
     if new:
         _note(shared=sorted({*_noted().get("shared", []), *new}))
-    return [f"The skill {name!r} in .agents/skills/ was made here, and ChurchKit has not heard of it yet. It fills a gap that other churches have too: churchkit report gap \"TITLE\" --wanted \"what the church wanted\" "
+    return [f"The skill {name!r} in {ours()[name].parent.relative_to(ROOT).as_posix()}/ was made here, and ChurchKit has not heard of it yet. It fills a gap that other churches have too: churchkit report gap \"TITLE\" --wanted \"what the church wanted\" "
             f"--missing \"what ChurchKit lacked\" --does \"what the skill does\" --skill {name}" for name in new]
 
 
@@ -299,7 +308,7 @@ def listed() -> tuple[list[str], bool]:
     """`churchkit skills`: every skill, and how the links stand. Nothing is changed."""
     out = [f"{name}{'' if of_the_kit(name) else ' (made here)'}: {about(path)[:150]}" for name, path in ours().items()]
     if _noted().get("none"):
-        return [*out, "", "They are not linked anywhere, since you said that you find them in the church's folder."], True
+        return [*out, "", "They are not linked anywhere, since you said that you find them in the church's folder." + _by_hand()], True
     if (spot := here()) is None:
         return [*out, "", "They are not linked where your agent looks for skills: churchkit skills link"], False
     now = stand(*spot)
@@ -309,10 +318,11 @@ def listed() -> tuple[list[str], bool]:
 def _wrong(now: Stand) -> list[str]:
     out = []
     if now.missing or now.dead:
-        out.append(f"{len(now.missing)} of the kit's {len(ours())} skills are not linked in {now.folder}" + (f", and {len(now.dead)} links there lead nowhere" if now.dead else "") + ": churchkit skills link")
+        out.append(f"{len(now.missing)} of {len(ours())} skills are not linked in {now.folder}" + (f", and {len(now.dead)} links there lead nowhere" if now.dead else "") + ": churchkit skills link")
     if not now.line:
         out.append(f"{now.page} does not say to read the church's AGENTS.md first: churchkit skills link")
-    out += [f"{now.folder / name} is not the kit's skill of that name: churchkit skills link" for name in now.taken]
+    out += [f"{now.folder / name} is not the skill of that name in the church's folder: churchkit skills link" for name in now.taken]
+    out += [f"custom/skills/{name} has the name of a skill of the kit's, so you are shown the kit's alone. Give yours another name." for name in _same_name()]
     return out
 
 
@@ -323,6 +333,12 @@ def for_check() -> list[str]:
     return _wrong(stand(*spot))
 
 
+def _by_hand() -> str:
+    """For an agent that finds the kit's skills by itself: the church's own are not where its product looks."""
+    mine = [name for name, path in ours().items() if path.parent == CHURCHS]
+    return f" Your product does not look in custom/skills/, so open those yourself: {', '.join(mine)}." if mine else ""
+
+
 def none() -> list[str]:
     _note(none=True)
-    return [*_on_the_path(), "Noted: you find the skills in the church's own folder, and nothing is linked."]
+    return [*_on_the_path(), f"Noted: you find the skills in the church's own folder, and nothing is linked.{_by_hand()}"]

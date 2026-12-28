@@ -69,7 +69,7 @@ Run everything from the top of this folder. If `churchkit` is not found, type `.
 
 ## Skills of your own
 
-When this church has a way of its own that no skill has, when you worked something out that will come again, or when a skill of the kit's falls short, write one beside it: `custom/skills/NAME/SKILL.md`, saved with the rest. An update never touches that folder.
+When this church has a way of its own that no skill has, when you worked something out that will come again, or when a skill of the kit's falls short, write one beside it: `custom/skills/NAME/SKILL.md`, saved with the rest. An update never touches that folder, and `churchkit skills link` puts it beside the others.
 
 - At the top `name` (small letters and hyphens, as the folder) and `description`: "Use when ...", in the words people here use. Then the steps, short.
 - Write what is this church's own, and name the kit's skill for the rest. Do not copy one: your copy grows old.

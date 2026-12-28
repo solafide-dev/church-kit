@@ -26,7 +26,7 @@ def muse(church, capsys, monkeypatch, tmp_path):
 
 def test_every_skill_gets_a_link_and_the_agents_own_page_its_line(muse):
     muse.page.write_text("My own words.\n")
-    assert any("2 of the kit's 2 skills are not linked" in w for w in muse.check.check().warnings)
+    assert any("2 of 2 skills are not linked" in w for w in muse.check.check().warnings)
     code, said = muse.do("skills", "link")
     assert code == 0 and "All 2 skills are linked" in said, said
     assert (muse.mine / "church-people/SKILL.md").read_text().startswith("---") and (muse.mine / "church-people").is_symlink()
@@ -48,7 +48,7 @@ def test_new_ones_come_dead_ones_go_and_nothing_of_the_agents_own_is_touched(mus
     (muse.mine / "own").mkdir()
     (muse.mine / "own/SKILL.md").write_text(PAGE.format("own"))
     code, said = muse.do("skills", "link")
-    assert code == 0 and "linked in" in said and "church-songs" in said and "the kit has it no more: church-flows" in said
+    assert code == 0 and "linked in" in said and "church-songs" in said and "no more in the church's folder: church-flows" in said
     assert sorted(p.name for p in muse.mine.iterdir()) == ["church-people", "church-songs", "not-ours", "own"]
     assert "own: Use when own is wanted." in said and "churchkit skills aside NAME" in said
     assert "  own" not in muse.do("skills", "link")[1]  # told of once
@@ -72,7 +72,7 @@ def test_a_skill_of_the_agents_own_is_put_aside_whole(muse):
     (muse.mine / "church-people").mkdir()
     (muse.mine / "church-people/SKILL.md").write_text("mine")
     code, said = muse.do("skills", "link")
-    assert code == 1 and "is your own and has the name of a skill of the kit's" in said and (muse.mine / "church-people/SKILL.md").read_text() == "mine"
+    assert code == 1 and "is your own and has the name of a skill in the church's folder" in said and (muse.mine / "church-people/SKILL.md").read_text() == "mine"
     code, said = muse.do("skills", "aside", "church-people")
     assert code == 0 and "churchkit report gap" in said and (muse.mine / "church-people").is_symlink()
     assert (muse.mine.parent / "custom-skills-aside/church-people/SKILL.md").read_text() == "mine"
@@ -97,6 +97,32 @@ def test_a_skill_made_here_that_nobody_was_told_of_is_named_once(muse, monkeypat
     said = muse.do("next")[1]
     assert "'our-lawn'" in said and "--skill our-lawn" in said and "church-people" not in said
     assert "our-lawn" not in muse.do("next")[1]
+
+
+def test_a_churchs_own_skill_is_listed_linked_and_named_like_the_kits(muse, monkeypatch):
+    muse.do("skills", "link")
+    muse.write("custom/skills/two-services/SKILL.md", PAGE.format("two-services"))
+    assert "two-services (made here): Use when two-services is wanted." in muse.do("skills")[1]
+    assert any("1 of 3 skills are not linked" in w for w in muse.check.check().warnings)
+    code, said = muse.do("skills", "link")
+    assert code == 0 and "All 3 skills are linked" in said, said
+    assert (muse.mine / "two-services/SKILL.md").read_text().startswith("---") and "include_in_prompt: true" in (muse.home / "custom/skills/two-services/skill.yaml").read_text()
+    assert muse.do("skills", "aside", "two-services")[0] == 1  # it is the church's, and stays
+    monkeypatch.setattr(muse.reports, "answered", lambda: True)
+    said = muse.do("next")[1]
+    assert "'two-services' in custom/skills/" in said and "--skill two-services" in said
+    # Gone from the church's folder, its link goes too.
+    for name in ("SKILL.md", "skill.yaml"):
+        (muse.home / "custom/skills/two-services" / name).unlink()
+    assert "no more in the church's folder: two-services" in muse.do("skills", "link")[1] and not (muse.mine / "two-services").is_symlink()
+
+
+def test_a_churchs_own_skill_with_a_name_of_the_kits_is_said_and_one_that_is_not_linked_is_named(muse):
+    muse.do("skills", "link")
+    muse.write("custom/skills/church-people/SKILL.md", PAGE.format("ours"))
+    assert "Give yours another name" in muse.do("skills")[1] and Path(os.readlink(muse.mine / "church-people")).parent.parent.name == ".agents"
+    muse.write("custom/skills/two-services/SKILL.md", PAGE.format("two-services"))
+    assert "open those yourself: two-services" in muse.do("skills", "link", "--none")[1]
 
 
 def test_an_update_links_what_it_brought(muse, monkeypatch):

@@ -94,7 +94,7 @@ alone is refused. Everything else goes with such a token. There are two ways, th
 
 ### The kit's skills, and your agent
 
-ChurchKit comes with skills for your agent, in `.agents/skills/`. An agent that's always opened in the church's folder finds them there. One that has a folder of its own, like Muse, needs a link to each:
+ChurchKit comes with skills for your agent, in `.agents/skills/`. Skills your agent writes for your church are in `custom/skills/`, and they're linked the same way. An agent that's always opened in the church's folder finds ChurchKit's there, and `AGENTS.md` tells it to look in `custom/skills/` too. One that has a folder of its own, like Muse, needs a link to each:
 
 ```sh
 churchkit skills link            # links what's new, takes out what's gone, and checks the line in the agent's own instructions
