@@ -18,7 +18,7 @@ There is nothing to move, and no flow or setting of the church's changes. The me
    `--new`, or `--same NUMBER`. Never say that you looked when you did not (`docs/reports.md`). If the church has not been asked about reports yet, that comes first: `uv run kit report ask`.
 2. **To ask somebody what they think or saw,** where nothing waits for a yes: `uv run kit ask --to WHO "..."` (`docs/people.md`, "A question that needs no yes"). Do not put such a question with `uv run kit run`, which asks for a yes or a no and now refuses it.
    An answer to an open question is no yes to anything.
-3. **If a question of that kind is still waiting under `uv run kit next`** from before, and its answer has come, leave it as it is. The next `uv run kit run` of that line, with `--again`, takes its place.
+3. **If a question of that kind is still waiting under `uv run kit next`** from before, and its answer has come, leave it as it is, and do not write that answer down as a yes, even though `uv run kit next` still names the command for it. The next `uv run kit run` of that line, with `--again`, takes its place.
 4. **Read the next question that `uv run kit ask --at` writes** before you send it. If a `pause` in a flow of yours reads oddly in its new place, after what it is about, word it anew with the church.
 5. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.11.1"`.
 

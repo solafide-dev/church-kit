@@ -445,8 +445,12 @@ def question(flow, step, record: dict, rule: who_may.Rule | None, more: list[str
     if files:
         parts.append(f"I've attached {_list([title for title, _ in files])}.")
     if "wording" in shown or all_of_it:
-        posts = _words(record, _places(going) if going and "wording" not in shown else places)
-        parts += [*posts, "That's the whole post." if len(posts) == 1 else "Those are all the posts."] if posts else []  # so that nobody takes what comes next for a part of it
+        named = _places(going) if going and "wording" not in shown else places
+        if posts := _words(record, named):  # and an end to them, so that nobody takes what comes next for a part of it
+            written = progress.words(record)
+            without = [_called(p) for p in named if not any(str((written.get(p) or {}).get(k) or "").strip() for k in ("title", "words"))]
+            parts += [*posts, f"That's all that's written. {_list(without)} {'has' if len(without) == 1 else 'have'} no words of {'its' if len(without) == 1 else 'their'} own." if without
+                      else "That's the whole post." if len(posts) == 1 else "Those are all the posts."]
     if know:
         parts.append("Good to know:\n" + "\n".join(f"- {line}" for line in know))
 

@@ -16,7 +16,7 @@ class Hub:
     """What anybody can read at our repository."""
 
     def __init__(self):
-        self.issues, self.discussions, self.comments, self.private, self.down, self.asked, self.full = [], [], {}, True, False, [], False
+        self.issues, self.discussions, self.comments, self.private, self.down, self.asked, self.full, self.gone = [], [], {}, True, False, [], False, set()
 
     def open(self, address):
         self.asked.append(address)
@@ -29,10 +29,15 @@ class Hub:
             return {"enabled": self.private}
         if "&page=1" not in address:
             return []
+        if path in self.gone:
+            raise urllib.error.HTTPError(address, 404, "Not Found", {}, None)
         if path in ("/issues", "/discussions"):
             return list(getattr(self, path[1:]))
         if found := re.fullmatch(r"/(?:issues|discussions)/(\d+)/comments", path):
-            return self.comments.get(int(found[1]), [])
+            number, other = int(found[1]), self.discussions if path.startswith("/issues") else self.issues
+            if number in self.gone or any(one["number"] == number for one in other):  # a discussion is no issue: GitHub answers 404
+                raise urllib.error.HTTPError(address, 404, "Not Found", {}, None)
+            return self.comments.get(number, [])
         raise urllib.error.HTTPError(address, 404, "gone", {}, None)
 
     def put(self, number, title, body="", what="issues", state="open"):
@@ -762,7 +767,7 @@ def test_a_report_that_was_written_before_the_limit_is_looked_for_before_it_goes
 
 def test_ideas_are_looked_for_with_the_browser_too(full):
     code, said = full.do("look", "volunteer", "reminders")
-    assert code == 1 and "volunteer" in said and f"{SITE}/discussions" in said and "Never run code" in said and "--looked" not in said, said
+    assert code == 1 and f"{SITE}/issues?q=" in said and f"{SITE}/discussions" in said and "Never run code" in said and "--looked" not in said, said
 
 
 # A name that is also a word, or becomes one -------------------------------------------------------------------
@@ -796,3 +801,105 @@ def test_a_whole_report_goes_through_with_neither_a_key_nor_github_answering(ful
     assert "# Post this now" in full.do("post", name)[1], "the look that was just made is enough"
     code, said = full.do("posted", name, "--url", f"{SITE}/discussions/9", "--looked", f"Report {name}.")
     assert code == 0 and f"{SITE}/discussions/9" in full.do()[1], said
+
+
+ORG = "https://github.com/orgs/solafide-dev/discussions"  # where GitHub leads to from .../church-kit/discussions/N and from .../church-kit/issues/N
+
+
+@pytest.mark.parametrize("address", [f"{ORG}/2", f"{SITE}/discussions/2", f"{SITE}/issues/2"])
+def test_a_comment_on_a_discussion_goes_through_by_the_address_the_browser_shows(full, address):
+    words = ("comment", "2", "We would use this too.")
+    assert f"{ORG}/2" in full.do(*words)[1], "it is said what a discussion's address looks like"
+    code, said = full.send(*words, "--looked", address)
+    report = full.asked()[0]
+    assert code == 0 and "# Post this now" in said, said
+    # It is posted, and it breaks off. An hour later GitHub answers again, and it is found there and not posted twice.
+    full.hub.put(2, "A list of who mows the lawn", what="discussions", state="closed")
+    full.hub.comments[2] = [{"id": 5, "body": text_of(full)}]
+    full.hub.full = full.reports._full = False  # each command is a run of its own
+    code, said = full.do("again", report["id"])
+    assert code == 0 and "# Post this now" not in said and full.asked()[0]["url"] == f"{SITE}/discussions/2#discussioncomment-5", said
+
+
+@pytest.mark.parametrize("address", [f"{ORG}/2", f"{SITE}/issues/2"])
+def test_a_comment_on_a_discussion_is_written_down_by_the_address_the_browser_shows(full, address):
+    words = ("comment", "2", "We would use this too.")
+    full.do(*words)
+    full.send(*words, "--looked", address)
+    report = full.asked()[0]
+    code, said = full.do("posted", report["id"], "--url", f"{ORG}/2#discussioncomment-5", "--looked", f"Report {report['id']}.")
+    kept = full.asked()[0]
+    assert code == 0 and kept["url"] == f"{SITE}/discussions/2#discussioncomment-5" and kept["number"] == 2 and kept["on_what"] == "discussion", said
+
+
+def test_an_idea_that_is_the_same_as_a_discussion_goes_under_it(full):
+    idea = ("idea", "Reminders by the evening before", "--wanted", "To be reminded")
+    full.do(*idea)
+    code, said = full.send(*idea, "--same", "2", "--looked", f"{ORG}/2 asks for the same")
+    assert code == 0 and "a comment under number 2" in said and full.asked()[0]["on_what"] == "discussion", said
+    assert full.do(*idea[:1], "Reminders by the morning before", "--wanted", "Another", "--same", "2", "--looked", f"{ORG}/21")[0] == 1
+
+
+def test_a_thread_that_is_not_shown_is_not_taken_for_one_without_the_comment(hub):
+    hub.hub.put(7, "Making a video stops at the end")
+    hub.send("comment", "7", "It happens on a Mac too.")
+    report = hub.asked()[0]
+    hub.hub.gone = {7}
+    for command in ("again", "drop"):
+        code, said = hub.do(command, report["id"])
+        assert code == 1 and "in your browser" in said and "# Post this now" not in said and hub.asked()[0]["state"] == "begun", said
+
+
+def test_a_look_that_saw_the_report_leads_to_writing_it_down(full):
+    full.do(*FAULT)
+    full.send(*FAULT, "--new", "--looked", "Nothing like it.")
+    report = full.asked()[0]
+    for command in ("again", "drop"):
+        full.do(command, report["id"])
+        code, said = full.do(command, report["id"], "--looked", f"It is there as issue 12: report {report['id']}, fault {report['fault']}")
+        assert code == 1 and f"kit report posted {report['id']}" in said and "# Post this now" not in said and full.asked()[0]["state"] == "begun", said
+
+
+def test_a_look_that_saw_the_same_fault_does_not_post_it(hub, monkeypatch):
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    hub.do(*FAULT)
+    report = hub.asked()[0]
+    hub.hub.full = True
+    hub.do("post", report["id"])
+    code, said = hub.do("post", report["id"], "--looked", f"Issue 12 has fault {report['fault']}")
+    assert code == 1 and "kit report drop" in said and "# Post this now" not in said and hub.asked()[0]["state"] == "ready", said
+
+
+@pytest.mark.parametrize("key", [False, True])
+@pytest.mark.parametrize("gone", ["/issues", "/discussions"])
+def test_a_list_that_is_not_there_is_no_look(hub, monkeypatch, gone, key):
+    import io
+
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    hub.hub.gone = {gone}
+    if key:
+        class Opener:
+            def open(self, request, timeout=0):
+                hub.hub.full = False
+                try:
+                    return io.BytesIO(json.dumps(hub.hub.open(request.full_url)).encode())
+                except urllib.error.HTTPError as err:
+                    raise urllib.error.HTTPError(err.url, err.code, "Not Found", {}, io.BytesIO(b"{}")) from None
+                finally:
+                    hub.hub.full = True
+
+        monkeypatch.setenv("GITHUB_TOKEN", "a-made-up-key-of-the-church")
+        monkeypatch.setattr("urllib.request.build_opener", lambda *a: Opener())
+        hub.hub.full = True
+    code, said = hub.do(*FAULT)
+    assert code == 1 and "in your browser" in said and not hub.asked(), said
+
+
+def test_what_is_looked_for_goes_in_no_address(full):
+    code, said = full.do("look", "reminders", "for", "John", "Zorbal")
+    assert code == 1 and "Zorbal" not in said and "reminders" not in said and "no name" in said, said
+
+
+def test_what_the_lists_hold_is_said_as_it_is(full):
+    said = full.do(*FAULT)[1]
+    assert "everything" not in said and "open and closed" in said and "more than one page" in said, said

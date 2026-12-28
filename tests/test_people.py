@@ -740,6 +740,34 @@ def test_an_open_question_goes_to_somebody_by_their_ways_and_asks_for_no_yes(fol
     assert folk.do("ask", "--to", "john-carter", "--at", ID, "approve")[0] == 1, "one that waits for a yes is put with --at alone"
 
 
+def test_an_open_question_says_that_the_same_person_is_asked_at_a_pause_too(folk):
+    begin(folk)
+    ask = ("ask", "--to", "john-carter", "Does the video play?")
+    assert "also being asked" not in folk.do(*ask)[1]
+    folk.do("asked", ID, "approve", "--of", "john-carter", "--way", "email")
+    said = folk.do(*ask)[1]
+    assert "also being asked" in said and f"{ID} approve" in said and "apart" in said and "also being asked" not in the_text(said), said
+    assert "also being asked" not in folk.do("ask", "--to", "paul-reed", "Does the video play?")[1]
+    said_by(folk, "john-carter", "unclear", words="Let me think.")
+    assert "also being asked" in folk.do(*ask)[1]
+    said_by(folk, "john-carter")
+    assert "also being asked" not in folk.do(*ask)[1]
+
+
+def test_a_place_that_has_no_words_is_named(folk):
+    two_pauses(folk)
+    flow = folk.home / "flows/week.toml"
+    flow.write_text(flow.read_text(encoding="utf-8") + '[steps.facebook]\ntool = "post"\nwith = { place = "facebook" }\nafter = ["card-yes", "approve"]\n', encoding="utf-8")
+    agree(folk)
+    text = the_text(folk.do("ask", "--at", ID, "approve")[1])
+    assert "Here's the post for YouTube:" in text and "That's the whole post." not in text and "Facebook has no words of its own." in text, text
+    record = folk.records.read(ID)
+    folk.records.put(record, "wording", {"youtube": {"title": "Saved", "words": "Hear it."}, "facebook": {"title": "", "words": "Come and hear."}}, by="agent", tool="write-posts")
+    folk.records.save(record)
+    text = the_text(folk.do("ask", "--at", ID, "approve")[1])
+    assert "Those are all the posts." in text and "no words" not in text, text
+
+
 # What a person gets, on a phone ---------------------------------------------------------------------------
 
 

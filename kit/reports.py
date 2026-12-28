@@ -213,8 +213,15 @@ def _with_the_key(path: str) -> tuple | None:
 AN_HOUR = 3600
 
 
+def _address_in(text: str, number: int) -> tuple[str, str] | None:
+    """The address of one issue or discussion as somebody's browser shows it, as (which of the two, the address). GitHub leads from a discussion of
+    ours to the organization's page, and from .../issues/N to there too where N is a discussion."""
+    found = re.search(rf"https://github\.com/(?:{re.escape(REPOSITORY)}/(issue|discussion)s|orgs/{re.escape(REPOSITORY.partition('/')[0])}/discussions)/{number}(?!\d)", text)
+    return (found[1] or "discussion", found[0]) if found else None
+
+
 def _page(what: str, words: str = "") -> str:
-    """The page at GitHub that lists every issue or discussion, or those with these words, open and closed."""
+    """The page at GitHub that lists every issue or discussion, or those with these words, open and closed. `words` are the kit's own marks, and never somebody's."""
     if what == "issue":
         return f"{SITE}/issues?{urllib.parse.urlencode({'q': f'is:issue {words}'.strip()}, quote_via=urllib.parse.quote)}"
     return f"{SITE}/discussions" + (f"?{urllib.parse.urlencode({'discussions_q': words}, quote_via=urllib.parse.quote)}" if words else "")
@@ -226,8 +233,11 @@ def _look_yourself(err: NotSeen, key: str, pages: list[str], then: list[str]) ->
     return SystemExit("\n".join([str(err), "", "So look yourself, in your browser:", *(f"  {page}" for page in pages), NEVER, "", *then]))
 
 
-def _by_eye(key: str, looked: str) -> dict | None:
-    """What the agent saw there, to be kept with the report; None where it says nothing, or was not sent there in this hour. One look is for one try."""
+def _by_eye(key: str, looked: str, mark: str = "", then: str = "") -> dict | None:
+    """What the agent saw there, to be kept with the report; None where it says nothing, or was not sent there in this hour. One look is for one try.
+    `mark` is what it was sent to look for: where that is in its words, it may have seen it, and `then` says what to do."""
+    if mark and re.search(rf"(?i)\b{re.escape(mark)}\b", looked):
+        raise SystemExit(f"Nothing was done: what you saw has {mark} in it. {then} If it is not there, say what you saw without that number.")
     said, sent = _line(looked), _shown(f"look {key}")
     if not said or not sent or time.time() - sent[0] > AN_HOUR:
         return None
@@ -247,7 +257,9 @@ def _pages_for(report: dict) -> list[str]:
 def _listed(path: str, pages: int = 5) -> list[dict]:
     out: list[dict] = []
     for page in range(1, pages + 1):
-        found = _get(f"{path}{'&' if '?' in path else '?'}per_page=100&page={page}") or []
+        found = _get(f"{path}{'&' if '?' in path else '?'}per_page=100&page={page}")
+        if not isinstance(found, list):  # a list that is not there is no empty list
+            raise NotSeen(f"it shows no {path.partition('?')[0].strip('/')}")
         out += [f for f in found if isinstance(f, dict)]
         if len(found) < 100:
             break
@@ -297,8 +309,8 @@ def look(words: str) -> list[str]:
     try:
         found = alike(words, "", there(), least=0.3)
     except NotSeen as err:
-        raise SystemExit("\n".join([str(err).partition(", and nothing is posted")[0] + ". So look yourself, in your browser:", f"  {_page('discussion', words)}", f"  {_page('issue', words)}",
-                                    f"All of them: {_page('discussion')} and {_page('issue')}", NEVER])) from None
+        raise SystemExit("\n".join([str(err).partition(", and nothing is posted")[0] + ". So look yourself, in your browser:", f"  {_page('discussion')}", f"  {_page('issue')}",
+                                    "If you search there, use plain words, and no name of anybody or of the church: what you type goes to GitHub.", NEVER])) from None
     if not found:
         return ["Nothing there sounds like it."]
     return [NEVER, "", *(f"  {_told(one)}" for one in found)]
@@ -618,15 +630,16 @@ def write(kind: str, title: str, given: dict[str, str], files: list[str] = (), o
 
 def _seen_by_the_agent(err: NotSeen, text: str, looked: str, number: int, new: bool, fault: str, kind: str) -> tuple[list[dict], dict]:
     """What is there, as the agent saw it: the one that is the same, or none. Until it has looked it is told where."""
-    page = re.search(rf"{re.escape(SITE)}/(issue|discussion)s/{number}(?!\d)", looked) if number else None
+    page = _address_in(looked, number) if number else None
     if (page or new and not number) and (seen := _by_eye(text, looked)):
-        return ([{"number": number, "title": "the one you looked at", "body": "", "what": page[1], "state": "open", "comments": 0, "url": page[0]}] if page else []), seen
+        return ([{"number": number, "title": "the one you looked at", "body": "", "what": page[0], "state": "open", "comments": 0, "url": page[1]}] if page else []), seen
     if kind == "comment":
         raise _look_yourself(err, text, [f"{SITE}/issues/{number}"], [
-            "Look that it is the one you mean, and that nobody has said this there. Then run the same command again, with the address the page has in your browser (it changes to .../discussions/ where it is a discussion):",
-            f"  --looked \"{SITE}/issues/{number}\""])
+            "Look that it is the one you mean, and that nobody has said this there. Then run the same command again, with the address the page has in your browser. Where it is a discussion, that is another than the one above:",
+            f"  --looked \"{SITE}/issues/{number}\"   or   --looked \"https://github.com/orgs/{REPOSITORY.partition('/')[0]}/discussions/{number}\""])
     raise _look_yourself(err, text, [*([_page("issue", f'"fault {fault}"')] if fault else []), _page("issue"), _page("discussion")], [
-        *(["The first page finds the very same fault, reported by another church. The other two list everything."] if fault else []),
+        *(["The first page finds the very same fault, reported by another church."] if fault else []),
+        "The lists have issues and discussions, open and closed. Each may have more than one page.",
         "Open what may be about the same. Then run the same command again, and say what you saw:",
         "  --new --looked \"what you saw\"                 where none of them is the same",
         f"  --same NUMBER --looked \"{SITE}/issues/NUMBER\"   where one is: with the address it has in your browser. Yours goes under it as a comment"])
@@ -663,7 +676,7 @@ def drop(report_id: str, looked: str = "") -> list[str]:
     try:
         gone = report.get("state") == "begun" and report["kind"] != "security" and not _find(report)
     except NotSeen as err:
-        if not (gone := bool(_by_eye(report_id, looked))):
+        if not (gone := bool(_by_eye(report_id, looked, *_is_there(report)))):
             raise _look_yourself(err, report_id, _pages_for(report), _there_or_not(report_id, "drop")) from None
     if gone:
         _drop(report)
@@ -698,6 +711,13 @@ def _address(report: dict, whole: bool = True) -> str:
     base, given = (f"{SITE}/issues/new", {}) if place == "issue" else (f"{SITE}/discussions/new", {"category": place})
     full = f"{base}?{urllib.parse.urlencode({**given, 'title': report['title'], 'body': report['body']}, quote_via=urllib.parse.quote)}"
     return full if whole and len(full) <= LINK else f"{base}?{urllib.parse.urlencode({**given, 'title': report['title']}, quote_via=urllib.parse.quote)}"
+
+
+def _is_there(report: dict) -> tuple[str, str]:
+    """What the agent was sent to look for, and what to do where it saw it."""
+    if report.get("state") == "begun":
+        return report["id"], f"If your report is there, write that down, and do not post it again: uv run kit report posted {report['id']} --url ADDRESS --looked \"its last line\""
+    return report.get("fault", ""), f"If the same fault is there, this one need not be posted: uv run kit report drop {report['id']}"
 
 
 def _there_or_not(report_id: str, command: str) -> list[str]:
@@ -784,8 +804,16 @@ def _find(report: dict) -> str:
     mark = f"Report {report['id']}"
     if not report.get("on"):
         return next((one["url"] for one in there() if mark in one["body"]), "")
-    thread, anchor = f"{report['on_what']}s/{report['on']}", "issuecomment" if report["on_what"] == "issue" else "discussioncomment"
-    return next((f"{SITE}/{thread}#{anchor}-{one.get('id')}" for one in _listed(f"/{thread}/comments") if mark in str(one.get("body") or "")), "")
+    err = None
+    for what in sorted(("issue", "discussion"), key=lambda what: what != report["on_what"]):  # the agent may have taken the one for the other
+        thread = f"{what}s/{report['on']}"
+        try:
+            found = _listed(f"/{thread}/comments")
+        except NotSeen as why:
+            err = err or why
+            continue
+        return next((f"{SITE}/{thread}#{what}comment-{one.get('id')}" for one in found if mark in str(one.get("body") or "")), "")
+    raise err  # neither is shown: that is no "it is not there"
 
 
 def _twin(report: dict) -> list[str]:
@@ -815,7 +843,7 @@ def again(report_id: str, by: str = "", looked: str = "") -> list[str]:
             return other
         url = _find(report) if report["state"] == "begun" and report["kind"] != "security" else ""
     except NotSeen as err:
-        if not (seen := _by_eye(report_id, looked)):
+        if not (seen := _by_eye(report_id, looked, *_is_there(report))):
             raise _look_yourself(err, report_id, _pages_for(report), _there_or_not(report_id, "again") if report["state"] == "begun" else [
                 f"Is the same fault there? Then this one need not be posted: uv run kit report drop {report_id}",
                 f"Is it not? Then: uv run kit report post {report_id} --looked \"what you saw\""]) from None
@@ -846,6 +874,8 @@ def posted(report_id: str, url: str, looked: str = "") -> list[str]:
         there_now = _find(report)
     except NotSeen as err:
         place, number = (f"{report['on_what']}s", str(report["on"])) if report.get("on") else ("issues" if KINDS[report["kind"]][1] == "issue" else "discussions", found[2])
+        if report.get("on") and found[1] in ("issues", "discussions"):
+            place, report["on_what"] = found[1], found[1][:-1]  # what the browser shows is what it is
         if (found[1], found[2]) != (place, number):
             raise SystemExit(f"{url!r} is not where this report would be: that is {SITE}/{place}/{number if report.get('on') else 'NUMBER'}") from None
         if f"Report {report_id}" not in looked:

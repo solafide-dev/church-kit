@@ -555,6 +555,27 @@ def tell(text: str, to: str, way: str = "") -> str:
                       "", "Write the address in no note, log, file or message.", "", *_ways(ways[:1], "tell")])
 
 
+def asked_at(person: Person) -> list[str]:
+    """Where this person was asked at a pause, or for what is missing, and has not answered: "SERMON STEP" of each."""
+    from . import flows
+
+    known = flows.every()
+    chosen = [r for on in contracts.types() for r in records.every(include_hidden=False, on=on) if progress.flows(r)]
+    chosen += [run for name_, flow in known.items() if flow.on == "church" and (run := records.run_of(name_))]
+    out = []
+    for record in chosen:
+        for flow in (known[n] for n in flows.names_on(record) if n in known):
+            now = None
+            for step_id, entry in progress.steps(record, flow.name).items():
+                asked = any(name(a["by"]) == person.id and a.get("to") != "told" and "failed" not in a for a in entry.get("asked_of") or ())
+                if not asked or any(name(a["by"]) == person.id and a["said"] != "unclear" for a in entry.get("answers") or ()):
+                    continue
+                now = now or flows.state(flow, record)
+                if step_id == MISSING and flows.to_ask(flow, record) or (now.get(step_id) or {}).get("state") == "ready":
+                    out.append(f"{records.ref(record)} {'(what is missing)' if step_id == MISSING else step_id}")
+    return out
+
+
 def ask_openly(text: str, to: str, way: str = "") -> str:
     """The job for the agent when one person is asked something that waits for no yes: what they think, or what they saw."""
     from . import question
@@ -565,10 +586,11 @@ def ask_openly(text: str, to: str, way: str = "") -> str:
     ways = [way] if way else person.ways
     if not ways:
         raise SystemExit(f"No way to reach {person.name or person.id} is written down, or none that was agreed to.")
+    also = [f"**{person.name or person.id} is also being asked at a pause:** {', '.join(waits)}. Keep the two answers apart. What they say to this question is no answer there, and where it is not clear which of the two they mean, ask them.", ""] if (waits := asked_at(person)) else []
     each = (" **By each of these, now:** it is one question, and they answer by whichever they see first." if person.at_once else " By the first of these; by the next, where that one cannot be used or brings no answer.") if len(ways) > 1 else ""
     return "\n".join(["# Ask this, and wait for the answer", "", "## The question, ready to send", "", "Send this as it stands. If it speaks of a picture or a video, attach that, and not as a link.", "",
                       f"Subject, for an email: {question._subject('I have a question for you')}", "", "~~~text", question.open_question(text), "~~~", "",
-                      "**Their answer is no yes to anything that waits,** also when it is \"yes\". What needs a yes is put with `uv run kit ask --at SERMON STEP`, or with `uv run kit run` for a line in config/who-may.toml.", "",
+                      "**Their answer is no yes to anything that waits,** also when it is \"yes\". What needs a yes is put with `uv run kit ask --at SERMON STEP`, or with `uv run kit run` for a line in config/who-may.toml.", "", *also,
                       f"## Whom\n\n**{person.name or person.id}**.{each}", *(f"{n}. {w}" + (f": {person.at(w)}" if person.at(w) else "") for n, w in enumerate(ways, 1)), "",
                       TAKE, "", "The addresses above are for this and nothing else: write them in no note, log, file or message.", "", *_ways(ways, "ask"),
                       "", "Write what they answered, and when, in this run's file in `agent/log/`."])
