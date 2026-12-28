@@ -28,7 +28,7 @@ how = "Install git from git-scm.com."
 [[ways.setup]]
 what = "`git push` to the church's repository works from this machine"
 check = "confirm:can_push"
-how = "Run `uv run kit provider github --check`. It asks GitHub whether a push would be accepted, and pushes nothing."
+how = "Run `churchkit provider github --check`. It asks GitHub whether a push would be accepted, and pushes nothing."
 
 [[ways]]
 name = "token"
@@ -44,7 +44,7 @@ how = "Install git from git-scm.com."
 [[ways.setup]]
 what = "The token can write to the church's repository"
 check = "confirm:can_send"
-how = "Make the token, keep it as docs/saving.md says, and run `uv run kit provider github --check`. It reads the repository back and changes nothing."
+how = "Make the token, keep it as docs/saving.md says, and run `churchkit provider github --check`. It reads the repository back and changes nothing."
 
 [[ways]]
 name = "built-in"
@@ -70,7 +70,7 @@ about = "The branch your church's files are on, which the website is built from.
 default = "main"
 
 [settings.upstream]
-about = "Where `uv run kit update` gets new versions from. You don't need to change this."
+about = "Where `churchkit update` gets new versions from. You don't need to change this."
 default = "https://github.com/solafide-dev/church-kit.git"
 
 [settings.credential]
@@ -78,9 +78,9 @@ about = "For the way \"token\", if your agent keeps the token in its own secure 
 default = ""
 
 [settings.look_for_updates]
-about = "Whether `uv run kit next` tells you when there's a new version of ChurchKit. It checks the public list of versions at most once a day, and doesn't send anything about your church. It never updates anything by itself."
+about = "Whether `churchkit next` tells you when there's a new version of ChurchKit. It checks the public list of versions at most once a day, and doesn't send anything about your church. It never updates anything by itself."
 default = true
 
 [settings.hold]
-about = "A version to stay on, such as \"0.8.0\". `uv run kit update` won't go past it, and you won't hear about newer ones. Leave it empty to get the latest."
+about = "A version to stay on, such as \"0.8.0\". `churchkit update` won't go past it, and you won't hear about newer ones. Leave it empty to get the latest."
 default = ""

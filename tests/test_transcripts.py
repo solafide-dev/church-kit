@@ -119,7 +119,7 @@ def test_check_notes_older_transcripts_never_measured(church, capsys):
     church.sermon(transcript=True)
     report = church.check.check()
     assert report.notes == ["1 transcript was made before 0.6 and has not been measured for short stretches of words "
-                            "left out. To measure them: uv run kit transcripts"]
+                            "left out. To measure them: churchkit transcripts"]
     assert report.warnings == [] and report.errors == []  # a note, not a warning
     code, said = church.kit("check", capsys=capsys)
     assert code == 0 and "note: 1 transcript was made before 0.6" in said and "0 errors, 0 warnings" in said
@@ -134,7 +134,7 @@ def test_check_warns_about_an_older_transcript_missing_words(church):
     church.records.write_transcript(record["id"], {**transcript, "unheard": [[9.0, 70.0, 23.0]]})
     warnings = "\n".join(church.check.check().warnings)
     assert "is missing what was said where the recording has sound: 23 seconds at 0:09" in warnings
-    assert f"uv run kit transcripts --fix {record['id']}" in warnings
+    assert f"churchkit transcripts --fix {record['id']}" in warnings
 
 
 def test_cutting_moves_what_was_measured():
@@ -169,7 +169,7 @@ def test_kit_transcripts_measures_and_transcribes_again(church, capsys, monkeypa
     church.records.save(record)
 
     code, said = church.kit("transcripts", capsys=capsys)
-    assert code == 0 and "measured, missing words" in said and "To transcribe them again: uv run kit transcripts --fix" in said
+    assert code == 0 and "measured, missing words" in said and "To transcribe them again: churchkit transcripts --fix" in said
     stored = json.loads((church.home / "data" / "transcripts" / f"{record['id']}.json").read_text(encoding="utf-8"))
     assert stored["unheard"] and stored["unheard"][0][0] >= 9 and "filled" not in stored and stored["measured"] == 2.0
     assert any("is missing what was said" in w for w in church.check.check().warnings)
@@ -263,7 +263,7 @@ def test_a_transcript_made_by_0_6_2_is_transcribed_again(church, capsys, monkeyp
     recorded(church, record)
     assert any("made by 0.6.0 to 0.6.2" in n for n in church.check.check().notes)
     code, said = church.kit("transcripts", capsys=capsys)
-    assert code == 0 and "made by 0.6.0 to 0.6.2" in said and "uv run kit transcripts --fix" in said
+    assert code == 0 and "made by 0.6.0 to 0.6.2" in said and "churchkit transcripts --fix" in said
     transcriber(church, monkeypatch)
     code, said = church.kit("transcripts", "--fix", capsys=capsys)
     assert code == 0 and "transcribed 1 again" in said
@@ -640,7 +640,7 @@ def test_kit_transcripts_lists_made_up_lines_and_takes_them_out_without_fetching
     fetcher(church, monkeypatch, seen)
     code, said = church.kit("transcripts", capsys=capsys)
     assert code == 0 and seen == [] and "3 lines: 0:20 \"We'll be right back.\"" in said
-    assert "To take the made-up lines out: uv run kit transcripts --fix" in said
+    assert "To take the made-up lines out: churchkit transcripts --fix" in said
     code, said = church.kit("transcripts", "--fix", capsys=capsys)
     assert code == 0 and seen == [] and "took out 3 made-up lines" in said
     again = church.records.read(record["id"])
@@ -724,7 +724,7 @@ def test_check_names_the_transcripts_that_were_joined_badly_and_no_others(church
         record["sources"]["transcript"].update(kit=version, by=by)
         church.records.save(record)
     code, said = church.kit("check", capsys=capsys)
-    assert "2 transcripts were made by 0.8.0 to 0.8.4" in said and "uv run kit transcripts --again 2026-03-03-s 2026-03-02-s" in said, said
+    assert "2 transcripts were made by 0.8.0 to 0.8.4" in said and "churchkit transcripts --again 2026-03-03-s 2026-03-02-s" in said, said
     for n in range(10, 22):
         record = church.sermon(f"2026-04-{n}-s", title=f"T{n}", date=f"2026-04-{n}", transcript=True)
         record["sources"]["transcript"].update(kit="0.8.4", by="tool")

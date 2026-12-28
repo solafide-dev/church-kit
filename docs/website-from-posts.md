@@ -51,7 +51,7 @@ anywhere. YouTube blocks GitHub and most online servers, so you need a home or o
 
 ```sh
 cp flows/examples/website.toml flows/website.toml
-uv sync --extra transcribe        # add --extra gpu on a machine with an NVIDIA card
+churchkit fetch transcribe
 ```
 
 **For a podcast,** save the feed's address:
@@ -68,7 +68,7 @@ speaker = "John Smith"
 ```
 
 **For YouTube,** change the first step of `flows/website.toml` to
-`tool = "import-youtube"`, run `uv sync --extra youtube` too, and
+`tool = "import-youtube"`, run `churchkit fetch youtube` too, and
 save the address of the playlist or the channel:
 
 ```toml
@@ -76,7 +76,7 @@ save the address of the playlist or the channel:
 import_from = "https://www.youtube.com/playlist?list=..."   # or the channel: https://www.youtube.com/@yourchurch
 ```
 
-**To bring in just one video,** use its address: `uv run kit start FLOW --video https://youtu.be/...`, if the flow starts with `import-youtube` and `import_from` is already set to your channel. Or set `import_from` to the video's address.
+**To bring in just one video,** use its address: `churchkit start FLOW --video https://youtu.be/...`, if the flow starts with `import-youtube` and `import_from` is already set to your channel. Or set `import_from` to the video's address.
 
 If you use the channel, you get all its videos and past livestreams. If you post other things there too, use a playlist of
 sermons.
@@ -87,9 +87,9 @@ your podcast (`listen_label`, `listen_url`). The website is called the
 making it look like your church and putting it online.
 
 ```sh
-uv run kit flows          # "ready", or what is still needed
-uv run kit flows write
-uv run kit check
+churchkit flows          # "ready", or what is still needed
+churchkit flows write
+churchkit check
 ```
 
 ## The first sermons
@@ -97,41 +97,41 @@ uv run kit check
 Start with a few, so you can see the whole thing work:
 
 ```sh
-uv run kit start website --limit 3     # three to begin with
-uv run kit go                          # fetch and transcribe them
-uv run kit next                        # shows what the agent has to do
+churchkit start website --limit 3     # three to begin with
+churchkit go                          # fetch and transcribe them
+churchkit next                        # shows what the agent has to do
 ```
 
 For a podcast, `--limit 3` takes the three newest episodes. For YouTube, it takes the
 first three on the list. A channel lists the newest first, but a
 playlist may start with the oldest.
 
-The agent then does each `read` step (`uv run kit do SERMON read`;
+The agent then does each `read` step (`churchkit do SERMON read`;
 [Working with an AI agent](ai-agents.md) shows how). If you've set
 `read-transcript` to Gemini, `go` does them.
 
 Look at the result before anyone else does:
 
 ```sh
-uv run kit make website --quick
+churchkit make website --quick
 uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ```
 
-When it looks right, publish it with `uv run kit setup website`
-([Putting it online](../tools/make-website/docs/online.md)), and run `uv run kit go` once more to save everything.
+When it looks right, publish it with `churchkit setup website`
+([Putting it online](../tools/make-website/docs/online.md)), and run `churchkit go` once more to save everything.
 
 ## The rest of your sermons
 
 ```sh
-uv run kit start website               # every sermon in the feed, playlist or channel
+churchkit start website               # every sermon in the feed, playlist or channel
 ```
 
-Save it (`uv run kit save "Every sermon"`), and every sermon gets a page with its
+Save it (`churchkit save "Every sermon"`), and every sermon gets a page with its
 title, date and player. Then add the transcripts and summaries, as many at a
 time as you like:
 
 ```sh
-uv run kit go --limit 10               # the ten newest that are not finished
+churchkit go --limit 10               # the ten newest that are not finished
 ```
 
 - **To skip older sermons,** set `since = "2020-01-01"` in the import tool's settings.
@@ -147,7 +147,7 @@ uv run kit go --limit 10               # the ten newest that are not finished
 ## Each week
 
 ```sh
-uv run kit go --start
+churchkit go --start
 ```
 
 This looks for new sermons and does everything a program can do. If your agent writes the
@@ -168,7 +168,7 @@ blank. The agent can fill in the passage later, if the
 preacher names one.
 
 To fix a wrong speaker or passage, use
-`uv run kit set SERMON speaker "John Smith"` ([Fixing things](fixing-things.md)). Your
+`churchkit set SERMON speaker "John Smith"` ([Fixing things](fixing-things.md)). Your
 correction stays, even after the next import. It's a good idea to fix the original description too, so the two match.
 
 ## Make it yours
@@ -177,6 +177,6 @@ correction stays, even after the next import. It's a good idea to fix the origin
   [Fill the gaps](fill-the-gaps.md).
 - **If your titles look like "Sunday Service, June 14,"** and the real title is on the video's
   thumbnail, set `title_from = "picture"` in `config/read-transcript.toml`.
-- **To save by hand,** delete the `publish` step, and run `uv run kit save "..."` yourself.
+- **To save by hand,** delete the `publish` step, and run `churchkit save "..."` yourself.
 - **To have ChurchKit post your sermons too,** see [Automate the whole week](automate-the-week.md).
   You keep all the sermons you already have.

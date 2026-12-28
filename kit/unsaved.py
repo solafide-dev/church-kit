@@ -66,4 +66,4 @@ def said() -> str:
     if not held or locks.busy("the folder"):  # a pull is under way in another process
         return ""
     return ("`kit pull` was stopped half way here, and what was not saved then is not in the files now. It is safe in git "
-            f"({_listed(held['stash']) or held['stash'][:10]} in `git stash list`). Run `uv run kit pull` before anything else: it puts it back.")
+            f"({_listed(held['stash']) or held['stash'][:10]} in `git stash list`). Run `churchkit pull` before anything else: it puts it back.")

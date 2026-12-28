@@ -1,4 +1,4 @@
-"""Reports to the people who make ChurchKit, and what a church's agent built, for other churches: `uv run kit report`.
+"""Reports to the people who make ChurchKit, and what a church's agent built, for other churches: `churchkit report`.
 
 Everything goes to one public repository of ours at GitHub, from the church's own account: a fault or a wrong guide as
 an issue, something the kit cannot do under "Ideas", something that was built under "Show and tell", and a comment on
@@ -110,20 +110,20 @@ def why_not() -> str:
         return "The church said no to reports, so nothing was posted. Do not ask again. Write the snag in agent/hurdles.md."
     if _config().get("post") is True:
         return f"{SETTINGS} was changed, and nobody who may has said yes to that, so nothing was posted: {agreed.HOW}"
-    return "The church has not said whether you may post reports, so nothing was posted. Ask once: uv run kit report ask"
+    return "The church has not said whether you may post reports, so nothing was posted. Ask once: churchkit report ask"
 
 
 def question() -> str:
     """The one question, and how its answer is written down."""
     if _config().get("post") is False:
-        return "The church was asked, and said no. Do not ask again. If somebody there brings it up and wants it now: uv run kit report answer yes --by WHO"
+        return "The church was asked, and said no. Do not ask again. If somebody there brings it up and wants it now: churchkit report answer yes --by WHO"
     if answered() is True:
         return "The church was asked, and said yes. There is nothing to ask."
     whom = f"Ask {agreed.whom_for('change_settings')}. Nobody else's word counts for this." if agreed.begun() else "Ask the person the church set you up with."
     more = " --way WAY --words \"their own words\"" if agreed.begun() else ""
     return (f"{whom} Ask in just these words, once:\n\n> {QUESTION}\n\n"
-            f"Then write down what they said: uv run kit report answer yes --by WHO{more}\n"
-            f"                          or: uv run kit report answer no --by WHO{more}\n\n"
+            f"Then write down what they said: churchkit report answer yes --by WHO{more}\n"
+            f"                          or: churchkit report answer no --by WHO{more}\n\n"
             "No answer is a no: nothing is posted. After a yes you post by yourself, and ask for no yes to each. After a no, never ask again.")
 
 
@@ -141,12 +141,12 @@ def answer(said: bool, by: str, way: str = "", words: str = "") -> list[str]:
     path = CONFIG / f"{FILE}.toml"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("# May the agent report what breaks in ChurchKit, and share what it builds? The posts are public and come from the church's\n"
-                    "# GitHub account (docs/reports.md). Written by `uv run kit report answer`.\n"
+                    "# GitHub account (docs/reports.md). Written by `churchkit report answer`.\n"
                     f"post = {'true' if said else 'false'}\n" + (f'way = "{kept}"\n' if kept else ""), encoding="utf-8", newline="\n")
     if person and (mine := [c for c in agreed.changes() if c.key == f"setting {SETTINGS}"]):
         agreed._take(mine, person, way, words)
     return ["kept: the agent may post reports, and share what it builds" if said else "kept: nothing is posted, and nobody asks again",
-            f"write it in agent/decisions.md too, with who decided it ({by}), and save: uv run kit save \"...\""]
+            f"write it in agent/decisions.md too, with who decided it ({by}), and save: churchkit save \"...\""]
 
 
 # What is there already -----------------------------------------------------------------------------
@@ -331,7 +331,7 @@ def every() -> list[dict]:
 def get(report_id: str) -> dict:
     found = [r for r in every() if r["id"] == report_id]
     if not found:
-        raise SystemExit(f"There is no report {report_id!r}. `uv run kit report` lists them.")
+        raise SystemExit(f"There is no report {report_id!r}. `churchkit report` lists them.")
     return found[0]
 
 
@@ -385,7 +385,7 @@ def _foot(report_id: str, fault: str = "") -> str:
 RAISED = re.compile(r"^\s*(?:[\w.]+\.)?\w*(?:Error|Exception|Exit|Interrupt|Timeout|Warning)\b\s*(?::.*)?$")  # as a program in Python ends
 WRONG = re.compile(r"(?i)\b(?:\w*error|fail(?:s|ed|ure)?|refused|denied|rejected|crash(?:ed)?|fatal|panic|invalid|unrecogni[sz]ed|unsupported|unexpected|not found|no such|could not|can(?:no|')t|cannot|unable to|not done|"
                    r"answered [1-9]\d\d+|exit(?:ed)?(?: with)?(?: code| status)? [1-9]\d*|timed out|does not apply)\b")
-SUMMARY = re.compile(r"(?i)^\s*(?:ran \d+ steps?\b|this command did not succeed|uv run kit |every command says|log saved|see the log)")
+SUMMARY = re.compile(r"(?i)^\s*(?:ran \d+ steps?\b|this command did not succeed|(?:uv run |bin/)kit |every command says|log saved|see the log)")
 NOT_DONE = re.compile(r"(?i)\b(?<!\(it )did not finish\b")
 LEFT_OVER = re.compile(r"^\s+(\S+)\s+\S+: .*\(it did not finish\)")  # as `kit go` lists it at its end
 FRAME = re.compile(r"^\s*File \"(?:[^\"]*?[/\\])??((?:custom[/\\](?:tools|providers|checks|blocks)|(?:kit|tools|providers|checks)(?![^\"]*[/\\](?:kit|custom|tools|providers|checks)[/\\]))[/\\][^\"]*)\", line (\d+), in (\S+)")
@@ -586,12 +586,12 @@ def write(kind: str, title: str, given: dict[str, str], files: list[str] = (), o
         _keep({**mine[0], "of": of})
     if before := next((r for r in mine if r.get("state") in OPEN), None):
         if before.get("text") != text:  # what was begun has other words, and those are not shown as if they were these
-            return [f"Nothing new was written: this fault was begun already in other words, as {before['id']}. If it is posted: uv run kit report again {before['id']} finds it.",
-                    f"If it is not, and these words are to stand in its place: uv run kit report drop {before['id']}, and then the same command again. If it is another fault: the same command with --new"]
+            return [f"Nothing new was written: this fault was begun already in other words, as {before['id']}. If it is posted: churchkit report again {before['id']} finds it.",
+                    f"If it is not, and these words are to stand in its place: churchkit report drop {before['id']}, and then the same command again. If it is another fault: the same command with --new"]
         return [f"This one was begun already, as {before['id']}.", *again(before["id"])]
     if before := next(iter(mine), None):
         return [f"Reported already on {_day_of(before['at'])}: {before.get('url', 'in private')}. One report is enough for a fault, however often it happens.",
-                *([f"If you know something new about it: uv run kit report comment {before['number']} \"what is new\"",
+                *([f"If you know something new about it: churchkit report comment {before['number']} \"what is new\"",
                    *(["If this is another fault: the same command with --new"] if before.get("text") != text else [])] if before.get("number") else [])]
     out, seen = [f"Taken out, since anybody could read it: {line}" for line in taken], None
     if kind == "security":
@@ -628,7 +628,7 @@ def write(kind: str, title: str, given: dict[str, str], files: list[str] = (), o
     if len(report["body"]) > LONGEST:
         raise SystemExit(f"This is {len(report['body'])} characters long, and GitHub takes about {LONGEST}. " + ("Share fewer files: --files with those that matter most. Name the rest in --how." if files else "Say it shorter."))
     report["looked"] = _look_through(report)
-    return [*out, *_to_read(report), *(["", "Written before, and not posted. Where this one is in its place, take that one away:", *(f"  \"{r['title']}\": uv run kit report drop {r['id']}" for r in others)] if others else [])]
+    return [*out, *_to_read(report), *(["", "Written before, and not posted. Where this one is in its place, take that one away:", *(f"  \"{r['title']}\": churchkit report drop {r['id']}" for r in others)] if others else [])]
 
 
 def _seen_by_the_agent(err: NotSeen, text: str, looked: str, number: int, new: bool, fault: str, kind: str) -> tuple[list[dict], dict]:
@@ -662,7 +662,7 @@ def _changed(report: dict) -> list[str]:
     """What to say where the text is not the one that was shown, or has something in it that the kit did not find then. [] where it may go."""
     if _look_through(report) != report.get("looked"):
         raise SystemExit(f"Not posted. There is something in {report['id']} now that may be private: its text was changed, or the church has written down more since. "
-                         f"Take it away with `uv run kit report drop {report['id']}`, and write it again with the command, which says what it is.")
+                         f"Take it away with `churchkit report drop {report['id']}`, and write it again with the command, which says what it is.")
     if _seen(report) != report.get("shown"):
         return ["The text was changed since you read it, so it is not posted yet.", *_to_read({k: v for k, v in report.items() if k != "read"})]
     return []
@@ -685,7 +685,7 @@ def drop(report_id: str, looked: str = "") -> list[str]:
         _drop(report)
         return [f"{report_id} is not there, and is taken away. If somebody was sent a link for it, tell them not to use it."]
     if report.get("state") != "ready":
-        return [f"{report_id} was begun or posted, so it is kept. " + (f"It is at {report['url']}" if report.get("url") else f"To see whether it is there: uv run kit report again {report_id}")]
+        return [f"{report_id} was begun or posted, so it is kept. " + (f"It is at {report['url']}" if report.get("url") else f"To see whether it is there: churchkit report again {report_id}")]
     _drop(report)
     return [f"{report_id} is taken away, and nothing was posted"]
 
@@ -695,10 +695,9 @@ def _to_read(report: dict) -> list[str]:
     _keep({**report, "shown": _seen(report)})
     where = f"as a comment under number {report['on']}" if report.get("on") else PLACES[KINDS[report["kind"]][1]]
     return [f"# Read this once before it is posted ({where})", "", *([f"Title: {report['title']}", ""] if report.get("title") else []), "~" * 60, report["body"], "~" * 60, "",
-            f"{READ} A program has looked, and it does not find everything: a first name, a place, what somebody told you.",
-            f"  There is nothing: uv run kit report post {report['id']}",
-            "  There is something: run the command again with other words, and this one is dropped. Not to be posted at all: uv run kit report drop " + report["id"],
-            "This is yours to look at. Do not ask the church for a yes to it."]
+            f"{READ} A program has looked, and it does not find everything: a first name, a place, what somebody told you. This look is yours. The church's yes to reports covers the post, so do not ask for one.",
+            f"  There is nothing: post it now, and then go on with your work. churchkit report post {report['id']}",
+            "  There is something: run the command again with other words, and this one is dropped. Not to be posted at all: churchkit report drop " + report["id"]]
 
 
 # Posting ---------------------------------------------------------------------------------------------------
@@ -719,13 +718,13 @@ def _address(report: dict, whole: bool = True) -> str:
 def _is_there(report: dict) -> tuple[str, str]:
     """What the agent was sent to look for, and what to do where it saw it."""
     if report.get("state") == "begun":
-        return report["id"], f"If your report is there, write that down, and do not post it again: uv run kit report posted {report['id']} --url ADDRESS --looked \"its last line\""
-    return report.get("fault", ""), f"If the same fault is there, this one need not be posted: uv run kit report drop {report['id']}"
+        return report["id"], f"If your report is there, write that down, and do not post it again: churchkit report posted {report['id']} --url ADDRESS --looked \"its last line\""
+    return report.get("fault", ""), f"If the same fault is there, this one need not be posted: churchkit report drop {report['id']}"
 
 
 def _there_or_not(report_id: str, command: str) -> list[str]:
-    return [f"Is it there, with \"Report {report_id}\" in its last line? Then: uv run kit report posted {report_id} --url ADDRESS --looked \"its last line\"",
-            f"Is it not? Then: uv run kit report {command} {report_id} --looked \"what you saw\""]
+    return [f"Is it there, with \"Report {report_id}\" in its last line? Then: churchkit report posted {report_id} --url ADDRESS --looked \"its last line\"",
+            f"Is it not? Then: churchkit report {command} {report_id} --looked \"what you saw\""]
 
 
 def post(report_id: str, looked: str = "") -> list[str]:
@@ -744,7 +743,7 @@ def post(report_id: str, looked: str = "") -> list[str]:
 
 def _send(report: dict, by: str = "") -> list[str]:
     if report["kind"] != "security" and (full := _full_today(but=report["id"])):
-        return [f"Not posted yet: {full}. It is kept as {report['id']}. Tomorrow: uv run kit report again {report['id']}"]
+        return [f"Not posted yet: {full}. It is kept as {report['id']}. Tomorrow: churchkit report again {report['id']}"]
     begun = {**report, "state": "begun", "begun": history.now()}
     _keep(begun)
     JOBS.mkdir(parents=True, exist_ok=True)
@@ -771,9 +770,9 @@ def _in_a_browser(report: dict, text: Path) -> list[str]:
             f"3. {'The text is filled in. If the box is empty, put in' if filled else 'Put in'} the whole text of `{text.relative_to(ROOT).as_posix()}`, down to its last line. The last line is how it is found again.",
             *(["   This page is private. Leave what it asks beside that as it is. Never post any of this anywhere else."] if report["kind"] == "security" else []),
             f"4. Press \"{_what_to_press(report)}\" once.",
-            f"5. Copy the address of the page that comes, and write it down: uv run kit report posted {name} --url ADDRESS", "",
-            f"If anything breaks off, do not press again. Run: uv run kit report again {name}. It looks whether it is there first.",
-            f"If your browser cannot sign in to GitHub, a person can post it by a link: uv run kit report again {name} --way link",
+            f"5. Copy the address of the page that comes, and write it down: churchkit report posted {name} --url ADDRESS", "",
+            f"If anything breaks off, do not press again. Run: churchkit report again {name}. It looks whether it is there first.",
+            f"If your browser cannot sign in to GitHub, a person can post it by a link: churchkit report again {name} --way link",
             *(["", "Your notes on GitHub:", "", notes] if notes else [])]
 
 
@@ -784,7 +783,7 @@ def _for_a_person(report: dict, text: Path) -> list[str]:
             f"I've written a report that helps improve ChurchKit, and I can't post it myself. Could you open this link, signed in to GitHub as the church, and press \"{_what_to_press(report)}\"? Anyone can read it, so please look it over first. I left out names and anything private that I found. "
             + ("It's all filled in." if filled else "Please paste the attached text into the big box first."), "", address, "~~~", "",
             *([] if filled else [f"Attach `{text.relative_to(ROOT).as_posix()}`: it does not fit in a link.", ""]),
-            f"When they say that it is done: uv run kit report again {report['id']}. It finds it there and writes it down.",
+            f"When they say that it is done: churchkit report again {report['id']}. It finds it there and writes it down.",
             "If they do not get to it, leave it. Do not ask again."]
 
 
@@ -799,7 +798,7 @@ def _is_posted(report: dict, url: str) -> list[str]:
             if other.get("number") == kept["number"] and other["id"] != kept["id"]:
                 _keep({**other, "tried": version.current(), "mended": kept["mended"]})
     (JOBS / f"{report['id']}.md").unlink(missing_ok=True)
-    return [f"posted: {url}", "It is kept in agent/reports/, and goes to the church's repository with the next `uv run kit save`."]
+    return [f"posted: {url}", "It is kept in agent/reports/, and goes to the church's repository with the next `churchkit save`."]
 
 
 def _find(report: dict) -> str:
@@ -827,7 +826,7 @@ def _twin(report: dict) -> list[str]:
     if not others or _find(report):
         return []
     return [f"The same fault was reported in the meantime: {_told(others[0])}. So this one is not posted, and is kept as that one.", *_is_posted(report, others[0]["url"])[1:],
-            f"If you know something that is not said there: uv run kit report comment {others[0]['number']} \"what is new\""]
+            f"If you know something that is not said there: churchkit report comment {others[0]['number']} \"what is new\""]
 
 
 def again(report_id: str, by: str = "", looked: str = "") -> list[str]:
@@ -848,15 +847,15 @@ def again(report_id: str, by: str = "", looked: str = "") -> list[str]:
     except NotSeen as err:
         if not (seen := _by_eye(report_id, looked, *_is_there(report))):
             raise _look_yourself(err, report_id, _pages_for(report), _there_or_not(report_id, "again") if report["state"] == "begun" else [
-                f"Is the same fault there? Then this one need not be posted: uv run kit report drop {report_id}",
-                f"Is it not? Then: uv run kit report post {report_id} --looked \"what you saw\""]) from None
+                f"Is the same fault there? Then this one need not be posted: churchkit report drop {report_id}",
+                f"Is it not? Then: churchkit report post {report_id} --looked \"what you saw\""]) from None
         report, url = {**report, "seen": seen}, ""
         _keep(report)
     if report["state"] == "begun":
         if report["kind"] == "security":
             if not by:
-                return [f"The kit cannot see private reports. Look at {SITE}/security/advisories, signed in as the church. If it is there: uv run kit report posted {report_id} --url ADDRESS. "
-                        f"Only if it is not: uv run kit report again {report_id} --way {way()}"]
+                return [f"The kit cannot see private reports. Look at {SITE}/security/advisories, signed in as the church. If it is there: churchkit report posted {report_id} --url ADDRESS. "
+                        f"Only if it is not: churchkit report again {report_id} --way {way()}"]
         elif url:
             return _is_posted(report, url)
     return _changed(report) or _send(report, by)
@@ -912,17 +911,17 @@ def to_try() -> list[str]:
                     and re.search(rf"(?<![\w/&#])#{number}\b|{re.escape(REPOSITORY)}(?:/(?:issues|discussions)/|#){number}\b", text):
                 seen.add(number)
                 out.append(f"ChurchKit {name} answers your report \"{report['title']}\" ({report['url']}). Try it, and say there whether it is mended: "
-                           f"uv run kit report comment {number} \"what you tried, and what happened\" --mended yes, or --mended no")
+                           f"churchkit report comment {number} \"what you tried, and what happened\" --mended yes, or --mended no")
                 break
     return out
 
 
 def listed() -> list[str]:
-    """`uv run kit report`: what the church said, what waits, and what was posted."""
+    """`churchkit report`: what the church said, what waits, and what was posted."""
     why = why_not()
     out = [why or f"The church has said yes to reports. They are posted by: {way()}"]
     for report in every():
-        where = report.get("url") if report.get("state") == "posted" else (f"not posted: uv run kit report again {report['id']}" if report["state"] == "ready" else f"not known to be posted: uv run kit report again {report['id']}")
+        where = report.get("url") if report.get("state") == "posted" else (f"not posted: churchkit report again {report['id']}" if report["state"] == "ready" else f"not known to be posted: churchkit report again {report['id']}")
         out.append(f"  {report['id']}  {_day_of(report['at'])}  {KINDS[report['kind']][0]}: {report['title'] or 'on number ' + str(report.get('on'))}\n              {where}")
     return [*out, *to_try()]
 

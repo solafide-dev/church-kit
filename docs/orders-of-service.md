@@ -44,13 +44,10 @@ The rest of this page is for your agent, or for you at a command line.
 
 ```sh
 cp flows/examples/service.toml flows/service.toml
-uv sync --extra services
-uv run kit flows write
-uv run kit flows
+churchkit fetch services
+churchkit flows write
+churchkit flows
 ```
-
-`uv sync` removes any extra you don't name, so list every one this computer uses:
-`uv sync --extra services --extra transcribe`.
 
 If the order does not come from a planning system, change `tool` in the step `read`. If the church keeps no
 songs here, take the step `songs` out, and write `after = ["read"]` on `passages`: each song then shows the lyrics from the order of service, if there are any, or just its title and hymnal number.
@@ -94,22 +91,22 @@ The steps of the example:
 ## Each service
 
 ```sh
-uv run kit start service --date 2026-12-27
+churchkit start service --date 2026-12-27
 ```
 
 If the agent has to read the order, this writes the job in `work/_kit/read/job.md`. The agent saves
 its answer next to it, in `answer.json`, and runs the same command again. Then:
 
 ```sh
-uv run kit go
-uv run kit next
+churchkit go
+churchkit next
 ```
 
 `next` asks for approval, and lists anything the person should know: a song with no lyrics, one with
 no copyright line, a sermon with no preacher. After they've looked at both files and said yes:
 
 ```sh
-uv run kit pass service/2026-12-27-morning-worship approve --by "the pastor"
+churchkit pass service/2026-12-27-morning-worship approve --by "the pastor"
 ```
 
 The files are in `work/service/2026-12-27-morning-worship/`. To send one somewhere, like the
@@ -123,22 +120,22 @@ to = "folder"
 after = ["approve"]
 ```
 
-or do it by hand: `uv run kit send bulletin service/2026-12-27-morning-worship --to folder`.
+or do it by hand: `churchkit send bulletin service/2026-12-27-morning-worship --to folder`.
 
 ## When the order changes
 
-**If you changed it in your planning software,** bring it in again with the same `uv run kit start service --date ...`.
+**If you changed it in your planning software,** bring it in again with the same `churchkit start service --date ...`.
 ChurchKit takes the changes, makes the bulletin and slides again, and asks for approval again.
 Do this one more time right before you print.
 
 **To change it in ChurchKit instead:**
 
 ```sh
-uv run kit set service/2026-12-27 time "10:00"
+churchkit set service/2026-12-27 time "10:00"
 ```
 
 Your change stays, even if you bring the service in again. If it's also been changed in your planning software, ChurchKit keeps yours and
-shows you both. To use the other one, run `uv run kit unset service/2026-12-27 time`
+shows you both. To use the other one, run `churchkit unset service/2026-12-27 time`
 and bring the service in again. The lines count as one item, so if you change one line here, ChurchKit keeps your whole order. For anything
 bigger than a small fix, change it in your planning software.
 
@@ -147,7 +144,7 @@ bigger than a small fix, change it in your planning software.
 Save the order from one service, and start others from it:
 
 ```sh
-uv run kit save-order service/2026-12-27 "Sunday morning" --bare
+churchkit save-order service/2026-12-27 "Sunday morning" --bare
 ```
 
 This saves the lines, who leads them and the time. It leaves out the sermon's title and
@@ -161,11 +158,11 @@ tool = "service-from-saved-order"
 ```
 
 ```sh
-uv run kit start service --date 2027-01-03 --name "Morning worship" --order "Sunday morning"
-uv run kit show service/2027-01-03
+churchkit start service --date 2027-01-03 --name "Morning worship" --order "Sunday morning"
+churchkit show service/2027-01-03
 ```
 
-Add that day's songs and readings: `uv run kit set service/2027-01-03 lines '[...]'`, using the lines from
+Add that day's songs and readings: `churchkit set service/2027-01-03 lines '[...]'`, using the lines from
 `show`. Your agent can do this from a message like "On Sunday we're singing 100 and 521, and reading Psalm 46."
 
 ## The words of passages
@@ -193,9 +190,9 @@ Each slide is a picture, 1920 by 1080 or larger. You get them as a folder of
 pictures (`pictures/` and `pictures.zip`), as a PDF, and as a PowerPoint file with each slide's
 text in the notes. `hand_on` in `config/make-presentation.toml` decides which one later steps send. Because they're pictures,
 you don't need the font on the computer that shows them. It also means you can't fix a typo on the slide itself. Fix it in
-the service or the song (`uv run kit set`), and ChurchKit makes the slides again in seconds.
+the service or the song (`churchkit set`), and ChurchKit makes the slides again in seconds.
 
-`uv run kit tool make-presentation` lists every setting. If you show your songs with OpenLP, you can
+`churchkit tool make-presentation` lists every setting. If you show your songs with OpenLP, you can
 send them there instead ([Songs](songs.md#to-and-from-openlp)).
 
 ## The sermon's details from the service
@@ -211,7 +208,7 @@ tool = "details-from-service"
 This step waits until that day's service is in ChurchKit, and then copies the details from it. It doesn't replace anything a
 person entered. If the line changes later, the sermon gets the new details, and ChurchKit redoes the artwork and asks for approval
 again. If the sermon is already finished or posted, it stays the same, and
-`uv run kit show` tells you.
+`churchkit show` tells you.
 
 If two services on the same day have different sermons, ChurchKit asks which one to use. If it's always
 the same service, set it once:
@@ -221,11 +218,11 @@ the same service, set it once:
 service = "Morning worship"
 ```
 
-`uv run kit next` also reminds you if a service has a sermon and you haven't started one for that day.
+`churchkit next` also reminds you if a service has a sermon and you haven't started one for that day.
 
 ## What a service holds
 
-`uv run kit show service/2026-12-27` prints it. Only the date, the name and a label for each line are
+`churchkit show service/2026-12-27` prints it. Only the date, the name and a label for each line are
 required. What is not known is left out, never guessed.
 
 | The service | |

@@ -346,7 +346,7 @@ def test_a_failed_read_becomes_the_agents_repair_job(church, capsys, monkeypatch
     code, said = church.kit("start", "website", capsys=capsys)
     assert code != 0 and "the way \"feed\", failed: HTTP Error 404" in said
     job = (church.home / "work" / "_kit" / "import" / "job.md").read_text(encoding="utf-8")
-    assert "Repair it." in job and "uv run kit start website" in job and "HTTP Error 404" in job
+    assert "Repair it." in job and "churchkit start website" in job and "HTTP Error 404" in job
     assert "Bring in the sermons Grace Chapel has posted to its podcast" in job  # the tool's own part
     assert church.records.every() == []
     # `go --start` says the same and goes on.

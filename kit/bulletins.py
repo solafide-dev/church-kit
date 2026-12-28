@@ -190,7 +190,7 @@ def _data_problems(name: str, given: dict) -> list[str]:
     if name == "piece":
         piece, of = given.get("piece"), given.get("of", "service")
         if not piece:
-            return ["it does not say which `piece` it shows. `uv run kit pieces` lists them"]
+            return ["it does not say which `piece` it shows. `churchkit pieces` lists them"]
         if of in kinds and piece not in kinds[of].pieces:
             return [f"{contracts.one(of)} has no piece {piece!r}. It has: {', '.join(p for p in kinds[of].pieces if p != 'notes')}"]
         if of == contracts.SERMON and not _of_a_sermon(piece):
@@ -448,7 +448,7 @@ def checked(settings: dict) -> tuple[list[str], list[str]]:
     if wrong or not (own(settings) or any(n.startswith(CUSTOM_PREFIX) for n in blocks())):
         return wrong, look
     if importlib.util.find_spec("typst") is None:
-        return wrong, [*look, "what the church made for its bulletin was read and not tried, because the program that prints is not on this machine (uv sync --extra services)"]
+        return wrong, [*look, "what the church made for its bulletin was read and not tried, because the program that prints is not on this machine (churchkit fetch services)"]
     try:
         look += tools.module(tools.get("make-bulletin")).trial(settings)
     except SystemExit as err:

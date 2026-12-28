@@ -147,7 +147,7 @@ def fewer(before: str, after: str) -> str:
     if not was or now and (was - now < 3 or now * 2 >= was):
         return ""
     return (f"The website to be sent has {now or 'no'} sermon{'' if now == 1 else 's'}, and the one that is there has {was}, so nothing was sent. "
-            "Look at what is missing: `uv run kit check`. If it is meant to be so: uv run kit send website --fewer "
+            "Look at what is missing: `churchkit check`. If it is meant to be so: churchkit send website --fewer "
             "(or, where GitHub sends it: the repository's page on GitHub, Actions, \"Make the website and send it\", Run workflow, and tick the box).")
 
 
@@ -202,11 +202,11 @@ def unfit(folder: Path) -> str:
     """Why what is in this folder is not to be sent as the website, or ""."""
     said = _read((folder / MADE).read_text(encoding="utf-8")) if (folder / MADE).is_file() else {}
     if not said:
-        return "The website has not been made yet, so there is nothing to send. Run `uv run kit make website` first."
+        return "The website has not been made yet, so there is nothing to send. Run `churchkit make website` first."
     base = tools.module(tools.get(WEBSITE)).base_of(str(_site().get("url") or ""))
     if said.get("base") != base:
         return (f"The website in {folder.name}/ was made to be looked at under {said.get('base')}, and it is served under {base} "
-                "(`url` in config/make-website.toml), so its links would lead nowhere. Run `uv run kit make website` again, without --base.")
+                "(`url` in config/make-website.toml), so its links would lead nowhere. Run `churchkit make website` again, without --base.")
     return ""
 
 

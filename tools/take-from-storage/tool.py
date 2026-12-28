@@ -35,7 +35,7 @@ def hand_back(job) -> str:
         f"Download the recording into the folder `{where}/`. Then write `{where}/fetched.json`:\n\n"
         f"    {{\"file\": \"{where}/<its name>\", \"original\": \"<its name in the folder>\"}}\n\n"
         f"If no recording is waiting, write `{{\"none\": true}}` instead. Then run the same "
-        f"`uv run kit start ...` command again, and the kit begins the sermon from it.\n"
+        f"`churchkit start ...` command again, and the kit begins the sermon from it.\n"
     )
 
 

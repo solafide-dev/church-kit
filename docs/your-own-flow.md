@@ -50,16 +50,16 @@ in `flows/examples/`, but they never change the files in `flows/`.
 After every change:
 
 ```sh
-uv run kit flows          # does it make sense, and is every tool set up?
-uv run kit flows write    # update its page and its picture
+churchkit flows          # does it make sense, and is every tool set up?
+churchkit flows write    # update its page and its picture
 ```
 
-Then look at it. `uv run kit map sunday` makes a picture you can read on your phone. It's the
+Then look at it. `churchkit map sunday` makes a picture you can read on your phone. It's the
 quickest way to see whether the flow does what you meant, and to show it to someone. The flow's page on GitHub, `flows/sunday.md`, has a drawing too.
 
 ## Changing a flow
 
-Show the church a change before you make it: change a copy, and run `uv run kit map FLOW --to COPY.toml`
+Show the church a change before you make it: change a copy, and run `churchkit map FLOW --to COPY.toml`
 ([Show a change before it's made](looking-after-flows.md#show-a-change-before-its-made)).
 
 ### Add a step
@@ -78,7 +78,7 @@ makes the transcript. If a later step should wait for this one, add it to that s
 ### Remove a step
 
 Delete its table, and take its name out of every `after`. If a later step
-needed it, `uv run kit flows` tells you.
+needed it, `churchkit flows` tells you.
 
 ### Require something extra
 
@@ -91,7 +91,7 @@ tool = "make-card"
 needs = ["passage"]
 ```
 
-The step then waits for the passage, and `uv run kit next` tells you who has to provide it.
+The step then waits for the passage, and `churchkit next` tells you who has to provide it.
 
 ### Choose what to ask people for
 
@@ -101,14 +101,14 @@ Put this at the top of the flow:
 ask = ["title", "passage", "speaker"]
 ```
 
-`uv run kit next` starts with whatever's missing, as a
-message you can send. `uv run kit ask --missing SERMON` asks for it.
+`churchkit next` starts with whatever's missing, as a
+message you can send. `churchkit ask --missing SERMON` asks for it.
 
 ### Set the order
 
 ChurchKit works out most of the order from what each step needs. Use `after` when it can't: for a
 pause, for steps that wait for approval, for steps that post or send something, and for a step that should
-use what another one changed. If the order matters and you haven't said it, `uv run kit flows` tells
+use what another one changed. If the order matters and you haven't said it, `churchkit flows` tells
 you ([Flows](flows.md#what-a-step-waits-for)).
 
 ### Use a different tool for the same job
@@ -120,7 +120,7 @@ Sometimes two tools can do the same job. Change the name:
 tool = "grab-frame"      # was "make-card"
 ```
 
-`uv run kit tasks` lists each job and the tools that can do it, and `uv run kit tool NAME`
+`churchkit tasks` lists each job and the tools that can do it, and `churchkit tool NAME`
 tells you what a tool needs. If there's more than one choice, your agent explains them and lets you
 pick
 ([Working with an AI agent](ai-agents.md#an-agent-uses-tools-and-builds-the-ones-that-are-missing)).
@@ -154,7 +154,7 @@ after = ["approve", "video"]
 ```
 
 Everything after the pause waits until someone runs
-`uv run kit pass SERMON approve --by "the pastor"`. Put a pause before anything the
+`churchkit pass SERMON approve --by "the pastor"`. Put a pause before anything the
 public will see, at least until you trust the results. A flow can have more than one, like
 one to check where the recording was cut and another before posting.
 
@@ -176,7 +176,7 @@ For sermons, tell ChurchKit how a sermon starts and what you want at the end. It
 need:
 
 ```sh
-uv run kit plan sunday --from take-in --want summary video subtitles youtube website --approve
+churchkit plan sunday --from take-in --want summary video subtitles youtube website --approve
 ```
 
 | Part | What to give |
@@ -192,7 +192,7 @@ It tells you what it chose and why:
 
 ```
 note: For the picture, make-card was chosen. It could also come from: grab-frame.
-To use another, add `--use NAME`. `uv run kit tool NAME` says what each
+To use another, add `--use NAME`. `churchkit tool NAME` says what each
 is best for.
 ```
 
@@ -201,7 +201,7 @@ own words.
 
 ## Will it work?
 
-`uv run kit flows` checks three things ([Flows](flows.md), "What the kit checks"):
+`churchkit flows` checks three things ([Flows](flows.md), "What the kit checks"):
 
 - **The flow makes sense.** Every tool exists, and every step gets what it needs from the
   steps before it. If something's missing, the
@@ -217,20 +217,20 @@ Then try it on one sermon before you use it for a year of them. If it posts to Y
 
 - **Finished sermons stay finished.** A new step only applies to sermons from now
   on. To run an older sermon through it, add the sermon to the flow again:
-  `uv run kit join sunday SERMON`. It skips anything the sermon already has.
+  `churchkit join sunday SERMON`. It skips anything the sermon already has.
 - **Sermons in progress use the new version.** What's already done stays done.
 - **Don't rename steps.** If you do, ChurchKit forgets that sermons in progress already did
   them.
-- **If you take a step out,** `uv run kit check` tells you which sermons still have a note of it.
-  `uv run kit flows tidy FLOW` moves those notes to their history.
+- **If you take a step out,** `churchkit check` tells you which sermons still have a note of it.
+  `churchkit flows tidy FLOW` moves those notes to their history.
 
 Write down what you changed, and why, in `agent/decisions.md`.
 
 ## A sermon can be on more than one flow
 
-`uv run kit join FLOW SERMON` adds a sermon to another flow. If one flow has already made something, the other one
+`churchkit join FLOW SERMON` adds a sermon to another flow. If one flow has already made something, the other one
 doesn't make it again. For example, one flow can handle this week's recording while another adds missing summaries to older sermons.
-`uv run kit leave FLOW SERMON` takes it off again
+`churchkit leave FLOW SERMON` takes it off again
 ([Flows](flows.md#more-than-one-flow)).
 
 ## Begin a sermon before it is preached

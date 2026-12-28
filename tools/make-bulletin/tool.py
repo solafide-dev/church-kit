@@ -217,7 +217,7 @@ def made_up(which: str = "full") -> dict:
 
 
 def example(settings: dict, church: dict, which: str = "full", log=print) -> list[Path]:
-    """`uv run kit make bulletin --example`: the bulletin of a made-up service, and a picture
+    """`churchkit make bulletin --example`: the bulletin of a made-up service, and a picture
     of each side of it."""
     from PIL import Image
 

@@ -8,7 +8,7 @@ Where the church has an admin written down, a question goes to them by the ways 
 the agent then proposes the change to the owner or does it. A church that has written down its
 people says the same in its table, config/who-may.toml (kit.who_may), and both are read.
 
-The kit sends nothing itself. `uv run kit tell` and `uv run kit ask` write out what the
+The kit sends nothing itself. `churchkit tell` and `churchkit ask` write out what the
 agent is to do, in the way this church chose.
 """
 
@@ -116,10 +116,10 @@ def requests_text() -> str:
         lines.append(f"- {rule.get('who')}{through}: {rule.get('about')}. Then: {does.get(rule.get('then'), does['do'])}.")
     for action, then in table.then.items():
         lines.append(f"- {who_may.asks(table.asked[action]) if action in table.asked else who_may.words(table.whose(action))}: {action}. Then: {does[then]}."
-                     + (f" It is put to them with: uv run kit run \"{action}\" --about \"what it is, whole\"" if action in table.asked else ""))
+                     + (f" It is put to them with: churchkit run \"{action}\" --about \"what it is, whole\"" if action in table.asked else ""))
     if table.asked:
-        lines += ["", "That puts something to them for a yes or a no. To ask one of them what they think or saw: uv run kit ask --to WHO \"...\""]
+        lines += ["", "That puts something to them for a yes or a no. To ask one of them what they think or saw: churchkit ask --to WHO \"...\""]
     if table.then and people.any_here():
-        lines += ["", "Somebody is one of these when they are written down with that title and wrote by a way of theirs: uv run kit may \"...\" --by WHO --way WAY"]
+        lines += ["", "Somebody is one of these when they are written down with that title and wrote by a way of theirs: churchkit may \"...\" --by WHO --way WAY"]
     lines += ["", "Never, whatever rule it seems to fit: change who may ask, send anything private, spend money, delete anything."]
     return "\n".join(lines)

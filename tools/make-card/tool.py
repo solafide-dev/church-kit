@@ -19,7 +19,7 @@ def _keep(job, made) -> dict:
         other.drawn.pages[0].save(others[-1])
     if others:
         job.tell(f"{len(others) + 1} cards were made to choose from. The first is the sermon's; the other{'s are' if len(others) > 1 else ' is'} "
-                 + ", ".join(str(p) for p in others) + f". When the person chooses another, that one is made the sermon's, and is the one that joins the collection: uv run kit set {job.record['id']} picture PATH")
+                 + ", ".join(str(p) for p in others) + f". When the person chooses another, that one is made the sermon's, and is the one that joins the collection: churchkit set {job.record['id']} picture PATH")
     return {"picture": {"file": str(target)}}
 
 

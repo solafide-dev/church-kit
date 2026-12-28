@@ -93,7 +93,7 @@ def load(path: Path | str = CHURCH_TOML) -> dict:
     if schema == 1 or (schema is None and old):
         raise ConfigError(
             "this file is in the earlier layout, where each tool's settings were kept here. "
-            "Run `uv run kit migrate` to move them to config/ and bring the data up to date."
+            "Run `churchkit migrate` to move them to config/ and bring the data up to date."
         )
     if schema is None:
         raise ConfigError(f"missing 'schema = {SCHEMA}' at the top of the file.")

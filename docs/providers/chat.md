@@ -18,7 +18,7 @@ Nothing. If you don't check the chat often, use [email](email.md) for approvals 
 
 For the agent: send one message for each thing. Say what happened first, in plain words that are easy to read on
 a phone. Ask questions that can be answered in a word, and include what the person needs to
-decide. `uv run kit tell` and `uv run kit ask` print how.
+decide. `churchkit tell` and `churchkit ask` print how.
 
 ## What only a person can do
 
@@ -33,7 +33,7 @@ Answer. The agent treats whoever is in the chat as the person who set it up, the
 
 ## Reference
 
-This part is written from `providers/chat/provider.toml` by `uv run kit reference`. `uv run kit provider chat` prints the same, with the way in this church chose and what is still to set up.
+This part is written from `providers/chat/provider.toml` by `churchkit reference`. `churchkit provider chat` prints the same, with the way in this church chose and what is still to set up.
 
 The provider is `chat`. The chat you already use with your agent. It's the simplest way for the agent to tell you something or ask a question, and every agent has one. You only see a message when you open the chat.
 

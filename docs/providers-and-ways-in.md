@@ -21,9 +21,9 @@ description. The YouTube provider knows how to get into YouTube. Each provider h
 your agent, and what to watch out for.
 
 ```sh
-uv run kit providers              # every provider, and the way in this church chose
-uv run kit provider youtube       # one: what it offers, each way in, its set-up, its settings
-uv run kit provider youtube --check    # try the way chosen, and each fallback; changes nothing
+churchkit providers              # every provider, and the way in this church chose
+churchkit provider youtube       # one: what it offers, each way in, its set-up, its settings
+churchkit provider youtube --check    # try the way chosen, and each fallback; changes nothing
 ```
 
 ## What a provider offers
@@ -63,7 +63,7 @@ ChurchKit chooses a provider the same way every time:
 - **For telling you things and asking questions,** `config/notify.toml` decides
   (below).
 
-`uv run kit providers` shows which provider your flows use for each service, and why.
+`churchkit providers` shows which provider your flows use for each service, and why.
 
 ## Ways in
 
@@ -106,7 +106,7 @@ trial_post = true
 ```
 
 `way` is the one you chose. The other lines are the provider's
-own settings. `uv run kit provider youtube` lists them all. `[setup]` is for things only a person can
+own settings. `churchkit provider youtube` lists them all. `[setup]` is for things only a person can
 confirm, like a test post that the church has seen. If a provider only has one way in, you don't need
 a `way` line.
 
@@ -137,7 +137,7 @@ job that says what failed and what to do:
 The next run goes back to the way you chose, so a backup never quietly becomes
 the normal way.
 
-Importing works the same way (`uv run kit start`, or `uv run kit go --start`). If ChurchKit can't read the feed, the playlist or the shared folder, it
+Importing works the same way (`churchkit start`, or `churchkit go --start`). If ChurchKit can't read the feed, the playlist or the shared folder, it
 doesn't bring anything in. It writes the job in `work/_kit/<step>/job.md`. After the agent fixes the problem, run
 the command again. If the agent does the importing itself, like getting a recording from Google Drive in a browser, its
 job is in the same place. After it's done, run the command
@@ -158,7 +158,7 @@ There are three limits:
 - **A backup can't cost money, and it can't need anyone to type a password** or
   a sign-in code into the chat.
 - **A backup has to be set up and tested first.** Only add a way to `fallback` after its
-  check passes. ChurchKit won't use one that isn't finished, and `uv run kit check` reports it as an
+  check passes. ChurchKit won't use one that isn't finished, and `churchkit check` reports it as an
   error. If it's easy to do, set up a backup when you set up the first way.
 
 If you don't have a backup and the agent can't fix the problem, the step waits, and the agent tells
@@ -179,16 +179,16 @@ Without this file, everything goes through `chat`, the conversation you already
 have with your agent.
 
 ```sh
-uv run kit tell "The usual way in to Spotify failed, so I posted through the website."
-uv run kit tell --urgent "Sunday's recording has not arrived."
-uv run kit ask "May Sunday's sermon go out? The title, the card and the posts are below."
+churchkit tell "The usual way in to Spotify failed, so I posted through the website."
+churchkit tell --urgent "Sunday's recording has not arrived."
+churchkit ask "May Sunday's sermon go out? The title, the card and the posts are below."
 ```
 
-**If your church has an admin,** `uv run kit ask` goes to the admin, in the ways you've saved for them ([People](people.md)), and not by `ask` in this file. If they're asked every way at once, that goes for this too.
+**If your church has an admin,** `churchkit ask` goes to the admin, in the ways you've saved for them ([People](people.md)), and not by `ask` in this file. If they're asked every way at once, that goes for this too.
 
 If you've added people, a pause can name who to ask, and each person has their own ways to be reached
 ([People](people.md)). `routine` and `urgent` still apply to messages for the church in general.
-`uv run kit tell --to john-carter "..."` sends a message to one person, and `uv run kit ask --to john-carter "..."` asks them
+`churchkit tell --to john-carter "..."` sends a message to one person, and `churchkit ask --to john-carter "..."` asks them
 [a question that needs no yes](people.md#a-question-that-needs-no-yes).
 
 These commands print instructions for the agent: send one message, say what happened first, and for a question, who's allowed to answer.
@@ -196,7 +196,7 @@ No answer never counts as a yes, and a yes only counts from someone who's allowe
 
 Test email before you count on it. The agent
 sends a message to the person who'll be asked, and that person replies. Once the
-agent has read the reply, it confirms that here, and `uv run kit check`
+agent has read the reply, it confirms that here, and `churchkit check`
 stops reminding you:
 
 ```toml
@@ -229,8 +229,8 @@ then = "do"
 Use a title for `who`, not an address. The agent keeps the
 addresses. If you've added people, you can write the same rule in one line of `config/who-may.toml`,
 `"a change of wording on the church's website" = { title = "elder", then = "propose" }`
-([People](people.md#who-may-do-what)), and `uv run kit may` tells you whether someone is allowed. ChurchKit reads both places. With `"propose"`, the agent prepares the change, shows it to the owner (the person who set up the agent), and waits for a yes. With `"do"`, the agent makes the change and
-tells the owner afterward. `uv run kit requests` lists the rules.
+([People](people.md#who-may-do-what)), and `churchkit may` tells you whether someone is allowed. ChurchKit reads both places. With `"propose"`, the agent prepares the change, shows it to the owner (the person who set up the agent), and waits for a yes. With `"do"`, the agent makes the change and
+tells the owner afterward. `churchkit requests` lists the rules.
 
 Before you write a rule:
 

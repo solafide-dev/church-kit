@@ -17,7 +17,7 @@ def muse(church, capsys, monkeypatch, tmp_path):
     monkeypatch.delenv("CI", raising=False)
     for name in ("church-people", "church-flows"):
         church.write(f".agents/skills/{name}/SKILL.md", PAGE.format(name))
-        church.write(f".agents/skills/{name}/skill.yaml", "# Written by `uv run kit reference` from SKILL.md. Change that, and run it again.\n")
+        church.write(f".agents/skills/{name}/skill.yaml", "# Written by `churchkit reference` from SKILL.md. Change that, and run it again.\n")
     church.write("AGENTS.md", "# AGENTS.md\n")
     church.mine, church.page = home / "workspace/custom-skills", home / "AGENTS.md"
     church.do = lambda *a: church.kit(*a, capsys=capsys)
@@ -50,7 +50,7 @@ def test_new_ones_come_dead_ones_go_and_nothing_of_the_agents_own_is_touched(mus
     code, said = muse.do("skills", "link")
     assert code == 0 and "linked in" in said and "church-songs" in said and "the kit has it no more: church-flows" in said
     assert sorted(p.name for p in muse.mine.iterdir()) == ["church-people", "church-songs", "not-ours", "own"]
-    assert "own: Use when own is wanted." in said and "uv run kit skills aside NAME" in said
+    assert "own: Use when own is wanted." in said and "churchkit skills aside NAME" in said
     assert "  own" not in muse.do("skills", "link")[1]  # told of once
     assert (muse.home / ".agents/skills/church-songs/skill.yaml").read_text().count("include_in_prompt: true") == 1  # made here: it gets one too
 
@@ -74,7 +74,7 @@ def test_a_skill_of_the_agents_own_is_put_aside_whole(muse):
     code, said = muse.do("skills", "link")
     assert code == 1 and "is your own and has the name of a skill of the kit's" in said and (muse.mine / "church-people/SKILL.md").read_text() == "mine"
     code, said = muse.do("skills", "aside", "church-people")
-    assert code == 0 and "uv run kit report gap" in said and (muse.mine / "church-people").is_symlink()
+    assert code == 0 and "churchkit report gap" in said and (muse.mine / "church-people").is_symlink()
     assert (muse.mine.parent / "custom-skills-aside/church-people/SKILL.md").read_text() == "mine"
     assert muse.do("skills", "aside", "church-people")[0] == 1  # that one is the kit's
     assert muse.do("skills", "aside", "../x")[0] == 1

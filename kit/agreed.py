@@ -9,7 +9,7 @@ somebody is reached is held as a mark that says nothing. What is under [setup] i
 what somebody has seen to work.
 
 A change without a word is said, what hangs on it stops, and one command agrees to all of it once
-somebody who may has said so (`uv run kit agree`). Until then the table, the titles and the ways
+somebody who may has said so (`churchkit agree`). Until then the table, the titles and the ways
 that count are the ones agreed to: what was added counts for nothing yet, and what was taken away still does.
 
 This makes a change seen. It is no wall against the agent, nor against anybody who can write to
@@ -41,7 +41,7 @@ FOLDER = DATA / "agreed"
 TABLE = FOLDER / "table.json"  # who may do what, and who may ask: it is there from the first admin on
 WEBSITE = ("make-website", "github-pages", "church-website")  # what GitHub's own run sends by. A word for one of these is kept in data/ itself, where a change has the website made again
 SHOWN = WORK / "_kit" / "agree.json"
-HOW = "uv run kit agree"
+HOW = "churchkit agree"
 
 
 def _people_folders() -> tuple[Path, Path]:
@@ -136,7 +136,7 @@ def elsewhere() -> str:
     if contracts.kept(KIND) == "machine":
         name = _json(TABLE).get("people_on")
         return (f"The church's people are kept on {f'the machine {name!r}' if name else 'another machine'} alone (`person = \"machine\"` in config/data.toml), so they are written down and changed there, "
-                "and their answers taken. To have them on every machine: write `person = \"repository\"` there, in a private repository, and run `uv run kit migrate` on that machine. "
+                "and their answers taken. To have them on every machine: write `person = \"repository\"` there, in a private repository, and run `churchkit migrate` on that machine. "
                 "If it is gone for good with everybody on it: take data/agreed/ out, save that with git, and begin again with an admin")
     return "data/people/ is empty or gone: put back the last one that was saved (`git checkout HEAD -- data/people`)"
 
@@ -144,7 +144,7 @@ def elsewhere() -> str:
 def misplaced() -> str:
     """That people are where they are not kept now, or ""."""
     if KIND in contracts.types() and records.misplaced(KIND):
-        return "the church has its people kept somewhere else now (config/data.toml), and they were not moved: uv run kit migrate"
+        return "the church has its people kept somewhere else now (config/data.toml), and they were not moved: churchkit migrate"
     return ""
 
 
@@ -300,7 +300,7 @@ def check_way(person: Person, way: str) -> None:
     if way not in known:
         if way == CHAT and owner() is None and may(person, "change_this"):
             raise SystemExit(f"The church has several admins, and it is not written down which of them writes in your chat. Ask one of them, by a way of theirs, whether it is {person.name or person.id}: "
-                             f"uv run kit people change {person.id} --owner")
+                             f"churchkit people change {person.id} --owner")
         waits = any(e.get("by") == way for e in person.record.get("reach", ()))  # new, and not agreed to
         raise SystemExit(f"{person.name or person.id} is not written down with the way {way!r}" + (", or that is new and nobody has agreed to it" if waits else "")
                          + f", so an answer by it is not taken. Their ways: {', '.join(known) or 'none'}." + (f" The agent's own chat is {it.name}'s: what they pass on from somebody else is no word of that person." if way == CHAT and (it := owner()) else ""))
@@ -509,7 +509,7 @@ def _changes() -> list[Change]:
                 change.said.append(f"what {name} is called changed ({', '.join([name, *record.get('also_called', ())])})")
             for way in dict.fromkeys((*was["reach"], *now["reach"])):
                 if was["reach"].get(way) != now["reach"].get(way):
-                    change.said.append(f"{name} is " + (f"reached by {way} now" if way not in was["reach"] else f"no longer reached by {way}" if way not in now["reach"] else f"reached by {way} in another place than before (`uv run kit people show {person_id}` says where)"))
+                    change.said.append(f"{name} is " + (f"reached by {way} now" if way not in was["reach"] else f"no longer reached by {way}" if way not in now["reach"] else f"reached by {way} in another place than before (`churchkit people show {person_id}` says where)"))
             if bool(was.get("owner")) != bool(now.get("owner")):
                 change.said.append(f"{name} is {'the owner now: whoever writes in the agent\u2019s own chat is taken for them' if now.get('owner') else 'no longer the owner, who writes in the agent\u2019s own chat'}")
             if not change.said:  # the same titles in another order
@@ -658,12 +658,12 @@ def show() -> list[str]:
         out += [f"   - {line}" for line in (means if change.key.partition(' ')[0] != "person" else means[1:])]
         kind, _, name = change.key.partition(" ")
         if kind == "flow" and change.now:
-            out.append(f"   Show it, before and after: uv run kit map {name} --was agreed" if change.was else f"   Show it: uv run kit map {name}")
+            out.append(f"   Show it, before and after: churchkit map {name} --was agreed" if change.was else f"   Show it: churchkit map {name}")
             out += [f"   {line}" for line in _places_gone(change)]
         out.append(f"   whose yes: {whom_for(change.action)}")
         if change.only_ways:
             had = (_people_lock().get(change.person) or {}).get("reach", {})
-            out.append(f"   or {next((p.name for p in people.every() if p.id == change.person), '') or change.person}'s own, by a way they had: {', '.join(had) or 'none'} (`uv run kit people show {change.person}`)")
+            out.append(f"   or {next((p.name for p in people.every() if p.id == change.person), '') or change.person}'s own, by a way they had: {', '.join(had) or 'none'} (`churchkit people show {change.person}`)")
         out.append("")
     it = owner()
     who = f"--by {it.id} --way {CHAT}" if it and all(may(it, c.action) for c in found) else "--by WHO --way WAY"
@@ -911,7 +911,7 @@ def begin(record: dict) -> None:
     held = {"table": _plain(who_may.written()), "requests": _requests(), "flows": _flows(), "settings": _settings()}
     if record["id"] not in folk or not _somebody_left(held, folk):
         raise SystemExit("The first person to count has to be one who may change who may do what, with a way to reach them: "
-                         "uv run kit people add \"NAME\" --title admin --reach chat")
+                         "churchkit people add \"NAME\" --title admin --reach chat")
     _write(held, folk, {"why": "the church's first admin was written down, and everything was taken as it stood"})
 
 

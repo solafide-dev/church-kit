@@ -24,7 +24,7 @@ A folder that already exists, and that the computer doing the work can open.
 
 > Put our bulletin in the folder the office prints from every week.
 
-For the agent: write `path` as above, run `uv run kit provider folder --check`, and add a step
+For the agent: write `path` as above, run `churchkit provider folder --check`, and add a step
 to the flow after the pause that approves the bulletin:
 
 ```toml

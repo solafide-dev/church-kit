@@ -15,6 +15,7 @@ import difflib
 from pathlib import Path
 
 from . import contracts, copies, days, history, records
+from . import start as starting
 from .punctuation import plain
 
 KIND = "clip"
@@ -412,8 +413,9 @@ def source(sermon: dict, want: str = "audio", log=print, height: int = 1080) -> 
             return target, way["offset"]
         youtube = providers.every().get("youtube")
         by = providers.chosen(youtube, "importing") if youtube else None
+        starting.need("yt_dlp")
         if by is None or providers.lacking(youtube, by, "importing", "importing.fetch"):
-            raise SystemExit("The sermon's video is on YouTube and not on this machine, and the kit cannot fetch it yet: run `uv sync --extra youtube`, with any other extra this machine uses.")
+            raise SystemExit("The sermon's video is on YouTube and not on this machine, and the kit cannot fetch it yet: run `churchkit fetch youtube`.")
         log(f"fetching the sermon's {'video' if want == 'video' else 'sound'} from {way['media']}")
         got = folder / f"fetched-{want}"
         got.mkdir(exist_ok=True)
@@ -502,9 +504,9 @@ def told(clip: dict) -> str:
     held = under(clip, sermon)
     if held["state"] == "moved":
         return (f"the sermon's times have changed: these words are now at {held['to']['start']} to {held['to']['end']} seconds. The step that times the words "
-                f"moves the clip by itself; or: uv run kit set {ref} stretch {held['to']['start']}-{held['to']['end']}")
+                f"moves the clip by itself; or: churchkit set {ref} stretch {held['to']['start']}-{held['to']['end']}")
     if held["state"] == "changed":
-        return f"the sermon's transcript has other words there now: \"{ends(held['now']) or '(none)'}\". If the clip is somewhere else now: uv run kit set {ref} stretch START-END"
+        return f"the sermon's transcript has other words there now: \"{ends(held['now']) or '(none)'}\". If the clip is somewhere else now: churchkit set {ref} stretch START-END"
     return ""
 
 

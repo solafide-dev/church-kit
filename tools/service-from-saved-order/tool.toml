@@ -2,7 +2,7 @@ name = "service-from-saved-order"
 task = "plan-a-service"
 kind = "program"
 title = "Begin a service from a saved order"
-about = "Starts an order of service from one you've saved, with everything that stays the same each week. Then you add that week's songs, readings and sermon. `uv run kit save-order` saves one from a service."
+about = "Starts an order of service from one you've saved, with everything that stays the same each week. Then you add that week's songs, readings and sermon. `churchkit save-order` saves one from a service."
 best = "Your services follow the same order every week, and you plan them in ChurchKit."
 cost = "Free. Instant."
 

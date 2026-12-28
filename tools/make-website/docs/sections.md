@@ -34,7 +34,7 @@ every sermon that has some. A sermon without the piece does not get the section.
 | Key | What it holds |
 | --- | --- |
 | `title` | The section's heading. |
-| `piece` | The piece of sermon data it shows. `uv run kit pieces` lists them. |
+| `piece` | The piece of sermon data it shows. `churchkit pieces` lists them. |
 | `after` | The part of the page it comes after: `"player"`, `"scripture"`, `"summary"` or `"transcript"`. `"summary"` when left out. |
 
 Blocks that follow the same part appear in the order they are written.
@@ -81,20 +81,20 @@ sermon data, and a block shows it.
 3. **Give sermons the piece.** A person can:
 
    ```sh
-   uv run kit set latest custom-questions '["What did you hear?", "What will you do about it?"]'
+   churchkit set latest custom-questions '["What did you hear?", "What will you do about it?"]'
    ```
 
    Or a tool of the church's own can write them each week as a step of its flow, with
    the church's agent doing the writing
    ([Build your own](../../../docs/custom.md#a-tool)).
 
-`uv run kit check` makes sure every sermon's questions are in the right format, the same way it checks everything else.
+`churchkit check` makes sure every sermon's questions are in the right format, the same way it checks everything else.
 
 ## Checking your work
 
 ```sh
-uv run kit check
-uv run kit make website --quick
+churchkit check
+churchkit make website --quick
 uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ```
 

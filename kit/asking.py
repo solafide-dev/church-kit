@@ -207,7 +207,7 @@ def _folk(who: tuple, record: dict, everybody: list[Person], rules: who_may.Tabl
             elif kind == "person":
                 found = [p for p in (*everybody, *gone) if p.id == said or not p.record and p.id == slugify(said)] or people.called(said, everybody)
                 if not found:
-                    lacks.append(f"{said} is not written down: uv run kit people add \"{said}\"")
+                    lacks.append(f"{said} is not written down: churchkit people add \"{said}\"")
             else:
                 found, names = [], on_the_day(said, record)
                 if not names:
@@ -217,7 +217,7 @@ def _folk(who: tuple, record: dict, everybody: list[Person], rules: who_may.Tabl
                     if len(match) == 1:
                         found += match
                     else:
-                        lacks.append(f"{each} has the role {said} that day, and " + (f"{len(match)} people go by that name" if match else f"is not written down by that name: uv run kit people add \"{each}\", or --also \"{each}\" on whoever it is"))
+                        lacks.append(f"{each} has the role {said} that day, and " + (f"{len(match)} people go by that name" if match else f"is not written down by that name: churchkit people add \"{each}\", or --also \"{each}\" on whoever it is"))
             for p in found:
                 if not p.reach and p.record and agreed.is_owner(p):
                     p = replace(p, reach=((agreed.CHAT, ""),))
@@ -260,7 +260,7 @@ def look(flow, step, record: dict) -> Look | None:
     if not people.any_here():
         return Look(rule, [], [set()], entry, f"that is not known here. {agreed.elsewhere()}")
     if not agreed.begun():
-        return Look(rule, [], [set()], entry, "the church has no admin yet, so nobody's titles count: uv run kit people admin NAME makes somebody who is written down the first")
+        return Look(rule, [], [set()], entry, "the church has no admin yet, so nobody's titles count: churchkit people admin NAME makes somebody who is written down the first")
     everybody, rules = people.every(), agreed.table()
     slots, lacks, mute = _folk(rule.who, record, everybody, rules)
     first = list({p.id: p for slot in slots for p in slot}.values())
@@ -427,14 +427,14 @@ def lines(flow, step, record: dict, typed: str) -> list[str]:
     if it.held:
         yes = [f"{_called(a)} (by {a['way']})" for a in it.said("yes")]
         out.append("A no holds it. It goes on when " + _names(list(dict.fromkeys(_called(a) for a in it.held))) + " says yes after all, when what was asked about is changed and asked afresh, or when it is settled by "
-                   + f"{agreed.whom_for('settle')}: uv run kit answer {spot} settled --by WHO --way WAY --words \"...\"")
+                   + f"{agreed.whom_for('settle')}: churchkit answer {spot} settled --by WHO --way WAY --words \"...\"")
         if yes:
             out.append(f"Tell {_names(yes)}, who said yes, that it is held.")
         return out
     if it.found:
         return [*out, "Put in what they gave: the commands are above. When something is still missing then, it is asked for again."]
     if it.enough:  # by a change of whom it asks, or of who is one of them, and not by an answer
-        return [*out, f"That is enough now: uv run kit pass {spot} --by {next(iter(sorted(it.yeses)), 'WHO')}"]
+        return [*out, f"That is enough now: churchkit pass {spot} --by {next(iter(sorted(it.yeses)), 'WHO')}"]
     for p in {p.id: p for s in it.stages for p in s.folk}.values():
         asks = [a for a in it.entry.get("asked_of", ()) if name(a["by"]) == p.id and a.get("to") != "told"]
         if asks and p.id not in it.plain() and given.get(p.id, {}).get("said") != "found":
@@ -456,13 +456,13 @@ def lines(flow, step, record: dict, typed: str) -> list[str]:
         out += [f"  {p.name or p.id}{f' ({as_})' if (as_ := why(p, s, it, record)) else ''}: {IN_CHAT if agreed.is_owner(p) else ''}by {p.by_ways(ways)}{_before(p, ways)}" for p, s, ways in mine]
     if now:
         first, stage, ways = now[0]
-        out += [f"how: uv run kit ask --at {spot}" if step else f"how: uv run kit ask --missing {ref}",
-                *(f"when asked{f' by {w}' if first.at_once else ''}: uv run kit asked {spot} --of {first.id} --way {w}" for w in (ways if first.at_once else ways[:1])),
+        out += [f"how: churchkit ask --at {spot}" if step else f"how: churchkit ask --missing {ref}",
+                *(f"when asked{f' by {w}' if first.at_once else ''}: churchkit asked {spot} --of {first.id} --way {w}" for w in (ways if first.at_once else ways[:1])),
                 *(["where one of them cannot be sent, the same with --failed \"why\": the others count"] if first.at_once else [])]
     if (now or it.entry.get("asked_of")) and not it.enough:
         some = now[0][0].id if now else "WHO"
         way = now[0][2][0] if now else "WAY"
-        out.append(f"when answered: uv run kit answer {spot} {'yes' if step else 'found'} --by {some} --way {way} --words \"only what they really wrote\"" + (" (or no, unclear, found)" if step else " (or unclear)"))
+        out.append(f"when answered: churchkit answer {spot} {'yes' if step else 'found'} --by {some} --way {way} --words \"only what they really wrote\"" + (" (or no, unclear, found)" if step else " (or unclear)"))
     if coming := next((s for s in it.stages if not s.open and s.opens), None):
         whom = f"by {'their next way' if coming.way == 'next' else coming.way}" if coming.way else _names([p.name or p.id for p in coming.folk]) if coming.folk else ""
         out.append(f"if nobody answers, from {when(coming.opens)} on: {'ask again ' + whom if coming.way else ('ask ' if coming.to == 'approve' else 'send to find out: ') + (whom or 'whoever comes next')}")
@@ -470,11 +470,11 @@ def lines(flow, step, record: dict, typed: str) -> list[str]:
         admins = [p for p in agreed.those_who("settle") if p.ways]
         if admins:
             out.append(f"tell {admins[0].name or admins[0].id}, once, by {admins[0].ways[0]}: {why_}. {'They can settle it. ' if step else ''}Until then it waits. "
-                       f"When told: uv run kit asked {spot} --of {admins[0].id} --way {admins[0].ways[0]} --told")
+                       f"When told: churchkit asked {spot} --of {admins[0].id} --way {admins[0].ways[0]} --told")
         else:
             out.append(f"{why_}, and nobody is written down who may settle it")
     elif why_:
-        out.append(f"{why_}. That was told, and it waits" + (f" for: uv run kit answer {spot} settled --by WHO --way WAY --words \"...\"" if step else ""))
+        out.append(f"{why_}. That was told, and it waits" + (f" for: churchkit answer {spot} settled --by WHO --way WAY --words \"...\"" if step else ""))
     return out
 
 
@@ -522,9 +522,9 @@ def how(flow, step, record: dict, typed: str, question: str, of: str = "") -> st
         out += [_or_in_chat(p)] if agreed.is_owner(p) else []
     out += ["", TAKE, "", "The addresses above are for this and nothing else: write them in no note, log, file or message.", "", *_ways([w for _, _, ways in now for w in ways], "ask")]
     spot = f"{records.ref(record)} {typed}" if step else f"{records.ref(record)} --missing"
-    out += ["", "## Afterwards", "", f"For each one you asked, and for each way you asked them by: uv run kit asked {spot} --of WHO --way WAY",
+    out += ["", "## Afterwards", "", f"For each one you asked, and for each way you asked them by: churchkit asked {spot} --of WHO --way WAY",
             "Where a way could not be sent by: the same with --failed \"why\", in a few words and with no address. The other ways count.",
-            f"When an answer comes: uv run kit answer {spot} {'yes' if step else 'found'} --by WHO --way WAY --words \"their own words\"" + (" (or no, unclear, found)" if step else " (or unclear), and put in what they gave with `uv run kit set`"), WORDS]
+            f"When an answer comes: churchkit answer {spot} {'yes' if step else 'found'} --by WHO --way WAY --words \"their own words\"" + (" (or no, unclear, found)" if step else " (or unclear), and put in what they gave with `churchkit set`"), WORDS]
     return "\n".join(out)
 
 
@@ -549,7 +549,7 @@ def _ways(names: list[str], action: str) -> list[str]:
         provider = providers.every().get(each)
         way = providers.chosen(provider, "notify") if provider else None
         if way is None:
-            out.append(f"### {each}\n\nNo way in to it is chosen: uv run kit provider {each}")
+            out.append(f"### {each}\n\nNo way in to it is chosen: churchkit provider {each}")
             continue
         named = {"to": "what is written above for this way", "answers_from": "that same person, from that same place"}
         out += [providers.instructions(provider, way, "notify", action, more=named), ""]
@@ -603,7 +603,7 @@ def ask_openly(text: str, to: str, way: str = "") -> str:
     each = (" **By each of these, now:** it is one question, and they answer by whichever they see first." if person.at_once else " By the first of these; by the next, where that one cannot be used or brings no answer.") if len(ways) > 1 else ""
     return "\n".join(["# Ask this, and wait for the answer", "", "## The question, ready to send", "", "Send this as it stands. If it speaks of a picture or a video, attach that, and not as a link.", "",
                       f"Subject, for an email: {question._subject('I have a question for you')}", "", "~~~text", question.open_question(text), "~~~", "",
-                      "**Their answer is no yes to anything that waits,** also when it is \"yes\". What needs a yes is put with `uv run kit ask --at SERMON STEP`, or with `uv run kit run` for a line in config/who-may.toml.", "", *also,
+                      "**Their answer is no yes to anything that waits,** also when it is \"yes\". What needs a yes is put with `churchkit ask --at SERMON STEP`, or with `churchkit run` for a line in config/who-may.toml.", "", *also,
                       f"## Whom\n\n**{person.name or person.id}**.{each}", *(f"{n}. {w}" + (f": {person.at(w)}" if person.at(w) else "") for n, w in enumerate(ways, 1)), *([_or_in_chat(person)] if agreed.is_owner(person) else []), "",
                       TAKE, "", "The addresses above are for this and nothing else: write them in no note, log, file or message.", "", *_ways(ways, "ask"),
                       "", "Write what they answered, and when, in this run's file in `agent/log/`: only what they really wrote, and a summary marked as one."])
@@ -621,7 +621,7 @@ def ask_admin(text: str, person: Person) -> str:
     return "\n".join(["# Ask the church this, and wait for the answer", "", text.strip(), "", f"## Whom\n\n**{person.name or person.id}**, the church's admin.{each}",
                       *(f"{n}. {w}" + (f": {person.at(w)}" if person.at(w) else "") for n, w in enumerate(person.ways, 1)),
                       *([_or_in_chat(person)] if agreed.is_owner(person) else []),
-                      *([f"\nWhere no answer comes, {_names(others)} can be asked too: uv run kit ask --to WHO \"...\""] if others else []), "",
+                      *([f"\nWhere no answer comes, {_names(others)} can be asked too: churchkit ask --to WHO \"...\""] if others else []), "",
                       TAKE, "", "The addresses above are for this and nothing else: write them in no note, log, file or message.", "", *_ways(person.ways, "ask"),
                       "", "Write what was answered, by whom and when, in this run's file in `agent/log/`: only what they really wrote, and a summary marked as one."])
 
@@ -636,7 +636,7 @@ def hello(person: Person, ways: list[str]) -> str:
                       *(f"{n}. {w}" + (f": {person.at(w)}" if person.at(w) else "") for n, w in enumerate(ways, 1)), "",
                       *(["In the chat that you are in with them now, no message is needed: what they wrote to you there is the answer.", ""] if "chat" in ways else []),
                       TAKE, "", "The addresses above are for this and nothing else: write them in no note, log, file or message.", "", *_ways(ways, "ask"),
-                      "", "## Afterwards", "", *(f"When they have answered by {w}: uv run kit people hello {ref} --answered {w}" for w in ways),
+                      "", "## Afterwards", "", *(f"When they have answered by {w}: churchkit people hello {ref} --answered {w}" for w in ways),
                       "Where nothing comes, or it cannot be sent: tell whoever gave you this way, and ask for another. Do not count on it until an answer came. Their answer is no yes to anything."])
 
 
@@ -727,7 +727,7 @@ def answer(flow, step, record: dict, by: str, way: str, said: str, words: str, s
     it = look(flow, step, record)
     if it is None:
         raise SystemExit("Nobody is named for this pause in the flow or in config/who-may.toml, so it is passed as ever: "
-                         f"uv run kit pass {records.ref(record)} {step.id} --by WHO --note \"what they said\"")
+                         f"churchkit pass {records.ref(record)} {step.id} --by WHO --note \"what they said\"")
     if it.stopped:
         raise SystemExit(it.stopped)
     person = people.find(by)
@@ -746,7 +746,7 @@ def answer(flow, step, record: dict, by: str, way: str, said: str, words: str, s
         later = any(p.id == person.id for s in it.stages for p in s.folk)
         raise SystemExit(f"{who} is not one of those who are asked here{' yet' if later else ''}: {who_may.asks(it.rule)}. Their answer was not taken.")
     elif said in ("yes", "no") and where["state"] != "done" and person.id not in {p.id for p in it.approvers}:
-        raise SystemExit(f"{who} was sent to find out, and what they bring is an answer and no {said}: uv run kit answer {ref} {step.id} found --by {person.id} --way {way} --words \"...\"")
+        raise SystemExit(f"{who} was sent to find out, and what they bring is an answer and no {said}: churchkit answer {ref} {step.id} found --by {person.id} --way {way} --words \"...\"")
     if where["state"] == "done":
         if said == "no":
             return True, _no_after(flow, step, record, given, who)
@@ -755,7 +755,7 @@ def answer(flow, step, record: dict, by: str, way: str, said: str, words: str, s
         return False, [f"not reached yet: {where['why']}"]
     if said in ("yes", "settled") and (different := flows.since_asked(flow, step, record)):
         if not seen:
-            return False, [f"not taken. The {flows.names(different)} changed since the question was put. Show them what is there now and ask again (`uv run kit next {ref}` says what to tell them). "
+            return False, [f"not taken. The {flows.names(different)} changed since the question was put. Show them what is there now and ask again (`churchkit next {ref}` says what to tell them). "
                            f"When they have seen it as it is now and said this of it: the same command with --seen"]
         flows.put_question(flow, step, record)  # what the others said was to what was there before
         it = look(flow, step, record)
@@ -768,12 +768,12 @@ def answer(flow, step, record: dict, by: str, way: str, said: str, words: str, s
     if said in ("unclear", "found") and person.id in it.plain():
         return True, [f"kept. Their {it.plain()[person.id]['said']} stands until they plainly say the other"]
     if said in ("unclear", "found"):
-        return True, ["kept" + (". It is what they found, and no yes: put in what it changes (`uv run kit set`), and the pause still waits for its yes" if said == "found" else ". It is no yes. Ask them again, for the one thing that is not clear"),
+        return True, ["kept" + (". It is what they found, and no yes: put in what it changes (`churchkit set`), and the pause still waits for its yes" if said == "found" else ". It is no yes. Ask them again, for the one thing that is not clear"),
                       *(_elsewhere(it, person, way) if said == "found" else [])]
     said_so = [] if both else _elsewhere(it, person, way)
     if said == "no":
         yes = [f"{_called(a)} (by {a['way']})" for a in it.said("yes")]
-        return True, ["held: one clear no is enough for that", *([both] if both else []), *([f"tell {_names(yes)}, who said yes, that it is held"] if yes else []), *said_so, f"`uv run kit next {ref}` says how it goes on"]
+        return True, ["held: one clear no is enough for that", *([both] if both else []), *([f"tell {_names(yes)}, who said yes, that it is held"] if yes else []), *said_so, f"`churchkit next {ref}` says how it goes on"]
     old = [f"it counts only from where {who} was reached by {way} before: that was changed, and nobody who may has said yes to it"] if way in agreed.moved(person) else []
     if not it.enough:
         return True, [f"kept. {it.filled(it.yeses)} of {len(it.seats)} that are needed" if not it.held else "kept, and a no still holds it", *old, *said_so]
@@ -834,7 +834,7 @@ def _words_after(flow, step, record: dict, given: dict, who: str) -> list[str]:
         return ["already passed. Their words are kept beside it"]
     return ["already passed, and these words came after that. They are kept, and they hold nothing",
             *([f"it is out already: {', '.join(out)}. Nothing there is changed by the kit. Tell {who} that, and ask what is to be done"] if out else ["nothing of it is out yet"]),
-            f"if {who} wants something different before it goes on, that is a no for now: uv run kit answer {records.ref(record)} {step.id} no --by {given['by'] if not _sealed() else 'WHO'} --way {given['way']} --words \"...\". Then change it, and ask again"]
+            f"if {who} wants something different before it goes on, that is a no for now: churchkit answer {records.ref(record)} {step.id} no --by {given['by'] if not _sealed() else 'WHO'} --way {given['way']} --words \"...\". Then change it, and ask again"]
 
 
 def _no_after(flow, step, record: dict, given: dict, who: str) -> list[str]:
@@ -852,14 +852,14 @@ def _no_after(flow, step, record: dict, given: dict, who: str) -> list[str]:
     entry["again"] = f"{who if not _sealed() else 'somebody'} said no to it"
     entry["stands"] = True
     records.save(record)
-    return ["held: what has not gone out waits", *say, f"`uv run kit next {records.ref(record)}` says how it goes on"]
+    return ["held: what has not gone out waits", *say, f"`churchkit next {records.ref(record)}` says how it goes on"]
 
 
 def answer_missing(flow, record: dict, by: str, way: str, said: str, words: str) -> list[str]:
     """Keep what somebody answered when they were asked for what is missing."""
     it = look(flow, None, record)
     if it is None or it.stopped:
-        raise SystemExit(it.stopped if it else "Nobody is named for what is missing, in the flow ([missing]) or in config/who-may.toml. Put in what they gave: uv run kit set")
+        raise SystemExit(it.stopped if it else "Nobody is named for what is missing, in the flow ([missing]) or in config/who-may.toml. Put in what they gave: churchkit set")
     person = people.find(by)
     agreed.check_way(person, way)
     if said not in ("found", "unclear"):
@@ -868,4 +868,4 @@ def answer_missing(flow, record: dict, by: str, way: str, said: str, words: str)
         raise SystemExit(f"{person.name or person.id} is not one of those who are asked for this.")
     no_address(words)
     records.jot(record, flow.name, MISSING, answers=[*it.entry.get("answers", []), {**kept_as(person), "said": said, "way": way, "at": history.now(), "words": " ".join(words.split()), "of": list(it.wanted)}])
-    return [*(_elsewhere(it, person, way) if said == "found" else []), "kept. Now put in what they gave: `uv run kit next` has the command for each thing" if said == "found" else "kept. Ask them again, for the one thing that is not clear"]
+    return [*(_elsewhere(it, person, way) if said == "found" else []), "kept. Now put in what they gave: `churchkit next` has the command for each thing" if said == "found" else "kept. Ask them again, for the one thing that is not clear"]

@@ -1,4 +1,4 @@
-"""`uv run kit report`: telling the people who make ChurchKit what is wrong, and sharing what was built (kit.reports)."""
+"""`churchkit report`: telling the people who make ChurchKit what is wrong, and sharing what was built (kit.reports)."""
 
 from __future__ import annotations
 

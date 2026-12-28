@@ -23,8 +23,8 @@ There's only one, **`built-in`**.
 For the agent, with the name exactly as it appears in your connections:
 
 ```sh
-uv run kit people change john-carter --reach "muse-network=John Carter"
-uv run kit people change john-carter --at-once      # by this and by their email, at the same time
+churchkit people change john-carter --reach "muse-network=John Carter"
+churchkit people change john-carter --at-once      # by this and by their email, at the same time
 ```
 
 ## What only a person can do

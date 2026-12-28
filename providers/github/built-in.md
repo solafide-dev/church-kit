@@ -14,7 +14,7 @@ the way "token" instead.
    only those, are what you send.
 2. Make sure nobody else has saved a change since this folder was last brought up to
    date: compare `git rev-parse HEAD` with the head of `$branch` on GitHub. If they
-   differ, bring them in first (`uv run kit pull` says how) and start again.
+   differ, bring them in first (`churchkit pull` says how) and start again.
 3. Send every changed file, and every removal, as **one** saved change, with the
    message you were given.
 4. Bring this folder level with what you sent: `git fetch origin $branch`, then

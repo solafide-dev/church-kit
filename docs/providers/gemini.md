@@ -30,7 +30,7 @@ For the agent:
    store puts the key on each request itself, keep it there and write its
    name as `credential` in `config/gemini.toml`.
 3. Write in `agent/setup.md` how you made it. Never write the key.
-4. Run `uv run kit provider gemini --check`, then set `answered_by = "gemini"` in the
+4. Run `churchkit provider gemini --check`, then set `answered_by = "gemini"` in the
    settings of each tool the church agreed should use it, such as
    `config/read-transcript.toml`.
 
@@ -46,7 +46,7 @@ Sign in to the Google account, and agree to Google's terms.
 
 ## Reference
 
-This part is written from `providers/gemini/provider.toml` by `uv run kit reference`. `uv run kit provider gemini` prints the same, with the way in this church chose and what is still to set up.
+This part is written from `providers/gemini/provider.toml` by `churchkit reference`. `churchkit provider gemini` prints the same, with the way in this church chose and what is still to set up.
 
 The provider is `gemini`. Google's AI model. It's optional. Your agent reads the transcripts and writes the posts unless a tool's `answered_by` names Gemini. Use it if you want these steps to run on a schedule with nobody there, or to save your agent's effort on long transcripts. The free tier is enough for a normal week.
 
@@ -61,7 +61,7 @@ The provider is `gemini`. Google's AI model. It's optional. Your agent reads the
 In the order they are preferred. The church chooses one, as `way` in `config/gemini.toml`, and may list others it has set up and checked as `fallback`.
 
 - **`key`** (a program). ChurchKit sends the job to Gemini with a key. Nobody has to be signed in, and your agent doesn't have to do anything. *Needs:* A free Gemini key, made at aistudio.google.com with a Google account. Save it in .env or the computer's environment as GEMINI_API_KEY. If your agent has its own secure storage, keep it there and use its name instead.
-  - Set-up: A Gemini key is available to this machine. Make a free key at aistudio.google.com and put it in .env as GEMINI_API_KEY, or in the machine's environment. On an agent with a secure store of its own, keep it there and write its name as 'credential' in config/gemini.toml. Then run `uv run kit provider gemini --check`.
+  - Set-up: A Gemini key is available to this machine. Make a free key at aistudio.google.com and put it in .env as GEMINI_API_KEY, or in the machine's environment. On an agent with a secure store of its own, keep it there and write its name as 'credential' in config/gemini.toml. Then run `churchkit provider gemini --check`.
 
 ### Settings
 

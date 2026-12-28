@@ -1,5 +1,5 @@
 """A place the church posts to, seen whole: which flows and settings name it, what the website has from there, and so what
-goes with it when it is taken out. `uv run kit place NAME`. Nothing here changes anything."""
+goes with it when it is taken out. `churchkit place NAME`. Nothing here changes anything."""
 
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ def waiting(place: str) -> list[str]:
 
 
 def whole(place: str) -> list[str]:
-    """Everything that names a place, for `uv run kit place NAME`."""
+    """Everything that names a place, for `churchkit place NAME`."""
     title = plainly.place(place)
     out = []
     for head, lines in (("In the flows", in_flows(place)), ("In the settings", in_settings(place)), ("On the website", on_the_website(place)),
@@ -82,7 +82,7 @@ def whole(place: str) -> list[str]:
         return [f"Nothing names {title}."]
     own = CONFIG / f"{place}.toml"
     return [f"{title}, everywhere it is named", "", *out,
-            f"To take {title} out: change a copy of each flow above, and each of those settings, together. `uv run kit map FLOW --to COPY.toml` shows the flow, and `uv run kit agree` all of it.",
+            f"To take {title} out: change a copy of each flow above, and each of those settings, together. `churchkit map FLOW --to COPY.toml` shows the flow, and `churchkit agree` all of it.",
             f"What is posted there stays, and so does the note of it on each sermon.{f' config/{own.name} can stay: with no step that posts there, nothing uses it.' if own.exists() else ''}"]
 
 

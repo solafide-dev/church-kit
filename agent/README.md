@@ -20,10 +20,10 @@ formats.
 | `agent/hurdles.md` | Every snag the agent has hit doing this church's work, and what to do instead. | The day the snag is met. |
 | `agent/setup.md` | Everything outside this repository that the work depends on, and how to put each back. | At set-up, and whenever any of it changes. |
 | `agent/log/` | One file for each run of the work. | During the run, as things happen. |
-| `agent/reports/` | One file for each report to the people who make ChurchKit: what it was, and its address there. | By `uv run kit report`, never by hand (`docs/reports.md`). |
-| `agent/kit-version` | The version of the kit the church has taken in: its changes read, and the church's flows looked over for what they could improve. | By `uv run kit version --read`, never by hand ([Updating](../docs/updating.md#after-an-update-what-changed)). |
-| `agent/flows.json` | What the church said about flows that looked left over or were put away: keep or away, and who said so. | By `uv run kit flows keep`, `away` and `back`, never by hand ([Looking after your flows](../docs/looking-after-flows.md)). |
-| `agent/decisions-read` | The heading of each entry of `agent/decisions.md` the church's agent has read. Every `kit` command shows the agent an entry not on it. | By `uv run kit version --read`, never by hand ([Updating](../docs/updating.md#after-an-update-what-changed)). |
+| `agent/reports/` | One file for each report to the people who make ChurchKit: what it was, and its address there. | By `churchkit report`, never by hand (`docs/reports.md`). |
+| `agent/kit-version` | The version of the kit the church has taken in: its changes read, and the church's flows looked over for what they could improve. | By `churchkit version --read`, never by hand ([Updating](../docs/updating.md#after-an-update-what-changed)). |
+| `agent/flows.json` | What the church said about flows that looked left over or were put away: keep or away, and who said so. | By `churchkit flows keep`, `away` and `back`, never by hand ([Looking after your flows](../docs/looking-after-flows.md)). |
+| `agent/decisions-read` | The heading of each entry of `agent/decisions.md` the church's agent has read. Every `kit` command shows the agent an entry not on it. | By `churchkit version --read`, never by hand ([Updating](../docs/updating.md#after-an-update-what-changed)). |
 
 Some things that an agent might expect to keep here live elsewhere, where the kit reads
 them:
@@ -50,7 +50,7 @@ What is saved stays in the repository's history, also after the file is deleted.
 Describe the thing in words: "the church mailbox", "the upload folder", "the form the recording is sent through". A role
 ("the pastor", "the person who approves posts") says more to the next agent than a name.
 
-`uv run kit check` reads these folders and reports the obvious cases as errors. It cannot find everything, so read what
+`churchkit check` reads these folders and reports the obvious cases as errors. It cannot find everything, so read what
 you wrote. If a password, key or code is saved all the same, tell a person at once: it must be changed, since deleting the
 file does not make it safe.
 
@@ -80,7 +80,7 @@ it says so here; it does not leave the choice to be found in a log.
 Whoever works in the repository writes here: the church's agent, another agent, a person,
 or the people who maintain ChurchKit when they take a version in for the church. Each
 entry begins with its own `## ` heading, and every `kit` command shows the church's agent
-each entry it has not yet marked as read (with `uv run kit version --read`), so that work
+each entry it has not yet marked as read (with `churchkit version --read`), so that work
 done by someone else is never missed. Correcting an entry's heading shows it again.
 
 ## `hurdles.md`
@@ -141,7 +141,7 @@ could follow them and have it working again in a few minutes.
 - Kept: as GITHUB_TOKEN in the machine's environment (or: in the agent's own store,
   named as `credential` in `config/github.toml`).
 - Ends: never.
-- Checked by: `uv run kit provider github --check`.
+- Checked by: `churchkit provider github --check`.
 - To make it again, with the person signed in to GitHub as the organisation's owner:
   1. Profile picture, Settings, Developer settings, Personal access tokens,
      Fine-grained tokens, Generate new token.
@@ -153,8 +153,8 @@ could follow them and have it working again in a few minutes.
 
 - What it can do: put the finished pages in the website's public repository, and nothing else.
 - Kept: as the secret `WEBSITE_DEPLOY_KEY` of the church's own repository. Nobody can read it again.
-- To make it again: first `uv run kit pull`, in a folder with nothing unsaved, since the command also sends the website as
-  that folder has it. Then `uv run kit setup website --new-key --yes`, on a machine where an owner is signed in with
+- To make it again: first `churchkit pull`, in a folder with nothing unsaved, since the command also sends the website as
+  that folder has it. Then `churchkit setup website --new-key --yes`, on a machine where an owner is signed in with
   `gh auth login`.
 
 ### YouTube, the way `website`
@@ -166,7 +166,7 @@ could follow them and have it working again in a few minutes.
 ## Programs on the agent's machine
 
 Each program and model, the version that worked, and the command that installs it
-(`uv sync --extra transcribe`, ffmpeg, and so on). `uv run kit tools` shows what each
+(`churchkit fetch transcribe`, ffmpeg, and so on). `churchkit tools` shows what each
 tool still needs.
 
 ## Kept outside the repository
@@ -201,8 +201,8 @@ One file for each run, named for the date and what was done:
 `2026-03-08-the-good-shepherd.md` for a sermon, `2026-03-08-old-recordings-batch-3.md`
 for other work.
 
-The sermon's own record already holds what was done, when, and who said yes (`uv run kit show SERMON`), and a remark about
-one sermon goes there too (`uv run kit note`). Do not copy that out. The log holds what the record cannot.
+The sermon's own record already holds what was done, when, and who said yes (`churchkit show SERMON`), and a remark about
+one sermon goes there too (`churchkit note`). Do not copy that out. The log holds what the record cannot.
 Write each part when it happens, not at the end, so a run that stops half-way leaves a
 record of how far it got.
 

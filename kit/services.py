@@ -150,7 +150,7 @@ def not_in_library(service: dict, library: dict[str, dict]) -> list[str]:
             continue
         ways = [w["id"] for w in library[song].get("arrangements") or []] if song in library else []
         if song not in library:
-            out.append(f"{name}: the library has no song {song!r}. `uv run kit songs` lists them")
+            out.append(f"{name}: the library has no song {song!r}. `churchkit songs` lists them")
         for way in (entry.get("arrangement"), (entry.get("sung") or {}).get("arrangement")):
             if song in library and way and way not in ways:
                 out.append(f"{name}: {song} has no arrangement {way!r}. It has: {', '.join(ways) or 'none'}")
@@ -290,7 +290,7 @@ def logo(church: dict, given: str, kinds: tuple = (".png", ".jpg", ".jpeg"), ite
     if not name or not given and not path.is_file():
         return None, ""  # no logo, or the starter's own, which is not the church's
     if not path.is_file():
-        raise SystemExit(f"The logo {given!r} is not in design/art/. Bring it in with `uv run kit design take FILE`.")
+        raise SystemExit(f"The logo {given!r} is not in design/art/. Bring it in with `churchkit design take FILE`.")
     if path.suffix.lower() not in kinds:
         return None, f"no logo: {name} is not {'an SVG, ' if '.svg' in kinds else 'a '}PNG or JPG. Put one in design/art/ and name it as `logo` in design/design.toml"
     return path, ""

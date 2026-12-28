@@ -10,15 +10,15 @@ replaced when the kit is updated.
 | `tasks/<name>.json` | A job the kit has no task for. | `custom-<name>` |
 | `tools/<name>/` | A tool: for one of the kit's tasks done the church's way, or for a task of its own. | `custom-<name>` |
 | `providers/<name>/` | A system the church uses, and the ways in to it. | `custom-<name>` |
-| `checks/<name>.toml` | A rule every sermon is held to by `uv run kit check`. | `custom-<name>` |
+| `checks/<name>.toml` | A rule every sermon is held to by `churchkit check`. | `custom-<name>` |
 | `blocks/<name>.typ` | A part of the bulletin. | `custom-<name>` |
 
 Make a folder when there is something to put in it. The kit puts `custom-` in front of
 each name, so a flow names the tool in `tools/slide-church/` as `custom-slide-church`,
 and its settings are `config/custom-slide-church.toml`.
 
-`docs/custom.md` shows how each is made, and `docs/bulletin.md` a block. How things look is in `design/`. `uv run kit check` checks everything here, and
-`uv run kit tools`, `uv run kit tasks`, `uv run kit pieces` and `uv run kit checks`
+`docs/custom.md` shows how each is made, and `docs/bulletin.md` a block. How things look is in `design/`. `churchkit check` checks everything here, and
+`churchkit tools`, `churchkit tasks`, `churchkit pieces` and `churchkit checks`
 list it beside the kit's own.
 
 What is saved here stays in the repository's history. Never write a password, a key, a sign-in

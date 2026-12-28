@@ -1,6 +1,6 @@
 title = "The whole week, from the church's Drive folder"
 about = "Sunday's recording is dropped into a folder in the church's Google Drive. The newest one is taken in from there; it is levelled, transcribed and read; a card, a video, subtitles and posts are made; the church says yes; it goes up everywhere the church posts and onto the website; and the recording is moved to the done folder."
-starts = "Once the recording is in the folder, run `uv run kit start from-drive`. It takes in the newest recording not yet taken in. Then `uv run kit go` does every step code can do, and `uv run kit next` says what is waiting for the agent or for a person."
+starts = "Once the recording is in the folder, run `churchkit start from-drive`. It takes in the newest recording not yet taken in. Then `churchkit go` does every step code can do, and `churchkit next` says what is waiting for the agent or for a person."
 
 [steps.take-in]
 tool = "take-from-storage"
@@ -18,7 +18,7 @@ after = ["take-in"]
 tool = "read-transcript"
 after = ["transcribe"]
 with = { title_when_missing = "write" }
-note = "When nobody gave a title with the recording, the reader writes one here, and the church sees it at the pause before anything goes out. To change it: `uv run kit set SERMON title \"...\"`."
+note = "When nobody gave a title with the recording, the reader writes one here, and the church sees it at the pause before anything goes out. To change it: `churchkit set SERMON title \"...\"`."
 
 [steps.slide]
 tool = "make-card"

@@ -102,7 +102,7 @@ def test_when_gemini_fails_the_job_is_the_agents(church, capsys, monkeypatch):
     assert "Google Gemini failed: Gemini answered 403" in said and "now the agent's" in said
     folder = church.home / "work" / SERMON / "posts"
     job = (folder / "job.md").read_text(encoding="utf-8")
-    assert "Google Gemini could not answer this" in job and "Answer it yourself" in job and "uv run kit tell" in job
+    assert "Google Gemini could not answer this" in job and "Answer it yourself" in job and "churchkit tell" in job
 
     # The agent's answer is taken, and Gemini is not asked over it.
     (folder / "answer.json").write_text(json.dumps({"wording": {"youtube": {"title": "T", "words": "W"}}}), encoding="utf-8")

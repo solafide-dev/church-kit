@@ -129,7 +129,7 @@ def test_a_wrong_time_from_a_program_costs_only_the_time(church, capsys, monkeyp
     monkeypatch.setattr(church.providers, "call", lambda *a, **k: asked.append(1) or {"text": text, "model": "m"})
     said = church.kit("go", capsys=capsys)[1]
     assert "no sentence begins at 7:10" in said and '7:09 "Amen."' in said, said
-    assert f"uv run kit set {record['id']} sermon_bounds '{{\"start\": START, \"end\": END}}'" in said and "the rest was" in said, said
+    assert f"churchkit set {record['id']} sermon_bounds '{{\"start\": START, \"end\": END}}'" in said and "the rest was" in said, said
     church.kit("go", capsys=capsys)
     record = church.records.read(record["id"])
     assert len(asked) == 1 and record["summary"] == "In this sermon we see the shepherd." and record["topics"] and not church.records.has(record, "sermon_bounds")
@@ -149,7 +149,7 @@ def test_a_sermon_under_five_minutes_is_not_taken_and_the_kit_says_why(church, c
     church.kit("do", record["id"], "read", capsys=capsys)
     answer.write_text("In this sermon we see the shepherd.\n\nMain: Grace\nSermon: 0:16 | 0:20\n", encoding="utf-8")
     code, said = church.kit("do", record["id"], "read", capsys=capsys)
-    by_hand = f"uv run kit set {record['id']} sermon_bounds '{{\"start\": 16, \"end\": 27.5}}'"
+    by_hand = f"churchkit set {record['id']} sermon_bounds '{{\"start\": 16, \"end\": 27.5}}'"
     assert code == 0 and "under 5 minutes" in said and by_hand in said and not church.records.has(church.records.read(record["id"]), "sermon_bounds"), said
     # Once a person has given it, a wrong time in an answer stops nothing.
     church.kit("set", record["id"], "sermon_bounds", '{"start": 16, "end": 27.5}', capsys=capsys)

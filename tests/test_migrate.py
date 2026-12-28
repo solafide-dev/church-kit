@@ -105,7 +105,7 @@ def reload(church):
 
 def test_the_earlier_layout_is_refused_until_it_is_moved(old, capsys):
     code, said = old.kit("check", capsys=capsys)
-    assert code == 1 and "Run `uv run kit migrate`" in said
+    assert code == 1 and "Run `churchkit migrate`" in said
 
 
 def test_a_dry_run_says_what_would_change_and_changes_nothing(old, capsys):
@@ -312,9 +312,9 @@ after = ["youtube", "podcast"]
     waiting = {"id": "2026-03-08-the-good-shepherd", "title": "The Good Shepherd", "date": "2026-03-08", "flow": {"name": "weekly", "steps": {}},
                "places": {"podcast": {"title": "T", "words": "W"}}}
     church.write(f"data/sermons/{waiting['id']}.json", json.dumps(waiting))
-    assert "uv run kit migrate" in "\n".join(church.check.check().errors)
+    assert "churchkit migrate" in "\n".join(church.check.check().errors)
     wrong = "\n".join(church.flows.problems(church.flows.get("weekly")))
-    assert "names the tool 'post-youtube', which does not exist. It has another name now: run `uv run kit migrate`" in wrong
+    assert "names the tool 'post-youtube', which does not exist. It has another name now: run `churchkit migrate`" in wrong
 
     church.write("data/kit.json", '{"format": 2}')
     code, said = church.kit("migrate", "--dry-run", capsys=capsys)
@@ -384,13 +384,13 @@ def test_two_different_feeds_are_not_merged_silently(church, capsys):
 def test_a_settings_file_calls_its_tool_by_its_name(church, capsys):
     """`kit update` renames config/sermon-index.toml by itself, and leaves what is written in it."""
     church.write("config/make-website.toml", "# This church's settings for the tool `sermon-index`. Anything left out takes the default.\n"
-                 "# `uv run kit tool sermon-index` shows every setting.\n# It was called sermon-index until 0.8, at https://grace.example/sermon-index/.\n\ntitle = \"The sermon-index of Grace\"\nurl = \"https://example.org\"\n")
-    church.write("config/save.toml", "# This church's settings for the tool `send`. `uv run kit tool send` shows them; send me a note.\nmessage = \"Saved\"\n")
+                 "# `churchkit tool sermon-index` shows every setting.\n# It was called sermon-index until 0.8, at https://grace.example/sermon-index/.\n\ntitle = \"The sermon-index of Grace\"\nurl = \"https://example.org\"\n")
+    church.write("config/save.toml", "# This church's settings for the tool `send`. `churchkit tool send` shows them; send me a note.\nmessage = \"Saved\"\n")
     before = church.read("config/make-website.toml")
     assert "would: config/make-website.toml" in church.kit("migrate", "--dry-run", capsys=capsys)[1] and church.read("config/make-website.toml") == before
     assert church.kit("migrate", capsys=capsys)[0] == 0
     text = church.read("config/make-website.toml")
     assert "# It was called sermon-index until 0.8, at https://grace.example/sermon-index/." in text  # 82: what the church wrote of its past
     assert "the tool `make-website`" in text and "kit tool make-website" in text and 'title = "The sermon-index of Grace"' in text
-    assert church.read("config/save.toml").startswith("# This church's settings for the tool `save`. `uv run kit tool save` shows them; send me a note.")
+    assert church.read("config/save.toml").startswith("# This church's settings for the tool `save`. `churchkit tool save` shows them; send me a note.")
     assert "Nothing to move" in church.kit("migrate", capsys=capsys)[1]

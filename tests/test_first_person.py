@@ -34,13 +34,13 @@ def test_the_first_admin_is_written_down_and_each_way_is_tried(folk):
 def test_add_john_he_is_an_elder(folk):
     folk.do("people", "add", "Ada Vale", "--title", "admin", "--reach", "chat")
     said = folk.do("people", "add", "John Carter", "--title", "elder")[1]
-    assert "There is no way to reach John Carter yet" in said and "uv run kit people change john-carter --email ADDRESS" in said
+    assert "There is no way to reach John Carter yet" in said and "churchkit people change john-carter --email ADDRESS" in said
     folk.do("people", "change", "john-carter", "--email", "john@example.org")
     code, said = folk.do("people", "hello", "john-carter")
     assert code != 0 and "an admin has to say yes" in said  # nobody is written to before that
     assert "those are the yes: do not ask twice" in folk.do("agree")[1]
     said = folk.do("agree", "--by", "ada-vale", "--way", "chat", "--words", "Add John, he's an elder. Email is best.")[1]
-    assert "say hello to John Carter" in said and "uv run kit people hello john-carter" in said
+    assert "say hello to John Carter" in said and "churchkit people hello john-carter" in said
     message, whole = job(folk.do("people", "hello", "john-carter")[1])
     assert "I have you down as an elder. If that's wrong, tell me." in message and "no yes to anything" in whole
     assert "@" not in message

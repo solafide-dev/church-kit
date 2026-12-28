@@ -50,7 +50,7 @@ def test_next_go_and_pass(church, capsys):
     church.kit("join", "gaps", SECOND, capsys=capsys)
     code, said = church.kit("next", capsys=capsys)
     assert f"{SECOND}  (flow: gaps)" in said and FIRST not in said
-    assert f"ready   subtitles: Make subtitles from the transcript (code)\n            uv run kit do {SECOND} subtitles" in said
+    assert f"ready   subtitles: Make subtitles from the transcript (code)\n            churchkit do {SECOND} subtitles" in said
     assert "later   approve" in said
 
     code, said = church.kit("pass", SECOND, "approve", "--by", "the pastor", capsys=capsys)
@@ -62,7 +62,7 @@ def test_next_go_and_pass(church, capsys):
     assert code == 0 and "ran 1 steps" in said and f"{SECOND}  approve: a person" in said
     code, said = church.kit("next", SECOND, capsys=capsys)
     assert "ready   approve: a pause for a person. Someone from the church reads the subtitles." in said
-    assert f"uv run kit pass {SECOND} approve --by WHO" in said
+    assert f"churchkit pass {SECOND} approve --by WHO" in said
 
     code, said = church.kit("pass", "latest", "approve", "--by", "the pastor", "--note", "by email", capsys=capsys)
     assert code == 1  # "latest" is the newest sermon, which is not on a flow

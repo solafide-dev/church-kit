@@ -3,7 +3,7 @@
 From 0.8 it holds names, notes, orders of service and the words of songs, so `kit save` stops
 where the public can read it, and says what to do. A church on its way from an earlier version
 is let through until its data has been moved to format 3; for the few saves it needs after
-that and before its repository is private, `uv run kit save --still-public` lets one through on
+that and before its repository is private, `churchkit save --still-public` lets one through on
 purpose. When the place cannot be asked, the work is saved, and it is said that nobody looked.
 """
 
@@ -94,18 +94,18 @@ def make_sure(provider, way, log=print, on_purpose: int = 0) -> None:
             f"Nothing was saved: anyone can read {name}, and this would go there with the sermons: {would}. What is saved once stays in the repository's history, also after it turns private.\n"
             "  Best: make the repository private first. It takes an owner a few minutes (docs/updating.md, step 5).\n"
             "  Or keep orders of service, songs and the like on this machine until it is: docs/updating.md, \"If it cannot be private yet\".\n"
-            "To send them there all the same: uv run kit save --still-public --still-public \"...\"")
+            "To send them there all the same: churchkit save --still-public --still-public \"...\"")
     if on_purpose or not moved():
         log(f"note: anyone can read {name}, and what is saved there. It is to be private from version 0.8 (docs/updating.md).")
         return
     raise NotSaved(
         f"Nothing was saved: anyone can read {name}, and the church's repository is to be private, since names, notes and orders of service "
         "are kept in it.\n"
-        "  1. If the church's website is still served from it, give the website its own first (`uv run kit setup website`): GitHub "
+        "  1. If the church's website is still served from it, give the website its own first (`churchkit setup website`): GitHub "
         "takes the old one down when this turns private.\n"
         f"  2. An owner opens https://github.com/{name}/settings, and at the bottom, under \"Danger Zone\", chooses \"Leave fork network\" "
         "if it is there, then \"Change visibility\", \"Change to private\".\n"
         + (f"     First: {setup_website.APP}. The app's privacy page has to be one that anyone can open. If it is PRIVACY.md in this "
            "repository, it is not, from then on: docs/providers/facebook.md, \"The privacy page\".\n" if setup_website.posts_with_an_app() else "") +
         "  3. Save again.\n"
-        "To save this once while it is still public, on purpose: uv run kit save --still-public \"...\"")
+        "To save this once while it is still public, on purpose: churchkit save --still-public \"...\"")

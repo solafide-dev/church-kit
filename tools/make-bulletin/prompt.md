@@ -16,7 +16,7 @@ $language
    design says how it looks (docs/bulletin.md).
 2. Change this week's design for this service: a season, a feast, a cover the church
    asked for.
-3. See it: `uv run kit design show bulletin --week $ref`. It prints every page, saves
+3. See it: `churchkit design show bulletin --week $ref`. It prints every page, saves
    a picture of each, and says everything a program can find wrong: a line missing, type
    too small to read, words that cannot be read against what is behind them. Put each
    right.

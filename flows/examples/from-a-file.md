@@ -1,12 +1,12 @@
-<!-- Written by `uv run kit flows write` from from-a-file.toml. Do not edit this page: change the .toml and run that again. -->
+<!-- Written by `churchkit flows write` from from-a-file.toml. Do not edit this page: change the .toml and run that again. -->
 
 # One recording, with nothing else known
 
-To show or explain this flow to somebody, send them the picture that `uv run kit map examples/from-a-file` makes. Never draw or describe it yourself.
+To show or explain this flow to somebody, send them the picture that `churchkit map examples/from-a-file` makes. Never draw or describe it yourself.
 
 Someone hands over a sermon's recording as a file, and nothing more: no title, no speaker, no passage. It is levelled, transcribed and read; the reader writes the title and finds the passage; a card, a video and subtitles are made; the church says yes; it is posted to YouTube and the podcast, and goes onto the website.
 
-**What starts it:** Run `uv run kit start from-a-file --file PATH --date YYYY-MM-DD`. The date can be left out when the file's name holds one. Then `uv run kit go` does every step code can do, and `uv run kit next` says what is waiting for the agent or for a person.
+**What starts it:** Run `churchkit start from-a-file --file PATH --date YYYY-MM-DD`. The date can be left out when the file's name holds one. Then `churchkit go` does every step code can do, and `churchkit next` says what is waiting for the agent or for a person.
 
 ```mermaid
 flowchart TD
@@ -56,7 +56,7 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 - **Gives:** recording.
 - **Gives when it is there to be found:** date, title, speaker, passage.
 
-Only the file is needed. With no date given and none in the file's name, the sermon waits for one: `uv run kit set SERMON date 2026-03-08`. With no speaker given, it takes the speaker in config/take-in.toml, or names no one.
+Only the file is needed. With no date given and none in the file's name, the sermon waits for one: `churchkit set SERMON date 2026-03-08`. With no speaker given, it takes the speaker in config/take-in.toml, or names no one.
 
 ### 2. Level the audio
 
@@ -89,7 +89,7 @@ Nobody gives a title with the recording; the reader writes one from the sermon a
 
 ### 5. Make the sermon's card
 
-- **Tool:** `make-card`. Makes the sermon's artwork, called its card. The website, the video and your posts all use it. It shows the title, passage, speaker and date in your church's look. Normally, the agent makes a new card each week, based on what you've told it and the cards you've approved before. ChurchKit checks that every word is there and easy to read, and you approve it. You can also approve one design, and ChurchKit fills it in every week by itself. If a week doesn't fit that design, it makes a plain card and tells the person who approves it. `uv run kit design status` shows which way you're using.
+- **Tool:** `make-card`. Makes the sermon's artwork, called its card. The website, the video and your posts all use it. It shows the title, passage, speaker and date in your church's look. Normally, the agent makes a new card each week, based on what you've told it and the cards you've approved before. ChurchKit checks that every word is there and easy to read, and you approve it. You can also approve one design, and ChurchKit fills it in every week by itself. If a week doesn't fit that design, it makes a plain card and tells the person who approves it. `churchkit design status` shows which way you're using.
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** title (and uses, when there: passage, speaker, date).
 - **Gives:** picture.

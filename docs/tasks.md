@@ -1,4 +1,4 @@
-<!-- Written by `uv run kit reference` from contracts/. Do not edit this page: change the contracts and run that again. -->
+<!-- Written by `churchkit reference` from contracts/. Do not edit this page: change the contracts and run that again. -->
 
 # Pieces and tasks
 
@@ -10,7 +10,7 @@ Three rules hold for every task:
 - **What it hands back is checked** against the piece's shape before it is saved. An answer that does not fit is refused, with the reason.
 - **A person's word stands.** A piece a person gave is not replaced by a tool's, unless changing that piece is the task's whole purpose (a levelled recording).
 
-This page is written from the files in `contracts/`. `uv run kit pieces` and `uv run kit tasks` print the same lists, with any pieces and tasks the church has made for itself: [make your own](custom.md).
+This page is written from the files in `contracts/`. `churchkit pieces` and `churchkit tasks` print the same lists, with any pieces and tasks the church has made for itself: [make your own](custom.md).
 
 ## The pieces
 

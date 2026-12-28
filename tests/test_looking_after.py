@@ -36,10 +36,10 @@ def test_all_flows_in_one_look_as_a_picture_and_in_words(church, capsys):
     assert code == 0 and (church.home / "work/_kit/map-all.png").exists()
     assert "Weekly." in said and "January 4" in said and "Bread" in said and "Still needed?" not in said
     code, said = church.kit("flows", capsys=capsys)
-    assert said.index("uv run kit map") < said.index("weekly ")  # the way to the picture comes first
+    assert said.index("churchkit map") < said.index("weekly ")  # the way to the picture comes first
     church.kit("flows", "write", capsys=capsys)
     for page in ("flows/README.md", "flows/weekly.md"):
-        assert "uv run kit map" in (church.home / page).read_text(encoding="utf-8")
+        assert "churchkit map" in (church.home / page).read_text(encoding="utf-8")
 
 
 def test_what_looks_left_over_is_asked_about_once(church, capsys):
@@ -73,7 +73,7 @@ def test_a_flow_is_put_away_only_when_nothing_is_left_on_it_and_comes_back(churc
     church.sermon("b", flow="once", title="Bread", date="2026-01-11")
     church.kit("go", capsys=capsys)
     code, said = church.kit("flows", "away", "once", "--by", "the pastor", capsys=capsys)
-    assert code == 1 and "Bread" in said and "approve" in said and "uv run kit leave once b" in said and (church.home / "flows/once.toml").exists()
+    assert code == 1 and "Bread" in said and "approve" in said and "churchkit leave once b" in said and (church.home / "flows/once.toml").exists()
     assert church.kit("leave", "once", "b", capsys=capsys)[0] == 0
     line = church.history.lines(church.records.read("b"), "left")[-1]
     assert line["flow"] == "once" and line["steps"] == ["look"]  # what was done there is still known
@@ -100,7 +100,7 @@ def test_a_step_that_was_taken_out_is_settled_and_its_yes_stays_known(church, ca
         assert church.kit("pass", "a", step, "--by", "the pastor", "--note", "Good.", capsys=capsys)[0] == 0
     looks(church, "weekly", more='[steps.last]\npause = "Done?"\nafter = ["approve"]\n')
     said = church.kit("check", capsys=capsys)[1]
-    assert "notes a step 'trial'" in said and "uv run kit flows tidy weekly" in said
+    assert "notes a step 'trial'" in said and "churchkit flows tidy weekly" in said
     code, said = church.kit("flows", "tidy", "weekly", capsys=capsys)
     assert code == 0 and "a: trial" in said
     assert "trial" not in church.kit("check", capsys=capsys)[1]

@@ -50,19 +50,19 @@ Copy the example into your own flows, once:
 
 ```sh
 cp flows/examples/sunday.toml flows/sunday.toml
-uv run kit flows write
+churchkit flows write
 ```
 
 **Start the sermon** as soon as you know the date:
 
 ```sh
-uv run kit start sunday --date 2027-01-03
+churchkit start sunday --date 2027-01-03
 ```
 
 **See what to ask for:**
 
 ```sh
-uv run kit next
+churchkit next
 ```
 
 ```
@@ -70,22 +70,22 @@ uv run kit next
   ask     For the sermon on Sunday 3 January, please send the title, the passage, the speaker and the recording.
 ```
 
-You can send that sentence as it is. `uv run kit ask --missing 2027-01-03` tells the agent who to ask and
+You can send that sentence as it is. `churchkit ask --missing 2027-01-03` tells the agent who to ask and
 how. Below it, `next` lists what's waiting for each detail, and
 the command to enter the answer.
 
 **Enter each detail when you get it:**
 
 ```sh
-uv run kit set 2027-01-03 title "Saved by Grace"
-uv run kit set 2027-01-03 speaker "John Smith"
-uv run kit do 2027-01-03 recording --file "C:\Recordings\sunday.mp3"
+churchkit set 2027-01-03 title "Saved by Grace"
+churchkit set 2027-01-03 speaker "John Smith"
+churchkit do 2027-01-03 recording --file "C:\Recordings\sunday.mp3"
 ```
 
 **Then do whatever is ready:**
 
 ```sh
-uv run kit go
+churchkit go
 ```
 
 Nothing shows up on the website until someone approves it at `approve` ([Flows](flows.md#pauses)).
@@ -96,7 +96,7 @@ which one this is. Answer with `--for SERMON`.
 **To see where things stand,** make a picture for your phone:
 
 ```sh
-uv run kit map 2027-01-03
+churchkit map 2027-01-03
 ```
 
 ## When something changes
@@ -104,7 +104,7 @@ uv run kit map 2027-01-03
 If the preacher changes the title on Saturday, after the card is done, enter the new one:
 
 ```sh
-uv run kit set 2027-01-03 title "Grace Alone"
+churchkit set 2027-01-03 title "Grace Alone"
 ```
 
 ChurchKit tells you what it has to redo. It makes the card again, and the video if there is one. If someone already approved
@@ -121,10 +121,10 @@ card.
 screen on Sunday. The video uses the same one.
 
 **Plan a whole series.** Start every Sunday of the series at once, with
-the passages. `uv run kit next` then lists what each one still needs.
+the passages. `churchkit next` then lists what each one still needs.
 
 **Have a guest preacher?** Start the sermon with the date.
-`uv run kit ask --missing SERMON` tells the agent what to ask the guest for.
+`churchkit ask --missing SERMON` tells the agent what to ask the guest for.
 
 **Two sermons on the same day?** Start the second one with `--another`. If both are still waiting for a recording when one comes in, ChurchKit
 asks which sermon it belongs to.

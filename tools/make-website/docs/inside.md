@@ -40,15 +40,15 @@ url = "https://sermons.yourchurch.org"        # as it was
 inside = "https://yourchurch.org/sermons"     # where the pages go
 ```
 
-**Put this line above the first `[section]` in the file,** such as `[bible]`. If it's below one, it becomes part of that section and ChurchKit doesn't see it. `uv run kit check` tells you if that happens.
+**Put this line above the first `[section]` in the file,** such as `[bible]`. If it's below one, it becomes part of that section and ChurchKit doesn't see it. `churchkit check` tells you if that happens.
 
-`inside` has to be on your main website's address, and it can't be under `url`, with or without `www.` Otherwise the old address would end up sending people back to itself. `uv run kit check` refuses it.
+`inside` has to be on your main website's address, and it can't be under `url`, with or without `www.` Otherwise the old address would end up sending people back to itself. `churchkit check` refuses it.
 
 **Does `yourchurch.org/sermons` already redirect to your sermon website?** Remove that redirect when you add the pages (step 2). It won't confuse ChurchKit, which only counts an answer from that exact address.
 
 ```sh
-uv run kit check
-uv run kit save "Make the sermon pages for our own website too"
+churchkit check
+churchkit save "Make the sermon pages for our own website too"
 ```
 
 GitHub builds and publishes them with the next update. They go in the folder `inside/` of the pages' public repository, on the branch `site`. The run says "NOBODY STARTS A BUILD". That's fine for now.
@@ -111,10 +111,10 @@ repository = "your-organization/website"
 ```
 
 ```sh
-uv run kit pull                    # in a folder with nothing unsaved
-uv run kit setup website           # says what it would do
-uv run kit setup website --yes     # an owner is signed in to GitHub
-uv run kit save "Have our website built again when the sermon pages are new"
+churchkit pull                    # in a folder with nothing unsaved
+churchkit setup website           # says what it would do
+churchkit setup website --yes     # an owner is signed in to GitHub
+churchkit save "Have our website built again when the sermon pages are new"
 ```
 
 This makes a key that only opens the website's repository, and saves it as a secret in your church's own repository. It doesn't change the website.
@@ -127,7 +127,7 @@ site's **Build hooks**. Keep the address as the secret `CHURCH_WEBSITE_HOOK` of 
 way = "hook"
 ```
 
-**Test it.** Change something the pages show, like a line in the newest sermon's summary (`uv run kit show latest` lists what it has), and save it. Then look in the **Actions** tab of your church's own repository. The last step should say that the build started. A few minutes later, `uv run kit show latest` tells you whether the latest version is live in each
+**Test it.** Change something the pages show, like a line in the newest sermon's summary (`churchkit show latest` lists what it has), and save it. Then look in the **Actions** tab of your church's own repository. The last step should say that the build started. A few minutes later, `churchkit show latest` tells you whether the latest version is live in each
 place.
 
 **The run fails, and GitHub sends an email about it, when:**
@@ -137,7 +137,7 @@ place.
 - your main website has the newest pages but still shows a sermon you took down, because its build only adds pages;
 - you've told ChurchKit that the sermons moved, but the pages aren't there ([Move](#4-move)).
 
-By then, ChurchKit has already published its own website. The next run checks again, even if nothing is new. If a build fails after it starts, only the main website's own list of builds shows it. `uv run kit show` tells you whether the pages arrived.
+By then, ChurchKit has already published its own website. The next run checks again, even if nothing is new. If a build fails after it starts, only the main website's own list of builds shows it. `churchkit show` tells you whether the pages arrived.
 
 ## 4. Move
 
@@ -149,7 +149,7 @@ moved = true
 ```
 
 ```sh
-uv run kit save "The sermons are in our own website"
+churchkit save "The sermons are in our own website"
 ```
 
 The next time the website is published, each page at the old address starts sending people to the same page in your main website. Links to one moment (`?t=754`), a search or a chapter still work. If a page doesn't exist anymore,
@@ -160,7 +160,7 @@ your main website says so. **Don't change your domain settings.** Keep the recor
 Then update your own links, like the ones in your main menu, your emails, YouTube and your podcast description. The old ones still work, but the new one is shorter.
 
 **ChurchKit checks before it moves anything.** It makes sure the pages are in your main website first. Until they are, it keeps publishing the old website with your latest changes,
-and each run fails and tells you why. `uv run kit show SERMON` tells you what's at each address.
+and each run fails and tells you why. `churchkit show SERMON` tells you what's at each address.
 
 - **The pages aren't there.** Nothing is at that address, it redirects somewhere else, or it's a different page. ChurchKit checks the first page separately, because an old redirect may be left on just that one. Set `moved = false` until the pages are there.
 - **ChurchKit couldn't check.** The address may be wrong (look at how you wrote `inside`), the website may be down, or its host may block programs. Open that exact address in a browser. If you see your sermons with your website's menu, write
@@ -184,8 +184,8 @@ If you do step 3 before step 2, the pages stay in your main website and never up
 
 ## Taking a sermon down
 
-Do it the same way as before: `uv run kit set SERMON public false`, and save. **The sermon stays in your main website until that's rebuilt,** and ChurchKit starts the rebuild. If it can't, the run fails and names the sermon. If a rebuild
-starts and then fails, only that website's own list of builds shows it, so check with `uv run kit show SERMON`. If the page is still there, rebuild the website by hand. If you took down a lot of sermons and that website is slow, ChurchKit stops checking after a while and tells you how many it didn't get to.
+Do it the same way as before: `churchkit set SERMON public false`, and save. **The sermon stays in your main website until that's rebuilt,** and ChurchKit starts the rebuild. If it can't, the run fails and names the sermon. If a rebuild
+starts and then fails, only that website's own list of builds shows it, so check with `churchkit show SERMON`. If the page is still there, rebuild the website by hand. If you took down a lot of sermons and that website is slow, ChurchKit stops checking after a while and tells you how many it didn't get to.
 Don't delete a sermon's file. If you do, ChurchKit can't check on it. Use `public false` and leave the file. [Putting it online](online.md#taking-a-sermon-down) has the rest, including what to do if something has to be completely gone.
 
 ## When something is wrong
@@ -193,6 +193,6 @@ Don't delete a sermon's file. If you do, ChurchKit can't check on it. Use `publi
 - **The pages look plain.** The stylesheet named in `site.json` isn't loading, or `files/` wasn't copied to the right address.
 - **The search says its index is not available, or a passage doesn't open.** `files/` isn't where `base` says, or the web host changed the files. They have to stay exactly as they are.
 - **The website's build stops because the form is newer than it knows.** A ChurchKit update changed how the pages are handed over. The website that's online doesn't change. Update your website's side with [The pages without a frame](form.md).
-- **`uv run kit show latest` says it doesn't know.** Your main website doesn't have `made.json` from `files/`, or its address redirects somewhere else. The message says which.
+- **`churchkit show latest` says it doesn't know.** Your main website doesn't have `made.json` from `files/`, or its address redirects somewhere else. The message says which.
 - **"Nothing there listens".** The workflow above isn't in the website's repository, it isn't on the main branch yet, or the tag isn't under `on`, `push`, `tags`.
 - **"Kept an old one".** The website's build adds new pages but never removes old ones. It has to empty its folder of sermon pages first ([What to do with it](form.md#what-to-do-with-it)).

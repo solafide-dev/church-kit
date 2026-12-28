@@ -6,7 +6,7 @@ sermon's `speaker`, and `serving` in an order of service.
 
 They are kept in the church's repository once that has been seen to be private, and never go
 anywhere else: not on the website, not in what is made or sent, not in a log. Where a command
-has to give an address to the agent, it prints it (`uv run kit ask --at`, `uv run kit people show`),
+has to give an address to the agent, it prints it (`churchkit ask --at`, `churchkit people show`),
 and writes it nowhere.
 
 A church that has written down nobody has nothing different in any other part of the kit. What
@@ -119,7 +119,7 @@ def find(text: str, among: list[Person] | None = None) -> Person:
         return close[0]
     if close:
         raise SystemExit(f"{len(close)} people match {text!r}: {', '.join(p.id for p in close)}. Say which, by the name in that list.")
-    raise SystemExit(f"Nobody is written down as {text!r}. `uv run kit people` lists them; to add them: uv run kit people add {_quoted(text)}")
+    raise SystemExit(f"Nobody is written down as {text!r}. `churchkit people` lists them; to add them: churchkit people add {_quoted(text)}")
 
 
 def called(name: str, among: list[Person] | None = None) -> list[Person]:
@@ -202,7 +202,7 @@ def why_not_saved(private: bool | None) -> str:
         return ""
     if private is False:
         return ("data/people/ says how people are reached, and nobody else is to read that. Make the repository private, and save again: docs/saving.md. "
-                "`--still-public` does not let this through.\n" + ELSE + " Then: uv run kit migrate")
+                "`--still-public` does not let this through.\n" + ELSE + " Then: churchkit migrate")
     if private is None and not kept_on_purpose():
         return ("data/people/ says how people are reached, and just now nobody could say whether the repository is private. Try again; or, where the church saves "
                 "another way and knows that it is, write `person = \"repository\"` under [kept] in config/data.toml.")
@@ -243,12 +243,12 @@ def add(name: str, titles=(), reach=(), also=(), here: list[dict] | None = None,
     that is taken in one after the other; they are added to it."""
     name = " ".join(name.split())
     if not name:
-        raise SystemExit("Say who: uv run kit people add \"John Carter\"")
+        raise SystemExit("Say who: churchkit people add \"John Carter\"")
     if problems := wrong_with(list(reach), list(titles)):
         raise SystemExit("\n".join(problems))
     here = all_records() if here is None else here
     if same := next((r for r in here if fold(r["name"]) == fold(name)), None):
-        raise SystemExit(f"{same['name']} is written down already ({same['id']}). To change them: uv run kit people change {same['id']} ... "
+        raise SystemExit(f"{same['name']} is written down already ({same['id']}). To change them: churchkit people change {same['id']} ... "
                          "Where it is somebody else of the same name, write the two so that they can be told apart.")
     make_sure_private(seen_private)
     from . import agreed
@@ -410,7 +410,7 @@ def elsewhere() -> list[dict]:
     if provider := providers.every().get(source):
         way = providers.chosen(provider, "people")
         if way is None or way.kind != "program" or not provider.offers("people", "list"):
-            raise SystemExit(f"{source} has no program that lists people (`people.list`), so its list is not read by a command. `uv run kit provider {source}` says how it is reached.")
+            raise SystemExit(f"{source} has no program that lists people (`people.list`), so its list is not read by a command. `churchkit provider {source}` says how it is reached.")
         return from_rows(list(providers.call(provider, way, "people", "list")))[0]
     path = Path(source)
     return from_rows(read_list(path if path.is_absolute() else ROOT / path))[0]

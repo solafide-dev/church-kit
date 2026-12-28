@@ -15,7 +15,7 @@ A rule can stop the website from updating until the problem is fixed, or it can 
 
 The rest of this page is for your agent, or for you at a command line.
 
-`uv run kit check` looks at everything in your church's folder and doesn't change anything. ChurchKit runs it before it saves
+`churchkit check` looks at everything in your church's folder and doesn't change anything. ChurchKit runs it before it saves
 your work, and GitHub runs it before it builds the website. If there's an error, both of them stop. It makes sure your files are
 complete, your flows and settings make sense, and nobody saved a password or a key by accident.
 
@@ -25,7 +25,7 @@ You can add your own rules for sermons, called **checks**. There are two kinds:
 - **Checks you write yourself**, in `custom/checks/`.
   [Build your own](custom.md#a-check) shows how.
 
-`uv run kit checks` lists both kinds, and shows which ones are off.
+`churchkit checks` lists both kinds, and shows which ones are off.
 
 ## Turning one on
 
@@ -69,7 +69,7 @@ didn't.
 - It starts as a warning. Once you trust it, you can set
   `level = "error"`, so the website doesn't update until every sermon is posted.
 - You have to fill in `places`, because only you know where you post. Use the names from your flows.
-  `uv run kit show SERMON` shows them for one sermon, under `posts`.
+  `churchkit show SERMON` shows them for one sermon, under `posts`.
 - Set `since` to the first Sunday you started posting everywhere. Otherwise, you'll get a warning for every older
   sermon.
 - To require something else, use `needs`. `needs = ["passage", "speaker", "summary"]`

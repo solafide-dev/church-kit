@@ -26,7 +26,7 @@ $recent
    on the card, spelled exactly as given. A detail the sermon does not have is left off,
    with the room it would take: with no speaker, the card names no one.
 3. $art
-4. See the card: `uv run kit design show card --week $ref`. It draws the card, saves it,
+4. See the card: `churchkit design show card --week $ref`. It draws the card, saves it,
    puts it beside what it was begun from and the last few that were approved, and says
    everything a program can find wrong: a word missing, words that cannot be
    read against what is behind them, words off the edge. Put each right. When words

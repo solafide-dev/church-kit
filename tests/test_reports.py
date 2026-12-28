@@ -9,7 +9,7 @@ import pytest
 from test_people import agree, begin, folk  # noqa: F401
 
 SITE = "https://github.com/solafide-dev/church-kit"
-FAULT = ("problem", "Making a video stops at the last picture", "--ran", "uv run kit make video latest", "--happened", "It stopped with an error, and no file was made.\nOSError: 28 no space for picture 1181")
+FAULT = ("problem", "Making a video stops at the last picture", "--ran", "churchkit make video latest", "--happened", "It stopped with an error, and no file was made.\nOSError: 28 no space for picture 1181")
 
 
 class Hub:
@@ -184,7 +184,7 @@ def test_what_only_may_be_private_stops_it_until_it_is_said(private, text, asked
 
 
 def test_the_kits_own_words_are_nobodys(private):
-    done = private.cleaned.clean("Google Drive and Muse Network work. `uv run kit make video latest` stops on Linux with Python 3.12, see docs/clips.md.", private.sure, ())
+    done = private.cleaned.clean("Google Drive and Muse Network work. `churchkit make video latest` stops on Linux with Python 3.12, see docs/clips.md.", private.sure, ())
     assert not done.unsure and not done.out, done
 
 
@@ -214,7 +214,7 @@ def test_a_fault_is_made_into_an_issue_and_written_down_once_it_is_seen_there(hu
     assert code == 0 and "as an issue" in said and "ask nobody again" in said and "issues/new?title=Making%20a%20video" in said, said
     report, text = hub.asked()[0], text_of(hub)
     assert report["state"] == "begun" and f"Report {report['id']}, fault {report['fault']}." in text.splitlines()[-1]
-    assert "```text\nuv run kit make video latest\n```" in text and "ChurchKit " in text and "Python 3" in text and "@somebody" not in text and "&lt;b>" in text, text
+    assert "```text\nchurchkit make video latest\n```" in text and "ChurchKit " in text and "Python 3" in text and "@somebody" not in text and "&lt;b>" in text, text
     code, said = hub.do("posted", report["id"], "--url", f"{SITE}/issues/12")
     assert code == 1 and "not to be seen there" in said and hub.asked()[0]["state"] == "begun"
     hub.hub.put(12, report["title"], text)
@@ -222,7 +222,7 @@ def test_a_fault_is_made_into_an_issue_and_written_down_once_it_is_seen_there(hu
     kept = hub.asked()[0]
     assert kept["state"] == "posted" and kept["number"] == 12 and kept["url"] == f"{SITE}/issues/12" and "body" not in kept
     # The same fault on another day, with other numbers and another title: no second report.
-    code, said = hub.do("problem", "No video today", "--ran", "uv run kit make video 2026-01-02", "--happened", "Again.\nOSError: 28 no space for picture 77")
+    code, said = hub.do("problem", "No video today", "--ran", "churchkit make video 2026-01-02", "--happened", "Again.\nOSError: 28 no space for picture 77")
     assert code == 0 and "Reported already" in said and "comment 12" in said and len(hub.asked()) == 1, said
 
 
@@ -381,7 +381,7 @@ GO = ("2026-01-04-a transcribe: did not finish\n  RuntimeError: the model file i
 def test_two_faults_of_kit_go_are_two(hub):
     for name, log, title in (("a", GO[0], "Transcribing stops when the model is broken"), ("b", GO[1], "A Reel is refused by Facebook at its end")):
         hub.write(f"work/{name}.txt", log)
-        assert "# Post this now" in hub.send("problem", title, "--ran", "uv run kit go", "--happened", "It stopped.", "--output", f"work/{name}.txt")[1]
+        assert "# Post this now" in hub.send("problem", title, "--ran", "churchkit go", "--happened", "It stopped.", "--output", f"work/{name}.txt")[1]
         report = next(r for r in hub.asked() if r["title"] == title)
         hub.hub.put(5 if name == "a" else 6, report["title"], report["body"])
         hub.do("again", report["id"])
@@ -394,7 +394,7 @@ def test_two_faults_of_kit_go_are_two(hub):
     ("ran 3 steps, 1 did not finish", "ran 4 steps, 1 did not finish", None), ("Error: exit 1", "Error: exit 1", None), ("It stopped.", "It stopped.", None),
 ])
 def test_the_mark_is_of_the_line_with_the_error(hub, one, other, same):
-    a, b = (hub.reports._fault("problem", {"ran": "uv run kit go", "happened": text}, text) for text in (one, other))
+    a, b = (hub.reports._fault("problem", {"ran": "churchkit go", "happened": text}, text) for text in (one, other))
     assert (a == b == "") if same is None else (a and b and (a == b) is same), (a, b)
 
 
@@ -488,14 +488,14 @@ def test_the_agent_does_not_answer_for_the_church(hub):
 
 
 @pytest.mark.parametrize("title, ran, happened", [
-    ("A Reel that was cut off at the end is put up again", "uv run kit go", "The answer to finish was lost. Three runs of kit go published the Reel three times on the Page. It prints \"It may yet appear: look at the Page before trying again\"."),
-    ("No clip can be drawn on macOS or Windows", "uv run kit do CLIP render", "ffmpeg was called with a filter graph file by -/filter_complex, and the build of Homebrew says: Unrecognized option '/filter_complex'."),
-    ("The website cannot be built when a sermon has no speaker", "uv run kit make website", "File \"tools/make-website/build.py\", line 412, in page\nAttributeError: 'NoneType' object has no attribute 'split'"),
-    ("GitHub Actions fails at Check the data", "uv run kit save \"Week 10\"", "GitHub Actions stops at the step Check the data with exit code 1. The log says ModuleNotFoundError: No module named 'jsonschema'."),
-    ("A key is asked for after Google Cloud changed", "uv run kit setup youtube", "Google Cloud Console has moved OAuth consent screen to Google Auth Platform, under Clients. The guide says APIs and Services."),
-    ("A tool leaks file handles in a long run", "uv run kit go", "After 200 clips: OSError: [Errno 24] Too many open files. It exposes itself only over 1024 files; the code path is clips.render."),
-    ("The transcript of Good Friday has lines that nobody said", "uv run kit transcripts --fix", "Whisper made up \"Thanks for watching\" at 00:41:07 to 00:41:09. Model large-v3, compute type int8_float16, faster-whisper 1.1.0, commit da39a3ee5e6b4b0d3255bfef95601890afd80709."),
-    ("The update stops on a file with a new line at its end", "uv run kit update", "error: patch failed: .github/workflows/site.yml:1\nerror: config/make-website.toml: patch does not apply\nNothing was changed. Run `uv run kit next`."),
+    ("A Reel that was cut off at the end is put up again", "churchkit go", "The answer to finish was lost. Three runs of kit go published the Reel three times on the Page. It prints \"It may yet appear: look at the Page before trying again\"."),
+    ("No clip can be drawn on macOS or Windows", "churchkit do CLIP render", "ffmpeg was called with a filter graph file by -/filter_complex, and the build of Homebrew says: Unrecognized option '/filter_complex'."),
+    ("The website cannot be built when a sermon has no speaker", "churchkit make website", "File \"tools/make-website/build.py\", line 412, in page\nAttributeError: 'NoneType' object has no attribute 'split'"),
+    ("GitHub Actions fails at Check the data", "churchkit save \"Week 10\"", "GitHub Actions stops at the step Check the data with exit code 1. The log says ModuleNotFoundError: No module named 'jsonschema'."),
+    ("A key is asked for after Google Cloud changed", "churchkit setup youtube", "Google Cloud Console has moved OAuth consent screen to Google Auth Platform, under Clients. The guide says APIs and Services."),
+    ("A tool leaks file handles in a long run", "churchkit go", "After 200 clips: OSError: [Errno 24] Too many open files. It exposes itself only over 1024 files; the code path is clips.render."),
+    ("The transcript of Good Friday has lines that nobody said", "churchkit transcripts --fix", "Whisper made up \"Thanks for watching\" at 00:41:07 to 00:41:09. Model large-v3, compute type int8_float16, faster-whisper 1.1.0, commit da39a3ee5e6b4b0d3255bfef95601890afd80709."),
+    ("The update stops on a file with a new line at its end", "churchkit update", "error: patch failed: .github/workflows/site.yml:1\nerror: config/make-website.toml: patch does not apply\nNothing was changed. Run `churchkit next`."),
 ])
 def test_an_honest_report_goes_out_whole(private, title, ran, happened):
     code, said = private.do("problem", title, "--ran", ran, "--happened", happened)
@@ -626,7 +626,7 @@ def test_what_a_step_says_in_a_plain_sentence_is_taken(hub):
     hub.write("work/go.txt", PLAIN)
     said = hub.reports._output("work/go.txt")
     assert "There is no room left on this disk" in said and "summary" not in said and "approve" not in said, said
-    a, b = (hub.reports._fault("problem", {"ran": "uv run kit go", "happened": "x"}, text) for text in (said, PLAIN.replace("no room left on this disk for the video", "no card for this sermon")))
+    a, b = (hub.reports._fault("problem", {"ran": "churchkit go", "happened": "x"}, text) for text in (said, PLAIN.replace("no room left on this disk for the video", "no card for this sermon")))
     assert a and b and a != b
 
 
@@ -635,7 +635,7 @@ def test_a_short_error_is_known_by_its_place(hub):
     hub.write("work/a.txt", log)
     said = hub.reports._output("work/a.txt")
     assert 'File "kit/runner.py"' in said and 'File "custom/tools/look/tool.py"' in said, said
-    a, b, c = (hub.reports._fault("problem", {"ran": "uv run kit go", "happened": text}, text) for text in (log, log.replace("line 2", "line 5").replace("speaker", "title"), log.replace("WHERE", "other")))
+    a, b, c = (hub.reports._fault("problem", {"ran": "churchkit go", "happened": text}, text) for text in (log, log.replace("line 2", "line 5").replace("speaker", "title"), log.replace("WHERE", "other")))
     assert a and a == b != c
 
 

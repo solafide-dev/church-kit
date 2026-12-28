@@ -1,11 +1,11 @@
-"""`uv run kit setup website`: a public repository of its own for the website, the key that
+"""`churchkit setup website`: a public repository of its own for the website, the key that
 lets the church's GitHub Action send it there, GitHub Pages, and the address.
 
 Run where someone is signed in to GitHub (`gh auth login`) as an owner. It looks first, says
 what is still to be done, and does nothing until it is run with `--yes`, since it makes
 something public. Each step looks whether it is done already, so it can be run again after a
 stop, and does only what is left. Where a command cannot do it, a person can:
-`uv run kit setup website --by-hand` prints the steps.
+`churchkit setup website --by-hand` prints the steps.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ TAGS = "ChurchKit: the sermon pages are new"  # the key to the church's own webs
 TAGS_SECRET = "CHURCH_WEBSITE_KEY"
 EXAMPLE = "https://sermons.example.org"
 ELSEWHERE = ("On a machine that has only a token, that is not the way: a token for the church's repository cannot do this. The owner runs this command on their own "
-             "computer (docs/updating.md, \"Step 4 on the owner's computer\"). Only where that cannot be: `uv run kit setup website --by-hand` prints the steps "
+             "computer (docs/updating.md, \"Step 4 on the owner's computer\"). Only where that cannot be: `churchkit setup website --by-hand` prints the steps "
              "for a browser, and a website that is up already is away while they are done.")
 
 
@@ -340,7 +340,7 @@ class Site:
     def write(self) -> None:
         _write(CONFIG / "github-pages.toml", "repository", self.name,
                "# Where the church's website is served from: a public repository of its own.\n"
-               "# `uv run kit provider github-pages` says everything about it.\n")
+               "# `churchkit provider github-pages` says everything about it.\n")
         _write(tools._file(making.WEBSITE), "url", self.url, "")
         providers.config.cache_clear()
         tools.config.cache_clear()
@@ -472,10 +472,10 @@ def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bo
             step.do()
         except SystemExit as stop:
             raise SystemExit(f"{stop}\n\nIt stopped at step {n}, and what came before is done. Put that right and run the same command again: "
-                             "it does what is left. `uv run kit setup website --by-hand` prints the steps for a person.") from None
+                             "it does what is left. `churchkit setup website --by-hand` prints the steps for a person.") from None
     key = any(step.says.startswith("make a key") for step in steps)
     changed = key or any(step.says.startswith(("rename", "write the repository")) for step in steps)  # something of the church's own files, or of what it has to know
-    print(f"\nDone. {site.url} answers within some minutes." + (" Write in agent/setup.md that the key was made by `uv run kit setup website --yes`, which makes it again too." if key else ""))
+    print(f"\nDone. {site.url} answers within some minutes." + (" Write in agent/setup.md that the key was made by `churchkit setup website --yes`, which makes it again too." if key else ""))
     if site.church_is_public:
         print(f"Next, once the website answers there: an owner makes {site.church} private, which is still public (docs/updating.md, "
               "\"Moving from 0.7 to 0.8\", step 5). Save after that and not before: until then anyone could read what is saved. GitHub then stops serving pages from that repository, "
@@ -483,5 +483,5 @@ def main(repository: str = "", address: str = "", yes: bool = False, by_hand: bo
         if said := site.privacy_page():
             print(f"\n{said}")
     elif changed:
-        print('Then: uv run kit save "The website has a repository of its own"')
+        print('Then: churchkit save "The website has a repository of its own"')
     return 0

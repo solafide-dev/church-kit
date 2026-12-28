@@ -1,4 +1,4 @@
-"""Checks: rules `uv run kit check` holds every sermon to, beside what the kit always
+"""Checks: rules `churchkit check` holds every sermon to, beside what the kit always
 checks.
 
 A check of the church's own is a file in custom/checks/, <name>.toml, and is called
@@ -131,7 +131,7 @@ def _read(path: Path, kit: bool = False) -> Check:
     check.shape = dict(raw.get("shape", {}))
     for piece in (*check.needs, *check.shape):
         if piece not in contracts.pieces() and piece not in contracts.WAS_CALLED:
-            check.problems.append(f"names {piece!r}, which is not a piece of sermon data. `uv run kit pieces` lists them.")
+            check.problems.append(f"names {piece!r}, which is not a piece of sermon data. `churchkit pieces` lists them.")
     for piece, schema in check.shape.items():
         try:
             Draft202012Validator.check_schema(schema)

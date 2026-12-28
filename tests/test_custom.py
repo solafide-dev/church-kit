@@ -69,7 +69,7 @@ def test_a_broken_piece_or_task_is_said_plainly(church):
 def test_a_tool_left_in_the_kits_folder_is_an_error(church):
     church.write("tools/my-slide/tool.toml", 'name = "my-slide"\n')
     errors = "\n".join(church.check.check().errors)
-    assert "tools/my-slide: did not come with the kit" in errors and "custom-my-slide" in errors and "uv run kit migrate" in errors
+    assert "tools/my-slide: did not come with the kit" in errors and "custom-my-slide" in errors and "churchkit migrate" in errors
 
 
 def test_migrate_moves_a_churchs_tools_into_custom(church, capsys):

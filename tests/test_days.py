@@ -355,7 +355,7 @@ def test_a_step_for_those_that_are_named_asks_and_settles_the_rest(church, capsy
     church.kit("go", capsys=capsys)
     assert at(church) == ["facebook"] and not stories.asked and church.flows.closed("posting", church.records.read(CLIP))  # and nothing of it stands ready for ever
     code, said = church.kit("set", CLIP, "goes_to", "also facebook-story", capsys=capsys)
-    assert code == 0 and f"uv run kit do {CLIP} story --again" in said, said
+    assert code == 0 and f"churchkit do {CLIP} story --again" in said, said
     code, said = church.kit("do", CLIP, "story", "--again", capsys=capsys)
     assert code == 0 and at(church) == ["facebook", "facebook-story"], said
 

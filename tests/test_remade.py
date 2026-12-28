@@ -98,7 +98,7 @@ def test_when_much_changed_the_agent_writes_its_own_parts_again_and_nothing_else
     sermon.records.save(record)
     said, record = again(sermon, instead(200, 5), capsys)
     assert "20 words in 100 differ" in said and "is to be written again (summary)" in said, said
-    assert f"uv run kit do {sermon.id} read" in said and "What a person wrote stays (topics)" in said, said
+    assert f"churchkit do {sermon.id} read" in said and "What a person wrote stays (topics)" in said, said
     assert steps(record)["read"]["only"] == ["summary", "sections"]
     assert "read" in sermon.kit("next", capsys=capsys)[1]
     sermon.kit("do", sermon.id, "read", capsys=capsys)
@@ -118,7 +118,7 @@ def test_a_passage_the_old_one_lacked_is_much_however_long_the_sermon(church):
     record = church.sermon()
     church.records.put(record, "summary", "S.", by="agent", tool="read-transcript")
     said, = remade.follow(record, remade.compared(transcript(long[:3000] + long[3120:]), transcript(long)))
-    assert "2 words in 100" in said and "120 of them in one place" in said and "uv run kit use read-transcript" in said, said
+    assert "2 words in 100" in said and "120 of them in one place" in said and "churchkit use read-transcript" in said, said
 
 
 def test_the_church_says_what_much_is(sermon, capsys):
@@ -215,7 +215,7 @@ def test_what_a_person_said_of_the_recording_before_is_told_and_asked(service, c
     service.kit("set", service.id, "sermon_bounds", '{"start": 120, "end": 380}', capsys=capsys)
     said = service.kit("set", service.id, "recording", service.better, capsys=capsys)[1]
     line = "another recording has come since a person said where the sermon is. They said from 2:00 (120.0 s) to 6:20 (380.0 s)"
-    assert line in said and "uv run kit set 2026-03-15-rest sermon_bounds" in said, said
+    assert line in said and "churchkit set 2026-03-15-rest sermon_bounds" in said, said
     record, flow = service.records.read(service.id), service.flows.get("whole")
     ask = lambda: " ".join(service.flows.at_the_question(flow, flow.steps["ok"], record))
     assert not service.records.has(record, "sermon_bounds") and line in ask()
@@ -240,7 +240,7 @@ def test_the_sermon_is_looked_for_in_another_recording_whoever_wrote_the_summary
     service.kit("set", service.id, "recording", service.better, capsys=capsys)
     (service.folder / "heard.json").write_text(json.dumps(transcript(words)))
     code, said = service.kit("do", service.id, "transcribe", capsys=capsys)
-    assert code == 0 and "the recording is another one" in said and f"uv run kit do {service.id} read" in said, said
+    assert code == 0 and "the recording is another one" in said and f"churchkit do {service.id} read" in said, said
     assert "sermon_bounds" in asked_for(service)
     if wrote == "a person":
         assert "What a person wrote stays (summary)" in said and service.records.read(service.id)["summary"] == "What the pastor wrote."
@@ -264,6 +264,6 @@ def test_a_summary_given_outside_the_flow_is_written_again_too(sermon, capsys, o
     steps(record).update({s: {"done": "2026-03-22T00:00:00+00:00", "tool": "t", "by": "tool"} for s in ("take-in", "transcribe")})
     sermon.records.save(record)
     said, record = again(sermon, instead(200, 5), capsys)
-    assert "is to be written again (summary" in said and f"uv run kit do {sermon.id} read" in said, said
+    assert "is to be written again (summary" in said and f"churchkit do {sermon.id} read" in said, said
     state = sermon.flows.state(sermon.flows.get("g"), record)
     assert state["read"]["state"] == "ready" and state["end"]["state"] == "waiting", state

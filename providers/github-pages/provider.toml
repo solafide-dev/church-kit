@@ -13,7 +13,7 @@ about = "Put the website that was made in the public repository, in place of the
 name = "key"
 kind = "program"
 about = "git publishes the website with a key that only opens the public repository. The GitHub Action uses this way, with the key saved as a secret in your church's own repository."
-needs = "The key, as WEBSITE_DEPLOY_KEY. `uv run kit setup website` makes it and saves it where the Action can find it."
+needs = "The key, as WEBSITE_DEPLOY_KEY. `churchkit setup website` makes it and saves it where the Action can find it."
 
 [[ways.setup]]
 what = "git is installed"
@@ -28,7 +28,7 @@ how = "It comes with git for Windows, and with almost every other system. Otherw
 [[ways.setup]]
 what = "The key is here as WEBSITE_DEPLOY_KEY"
 check = "secret:WEBSITE_DEPLOY_KEY"
-how = "For the GitHub Action it is a secret of the church's repository: `uv run kit setup website --new-key --yes`, where an owner is signed in to GitHub, makes a new one and puts it where the Action finds it. First `uv run kit pull` there, in a folder with nothing unsaved: the command also makes the website from that folder, and sends it. The key cannot be read from there: to send from this machine, choose the way \"token\" or \"git-push\"."
+how = "For the GitHub Action it is a secret of the church's repository: `churchkit setup website --new-key --yes`, where an owner is signed in to GitHub, makes a new one and puts it where the Action finds it. First `churchkit pull` there, in a folder with nothing unsaved: the command also makes the website from that folder, and sends it. The key cannot be read from there: to send from this machine, choose the way \"token\" or \"git-push\"."
 
 [[ways]]
 name = "token"
@@ -53,7 +53,7 @@ check = "program:git"
 how = "Install git from git-scm.com."
 
 [settings.repository]
-about = "The public repository for the website, as owner/name. `uv run kit setup website` creates it and writes it here. Never use your church's own repository. If it's empty, the website still comes from your church's own repository, as it did before 0.8."
+about = "The public repository for the website, as owner/name. `churchkit setup website` creates it and writes it here. Never use your church's own repository. If it's empty, the website still comes from your church's own repository, as it did before 0.8."
 default = ""
 
 [settings.branch]

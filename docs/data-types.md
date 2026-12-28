@@ -54,9 +54,9 @@ For a sermon, use its id, or any part of it that no other sermon has. For everyt
 type, a slash, and its id:
 
 ```sh
-uv run kit show service/2026-12-27-morning-worship
-uv run kit show song/holy-holy-holy
-uv run kit show custom-retreat/latest
+churchkit show service/2026-12-27-morning-worship
+churchkit show song/holy-holy-holy
+churchkit show custom-retreat/latest
 ```
 
 ## Making one of your own
@@ -78,7 +78,7 @@ Say your church has a retreat each year, and somebody writes a packing list for 
 | --- | --- |
 | `title`, `about` | What it is, in words. |
 | `told_by` | The details that make each one different. You have to give all of them when you start one. If you use the same ones again, you get the same record. |
-| `pieces` | Everything you keep about each one. Use ChurchKit's own pieces by name (`uv run kit pieces`), and put `custom-` in front of yours. |
+| `pieces` | Everything you keep about each one. Use ChurchKit's own pieces by name (`churchkit pieces`), and put `custom-` in front of yours. |
 | `kept` | Where to keep the records. Normally, they're saved with your other files, in `data/custom-retreat/`. `"machine"` keeps them only on this computer, in `work/`. |
 
 From now on, its name is `custom-retreat`. Recordings and transcripts only go with
@@ -146,12 +146,12 @@ after = ["approve"]
 **6. Use it:**
 
 ```sh
-uv run kit check
-uv run kit start retreats --title "Spring Retreat"
-uv run kit next
-uv run kit set custom-retreat/spring-retreat date 2027-05-01
-uv run kit do custom-retreat/spring-retreat packing
-uv run kit pass custom-retreat/spring-retreat approve --by "the organizer"
+churchkit check
+churchkit start retreats --title "Spring Retreat"
+churchkit next
+churchkit set custom-retreat/spring-retreat date 2027-05-01
+churchkit do custom-retreat/spring-retreat packing
+churchkit pass custom-retreat/spring-retreat approve --by "the organizer"
 ```
 
 `kit start` takes the pieces a person gives, by name. You don't need a step that begins the record. The first step does have to

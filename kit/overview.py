@@ -1,5 +1,5 @@
 """All of a church's flows in one look: how they hang together, and for each what it is for, how it
-starts, what it needs from people, when it last ran and what is on it. `uv run kit map` draws it.
+starts, what it needs from people, when it last ran and what is on it. `churchkit map` draws it.
 
 Which flows look left over is worked out here too, from what was really done on them. That is said to
 the agent with the reason, and it asks the church. Nothing here changes a flow.
@@ -310,8 +310,8 @@ def left_over_lines() -> list[str]:
     out = ["Look left over. Ask the church once about each, in these words: does it want to keep it, or put it away?"]
     for one in left:
         out += [f"  {one.flow.name}: {' '.join(one.why)}",
-                f"    keep it (and never be asked again): uv run kit flows keep {one.flow.name} --by WHO",
-                f"    put it away (it can come back):     uv run kit flows away {one.flow.name} --by WHO"]
+                f"    keep it (and never be asked again): churchkit flows keep {one.flow.name} --by WHO",
+                f"    put it away (it can come back):     churchkit flows away {one.flow.name} --by WHO"]
     return out
 
 
@@ -331,13 +331,13 @@ def due() -> list[str]:
         if old and not run:
             continue  # it was written after that, as far as anybody can tell: its first time is still to come
         out.append(f"{flow.title}: " + (f"it was due on {at:%A} at {at:%H:%M} and did not run. Is it in your own schedule? {schedule(flow)}" if old
-                                        else f"due since {at:%A} {at:%H:%M}: uv run kit run {flow.name} --again, and then: uv run kit next {flow.name}"))
+                                        else f"due since {at:%A} {at:%H:%M}: churchkit run {flow.name} --again, and then: churchkit next {flow.name}"))
     return out
 
 
 def schedule(flow: flows.Flow) -> str:
     """What the agent has to set on its own schedule, whole."""
-    return f"Every {flow.every}: uv run kit run {flow.name} --again && uv run kit next {flow.name}, and do what that says."
+    return f"Every {flow.every}: churchkit run {flow.name} --again && churchkit next {flow.name}, and do what that says."
 
 
 def unfinished(flow: flows.Flow) -> list[tuple[dict, str]]:

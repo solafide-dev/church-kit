@@ -24,14 +24,14 @@ def run(job) -> dict:
         if contracts.kept("service") == "machine":  # what they are called stays on this machine: it is said, and not kept
             job.log(f"the services on {day} with a sermon: {', '.join(dict.fromkeys(name for _, name in choices.values()))}")
             raise runner.NotYet(f"the services on {day} have different sermons. Ask the church which this one is preached at, or for its title. "
-                                f'Then: uv run kit set {job.record["id"]} title "..."')
+                                f'Then: churchkit set {job.record["id"]} title "..."')
         # The services by name, and nothing they say of anyone.
         names = list(dict.fromkeys(name for _, name in choices.values()))
         if len(names) == 1:
             raise runner.NotYet(f"{names[0]} on {day} has more than one sermon. Ask the church for this one's title, and give it as it is "
-                                f'written there: uv run kit set {job.record["id"]} title "..."')
+                                f'written there: churchkit set {job.record["id"]} title "..."')
         raise runner.NotYet(f"the services on {day} have different sermons: {', '.join(names)}. Ask the church which this one is preached at. "
-                            f'Then: uv run kit use details-from-service {job.record["id"]} --service "{names[0]}"')
+                            f'Then: churchkit use details-from-service {job.record["id"]} --service "{names[0]}"')
     (values, (ref, name)), = choices.items()
     job.showed[ref] = flows.digest(job.record, ref)  # so the details are taken again when that line changes
     job.log(f"from the order of service: {name}")

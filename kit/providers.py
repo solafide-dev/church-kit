@@ -182,7 +182,7 @@ def every() -> dict[str, Provider]:
 def get(name: str) -> Provider:
     provider = every().get(name)
     if provider is None:
-        raise ConfigError(f"there is no provider named {name!r}. `uv run kit providers` lists them.", "providers")
+        raise ConfigError(f"there is no provider named {name!r}. `churchkit providers` lists them.", "providers")
     return provider
 
 
@@ -415,7 +415,7 @@ def config_problems(provider: Provider) -> list[str]:
             out.append(f"{where}: 'fallback' names {name!r}, which is the way already chosen.")
         elif not provider.problems and (missing := unproven(provider, provider.way(str(name)))):
             out.append(f"{where}: 'fallback' names {name!r}, which has not passed its own check, so it is not fallen back on: "
-                       f"{'; '.join(missing)}. Set it up and check it (`uv run kit provider {provider.name}`), or take it off the list.")
+                       f"{'; '.join(missing)}. Set it up and check it (`churchkit provider {provider.name}`), or take it off the list.")
     for key, value in given.items():
         if key in ("way", "fallback", "setup"):
             continue
@@ -493,7 +493,7 @@ def lacking(provider: Provider, way: Way | None = None, service: str = "", need:
                 + (f" for {provider.services[service]['title'].lower() or service}" if service in provider.services and len(provider.services) > 1 else "")
                 + f". Write `way = \"...\"` in config/{provider.name}.toml, one of: "
                 f"{', '.join(w.name for w in ways_for(provider, service))}. "
-                f"`uv run kit provider {provider.name}` describes each."]
+                f"`churchkit provider {provider.name}` describes each."]
     return [f"Needed first: {item['what'].rstrip('.')}. {item['how']}" for item in setup_state(provider, way, need) if item["done"] is False]
 
 
@@ -622,14 +622,14 @@ def repair(provider: Provider, way: Way, service: str, action: str, failure: str
         "Do these in order. The work still has to be done.",
         f"1. **Repair it.** `agent/setup.md` has the steps by which each key and connection was made. Follow them to make "
         f"it work again (a key that has run out is made again; a sign-in that has lapsed is signed in again; where the message speaks of neither, both stay as they are), run "
-        f"`uv run kit provider {provider.name} --check`, and then run this step again. Do not ask a person to type a "
+        f"`churchkit provider {provider.name} --check`, and then run this step again. Do not ask a person to type a "
         f"password or a sign-in code into the chat.",
     ]
     others = fallbacks(provider, service)
     if may_come:
         lines[3] = f"**Do not post it by another way, and not by hand.** It was sent off, and may still appear on {provider.title}, also where it is not to be seen there yet: posted again, it would be there twice."
         lines[4] = (f"1. **Wait, and run this step again** in half an hour, and once more after that. It asks {provider.title} after the post that was sent, and puts up no other. "
-                    f"If the message above speaks of the key, repair that first (`agent/setup.md`), and run `uv run kit provider {provider.name} --check`.")
+                    f"If the message above speaks of the key, repair that first (`agent/setup.md`), and run `churchkit provider {provider.name} --check`.")
         lines.append("2. **If it still does not know after an hour or more,** do what the message above says, and leave the step undone until then.")
     elif others:
         lines.append(f"2. **If you cannot repair it now, fall back.** This church has also set up: "
@@ -645,7 +645,7 @@ def repair(provider: Provider, way: Way, service: str, action: str, failure: str
     else:
         lines.append(f"2. **There is no other way set up for {provider.title}**, so if you cannot repair it, stop here "
                      "and leave the step undone.")
-    lines.append("3. **Tell the church**, in the way it chose to be told (`uv run kit tell`): that the usual way failed, "
+    lines.append("3. **Tell the church**, in the way it chose to be told (`churchkit tell`): that the usual way failed, "
                  + ("that the post may still come, " if may_come else "") + "what you did instead, and what needs fixing. Write it in `agent/hurdles.md` too. The next run starts "
                  f"from \"{way.name}\" again.")
     return "\n\n".join(lines)

@@ -415,7 +415,7 @@ def test_people_who_are_kept_elsewhere_now_are_to_be_moved_first(folk):
     folk.write("config/data.toml", '[kept]\nperson = "machine"\n')
     folk.contracts._church_kept.cache_clear()
     code, said = folk.do("agree")
-    assert code == 1 and "uv run kit migrate" in said
+    assert code == 1 and "churchkit migrate" in said
     folk.do("migrate")
     assert [p.id for p in folk.agreed.those_who("change_this")] == ["ada-vale"]
 

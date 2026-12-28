@@ -87,7 +87,7 @@ needs = "A token that can post to your church's page, and the page's ID. It's be
 [[ways.setup]]
 what = "The token reads the church's Page"
 check = "confirm:token_reads"
-how = "Make the token and keep it as docs/providers/facebook.md says, write page_id in config/facebook.toml, and run `uv run kit provider facebook --check`. It reads the Page back and changes nothing."
+how = "Make the token and keep it as docs/providers/facebook.md says, write page_id in config/facebook.toml, and run `churchkit provider facebook --check`. It reads the Page back and changes nothing."
 
 [[ways.setup]]
 what = "A sermon has been posted to the Page once as a trial with the token, and the church has seen it"

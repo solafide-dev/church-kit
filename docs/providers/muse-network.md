@@ -25,8 +25,8 @@ There's only one, **`built-in`**.
 For the agent, with the name exactly as it appears in your connections:
 
 ```sh
-uv run kit people change john-carter --reach "muse-network=John Carter"
-uv run kit people change john-carter --at-once      # by this and by their email, at the same time
+churchkit people change john-carter --reach "muse-network=John Carter"
+churchkit people change john-carter --at-once      # by this and by their email, at the same time
 ```
 
 ## What only a person can do
@@ -48,7 +48,7 @@ uv run kit people change john-carter --at-once      # by this and by their email
 
 ## Reference
 
-This part is written from `providers/muse-network/provider.toml` by `uv run kit reference`. `uv run kit provider muse-network` prints the same, with the way in this church chose and what is still to set up.
+This part is written from `providers/muse-network/provider.toml` by `churchkit reference`. `churchkit provider muse-network` prints the same, with the way in this church chose and what is still to set up.
 
 The provider is `muse-network`. A way for one Muse to talk to another. If your church's agent is Muse and one of your people uses Muse too, your church's Muse can ask theirs a question, and their exact words come back.
 

@@ -41,7 +41,7 @@ NAME = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 # model the kit can ask in its place (`gemini`).
 _SERVICE_SETTINGS = {
     "answered_by": {
-        "about": "Who answers: a provider that offers the service `answering` (`uv run kit providers`). \"agent\", the default, "
+        "about": "Who answers: a provider that offers the service `answering` (`churchkit providers`). \"agent\", the default, "
         "is the church's own agent, which does the job itself; \"gemini\" is a model the kit asks in the agent's place.",
         "default": "agent",
     },
@@ -135,7 +135,7 @@ def _read(folder: Path, prefix: str = "") -> Tool:
         problems.append(f"'kind' is {kind!r}. Known: {', '.join(KINDS)}.")
     if raw.get("task") and raw["task"] not in contracts.tasks():
         hint = (f" A task of the church's own is named with {CUSTOM_PREFIX!r} in front: {CUSTOM_PREFIX + raw['task']!r}."
-                if (CUSTOM_PREFIX + raw["task"]) in contracts.tasks() else " `uv run kit tasks` lists them.")
+                if (CUSTOM_PREFIX + raw["task"]) in contracts.tasks() else " `churchkit tasks` lists them.")
         problems.append(f"fulfils a task {raw['task']!r} that does not exist.{hint}")
     if raw.get("answer", "json") not in ("json", "text"):
         problems.append("'answer' should be \"json\" or \"text\".")
@@ -170,7 +170,7 @@ def _read(folder: Path, prefix: str = "") -> Tool:
         if not isinstance(item, dict) or not item.get("what") or not item.get("check"):
             problems.append("each [[setup]] item needs 'what' and 'check'.")
     reads = tuple(raw.get("reads", ()))
-    problems += [f"reads a piece {piece!r} that is not a piece of data. `uv run kit pieces` lists them." for piece in reads if piece not in contracts.pieces()]
+    problems += [f"reads a piece {piece!r} that is not a piece of data. `churchkit pieces` lists them." for piece in reads if piece not in contracts.pieces()]
     if raw.get("item") and (kind != "agent" or not (folder / "tool.py").exists() or "way" not in settings):
         problems.append("'item' is for a tool that makes an item of the church's design either way: its kind is \"agent\", it has a tool.py whose `run` makes it by code, and a setting `way`.")
     if kind in ("program", "person") and not (folder / "tool.py").exists():
@@ -205,7 +205,7 @@ def every() -> dict[str, Tool]:
 def get(name: str) -> Tool:
     tool = every().get(name)
     if tool is None:
-        raise ConfigError(f"there is no tool named {name!r}. `uv run kit tools` lists them.", "tools")
+        raise ConfigError(f"there is no tool named {name!r}. `churchkit tools` lists them.", "tools")
     return tool
 
 
@@ -221,7 +221,7 @@ def config_path(name: str) -> Path:
 
 
 # What a tool was called before 0.8. A church's flows and settings may go on saying the old
-# name until its data is moved (`uv run kit migrate`), so that it can save the update that
+# name until its data is moved (`churchkit migrate`), so that it can save the update that
 # brought the new one.
 WAS = {"make-website": "sermon-index", "save": "send"}
 

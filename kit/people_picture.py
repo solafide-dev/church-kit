@@ -1,4 +1,4 @@
-"""The church's people in two pictures and in words: who is who, and who gets asked what. `uv run kit map people`.
+"""The church's people in two pictures and in words: who is who, and who gets asked what. `churchkit map people`.
 
 Everything is read from what the kit keeps: the people as they were agreed to, config/who-may.toml, config/requests.toml and
 the flows. How somebody is reached is said by its kind and never by its address. What hangs on a day (who preaches, who does

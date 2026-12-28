@@ -1,6 +1,6 @@
 title = "The whole week, from a recording to everywhere"
 about = "Someone hands over Sunday's recording. It is levelled, transcribed and read; a card, a video, subtitles and posts are made; the church says yes; and it goes up everywhere the church posts, and onto the website."
-starts = "When the recording is ready, run `uv run kit start weekly --file PATH`. Then `uv run kit go` does every step code can do, and `uv run kit next` says what is waiting for the agent or for a person."
+starts = "When the recording is ready, run `churchkit start weekly --file PATH`. Then `churchkit go` does every step code can do, and `churchkit next` says what is waiting for the agent or for a person."
 
 [steps.take-in]
 tool = "take-in"
@@ -18,7 +18,7 @@ after = ["take-in"]
 tool = "read-transcript"
 after = ["transcribe"]
 with = { title_when_missing = "write" }
-note = "When nobody gave a title with the recording, the reader writes one here, and the church sees it at the pause before anything goes out. To change it: `uv run kit set SERMON title \"...\"`."
+note = "When nobody gave a title with the recording, the reader writes one here, and the church sees it at the pause before anything goes out. To change it: `churchkit set SERMON title \"...\"`."
 
 [steps.slide]
 tool = "make-card"

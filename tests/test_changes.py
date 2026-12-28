@@ -217,7 +217,7 @@ def test_a_finished_sermon_stays_finished_and_the_kit_says_what_is_old(sunday, c
     through(sunday, capsys)
     code, said = sunday.kit("set", ID, "title", "The Vine", capsys=capsys)
     assert set(where(sunday).values()) == {"done"} and ended(sunday.records.read(ID))
-    assert "slide is as it was" in said and "youtube still has it" in said and f"uv run kit do {ID} slide --again" in said, said
+    assert "slide is as it was" in said and "youtube still has it" in said and f"churchkit do {ID} slide --again" in said, said
     assert "ran 0 steps" in sunday.kit("go", capsys=capsys)[1]
     assert "Nothing is waiting" in sunday.kit("next", capsys=capsys)[1]
     sunday.kit("do", ID, "slide", "--again", capsys=capsys)

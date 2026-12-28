@@ -18,9 +18,9 @@ flow works on clips the same way it works on services and songs ([Keeping track 
 and history. To name a clip, write `clip/` and its id:
 
 ```sh
-uv run kit clips                  # every clip: where it is in its sermon, and where it was posted
-uv run kit clips SERMON           # those of one sermon
-uv run kit show clip/latest       # everything one of them has
+churchkit clips                  # every clip: where it is in its sermon, and where it was posted
+churchkit clips SERMON           # those of one sermon
+churchkit show clip/latest       # everything one of them has
 ```
 
 The record has the clip's sermon, where the clip starts and ends, why it was chosen, what someone might take the wrong way,
@@ -43,20 +43,20 @@ audio, the video and the cover stay in `work/`, on the computer that made them.
 | `send` | The place's provider | Sends the clip, its cover and its caption to a folder, Google Drive or an email address. |
 
 [The tools](tools.md) lists the settings and setup for each one. The captions need the transcriber
-(`uv sync --extra transcribe`), and drawing them needs the extra `services`. You don't need a graphics card.
+(`churchkit fetch transcribe`), and drawing them needs `churchkit fetch services`. You don't need a graphics card.
 
 **In a flow,** they usually go in this order. For a clip from audio: `find-clips`, `time-words`, `words-in-lines`, `make-clip`. For one from video:
 `find-clips`, `time-words`, `words-in-lines`, `who-is-preaching`, `clip-from-video`. After either, `write-clip-posts`, then `post-clip` for each place, `post-story`, or `send`. You decide whether someone has to approve
 the clip before it's posted. [Your own flow](your-own-flow.md) explains how to write a flow.
 
-**To work on just one clip,** name it: `uv run kit go clip/...`. Without a name, `uv run kit go` does everything that's ready in all your flows.
+**To work on just one clip,** name it: `churchkit go clip/...`. Without a name, `churchkit go` does everything that's ready in all your flows.
 
 ## Finding the pieces
 
 Start a flow that begins with `find-clips` by naming the sermon:
 
 ```sh
-uv run kit start FLOW --sermon latest
+churchkit start FLOW --sermon latest
 ```
 
 This writes the agent's job, with the whole transcript in it. The agent picks up to `how_many` parts. Each one is a single
@@ -74,18 +74,18 @@ longest = 60
 If you already know which part you want, give its start and end times, and the agent doesn't have to read anything:
 
 ```sh
-uv run kit start FLOW --sermon latest --start 7:27 --end 8:02 --title "Empty hands"
+churchkit start FLOW --sermon latest --start 7:27 --end 8:02 --title "Empty hands"
 ```
 
 **ChurchKit doesn't start the same clip twice,** even if it has a different name, or if the sermon was trimmed later and all the times
 changed. Two clips count as the same if they have the same words, or cover nearly the same part. A short clip from inside a longer one can be its own clip if you ask for it. To drop a clip you don't
-want, take it off its flow: `uv run kit leave FLOW clip/...`.
+want, take it off its flow: `churchkit leave FLOW clip/...`.
 
-**To change where it starts or ends,** use `uv run kit set clip/... stretch 7:25-8:02`. ChurchKit then makes the clip again.
+**To change where it starts or ends,** use `churchkit set clip/... stretch 7:25-8:02`. ChurchKit then makes the clip again.
 
 ### What the person who says yes is told
 
-At a pause, `uv run kit next` lists what someone might take the wrong way, any words that weren't clear, whether the preacher keeps talking right
+At a pause, `churchkit next` lists what someone might take the wrong way, any words that weren't clear, whether the preacher keeps talking right
 after the clip ends, and whether the sermon itself still needs approval. Send the person the clip itself, with sound. They have to hear how it ends and
 whether the captions are on time.
 
@@ -108,7 +108,7 @@ choice. If both are wrong, like with a name, fix [the sermon's transcript](fixin
 
 ## From video
 
-The sermon's video has to be on this computer or on YouTube. ChurchKit downloads it from there (`uv sync --extra youtube`).
+The sermon's video has to be on this computer or on YouTube. ChurchKit downloads it from there (`churchkit fetch youtube`).
 
 1. `who-is-preaching` finds each camera change, and makes one picture of each shot with a number on
    everyone in it. The agent looks and says which number is preaching. If the agent can't look at pictures, it sends
@@ -142,7 +142,7 @@ run on your own computer, and your video never leaves it.
 ## When only a word was wrong
 
 Fix the word in [the sermon's transcript](fixing-things.md#a-wrong-word-in-the-transcript). ChurchKit then updates the captions and makes the clip again. The start, the end, the audio and the timing of all the other words stay the same. The new word gets its timing from the words
-around it. To listen to the whole clip again anyway, run `uv run kit do clip/... STEP --again` with the step that times the words. If you change the start or end with `uv run kit set clip/... stretch`, it always listens again.
+around it. To listen to the whole clip again anyway, run `churchkit do clip/... STEP --again` with the step that times the words. If you change the start or end with `churchkit set clip/... stretch`, it always listens again.
 
 **A clip that's been made again needs a new approval.** If someone approved a file and you want to post that exact file, don't make it again. Attach the file to the clip, and use a flow that doesn't make anything:
 
@@ -166,14 +166,14 @@ after = ["approve"]
 ```
 
 ```sh
-uv run kit set clip/... video PATH-OF-THAT-FILE        # and cover, where it has one
-uv run kit leave FLOW clip/...                         # the flow that would draw it again
-uv run kit join clip-ready clip/...
-uv run kit next clip/...                               # the question, about this file; then `kit pass` with what they said
+churchkit set clip/... video PATH-OF-THAT-FILE        # and cover, where it has one
+churchkit leave FLOW clip/...                         # the flow that would draw it again
+churchkit join clip-ready clip/...
+churchkit next clip/...                               # the question, about this file; then `kit pass` with what they said
 ```
 
-**If the clip's files are on another computer,** ChurchKit doesn't remake them on this one. `uv run kit next` tells you where they are. Keep working on that computer, or copy the clip's folder in `work/` over. To remake it here anyway, use
-`uv run kit do clip/... STEP --again`. It will need a new yes.
+**If the clip's files are on another computer,** ChurchKit doesn't remake them on this one. `churchkit next` tells you where they are. Keep working on that computer, or copy the clip's folder in `work/` over. To remake it here anyway, use
+`churchkit do clip/... STEP --again`. It will need a new yes.
 
 ## When the sermon changes
 
@@ -187,4 +187,4 @@ A clip remembers the words that were there when it was chosen, and checks its se
 - **If the sermon was taken down,** ChurchKit doesn't make, post or send its clips anymore. If a clip is already posted, you have to take it down there
   yourself.
 
-`uv run kit clips` and `uv run kit check` show which clips are affected.
+`churchkit clips` and `churchkit check` show which clips are affected.

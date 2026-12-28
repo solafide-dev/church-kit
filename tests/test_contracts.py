@@ -82,10 +82,10 @@ def test_a_tasks_answer_may_only_hold_what_the_task_gives():
 
 
 def test_the_reference_guides_match_the_kit():
-    """docs/tasks.md, docs/tools.md and the website's docs/settings.md are written by `uv run kit reference`."""
+    """docs/tasks.md, docs/tools.md and the website's docs/settings.md are written by `churchkit reference`."""
     from kit import reference
 
-    assert reference.stale() == [], "run `uv run kit reference`"
+    assert reference.stale() == [], "run `churchkit reference`"
 
 
 def test_settings_come_from_the_tool_then_the_church_then_the_step(church):

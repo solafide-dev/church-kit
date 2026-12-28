@@ -10,7 +10,7 @@ on the machine that did the work and never sent anywhere, say more:
   without being transcribed or read again (`whole`).
 
 Neither is needed. Without the times of the words, the words around an end can be heard
-again (`uv run kit edges SERMON`), a few seconds of the recording and not all of it.
+again (`churchkit edges SERMON`), a few seconds of the recording and not all of it.
 """
 
 from __future__ import annotations
@@ -335,11 +335,11 @@ def said(record: dict) -> list[str]:
     held = around(record)
     if not held:
         if (records.get(record, "sermon_bounds") or {}).get("of") == "whole" and (why := whole(record)[1]):
-            return [f"it cannot be cut as was asked. {why} `uv run kit unset {records.ref(record)} sermon_bounds` leaves the sermon as it is cut now"]
+            return [f"it cannot be cut as was asked. {why} `churchkit unset {records.ref(record)} sermon_bounds` leaves the sermon as it is cut now"]
         return []
     out = lines(held["segments"], held["words"], held["start"], held["end"], held["file"])
     if held["to_come"] and any("only guessed" in line for line in out):
-        out.append(f"before you ask, run `uv run kit edges {records.ref(record)}`: it hears those few seconds again and says which words they are")
+        out.append(f"before you ask, run `churchkit edges {records.ref(record)}`: it hears those few seconds again and says which words they are")
     return out
 
 
@@ -404,7 +404,7 @@ def main(record: dict) -> int:
         begin, stop = max(at - AROUND, 0), min(at + AROUND, length)
         new = hear(file, begin, stop)
         if new is None:
-            raise SystemExit("The kit's transcriber is not set up on this machine, or its model is not here yet: `uv run kit tool transcribe` says "
+            raise SystemExit("The kit's transcriber is not set up on this machine, or its model is not here yet: `churchkit tool transcribe` says "
                              "what is missing. Listen to the ends of the recording instead.")
         found.append((begin, stop, new))
     print(f"{ref}: heard again, with when each word begins, in seconds of {'the longer' if held and held['to_come'] else 'the'} recording")
@@ -423,5 +423,5 @@ def main(record: dict) -> int:
         for line in said(record):
             print(f"  {line}")
         now = {end: round(records.get(record, "sermon_bounds")[end], 1) for end in ("start", "end")}
-        print(f"  To move an end: uv run kit set {ref} sermon_bounds '{json.dumps(now)}', with the seconds you want.")
+        print(f"  To move an end: churchkit set {ref} sermon_bounds '{json.dumps(now)}', with the seconds you want.")
     return 0

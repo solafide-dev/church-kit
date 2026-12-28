@@ -24,25 +24,25 @@ You write one short Python file, `clip.py`. ChurchKit gives you parts to use in 
 problems a program can find. **It has no opinion about what a clip should look like.** That comes from
 what the preacher says, from the church (`design/language.md`), and from you.
 
-You need `uv sync --extra services`, plus any other extra this computer uses, and ffmpeg. You don't need a
+You need `churchkit fetch services`, and ffmpeg. You don't need a
 graphics card or a picture.
 
 ## In short
 
 ```sh
-uv run kit design week clip CLIP --from blank      # begin: a file with the church's colours and the words in it
-uv run kit design show clip --week CLIP            # draw some of its moments, and hear what is wrong
-uv run kit design show clip --week CLIP --at 3-4   # ten moments of that second, side by side: how it moves
-uv run kit do clip/CLIP STEP                       # hand it in, with a line or two in answer.md: the whole is drawn, with its sound
+churchkit design week clip CLIP --from blank      # begin: a file with the church's colours and the words in it
+churchkit design show clip --week CLIP            # draw some of its moments, and hear what is wrong
+churchkit design show clip --week CLIP --at 3-4   # ten moments of that second, side by side: how it moves
+churchkit do clip/CLIP STEP                       # hand it in, with a line or two in answer.md: the whole is drawn, with its sound
 ```
 
 `CLIP` is a clip's id, or any part of it that no other clip has. Instead of `blank`, you can start from one the church has approved before
-(`uv run kit design show clip` lists them), or from one of ChurchKit's starting points
+(`churchkit design show clip` lists them), or from one of ChurchKit's starting points
 (`plain`, `classic`, `modern`, `magazine`, `side-panel`, `three-fold`). Those are in
 `kit/design/starts/NAME/templates/clip.py`. Each one is about a page long and worth reading.
 
-To try out an idea without using a real clip: `uv run kit design sketch NAME --of clip --from blank`, and then
-`uv run kit design show clip --sketch NAME`.
+To try out an idea without using a real clip: `churchkit design sketch NAME --of clip --from blank`, and then
+`churchkit design show clip --sketch NAME`.
 
 ## Before you write anything
 
@@ -239,7 +239,7 @@ Then change it and look again. It's rarely right the second time, either.
 A clip doesn't need a picture. If you want one:
 
 ```sh
-uv run kit design picture FILE --for clip/CLIP --is made|found|ours --from "who made it, or where it is from"
+churchkit design picture FILE --for clip/CLIP --is made|found|ours --from "who made it, or where it is from"
 ```
 
 For a second picture, add `--option 2`. It's `clip.art[1]`. If you found the picture somewhere, you have to give its license (`--licence CC0`).
@@ -264,7 +264,7 @@ frames, and only checks that their words are readable and don't overlap. It chec
 ## Handing it in
 
 Write a line or two for the person who approves the clip, about what they'll see and why. Save it as `answer.md` in the step's
-folder (`work/clip/CLIP/STEP/`, where the job is), and run `uv run kit do clip/CLIP STEP`. Leave the design where it is. ChurchKit checks the
+folder (`work/clip/CLIP/STEP/`, where the job is), and run `churchkit do clip/CLIP STEP`. Leave the design where it is. ChurchKit checks the
 whole clip once more, the way `show` does, and then draws it. It tells you how long each part will take, and how much is left. If it gets
 interrupted, it picks up where it stopped.
 
@@ -275,7 +275,7 @@ Then:
 
 - **You can't hear the clip, and neither can ChurchKit.** Say so, and suggest that someone play it with the sound on before it
   goes out, especially the first few. The church decides whether every clip waits for that, by putting a pause in its
-  flow. If the chat can't show video, `uv run kit design moving CLIP` makes a moving picture without sound that people can
+  flow. If the chat can't show video, `churchkit design moving CLIP` makes a moving picture without sound that people can
   look at.
 - When someone approves the clip at a pause in the flow, its design joins the church's collection, and you can start the next clip
   from it. Use `--note` to save what they said about it.
@@ -285,10 +285,10 @@ Then:
 If the church wants every clip to look the same, make one design and have it approved once:
 
 ```sh
-uv run kit design way clip template
-uv run kit design start clip --from side-panel     # or one of the collection
-uv run kit design show clip                        # over made-up clips, and the church's own last ones
-uv run kit design approve clip --by "the pastor"
+churchkit design way clip template
+churchkit design start clip --from side-panel     # or one of the collection
+churchkit design show clip                        # over made-up clips, and the church's own last ones
+churchkit design approve clip --by "the pastor"
 ```
 
 The design is then `design/templates/clip.py`, and it has to work for every clip: twenty seconds or sixty, long
@@ -307,12 +307,12 @@ instead, and tells the person who approves it.
 If you make three clips from one sermon, they should look like they belong together. You can use one design file for all of them:
 
 ```sh
-uv run kit design week clip SERMON --all --from blank
-uv run kit design show clip --week CLIP               # over each of them in turn
+churchkit design week clip SERMON --all --from blank
+churchkit design show clip --week CLIP               # over each of them in turn
 ```
 
 The file is in the sermon's folder in `work/`. Every clip from that sermon uses it, unless the clip has its own design. So it has to work for all of them, with long phrases and short ones, and with times from `clip.phrases` instead of a certain word. To make one clip
-different, give it its own design: `uv run kit design week clip CLIP --from WHAT`. If you change the file, clips that are already drawn don't change until you redo their step with `--again`.
+different, give it its own design: `churchkit design week clip CLIP --from WHAT`. If you change the file, clips that are already drawn don't change until you redo their step with `--again`.
 
 ## Over a video
 
@@ -332,7 +332,7 @@ both kinds, check which one it is:
 church's name, and shading behind the name would darken the preacher's eyes. The front of the pulpit, from about 1200 down, is a good place for words. ChurchKit knows where the face is and tells you if words cover
 it. You have to check the shading yourself.
 
-**Look at the design on the real video before you draw the whole clip.** Once you've pointed out the preacher (`who-is-preaching`), `uv run kit design show clip --week CLIP --at 0,3,8` shows the design on the clip's
+**Look at the design on the real video before you draw the whole clip.** Once you've pointed out the preacher (`who-is-preaching`), `churchkit design show clip --week CLIP --at 0,3,8` shows the design on the clip's
 own video, cropped the way it will be. The first time, ChurchKit has to crop the video, which takes about as long as the clip itself. It uses that again when it draws the whole clip.
 
 A clip from video has the same number of frames per second as the recording, if that's 24, 25 or 30 (`clip.fps`). If you use times in your drawing, it doesn't matter. `plain` and the other starting

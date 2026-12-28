@@ -39,7 +39,7 @@ If your old sermons are already on a podcast or YouTube, see
 
 **Why post them?** Your website plays each sermon from the place you post it. Without a post, people can only
 read the transcript. If your audio files are already on your own web server, you don't have to post them. Tell ChurchKit where they are:
-`uv run kit set SERMON media '{"at": "our-server", "kind": "audio", "file_url": "https://media.example.org/2019-04-21.mp3"}'`. The example posts to YouTube, which is free and doesn't limit how many videos you can have. To use Spotify instead, set `place = "spotify"` on the `post` step,
+`churchkit set SERMON media '{"at": "our-server", "kind": "audio", "file_url": "https://media.example.org/2019-04-21.mp3"}'`. The example posts to YouTube, which is free and doesn't limit how many videos you can have. To use Spotify instead, set `place = "spotify"` on the `post` step,
 and use `"spotify"` in the `posts` step.
 
 ## What you need
@@ -61,7 +61,7 @@ and use `"spotify"` in the `posts` step.
 
 ```sh
 cp flows/examples/archive.toml flows/archive.toml
-uv sync --extra transcribe --extra services      # add --extra gpu on a machine with an NVIDIA card
+churchkit fetch transcribe services
 ```
 
 **Describe your file names.** Write the pattern with the words `{date}`,
@@ -87,23 +87,23 @@ doesn't.
 
 If a file doesn't match the pattern, ChurchKit still brings it in if the name has a date that starts with the year.
 It doesn't add a speaker, not even the one in `speaker`. `start` lists these files, so you can
-add the speaker yourself: `uv run kit set SERMON speaker "..."`.
+add the speaker yourself: `churchkit set SERMON speaker "..."`.
 
 **Choose how to post,** as in
 [Automate the whole week](automate-the-week.md): `way` in `config/youtube.toml`.
 
 ```sh
-uv run kit flows
-uv run kit flows write
-uv run kit check
+churchkit flows
+churchkit flows write
+churchkit check
 ```
 
 ## Work through it a batch at a time
 
 ```sh
-uv run kit start archive --folder "D:\Sermons" --limit 10    # the ten oldest
-uv run kit go
-uv run kit next
+churchkit start archive --folder "D:\Sermons" --limit 10    # the ten oldest
+churchkit go
+churchkit next
 ```
 
 - **`start`** lists what it brought in, and any file it skipped because the name has
@@ -120,7 +120,7 @@ the church before you do the rest. Then time one batch to see how long all of th
 will take.
 
 **Titles.** If the file name has a title, ChurchKit uses it. If not, the sermon
-waits for someone to add one (`uv run kit set SERMON title "..."`). To have the agent
+waits for someone to add one (`churchkit set SERMON title "..."`). To have the agent
 write titles instead, put `with = { title_when_missing = "write" }` on
 the `read` step, and add a pause after it so someone can check them before
 anything is posted.

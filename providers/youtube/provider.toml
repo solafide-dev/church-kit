@@ -89,12 +89,12 @@ name = "yt-dlp"
 kind = "program"
 services = ["importing"]
 about = "ChurchKit reads YouTube with yt-dlp, a free program. You don't need an account, because it only sees what's public. It's used to import sermons, and you don't have to choose it."
-needs = "yt-dlp, installed with `uv sync --extra youtube`, and a home or office internet connection. YouTube blocks video details and downloads from GitHub and most online servers. Listing a playlist works anywhere."
+needs = "yt-dlp, installed with `churchkit fetch youtube`, and a home or office internet connection. YouTube blocks video details and downloads from GitHub and most online servers. Listing a playlist works anywhere."
 
 [[ways.setup]]
 what = "The program that reads YouTube (yt-dlp) is installed"
 check = "python:yt_dlp"
-how = "Run `uv sync --extra youtube` in the church's folder."
+how = "ChurchKit gets it by itself when it's first needed. To get it ahead of time, run `churchkit fetch youtube`."
 
 [settings.import_from]
 about = "The address of the playlist or channel to import sermons from (a playlist's id works too). With a channel, you get its videos and past livestreams. You can also use one video's address. Don't confuse this with `playlist`, which new videos are added to."
@@ -123,7 +123,7 @@ about = "What to answer when YouTube asks whether the video is made for kids. Fo
 default = false
 
 [settings.altered]
-about = "What to answer when YouTube asks whether a video has altered or synthetic content. Set it to true only if all your recordings are AI-generated or altered, such as test sermons with an AI voice. Leave it false for real sermons. For just one sermon, use `uv run kit set SERMON ai_content true`."
+about = "What to answer when YouTube asks whether a video has altered or synthetic content. Set it to true only if all your recordings are AI-generated or altered, such as test sermons with an AI voice. Leave it false for real sermons. For just one sermon, use `churchkit set SERMON ai_content true`."
 default = false
 
 [settings.altered_note]

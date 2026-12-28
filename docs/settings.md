@@ -19,7 +19,7 @@ This page is for your agent, or for you at a command line. Settings are in a few
 | `resources/<tool>/` | Files a tool's settings point at: the words and pictures of the bulletin's blocks, a style guide for posts. |
 
 These files are all saved in your church's private repository. Never put a key or a password in them, because anything you
-save stays in the history for good. See [Keys](#keys). `uv run kit check` looks for keys, email addresses, phone numbers and links to private files, and reports them as
+save stays in the history for good. See [Keys](#keys). `churchkit check` looks for keys, email addresses, phone numbers and links to private files, and reports them as
 errors.
 
 ## `church.toml`
@@ -38,7 +38,7 @@ timezone = "America/Chicago"           # required
 
 - Almost every tool uses `[church]`. Your name goes on slides and in posts, and the time zone decides a sermon's date.
 - Your colors, fonts, logo and designs are in the folder `design/` instead ([Your church's look](design-language.md)).
-- `[work]` is optional. Its one setting, `at_once`, is how many steps `uv run kit go`
+- `[work]` is optional. Its one setting, `at_once`, is how many steps `churchkit go`
   does at the same time. Normally it's 2 on a computer with four or more processors, and 1 on anything smaller. Set it to 1 if the
   computer is low on memory or busy with other work.
 - Don't change `schema`. It's the version of this file's layout.
@@ -77,8 +77,8 @@ with = { whole_service = true }
 ### Seeing what is in force
 
 ```sh
-uv run kit tools              # every tool, and whether it is set up here
-uv run kit tool transcribe    # one tool
+churchkit tools              # every tool, and whether it is set up here
+churchkit tool transcribe    # one tool
 ```
 
 The second command shows each setting, what it means, its current value, and where that value
@@ -97,8 +97,8 @@ Settings in force:
 ### Settings only the church can give
 
 A few settings don't have a default, like your podcast feed's address or the places you
-post. `uv run kit tool NAME` marks them
-"(must come from the church)". The tool won't run until you fill them in. `uv run kit flows` lists the ones your flow is waiting for.
+post. `churchkit tool NAME` marks them
+"(must come from the church)". The tool won't run until you fill them in. `churchkit flows` lists the ones your flow is waiting for.
 
 ### A setting that is a table
 
@@ -115,17 +115,17 @@ display_abbreviation = "KJV"
 
 ### Changing a setting for one run
 
-`uv run kit use TOOL SERMON --name value` runs one tool on one sermon with a different
+`churchkit use TOOL SERMON --name value` runs one tool on one sermon with a different
 setting, without changing your flow:
 
 ```sh
-uv run kit use transcribe latest --device cpu
-uv run kit use make-card latest --way template
+churchkit use transcribe latest --device cpu
+churchkit use make-card latest --way template
 ```
 
 ### Mistakes are caught
 
-If you misspell a setting or use the wrong kind of value, `uv run kit check` tells you
+If you misspell a setting or use the wrong kind of value, `churchkit check` tells you
 which file it's in:
 
 ```
@@ -138,7 +138,7 @@ Each tool lists what it needs. ChurchKit can check most of it, like whether ffmp
 installed or a setting is filled in. Some things only a
 person can confirm, like whether you've seen the agent's test post on YouTube.
 
-`uv run kit tool NAME` shows those as `TO CONFIRM`, and tells you what to do. When it's done,
+`churchkit tool NAME` shows those as `TO CONFIRM`, and tells you what to do. When it's done,
 write it under `[setup]` in the tool's or the provider's settings file:
 
 ```toml
@@ -150,7 +150,7 @@ trial_post = true
 ```
 
 You can still run the tool before you confirm it, because the
-test is a run too. `uv run kit check` keeps reminding you until you do.
+test is a run too. `churchkit check` keeps reminding you until you do.
 
 ## Who answers a thinking step
 
@@ -164,7 +164,7 @@ Two settings decide who does the work:
 
 Normally your agent does it, and you don't have to set anything up.
 
-With Gemini, `uv run kit go` can do these steps with nobody
+With Gemini, `churchkit go` can do these steps with nobody
 there. You need a free key (see "Keys"), and a sermon is well within the free tier's
 limits. Choose it for each tool:
 
@@ -188,8 +188,8 @@ simplest one that does what you need.
 | 2 | **More instructions,** added after the tool's prompt. | `instructions = "..."` in `config/<tool>.toml` | No setting covers it: "never name a child", "always end with the service times". |
 | 3 | **Your own prompt,** instead of the tool's. | `config/<tool>.prompt.md` | You want the whole job done differently, and the first two can't do that. |
 
-`uv run kit tool NAME` shows which of these a tool is using.
-`uv run kit tool NAME --prompt` shows the full instructions the agent gets.
+`churchkit tool NAME` shows which of these a tool is using.
+`churchkit tool NAME --prompt` shows the full instructions the agent gets.
 
 ### 1. A setting the prompt has a blank for
 
@@ -203,7 +203,7 @@ places = ["youtube", "facebook"]
 voice = "Plain and warm. Two or three sentences. No emoji, no hashtags."
 ```
 
-`uv run kit tool write-posts` lists these under "Settings written into it". They keep working when an update improves the
+`churchkit tool write-posts` lists these under "Settings written into it". They keep working when an update improves the
 prompt, so use a setting whenever there is one.
 
 ### 2. More instructions
@@ -277,7 +277,7 @@ import_from = "https://www.youtube.com/@yourchurch"         # where sermons are 
 trial_post = true
 ```
 
-`uv run kit provider NAME` shows every way in, every setting and its current value. `uv run kit check` tells you if something is
+`churchkit provider NAME` shows every way in, every setting and its current value. `churchkit check` tells you if something is
 misspelled. Your agent's notes on a provider are in
 `resources/<provider>/notes.md`.
 
@@ -298,7 +298,7 @@ service = "machine"          # or "repository", which is what it is without this
 custom-visit = "machine"
 ```
 
-Then run `uv run kit migrate` to move the ones you already have. They're now in `work/` and are never sent anywhere, so if you lose that computer, you lose them, unless you keep a
+Then run `churchkit migrate` to move the ones you already have. They're now in `work/` and are never sent anywhere, so if you lose that computer, you lose them, unless you keep a
 copy. Anything you saved before stays in the
 repository's history. Sermons always have to be in the repository, because the website is built there.
 
@@ -351,5 +351,5 @@ you're in. It's for ChurchKit's
 maintainers, and for testing a change on a copy of a church's data.
 
 ```sh
-KIT_HOME=../another-church uv run kit check
+KIT_HOME=../another-church churchkit check
 ```

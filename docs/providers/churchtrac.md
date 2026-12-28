@@ -60,7 +60,7 @@ services = ["Sunday Worship", "Christmas Eve"]
 
 ## Reference
 
-This part is written from `providers/churchtrac/provider.toml` by `uv run kit reference`. `uv run kit provider churchtrac` prints the same, with the way in this church chose and what is still to set up.
+This part is written from `providers/churchtrac/provider.toml` by `churchkit reference`. `churchkit provider churchtrac` prints the same, with the way in this church chose and what is still to set up.
 
 The provider is `churchtrac`. Church management software. ChurchKit can read your order of service, who leads each part, and your song library with its lyrics.
 

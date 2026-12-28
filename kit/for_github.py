@@ -28,8 +28,8 @@ def decide(home: Path, private: bool) -> tuple[str, str]:
         return "send", f"The website is made here and sent to {to}."
     if private:
         return "nothing", ("The website has no repository of its own yet, and GitHub serves none from a private one. "
-                           "Run `uv run kit setup website` in the church's folder.")
-    return "here", "The website is served from this repository, until it has one of its own (`uv run kit setup website`)."
+                           "Run `churchkit setup website` in the church's folder.")
+    return "here", "The website is served from this repository, until it has one of its own (`churchkit setup website`)."
 
 
 def main() -> int:

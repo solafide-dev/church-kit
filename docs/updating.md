@@ -9,7 +9,7 @@ branding stay the way they are. Tell your agent:
 > anything works.
 
 **To see what's new,** look at the [releases page](https://github.com/solafide-dev/church-kit/releases). Each version is listed there with what changed and
-what you need to do. Your agent can read the same thing with `uv run kit version`.
+what you need to do. Your agent can read the same thing with `churchkit version`.
 
 ---
 
@@ -22,40 +22,41 @@ with no other instructions.
 <a id="update"></a>
 ## Take in a newer version
 
+**Coming from a version before 0.12.0,** there's no `churchkit` command yet. Type `uv run kit` in place of `churchkit` for the first two commands. After them, `./churchkit` is there, at the top of the church's folder.
+
 ```sh
-uv run kit save "Before the update"    # the update is one change by itself
-uv run kit update
-uv sync                                # with the extras your church uses: --extra transcribe, --extra youtube, --extra services
-uv run kit version
-uv run kit migrate                     # moves what a version keeps elsewhere now; nothing where there is nothing to move
+churchkit save "Before the update"    # the update is one change by itself
+churchkit update
+churchkit version
+churchkit migrate                     # moves what a version keeps elsewhere now; nothing where there is nothing to move
 ```
 
-`uv run kit version` prints what changed in every version since the one you had, with what a
+`churchkit version` prints what changed in every version since the one you had, with what a
 church has to do. Do what it says is yours, in the order it gives. **When you skip a version,** every entry between
-yours and the newest is for you, the oldest first, whichever version an entry says it speaks to. One run of `uv run kit migrate` is enough for all of them. Then:
+yours and the newest is for you, the oldest first, whichever version an entry says it speaks to. One run of `churchkit migrate` is enough for all of them. Then:
 
 ```sh
-uv run kit flows write
-uv run kit check                       # until it says 0 errors
-uv run kit make website --quick        # and look at it: open dist/index.html
-uv run kit version --read
-uv run kit save "Take in the newest ChurchKit"
+churchkit flows write
+churchkit check                       # until it says 0 errors
+churchkit make website --quick        # and look at it: open dist/index.html
+churchkit version --read
+churchkit save "Take in the newest ChurchKit"
 ```
 
 **When something it asks for takes days,** such as a person's yes, a choice, or somebody who has to sign in, do the rest and save:
-`uv run kit save "Take in the newest ChurchKit, but for ..."`. Leave `uv run kit version --read` until that is done too, since it says
+`churchkit save "Take in the newest ChurchKit, but for ..."`. Leave `churchkit version --read` until that is done too, since it says
 that everything was. Every command keeps reminding you what's left, so nobody forgets it. You can do the week's work in the meantime. Write what
 is waited for, and for whom, in `agent/decisions.md`. If something doesn't have to wait, the changelog says so.
 
 **When something needs an owner to be signed in and nobody is** (at GitHub, at Meta), do not sign in for them, and do not guess. Ask the owner for that one thing, with the
 address to open and what to look for, or for a picture of what is there. If an entry only asks you to look at something, you don't have to wait for it: write in `agent/setup.md` that it has not been looked at and who was asked, and go on.
 
-`uv run kit update --to 0.8.0` takes that version and not the newest.
+`churchkit update --to 0.8.0` takes that version and not the newest.
 
 ### When your agent asks whether the update is really meant
 
 An update brings in many files at once, commands among them, and an agent's own safety check may stop at that and ask the owner for a second yes. That's the right thing for it to do. It can happen with any version, and it doesn't mean anything is wrong.
-`uv run kit update` says what it brought in: the version, its tag, its commit and where from. It doesn't tell the agent what to do. That's on this page. What a tool prints is no proof, so the agent
+`churchkit update` says what it brought in: the version, its tag, its commit and where from. It doesn't tell the agent what to do. That's on this page. What a tool prints is no proof, so the agent
 compares what came with what was released, without running any of it, and says so with the question:
 
 ```sh
@@ -73,7 +74,7 @@ The last command also lists any ChurchKit file you changed yourself.
 
 It fetches the kit from its own repository, works out what changed since the version you have,
 and puts that into your folder as one ordinary change. It sends nothing: your next
-`uv run kit save` does. Your repository can be private and need not be a fork of the kit's.
+`churchkit save` does. Your repository can be private and need not be a fork of the kit's.
 `agent/kit.json` says which version you have; only `kit update` writes it. An update by a kit older than 0.8 writes none, and none has to be made by hand: the next
 update finds the version by itself, and writes it.
 
@@ -86,7 +87,7 @@ update finds the version by itself, and writes it.
   them, your change stays unless the new version changed the same lines. Then the kit's stands,
   and the command says which file it was and how to see yours.
 
-Send the update and what it asked of you together, with one `uv run kit save`. If it changes
+Send the update and what it asked of you together, with one `churchkit save`. If it changes
 `.github/workflows/site.yml`, GitHub takes that file only from somebody who may change workflows, and a token with **Contents**
 alone is refused. Everything else goes with such a token. There are two ways, the token's permission or the one file sent ahead:
 [A change to a workflow](providers/github.md#a-change-to-a-workflow).
@@ -96,16 +97,16 @@ alone is refused. Everything else goes with such a token. There are two ways, th
 ChurchKit comes with skills for your agent, in `.agents/skills/`. An agent that's always opened in the church's folder finds them there. One that has a folder of its own, like Muse, needs a link to each:
 
 ```sh
-uv run kit skills link            # links what's new, takes out what's gone, and checks the line in the agent's own instructions
-uv run kit skills                 # only looks
+churchkit skills link            # links what's new, takes out what's gone, and checks the line in the agent's own instructions
+churchkit skills                 # only looks
 ```
 
-It's safe to run at any time, and it never touches the agent's own skills. `uv run kit update` runs it once they've been linked, and `uv run kit check` says if something is missing. If the agent has a skill of its own for the same work, `uv run kit skills aside NAME` puts
-it aside whole, and the agent uses ChurchKit's. If yours knew something ChurchKit's doesn't, tell us: `uv run kit report gap`.
+It's safe to run at any time, and it never touches the agent's own skills. `churchkit update` runs it once they've been linked, and `churchkit check` says if something is missing. If the agent has a skill of its own for the same work, `churchkit skills aside NAME` puts
+it aside whole, and the agent uses ChurchKit's. If yours knew something ChurchKit's doesn't, tell us: `churchkit report gap`.
 
 ### Hearing of a new version
 
-Once a day `uv run kit next` asks the kit's public list of versions, and says in one line when
+Once a day `churchkit next` asks the kit's public list of versions, and says in one line when
 there is a newer one. It sends nothing about the church. In `config/github.toml`:
 
 ```toml
@@ -122,21 +123,21 @@ which entries of `agent/decisions.md` its agent has read. Until both are up to d
 command begins with what is still to be read. So whoever updates the kit, or changes how the
 work is done, the agent finds out the next time it runs anything.
 
-`uv run kit version --read` writes down that both are done. Run it when they are:
+`churchkit version --read` writes down that both are done. Run it when they are:
 
 1. what each version asks for has been done. Where two of them disagree, the newer one holds;
 2. each decision it showed has been read. It stands as it is written;
-3. you have looked at what is new (`uv run kit tools`, `uv run kit providers`,
-   `uv run kit checks`, and the guides the entries name) and at whether any of it would serve the
+3. you have looked at what is new (`churchkit tools`, `churchkit providers`,
+   `churchkit checks`, and the guides the entries name) and at whether any of it would serve the
    church: a tool for a step you do now by hand, a check to turn on;
 4. the church has been told what changed and what you suggest, and has chosen.
 
-`uv run kit version --since 0.7.0` prints every entry after that version. `KIT_QUIET=1` leaves the
+`churchkit version --since 0.7.0` prints every entry after that version. `KIT_QUIET=1` leaves the
 notice out for a script of your own.
 
 ### A weekly card, from 0.8.2 or older
 
-Where the card is made new each week, `uv run kit migrate` moves the design it was begun from into the church's collection, as `design/collection/card/first-card/`.
+Where the card is made new each week, `churchkit migrate` moves the design it was begun from into the church's collection, as `design/collection/card/first-card/`.
 
 - **`design/approved/card.json` goes away, and the yes is kept:** the file is `approved.json` in that folder, and who said yes, when and what is in its `about.json`. An item that code fills keeps its yes in `design/approved/`.
 - **The kit does not change what you wrote.** `design/language.md` may still name `design/templates/card.typ` or `design/examples/`. So may the remarks at the head of the member's own `card.typ`, such as "each week's
@@ -149,7 +150,7 @@ If none of your flows makes a card, skip this, and anything else an entry says a
 - **A prompt of your own** (`config/<tool>.prompt.md`). The kit's may be better now; yours does not
   follow it. Compare it with `tools/<tool>/prompt.md`.
 - **A tool of your own** that does what one of the kit's now does. Yours goes on, since your flow
-  names it. Try the kit's with `uv run kit use`, and choose.
+  names it. Try the kit's with `churchkit use`, and choose.
 
 ## Moving from 0.7 to 0.8
 
@@ -170,7 +171,7 @@ and an owner of the church's organisation on GitHub changes two settings there.
 
 **A church still on 0.7 or older has this page in its folder only after step 2.** Read it first where it is always the newest:
 https://solafide.dev/church-kit/updating/. The kit you have knows nothing of the move: what its `kit update` prints at the end goes from
-`uv sync` straight to `uv run kit version --read` and a save, and names no `kit migrate`. **Go by this page, and not by that list.**
+`uv sync` straight to `churchkit version --read` and a save, and names no `kit migrate`. **Go by this page, and not by that list.**
 
 **When.** Take an hour in which nobody else is working on the church's sermons, and stop whatever runs by itself on another
 machine until step 7 is done there. Do it on the
@@ -180,7 +181,7 @@ and step 6 nothing can be saved.
 ### 1. Save what is waiting
 
 ```sh
-uv run kit save "Before ChurchKit 0.8"
+churchkit save "Before ChurchKit 0.8"
 git status --short
 ```
 
@@ -197,7 +198,7 @@ and write**. With Contents alone the one save in step 6 is refused. Choose one o
 - **The token gets the permission.** A person signed in to GitHub adds it: the profile picture, **Settings**, **Developer settings**,
   **Personal access tokens**, **Fine-grained tokens**, the token, **Edit**.
 - **The file goes ahead.** Leave the token as it is. Just before the save in step 6, a machine where an owner is signed in sends that one
-  file ([A change to a workflow](providers/github.md#a-change-to-a-workflow)). Then `uv run kit pull` here, and save.
+  file ([A change to a workflow](providers/github.md#a-change-to-a-workflow)). Then `churchkit pull` here, and save.
 
 **If the church has a workflow of its own** in `.github/workflows/` that sends the website somewhere, or uses the secret
 `WEBSITE_DEPLOY_KEY`, delete that file and save again before you go on. Step 4 puts another key in that secret.
@@ -206,12 +207,10 @@ and write**. With Contents alone the one save in step 6 is refused. Choose one o
 
 ```sh
 uv run kit update
-uv sync
 ```
 
-Give `uv sync` the extras this machine uses (`--extra transcribe`, `--extra youtube`), and `--extra services` with them where it
-makes sermons' pictures, bulletins or slides: a sermon's picture, now called its card, is drawn by the same programs as the bulletin. Do nothing else that the
-old kit's last message says: step 3 comes next, and `uv run kit version --read` waits until step 6. From here until step 3 is done every command says that the data has not been
+From here on the command is `churchkit`, typed `./churchkit` at the top of the church's folder until step 6 is done. It gets what it needs by itself. Do nothing else that the
+old kit's last message says: step 3 comes next, and `churchkit version --read` waits until step 6. From here until step 3 is done every command says that the data has not been
 moved. That is expected. `design/design.toml` came with the update and is the kit's example for a new church. Leave it: step 3 puts the
 church's own look in its place, and the website reads the old settings until then.
 
@@ -221,16 +220,16 @@ If you know already that the church's repository cannot be made private today, r
 [If it cannot be private yet](#if-it-cannot-be-private-yet) first.
 
 ```sh
-uv run kit migrate --dry-run
-uv run kit migrate
-uv run kit check
+churchkit migrate --dry-run
+churchkit migrate
+churchkit check
 ```
 
 The first says what would be done and changes nothing. The second does it. Then:
 
 - Read `work/_kit/moved-to-format-3.md`. It lists what was left out and why. Under "Not expected"
   it should say "Nothing." If it names something, tell the church, and keep the file.
-- Run `uv run kit next`. It should say what it said before the update.
+- Run `churchkit next`. It should say what it said before the update.
 - **If you save by a token,** look whether an earlier save sent a file that does not belong in the repository:
 
   ```sh
@@ -240,11 +239,11 @@ The first says what would be done and changes nothing. The second does it. Then:
 
   It lists what is saved in the church's repository, is not the kit's, and is outside the church's folders. A page or a workflow the church
   put there itself is in order. Show the person anything else. Deleting it does not take it out of the history: a password or a key in it must be changed.
-- `uv run kit check` should say 0 errors.
+- `churchkit check` should say 0 errors.
 - **The church's look is in one folder now, `design/`:** its colours, fonts and logo, what the slide tools and the bulletin knew of it,
-  and the website's own files. Run `uv run kit design status`. Read what `kit migrate` printed, and put right what it named: a tool or
+  and the website's own files. Run `churchkit design status`. Read what `kit migrate` printed, and put right what it named: a tool or
   a prompt of the church's own that still says `branding/`, `slide-plain` or `slide-designed`, or a setting that has no place any more.
-  A font that `kit migrate` or `kit check` says has no file is brought in with `uv run kit design take`. Nobody is asked again for a yes to
+  A font that `kit migrate` or `kit check` says has no file is brought in with `churchkit design take`. Nobody is asked again for a yes to
   a week that has one. [The church's look](design-language.md) is the guide.
 - **A church that had its look in words** (it used the tool `slide-designed`, with a design language and examples) has no card yet that is drawn
   from them: the agent drew each one itself. The move carries over the words, and the cards the church chose are the first of its
@@ -256,12 +255,12 @@ The first says what would be done and changes nothing. The second does it. Then:
 - **Look for the line about the website** near the end of what `kit migrate` printed. `Compared: the website reads the same look as
   before the move, setting for setting.` is what you want: the website looks as it did. **At `NOT THE SAME`, stop.** It names what
   differs. Save nothing, go no further, and tell the person, with that line. Where it says that the look could not be compared, run
-  `uv run kit make website` and look at the pages before you go on.
+  `churchkit make website` and look at the pages before you go on.
 
 What `kit migrate` could not do itself, it says, with what to do:
 
 - **`[branding]` stays in `church.toml`:** a design file of the church's own was there before the move. The website goes on as it was.
-  Bring the two together as it says, and run `uv run kit migrate` again.
+  Bring the two together as it says, and run `churchkit migrate` again.
 - **A flow or `church.toml` that it could not rewrite safely:** write by hand the lines it gives.
 - **A folder of the website's files that holds other things too** stays where it is, and `assets` under `[website]` in
   `design/design.toml` names it.
@@ -288,7 +287,7 @@ and Meta asks a live app for one that anyone can open. So change it **first**:
 ### 4. Give the website its own repository
 
 ```sh
-uv run kit setup website
+./churchkit setup website
 ```
 
 It says what it would do and does nothing. Read whether the address stays or changes, and send the owner the message that fits,
@@ -316,10 +315,10 @@ branch to save to and says `git pull failed`, or `GitHub answered 404`; its work
 > Links to sermons that people have now will stop working, and the link on our main website has to be changed. May I go ahead, or shall
 > I look for a way to keep the address?
 
-The name `church-kit` can be another: `uv run kit setup website --own-name NAME`. When they have said yes:
+The name `church-kit` can be another: `churchkit setup website --own-name NAME`. When they have said yes:
 
 ```sh
-uv run kit setup website --yes
+churchkit setup website --yes
 ```
 
 It needs an owner of the church's organisation to be signed in to GitHub on the machine it runs on, which
@@ -342,7 +341,7 @@ nobody would notice.
 nothing: it begins with whether the address stays, so read that for the message above. Only where no owner can run the command anywhere, go by hand:
 
 ```sh
-uv run kit setup website --by-hand
+churchkit setup website --by-hand
 ```
 
 It prints each step with its address. Do in your browser what you can, and give the owner the rest one step at a time: send one,
@@ -387,15 +386,14 @@ gh auth login
 git clone https://github.com/OWNER/REPOSITORY.git website-move
 cd website-move
 uv run kit update
-uv sync
-uv run kit migrate
-uv run kit setup website
+./churchkit migrate
+./churchkit setup website
 ```
 
 The last says what it would do. Compare it with what the church said yes to, and then:
 
 ```sh
-uv run kit setup website --yes
+churchkit setup website --yes
 ```
 
 **Nothing is saved from that copy.** It has served its purpose once the website answers, and the owner may delete it. What the command
@@ -450,7 +448,7 @@ turned off, and the address `OWNER.github.io/church-kit`, if there was one, answ
 secrets, its owners, the website's key and a token's access. GitHub does not keep issues, pull requests, the wiki,
 comments, stars and watchers, "or other metadata". Say so before 2 if the church uses any of them. Look afterwards
 whether what you wrote down is there. If the secret
-`WEBSITE_DEPLOY_KEY` is gone, `uv run kit setup website --new-key --yes` makes the key again, where an owner is signed in. It also sends the website as the folder has it, so run it
+`WEBSITE_DEPLOY_KEY` is gone, `churchkit setup website --new-key --yes` makes the key again, where an owner is signed in. It also sends the website as the folder has it, so run it
 in the folder that step 4 was run in, and in no older copy. If your token
 no longer opens the repository, a person chooses the repository again in the token's settings.
 
@@ -460,7 +458,7 @@ has forks of its own. GitHub's support can cut the tie then.
 Then check it yourself:
 
 ```sh
-uv run kit provider github --check
+churchkit provider github --check
 ```
 
 It should say `(private)`. Where your way in is `git-push` it does not say; then the next step does.
@@ -468,12 +466,12 @@ It should say `(private)`. Where your way in is `git-push` it does not say; then
 ### 6. Save it all, once
 
 ```sh
-uv run kit version --read
-uv run kit save "Move to ChurchKit 0.8"
-uv run kit show latest
+churchkit version --read
+churchkit save "Move to ChurchKit 0.8"
+churchkit show latest
 ```
 
-**If the save has to wait,** because step 5 does, let `uv run kit version --read` wait with it. It says that everything was done, and until it is, the
+**If the save has to wait,** because step 5 does, let `churchkit version --read` wait with it. It says that everything was done, and until it is, the
 notice at each command is right.
 
 If the save is refused for `.github/workflows/site.yml`, the token has Contents alone: step 1 has the two ways. Nothing was saved then, and
@@ -482,7 +480,7 @@ everything waits here as it was.
 If the save says that anyone can read the repository, step 5 is not done. Where the owner cannot do it for some days, see
 [If it cannot be private yet](#if-it-cannot-be-private-yet).
 
-Some minutes later `uv run kit show latest` says since when the sermon's page is live. When it says
+Some minutes later `churchkit show latest` says since when the sermon's page is live. When it says
 `live: yes`, the website is made and sent by the new way. `live: not known` says why: a machine that may not reach the website's address
 cannot tell, and the page may be live all the same.
 
@@ -503,11 +501,10 @@ Then:
 
 ```sh
 git pull
-uv sync
-uv run kit migrate
+./churchkit migrate
 ```
 
-It is `git pull` this once, because the older kit there knows no `kit pull`. From now on use `uv run kit pull`, which works also where
+It is `git pull` this once, because the older kit there knows no `kit pull`. From now on use `churchkit pull`, which works also where
 a machine has only a token. Where git cannot read the private repository there, make a fresh copy beside the old folder, as
 [Start here](start.md#stage-4-get-it-onto-your-machine-and-read-its-rules) says, and move `.env` and `work/` into it.
 
@@ -518,17 +515,17 @@ keeps both and says where each is.
 ### 8. Write it down, and tell the church
 
 - In `agent/setup.md` (a church that has none gets one now: `agent/README.md` says what goes in it): that the repository is private, its name if that is new, where the website's repository is, and how
-  its key is made again (first `uv run kit pull`, in a folder with nothing unsaved, since the command also sends the website as that folder has it; then `uv run kit setup website --new-key --yes`). Where the church posts to Facebook with an app of its own: the address of its privacy page.
+  its key is made again (first `churchkit pull`, in a folder with nothing unsaved, since the command also sends the website as that folder has it; then `churchkit setup website --new-key --yes`). Where the church posts to Facebook with an app of its own: the address of its privacy page.
 - In `agent/decisions.md`: what was done, on which day, and who said yes.
 - Anywhere in your notes that says `git pull`, `sermon-index`, `kit build`, or that the repository is
   public.
 - **What starts the work by itself, outside the repository:** a schedule, a saved instruction or a memory in your own product, on each
-  machine. `kit` cannot see those. Look for each one, and put `uv run kit pull` where it says `git pull`. A weekly start that begins with
+  machine. `kit` cannot see those. Look for each one, and put `churchkit pull` where it says `git pull`. A weekly start that begins with
   `git pull --ff-only` stops at its first line on a machine that has only a token, since the repository is private now.
 
 Then tell the church, in a few sentences: the website is as it was (or its new address); the repository with their
 sermons, notes and orders of service can now be read only by the people they let in; and what 0.8
-can do that they might want. `uv run kit version --since 0.7.3` has the list.
+can do that they might want. `churchkit version --since 0.7.3` has the list.
 
 <a id="if-it-cannot-be-private-yet"></a>
 ### If it cannot be private yet
@@ -546,24 +543,24 @@ saved-order = "machine"
 ```
 
 Add a line for a type of the church's own that nobody else should read. Then go on with the steps, use
-`uv run kit setup website --yes` in step 4 (where only the way by hand will do, leave out its step 4 and save with the command
+`churchkit setup website --yes` in step 4 (where only the way by hand will do, leave out its step 4 and save with the command
 below), and save in step 6 with
-`uv run kit save --still-public "Move to ChurchKit 0.8"`. The command stops, and names what would go that is on no website.
+`churchkit save --still-public "Move to ChurchKit 0.8"`. The command stops, and names what would go that is on no website.
 
 It will name the work files in `data/progress/`, which say what waits, and what people were told and asked, and the notes in the
 sermons' histories. These go with the sermons: before 0.8 the first were in `work/`, on this machine only. Look through them, and show
 the church what they say. If the church would not have them read by anyone, wait for the owner: the website goes on, and the
 save can wait. If it does not mind, and the command names nothing else, give the flag twice:
-`uv run kit save --still-public --still-public "Move to ChurchKit 0.8"`.
+`churchkit save --still-public --still-public "Move to ChurchKit 0.8"`.
 
-Once the repository is private, take the three lines out, run `uv run kit migrate`, which moves them into the folder that is saved, and
-`uv run kit save "Orders of service are saved too"`.
+Once the repository is private, take the three lines out, run `churchkit migrate`, which moves them into the folder that is saved, and
+`churchkit save "Orders of service are saved too"`.
 
 ### If something goes wrong
 
 - **The website does not answer after step 4.** GitHub takes up to an hour to make a certificate for
-  an address of the church's own. Run `uv run kit setup website` again, in the folder that step 4 was run in: it says what is still to be
-  done. With `--yes` it does that, and sends the website as that folder has it. Once the move is saved, first `uv run kit pull`, with nothing unsaved.
+  an address of the church's own. Run `churchkit setup website` again, in the folder that step 4 was run in: it says what is still to be
+  done. With `--yes` it does that, and sends the website as that folder has it. Once the move is saved, first `churchkit pull`, with nothing unsaved.
 - **You have to stop half way.** Every step can be begun again. The website goes on as it was until
   step 4, and from the new repository after it.
 - **Everything as it was before.** What was saved in step 1 is in git. Until step 6 nothing of the
@@ -571,7 +568,7 @@ Once the repository is private, take the three lines out, run `uv run kit migrat
 
 ### What has another name
 
-`uv run kit migrate` puts these right in your flows and settings. In your notes, and in the code of
+`churchkit migrate` puts these right in your flows and settings. In your notes, and in the code of
 a tool of your own, they are yours to change. A tool of your own that asks for the old pieces goes on
 being given them.
 
@@ -582,12 +579,12 @@ being given them.
 | `altered` | `ai_content` |
 | `hidden = true` | `public = false` |
 | The tool `send`, which saved the church's work | `save`. `send` now takes what was made to a place. |
-| The product `sermon-index`, and `uv run kit build` | The tool `make-website`, and `uv run kit make website` |
+| The product `sermon-index`, and `churchkit build` | The tool `make-website`, and `churchkit make website` |
 | `products/sermon-index/` | `tools/make-website/` |
 | `custom/products/` | A tool of your own called `make-...` ([Make your own](custom.md#a-tool-that-makes-something)) |
 | `data/flows/` | `data/progress/church/` |
 | `[branding]` in `church.toml`, and `branding/` | `design/design.toml`, and `design/website/` |
-| The tools `slide-plain` and `slide-designed` | `make-card`. `uv run kit design way card template` or `weekly` says how it is made. A flow with the old names goes on working. |
+| The tools `slide-plain` and `slide-designed` | `make-card`. `churchkit design way card template` or `weekly` says how it is made. A flow with the old names goes on working. |
 | `resources/slide-designed/` | `design/language.md` and `design/collection/card/` |
 | `design`, `colors`, `fonts`, `style`, `looks`, `stylesheet`, `templates` and `logo` in `config/make-bulletin.toml`; `custom/designs/` | `design/bulletin.toml` and `design/bulletin/` ([Make a bulletin](bulletin.md)) |
 | `background`, `text`, `accent`, `font` and `logo` in `config/make-presentation.toml` | `design/design.toml` ([The church's look](design-language.md#slides)) |
@@ -596,7 +593,7 @@ being given them.
 <a id="moving-from-05-to-06"></a>
 ## Moving from a version before 0.7
 
-`uv run kit migrate` does every move there has been, one after another, so the steps above are the
+`churchkit migrate` does every move there has been, one after another, so the steps above are the
 same. A kit older than 0.6.3 has no `kit update`. Bring the new one in with git:
 
 ```sh
@@ -607,8 +604,8 @@ git merge upstream/main
 
 Where git asks about a file, keep yours if it is one of your files (the list under
 [What an update does](#what-an-update-does)), and take the kit's if it is not. Then go on from
-`uv sync` in step 2.
+`churchkit` in step 2.
 
-You need not go through the versions in between one by one: `uv run kit version` says what is still to be done from them. `uv run kit check` names anything of the church's own that the move could not
+You need not go through the versions in between one by one: `churchkit version` says what is still to be done from them. `churchkit check` names anything of the church's own that the move could not
 settle: most often a tool that now belongs in `custom/tools/`, or code that names a folder that has
 moved.

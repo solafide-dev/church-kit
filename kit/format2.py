@@ -3,7 +3,7 @@ other. Three things need it.
 
 - A tool of a church's own, written before 0.8, is handed what it was handed then (`piece`),
   and what it hands back is taken (`answer`).
-- `uv run kit migrate` converts a record (kit.format3), and shows that nothing of it was
+- `churchkit migrate` converts a record (kit.format3), and shows that nothing of it was
   lost by writing the old one again from the new (`record`).
 - A question that was put, and a step that was done, kept a digest of what it was about
   (`digest`), so that a yes given before the move is not asked for again.

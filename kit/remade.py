@@ -110,20 +110,20 @@ def follow(record: dict, remake: Remake) -> list[str]:
     if found and _whole(record, *found):
         flow, step = found
         _open(record, flow, step)
-        return [f"{said}, and the recording is another one, so all that was read from it is to be read again: uv run kit do {ref} {step.id}{kept}"]
+        return [f"{said}, and the recording is another one, so all that was read from it is to be read again: churchkit do {ref} {step.id}{kept}"]
     if not agents:
         return [said + (f". A person wrote what was written from it ({title(persons)}), so it stays. See that it still fits" if persons and remake.much else "")]
     if not remake.much:
         return [f"{said}. That is little, so what was written from it stays as it is ({title(agents)})"]
     if found is None:
-        return [f"{said}. That is much, so what was written from it should be written again ({title(agents)}): uv run kit use read-transcript {ref}{kept}"]
+        return [f"{said}. That is much, so what was written from it should be written again ({title(agents)}): churchkit use read-transcript {ref}{kept}"]
     flow, step = found
     flows.open_again(flow, record)
     entry = flows.ledger(flow, record).get(step.id) or {}
     if not ("again" in entry and "only" not in entry):  # else it is asked for whole already
         # What the old one gave nothing for is asked for too.
         _open(record, flow, step, [p for p in WRITTEN if p not in persons and p in flows.gives(step)])
-    return [f"{said}. That is much, so what was written from it is to be written again ({title(agents)}): uv run kit do {ref} {step.id}{kept}"]
+    return [f"{said}. That is much, so what was written from it is to be written again ({title(agents)}): churchkit do {ref} {step.id}{kept}"]
 
 
 def _open(record: dict, flow: flows.Flow, step: flows.Step, only: list[str] | None = None) -> None:

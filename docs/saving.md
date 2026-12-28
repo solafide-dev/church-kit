@@ -14,7 +14,7 @@ lose a computer or switch agents, you can pick up where you left off. Your agent
 The rest of this page is for your agent, or for you at a command line.
 
 ```sh
-uv run kit save "Choose email for approvals"
+churchkit save "Choose email for approvals"
 ```
 
 The text in quotes is a note about what you changed. This saves everything, so if a flow has a save step waiting, that step is done too.
@@ -34,7 +34,7 @@ after = ["youtube", "spotify"]
 list is in the setting `paths` in `config/github.toml`. ChurchKit never saves anything else, so any other file
 stays on your computer.
 
-ChurchKit runs `uv run kit check` first. If there's an error, it doesn't save, and it tells you what
+ChurchKit runs `churchkit check` first. If there's an error, it doesn't save, and it tells you what
 to fix.
 
 **The repository has to be private.** It has names, notes and orders of service in it. `kit save` checks every
@@ -44,13 +44,13 @@ has the finished pages ([Putting it online](../tools/make-website/docs/online.md
 If you've added [people](people.md), ChurchKit never saves to a repository that others can
 read, not even with `--still-public`.
 
-**The website takes a few minutes to update after you save.** `uv run kit show SERMON` tells you whether a sermon's
+**The website takes a few minutes to update after you save.** `churchkit show SERMON` tells you whether a sermon's
 page is live, and since when.
 
 ## Bringing in what others saved
 
 ```sh
-uv run kit pull
+churchkit pull
 ```
 
 Run this before you start, if someone else, another computer or another agent may have saved something. Also run it
@@ -60,13 +60,13 @@ token.
 
 - **If you both changed the same lines,** ChurchKit doesn't bring anything in, and tells you which file it is. Set your change
   aside, run `kit pull`, and then make your change again.
-- **If it gets interrupted,** the next command tells you. Run `uv run kit pull` again. It restores
+- **If it gets interrupted,** the next command tells you. Run `churchkit pull` again. It restores
   your unsaved changes and finishes.
 
 To make a full copy on a new computer that only has a token:
 
 ```sh
-uv run kit pull --new ../church-kit-copy
+churchkit pull --new ../church-kit-copy
 ```
 
 ## Recordings stay on the machine
@@ -97,7 +97,7 @@ way = "git-push"
 ```
 
 ```sh
-uv run kit provider github --check
+churchkit provider github --check
 ```
 
 If it passes, confirm it under `[setup]` in the same file: `can_push = true` for `git-push`, or
@@ -144,10 +144,10 @@ a deleted file, a renamed file and a few hundred files at once. If it can't do a
 
 | What it says | What to do |
 | --- | --- |
-| GitHub has changes this folder does not | `uv run kit pull`, then save again. |
+| GitHub has changes this folder does not | `churchkit pull`, then save again. |
 | Somebody else saved at the same moment | The same. |
 | Both changed the same lines | It tells you which file. Your version is still here. Decide what the lines should say, then save again. |
-| Anyone can read the repository | Make it private. The message tells you how. `uv run kit save --still-public "..."` saves once anyway. If there are orders of service, songs, work files or notes in it, it saves nothing and lists them, unless you give the flag twice. |
+| Anyone can read the repository | Make it private. The message tells you how. `churchkit save --still-public "..."` saves once anyway. If there are orders of service, songs, work files or notes in it, it saves nothing and lists them, unless you give the flag twice. |
 | `kit check` finds an error | Fix what it lists. |
 | A change saved here with git holds a file that is not in `paths` | It tells you which file. If it should be saved, add it to `paths`. |
 | The repository there has nothing in common with this folder | Your church's repository was renamed, and the website now has its old name. The message tells you how to point this folder at the right one. |
@@ -161,7 +161,7 @@ saved until it really is.
 
 ## Settings
 
-`uv run kit provider github` lists them all: `paths`, `repository`, `branch`, `credential`,
+`churchkit provider github` lists them all: `paths`, `repository`, `branch`, `credential`,
 `look_for_updates`, `hold`. The note saved by a flow's step is `message` in `config/save.toml`.
 
 To save somewhere other than GitHub, build a provider for it that offers

@@ -38,7 +38,7 @@ def get(name: str) -> dict:
     exact = [s for s in found if songs.plain_title(name) in songs.titles(s)]
     if len(exact or found) == 1:
         return (exact or found)[0]
-    raise SystemExit(f"There is no song {name!r} in the library. `uv run kit songs` lists them." if not found else
+    raise SystemExit(f"There is no song {name!r} in the library. `churchkit songs` lists them." if not found else
                      f"{name!r} may be any of: {', '.join(s['id'] for s in found[:12])}. Use the id.")
 
 
@@ -203,7 +203,7 @@ def take_in(found: list[dict], tool: str, by: str = "tool") -> dict:
         if left:
             result["said"].append(f"{KIND}/{song['id']}: its {' and '.join(map(_name, left))} {'is' if len(left) == 1 else 'are'} not the same at {source['at']} ({source['id']}). "
                                   f"What is here was given by {_who(song, left[0])}, and is left. To have what is there: "
-                                  + "; ".join(f"uv run kit unset {KIND}/{song['id']} {p}" for p in left) + ", and read again.")
+                                  + "; ".join(f"churchkit unset {KIND}/{song['id']} {p}" for p in left) + ", and read again.")
         if json.dumps(song, sort_keys=True) != before:
             if changed:
                 copy["fetched"] = at
@@ -216,7 +216,7 @@ def take_in(found: list[dict], tool: str, by: str = "tool") -> dict:
         pairs = songs.alike(list(held.values()), added)
         result["said"] += [question(a, b, why) for a, b, why in pairs[:MANY]]
         if len(pairs) > MANY:
-            result["said"].append(f"{len(pairs) - MANY} more pairs may be one song. `uv run kit songs --alike` lists them all, with how they differ")
+            result["said"].append(f"{len(pairs) - MANY} more pairs may be one song. `churchkit songs --alike` lists them all, with how they differ")
     return result
 
 
@@ -232,13 +232,13 @@ def question(a: dict, b: dict, why: str) -> str:
     """What a person is asked of two songs, with a command for each answer."""
     told = "; ".join(songs.differences(a, b))
     return (f"{a['title']} ({a['id']}) and {b['title']} ({b['id']}) may be one song: {why}." + (f" They differ in {told}." if told else "")
-            + f" If they are one: uv run kit songs --same {a['id']} {b['id']}. If not: uv run kit songs --apart {a['id']} {b['id']}")
+            + f" If they are one: churchkit songs --same {a['id']} {b['id']}. If not: churchkit songs --apart {a['id']} {b['id']}")
 
 
 def to_ask() -> list[str]:
     """What `kit next` says of the library: that pairs wait for a person's word."""
     many = len(songs.alike(every()))
-    return [f"songs: {many} pair{'s' if many > 1 else ''} in the library may be one song, and a person says. `uv run kit songs --alike` lists them, with a command for each answer."] if many else []
+    return [f"songs: {many} pair{'s' if many > 1 else ''} in the library may be one song, and a person says. `churchkit songs --alike` lists them, with a command for each answer."] if many else []
 
 
 def _matched(keep: dict, other: dict) -> dict[str, str] | None:
@@ -405,11 +405,11 @@ def find_for(lines: list[dict], before: dict | None, held: list[dict]) -> tuple[
             out[name] = {**(had if had.get("song") == one[0]["id"] else {}), "song": one[0]["id"], **day}
         elif one:
             said.append(f"The library has {len(one)} songs called {name!r}: {', '.join(s['id'] for s in one)}. Ask which is sung, then: "
-                        f"uv run kit songs --for SERVICE \"{name}\" ID")
+                        f"churchkit songs --for SERVICE \"{name}\" ID")
         elif not services.known(line).get("verses"):
             said.append(f"The song {name!r} is not in the library, so only what the order says of it is used. To add it, read it in "
-                        "(uv run kit start songs), or say which song it is, if it has another title there: "
-                        f"uv run kit songs --for SERVICE \"{name}\" ID")
+                        "(churchkit start songs), or say which song it is, if it has another title there: "
+                        f"churchkit songs --for SERVICE \"{name}\" ID")
     return out, said
 
 
@@ -484,7 +484,7 @@ def _row(song: dict) -> str:
 
 
 def command(args) -> int:
-    """`uv run kit songs`: list them, find one, and answer what is asked of two that may be one."""
+    """`churchkit songs`: list them, find one, and answer what is asked of two that may be one."""
     if args.same:
         a, b = map(get, args.same)
         words = get(args.words) if args.words else None
@@ -493,7 +493,7 @@ def command(args) -> int:
         told = [d for d in songs.differences(a, b) if d.startswith("words: ") and "only" not in d]
         if told and words is None:
             raise SystemExit(f"Their words are not the same ({told[0].removeprefix('words: ')}). Say whose are used, with --words {a['id']} or --words {b['id']}. "
-                             f"`uv run kit show song/{a['id']}` shows one of them.")
+                             f"`churchkit show song/{a['id']}` shows one of them.")
         print("\n".join(join(a, b, (b if words is not None and words["id"] == b["id"] else a), args.note or "")))
         return 0
     if args.apart:
@@ -530,7 +530,7 @@ def command(args) -> int:
     for song in sorted(chosen, key=lambda s: songs.plain_title(s["title"])):
         print(_row(song))
     print(f"{len(chosen)} song{'s' if len(chosen) != 1 else ''}." if chosen else "No song in the library has that." if args.words_to_find else
-          "The library has no songs yet. To read some in, copy flows/examples/songs.toml to flows/, and run `uv run kit start songs`.")
+          "The library has no songs yet. To read some in, copy flows/examples/songs.toml to flows/, and run `churchkit start songs`.")
     return 0
 
 
@@ -550,5 +550,5 @@ def _say_which(reference: str, title: str, name: str, way: str | None) -> int:
     service["songs"] = {**(service.get("songs") or {}), title: entry}
     history.set_source(service, "songs", "tool", "songs-from-library")
     records.save(service)
-    print(f"{records.ref(service)}: {title!r} is {song['title']} ({song['id']}){f', {way}' if way else ''}. `uv run kit go` makes again what shows it.")
+    print(f"{records.ref(service)}: {title!r} is {song['title']} ({song['id']}){f', {way}' if way else ''}. `churchkit go` makes again what shows it.")
     return 0

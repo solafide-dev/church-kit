@@ -73,7 +73,7 @@ def _hand_on(job, made) -> dict:
     high = made.drawn.pages[0].height
     job.log(f"{len(made.drawn.pages)} slides, each {made.drawn.pages[0].width} by {high}: the pictures in {job.folder / 'pictures'}, {files['pdf'].name} and {files['powerpoint'].name} beside them")
     said = ("the slides are pictures: a word cannot be changed in them at the desk. Put it right in the order of service or the song "
-            "(uv run kit set, docs/orders-of-service.md) and the slides are made again in seconds")
+            "(churchkit set, docs/orders-of-service.md) and the slides are made again in seconds")
     if _first_slides(job):  # the person who approves hears it once, and not every week
         job.tell(said)
     else:

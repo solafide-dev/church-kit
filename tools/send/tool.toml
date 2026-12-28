@@ -8,11 +8,11 @@ best = "A bulletin or slides that somebody needs every week. Also the website, i
 cost = "Free. From a few seconds to a few minutes."
 
 [settings.what]
-about = "What to send: \"website\" (what `uv run kit make website` built), or a piece that's a file, such as \"bulletin\". `uv run kit pieces` lists them."
+about = "What to send: \"website\" (what `churchkit make website` built), or a piece that's a file, such as \"bulletin\". `churchkit pieces` lists them."
 default = ""
 required = true
 
 [settings.to]
-about = "Where to send it: \"github-pages\", \"folder\", \"drive\", \"email\", or another provider that accepts files. `uv run kit providers` lists them."
+about = "Where to send it: \"github-pages\", \"folder\", \"drive\", \"email\", or another provider that accepts files. `churchkit providers` lists them."
 default = ""
 required = true

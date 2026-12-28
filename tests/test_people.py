@@ -87,7 +87,7 @@ def test_a_church_with_nobody_written_down_has_nothing_different(folk):
     folk.sermon(ID, flow="sunday", title="Saved by Grace", date="2027-01-03")
     folk.do("go")
     code, said = folk.do("next", ID)
-    assert f"            when it has happened: uv run kit pass {ID} approve --by WHO\n" in said and "who may" not in said
+    assert f"            when it has happened: churchkit pass {ID} approve --by WHO\n" in said and "who may" not in said
     folk.write("config/post.toml", 'visibility = "x"\n')
     assert folk.agreed.changes() == [] and "agree" not in folk.do("next")[1]
     code, said = folk.do("pass", ID, "approve", "--by", "the pastor", "--note", "by email")
@@ -233,7 +233,7 @@ def test_a_role_that_nobody_has_goes_on_at_once(folk):
 def test_a_name_that_is_nobody_yet_is_said_with_the_command(folk):
     begin(folk, who=PREACHER)
     folk.do("set", ID, "speaker", "Guest Speaker")
-    assert 'Guest Speaker has the role preacher that day, and is not written down by that name: uv run kit people add "Guest Speaker"' in folk.do("next", ID)[1]
+    assert 'Guest Speaker has the role preacher that day, and is not written down by that name: churchkit people add "Guest Speaker"' in folk.do("next", ID)[1]
 
 
 def test_when_all_are_through_the_admin_is_told_once_and_silence_is_no_yes(folk, monkeypatch):
@@ -514,7 +514,7 @@ def test_every_command_that_next_prints_for_the_church_as_a_whole_can_be_run_as_
     _, said = folk.do("next")
     seen = []
     for _ in range(4):  # what one prints is typed, and what comes of it is looked at again
-        for line in re.findall(r"uv run kit ((?:ask|asked|answer|show|next|pass) [^\n(]*church/flow-[^\n(]*)", said):
+        for line in re.findall(r"churchkit ((?:ask|asked|answer|show|next|pass) [^\n(]*church/flow-[^\n(]*)", said):
             typed = [w.replace("their own words", "The blue one is good.") for w in shlex.split(line.split(" (or")[0].strip())]
             typed = ["ada-vale" if w == "WHO" else "chat" if w == "WAY" else w for w in typed]
             if typed in seen:
@@ -682,7 +682,7 @@ def test_the_question_for_a_clip_is_one_text_with_all_that_goes_out(folk):
 
 def test_the_question_for_a_sermon_and_for_the_church_as_a_whole(folk):
     begin(folk, table='approve = { title = "elder" }\n"choose the trial mug" = { title = "admin", yes = 1 }\n')
-    text = folk.do("ask", "--at", ID, "approve", "Mind the second line. To change it: uv run kit set X title Y")[1].partition("~~~text\n")[2].partition("\n~~~")[0]
+    text = folk.do("ask", "--at", ID, "approve", "Mind the second line. To change it: churchkit set X title Y")[1].partition("~~~text\n")[2].partition("\n~~~")[0]
     assert "the sermon \u201cSaved by Grace\u201d on Ephesians 2:8, by Pastor Tom, " in text and "The card is right." in text and "- Mind the second line.\n" in text and "uv run" not in text and "If you say yes" in text, text
     folk.do("run", "choose the trial mug", "--about", "The blue one, for the welcome table.")
     text = folk.do("ask", "--at", "choose-the-trial-mug", "agreed")[1].partition("~~~text\n")[2].partition("\n~~~")[0]
@@ -816,7 +816,7 @@ def test_the_note_of_a_pause_is_shown_to_the_agent_and_is_not_sent(folk):
     assert "worded to you" not in said
 
 
-@pytest.mark.parametrize("pause", ["The owner says yes or no to the card, and `uv run kit set` is run alone.", "Somebody from the church has looked at the card and says it can go out.", "No reply means nothing is posted; send one reminder."])
+@pytest.mark.parametrize("pause", ["The owner says yes or no to the card, and `churchkit set` is run alone.", "Somebody from the church has looked at the card and says it can go out.", "No reply means nothing is posted; send one reminder."])
 def test_a_pause_that_is_worded_to_the_agent_is_not_sent_and_the_agent_is_told(folk, pause):
     two_pauses(folk, first=pause)
     said = folk.do("ask", "--at", ID, "card-yes")[1]
@@ -827,8 +827,8 @@ def test_a_pause_that_is_worded_to_the_agent_is_not_sent_and_the_agent_is_told(f
 def test_what_was_noted_for_the_agent_is_put_in_a_persons_words_or_left_out(folk):
     question = folk.question
     plain = question._plain
-    for line in ("/home/x/work/a/beside-the-last-few.png has this week's card beside the last 4 that were approved. Send it with the card", "posts is as it was: the title changed since it was made. `uv run kit go` makes it again.",
-                 "before you ask, run `uv run kit edges X`: it hears those few seconds again", "Look at C:\\\\church\\\\work\\\\a.png"):
+    for line in ("/home/x/work/a/beside-the-last-few.png has this week's card beside the last 4 that were approved. Send it with the card", "posts is as it was: the title changed since it was made. `churchkit go` makes it again.",
+                 "before you ask, run `churchkit edges X`: it hears those few seconds again", "Look at C:\\\\church\\\\work\\\\a.png"):
         assert plain(line) == "", line
     assert plain('the sermon starts at 0:35 (35.0 s). First words kept: "Verse 17.", from 0:36 (36.1 s). Last words left out before them: "Let us pray.", until 0:34 (34.0 s).') == \
         'The sermon will start at 0:35. Its first words: "Verse 17." Cut off just before that: "Let us pray."'
@@ -947,7 +947,7 @@ def test_a_yes_that_posts_to_one_place_and_not_to_the_other_says_so(folk, after)
 @pytest.mark.parametrize("line, kept", [
     ('listen to this place in the clip: "sow the kit and go. Then `x` rest": it was also heard as "so"', '"sow the kit and go. Then `x` rest"'),
     ('this could be misheard by somebody who did not hear the sermon: "is it work/life or life" and more', '"is it work/life or life"'),
-    ('It has now: "He is risen." Run `uv run kit next`.', '"He is risen."'),
+    ('It has now: "He is risen." Run `churchkit next`.', '"He is risen."'),
 ])
 def test_what_was_said_stays_whole_in_the_question(folk, line, kept):
     text = folk.question._plain(line)
@@ -955,6 +955,6 @@ def test_what_was_said_stays_whole_in_the_question(folk, line, kept):
 
 
 def test_a_command_or_a_path_in_quotes_is_still_left_out(folk):
-    for line in ('Do this: "uv run kit go now".', 'It is in "/home/a/church folder/card.png".', 'Look at "work/x/card.png".', "the kit found nothing. See `x`."):
+    for line in ('Do this: "churchkit go now".', 'It is in "/home/a/church folder/card.png".', 'Look at "work/x/card.png".', "the kit found nothing. See `x`."):
         text = folk.question._plain(line)
         assert "uv run" not in text and "card.png" not in text and "`" not in text and "the kit" not in text, text

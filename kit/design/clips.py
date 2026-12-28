@@ -221,7 +221,7 @@ def check(drawn, rules: dict, approved: set | None = None) -> dict:
 
     text = " ".join(filter(None, [*(w[2] for w in drawn.data["held"]["words"]), *(str(v) for v in (drawn.data["sermon"] or {}).values())]))
     if lacking := engine.lacking(text):
-        got["faults"].insert(0, f"no font here has the letters {' '.join(lacking[:24])}. Bring in one that has them: uv run kit design take FILE-OR-ADDRESS (the Noto fonts are free and cover most writing)")
+        got["faults"].insert(0, f"no font here has the letters {' '.join(lacking[:24])}. Bring in one that has them: churchkit design take FILE-OR-ADDRESS (the Noto fonts are free and cover most writing)")
         got["lost"] = got["lost"] or [w[2] for w in drawn.data["held"]["words"] if set(w[2]) & set(lacking)]
     return {**got, "notes": [*got["notes"], *drawn.notes], "read": None, "pages": len(drawn.pages)}
 

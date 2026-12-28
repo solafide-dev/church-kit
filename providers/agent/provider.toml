@@ -14,5 +14,5 @@ hands_back = "The answer, in `answer.json` or `answer.md` in the step's folder i
 [[ways]]
 name = "itself"
 kind = "agent"
-about = "ChurchKit writes the job to `work/<sermon>/<step>/job.md`, and the agent does it and saves its answer next to it. `uv run kit next` lists the jobs that are waiting."
+about = "ChurchKit writes the job to `work/<sermon>/<step>/job.md`, and the agent does it and saves its answer next to it. `churchkit next` lists the jobs that are waiting."
 needs = "An agent that can read and write files in the church's folder and run commands there. There's nothing to set up."

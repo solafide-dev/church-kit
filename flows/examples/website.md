@@ -1,12 +1,12 @@
-<!-- Written by `uv run kit flows write` from website.toml. Do not edit this page: change the .toml and run that again. -->
+<!-- Written by `churchkit flows write` from website.toml. Do not edit this page: change the .toml and run that again. -->
 
 # Website from what is already posted
 
-To show or explain this flow to somebody, send them the picture that `uv run kit map examples/website` makes. Never draw or describe it yourself.
+To show or explain this flow to somebody, send them the picture that `churchkit map examples/website` makes. Never draw or describe it yourself.
 
 The church already posts each sermon to a podcast (or to YouTube). Every sermon there gets a transcript, a summary and topics, and a page on the website. Nothing about how the church posts has to change.
 
-**What starts it:** Whenever a new sermon has been posted, run `uv run kit go --start`. It finds new sermons and does every step that code can do. `uv run kit next` then says what is left, and for whom.
+**What starts it:** Whenever a new sermon has been posted, run `churchkit go --start`. It finds new sermons and does every step that code can do. `churchkit next` then says what is left, and for whom.
 
 ```mermaid
 flowchart TD

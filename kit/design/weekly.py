@@ -37,7 +37,7 @@ def by_code(job, item: str, held: dict | None = None) -> lock.Made:
         # Nobody looks at what code makes, and this would go out saying something else than the week does. It is not made.
         lacking = engine.lacking(" ".join(made.lost))
         raise SystemExit(f"{NAMES[item].capitalize()} was not made: the kit's plain one cannot show " + "; ".join(f"\u201c{text[:60]}\u201d" for text in made.lost[:3])
-                         + (f". No font here has the letters {' '.join(lacking[:24])}{' ...' if len(lacking) > 24 else ''}: bring in one that has them (uv run kit design take FILE-OR-ADDRESS; "
+                         + (f". No font here has the letters {' '.join(lacking[:24])}{' ...' if len(lacking) > 24 else ''}: bring in one that has them (churchkit design take FILE-OR-ADDRESS; "
                             "the Noto fonts are free and cover most writing), name it under [fonts] in design/design.toml, and run this step again." if lacking else
                             ". " + " ".join(made.plain_faults[:2])))
     if made.which == "instead":
@@ -74,7 +74,7 @@ collection, below, are what the two of you have so far. A church may want every 
 different, or one design that stays, or a script of yours that draws it the same each week.
 All of these are fine. A script can write the card's own file, which is checked as any is. Or
 it draws the whole card itself, words and all, and you hand in the finished picture:
-`uv run kit design picture FILE --for $ref --whole --is made --from "the script's name"`.
+`churchkit design picture FILE --for $ref --whole --is made --from "the script's name"`.
 The kit cannot read the words in it, so it checks nothing on it, and says so to the person
 who approves. Where you do not know what this church wants, talk with it. (To have
 code fill one design with nobody looking, the kit keeps a template with a yes and a lock:
@@ -89,7 +89,7 @@ words and `color("accent", on: ground)` for lines.
 ART = {
     "weekly": """The art is yours to make. What you draw in the card's own file needs nothing more. A
    file, whatever made it, is brought in with
-   `uv run kit design picture FILE --for $ref --is made|found|ours --from "..."`
+   `churchkit design picture FILE --for $ref --is made|found|ours --from "..."`
    (and `--licence "..."` for one that is somebody else's): it writes down where the file is
    from, and refuses one that is too small. The kit cannot see what is in it: a
    word or a letter there is checked by nobody but you.""",
@@ -108,7 +108,7 @@ def prepare(job, item: str, prompt: str) -> dict:
     if mode == "new":
         collection.take_in(say=job.log)
         first = make_first() if item == "card" else ""
-        begin = f"uv run kit design week {item} {ref} --from WHAT"
+        begin = f"churchkit design week {item} {ref} --from WHAT"
         how = (f"This church has {NAMES[item]} made new each week, from its look in words and its collection. " + (f"**Do this first. {first}** If nobody can answer in time, go on all the same: this week's has a yes of its own.\n\n" if first else "")
                + f"**Begin it from what suits this week:** `{begin}`" + (f", and again with `--option 2`{' to ' + str(options) if options > 2 else ''} for the other card{'s' if options > 2 else ''} to choose from" if options > 1 else "")
                + ". WHAT is any one of the collection, by its name; " + ("`blank`, a file with the church's colours, fonts and mark at hand and nothing decided; " if item in ("card", "clip") else "")
@@ -132,7 +132,7 @@ def prepare(job, item: str, prompt: str) -> dict:
         if seen:
             every = collection.members(item)
             recent = (f"Open `{seen}` before you design anything: the church's collection, newest first ({', '.join(m['name'] for m in on_it)}"
-                      + (f"; {len(every) - len(on_it)} more are not on it: `uv run kit design show {item}` lists all" if len(every) > len(on_it) else "") + "). "
+                      + (f"; {len(every) - len(on_it)} more are not on it: `churchkit design show {item}` lists all" if len(every) > len(on_it) else "") + "). "
                       "What each is:\n" + "".join(f"\n- {m['name']}: {collection.is_what(m, item)}" + (f". \u201c{m['said']}\u201d" if m.get("said") else "") for m in on_it)
                       + "\n\nA picture alone has nothing to begin from.")
         else:
@@ -180,7 +180,7 @@ def finish(job, item: str) -> list[lock.Made]:
             if art is None and n > 1 and (mode == "picture" or commands.weeks_own(record, item, n) is None):
                 break  # nobody has made this one
             if art is None and mode == "picture":
-                raise runner.Refused([f"there is no picture for this sermon yet. Bring one in: uv run kit design picture FILE --for {record['id']} --is made|found|ours --from \"...\""])
+                raise runner.Refused([f"there is no picture for this sermon yet. Bring one in: churchkit design picture FILE --for {record['id']} --is made|found|ours --from \"...\""])
             this["art"] = str(art) if art else None
         own = commands.weeks_own(record, item, n) if mode == "new" else None
         if own is None and n > 1 and mode == "new":  # the first one's design, with another picture
@@ -188,7 +188,7 @@ def finish(job, item: str) -> list[lock.Made]:
         if mode == "new" and own is None:
             if n > 1:
                 break
-            raise runner.Refused([f"this week's own design is not there. Begin it: uv run kit design week {item} {record['id']} --from WHAT (one of the collection, blank, or a starting point)"])
+            raise runner.Refused([f"this week's own design is not there. Begin it: churchkit design week {item} {record['id']} --from WHAT (one of the collection, blank, or a starting point)"])
         try:
             made = lock.make(item, this, template=own, settings=_settings(job, item))
         except engine.Stop as stop:
@@ -197,7 +197,7 @@ def finish(job, item: str) -> list[lock.Made]:
             if mode == "new":
                 _wrong(record, item).write_text(json.dumps(made.faults), encoding="utf-8")
             raise runner.Refused([*((f"option {n}: {line}" if options > 1 else line) for line in made.faults),
-                                  f"See it as it is, with every fault: uv run kit design show {item} --week {record['id']}"])
+                                  f"See it as it is, with every fault: churchkit design show {item} --week {record['id']}"])
         out.append(made)
         given.append((own, this.get("art")))
     if out[0].which == "instead":
@@ -268,5 +268,5 @@ def will_be_plain(flow, record: dict) -> list[str]:
             why = [str(stop)]
         if why:
             out.append(f"{NAMES[tool.item]} of this one will be the kit's plain version, not the church's own design, because {'; '.join(why)}. "
-                       f"See it: uv run kit design show {tool.item} --week {record['id']}")
+                       f"See it: churchkit design show {tool.item} --week {record['id']}")
     return out

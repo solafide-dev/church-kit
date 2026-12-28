@@ -114,16 +114,16 @@ def test_a_record_from_the_earlier_format_is_named(church, capsys):
     church.records.MARKER.unlink()
     put(church, f"data/sermons/{ID}.json", {"id": ID, "guid": "abc", "title": "T", "date": "2026-03-08", "audio_url": "https://example.org/a.mp3"})
     report = church.check.check()
-    assert report.errors == ["data: is in the earlier data format. Run `uv run kit migrate`."]
+    assert report.errors == ["data: is in the earlier data format. Run `churchkit migrate`."]
     church.records.mark_format()
     assert any("is in the earlier data format (it has 'guid')" in e for e in church.check.check().errors)
     put(church, "data/kit.json", {"format": 4})
     assert any("says format 4; this version of the kit reads format 3. Take in the newest" in e for e in church.check.check().errors)
     put(church, "data/kit.json", {"format": 2})
-    assert any("says format 2" in e and "uv run kit migrate" in e for e in church.check.check().errors)
+    assert any("says format 2" in e and "churchkit migrate" in e for e in church.check.check().errors)
     for command in (("next",), ("go",), ("show", ID), ("build",), ("set", ID, "title", "T")):  # none works on data it would not know again
         code, said = church.kit(*command, capsys=capsys)
-        assert code == 1 and "Nothing was done" in said and "uv run kit migrate" in said, said
+        assert code == 1 and "Nothing was done" in said and "churchkit migrate" in said, said
 
 
 def test_the_work_on_a_sermon_is_checked(church):
@@ -142,7 +142,7 @@ def test_the_work_on_a_sermon_is_checked(church):
 def test_summaries_left_from_the_earlier_format_stop_the_check(church):
     add(church)
     put(church, f"data/summaries/{ID}.json", {"model": "m", "summary": "A sermon."})
-    assert church.check.check().errors == ["data: is in the earlier data format. Run `uv run kit migrate`."]
+    assert church.check.check().errors == ["data: is in the earlier data format. Run `churchkit migrate`."]
 
 
 def test_one_sermon_recorded_twice_is_an_error(church):
@@ -227,7 +227,7 @@ def test_flows_are_checked(church, capsys):
     church.flow("good", 'title = "Good"\nexpects = ["transcript"]\n[steps.subtitles]\ntool = "make-subtitles"\n')
     report = church.check.check()
     assert report.errors == []
-    assert any("flows/good.md" in line and "Run `uv run kit flows write`" in line for line in report.warnings)  # no page yet
+    assert any("flows/good.md" in line and "Run `churchkit flows write`" in line for line in report.warnings)  # no page yet
     assert church.kit("flows", "write", capsys=capsys)[0] == 0
     assert church.check.check().warnings == []
     put(church, "flows/bad.toml", 'title = "Bad"\n[steps.a]\ntool = "no-such-tool"\n')
@@ -300,7 +300,7 @@ def test_a_kit_that_changed_under_the_church_is_noticed(church, capsys):
     church.write("agent/kit-version", "0.3.0\n")
     assert "this church last took in 0.3.0" in church.version.notice()
     assert [v for v, _ in church.version.unread()][-1] == "0.4.0" and church.version.unread()[0][0] == now
-    assert any("uv run kit version" in line for line in church.check.check().warnings)
+    assert any("churchkit version" in line for line in church.check.check().warnings)
     code, said = church.kit("next", capsys=capsys)
     assert code == 0 and f"YOU ARE NOW ON CHURCHKIT {now}" in church.err and "YOU ARE NOW" not in said
     code, said = church.kit("version", capsys=capsys)
@@ -329,7 +329,7 @@ def test_with_no_version_recorded_the_earlier_entries_are_named(church, capsys):
     (church.home / "agent" / "kit-version").unlink()
     code, said = church.kit("version", capsys=capsys)
     assert "only the newest entry is shown" in said and "    0.4.0: " in said and "## 0.4.0" not in said
-    assert "uv run kit version --since VERSION" in said
+    assert "churchkit version --since VERSION" in said
     code, said = church.kit("version", "--since", "0.3.0", capsys=capsys)
     assert "## 0.4.0" in said and "## 0.3.0" not in said and "only the newest entry" not in said
 
@@ -360,12 +360,12 @@ def test_every_command_says_first_what_the_agent_has_still_to_take_in(church, ca
     assert "The move of 0.8.0 comes first" in banner and "the newer one holds" in banner
     assert all(heading in banner for heading in passed) and "kit transcripts --corrected" in banner  # what is left of them
     assert "It stays in `work/`: never" not in banner  # what an older one said, and is no longer so
-    assert "uv run kit version --read" in banner
+    assert "churchkit version --read" in banner
 
     code, said = church.kit("check", capsys=capsys)
     assert "YOU ARE NOW ON CHURCHKIT" in church.err  # and the command still ran
     assert "checked 0 sermons" in said
-    assert len(church.err.strip().splitlines()) == 2 and "uv run kit version" in church.err  # whole once, and then in short
+    assert len(church.err.strip().splitlines()) == 2 and "churchkit version" in church.err  # whole once, and then in short
 
     code, said = church.kit("show", "no-such-sermon", capsys=capsys)
     assert code != 0 and "no-such-sermon" in church.err.strip().splitlines()[-1] + said
@@ -387,7 +387,7 @@ def test_a_version_is_not_recorded_as_taken_in_before_the_data_is_moved(church, 
     church.write("data/kit.json", '{"format": 2}')
     church.write("agent/kit-version", "0.6.8\n")
     code, said = church.kit("version", "--read", capsys=capsys)
-    assert code != 0 and "Not recorded" in said and "uv run kit migrate" in said and church.read("agent/kit-version") == "0.6.8\n", said
+    assert code != 0 and "Not recorded" in said and "churchkit migrate" in said and church.read("agent/kit-version") == "0.6.8\n", said
 
 
 def test_a_decision_someone_else_wrote_is_shown_until_it_is_marked_read(church, capsys):
@@ -409,7 +409,7 @@ def test_a_decision_someone_else_wrote_is_shown_until_it_is_marked_read(church, 
     assert "## 2026-12-20: ChurchKit 0.6.5 taken in" in church.err and "Done by an agent" in church.err
     assert "approves every post" not in church.err and "YOU ARE NOW" not in church.err
     church.kit("tools", capsys=capsys)  # said whole once; then by its name, until it is marked
-    assert "Done by an agent" not in church.err and "ChurchKit 0.6.5 taken in" in church.err and "uv run kit version --read" in church.err
+    assert "Done by an agent" not in church.err and "ChurchKit 0.6.5 taken in" in church.err and "churchkit version --read" in church.err
     church.write("agent/decisions.md", church.read("agent/decisions.md") + "\n## 2026-12-21: Another\n\nThe elder said so.\n")
     church.kit("tools", capsys=capsys)  # a new one is whole, though the other was shown
     assert "The elder said so." in church.err and "Done by an agent" not in church.err

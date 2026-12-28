@@ -296,7 +296,7 @@ def test_a_push_that_fails_leaves_the_step_to_be_done(pushed, capsys):
     # The work still has to be done: the agent is told what failed, to repair it, and
     # that this church has set up no other way.
     job = (church.home / "work" / record["id"] / "publish" / "job.md").read_text(encoding="utf-8")
-    assert "Repair it." in job and "agent/setup.md" in job and "uv run kit provider github --check" in job
+    assert "Repair it." in job and "agent/setup.md" in job and "churchkit provider github --check" in job
     assert "There is no other way set up for GitHub" in job and "Tell the church" in job
 
 
@@ -308,7 +308,7 @@ def test_nothing_is_sent_while_something_private_is_written_in_a_public_folder(p
     church.write("agent/flow.md", "Codes arrive at pastor.john@firstchurch.org\n")
     before = git(church.remote, "rev-parse", "main")
     code, said = church.kit("go", capsys=capsys)
-    assert code == 1 and "Nothing was sent: `uv run kit check` finds an error" in said and "an email address" in said
+    assert code == 1 and "Nothing was sent: `churchkit check` finds an error" in said and "an email address" in said
     assert "pastor.john" not in said
     assert git(church.remote, "rev-parse", "main") == before
 
@@ -780,7 +780,7 @@ def test_when_the_page_token_fails_the_step_becomes_the_agents(church, capsys, m
     code, said = church.kit("do", record["id"], "facebook", capsys=capsys)
     assert "The token was refused" in said and "this one is now the agent's" in said
     job = (church.home / "work" / record["id"] / "facebook" / "job.md").read_text(encoding="utf-8")
-    assert 'the way "token" failed' in job and "uv run kit provider facebook --check" in job
+    assert 'the way "token" failed' in job and "churchkit provider facebook --check" in job
     assert "facebook" not in (church.records.read(record["id"]).get("places") or {}) or "url" not in places(church.records.read(record["id"]))["facebook"]
 
 
@@ -895,7 +895,7 @@ after = ["recording"]
 
     # Nothing is done with no file; code leaves the step for a person.
     code, said = church.kit("do", record["id"], "recording", capsys=capsys)
-    assert "this one is a person's" in said and f"uv run kit do {record['id']} recording --file PATH" in said
+    assert "this one is a person's" in said and f"churchkit do {record['id']} recording --file PATH" in said
     code, said = church.kit("go", capsys=capsys)
     assert "recording" not in church.records.read(record["id"])
 
@@ -967,7 +967,7 @@ def test_the_churchs_work_is_saved_outside_a_flow_with_one_command(pushed, capsy
     assert git(church.home, "status", "--porcelain") == ""
     church.write("agent/hurdles.md", "Codes arrive at pastor.john@firstchurch.org\n")
     code, said = church.kit("save", "Notes", capsys=capsys)
-    assert code != 0 and "Nothing was sent: `uv run kit check` finds an error" in said
+    assert code != 0 and "Nothing was sent: `churchkit check` finds an error" in said
     # Where the way in is the agent's own connection, it is told what to do.
     church.write("agent/hurdles.md", "Nothing yet.\n")
     church.write("config/github.toml", 'way = "built-in"\n')
@@ -1150,7 +1150,7 @@ def test_what_the_church_says_at_approval_is_written_back(church, capsys):
                                    '[steps.approve]\npause = "Someone looks."\nafter = ["slide"]\n')
     lines = church.flows.at_approval(flow, "approve")
     assert len(lines) == 1 and lines[0].startswith("slide: keep what the person said about the card, good or bad, in design/language.md"), lines
-    assert "uv run kit design remark" in lines[0] and "uv run kit design keep" in lines[0]
+    assert "churchkit design remark" in lines[0] and "churchkit design keep" in lines[0]
     record = church.records.new("sermon", "2026-03-08-t", title="T", date="2026-03-08")
     record.work["flows"] = {"designed": {"slide": {"done": "2026-03-08T10:00:00+00:00", "tool": "slide-designed", "by": "agent"}}}
     church.records.save(record)
@@ -1464,7 +1464,7 @@ def test_a_new_start_on_a_cut_recording_is_refused_with_what_puts_it_right(churc
             church.flows.goes_on(church.flows.get("recut"), now)
             church.records.save(now)
         code, said = church.kit("set", sermon, "sermon_bounds", json.dumps({"start": 10, "end": 10 + long}), "--further", capsys=capsys)
-        assert code == 0 and "Ask first" in said and f"uv run kit pass {sermon} check --by WHO" in said and "--again" not in said, said
+        assert code == 0 and "Ask first" in said and f"churchkit pass {sermon} check --by WHO" in said and "--again" not in said, said
         before = file(church.records.read(sermon), "recording")
         code, said = church.kit("do", sermon, "cut", "--again", capsys=capsys)
         assert "check, which must be asked again first" in said, said

@@ -57,7 +57,7 @@ This is the example flow `live-stream`. Its page, with a picture, is
 
 ```sh
 cp flows/examples/live-stream.toml flows/live-stream.toml
-uv sync --extra transcribe --extra youtube --extra services     # add --extra gpu with an NVIDIA card
+churchkit fetch transcribe youtube services
 ```
 
 ```toml
@@ -94,41 +94,41 @@ ChurchKit keeps track of both videos: `stream`, with the whole service, and
 `youtube`, with just the sermon.
 
 ```sh
-uv run kit flows
-uv run kit flows write
-uv run kit check
+churchkit flows
+churchkit flows write
+churchkit check
 ```
 
 ## After each service
 
 ```sh
-uv run kit go --start
-uv run kit next
+churchkit go --start
+churchkit next
 ```
 
 `go --start` finds the new livestream, downloads it and transcribes it. A service with a lot of songs takes longer.
 Then:
 
-1. **The agent reads the transcript** with `uv run kit do latest read`, or `go` did it already if
+1. **The agent reads the transcript** with `churchkit do latest read`, or `go` did it already if
    `read-transcript` is set to Gemini.
-2. **Someone checks the cut.** `uv run kit next` shows the words on both sides of each cut, with their times.
+2. **Someone checks the cut.** `churchkit next` shows the words on both sides of each cut, with their times.
    It also says if there's a song or a silence there. Show the person those words, along with
    any problems with the recording
    ([what the kit says about a recording](fixing-things.md#what-the-kit-says-about-a-recording)). To move the start or end
    ([where a sermon starts and ends](fixing-things.md#the-sermon-starts-or-ends-in-the-wrong-place)):
 
    ```sh
-   uv run kit set latest sermon_bounds '{"start": 1680, "end": 4370}'
+   churchkit set latest sermon_bounds '{"start": 1680, "end": 4370}'
    ```
 
-   Then `uv run kit pass latest check-the-cut --by "the person who checked"`.
-3. `uv run kit go` cuts the video, evens out the volume and makes the captions. The agent makes the card (`uv run kit do latest slide`). Cutting a video
+   Then `churchkit pass latest check-the-cut --by "the person who checked"`.
+3. `churchkit go` cuts the video, evens out the volume and makes the captions. The agent makes the card (`churchkit do latest slide`). Cutting a video
    takes from a few minutes to half an hour.
-4. **The agent writes the post and posts it:** `uv run kit do latest posts`, then
-   `uv run kit do latest post`.
-5. **The agent unlists the livestream:** `uv run kit do latest hide`. It checks first
+4. **The agent writes the post and posts it:** `churchkit do latest posts`, then
+   `churchkit do latest post`.
+5. **The agent unlists the livestream:** `churchkit do latest hide`. It checks first
    that the sermon plays somewhere else.
-6. `uv run kit go` saves everything, and a few minutes later the sermon's page is live.
+6. `churchkit go` saves everything, and a few minutes later the sermon's page is live.
 
 ## The first one
 

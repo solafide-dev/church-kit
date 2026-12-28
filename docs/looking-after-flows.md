@@ -31,17 +31,17 @@ The rest of this page is for your agent, or for you at a command line.
 ## Show the flows
 
 ```sh
-uv run kit map                    # all of them in one picture, and in words
-uv run kit map weekly             # one flow, step by step
-uv run kit map latest             # where one sermon is in its flow
-uv run kit map people             # who's who, and who gets asked what
-uv run kit map examples/sunday    # one of the examples that come with ChurchKit
+churchkit map                    # all of them in one picture, and in words
+churchkit map weekly             # one flow, step by step
+churchkit map latest             # where one sermon is in its flow
+churchkit map people             # who's who, and who gets asked what
+churchkit map examples/sunday    # one of the examples that come with ChurchKit
 ```
 
 Each command makes a picture and prints where it is. **Send that picture. Never draw a flow yourself, and never describe one from memory.** ChurchKit draws it from the flow's file, so every step
 and every arrow is right. A drawing you make up will leave something out, and people will say yes to something that isn't true.
 
-`uv run kit map` also prints the same thing in words, ready to send: what each flow is for, how it starts, what it needs from people, when it last ran, and what's on it now. It names every yes with the
+`churchkit map` also prints the same thing in words, ready to send: what each flow is for, how it starts, what it needs from people, when it last ran, and what's on it now. It names every yes with the
 question it answers. If something goes out that nobody said yes to, it says that too.
 
 ### Use your church's own words
@@ -58,7 +58,7 @@ Do this for each step that uses a tool of your own. Otherwise, the picture shows
 [its task](custom.md) in `custom/tasks/`.
 
 If your church [says who gets asked](people.md#whom-a-step-asks), the picture says it too: any elder, every elder, one after the other, and who's next if nobody answers. To see that for all your flows
-at once, run `uv run kit map people` ([See who's who](people.md#see-whos-who-and-who-gets-asked-what)).
+at once, run `churchkit map people` ([See who's who](people.md#see-whos-who-and-who-gets-asked-what)).
 
 A short question in a `pause`, up to 60 characters, is shown the way your church wrote it. For a longer one, ChurchKit uses a few words of its own, so put the question first and keep it short. The picture doesn't show what a pause says after its question. It only tells you when there are more questions.
 
@@ -68,28 +68,28 @@ A short question in a `pause`, up to 60 characters, is shown the way your church
 2. Make the picture:
 
    ```sh
-   uv run kit map weekly --to work/weekly.toml
+   churchkit map weekly --to work/weekly.toml
    ```
 
    ChurchKit compares the two files and prints everything that's different, with the exact words. If a step's words changed, those words go in the picture as they are.
 3. Say what the changed words mean for people, and make the picture again:
 
    ```sh
-   uv run kit map weekly --to work/weekly.toml --means "approve: You got a reminder the next morning. | Nobody reminds you."
+   churchkit map weekly --to work/weekly.toml --means "approve: You got a reminder the next morning. | Nobody reminds you."
    ```
 
    Don't leave anything out that somebody would miss. If a reminder goes away, say so.
-4. Send the picture and ask. When they say yes, copy the file over `flows/weekly.toml` and run `uv run kit flows write`. If your church has an admin, `uv run kit agree` comes next
+4. Send the picture and ask. When they say yes, copy the file over `flows/weekly.toml` and run `churchkit flows write`. If your church has an admin, `churchkit agree` comes next
    ([People](people.md#a-change-takes-a-word)).
 
 A flow that doesn't exist yet works the same way: `--to` shows all of it.
 
 If the file has already changed, `--was` shows what it was before: `--was HEAD` compares it with the last save, and `--was agreed` with what an admin last approved. Use this too after an update
-or `uv run kit migrate`, if it changed one of your flows.
+or `churchkit migrate`, if it changed one of your flows.
 
 ## Flows that look left over
 
-`uv run kit flows` and `uv run kit map` tell you when a flow looks left over, and why:
+`churchkit flows` and `churchkit map` tell you when a flow looks left over, and why:
 
 - it's never been used;
 - it was used once, and that's finished;
@@ -98,35 +98,35 @@ or `uv run kit migrate`, if it changed one of your flows.
 A flow is never on this list if something is still on it, or if it was used or set up in the last month. There's one exception to the month: a flow that did its whole job in one go, when another flow you use does all of that and more. A flow that brings in sermons is only on it if another flow you use does that job too. Ask the church once, with the reason. Then record what they said:
 
 ```sh
-uv run kit flows keep website --by "the pastor"     # it stays, and you won't be told again
-uv run kit flows away website --by "the pastor"     # it's put away
-uv run kit flows back website --by "the pastor"     # it's back, the way it was
+churchkit flows keep website --by "the pastor"     # it stays, and you won't be told again
+churchkit flows away website --by "the pastor"     # it's put away
+churchkit flows back website --by "the pastor"     # it's back, the way it was
 ```
 
 ChurchKit keeps the answers in `agent/flows.json`.
 
 **Putting a flow away** moves its file to `flows/put-away/`. Nothing can start it there, and nothing warns you about it. What it did stays in each sermon's history.
 If something on it isn't finished, ChurchKit puts nothing away. It lists each one, hidden sermons too, with what's left to do. Tell the church, and then finish each one or take it off with
-`uv run kit leave FLOW SERMON`. If your own schedule starts the flow, take that out too.
+`churchkit leave FLOW SERMON`. If your own schedule starts the flow, take that out too.
 
 ## A job you only do once
 
 Don't write a flow for it if you can help it. Use one you have:
 
 - **Put it on that flow, and add what you already have.** ChurchKit skips a step when you've already given it what the step makes. If somebody hands you a finished clip, start it on your clips flow and add the video and
-  the words with `uv run kit set`. It won't draw the clip again, and it still waits for a yes before it's posted.
+  the words with `churchkit set`. It won't draw the clip again, and it still waits for a yes before it's posted.
   If you take something off a flow and put it back on, posts aren't made again. But a step that only sends something to somebody is done again. ChurchKit tells you when that's about to happen.
-- **To run one tool on one sermon,** use `uv run kit use TOOL SERMON`. No flow is needed.
+- **To run one tool on one sermon,** use `churchkit use TOOL SERMON`. No flow is needed.
 
 If you do need a flow of its own, ask the church when the job is done whether to put it away.
 
 ## A step that's gone
 
-When you take a step out of a flow, sermons that already did it still have a note of it, and `uv run kit check` tells you. If you meant to take it out:
+When you take a step out of a flow, sermons that already did it still have a note of it, and `churchkit check` tells you. If you meant to take it out:
 
 ```sh
-uv run kit flows tidy weekly
+churchkit flows tidy weekly
 ```
 
-This moves the note to each sermon's history: what was done, who said yes, and what they said. `uv run kit show SERMON` shows it. If you only gave the step a new name, change it back.
+This moves the note to each sermon's history: what was done, who said yes, and what they said. `churchkit show SERMON` shows it. If you only gave the step a new name, change it back.
 Otherwise ChurchKit thinks it's a new step and does it again.

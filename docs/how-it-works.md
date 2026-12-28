@@ -79,7 +79,7 @@ Four rules hold everywhere:
 - **Everything handed back is checked** against its shape before it's saved. If it doesn't fit, it's refused, with the
   reason.
 - **You can always see who gave what.** Each part says who or what gave it, when, and which version of the
-  kit was in use. `uv run kit find --part transcript --before 0.7.1` lists what an older version made.
+  kit was in use. `churchkit find --part transcript --before 0.7.1` lists what an older version made.
 
 All of it is saved in your church's own private repository. Anything too big for that, like a
 recording or a video, stays in `work/` on the machine ([Saving the church's work](saving.md)).
@@ -116,9 +116,9 @@ OpenLP. **Send** delivers it: to the website's public repository, a folder in
 the office, your church's Google Drive, or an email address.
 
 ```sh
-uv run kit make                                                       # what can be made
-uv run kit make bulletin service/2026-12-27-morning-worship
-uv run kit send bulletin service/2026-12-27-morning-worship --to folder
+churchkit make                                                       # what can be made
+churchkit make bulletin service/2026-12-27-morning-worship
+churchkit send bulletin service/2026-12-27-morning-worship --to folder
 ```
 
 Both can be steps in a flow:
@@ -149,10 +149,10 @@ What comes with ChurchKit is just the starting point ([Build your own](custom.md
 **ChurchKit doesn't start by itself.** Your agent, a person or a
 schedule has to start it. Two commands do nearly all of the work:
 
-- `uv run kit go` does every step a program can do, and lists what's left.
-- `uv run kit next` shows what to ask people for, and who each step is waiting for.
+- `churchkit go` does every step a program can do, and lists what's left.
+- `churchkit next` shows what to ask people for, and who each step is waiting for.
 
-If a step is the agent's, `uv run kit do SERMON STEP` writes the job. The agent writes its answer in
+If a step is the agent's, `churchkit do SERMON STEP` writes the job. The agent writes its answer in
 a file, and runs the same command again to check it and save it
 ([Working with an AI agent](ai-agents.md#how-an-agent-does-one-of-the-kits-jobs)).
 
@@ -189,7 +189,7 @@ This only applies when ChurchKit runs these programs. If you run one yourself, i
 
 ## The commands
 
-Run them from the top of the church's folder, each after `uv run kit`. `--help` after any of them says
+Run them from the top of the church's folder, each after `churchkit`. `--help` after any of them says
 more.
 
 **Day by day**

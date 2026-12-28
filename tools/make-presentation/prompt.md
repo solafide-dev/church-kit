@@ -18,7 +18,7 @@ $language
    "Slides").
 2. Change this week's template for this service: a season, a feast, a theme the church
    asked for.
-3. See every slide: `uv run kit design show slides --week $ref`. It draws them, saves
+3. See every slide: `churchkit design show slides --week $ref`. It draws them, saves
    them, and says everything a program can find wrong: a line missing, words too small
    for the back of the room, words that cannot be read against what is behind them. Put
    each right.

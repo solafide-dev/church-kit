@@ -86,7 +86,7 @@ def families(chosen: dict, folder: Path) -> tuple[dict[str, list[str]], frozense
             family = plain.get(re.sub(r"[\s_-]", "", name).casefold())
             if family is None:
                 raise SystemExit(f"The bulletin's font {name!r} (`{part}` in [fonts]) is not here. There are: {', '.join(sorted(held))}. To use another, put its files (.ttf or .otf: plain, "
-                                 "bold and italic) in design/fonts/ (`uv run kit design take FILE`), which the church may do with any font whose licence allows it, such as those of Google Fonts.")
+                                 "bold and italic) in design/fonts/ (`churchkit design take FILE`), which the church may do with any font whose licence allows it, such as those of Google Fonts.")
         out[part] = family
     kit = [f for f in ("EBGaramond", "Figtree") if f in held]
     stand_in = [f for f in held if f not in kit] + kit

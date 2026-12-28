@@ -3,7 +3,7 @@ task = "remind-somebody"
 kind = "agent"
 title = "Remind somebody"
 about = "Reminds a person, everyone with a title, or whoever has a role at the next service. ChurchKit looks up who that is and writes the message. Your agent sends it, in the way each person is reached."
-best = "A reminder that comes around, like telling whoever runs the slides on Saturday morning. `uv run kit remind` writes the flow for it."
+best = "A reminder that comes around, like telling whoever runs the slides on Saturday morning. `churchkit remind` writes the flow for it."
 cost = "Free. Seconds."
 
 [settings.role]

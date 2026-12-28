@@ -1,4 +1,4 @@
-<!-- Written by `uv run kit flows write` from the .toml files in this folder. Do not edit this page: change the .toml and run that again. -->
+<!-- Written by `churchkit flows write` from the .toml files in this folder. Do not edit this page: change the .toml and run that again. -->
 
 # This church's flows
 

@@ -65,7 +65,7 @@ def test_words_a_person_wrote_are_named_at_the_approval_when_the_title_changes(s
     old = "tell them as you ask: the words for youtube are a person's, and the title changed since they were given"
     for command in (("next",), ("do", ID, "approve"), ("show", ID)):
         said = sunday.kit(*command, capsys=capsys)[1]
-        assert old in said and f"uv run kit set {ID} wording" in said and "facebook are a person's" not in said, said
+        assert old in said and f"churchkit set {ID} wording" in said and "facebook are a person's" not in said, said
     # It is theirs to decide: it stops nothing.
     sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
     sunday.kit("go", capsys=capsys)
@@ -92,7 +92,7 @@ def test_what_was_made_before_0_7_0_is_named_and_not_made_again(sunday, capsys):
     said = sunday.kit("next", capsys=capsys)[1]
     for step in ("slide", "words"):
         assert f"{step} was done before ChurchKit 0.7.0, and the title changed since then" in said, said
-        assert f"uv run kit do {ID} {step} --again" in said
+        assert f"churchkit do {ID} {step} --again" in said
     assert where(sunday)["approve"] == "ready"
     sunday.kit("do", ID, "slide", "--again", capsys=capsys)
     said = sunday.kit("next", capsys=capsys)[1]
@@ -108,7 +108,7 @@ def test_only_a_pause_before_the_step_that_publishes_keeps_a_sermon_off_the_webs
 
 def test_go_puts_the_first_question_and_never_a_new_one(sunday, capsys):  # noqa: F811
     """`go` may run on a schedule, with nobody reading what it prints."""
-    assert f"uv run kit next {ID}` says what to ask" in sunday.kit("go", capsys=capsys)[1]
+    assert f"churchkit next {ID}` says what to ask" in sunday.kit("go", capsys=capsys)[1]
     sunday.kit("set", ID, "wording", json.dumps({"youtube": {"title": "T", "words": "New words nobody saw."}}), capsys=capsys)
     sunday.kit("set", ID, "title", "The Vine", capsys=capsys)
     for _ in range(2):

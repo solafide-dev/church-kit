@@ -1,12 +1,12 @@
-<!-- Written by `uv run kit flows write` from fill-gaps.toml. Do not edit this page: change the .toml and run that again. -->
+<!-- Written by `churchkit flows write` from fill-gaps.toml. Do not edit this page: change the .toml and run that again. -->
 
 # Fill the gaps
 
-To show or explain this flow to somebody, send them the picture that `uv run kit map examples/fill-gaps` makes. Never draw or describe it yourself.
+To show or explain this flow to somebody, send them the picture that `churchkit map examples/fill-gaps` makes. Never draw or describe it yourself.
 
 Sermons that are already in the data, where some lack a transcript, a summary or a picture. Each sermon gets only what it is missing; a step whose piece is already there is skipped.
 
-**What starts it:** Run `uv run kit join fill-gaps --missing transcript summary picture` to put every sermon that lacks one of those on this flow. Then `uv run kit go` does every step code can do, and `uv run kit next` says what is left.
+**What starts it:** Run `churchkit join fill-gaps --missing transcript summary picture` to put every sermon that lacks one of those on this flow. Then `churchkit go` does every step code can do, and `churchkit next` says what is left.
 
 **A sermon joins this flow already having:** title, date, media.
 
@@ -59,7 +59,7 @@ Skipped for a sermon that already has its transcript: nothing after it needs the
 
 ### 4. Make the sermon's card
 
-- **Tool:** `make-card`. Makes the sermon's artwork, called its card. The website, the video and your posts all use it. It shows the title, passage, speaker and date in your church's look. Normally, the agent makes a new card each week, based on what you've told it and the cards you've approved before. ChurchKit checks that every word is there and easy to read, and you approve it. You can also approve one design, and ChurchKit fills it in every week by itself. If a week doesn't fit that design, it makes a plain card and tells the person who approves it. `uv run kit design status` shows which way you're using.
+- **Tool:** `make-card`. Makes the sermon's artwork, called its card. The website, the video and your posts all use it. It shows the title, passage, speaker and date in your church's look. Normally, the agent makes a new card each week, based on what you've told it and the cards you've approved before. ChurchKit checks that every word is there and easy to read, and you approve it. You can also approve one design, and ChurchKit fills it in every week by itself. If a week doesn't fit that design, it makes a plain card and tells the person who approves it. `churchkit design status` shows which way you're using.
 - **Who:** code runs it, filling the church's design (design/). When the church has it made new each week instead, the agent does it.
 - **Needs:** title (and uses, when there: passage, speaker, date).
 - **Gives:** picture.

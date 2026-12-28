@@ -757,7 +757,7 @@ def test_after_the_day_nothing_is_made_again_and_that_is_said(dressed, finished,
     before = dressed.bulletin().stat().st_mtime_ns
     monkeypatch.setattr(dressed.flows, "to_come", lambda record: False)
     said = DESIGNED["a line"](dressed, lambda *a: dressed.kit(*a, capsys=capsys)[1])
-    assert "The day is over, so nothing is made again by itself. To make it again: uv run kit do service/2099-01-04-morning print --again" in said, said
+    assert "The day is over, so nothing is made again by itself. To make it again: churchkit do service/2099-01-04-morning print --again" in said, said
     DESIGNED["the design"](dressed, None)
     fresh(dressed)
     dressed.kit("go", capsys=capsys)

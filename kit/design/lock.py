@@ -431,7 +431,7 @@ class Made:
         if self.which != "instead":
             return ""
         return (f"this is the kit's plain version of {NAMES[item]}, and not the church's own design, because {'; '.join(line.rstrip('. ') for line in self.why)}. "
-                f"To use the church's own: put the design right, show the church (uv run kit design show {item}) and record its yes (uv run kit design approve {item} --by WHO)")
+                f"To use the church's own: put the design right, show the church (churchkit design show {item}) and record its yes (churchkit design approve {item} --by WHO)")
 
 
 def make(item: str, week: dict, at: Path | None = None, template: Path | None = None, quick: bool = False, settings: dict | None = None, times: list[float] | None = None) -> Made:

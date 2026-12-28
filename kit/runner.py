@@ -25,6 +25,7 @@ from zoneinfo import ZoneInfo
 
 from . import DIST, WORK
 from . import agreed, asking, contracts, copies, days, edges, flows, format2, history, locks, machine, media, private, progress, question, records, remade, shown, sound, tools, who_may
+from . import start as starting
 from .settings import settings as church_settings
 from .text import marked, slugify
 
@@ -526,7 +527,7 @@ def write_job(job: Job, asked: dict) -> Path:
     shape = "" if job.tool.answer == "text" else f"\n## What to hand back\n\n{asked.get('shape') or _shape(job)}\n"
     # A step of a flow is handed back with `do`; a tool run by itself, with `use` again.
     name = records.ref(sermon) if sermon else ""
-    again = f"uv run kit do {name} {job.step}" if job.in_flow else f"uv run kit use {job.tool.name} {name}"
+    again = f"churchkit do {name} {job.step}" if job.in_flow else f"churchkit use {job.tool.name} {name}"
     text = (
         f"# {job.tool.title}: {records.called(sermon)}\n\n"
         f"Write your answer, and nothing else, to the file `{answer}` in this folder. "
@@ -534,10 +535,8 @@ def write_job(job: Job, asked: dict) -> Path:
         f"## What to do\n\n{asked['instructions'].strip()}\n{shape}\n"
         f"## The material\n\n{asked['material'].strip()}\n"
     )
-    from . import start
-
     path = job.folder / "job.md"
-    path.write_text(start.as_typed(text) if start.running else text, encoding="utf-8", newline="\n")
+    path.write_text(starting.as_typed(text) if starting.running else text, encoding="utf-8", newline="\n")
     # What the job was written from: something may change before the answer is handed in.
     records.write_json(job.folder / "showed.json", job.showed)
     return path
@@ -643,7 +642,7 @@ def _unanswered(flow: flows.Flow | None, step: flows.Step, record: dict) -> str:
         if flow.steps[a].is_pause and asking.look(flow, flow.steps[a], record):
             where = where or flows.state(flow, record)
             if where[a]["state"] not in ("done", "skipped"):
-                return f"it waits for the answer at '{a}': uv run kit next {records.ref(record)}"
+                return f"it waits for the answer at '{a}': churchkit next {records.ref(record)}"
     return ""
 
 
@@ -667,11 +666,11 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
         where = flows.state(flow, record)[step.id]
         if where["state"] in ("done", "skipped"):
             return {"state": "done", "already": True, "notes": [f"already {where['state']}" + (f": {where['why']}" if where["why"] else ""),
-                                                             *([f"to do it again: uv run kit do {records.ref(record)} {step.id} --again"] if where["state"] == "done" and not step.is_pause else [])]}
+                                                             *([f"to do it again: churchkit do {records.ref(record)} {step.id} --again"] if where["state"] == "done" and not step.is_pause else [])]}
         if where["state"] != "ready" and not (where.get("day") and _handed_in(flow, step, record, done)):
             return {"state": "not ready", "notes": [where["why"]]}
     elif in_flow and (first := [a for a in flows.ancestors(flow, step.id) if "again" in (flows.ledger(flow, record).get(a) or {}) and flow.steps[a].is_pause]):
-        return {"state": "not ready", "notes": [f"after {', '.join(first)}, which must be asked again first: `uv run kit next {records.ref(record)}` says what to tell them"]}
+        return {"state": "not ready", "notes": [f"after {', '.join(first)}, which must be asked again first: `churchkit next {records.ref(record)}` says what to tell them"]}
     if in_flow and again and (held := days.holds(step, record, flow=flow)) and not copies.posted(record, flows.settings(step).get("place") or "") and not _handed_in(flow, step, record, done):
         return {"state": "not ready", "notes": [held["why"]]}
     if in_flow and again:
@@ -685,8 +684,8 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
         said = flows.put_question(flow, step, record)
         whom = asking.lines(flow, step, record, step.id)
         return {"state": "waiting", "notes": [f"a pause: {step.pause.strip()}", *question.for_the_agent(step), *said,
-                                               *(whom or ["to ask the church, in the way it chose: uv run kit ask \"...\"",
-                                                          f"when it has happened: uv run kit pass {records.ref(record)} {step.id} --by WHO"]),
+                                               *(whom or ["to ask the church, in the way it chose: churchkit ask \"...\"",
+                                                          f"when it has happened: churchkit pass {records.ref(record)} {step.id} --by WHO"]),
                                                *(f"and with what they say, {line}" for line in flows.at_approval(flow, step.id))]}
     if record is not None and records.kind_of(record) == "clip":
         from . import clips
@@ -711,6 +710,8 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
         return {"state": "not ready", "notes": [f"needs {', '.join(away.values())}, {records.AWAY}"]}
     if missing:
         return {"state": "not ready", "notes": [f"needs {', '.join(missing)}, which this sermon does not have"]}
+    if starting.running and any([starting.need(item["check"].removeprefix("python:")) for item in tools.setup_state(tool, step.settings) if item["done"] is False and item["check"].startswith("python:")]):
+        tools._lacking.cache_clear()  # what was missing has been fetched
     unset = tools.lacking(tool, step.settings)
     if unset:
         return {"state": "not ready", "notes": [f"{tool.name} is not set up.", *unset]}
@@ -723,13 +724,13 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
         if wanted:
             how = " ".join(f"--{name} PATH" if name == "file" else f"--{name} ..." for name in wanted)
             return {"state": "waiting", "notes": [f"this one is a person's: {tool.takes[wanted[0]]['about']}",
-                                                   f"hand it over with: uv run kit do {records.ref(record)} {step.id} {how}"]}
+                                                   f"hand it over with: churchkit do {records.ref(record)} {step.id} {how}"]}
     if in_flow and record is not None:
         for line in sound.unasked(flow, step, record):
             job.log(f"to tell the church, since this flow asks nobody before it posts: {line}")
     if (why := job.only_ask) and tools.does(tool, job.settings) == "agent" and not done and read_answer(job) is None:
         # A program sent it off, and the way in is another now: an agent would put up a second one, and on the wrong day.
-        return {"state": "not ready", "notes": [f"it was sent off by a program, and nobody saw the end of it: look at {job.provider.title if job.provider else 'the place'}. If it is there, note it with `uv run kit set`. Put up no other: {why}"]}
+        return {"state": "not ready", "notes": [f"it was sent off by a program, and nobody saw the end of it: look at {job.provider.title if job.provider else 'the place'}. If it is there, note it with `churchkit set`. Put up no other: {why}"]}
     module = tools.module(tool)
     try:
         if tool.kind == "provider" and tools.does(tool, job.settings) == "program" and not done and read_answer(job) is None:
@@ -773,7 +774,7 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
                 title = answerer.title if answerer else job.settings["answered_by"]
                 asked["instructions"] = (f"{asked['instructions'].rstrip()}\n\n### {title} could not answer this\n\n"
                                          f"This church has {title} answer this step, and it failed just now:\n\n    {said}\n\n"
-                                         "Answer it yourself, as above. Then tell the church (`uv run kit tell`) what failed, so "
+                                         "Answer it yourself, as above. Then tell the church (`churchkit tell`) what failed, so "
                                          "the key or the setting can be put right; the next run asks it again.")
                 path = write_job(job, asked)
                 return {"state": "waiting", "job": str(path),
@@ -830,7 +831,7 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
 
 def looked_up(record: dict, step_id: str) -> str:
     """How an agent writes down what it looked up itself."""
-    return f"when you have looked, and it is so: uv run kit pass {records.ref(record)} {step_id} --by \"the agent\" --note \"what you saw, and where\". While it is not so, leave it, and look again later"
+    return f"when you have looked, and it is so: churchkit pass {records.ref(record)} {step_id} --by \"the agent\" --note \"what you saw, and where\". While it is not so, leave it, and look again later"
 
 
 def pass_pause(flow: flows.Flow, step: flows.Step, record: dict, by: str, note: str = "", seen: bool = False) -> str:
@@ -848,13 +849,13 @@ def pass_pause(flow: flows.Flow, step: flows.Step, record: dict, by: str, note: 
         if it.enough and (seen or not flows.since_asked(flow, step, record)):  # whom it asks was changed, and what was said is enough for that
             return asking.close(flow, step, record, it)[0]
         return (f"not passed. {it.stopped}" if it.stopped else f"not passed. This pause says whom it asks, so it takes the answer of somebody who is written down: "
-                f"uv run kit answer {records.ref(record)} {step.id} yes --by WHO --way WAY --words \"their own words\""
+                f"churchkit answer {records.ref(record)} {step.id} yes --by WHO --way WAY --words \"their own words\""
                 + ("" if step.rule else f"\nIt names nobody itself, and `approve` in config/{who_may.FILE} holds for every such pause. Where this one asks for no yes, and is only something that you look up yourself, "
                    f"the church can say so in the flow: who = \"{who_may.AGENT}\" (docs/people.md, \"What the agent checks itself\")"))
     if not seen and (different := flows.since_asked(flow, step, record)):
         since = "the question was put" if step.id in flows.asked(flow, record) else "it was passed before, and that yes does not count for what is there now"
         return (f"not passed. The {flows.names(different)} changed since {since}. Show the person what is there now and ask again "
-                f"(`uv run kit next {records.ref(record)}` says what to tell them). When they have seen it and said yes: uv run kit pass {records.ref(record)} {step.id} --by {json.dumps(by, ensure_ascii=False)} --seen")
+                f"(`churchkit next {records.ref(record)}` says what to tell them). When they have seen it and said yes: churchkit pass {records.ref(record)} {step.id} --by {json.dumps(by, ensure_ascii=False)} --seen")
     return write_yes(flow, step, record, by, note)
 
 
@@ -881,7 +882,7 @@ def _join_the_collection(flow: flows.Flow, step: flows.Step, record: dict, by: s
     except ImportError:  # the programs that draw are not on this machine, and what it made was made on another
         pass
     except (Exception, SystemExit) as err:  # a person has said yes, and that is written down whatever else is wrong
-        machine.say(f"the yes is recorded. What it was given to could not be put in the church's collection ({err}): uv run kit design keep {record.get('id')} --by \"{by}\"")
+        machine.say(f"the yes is recorded. What it was given to could not be put in the church's collection ({err}): churchkit design keep {record.get('id')} --by \"{by}\"")
 
 
 # Beginning sermons -------------------------------------------------------------------
@@ -972,7 +973,7 @@ def _begun(known: list[dict], item: dict, pieces: dict, flow: flows.Flow, which:
     if title and record.get("title") and _plain(title) != _plain(record["title"]):
         return None, (f"{day or record.get('date')} already has a sermon begun, {named(record)}, and this gives the title {json.dumps(title, ensure_ascii=False)}. "
                       "Nothing was changed.\n"
-                      f"  If it is the same sermon under a new title: uv run kit set {record['id']} title {json.dumps(title, ensure_ascii=False)}"
+                      f"  If it is the same sermon under a new title: churchkit set {record['id']} title {json.dumps(title, ensure_ascii=False)}"
                       + ("" if again else f", then: {typed}") + "\n"
                       f"  If it is another sermon that day: {typed} --another")
     return record, ""
@@ -994,7 +995,7 @@ def _again(flow: flows.Flow, args: dict) -> str:
         special = '"$`!' + ("" if os.name == "nt" else "\\")
         return shlex.quote(text) if any(c in text for c in special) else f'"{text}"'
 
-    return " ".join([f"uv run kit start {flow.name}", *(f"--{k} {quoted(v)}" for k, v in args.items())])
+    return " ".join([f"churchkit start {flow.name}", *(f"--{k} {quoted(v)}" for k, v in args.items())])
 
 
 def _ask_to_begin(flow: flows.Flow, job: Job) -> Path:
@@ -1077,6 +1078,8 @@ def _start(flow: flows.Flow, step: flows.Step, args: dict | None) -> dict:
                for name in job.args if name not in tool.takes]
     reasons += [f"{tool.name} needs --{name}: {spec['about']}" for name, spec in tool.takes.items()
                 if spec.get("required") and job.args.get(name) in (None, "")]
+    if starting.running and any([starting.need(item["check"].removeprefix("python:")) for item in tools.setup_state(tool, step.settings) if item["done"] is False and item["check"].startswith("python:")]):
+        tools._lacking.cache_clear()  # what was missing has been fetched
     unset = tools.lacking(tool, step.settings)
     if unset:
         reasons += [f"{tool.name} is not set up."] + unset
@@ -1089,7 +1092,7 @@ def _start(flow: flows.Flow, step: flows.Step, args: dict | None) -> dict:
     own = module is not None and hasattr(module, "start")
     if own and tool.kind == "provider" and tools.does(tool, job.settings) != "program" and hand_back is None:
         raise Refused([f"{tool.name} begins sermons, so its way in to {job.provider.title} must be a program. The way "
-                       f"chosen, {job.way.name if job.way else 'none'}, is not: `uv run kit provider {job.provider.name}` lists the ways."])
+                       f"chosen, {job.way.name if job.way else 'none'}, is not: `churchkit provider {job.provider.name}` lists the ways."])
     # A tool with no `start` of its own may take what a person gave with the command (`given`),
     # and look at what was handed back before it is taken in (`take`).
     given = module.given(job) if not own and hasattr(module, "given") else None
@@ -1109,7 +1112,7 @@ def _start(flow: flows.Flow, step: flows.Step, args: dict | None) -> dict:
             raise Refused([f"{job.provider.title}, the way \"{job.way.name}\", failed: {job.failure}",
                            f"so this one is now the agent's. What to do is written in {_ask_to_begin(flow, job)}"]) from None
         path = _start_job(flow, job, f"# {tool.title}: the way in failed\n\n"
-                          f"Nothing was brought in. When it works again, run `uv run kit start {flow.name}`: it brings in what is new.\n\n",
+                          f"Nothing was brought in. When it works again, run `churchkit start {flow.name}`: it brings in what is new.\n\n",
                           hand_back(job) if hand_back else "")
         raise Refused([f"{job.provider.title}, the way \"{job.way.name}\", failed: {job.failure}",
                        f"so this is now the agent's. What to do is written in {path}"]) from None
@@ -1190,7 +1193,7 @@ def _take_in(flow: flows.Flow, step: flows.Step, job: Job, found: list[dict], wh
                 record.work["stand_in_id"] = True
             if (item.get("match") or {}).get("guessed"):
                 guess = f"{pieces['date']} is a guess. If it is another day" if pieces.get("date") else "it has no date yet. When you know it"
-                said.append(f"nothing says what day the recording of {record['id']} is from: {guess}: uv run kit set {record['id']} date YYYY-MM-DD")
+                said.append(f"nothing says what day the recording of {record['id']} is from: {guess}: churchkit set {record['id']} date YYYY-MM-DD")
             used.add(record["id"])
             job.records.append(record)
         before = json.dumps([record, record.work], sort_keys=True)
@@ -1200,7 +1203,7 @@ def _take_in(flow: flows.Flow, step: flows.Step, job: Job, found: list[dict], wh
             if joined and records.has(record, piece):
                 if _plain(record.get(piece)) != _plain(value):
                     said.append(f"its {contracts.pieces()[piece].title.lower()} is left as it was, {json.dumps(record.get(piece), ensure_ascii=False)}. "
-                                f"To change it: uv run kit set {record['id']} {piece} {json.dumps(value, ensure_ascii=False)}")
+                                f"To change it: churchkit set {record['id']} {piece} {json.dumps(value, ensure_ascii=False)}")
                 continue
             if not fresh and piece not in ("media", "posts") and records.has(record, piece) and not mine:
                 continue  # someone else's: a person's word, or another tool's work
@@ -1324,11 +1327,11 @@ def _differs(flow: flows.Flow, record: dict, piece: str, there, place: str, new:
 
         how = lines_apart(here, there, place)
     else:
-        how = "`uv run kit show` has the one here"
+        how = "`churchkit show` has the one here"
     if not new:
         return f"{ref}: its {called} stays as a person changed it here ({how})."
     return (f"{ref}: its {called} was changed at {place} since it was last read, and a person had changed it here ({how}). What is here is kept. To have what is there: "
-            f"uv run kit unset {ref} {piece}, then read it again: uv run kit start {flow.name}")
+            f"churchkit unset {ref} {piece}, then read it again: churchkit start {flow.name}")
 
 
 def _free(base: str, used: set[str]) -> str:
@@ -1393,7 +1396,7 @@ def shown_elsewhere(other: dict) -> list[str]:
 
 
 def _printed_before(record: dict) -> str:
-    return f"{records.ref(record)}: something was made from it with what this said before. `uv run kit go` makes it again, and the yes is asked for again."
+    return f"{records.ref(record)}: something was made from it with what this said before. `churchkit go` makes it again, and the yes is asked for again."
 
 
 def awaiting_trial(step: flows.Step) -> str:
@@ -1412,7 +1415,7 @@ def awaiting_trial(step: flows.Step) -> str:
             what = name.removeprefix("trial_")
             look = "look at it on the same day, signed in" if what == "story" else "look at it signed out"
             return (f"{item['provider']}'s trial {what} is not confirmed yet, so `kit go` posts {'nothing' if what == 'post' else f'no {what}'} there. Post the one "
-                    f"{kind} chosen for the trial with `uv run kit do {kind.upper()} {step.id}`, {look}, and when the "
+                    f"{kind} chosen for the trial with `churchkit do {kind.upper()} {step.id}`, {look}, and when the "
                     f"church has seen it write {name} = true under [setup] in config/{item['provider']}.toml.")
     return ""
 
@@ -1578,7 +1581,7 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
         if turns[index, step.id] == 3:  # steps that each change what another of them shows
             stuck.add((index, step.id))
             show(f"  {step.id} has now been done three times in this run, because what it works from keeps changing. It is left "
-                 "as it is until something else changes. `uv run kit check` says which steps keep changing it.")
+                 "as it is until something else changes. `churchkit check` says which steps keep changing it.")
 
     def beside(step: flows.Step, record: dict) -> dict:
         with machine.doing(step.id):
@@ -1660,7 +1663,7 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
                     who = flows.LEFT
                 elif where["state"] == "ready" and step.is_yes:
                     again = flows.asked_again(flow, step, record)
-                    who += f"{f'. {again}' if again else ''} (`uv run kit next {records.ref(record)}` says what to ask them)"
+                    who += f"{f'. {again}' if again else ''} (`churchkit next {records.ref(record)}` says what to ask them)"
                 waiting.append((records.ref(record), step_id, where["why"] if where["state"] == "blocked" else who))
     return {"ran": ran, "failed": failed, "waiting": waiting, "missed": days.missed(current)}
 

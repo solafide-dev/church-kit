@@ -42,7 +42,7 @@ class Place:
 
     KEY = "WEBSITE_DEPLOY_KEY"  # church-website reaches the church's own website the same way, with a key of its own
     NO_KEY = ("There is no key for the website's repository: WEBSITE_DEPLOY_KEY is not set. In the church's repository on "
-              "GitHub it is a secret the Action is given; `uv run kit setup website` makes it.")
+              "GitHub it is a secret the Action is given; `churchkit setup website` makes it.")
 
     def __init__(self, settings: dict, way: str):
         self.name, self.branch, self.way = self.named(settings), settings.get("branch") or "site", way
@@ -104,8 +104,8 @@ class Place:
     def what_to_do(self, said: str) -> str:
         """When it was the key or the token that was refused: how to get one that works."""
         if self.way == "key" and re.search(r"Permission denied|read only|marked as read|Repository not found", said):
-            return (f"\nGitHub did not take the key for {self.name}, so nothing was sent. `uv run kit setup website --new-key --yes`, where an owner "
-                    "is signed in to GitHub, makes a new one, and puts it where the Action finds it. First `uv run kit pull` there, in a folder with nothing unsaved: "
+            return (f"\nGitHub did not take the key for {self.name}, so nothing was sent. `churchkit setup website --new-key --yes`, where an owner "
+                    "is signed in to GitHub, makes a new one, and puts it where the Action finds it. First `churchkit pull` there, in a folder with nothing unsaved: "
                     "the command also makes the website from that folder, and sends it. Then run the Action again.")
         if self.way == "token" and re.search(r"Authentication failed|403|401|could not read|not found", said):
             return (f"\nGitHub did not take the token for {self.name}, so nothing was sent. It may have run out, or not open this repository: "
@@ -193,7 +193,7 @@ def _repository(settings: dict) -> str:
 
     name = str(settings.get("repository") or "")
     if not name:
-        raise SystemExit("The website has no repository of its own yet. Run `uv run kit setup website`, which makes one and writes "
+        raise SystemExit("The website has no repository of its own yet. Run `churchkit setup website`, which makes one and writes "
                          "its name in config/github-pages.toml.")
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", name):
         raise SystemExit(f"config/github-pages.toml: 'repository' is {name!r}. It is written owner/name.")
@@ -232,7 +232,7 @@ def _send(settings: dict, way: str, file: Path, what: str = "website", log=print
         if not fewer and (why := live.fewer(before, stamped.decode())):
             raise private.NotSaved(why)
         if last and not now:
-            log(f"the website goes on the branch {place.branch} from now on. `uv run kit setup website` has GitHub serve that one")
+            log(f"the website goes on the branch {place.branch} from now on. `churchkit setup website` has GitHub serve that one")
         if host := live.own_address(site["url"]):
             extra["CNAME"] = f"{host}\n".encode()
         tree = place.lay_down(file, extra)
@@ -274,7 +274,7 @@ def by_itself(settings: dict) -> tuple[str, str]:
         return "", ""
     return "key", (f"No way has to be chosen: GitHub's Action makes the website and sends it to {settings['repository']} each time something it shows is saved, by the way \"key\". "
                    "That key is a secret of the church's own repository, which cannot be read back, so this machine does not have it and cannot try it. Whether what was sent is live: "
-                   "`uv run kit show latest`. What the Action did: the Actions tab of the church's repository on GitHub.")
+                   "`churchkit show latest`. What the Action did: the Actions tab of the church's repository on GitHub.")
 
 
 def key_delivery_send(settings, file, what="website", name="", log=print, fewer=False, **_):

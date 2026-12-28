@@ -3,11 +3,11 @@ task = "make-a-clip"
 kind = "agent"
 item = "clip"
 title = "Make a clip from its sound"
-about = "Makes a short vertical video from the audio of a sermon, with graphics that move with the preacher's voice, captions that light up as they're spoken, and a closing screen. Normally, the agent designs each clip, using light, shapes, a photo or older artwork. ChurchKit draws it and checks it, and you approve it. You can also approve one design, and ChurchKit uses it for every clip. If it can't use that design, it makes a plain clip and tells the person who approves it. `uv run kit design status` shows which way you're using."
+about = "Makes a short vertical video from the audio of a sermon, with graphics that move with the preacher's voice, captions that light up as they're spoken, and a closing screen. Normally, the agent designs each clip, using light, shapes, a photo or older artwork. ChurchKit draws it and checks it, and you approve it. You can also approve one design, and ChurchKit uses it for every clip. If it can't use that design, it makes a plain clip and tells the person who approves it. `churchkit design status` shows which way you're using."
 best = "You only have audio of your sermons. You don't need a graphics card. On a computer with two processors it takes several minutes, and it tells you how long before it starts."
 cost = "Free with one design. For a new design each time, it depends on the tools your agent uses. A clip doesn't need a picture."
 answer = "text"
-at_approval = "send the clip itself, or its moving picture (uv run kit design moving CLIP) where the chat shows no video, and say that neither you nor the kit can hear it: advise them to play it with its sound. Keep what they say about how it looks in design/language.md (uv run kit design remark \"...\" --by WHO --about clip). Only what the person means to stand for later ones, in their own words. Talk on the way to this one is not that, nor is anything that you, or whoever passed it on, put in words of your own. Where you are not sure, ask them: \"Shall I keep this for the next ones?\" Pass the pause with --note only where they gave a reason that is to be kept with the clip: the note is shown as their words. The clip's design joins the church's collection by itself."
+at_approval = "send the clip itself, or its moving picture (churchkit design moving CLIP) where the chat shows no video, and say that neither you nor the kit can hear it: advise them to play it with its sound. Keep what they say about how it looks in design/language.md (churchkit design remark \"...\" --by WHO --about clip). Only what the person means to stand for later ones, in their own words. Talk on the way to this one is not that, nor is anything that you, or whoever passed it on, put in words of your own. Where you are not sure, ask them: \"Shall I keep this for the next ones?\" Pass the pause with --note only where they gave a reason that is to be kept with the clip: the note is shown as their words. The clip's design joins the church's collection by itself."
 
 [settings.way]
 about = "Leave this empty to use your church's choice in design/design.toml ([clip] way). Set \"template\" on a step to always use the approved design there."
@@ -16,7 +16,7 @@ default = ""
 [[setup]]
 what = "The programs that draw a clip are installed"
 check = "python:typst"
-how = "Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`)."
+how = "ChurchKit gets it by itself when it's first needed. To get it ahead of time, run `churchkit fetch services`."
 
 [[setup]]
 what = "ffmpeg is installed"

@@ -2,7 +2,7 @@ Your agent can pick up sermon recordings from a Google Drive folder. Whoever rec
 there. After the sermon is posted, it moves the recording to a "Done" folder. It never deletes your recordings.
 [The week from a Drive folder](../from-drive.md) explains the whole week.
 
-ChurchKit can also put what it makes in Drive, like a bulletin. `uv run kit send bulletin SERVICE --to drive` saves it in the folder you name
+ChurchKit can also put what it makes in Drive, like a bulletin. `churchkit send bulletin SERVICE --to drive` saves it in the folder you name
 as `made`.
 
 ## Which way in to choose
@@ -32,7 +32,7 @@ script", step by step. In short: make a new project at script.google.com signed 
 church, paste in `providers/drive/apps-script.gs`, and put the two folders' ids at its top. Run
 `testMove` once with the person there to approve it. Deploy it as a web app that runs as the
 church's account, keep its address as `DRIVE_SCRIPT_URL`, and run
-`uv run kit provider drive --check`. Write the folders by name in `config/drive.toml`:
+`churchkit provider drive --check`. Write the folders by name in `config/drive.toml`:
 
 ```toml
 # config/drive.toml

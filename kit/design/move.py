@@ -1,4 +1,4 @@
-"""The move to one folder for the church's look, as a part of `uv run kit migrate`.
+"""The move to one folder for the church's look, as a part of `churchkit migrate`.
 
 Until 0.8 a church's look was said in four places: [branding] in church.toml and the folder
 it named (the website), the bulletin's own settings in config/make-bulletin.toml, and the two
@@ -234,21 +234,21 @@ def _design_text(branding: dict, card: dict | None = None) -> str:
         web["templates"] = "design/website/" + web["templates"][len(assets) + 1:]
     parts = ["# This church's look, said once, for everything the kit makes: the sermon's card, the\n"
              "# slides, the bulletin and the website. docs/design-language.md is the guide, and\n"
-             "# `uv run kit design status` says where each stands.\n"
-             "# Moved here from [branding] in church.toml by `uv run kit migrate`.\n",
+             "# `churchkit design status` says where each stands.\n"
+             "# Moved here from [branding] in church.toml by `churchkit migrate`.\n",
              "# The logo for what is drawn (the card, the slides, the bulletin): a file in design/art/.\n"
              "# Left empty, the website's own logo is used where it can be drawn.\nlogo = \"\"\n",
              _table("colors", colours, "The church's colours, by name. Every item draws with these names."),
              *([_table("colors.dark", dark, "The website in dark mode: the same names, where they differ.")] if dark else []),
              _table("fonts", named,
                     "The church's fonts, by family name. A program draws only in a font whose files it has: the\n"
-                    "kit's own, or the church's in design/fonts/ (`uv run kit design fonts` lists them, and\n"
-                    "`uv run kit design take` brings one in). The website loads them its own way: [website.fonts].\n"
+                    "kit's own, or the church's in design/fonts/ (`churchkit design fonts` lists them, and\n"
+                    "`churchkit design take` brings one in). The website loads them its own way: [website.fonts].\n"
                     "Left unsaid, as here when the church never chose one: what is drawn is in the kit's Figtree, and the\n"
                     "website keeps its theme's fonts." if not named else
                     "The church's fonts, by family name. A program draws only in a font whose files it has: the\n"
-                    "kit's own, or the church's in design/fonts/ (`uv run kit design fonts` lists them, and\n"
-                    "`uv run kit design take` brings one in). The website loads them its own way: [website.fonts]."),
+                    "kit's own, or the church's in design/fonts/ (`churchkit design fonts` lists them, and\n"
+                    "`churchkit design take` brings one in). The website loads them its own way: [website.fonts]."),
              _table("card", card or {}, "The sermon's card. way: \"weekly\", the agent makes it new for each sermon and a person says\n"
                                         "yes to it each week; or \"template\", designed once, approved once, and filled by code.\n"
                                         "picture: \"weekly\", \"none\", or one file in design/art/ for every week."),
@@ -326,13 +326,13 @@ def branding(move: Move, card: dict) -> None:
         # not lost: church.toml keeps it, the website goes on reading it, and the kit says what to do.
         aside = move.put(target, wanted, "the church's colours, fonts and what the website has of its own, from [branding] in church.toml")
         move.note(f"design/design.toml was there already, so [branding] stays in church.toml and the website goes on reading it: nothing of the church's look has changed. "
-                  f"To finish: bring what the church wants from {_rel(aside)} into design/design.toml (or put that file in its place), then run `uv run kit migrate` again.")
+                  f"To finish: bring what the church wants from {_rel(aside)} into design/design.toml (or put that file in its place), then run `churchkit migrate` again.")
         return
     if not there and not (target.is_file() and target.read_text(encoding="utf-8") == wanted) and not (move.dry and the_kits_own(target)):
         move.put(target, wanted, "the church's colours, fonts and what the website has of its own, from [branding] in church.toml")
     if missing := [f"{name} (`{role}`)" for role, name in (tomllib.loads(wanted).get("fonts") or {}).items() if not _drawable(name)]:
         move.note(f"No program can draw in {' or '.join(missing)} yet: the website loads its fonts from the web, and what is drawn (the card, the slides, the bulletin) needs a font's own files. Until they "
-                  "are in design/fonts/, the kit's Figtree is drawn in place of each. Bring them in, with their licence: uv run kit design take FILE-OR-ADDRESS (docs/design-language.md, \"Fonts\").")
+                  "are in design/fonts/, the kit's Figtree is drawn in place of each. Bring them in, with their licence: churchkit design take FILE-OR-ADDRESS (docs/design-language.md, \"Fonts\").")
     said = _only_tables(text, lambda name: name == "branding" or name.startswith("branding."))
     if re.search(r"(?m)#", said):  # what the church wrote beside its settings is kept as it was written
         move.put(MOVED / "branding-as-it-was.toml", said, "[branding] as the church wrote it, with its remarks, which a settings file made anew cannot carry: read them, and write beside the settings in design/design.toml what still holds")
@@ -392,7 +392,7 @@ def card_settings() -> tuple[dict, list[str]]:
     for key in ("background", "text", "accent", "font", "font_bold", "darken", "logo"):
         if plain.get(key) not in (None, ""):
             said.append(f"config/slide-plain.toml had `{key} = {_emit(plain[key])}`. The kit's plain card takes the church's colours and fonts from design/design.toml; "
-                        "for a card that keeps this, design the church's own (uv run kit design start card) and set it there")
+                        "for a card that keeps this, design the church's own (churchkit design start card) and set it there")
     return card, said
 
 
@@ -471,7 +471,7 @@ def cards(move: Move, said: list[str]) -> None:
     if (words or chosen) and not (FOLDER / "templates" / "card.typ").is_file():
         # The words and the examples are carried over, and what draws a card is not among them: the agent drew each one itself.
         move.note("BEFORE THE NEXT CARD: " + (make_first() or "this church has its look in words, or cards it chose, and nothing yet that draws a card like them. "
-                  "Once this is moved, `uv run kit design status` says what to make first."))
+                  "Once this is moved, `churchkit design status` says what to make first."))
 
 
 def _step_renamed(text: str, name: str, tool: str, settings: dict, had: bool) -> str:
@@ -520,7 +520,7 @@ def bulletin(move: Move) -> None:
         parts[part] = {k: v for k, v in parts[part].items()}
     text = ("# The bulletin's look. What is said here is laid over the kit's design it names with `like`\n"
             "# (tools/make-bulletin/designs/ has them, with every setting there is; docs/bulletin.md\n"
-            "# explains them). Moved here from config/make-bulletin.toml by `uv run kit migrate`.\n"
+            "# explains them). Moved here from config/make-bulletin.toml by `churchkit migrate`.\n"
             + (f"title = {_emit(own['title'])}\n" if own.get("title") else "") + f"like = {_emit(like)}\n\n"
             + "\n".join(f"[{part}]\n" + "".join(f"{_key(k)} = {_emit(v)}\n" for k, v in parts[part].items()) for part in parts if parts[part]))
     move.put(FOLDER / "bulletin.toml", text, "the bulletin's design, colours, fonts, style and looks, from config/make-bulletin.toml")
@@ -570,7 +570,7 @@ def presentation(move: Move) -> None:
         return
     for key, value in mine.items():
         move.note(f"config/make-presentation.toml had `{key} = {_emit(value)}`. The slides take the church's colours and fonts from design/design.toml now; "
-                  "for slides that keep this, design the church's own (uv run kit design start slides) and set it there.")
+                  "for slides that keep this, design the church's own (churchkit design start slides) and set it there.")
     _take_out(move, path, PRESENTATION_LOOK, (), "the slides are drawn in the church's design (design/)")
 
 
@@ -648,7 +648,7 @@ def saved(move: Move) -> None:
     found = re.search(r"(?ms)^paths\s*=\s*\[.*?\]", text)
     new = found[0].replace('"branding"', '"design"') if found and '"branding"' in found[0] else found[0].replace("[", '["design", ', 1) if found else ""
     if not found or tomllib.loads(new).get("paths") != [("design" if p == "branding" else p) for p in paths] and "branding" in paths:
-        move.note("config/github.toml lists what `uv run kit save` sends (`paths`), and design/ is not on it: add \"design\" there, or the church's look is not saved.")
+        move.note("config/github.toml lists what `churchkit save` sends (`paths`), and design/ is not on it: add \"design\" there, or the church's look is not saved.")
         return
     move.say("config/github.toml: `paths` names design/, so that the church's look is saved with the rest")
     if not move.dry:
@@ -715,7 +715,7 @@ def move(dry_run: bool = False, say=None) -> bool:
         _forget()
         after = _website_look()
         if before is None or after is None:
-            move.note("The website's look could not be compared before and after the move: make the website (uv run kit make website) and look at it before anything is saved.")
+            move.note("The website's look could not be compared before and after the move: make the website (churchkit make website) and look at it before anything is saved.")
         elif differs := sorted(k for k in {*before, *after} if before.get(k) != after.get(k) and k != "assets"):
             move.note("NOT THE SAME: the website's look is not what it was before the move, in: " + ", ".join(differs) + ". Nothing is saved yet. Do not save: tell the people who maintain "
                       "ChurchKit what this says, and put church.toml and design/ back as git has them (git status shows what changed).")
@@ -729,5 +729,5 @@ def move(dry_run: bool = False, say=None) -> bool:
             restamp(move)
         except (SystemExit, Exception) as err:  # data in a format this kit does not read yet has no such marks
             move.note(f"The marks of what was approved could not be written afresh ({str(err).splitlines()[0] if str(err) else type(err).__name__}): "
-                      "`uv run kit next` may ask again about something that was approved. Nothing was posted or sent.")
+                      "`churchkit next` may ask again about something that was approved. Nothing was posted or sent.")
     return move.did

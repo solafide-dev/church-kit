@@ -1,6 +1,6 @@
 """Draft a flow from what a church wants at the end.
 
-    uv run kit plan weekly --from take-in --want summary topics picture youtube podcast website
+    churchkit plan weekly --from take-in --want summary topics picture youtube podcast website
 
 The church says how a sermon begins and what it should end with. For each thing wanted,
 the planner finds the tool that gives it and walks back through what that tool's task
@@ -8,7 +8,7 @@ needs, until it reaches what the first step gives. Where more than one tool can 
 piece it picks one, says so, and says how to pick another (`--use`).
 
 What it writes is a first draft of `flows/<name>.toml`, which is the church's from then
-on: read its page, move steps, add pauses in the church's own words. `uv run kit check`
+on: read its page, move steps, add pauses in the church's own words. `churchkit check`
 verifies whatever results.
 """
 
@@ -61,7 +61,7 @@ class Planner:
     def tool(self, name: str) -> tools.Tool:
         tool = tools.every().get(name)
         if tool is None or tool.contract is None:
-            raise SystemExit(f"There is no tool named {name!r}. `uv run kit tools` lists them.")
+            raise SystemExit(f"There is no tool named {name!r}. `churchkit tools` lists them.")
         return tool
 
     def task_of(self, step_id: str) -> contracts.Task:
@@ -93,7 +93,7 @@ class Planner:
             pool.sort(key=lambda t: (t.name != FIRST_CHOICE.get(piece), t.kind != "program", t.name))
             others = ", ".join(t.name for t in pool[1:])
             self.said.append(f"For the {title}, {pool[0].name} was chosen. It could also come from: {others}. "
-                             f"To use another, add `--use NAME`. `uv run kit tool NAME` says what each is best for.")
+                             f"To use another, add `--use NAME`. `churchkit tool NAME` says what each is best for.")
         return pool[0]
 
     # Building the graph --------------------------------------------------------------
@@ -227,9 +227,9 @@ class Planner:
             if approve:
                 self.steps["read"]["with"]["title_when_missing"] = "write"
                 self.steps["read"]["note"] = ("When nobody gave a title with the recording, the reader writes one here, and the church sees it "
-                                              "at the pause. To change it: `uv run kit set SERMON title \"...\"`.")
+                                              "at the pause. To change it: `churchkit set SERMON title \"...\"`.")
             else:
-                self.steps["read"]["note"] = ("A recording handed over with no title waits here for one: `uv run kit set SERMON title \"...\"`. "
+                self.steps["read"]["note"] = ("A recording handed over with no title waits here for one: `churchkit set SERMON title \"...\"`. "
                                               "To have the reader write it instead, add `with = { title_when_missing = \"write\" }` and a pause for "
                                               "the church to see it.")
         outward = [i for i, s in self.steps.items() if self.task_of(i).name in ("post-to-a-place", "retire-a-posting")]
@@ -268,14 +268,14 @@ class Planner:
 
     def text(self, name: str, start: str, goals: list[str]) -> str:
         if start == EXISTING:
-            starts = (f"Run `uv run kit join {name} --missing PIECE ...` to put the sermons that lack something on this flow "
-                      f"(or `--all` for every sermon). Then `uv run kit go` does every step code can do, and `uv run kit next` says what is left.")
+            starts = (f"Run `churchkit join {name} --missing PIECE ...` to put the sermons that lack something on this flow "
+                      f"(or `--all` for every sermon). Then `churchkit go` does every step code can do, and `churchkit next` says what is left.")
         else:
             tool = self.tool(start)
             required = " ".join(f"--{key} ..." for key, spec in tool.takes.items() if spec.get("required"))
-            first = (f"run `uv run kit start {name} {required}`. Then `uv run kit go`" if required
-                     else f"run `uv run kit go --flow {name} --start`. It finds what is new and")
-            starts = f"When there is a new sermon, {first} does every step code can do, and `uv run kit next` says what is left, and for whom."
+            first = (f"run `churchkit start {name} {required}`. Then `churchkit go`" if required
+                     else f"run `churchkit go --flow {name} --start`. It finds what is new and")
+            starts = f"When there is a new sermon, {first} does every step code can do, and `churchkit next` says what is left, and for whom."
         begins = "sermons already in the data" if start == EXISTING else f"`{start}`"
         lines = [
             f"title = {json.dumps(name.replace('-', ' ').capitalize())}",

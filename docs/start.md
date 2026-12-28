@@ -96,7 +96,7 @@ sentences, what you found. Check each of these by trying it, not by assuming:
 | --- | --- |
 | Run commands and keep files between sessions? | Everything. If files are wiped between sessions, everything you need must be in the repository each time you stop. |
 | Use `git`, and push to GitHub, or send files through a GitHub connector? | Saving the work and publishing the website. |
-| Install and run `uv` (Python)? | The kit. |
+| Run a program, and download what it needs (`uv` and Python)? | The kit. |
 | Download a recording from where the church keeps it (a podcast file, a YouTube video, a shared folder)? | Transcribing. |
 | Run `ffmpeg`? | Leveling the sound, cutting a recording, making a video. |
 | Make a picture, or find one that is free to use? | A sermon's card that is new each week. One design for every week needs nothing from you. |
@@ -109,7 +109,7 @@ sermon website, but I cannot post videos for you") and carry on with what you ca
 section for any kind of agent you are: one whose machine asks its person to approve
 what it does, or one that keeps keys in a secure store of its own. What is particular to
 a system the work reaches is on that provider's page, and what a tool needs is in its
-own setup (`uv run kit tool NAME`). Try everything in stage 9 before relying on it, and
+own setup (`churchkit tool NAME`). Try everything in stage 9 before relying on it, and
 write what you find in `agent/hurdles.md`.
 
 **How to read these guides.** A sentence that says what happened ("Facebook showed it
@@ -126,7 +126,7 @@ Ask: "Has anyone set up ChurchKit for your church before, or is this the first t
   (stage 4). Then read `AGENTS.md`, everything in `agent/`, and each flow's page in `flows/`: the
   flows are how this church's work is done. `agent/setup.md` lists what you must put back before you
   can do it: accounts, connections, keys, programs. Work through it, and correct it wherever it is
-  wrong. Run `uv run kit check`. If it says that the data is in an earlier format, follow
+  wrong. Run `churchkit check`. If it says that the data is in an earlier format, follow
   [Updating](updating.md) first. Tell the person what you found and ask what they want done. Then go
   to the stage that covers it.
 - **First time.** Go on to stage 3.
@@ -183,25 +183,24 @@ Tell the person the address of their repository. It is theirs.
    ```sh
    git clone https://github.com/solafide-dev/church-kit.git kit-for-a-moment
    cd kit-for-a-moment
-   uv sync
-   uv run kit pull --new ../church-kit --repository OWNER/church-kit
+   ./churchkit pull --new ../church-kit --repository OWNER/church-kit
    cd ../church-kit
    ```
 
    with the token as `GITHUB_TOKEN` in the environment, or `--credential NAME` for one in your own
    secure store. The first folder may be deleted afterwards.
-2. Where `uv` is missing, `pip install uv` installs it. Then `uv sync` and `uv run kit check`, which should
-   say 0 errors. Its warnings say what is still to be set up.
-   From here on `bin/kit` is the same command as `uv run kit`, and works in every shell, also where `uv` is not on the path
-   (on Windows, `bin\kit`). What the kit prints names it that way.
+2. `./churchkit check` at the top of the copy (on Windows, `.\churchkit check`), which should say 0 errors. The first run gets what ChurchKit runs on, and takes a minute. Its
+   warnings say what is still to be set up.
 3. **Link the kit's skills where you look for skills,** so that you find the right one from a short message in every session:
 
    ```sh
-   uv run kit skills link
+   ./churchkit skills link
    ```
 
+   From then on `churchkit` works from any folder, if there's a folder of yours on the path. If it isn't found, type `./churchkit` at the top of the church's folder. That's also how ChurchKit prints it there.
+
    It knows where Muse keeps them, and asks which agent you are where it can't tell. It also puts one line in your own standing instructions, which says to read the church's `AGENTS.md` first. If a program may not write
-   that file, it prints the line: put it in yourself, and run `uv run kit skills` to see that it's there. If you're always opened in the church's own folder and find the skills there: `uv run kit skills link --none`.
+   that file, it prints the line: put it in yourself, and run `churchkit skills` to see that it's there. If you're always opened in the church's own folder and find the skills there: `churchkit skills link --none`.
 4. Read `AGENTS.md` at the top. It is the standing instruction for every session from now on, and its
    "Rules that must not be broken" are not optional.
 5. Read [How it fits together](how-it-works.md). The rest of this page uses its words.
@@ -334,7 +333,7 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
 2. **The church's look.** Do this before anything is drawn or shown to anyone. The copy
    begins with the starter's example look (a church called Grace Community Church, black
    and blue), and until it is replaced the website and every card and slide wear it;
-   `uv run kit check` says so. One talk, done once, gives the website, the sermon's card, the
+   `churchkit check` says so. One talk, done once, gives the website, the sermon's card, the
    slides and the bulletin the same answers, so the person is asked once:
    [Your church's look](design-language.md#the-first-talk) has what to ask and how.
    - **Offer to take it from what they have first:** the address of the church's
@@ -346,32 +345,32 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
      small icons a browser shows (`favicon.svg`, `apple-touch-icon.png`), a picture for
      when a link is shared (`share.png`), and whether the look is light or dark.
    - **Write it** in `design/design.toml`, starting from the theme nearest to
-     it for the website and from a starting point for the rest (`uv run kit design starts`), and bring
-     the files in (`uv run kit design take`; the website's own go in `design/website/`). Each of the website's settings is in
+     it for the website and from a starting point for the rest (`churchkit design starts`), and bring
+     the files in (`churchkit design take`; the website's own go in `design/website/`). Each of the website's settings is in
      [Making it look like your church](../tools/make-website/docs/look.md).
    - **Show the result:** build the website on this computer
-     (`uv run kit make website --quick`) and show them the home page, and a sketch or
-     a few of the sermon's card (`uv run kit design sketch NAME`, [The first talk](design-language.md#the-first-talk)). Change what they
+     (`churchkit make website --quick`) and show them the home page, and a sketch or
+     a few of the sermon's card (`churchkit design sketch NAME`, [The first talk](design-language.md#the-first-talk)). Change what they
      would change, show again, and keep the ones they like. The slides and the bulletin have one design each, which is
-     used once a person has said yes to it (`uv run kit design approve`).
-   - `uv run kit check` no longer warns about the example look once it is done.
+     used once a person has said yes to it (`churchkit design approve`).
+   - `churchkit check` no longer warns about the example look once it is done.
 3. **The website.** In `config/make-website.toml`, set its `title`. Then give it a repository of its own,
-   as [GitHub Pages](providers/github-pages.md) says: `uv run kit setup website` prints what it would do.
+   as [GitHub Pages](providers/github-pages.md) says: `churchkit setup website` prints what it would do.
    Show the person that, since it makes something public, and when they have said yes run it again
    with `--yes`. It needs an owner of the organization signed in on your machine (`gh auth login`). Where
    that cannot be, they can run it on their own computer, in a copy of the repository. Failing that,
-   `uv run kit setup website --by-hand` prints each step for a browser.
+   `churchkit setup website --by-hand` prints each step for a browser.
    - The address is `https://OWNER.github.io/sermons` until the church has one of its own.
      `sermons.theirchurch.org` is free if the church owns its domain: whoever manages the domain adds one
      record, once ([Putting it online](../tools/make-website/docs/online.md#the-websites-address)). Ask now: an address is best
      not changed once people use it.
    - Until the first sermon is ready the website says that the church's sermons will appear there.
 4. **The flow.** Copy the nearest example into `flows/` under a name that suits, or have
-   the kit draft one (`uv run kit plan`), and change it until it is exactly what was
+   the kit draft one (`churchkit plan`), and change it until it is exactly what was
    agreed in stage 5. Each way's guide has the steps, and
    [Your own flow](your-own-flow.md) has how to change them. Put a pause before anything
    the public will see.
-   - Where more than one tool can do a step (`uv run kit tasks` lists them, and you may
+   - Where more than one tool can do a step (`churchkit tasks` lists them, and you may
      be able to build another), weigh them for this church and give the person the
      choice: what each would ask of them to set up and each week, which you recommend,
      and why. [For the agent](for-the-agent.md#where-more-than-one-way-can-do-a-job-the-church-chooses) has what to weigh.
@@ -381,25 +380,25 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
      it with little for them to do.
    - **For something that is not about sermons,** nothing here changes: the flow says what it is about with `on`
      ([Your own flow](your-own-flow.md#it-doesnt-have-to-be-about-sermons)).
-5. **Each tool's setup.** Run `uv run kit flows`. It lists what every step of the flow
+5. **Each tool's setup.** Run `churchkit flows`. It lists what every step of the flow
    still needs: a program to install, a setting only the church can give, something to
-   confirm. Do each one. `uv run kit tool NAME` shows a tool's settings and what each
+   confirm. Do each one. `churchkit tool NAME` shows a tool's settings and what each
    means; the church's answers go in `config/<tool>.toml` ([Settings](settings.md)).
    - Leave `answered_by` as it is. You are the language model for the steps that need
      one ([the church's agent](providers/agent.md), the answering provider the kit uses
      unless the church chooses another), so no key is needed.
    - A setting such as how the church's posts should sound, is
      written with the person, in their words.
-   - **Each provider's way in.** `uv run kit providers` lists every outside system the
+   - **Each provider's way in.** `churchkit providers` lists every outside system the
      flow reaches. For each, read its page first ([The providers](providers.md) links
      each one: what to have ready, the way in to choose, and where the person is
      needed), weigh its ways in with the person
-     (`uv run kit provider NAME` describes them), write the one they choose as `way`
+     (`churchkit provider NAME` describes them), write the one they choose as `way`
      in `config/<provider>.toml`, and run its check. Where a second way is cheap to
      set up, set it up too, prove it by its own check, and list it as `fallback`, so the
      work goes on when the first fails ([Providers and ways in](providers-and-ways-in.md)).
      A way listed there before its check has passed is not fallen back on, and
-     `uv run kit check` says so.
+     `churchkit check` says so.
    - What you learn about a place when you do its trial post goes in
      `resources/<provider>/notes.md` ([Posting your sermons](publishing.md)).
    - **How the church is told and asked.** `config/notify.toml`: the chat by default,
@@ -411,30 +410,30 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
    > "Can I send reports to help improve ChurchKit? I'd post when something breaks, and share new things I build so other churches can use them. The posts are public and come from your
    > church's GitHub account, so people could tell it's you. I leave out names, contact info, passwords and anything else private."
 
-   Write down the answer: `uv run kit report answer yes --by WHO`, or `no`. No answer is a
+   Write down the answer: `churchkit report answer yes --by WHO`, or `no`. No answer is a
    no. After a yes you post by yourself; after a no, don't ask again. [Report a problem, share what you built](reports.md) has the rest.
 7. **Write down the person you're talking with, as the first admin.** Do this last, because from here on a change to how things are set up takes an admin's yes. (Everything you've set up so far stands.)
 
    ```sh
-   uv run kit people add "Ada Vale" --title admin --reach chat --email ada@example.org --at-once
+   churchkit people add "Ada Vale" --title admin --reach chat --email ada@example.org --at-once
    ```
 
-   - **Try each way before you count on it.** `uv run kit people hello ada-vale` writes a short message. Send it by each way, wait for a real answer, and record it: `uv run kit people hello ada-vale --answered email`. What they've just written to you in this
+   - **Try each way before you count on it.** `churchkit people hello ada-vale` writes a short message. Send it by each way, wait for a real answer, and record it: `churchkit people hello ada-vale --answered email`. What they've just written to you in this
      chat counts for the chat. If nothing comes, ask for another way.
    - **Offer a second admin:** "Is there someone who should be able to decide things when you're away?" They can skip it.
    - **Ask who else says yes to things, if anyone does.** One sentence is enough: "Add John, he's an elder. Email is best." [People](people.md#add-john-hes-an-elder) has the steps.
    - If they'd rather not be written down, that's fine. Write that in `agent/decisions.md`, and go on.
 
-   When you change a setting or a flow later in this setup, `uv run kit agree` says what needs their yes. Tell them in a sentence what's different. One yes covers all of it.
-8. **Check and save.** `uv run kit flows write` writes the flow's page.
-   `uv run kit version --read` records the version of the kit the church is starting
+   When you change a setting or a flow later in this setup, `churchkit agree` says what needs their yes. Tell them in a sentence what's different. One yes covers all of it.
+8. **Check and save.** `churchkit flows write` writes the flow's page.
+   `churchkit version --read` records the version of the kit the church is starting
    on, and the decisions you have written as read, so that every command tells you when
-   the kit changes or someone else writes one. `uv run kit check` must report 0 errors.
-   Then `uv run kit save "Set up"`.
+   the kit changes or someone else writes one. `churchkit check` must report 0 errors.
+   Then `churchkit save "Set up"`.
 9. **Read it back.** Tell the person, in plain words and in order, what will now happen
    to each sermon, from the flow's page. Ask if it is right. Record each choice in
    `agent/decisions.md` with who made it.
-10. **Send them the website's address.** `uv run kit show latest` says when a sermon's page is live.
+10. **Send them the website's address.** `churchkit show latest` says when a sermon's page is live.
 
 The flow you have written is the record of how this church's work is done. Do not write
 a second description of it anywhere.
@@ -445,8 +444,8 @@ Do one before anything else, so that both of you see the whole thing work: one b
 what was made, and change what they'd change. For a sermon:
 
 - **A flow that imports** (from a podcast or a playlist): begin with one.
-  `uv run kit start FLOW --limit 1`, then `uv run kit go`, then do whatever
-  `uv run kit next` says is yours. If the flow goes on to post, read the next point
+  `churchkit start FLOW --limit 1`, then `churchkit go`, then do whatever
+  `churchkit next` says is yours. If the flow goes on to post, read the next point
   first.
 - **A flow that posts:** do not post a sermon that is already posted, to practise. If
   last Sunday's sermon is already up, take its recording in, run the flow as far as the
@@ -454,8 +453,8 @@ what was made, and change what they'd change. For a sermon:
   is, so the posting steps are skipped and it goes on to the website:
 
   ```sh
-  uv run kit set SERMON posts '{"at": "youtube", "url": "https://www.youtube.com/watch?v=abc123XYZ_0"}'
-  uv run kit set SERMON media '{"at": "youtube", "kind": "video", "url": "https://www.youtube.com/watch?v=abc123XYZ_0"}'
+  churchkit set SERMON posts '{"at": "youtube", "url": "https://www.youtube.com/watch?v=abc123XYZ_0"}'
+  churchkit set SERMON media '{"at": "youtube", "kind": "video", "url": "https://www.youtube.com/watch?v=abc123XYZ_0"}'
   ```
 
   Rehearse the posting itself in stage 9, and do the first real week with the person
@@ -489,7 +488,7 @@ public. The person may not be technical, so finding trouble now is your job, not
 **Go through the flow step by step and try each thing it depends on:**
 
 - **Saving to the repository with nobody approving.** Save a small change (a line in
-  `agent/log/`) with `uv run kit save`. If a person had to press something,
+  `agent/log/`) with `churchkit save`. If a person had to press something,
   that step will stop you when they are not there. Fix it now (stage 3, step 4). When
   it works unattended, write `can_push = true` (or `can_send = true`) under `[setup]` in
   `config/github.toml`.
@@ -500,10 +499,10 @@ public. The person may not be technical, so finding trouble now is your job, not
   ([Posting your sermons](publishing.md), "The trial post").
 - **Where the recording comes from.** Open the folder, form or feed. If recordings are
   large, fetch a large file from there, to be sure your tools allow the size.
-- **How you reach each person.** `uv run kit people` says "not tried yet" where nobody has seen an answer. For each: `uv run kit people hello WHO`, a real
+- **How you reach each person.** `churchkit people` says "not tried yet" where nobody has seen an answer. For each: `churchkit people hello WHO`, a real
   reply, and make sure you can read it.
-- **The tools.** `uv run kit tools` must show every tool in the flow as set up. Run each
-  on a real file: `uv run kit use TOOL SERMON` runs one tool on one sermon.
+- **The tools.** `churchkit tools` must show every tool in the flow as set up. Run each
+  on a real file: `churchkit use TOOL SERMON` runs one tool on one sermon.
 - **Deleting and renaming.** Save a file in `agent/log/`, rename it and save, then delete it and save.
   Some ways of saving can only add.
 - **Starting by yourself.** If you are meant to begin each week without being asked,
@@ -595,11 +594,11 @@ Tell the person, in a short message they can keep:
 - **that there's more it can do, when they're ready.** Send the link to [What you could do with it](https://solafide.dev/church-kit/ideas/), and name
   one or two things in it that would fit this church, from what they told you in stage 5. Say it once, and leave it with them.
 
-Make sure everything is saved: `uv run kit save "Handed over"`.
+Make sure everything is saved: `churchkit save "Handed over"`.
 
 ### If you are stuck
 
 Stop, tell the person plainly what failed and what you tried, and record it in the run's
-log. If they said yes to reports, report it: `uv run kit report problem` ([Report a problem](reports.md)). If ChurchKit isn't on
+log. If they said yes to reports, report it: `churchkit report problem` ([Report a problem](reports.md)). If ChurchKit isn't on
 your machine yet, and they agree, open an issue at https://github.com/solafide-dev/church-kit/issues that describes the problem. Anyone can read it, so put
 nothing of the church's in it.

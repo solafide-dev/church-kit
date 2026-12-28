@@ -1,6 +1,6 @@
 Save this church's work to its repository.
 
-First run `uv run kit check`. If it reports an error, stop and hand back nothing: what
+First run `churchkit check`. If it reports an error, stop and hand back nothing: what
 is wrong must be put right before anything is sent. The repository must be private: if its
 page on GitHub says Public, send nothing, and tell the church.
 

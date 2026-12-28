@@ -96,16 +96,16 @@ lines = 9
 
 ![Three made-up churches: a half sheet made with settings alone, a magazine with blocks of its own, and a sheet folded in three with templates of its own](pictures/bulletin-three.png)
 
-The kit's own part needs `uv sync --extra services`, with any other extra this machine uses.
+The kit's own part needs `churchkit fetch services`.
 
 ## Look while you change it
 
 ```sh
-uv run kit design show bulletin             # made-up services and the church's own past ones; says what is wrong
-uv run kit make bulletin --example          # a made-up service: a full liturgy, with something of everything
-uv run kit make bulletin --example short    # a made-up service: a short, plain one
-uv run kit make bulletin service/2027-01-03-morning-worship    # a real one
-uv run kit check                            # what is wrong, and where
+churchkit design show bulletin             # made-up services and the church's own past ones; says what is wrong
+churchkit make bulletin --example          # a made-up service: a full liturgy, with something of everything
+churchkit make bulletin --example short    # a made-up service: a short, plain one
+churchkit make bulletin service/2027-01-03-morning-worship    # a real one
+churchkit check                            # what is wrong, and where
 ```
 
 `show` tries your bulletin on a plain service, a full one and a tricky one, and on services you've already
@@ -120,18 +120,18 @@ If you use one of ChurchKit's designs with your own colors and fonts, you don't 
 changed it (anything in `design/bulletin.toml` or `design/bulletin/`), someone has to approve it before it's used:
 
 ```sh
-uv run kit design approve bulletin --by "the pastor"
+churchkit design approve bulletin --by "the pastor"
 ```
 
 Until then, ChurchKit prints its own plain design instead, and
-`uv run kit next` tells you. The same thing happens if you change the design later, or if one week's text doesn't fit it. You're
+`churchkit next` tells you. The same thing happens if you change the design later, or if one week's text doesn't fit it. You're
 always told which design you got ([Your church's look](design-language.md#when-a-week-does-not-fit)). If the
 computer is just too busy, the step stops, and you run it again.
 
 ## Approving a bulletin
 
 An approval only covers the bulletin that person saw. If anything on it changes afterward, like a line of the
-service, a lyric, an event, an announcement or the design, `uv run kit go` makes a new one and asks for approval again.
+service, a lyric, an event, an announcement or the design, `churchkit go` makes a new one and asks for approval again.
 
 The same goes for the slides, and for anything [a tool you've built](custom.md#done-again-when-something-changes)
 makes from the service, if its task says what it `shows`. If your flow sends the bulletin somewhere, like the office's folder, it sends the new
@@ -153,7 +153,7 @@ like = "classic"
 | `modern` | Clean, left-aligned type, with item names in their own column and headings in your church's color. |
 
 Everything else in that file is laid over the design it is `like`. A
-[starting point](design-language.md#the-first-talk) (`uv run kit design starts`) brings a bulletin that goes with its
+[starting point](design-language.md#the-first-talk) (`churchkit design starts`) brings a bulletin that goes with its
 card and slides, some with a shape of their own: a magazine with a picture on its cover, a half sheet with a
 panel down the side, a sheet folded in three.
 
@@ -193,7 +193,7 @@ it prints, so that a church with a dark website does not get a black page.
 | `band`, `band-text` | A side panel, or the panel on a cover's picture, and the words on it. |
 
 **`[fonts]`** has `body` and `display` (headings). EB Garamond, Figtree, Bebas Neue and Anton come with the kit. For
-another, bring its files in (`.ttf` or `.otf`: plain, bold, italic) with `uv run kit design take FILE`, which puts
+another, bring its files in (`.ttf` or `.otf`: plain, bold, italic) with `churchkit design take FILE`, which puts
 them in `design/fonts/`, and write its name, or a file's name. `bold` is for a font whose bold letters are a font apart. A letter the
 chosen font lacks is taken from another font there. One that no font has stops the bulletin, and the
 kit says which.
@@ -346,7 +346,7 @@ quarter inch of the page.
 ### When pages come out empty
 
 A folded sheet has four pages, and a booklet has a multiple of four. A short service may not fill them. ChurchKit
-tells you which pages are empty, or have nothing but lines for notes (`uv run kit design show bulletin`
+tells you which pages are empty, or have nothing but lines for notes (`churchkit design show bulletin`
 shows this for the samples and for your own services). It isn't an error, but you probably don't want to hand out a bulletin with blank
 pages. Fix it when you design the bulletin. Look at your shortest week, and try these in order:
 
@@ -363,7 +363,7 @@ pages. Fix it when you design the bulletin. Look at your shortest week, and try 
    `page = "back"`. It stays the same every week, and visitors read it.
 
 Other settings change how the service is printed: `songs`, `hymnal`, `readings`, `leaders`, `posture`, `postures`,
-and `ccli_licence`. `uv run kit tool make-bulletin` explains each one. The logo comes from `design/design.toml`.
+and `ccli_licence`. `churchkit tool make-bulletin` explains each one. The logo comes from `design/design.toml`.
 
 You can print songs four ways (`songs`): the `title`; the title with its `number` in the hymnal and its tune;
 the hymnal number and the `first-line`, if people use a hymnal (name it in `hymnal`; the song's lyrics have to be in your library); or the full `words`.
@@ -384,7 +384,7 @@ A file in `design/bulletin/` with the same name as one in `tools/make-bulletin/t
 `cover.typ`, `order.typ`, `text.typ`, `serving.typ`, `notes.typ`, `piece.typ`, `records.typ`, and `page.typ`, which
 draws the frame and the page's number. Copy the kit's, and change the copy. A file that others import begins with `_`.
 
-Keep its first line, `// order.typ, version 1`. When an update changes the kit's template, `uv run kit check`
+Keep its first line, `// order.typ, version 1`. When an update changes the kit's template, `churchkit check`
 says so, with what changed. The church's stays in use.
 
 ## 7. A block of the church's own
@@ -449,8 +449,8 @@ stylesheet in `bulletin/`. To give it to another church, give them those.
 ## One bulletin made new, for one service
 
 A church can have a bulletin made new by its agent for a service that is unlike the others (Christmas Eve, a
-wedding): `uv run kit design week bulletin SERVICE` puts a copy of the church's design in that service's
-working folder to change, and it goes through the same checks. You approve it for that service. To have every week's bulletin made this way, use `uv run kit design way bulletin weekly`
+wedding): `churchkit design week bulletin SERVICE` puts a copy of the church's design in that service's
+working folder to change, and it goes through the same checks. You approve it for that service. To have every week's bulletin made this way, use `churchkit design way bulletin weekly`
 ([Your church's look](design-language.md#which-way-for-each-item)).
 
 ## Traps

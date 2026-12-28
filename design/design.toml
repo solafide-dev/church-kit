@@ -1,6 +1,6 @@
 # This church's look, said once, for everything the kit makes: the sermon's card, the
 # slides, the bulletin and the website. docs/design-language.md is the guide.
-# `uv run kit design status` says where each stands.
+# `churchkit design status` says where each stands.
 
 # The logo: a file in design/art/ (SVG or PNG). Leave empty for none.
 logo = ""
@@ -28,7 +28,7 @@ band = "#000000"
 [fonts]
 # The church's fonts, by family name: one for headings and one for other words. A program
 # can draw only in a font whose files are here: the kit's own (Figtree, EB Garamond, Bebas Neue, Anton) or the
-# church's, in design/fonts/ (`uv run kit design take` brings them in, `uv run kit design
+# church's, in design/fonts/ (`churchkit design take` brings them in, `churchkit design
 # fonts` lists them). The website loads them its own way: see [website.fonts].
 display = "Figtree"
 body = "Figtree"

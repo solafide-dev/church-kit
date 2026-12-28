@@ -57,20 +57,20 @@ earlier try or a person put it there, it saves that link and doesn't post anythi
 Each place has a **provider** with the same name: `youtube`, `spotify` or `facebook`
 ([Providers and ways in](providers-and-ways-in.md)). You choose how to sign in to each one, in
 `config/<place>.toml`. If your agent posts through the website or its own connection,
-`uv run kit do SERMON youtube` writes the job for it, with the provider's instructions and your church's own
+`churchkit do SERMON youtube` writes the job for it, with the provider's instructions and your church's own
 notes. The agent posts the sermon and hands back the link. If the provider uses a
 program, the program does the step.
 
 ChurchKit then saves when the sermon was posted and what the post said, under `posts`. If people can play the sermon there, it also adds the
-place under `media`. `uv run kit show SERMON` lists both. No flow will post it there
+place under `media`. `churchkit show SERMON` lists both. No flow will post it there
 again.
 
 ## Setting a place up
 
-1. **Choose how to sign in.** `uv run kit provider youtube` describes
+1. **Choose how to sign in.** `churchkit provider youtube` describes
    each way. Write your choice in `config/youtube.toml` as `way`, along with the other settings, like the
    channel, who can see a new video, and the playlist.
-2. **Run the check.** For a program, use `uv run kit provider youtube --check`.
+2. **Run the check.** For a program, use `churchkit provider youtube --check`.
    For the other ways, the agent follows the instructions under
    "Check". Neither one changes anything.
 3. **Do a test post** (below), and confirm it.
@@ -78,7 +78,7 @@ again.
 
 ### Stop posting to a place
 
-`uv run kit place spotify` lists everything that names Spotify: the steps in your flows, the settings, words that are waiting, and what your website plays from there. Take it out of all of them at once.
+`churchkit place spotify` lists everything that names Spotify: the steps in your flows, the settings, words that are waiting, and what your website plays from there. Take it out of all of them at once.
 What's already posted stays up.
 
 ## The trial post
@@ -103,10 +103,10 @@ result. Being able to read a site doesn't mean the agent can post to it.
 
 5. Change `visibility` back to what the church wants.
 
-Until you confirm it, `uv run kit check` reminds you. If a program does the
-posting (Facebook's `token`), `uv run kit go` won't post anything there until you do. Otherwise, one run could post every
-approved sermon before anyone had looked at the first. `uv run kit next` shows that the step is waiting for
-the test. Post the one sermon you chose with `uv run kit do SERMON STEP`.
+Until you confirm it, `churchkit check` reminds you. If a program does the
+posting (Facebook's `token`), `churchkit go` won't post anything there until you do. Otherwise, one run could post every
+approved sermon before anyone had looked at the first. `churchkit next` shows that the step is waiting for
+the test. Post the one sermon you chose with `churchkit do SERMON STEP`.
 
 ### Accounts
 
@@ -154,7 +154,7 @@ altered_note = "This video contains AI-generated or altered content."
 For one sermon alone, leave `altered` false and mark that sermon:
 
 ```sh
-uv run kit set SERMON ai_content true
+churchkit set SERMON ai_content true
 ```
 
 Facebook's own AI label uses the same setting ([A recording made by AI](providers/facebook.md#a-recording-made-by-ai)).
@@ -189,10 +189,10 @@ note = "For the agent: send the card itself and the full words of each post."
 
 ChurchKit finishes everything before the pause first, so you only get asked once and can see everything
 at the same time. The agent asks the way you've chosen
-(`uv run kit ask "..."`). When you say yes:
+(`churchkit ask "..."`). When you say yes:
 
 ```sh
-uv run kit pass latest approve --by "the pastor" --note "by email"
+churchkit pass latest approve --by "the pastor" --note "by email"
 ```
 
 You can take the pause out once you trust the results
@@ -214,7 +214,7 @@ For the agent:
   cut the recording, with the sentences on each side; and anything you weren't sure about. Say
   what you'll do when they reply yes.
 - **The reply in that thread is the approval.** Only post what was approved. If they ask
-  for a change, make it (`uv run kit set`, or run the step again), and send the new version
+  for a change, make it (`churchkit set`, or run the step again), and send the new version
   in the same thread.
 - **Learn from every reply.** A correction usually applies from now on.
   Save it where it will be used next week: a setting in `config/` (the voice

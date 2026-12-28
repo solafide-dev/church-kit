@@ -3,6 +3,7 @@ the word of somebody who may for what was changed. `kit.cli` puts them on the co
 
 from __future__ import annotations
 
+import re
 import argparse
 from pathlib import Path
 
@@ -104,7 +105,7 @@ def cmd_people(args) -> int:
 
 FIRST = """Nobody is written down yet. Ask the person you are talking with, once: what name they go by, and how they like to be reached (this chat, email, Muse Network, or several at once).
 They are the first admin, whose word counts for how things are set up:
-  uv run kit people add "NAME" --title admin --reach chat --email ADDRESS --at-once
+  churchkit people add "NAME" --title admin --reach chat --email ADDRESS --at-once
 If they would rather not, that is fine: write it in agent/decisions.md, and don't ask again. docs/people.md says what it is for."""
 SHARED = "That looks like a shared inbox. Mention it to them once: anyone who reads it can answer as {name}. It is their choice."
 
@@ -113,11 +114,11 @@ def _what_next(record: dict) -> None:
     """After somebody was written down, or has a new way: what is still to be done, in the order it is done."""
     ref, name = record["id"], record["name"]
     if not record.get("reach"):
-        print(f"There is no way to reach {name} yet, so nobody can ask them anything. Ask for it, and then: uv run kit people change {ref} --email ADDRESS")
+        print(f"There is no way to reach {name} yet, so nobody can ask them anything. Ask for it, and then: churchkit people change {ref} --email ADDRESS")
     if people.shared(record):
         print(SHARED.format(name=name))
     if new := people.untried(record):
-        print(f"Nobody has seen an answer from {name} by {' or '.join(new)} yet. Try it before you count on it: uv run kit people hello {ref}")
+        print(f"Nobody has seen an answer from {name} by {' or '.join(new)} yet. Try it before you count on it: churchkit people hello {ref}")
 
 
 def _hello(args) -> int:
@@ -125,7 +126,7 @@ def _hello(args) -> int:
         person = people.find(args.who)
         if not person.ways:
             waits = any(e.get("by") for e in person.record.get("reach", ()))
-            raise SystemExit(f"{person.name or person.id} can't be written to yet: " + (f"an admin has to say yes to how they are reached first. {agreed.HOW}" if waits else f"no way to reach them is written down. uv run kit people change {person.id} --email ADDRESS"))
+            raise SystemExit(f"{person.name or person.id} can't be written to yet: " + (f"an admin has to say yes to how they are reached first. {agreed.HOW}" if waits else f"no way to reach them is written down. churchkit people change {person.id} --email ADDRESS"))
         if args.answered:
             agreed.check_way(person, args.answered)
             people.heard(person, args.answered)
@@ -156,14 +157,14 @@ def _list(args) -> int:
         print(f"{record['id']}: {record['name']}" + (f" ({', '.join(record['titles'])})" if record.get("titles") else "") + f", {people.Person('', '', reach=tuple((e['by'], '') for e in record.get('reach', ())), record=record).by_ways() or 'no way to reach them'}" + (f" (not tried yet: {', '.join(new)})" if (new := people.untried(record)) else "") + (". The owner: whoever writes in your own chat" if (it := agreed.owner()) and it.id == record["id"] else ""))
     if others := len(here) - len(with_title or here[:40]):
         print(f"and {others} more" + (" with no title" if with_title else ""))
-    print("To show somebody who is who, and who gets asked what: uv run kit map people")
+    print("To show somebody who is who, and who gets asked what: churchkit map people")
     _what_waits()
     return 0
 
 
 def _what_waits() -> None:
     if not agreed.begun():
-        print("\nThe church has no admin yet, so nobody's titles count. The first: uv run kit people admin NAME")
+        print("\nThe church has no admin yet, so nobody's titles count. The first: churchkit people admin NAME")
     elif waits := agreed.in_short():
         print("\n" + "\n".join(waits))
 
@@ -183,7 +184,7 @@ def _add(args) -> int:
             rules = who_may.table(who_may.written())
             if not reach or not agreed.among(people.Person("", args.name, tuple(args.title)), rules.whose("change_this"), rules):
                 raise SystemExit("The first person to be written down is the church's admin, with a way to reach them, since every change after that takes the word of one: "
-                                 f"uv run kit people add \"{args.name}\" --title admin --reach chat")
+                                 f"churchkit people add \"{args.name}\" --title admin --reach chat")
         was, rules = agreed.owner(), agreed.table()
         record = people.add(args.name, args.title, reach, args.also, at_once=args.at_once, seen_private=args.private)
         if args.owner or first and not any(r.get("owner") for r in people.all_records()):
@@ -309,7 +310,7 @@ def _remove(args) -> int:
         person = people.find(args.who)
         left = [p for p in agreed.those_who("change_this") if p.id != person.id and p.ways] if agreed.begun() else [1]
         if not left:
-            raise SystemExit(f"{person.name or person.id} is the only one who may change who may do what, and there is always one. Make somebody else an admin first: uv run kit people change WHO --title admin")
+            raise SystemExit(f"{person.name or person.id} is the only one who may change who may do what, and there is always one. Make somebody else an admin first: churchkit people change WHO --title admin")
         records.path_for(records.ref(person.record)).unlink()
         people.forget()
     print(f"{person.id}: taken off. What they said yes to stays as it was.")
@@ -322,7 +323,7 @@ def _take_in(args) -> int:
     if not folk:
         raise SystemExit("There is nobody on that list.")
     if not agreed.begun():
-        raise SystemExit("The church's admin comes first: uv run kit people add \"NAME\" --title admin --reach chat")
+        raise SystemExit("The church's admin comes first: churchkit people add \"NAME\" --title admin --reach chat")
     new, there, wrong = 0, 0, []
     with records.BOOKS:
         here = list(people.all_records())
@@ -353,7 +354,7 @@ def _everyone(args) -> int:
         raise SystemExit("No list is named, or nobody is on it. Name it in config/people.toml: from = \"a file saved as .csv\", or a provider that offers people.")
     words = [who_may.fold(w) for w in args.words]
     if not words:
-        print(f"{len(folk)} people are on the church's list. Nothing of it was kept. To find somebody: uv run kit people everyone NAME")
+        print(f"{len(folk)} people are on the church's list. Nothing of it was kept. To find somebody: churchkit people everyone NAME")
         return 0
     found = [p for p in folk if all(w in who_may.fold(p["name"]) for w in words)]
     for p in found:
@@ -369,8 +370,8 @@ def _admin(args) -> int:
     with records.BOOKS:
         begun = agreed.begun()
         if begun and not (args.instead_of and args.why.strip()):
-            raise SystemExit("The church has an admin, so another takes the word of one: uv run kit people change WHO --title admin, and then uv run kit agree.\n"
-                             "Only where the last one has gone and cannot be asked: uv run kit people admin NAME --instead-of WHO --why \"what happened\"")
+            raise SystemExit("The church has an admin, so another takes the word of one: churchkit people change WHO --title admin, and then churchkit agree.\n"
+                             "Only where the last one has gone and cannot be asked: churchkit people admin NAME --instead-of WHO --why \"what happened\"")
         rules = agreed.table()
         title = next((name for slot in rules.whose("change_this") for kind, name in slot if kind == "title"), "")
         try:
@@ -402,10 +403,10 @@ def _admin(args) -> int:
         before = path.read_text(encoding="utf-8").rstrip() + "\n\n" if path.exists() else "# Decisions\n\n"
         who, was = (record["name"], old.name or old.id if old else gone) if contracts.kept(KIND) == "repository" else ("somebody", "the admin who has gone")
         path.write_text(f"{before}## {days.now().date().isoformat()}: {who} is an admin in the place of {was}\n\n{args.why.strip()}\n\n"
-                        "This took nobody's word, since there was no admin left to ask (`uv run kit people admin --instead-of`). Whoever reads this and did not know of it: ask.\n", encoding="utf-8", newline="\n")
+                        "This took nobody's word, since there was no admin left to ask (`churchkit people admin --instead-of`). Whoever reads this and did not know of it: ask.\n", encoding="utf-8", newline="\n")
     print(f"{record['id']}: {record['name']} is an admin. That took nobody's word, and is written in agent/decisions.md, where whoever works here next is shown it.")
     if old:
-        print(f"{old.name or old.id} is one still. To take the title off, with {record['name']}'s word: uv run kit people change {old.id} --no-title {title or 'TITLE'}, and then {agreed.HOW}")
+        print(f"{old.name or old.id} is one still. To take the title off, with {record['name']}'s word: churchkit people change {old.id} --no-title {title or 'TITLE'}, and then {agreed.HOW}")
     return 0
 
 
@@ -429,7 +430,7 @@ def cmd_agree(args) -> int:
         people.heard(people.find(args.by), args.way)
         waiting = [(record, new) for record in people.all_records() if record.get("titles") and (new := people.untried(record))]  # a whole congregation gets no hello
         for record, new in waiting[:5]:
-            print(f"next: say hello to {record['name']}, to see that {' and '.join(new)} reaches them: uv run kit people hello {record['id']}")
+            print(f"next: say hello to {record['name']}, to see that {' and '.join(new)} reaches them: churchkit people hello {record['id']}")
     return 0
 
 
@@ -439,7 +440,7 @@ def cmd_may(args) -> int:
         raise SystemExit(f"config/who-may.toml has no line for {args.action!r}. It has: {', '.join([*who_may.ACTIONS, *(repr(a) for a in rules.then)])}. What nobody is named for is told to the owner, and not done.")
     who = rules.whose(args.action)
     if args.action in rules.asked and not args.by:
-        print(f"{who_may.asks(rules.asked[args.action])}: uv run kit run \"{args.action}\" --about \"what it is, whole\"")
+        print(f"{who_may.asks(rules.asked[args.action])}: churchkit run \"{args.action}\" --about \"what it is, whole\"")
         return 0
     then = {"propose": "Prepare it, and ask the owner before you do it.", "do": "Do it, and tell the owner afterwards."}.get(rules.then.get(args.action, ""), "")
     if not args.by:
@@ -449,7 +450,7 @@ def cmd_may(args) -> int:
     if args.way:
         agreed.check_way(person, args.way)
     if args.action in rules.asked:
-        print(f"no: one word is not enough. {who_may.asks(rules.asked[args.action])}. Put it to them: uv run kit run \"{args.action}\" --about \"what it is, whole\"")
+        print(f"no: one word is not enough. {who_may.asks(rules.asked[args.action])}. Put it to them: churchkit run \"{args.action}\" --about \"what it is, whole\"")
         return 1
     if not who or agreed.may(person, args.action):
         print(f"yes. {then}".strip())
@@ -465,7 +466,7 @@ def _pages_again() -> None:
     flows.write_pages()
     known = flows.every()
     for page in FLOWS.glob("*.md") if FLOWS.is_dir() else ():
-        if page.name != "README.md" and page.stem not in known and "Written by `uv run kit flows write`" in page.read_text(encoding="utf-8")[:200]:
+        if page.name != "README.md" and page.stem not in known and re.search(r"Written by `[a-z/ ]*kit flows write`", page.read_text(encoding="utf-8")[:200]):
             page.unlink()
 
 
@@ -507,7 +508,7 @@ def how_to_ask(record: dict, step_id: str, step_of, message: str = "", of: str =
         text = "\n\n".join([text.strip(), *(line.replace("for you, and not to be sent: ", "## For you, and not to be sent\n\n") for line in question.for_the_agent(step))])
     job = asking.how(flow, step, record, step_id, text, of)
     if not job:
-        raise SystemExit("This pause names nobody, and no line `approve` in config/who-may.toml does. Ask the church in the way it chose: uv run kit ask \"...\"")
+        raise SystemExit("This pause names nobody, and no line `approve` in config/who-may.toml does. Ask the church in the way it chose: churchkit ask \"...\"")
     return job
 
 
@@ -531,7 +532,7 @@ def cmd_asked(args, sermon, step_of) -> int:
                 raise SystemExit(f"{records.ref(record)} {step.id}: " + ("already passed" if where["state"] == "done" else f"not to be asked yet: {where['why']}"))
             flows.note_waiting(flow, record)
         else:
-            raise SystemExit("Say at which pause: uv run kit asked SERMON STEP --of WHO --way WAY (or --missing)")
+            raise SystemExit("Say at which pause: churchkit asked SERMON STEP --of WHO --way WAY (or --missing)")
         print(f"{records.ref(record)} {args.step or 'what is missing'}: {asking.note_asked(flow, step, record, args.of, args.way, args.told, args.failed)}")
     return 0
 
@@ -539,8 +540,8 @@ def cmd_asked(args, sermon, step_of) -> int:
 def cmd_answer(args, sermon, step_of) -> int:
     said = args.said[-1].lower()
     if said not in asking.SAID or len(args.said) != (1 if args.missing else 2):
-        raise SystemExit("Say at which pause and what the answer is: uv run kit answer SERMON STEP yes|no|unclear|found|settled --by WHO --way WAY --words \"...\"\n"
-                         "About what is missing: uv run kit answer SERMON --missing found|unclear --by WHO --way WAY --words \"...\"")
+        raise SystemExit("Say at which pause and what the answer is: churchkit answer SERMON STEP yes|no|unclear|found|settled --by WHO --way WAY --words \"...\"\n"
+                         "About what is missing: churchkit answer SERMON --missing found|unclear --by WHO --way WAY --words \"...\"")
     with records.BOOKS:
         record = sermon(args.sermon)
         if args.missing:

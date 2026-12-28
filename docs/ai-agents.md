@@ -67,7 +67,7 @@ since a free account is enough. [GrokBot](https://x.ai/bot) (by xAI) works too.
 to do the work. It uses your computer, your files and your internet connection, so it can use
 your graphics card and download from YouTube. It only works when you ask.
 
-Agents can do different things. Each tool tells you what it needs (`uv run kit tool NAME`),
+Agents can do different things. Each tool tells you what it needs (`churchkit tool NAME`),
 each provider's page says which way in works for which kind of agent, and when a step fails, ChurchKit
 says what to do next. Two situations are common enough to explain here.
 
@@ -80,13 +80,13 @@ programs they run. It's safe to approve the ones below. If you can choose
 - **Getting your church's copy** (`git clone`) connects to github.com. Choose "always allow" for
   github.com and its subdomains.
 - **Running ChurchKit's programs** for the first time. The agent's safety check may stop at the
-  downloaded files, because setting up ChurchKit means running programs from them. It may ask again when it runs `uv run kit pull` or installs an
+  downloaded files, because setting up ChurchKit means running programs from them. It may ask again when it runs `churchkit pull` or installs an
   update.
 - **Installing** (`uv sync`) connects to pypi.org and files.pythonhosted.org for a lot of files, and to github.com if the computer needs a newer
   version of Python.
 - **Transcribing for the first time** downloads a model, about 1.6 GB, from huggingface.co
   and one other Hugging Face server (its name ends in hf.co). Choose "always allow" for both before you start
-  (`uv run kit tool transcribe` lists them). After that, it doesn't connect to anything.
+  (`churchkit tool transcribe` lists them). After that, it doesn't connect to anything.
 - **Reading or downloading from YouTube** (`yt-dlp`) connects to youtube.com and to
   different names ending in googlevideo.com. Always allow googlevideo.com.
 - **For every other website,** the agent asks the first time, like your church's Google account
@@ -113,14 +113,14 @@ never see the key itself. That means:
 - **A web address that works as a key** (like the Google Drive script's address) can't go in this kind of
   storage. Keep it in `.env` on the computer ([Google Drive](providers/drive.md)).
 - **`git push` can't use a stored key,** so save with the `github` provider's way
-  `token` ([Saving the church's work](saving.md#with-a-token)). With these agents, plain git can't read a private repository either, but `uv run kit pull` can. Let GitHub build and publish the website.
+  `token` ([Saving the church's work](saving.md#with-a-token)). With these agents, plain git can't read a private repository either, but `churchkit pull` can. Let GitHub build and publish the website.
 
 ## What to tell it
 
 Everything a new agent needs is in your church's files. Tell it:
 
 > Read `AGENTS.md` at the top of this repository and follow it. Then run
-> `uv run kit next` and do the steps that are yours.
+> `churchkit next` and do the steps that are yours.
 
 `AGENTS.md` explains what the agent can change, the rules it has to follow,
 and when to stop and ask you. Each flow's page in `flows/` explains the job.
@@ -133,7 +133,7 @@ three steps.
 **1. Ask for the job.**
 
 ```sh
-uv run kit do latest posts
+churchkit do latest posts
 ```
 
 ```
@@ -148,7 +148,7 @@ the exact format of the answer:
 # Write the posts: The Good Shepherd
 
 Write your answer, and nothing else, to the file `answer.json` in this folder. Then run
-`uv run kit do 2026-03-08-the-good-shepherd posts` so the kit can check it and save it.
+`churchkit do 2026-03-08-the-good-shepherd posts` so the kit can check it and save it.
 
 ## What to do
 
@@ -186,7 +186,7 @@ The agent saves its answer next to the job:
 **3. Hand it in.** The same command again:
 
 ```sh
-uv run kit do latest posts
+churchkit do latest posts
 ```
 
 ```
@@ -218,7 +218,7 @@ Correct the answer and run the command again.
 - **Some jobs hand back a file.** For a card, save the picture and give
   its path in the answer.
 - **If there's nothing to hand back,** finish the job with
-  `uv run kit do SERMON STEP --done`.
+  `churchkit do SERMON STEP --done`.
 
 ### What the record keeps
 
@@ -230,7 +230,7 @@ ChurchKit. To save the name of the agent's model too, set `model` in the tool's 
 model = "the agent's model name"
 ```
 
-`uv run kit show SERMON` shows where each detail came from.
+`churchkit show SERMON` shows where each detail came from.
 
 ## What an agent will not do, and what it will tell you
 
@@ -268,7 +268,7 @@ way:
 answered_by = "gemini"
 ```
 
-You need a free key from Google ([Google Gemini](providers/gemini.md)). `uv run kit go` then does those steps
+You need a free key from Google ([Google Gemini](providers/gemini.md)). `churchkit go` then does those steps
 with nobody there. If Gemini fails, the job goes to your agent, along with what went wrong.
 
 You can use Gemini even if you have an agent, to save the agent's effort on long transcripts. Write
@@ -317,7 +317,7 @@ The next time the agent runs a command, it sees those instructions, no matter wh
 `agent/decisions.md`, so it knows what someone else changed.
 
 The agent does what the new version asks, checks whether anything new could help your church, and tells you about it. Nothing about how
-your church does things changes until you say yes. If it hasn't mentioned a new version, ask: "Run `uv run kit version` and tell me what's
+your church does things changes until you say yes. If it hasn't mentioned a new version, ask: "Run `churchkit version` and tell me what's
 new for us."
 
 ## What an agent writes down

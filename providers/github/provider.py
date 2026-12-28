@@ -245,12 +245,12 @@ def only_what_is_named(there: str, paths: list[str]) -> None:
             "has sent (`paths` in config/github.toml).\n"
             f"  If it is meant to go: write it in `paths`, and save again.\n"
             f"  If it is not: `git reset --soft {there[:10]}` opens the changes that wait here, with every file as it is; `git restore --staged .` "
-            "leaves them unsaved, and the next `uv run kit save` sends only what `paths` names. (After `uv run kit update`, do that before the update, not after it.)")
+            "leaves them unsaved, and the next `churchkit save` sends only what `paths` names. (After `churchkit update`, do that before the update, not after it.)")
 
 
 def ahead(there: str, paths: list[str]) -> tuple[list[str], list[str]]:
     """When this folder has saved changes GitHub has not (the kit's newer version, taken in
-    by `uv run kit update`): the files those changed, the kit's own included, and what has
+    by `churchkit update`): the files those changed, the kit's own included, and what has
     changed since in the folders that are sent; and the files removed."""
     only_what_is_named(there, paths)
     send, remove = [], []
@@ -311,12 +311,12 @@ def _workflows_too(files: list[str]) -> str:
     """What to do where GitHub does not take a change to a workflow from this machine."""
     return (f"This change has {', '.join(files)} in it, and GitHub takes that only from somebody who may also change workflows. Two ways: give the token "
             "\"Workflows: Read and write\" as well, and save again; or have a machine where an owner is signed in to GitHub send that one file ahead, "
-            "then here `uv run kit pull`, and save again. Both are in docs/providers/github.md, \"A change to a workflow\".")
+            "then here `churchkit pull`, and save again. Both are in docs/providers/github.md, \"A change to a workflow\".")
 
 
 def send(settings: dict, message: str, log=print) -> str:
     """Send what changed as one commit on top of GitHub's last. Returns the commit's name, or
-    "" when nothing had changed. After `uv run kit update`, the kit's new files and the
+    "" when nothing had changed. After `churchkit update`, the kit's new files and the
     church's changes go together, as one ordinary commit: nothing of the kit's own history
     goes with it, which GitHub would take only from a fork."""
     from kit import private
@@ -333,7 +333,7 @@ def send(settings: dict, message: str, log=print) -> str:
     if here != there:
         if not reading.holds(there) or not reading.leads_to(there, "HEAD"):
             raise SystemExit(f"GitHub has changes this folder does not ({there[:7]} there, {here[:7]} here), so nothing was sent. "
-                             "Run `uv run kit pull` first, then send again.")
+                             "Run `churchkit pull` first, then send again.")
         files, removed = ahead(there, list(settings["paths"]))
         log(f"this folder has saved changes GitHub does not have yet ({git('rev-list', '--count', f'{there}..HEAD').strip()} "
             "commit(s)); they go with this one")
@@ -364,7 +364,7 @@ def send(settings: dict, message: str, log=print) -> str:
             if refused.status != 422 or call(settings, "GET", f"/git/ref/heads/{branch}")["object"]["sha"] == there:
                 raise
             raise private.NotSaved("Somebody else saved to GitHub at the same moment, so nothing was sent. What is waiting here is as it was. "
-                                   "Run `uv run kit pull` first, then save again.") from None
+                                   "Run `churchkit pull` first, then save again.") from None
     except SystemExit as refused:
         if isinstance(refused, private.NotSaved):
             raise
@@ -385,7 +385,7 @@ def level(settings: dict, commit: str, branch: str, log=print) -> None:
         git("reset", "--quiet", commit)
         git("update-ref", f"refs/remotes/origin/{branch}", commit)
     except SystemExit as err:
-        log(f"sent, but this folder could not be brought level with GitHub ({err}). Run `uv run kit pull` before the next save.")
+        log(f"sent, but this folder could not be brought level with GitHub ({err}). Run `churchkit pull` before the next save.")
 
 
 def _look_whose(settings: dict) -> None:
@@ -506,7 +506,7 @@ def git_push_repository_send(settings: dict, message: str = "", log=print, **_) 
         try:
             reading.take_in(there, log=log)
         except SystemExit as clash:
-            raise private.NotSaved(f"{clash}\nNothing was sent. What you saved is kept in this folder, and goes with the next `uv run kit save` once that is settled.") from None
+            raise private.NotSaved(f"{clash}\nNothing was sent. What you saved is kept in this folder, and goes with the next `churchkit save` once that is settled.") from None
     if reading.leads_to("HEAD", there):
         return ""  # nothing new here, and nothing left from before to push
     try:

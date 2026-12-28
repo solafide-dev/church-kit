@@ -41,7 +41,7 @@ Don't press **Fork**. GitHub doesn't let you make a fork private.
 git clone https://github.com/grace-chapel/church-kit.git    # if gh did not do it
 cd church-kit
 uv sync
-uv run kit check
+churchkit check
 ```
 
 `check` should say 0 errors. Run every command in these guides from this folder.
@@ -64,8 +64,8 @@ can_push = true
 ```
 
 ```sh
-uv run kit provider github --check
-uv run kit save "Who we are"
+churchkit provider github --check
+churchkit save "Who we are"
 ```
 
 ## 4. Put the website online
@@ -73,8 +73,8 @@ uv run kit save "Who we are"
 The website has its own public repository, which only has the finished pages.
 
 ```sh
-uv run kit setup website
-uv run kit setup website --yes
+churchkit setup website
+churchkit setup website --yes
 ```
 
 The first command tells you what it will do. The second one does it. It makes the repository and a key for it, and turns
@@ -107,14 +107,14 @@ For most of these, you do three things: copy an example flow into `flows/`, inst
 fill in a few settings.
 
 ```sh
-uv run kit flows          # "ready", or exactly what is still missing
-uv run kit tools          # every tool, and whether it is set up on this machine
+churchkit flows          # "ready", or exactly what is still missing
+churchkit tools          # every tool, and whether it is set up on this machine
 ```
 
 ## 6. Decide who does the steps that take judgment
 
 - **A coding agent on your computer.** Open the folder in it and say: "Read `AGENTS.md`, then run
-  `uv run kit next` and do the steps that are yours." You don't need a key.
+  `churchkit next` and do the steps that are yours." You don't need a key.
 - **A free Gemini key.** Make one at [Google AI Studio](https://aistudio.google.com/apikey), put it
   in a file named `.env` at the top of the folder (`GEMINI_API_KEY=...`), and say which tools use it:
 
@@ -123,10 +123,10 @@ uv run kit tools          # every tool, and whether it is set up on this machine
   answered_by = "gemini"
   ```
 
-  `uv run kit go` then does those steps itself.
-- **A program, for the sermon's artwork.** Normally an agent makes a new card each week. `uv run kit design way card template`
+  `churchkit go` then does those steps itself.
+- **A program, for the sermon's artwork.** Normally an agent makes a new card each week. `churchkit design way card template`
   has a program make it instead, with a plain design in your colors until you add your own ([Your church's look](design-language.md)).
-- **You.** `uv run kit do SERMON STEP` writes the job in plain English. Write the answer where it tells you to,
+- **You.** `churchkit do SERMON STEP` writes the job in plain English. Write the answer where it tells you to,
   and run the same command again.
 
 ## 7. Try it once
@@ -134,22 +134,22 @@ uv run kit tools          # every tool, and whether it is set up on this machine
 Follow your guide and do one. To see the website on your own computer:
 
 ```sh
-uv run kit make website --quick
+churchkit make website --quick
 uv run python -m http.server -d dist 8000
 ```
 
 Open http://localhost:8000. `--quick` leaves out the search. When it is right:
 
 ```sh
-uv run kit save "Our first sermon"
-uv run kit show latest
+churchkit save "Our first sermon"
+churchkit show latest
 ```
 
 `show` says when its page is live.
 
 ## 8. Each week
 
-Run your flow's command (usually `uv run kit go --start`), and do what `uv run kit next` says is
+Run your flow's command (usually `churchkit go --start`), and do what `churchkit next` says is
 waiting. The flow's last step saves everything. To have it start without you, see
 [Running it on a schedule](on-a-schedule.md).
 
@@ -159,14 +159,14 @@ Post the sermon yourself, the way you always have, and then tell ChurchKit where
 as done and won't post the sermon again:
 
 ```sh
-uv run kit set latest posts '{"at": "youtube", "url": "https://www.youtube.com/watch?v=abc123XYZ_0", "when": "2026-03-08T18:20:00Z"}'
-uv run kit set latest media '{"at": "youtube", "kind": "video", "url": "https://www.youtube.com/watch?v=abc123XYZ_0"}'
+churchkit set latest posts '{"at": "youtube", "url": "https://www.youtube.com/watch?v=abc123XYZ_0", "when": "2026-03-08T18:20:00Z"}'
+churchkit set latest media '{"at": "youtube", "kind": "video", "url": "https://www.youtube.com/watch?v=abc123XYZ_0"}'
 ```
 
 The first command says the sermon was posted there. The second one lets the website play it from
 there.
 
-`uv run kit show latest` shows the description for each place. The card is in `data/pictures/`,
+`churchkit show latest` shows the description for each place. The card is in `data/pictures/`,
 and the video and captions are in `work/<sermon>/`.
 
 The tool `find-post` can look for your post and do this for you

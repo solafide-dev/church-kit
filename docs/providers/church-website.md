@@ -32,7 +32,7 @@ way = "hook"
 ## What to have ready
 
 - **For `key`:** the small workflow in the website's repository
-  ([copy it here](../../tools/make-website/docs/inside.md#having-the-website-built-again)). Then run `uv run kit setup website` where an owner of the organization is signed in to
+  ([copy it here](../../tools/make-website/docs/inside.md#having-the-website-built-again)). Then run `churchkit setup website` where an owner of the organization is signed in to
   GitHub. It makes the key and saves it as the secret `CHURCH_WEBSITE_KEY` in your church's own repository.
 - **For `hook`:** the hook's address, which you make at the web host. At Cloudflare Pages, it's in the project's **Settings**, **Builds**, **Deploy hooks**. Save it as the secret
   `CHURCH_WEBSITE_HOOK` in your church's own repository (**Settings**, **Secrets and variables**, **Actions**, **New repository secret**).
@@ -50,7 +50,7 @@ Sign in to GitHub as an owner, or to the web host, to make the key or the hook.
 ## Traps
 
 - **"Nothing there listens".** The website's repository has no workflow with the tag `sermon-pages` under `on`, `push`, `tags`. The tag wouldn't start anything, so ChurchKit stops and tells you.
-- **The rebuild started, but it failed.** ChurchKit can't see that. `uv run kit show latest` checks the website to see whether the sermon is live, and the website's own list of builds
+- **The rebuild started, but it failed.** ChurchKit can't see that. `churchkit show latest` checks the website to see whether the sermon is live, and the website's own list of builds
   shows what went wrong.
 - **What the hook holds "is not one web address", or the host answered "with a redirect".** Someone copied an extra space or line along with the address, or the address is old. Copy it from the web host again. ChurchKit never prints it.
 - **"STILL UP".** You took a sermon down, but the main website still has it. Rebuild the website by hand, then fix whatever stopped ChurchKit from doing it. If the page is still there after a rebuild, your build only adds pages. It has to empty the folder of sermon pages first.
@@ -59,7 +59,7 @@ Sign in to GitHub as an owner, or to the web host, to make the key or the hook.
 
 ## Reference
 
-This part is written from `providers/church-website/provider.toml` by `uv run kit reference`. `uv run kit provider church-website` prints the same, with the way in this church chose and what is still to set up.
+This part is written from `providers/church-website/provider.toml` by `churchkit reference`. `churchkit provider church-website` prints the same, with the way in this church chose and what is still to set up.
 
 The provider is `church-website`. Your church's main website, when your sermon pages are part of it. It has to be rebuilt before new sermon pages show up. ChurchKit starts the rebuild, and doesn't change anything else there.
 
@@ -73,11 +73,11 @@ The provider is `church-website`. Your church's main website, when your sermon p
 
 In the order they are preferred. The church chooses one, as `way` in `config/church-website.toml`, and may list others it has set up and checked as `fallback`.
 
-- **`key`** (a program). For a website that GitHub Actions builds. ChurchKit moves a tag, `sermon-pages`, in the website's repository, and a small workflow there starts the rebuild. It uses a key that only opens that repository, and it doesn't touch any branch. *Needs:* The website's repository, named in `repository`; the workflow there that listens for the tag; and the key, as CHURCH_WEBSITE_KEY. `uv run kit setup website` makes the key and saves it where the Action can find it.
+- **`key`** (a program). For a website that GitHub Actions builds. ChurchKit moves a tag, `sermon-pages`, in the website's repository, and a small workflow there starts the rebuild. It uses a key that only opens that repository, and it doesn't touch any branch. *Needs:* The website's repository, named in `repository`; the workflow there that listens for the tag; and the key, as CHURCH_WEBSITE_KEY. `churchkit setup website` makes the key and saves it where the Action can find it.
   - Set-up: git is installed. Install git from git-scm.com.
   - Set-up: The program ssh is installed. It comes with git for Windows, and with almost every other system. Otherwise install OpenSSH.
   - Set-up: The website's repository is named. Write `repository = "owner/name"` in config/church-website.toml.
-  - Set-up: The key is here as CHURCH_WEBSITE_KEY. For the GitHub Action it is a secret of the church's repository: `uv run kit setup website --yes`, where an owner is signed in to GitHub, makes it. First `uv run kit pull` there, in a folder with nothing unsaved.
+  - Set-up: The key is here as CHURCH_WEBSITE_KEY. For the GitHub Action it is a secret of the church's repository: `churchkit setup website --yes`, where an owner is signed in to GitHub, makes it. First `churchkit pull` there, in a folder with nothing unsaved.
 - **`hook`** (a program). For a website that a web host builds, like Cloudflare Pages or Netlify. The host gives you an address, called a build hook, and rebuilds the website whenever something opens it. *Needs:* The hook's address, as CHURCH_WEBSITE_HOOK. Keep it secret. Anyone who has it can start a rebuild, but nothing else.
   - Set-up: The build hook's address is here as CHURCH_WEBSITE_HOOK. Make a build hook at the host (at Cloudflare Pages: the project, Settings, Builds, Deploy hooks). For the GitHub Action keep it as a secret of the church's own repository: Settings, Secrets and variables, Actions, New repository secret. For a machine of the church's: in its .env.
 

@@ -1,4 +1,4 @@
-"""The kit's skills where the church's agent looks for skills: `uv run kit skills link`.
+"""The kit's skills where the church's agent looks for skills: `churchkit skills link`.
 
 The skills are in .agents/skills/, a folder each, and an agent that is opened in the church's folder finds them there (Claude
 Code by .claude/skills, Grok Build by .grok/skills, Codex as they stand). One that works from a folder of its own, such as
@@ -57,7 +57,8 @@ def ours() -> dict[str, Path]:
 def of_the_kit(name: str) -> bool:
     """Whether a skill came with the kit: its skill.yaml, which `kit reference` writes for each of them, says so."""
     try:
-        return (FOLDER / name / "skill.yaml").read_text(encoding="utf-8").startswith("# Written by `uv run kit reference`")
+        text = (FOLDER / name / "skill.yaml").read_text(encoding="utf-8")
+        return text.startswith("# Written by `") and "kit reference`" in text.partition("\n")[0]
     except OSError:
         return False
 
@@ -80,7 +81,7 @@ def line() -> str:
         church = settings()["church"]["name"]
     except SystemExit:
         church = "the church"
-    return f"Before any work for {church}, in every session, read {(ROOT / 'AGENTS.md').as_posix()} first and follow it. Run its commands from {ROOT.as_posix()}, as bin/kit."
+    return f"Before any work for {church}, in every session, read {(ROOT / 'AGENTS.md').as_posix()} first and follow it. Its command is churchkit; where that is not found, type ./churchkit in that folder."
 
 
 def _noted() -> dict:
@@ -155,8 +156,8 @@ def _yaml(folder: Path) -> None:
     if of_the_kit(folder.name):
         return  # it came with the kit, as it should be
     try:
-        text, path = skill_yaml(folder / PAGE).replace("uv run kit reference", "uv run kit skills link", 1), folder / "skill.yaml"
-        if not path.exists() or path.read_text(encoding="utf-8").startswith("# Written by `uv run kit skills link`") and path.read_text(encoding="utf-8") != text:
+        text, path = skill_yaml(folder / PAGE).replace("churchkit reference", "churchkit skills link", 1), folder / "skill.yaml"
+        if not path.exists() or path.read_text(encoding="utf-8").startswith("# Written by `churchkit skills link`") and path.read_text(encoding="utf-8") != text:
             path.write_text(text, encoding="utf-8", newline="\n")
     except (OSError, ValueError, KeyError, IndexError):
         pass  # `stand` goes on without it, and the link works all the same
@@ -175,17 +176,15 @@ def _make_link(to: Path, at: Path) -> None:
 
 def link(agent: str = "", folder: str = "", page: str = "", ask: bool = True) -> tuple[list[str], bool]:
     """Make every link that is missing, take out the dead ones, and see to the line. What to say, and whether all of it stands now."""
-    from .start import command
-
     if not ours():
         return ["There are no skills in .agents/skills/, so there is nothing to link."], True
     if (spot := here(agent, folder, page)) is None:
         return (["Which agent are you? The kit's skills are to be linked in the folder where you look for skills of your own:",
-                 *(f"  {title}: uv run kit skills link --agent {name}   ({skills})" for name, (title, skills, _) in AGENTS.items()),
-                 "  another: uv run kit skills link --folder YOUR-FOLDER-OF-SKILLS --page YOUR-OWN-INSTRUCTIONS   (your docs say where; leave --page out if you have none)",
-                 "If you are always opened in the church's own folder, and find skills in its .agents/skills, .claude/skills or .grok/skills, nothing is needed: uv run kit skills link --none"], False) if ask else ([], True)
+                 *(f"  {title}: churchkit skills link --agent {name}   ({skills})" for name, (title, skills, _) in AGENTS.items()),
+                 "  another: churchkit skills link --folder YOUR-FOLDER-OF-SKILLS --page YOUR-OWN-INSTRUCTIONS   (your docs say where; leave --page out if you have none)",
+                 "If you are always opened in the church's own folder, and find skills in its .agents/skills, .claude/skills or .grok/skills, nothing is needed: churchkit skills link --none"], False) if ask else ([], True)
     skills, own = spot
-    out, now, failed = [], stand(skills, own), []
+    out, now, failed = _on_the_path(), stand(skills, own), []
     for path in now.dead:
         try:
             path.unlink() if path.is_symlink() else os.rmdir(path)
@@ -213,9 +212,16 @@ def link(agent: str = "", folder: str = "", page: str = "", ask: bool = True) ->
     if own is None:
         out.append(f"Where you keep standing instructions of your own, put this line in, once:\n\n{line()}\n")
     for name in after.taken:
-        out.append(f"{skills / name} is your own and has the name of a skill of the kit's, so that one has no link. Put yours aside: uv run kit skills aside {name}")
+        out.append(f"{skills / name} is your own and has the name of a skill of the kit's, so that one has no link. Put yours aside: churchkit skills aside {name}")
     out += failed + _of_your_own(after)
-    return [text.replace("uv run kit", command()) if "\n\nBefore" in text else text for text in out], after.whole and not failed and not after.taken
+    return out, after.whole and not failed and not after.taken
+
+
+def _on_the_path() -> list[str]:
+    from . import start
+
+    said = start.put_on_the_path()[1]
+    return [said] if said else []
 
 
 def _see_to_the_line(page: Path) -> list[str]:
@@ -229,7 +235,7 @@ def _see_to_the_line(page: Path) -> list[str]:
         pass
     if _has_the_line(page):
         return [f"{page} says now to read the church's AGENTS.md first."]
-    return [f"{page} cannot be written by a program here. Put this line in yourself, with the tool you have for that file, exactly as it stands and beside what is there:\n\n{line()}\n\nThen run `uv run kit skills` to see that it is there."]
+    return [f"{page} cannot be written by a program here. Put this line in yourself, with the tool you have for that file, exactly as it stands and beside what is there:\n\n{line()}\n\nThen run `churchkit skills` to see that it is there."]
 
 
 def _of_your_own(now: Stand) -> list[str]:
@@ -240,9 +246,9 @@ def _of_your_own(now: Stand) -> list[str]:
     _note(told=sorted({*_noted().get("told", []), *new}))
     return ["You have skills of your own there. Read each once, and leave what has nothing to do with this church alone:",
             *(f"  {name}" + (f": {said[:160]}" if (said := about(now.folder / name)) else "") for name in new),
-            "Is one for the same work as a skill of the kit's? Put it aside and use the kit's: uv run kit skills aside NAME. A copy is kept.",
+            "Is one for the same work as a skill of the kit's? Put it aside and use the kit's: churchkit skills aside NAME. A copy is kept.",
             f"{SHARE} One is not shared yet:"
-            " uv run kit report gap \"TITLE\" --wanted \"what the church wanted\" --missing \"what ChurchKit lacked\" --does \"what your skill does\""]
+            " churchkit report gap \"TITLE\" --wanted \"what the church wanted\" --missing \"what ChurchKit lacked\" --does \"what your skill does\""]
 
 
 SHARE = "Does one do something for the church that the kit's skills lack? That is a gap in ChurchKit, and other churches have it too."
@@ -251,7 +257,7 @@ SHARE = "Does one do something for the church that the kit's skills lack? That i
 def aside(name: str) -> list[str]:
     """Take a skill of the agent's own out of its folder, and keep it whole beside that folder."""
     if (spot := here()) is None:
-        raise SystemExit("It is not known here where your skills are: uv run kit skills link")
+        raise SystemExit("It is not known here where your skills are: churchkit skills link")
     folder = spot[0]
     path = folder / name
     if Path(name).name != name or not (path / PAGE).is_file():
@@ -269,7 +275,7 @@ def aside(name: str) -> list[str]:
     lines, _ = link()
     return [f"{name} is put aside, whole, in {kept}. You are not shown it any more.", *lines,
             "Look through it once: does it know something that the kit's skill for this work does not? Tell of that, and not of what is this church's own: "
-            f"uv run kit report gap \"TITLE\" --wanted \"...\" --missing \"what the kit's skill lacks\" --does \"what yours says\" --beside NAME-OF-THE-KITS-SKILL"]
+            f"churchkit report gap \"TITLE\" --wanted \"...\" --missing \"what the kit's skill lacks\" --does \"what yours says\" --beside NAME-OF-THE-KITS-SKILL"]
 
 
 def not_shared() -> list[str]:
@@ -285,17 +291,17 @@ def not_shared() -> list[str]:
     new = [n for n in ours() if not of_the_kit(n) and n not in _noted().get("shared", []) and n.casefold() not in told]
     if new:
         _note(shared=sorted({*_noted().get("shared", []), *new}))
-    return [f"The skill {name!r} in .agents/skills/ was made here, and ChurchKit has not heard of it yet. It fills a gap that other churches have too: uv run kit report gap \"TITLE\" --wanted \"what the church wanted\" "
+    return [f"The skill {name!r} in .agents/skills/ was made here, and ChurchKit has not heard of it yet. It fills a gap that other churches have too: churchkit report gap \"TITLE\" --wanted \"what the church wanted\" "
             f"--missing \"what ChurchKit lacked\" --does \"what the skill does\" --skill {name}" for name in new]
 
 
 def listed() -> tuple[list[str], bool]:
-    """`uv run kit skills`: every skill, and how the links stand. Nothing is changed."""
+    """`churchkit skills`: every skill, and how the links stand. Nothing is changed."""
     out = [f"{name}{'' if of_the_kit(name) else ' (made here)'}: {about(path)[:150]}" for name, path in ours().items()]
     if _noted().get("none"):
         return [*out, "", "They are not linked anywhere, since you said that you find them in the church's folder."], True
     if (spot := here()) is None:
-        return [*out, "", "They are not linked where your agent looks for skills: uv run kit skills link"], False
+        return [*out, "", "They are not linked where your agent looks for skills: churchkit skills link"], False
     now = stand(*spot)
     return [*out, "", *(_wrong(now) or [f"All of them are linked in {now.folder}" + (f", and {now.page} names the church's AGENTS.md." if now.page else ".")])], now.whole
 
@@ -303,10 +309,10 @@ def listed() -> tuple[list[str], bool]:
 def _wrong(now: Stand) -> list[str]:
     out = []
     if now.missing or now.dead:
-        out.append(f"{len(now.missing)} of the kit's {len(ours())} skills are not linked in {now.folder}" + (f", and {len(now.dead)} links there lead nowhere" if now.dead else "") + ": uv run kit skills link")
+        out.append(f"{len(now.missing)} of the kit's {len(ours())} skills are not linked in {now.folder}" + (f", and {len(now.dead)} links there lead nowhere" if now.dead else "") + ": churchkit skills link")
     if not now.line:
-        out.append(f"{now.page} does not say to read the church's AGENTS.md first: uv run kit skills link")
-    out += [f"{now.folder / name} is not the kit's skill of that name: uv run kit skills link" for name in now.taken]
+        out.append(f"{now.page} does not say to read the church's AGENTS.md first: churchkit skills link")
+    out += [f"{now.folder / name} is not the kit's skill of that name: churchkit skills link" for name in now.taken]
     return out
 
 
@@ -327,4 +333,4 @@ def after_update() -> list[str]:
 
 def none() -> list[str]:
     _note(none=True)
-    return ["Noted: you find the skills in the church's own folder, and nothing is linked."]
+    return [*_on_the_path(), "Noted: you find the skills in the church's own folder, and nothing is linked."]

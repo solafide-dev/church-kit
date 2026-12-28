@@ -211,7 +211,7 @@ def says_it_is_made(sermon: dict | None) -> list[str]:
     line = next((r for r in rows if (r[0] < rows[0][0] + 90 or r[1] > rows[-1][1] - 90) and MADE.search(str(r[2]))), None)
     return [] if line is None else [
         f"the recording says at {clock(line[0])}, \u201c{str(line[2]).strip()[:140]}\u201d, and the sermon's record does not say whether it is made by AI, so no post is marked as that. "
-        f"If it is: uv run kit set {sermon['id']} ai_content true. If it is not: uv run kit set {sermon['id']} ai_content false"]
+        f"If it is: churchkit set {sermon['id']} ai_content true. If it is not: churchkit set {sermon['id']} ai_content false"]
 
 
 def label_after(steps, record: dict) -> list[str]:

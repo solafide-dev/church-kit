@@ -48,7 +48,7 @@ Someone may need to sign in to the podcast service so your agent can find the ad
 
 ## Reference
 
-This part is written from `providers/podcast/provider.toml` by `uv run kit reference`. `uv run kit provider podcast` prints the same, with the way in this church chose and what is still to set up.
+This part is written from `providers/podcast/provider.toml` by `churchkit reference`. `churchkit provider podcast` prints the same, with the way in this church chose and what is still to set up.
 
 The provider is `podcast`. Your podcast's feed, the public web address that lists every episode with its audio file. ChurchKit uses it to bring in sermons you've already posted, from any podcast service. It can't post new episodes. For that, use your podcast's own service, like Spotify.
 

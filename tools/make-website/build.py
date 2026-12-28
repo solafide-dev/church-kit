@@ -42,7 +42,7 @@ def site() -> dict:
             raise ConfigError(f"block {n} needs a 'title' and the 'piece' it shows.", "config/make-website.toml")
         if block["piece"] not in contracts.pieces():
             raise ConfigError(f"block {n} shows {block['piece']!r}, which is not a piece of sermon data. "
-                              "`uv run kit pieces` lists them.", "config/make-website.toml")
+                              "`churchkit pieces` lists them.", "config/make-website.toml")
         if block.get("after", "summary") not in BLOCK_PLACES:
             raise ConfigError(f"block {n}: 'after' is {block['after']!r}. It is one of: {', '.join(BLOCK_PLACES)}.",
                               "config/make-website.toml")

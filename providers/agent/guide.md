@@ -2,7 +2,7 @@ Your agent reads transcripts, writes summaries and posts, and picks topics for y
 unless you choose something else, and there's nothing to set up. Some jobs, like designing the sermon's artwork, always go to your agent.
 
 ChurchKit writes each job to `work/<sermon>/<step>/job.md`, with the instructions, the material and the exact format of the
-answer. The agent saves its answer next to it, and ChurchKit checks the answer before it keeps anything. `uv run kit next`
+answer. The agent saves its answer next to it, and ChurchKit checks the answer before it keeps anything. `churchkit next`
 lists the jobs that are waiting. [Working with an AI agent](../ai-agents.md#how-an-agent-does-one-of-the-kits-jobs) shows one from start
 to finish.
 
@@ -25,7 +25,7 @@ reading a picture take much less.
 
 > Do this week's reading and writing yourself, the way ChurchKit's jobs describe.
 
-For the agent: `uv run kit next` lists what is yours. For each one, `uv run kit do SERMON STEP`
+For the agent: `churchkit next` lists what is yours. For each one, `churchkit do SERMON STEP`
 writes the job. Do exactly that job, write the answer and nothing else to the file it
 names, and run the same command again. If it says "Refused", read the reasons,
 correct the answer and run it again. Leave `answered_by` as it is.
@@ -38,10 +38,10 @@ instead.
 ## Traps
 
 - **A free or small plan can run out.** The agent may slow down, or stop for the day halfway through a long transcript. You won't
-  lose anything. The job stays in `uv run kit next` until the agent gets back to it. If this happens every week, have
+  lose anything. The job stays in `churchkit next` until the agent gets back to it. If this happens every week, have
   [Google Gemini](gemini.md) read the transcripts and let your agent do the shorter jobs.
 - **A schedule can't do your agent's jobs.** They wait until the agent runs again. If the work has to finish with nobody there,
   use a model for these steps ([Running it on a schedule](../on-a-schedule.md)).
 - **The agent shouldn't change the job.** Each job comes with its own instructions, so summaries and topics stay consistent from
-  week to week. To change what you get, change the tool's settings (`uv run kit tool NAME`).
+  week to week. To change what you get, change the tool's settings (`churchkit tool NAME`).
 - **`model` is only a label here.** It's saved with each answer, and it doesn't change who does the work.

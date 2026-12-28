@@ -7,7 +7,7 @@ about = "Makes the slides for a service in your church's look, with song lyrics 
 best = "You show words on a screen."
 cost = "Free. A few seconds."
 answer = "text"
-at_approval = "keep what the person said about the slides, good or bad, in design/language.md (uv run kit design remark \"...\" --by WHO --about slides). Only what the person means to stand for later ones, in their own words. Talk on the way to this one is not that, nor is anything that you, or whoever passed it on, put in words of your own. Where you are not sure, ask them: \"Shall I keep this for the next ones?\""
+at_approval = "keep what the person said about the slides, good or bad, in design/language.md (churchkit design remark \"...\" --by WHO --about slides). Only what the person means to stand for later ones, in their own words. Talk on the way to this one is not that, nor is anything that you, or whoever passed it on, put in words of your own. Where you are not sure, ask them: \"Shall I keep this for the next ones?\""
 
 [settings.way]
 about = "Leave this empty to use your church's choice in design/design.toml ([slides] way). Set \"template\" on a step to always use the approved design there."
@@ -24,4 +24,4 @@ default = ""
 [[setup]]
 what = "The program that writes PowerPoint files is installed"
 check = "python:pptx"
-how = "Run `uv sync --extra services`, with any other extra this machine uses (`uv sync --extra services --extra transcribe`)."
+how = "ChurchKit gets it by itself when it's first needed. To get it ahead of time, run `churchkit fetch services`."

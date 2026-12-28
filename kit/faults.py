@@ -1,7 +1,7 @@
 """Where the kit itself falls over: kept on this machine, said in two lines, and named until it is reported or dropped.
 
 An agent that meets a fault in the middle of a job goes round it and says nothing. So the kit catches it, keeps what a
-report needs, and gives one command with nothing to fill in: `uv run kit report fault`. What is kept is in work/, which is
+report needs, and gives one command with nothing to fill in: `churchkit report fault`. What is kept is in work/, which is
 never saved, and holds no more than the command without what was typed after it, the kind of error, and the lines of the
 kit's own code. What the error said is left out where it could be the church's. Whether anything is posted is the church's
 one answer (kit.reports), and the finished text is read before it goes, as every report's is.
@@ -55,7 +55,7 @@ def _command(given: list[str]) -> str:
     parts = next((a.choices for a in known[given[0]]._actions if isinstance(a.choices, dict)), {}) if out and out[0] != "..." else {}
     for n, word in enumerate(given[1:], 1):
         out.append(word if n == 1 and word in parts else re.match(r"--[a-z-]*", word)[0] if word.startswith("--") else "...")
-    return " ".join(["uv run kit", *out])
+    return " ".join(["churchkit", *out])
 
 
 def _said(err: BaseException) -> str:
@@ -118,7 +118,7 @@ def in_a_step(err: Exception, tool, step: str) -> list[str]:
     """The same for a step that failed by a slip in the kit's code, to stand among what the step says; [] when it was no such thing."""
     if tool.custom or not isinstance(err, SLIPS) or isinstance(err, (json.JSONDecodeError, UnicodeError)) or _churchs(err) or not any(_place(f.filename) for f in traceback.extract_tb(err.__traceback__)):
         return []
-    return said(_keep(err, f"uv run kit do ... ...   (the tool {tool.name})"))
+    return said(_keep(err, f"churchkit do ... ...   (the tool {tool.name})"))
 
 
 def said(fault: dict) -> list[str]:
@@ -140,12 +140,12 @@ def what_to_do(fault: dict) -> list[str]:
         yes, why = None, str(stop.code)
     if not why:
         if report:
-            return [f"Its report is written and not posted yet. Go on with it: uv run kit report again {report['id']}"]
-        return ["The church has said yes to reports, and that yes covers this one: ask nobody. Report it now: uv run kit report fault"]
+            return [f"Its report is written and not posted yet. Go on with it: churchkit report again {report['id']}"]
+        return ["The church has said yes to reports, and that yes covers this one: ask nobody. Report it now: churchkit report fault"]
     if yes is False:
         return ["The church said no to reports, so it is not reported. Write it in agent/hurdles.md, and don't ask again."]
     if "has not said" in why:
-        return ["The church has not been asked yet whether you may report such things. Ask once: uv run kit report ask. After a yes: uv run kit report fault"]
+        return ["The church has not been asked yet whether you may report such things. Ask once: churchkit report ask. After a yes: churchkit report fault"]
     return [why]
 
 
@@ -158,7 +158,7 @@ def for_next() -> list[str]:
             return []
     except SystemExit:
         return []
-    return [f"ChurchKit broke on {f['at'][:10]} at `{f['ran']}` ({f['kind']} in {f['where']}). {' '.join(what_to_do(f))}   (not to be reported: uv run kit report fault --drop)" for f in waiting()[-3:]]
+    return [f"ChurchKit broke on {f['at'][:10]} at `{f['ran']}` ({f['kind']} in {f['where']}). {' '.join(what_to_do(f))}   (not to be reported: churchkit report fault --drop)" for f in waiting()[-3:]]
 
 
 def report(drop: bool = False, **more) -> list[str]:
@@ -177,7 +177,7 @@ def report(drop: bool = False, **more) -> list[str]:
     raised = f"{fault['kind']}: {fault['said']}" if fault["said"] else fault["kind"]
     often = f" It happened {fault['times']} times." if fault["times"] > 1 else ""
     left = "" if fault["said"] else " What the error said is left out, since it may be the church's own."
-    word = fault["ran"].removeprefix("uv run ").partition(" ...")[0].partition("   (")[0]
+    word = fault["ran"].partition(" ...")[0].partition("   (")[0]
     given = {"ran": fault["ran"], "happened": f"The command fell over with an error of Python's, and not with a message of its own.{often}{left}\n\n" + "\n".join([*fault["lines"], raised])}
     title = f"{word} falls over: {fault['kind']} in {fault['where']}"[:118]
     return reports.write("problem", title, given, of=fault["id"], **more)

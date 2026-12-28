@@ -1,4 +1,4 @@
-"""Whether a newer version of the kit is out: one line from `uv run kit next`, at most once
+"""Whether a newer version of the kit is out: one line from `churchkit next`, at most once
 a day.
 
 What leaves the machine is one request for the public list of the kit's versions, the same
@@ -91,5 +91,5 @@ def newer() -> str:
     if not there:
         return ""
     newest = there[-1]
-    return (f"ChurchKit {newest} is out; this church has {now}. `uv run kit update` brings it in, when the church wants it "
+    return (f"ChurchKit {newest} is out; this church has {now}. `churchkit update` brings it in, when the church wants it "
             "(docs/updating.md).")

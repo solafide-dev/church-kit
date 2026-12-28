@@ -12,7 +12,7 @@ def test_the_owners_word_in_the_agents_own_chat_counts_and_nobody_elses_does(fol
     folk.do(*FIRST)
     assert folk.agreed.owner().name == "Ada Vale" and "The owner: whoever writes in your own chat" in folk.do("people")[1]
     code, said = folk.do("people", "add", "John Carter", "--title", "elder", "--email", "john@example.org", "--by", "ada-vale", "--way", "chat", "--words", "Add John Carter, he's an elder.")
-    assert code == 0 and "agreed to by Ada Vale, by chat: John Carter is new" in said and "It counts from now on" in said and "uv run kit people hello john-carter" in said
+    assert code == 0 and "agreed to by Ada Vale, by chat: John Carter is new" in said and "It counts from now on" in said and "churchkit people hello john-carter" in said
     assert folk.people.find("john-carter").titles == ("elder",)
     code, said = folk.do("people", "change", "john-carter", "--title", "deacon", "--by", "john-carter", "--way", "chat", "--words", "I'm a deacon too")
     assert code == 1 and folk.people.find("john-carter").record["titles"] == ["elder"]  # and nothing was written
@@ -131,16 +131,16 @@ def test_who_has_to_say_yes_is_one_command(folk):
 def test_a_reminder_is_a_few_lines_and_the_schedule_is_said(folk, monkeypatch):
     begin(folk)
     code, said = folk.do("remind", "--role", "Media", "--every", "Saturday 09:00", "--by", "ada-vale", "--way", "chat", "--words", "Remind whoever is on media every Saturday morning")
-    assert code == 0 and "It counts from now on" in said and "Set this on your own schedule now" in said and "uv run kit run remind-media --again" in said
+    assert code == 0 and "It counts from now on" in said and "Set this on your own schedule now" in said and "churchkit run remind-media --again" in said
     assert len((folk.home / "flows/remind-media.toml").read_text(encoding="utf-8").splitlines()) < 9
     from datetime import datetime
 
     monkeypatch.setattr(folk.days, "now", lambda: datetime(2027, 1, 2, 9, 30))
-    assert "due since Saturday 09:00: uv run kit run remind-media --again" in folk.do("next")[1]
+    assert "due since Saturday 09:00: churchkit run remind-media --again" in folk.do("next")[1]
     folk.do("run", "remind-media", "--again")
     folk.do("do", "remind-media", "remind")
     job = next((folk.home / "work").rglob("remind/job.md")).read_text(encoding="utf-8")
-    assert "Hi Mia, just a reminder that you're on Media on Sunday, January 3." in job and "uv run kit tell --to mia-lund" in job and "@" not in job
+    assert "Hi Mia, just a reminder that you're on Media on Sunday, January 3." in job and "churchkit tell --to mia-lund" in job and "@" not in job
     folk.do("serving", "2027-01-03", "media", "Nora Quill")
     assert folk.records.read("service/2027-01-03-morning")["serving"] == [{"role": "media", "names": ["Nora Quill"]}]
     assert folk.do("remind", "--role", "x", "--every", "sometimes")[0] == 1

@@ -16,7 +16,7 @@ Nothing. If you don't check the chat often, use [email](email.md) for approvals 
 
 For the agent: send one message for each thing. Say what happened first, in plain words that are easy to read on
 a phone. Ask questions that can be answered in a word, and include what the person needs to
-decide. `uv run kit tell` and `uv run kit ask` print how.
+decide. `churchkit tell` and `churchkit ask` print how.
 
 ## What only a person can do
 

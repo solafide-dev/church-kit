@@ -5,7 +5,7 @@ The kit's version is in pyproject.toml, and CHANGELOG.md has an entry for every 
 entry since 0.6 carries a prompt for the church's agent ("For the church's agent"): what to
 do now, what to check, what to leave alone. The church records the version it has taken in
 in agent/kit-version, and the entries of agent/decisions.md its agent has read in
-agent/decisions-read, both with `uv run kit version --read`, so that the record holds on
+agent/decisions-read, both with `churchkit version --read`, so that the record holds on
 every machine and for every agent.
 
 Until then, every `kit` command begins by printing what is still to be done (`banner`): the
@@ -41,7 +41,7 @@ OLDER = "### Still to be done from earlier versions"
 # of what those asked is refused by now, or no longer so.
 ENOUGH = "0.8.0"
 READ_HEAD = ("# The entries of agent/decisions.md this church's agent has read, one heading to a line.\n"
-             "# Written by `uv run kit version --read`; do not write it by hand.\n")
+             "# Written by `churchkit version --read`; do not write it by hand.\n")
 
 
 def current() -> str:
@@ -120,9 +120,9 @@ def notice() -> str | None:
         if not any(SERMON_DIR.glob("*.json")):
             return None  # a church that has not begun has nothing to compare
         return (f"The kit is at version {now}, and nothing records which version this church has taken in. "
-                "Run `uv run kit version`.")
+                "Run `churchkit version`.")
     return (f"The kit is now version {now}; this church last took in {was}. "
-            "Run `uv run kit version` to see what changed.")
+            "Run `churchkit version` to see what changed.")
 
 
 # What someone else wrote in agent/decisions.md -------------------------------------------
@@ -197,14 +197,14 @@ def banner() -> str | None:
     changed = was != now and (was is not None or any(SERMON_DIR.glob("*.json")))
     if changed and was is None:
         parts.append(f"ChurchKit is at version {now}, and nothing records which version this church last took in.\n"
-                     "Run `uv run kit version`, and do what it says before the week's work.")
+                     "Run `churchkit version`, and do what it says before the week's work.")
     elif changed:
         entries_now, passed = to_do()
         head = f"YOU ARE NOW ON CHURCHKIT {now}; this church last took in {was}."
         whole = []
         for number, text in entries_now:
             title = text.splitlines()[0].removeprefix("## ")
-            said = prompt(text) or "Read its entry: `uv run kit version`, and do what it says a church has to do."
+            said = prompt(text) or "Read its entry: `churchkit version`, and do what it says a church has to do."
             whole.append(f"--- {title}\n\n{said}")
             if passed and number == ENOUGH:
                 whole.insert(0, passed_over(passed))
@@ -213,7 +213,7 @@ def banner() -> str | None:
         whole += [f"--- {line}" for line in reports.to_try()]
         showing.add(mark_ := _mark("\n".join([head, *whole])))
         if mark_ in before:
-            parts.append(f"{head} What that asks comes before the week's work: uv run kit version")
+            parts.append(f"{head} What that asks comes before the week's work: churchkit version")
         else:
             parts += [f"{head} Do this first, before the week's work,\nversion by version (docs/for-the-agent.md, \"Know which version you are on\"):", *whole]
     unseen = decisions_unread()
@@ -242,12 +242,12 @@ def banner() -> str | None:
             pass
         if changed:
             end = ("When every step above is done, the church told and its answer written in agent/decisions.md:\n"
-                   "    uv run kit version --read\n"
-                   "Every kit command says this in short until then. `uv run kit version` says it whole. Do not run it with --read only to quiet this.")
+                   "    churchkit version --read\n"
+                   "Every kit command says this in short until then. `churchkit version` says it whole. Do not run it with --read only to quiet this.")
         else:
-            end = "Once you have read them:\n    uv run kit version --read"
+            end = "Once you have read them:\n    churchkit version --read"
         return "\n\n".join(parts + [end])
-    return "\n".join(parts + ["Every command says this until it is done and recorded: uv run kit version --read"])
+    return "\n".join(parts + ["Every command says this until it is done and recorded: churchkit version --read"])
 
 
 def mark() -> str:

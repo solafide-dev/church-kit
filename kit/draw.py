@@ -1,4 +1,4 @@
-"""The picture of a flow, or of where one sermon stands in it, for a phone: `uv run kit map`.
+"""The picture of a flow, or of where one sermon stands in it, for a phone: `churchkit map`.
 
 It is laid out from the flow's own file, from the top down. What a person does stands out in green;
 what the agent does is white; a no leads back, in orange; and another flow that begins from this one

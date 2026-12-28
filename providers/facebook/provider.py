@@ -330,7 +330,7 @@ def asked_after(settings: dict, held: dict, kept: str) -> dict:
         return graph(settings, f"{held['id']}?fields=status,permalink_url")
     except Failed as failure:
         raise SystemExit(f"An earlier try ({held.get('at', '')[:16]}) may have put this out, and Facebook does not say how it stands: {failure}\n"
-                         f"Nothing new was posted. Look at the Page. If it is there, note its address with `uv run kit set`; if it is not there after an hour, delete {kept} and do the step again.") from None
+                         f"Nothing new was posted. Look at the Page. If it is there, note its address with `churchkit set`; if it is not there after an hour, delete {kept} and do the step again.") from None
 
 
 def upload(settings: dict, file: Path, title: str, words: str, picture: Path | None, log=print, kept: str = "") -> dict:
@@ -546,7 +546,7 @@ def _story_taken_up(settings: dict, file: Path, kept: str, ai: bool, log=print, 
     if not _story_is_out(status):
         if status.get("video_status") == "expired" and not never:
             raise SystemExit(f"An earlier try ({held.get('at', '')[:16]}) may have put this story out, and Facebook says only that it is over. Nothing new was posted. "
-                             f"Ask whoever looks after the Page whether it was there. If it was: uv run kit set clip/... posts '[{{\"at\": \"facebook-story\"}}]'. If not, delete {kept} and do the step again.")
+                             f"Ask whoever looks after the Page whether it was there. If it was: churchkit set clip/... posts '[{{\"at\": \"facebook-story\"}}]'. If not, delete {kept} and do the step again.")
         if given_up(status) or never and another(held, file):
             over(kept)
             return None

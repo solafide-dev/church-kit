@@ -7,5 +7,5 @@ best = "You show your songs with OpenLP, or another program that reads OpenLyric
 cost = "Free. Instant."
 
 [settings.arrangement]
-about = "Which version of the song to use, by its id. Leave it empty for the first one. `uv run kit songs --openlp FOLDER` makes a file for every version."
+about = "Which version of the song to use, by its id. Leave it empty for the first one. `churchkit songs --openlp FOLDER` makes a file for every version."
 default = ""

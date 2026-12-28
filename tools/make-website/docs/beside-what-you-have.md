@@ -74,7 +74,7 @@ your church's copy of ChurchKit on your computer. Then:
 
 ```sh
 cp flows/examples/website.toml flows/website.toml
-uv sync --extra transcribe        # add --extra gpu on a machine with an NVIDIA card
+churchkit fetch transcribe
 ```
 
 **For a podcast,** save the feed's address:
@@ -91,7 +91,7 @@ speaker = "John Smith"
 ```
 
 **For YouTube,** change the first step of `flows/website.toml` to
-`tool = "import-youtube"`, run `uv sync --extra youtube` too, and save the address of the
+`tool = "import-youtube"`, run `churchkit fetch youtube` too, and save the address of the
 playlist or the channel:
 
 ```toml
@@ -115,17 +115,17 @@ listen_url = "https://open.spotify.com/show/your-show-id"
 Then check it:
 
 ```sh
-uv run kit flows          # "ready", or what is still needed
-uv run kit flows write
-uv run kit check
+churchkit flows          # "ready", or what is still needed
+churchkit flows write
+churchkit check
 ```
 
 ## Start with three sermons
 
 ```sh
-uv run kit start website --limit 3     # three to begin with
-uv run kit go                          # fetch and transcribe them
-uv run kit next                        # says the summaries are waiting, and for whom
+churchkit start website --limit 3     # three to begin with
+churchkit go                          # fetch and transcribe them
+churchkit next                        # says the summaries are waiting, and for whom
 ```
 
 Your agent does each `read` step. If you use a Gemini key, `go` does them
@@ -133,7 +133,7 @@ Your agent does each `read` step. If you use a Gemini key, `go` does them
 the website on your own computer before you show anyone:
 
 ```sh
-uv run kit make website --quick
+churchkit make website --quick
 uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ```
 
@@ -144,7 +144,7 @@ explains how to add the rest of your sermons, a few at a time.
 ## Each week after that
 
 ```sh
-uv run kit go --start
+churchkit go --start
 ```
 
 This checks for new sermons and does everything a program can do.
@@ -164,9 +164,9 @@ guessing. It can also find the passage later in the sermon itself.
 **To fix a wrong or missing detail:**
 
 ```sh
-uv run kit set SERMON title "The Good Shepherd"
-uv run kit set SERMON speaker "John Smith"
-uv run kit set SERMON passage "John 10:1-18"
+churchkit set SERMON title "The Good Shepherd"
+churchkit set SERMON speaker "John Smith"
+churchkit set SERMON passage "John 10:1-18"
 ```
 
 Your correction stays, even if someone edits the original description later. If you keep fixing the same mistake every week, that's
@@ -181,8 +181,8 @@ You can leave it out.
 ## Leaving a sermon out
 
 ```sh
-uv run kit set SERMON public false       # off the website
-uv run kit set SERMON public true        # back again
+churchkit set SERMON public false       # off the website
+churchkit set SERMON public true        # back again
 ```
 
 ChurchKit remembers, so the next import won't bring it back. To leave

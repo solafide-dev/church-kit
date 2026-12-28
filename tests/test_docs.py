@@ -91,21 +91,21 @@ def test_every_command_in_the_guides_is_one_the_kit_has():
         if page.name in ("CHANGELOG.md", "updating.md"):  # these name what things used to be called
             continue  # it names the earlier version's commands too
         for span in spans(page):
-            for found in re.finditer(r"uv run kit ([a-z]+)((?: +(?!uv run)[^#|;&]*)?)", span):
+            for found in re.finditer(r"churchkit ([a-z]+)((?: +(?!uv run)[^#|;&]*)?)", span):
                 command, rest = found.group(1), found.group(2)
                 if command not in known:
-                    wrong.append(f"{name_of(page)}: `uv run kit {command}` is not a command")
+                    wrong.append(f"{name_of(page)}: `churchkit {command}` is not a command")
                     continue
                 flags = {flag for action in known[command]._actions for flag in action.option_strings}
                 parts = next((a.choices for a in known[command]._actions if isinstance(a.choices, dict)), None)  # a command with parts of its own: `kit design show`
                 if parts:
                     part = (rest.split() or [""])[0]
                     if part and re.fullmatch(r"[a-z]+", part) and part not in parts:
-                        wrong.append(f"{name_of(page)}: `uv run kit {command}` has no part `{part}`")
+                        wrong.append(f"{name_of(page)}: `churchkit {command}` has no part `{part}`")
                     flags |= {flag for action in (parts[part]._actions if part in parts else ()) for flag in action.option_strings}
                 for flag in re.findall(r"(?<![\w-])--[a-z][a-z-]*", rest):
                     if command not in free and flag not in flags:
-                        wrong.append(f"{name_of(page)}: `uv run kit {command}` does not take {flag}")
+                        wrong.append(f"{name_of(page)}: `churchkit {command}` does not take {flag}")
     assert wrong == []
 
 

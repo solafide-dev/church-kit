@@ -20,7 +20,7 @@ def whom(settings: dict, record: dict) -> tuple[list[tuple[str, object]], dict, 
         names = asking.on_the_day(settings["role"], record)
         if not names:
             when = f"on {blanks['day']}" if day else "at the next service"
-            return [], blanks, [f"Nobody is written down for {settings['role']} {when}. Ask the church who it is, and then: uv run kit serving {service.get('date') or 'YYYY-MM-DD'} \"{settings['role']}\" \"NAME\""]
+            return [], blanks, [f"Nobody is written down for {settings['role']} {when}. Ask the church who it is, and then: churchkit serving {service.get('date') or 'YYYY-MM-DD'} \"{settings['role']}\" \"NAME\""]
         found = [(n, match[0] if len(match := people.called(n)) == 1 else None) for n in names]
     elif settings["title"]:
         rules = agreed.table()
@@ -46,6 +46,6 @@ def prepare(job) -> dict:
         for blank, value in {**blanks, "name": name.split()[0]}.items():
             said = said.replace(f"{{{blank}}}", value)
         said = " ".join(said.split())
-        parts.append(f"### {name}\n\n> {said}\n\n" + (f"uv run kit tell --to {person.id} \"{said}\"" if person and (person.ways or agreed.is_owner(person))
+        parts.append(f"### {name}\n\n> {said}\n\n" + (f"churchkit tell --to {person.id} \"{said}\"" if person and (person.ways or agreed.is_owner(person))
                                                       else f"There is no way to reach {name}: {'none is written down' if person else 'nobody is written down by that name'}. Tell the church, and ask how to reach them."))
     return {"instructions": tools.prompt(job.tool), "material": "\n\n".join(parts)}

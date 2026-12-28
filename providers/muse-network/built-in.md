@@ -44,7 +44,7 @@ Hand back their words, and when they came.
 
 ## notify.requests
 
-What somebody asks for through their Muse is held to `uv run kit requests` as any request is.
+What somebody asks for through their Muse is held to `churchkit requests` as any request is.
 
 ## Check
 

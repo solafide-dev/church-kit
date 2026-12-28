@@ -1,4 +1,4 @@
-"""A record in data format 2 made one in format 3. `uv run kit migrate` calls it for each.
+"""A record in data format 2 made one in format 3. `churchkit migrate` calls it for each.
 
 What each thing becomes (docs/data-format.md has the new shape):
 

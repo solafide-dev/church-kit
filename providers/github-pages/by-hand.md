@@ -39,7 +39,7 @@ $privacy   - The church's own address: $host. If there is one, open https://gith
 5. **The settings.** In `config/github-pages.toml`: `repository = "$website"`. In
    `config/make-website.toml`: `url = "$url"`. Then:
 
-       uv run kit save "The website has a repository of its own"
+       churchkit save "The website has a repository of its own"
 
 6. **The first website.** Open https://github.com/$church/actions, choose **Make the website and send
    it**, and wait for the run to finish. If none has begun, press **Run workflow**. The pages are then in

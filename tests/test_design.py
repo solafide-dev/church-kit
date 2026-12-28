@@ -157,7 +157,7 @@ def test_a_card_new_each_week_is_the_agents_and_goes_through_the_same_checks(wee
     church.kit("design", "remark", "Quiet, please. Nothing that shouts.", "--by", "the pastor", "--about", "card", capsys=capsys)
     code, said = church.kit("do", record["id"], "slide", capsys=capsys)
     job = (church.home / "work" / record["id"] / "slide" / "job.md").read_text(encoding="utf-8")
-    assert "Nothing that shouts" in job and f"uv run kit design picture FILE --for {record['id']}" in job and "made new each week" in job, job
+    assert "Nothing that shouts" in job and f"churchkit design picture FILE --for {record['id']}" in job and "made new each week" in job, job
     own = church.home / "work" / record["id"] / "design" / "card" / "card.typ"
     assert not own.exists() and "--from WHAT" in job
     code, said = church.kit("design", "week", "card", record["id"], capsys=capsys)
@@ -356,7 +356,7 @@ def test_migrate_moves_the_look_to_one_folder_and_the_website_reads_the_same(old
     assert "(Newest first." not in language and [line for line in language.splitlines() if line.startswith("## ")] == ["## What the church said", "## What the church agreed"]  # no empty headings
     assert "schema = 3\n\n[church]" in church  # the blank line is as the church had it
     assert "No program can draw in Lora (`display`) yet" in said and "Figtree (`" not in said, said
-    assert "BEFORE THE NEXT CARD" in said and "uv run kit design status" in said and "made as it was" not in said, said
+    assert "BEFORE THE NEXT CARD" in said and "churchkit design status" in said and "made as it was" not in said, said
     assert held(old) == ["joy"] and not (old.home / "design" / "examples").exists()  # the cards it chose are the first of its collection
     assert 'tool = "make-card"' in old.read("flows/weekly.toml") and not (old.home / "config" / "slide-designed.toml").exists()
     assert old.flows.doer(old.flows.get("weekly").steps["slide"]) == "agent"
@@ -704,7 +704,7 @@ def test_a_step_with_settings_of_its_own_is_still_a_flow_after_the_move(old, cap
 
 def test_a_design_begun_before_the_move_takes_nothing_from_the_website(old, capsys):
     code, said = old.kit("design", "start", capsys=capsys)
-    assert code != 0 and "uv run kit migrate" in said and not (old.home / "design").exists(), said
+    assert code != 0 and "churchkit migrate" in said and not (old.home / "design").exists(), said
     assert old.kit("design", "starts", capsys=capsys)[0] == 0  # looking is allowed
     # One made by hand all the same: the church's look stays where it is, and the kit says the truth.
     before = old.settings.load(old.home / "church.toml")["branding"]
@@ -805,7 +805,7 @@ main(sys.argv[1:])
 @pytest.mark.parametrize("command", [("check",), ("next",), ("version",), ("flows",), ("make", "website", "--quick"), ("migrate", "--dry-run"), ("migrate",), ("design", "status")],
                          ids=lambda c: " ".join(c))
 def test_a_machine_with_no_drawing_programs_runs_what_github_and_a_saving_machine_run(looked, command):
-    """GitHub runs `uv sync --locked` and `uv run kit check`, with no extras, before it makes
+    """GitHub runs `uv sync --locked` and `churchkit check`, with no extras, before it makes
     any church's website; `kit save` runs the same check. None of these may need the programs
     that draw. Each is run here in a process of its own with those programs hidden."""
     import os
@@ -901,7 +901,7 @@ def test_a_title_no_font_can_draw_is_not_sent_out_as_empty_boxes(church, capsys,
     church.flow("c", 'title = "C"\nexpects = ["title", "date"]\n[steps.slide]\ntool = "make-card"\n')  # with no pause after it
     record = church.sermon(flow="c", title=title, speaker=speaker, passage="Matthew 6:12")
     code, said = church.kit("go", capsys=capsys)
-    assert "was not made" in said and "No font here has the letters" in said and title[0] in said and "uv run kit design take" in said, said
+    assert "was not made" in said and "No font here has the letters" in said and title[0] in said and "churchkit design take" in said, said
     assert not church.records.get(church.records.read(record["id"]), "picture")
     code, said = church.kit("check", capsys=capsys)
     assert "No font here has the letters" in said and "the church's own sermons have" in said, said
@@ -2025,7 +2025,7 @@ def test_a_finished_picture_of_the_churchs_script_goes_to_the_yes_and_joins(base
     based.write("design/design.toml", BOTH + "options = 2\n")
     ID = based.sermon("2026-03-15-vine", flow="c", title="The Vine", passage="John 15:1-8", speaker="Ruth Okafor", date="2026-03-15")["id"]
     job = based.kit("do", ID, "slide", capsys=capsys) and (based.home / "work" / ID / "slide" / "job.md").read_text(encoding="utf-8")
-    assert f"uv run kit design picture FILE --for {ID} --whole" in job, job
+    assert f"churchkit design picture FILE --for {ID} --whole" in job, job
     Image.new("RGB", (1920, 1080), "#224466").save(tmp_path / "by-script.png")
     Image.new("RGB", (1920, 1200), "#224466").save(tmp_path / "tall.png")
     if option == 2:
