@@ -70,11 +70,11 @@ The folder of its records is `data/custom-retreat/` and is made with the first. 
 
 ```console
 $ echo '{"title": "Bad", "about": "x", "pieces": ["colour"], "told_by": []}' > custom/types/bad.json
-$ mkdir custom/tools/loud && printf 'task = "write-questions"\nkind = "program"\ntitle = "Loud"\nabout = "x"\n' > custom/tools/loud/tool.toml
+$ mkdir custom/tools/loud && printf 'task = "custom-shout"\nkind = "program"\ntitle = "Loud"\nabout = "x"\n' > custom/tools/loud/tool.toml
 $ churchkit check | grep '^error'
 error: custom/types/bad.json: names a piece 'colour' that is not there.
 error: custom/types/bad.json: needs 'told_by', the pieces that tell one from another, such as ["date", "name"].
-error: custom/tools/loud/tool.toml: fulfils a task 'write-questions' that does not exist. A task of the church's own is named with 'custom-' in front: 'custom-write-questions'.
+error: custom/tools/loud/tool.toml: fulfils a task 'custom-shout' that does not exist. `churchkit tasks` lists them.
 error: custom/tools/loud/tool.toml: a program needs a tool.py beside its tool.toml.
 ```
 

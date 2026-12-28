@@ -49,7 +49,7 @@ The first time there is no model on this machine, and the command does not downl
 
 What it prints when it hears, from a run elsewhere, is not on this page, since the machine that holds the pages to the code has no model. The shape is `start: 17.6 John,  18.4 Chapter  18.7 10.  |20.1 start|  20.1 The  20.3 first`.
 
-It has no options. It needs the extra `transcribe` with its model, ffmpeg and the recording; no yes and no network. It takes about as long as loading the model. It can be run any number of times, and leaves nothing half done.
+It has no options. It needs the extra `transcribe` with its model, ffmpeg and the recording; no yes and no network. It can be run any number of times, and leaves nothing half done.
 
 ## What an agent is told to do next
 

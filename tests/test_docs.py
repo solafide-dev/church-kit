@@ -79,7 +79,8 @@ def test_no_guide_is_named_for_an_agents_own_instruction_file():
 def spans(page: Path) -> list[str]:
     """Each piece of code a page shows: a line of a fenced block, or a span in backticks."""
     text = page.read_text(encoding="utf-8")
-    lines = [line for block in FENCE.findall(text) for line in block.splitlines()[1:-1]]
+    lines = [line for block in FENCE.findall(text) for line in block.splitlines()[1:-1]
+             if not block.startswith("```console") or line.startswith("$ ")]  # what a command printed is no command (docs/under-the-hood)
     return lines + re.findall(r"`([^`\n]+)`", FENCE.sub("", text))
 
 
