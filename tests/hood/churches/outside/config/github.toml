@@ -1,0 +1,4 @@
+way = "git-push"
+
+[setup]
+can_push = true

@@ -1,0 +1,6 @@
+schema = 3
+
+[church]
+name = "Grace Chapel"
+location = "Springfield, Ohio"
+timezone = "America/Chicago"

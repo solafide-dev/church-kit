@@ -1,0 +1,23 @@
+{
+ "id": "2026-12-20-the-vine",
+ "type": "sermon",
+ "title": "The Vine",
+ "date": "2026-12-20",
+ "passage": "John 15:1-8",
+ "public": true,
+ "transcript": {
+  "file": "transcripts/2026-12-20-the-vine.json",
+  "model": "test",
+  "duration": 204.0,
+  "made": "sha256:a095ef67db889b4ae4511d880d8f25c5b2b4b683d7dc9cef83454d02d6fe1b49",
+  "sermon_bounds": {
+   "start": 0,
+   "end": 204.0
+  }
+ },
+ "sources": {
+  "public": {"by": "tool", "tool": "approval", "at": "2026-12-28T22:02:35+00:00", "kit": "0.12.0"},
+  "transcript.sermon_bounds": {"by": "tool", "tool": "measure", "at": "2026-12-28T22:02:35+00:00", "kit": "0.12.0"},
+  "transcript": {"by": "tool", "tool": "transcribe", "at": "2026-12-28T22:02:35+00:00", "kit": "0.12.0"}
+ }
+}

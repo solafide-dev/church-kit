@@ -1,0 +1,30 @@
+name = "hall"
+title = "The Hall"
+about = "A made-up place, for the pages of docs/under-the-hood. What is posted there is a line in work/hall/wall.txt."
+
+[services.posting]
+title = "Publishing"
+about = "Posting a sermon where people watch or listen."
+
+[services.posting.actions.post]
+about = "Put the sermon up."
+
+[[ways]]
+name = "wire"
+kind = "program"
+about = "A program posts it."
+
+[[ways.setup]]
+what = "A sermon was posted once as a trial, and the church has seen it"
+check = "confirm:trial_post"
+how = "Post one."
+
+[[ways]]
+name = "by-hand"
+kind = "agent"
+about = "The agent pins it up."
+
+[[ways.setup]]
+what = "The agent has pinned one up as a trial"
+check = "confirm:hand_tried"
+how = "Pin one up."
