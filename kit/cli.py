@@ -685,7 +685,7 @@ def cmd_flows(args) -> int:
     for flow in found.values():
         bad, waiting = flows.problems(flow), flows.unready(flow)
         state = "has problems" if bad else "needs set-up" if waiting else "ready"
-        print(f"{flow.name:20} {state:13} {flow.title}  ({len(runner.on_flow(flow))} {_many(flow)} on it)")
+        print(f"{flow.name:20} {state:13} {flow.title}  ({_many(flow, len(runner.on_flow(flow)))} on it)")
         for line in bad + ([] if bad else waiting):
             print(f"    {line}")
         for line in [] if bad else flows.cautions(flow):
@@ -732,9 +732,11 @@ def _look_after(args) -> int:
             raise SystemExit(f"{name} is not among the flows that were put away.")
         if here.exists():
             raise SystemExit(f"flows/{name}.toml is there already. Give one of the two another name first.")
+        was = overview.answers().get(name, {}).get("file")
+        same = "as it was" if was == overview.digest(there) else "and its file was changed while it was put away: look at it before anything runs on it" if was else "as its file stands now"
         there.rename(here)
         overview.note(name, "keep", by, [])
-        print(f"{name} is back in flows/, as it was, by the word of {by}. What was taken off it before is not on it: `uv run kit join {name} SERMON` puts one on it.")
+        print(f"{name} is back in flows/, {same}. That was the word of {by}. What was taken off it before is not on it: `uv run kit join {name} SERMON` puts one on it.")
     else:
         if not here.exists():
             raise SystemExit(f"{name} is put away already." if there.exists() else f"There is no flow named {name!r} in flows/.")
@@ -753,17 +755,20 @@ def _look_after(args) -> int:
         there.parent.mkdir(exist_ok=True)
         here.rename(there)
         here.with_suffix(".md").unlink(missing_ok=True)  # the kit wrote it, and writes it again
-        overview.note(name, "away", by, why)
+        overview.note(name, "away", by, why, file=overview.digest(there))
         print(f"{name} is put away, by the word of {by}. It is in flows/put-away/, nothing starts it, and what was done on it stays known. To take it back: uv run kit flows back {name}\n"
               f"If something starts it by the clock (your own schedule), take that out too.")
     flows.write_pages()
-    if agreed.begun():
+    if any(c.key == f"flow {name}" for c in agreed.changes()):
         print("This changed a flow, so it takes the word of somebody who may: uv run kit agree")
     return 0
 
 
-def _many(flow: flows.Flow) -> str:
-    return "sermons" if flow.on in ("church", contracts.SERMON) else f"of type {flow.on}"
+def _many(flow: flows.Flow, count: int) -> str:
+    """How many of them, in words: "1 sermon", "2 clips"."""
+    from .overview import _many as counted
+
+    return counted(count, flow.on)
 
 
 def cmd_run(args) -> int:
@@ -1841,6 +1846,9 @@ def _join(args) -> int:
         page = _page(record)
         others = [n for n in progress.flows(record) if n != flow.name]
         flows.join(flow, record)
+        if twice := flows.twice(flow, record):
+            print(f"{records.ref(record)}: {', '.join(twice)} was done on this flow before, and is done again now, since nothing kept of it says that it is done. "
+                  "If that sends something to somebody, look first whether they have it, and ask the church.")
         for name in others if args.instead else ():
             flows.leave(name, record)
         records.save(record)
@@ -1849,7 +1857,7 @@ def _join(args) -> int:
                                                  else f"still on {' and '.join(others)} as well. To take it off: uv run kit leave {others[0]} {records.ref(record)}"))
         _say_of_the_page(page, record, f"{records.ref(record)}: ")
         _say_left_waiting(record)
-    print(f"{len(chosen)} {'sermons' if flow.on == contracts.SERMON else 'records'} are now on the flow {flow.name!r}.")
+    print(f"{_many(flow, len(chosen))} {'is' if len(chosen) == 1 else 'are'} now on the flow {flow.name!r}.")
     return 0
 
 

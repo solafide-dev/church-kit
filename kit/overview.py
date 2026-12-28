@@ -7,6 +7,7 @@ the agent with the reason, and it asks the church. Nothing here changes a flow.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 from collections import Counter
@@ -22,6 +23,7 @@ from .plainly import Box, listed
 from .settings import settings
 
 
+BROKEN = "There is a mistake in its file, so it can't be shown, and it doesn't run until that is fixed."
 LONG = 30  # days after which a flow that was used once, or never, is asked about
 NEEDS = ("Needs from you", "Needs from people")  # where the church says whom to ask, it says who
 ANSWERS = ROOT / "agent" / "flows.json"  # what the church said of the flows that looked left over, or were put away
@@ -34,12 +36,14 @@ class Seen:
     purpose: str
     starts: str
     needs: str
+    unasked: str  # what goes out though nobody said yes to it, in sentences
     last: str
     now: str
     done: list[tuple[str, dict]] = field(default_factory=list)  # what finished it, the oldest first
     on: list[dict] = field(default_factory=list)  # what is on it and seen
     hidden: list[dict] = field(default_factory=list)  # what is on it and hidden
     after: str = ""  # the flow whose sermons it begins from
+    last_at: str = ""  # when something was last done on it
     why: list[str] = field(default_factory=list)  # why it looks left over; empty when it does not
 
 
@@ -48,8 +52,12 @@ def answers() -> dict:
     return json.loads(ANSWERS.read_text(encoding="utf-8")) if ANSWERS.exists() else {}
 
 
-def note(name: str, said: str, by: str, why: list[str]) -> None:
-    held = {**answers(), name: {"said": said, "by": by, "at": records.now(), **({"why": " ".join(why)} if why else {})}}
+def digest(path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+
+
+def note(name: str, said: str, by: str, why: list[str], **more) -> None:
+    held = {**answers(), name: {"said": said, "by": by, "at": records.now(), **more, **({"why": " ".join(why)} if why else {})}}
     if not said:
         del held[name]
     if held or ANSWERS.exists():
@@ -86,8 +94,14 @@ def _gives(flow: flows.Flow) -> set[str]:
     return kept - {"recording", "posts"} | {f"posts:{p}" for p in days.places(flow)}
 
 
+def broken() -> list[flows.Flow]:
+    """The flows whose files have a mistake in them, so that nobody can say what they do."""
+    return [f for f in flows.every().values() if not f.action and flows.problems(f)]
+
+
 def seen() -> list[Seen]:
-    known = {name: f for name, f in flows.every().items() if not f.problems and not f.action}
+    wrong = {f.name for f in broken()}
+    known = {name: f for name, f in flows.every().items() if name not in wrong and not f.action}
     kinds = {on: records.every(on=on) for on in {f.on for f in known.values()} | {contracts.SERMON} if on != "church"}
     out = []
     for flow in known.values():
@@ -102,7 +116,7 @@ def seen() -> list[Seen]:
         ended = f", for \u201c{records.called(done[-1][1])}\u201d" if done and done[-1][0] == last and flow.on != "church" else ""
         names = [f"\u201c{records.called(r)}\u201d" for r in up]
         now = "nothing" if not up else f"{_many(len(up), flow.on)}: {listed(names)}" if len(up) <= 3 else _many(len(up), flow.on)
-        out.append(Seen(flow, flow.title, plainly.purpose(flow), plainly.starting(flow), plainly.wanted(flow), _day(last) + ended if last else "never", now, done, up, [r for r in on if records.hidden(r)]))
+        out.append(Seen(flow, flow.title, plainly.purpose(flow), plainly.starting(flow), plainly.wanted(flow), plainly.unasked(flow), _day(last) + ended if last else "never", now, done, up, [r for r in on if records.hidden(r)], last_at=last))
     for one in out:
         if one.flow.on == "clip":
             one.after = _sermons_flow(one, out, kinds)
@@ -133,29 +147,31 @@ def _long_here(flow: flows.Flow) -> bool:
 
 
 def _left_over(one: Seen, every: list[Seen]) -> list[str]:
-    """Why a flow looks left over, in sentences for a person; nothing when it does not."""
-    flow, why = one.flow, []
-    if one.on:
+    """Why a flow looks left over, in sentences for a person; nothing when it does not, or was used or set up in the last month."""
+    flow = one.flow
+    if one.on or (not _old(one.last_at) if one.last_at else not _long_here(flow)):  # of a new one nobody can tell: it has not had its turn yet
         return []
-    others = [o for o in every if o is not one and o.flow.on == flow.on and (o.on or o.done and (not one.done or o.done[-1][0] >= one.done[-1][0]))]
-    same = next((o for o in others if _jobs(flow) <= _jobs(o.flow)), None)
-    covers = same or next((o for o in others if _gives(flow) <= _gives(o.flow)), None)
-    runs = {at[:10] for at, _ in one.done}
+    in_use = [o for o in every if o is not one and o.flow.on == flow.on and (o.on or o.last_at and not _old(o.last_at))]
+    same = next((o for o in in_use if _jobs(flow) <= _jobs(o.flow)), None)
+    covers = same or next((o for o in in_use if _gives(flow) <= _gives(o.flow)), None)
     first = plainly.begins(flow)
     brings = first is not None and plainly._is(first, *plainly.BRINGS)
+    if brings and not covers:
+        return []  # what is posted next may come in by it
     if not one.done:
-        if not _long_here(flow):
-            return []  # it is new, or nobody can tell: it has not had its turn yet
-        why.append("It has never been used.")
-    elif len(one.done) == 1 and (covers or _old(one.done[0][0])):
-        why.append(f"It was used once, for \u201c{records.called(one.done[0][1])}\u201d, and that is finished.")
-    elif len(runs) == 1 and brings:
-        why.append(f"It brought in {_many(len(one.done), flow.on)} on {_day(one.done[-1][0])}, and nothing since.")
+        why = ["It has never been used." if not one.last_at else "Nothing was ever finished on it."]
+    elif len(one.done) == 1:
+        named = "" if flow.on == "church" else f", for \u201c{records.called(one.done[0][1])}\u201d,"
+        why = [f"It was used once{named} and that is finished."]
     elif not covers:
         return []
+    elif brings and len({at[:10] for at, _ in one.done}) == 1:
+        why = [f"It brought in {_many(len(one.done), flow.on)} on {_day(one.done[-1][0])}, and nothing since."]
+    else:
+        why = [f"It was last used on {_day(one.last_at)}."]
     if covers:
-        why.append(f"\u201c{covers.title}\u201d does {'the same steps, and more' if same else 'all of this for each new one'}.")
-    if brings and covers:
+        why.append(f"\u201c{covers.title}\u201d does {'all of this for each new one' if not same else 'the same steps' if _jobs(flow) == _jobs(covers.flow) else 'the same steps, and more'}.")
+    if brings:
         why.append("If it runs again, it could bring in a sermon you already have a second time.")
     return why
 
@@ -179,7 +195,7 @@ def with_next(flow: flows.Flow, boxes: list[Box]) -> list[Box]:
 def _card(sheet: picture.Sheet, one: Seen, left: float, asks: bool = False) -> tuple[float, float]:
     """One flow, on a card. Returns where it begins and ends."""
     top, inside, width = sheet.y, left + 30, picture.WIDTH - picture.EDGE - left - 60
-    facts = [("Starts", one.starts), (NEEDS[plainly.named(one.flow)], one.needs), ("Last ran", one.last), ("On it now", one.now)]
+    facts = [("Starts", one.starts), (NEEDS[plainly.named(one.flow)], one.needs), *([("Nobody's yes", one.unasked)] if one.unasked else []), ("Last ran", one.last), ("On it now", one.now)]
     if asks:
         facts = []
         if one.hidden:
@@ -190,10 +206,11 @@ def _card(sheet: picture.Sheet, one: Seen, left: float, asks: bool = False) -> t
         paper.y = top + 24
         paper.para(one.title, 38, bold=True, x=inside, width=width)
         paper.y += 4
-        paper.para(one.purpose, 31, picture.INK, x=inside, width=width)
+        if one.purpose:
+            paper.para(one.purpose, 31, picture.INK, x=inside, width=width)
         for name, said in facts:
             paper.y += 12
-            paper.words(inside, paper.y, name, 28, picture.GREEN if name in NEEDS else picture.FAINT, True)
+            paper.words(inside, paper.y, name, 28, picture.GREEN if name in NEEDS else picture.ORANGE if name == "Nobody's yes" else picture.FAINT, True)
             wide = picture.font(28, True).getlength(name) + 14
             lines = picture.wrap(said, picture.font(30), width - wide)
             if len(lines) > 1:
@@ -207,7 +224,7 @@ def _card(sheet: picture.Sheet, one: Seen, left: float, asks: bool = False) -> t
             paper.para(" ".join(one.why), 30, picture.ORANGE, x=inside, width=width, lead=1.28)
         paper.y += 22
 
-    write(trial := picture.Sheet(int(top) + 1400))
+    write(trial := picture.Sheet())
     if asks:
         sheet.box((left, top, picture.WIDTH - picture.EDGE, trial.y), "next", dashed=True, edge=picture.ORANGE)
     else:
@@ -229,7 +246,7 @@ def _in_order(kept: list[Seen]) -> list[Seen]:
 def draw() -> Image.Image:
     every = seen()
     kept, left = [s for s in every if not s.why], [s for s in every if s.why]
-    sheet = picture.Sheet(500 + 900 * max(1, len(every)))
+    sheet = picture.Sheet()
     sheet.para(f"How the work is done at {settings()['church']['name']}", 48, bold=True)
     sheet.y += 26
     roots = _roots(kept)
@@ -242,6 +259,10 @@ def draw() -> Image.Image:
             sheet.words(178, (low + sheet.y) / 2 - 2, "then, from the same sermon", 28, picture.FAINT, anchor="lm")
             _, low = _card(sheet, child, picture.EDGE + 60)
         sheet.y += 40
+    for flow in broken():
+        sheet.para(flow.title, 38, bold=True)
+        sheet.para(BROKEN, 31, picture.RED)
+        sheet.y += 24
     if left:
         sheet.y += 24
         sheet.para("Still needed?", 42, picture.ORANGE, bold=True)
@@ -260,10 +281,12 @@ def words() -> str:
     kept, left = _in_order([s for s in every if not s.why]), [s for s in every if s.why]
     lines = []
     for one in kept:
-        lines += [f"{one.title}. {one.purpose} It starts {one.starts}. {NEEDS[plainly.named(one.flow)]}: {one.needs}.",
+        lines += [" ".join(filter(None, [f"{one.title}.", one.purpose, f"It starts {one.starts}.", f"{NEEDS[plainly.named(one.flow)]}: {one.needs}.", one.unasked])),
                   f"Last ran: {one.last}. On it now: {one.now}.", ""]
+    for flow in broken():
+        lines += [f"{flow.title}. {BROKEN}", ""]
     for one in left:
-        lines += [f"Still needed? {one.title}. {one.purpose} {' '.join(one.why)}" + (f" Not finished on it: {_many(len(one.hidden), one.flow.on)}, hidden." if one.hidden else "") + " Keep it, or put it away?", ""]
+        lines += [" ".join(filter(None, [f"Still needed? {one.title}.", one.purpose, *one.why])) + (f" Not finished on it: {_many(len(one.hidden), one.flow.on)}, hidden." if one.hidden else "") + " Keep it, or put it away?", ""]
     return "\n".join(lines).strip()
 
 
@@ -289,8 +312,6 @@ def unfinished(flow: flows.Flow) -> list[tuple[dict, str]]:
     for record in there:
         if flow.name not in progress.flows(record) or flows.closed(flow, record):
             continue
-        if flow.on == "church" and not progress.steps(record, flow.name):
-            continue
-        left = [s for s, w in flows.state(flow, record).items() if w["state"] not in ("done", "skipped")] if not flow.problems else []
+        left = [s for s, w in flows.state(flow, record).items() if w["state"] not in ("done", "skipped")] if not flows.problems(flow) else []
         out.append((record, f"{'hidden; ' if records.hidden(record) else ''}still to do: {', '.join(left) or 'nothing that the kit can tell'}"))
     return out

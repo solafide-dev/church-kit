@@ -13,11 +13,10 @@ from dataclasses import dataclass, field
 from PIL import Image
 
 from . import ROOT
-from . import agreed, draw as picture, flows, plainly, who_may
-from .plainly import Box
+from . import agreed, draw as picture, flows, plainly
+from .plainly import Box, listed
 
 OF_ALL = {"title": "Its name", "starts": "How it starts", "ask": "What people are asked for", "missing": "Who is asked for what is missing", "expects": "What is there already", "on": "What it works on", "ahead": "Clips before the sermon's yes", "about": "What is said about it"}
-_PARTS = ("tool", "pause", "settings", "note", "needs", "gives", "rule", "only_when_named", "by_agent")
 
 
 @dataclass
@@ -35,30 +34,86 @@ def between(old: flows.Flow, new: flows.Flow) -> Change:
     out = Change([s for s in old.steps if s not in new.steps], [s for s in new.steps if s not in old.steps])
     for part in OF_ALL:
         if (was := getattr(old, part)) != (now := getattr(new, part)):
-            out.words[part] = _exactly(was, now)
+            out.words[part] = _missing(old, new) if part == "missing" else _texts(was, now) if isinstance(was, str) and part != "on" else _sides(_show(was), _show(now))
     for name, now in new.steps.items():
         if (was := old.steps.get(name)) is None:
             continue
-        gone = lambda step, flow, other: {a for a in step.after if a in other.steps}
-        if gone(was, old, new) != gone(now, new, old):
+        gone = lambda step, other: {a for a in step.after if a in other.steps}
+        if gone(was, new) != gone(now, old):
             out.moved.append(name)
-        if said := [_exactly(getattr(was, p), getattr(now, p)) for p in _PARTS if getattr(was, p) != getattr(now, p)]:
-            out.words[name] = "; ".join(said)
+        if said := _of_a_step(old, was, new, now):
+            out.words[name] = " ".join(said)
     return out
 
 
-def _exactly(was, now) -> str:
-    if isinstance(was, who_may.Rule) or isinstance(now, who_may.Rule):
-        was, now = (plainly.asked_how(r).replace("\n", "; ") if r else "nobody is named" for r in (was, now))
-    if isinstance(was, str) and isinstance(now, str) and was and now:
-        return agreed._pieces(was, now)
-    show = lambda v: ", ".join(map(str, v)) or "nothing" if isinstance(v, (tuple, list)) else ", ".join(f"{k}: {show(x)}" for k, x in v.items()) or "nothing" if isinstance(v, dict) else "yes" if v is True else str(v or "nothing")
-    return f"before: {show(was)}. After: {show(now)}"
+def _of_a_step(old: flows.Flow, was: flows.Step, new: flows.Flow, now: flows.Step) -> list[str]:
+    """Each thing that is different in a step, as a sentence that stands by itself."""
+    out = []
+    if was.is_pause != now.is_pause:
+        does = lambda flow, step: _who(flow, step) if step.is_pause else f"{_tool(step)} does it, and nobody is asked"
+        out.append(f"What happens here. {_sides(does(old, was), does(new, now))}")
+    elif was.tool != now.tool:
+        out.append(f"What does it. {_sides(_tool(was), _tool(now))}")
+    elif (was.rule, was.by_agent) != (now.rule, now.by_agent):
+        before, after = _who(old, was), _who(new, now)
+        out.append(f"Who says yes. {_sides(before, after)}" if before != after else f"Who says yes is written on the step itself, and is the same as before: {after}." if now.rule else f"Who says yes is no longer written on the step, and is the same as before: {after}.")
+    if was.is_pause and now.is_pause and was.pause != now.pause:
+        out.append(f"What is asked: {_texts(was.pause, now.pause)}")
+    for key in sorted({*was.settings, *now.settings}):
+        if was.settings.get(key) != now.settings.get(key):
+            out.append(f"The setting \u201c{key}\u201d. {_sides(*(_show(s.settings[key]) if key in s.settings else 'not set here' for s in (was, now)))}")
+    if was.note != now.note:
+        out.append(f"The note for the agent: {_texts(was.note, now.note)}")
+    if was.needs != now.needs:
+        out.append(f"What has to be there first. {_sides(*(listed(flows.the(p) for p in s.needs) or 'only what it always needs' for s in (was, now)))}")
+    if was.gives != now.gives:
+        out.append(f"What it is asked to give. {_sides(*('all it can' if s.gives is None else listed(flows.the(p) for p in s.gives) or 'nothing' for s in (was, now)))}")
+    if was.only_when_named != now.only_when_named:
+        out.append(f"When it is done. {_sides(*('only where it is asked for' if s.only_when_named else 'every time' for s in (was, now)))}")
+    return out
 
 
-def _near(flow: flows.Flow, wanted: set[str]) -> list[Box]:
+def _sides(was: str, now: str) -> str:
+    return f"Before: {was.rstrip('.')}. After: {now.rstrip('.')}."
+
+
+def _texts(was: str, now: str) -> str:
+    if was and now:
+        said = agreed._pieces(was, now)
+        return said if said.endswith('."') else f"{said}."
+    return f"\"{now}\" is new." if now else f"\"{was}\" is gone."
+
+
+def _show(value) -> str:
+    if isinstance(value, dict):
+        return ", ".join(f"{k}: {_show(v)}" for k, v in value.items()) or "nothing"
+    if isinstance(value, (tuple, list)):
+        return ", ".join(map(str, value)) or "nothing"
+    return {True: "yes", False: "no", None: "nothing", "": "nothing"}.get(value) or str(value) if isinstance(value, (bool, str, type(None))) else str(value)
+
+
+def _tool(step: flows.Step) -> str:
+    tool = flows.tool_of(step)
+    return f"\u201c{tool.title}\u201d" if tool else step.tool
+
+
+def _who(flow: flows.Flow, step: flows.Step) -> str:
+    """Who is asked at a pause, the church's own table counted in."""
+    rule = plainly.rule_of(flow, step)
+    return "nobody is asked, and the agent checks it itself" if step.by_agent else plainly.asked_how(rule).replace("\n", "; ") if rule else "whoever the agent asks says yes"
+
+
+def _missing(old: flows.Flow, new: flows.Flow) -> str:
+    def whom(flow: flows.Flow) -> str:
+        rule = plainly.giver(flow)
+        return "; ".join([plainly.among(rule.who), *plainly.if_nobody_answers(rule)]) if rule else "whoever the agent asks"
+    before, after = whom(old), whom(new)
+    return _sides(before, after) if before != after else f"It is written {'on the flow itself' if new.missing else 'on the flow no longer'}, and is the same as before: {after}."
+
+
+def _near(flow: flows.Flow, wanted: set[str], apart: set[str]) -> list[Box]:
     """The boxes of the steps that come, go or move, with what stands right above and below them."""
-    boxes = plainly.boxes(flow)
+    boxes = plainly.boxes(flow, apart)
     inside = {s: b.id for b in boxes for s in b.steps}
     here = {inside[s] for s in wanted if s in inside}
     keep = [Box(b.id, b.steps, b.title, b.under, b.look, [a for a in b.after if a in here]) for b in boxes if b.id in here]
@@ -66,10 +121,10 @@ def _near(flow: flows.Flow, wanted: set[str]) -> list[Box]:
 
 
 def _around(old: flows.Flow, new: flows.Flow, change: Change) -> set[str]:
-    out: set[str] = set()
+    out, touched = set(), {*change.goes, *change.comes, *change.moved}
     for flow in (old, new):
-        boxes = plainly.boxes(flow)
-        changed = {b.id for b in boxes if {*b.steps} & {*change.goes, *change.comes, *change.moved}}
+        boxes = plainly.boxes(flow, touched)
+        changed = {b.id for b in boxes if {*b.steps} & touched}
         above = {a for b in boxes if b.id in changed for a in b.after}
         beside = {b.id for b in boxes if {*b.after} & (above | changed)}
         out |= {s for b in boxes if b.id in changed | above | beside for s in b.steps}
@@ -83,19 +138,20 @@ def draw(old: flows.Flow, new: flows.Flow, means: dict[str, tuple[str, str]] | N
     for name, step in new.steps.items():  # the church's few words for a step are no change of the work
         if name in old.steps and step.says:
             old.steps[name].says = step.says
-    sheet = picture.Sheet(1200 + 300 * len(old.steps) + 500 * (len(change.words) + 1))
+    sheet = picture.Sheet()
     sheet.para("A change to look at" if asks else "What changed", 32, picture.FAINT, bold=True)
     sheet.y += 2
     sheet.para(new.title, 48, bold=True)
     sheet.y += 10
-    sheet.para("Nothing changes until you say yes. What isn't shown here stays as it is." if asks else "What isn't shown here is as it was.", 31, picture.FAINT)
+    but = ", except for how the flow is described" if "about" in change.words and "about" not in means else ""
+    sheet.para(f"Nothing changes until you say yes. What isn't shown here stays as it is{but}." if asks else f"What isn't shown here is as it was{but}.", 31, picture.FAINT)
     sheet.y += 34
     shape = _around(old, new, change)
     if change.goes or change.comes or change.moved:
         for head, flow, marked, look, badge in (("Before", old, change.goes, "goes", "this goes away"), ("After", new, change.comes, "comes", "this is new")):
             sheet.para(head, 40, bold=True)
             sheet.y += 26
-            boxes = _near(flow, shape)
+            boxes = _near(flow, shape, {*change.goes, *change.comes, *change.moved})
             ids = {b.id for b in boxes if {*b.steps} & {*marked}}
             picture.draw(sheet, boxes, {i: look for i in ids}, {i: badge for i in ids})
             sheet.y += 50
@@ -115,7 +171,9 @@ def draw(old: flows.Flow, new: flows.Flow, means: dict[str, tuple[str, str]] | N
 
 def _different(sheet: picture.Sheet, name: str, said) -> None:
     top, x, width = sheet.y, picture.EDGE + 30, picture.WIDTH - 2 * picture.EDGE - 60
-    lines = [("Before", said[0], picture.RED), ("After", said[1], picture.BLUE)] if isinstance(said, tuple) else [("Its words", said, picture.INK)]
+    lines = [("Before", said[0], picture.RED), ("After", said[1], picture.BLUE)] if isinstance(said, tuple) else [("Changed", said, picture.INK)]
+
+    beside = max(picture.font(29, True).getlength(head) for head, _, _ in lines) + 24
 
     def write(paper: picture.Sheet) -> None:
         paper.y = top + 22
@@ -123,10 +181,10 @@ def _different(sheet: picture.Sheet, name: str, said) -> None:
         for head, words, colour in lines:
             paper.y += 8
             paper.words(x, paper.y + 1, head, 29, colour, True)
-            paper.para(words, 31, x=x + 118, width=width - 118, lead=1.26)
+            paper.para(words, 31, x=x + beside, width=width - beside, lead=1.26)
         paper.y += 20
 
-    write(trial := picture.Sheet(int(top) + 2400))
+    write(trial := picture.Sheet())
     sheet.box((picture.EDGE, top, picture.WIDTH - picture.EDGE, trial.y), "agent", edge="#9aa1a8", thick=3)
     write(sheet)
 

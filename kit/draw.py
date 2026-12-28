@@ -7,6 +7,7 @@ stands at the bottom. For a sermon, what is done is ticked and pale, and what wa
 
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass, replace
 from functools import lru_cache
 
@@ -25,7 +26,7 @@ RED, BLUE = "#b3261e", "#1f5fa8"
 FILLS = {"you": (GREEN, GREEN, "#ffffff", "#e2f2ea"), "agent": (PAPER, SOFT, INK, FAINT), "next": (PAPER, FAINT, INK, FAINT),
          "goes": ("#fdf1f0", RED, RED, RED), "comes": ("#eef5fd", BLUE, BLUE, BLUE), 
          "done": ("#eef1f3", "#d9dde1", "#59626b", "#59626b"), "now": (PAPER, INK, INK, INK), "waits": (GREEN, GREEN, "#ffffff", "#e2f2ea"),
-         "later": (PAPER, SOFT, FAINT, FAINT), "to come": ("#f3faf6", "#8fbda8", GREEN, FAINT), "stopped": ("#fdf1f0", RED, RED, RED)}
+         "apart": ("#f7f8f9", "#e2e5e8", "#6d757e", "#6d757e"), "later": (PAPER, SOFT, FAINT, FAINT), "to come": ("#f3faf6", "#8fbda8", GREEN, FAINT), "stopped": ("#fdf1f0", RED, RED, RED)}
 THICK = {"goes": 4, "comes": 4, "now": 5, "stopped": 4}
 
 
@@ -57,14 +58,22 @@ def wrap(text: str, face, width: float) -> list[str]:
 
 
 class Sheet:
-    """A page that is written from the top down."""
+    """A page that is written from the top down, and is as long as what is on it."""
 
-    def __init__(self, height: int):
+    def __init__(self, height: int = 2000):
         self.image = Image.new("RGB", (WIDTH * TWICE, height * TWICE), PAPER)
         self.pen = ImageDraw.Draw(self.image)
         self.y = EDGE
 
+    def reach(self, y: float) -> None:
+        """Make sure that there is paper down to here."""
+        if (y + EDGE) * TWICE > self.image.height:
+            longer = Image.new("RGB", (WIDTH * TWICE, int((y + EDGE) * TWICE * 1.5)), PAPER)
+            longer.paste(self.image, (0, 0))
+            self.image, self.pen = longer, ImageDraw.Draw(longer)
+
     def box(self, at, look: str, round_: bool = False, dashed: bool = False, fill: str = "", edge: str = "", thick: float = 2) -> None:
+        self.reach(at[3])
         a, b, c, d = (v * TWICE for v in at)
         inside, rim, *_ = FILLS[look]
         radius = min(d - b, 120 * TWICE) / 2 if round_ else 18 * TWICE
@@ -76,6 +85,7 @@ class Sheet:
 
     def line(self, points, colour: str = LINE, dashed: bool = False, thick: float = 3, soft: float = 16) -> None:
         """A line through points, its corners rounded."""
+        self.reach(max(y for _, y in points))
         path = [points[0]]
         for a, b, c in zip(points, points[1:], points[2:]):
             one, two = abs(b[0] - a[0]) + abs(b[1] - a[1]), abs(c[0] - b[0]) + abs(c[1] - b[1])
@@ -113,6 +123,7 @@ class Sheet:
         self.pen.line([(a * TWICE, b * TWICE) for a, b in ((x - 13, y), (x - 4, y + 10), (x + 14, y - 12))], fill=colour, width=5 * TWICE, joint="curve")
 
     def words(self, x: float, y: float, text: str, size: int, colour: str = INK, bold: bool = False, anchor: str = "la", struck: bool = False) -> None:
+        self.reach(y + 2 * size)
         face = font(size * TWICE, bold)
         self.pen.text((x * TWICE, y * TWICE), text, font=face, fill=colour, anchor=anchor)
         if struck:
@@ -126,7 +137,8 @@ class Sheet:
 
     def done(self) -> Image.Image:
         """The page, cut off below what was written, at its own size."""
-        tall = min(int(self.y + EDGE), self.image.height // TWICE)
+        self.reach(self.y)
+        tall = int(self.y + EDGE)
         return self.image.crop((0, 0, WIDTH * TWICE, tall * TWICE)).resize((WIDTH, tall), Image.LANCZOS)
 
 
@@ -242,6 +254,87 @@ def lay(boxes: list[Box], left: float, right: float) -> Laid:
     return Laid(spans, table, arrows)
 
 
+NEAR = (24, 16, 9)  # how far two upright lines keep from each other: what is looked for first, and at last the least that can be told apart
+
+
+def route(laid: Laid) -> tuple[dict[tuple[str, str], tuple[float, float]], dict[tuple[str, str], int], set[tuple[str, str]]]:
+    """For each arrow, where it leaves and where it arrives; for one that turns on its way, at which level between the rows
+    it does; and those for which no way was found that is all their own.
+
+    Arrows from one box may share their way. Those from two may cross, and never run on top of each other."""
+    spans = laid.spans
+    turns: dict[tuple[str, str], tuple[float, float]] = {}
+    levels: dict[tuple[str, str], int] = {}
+    shared: set[tuple[str, str]] = set()
+    for row in laid.table:
+        mine = [(a, b) for a, b in laid.arrows if a in row]
+        best = None
+        sources = list(dict.fromkeys(a for a, _ in mine))
+        for near, order in ((near, order) for near in NEAR for order in _orders(sources)):
+            found = _through(mine, spans, {a: n for n, a in enumerate(order)}, len(order), near)
+            if best is None or found[0] < best[0]:
+                best = found
+            if not best[1]:
+                break
+        if best:
+            _, lost, ways, level = best
+            turns.update(ways)
+            levels.update({e: level[e[0]] for e in mine if ways[e][0] != ways[e][1]})
+            shared |= lost
+    return turns, levels, shared
+
+
+def _orders(sources: list[str]):
+    """The orders in which the arrows of a gap may turn: as they stand, the other way round, and then others."""
+    yield sources
+    yield sources[::-1]
+    for n, order in enumerate(itertools.permutations(sources)):
+        if n >= 200:
+            return
+        yield list(order)
+
+
+def _through(mine, spans, level: dict[str, int], many: int, near: int):
+    """One gap between two rows, with the order of its turns given: (how bad, the arrows that share a stretch, the ways, the levels)."""
+    laid: list[tuple[str, float, float, float]] = []  # an upright stretch: whose, where, from and to which level
+    ways, lost, cost = {}, set(), 0.0
+
+    def ends(name):
+        a, b = spans[name]
+        return (a, a) if a == b else (a + 40, b - 40)
+
+    def stretches(source, x0, x1):
+        at = level[source] + 1
+        return [(source, x0, 0, many + 1)] if x0 == x1 else [(source, x0, 0, at), (source, x1, at, many + 1)]
+
+    def free(new):
+        return not any(s != o and abs(x - y) < near and a <= d and c <= b for s, x, a, b in new for o, y, c, d in laid)
+
+    def places(low, high, first):
+        return [first] if low == high else sorted({min(max(first + side * n * 24, low), high) for n in range(int((high - low) / 24) + 2) for side in (1, -1)}, key=lambda x: abs(x - first))
+
+    fixed = lambda e: (spans[e[0]][0] == spans[e[0]][1]) + (spans[e[1]][0] == spans[e[1]][1])
+    for a, b in sorted(mine, key=lambda e: -fixed(e)):
+        (p0, p1), (q0, q1) = ends(a), ends(b)
+        low, high = max(p0, q0), min(p1, q1)
+        straight = [(x, x) for x in places(low, high, min(max((q0 + q1) / 2 if q1 - q0 <= p1 - p0 else (p0 + p1) / 2, low), high))] if low <= high else []
+        out = p1 if p1 < q0 else p0 if q1 < p0 else (p0 + p1) / 2
+        into = min((q0 + q1) / 2, q0 + 60) if p1 < q0 else max((q0 + q1) / 2, q1 - 60) if q1 < p0 else (q0 + q1) / 2
+        leaves = places(p0, p1, out)
+        if taken := [ways[e][0] for e in ways if e[0] == a and ways[e][0] != ways[e][1]]:  # it leaves where another of its own does
+            leaves = [*dict.fromkeys(taken), *leaves]
+        bent = [(x, y) for x, y in sorted(itertools.product(leaves[:14], places(q0, q1, into)[:14]), key=lambda way: leaves.index(way[0]) * 2 + abs(way[1] - into) / 24) if abs(x - y) > 20]
+        way = next((w for w in (*straight, *bent) if free(stretches(a, *w))), None)
+        if way is None:
+            way = (straight or bent or [(out, into)])[0]
+            lost.add((a, b))
+            cost += 100
+        cost += 1 if way[0] != way[1] else 0
+        ways[a, b] = way
+        laid += stretches(a, *way)
+    return cost, lost, ways, level
+
+
 def _size(titles: list[tuple[str, float]]) -> int:
     """How large the names in one row are: all the same, and smaller where that keeps one on its line."""
     return next((s for s in (38, 36, 34, 32) if all(len(wrap(t, font(s, True), w - 36)) < 2 for t, w in titles)), 34)
@@ -251,35 +344,40 @@ def _texts(box: Box, wide: float, size: int) -> tuple[list[str], list[str], int]
     return wrap(box.title, font(size, True), wide - 36), wrap(box.under, font(30), wide - 36) if box.under else [], size
 
 
-def draw(sheet: Sheet, boxes: list[Box], looks: dict[str, str] | None = None, badges: dict[str, str] | None = None) -> None:
-    """The boxes with their arrows, from where the page stands."""
-    looks, badges = looks or {}, badges or {}
+@dataclass
+class Plan:
+    """Where everything stands, before a line is drawn."""
+    known: dict[str, Box]
+    laid: Laid
+    top: dict[str, float]
+    bottom: dict[str, float]
+    written: dict[str, tuple[list[str], list[str], int]]
+    paths: dict[tuple[str, str], list[tuple[float, float]]]  # each arrow from row to row, turn by turn
+    shared: set[tuple[str, str]]
+    sides: dict[str, str]  # a yes -> the side along which its no leads back
+
+
+def plan(boxes: list[Box], y: float = 0, badges: dict[str, str] | None = None) -> Plan:
     known = {b.id: b for b in boxes}
-    for name, word in badges.items():  # said in the box itself, where no arrow comes
+    for name, word in (badges or {}).items():  # said in the box itself, where no arrow comes
         known[name] = replace(known[name], under=word)
     margin = EDGE + (BACK if any(b.back in known for b in boxes) else 0)
     laid = lay(boxes, margin, WIDTH - margin)
-    spans, table, arrows = laid.spans, laid.table, laid.arrows
-    sides = {b.id: _side(b, table, spans) for b in boxes if b.back in known}
-    for name, side in sides.items():
-        if not side:  # there is no room for a line back: it is said in words
-            known[name] = replace(known[name], under=f"{known[name].under}\nNo: fixed, asked again".strip())
-    backs = [b for b in boxes if sides.get(b.id)]
-    turns = {}  # an arrow -> where it leaves, where it arrives
-    for a, b in arrows:
-        (a0, a1), (b0, b1) = spans[a], spans[b]
-        e = lambda s: (s[0], s[1]) if s[0] == s[1] else (s[0] + 40, s[1] - 40)
-        (p0, p1), (q0, q1) = e((a0, a1)), e((b0, b1))
-        low, high = max(p0, q0), min(p1, q1)
-        if low <= high:
-            middle = (q0 + q1) / 2 if q1 - q0 <= p1 - p0 else (p0 + p1) / 2
-            x = min(max(middle, low), high)
-            turns[a, b] = (x, x)
-        else:
-            turns[a, b] = (p1, max(q0, min((q0 + q1) / 2, q0 + 60))) if p1 < q0 else (p0, min(q1, max((q0 + q1) / 2, q1 - 60)))
-    y, top, bottom, written = sheet.y, {}, {}, {}
+    spans, table = laid.spans, laid.table
+    sides: dict[str, str] = {}
+    row_of = {name: n for n, names in enumerate(table) for name in names}
+    for box in boxes:
+        if box.back in known:
+            side = _side(box, table, spans)
+            if side and any(sides.get(o.id) == side and row_of[o.back] <= row_of[box.id] and row_of[box.back] <= row_of[o.id] for o in boxes if o.id != box.id):
+                side = ""  # another no leads back there
+            sides[box.id] = side
+            if not side:  # there is no room for a line back: it is said in words
+                known[box.id] = replace(known[box.id], under=f"{known[box.id].under}\nNo: fixed, asked again".strip())
+    turns, levels, shared = route(laid)
+    top, bottom, written, paths = {}, {}, {}, {}
     gaps = []
-    for n, row in enumerate(table):
+    for row in table:
         here = [b for b in row if "|" not in b]
         size = _size([(known[b].title, spans[b][1] - spans[b][0]) for b in here])
         texts = {b: _texts(known[b], spans[b][1] - spans[b][0], size) for b in here}
@@ -287,35 +385,44 @@ def draw(sheet: Sheet, boxes: list[Box], looks: dict[str, str] | None = None, ba
         tall = max((len(t) * s * 1.24 + len(u) * 37 for t, u, s in texts.values()), default=0) + 40
         for name in row:
             top[name], bottom[name] = y, y + tall
-        jogs = list(dict.fromkeys(a for a, b in arrows if a in row and turns[a, b][0] != turns[a, b][1]))
-        says_no = any(b.back in row for b in backs)
-        room = ROW + max(0, len(jogs) - 1) * 18 + (14 if says_no else 0)
-        gaps.append((y + tall, room, jogs))
+        many = len({a for a, b in levels if a in row})
+        room = ROW + max(0, many - 1) * 18 + (14 if any(known[b].back in row for b, side in sides.items() if side) else 0)
+        used = sorted({levels[e] for e in levels if e[0] in row})
+        gaps.append((y + tall, used))
         y += tall + room
     for n, row in enumerate(table):
-        start, room, jogs = gaps[n]
-        for a, b in arrows:
-            if a not in row:
-                continue
-            x0, x1 = turns[a, b]
-            stop = top[b] - (0 if "|" in b else 3)
-            colour = RED if "goes" in (looks.get(a), looks.get(b)) else BLUE if "comes" in (looks.get(a), looks.get(b)) else LINE
-            dashed = known[b].look == "next" if b in known else False
-            path = [(x0, bottom[a]), (x1, stop if "|" in b else stop - 12)] if x0 == x1 else [(x0, bottom[a]), (x0, level := start + 22 + 18 * jogs.index(a)), (x1, level), (x1, stop if "|" in b else stop - 12)]
-            sheet.line(path, colour, dashed=dashed)
-            if "|" not in b:
-                sheet.head(x1, stop, colour=colour)
-            elif bottom[b] > top[b]:
-                sheet.line([(x1, top[b]), (x1, bottom[b])], colour)
-    for box in backs:
-        _way_back(sheet, box, sides[box.id], spans, top, bottom, [x for (_, b), (_, x) in turns.items() if b == box.id])
+        start, used = gaps[n]
+        for a, b in laid.arrows:
+            if a in row:
+                (x0, x1), stop = turns[a, b], top[b]
+                paths[a, b] = [(x0, bottom[a]), (x1, stop)] if x0 == x1 else [(x0, bottom[a]), (x0, level := start + 22 + 18 * used.index(levels[a, b])), (x1, level), (x1, stop)]
+    return Plan(known, laid, top, bottom, written, paths, shared, sides)
+
+
+def draw(sheet: Sheet, boxes: list[Box], looks: dict[str, str] | None = None, badges: dict[str, str] | None = None) -> None:
+    """The boxes with their arrows, from where the page stands."""
+    looks = looks or {}
+    it = plan(boxes, sheet.y, badges)
+    known, spans, top, bottom = it.known, it.laid.spans, it.top, it.bottom
+    for (a, b), path in it.paths.items():
+        colour = RED if "goes" in (looks.get(a), looks.get(b)) else BLUE if "comes" in (looks.get(a), looks.get(b)) else LINE
+        last = b in known
+        if last:
+            path = [*path[:-1], (path[-1][0], path[-1][1] - 15)]
+        # Where there was no room for a way of its own, it is dotted, so that the two can be told apart.
+        sheet.line(path, colour, dashed=last and known[b].look == "next" or (a, b) in it.shared)
+        if last:
+            sheet.head(path[-1][0], top[b] - 3, colour=colour)
+        elif bottom[b] > top[b]:
+            sheet.line([(path[-1][0], top[b]), (path[-1][0], bottom[b])], colour)
+    for name, side in it.sides.items():
+        if side:
+            _way_back(sheet, known[name], side, spans, top, bottom, [path[-1][0] for (_, b), path in it.paths.items() if b == name])
     for name, box in known.items():
         a, b = spans[name]
         kind = looks.get(name, box.look)
         sheet.box((a, top[name], b, bottom[name]), kind, round_=box.look == "you", dashed=kind == "next", thick=THICK.get(kind, 2))
-        if kind == "done":
-            sheet.tick(b - 40, top[name] + 34)
-        title, under, size = written[name]
+        title, under, size = it.written[name]
         _, _, ink, faint = FILLS[kind]
         tall = len(title) * size * 1.24 + len(under) * 37
         at = (top[name] + bottom[name] - tall) / 2
@@ -323,7 +430,10 @@ def draw(sheet: Sheet, boxes: list[Box], looks: dict[str, str] | None = None, ba
             sheet.words((a + b) / 2, at + size * 0.62, line, size, ink, True, "mm", struck=kind == "goes")
             at += size * 1.24
         for line in under:
-            sheet.words((a + b) / 2, at + 18, line, 30, faint, anchor="mm")
+            ticked = kind == "done" and line is under[-1]  # the check mark stands before the word, where nothing else is
+            sheet.words((a + b) / 2 + (20 if ticked else 0), at + 18, line, 30, faint, anchor="mm")
+            if ticked:
+                sheet.tick((a + b) / 2 - font(30).getlength(line) / 2 - 8, at + 18)
             at += 37
     sheet.y = max(bottom.values())
 
@@ -372,7 +482,7 @@ def legend(sheet: Sheet, whose: str, stands: bool = False) -> None:
 
 def of_flow(title: str, boxes: list[Box], whose: str = "You", looks: dict[str, str] | None = None, under: list[str] | None = None) -> Image.Image:
     """A flow; or, with `looks`, where one sermon stands in it. `under`: lines below the title."""
-    sheet = Sheet(900 + 420 * (len(boxes) + 2))
+    sheet = Sheet()
     sheet.para(title, 48, bold=True)
     for line in under or []:
         sheet.y += 4

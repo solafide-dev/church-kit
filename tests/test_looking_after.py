@@ -45,8 +45,8 @@ def test_all_flows_in_one_look_as_a_picture_and_in_words(church, capsys):
 def test_what_looks_left_over_is_asked_about_once(church, capsys):
     looks(church, "weekly", "once")
     ran(church, "once", "a", OLD)
-    ran(church, "weekly", "b", "2026-02-01T12:00:00+00:00")
-    ran(church, "weekly", "c", "2026-02-08T12:00:00+00:00")
+    ran(church, "weekly", "b", church.records.now())
+    ran(church, "weekly", "c", church.records.now())
     assert of(church, "weekly").why == []
     why = " ".join(of(church, "once").why)
     assert "used once" in why and "the same steps" in why

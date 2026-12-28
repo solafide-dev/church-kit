@@ -40,7 +40,8 @@ uv run kit map examples/sunday    # one of the examples that come with ChurchKit
 Each command makes a picture and prints where it is. **Send that picture. Never draw a flow yourself, and never describe one from memory.** ChurchKit draws it from the flow's file, so every step
 and every arrow is right. A drawing you make up will leave something out, and people will say yes to something that isn't true.
 
-`uv run kit map` also prints the same thing in words, ready to send: what each flow is for, how it starts, what it needs from people, when it last ran, and what's on it now.
+`uv run kit map` also prints the same thing in words, ready to send: what each flow is for, how it starts, what it needs from people, when it last ran, and what's on it now. It names every yes with the
+question it answers. If something goes out that nobody said yes to, it says that too.
 
 ### Use your church's own words
 
@@ -56,6 +57,8 @@ Do this for each step that uses a tool of your own. Otherwise, the picture shows
 [its task](custom.md) in `custom/tasks/`.
 
 If your church [says who gets asked](people.md#whom-a-step-asks), the picture says it too: any elder, every elder, one after the other, and who's next if nobody answers.
+
+A short question in a `pause`, up to 60 characters, is shown the way your church wrote it. For a longer one, ChurchKit uses a few words of its own, so put the question first and keep it short.
 
 ## Show a change before it's made
 
@@ -86,12 +89,11 @@ or `uv run kit migrate`, if it changed one of your flows.
 
 `uv run kit flows` and `uv run kit map` tell you when a flow looks left over, and why:
 
-- it's never been used, and it's been there for more than a month;
-- it was used once, that's finished, and it was over a month ago or another flow does the same job now;
-- another flow that you still use does everything it does;
-- it brought in old sermons on one day and nothing since. If it runs again, it could bring in a sermon you already have a second time.
+- it's never been used;
+- it was used once, and that's finished;
+- another flow that you still use does everything it does. If it's a flow that brings in sermons, it could bring in one you already have a second time.
 
-A flow with something still on it is never on this list. Ask the church once, with the reason. Then record what they said:
+A flow is never on this list if something is still on it, or if it was used or set up in the last month. A flow that brings in sermons is only on it if another flow you use does that job too. Ask the church once, with the reason. Then record what they said:
 
 ```sh
 uv run kit flows keep website --by "the pastor"     # it stays, and you won't be told again
@@ -111,6 +113,7 @@ Don't write a flow for it if you can help it. Use one you have:
 
 - **Put it on that flow, and add what you already have.** ChurchKit skips a step when you've already given it what the step makes. If somebody hands you a finished clip, start it on your clips flow and add the video and
   the words with `uv run kit set`. It won't draw the clip again, and it still waits for a yes before it's posted.
+  If you take something off a flow and put it back on, posts aren't made again. But a step that only sends something to somebody is done again. ChurchKit tells you when that's about to happen.
 - **To run one tool on one sermon,** use `uv run kit use TOOL SERMON`. No flow is needed.
 
 If you do need a flow of its own, ask the church when the job is done whether to put it away.

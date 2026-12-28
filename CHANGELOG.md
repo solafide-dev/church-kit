@@ -18,7 +18,7 @@ There is nothing to move, and none of the church's flows changes.
 1. **From now on, when somebody asks to see or understand the flows,** run `uv run kit map` (all of them) or `uv run kit map FLOW` (one), and send the picture and the words it prints. Never draw a flow yourself, and never describe one from memory. If you drew one before, it may have been wrong.
 2. **Run `uv run kit map` now, and look at the picture.** A step that uses a tool of the church's own shows the tool's title. Where that isn't something a person at church would say, give the step its own few words:
    `says = ["You get one email", "the summary, and every post"]` (`docs/looking-after-flows.md`). In a church with an admin, that is a change to a flow: `uv run kit agree`.
-3. **Send the church that picture,** with its words. If it says "Still needed?" about a flow, that is your one question: keep it, or put it away? Record the answer with `uv run kit flows keep NAME --by WHO` or `uv run kit flows away NAME --by WHO`. Put nothing away
+3. **Send the church that picture,** with its words. Read it first: if it says that something "goes out without a yes", ask whether they want it that way. If it says "Still needed?" about a flow, that is your one question: keep it, or put it away? Record the answer with `uv run kit flows keep NAME --by WHO` or `uv run kit flows away NAME --by WHO`. Put nothing away
    without their word. If something is unfinished on it, the command names it: tell them that first. If you have a schedule that starts a flow they put away, take that out as well.
 4. **Before you change a flow, show the change:** change a copy in `work/`, and send the picture from `uv run kit map FLOW --to work/COPY.toml`. Say in `--means` what each change means for people. If a reminder or a check goes away, say so.
 5. **If `uv run kit check` says that something "notes a step" its flow no longer has,** and the step was taken out on purpose: `uv run kit flows tidy FLOW`. If you once left that warning alone, or worked around it, this settles it (#3).
@@ -35,13 +35,13 @@ Leave alone: what flows did before, and everything that is posted or approved.
 - **The picture of a flow is new.** It uses words that people at church know, where it said "Card yes" and "Propose". What a person does is green, a no leads back to what gets fixed, and the flow that comes next is at the bottom. If your church has said who gets asked, each question says it: any elder, every elder,
   one after the other, and who is next if nobody answers.
 - **A sermon's picture has the same look.** What's done is checked off, and what's waiting for a person stands out.
-- **All your flows in one look:** `uv run kit map`, as a picture and in words. For each flow: what it's for, how it starts, what it needs from people, when it last ran, and what's on it now.
+- **All your flows in one look:** `uv run kit map`, as a picture and in words. For each flow: what it's for, how it starts, what it needs from people, when it last ran, and what's on it now. Every yes is named with its question, and if something goes out that nobody said yes to, it says so.
 - **A change to a flow, before and after:** `uv run kit map FLOW --to DRAFT`. ChurchKit finds every difference itself, so nothing goes away unseen. `--was HEAD` and `--was agreed` show what has already changed.
 - **`says`** gives a step the church's own words.
 
 **Looking after flows**
 
-- **ChurchKit says when a flow looks left over, and why.** It was never used, it was used once and that's finished, or another flow does the same job. Your agent asks you once.
+- **ChurchKit says when a flow looks left over, and why.** It was never used, it was used once and that's finished, or another flow does the same job. A flow that was used or set up in the last month is never named. Your agent asks you once.
 - **`uv run kit flows away` and `back`** put a flow away and take it back. What it did stays known. If something on it isn't finished, ChurchKit names it and puts nothing away.
 - **`uv run kit flows` starts with how to show them,** and so does each flow's page.
 

@@ -1213,7 +1213,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
         if again:
             remade[step.id] = (*gives(step), *changes(step))
         if over and not again and "done" not in entry:
-            out[step.id] = {"state": "skipped", "why": f"{_it(flow)} had finished this flow without it"}
+            out[step.id] = {"state": "skipped", "why": f"{_it(flow)} had finished this flow without it", "without": True}
             continue
         if "done" in entry and not again:
             if step.is_pause and not stays:
@@ -1843,6 +1843,16 @@ def keep_known(record: dict, name: str, held: dict, note: str = "") -> None:
     done = [s for s, e in held.items() if "done" in e]
     if done or asked:
         history.add(record, "left", flow=name, steps=done, approved=[a for a in asked if a["step"] in done], asked=[a for a in asked if a["step"] not in done], note=note, still_on=bool(note))
+
+
+def twice(flow: Flow, record: dict) -> list[str]:
+    """Of one that was taken off this flow and is on it again: the steps that were done then, and that leave nothing on it by
+    which the kit could tell. A post is there, and is not made again; a message to somebody would be."""
+    if not (line := next((h for h in reversed(history.lines(record, "left")) if h.get("flow") == flow.name and not h.get("still_on")), None)):
+        return []
+    quiet = [s.id for s in flow.steps.values() if s.id in (line.get("steps") or []) and not s.is_pause and not gives(s) and (t := tool_of(s)) and t.contract and t.contract.name not in ("save-the-work", "make-the-website")]
+    now = state(flow, record)
+    return [s for s in quiet if now[s]["state"] not in ("done", "skipped")]
 
 
 def gone_steps(flow: Flow, record: dict) -> dict:
