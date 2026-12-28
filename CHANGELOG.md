@@ -70,7 +70,7 @@ Leave alone: clips that are drawn or posted. None has to be made again.
 
 - **Every command that `uv run kit next` prints can be typed as it stands,** also for something that is put to people for the church as a whole (`church/flow-...`): `kit ask`, `kit asked` and `kit answer` refused that name.
 - **`uv run kit run` with a line of the table that has no `yes`** says that this is what is missing, and that `yes = 1` means one is enough.
-- **[People](docs/people.md)** says how a question is put to somebody elsewhere, so that it stands by itself, and what is done with a yes that has a change in it. The form for [Muse Network](docs/providers/muse-network.md) has it too.
+- **[People](docs/people.md)** says how a question is put to somebody elsewhere, so that it stands by itself, and what is done with a yes that has a change in it. What the agent is handed for [Muse Network](docs/providers/muse-network.md) has the question in that form.
 
 **Updating**
 
