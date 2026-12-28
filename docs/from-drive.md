@@ -1,14 +1,21 @@
 # The week from a Drive folder
 
-> "Whoever records the service drops the file in our Google Drive. Take it from there."
+> "Our sound guy drops the recording in Google Drive. Can you take it from there?"
 
-The person who records Sunday's service puts the file in a folder in the church's Google
-Drive, and that is all they do. The kit takes the newest recording in that folder that
-it has not taken in before, and the week runs as in
-[Automate the whole week](automate-the-week.md): leveled, transcribed, read, a card,
-a video, subtitles and posts, a yes from the church, posted everywhere, and onto the
-website. Last, the recording is moved to a second folder for the ones that are done, so
-the first folder only ever holds what is still to do.
+Whoever records the service puts the file in a Google Drive folder, and that's all they have to do. Your agent picks up the new
+recording and posts the sermon the same way as in [Automate the whole week](automate-the-week.md). When it's finished, it moves
+the recording to a "Done" folder, so the first folder only has recordings that still need work.
+
+## What to say to your agent
+
+> Our recordings go in a Google Drive folder called Sermon Uploads. Each week, take the new one and post the sermon. Check with
+> me before anything goes out.
+
+Your agent will ask you to sign in to the church's Google account while it connects to the folder.
+
+---
+
+The rest of this page is for your agent, or for you at a command line.
 
 This is the example flow `from-drive`. Its page, with a picture of every step, is
 [flows/examples/from-drive.md](../flows/examples/from-drive.md).

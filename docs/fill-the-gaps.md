@@ -1,11 +1,19 @@
 # Fill the gaps
 
-> "My sermons are already here, but some are missing transcripts, summaries or pictures."
+> "Some of our older sermons don't have a transcript, and some don't have a summary."
 
-The sermons are already in the church's data. Some have everything; others lack a
-transcript, a summary, topics or a picture. This flow gives each sermon only what it is
-missing. A step whose result is already there is skipped, so nothing is done twice and
-nothing that is there is replaced.
+If your sermons are already in ChurchKit but some are missing a transcript, a summary, topics or artwork, your agent can fill in what's missing.
+It leaves everything else alone.
+
+## What to say to your agent
+
+> Go through our older sermons and add any missing transcripts, summaries and artwork. Do ten at a time.
+
+> How many of our sermons don't have a summary?
+
+---
+
+The rest of this page is for your agent, or for you at a command line.
 
 This is the example flow `fill-gaps`. Its page, with a picture, is
 [flows/examples/fill-gaps.md](../flows/examples/fill-gaps.md).

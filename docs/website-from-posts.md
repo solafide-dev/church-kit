@@ -1,11 +1,21 @@
 # A website from what you already post
 
-> "I already post my sermons, and want the website and the other tools."
+> "We already post our sermons. We just want people to be able to find them."
 
-Keep posting your sermons exactly as you do now, to a podcast or to YouTube. The kit
-reads what is there. Every sermon gets a transcript, a summary and topics, and a page on
-a website your church owns, where people can search every word that has been preached,
-browse by book of the Bible, topic and speaker, and click any sentence to hear it.
+Keep posting your sermons to your podcast or YouTube, the way you do now. ChurchKit reads what's there, transcribes each sermon, writes a
+summary, and builds a website your church owns. People can search every sermon, browse by book of the Bible, topic or speaker, and click any
+sentence to hear it.
+
+## What to say to your agent
+
+> We already post our sermons. Build us a sermon website from them, and don't change how we post. Start with three so I can see how it looks.
+
+You don't have to give anyone your passwords for this, since your podcast and YouTube videos are already public. If someone else at your church
+posts the sermons, [Add it beside what your church already does](../tools/make-website/docs/beside-what-you-have.md) is written for you.
+
+---
+
+The rest of this page is for your agent, or for you at a command line.
 
 This is the example flow `website`. Its page, with a picture, is
 [flows/examples/website.md](../flows/examples/website.md).

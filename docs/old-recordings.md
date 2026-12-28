@@ -1,10 +1,21 @@
 # Put years of old recordings online
 
-> "I have years of old recordings I want online."
+> "We have twenty years of sermons on a hard drive."
 
-A folder of recordings on a disk, never posted anywhere. Each one becomes a sermon with
-a transcript, a summary and topics. It is leveled, gets a card and a video, and is
-posted, so that the church's sermon website can play it and people can search all of it.
+ChurchKit can turn a folder of old recordings into sermons that people can find and play. It evens out the volume, transcribes each one, writes
+a summary, makes artwork and a video, and posts it. Then every sermon can be searched on your website.
+
+## What to say to your agent
+
+> I have a folder of old sermon recordings. Start with three and show me how they turn out. Tell me how long the rest will take, and then do them a few
+> at a time.
+
+**Look at the file names first.** Your agent can read the date, title and speaker from names like "2009-04-12 He Is Risen - John Smith.mp3." If a
+name doesn't have a date, someone will have to supply it.
+
+---
+
+The rest of this page is for your agent, or for you at a command line.
 
 This is the example flow `archive`. Its page, with a picture, is
 [flows/examples/archive.md](../flows/examples/archive.md).

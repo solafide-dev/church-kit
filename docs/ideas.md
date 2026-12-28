@@ -2,311 +2,299 @@
 
 > "What else could it do for us?"
 
-Look through this page for the part of your week that nobody has time for. Each idea comes with something to say to your
-agent. Copy it, change it to fit your church, and send it. The agent will ask for whatever it needs, get things set
-up, and show you the first one before anything goes out.
+Here are some ways churches can use ChurchKit. Each one comes with a message you can copy, change to fit your church, and
+send to your agent. It will ask for anything it needs, get everything set up, and show you the first one before it
+goes out.
 
-Each idea says how much is already there:
+Each idea says whether it's ready now:
 
-- **Comes with the kit.** Your agent sets it up with you, and you're running.
-- **Your agent puts it together.** The kit has the pieces, and the agent writes whatever small part is missing. It does that once, with
-  you, and after that the job gets done the same way every time.
+- **Comes with ChurchKit.** Your agent sets it up with you, and you can start using it.
+- **Your agent builds it.** ChurchKit has most of the pieces, and your agent adds what's missing. It only has to do that once.
 
-**These are examples, not a menu.** If you don't see yours, skip to
-[Don't see it here?](#dont-see-it-here)
+**These are just examples.** If you need something else, [tell your agent about it](#dont-see-what-you-need).
 
-Don't have ChurchKit yet? [Start here](start.md) first. Send that one message, and tell the agent which
-of these you'd like.
+If you don't have ChurchKit yet, [start here](start.md).
 
 ## Sunday's sermon
 
-### Send in the recording, and you're done
+### Post the sermon everywhere
 
-You send Sunday's recording and say yes once. The agent cleans up the sound, transcribes the sermon, writes a
-summary, makes a thumbnail and a video, and posts it to YouTube, your podcast, Facebook and your website.
+Send in Sunday's recording. Your agent evens out the volume, transcribes the sermon, writes a summary, and makes the artwork and the
+video. Once you approve it, the sermon goes to YouTube, your podcast, Facebook and your website.
 
-> Take over posting our sermon each week. I'll send you the recording, and you check with me before anything goes out.
+> Take over posting our sermon each week. I'll send you the recording. Check with me before you post anything.
 
-**Comes with the kit.** [Automate the whole week](automate-the-week.md). If the recording lands in a shared
-folder: [The week from a Drive folder](from-drive.md).
+**Comes with ChurchKit.** See [Automate the whole week](automate-the-week.md). If you keep recordings in Google Drive, see
+[The week from a Drive folder](from-drive.md).
 
-### Find out on Saturday who's preaching
+### Get the sermon title before Sunday
 
-The agent looks up who's preaching this Sunday, and asks that person for the title and passage in whatever way they're easiest to
-reach. If there's no answer in three hours, it asks whoever is running media that day to track them down. The
-sermon graphic is ready before the service starts.
+Every Saturday, your agent finds out who's preaching and asks for the title and passage by email, by chat, or however that
+person likes to be reached. If they don't answer, your agent asks the media volunteer to track them down. The sermon artwork
+is ready before the service.
 
-> Every Saturday, find out who's preaching and ask them for the title and passage. If they don't answer in
-> three hours, ask whoever is on media that day.
+> Every Saturday, find out who's preaching and ask them for the title and passage. If you don't hear back in three hours, ask
+> whoever is running media that day.
 
-**Your agent puts it together.** It needs to know who's preaching and who's on media, from your order of service
-or your volunteer schedule, and how to reach each of them.
-[Early in the week](early-in-the-week.md), [People](people.md#what-is-missing).
+**Your agent builds it.** It needs your order of service or volunteer schedule, plus a way to reach each person. See
+[Early in the week](early-in-the-week.md) and [People](people.md#what-is-missing).
 
-### A sermon website, without changing anything else
+### Add a sermon website
 
-Keep posting the way you do now. People get a website where they can search every word that's been preached, and
-browse by book of the Bible, topic and speaker.
+Keep posting your sermons the way you do now. ChurchKit turns them into a website where people can search every sermon and
+browse by book of the Bible, topic or speaker.
 
-> We already post our sermons. Build us the sermon website from what's there, and don't change how we post.
+> We already post our sermons. Build us a sermon website from them, and don't change how we post.
 
-**Comes with the kit.** [A website from what you already post](website-from-posts.md).
+**Comes with ChurchKit.** See [A website from what you already post](website-from-posts.md).
 
-### Just the sermon, from the live stream
+### Pull the sermon out of your livestream
 
-If you stream the whole service, the agent finds the sermon in it, cuts it out, and posts it as its own video.
+If you stream the whole service, your agent can find the sermon, cut it out, and post it as its own video.
 
-> We stream the whole service. Each week, cut out the sermon and post it by itself.
+> We livestream the whole service. Each week, cut out the sermon and post it by itself.
 
-**Comes with the kit.** [A sermon video from your live stream](from-a-live-stream.md).
+**Comes with ChurchKit.** See [A sermon video from your live stream](from-a-live-stream.md).
 
-### Twenty years of old recordings
+### Put old recordings online
 
-They're sitting on a hard drive. The agent works through them a few at a time, and each one becomes a sermon people can find and play.
+Do you have years of sermons on a hard drive? Your agent can work through them a few at a time and put them where people can find
+them.
 
-> I have a folder of old recordings. Start with three, show me, and then do the rest.
+> I have a folder of old sermon recordings. Start with three and show me how they turn out. Then do the rest.
 
-**Comes with the kit.** [Put years of old recordings online](old-recordings.md). If they're already online but
-some are missing a summary or a transcript: [Fill the gaps](fill-the-gaps.md).
+**Comes with ChurchKit.** See [Put years of old recordings online](old-recordings.md). If your sermons are already online but some are missing
+summaries or transcripts, see [Fill the gaps](fill-the-gaps.md).
 
-### Ask about your own sermons
+### Search your own sermons
 
-Every sermon is kept word for word, so your agent can look through all of them.
+Once your sermons are transcribed, your agent can search all of them for you.
 
-> What have we preached from Romans, and when? Has anyone ever preached on debt?
+> Which sermons have we done on Romans, and when? Has anyone ever preached about debt?
 
-**Comes with the kit,** once your sermons are in it.
+**Comes with ChurchKit.**
 
-## More from the same sermon
+## More from every sermon
 
-### Short clips for Reels and Shorts
+### Make clips for social media
 
-The agent finds the best thirty seconds or so and turns it into a vertical video with the words lighting up as they're
-spoken. It can use your video, or just the audio with a picture that moves with the voice. You approve them all on Sunday, and they
-go out on Monday, Wednesday and Friday.
+Your agent finds the best moments in a sermon and turns them into short vertical videos with captions. You can approve three on
+Sunday and have them go up on Monday, Wednesday and Friday.
 
-> Find three good clips in Sunday's sermon and show them to me. Then post one on Monday, one on Wednesday
-> and one on Friday.
+> Find three good clips in Sunday's sermon and show them to me. Post one on Monday, one on Wednesday and one on Friday.
 
-**Your agent puts it together,** using tools that come with the kit. For Instagram, it sends the clip and the caption
-to your phone, and you post it. [Clips](clips.md).
+**Your agent builds it** with tools that come with ChurchKit. It can post to Facebook and YouTube. For Instagram, it sends the clip and
+the caption to your phone, and you post it. See [Clips](clips.md).
 
-### Small group questions
+### Write small group questions
 
-Five questions based on what was preached, on the sermon's page by Monday or sent to your group leaders.
+Your agent writes discussion questions based on the sermon. After you've read them, it adds them to the sermon's web page or
+sends them to your group leaders.
 
-> After each sermon, write five questions for our small groups based on what was preached. Show them to me, and then put them
-> on the sermon's page.
+> After each sermon, write five questions for our small groups. Show them to me first, then add them to the sermon's page.
 
-**Your agent puts it together.** [Build your own](custom.md#a-piece-of-sermon-data) walks through this exact one.
+**Your agent builds it.** [Build your own](custom.md#a-piece-of-sermon-data) shows how, step by step.
 
-### Something for each day of the week
+### Make weekday readings
 
-For each weekday: a passage the preacher used, one sentence straight from the sermon, and a question to think about. It's
-Sunday's sermon again in small pieces. The agent doesn't add teaching of its own, and it doesn't write prayers.
+Give people something from Sunday's sermon to read each day. Your agent picks a passage the preacher used, quotes a sentence from the
+sermon, and adds a question. It doesn't add its own teaching or write prayers.
 
-> From Sunday's sermon, give me five days of readings: a passage, one sentence in the preacher's own words, and a question.
+> Make five weekday readings from Sunday's sermon. For each day, give me a passage, a quote from the sermon and a question.
 
-**Your agent puts it together,** the same way as the questions.
+**Your agent builds it,** the same way it builds the small group questions.
 
-### A midweek post
+### Post something midweek
 
-A clip that's set for Wednesday, or two sentences that point people back to Sunday.
+Remind people about Sunday's sermon on Wednesday with a short clip.
 
-> Every Wednesday, remind people about Sunday's sermon with a short clip.
+> Every Wednesday, post a short clip from Sunday's sermon.
 
-**Your agent puts it together.** [On its day](clips.md#on-its-day).
+**Your agent builds it.** See [scheduling a clip](clips.md#on-its-day).
 
-### In Spanish, or another language
+### Add a summary in Spanish
 
-The sermon summary in a second language, on the same page. Have someone who speaks it read it over first.
+Your agent can translate each sermon summary and add it to the sermon's page. Have someone who speaks the language check it
+first.
 
-> Put each sermon's summary on its page in Spanish too. Maria will read it before it goes up.
+> Add a Spanish summary to each sermon's page. Maria will check it before it goes up.
 
-**Your agent puts it together.** [Sections of your own](../tools/make-website/docs/sections.md).
+**Your agent builds it.** See [Sections of your own](../tools/make-website/docs/sections.md).
 
-### Large print for shut-ins
+### Print a large-print copy for homebound members
 
-The whole sermon in large type, ready to print and take along on a visit.
+Your agent can turn a sermon transcript into a large-print handout you can take on a visit.
 
-> Make me a large-print copy of last Sunday's sermon for Mrs. Bell.
+> Make a large-print copy of last Sunday's sermon for Mrs. Bell.
 
-**Your agent puts it together.**
+**Your agent builds it.**
 
-## Sunday morning
+## Sunday services
 
-### The bulletin
+### Make the bulletin
 
-![Two pages of a folded bulletin: one with a call to worship for leader and people, two songs with all their words and a psalm, and one with the news, what is coming up, and lines for notes](pictures/bulletin-week.png)
+![Two pages of a folded bulletin: one with a responsive call to worship, two hymns with full lyrics and a psalm, and one with announcements, upcoming events and room for sermon notes](pictures/bulletin-week.png)
 
-A printed bulletin made from your order of service, with your church's look. It can have responsive readings, full lyrics if
-you don't use a screen, the week's announcements, upcoming events, and room for notes. Print it flat, folded, or two to
-a sheet.
+Send in the order of service and get back a bulletin you can print. Add responsive readings, announcements, upcoming events and a
+place for notes. If you don't use a screen, print the full lyrics too.
 
 > Make our bulletin for Sunday. Here's a photo of the order of service, and here's an old bulletin we like.
 
-**Comes with the kit.** [Make a bulletin](bulletin.md), [Orders of service](orders-of-service.md).
+**Comes with ChurchKit.** See [Make a bulletin](bulletin.md) and [Orders of service](orders-of-service.md).
 
-### The slides
+### Make the slides
 
-The lyrics, the readings and the responses, made from the same order of service. You get them as pictures, a PDF and a PowerPoint file.
+ChurchKit makes your slides from the same order of service, with lyrics, Scripture and responsive readings. You can use them in PowerPoint or
+import them into your worship software.
 
 > Make the slides for Sunday from the same order of service.
 
-**Comes with the kit.** [The slides](orders-of-service.md#the-slides).
+**Comes with ChurchKit.** See [Slides](orders-of-service.md#the-slides).
 
-### Christmas Eve, and other special services
+### Reuse an order of service
 
-Save an order of service you use often, and start the next one from it. It works for services with no sermon, too.
+Save the order for Christmas Eve, a communion Sunday or a normal week, and start from it the next time.
 
-> Save this as our Christmas Eve service, and start this year's from it.
+> Save this as our Christmas Eve service. Next year, start from this one.
 
-**Comes with the kit.** [The same order every week](orders-of-service.md#the-same-order-every-week).
+**Comes with ChurchKit.** See [Use the same order every week](orders-of-service.md#the-same-order-every-week).
 
-### All your songs in one place
+### Clean up your song library
 
-Your songs are in OpenLP and in your planning software, and the lyrics don't quite match. The agent brings them together, shows you
-any two that look like the same song and how they differ, and you pick which lyrics are right. It can also keep more
-than one way of singing a song, like the short version and the long one.
+Do you have songs in both OpenLP and ChurchTrac, with lyrics that don't quite match? Your agent brings them together and shows you the
+duplicates. You choose which lyrics to keep.
 
-> Bring our songs together from OpenLP and ChurchTrac. When two look like the same song, show me both and ask.
+> Bring in our songs from OpenLP and ChurchTrac. When two look like the same song, show me both and let me choose.
 
-**Comes with the kit.** [Songs](songs.md).
+**Comes with ChurchKit.** See [Songs](songs.md).
 
-### What haven't we sung in a while?
+### See what you haven't sung lately
 
-The kit keeps track of what you sang and when.
+ChurchKit remembers which songs you sang each Sunday.
 
-> When did we last sing The Solid Rock? And what are ten songs we haven't sung in a long time?
+> When did we last sing The Solid Rock? What are ten songs we haven't sung in a long time?
 
-**The first question comes with the kit. For the second, your agent writes a small list,** once.
+**Comes with ChurchKit** for looking up one song. **Your agent builds** the list of songs you haven't sung lately.
 
-### This week's songs for the musicians
+### Send the worship team their songs
 
-A list of Sunday's songs, with the key and the verse order for each.
+Your agent can send the worship team Sunday's songs, with the key and verse order for each one.
 
-> When the order of service is ready, send the musicians the songs, with the keys and the verse order.
+> When the order of service is ready, send the worship team the songs, with the keys and verse order.
 
-**Your agent puts it together.**
+**Your agent builds it.**
 
 ## People and approvals
 
-### Any elder can approve it
+### Get an elder's approval
 
-One elder reads email, another likes to chat, and the third talks to their own Muse all day. Each one gets asked the way that
-works for them, and the first clear yes is enough. Nothing gets posted until someone says yes.
+Your agent can email one elder and message another in a chat. It waits for a clear yes from one of them before it posts anything.
 
-> Before anything gets posted, check with our elders. Any one of them can approve it. I'll tell you how to reach each one.
+> Before you post anything, check with our elders. Any one of them can approve it. I'll tell you how to reach each one.
 
-**Comes with the kit.** [People](people.md). Reaching someone through their own Muse works when the church's agent is Muse too.
+**Comes with ChurchKit.** See [People](people.md). If your church's agent is Muse and an elder uses Muse too, it can also
+[ask them there](providers/muse-network.md).
 
-### All the elders, for something big
+### Ask every elder about a big decision
 
-Each one is asked and answers in their own words, and you have a record of what every one of them said.
+Your agent asks each elder, keeps track of who has answered, and records what each one said.
 
-> We want to change a line in our statement of faith. Take it to all the elders, and tell me what each one says.
+> We want to change a line in our statement of faith. Ask all the elders, and tell me what each one says.
 
-**Comes with the kit.** [All the elders](people.md#all-the-elders-for-something-that-is-no-sermon).
+**Comes with ChurchKit.** See [Asking all the elders](people.md#all-the-elders-for-something-that-is-no-sermon).
 
-### Who's allowed to change things
+### Decide who can make changes
 
-Corrections can be open to the whole office, while the way things work stays in your hands.
+You can let the office staff fix a sermon title without letting everyone change how ChurchKit works.
 
-> Anyone in the office can fix a title. Only I can change how things are done.
+> Anyone in the office can fix a sermon title. Only I can change how things are set up.
 
-**Comes with the kit.** [Who may do what](people.md#who-may-do-what).
+**Comes with ChurchKit.** See [Who may do what](people.md#who-may-do-what).
 
 ### Remind your volunteers
 
-Everyone on Sunday's schedule gets a short reminder of what they signed up for.
+Your agent checks the schedule and reminds each person that they're serving on Sunday.
 
-> Every Friday, remind everyone who's serving on Sunday what they're doing.
+> Every Friday, remind everyone who's serving on Sunday and tell them what they're doing.
 
-**Your agent puts it together,** from the names in your order of service. [Work for the church as a whole](flows.md#a-flow-that-runs-for-the-church-as-a-whole).
+**Your agent builds it** from the names in your order of service. See
+[jobs for the whole church](flows.md#a-flow-that-runs-for-the-church-as-a-whole).
 
 ## The rest of the church year
 
-Your agent puts all of these together. In each one, your church keeps track of something, and there are steps that go with it.
-[Keeping track of anything else](data-types.md) shows how it's done.
+Your agent builds each of these for your church. [Keeping track of anything else](data-types.md) shows how.
 
-### Upcoming events, entered once
+### Keep track of church events
 
-Tell the agent about the church lunch one time. It shows up in the bulletin until it's over, on your church's website, and in a
-post once you've read it.
+Tell your agent about the church picnic once. It can add it to the bulletin, put it on your website, and write a Facebook post for you
+to approve.
 
-> Keep track of our events. Put the next three weeks in the bulletin and on our website, and write a post for each one that I can read first.
+> Keep track of our events. Put the next three weeks in the bulletin and on our website, and write a Facebook post for each one.
+> Let me read the posts first.
 
-For the website and the post, the agent needs to be able to sign in there as the church.
+Your agent needs to be able to sign in to your website and your Facebook page.
 
-### A retreat
+### Plan a retreat
 
-The speaker, the camp, the packing list, and whatever still isn't settled.
+Your agent keeps track of the speaker, the location and the packing list, and tells you what still has to be done.
 
-> We have a retreat in May. Help me keep track of it: the speaker, the location, the packing list, and what's still up in the air.
+> We have a retreat in May. Help me keep track of the speaker, the location and the packing list, and tell me what we still need to do.
 
-[Keeping track of anything else](data-types.md#making-one-of-your-own) builds this one from start to finish.
+There's [a full example](data-types.md#making-one-of-your-own) of this one.
 
-### Weddings, funerals and baptisms
+### Use a checklist for weddings, funerals and baptisms
 
-It's the same twenty things every time, and this way nobody forgets one.
+You do most of the same things every time. Your agent can keep the checklist and remind you what's left.
 
-> Here's what we do for every wedding. Turn it into steps, and each week tell me what's still left for the next one.
+> Here's what we do for every wedding. Turn it into a checklist, and tell me each week what's left for the next one.
 
-### Taking care of the building
+### Keep up with building maintenance
 
-The furnace, the gutters, the fire extinguishers. The agent speaks up four weeks before each one is due, and it remembers what you learned
-last time.
+Your agent can remind you when it's time to service the furnace, clean the gutters or check the fire extinguishers.
 
-> Keep a list of what the building needs each year, and remind me four weeks before each one is due.
+> Keep a list of our yearly building maintenance. Remind me four weeks before each job is due.
 
-### Following up with visitors
+### Follow up with visitors
 
-The agent lets the right person know, and checks back if nobody has called. It doesn't contact the visitor
-itself. You can keep these names on one computer, and out of everything the kit saves online.
+Your agent asks someone to call each visitor, then checks back to make sure it happened. It doesn't contact visitors itself. If you'd
+rather keep visitors' names private, they can stay on one computer and never go online.
 
-> When I give you a visitor's name, ask Ann to call them. If nobody has called in three days, check with me.
+> When I give you a visitor's name, ask Ann to call them. If she hasn't called in three days, let me know.
 
-### The year on one page
+### Put together your annual report
 
-For your annual meeting: how many sermons, from which books, and what you sang the most.
+Get a one-page summary for your annual meeting: how many sermons were preached, which books of the Bible they came from, and which songs you
+sang most.
 
 > Make a one-page summary of our year for the annual meeting.
 
-## Don't see it here?
+## Don't see what you need?
 
-You don't have to know whether it's possible. Tell your agent what eats up your time:
+Tell your agent about the work that takes up your time:
 
-> Here's what I do for the church every week, and about how long each part takes: ... Which of these could you take over? Tell me what
-> you'd need from me, and what you can't do.
+> Here's what I do for the church every week, and about how long each job takes: ... Which of these could you take over? Tell me what
+> you'd need from me and what you can't do.
 
-It helps to tell it:
-
-- **What kicks it off:** a day of the week, a message, a recording.
-- **What you want to end up with.**
-- **Who needs to see it** before it goes any further.
-
-Then ask to see an example, even a made-up one, before you count on it. A good agent will tell you plainly when something won't work.
-[Working with an AI agent](ai-agents.md) has more on what to ask for.
+It helps to say when the job starts, what you want at the end, and who needs to approve it. Ask to see a sample before you rely on it.
+[Working with an AI agent](ai-agents.md) has more tips.
 
 ### What it won't do
 
-- **Be the voice.** It doesn't write sermons, prayers for the church, or words of counsel
-  ([why](ai-agents.md#what-an-agent-will-not-do-and-what-it-will-tell-you)). It looks things up, keeps track of things, and passes along what was preached.
-- **Email the whole congregation.** It can contact the people it needs to ask or remind, one at a time. For a letter to everyone, stick with the
-  mailing service you use now.
-- **Send things out on its own,** as long as you want to be asked first.
+- **It won't take the pastor's place.** It doesn't write sermons, prayers or pastoral advice.
+  [Here's why.](ai-agents.md#what-an-agent-will-not-do-and-what-it-will-tell-you)
+- **It won't email your whole congregation.** It can contact the people it needs to ask or remind. For all-church emails, stick with what you use
+  now.
+- **It won't post without asking,** unless you tell it to.
 
 ## For the agent
 
-- **Tell the church about this page once,** at the end of setup or when somebody asks what else is possible. Don't read it to them.
-- **Offer two or three things at most,** based on what you know about this church. A church with no screen doesn't need slides, and one
-  with a single elder doesn't need a rule for three.
-- **Say which ones come with the kit** and which you'd put together, what you'd need from them to set it up, and what it would take each week.
-- **Take no for an answer.** Write what you offered and what they said in `agent/decisions.md`, so nobody offers it again.
-- **Where an idea says "Your agent puts it together",** it can be built with what [Build your own](custom.md),
-  [Keeping track of anything else](data-types.md) and [Flows](flows.md) describe: a piece, a task, a tool, a type or a flow, in `custom/` and `flows/`. Look
-  at what's there first (`uv run kit tools`, `uv run kit providers`). Put a pause before anything other people will see.
-- **Know three things before you build.** A flow for a type of the church's own has to start with a tool, not a
-  pause. `uv run kit send` takes the kit's own files, not one that the church's own tool made, so hand that over
-  yourself, as a step. And anything that happens on a certain day needs something to start
-  it: [Running it on a schedule](on-a-schedule.md).
+- **Tell the church about this page once,** at the end of setup or when somebody asks what else you can do. Don't read it to them.
+- **Offer two or three ideas at most,** and pick them for this church. A church with no screen doesn't need slides.
+- **Say which ones come with ChurchKit** and which you'd build. Tell them what you'd need for setup, and what they'd do each week.
+- **If they say no, drop it.** Write down what you offered and what they said in `agent/decisions.md`, so nobody offers it again.
+- **Build what's missing in the kit's own formats.** [Build your own](custom.md), [Keeping track of anything else](data-types.md) and
+  [Flows](flows.md) show how. Check what's already there first (`uv run kit tools`, `uv run kit providers`), and put a pause before anything
+  other people will see.
+- **Know these limits.** A flow for your own type of record has to start with a tool, not a pause. `uv run kit send` only sends files the kit
+  made, so if your own tool makes a file, add a step to deliver it. A job that happens on a certain day needs a
+  [schedule](on-a-schedule.md) to start it.

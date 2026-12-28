@@ -1,11 +1,19 @@
 # Add video to your podcast
 
-> "I have a podcast, and want to start posting video too."
+> "We have a podcast. We'd like our sermons on YouTube too."
 
-The church already has an audio podcast, and it carries on exactly as it is. Each
-episode gets a card with its title, passage and speaker, becomes a video with
-subtitles, and is posted to YouTube. The sermon website then offers each sermon to
-listen to or to watch.
+Your podcast stays the way it is. For each episode, ChurchKit makes artwork with the title, the passage and the speaker, turns it into
+a video with captions, and posts it to YouTube.
+
+## What to say to your agent
+
+> We have a podcast. Make a YouTube video from each new episode, and show me the first one before you post it.
+
+You don't need a camera. The video shows the sermon artwork while the audio plays.
+
+---
+
+The rest of this page is for your agent, or for you at a command line.
 
 This is the example flow `podcast-to-video`. Its page, with a picture, is
 [flows/examples/podcast-to-video.md](../flows/examples/podcast-to-video.md).

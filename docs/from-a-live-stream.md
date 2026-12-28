@@ -1,11 +1,22 @@
 # A sermon video from your live stream
 
-> "We live stream, and I want a clean sermon video out of the stream."
+> "We livestream the whole service. We just want the sermon."
 
-The church streams its whole service to YouTube. After the service, the kit finds where
-the sermon starts and stops, cuts it out, levels the sound, and posts it as a video of
-its own with a card for a thumbnail and subtitles. The stream can then be unlisted, and
-the church's sermon website plays the sermon.
+After the service, your agent finds the sermon in your YouTube livestream, cuts it out, and evens out the volume. Then it posts the
+sermon as its own video, with artwork and captions. If you'd like, it can hide the full livestream afterward.
+
+## What to say to your agent
+
+> We livestream our whole service on YouTube. Each week, cut out the sermon and post it as its own video. Show me where you're
+> going to cut before you do it.
+
+**You check the cut.** Your agent tells you the first and last words it plans to keep. If it starts too late or stops too early, say so.
+
+This needs a computer on a home or office internet connection, because YouTube blocks downloads from most online servers.
+
+---
+
+The rest of this page is for your agent, or for you at a command line.
 
 This is the example flow `live-stream`. Its page, with a picture, is
 [flows/examples/live-stream.md](../flows/examples/live-stream.md).

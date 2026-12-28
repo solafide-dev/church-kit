@@ -1,15 +1,32 @@
 # Early in the week
 
-> "We know on Tuesday who is preaching and on what. Why wait for the recording?"
+> "We know on Tuesday who's preaching. Why wait until Sunday?"
 
-A sermon can begin at its date, days before it is preached. Each job is then done as soon
-as what it needs is there. The card can be up on Sunday morning because the title came on
-Thursday. The recording is leveled and transcribed when it is handed over, whether or not
-anyone has sent the title yet.
+You can start on a sermon before anyone preaches it. Give your agent the date, and it asks for the rest: the title,
+the passage, the preacher. When the title comes in on Thursday, it makes the artwork, and you can have it on the screen Sunday
+morning. When the recording comes in, it does everything else.
+
+## What to say to your agent
+
+> Start next Sunday's sermon now. Ask the preacher for the title and passage, and show me the artwork when it's ready.
+
+> Every Saturday, find out who's preaching and ask them for the title and passage. If you don't hear back in three hours, ask
+> whoever is running media that day.
+
+> Pastor John changed the title to Grace Alone.
+
+Your agent can ask each person by email or in a chat ([People](people.md)). If your order of service already lists the title and the
+passage, it can [get them from there](orders-of-service.md#the-sermons-details-from-the-service) and not ask anyone.
+
+**If something changes,** your agent redoes the artwork and the video, and asks you to approve them again.
+
+**Want to see where things stand?** Ask for a picture. This one is waiting for the passage and the recording:
 
 ![The flow for one Sunday, part-way through the week: the sermon is planned, the card waits for the passage, the recording step waits for the recording, and the rest come later](pictures/sermon.png)
 
-The kit says what is still missing, and what waits for it, on whatever day you ask.
+---
+
+The rest of this page is for your agent, or for you at a command line.
 
 ## What happens, and who does it
 
@@ -132,13 +149,6 @@ and goes on in the flow that took it in.
   be asked.
 - **Where it is posted:** a step for each place, and the same places in the `posts` step.
 - **Anything else:** [Your own flow](your-own-flow.md).
-
-## What to ask your agent to do
-
-> Set up our week so that a sermon begins at its date, as the kit's guide says
-> (https://solafide.dev/church-kit/early-in-the-week/). Ask me what we want on every card,
-> who tells you the title and the passage, and how you should ask for them. Begin this
-> Sunday, and send me the picture of it.
 
 ## Traps
 
