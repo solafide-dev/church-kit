@@ -20,20 +20,15 @@ The rest of this page is for your agent, or for you at a command line.
 This is the example flow `website`. Its page, with a picture, is
 [flows/examples/website.md](../flows/examples/website.md).
 
-If you are not the person who posts the sermons, and want the website without
-disturbing how they are posted, read
-[Add it beside what your church already does](../tools/make-website/docs/beside-what-you-have.md)
-first. It covers the same set-up from that side.
-
 ## What happens, and who does it
 
 | Step | What it does | Who |
 | --- | --- | --- |
-| `import` | Reads the podcast feed (or the YouTube playlist or channel) and begins a sermon for each it finds: title, date, speaker, passage, picture, and where it plays. | Code |
-| `fetch` | Downloads the recording into `work/` on the machine doing the work, so it can be transcribed. | Code |
-| `transcribe` | Turns it into a transcript of timed sentences. | Code |
-| `read` | Reads the transcript: a summary, topics, the passage, a tidy title. | The agent, or Gemini |
-| `publish` | Saves the church's work, and the website shows it some minutes later. | Code |
+| `import` | Reads the podcast feed (or the YouTube playlist or channel) and starts a sermon for each one, with its title, date, speaker, passage and picture. | Code |
+| `fetch` | Downloads the recording, so it can be transcribed. | Code |
+| `transcribe` | Transcribes it. | Code |
+| `read` | Reads the transcript, writes a summary, picks topics, finds the passage and cleans up the title. | The agent, or Gemini |
+| `publish` | Saves your files. The website updates a few minutes later. | Code |
 
 The website plays each sermon from your podcast host or from YouTube.
 
@@ -42,16 +37,15 @@ The website plays each sermon from your podcast host or from YouTube.
 - **Your sermons online:** a podcast with an RSS feed (Spotify for Creators, Buzzsprout,
   Subsplash and most other hosts give you one), or a YouTube playlist or channel of
   sermons.
-- **The church's copy of the kit,** set up: [Start here](start.md) with an agent, or
+- **ChurchKit,** set up for your church. See [Start here](start.md), or
   [Set up by yourself](by-yourself.md).
-- **A machine to transcribe on.** Any computer works. With a graphics card it is much
-  quicker. Do two or three sermons first, and see how long they take on yours.
-- **Something to read each transcript:** the agent you already use, or a free Gemini key
+- **A computer to transcribe on.** Any computer works, and a graphics card makes it much
+  faster. Do two or three sermons first to see how long they take.
+- **Something to write the summaries:** your agent, or a free Gemini key
   ([Settings](settings.md), "Who answers a thinking step").
 
-**A podcast feed is the easier of the two.** It can be read and downloaded from
-anywhere. YouTube refuses requests for a video's details and its audio from GitHub and
-other hosted servers, so YouTube has to be worked on from a home or office connection.
+**A podcast is easier than YouTube.** You can download a podcast from
+anywhere. YouTube blocks GitHub and most online servers, so you need a home or office internet connection.
 
 ## Set it up
 
@@ -60,11 +54,7 @@ cp flows/examples/website.toml flows/website.toml
 uv sync --extra transcribe        # add --extra gpu on a machine with an NVIDIA card
 ```
 
-Sermons come in through a [provider](providers-and-ways-in.md): `podcast` reads a
-feed, and `youtube` reads a playlist or a channel. Where they come from is the
-provider's setting; what the import makes of each one is the tool's.
-
-**For a podcast,** give the feed's address to the provider `podcast`:
+**For a podcast,** save the feed's address:
 
 ```toml
 # config/podcast.toml
@@ -78,23 +68,22 @@ speaker = "John Smith"
 ```
 
 **For YouTube,** change the first step of `flows/website.toml` to
-`tool = "import-youtube"`, run `uv sync --extra youtube` as well (it installs yt-dlp,
-the program the provider reads YouTube with; there is no account to sign in to), and
-give the playlist or the channel:
+`tool = "import-youtube"`, run `uv sync --extra youtube` too, and
+save the address of the playlist or the channel:
 
 ```toml
 # config/youtube.toml
 import_from = "https://www.youtube.com/playlist?list=..."   # or the channel: https://www.youtube.com/@yourchurch
 ```
 
-**One video alone** is brought in by its own address: `uv run kit start FLOW --video https://youtu.be/...`, where the flow begins with `import-youtube` and `import_from` names the church's channel already; or with that address as `import_from`.
+**To bring in just one video,** use its address: `uv run kit start FLOW --video https://youtu.be/...`, where the flow begins with `import-youtube` and `import_from` names the church's channel already; or with that address as `import_from`.
 
-A channel brings in its videos and its past live streams. A playlist of sermons alone
-is better where the channel holds other things too.
+If you use the channel, you get all its videos and past livestreams. If you post other things there too, use a playlist of
+sermons.
 
-**Name the website** in `config/make-website.toml`: its `title`, its `url`, and where
-people follow your sermons (`listen_label`, `listen_url`). The website is the
-[Sermon Indexer](../tools/make-website/README.md), which has guides of its own for
+**Name the website** in `config/make-website.toml`. Set its `title`, its `url`, and a link to
+your podcast (`listen_label`, `listen_url`). The website is called the
+[Sermon Indexer](../tools/make-website/README.md), and it has its own guides for
 making it look like your church and putting it online.
 
 ```sh
@@ -105,21 +94,21 @@ uv run kit check
 
 ## The first sermons
 
-Start with a few, so you can see the whole thing work before the back catalog:
+Start with a few, so you can see the whole thing work:
 
 ```sh
 uv run kit start website --limit 3     # three to begin with
 uv run kit go                          # fetch and transcribe them
-uv run kit next                        # the reading is waiting
+uv run kit next                        # shows what the agent has to do
 ```
 
-From a podcast, `--limit 3` takes the three newest episodes. From YouTube it takes the
-first three in the order YouTube lists them: a channel lists its newest first, a
-playlist in its own order, which may be the oldest.
+For a podcast, `--limit 3` takes the three newest episodes. For YouTube, it takes the
+first three on the list. A channel lists the newest first, but a
+playlist may start with the oldest.
 
 The agent then does each `read` step (`uv run kit do SERMON read`;
-[Working with an AI agent](ai-agents.md) shows how), or `go` does them itself when
-`read-transcript` is set to Gemini.
+[Working with an AI agent](ai-agents.md) shows how). If you've set
+`read-transcript` to Gemini, `go` does them.
 
 Look at the result before anyone else does:
 
@@ -128,33 +117,31 @@ uv run kit make website --quick
 uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ```
 
-When it looks right, give the website its place (`uv run kit setup website`:
-[Putting it online](../tools/make-website/docs/online.md)), and `uv run kit go` once more saves what is done.
+When it looks right, publish it with `uv run kit setup website`
+([Putting it online](../tools/make-website/docs/online.md)), and run `uv run kit go` once more to save everything.
 
-## The rest of the back catalog
+## The rest of your sermons
 
 ```sh
 uv run kit start website               # every sermon in the feed, playlist or channel
 ```
 
-Every sermon is now here, and as soon as that is saved (`uv run kit save "Every sermon"`), each has a page with its
-title, its date and its player. The transcripts and summaries then fill in, as many at a
+Save it (`uv run kit save "Every sermon"`), and every sermon gets a page with its
+title, date and player. Then add the transcripts and summaries, as many at a
 time as you like:
 
 ```sh
 uv run kit go --limit 10               # the ten newest that are not finished
 ```
 
-- **Not everything?** `since = "2020-01-01"` in the import tool's settings leaves out
-  whatever was posted before that day.
-- **Time one first.** Multiply by how many there are, and tell whoever is waiting.
-- **It can stop and start.** Each sermon picks up where it left off, and a step that is
-  done is never done again.
-- **Downloaded recordings stay in `work/`,** one folder a sermon, until you delete them.
-  Once a sermon has finished the flow its folder is no longer needed, and a few hundred
-  sermons are several gigabytes.
-- **A long YouTube playlist takes a while to import:** each new video is looked up two
-  seconds apart (`pause` in `config/youtube.toml`), so that YouTube does not refuse. `--limit 20` on `start` takes the
+- **To skip older sermons,** set `since = "2020-01-01"` in the import tool's settings.
+- **Time one sermon first,** and multiply by how many you have.
+- **You can stop at any time.** Each sermon picks up where it left off.
+- **Downloaded recordings stay in `work/`** until you delete them.
+  You don't need a sermon's folder after it's finished, and a few hundred
+  sermons take up several gigabytes.
+- **A long YouTube playlist takes a while.** ChurchKit waits two
+  seconds between videos (`pause` in `config/youtube.toml`), so YouTube doesn't block it. Use `--limit 20` on `start` to do the
   first twenty.
 
 ## Each week
@@ -163,36 +150,33 @@ uv run kit go --limit 10               # the ten newest that are not finished
 uv run kit go --start
 ```
 
-It looks for new sermons, then does everything a program can do. With an agent doing the
-reading, the agent runs this, does the `read` step, and runs it again. With Gemini doing
-the reading, this one command is the whole week, and it can be put on a schedule so that
-nobody runs it at all: [Running it on a schedule](on-a-schedule.md).
+This looks for new sermons and does everything a program can do. If your agent writes the
+summaries, it runs this, does the `read` step, and runs it again. If Gemini does, this one command is all you need, and you can put it on a schedule: [Running it on a schedule](on-a-schedule.md).
 
 ## Where details come from
 
-The kit reads the speaker and the passage from the first lines of each episode's or
-video's description, in forms like these:
+ChurchKit looks for the speaker and the passage in the first lines of each
+description, written like this:
 
 ```
 John Smith - Matthew 12:15-21
 Pastor John Smith | Ephesians 6:10-20
 ```
 
-A passage named in a YouTube video's title is read too. What it cannot find it leaves
-empty, and the reading step fills in the passage from the sermon itself when the
+It also looks for a passage in a YouTube video's title. If it can't find something, it leaves it
+blank. The agent can fill in the passage later, if the
 preacher names one.
 
-A wrong speaker or passage is put right with
-`uv run kit set SERMON speaker "John Smith"` ([Fixing things](fixing-things.md)). A
-person's word is never overwritten by a later import. Correcting the description where
-you posted it is worth doing as well, so the two agree.
+To fix a wrong speaker or passage, use
+`uv run kit set SERMON speaker "John Smith"` ([Fixing things](fixing-things.md)). Your
+correction stays, even after the next import. It's a good idea to fix the original description too, so the two match.
 
 ## Make it yours
 
-- **Pictures for sermons that have none:** add a `make-card` step after `read`, as in
+- **For sermons that don't have a picture,** add a `make-card` step after `read`, as in
   [Fill the gaps](fill-the-gaps.md).
-- **Titles like "Sunday Service, June 14":** when the real title is on the video's
+- **If your titles look like "Sunday Service, June 14,"** and the real title is on the video's
   thumbnail, set `title_from = "picture"` in `config/read-transcript.toml`.
-- **You save by hand:** delete the `publish` step, and run `uv run kit save "..."` yourself.
-- **Taking over the posting too:** that is [Automate the whole week](automate-the-week.md).
-  The sermons already here stay as they are.
+- **To save by hand,** delete the `publish` step, and run `uv run kit save "..."` yourself.
+- **To have ChurchKit post your sermons too,** see [Automate the whole week](automate-the-week.md).
+  You keep all the sermons you already have.

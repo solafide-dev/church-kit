@@ -22,27 +22,24 @@ This is the example flow `podcast-to-video`. Its page, with a picture, is
 
 | Step | What it does | Who |
 | --- | --- | --- |
-| `import` | Reads the podcast feed and begins a sermon for each new episode. | Code |
+| `import` | Checks the podcast and starts a sermon for each new episode. | Code |
 | `fetch` | Downloads the episode's audio. | Code |
-| `transcribe` | Turns it into a transcript of timed sentences. | Code |
-| `read` | Reads the transcript: a summary, topics, the passage, a tidy title. | The agent, or Gemini |
-| `slide` | Draws the sermon's card, the picture that stands for it, from its title, passage, speaker and date. | Code |
-| `video` | Makes a video of the card over the audio. | Code |
-| `subtitles` | Writes a subtitle file from the transcript. | Code |
+| `transcribe` | Transcribes it. | Code |
+| `read` | Reads the transcript, writes a summary, picks topics, finds the passage and cleans up the title. | The agent, or Gemini |
+| `slide` | Makes the sermon's card (its artwork) from the title, passage, speaker and date. | Code |
+| `video` | Makes a video that shows the card while the audio plays. | Code |
+| `subtitles` | Makes captions from the transcript. | Code |
 | `posts` | Writes the title and description for YouTube. | The agent, or Gemini |
-| `post` | Posts the video to YouTube and brings back the link. | The agent |
-| `publish` | Saves the church's work, and the website shows both some minutes later. | Code |
-
-The card is drawn after the reading, so it shows the tidied title and the exact
-passage.
+| `post` | Posts the video to YouTube and saves the link. | The agent |
+| `publish` | Saves your files. The website updates a few minutes later. | Code |
 
 ## What you need
 
 - **A podcast with an RSS feed.**
-- **The church's copy of the kit,** set up: [Start here](start.md) with an agent, or
+- **ChurchKit,** set up for your church. See [Start here](start.md), or
   [Set up by yourself](by-yourself.md).
-- **A machine with `ffmpeg` installed.** Making the video takes from about 10 to 40
-  minutes for an hour of audio, depending on the machine.
+- **A computer with `ffmpeg` installed.** Making the video takes about 10 to 40
+  minutes for an hour of audio.
 - **An agent that can post to YouTube,** signed in as the church's channel.
   [Posting your sermons](publishing.md) explains.
 
@@ -63,12 +60,11 @@ feed = "https://example.org/your-feed.xml"     # read by the provider podcast
 since = "2026-12-01"          # make videos for episodes posted from this day on
 ```
 
-**Decide about the episodes that are already out, before the first run.** The import
-brings in everything in the feed that it has not seen, and the flow then makes and posts
-a video for each.
+**Before the first run, decide what to do with your old episodes.** ChurchKit makes and posts
+a video for every episode it finds.
 
-- **Only from now on:** set `since` to today.
-- **The last few as well:** set `since` to the day of the oldest one you want.
+- **Only new ones:** set `since` to today.
+- **The last few too:** set `since` to the day of the oldest one you want.
 - **All of them:** leave `since` out, and see "Episodes that are already out" below.
 
 ```toml
@@ -76,10 +72,8 @@ a video for each.
 way = "website"            # or "built-in", where the agent's own connection can upload
 ```
 
-**Make the card yours.** It works with nothing set, in the church's colors from
-`design/design.toml`, light or dark; the words are always in a color that can be read on the
-background. A card of the church's own, with a picture behind it, its fonts and its logo, is
-designed once and approved by a person ([Your church's look](design-language.md)):
+**Design the card.** Without a design, you get a plain card in your church's colors from
+`design/design.toml`. To use your own, with a background picture, your fonts and your logo, design it once and approve it ([Your church's look](design-language.md)):
 
 ```sh
 uv run kit design start card      # put the card's template in design/templates/ to change
@@ -110,13 +104,13 @@ uv run kit next
 ```
 
 `go --start` finds the new episode, downloads it and transcribes it. The agent does the
-`read` step; `go` then draws the card and makes the video and the subtitles; the agent
-writes the post and posts it; and a last `go` saves. With `read-transcript` and
-`write-posts` set to Gemini, only the posting is left for the agent.
+`read` step. Then `go` makes the card, the video and the captions, the agent
+writes the post and posts it, and a last `go` saves everything. If you've set `read-transcript` and
+`write-posts` to Gemini, the agent only has to post.
 
 ## Episodes that are already out
 
-With `since` left out, the first import begins a record for every episode in the feed.
+Without `since`, the first import starts a sermon for every episode.
 Work through them a few at a time:
 
 ```sh
@@ -124,20 +118,20 @@ uv run kit start podcast-to-video      # every episode gets a record
 uv run kit go --limit 5                # the five newest that are not finished
 ```
 
-Decide with the church how far back to go before starting. A place may limit how many
-videos one account can post in a day.
+Decide how far back to go before you start. YouTube may limit how many
+videos you can post in a day.
 
 ## The first one
 
-Do the first one with the person watching, and with `visibility = "unlisted"` in
+Do the first one together with someone from the church, and with `visibility = "unlisted"` in
 `config/youtube.toml` until they have seen it.
 
 ## Make it yours
 
-- **The church says yes first:** add a pause before `post`, as the weekly example does.
-- **Facebook as well:** add `"facebook"` to the places on the `posts` step, and a
+- **To approve each video first,** add a pause before `post`, like the weekly example does.
+- **To post to Facebook too,** add `"facebook"` to the places on the `posts` step, and a
   second `post` step with `place = "facebook"` beside the first.
-- **A card with its own artwork each week:** take `with = { way = "template" }` off the `slide` step, and choose `uv run kit design way card weekly`.
-- **Uneven sound from week to week:** add a `level-audio` step after `fetch`, and make
+- **For new artwork each week,** take `with = { way = "template" }` off the `slide` step, and choose `uv run kit design way card weekly`.
+- **If the volume changes from week to week,** add a `level-audio` step after `fetch`, and make
   `video` come after it.
-- **Anything else:** [Your own flow](your-own-flow.md).
+- **For anything else,** see [Your own flow](your-own-flow.md).

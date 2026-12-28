@@ -20,45 +20,40 @@ The rest of this page is for your agent, or for you at a command line.
 This is the example flow `archive`. Its page, with a picture, is
 [flows/examples/archive.md](../flows/examples/archive.md).
 
-If your old sermons are already on a podcast or YouTube, this is not the page: read
-[A website from what you already post](website-from-posts.md).
+If your old sermons are already on a podcast or YouTube, see
+[A website from what you already post](website-from-posts.md) instead.
 
 ## What happens, and who does it
 
 | Step | What it does | Who |
 | --- | --- | --- |
-| `import` | Begins a sermon for each recording in the folder, reading the date, the title, and the speaker and passage where they are there, from each file's name. | Code |
-| `level` | Brings the sound to a steady, standard loudness. | Code |
-| `transcribe` | Turns the recording into a transcript of timed sentences. | Code |
-| `read` | Reads the transcript: a summary, topics, the passage, a tidy title. | The agent, or Gemini |
-| `slide` | Draws the sermon's card, the picture that stands for it. | Code |
-| `video` | Makes a video of the card over the audio. | Code |
-| `posts` | Writes the title and description for where it is posted. | The agent, or Gemini |
-| `post` | Posts it to YouTube and brings back the link. | The agent |
-| `publish` | Saves the church's work, and the website shows the sermon some minutes later. | Code |
+| `import` | Starts a sermon for each recording in the folder. It reads the date and title from the file name, and the speaker and passage if they're there. | Code |
+| `level` | Evens out the volume. | Code |
+| `transcribe` | Transcribes the recording. | Code |
+| `read` | Reads the transcript, writes a summary, picks topics, finds the passage and cleans up the title. | The agent, or Gemini |
+| `slide` | Makes the sermon's card (its artwork). | Code |
+| `video` | Makes a video that shows the card while the audio plays. | Code |
+| `posts` | Writes the title and description. | The agent, or Gemini |
+| `post` | Posts it to YouTube and saves the link. | The agent |
+| `publish` | Saves your files. The website updates a few minutes later. | Code |
 
-**Why it is posted somewhere.** The website plays each sermon from where the church posted it. An old recording that
-is only transcribed is on the website to be read; posting it gives its page a player. A church that has its sound
-files on a server of its own can say that instead, and needs to post nothing:
-`uv run kit set SERMON media '{"at": "our-server", "kind": "audio", "file_url": "https://media.example.org/2019-04-21.mp3"}'`. The example posts to YouTube, which is free and has no limit on how
-much a channel holds. Spotify works as well: give the `post` step `place = "spotify"`,
-and write for the place `"spotify"` in the `posts` step.
+**Why post them?** Your website plays each sermon from the place you post it. Without a post, people can only
+read the transcript. If your audio files are already on your own web server, you don't have to post them. Tell ChurchKit where they are:
+`uv run kit set SERMON media '{"at": "our-server", "kind": "audio", "file_url": "https://media.example.org/2019-04-21.mp3"}'`. The example posts to YouTube, which is free and doesn't limit how many videos you can have. To use Spotify instead, set `place = "spotify"` on the `post` step,
+and use `"spotify"` in the `posts` step.
 
 ## What you need
 
-- **The recordings on the machine that does the work,** or on a disk plugged into it.
-  Each one taken in is copied into the kit's working folder, so the originals can be
-  moved or changed without changing what the kit works on. A batch at a time
-  (`--limit 10`) keeps the copies, and the videos made from them, to a size the disk
-  can hold. See [Saving the church's work](saving.md), "Recordings stay on the
+- **The recordings on the computer that does the work,** or on a drive that's plugged into it.
+  ChurchKit copies each one, so your originals don't change. Do a few at a time
+  (`--limit 10`), so the copies and the videos don't fill up the disk. See [Saving the church's work](saving.md), "Recordings stay on the
   machine".
-- **File names that hold a date.** The date is the one thing the kit cannot work out
-  from the sound. A file with no date in its name is listed and left alone.
-- **The church's copy of the kit,** set up: [Start here](start.md) with an agent, or
+- **File names with a date in them.** ChurchKit can't figure out the date
+  from the recording. If a file name has no date, it lists the file and skips it.
+- **ChurchKit,** set up for your church. See [Start here](start.md), or
   [Set up by yourself](by-yourself.md).
-- **`ffmpeg`, and time.** Each hour of preaching takes a while to transcribe, much less with
-  a graphics card than without one, a few minutes to level, and 10 to 40 minutes to make into a
-  video. Do two or three first, and see how long they take on your machine.
+- **`ffmpeg`, and time.** For each hour of preaching, transcribing takes a while (a graphics card makes it much faster), evening out the volume takes a few minutes, and making the video takes 10 to 40 minutes.
+  Do two or three first to see how long they take.
 - **An agent that can post,** signed in as the church.
   [Posting your sermons](publishing.md) explains.
 
@@ -69,8 +64,8 @@ cp flows/examples/archive.toml flows/archive.toml
 uv sync --extra transcribe --extra services      # add --extra gpu on a machine with an NVIDIA card
 ```
 
-**Tell the kit how the files are named.** Write the pattern with the words `{date}`,
-`{title}`, `{speaker}` and `{passage}`, and whatever sits between them:
+**Describe your file names.** Write the pattern with the words `{date}`,
+`{title}`, `{speaker}` and `{passage}`, and whatever comes between them:
 
 ```toml
 # config/import-archive.toml
@@ -86,15 +81,15 @@ speaker = "John Smith"        # for files that name no one
 | `04-21-19 He Is Risen.mp3` | `{date} {title}` | `%m-%d-%y` |
 | `John Smith - Luke 24.1-12 - 2019.04.21.wav` | `{speaker} - {passage} - {date}` | `%Y.%m.%d` |
 
-Underscores are read as spaces. A file name cannot hold a colon, so `Luke 24.1-12` and
-`Luke 24_1-12` are read as Luke 24:1-12. A file that does not fit the pattern is still
-taken in if its name holds a date written year first, with what can be read of its title.
-It is never given a speaker, not even the one in `speaker`, and `start` lists it, so that a
-person can say who preached: `uv run kit set SERMON speaker "..."`. Spaces round a hyphen
-matter: ` - ` divides the parts of a name, and the hyphen in "Spirit-Filled" or "24.1-12"
-does not.
+Underscores count as spaces. File names can't have a colon, so ChurchKit reads `Luke 24.1-12` and
+`Luke 24_1-12` as Luke 24:1-12. The spaces around a hyphen matter: ` - ` separates the parts of a name, but the hyphen in "Spirit-Filled" or "24.1-12"
+doesn't.
 
-**Choose the way in to the place,** as in
+If a file doesn't match the pattern, ChurchKit still brings it in if the name has a date that starts with the year.
+It doesn't add a speaker, not even the one in `speaker`. `start` lists these files, so you can
+add the speaker yourself: `uv run kit set SERMON speaker "..."`.
+
+**Choose how to post,** as in
 [Automate the whole week](automate-the-week.md): `way` in `config/youtube.toml`.
 
 ```sh
@@ -111,38 +106,38 @@ uv run kit go
 uv run kit next
 ```
 
-- **`start`** lists what it took in, and any file it left alone because its name holds
-  no date. Folders inside the folder are read too. Run it again for the next ten; a
-  recording that was taken in before is not taken in twice.
-- **`go`** levels and transcribes, and after the reading, draws the cards and makes the
+- **`start`** lists what it brought in, and any file it skipped because the name has
+  no date. It looks in folders inside the folder, too. Run it again for the next ten. It never brings in the same
+  recording twice.
+- **`go`** evens out the volume and transcribes. After the agent writes the summaries, it makes the cards and the
   videos.
-- **The agent** reads each transcript, writes each post, and posts. With
-  `read-transcript` and `write-posts` set to Gemini, only the posting is left to the
-  agent.
+- **The agent** writes each summary and each post, and posts the sermon. If you've set
+  `read-transcript` and `write-posts` to Gemini, the agent only has to
+  post.
 
 **Do three first.** Look at the titles, the summaries and the cards with someone from
-the church before doing the rest. Then time one batch and work out how long the whole
-archive will take.
+the church before you do the rest. Then time one batch to see how long all of them
+will take.
 
-**Titles.** Where a file's name gave a title, it is kept. Where it gave none, the sermon
-waits for a person to give one (`uv run kit set SERMON title "..."`). To have the reader
-write titles from the sermons instead, put `with = { title_when_missing = "write" }` on
-the `read` step, and add a pause after it so someone from the church sees them before
+**Titles.** If the file name has a title, ChurchKit uses it. If not, the sermon
+waits for someone to add one (`uv run kit set SERMON title "..."`). To have the agent
+write titles instead, put `with = { title_when_missing = "write" }` on
+the `read` step, and add a pause after it so someone can check them before
 anything is posted.
 
 ## The first few
 
-Start with a handful, with the person watching, and with
-`visibility = "unlisted"` in `config/youtube.toml` until they have seen the first
-ones. Write what you find in `agent/hurdles.md`.
+Do the first few together with someone from the church, and keep
+`visibility = "unlisted"` in `config/youtube.toml` until they've seen
+them. Write down any problems in `agent/hurdles.md`.
 
 ## Make it yours
 
-- **Old video recordings:** they work as they are. `make-video` uses a recording that is
-  already a video as the sermon's video.
-- **The recordings are whole services:** add the steps that find and cut out the sermon,
+- **Old videos** work too. `make-video` uses a recording that's
+  already a video.
+- **If the recordings are whole services,** add the steps that find and cut out the sermon,
   from [A sermon video from your live stream](from-a-live-stream.md).
-- **The church says yes to each batch:** add a pause before `post`.
-- **Subtitles:** add a `make-subtitles` step after `transcribe`, and make `post` come
+- **To approve each batch,** add a pause before `post`.
+- **For captions,** add a `make-subtitles` step after `transcribe`, and make `post` come
   after it.
-- **Anything else:** [Your own flow](your-own-flow.md).
+- **For anything else,** see [Your own flow](your-own-flow.md).

@@ -25,34 +25,33 @@ This is the example flow `live-stream`. Its page, with a picture, is
 
 | Step | What it does | Who |
 | --- | --- | --- |
-| `import` | Reads the playlist of live streams and begins a sermon for each new one. | Code |
+| `import` | Checks your playlist of livestreams and starts a sermon for each new one. | Code |
 | `fetch` | Downloads the stream's video. | Code |
 | `transcribe` | Transcribes the whole service. | Code |
 | `read` | Reads the transcript: finds where the sermon starts and stops, and writes its summary, topics, passage and title. | The agent, or Gemini |
-| `check-the-cut` | **A pause.** Someone looks at where the sermon was found to start and stop. | A person |
-| `cut` | Trims the video to the sermon. The transcript's times are moved to match, so nothing is transcribed twice. | Code |
-| `level` | Brings the sound to a steady, standard loudness. | Code |
-| `slide` | Makes the sermon's card: the picture that stands for it, used as the video's thumbnail. | The agent, or code from the church's own design |
-| `subtitles` | Writes a subtitle file from the transcript. | Code |
+| `check-the-cut` | **A pause.** Someone checks where the sermon starts and ends. | A person |
+| `cut` | Trims the video to the sermon, and adjusts the times in the transcript. | Code |
+| `level` | Evens out the volume. | Code |
+| `slide` | Makes the sermon's card (its artwork), which is also the video's thumbnail. | The agent, or code from the church's own design |
+| `subtitles` | Makes captions from the transcript. | Code |
 | `posts` | Writes the title and description for YouTube. | The agent, or Gemini |
-| `video` | Marks the cut recording as the sermon's video. | Code |
-| `post` | Posts the sermon to YouTube and brings back the link. | The agent |
-| `hide` | Unlists the stream, so people find the sermon and not the whole service. | The agent |
-| `publish` | Saves the church's work, and the website shows the sermon some minutes later. | Code |
+| `video` | Uses the trimmed recording as the sermon's video. | Code |
+| `post` | Posts the sermon to YouTube and saves the link. | The agent |
+| `hide` | Unlists the livestream, so people find the sermon instead of the whole service. | The agent |
+| `publish` | Saves your files. The website updates a few minutes later. | Code |
 
 ## What you need
 
-- **The church's copy of the kit,** set up: [Start here](start.md) with an agent, or
+- **ChurchKit,** set up for your church. See [Start here](start.md), or
   [Set up by yourself](by-yourself.md).
-- **A machine on a home or office connection,** with `ffmpeg` installed. YouTube refuses
-  downloads from GitHub and other hosted servers. A whole service at full quality is one
-  to three gigabytes, so it needs the disk space and a connection that can carry it.
+- **A computer on a home or office internet connection,** with `ffmpeg` installed. YouTube blocks
+  downloads from GitHub and most online servers. A whole service at full quality is one
+  to three gigabytes, so you need disk space and a decent connection.
 - **An agent that can post to YouTube and change a video there,** signed in as the
   church's channel. [Posting your sermons](publishing.md) explains.
-- **A playlist that the streams land in,** or the channel itself. YouTube can add every
-  stream to a playlist automatically; the kit reads that playlist through the provider
-  `youtube`, by the program yt-dlp, with no account. Given the channel instead, it reads
-  the channel's videos and past streams, which suits a channel that holds only services.
+- **A playlist of your livestreams,** or your channel. YouTube can add every
+  livestream to a playlist automatically, and ChurchKit reads it without an account. Only use the whole channel if
+  it has nothing but services on it.
 
 ## Set it up
 
@@ -66,12 +65,10 @@ uv sync --extra transcribe --extra youtube --extra services     # add --extra gp
 since = "2026-12-01"       # the day to begin from
 ```
 
-**Set `since` before the first run.** Without it, every past stream in the playlist is
-brought in, downloaded and cut. With it, anything streamed before that day is left
-alone. To do some older services as well, move the day back.
+**Set `since` before the first run.** Otherwise, ChurchKit downloads and cuts every past livestream in the
+playlist. If you want some older services too, choose an earlier day.
 
-Both of YouTube's playlists are the provider's settings, side by side: the one the
-streams are read from, and the one each sermon's video is added to.
+You can set two playlists: the one with your livestreams, and the one to add each sermon to.
 
 ```toml
 # config/youtube.toml
@@ -89,12 +86,12 @@ how = "In YouTube Studio, on the church's channel: the stream's Details, Visibil
 church_agreed = true       # only once the church has said its streams may be hidden
 ```
 
-Ask the church before setting that last line. Some churches keep the whole service up
-on purpose. If this one does, delete the `hide` step and change `publish` to come after
+Ask the church before you add that last line. Some churches want to keep the whole service
+online. In that case, delete the `hide` step and change `publish` to come after
 `post`.
 
-The sermon then has two copies of its recording: the one called `stream`, which holds the whole service, and the
-one called `youtube`, the sermon by itself. Each says where the sermon is in it.
+ChurchKit keeps track of both videos: `stream`, with the whole service, and
+`youtube`, with just the sermon.
 
 ```sh
 uv run kit flows
@@ -109,17 +106,15 @@ uv run kit go --start
 uv run kit next
 ```
 
-`go --start` finds the new stream, downloads it and transcribes it, with what is said between the songs. A service with many songs takes longer.
+`go --start` finds the new livestream, downloads it and transcribes it. A service with a lot of songs takes longer.
 Then:
 
-1. **The reading.** The agent does `uv run kit do latest read`, or `go` did it already if
+1. **The agent reads the transcript** with `uv run kit do latest read`, or `go` did it already if
    `read-transcript` is set to Gemini.
-2. **The pause.** `uv run kit next` gives the words at each end of the sermon, the last left out
-   and the first kept, the last kept and the first left out, each with its time in the stream.
-   It says when there is a song or a silence between, and when nothing comes after. Give the person those words, and with
-   them anything it says of the recording: a long silence, sound that is far too quiet, or a stretch
-   of the transcript whose sentences are in bits
-   ([what the kit says about a recording](fixing-things.md#what-the-kit-says-about-a-recording)). If an end is off
+2. **Someone checks the cut.** `uv run kit next` shows the words on both sides of each cut, with their times.
+   It also says if there's a song or a silence there. Show the person those words, along with
+   any problems with the recording
+   ([what the kit says about a recording](fixing-things.md#what-the-kit-says-about-a-recording)). To move the start or end
    ([where a sermon starts and ends](fixing-things.md#the-sermon-starts-or-ends-in-the-wrong-place)):
 
    ```sh
@@ -127,33 +122,28 @@ Then:
    ```
 
    Then `uv run kit pass latest check-the-cut --by "the person who checked"`.
-3. `uv run kit go` cuts, levels and writes the subtitles, and the agent makes the card (`uv run kit do latest slide`). Cutting a video
-   encodes it again, which takes from a few minutes to half an hour.
+3. `uv run kit go` cuts the video, evens out the volume and makes the captions. The agent makes the card (`uv run kit do latest slide`). Cutting a video
+   takes from a few minutes to half an hour.
 4. **The agent writes the post and posts it:** `uv run kit do latest posts`, then
    `uv run kit do latest post`.
-5. **The agent unlists the stream:** `uv run kit do latest hide`. The job first makes
-   sure the sermon plays somewhere else.
-6. `uv run kit go` saves the work, and a few minutes later the sermon's page is live.
-
-Until the stream is hidden, the website can play the sermon straight from it: clicking a sentence plays the right
-moment, since the kit knows where in the stream the sermon is.
+5. **The agent unlists the livestream:** `uv run kit do latest hide`. It checks first
+   that the sermon plays somewhere else.
+6. `uv run kit go` saves everything, and a few minutes later the sermon's page is live.
 
 ## The first one
 
-Do the first one with the person watching, with `visibility = "unlisted"` in
-`config/youtube.toml`, and leave the `hide` step until the posted sermon has been
-seen. Write what you find in `agent/hurdles.md`.
+Do the first one together with someone from the church, with `visibility = "unlisted"` in
+`config/youtube.toml`. Don't do the `hide` step until they've seen the
+sermon. Write down any problems in `agent/hurdles.md`.
 
 ## Make it yours
 
-- **The church says yes to the words and the card before it is posted:** add a pause after `posts` and `slide`,
-  and make `post` come after it, as the weekly example does. Without it the yes at `check-the-cut` is the only one.
-- **A faster cut:** `copy = true` in `config/cut-recording.toml` cuts without encoding
-  again. The video then starts at the nearest key frame before the sermon, which can be
+- **To approve the post and the artwork before they go out,** add a pause after `posts` and `slide`,
+  and make `post` come after it, like the weekly example does. Otherwise, `check-the-cut` is the only approval.
+- **For a faster cut,** set `copy = true` in `config/cut-recording.toml`. The video may then start
   several seconds early.
-- **A second or two of room:** `lead_in` and `lead_out` in the same file keep that many
-  seconds before and after.
-- **Sound on Spotify as well:** add a `post` step with `place = "spotify"` after `level`, and add `"spotify"` to the places on the `posts` step.
-- **The title is on a slide at the start of the stream:** add a `grab-frame` step and a
+- **To leave a second or two before and after,** use `lead_in` and `lead_out` in the same file.
+- **To post the audio on Spotify too,** add a `post` step with `place = "spotify"` after `level`, and add `"spotify"` to the places on the `posts` step.
+- **If the title is on a slide at the start of the livestream,** add a `grab-frame` step and a
   `read-picture` step before `read` ([The tools](tools.md)).
 - **Anything else:** [Your own flow](your-own-flow.md).
