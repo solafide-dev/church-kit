@@ -1,0 +1,6 @@
+# Written by `uv run kit reference` from SKILL.md. Change that, and run it again.
+name: "church_flows"
+title: "Church Flows"
+description: "Use when somebody wants to see, understand or change how the church's work is done: what happens each week and in what order, a step added, dropped or moved, a place they post to started or stopped (YouTube, Spotify, Facebook, the podcast), being asked before something or no longer asked, a job you should take over from now on, or an old routine nobody needs. Use it for 'from now on', 'every week', 'stop doing', 'instead of', even if nobody says 'flow'. For one sermon only, use church-sermon."
+category: "Communication"
+include_in_prompt: true

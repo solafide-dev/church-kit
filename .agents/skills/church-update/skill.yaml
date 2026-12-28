@@ -1,0 +1,6 @@
+# Written by `uv run kit reference` from SKILL.md. Change that, and run it again.
+name: "church_update"
+title: "Church Update"
+description: "Use when a kit command begins by saying that the kit has changed or shows a decision you have not read, when a newer version is out, or when somebody asks to update, what is new, or which version they have."
+category: "Communication"
+include_in_prompt: true

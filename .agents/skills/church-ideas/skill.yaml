@@ -1,0 +1,6 @@
+# Written by `uv run kit reference` from SKILL.md. Change that, and run it again.
+name: "church_ideas"
+title: "Church Ideas"
+description: "Use when somebody asks what else you can do, what the kit is good for, whether something is possible, or tells you about church work that wears them out or takes too long."
+category: "Communication"
+include_in_prompt: true

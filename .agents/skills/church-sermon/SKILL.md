@@ -1,0 +1,69 @@
+---
+name: church-sermon
+description: "Use for the sermon the church is working on now: somebody gives a title, a passage, a preacher or a date, changes one, or sends the recording; asks what is happening, what goes out and when, what is stuck or what you need from them; or answers a question of yours with a yes, a no or a remark. Use it at the start of a session too, to carry on the week's work. For a sermon that is finished and online, use church-corrections; to do the work differently from now on, church-flows."
+---
+
+# This week's sermon
+
+Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Run every command from there.
+
+The kit knows every step. You put in what people give you, run it, do the jobs that are yours, bring a person each question, and tell them in a sentence how far it is. `SERMON` is a sermon's id, a part of it such as its date, or `latest`.
+
+## They give you something for a sermon
+
+0. **Bring in what others saved,** once in each chat: `uv run kit pull`.
+1. **Which Sunday?** Run `date`. "Sunday" is the coming one, unless they speak of one that was preached. Say the date in your answer, so that they can correct it.
+2. **Is it begun already?** `uv run kit next` lists what is under way. Never begin a second sermon for one service.
+   - No: `uv run kit start FLOW --date YYYY-MM-DD --title "..." --passage "..." --speaker "..."`, with only what they gave. `uv run kit flows` names the flow.
+   - Yes: `uv run kit set SERMON title "..."`, and so for `passage` and `speaker`.
+   - "I", or "preaching this Sunday" with no name, is the one who writes to you: `uv run kit people` has the name. Put it down, and say so in your answer. Somebody else's name you never guess.
+3. **A recording:** `uv run kit do SERMON recording --file PATH`. If `next` names that step otherwise, use its name.
+4. **Carry on:** `uv run kit go SERMON`, then `uv run kit next SERMON`. Do what is now [yours](#a-step-that-is-yours).
+5. **Say,** with no command and no file name, what you put down, what you are making now, and the next thing you need from them. Finish this turn with that, also when nothing is needed until Sunday.
+
+Give `uv run kit go` no time limit: transcribing and video take many minutes and print nothing. Run it in the background if you must.
+
+## They ask how things stand
+
+- What goes out, and when: `uv run kit clips` **and** `uv run kit next`. A clip has its own day; a sermon goes out after its yes.
+- What waits, and for whom: `uv run kit next`. Where one sermon is: `uv run kit map SERMON`, a picture to send. All of it: `uv run kit show SERMON`.
+- Begin with what they need to do. Then what goes out, by day. Then what is stuck, in plain words: "The video for Friday's clip is on the other computer." Before you call something stuck, do what `next` says would free it, if you can.
+
+## They answer you
+
+Look at which question is open: `uv run kit next`.
+
+- **A clear yes or no:** `uv run kit answer SERMON STEP yes --by WHO --way chat --words "word for word"`. If `next` names nobody for that question: `uv run kit pass SERMON STEP --by WHO`.
+- **More than one question is open:** ask which they mean.
+- **"Yes, but ...", or a remark:** record `unclear`, make the change, show it, ask again.
+- **An answer from somebody else,** passed on by the owner, is not that person's yes.
+
+Then `uv run kit go SERMON`. Before a step that posts, look at `uv run kit show SERMON` and at the place itself: is it there already?
+
+## Bring a person a question
+
+`uv run kit ask --at SERMON STEP` writes the whole message, and says whom, where, and what to attach. Send it as it stands. If that person is in your chat now, ask there. Then `uv run kit asked SERMON STEP --of WHO --way WAY`. For missing details: `uv run kit ask --missing SERMON`. Ask once.
+
+Pass on each `caution`, and what `next` marks "tell them as you ask": a long silence, a quiet recording. They decide.
+
+## A step that is yours
+
+`uv run kit do SERMON STEP` writes `work/SERMON/STEP/job.md`. Do exactly what it says, with only what it gives you, and write only the answer to the file it names. Run the same command again: the kit checks it and saves it, or says why not. What you cannot find is `null`. Do not ask people how they would like a summary worded, and do not improve on the job.
+
+Before you read a transcript, read `docs/for-the-agent.md`, "Two rules in full": what to do if teaching seems to depart from the creeds.
+
+## Something changes
+
+`uv run kit set SERMON PIECE "..."` says which steps are open again. `uv run kit go SERMON` does them, and what somebody had said yes to is asked again. What is posted already is not changed: the kit says where the old words still stand.
+
+## Ask first
+
+- The voice is not the preacher named, the passage is not what was read, or the recording stops early. Report it. Do not correct it yourself.
+- The kit asks which sermon you mean. Do not choose.
+- A command fails and does not say what to do. If it is an account or a sign-in: `church-connections`.
+
+## At the end
+
+`uv run kit check`, `uv run kit save "..."`, and for a whole run a short file in `agent/log/` (`agent/README.md` has the form).
+
+Seldom needed: `docs/early-in-the-week.md` (a series, a guest, two sermons on one day), `docs/publishing.md` (posting), `docs/fixing-things.md` (a file on another machine, a poor recording), `docs/ai-agents.md` (a job of yours, shown step by step).

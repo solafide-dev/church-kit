@@ -1,0 +1,6 @@
+# Written by `uv run kit reference` from SKILL.md. Change that, and run it again.
+name: "church_bulletin"
+title: "Church Bulletin"
+description: "Use when somebody wants the printed bulletin, handout or service sheet: make this Sunday's, add an announcement or an event, change its layout, paper, fold or text size, make it look like an old one they like, print the full words of the songs, or approve it."
+category: "Communication"
+include_in_prompt: true

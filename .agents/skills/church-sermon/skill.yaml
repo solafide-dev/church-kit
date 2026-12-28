@@ -1,0 +1,6 @@
+# Written by `uv run kit reference` from SKILL.md. Change that, and run it again.
+name: "church_sermon"
+title: "Church Sermon"
+description: "Use for the sermon the church is working on now: somebody gives a title, a passage, a preacher or a date, changes one, or sends the recording; asks what is happening, what goes out and when, what is stuck or what you need from them; or answers a question of yours with a yes, a no or a remark. Use it at the start of a session too, to carry on the week's work. For a sermon that is finished and online, use church-corrections; to do the work differently from now on, church-flows."
+category: "Communication"
+include_in_prompt: true

@@ -1,0 +1,6 @@
+# Written by `uv run kit reference` from SKILL.md. Change that, and run it again.
+name: "church_voice"
+title: "Church Voice"
+description: "Use before you write or say anything that is a pastor's or the congregation's to say: somebody asks for a prayer, a sermon or a part of one, an outline, an illustration, a devotional, a blessing, words for a funeral or a wedding, comfort or advice for a person in trouble, or what the Bible or the church teaches on a disputed question. Use it also when teaching in a sermon seems to depart from the creeds. Not for a summary or a post from a sermon that was preached (church-sermon)."
+category: "Communication"
+include_in_prompt: true

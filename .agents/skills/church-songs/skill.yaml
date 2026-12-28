@@ -1,0 +1,6 @@
+# Written by `uv run kit reference` from SKILL.md. Change that, and run it again.
+name: "church_songs"
+title: "Church Songs"
+description: "Use when somebody talks about the church's songs, hymns or lyrics: add one, correct its words or verse order, find one, two that are the same song, bring them in from OpenLP or a planning system, send them to OpenLP. Never write a song's words from memory."
+category: "Communication"
+include_in_prompt: true

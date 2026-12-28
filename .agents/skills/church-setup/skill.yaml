@@ -1,0 +1,6 @@
+# Written by `uv run kit reference` from SKILL.md. Change that, and run it again.
+name: "church_setup"
+title: "Church Setup"
+description: "Use when the church is new to this and nothing is set up yet, when a new agent or a new computer takes over the work, or when somebody asks how it all fits together or what would happen if you were gone."
+category: "Communication"
+include_in_prompt: true

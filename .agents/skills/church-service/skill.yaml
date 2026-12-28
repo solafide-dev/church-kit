@@ -1,0 +1,6 @@
+# Written by `uv run kit reference` from SKILL.md. Change that, and run it again.
+name: "church_service"
+title: "Church Service"
+description: "Use for the service itself: somebody sends or changes an order of service (a photo, an email, a list, the planning system), wants slides or a file for PowerPoint or OpenLP, the words of a reading, an order kept to start from next time (Christmas Eve, communion), or says who is on slides, sound, music, ushers or the nursery that day. For the printed handout, use church-bulletin."
+category: "Communication"
+include_in_prompt: true

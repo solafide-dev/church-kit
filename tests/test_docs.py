@@ -16,6 +16,7 @@ PAGES = sorted([
     *(KIT / name for name in ("README.md", "AGENTS.md", "CHANGELOG.md")),
     *(KIT / folder / "README.md" for folder in ("agent", "config", "custom", "design/website", "flows", "resources")),
     *(KIT / "flows" / "examples").glob("*.md"),
+    *(KIT / ".agents" / "skills").rglob("*.md"),
     *(page for home in SETS for page in (home / "docs").rglob("*.md")),
     *(home / "README.md" for home in SETS[1:]),
 ])

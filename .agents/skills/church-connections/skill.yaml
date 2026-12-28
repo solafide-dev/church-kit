@@ -1,0 +1,6 @@
+# Written by `uv run kit reference` from SKILL.md. Change that, and run it again.
+name: "church_connections"
+title: "Church Connections"
+description: "Use when an account has to be connected or stops working: YouTube, Spotify, a podcast, Facebook, Google Drive, email, GitHub, the planning system; an expired sign-in, a refused key or token, a failed post or upload, saving that does not go through, another way in, or a trial post."
+category: "Communication"
+include_in_prompt: true

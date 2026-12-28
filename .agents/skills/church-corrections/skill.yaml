@@ -1,0 +1,6 @@
+# Written by `uv run kit reference` from SKILL.md. Change that, and run it again.
+name: "church_corrections"
+title: "Church Corrections"
+description: "Use when something about a sermon that is done or online is wrong or has to go: a misspelled name, a wrong preacher, title or date, a word misheard in the transcript, the wrong topic, a cut that starts late or loses the ending, a sermon to be taken off the website or put back, a video that is gone, a step to be done over. For the sermon still being worked on, use church-sermon."
+category: "Communication"
+include_in_prompt: true
