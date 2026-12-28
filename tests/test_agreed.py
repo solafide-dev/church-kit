@@ -255,3 +255,43 @@ def test_a_run_for_the_church_takes_the_next_service(folk):
     folk.do("do", "saturday", "ring")
     assert "Paul Reed (media that day)" in folk.do("next", "saturday")[1]
     assert "passed" in folk.do("answer", "saturday", "answered", "yes", "--by", "paul-reed", "--way", "email", "--words", "Here it is")[1]
+
+
+def test_a_yes_to_a_design_takes_somebody_who_may(folk):
+    begin(folk, table='approve_design = { title = "elder" }\n')
+    for by, way, words, why in (("the pastor", "email", "Good", "Nobody is written down"), ("mia-lund", "email", "Good", "may not say yes to a design"), ("paul-reed", "chat", "Good", "not written down with the way"),
+                                ("paul-reed", "email", " ", "in their own words")):
+        with pytest.raises(SystemExit, match=why):
+            folk.agreed.word_of(by, way, words, "approve_design")
+    assert folk.agreed.word_of("paul-reed", "email", "Good", "approve_design").id == "paul-reed"
+
+
+def test_the_website_shows_nobody_who_is_written_down(folk):
+    from test_build import SITE
+
+    begin(folk)
+    folk.write("config/make-website.toml", SITE)
+    agree(folk)
+    assert "passed" in said_by(folk, "paul-reed", "yes", "email", "Zanzibar is fine")[1]
+    record = folk.records.read(ID)
+    record["media"] = [{"id": "podcast", "at": "podcast", "kind": "audio", "url": "https://example.com/1", "file_url": "https://example.com/1.mp3"}]
+    folk.records.save(record)
+    code, said = folk.do("make", "website", "--quick")
+    assert code == 0, said
+    pages = b"".join(p.read_bytes() for p in (folk.home / "dist").rglob("*") if p.is_file())
+    assert b"Saved by Grace" in pages
+    for word in (b"paul@", b"tom@", b"Paul Reed", b"paul-reed", b"Zanzibar", b"Mia Lund"):
+        assert word not in pages, word
+
+
+def test_a_congregation_is_read_quickly(folk, tmp_path):
+    import time
+
+    begin(folk)
+    path = tmp_path / "all.csv"
+    path.write_text("Name,Email\n" + "".join(f"Member {n},m{n}@example.org\n" for n in range(400)), encoding="utf-8")
+    assert folk.do("people", "take-in", str(path))[0] == 0
+    agree(folk)
+    began = time.monotonic()
+    folk.do("next", ID)
+    assert time.monotonic() - began < 3

@@ -62,6 +62,7 @@ The file's name is the flow's name: lower-case words joined by hyphens, such as
 | `about` | What the flow is for, in a sentence or two. |
 | `starts` | What starts it, and the command to run. This is a note for people and agents; the kit does not act on it. |
 | `ask` | What a person is asked for, early: `["title", "speaker"]`. `uv run kit next` begins with whichever of them are missing. |
+| `[missing]` | Whom to ask for what is missing, in a church that has written its people down ([People](people.md#what-is-missing)). A table: it stands below the other keys and above the first step. |
 | `on` | What the flow works on. `"sermon"` when left out. Another [type of data](data-types.md), such as `"service"`. Or `"church"`: the flow runs for the church as a whole ([below](#a-flow-that-runs-for-the-church-as-a-whole)). |
 | `expects` | For a flow that sermons join part-way: the pieces a sermon already has when it joins, such as `["title", "date", "media"]`. |
 
@@ -74,6 +75,7 @@ by hyphens. It is what you type in `uv run kit do SERMON <id>`.
 | --- | --- |
 | `tool` | The tool that does the step, by name. `uv run kit tools` lists them. |
 | `pause` | Instead of a tool: a sentence saying what a person looks at or decides. Everything after the step waits until someone runs `uv run kit pass`. |
+| `who`, `yes`, `in_turn`, `no_answer` | Of a pause: whom it asks, how many must say yes, and what comes when nobody answers ([People](people.md#whom-a-step-asks)). |
 | `needs` | Pieces this church insists on, on top of what the tool's task needs: `needs = ["passage"]`. The step waits until they are there. |
 | `after` | The steps this one waits for, by id. It can often be left out ([below](#what-a-step-waits-for)). |
 | `with` | Settings for the tool, for this step alone: `with = { places = ["youtube"] }`. See [Settings](settings.md). |
@@ -317,7 +319,8 @@ A pause holds everything after it. When the person has looked and said yes:
 uv run kit pass latest approve --by "the pastor" --note "by email"
 ```
 
-`--by` is who said yes, by role.
+`--by` is who said yes, by what they are. A church that has written its people down can say in the flow whom a pause
+asks, and how many have to say yes. It is then passed by what they answer, in their own words: [People](people.md).
 
 **A yes counts for what the person saw.** The kit notes what a question is about when the
 pause is first reached. If the title, the card or anything else that was to be looked at

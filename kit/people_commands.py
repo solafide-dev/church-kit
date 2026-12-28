@@ -201,6 +201,7 @@ def _remove(args) -> int:
         if not left:
             raise SystemExit(f"{person.name or person.id} is the only one who may change who may do what, and there is always one. Make somebody else an admin first: uv run kit people change WHO --title admin")
         records.path_for(records.ref(person.record)).unlink()
+        people.forget()
     print(f"{person.id}: taken off. What they said yes to stays as it was.")
     _word_needed()
     return 0
@@ -214,7 +215,8 @@ def _take_in(args) -> int:
         raise SystemExit("The church's admin comes first: uv run kit people add \"NAME\" --title admin --reach chat")
     new, there, wrong = 0, 0, []
     with records.BOOKS:
-        known = {who_may.fold(r["name"]) for r in people.all_records()}
+        here = list(people.all_records())
+        known = {who_may.fold(r["name"]) for r in here}
         for number, one in enumerate(folk, 1):
             if who_may.fold(one["name"]) in known:
                 there += 1
@@ -222,7 +224,7 @@ def _take_in(args) -> int:
             if problems := people.wrong_with(one["reach"], one["titles"]):
                 wrong.append(f"  number {number} on the list: {problems[0]}")
                 continue
-            people.add(**one)
+            people.add(**one, here=here)
             known.add(who_may.fold(one["name"]))
             new += 1
     print(f"{new} written down" + (f", {there} there already and left as they are" if there else ""))

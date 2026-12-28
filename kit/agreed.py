@@ -16,6 +16,7 @@ the repository: who can is GitHub's to say (docs/people.md).
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import tomllib
@@ -40,10 +41,17 @@ def _people_files() -> tuple[Path, Path]:
     return both if KIND not in contracts.types() or contracts.kept(KIND) == "repository" else both[::-1]
 
 
+_read: dict = {}  # a file as it was read, by its place, while it stays the same
+
+
 def _json(path: Path) -> dict:
     try:
-        said = json.loads(path.read_text(encoding="utf-8"))
-        return said if isinstance(said, dict) else {}
+        held = path.stat()
+        mark_ = (held.st_mtime_ns, held.st_size)
+        if _read.get(path, ("",))[0] != mark_:
+            said = json.loads(path.read_text(encoding="utf-8"))
+            _read[path] = (mark_, said if isinstance(said, dict) else {})
+        return _read[path][1]
     except FileNotFoundError:
         return {}
     except (OSError, ValueError) as err:
@@ -74,12 +82,22 @@ def _person_now(record: dict) -> dict:
             "reach": {e["by"]: mark(record["id"], e.get("at", "")) for e in record.get("reach", ())}}
 
 
-def as_agreed(record: dict) -> Person:
+def stamp_of_people() -> tuple:
+    """What `people.every` hangs on beside the people themselves."""
+    return tuple((str(p), s.st_mtime_ns, s.st_size) for p in (FILE, *_people_files()) if p.exists() and (s := p.stat()))
+
+
+def all_as_agreed(here: list[dict]) -> list[Person]:
+    has, held = begun(), _people_lock()
+    return [_as_agreed(record, has, held.get(record["id"])) for record in here]
+
+
+def _as_agreed(record: dict, has: bool, held: dict | None) -> Person:
     """Somebody with the titles and the ways that were agreed to."""
     name, also, reach = record.get("name", ""), record.get("also_called", ()), [(e["by"], e.get("at", "")) for e in record.get("reach", ()) if isinstance(e, dict) and e.get("by")]
-    if not begun():
+    if not has:
         return Person(record["id"], name, tuple(record.get("titles", ())), tuple(reach), tuple(also), record)
-    held = _people_lock().get(record["id"]) or {"titles": [], "names": [], "reach": {}}
+    held = held or {"titles": [], "names": [], "reach": {}}
     good = lambda n: mark(record["id"], fold(n)) in held["names"]
     return Person(record["id"], name if good(name) else "", tuple(held["titles"]),
                   tuple((by, at) for by, at in reach if held["reach"].get(by) == mark(record["id"], at)), tuple(n for n in also if good(n)), record)
@@ -200,9 +218,8 @@ def _settings() -> dict:
 
 
 def _stamp() -> tuple:
-    folders = [(FLOWS, "*.toml"), (CONFIG, "*.toml"), (DATA / "agreed", "*.json"), (DATA / "people", "*.json"), (WORK / KIND, "agreed.json"), (WORK / KIND, "*/record.json")]
-    held = [ROOT / "church.toml", *(p for folder, what in folders if folder.is_dir() for p in folder.glob(what))]
-    return tuple((str(p), s.st_mtime_ns, s.st_size) for p in sorted(held) if p.exists() and (s := p.stat()))
+    held = [ROOT / "church.toml", FILE, *_people_files(), *(p for folder in (FLOWS, CONFIG) if folder.is_dir() for p in folder.glob("*.toml"))]
+    return (len(people.all_records()), people._held.get("turn"), *((str(p), s.st_mtime_ns, s.st_size) for p in sorted(held) if p.exists() and (s := p.stat())))
 
 
 _known: dict = {}
@@ -355,7 +372,7 @@ def _somebody_left(held: dict, folk: dict) -> bool:
 
 
 def _take(taken: list[Change], person: Person | None, way: str, words: str, why: str = "") -> None:
-    held, folk = lock(), dict(_people_lock())
+    held, folk = copy.deepcopy(lock()), dict(_people_lock())
     for change in taken:
         kind, _, name = change.key.partition(" ")
         into = {"flow": held.setdefault("flows", {}), "setting": held.setdefault("settings", {}), "person": folk}.get(kind)
@@ -380,6 +397,8 @@ def _write(held: dict, folk: dict) -> None:
     other.unlink(missing_ok=True)
     records.write_json(FILE, {key: held.get(key) or ([] if key == "words" else {}) for key in ("words", "table", "requests", "flows", "settings")})
     _known.clear()
+    _read.clear()
+    people.forget()
 
 
 def begin(record: dict) -> None:
@@ -395,7 +414,7 @@ def begin(record: dict) -> None:
 
 def instead(record: dict, why: str) -> None:
     """Somebody has the place of an admin who has gone. Nobody's word is taken for it, and it is said so where it is kept."""
-    held, folk = lock(), dict(_people_lock())
+    held, folk = copy.deepcopy(lock()), dict(_people_lock())
     folk[record["id"]] = _person_now(record)
     held["words"] = [*held.get("words", []), {"at": history.now(), "why": f"an admin was made without anybody's word: {why}", "to": ["people"]}][-WORDS:]
     if not _somebody_left(held, folk):
@@ -409,5 +428,7 @@ def carried(why: str):
     waited = {c.key for c in changes()}
     yield
     _known.clear()
+    _read.clear()
+    people.forget()
     if begun() and (mine := [c for c in changes() if c.key not in waited]):
         _take(mine, None, "", "", why)

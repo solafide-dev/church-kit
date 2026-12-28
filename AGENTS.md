@@ -17,11 +17,12 @@ and private. Its website is served from another, a public one, which only the ki
 | Path | What it is | May you change it? |
 | --- | --- | --- |
 | `church.toml` | Who the church is, and how many steps are done at once. | Yes, when the church asks. |
-| `config/` | The church's settings: `config/<tool>.toml` for a tool, `config/<provider>.toml` for how the church gets in to a provider, `config/<check>.toml` to turn one of the kit's checks on, `config/notify.toml` and `config/requests.toml` for how the church is told and who may ask, and `config/data.toml` for what is kept on one machine only. A prompt of the church's own for a tool you do: `config/<tool>.prompt.md`. | Yes. See `docs/settings.md`. |
+| `config/` | The church's settings: `config/<tool>.toml` for a tool, `config/<provider>.toml` for how the church gets in to a provider, `config/<check>.toml` to turn one of the kit's checks on, `config/notify.toml` and `config/requests.toml` for how the church is told and who may ask, `config/who-may.toml` for who may do what, and `config/data.toml` for what is kept on one machine only. A prompt of the church's own for a tool you do: `config/<tool>.prompt.md`. | Yes. See `docs/settings.md`. |
 | `flows/*.toml` | The church's flows: its jobs, step by step. | Yes, with the church. Then run `uv run kit flows write`. |
 | `flows/*.md`, `flows/README.md` | Each flow's page, written by `uv run kit flows write`. | No. Change the `.toml` and run that again. |
 | `flows/examples/` | The example flows that come with the kit. | No. Copy one into `flows/` to use it. |
 | `data/sermons/`, `data/transcripts/`, `data/pictures/`, `data/services/`, `data/songs/`, `data/saved-orders/`, `data/clips/`, `data/custom-<type>/` | What the church keeps: one record for each thing (`docs/data-format.md`). | Through the kit's commands (`uv run kit set`, `uv run kit unset`, `uv run kit do`, `uv run kit songs`). By hand only where `docs/fixing-things.md` or `docs/songs.md` says so. |
+| `data/people/`, `data/agreed/` | The church's people with how they are reached, and what somebody who may has agreed to (`docs/people.md`). | Through `uv run kit people` and `uv run kit agree`, never by hand. |
 | `data/progress/` | The work still being done on each: which flows it is on, which steps are done, what waits and for whom. | Through the kit's commands. |
 | `data/topics.json` | The church's list of topics. | Yes, when the church asks. |
 | `resources/` | Files a tool's settings point at, and `resources/<provider>/notes.md`: your own notes on getting in to each provider. | Yes. |
@@ -57,6 +58,7 @@ and private. Its website is served from another, a public one, which only the ki
 | Send what was made to a folder, a Drive or a person | `uv run kit send`, `docs/how-it-works.md` |
 | Save the church's work, and bring in what others saved | `uv run kit save`, `uv run kit pull`, `docs/saving.md` |
 | Tell the church something, ask it something, or take a request from one of its people | `uv run kit tell`, `uv run kit ask`, `uv run kit requests`, and `docs/providers-and-ways-in.md` |
+| Write the church's people down, say whom a step asks and who may do what, and give a change somebody's word | `docs/people.md` |
 | Change how the church's work is done | `docs/your-own-flow.md`, `docs/flows.md` |
 | Keep, and do work on, something of the church's own | `docs/data-types.md` |
 | Change a tool's settings, or what you are asked to do in one of the kit's jobs | `docs/settings.md`, `uv run kit tool NAME` |
@@ -98,6 +100,10 @@ uv run kit do SERMON STEP        # do one step; for a step of yours, get the job
 uv run kit pass SERMON STEP --by "the pastor"     # record that a person has said yes at a pause
 uv run kit show SERMON           # everything a sermon has, who gave each part, its history, and whether its page is live
 uv run kit set SERMON PIECE VALUE                 # a person's word for one piece; --note "..." keeps why
+uv run kit ask --at SERMON STEP  # whom to ask at a pause that says whom, where they are reached, and how
+uv run kit asked SERMON STEP --of WHO --way WAY    # that you asked them
+uv run kit answer SERMON STEP yes --by WHO --way WAY --words "..."   # what they said, in their own words
+uv run kit agree                 # what was changed that takes the word of somebody who may, and that word
 uv run kit note SERMON "..."     # a remark for its history
 uv run kit join FLOW SERMON      # put it on a flow, beside any it is on; `kit leave FLOW SERMON` takes it off
 uv run kit find --part transcript --before 0.7.1  # what an older version of the kit made
@@ -151,6 +157,14 @@ said yes. Never pass a pause on your own word. Where `next` says "tell them as y
 question, in plain words: a long silence, a recording that is far too quiet, an empty channel, two
 channels that cancel each other, a transcript whose sentences are in bits, the words at a cut. A `caution`
 that is printed as a step runs is for them too. It stops nothing. They decide.
+
+**When a pause says whom it asks,** `next` names them. Ask for what they say to it, in their own words, and not
+for "a yes": a yes to seeing a file is no yes to what is in it. Look where the answer came from; it counts only from
+the place `kit ask --at` gave you. Record it with `uv run kit answer`, in their words and never yours. An address it
+prints goes in no note, log, file or message (`docs/people.md`).
+
+**When you change a flow, a setting, or a person** in a church that has an admin, the change waits for the word of
+somebody who may. `uv run kit agree` says what is different and whose word it takes. Put that to them in plain words.
 
 **When a step is a person's to hand over** (a recording for a sermon that was begun
 before it was preached), `uv run kit do SERMON STEP --file PATH` files it.
@@ -233,7 +247,7 @@ people who maintain ChurchKit may need to see what was done when something goes 
 - **At the start of a session,** run `uv run kit pull`, and read `agent/decisions.md`, `agent/hurdles.md`,
   `agent/setup.md` and the newest file in `agent/log/`, if they exist.
 - **`agent/decisions.md`:** each change to how the work is done: the date, what changed,
-  why, and who decided (a person, by role, or you). A decision that changes the work
+  why, and who decided (a person, by what they are, or you). A decision that changes the work
   changes a flow or a tool's settings in the same commit; the entry names what changed.
   Each entry begins with a heading of its own (`## date: what`). Whoever else works here
   writes here too, and every `kit` command shows you an entry until you mark it read

@@ -16,6 +16,7 @@ counts of a person, their titles and ways, is what somebody who may has agreed t
 from __future__ import annotations
 
 import csv
+import itertools
 import tomllib
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -50,19 +51,42 @@ class Person:
         return next((at for by, at in self.reach if by == way), "")
 
 
+_turns = itertools.count()
+_held: dict = {}  # everybody, read once while nothing is written: a whole congregation may be here
+
+
+def forget() -> None:
+    """Somebody was written, or what was agreed to."""
+    _held.clear()
+
+
+def _folder() -> tuple:
+    where = records.path_for(f"{KIND}/-")
+    folder = where.parent if contracts.kept(KIND) == "repository" else where.parent.parent
+    return str(folder), folder.stat().st_mtime_ns if folder.is_dir() else 0
+
+
 def all_records() -> list[dict]:
-    return records.every(on=KIND) if KIND in contracts.types() else []
+    if KIND not in contracts.types():
+        return []
+    if _held.get("folder") != (now := _folder()):
+        _held.clear()
+        _held.update(folder=now, records=records.every(on=KIND), turn=next(_turns))
+    return _held["records"]
 
 
 def any_here() -> bool:
-    return KIND in contracts.types() and bool(records.files(KIND))
+    return bool(all_records())
 
 
 def every() -> list[Person]:
     """Everybody who is written down, as they count now."""
     from . import agreed
 
-    return [agreed.as_agreed(record) for record in all_records()]
+    here, stamp = all_records(), agreed.stamp_of_people()
+    if _held.get("stamp") != stamp or "counted" not in _held:
+        _held.update(stamp=stamp, counted=agreed.all_as_agreed(here))
+    return _held["counted"]
 
 
 def by_id(person_id: str) -> Person | None:
@@ -187,14 +211,15 @@ def wrong_with(reach: list[dict], titles: list[str] = ()) -> list[str]:
     return out
 
 
-def add(name: str, titles=(), reach=(), also=()) -> dict:
-    """Write somebody down. The caller holds the books."""
+def add(name: str, titles=(), reach=(), also=(), here: list[dict] | None = None) -> dict:
+    """Write somebody down. The caller holds the books. `here` is everybody there is already, for a list
+    that is taken in one after the other; they are added to it."""
     name = " ".join(name.split())
     if not name:
         raise SystemExit("Say who: uv run kit people add \"John Carter\"")
     if problems := wrong_with(list(reach), list(titles)):
         raise SystemExit("\n".join(problems))
-    here = all_records()
+    here = all_records() if here is None else here
     if same := next((r for r in here if fold(r["name"]) == fold(name)), None):
         raise SystemExit(f"{same['name']} is written down already ({same['id']}). To change them: uv run kit people change {same['id']} ... "
                          "Where it is somebody else of the same name, write the two so that they can be told apart.")
@@ -209,6 +234,7 @@ def add(name: str, titles=(), reach=(), also=()) -> dict:
     if problems := [line for k, v in given.items() if v for line in contracts.validate(k, v)]:
         raise SystemExit("\n".join(problems))
     records.save(record)
+    here.append(record)
     return record
 
 

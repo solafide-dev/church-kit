@@ -20,6 +20,7 @@ A sermon and an order of service are two [types of data](data-types.md). Each ha
 | --- | --- | --- | --- | --- |
 | <a id="ai_content"></a>Altered or AI-made | `ai_content` | a sermon | True when the recording is AI-generated or altered: a voice, a face or a scene made or changed so that it seems real. A real sermon, recorded as it was preached, does not have it. Posting answers YouTube's question about altered or synthetic content from it. | In the sermon's record. |
 | <a id="also_at"></a>Also at | `also_at` | a saved order and an order of service | The other times the same order is used on the day, as 24-hour time. | In the sermon's record. |
+| <a id="also_called"></a>Other names | `also_called` | a person | What else a person is called where the church writes them down, so that a sermon's speaker or a line of who serves is known to be them. | In the sermon's record. |
 | <a id="apart"></a>Not the same song as | `apart` | a song | The songs a person has said are not this one, though they look like it, so that nobody is asked again. | In the sermon's record. |
 | <a id="arrangements"></a>Arrangements | `arrangements` | a song | The ways the church sings the song. With none, its parts are sung once each, as written. | In the sermon's record. |
 | <a id="authors"></a>Authors | `authors` | a song | Who wrote the song, each with what they did. `unknown` where the source names somebody and does not say what for. | In the sermon's record. |
@@ -42,7 +43,7 @@ A sermon and an order of service are two [types of data](data-types.md). Each ha
 | <a id="loudness"></a>Loudness | `loudness` | a sermon | The measured loudness of the recording, in LUFS. | In the work's file, `data/progress/`, while the work goes on. |
 | <a id="media"></a>Media | `media` | a sermon | Everywhere the recording exists: a livestream, an episode, the original in a folder. Each says how long the whole file is and where the sermon is in it. | In the sermon's record. |
 | <a id="misheard"></a>What could be misheard | `misheard` | a clip | What somebody who did not hear the sermon could take from this stretch that the preacher did not mean, one line each. The person who says yes needs it most. | In the sermon's record. |
-| <a id="name"></a>Name | `name` | a saved order and an order of service | What a service is called, as the church words it: "Morning worship", "Christmas Eve hymn sing". | In the sermon's record. |
+| <a id="name"></a>Name | `name` | a person and a saved order and an order of service | What a service is called, as the church words it: "Morning worship", "Christmas Eve hymn sing". | In the sermon's record. |
 | <a id="notes"></a>Notes | `notes` | a clip and a saved order and an order of service and a song | Notes on the service for those who prepare it. Never printed or shown. | In the sermon's record. |
 | <a id="openlp"></a>File for OpenLP | `openlp` | a song | The song as a file in OpenLyrics, which OpenLP takes in. | On the working machine only, in `work/<sermon>/`. Never in the repository. |
 | <a id="other_titles"></a>Other titles | `other_titles` | a song | Other names the song goes by. | In the sermon's record. |
@@ -55,6 +56,7 @@ A sermon and an order of service are two [types of data](data-types.md). Each ha
 | <a id="posts"></a>Posts | `posts` | a clip and a sermon | What was put out, and where: one entry for each post. Whether a sermon is posted to a place is read here, so that nothing is posted twice. | In the sermon's record. |
 | <a id="preacher"></a>Where the preacher is | `preacher` | a clip | Who is preaching in each shot of a clip from video, as a point on that person: how far across the picture and how far down it, each from 0 to 1. The picture is cut upright around them. | In the sermon's record. |
 | <a id="presentation"></a>Presentation | `presentation` | an order of service | The slides shown during the service, as a PowerPoint file. | On the working machine only, in `work/<sermon>/`. Never in the repository. |
+| <a id="reach"></a>Ways to reach them | `reach` | a person | How a person is reached, the way to try first standing first: a provider that can notify, and what they are called there, such as an address. | In the sermon's record. |
 | <a id="recording"></a>Recording | `recording` | a sermon | The audio or video file of the sermon that the runner holds. | On the working machine only, in `work/<sermon>/`. Never in the repository. |
 | <a id="scripture"></a>Scripture | `scripture` | a song | The passages the song is drawn from, each as a reference. | In the sermon's record. |
 | <a id="season"></a>Season | `season` | an order of service | The season or day of the church year, in the church's own words, such as "Second Sunday of Advent". | In the sermon's record. |
@@ -74,6 +76,7 @@ A sermon and an order of service are two [types of data](data-types.md). Each ha
 | <a id="time"></a>Time | `time` | a saved order and an order of service | When the service begins, by the clock where the church is, as 24-hour time. | In the sermon's record. |
 | <a id="timed_words"></a>Timed words | `timed_words` | a clip | The words of a clip as they are shown, each with when it begins and ends, in seconds from the clip's own beginning. They are in phrases, and each phrase in lines: a phrase is what is on the screen at one time, and a line is one line of it. | In the sermon's record. |
 | <a id="title"></a>Title | `title` | a clip and a sermon and a song | The sermon's title, as the church words it. | In the sermon's record. |
+| <a id="titles"></a>Titles | `titles` | a person | What a person is in the church, in the church's own words: "elder", "deacon", "admin". What somebody does on one day is a role, and is kept with that day. | In the sermon's record. |
 | <a id="topical"></a>Topical | `topical` | a sermon | True when the sermon draws on several passages and is not preached from one. | In the sermon's record. |
 | <a id="topics"></a>Topics | `topics` | a sermon | What the sermon as a whole is about, from the church's topic list. | In the sermon's record. |
 | <a id="transcript"></a>Transcript | `transcript` | a sermon | What was said, as timed sentences. | In a file of its own in `data/`, which the record points to. |

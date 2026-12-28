@@ -321,10 +321,12 @@ def save(record: dict) -> None:
     if not isinstance(record, Record):
         raise TypeError("A record to be saved is one that kit.records read or made (records.read, records.every, records.new).")
     if not is_run(record):
-        if kind_of(record) == "person" and not path_for(ref(record)).exists():
+        if kind_of(record) == "person":
             from . import people
 
-            people.make_sure_private()  # however it came to be written down
+            if not path_for(ref(record)).exists():
+                people.make_sure_private()  # however it came to be written down
+            people.forget()
         settle_public(record)
         _write(path_for(ref(record)), record_text(record))
     _save_work(record)

@@ -227,13 +227,13 @@ def test_a_role_that_nobody_has_goes_on_at_once(folk):
     begin(folk, who=PREACHER)
     folk.do("unset", ID, "speaker")
     said = folk.do("next", ID)[1]
-    assert "nobody is known to be preacher that day" in said and "Send now, to find out" in said and "Mia Lund" in said, said
+    assert "nobody has the role preacher that day" in said and "Send now, to find out" in said and "Mia Lund" in said, said
 
 
 def test_a_name_that_is_nobody_yet_is_said_with_the_command(folk):
     begin(folk, who=PREACHER)
     folk.do("set", ID, "speaker", "Guest Speaker")
-    assert 'Guest Speaker is preacher that day, and is not written down by that name: uv run kit people add "Guest Speaker"' in folk.do("next", ID)[1]
+    assert 'Guest Speaker has the role preacher that day, and is not written down by that name: uv run kit people add "Guest Speaker"' in folk.do("next", ID)[1]
 
 
 def test_when_all_are_through_the_admin_is_told_once_and_silence_is_no_yes(folk, monkeypatch):

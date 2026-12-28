@@ -198,13 +198,13 @@ def _folk(who: tuple, record: dict, everybody: list[Person], rules: who_may.Tabl
             else:
                 found, names = [], on_the_day(said, record)
                 if not names:
-                    lacks.append(f"nobody is known to be {said} that day")
+                    lacks.append(f"nobody has the role {said} that day")
                 for each in names:
                     match = people.called(each, everybody)
                     if len(match) == 1:
                         found += match
                     else:
-                        lacks.append(f"{each} is {said} that day, and " + (f"{len(match)} people go by that name" if match else f"is not written down by that name: uv run kit people add \"{each}\", or --also \"{each}\" on whoever it is"))
+                        lacks.append(f"{each} has the role {said} that day, and " + (f"{len(match)} people go by that name" if match else f"is not written down by that name: uv run kit people add \"{each}\", or --also \"{each}\" on whoever it is"))
             for p in found:
                 if p.reach:
                     mine[p.id] = p
@@ -321,13 +321,15 @@ def to_ask(it: Look) -> list[tuple[Person, Stage, list[str]]]:
     return out
 
 
-def stuck(it: Look) -> str:
+def stuck(it: Look, step=True) -> str:
     """Why nothing more can come of asking, or "". Then somebody who may settle it is told, once."""
     if it.stopped or it.enough or it.held or to_ask(it) or not all(s.open for s in it.stages):
         return ""
     able = {p.id for p in it.approvers}
     if it.filled(able) < len(it.seats):
         lacks = [line for s in it.stages for line in s.lacks]
+        if step is None:
+            return "nobody can be asked for what is missing: " + "; ".join(lacks)
         return "it cannot be met as it is written: " + ("; ".join(lacks) or f"{len(it.seats)} different people have to say yes, and there are {it.filled(able)} who can")
     if len(it.stages) > 1 and (asks := [datetime.fromisoformat(a["at"]) for a in it.entry.get("asked_of", ()) if a.get("stage") is not None]):
         if _now() >= max(asks) + timedelta(seconds=it.stages[-1].after):
@@ -398,7 +400,7 @@ def lines(flow, step, record: dict, typed: str) -> list[str]:
     for p in {p.id: p for s in it.stages for p in s.folk}.values():
         asks = [a for a in it.entry.get("asked_of", ()) if name(a["by"]) == p.id and a.get("to") != "told"]
         if asks and given.get(p.id, {}).get("said") not in ("yes", "found"):
-            out.append(f"asked {p.name or p.id} by {asks[-1]['way']} {ago(asks[-1]['at'])}" + (", no answer yet" if p.id not in given else ""))
+            out.append(f"asked {p.name or p.id} by {asks[-1]['way']} {ago(asks[-1]['at'])}" + (", no answer yet" + (f". They can be reached by {', and by '.join(rest)} too" if (rest := [w for w in p.ways if w not in {a["way"] for a in asks}]) else "") if p.id not in given else ""))
     now = to_ask(it)
     for stage in it.stages:
         out += [f"note: {line}" for line in stage.lacks if stage.open]
@@ -420,15 +422,15 @@ def lines(flow, step, record: dict, typed: str) -> list[str]:
     if coming := next((s for s in it.stages if not s.open and s.opens), None):
         whom = f"by {'their next way' if coming.way == 'next' else coming.way}" if coming.way else _names([p.name or p.id for p in coming.folk]) if coming.folk else ""
         out.append(f"if nobody answers, from {when(coming.opens)} on: {'ask again ' + whom if coming.way else ('ask ' if coming.to == 'approve' else 'send to find out: ') + (whom or 'whoever comes next')}")
-    if (why_ := stuck(it)) and not told(it):
+    if (why_ := stuck(it, step)) and not told(it):
         admins = [p for p in agreed.those_who("settle") if p.ways]
         if admins:
-            out.append(f"tell {admins[0].name or admins[0].id}, once, by {admins[0].ways[0]}: {why_}. They can settle it. Until then it waits. "
+            out.append(f"tell {admins[0].name or admins[0].id}, once, by {admins[0].ways[0]}: {why_}. {'They can settle it. ' if step else ''}Until then it waits. "
                        f"When told: uv run kit asked {spot} --of {admins[0].id} --way {admins[0].ways[0]} --told")
         else:
             out.append(f"{why_}, and nobody is written down who may settle it")
     elif why_:
-        out.append(f"{why_}. That was told, and it waits for: uv run kit answer {spot} settled --by WHO --way WAY --words \"...\"")
+        out.append(f"{why_}. That was told, and it waits" + (f" for: uv run kit answer {spot} settled --by WHO --way WAY --words \"...\"" if step else ""))
     return out
 
 
@@ -451,7 +453,7 @@ def how(flow, step, record: dict, typed: str, question: str, of: str = "") -> st
     finds = [n for n in now if n[1].to == "find out"]
     out = ["# Ask, and wait for the answer", "", question.strip(), "", HEAR, "", "## Whom"]
     for p, stage, ways in now:
-        out += ["", f"**{p.name or p.id}**" + (f" ({as_})" if (as_ := why(p, stage, it, record)) else "") + (", to find it out: they bring back an answer, and no yes" if (p, stage, ways) in finds else "") + ". Try in this order, one way at a time:"]
+        out += ["", f"**{p.name or p.id}**" + (f" ({as_})" if (as_ := why(p, stage, it, record)) else "") + (", to find it out: they bring back an answer, and no yes" if (p, stage, ways) in finds else "") + ". By the first of these; by the next, where that one cannot be used or brings no answer:"]
         out += [f"{n}. {way}" + (f": {p.at(way)}" if p.at(way) else "") for n, way in enumerate(ways, 1)]
     out += ["", TAKE, "", "The addresses above are for this and nothing else: write them in no note, log, file or message.", "", *_ways([w for _, _, ways in now for w in ways], "ask")]
     spot = f"{records.ref(record)} {typed}" if step else f"{records.ref(record)} --missing"
@@ -474,8 +476,8 @@ def _ways(names: list[str], action: str) -> list[str]:
         if way is None:
             out.append(f"### {each}\n\nNo way in to it is chosen: uv run kit provider {each}")
             continue
-        named = {"to": "the person named above, where it is written there", "answers_from": "that same person, from that same place"}
-        out.append(providers.instructions(provider, way, "notify", action, more=named))
+        named = {"to": "what is written above for this way", "answers_from": "that same person, from that same place"}
+        out += [providers.instructions(provider, way, "notify", action, more=named), ""]
     return out
 
 

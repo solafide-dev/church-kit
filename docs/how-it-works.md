@@ -243,6 +243,10 @@ more.
 | `providers`, `provider NAME` | Every provider and which does what; or one. `--check` tries the way chosen, and changes nothing. |
 | `tasks`, `pieces`, `checks` | The contracts, the pieces, and the church's checks. |
 | `requests` | Who may ask the agent for what. |
+| `people` | The church's people: their titles, and how they are reached ([People](people.md)). |
+| `asked`, `answer` | Write down whom you asked at a pause, and what they said in their own words. |
+| `agree` | What was changed that takes the word of somebody who may, and that word. |
+| `may` | Whether somebody may do a thing. |
 
 `SERMON` is a sermon's id (`2026-03-08-the-good-shepherd`), any part of it that no other shares
 (`good-shepherd`), or `latest`. Anything else is called by its type and id:
@@ -254,7 +258,7 @@ which: `weekly.approve`.
 | Path | What it is |
 | --- | --- |
 | `church.toml` | Who the church is, and how its pages and pictures look. |
-| `config/` | The church's settings: `<tool>.toml`, `<provider>.toml`, `<check>.toml`, and `data.toml`, `notify.toml` and `requests.toml` ([Settings](settings.md)). |
+| `config/` | The church's settings: `<tool>.toml`, `<provider>.toml`, `<check>.toml`, and `data.toml`, `notify.toml`, `requests.toml`, `who-may.toml` and `people.toml` ([Settings](settings.md)). |
 | `flows/` | The church's flows, each with a page the kit writes. `flows/examples/` are the kit's. |
 | `data/` | What is kept ([The data format](data-format.md)). |
 | `resources/` | Files that settings point at, and the agent's notes on each provider. |

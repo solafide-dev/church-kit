@@ -136,6 +136,7 @@ The same guides are published at [solafide.dev/church-kit](https://solafide.dev/
 | [Working with an AI agent](docs/ai-agents.md) | What to ask of it, how it does its jobs, and what it will not do. |
 | [Your own flow](docs/your-own-flow.md) | Changing a flow, or drafting one from what you want to end with. |
 | [Make your own](docs/custom.md) | Tools, tasks, pieces, providers and checks of the church's own. |
+| [People](docs/people.md) | The church's people and how they are reached, whom a step asks and how many must say yes, and who may do what. |
 | [Data types](docs/data-types.md) | Keeping, and working on, something that is neither a sermon nor a service. |
 | [Running it on a schedule](docs/on-a-schedule.md) | An agent's own schedule, a timer on a computer, or GitHub. |
 | [Saving the church's work](docs/saving.md) | Getting it to the church's repository, and bringing in what others saved. |
@@ -171,6 +172,7 @@ Each has a page: which way in to choose, what to have ready, what to ask your ag
 | [A folder](docs/providers/folder.md) | Putting a bulletin, or the website, in a folder this machine can reach. |
 | [ChurchTrac](docs/providers/churchtrac.md) | Reading the order of service and the song library. |
 | [Email](docs/providers/email.md) | Telling and asking the church by email. |
+| [Muse Network](docs/providers/muse-network.md) | Asking somebody through their own Muse, where the church's agent is one. |
 | [The agent's own chat](docs/providers/chat.md) | Telling and asking it in the conversation that is there already. |
 | [The church's agent](docs/providers/agent.md) | The agent does the steps that take judgement itself. Nothing to set up. |
 | [Google Gemini](docs/providers/gemini.md) | A free language model that does chosen steps in the agent's place. |
