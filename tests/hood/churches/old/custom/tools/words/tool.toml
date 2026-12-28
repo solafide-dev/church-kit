@@ -1,0 +1,5 @@
+name = "words"
+task = "write-the-posts"
+kind = "program"
+title = "Words"
+about = "Words."

@@ -1,0 +1,5 @@
+name = "note"
+task = "custom-note"
+kind = "program"
+title = "N"
+about = "N."

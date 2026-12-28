@@ -1,0 +1,6 @@
+{
+  "title": "Write the questions",
+  "about": "Write questions for small groups from the passage.",
+  "needs": ["title", "passage"],
+  "gives": ["custom-questions"]
+}

@@ -1,0 +1,8 @@
+{
+ "for": "clip/2026-12-20-the-good-shepherd-he-lies-at-the-gate",
+ "flows": {
+  "clips": {
+   "find": {"done": "2026-12-22T15:00:00+00:00", "tool": "find-clips", "by": "agent"}
+  }
+ }
+}

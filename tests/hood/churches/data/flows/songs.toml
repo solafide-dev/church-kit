@@ -1,0 +1,7 @@
+title = "The church's songs"
+about = "A made-up flow for the pages of docs/under-the-hood."
+starts = "churchkit start songs --folder FOLDER"
+on = "song"
+
+[steps.read]
+tool = "library-from-openlp"

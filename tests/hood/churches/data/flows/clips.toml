@@ -1,0 +1,11 @@
+title = "Clips of a sermon"
+about = "A made-up flow for the pages of docs/under-the-hood."
+starts = "churchkit start clips --sermon latest"
+on = "clip"
+
+[steps.find]
+tool = "find-clips"
+
+[steps.times]
+tool = "time-words"
+after = ["find"]

@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<song xmlns="http://openlyrics.info/namespace/2009/song" version="0.8" createdIn="OpenLP 3.1" modifiedDate="2026-11-02T10:00:00">
+<properties><titles><title>Harbor Lamp</title></titles><copyright>Public domain</copyright><verseOrder>v1 c1 v2</verseOrder><authors><author>Ann Example</author></authors></properties>
+<lyrics><verse name="v1"><lines>A lamp is on the harbor wall<br/>And every ship may see<br/>The keeper wakes the whole night long<br/>And keeps a light for me</lines></verse><verse name="c1"><lines>Keep the lamp, keep the lamp<br/>Till the morning finds the sea</lines></verse><verse name="v2"><lines>The rocks are many in the bay<br/>The wind is seldom still<br/>But over every darkened wave<br/>The light is on the sill</lines></verse></lyrics></song>

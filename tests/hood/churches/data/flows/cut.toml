@@ -1,0 +1,23 @@
+title = "A sermon, cut from a whole service"
+about = "A made-up flow for the pages of docs/under-the-hood."
+starts = "churchkit start cut --file FILE"
+ask = ["title", "date", "transcript", "sermon_bounds"]
+
+[steps.take-in]
+tool = "take-in"
+
+[steps.ask-cut]
+pause = "Does the sermon start and stop at the right words?"
+after = ["take-in"]
+
+[steps.cut]
+tool = "cut-recording"
+after = ["ask-cut"]
+
+[steps.level]
+tool = "level-audio"
+after = ["cut"]
+
+[steps.subtitles]
+tool = "make-subtitles"
+after = ["cut"]

@@ -1,0 +1,23 @@
+title = "An order of service"
+about = "A made-up flow for the pages of docs/under-the-hood."
+starts = "churchkit start service --date 2027-01-10 --order \"Morning worship\""
+on = "service"
+
+[steps.begin]
+tool = "service-from-saved-order"
+
+[steps.songs]
+tool = "songs-from-library"
+after = ["begin"]
+
+[steps.passages]
+tool = "words-for-service"
+after = ["songs"]
+
+[steps.approve]
+pause = "Is this the order for the day?"
+after = ["passages"]
+
+[steps.sung]
+tool = "keep-what-was-sung"
+after = ["approve"]

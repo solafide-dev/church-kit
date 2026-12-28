@@ -1,0 +1,4 @@
+title = "Every sermon has a passage"
+about = "A made-up church's own rule."
+level = "error"
+needs = ["passage"]
