@@ -79,6 +79,7 @@ by hyphens. You type it in `uv run kit do SERMON <id>`.
 | `tool` | The tool that does the step, by name. `uv run kit tools` lists them. |
 | `pause` | Use this instead of a tool to stop for a person. Write it as a question to them. Everything after it waits until someone runs `uv run kit pass`. |
 | `who`, `yes`, `in_turn`, `no_answer` | For a pause: who to ask, how many have to say yes, and what to do if nobody answers ([People](people.md#whom-a-step-asks)). `who = "agent"`: [the agent checks it itself](people.md#what-the-agent-checks-itself), after someone has said yes. |
+| `says` | A few words for this step in the picture, and a second few for the line below: `says = ["You get one email", "the summary, and every post"]` ([Use your church's own words](looking-after-flows.md#use-your-churchs-own-words)). |
 | `needs` | Anything extra you require before this step: `needs = ["passage"]`. The step waits until it's there. |
 | `after` | The steps this one waits for, by id. You can often leave it out ([below](#what-a-step-waits-for)). |
 | `with` | Tool settings for this step only: `with = { places = ["youtube"] }`. See [Settings](settings.md). |
@@ -125,21 +126,24 @@ uv run kit flows write
 
 writes `flows/<name>.md` for each flow: a drawing of it, and each step in words, with
 what the step needs, what it gives and how it is set. It also writes `flows/README.md`,
-the list of the church's flows. GitHub draws it when you open the page there. Run it
+the list of the church's flows. GitHub draws the page's own drawing when you open the page there. Run it
 after any change to a flow, and never edit the pages by hand. `uv run kit check` warns
 when a page no longer matches its flow. On the page, blue steps are done by code, yellow
 steps by the agent, and green steps wait for a person.
 
+To show a flow to somebody, use the picture and not the page:
+
 ```sh
-uv run kit map sunday      # the flow
+uv run kit map             # all the flows, in one look
+uv run kit map sunday      # one flow
 uv run kit map latest      # where one sermon stands in it
 ```
 
-makes a picture to look at on a phone or send to someone. A sermon's picture says in each
-box whether the step is done, can be done now, comes later, or is waiting for a person,
-and for what.
+It's made to be read on a phone, in words that people at church know. What a person does is green. In a sermon's picture, what's done has a check mark,
+and what's waiting for a person stands out, with what it's waiting for. [Looking after your flows](looking-after-flows.md) has the rest: how to use your
+own words, show a change before it's made, and put a flow away.
 
-![The same flow for one sermon. Plan is done. The card is waiting for a person to give the passage, and the recording step for the recording. The rest come later](pictures/sermon.png)
+![The same flow for one sermon. The title was given. The card is waiting for a person to give the passage, and the recording step for the recording. The rest come later](pictures/sermon.png)
 
 ## What the kit checks
 
@@ -281,7 +285,7 @@ A sermon that joins a flow stays on those it is on already. Last Sunday's sermon
 - If one flow has already made something, the other one doesn't make it again. If one has posted the sermon somewhere, the other one doesn't post it there.
 - Every flow's yes is asked for. The sermon is on the website once each pause that holds it back has been
   passed.
-- `uv run kit leave FLOW SERMON` takes it off one it has not finished. What's done stays done. If your church has an admin and the sermon was waiting for approval, nothing new goes out until someone approves it ([People](people.md#asking-and-what-came-back)).
+- `uv run kit leave FLOW SERMON` takes it off one it has not finished. What's done stays done, and its history says what that was and who said yes. If your church has an admin and the sermon was waiting for approval, nothing new goes out until someone approves it ([People](people.md#asking-and-what-came-back)).
   `uv run kit join FLOW SERMON --instead` puts it on one and takes it off the others.
 
 A sermon that is taken off a flow before anyone said yes to it there stays off the website, and the kit says how

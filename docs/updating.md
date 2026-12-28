@@ -60,11 +60,11 @@ compares what came with what was released, without running any of it, and says s
 
 ```sh
 cat agent/kit.json                                                    # the version, and its commit
-git ls-remote https://github.com/solafide-dev/church-kit "v0.11.1^{}"  # the same commit, for that version's tag
+git ls-remote https://github.com/solafide-dev/church-kit "v0.12.0^{}"  # the same commit, for that version's tag
 git diff --stat COMMIT -- kit tools providers contracts checks docs   # with that commit: prints nothing when every file is as it was released
 ```
 
-The owner then needs to say one thing: that this version, by its tag, is the one they meant. "Yes, ChurchKit 0.11.1, tag v0.11.1" is enough.
+The owner then needs to say one thing: that this version, by its tag, is the one they meant. "Yes, ChurchKit 0.12.0, tag v0.12.0" is enough.
 
 The last command also lists any ChurchKit file you changed yourself.
 

@@ -22,6 +22,7 @@ formats.
 | `agent/log/` | One file for each run of the work. | During the run, as things happen. |
 | `agent/reports/` | One file for each report to the people who make ChurchKit: what it was, and its address there. | By `uv run kit report`, never by hand (`docs/reports.md`). |
 | `agent/kit-version` | The version of the kit the church has taken in: its changes read, and the church's flows looked over for what they could improve. | By `uv run kit version --read`, never by hand ([Updating](../docs/updating.md#after-an-update-what-changed)). |
+| `agent/flows.json` | What the church said about flows that looked left over or were put away: keep or away, and who said so. | By `uv run kit flows keep`, `away` and `back`, never by hand ([Looking after your flows](../docs/looking-after-flows.md)). |
 | `agent/decisions-read` | The heading of each entry of `agent/decisions.md` the church's agent has read. Every `kit` command shows the agent an entry not on it. | By `uv run kit version --read`, never by hand ([Updating](../docs/updating.md#after-an-update-what-changed)). |
 
 Some things that an agent might expect to keep here live elsewhere, where the kit reads

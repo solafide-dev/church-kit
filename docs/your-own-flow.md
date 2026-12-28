@@ -19,8 +19,8 @@ Changes work the same way:
 
 > Skip the podcast. We don't use it anymore.
 
-Then ask, **"Show me a picture of it."** You'll get a drawing you can read on your phone, with every step, who does it, and
-where it stops to ask someone. That's the easiest way to see whether it's what you meant.
+Then ask, **"Show me before and after."** You'll get a picture you can read on your phone, with every step, who does it, and
+where it stops to ask someone. You see what goes away and what's new before you say yes. That's the easiest way to see whether it's what you meant.
 
 ## It doesn't have to be about sermons
 
@@ -55,9 +55,12 @@ uv run kit flows write    # update its page and its picture
 ```
 
 Then look at it. `uv run kit map sunday` makes a picture you can read on your phone. It's the
-quickest way to see whether the flow does what you meant, and to show it to someone. The flow's page on GitHub, `flows/sunday.md`, has a picture too.
+quickest way to see whether the flow does what you meant, and to show it to someone. The flow's page on GitHub, `flows/sunday.md`, has a drawing too.
 
 ## Changing a flow
+
+Show the church a change before you make it: change a copy, and run `uv run kit map FLOW --to COPY.toml`
+([Show a change before it's made](looking-after-flows.md#show-a-change-before-its-made)).
 
 ### Add a step
 
@@ -218,6 +221,8 @@ Then try it on one sermon before you use it for a year of them. If it posts to Y
 - **Sermons in progress use the new version.** What's already done stays done.
 - **Don't rename steps.** If you do, ChurchKit forgets that sermons in progress already did
   them.
+- **If you take a step out,** `uv run kit check` tells you which sermons still have a note of it.
+  `uv run kit flows tidy FLOW` moves those notes to their history.
 
 Write down what you changed, and why, in `agent/decisions.md`.
 

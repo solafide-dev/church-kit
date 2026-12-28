@@ -178,6 +178,7 @@ A list of events, oldest first. ChurchKit only adds to it and never rewrites it.
 | --- | --- |
 | `made` | The record was started. |
 | `finished` | It finished a flow. This has the `flow`, the `steps` that were done, who `approved` it and when, details about the recording (`recording`), and any text that was never posted (`unsent`). If the pause named people, it also has who was asked and what they answered. |
+| `left` | It was taken off a `flow` before it finished, or the flow lost a step (the `note` says which). This has the `steps` that were done, who `approved` them, and what was `asked` and never settled. |
 | `changed` | Something changed after that: which `parts`, what it `was` if that's short, and a `note` that says why. |
 | `repaired` | Something was repaired, such as a transcript that was made again. |
 | `moved` | It was converted to a newer data format. |

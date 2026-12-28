@@ -2,6 +2,8 @@
 
 # The whole week, from a recording to everywhere
 
+To show or explain this flow to somebody, send them the picture that `uv run kit map examples/weekly` makes. Never draw or describe it yourself.
+
 Someone hands over Sunday's recording. It is levelled, transcribed and read; a card, a video, subtitles and posts are made; the church says yes; and it goes up everywhere the church posts, and onto the website.
 
 **What starts it:** When the recording is ready, run `uv run kit start weekly --file PATH`. Then `uv run kit go` does every step code can do, and `uv run kit next` says what is waiting for the agent or for a person.

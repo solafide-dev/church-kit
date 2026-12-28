@@ -2,6 +2,8 @@
 
 # Sunday, begun days before
 
+To show or explain this flow to somebody, send them the picture that `uv run kit map examples/sunday` makes. Never draw or describe it yourself.
+
 A sermon begins at its date, before it is preached. Each job is done as soon as what it needs is there: the card when the title is known, the transcript and the video when the recording arrives. The church says yes once, and it goes up everywhere the church posts, and onto the website.
 
 **What starts it:** As soon as the church knows of a Sunday, run `uv run kit start sunday --date 2027-01-03`, with whatever else is known. Whenever something new is known or handed over, `uv run kit go` does what can now be done, and `uv run kit next` says what is still to be asked for.

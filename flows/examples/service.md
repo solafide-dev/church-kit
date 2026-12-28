@@ -2,6 +2,8 @@
 
 # An order of service, printed and shown
 
+To show or explain this flow to somebody, send them the picture that `uv run kit map examples/service` makes. Never draw or describe it yourself.
+
 The order of service is read from the system the church plans its services in. The words of its songs, from the church's library, and of its passages are added, and a bulletin and a presentation are made from it. The church looks at both and says yes.
 
 **What starts it:** When the service is planned, run `uv run kit start service --date 2026-12-27`, with its own date. If the plan changes, run it again: the service is read afresh, and what was made from it is made again. Then `uv run kit go` and `uv run kit next`.

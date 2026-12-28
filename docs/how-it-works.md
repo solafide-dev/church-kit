@@ -202,7 +202,7 @@ more.
 | `do SERMON STEP` | Does one step, or gives the agent its job and takes the answer. `--file PATH` adds a file, `--again` redoes the step, and `--note "..."` says why. |
 | `pass SERMON STEP --by WHO` | Records that someone approved it. |
 | `show SERMON` | Shows everything about a sermon: its details, who entered them, what's done, whether its page is live, and its history. |
-| `map SERMON`, `map FLOW` | Makes a picture you can read on a phone. |
+| `map`, `map FLOW`, `map SERMON` | Makes a picture you can read on a phone: all your flows, one of them, or where a sermon is. `map FLOW --to DRAFT` shows a change before it's made ([Looking after your flows](looking-after-flows.md)). |
 | `ask "..."`, `tell "..."` | Asks or tells the church something, the way it chose. `ask --missing SERMON` asks for a sermon's missing details. |
 
 **Fixing things**
@@ -223,6 +223,8 @@ more.
 | Command | What it does |
 | --- | --- |
 | `flows`, `flows write` | Lists your flows and whether each one is ready; or updates their pages. |
+| `flows keep`, `flows away`, `flows back` | Keeps a flow that looks left over, puts one away, or takes it back. |
+| `flows tidy FLOW` | Moves notes about steps the flow no longer has into each sermon's history. |
 | `join FLOW SERMON...` | Adds sermons to a flow. `--missing PIECE` picks every sermon that's missing something, and `--instead` takes them off their other flows. |
 | `leave FLOW SERMON` | Takes a sermon off a flow. |
 | `run FLOW` | Starts a flow for the whole church, like a reminder. |

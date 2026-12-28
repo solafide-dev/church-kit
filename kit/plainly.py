@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from . import contracts, days, flows, providers, who_may
+from . import agreed, contracts, days, flows, people, providers, runner, who_may
 
 MAKES = {"make-a-clip": "a clip", "cut-a-clip": "a clip", "make-a-bulletin": "the bulletin", "make-a-presentation": "the slides"}
 BRINGS = ("import-posted-sermons", "import-an-archive")
@@ -55,10 +55,103 @@ def _asked(flow: flows.Flow) -> list[str]:
     return [("the Bible passage" if p == "passage" else flows.the(p)) for p in flow.ask]
 
 
+# Who is asked ------------------------------------------------------------------------------
+
+NUMBERS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
+
+
+def rule_of(flow: flows.Flow, step: flows.Step) -> who_may.Rule | None:
+    """Whom a yes is asked of: what the step says, or the church's own table. None: whoever the agent asks."""
+    return None if not step.is_yes else step.rule or agreed.table().approve
+
+
+def giver(flow: flows.Flow) -> who_may.Rule | None:
+    """Whom the details are asked of, where the church says so."""
+    return flow.missing or agreed.table().missing
+
+
+def named(flow: flows.Flow) -> bool:
+    """Whether the flow, or the church's table, says of anybody by title, role or name that they are asked here."""
+    return any(rule_of(flow, s) for s in flow.steps.values()) or bool(flow.ask and giver(flow))
+
+
+def _with(title: str) -> int:
+    rules = agreed.table()
+    return sum(who_may.fold(title) in rules.counts(p.titles) for p in people.every())
+
+
+def one_of(entry: tuple[str, str]) -> str:
+    """Who a title, a role or a name is, in a sentence: "any elder", "the admin", "the preacher"."""
+    kind, name = entry
+    if kind == "title":
+        return f"the {name}" if _with(name) == 1 else f"any {name}"
+    if kind == "role":
+        return "the preacher" if who_may.fold(name) == "preacher" else f"whoever does {name} that day"
+    return name
+
+
+def among(who: tuple) -> str:
+    """Those of whom any will do: "any elder, or the admin"."""
+    return ", or ".join(dict.fromkeys(one_of(n) for slot in who for n in slot))
+
+
+def long(seconds: int) -> str:
+    minutes = seconds // 60
+    return next(f"{minutes // n} {word}{'s' if minutes // n != 1 else ''}" for n, word in ((10080, "week"), (1440, "day"), (60, "hour"), (1, "minute")) if minutes % n == 0)
+
+
+def _an(word: str) -> str:
+    return f"{'an' if word[:1].lower() in 'aeiou' else 'a'} {word}"
+
+
+def who_says_yes(rule: who_may.Rule) -> str:
+    """How many yeses it takes and whose, in a few words."""
+    flat = [n for slot in rule.who for n in slot]
+    if rule.yes == "all":
+        whom = listed([f"every {n}" if k == "title" else one_of((k, n)) for k, n in flat])
+        return f"{whom} must {'all ' if len(flat) > 1 else ''}say yes"
+    if rule.yes == "each":
+        return listed([" or ".join(_an(n) if k == "title" and _with(n) != 1 else one_of((k, n)) for k, n in slot) for slot in rule.who]) + " must each say yes"
+    if rule.yes == 1:
+        return f"{among(rule.who)} says yes"
+    count = NUMBERS[rule.yes] if rule.yes < len(NUMBERS) else str(rule.yes)
+    return f"{count} {flat[0][1]}s say yes" if len(flat) == 1 and flat[0][0] == "title" else f"{count} of these say yes: {listed([n if k != 'title' else _an(n) for k, n in flat])}"
+
+
+def yes_from(rule: who_may.Rule) -> str:
+    """The same among other things that are needed: "a yes from any elder"."""
+    if rule.yes == 1:
+        return f"a yes from {among(rule.who)}"
+    said = who_says_yes(rule)
+    return f"a yes from {said.removesuffix(' must say yes').removesuffix(' must all say yes')}" if rule.yes == "all" else f"a yes from each of these: {said.removesuffix(' must each say yes')}" if rule.yes == "each" else said.replace(" say yes", " to say yes", 1)
+
+
+def if_nobody_answers(rule: who_may.Rule) -> list[str]:
+    """What comes when nobody has answered, a line for each."""
+    out = []
+    for after in rule.no_answer:
+        when = f"no answer in {long(after.after)}"
+        if not after.who:
+            out.append(f"{when}: asked again{', another way' if after.way == 'next' else f' by {after.way}'}")
+        else:
+            out.append(f"{when}: {among(after.who)}{' finds out' if after.to == 'find out' else ' is asked'}")
+    return out
+
+
+def asked_how(rule: who_may.Rule) -> str:
+    """Everything a box says of who is asked: a line each."""
+    turn = [] if not rule.in_turn else ["one after the other" + (f", {long(rule.in_turn)} each" if rule.in_turn is not True else "")]
+    return "\n".join([who_says_yes(rule), *turn, *if_nobody_answers(rule)])
+
+
+# A step's words -----------------------------------------------------------------------------
+
+
 def _said(flow: flows.Flow, step: flows.Step) -> tuple[str, str]:
     """The words of a step, and the smaller ones below them."""
     if step.says:
-        return step.says[0], " ".join(step.says[1:])
+        rule = rule_of(flow, step)  # who is asked is said whatever the church calls the step
+        return step.says[0], "\n".join([*step.says[1:], *([asked_how(rule)] if rule else [])])
     if step.is_pause:
         return _question(flow, step)
     task, tool = task_of(step), flows.tool_of(step)
@@ -66,12 +159,16 @@ def _said(flow: flows.Flow, step: flows.Step) -> tuple[str, str]:
         return step.id.replace("-", " ").capitalize(), ""
     if task.name == "plan-a-sermon" and flow.ask:
         first, *rest = _asked(flow)
-        return f"You give {first}", rest and f"with {listed(rest)}" or ""
+        who = among(giver(flow).who) if giver(flow) else "" if named(flow) else "you"
+        title = f"{who[:1].upper()}{who[1:]} {'give' if who == 'you' else 'gives'} {first}" if who else f"{first[:1].upper()}{first[1:]} is given"
+        return title, "\n".join([*([f"with {listed(rest)}"] if rest else []), *(if_nobody_answers(giver(flow)) if giver(flow) else [])])
     if flow.on == contracts.SERMON and step in flows.publishers(flow):
         return "On the sermon website", "saved, and the page goes up"
     title, under = (*task.says, "", "")[:2]
     if task.name == "write-the-posts" and (places := flows.settings(step).get("places")):
         under = f"for {listed(place(p) for p in places)}"
+    if named(flow) and task.name in ("receive-the-recording", "take-in-a-recording"):
+        title = "The recording is handed over"  # nothing says by whom
     if not title:
         return (tool.title if contracts.is_custom(task.name) else task.title), ""
     return title.replace("{place}", place(days.place_of(step)) if "{place}" in title else ""), under
@@ -82,15 +179,17 @@ def _question(flow: flows.Flow, step: flows.Step) -> tuple[str, str]:
     if step.by_agent:
         return "The agent checks it", "nobody is asked"
     if not flows.ancestors(flow, step.id):
-        return "Waits for you", step.pause.strip().split(". ")[0].rstrip(".")[:60]
+        first = step.pause.strip().split(". ")[0].rstrip(".")
+        rule = rule_of(flow, step)
+        return (first if len(first) <= 70 else "A question to answer"), asked_how(rule) if rule else "you say yes"
     before = [flow.steps[a] for a in step.after if a in flow.steps]
     asks = {t.asks for s in before if (t := task_of(s))}
     trims = [s for s in flow.steps.values() if step.id in s.after and _is(s, "cut-the-recording")]
     if trims and not any(_is(flow.steps[a], "write-the-posts") for a in flows.ancestors(flow, step.id)):
         asks = {"Is it trimmed right?"}
     title = asks.pop() if len(asks) == 1 and "" not in asks else "Is it all okay?"
-    who = "you say yes" if step.rule is None else f"{who_may.words(step.rule.who)} says yes"
-    return title, who
+    rule = rule_of(flow, step)
+    return title, asked_how(rule) if rule else "you say yes"
 
 
 def look(step: flows.Step) -> str:
@@ -120,6 +219,69 @@ def boxes(flow: flows.Flow, together: bool = True) -> list[Box]:
     return list(out.values())
 
 
+# Where one stands ----------------------------------------------------------------------------
+
+
+def standing(flow: flows.Flow, record: dict) -> dict[str, tuple[str, str]]:
+    """For each step of a flow that a sermon is on: how its box looks, and what it says. "" says that it is
+    simply still to come."""
+    wanted = flows.to_ask(flow, record)
+    out = {}
+    for step_id, where in flows.state(flow, record).items():
+        step, state, why = flow.steps[step_id], where["state"], where["why"]
+        lacking = listed(flows.the(w["piece"]) for w in wanted if step_id in w["waits"])
+        brings = listed(flows.the(w["piece"]) for w in wanted if step_id == w["by"])
+        if state == "done":
+            out[step_id] = ("done", "Done")
+        elif state == "skipped":
+            out[step_id] = ("done", "Not needed")
+        elif state == "ready" and step.by_agent:
+            out[step_id] = ("later", "The agent checks this itself")
+        elif state == "ready" and step.is_pause:
+            different = flows.since_put(flow, step, record)
+            again = f"{where['again']} the last yes" if where.get("again") else (f"the {flows.names(different)} changed since the question was put" if different else "")
+            rule = rule_of(flow, step)
+            whose = f"Waiting for a yes: {who_says_yes(rule)}" if rule else "Waiting for your yes"
+            out[step_id] = ("waits", whose + (f". Asked afresh: {again}" if again else ""))
+        elif where.get("day") in ("to come", "sermon"):
+            out[step_id] = ("later", why[:1].upper() + why[1:])
+        elif where.get("day") == "over":
+            out[step_id] = ("waits", "Its day went by without it. Waiting for another day")
+        elif state == "ready" and where.get("left"):
+            out[step_id] = ("stopped", "Left as it is: what it works from kept changing")
+        elif state == "ready" and where.get("not_yet"):
+            out[step_id] = ("later", f"Not yet: {where['not_yet']}")
+        elif state == "ready" and flows.doer(step) == "person":
+            out[step_id] = ("waits", f"Waiting for a person to give {brings}" if brings else "Waiting for a person")
+        elif state == "ready" and runner.awaiting_trial(step):
+            out[step_id] = ("waits", "Waiting for a person to see a trial post")
+        elif state == "ready":
+            out[step_id] = ("now", f"To be done again: {why}" if why else "Can be done now")
+        elif lacking:
+            out[step_id] = ("waits", f"Waiting for a person to give {lacking}") if state == "blocked" else ("later", "")
+        elif state == "blocked":
+            out[step_id] = ("stopped", "Cannot be done yet: " + why.split(". ")[0].rstrip("."))
+        else:
+            out[step_id] = ("later", "To be done again, later" if "again" in why else "")
+    return out
+
+
+def boxes_of(flow: flows.Flow, record: dict) -> tuple[list[Box], dict[str, str]]:
+    """The boxes for one sermon, each with where it stands, and how each looks. A box of two steps stands
+    where the first of them stands that is not done."""
+    says, out = standing(flow, record), boxes(flow)
+    looks = {}
+    for box in out:
+        look, words = next((says[s] for s in box.steps if says[s][0] != "done"), says[box.steps[0]])
+        looks[box.id] = "to come" if look == "later" and box.look == "you" else look
+        if look != "later" or words:
+            box.under = words
+    return out, looks
+
+
+# All of it, in a sentence each -----------------------------------------------------------------
+
+
 def purpose(flow: flows.Flow) -> str:
     """What the flow is for, in one sentence, from what its steps really do."""
     steps = list(flow.steps.values())
@@ -146,9 +308,9 @@ def starting(flow: flows.Flow) -> str:
     if first is not None and _is(first, *BRINGS):
         return "when the agent looks for sermons that aren't here yet"
     if first is not None and flow.ask:
-        return f"when you give {listed(_asked(flow)[:2])}"
+        return f"when {listed(_asked(flow)[:2])} {'is' if len(flow.ask) == 1 else 'are'} given" if named(flow) else f"when you give {listed(_asked(flow)[:2])}"
     if first is not None and flows.doer(first) == "person":
-        return "when you hand over the recording"
+        return "when the recording is handed over" if named(flow) else "when you hand over the recording"
     return "when somebody asks for it"
 
 
@@ -158,7 +320,9 @@ def wanted(flow: flows.Flow) -> str:
     out = _asked(flow)
     out += ["the recording" for s in steps if not s.is_pause and look(s) == "you" and _is(s, "receive-the-recording", "take-in-a-recording")][:1]
     yes = [s for s in steps if s.is_yes]
-    if len(yes) == 1:
+    if rules := [r for s in yes if (r := rule_of(flow, s))]:
+        out += list(dict.fromkeys(yes_from(r) for r in rules))
+    elif len(yes) == 1:
         out.append("your yes to each clip" if flow.on == "clip" else "your yes before it goes out")
     elif yes:
         out.append(f"your yes {'twice' if len(yes) == 2 else f'{len(yes)} times'}")

@@ -2,6 +2,8 @@
 
 # Fill the gaps
 
+To show or explain this flow to somebody, send them the picture that `uv run kit map examples/fill-gaps` makes. Never draw or describe it yourself.
+
 Sermons that are already in the data, where some lack a transcript, a summary or a picture. Each sermon gets only what it is missing; a step whose piece is already there is skipped.
 
 **What starts it:** Run `uv run kit join fill-gaps --missing transcript summary picture` to put every sermon that lacks one of those on this flow. Then `uv run kit go` does every step code can do, and `uv run kit next` says what is left.

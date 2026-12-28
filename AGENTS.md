@@ -20,6 +20,7 @@ and private. Its website is served from another, a public one, which only the ki
 | `config/` | The church's settings: `config/<tool>.toml` for a tool, `config/<provider>.toml` for how the church gets in to a provider, `config/<check>.toml` to turn one of the kit's checks on, `config/notify.toml` and `config/requests.toml` for how the church is told and who may ask, `config/who-may.toml` for who may do what, `config/reports.toml` for whether you may post reports, and `config/data.toml` for what is kept on one machine only. A prompt of the church's own for a tool you do: `config/<tool>.prompt.md`. | Yes. See `docs/settings.md`. |
 | `flows/*.toml` | The church's flows: its jobs, step by step. | Yes, with the church. Then run `uv run kit flows write`. |
 | `flows/*.md`, `flows/README.md` | Each flow's page, written by `uv run kit flows write`. | No. Change the `.toml` and run that again. |
+| `flows/put-away/` | Flows the church put away. Nothing starts them. | Through `uv run kit flows away` and `back`. |
 | `flows/examples/` | The example flows that come with the kit. | No. Copy one into `flows/` to use it. |
 | `data/sermons/`, `data/transcripts/`, `data/pictures/`, `data/services/`, `data/songs/`, `data/saved-orders/`, `data/clips/`, `data/custom-<type>/` | What the church keeps: one record for each thing (`docs/data-format.md`). | Through the kit's commands (`uv run kit set`, `uv run kit unset`, `uv run kit do`, `uv run kit songs`). By hand only where `docs/fixing-things.md` or `docs/songs.md` says so. |
 | `data/people/`, `data/agreed/`, `data/agreed-*.json` | The church's people with how they are reached, and what somebody who may has agreed to (`docs/people.md`). | Through `uv run kit people` and `uv run kit agree`, never by hand. |
@@ -27,7 +28,7 @@ and private. Its website is served from another, a public one, which only the ki
 | `data/topics.json` | The church's list of topics. | Yes, when the church asks. |
 | `resources/` | Files a tool's settings point at, and `resources/<provider>/notes.md`: your own notes on getting in to each provider. | Yes. |
 | `design/` | The church's look, said once for the sermon's card, the slides, the bulletin and the website: its colors, fonts and logo, its look in words, the collection of cards a person said yes to (`design/collection/`), and a design for each item that code fills, with its yes (`design/approved/`). | Yes, with the church, through `uv run kit design` (`docs/design-language.md`). Never `design/approved/`: `uv run kit design approve` writes it, when a person has said yes. |
-| `agent/` | What you know about doing this church's work; `agent/kit-version`, the version of the kit the church has taken in; `agent/kit.json`, the one that is here; and `agent/decisions-read`, which entries of `agent/decisions.md` you have read. | Yes. You write it. Leave `agent/README.md` alone. `uv run kit version --read` writes `agent/kit-version` and `agent/decisions-read`, and `uv run kit update` writes `agent/kit.json`. |
+| `agent/` | What you know about doing this church's work; `agent/kit-version`, the version of the kit the church has taken in; `agent/kit.json`, the one that is here; `agent/flows.json`, what the church said of flows that looked left over; and `agent/decisions-read`, which entries of `agent/decisions.md` you have read. | Yes. You write it. Leave `agent/README.md` alone. `uv run kit version --read` writes `agent/kit-version` and `agent/decisions-read`, and `uv run kit update` writes `agent/kit.json`. |
 | `custom/` | What the church has made for itself: types and pieces of data, tasks, tools, providers, checks, and blocks of the bulletin, each called with `custom-` in front of its name. | Yes. This is where anything you build goes. See `docs/custom.md`. |
 | `tools/`, `providers/`, `checks/` | The kit's tools, its providers (the outside systems and the ways in to each), and the checks a church can turn on (`docs/checks.md`). The website is the tool `tools/make-website/`. | No. See "Leave the kit alone". |
 | `kit/`, `contracts/`, `docs/` | The kit's code, its contracts and its guides. | No. |
@@ -44,7 +45,10 @@ and private. Its website is served from another, a public one, which only the ki
 | Set the church up from nothing, with a person who is not technical | `docs/start.md` |
 | Do this week's sermon | `uv run kit next`, and the flow's page in `flows/` |
 | Begin a sermon before it is preached, and ask for what is missing | `docs/early-in-the-week.md` |
-| Show someone where a sermon stands, or what a flow does | `uv run kit map SERMON`, `uv run kit map FLOW`: a picture for a phone |
+| **Show or explain the flows, or say what one does** | `uv run kit map` (all of them, with words to send), `uv run kit map FLOW`, `docs/looking-after-flows.md`. Never draw or describe one yourself |
+| Show someone where a sermon stands | `uv run kit map SERMON`: a picture for a phone |
+| Show a change to a flow before the yes | `uv run kit map FLOW --to DRAFT.toml` |
+| Ask about a flow that looks left over, put one away, take it back | `uv run kit flows`, `docs/looking-after-flows.md` |
 | Correct the order of service, a song or a sermon | `uv run kit set`, `docs/orders-of-service.md`, `docs/songs.md`, `docs/fixing-things.md` |
 | Do one of the kit's jobs yourself (summarize, write posts, read a slide) | `docs/ai-agents.md` |
 | Get in to an outside system, choose a way in, or fall back when one fails | `docs/providers-and-ways-in.md`, the provider's own page in `docs/providers/`, `uv run kit provider NAME` |
@@ -92,7 +96,9 @@ could do, or tells you about work that wears them out, read `docs/ideas.md`.
 **The flow is the job.** How this church's work is done is written in
 `flows/<name>.toml`: each step, the tool that does it, and what it needs or comes after.
 Each flow has a page beside it (`flows/<name>.md`) with a drawing and every step in words.
-There is no other description of the steps, and you do not keep one of your own. To change
+There is no other description of the steps, and you do not keep one of your own.
+**When somebody asks to see the flows, or what one does, send what `uv run kit map` makes, and its words. Never draw or
+describe a flow from your own head:** what you leave out, nobody can say yes to. To change
 how the work is done, change the flow, with the church.
 
 **A step is done as soon as what it needs is there.** No step belongs to a day. When a
@@ -110,6 +116,8 @@ Run every command from the top of the repository.
 uv run kit flows                 # the church's flows, and whether each is ready to run
 uv run kit start FLOW --date 2027-01-03           # begin a sermon at its date, or as the flow's page says
 uv run kit next                  # what to ask people for, what is waiting, and for whom
+uv run kit map                   # all the flows in one picture, and in words to send as they are
+uv run kit map FLOW              # a picture of one; `--to DRAFT.toml` shows a change to it, before and after
 uv run kit map SERMON            # a picture of its progress, to send to someone
 uv run kit go                    # do every step that a program can do
 uv run kit do SERMON STEP        # do one step; for a step of yours, get the job or hand in the answer
@@ -181,6 +189,13 @@ that is printed as a step runs is for them too. It stops nothing. They decide.
 for "a yes": a yes to seeing a file is no yes to what is in it. Look where the answer came from; it counts only from
 the place `kit ask --at` gave you. Record it with `uv run kit answer`, in their words and never yours. An address it
 prints goes in no note, log, file or message (`docs/people.md`).
+
+**Before you change a flow,** show what would be different: change a copy in `work/`, and send what
+`uv run kit map FLOW --to work/COPY.toml` makes. Say with `--means` what each change means for people ("nobody reminds you
+any more"), leaving nothing out that they would miss. Make the change when they have said yes.
+
+**A job for one time only gets no flow of its own** where one the church has will do (`docs/looking-after-flows.md`, "A job you only do once").
+When `uv run kit flows` says that a flow looks left over, ask the church once whether to keep it or put it away. Never decide it yourself.
 
 **When you change a flow, a setting, or a person** in a church that has an admin, the change waits for the word of
 somebody who may. `uv run kit agree` says what is different and whose word it takes. Put that to them in plain words.

@@ -2,6 +2,8 @@
 
 # The whole week, from the church's Drive folder
 
+To show or explain this flow to somebody, send them the picture that `uv run kit map examples/from-drive` makes. Never draw or describe it yourself.
+
 Sunday's recording is dropped into a folder in the church's Google Drive. The newest one is taken in from there; it is levelled, transcribed and read; a card, a video, subtitles and posts are made; the church says yes; it goes up everywhere the church posts and onto the website; and the recording is moved to the done folder.
 
 **What starts it:** Once the recording is in the folder, run `uv run kit start from-drive`. It takes in the newest recording not yet taken in. Then `uv run kit go` does every step code can do, and `uv run kit next` says what is waiting for the agent or for a person.

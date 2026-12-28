@@ -6,16 +6,17 @@ changed is on it with those words, unless the agent says in a sentence what they
 
 from __future__ import annotations
 
+import subprocess
+import tomllib
 from dataclasses import dataclass, field
 
 from PIL import Image
 
-from . import flows, picture, plainly
-from .agreed import _pieces
+from . import ROOT
+from . import agreed, draw as picture, flows, plainly, who_may
 from .plainly import Box
 
-STARTS = "starts"  # what is said of the whole flow and not of one step
-OF_ALL = {"starts": "How it starts", "about": "What it's for", "ask": "What you're asked for", "title": "Its name"}
+OF_ALL = {"title": "Its name", "starts": "How it starts", "ask": "What people are asked for", "missing": "Who is asked for what is missing", "expects": "What is there already", "on": "What it works on", "ahead": "Clips before the sermon's yes", "about": "What is said about it"}
 _PARTS = ("tool", "pause", "settings", "note", "needs", "gives", "rule", "only_when_named", "by_agent")
 
 
@@ -47,9 +48,11 @@ def between(old: flows.Flow, new: flows.Flow) -> Change:
 
 
 def _exactly(was, now) -> str:
+    if isinstance(was, who_may.Rule) or isinstance(now, who_may.Rule):
+        was, now = (plainly.asked_how(r).replace("\n", "; ") if r else "nobody is named" for r in (was, now))
     if isinstance(was, str) and isinstance(now, str) and was and now:
-        return _pieces(was, now)
-    show = lambda v: ", ".join(map(str, v)) if isinstance(v, (tuple, list)) else str(v or "nothing")
+        return agreed._pieces(was, now)
+    show = lambda v: ", ".join(map(str, v)) or "nothing" if isinstance(v, (tuple, list)) else ", ".join(f"{k}: {show(x)}" for k, x in v.items()) or "nothing" if isinstance(v, dict) else "yes" if v is True else str(v or "nothing")
     return f"before: {show(was)}. After: {show(now)}"
 
 
@@ -73,18 +76,19 @@ def _around(old: flows.Flow, new: flows.Flow, change: Change) -> set[str]:
     return out
 
 
-def draw(old: flows.Flow, new: flows.Flow, means: dict[str, tuple[str, str]] | None = None) -> Image.Image:
-    """`means`: for a step, what its other words mean for people: how it was, and how it would be."""
+def draw(old: flows.Flow, new: flows.Flow, means: dict[str, tuple[str, str]] | None = None, asks: bool = True) -> Image.Image:
+    """`means`: for a step, what its other words mean for people: how it was, and how it would be.
+    `asks`: it waits for a yes; or else it is shown afterwards."""
     change, means = between(old, new), means or {}
     for name, step in new.steps.items():  # the church's few words for a step are no change of the work
         if name in old.steps and step.says:
             old.steps[name].says = step.says
     sheet = picture.Sheet(1200 + 300 * len(old.steps) + 500 * (len(change.words) + 1))
-    sheet.para("A change to look at", 32, picture.FAINT, bold=True)
+    sheet.para("A change to look at" if asks else "What changed", 32, picture.FAINT, bold=True)
     sheet.y += 2
     sheet.para(new.title, 48, bold=True)
     sheet.y += 10
-    sheet.para("Nothing changes until you say yes. What isn't shown here stays as it is.", 31, picture.FAINT)
+    sheet.para("Nothing changes until you say yes. What isn't shown here stays as it is." if asks else "What isn't shown here is as it was.", 31, picture.FAINT)
     sheet.y += 34
     shape = _around(old, new, change)
     if change.goes or change.comes or change.moved:
@@ -95,14 +99,14 @@ def draw(old: flows.Flow, new: flows.Flow, means: dict[str, tuple[str, str]] | N
             ids = {b.id for b in boxes if {*b.steps} & {*marked}}
             picture.draw(sheet, boxes, {i: look for i in ids}, {i: badge for i in ids})
             sheet.y += 50
-    if change.words:
+    if any(name in means or name != "about" for name in change.words):
         sheet.para("What works differently" if shape else "What changes", 40, bold=True)
         sheet.y += 18
         titles = {s: b.title for b in plainly.boxes(new) for s in b.steps}
         told: dict[tuple[str, str] | str, list[str]] = {}
         for name, exactly in change.words.items():
-            if name in means or name in new.steps or name in OF_ALL and name != "about":
-                told.setdefault(means.get(name, exactly), []).append(OF_ALL.get(name) if name in OF_ALL else titles[name])
+            if name in means or name != "about":
+                told.setdefault(means.get(name, exactly), []).append(titles.get(name) or OF_ALL[name])
         for said, names in told.items():
             _different(sheet, " / ".join(dict.fromkeys(names)), said)
             sheet.y += 24
@@ -127,7 +131,46 @@ def _different(sheet: picture.Sheet, name: str, said) -> None:
     write(sheet)
 
 
-def in_words(old: flows.Flow, new: flows.Flow) -> list[str]:
-    """What is different, for the agent: every step, with the exact words, so that what it says of them leaves nothing out."""
-    change = between(old, new)
-    return [*(f"goes away: {s}" for s in change.goes), *(f"new: {s}" for s in change.comes), *(f"comes after other steps now: {s}" for s in change.moved), *(f"other words in {s}: {w}" for s, w in change.words.items())]
+def as_agreed(name: str) -> flows.Flow | None:
+    """A flow as somebody who may last agreed to it; None where nobody did."""
+    raw = (agreed.lock().get("flows") or {}).get(name)
+    return flows.load(flows.FLOWS / f"{name}.toml", raw=raw) if raw else None
+
+
+def as_saved(name: str, commit: str) -> flows.Flow | None:
+    """A flow as it was saved in a commit; None when it was not there."""
+    if commit.startswith("-"):
+        raise SystemExit(f"{commit!r} is no commit.")
+    got = subprocess.run(["git", "show", f"{commit}:./flows/{name}.toml"], cwd=ROOT, capture_output=True)
+    if got.returncode:
+        return None
+    try:
+        return flows.load(flows.FLOWS / f"{name}.toml", raw=tomllib.loads(got.stdout.decode("utf-8")))
+    except (UnicodeDecodeError, tomllib.TOMLDecodeError):
+        raise SystemExit(f"flows/{name}.toml as it was in {commit} cannot be read.") from None
+
+
+def meanings(given: list[str], change: Change) -> dict[str, tuple[str, str]]:
+    """What the agent says each change means for people, as it is typed: "approve: You were reminded. | Nobody reminds you.\""""
+    out = {}
+    for text in given:
+        name, colon, said = text.partition(":")
+        before, bar, after = said.partition("|")
+        if not (colon and bar and before.strip() and after.strip()):
+            raise SystemExit(f"--means takes: \"STEP: how it was | how it would be\". It was given: {text!r}")
+        if name.strip() not in change.words:
+            raise SystemExit(f"Nothing is different in the words of {name.strip()!r}. What is: {', '.join(change.words) or 'nothing'}.")
+        out[name.strip()] = (before.strip(), after.strip())
+    return out
+
+
+def in_words(change: Change, means=()) -> list[str]:
+    """Everything that is different, for the agent, with the exact words, so that what it says of them leaves nothing out."""
+    out = [*(f"  goes away: {s}" for s in change.goes), *(f"  new: {s}" for s in change.comes), *(f"  comes after other steps than before: {s}" for s in change.moved)]
+    out += [f"  different in {s}: {w}" for s, w in change.words.items()]
+    if bare := [s for s in change.words if s not in means and s != "about"]:
+        out += ["", f"In the picture these stand as they are in the file: {', '.join(bare)}. Say what each means for people, leaving nothing out that they would miss, and make it again with:",
+                "  " + " ".join(f"--means \"{s}: how it was | how it would be\"" for s in bare)]
+    if "about" in change.words and "about" not in means:
+        out += ["", "What the flow's `about` says is different too, and is not in the picture. If that means something for people, add: --means \"about: how it was | how it would be\""]
+    return out

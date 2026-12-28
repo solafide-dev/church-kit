@@ -237,7 +237,8 @@ def _work_of(path: Path, record: dict, known_flows: dict, report: Report) -> dic
             continue
         for step in steps:
             if step not in known_flows[name].steps and step != asking.MISSING:
-                report.warn(where, f"notes a step '{step}' that the flow {name!r} no longer has.")
+                report.warn(where, f"notes a step '{step}' that the flow {name!r} no longer has. If it was taken out: uv run kit flows tidy {name} (what was done there, and any yes, stays in the history). "
+                                   "If it only has another name now: give it its old one back, or it is done again.")
     for place in work.get("words") or {}:
         if copies.posted(record, place):
             report.warn(where, f"has words waiting for {place}, and the sermon is posted there. To take them off: "

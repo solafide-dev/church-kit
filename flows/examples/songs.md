@@ -2,6 +2,8 @@
 
 # The church's songs, in a library here
 
+To show or explain this flow to somebody, send them the picture that `uv run kit map examples/songs` makes. Never draw or describe it yourself.
+
 The songs are read in from where the church keeps them: files from OpenLP, or the song library of its planning system. A song read again is found again, and only what is new there is taken. Two that may be the same song are asked about.
 
 **What starts it:** Export the songs from OpenLP (File, Export, Song), then run `uv run kit start songs --folder FOLDER`. Run it again whenever they have changed there.

@@ -2,6 +2,8 @@
 
 # A podcast that posts video too
 
+To show or explain this flow to somebody, send them the picture that `uv run kit map examples/podcast-to-video` makes. Never draw or describe it yourself.
+
 The church already has an audio podcast. Each episode gets a card, becomes a video with subtitles, and is posted to YouTube as well. The podcast carries on as it is.
 
 **What starts it:** Whenever a new episode is out, run `uv run kit go --start`. It finds the episode and does every step that code can do. `uv run kit next` then says what is left, and for whom.

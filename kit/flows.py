@@ -73,11 +73,12 @@ class Flow:
     action: str = ""  # the sentence of the church's table that this asks people about, where it is no file of its own
 
 
-def load(path: Path) -> Flow:
-    name = path.stem
+def load(path: Path, raw: dict | None = None, name: str = "") -> Flow:
+    """A flow from its file; or from what was read of it already (`raw`), as it was at another time, say."""
+    name = name or path.stem
     try:
-        raw = tomllib.loads(path.read_text(encoding="utf-8"))
-    except (OSError, tomllib.TOMLDecodeError) as err:
+        raw = tomllib.loads(path.read_text(encoding="utf-8")) if raw is None else raw
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as err:
         return Flow(name, path, name, problems=[f"cannot be read as TOML ({err})."])
     flow = Flow(name, path, raw.get("title") or name, raw.get("about", ""), raw.get("starts", ""),
                 _called_now(raw.get("expects", [])), ask=_called_now(raw.get("ask", [])), on=str(raw.get("on", "sermon")), ahead=raw.get("ahead") is True)
@@ -90,6 +91,11 @@ def load(path: Path) -> Flow:
         flow.problems.append("its file name should be lower case words joined by hyphens, such as weekly.toml.")
     if not raw.get("title"):
         flow.problems.append("missing 'title'.")
+    for step_id, body in (raw.get("steps") or {}).items():
+        said = body.get("says", []) if isinstance(body, dict) else []
+        if not (isinstance(said, str) or isinstance(said, list) and len(said) < 3 and all(isinstance(s, str) for s in said)):
+            flow.problems.append(f"step '{step_id}': 'says' is its few words in a picture, or two of them, the second for the line below: says = [\"You get one email\", \"the summary and every post\"].")
+            body["says"] = []
     for key in raw:
         if key not in ("title", "about", "starts", "expects", "ask", "steps", "on", "ahead", "missing"):
             flow.problems.append(f"unknown key '{key}'. A flow has title, about, on, starts, expects, ask, ahead, [missing] and [steps.<id>].")
@@ -193,6 +199,11 @@ def every(folder: Path | None = None) -> dict[str, Flow]:
     if church:
         out = {**_of_the_table(), **out}
     return out
+
+
+def put_away(name: str) -> Path:
+    """Where a flow is kept that the church does not use now. Nothing reads it there but the command that takes it back."""
+    return FLOWS / "put-away" / f"{name}.toml"
 
 
 def _of_the_table() -> dict[str, Flow]:
@@ -315,6 +326,8 @@ def waits_for_a_word(record: dict) -> str:
 
 def get(name: str) -> Flow:
     found = every().get(name)
+    if found is None and put_away(name).exists():
+        raise ConfigError(f"the flow {name!r} was put away. To take it back: uv run kit flows back {name}", "flows")
     if found is None:
         known = ", ".join(every()) or "none yet"
         raise ConfigError(f"there is no flow named {name!r}. This church's flows: {known}.", "flows")
@@ -1812,6 +1825,7 @@ def leave(name: str, record: dict) -> bool:
     if records.is_sermon(record) and not record.get("public") and not records.hidden(record) and (unapproved(record) or unread(record) or waits_for_a_word(record)):
         record["public"] = False
         history.set_source(record, "public", "tool", records.LEFT)
+    keep_known(record, name, progress.steps(record, name))
     work = progress.of(record)  # the files and the words stay: another flow may want them
     del work["flows"][name]
     (work.get("finished") or {}).pop(name, None)
@@ -1819,6 +1833,31 @@ def leave(name: str, record: dict) -> bool:
         if not work.get(key):
             work.pop(key, None)
     return True
+
+
+def keep_known(record: dict, name: str, held: dict, note: str = "") -> None:
+    """Before steps are let go that did not end with their flow: a line of history with what was done at them,
+    who said yes and what everybody said. Nothing when nothing was done or said."""
+    asked = [{"step": s, **{k: v for k, v in (("by", e.get("by")), ("at", e.get("done")), ("note", e.get("note")), *((k, e.get(k)) for k in asking.KEPT)) if v}}
+             for s, e in held.items() if "tool" not in e and s != asking.MISSING and ("done" in e or any(e.get(k) for k in asking.KEPT))]
+    done = [s for s, e in held.items() if "done" in e]
+    if done or asked:
+        history.add(record, "left", flow=name, steps=done, approved=[a for a in asked if a["step"] in done], asked=[a for a in asked if a["step"] not in done], note=note)
+
+
+def gone_steps(flow: Flow, record: dict) -> dict:
+    """What is noted of steps that the flow no longer has."""
+    return {s: e for s, e in progress.steps(record, flow.name).items() if s not in flow.steps and s != asking.MISSING}
+
+
+def tidy(flow: Flow, record: dict) -> list[str]:
+    """Let go what is noted of steps the flow no longer has, once it stands in the record's history. The caller saves."""
+    if not (gone := gone_steps(flow, record)):
+        return []
+    keep_known(record, flow.name, gone, f"the flow no longer has {_and(gone)}")
+    for step in gone:
+        del progress.steps(record, flow.name)[step]
+    return list(gone)
 
 
 # Drawing a flow ----------------------------------------------------------------------
@@ -1863,6 +1902,7 @@ def page(flow: Flow) -> str:
     """The flow as a page for a person or an agent: the graph, then each step in words."""
     steps = order(flow)
     lines = [WRITTEN.format(source=flow.path.name), "", f"# {flow.title}", ""]
+    lines += [f"To show or explain this flow to somebody, send them the picture that `uv run kit map {'examples/' if flow.path.parent.name == 'examples' else ''}{flow.name}` makes. Never draw or describe it yourself.", ""]
     if flow.about:
         lines += [flow.about.strip(), ""]
     if flow.starts:
@@ -1949,11 +1989,14 @@ def readme(folder: Path | None = None) -> str:
     found = every(folder)
     lines = [WRITTEN.format(source="the .toml files in this folder"), "", "# This church's flows", ""]
     if found:
-        lines += ["A flow is the church's job for a sermon, written down as steps. Each has a page with a picture of it.", ""]
+        lines += ["A flow is the church's job for a sermon, written down as steps. Each has a page with a drawing of it.", "",
+                  "To show or explain them to somebody, send the picture and the words that `uv run kit map` makes: all of them in one look. `uv run kit map FLOW` makes the picture of one. Never draw or describe a flow yourself.", ""]
         lines += ["| Flow | What it is |", "| --- | --- |"]
         lines += [f"| [{f.title}]({f.name}.md) | {' '.join(f.about.split())} |" for f in found.values()]
     else:
         lines += ["There are no flows here yet."]
+    if away := sorted(put_away("x").parent.glob("*.toml")):
+        lines += ["", f"Put away, and not in use: {', '.join(p.stem for p in away)}. To take one back: `uv run kit flows back NAME`."]
     lines += ["", "Examples that come with the kit are in [`examples/`](examples/README.md). Copy one into this folder and "
               "make it yours, or write one from nothing. `docs/flows.md` says how."]
     return "\n".join(lines) + "\n"

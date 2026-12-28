@@ -2,6 +2,8 @@
 
 # One recording, with nothing else known
 
+To show or explain this flow to somebody, send them the picture that `uv run kit map examples/from-a-file` makes. Never draw or describe it yourself.
+
 Someone hands over a sermon's recording as a file, and nothing more: no title, no speaker, no passage. It is levelled, transcribed and read; the reader writes the title and finds the passage; a card, a video and subtitles are made; the church says yes; it is posted to YouTube and the podcast, and goes onto the website.
 
 **What starts it:** Run `uv run kit start from-a-file --file PATH --date YYYY-MM-DD`. The date can be left out when the file's name holds one. Then `uv run kit go` does every step code can do, and `uv run kit next` says what is waiting for the agent or for a person.

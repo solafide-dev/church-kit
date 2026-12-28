@@ -6,10 +6,13 @@
     uv run kit setup website          give the website a public repository of its own; it asks first
     uv run kit flows                  list the church's flows and whether each is ready
     uv run kit flows write            write each flow's page, and flows/README.md
+    uv run kit flows away NAME        put a flow away that is not needed now; back takes it back, keep says that it stays
+    uv run kit flows tidy NAME        let go what is noted of steps the flow no longer has; its history keeps it
     uv run kit start FLOW ...         begin sermons on a flow (take in a recording, plan one, or import)
     uv run kit run FLOW               begin a run of a flow that works for the church as a whole
     uv run kit next [SERMON]          what is next, and who does it
-    uv run kit map SERMON | FLOW      a picture of where a sermon is in its flow, or of the flow alone
+    uv run kit map [FLOW | SERMON]    a picture of all the flows, of one, or of where a sermon is in it
+    uv run kit map FLOW --to DRAFT    what a change to a flow would change, before and after
     uv run kit go [SERMON]            do every next step that code can do
     uv run kit do SERMON STEP         do one step; for an agent's step, get the job or hand in the answer
     uv run kit pass SERMON STEP       record that a pause has happened
@@ -667,9 +670,18 @@ def cmd_flows(args) -> int:
             print(f"wrote {flows.name_of(path)}")
         print(f"{len(written)} pages written." if written else "Every page already matches its flow.")
         return 0
+    if args.action != "list":
+        return _look_after(args)
+    from . import overview
+
     found = flows.every()
     if not found:
         print("This church has no flows yet. Examples are in flows/examples/. See docs/flows.md.")
+    else:
+        print("To show or explain the flows to somebody:\n"
+              "  uv run kit map            all of them in one picture, and in words to send as they are\n"
+              "  uv run kit map FLOW       one of them, step by step (or a sermon: where it stands)\n"
+              f"{SEND}\n")
     for flow in found.values():
         bad, waiting = flows.problems(flow), flows.unready(flow)
         state = "has problems" if bad else "needs set-up" if waiting else "ready"
@@ -678,6 +690,75 @@ def cmd_flows(args) -> int:
             print(f"    {line}")
         for line in [] if bad else flows.cautions(flow):
             print(f"    look at this: {line}")
+    if away := sorted(flows.put_away("x").parent.glob("*.toml")):
+        print(f"put away: {', '.join(p.stem for p in away)}  (uv run kit flows back NAME)")
+    if left := overview.left_over_lines():
+        print("\n" + "\n".join(left))
+    return 0
+
+
+def _look_after(args) -> int:
+    """Keep a flow that looks left over, put one away, take it back, or let go what is noted of steps it no longer has."""
+    from . import agreed, overview
+
+    name, by = args.flow, " ".join(args.by.split())
+    if not name:
+        raise SystemExit(f"Say which flow: uv run kit flows {args.action} NAME")
+    if not flows.NAME.fullmatch(name):
+        raise SystemExit(f"{name!r} is no flow's name.")
+    here, there = FLOWS / f"{name}.toml", flows.put_away(name)
+    if args.action == "tidy":
+        flow = flows.get(name)
+        if problems := flow.problems or ([why] if (why := agreed.stops(flow, None)) else []):
+            raise SystemExit(f"Nothing was tidied: {problems[0]}")
+        count = 0
+        with records.BOOKS:
+            for record in [run] if flow.on == "church" and (run := records.run_of(name)) else [] if flow.on == "church" else records.every(on=flow.on):
+                if name in progress.flows(record) and (gone := flows.tidy(flow, record)):
+                    records.save(record)
+                    count += 1
+                    print(f"{records.ref(record)}: {', '.join(gone)} is no longer noted as a step. What was done and said there is in its history (`uv run kit show {records.ref(record)}`).")
+        print("" if count else f"Nothing is noted of a step that {name} does not have.", end="" if count else "\n")
+        return 0
+    if not by:
+        raise SystemExit(f"This is the church's to say. Ask them, and then: uv run kit flows {args.action} {name} --by WHO")
+    if args.action == "keep":
+        flow = flows.get(name)
+        overview.note(name, "keep", by, next((s.why for s in overview.seen() if s.flow.name == name), []))
+        print(f"{flow.name} is kept, by the word of {by}. You will not be told again that it looks left over.")
+        return 0
+    if args.action == "back":
+        if not there.exists():
+            raise SystemExit(f"{name} is not among the flows that were put away.")
+        if here.exists():
+            raise SystemExit(f"flows/{name}.toml is there already. Give one of the two another name first.")
+        there.rename(here)
+        overview.note(name, "keep", by, [])
+        print(f"{name} is back in flows/, as it was, by the word of {by}. What was taken off it before is not on it: `uv run kit join {name} SERMON` puts one on it.")
+    else:
+        if not here.exists():
+            raise SystemExit(f"{name} is put away already." if there.exists() else f"There is no flow named {name!r} in flows/.")
+        if left := overview.unfinished(flows.every()[name]):
+            refs = [records.ref(r) for r, _ in left]
+            print(f"Nothing was put away yet. {len(left)} {'is' if len(left) == 1 else 'are'} not finished on {name}:")
+            print("\n".join(f"  {records.called(r) or records.ref(r)} ({records.ref(r)}), {what}" for r, what in left[:30]) + (f"\n  and {len(left) - 30} more" if len(left) > 30 else ""))
+            if records.is_run(left[0][0]):
+                print(f"Finish it first: uv run kit next {name}")
+            else:
+                print(f"Tell the church what they are. Finish each, or take it off the flow (what was done, and any yes, stays in its history):\n  uv run kit leave {name} {' '.join(refs)}")
+            return 1
+        if there.exists():
+            raise SystemExit(f"flows/put-away/{name}.toml is there already, from before. Take that file out, or give one of the two another name.")
+        why = next((s.why for s in overview.seen() if s.flow.name == name), [])
+        there.parent.mkdir(exist_ok=True)
+        here.rename(there)
+        here.with_suffix(".md").unlink(missing_ok=True)  # the kit wrote it, and writes it again
+        overview.note(name, "away", by, why)
+        print(f"{name} is put away, by the word of {by}. It is in flows/put-away/, nothing starts it, and what was done on it stays known. To take it back: uv run kit flows back {name}\n"
+              f"If something starts it by the clock (your own schedule), take that out too.")
+    flows.write_pages()
+    if agreed.begun():
+        print("This changed a flow, so it takes the word of somebody who may: uv run kit agree")
     return 0
 
 
@@ -910,16 +991,36 @@ def _next(args) -> int:
     return 0
 
 
-def cmd_map(args) -> int:
-    from . import draw, overview, picture, plainly
+SEND = "Send the picture as it is. Never draw or describe a flow from your own head: what you leave out, nobody can say yes to."
 
+
+def _picture(name: str, image) -> Path:
+    path = records.WORK / "_kit" / name if isinstance(name, str) else name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    image.quantize(128).save(path, "PNG", optimize=True)
+    return path
+
+
+def cmd_map(args) -> int:
+    from . import draw, overview, plainly
+
+    if args.to or args.was:
+        return _map_change(args)
+    if args.means:
+        raise SystemExit("--means goes with --to or --was: it says what a change means for people.")
     if not args.what:
-        path = records.WORK / "_kit" / "map-all.png"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        overview.draw().save(path, "PNG", optimize=True)
-        print(f"{path}\na picture of all the church's flows, made to be read on a phone. The same in words:\n\n{overview.words()}")
+        if not flows.every():
+            raise SystemExit("This church has no flows yet. Examples are in flows/examples/, and `uv run kit map examples/weekly` makes a picture of one.")
+        print(f"{_picture('map-all.png', overview.draw())}\na picture of all the church's flows, made to be read on a phone. {SEND}\nThe same in words, to send as they are:\n\n{overview.words()}")
+        if left := overview.left_over_lines():
+            print("\n(for you, and not to send)\n" + "\n".join(left))
         return 0
-    if args.what in flows.every():
+    record, example = None, args.what.removeprefix("flows/").removesuffix(".toml")
+    if example.startswith("examples/"):
+        flow = flows.every(FLOWS / "examples").get(example.removeprefix("examples/"))
+        if flow is None:
+            raise SystemExit(f"There is no example named {example.removeprefix('examples/')!r}: {', '.join(flows.every(FLOWS / 'examples'))}.")
+    elif args.what in flows.every() or flows.put_away(args.what).exists():
         flow = flows.get(args.what)
         record = records.run_of(flow.name) if flow.on == "church" else None
     else:
@@ -927,15 +1028,56 @@ def cmd_map(args) -> int:
         flow = _flow_of(record)
     if problems := flows.problems(flow):
         raise SystemExit(f"flows/{flow.name}.toml has problems:\n  " + "\n  ".join(problems))
-    if record:
-        flows.note_waiting(flow, record)
-    if record:
-        path = draw.save(flow, record)
+    whose = "People" if plainly.named(flow) else "You"
+    if record is None:
+        path = _picture(f"map-{flow.name}.png", draw.of_flow(flow.title, overview.with_next(flow, plainly.boxes(flow)), whose))
+        print(f"{path}\na picture of the flow {flow.name}, made to be read on a phone. {SEND}")
+        return 0
+    flows.note_waiting(flow, record)
+    boxes, looks = plainly.boxes_of(flow, record)
+    under = [f"{day:%A}, {day:%B} {day.day}, {day.year}"] if record.get("date") and (day := datetime.fromisoformat(record["date"])) else []
+    under += [flow.title, *filter(None, [flows.ask_line(flow, record)])] if not records.is_run(record) else [flows.about(record)] if flows.about(record) else []
+    path = _picture(records.work_folder(record) / "map.png", draw.of_flow(str(records.called(record)), boxes, whose, looks, under))
+    print(f"{path}\na picture of where {records.ref(record)} is in its flow, made to be read on a phone. {SEND}")
+    return 0
+
+
+def _map_change(args) -> int:
+    """A change to a flow, before and after."""
+    from . import difference, draw, plainly
+
+    if args.to and args.was:
+        raise SystemExit("--to shows a draft beside the flow as it is, and --was the flow as it is beside what it was. Give one of them.")
+    name = args.what
+    if not flows.NAME.fullmatch(name):
+        raise SystemExit("Say which flow: uv run kit map FLOW --to DRAFT.toml")
+    here = flows.every().get(name)
+    if args.to:
+        draft = Path(args.to) if Path(args.to).is_file() else ROOT / args.to
+        if not draft.is_file():
+            raise SystemExit(f"{args.to} is not there. Copy flows/{name}.toml to work/{name}.toml, change the copy, and name it here.")
+        old, new = here, flows.load(draft, name=name)
     else:
-        path = records.WORK / "_kit" / f"map-{flow.name}.png"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        picture.of_flow(flow.title, overview.with_next(flow, plainly.boxes(flow))).save(path, "PNG", optimize=True)
-    print(f"{path}\na picture of {f'where {records.ref(record)} is in its flow' if record else f'the flow {flow.name}'}, made to be read on a phone")
+        old, new = difference.as_agreed(name) if args.was == "agreed" else difference.as_saved(name, args.was), here
+        if new is None:
+            raise SystemExit(f"There is no flow named {name!r} now.")
+        if old is None:
+            raise SystemExit(f"Nobody has agreed to the flow {name!r} before, so there is nothing to compare. `uv run kit map {name}` shows it whole." if args.was == "agreed" else f"flows/{name}.toml is not in {args.was!r}.")
+    for flow, of in ((old, "as it was" if args.was else "as it is"), (new, "as it would be" if args.to else "as it is")):
+        if flow and (problems := flows.problems(flow)):
+            raise SystemExit(f"The flow {name!r}, {of}, has problems:\n  " + "\n  ".join(problems))
+    after = [f"When they have said yes: copy {args.to} over flows/{name}.toml, then `uv run kit flows write`. If they say no, nothing has changed."] if args.to else []
+    if old is None:
+        path = _picture(f"map-{name}-change.png", draw.of_flow(new.title, plainly.boxes(new), "People" if plainly.named(new) else "You", under=["A new flow. Nothing starts until you say yes."]))
+        print("\n".join([f"{path}\nthe flow {name} would be new, so this is all of it. {SEND}", *after]))
+        return 0
+    change = difference.between(old, new)
+    if not change:
+        print(f"Nothing in how {name} works is different.")
+        return 0
+    means = difference.meanings(args.means, change)
+    path = _picture(f"map-{name}-change.png", difference.draw(old, new, means, asks=args.was in ("", "agreed")))
+    print("\n".join([f"{path}\nwhat would change in {name}, before and after. {SEND}" if args.to else f"{path}\nwhat changed in {name}, before and after. {SEND}", "", "Everything that is different:", *difference.in_words(change, means), "", *after]).rstrip())
     return 0
 
 
@@ -1674,7 +1816,9 @@ def _show_history(record: dict) -> None:
         what = line["what"] + (f" the flow {line['flow']}" if line.get("flow") else "") + (f": {', '.join(line['parts'])}" if line.get("parts") else "")
         was = "; ".join(f"it was {json.dumps(v, ensure_ascii=False)}" for v in (line.get("was") or {}).values())
         yes = "; ".join(f"{a['step']} passed by {a.get('by', 'a person')} on {_day(a['at'])}" + "".join(f" ({asking._called(x)}, {x['said']}, by {x['way']}: \"{x['words']}\")" for x in a.get("answers", ())) for a in line.get("approved") or [])
-        more = ". ".join(filter(None, [was, yes, line.get("note", "").rstrip(".")]))
+        steps = f"done there: {', '.join(line['steps'])}" if line["what"] == "left" and line.get("steps") else ""
+        asked = "; ".join(f"asked at {a['step']}, and not settled" + "".join(f" ({asking._called(x)}, {x['said']}, by {x['way']}: \"{x['words']}\")" for x in a.get("answers", ())) for a in line.get("asked") or [])
+        more = ". ".join(filter(None, [was, steps, yes, asked, line.get("note", "").rstrip(".")]))
         print(f"    {_day(line['at'])}  {what}{f' ({who})' if who else ''}{f', kit {line['kit']}' if line.get('kit') else ''}{'. ' + more if more else ''}")
 
 
@@ -1909,8 +2053,10 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--check", action="store_true", help="try the way chosen and each fallback; changes nothing")
     p.set_defaults(run=cmd_provider)
     sub.add_parser("checks", help="the church's own checks").set_defaults(run=cmd_checks)
-    p = sub.add_parser("flows", help="list the flows, or write their pages")
-    p.add_argument("action", nargs="?", choices=["list", "write"], default="list")
+    p = sub.add_parser("flows", help="list the flows, write their pages, keep one, put one away or take it back")
+    p.add_argument("action", nargs="?", choices=["list", "write", "keep", "away", "back", "tidy"], default="list")
+    p.add_argument("flow", nargs="?", default="")
+    p.add_argument("--by", default="", help="who said so, for keep, away and back")
     p.set_defaults(run=cmd_flows)
     p = sub.add_parser("start", help="begin sermons on a flow")
     p.add_argument("flow")
@@ -1921,8 +2067,11 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--about", default="", help="what is put to people in this run, whole and in words: a yes is to that. To ask what somebody thinks: kit ask --to")
     p.add_argument("--again", action="store_true", help="begin afresh though the last run is not finished")
     p.set_defaults(run=cmd_run)
-    p = sub.add_parser("map", help="a picture of where a sermon is in its flow, or of a flow alone")
-    p.add_argument("what", metavar="SERMON or FLOW", nargs="?", default="", help="left out: all the church's flows in one look")
+    p = sub.add_parser("map", help="a picture: of all the flows, of one, of where a sermon is in it, or of a change to it")
+    p.add_argument("what", metavar="SERMON or FLOW", nargs="?", default="", help="left out: all the church's flows in one look. examples/NAME: one of the kit's examples")
+    p.add_argument("--to", default="", metavar="DRAFT", help="a draft of the flow, a .toml file: what would change, before and after")
+    p.add_argument("--was", default="", metavar="COMMIT", help="what changed since a commit (HEAD: since the last save), or since it was `agreed` to")
+    p.add_argument("--means", action="append", default=[], metavar="\"STEP: before | after\"", help="with --to or --was: what a step's new words mean for people")
     p.set_defaults(run=cmd_map)
     p = sub.add_parser("next", help="what is next, and who does it")
     p.add_argument("sermon", nargs="?")
