@@ -1,7 +1,8 @@
 """Write the reference guides that are read straight off the kit: `docs/tasks.md` (the
 pieces of sermon data and the task contracts), `docs/tools.md` (every tool),
 `docs/providers.md` (the providers, by what they give) with a page for each provider in
-`docs/providers/`, and `docs/settings.md` beside the website's tool (every setting it takes).
+`docs/providers/`, `docs/settings.md` beside the website's tool (every setting it takes), and
+a `skill.yaml` beside each skill's `SKILL.md`, for the agents that read that.
 
     uv run kit reference            write the pages
     uv run kit reference --check    say whether they are up to date, and change nothing
@@ -350,6 +351,24 @@ def providers_page() -> str:
     return "\n".join(out) + "\n"
 
 
+def skill_about(page) -> dict[str, str]:
+    """The name and the description at the top of a SKILL.md. Each stands on a line of its own; a
+    description may be in double quotes."""
+    top = page.read_text(encoding="utf-8").split("---\n")[1]
+    said = dict(line.split(": ", 1) for line in top.splitlines() if ": " in line)
+    return {key: json.loads(value) if value.startswith('"') else value.strip() for key, value in said.items()}
+
+
+def skill_yaml(page) -> str:
+    """The same for Muse, which shows a skill's description only where a skill.yaml has it. Its
+    names have an underscore where a folder's has a hyphen."""
+    about = skill_about(page)
+    name = about["name"]
+    lines = {"name": name.replace("-", "_"), "title": name.replace("-", " ").title(), "description": about["description"], "category": "Communication"}
+    return ("# Written by `uv run kit reference` from SKILL.md. Change that, and run it again.\n"
+            + "".join(f"{key}: {json.dumps(value, ensure_ascii=False)}\n" for key, value in lines.items()) + "include_in_prompt: true\n")
+
+
 def pages(kit: bool = True) -> dict:
     """Every page the kit writes. With `kit` false, only the pages of the church's own
     providers, which `uv run kit check` looks at."""
@@ -367,6 +386,8 @@ def pages(kit: bool = True) -> dict:
     if kit:  # the website has guides of its own, and its settings are in them
         website = tools.get("make-website")
         found[website.folder / "docs" / "settings.md"] = website_page(website)
+        for page in sorted((KIT / ".agents" / "skills").glob("*/SKILL.md")):
+            found[page.parent / "skill.yaml"] = skill_yaml(page)
     return found
 
 

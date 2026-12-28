@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import re
 import subprocess
 import time
@@ -264,7 +265,7 @@ def ahead(there: str, paths: list[str]) -> tuple[list[str], list[str]]:
 
 
 def modes() -> dict[str, str]:
-    """How git keeps each file it knows here: "100755" for one that can be run."""
+    """How git keeps each file it knows here: "100755" for one that can be run, "120000" for a link."""
     out = {}
     for line in git("ls-files", "-s", "-z").split("\0"):
         if line:
@@ -342,10 +343,12 @@ def send(settings: dict, message: str, log=print) -> str:
     tree = call(settings, "GET", f"/git/commits/{there}")["tree"]["sha"]
     known, names, entries = modes(), {}, []
     for path in files:
-        content = ((ROOT / path).read_bytes() if _named(path, list(settings["paths"])) else
+        here_now = _named(path, list(settings["paths"]))
+        link = (ROOT / path).is_symlink() if here_now else known.get(path) == "120000"
+        content = (os.readlink(ROOT / path).encode() if here_now and link else (ROOT / path).read_bytes() if here_now else
                    subprocess.run(["git", "show", f"HEAD:{path}"], cwd=ROOT, capture_output=True, check=True).stdout)
         names[path] = reading.keep("blob", content)  # so that nothing just sent is asked for again
-        entry = {"path": path, "mode": "100755" if known.get(path) == "100755" else "100644", "type": "blob"}
+        entry = {"path": path, "mode": "120000" if link else "100755" if known.get(path) == "100755" else "100644", "type": "blob"}
         entries.append((entry, content))
     try:
         new_tree = lay_down(settings, tree, entries, removed)
