@@ -1,0 +1,5 @@
+name = "look-in-the-cupboard"
+task = "custom-look-in-the-cupboard"
+kind = "agent"
+title = "Look in the cupboard"
+about = "Look in the cupboard."

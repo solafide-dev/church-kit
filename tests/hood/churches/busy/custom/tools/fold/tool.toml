@@ -1,0 +1,5 @@
+name = "fold"
+task = "custom-fold"
+kind = "program"
+title = "Fold the poster"
+about = "Fold the poster."

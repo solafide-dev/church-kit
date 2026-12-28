@@ -1,0 +1,6 @@
+{
+  "title": "Fetch the photo",
+  "about": "Fetch the photo.",
+  "needs": ["title"],
+  "gives": []
+}

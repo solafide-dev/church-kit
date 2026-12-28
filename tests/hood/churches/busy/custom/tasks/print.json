@@ -1,0 +1,6 @@
+{
+  "title": "Print the poster",
+  "about": "Print the poster.",
+  "needs": ["title"],
+  "gives": []
+}

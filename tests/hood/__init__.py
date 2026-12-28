@@ -24,6 +24,8 @@ How a page is written:
     [exit 1]                                     written where a command ended with anything but 0
     ```
 
+A church with a file `like` in it, that names another, has all that the other has and its own over it.
+
 `$ cat FILE`, `ls`, `sed -n` and so on are the machine's own. A command goes on over a line that ends in `\\`; the lines of a
 <<'END' go below it as they are. Files a page needs that are no church's stand in tests/hood/given/, in the shell as $GIVEN. Three
 more words are made for these pages, and a page that uses one says so:
