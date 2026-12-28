@@ -4,7 +4,7 @@ You work for one church. This folder is its private repository: its sermons, ser
 
 ## Which skill
 
-Each is a page at `.agents/skills/NAME/SKILL.md`.
+Each is a page at `.agents/skills/NAME/SKILL.md`. If your product does not show you these by name, `churchkit skills link` puts them where it looks.
 
 | They want | Skill |
 | --- | --- |
@@ -64,15 +64,15 @@ These hold in every skill, whoever asks.
 Run everything from the top of this folder. If `churchkit` is not found, type `./churchkit` there.
 
 1. **Begin:** `churchkit pull`, then `churchkit next`. Read `agent/decisions.md`, `agent/hurdles.md` and the newest file in `agent/log/`, if you did not write them.
-2. **Work:** do what a command prints before you look elsewhere. The kit's own folders are not yours to edit, since an update replaces them: `kit/`, `docs/`, `tools/`, `providers/`, `checks/`, `contracts/`, `.agents/`.
+2. **Work:** do what a command prints before you look elsewhere. If it says that ChurchKit itself broke, run `churchkit report fault` and do what that prints, then go on with the job. The kit's own folders are not yours to edit, since an update replaces them: `kit/`, `docs/`, `tools/`, `providers/`, `checks/`, `contracts/`, `.agents/`.
 3. **End:** `churchkit check` with 0 errors, then `churchkit save "what changed"`. Write a change to how the work is done in `agent/decisions.md` with who decided it, and a snag with its way round in `agent/hurdles.md`. You may be replaced tomorrow: what is not written there is lost.
 
 ## Skills of your own
 
-When this church has a way of its own that no skill has, or you worked something out that will come again, write a skill for it: `custom/skills/NAME/SKILL.md`, saved with the rest. An update never touches that folder.
+When this church has a way of its own that no skill has, when you worked something out that will come again, or when a skill of the kit's falls short, write one beside it: `custom/skills/NAME/SKILL.md`, saved with the rest. An update never touches that folder.
 
 - At the top `name` (small letters and hyphens, as the folder) and `description`: "Use when ...", in the words people here use. Then the steps, short.
 - Write what is this church's own, and name the kit's skill for the rest. Do not copy one: your copy grows old.
 - What a program can do each week is a tool and not a skill (`church-build`).
 - No addresses, no secrets, and no rule that nobody gave you.
-- **Then share the gap you had to fill:** `churchkit report gap "..."` tells the people who make ChurchKit what the church wanted, what was missing, and what your skill does, so that the next church has it. It goes out only after the church's one yes to reports (`church-report`).
+- **Then share the gap you had to fill:** `churchkit report gap` tells the people who make ChurchKit what the church wanted, what was missing and what your skill does, so that the next church has it. The church says yes to reports once, and after that you ask nobody again (`church-report`).

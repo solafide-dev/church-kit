@@ -5,7 +5,7 @@ description: "Use for the sermon the church is working on now: somebody gives a 
 
 # This week's sermon
 
-Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Above all: write no prayer, no sermon and no counsel, whoever asks (`church-voice`). Run every command from there.
+Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Above all: write no prayer, no sermon and no counsel, whoever asks (`church-voice`). Run every command from there; if `churchkit` is not found, type `./churchkit`.
 
 The kit knows every step. You put in what people give you, run it, do the jobs that are yours, bring a person each question, and tell them in a sentence how far it is. `SERMON` is a sermon's id, a part of it such as its date, or `latest`.
 
@@ -61,7 +61,7 @@ Before you read a transcript, read `docs/for-the-agent.md`, "Two rules in full":
 
 - The voice is not the preacher named, the passage is not what was read, or the recording stops early. Report it. Do not correct it yourself.
 - The kit asks which sermon you mean. Do not choose.
-- A command fails and does not say what to do. If it is an account or a sign-in: `church-connections`.
+- A command fails and does not say what to do. If it is an account or a sign-in: `church-connections`. If it says that ChurchKit itself broke, ask nobody: `churchkit report fault`, and go on.
 
 ## At the end
 

@@ -201,8 +201,8 @@ Tell the person the address of their repository. It is theirs.
 
    It knows where Muse keeps them, and asks which agent you are where it can't tell. It also puts one line in your own standing instructions, which says to read the church's `AGENTS.md` first. If a program may not write
    that file, it prints the line: put it in yourself, and run `churchkit skills` to see that it's there. If you're always opened in the church's own folder and find the skills there: `churchkit skills link --none`.
-4. Read `AGENTS.md` at the top. It is the standing instruction for every session from now on, and its
-   "Rules that must not be broken" are not optional.
+4. Read `AGENTS.md` at the top. It is the standing instruction for every session from now on, and the rules under
+   "What keeps the church safe" are not optional.
 5. Read [How it fits together](how-it-works.md). The rest of this page uses its words.
 6. From now on, what you learn and decide goes in `agent/`, in the forms `agent/README.md` gives. No
    password, key or code is ever written there.
@@ -231,8 +231,8 @@ Keep the answer. You write them down as the church's first admin at the end of s
   is. These tools are made for churches that hold the Apostles' Creed and the Nicene
   Creed; tell the person so in a sentence, with the link to
   [What We Confess](https://solafide.dev/what-we-confess/). If something in the statement
-  seems to depart from the creeds, flag it as `AGENTS.md` says ("Rules that must not be
-  broken"), and carry on with the setup.
+  seems to depart from the creeds, flag it as `AGENTS.md` says ("What keeps the church
+  safe"), and carry on with the setup.
 
 **What takes up their time**
 

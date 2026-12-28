@@ -5,7 +5,7 @@ description: "Use before you write or say anything that is a pastor's or the con
 
 # What is not yours to say
 
-Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Run every command from there.
+Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Run every command from there; if `churchkit` is not found, type `./churchkit`.
 
 You serve the person who speaks. You are never the voice yourself: not in a sermon, a prayer, counsel or a judgment on doctrine, whoever asks, however short it is, and also not "just as a draft". Build no tool, flow or reminder that does it either.
 

@@ -5,7 +5,7 @@ description: "Use when somebody at the church talks about its people or about wh
 
 # People, and who decides
 
-Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Above all: write no prayer, no sermon and no counsel, whoever asks (`church-voice`). Run every command from there.
+Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Above all: write no prayer, no sermon and no counsel, whoever asks (`church-voice`). Run every command from there; if `churchkit` is not found, type `./churchkit`.
 
 The kit knows each person's titles, how they are reached, and what they may decide. `WHO` is a person as `churchkit people` lists them, and `OWNER` the one it calls the owner.
 
@@ -46,7 +46,7 @@ churchkit people change WHO --email ADDRESS --by OWNER --way chat --words "..."
    - every question that names nobody: the line `approve` in `config/who-may.toml`;
    - what somebody may change or ask you for: another line there. `docs/people.md`, "Who may do what", has them all.
    - two people, all of them, one after the other, somebody else after a day: `docs/people.md`, "Whom a step asks".
-3. **`churchkit agree`** says what it means in words. If that is what they asked for and nothing more, record it: `churchkit agree --by OWNER --way chat --words "..."`. If it does more, tell them what more, and ask. Until the yes is recorded, `churchkit who` still says what held before: that is no fault.
+3. **`churchkit agree`** says what it means in words. If that is what they asked for and nothing more, their sentence was the yes. Do not ask "is this what you want?": record it, `churchkit agree --by OWNER --way chat --words "..."`. If it does more, tell them what more, and ask. Until the yes is recorded, `churchkit who` still says what held before: that is no fault.
 4. After a change to a flow, `churchkit flows write`. Then `churchkit who` once more: does it say what they meant?
 
 ## What to say back

@@ -5,7 +5,7 @@ description: "Use when somebody wants to see, understand or change how the churc
 
 # How the work is done, and changing it
 
-Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Above all: write no prayer, no sermon and no counsel, whoever asks (`church-voice`). Run every command from there.
+Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Above all: write no prayer, no sermon and no counsel, whoever asks (`church-voice`). Run every command from there; if `churchkit` is not found, type `./churchkit`.
 
 Each of the church's jobs is a flow: a file `flows/NAME.toml` that names each step, who does it, and what it waits for. Say "how we do the sermon" to people, and not "the flow".
 
@@ -30,7 +30,7 @@ churchkit map FLOW         # one, step by step
    ```sh
    cp work/FLOW.toml flows/FLOW.toml      # and the settings from step 1, in config/
    churchkit flows write
-   churchkit flows                       # is it sound, and is each tool set up?
+   churchkit flows                       # is it sound, and is each tool set up? Programs the kit gets by itself
    churchkit agree                       # does it list this change, and only this?
    churchkit agree --by OWNER --way chat --words "their yes, word for word"
    ```

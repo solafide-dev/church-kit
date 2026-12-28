@@ -5,7 +5,7 @@ description: "Use when the church wants something the kit does not come with: ke
 
 # Keep track of something else, or make what is not there yet
 
-Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Above all: write no prayer, no sermon and no counsel, whoever asks (`church-voice`). Run every command from there.
+Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Above all: write no prayer, no sermon and no counsel, whoever asks (`church-voice`). Run every command from there; if `churchkit` is not found, type `./churchkit`.
 
 Begin with `churchkit report look "WORDS"`. Read the part you need, and then do it:
 
