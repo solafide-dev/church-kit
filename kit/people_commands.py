@@ -387,7 +387,7 @@ def how_to_ask(record: dict, step_id: str, step_of, message: str = "", of: str =
         for p, stage, _ in asking.whom(it, of):
             groups.setdefault((stage.to == "find out", stage.number > 0 and not stage.way), []).append(p.name or p.id)
         for (finds, instead), names in groups.items():
-            put = question.question(flow, step, record, it.rule, [message, *said], finds, instead)
+            put = question.question(flow, step, record, it.rule, [message, *said], finds, instead, asking.alone(it))
             text += "\n".join(question.told(put, asking._names(names) if len(groups) > 1 else "")) + "\n\n"
         text = "\n\n".join([text.strip(), *(line.replace("for you, and not to be sent: ", "## For you, and not to be sent\n\n") for line in question.for_the_agent(step))])
     job = asking.how(flow, step, record, step_id, text, of)

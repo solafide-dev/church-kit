@@ -260,15 +260,15 @@ What the agent keeps to:
   Their exact words are saved with the sermon, along with who said them, when, and how they answered.
 - **It sends one complete message.** `uv run kit ask --at` writes the whole question: who's asking and for which church, what it's about, the full text of each post, the one thing they're being asked, where it will be posted and when, and how to answer. It also
   lists the files to attach, with their sizes. The agent sends it exactly as written.
-- **The question speaks to the person who gets it.** Write `pause` in the flow as a question to them: "Can this sermon go out as it is?" Put anything that's for the agent, like when to ask or when to send a reminder, in the step's `note`:
+- **The question speaks to the person who gets it.** Write `pause` in the flow as a question to them: "Can this sermon go out like this?" Put anything that's for the agent, like when to ask or when to send a reminder, in the step's `note`:
 
   ```toml
   [steps.approve]
-  pause = "Can this sermon go out as it is? If something isn't right, what should be different?"
+  pause = "Can this sermon go out like this?"
   note = "For the agent: ask on Monday morning. If nobody has answered by Tuesday, ask once more."
   ```
 
-  The agent sees the note when it gets to the pause, and it's never sent. If a pause is worded to the agent, ChurchKit asks in its own words instead, and tells the agent to have it fixed.
+  The message also asks what to change if something isn't right, so you don't need to put that in the question. The agent sees the note when it gets to the pause, and it's never sent. If a pause is worded to the agent, ChurchKit asks in its own words instead, and tells the agent to have it fixed.
 - **The message makes sense on its own.** The person reading it hasn't seen your chat, so it includes the actual words and pictures instead of a link to go find them, and says what happens after a
   yes or a no.
 - **"Yes, but..." isn't a yes yet.** If someone says "Yes, but make the title larger," the agent records it as `unclear`, makes the change, shows them the new version, and asks again.

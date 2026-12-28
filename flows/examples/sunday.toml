@@ -37,7 +37,7 @@ after = ["read"]
 with = { places = ["youtube", "spotify", "facebook"] }
 
 [steps.approve]
-pause = "Can this sermon go out as it is: the title, the summary, the card and the posts? If something isn't right, what should be different?"
+pause = "Can this sermon go out with this title, summary, card and posts? If something isn't right, what should be different?"
 after = ["slide", "posts"]
 
 [steps.youtube]

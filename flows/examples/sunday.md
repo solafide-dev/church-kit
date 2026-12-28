@@ -19,7 +19,7 @@ flowchart TD
   subtitles["Make subtitles from the transcript"]:::code
   video["Make a video from the audio and the picture"]:::code
   posts["Write the posts"]:::agent
-  approve{{"Pause: Can this sermon go out as it is: the title, the summary,..."}}:::person
+  approve{{"Pause: Can this sermon go out with this title, summary, card and..."}}:::person
   youtube["Post the sermon to a place"]:::agent
   spotify["Post the sermon to a place"]:::agent
   facebook["Post the sermon to a place"]:::agent
@@ -135,9 +135,9 @@ The levelling changes the recording, so the video is told to come after it. It w
 - **Set for this step:** `places` = `['youtube', 'spotify', 'facebook']`.
 - **Comes after:** Read the transcript.
 
-### 10. Pause: Can this sermon go out as it is: the title, the summary,...
+### 10. Pause: Can this sermon go out with this title, summary, card and...
 
-Can this sermon go out as it is: the title, the summary, the card and the posts? If something isn't right, what should be different?
+Can this sermon go out with this title, summary, card and posts? If something isn't right, what should be different?
 
 - **Who:** a person. Nothing after this step happens until someone records that it is done.
 - **Comes after:** Make the sermon's card, Write the posts.
@@ -149,7 +149,7 @@ Can this sermon go out as it is: the title, the summary, the card and the posts?
 - **Needs:** recording, wording (and uses, when there: video, picture, subtitles, title, date, altered or ai-made).
 - **Gives:** posts.
 - **Set for this step:** `place` = `youtube`.
-- **Comes after:** Pause: Can this sermon go out as it is: the title, the summary,..., Make a video from the audio and the picture, Make subtitles from the transcript.
+- **Comes after:** Pause: Can this sermon go out with this title, summary, card and..., Make a video from the audio and the picture, Make subtitles from the transcript.
 
 ### 12. Post the sermon to a place
 
@@ -158,7 +158,7 @@ Can this sermon go out as it is: the title, the summary, the card and the posts?
 - **Needs:** recording, wording (and uses, when there: video, picture, subtitles, title, date, altered or ai-made).
 - **Gives:** posts.
 - **Set for this step:** `place` = `spotify`.
-- **Comes after:** Pause: Can this sermon go out as it is: the title, the summary,..., Level the audio.
+- **Comes after:** Pause: Can this sermon go out with this title, summary, card and..., Level the audio.
 
 ### 13. Post the sermon to a place
 
@@ -167,7 +167,7 @@ Can this sermon go out as it is: the title, the summary, the card and the posts?
 - **Needs:** recording, wording (and uses, when there: video, picture, subtitles, title, date, altered or ai-made).
 - **Gives:** posts.
 - **Set for this step:** `place` = `facebook`.
-- **Comes after:** Pause: Can this sermon go out as it is: the title, the summary,..., Make a video from the audio and the picture, Make subtitles from the transcript.
+- **Comes after:** Pause: Can this sermon go out with this title, summary, card and..., Make a video from the audio and the picture, Make subtitles from the transcript.
 
 ### 14. Save the church's work to its repository
 

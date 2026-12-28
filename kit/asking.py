@@ -488,6 +488,11 @@ HEAR = ("Ask for what they say to it, in their own words, and not for \"a yes\".
         "**A yes with a change in it** (\"yes, but make the title larger\") is no yes yet, and no no: write it down as unclear, make the change, show what is there then, and ask again.")
 
 
+def alone(it: Look) -> bool:
+    """Whether one person alone has a say in it: nobody else is asked, now or later, or may settle it."""
+    return len({p.id for s in it.stages for p in s.folk} | {p.id for p in people.every() if agreed.may(p, "settle")}) == 1
+
+
 def whom(it: Look, of: str = "") -> list[tuple[Person, Stage, list[str]]]:
     """Whom the question goes to now; or, where somebody is named, to them alone, also when they were asked already."""
     now = to_ask(it)
@@ -562,7 +567,7 @@ def ask_openly(text: str, to: str, way: str = "") -> str:
         raise SystemExit(f"No way to reach {person.name or person.id} is written down, or none that was agreed to.")
     each = (" **By each of these, now:** it is one question, and they answer by whichever they see first." if person.at_once else " By the first of these; by the next, where that one cannot be used or brings no answer.") if len(ways) > 1 else ""
     return "\n".join(["# Ask this, and wait for the answer", "", "## The question, ready to send", "", "Send this as it stands. If it speaks of a picture or a video, attach that, and not as a link.", "",
-                      "~~~text", question.open_question(text), "~~~", "",
+                      f"Subject, for an email: {question._subject('I have a question for you')}", "", "~~~text", question.open_question(text), "~~~", "",
                       "**Their answer is no yes to anything that waits,** also when it is \"yes\". What needs a yes is put with `uv run kit ask --at SERMON STEP`, or with `uv run kit run` for a line in config/who-may.toml.", "",
                       f"## Whom\n\n**{person.name or person.id}**.{each}", *(f"{n}. {w}" + (f": {person.at(w)}" if person.at(w) else "") for n, w in enumerate(ways, 1)), "",
                       TAKE, "", "The addresses above are for this and nothing else: write them in no note, log, file or message.", "", *_ways(ways, "ask"),

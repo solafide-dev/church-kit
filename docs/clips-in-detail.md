@@ -156,7 +156,7 @@ expects = ["video", "wording"]
 tool = "find-clips"
 
 [steps.approve]
-pause = "Can this clip go out as it is? Please watch it to the end with the sound on, and read the words of the posts. If something isn't right, what should be different?"
+pause = "Can this clip go out like this? Please watch it to the end with the sound on, and read the words of the posts. If something isn't right, what should be different?"
 after = ["find"]
 
 [steps.facebook]

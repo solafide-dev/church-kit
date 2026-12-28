@@ -177,7 +177,7 @@ If your flow posts sermons, put a pause before the posting steps, at least at fi
 
 ```toml
 [steps.approve]
-pause = "Can this sermon go out as it is: the title, the summary, the card and the posts? If something isn't right, what should be different?"
+pause = "Can this sermon go out with this title, summary, card and posts? If something isn't right, what should be different?"
 after = ["slide", "posts"]
 note = "For the agent: send the card itself and the full words of each post."
 ```

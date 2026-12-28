@@ -243,9 +243,9 @@ def _whose(rule: who_may.Rule) -> str:
     return f"{rule.yes} people, each of them {said}" if isinstance(rule.yes, int) and rule.yes > 1 else said
 
 
-def _follows(flow, step, record: dict, rule, now: dict, places: list[str]) -> str:
+def _follows(flow, step, record: dict, rule, now: dict, places: list[str], alone: bool = False) -> str:
     """What a yes lets happen, and what a no does. Only what is true: where another pause is still open before
-    anything goes out, that it is."""
+    anything goes out, that it is. `alone`: nobody but the one who is asked has a say in it, the owner included."""
     from . import clips
 
     after = _after(flow, step, now)
@@ -275,7 +275,7 @@ def _follows(flow, step, record: dict, rule, now: dict, places: list[str]) -> st
         return f"A yes here doesn't post anything yet. There will be {many} before anything goes out{f', about {_list(about)}' if about else ''}."
     if not places and not page:
         if flow.action:
-            return f"{yes}, " + ("I'll do it." if flows.agreed.table().then.get(flow.action) == "do" else "I'll get it ready, and ask once more before I do it.")
+            return f"{yes}, " + ("I'll do it." if flows.agreed.table().then.get(flow.action) == "do" else f"I'll get it ready and check {'with you ' if alone else ''}once more before I do it.")
         return f"{yes}, I'll go on with the work." if after else f"{yes}, that settles it."
     out, day = [], record.get(days.PIECE)
     checks = "I'll check one more thing myself. Then " if later else ""
@@ -297,6 +297,9 @@ def _follows(flow, step, record: dict, rule, now: dict, places: list[str]) -> st
 # The question itself ---------------------------------------------------------------------------------------
 
 
+_IF_NOT = re.compile(r"\s*\bIf (?:something|anything) (?:isn['\u2019]t|is not) right, what should (?:be different|I change|we change)\?")
+
+
 def _asks(flow, step, record: dict, now: dict, places: list[str]) -> tuple[str, str]:
     """What is asked, and the same in a few words for a subject. In the church's words where they speak to the
     person, and otherwise in the kit's own."""
@@ -306,9 +309,9 @@ def _asks(flow, step, record: dict, now: dict, places: list[str]) -> tuple[str, 
     more = not _parted(flow, step, now)[0]
     again = any(flow.steps[a].is_yes for a in flows.ancestors(flow, step.id))
     if flow.action:
-        own = short = "Do you say yes to this?"
+        own = short = "Can I go ahead with this?"
     elif places and not more:
-        own = short = f"Can this {kind} go out{' now' if again else ''}?"
+        own = short = f"Can this {kind} go out like this?"
     elif "picture" in shown and "wording" not in shown and records.is_sermon(record):
         what = "card" if _of_a_card(flow, step) else "picture"
         own, short = f"Is this the {what} you want for this sermon?", f"Is this the right {what}?"
@@ -319,6 +322,8 @@ def _asks(flow, step, record: dict, now: dict, places: list[str]) -> tuple[str, 
     pause = " ".join(step.pause.split())
     if flow.action or to_the_agent(pause):
         return own, short
+    if "?" in (rest := _IF_NOT.sub("", pause).strip()):
+        return rest, short  # what to do where it is not right is said after the question, once
     if "?" in pause:
         return pause, short
     return f"{own} Please check this: {pause}", short
@@ -366,13 +371,13 @@ def _files(flow, step, record: dict, said: list[str], card: str = "") -> tuple[l
     return out, gone
 
 
-def _subject(asked: str, record: dict) -> str:
+def _subject(asked: str, record: dict | None = None) -> str:
     """For an email, with the words in front that the church finds these emails by."""
     from . import providers
 
     email = providers.every().get("email")
     first = str(providers.settings_for(email).get("subject") or "").strip() if email else ""
-    return f"{f'{first}: ' if first else ''}{asked} \u201c{records.called(record)}\u201d"
+    return f"{f'{first}: ' if first else ''}{asked}" + (f" \u201c{records.called(record)}\u201d" if record else "")
 
 
 def _thing(record: dict, what: str) -> str:
@@ -395,13 +400,14 @@ def _hello() -> str:
 def open_question(text: str) -> str:
     """A question that asks what somebody thinks or knows, and for no yes: nothing waits for it, and nothing goes out by it."""
     return "\n\n".join([_hello() + " I have a question for you.", text.strip(),
-                        "Just reply in your own words. This is only a question, so your answer won't post anything, and it won't count as a yes to anything."])
+                        "Just reply in your own words. This is only a question. Nothing gets posted because of your answer, and I won't take it as a yes to anything."])
 
 
-def question(flow, step, record: dict, rule: who_may.Rule | None, more: list[str] = (), finds: bool = False, instead: bool = False) -> Question:
+def question(flow, step, record: dict, rule: who_may.Rule | None, more: list[str] = (), finds: bool = False, instead: bool = False, alone: bool = False) -> Question:
     """The whole question. `more` is what else is to be said with it: the agent's own sentence, and what the steps
     before the pause said a person should know. `finds`: it goes to somebody who is sent to find the answer out, and
-    whose yes does not count. `instead`: to somebody who may answer in place of those who were to be asked first."""
+    whose yes does not count. `instead`: to somebody who may answer in place of those who were to be asked first. `alone`: nobody else
+    can answer it or settle it, so that nothing happens until this one person has answered."""
     from . import clips
 
     now = flows.state(flow, record)
@@ -425,9 +431,9 @@ def question(flow, step, record: dict, rule: who_may.Rule | None, more: list[str
     # What it is.
     hello, about = _hello(), flows.about(record)
     if finds:
-        hello += " I need an answer that I don't have yet, and I hope you can find it out for me."
+        hello += " I'm missing an answer, and I'm hoping you can find it out for me."
     if flow.action:
-        parts = [f"{hello} There's a decision to make: {flow.action.rstrip('.')}. Here's what's proposed:", about]
+        parts = [f"{hello} {"It's about this" if finds else "I'd like your okay on something"}: {flow.action.rstrip('.')}. Here's the plan:", about]
     elif records.is_run(record):
         parts = [f"{hello} I'm writing about \u201c{records.called(record)}\u201d.", *([about] if about else [])]
     else:
@@ -446,17 +452,23 @@ def question(flow, step, record: dict, rule: who_may.Rule | None, more: list[str
 
     # The one question.
     if finds:
-        parts += [f"This is what I'm asking {_whose(rule)}: {asked}",
-                  f"You don't have to approve this yourself, and a yes from you won't count as one. Please ask {_whose(rule)}, and tell me what they say, in their own words. Until I have their answer, this waits."]
+        parts += [f"Here's what I'm asking {_whose(rule)}: {asked}",
+                  f"You don't need to approve this yourself, and I can't count a yes from you. Could you ask {_whose(rule)}, and tell me what they say, in their own words? Until I have their answer, this waits."]
     else:
-        why = f"I haven't been able to get an answer from {_whose(rule)}, so I'm asking you. " if rule and instead else f"This needs a yes from {_whose(rule)}, so I'm asking you. " if rule else ""
+        why = f"Before I go ahead, I need a yes. I haven't been able to get an answer from {_whose(rule)}, so I'm asking you. " if rule and instead else f"Before I go ahead, I need a yes from {_whose(rule)}, so I'm asking you. " if rule else ""
         parts.append(why + asked)
 
         # What a yes does.
-        change = "If you'd like it another way, tell me how, and I'll show you the new version before I do anything." if flow.action else "I'll show you anything I change before it goes further." if re.search(r"\b(?:not right|different|change)\b", asked) else "If something isn't right, tell me what to change, and I'll show it to you again before it goes further."
-        parts.append(f"{_follows(flow, step, record, rule, now, places)} {change}")
-        parts.append("Just reply in your own words. " + ("Nothing goes out without a yes." if places else "Until I have an answer, this waits."))
-    return Question(_subject(short, record), "\n\n".join(parts), files, away, step.pause.strip() if not flow.action and to_the_agent(step.pause) else "", mine)
+        follows = _follows(flow, step, record, rule, now, places, alone)
+        again = "before it goes out" if "goes out " in follows else "before it goes further"
+        if flow.action:
+            change = "If you'd like it another way, tell me how, and I'll show you the new version first."
+            end = "I won't do anything until I hear from you." if alone else "I won't do anything without a yes."  # another's yes may be enough, or be needed too
+        else:
+            change = f"I'll show you anything I change {again}." if re.search(r"\b(?:not right|different|change)\b", asked) else f"If something isn't right, tell me what to change, and I'll show you again {again}."
+            end = "Nothing goes out without a yes." if places else "Until I have an answer, this waits."
+        parts += [f"{follows} {change}", f"Just reply in your own words. {end}"]
+    return Question(_subject("Can you find this out for me?" if finds else short, record), "\n\n".join(parts), files, away, step.pause.strip() if not flow.action and to_the_agent(step.pause) else "", mine)
 
 
 def _size(path: Path) -> str:

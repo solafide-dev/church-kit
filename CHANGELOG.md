@@ -29,8 +29,8 @@ Leave alone: questions that were sent already, and their answers. They stand.
 **Asking people**
 
 - **A question now reads as one short note:** what it is about, with the words of each post, then the one thing that is asked, then what a yes does. The question came first before, when the person did not know yet what it was about. All that an honest yes needs is still said: that the church's AI
-  agent writes, whose yes it takes, what goes out, where and when, whether a yes posts anything, and that a change is shown again.
-- **An open question has a way of its own:** `uv run kit ask --to WHO "..."` goes to one person by the ways they are reached, and says that the answer posts nothing and is no yes. Put with `uv run kit run`, "Does the video play?" was sent as "Do you say yes to this?".
+  agent writes, whose yes it takes, what goes out, where and when, whether a yes posts anything, and that a change is shown again. Where a `pause` ends in "If something isn't right, what should be different?", the message leaves that sentence out, since it says so itself.
+- **An open question has a way of its own:** `uv run kit ask --to WHO "..."` goes to one person by the ways they are reached, and says that the answer posts nothing and is no yes. Put with `uv run kit run`, "Does the video play?" was sent as "Do you say yes to this?", which a yes did not answer.
 - **`uv run kit run "..." --about "..."` refuses a text that asks something,** and says what to use. A question that is part of what is agreed to goes in quotes.
 
 **Reports**

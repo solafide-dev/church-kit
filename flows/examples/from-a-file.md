@@ -16,7 +16,7 @@ flowchart TD
   subtitles["Make subtitles from the transcript"]:::code
   video["Make a video from the audio and the picture"]:::code
   posts["Write the posts"]:::agent
-  approve{{"Pause: Can this sermon go out as it is: the title, the passage,..."}}:::person
+  approve{{"Pause: Can this sermon go out with this title, passage, summary,..."}}:::person
   youtube["Post the sermon to a place"]:::agent
   spotify["Post the sermon to a place"]:::agent
   publish["Save the church's work to its repository"]:::agent
@@ -118,9 +118,9 @@ Nobody gives a title with the recording; the reader writes one from the sermon a
 - **Set for this step:** `places` = `['youtube', 'spotify']`.
 - **Comes after:** Read the transcript.
 
-### 9. Pause: Can this sermon go out as it is: the title, the passage,...
+### 9. Pause: Can this sermon go out with this title, passage, summary,...
 
-Can this sermon go out as it is: the title, the passage, the summary, the card and the posts? If something isn't right, what should be different?
+Can this sermon go out with this title, passage, summary, card and posts? If something isn't right, what should be different?
 
 - **Who:** a person. Nothing after this step happens until someone records that it is done.
 - **Comes after:** Make the sermon's card, Write the posts.
@@ -132,7 +132,7 @@ Can this sermon go out as it is: the title, the passage, the summary, the card a
 - **Needs:** recording, wording (and uses, when there: video, picture, subtitles, title, date, altered or ai-made).
 - **Gives:** posts.
 - **Set for this step:** `place` = `youtube`.
-- **Comes after:** Pause: Can this sermon go out as it is: the title, the passage,..., Make a video from the audio and the picture, Make subtitles from the transcript.
+- **Comes after:** Pause: Can this sermon go out with this title, passage, summary,..., Make a video from the audio and the picture, Make subtitles from the transcript.
 
 ### 11. Post the sermon to a place
 
@@ -141,7 +141,7 @@ Can this sermon go out as it is: the title, the passage, the summary, the card a
 - **Needs:** recording, wording (and uses, when there: video, picture, subtitles, title, date, altered or ai-made).
 - **Gives:** posts.
 - **Set for this step:** `place` = `spotify`.
-- **Comes after:** Pause: Can this sermon go out as it is: the title, the passage,..., Level the audio.
+- **Comes after:** Pause: Can this sermon go out with this title, passage, summary,..., Level the audio.
 
 ### 12. Save the church's work to its repository
 
