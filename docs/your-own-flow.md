@@ -44,45 +44,43 @@ everything a step can name.
 cp flows/examples/sunday.toml flows/sunday.toml
 ```
 
-The file's name is the flow's name. The copy is the church's from then on: the examples
-in `flows/examples/` are replaced when the kit is updated, and the files in `flows/` are
-never touched.
+The file's name is the flow's name. Your copy belongs to you. Updates replace the examples
+in `flows/examples/`, but they never change the files in `flows/`.
 
 After every change:
 
 ```sh
-uv run kit flows          # is it sound, and is every tool in it set up?
-uv run kit flows write    # write its page again, with the picture
+uv run kit flows          # does it make sense, and is every tool set up?
+uv run kit flows write    # update its page and its picture
 ```
 
-Then look at it: `uv run kit map sunday` makes a picture, readable on a phone. It is the
-quickest way to check that the flow says what you meant, and to show it to someone who will
-never read the file. The flow's page, `flows/sunday.md`, has a drawing too, on GitHub.
+Then look at it. `uv run kit map sunday` makes a picture you can read on your phone. It's the
+quickest way to see whether the flow does what you meant, and to show it to someone. The flow's page on GitHub, `flows/sunday.md`, has a picture too.
 
 ## Changing a flow
 
-### Put a step in
+### Add a step
 
-Add a table. Give it an id and name the tool:
+Add a table with a name, and choose the tool:
 
 ```toml
 [steps.subtitles]
 tool = "make-subtitles"
 ```
 
-That can be all. Subtitles need a transcript, so the kit puts the step after the one that
-gives it. If a later step should wait for this one, add its id to that step's `after`:
+That may be all you need. Captions need a transcript, so ChurchKit puts this step after the one that
+makes the transcript. If a later step should wait for this one, add it to that step's `after`:
 `after = ["approve", "video", "subtitles"]`.
 
-### Take a step out
+### Remove a step
 
-Delete its table, and take its name out of every `after` that lists it. If something
-later needed what it gave, `uv run kit flows` says so.
+Delete its table, and take its name out of every `after`. If a later step
+needed it, `uv run kit flows` tells you.
 
-### Say what your church insists on
+### Require something extra
 
-A tool asks for the least it can work with. A card can be made from a title alone. If
-yours should never go out without the passage, say so on the step:
+A tool only waits for the least it needs. For example, it can make a card with just a title. If
+you never want one without the passage, say so on the step:
 
 ```toml
 [steps.slide]
@@ -90,39 +88,41 @@ tool = "make-card"
 needs = ["passage"]
 ```
 
-The step then waits until there is one, and `uv run kit next` says who has to give it.
+The step then waits for the passage, and `uv run kit next` tells you who has to provide it.
 
-### Say what to ask people for
+### Choose what to ask people for
+
+Put this at the top of the flow:
 
 ```toml
 ask = ["title", "passage", "speaker"]
 ```
 
-at the top of the flow. `uv run kit next` begins with the ones that are missing, as a
-sentence you can send, and `uv run kit ask --missing SERMON` asks for them.
+`uv run kit next` starts with whatever's missing, as a
+message you can send. `uv run kit ask --missing SERMON` asks for it.
 
-### Say what comes after what
+### Set the order
 
-Where a step needs a piece, the kit works the order out. Write `after` for the rest: a
-pause, a step that waits for a yes, a step that sends work out, and a step that should
-work from what another one changes. `uv run kit flows` tells you when an order that
-matters is not written ([Flows](flows.md#what-a-step-waits-for)).
+ChurchKit works out most of the order from what each step needs. Use `after` when it can't: for a
+pause, for steps that wait for approval, for steps that post or send something, and for a step that should
+use what another one changed. If the order matters and you haven't said it, `uv run kit flows` tells
+you ([Flows](flows.md#what-a-step-waits-for)).
 
 ### Use a different tool for the same job
 
-Two tools can do one task in different ways. Change the name:
+Sometimes two tools can do the same job. Change the name:
 
 ```toml
 [steps.slide]
 tool = "grab-frame"      # was "make-card"
 ```
 
-`uv run kit tasks` lists each task with the tools that do it, and `uv run kit tool NAME`
-says what a tool needs set up. An agent that finds more than one tool for a step weighs
-them for the church and gives the church the choice
+`uv run kit tasks` lists each job and the tools that can do it, and `uv run kit tool NAME`
+tells you what a tool needs. If there's more than one choice, your agent explains them and lets you
+pick
 ([Working with an AI agent](ai-agents.md#an-agent-uses-tools-and-builds-the-ones-that-are-missing)).
 
-### Set a tool differently for one step
+### Change a setting for one step
 
 ```toml
 [steps.read]
@@ -130,12 +130,12 @@ tool = "read-transcript"
 with = { whole_service = true, title_when_missing = "write" }
 ```
 
-`with` changes the tool's settings for this step alone. The church's usual settings stay
+`with` only changes the tool's settings for this step. Your usual settings stay
 in `config/` ([Settings](settings.md)).
 
-### Add a pause for a person
+### Stop for approval
 
-A pause is a step with no tool. Write, in the church's own words, what the person looks
+A pause is a step with no tool. In your own words, write what the person looks
 at or decides:
 
 ```toml
@@ -149,12 +149,12 @@ with = { place = "youtube" }
 after = ["approve", "video"]
 ```
 
-Everything that comes after the pause waits until someone runs
+Everything after the pause waits until someone runs
 `uv run kit pass SERMON approve --by "the pastor"`. Put a pause before anything the
-public will see, at least until the church trusts the result. A flow can have several:
-one to check where a recording was cut, another before posting.
+public will see, at least until you trust the results. A flow can have more than one, like
+one to check where the recording was cut and another before posting.
 
-If the title or the card changes after the yes, the kit asks again. You do not need a
+If the title or the card changes after someone approves it, ChurchKit asks again. You don't need a
 second pause for that.
 
 ### Leave a note
@@ -163,14 +163,13 @@ second pause for that.
 note = "The slide comes after the reading so that it shows the tidied title."
 ```
 
-It is printed under the step on the flow's page. Use it for the reason behind a step, so
-the next person does not undo it.
+The note shows up under the step on the flow's page. Use it to explain why you did something, so
+the next person doesn't undo it.
 
 ## Have the kit draft one
 
-For a flow about sermons, say how a sermon begins and what you want to end with, and the kit works backwards: for
-each thing wanted it finds a tool that gives it, then what that tool needs, until it
-reaches the first step.
+For sermons, tell ChurchKit how a sermon starts and what you want at the end. It works backward and picks a tool for each thing you
+need:
 
 ```sh
 uv run kit plan sunday --from take-in --want summary video subtitles youtube website --approve
@@ -178,14 +177,14 @@ uv run kit plan sunday --from take-in --want summary video subtitles youtube web
 
 | Part | What to give |
 | --- | --- |
-| The name | What to call the flow. It is written to `flows/<name>.toml`. |
-| `--from` | How a sermon begins: `take-in`, `import-podcast`, `import-youtube`, `import-archive`, or `existing` for sermons already in the data. |
-| `--want` | What to end with. Pieces (`summary`, `picture`, `video`, `subtitles`, `transcript`), places (`youtube`, `spotify`, `facebook`), a tool's name, or `website`. |
-| `--use` | Where more than one tool can give a piece, the one to use: `--use grab-frame`. |
-| `--approve` | Add a pause for the church before anything is posted or saved. |
-| `--print` | Print the draft and write nothing. |
+| The name | What to call the flow. It's saved as `flows/<name>.toml`. |
+| `--from` | How a sermon starts: `take-in`, `import-podcast`, `import-youtube`, `import-archive`, or `existing` for sermons that are already in ChurchKit. |
+| `--want` | What you want at the end: pieces (`summary`, `picture`, `video`, `subtitles`, `transcript`), places (`youtube`, `spotify`, `facebook`), a tool's name, or `website`. |
+| `--use` | Which tool to use when there's more than one: `--use grab-frame`. |
+| `--approve` | Add a pause before anything is posted or saved. |
+| `--print` | Show the draft without saving it. |
 
-It prints what it chose and why:
+It tells you what it chose and why:
 
 ```
 note: For the picture, make-card was chosen. It could also come from: grab-frame.
@@ -193,45 +192,45 @@ To use another, add `--use NAME`. `uv run kit tool NAME` says what each
 is best for.
 ```
 
-What it writes is a first draft. Read its page, move steps, and put the pauses in the
-church's own words.
+This is only a first draft. Read its page, move steps around, and write the pauses in your
+own words.
 
 ## Will it work?
 
-`uv run kit flows` answers in three parts ([Flows](flows.md), "What the kit checks"):
+`uv run kit flows` checks three things ([Flows](flows.md), "What the kit checks"):
 
-- **The flow is sound:** every tool exists, and every step has what it needs from the
-  steps before it. If a step needs a picture and nothing before it gives one, the
-  message names the step and lists the tools that could.
-- **Every tool is set up here:** programs installed, the church's settings filled in.
-- **What still has to be vouched for:** a trial post the church has seen, a save that
-  works from this machine.
+- **The flow makes sense.** Every tool exists, and every step gets what it needs from the
+  steps before it. If something's missing, the
+  message names the step and lists the tools that could help.
+- **Every tool is set up on this computer.** The programs are installed, and your settings are filled in.
+- **What you still have to confirm,** like a test post, or whether saving
+  works from this computer.
 
-Then try it on one sermon before trusting it with a year of them. For a flow that posts,
-set the posting tool's `visibility` to `"unlisted"` or `"private"` for the trial.
+Then try it on one sermon before you use it for a year of them. If the flow posts something,
+set `visibility` to `"unlisted"` or `"private"` for the test.
 
 ## When a flow changes under sermons that used it
 
-- **A sermon that has finished stays finished.** A step you add is for sermons from now
-  on. To put an older sermon through the new step, join it again:
-  `uv run kit join sunday SERMON`. Steps whose result it already has are skipped.
-- **A sermon part-way through takes up the flow as it now is.** What it has done stays done.
-- **Renaming a step's id** makes the kit forget that sermons part-way through had done
-  it. Choose ids once and keep them.
+- **Finished sermons stay finished.** A new step only applies to sermons from now
+  on. To run an older sermon through it, add the sermon to the flow again:
+  `uv run kit join sunday SERMON`. It skips anything the sermon already has.
+- **Sermons in progress use the new version.** What's already done stays done.
+- **Don't rename steps.** If you do, ChurchKit forgets that sermons in progress already did
+  them.
 
-Record the change, and why, in `agent/decisions.md`.
+Write down what you changed, and why, in `agent/decisions.md`.
 
 ## A sermon can be on more than one flow
 
-`uv run kit join FLOW SERMON` puts a sermon on a flow beside those it is on already, and what one has made the other
-need not. A church might take recordings in on one flow each week, and give old sermons what they lack by another.
+`uv run kit join FLOW SERMON` adds a sermon to another flow. If one flow has already made something, the other one
+doesn't make it again. For example, one flow can handle this week's recording while another adds missing summaries to older sermons.
 `uv run kit leave FLOW SERMON` takes it off again
 ([Flows](flows.md#more-than-one-flow)).
 
 ## Begin a sermon before it is preached
 
-Start the flow with `plan`, which needs only a date, and take the recording with
-`hand-over`, which waits for one:
+Start the flow with `plan`, which only needs a date. Add the recording later with
+`hand-over`:
 
 ```toml
 [steps.plan]
@@ -247,21 +246,20 @@ tool = "hand-over"
 tool = "transcribe"
 ```
 
-The card is made when the title is known, and the transcript when the recording is handed
-over, in whichever order they come. [Early in the week](early-in-the-week.md) goes
-through a whole flow made this way.
+ChurchKit makes the card when it has the title, and the transcript when it has the recording, whichever comes
+first. [Early in the week](early-in-the-week.md) explains
+a whole flow like this.
 
 ## When no tool does what you need
 
-Make it. If the church needs something done that no tool here does, or needs it done its own way (posting through
-a particular service, a card made with a particular program), write a tool of the church's own. It is a folder in
-`custom/tools/` with a small file that says which task it does, and a step names it with
-`custom-` in front. When the job is one the kit has no task for at all (filing the
-recording in the church's archive, emailing the preacher the transcript), the church
-makes the task too. [Build your own](custom.md) shows how.
+Build one, or have your agent build it. A tool is a folder in
+`custom/tools/` with a small file that says what job it does. In your flow, add
+`custom-` to its name. If ChurchKit doesn't have that kind of job at all, like
+filing the recording in your church's archive or emailing the preacher the transcript, you can add
+the job too. [Build your own](custom.md) shows how.
 
 ## Running it
 
-Starting it is up to the church: an agent that
-checks for a recording, a person who runs one command on Sunday afternoon, or a timer.
-[Running it on a schedule](on-a-schedule.md) has the ways we know.
+Something has to start the flow: your agent when it sees a new
+recording, a person who runs one command on Sunday afternoon, or a timer.
+[Running it on a schedule](on-a-schedule.md) covers each one.

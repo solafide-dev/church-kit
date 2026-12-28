@@ -15,24 +15,22 @@ A rule can stop the website from updating until the problem is fixed, or it can 
 
 The rest of this page is for your agent, or for you at a command line.
 
-`uv run kit check` reads everything in the church's folder and changes nothing. `kit save` runs it before it sends
-anything, and GitHub before it makes the website, and neither goes on while there is an error. It holds the church to
-the kit's own rules: every record is well formed, a transcript is where its record says, the flows and settings make
-sense, and no key or password is written in a file that is saved.
+`uv run kit check` looks at everything in your church's folder and doesn't change anything. ChurchKit runs it before it saves
+your work, and GitHub runs it before it builds the website. If there's an error, both of them stop. It makes sure your files are
+complete, your flows and settings make sense, and nobody saved a password or a key by accident.
 
-A **check** is one more rule every sermon is held to. There are two kinds:
+You can add your own rules for sermons, called **checks**. There are two kinds:
 
-- **Checks that come with the kit.** They are in `checks/`, and each is off until the
-  church turns it on. This guide lists them.
-- **Checks of the church's own**, in `custom/checks/`.
-  [Build your own](custom.md#a-check) says how to write one.
+- **Checks that come with ChurchKit.** They're listed below, and they're off until you turn them on.
+- **Checks you write yourself**, in `custom/checks/`.
+  [Build your own](custom.md#a-check) shows how.
 
-`uv run kit checks` lists both, and says which are off.
+`uv run kit checks` lists both kinds, and shows which ones are off.
 
 ## Turning one on
 
-A check that comes with the kit is turned on in a small file named for it in `config/`.
-For the check `posted-everywhere`:
+To turn on a check that comes with ChurchKit, make a small file with its name in `config/`.
+For example, for `posted-everywhere`:
 
 ```toml
 # config/posted-everywhere.toml
@@ -50,36 +48,35 @@ places = ["youtube", "spotify"]
 | `needs` | The pieces each sermon must have, in place of the ones the check came with. |
 | `places` | The places each sermon must be posted to, by the names the church's flows give them. |
 
-What a check finds is reported with the sermon and the rule:
+When a sermon breaks the rule, you see something like this:
 
 ```
 warning: data/sermons/2026-03-08-the-good-shepherd.json: is not posted to spotify (posted-everywhere: Every sermon is posted everywhere)
 ```
 
-A check only reads. Putting a sermon right is a person's or a tool's work
+A check never changes a sermon. You or your agent fix it
 ([Fixing things](fixing-things.md)).
 
 ## The checks that come with the kit
 
 ### `posted-everywhere`: every sermon is posted everywhere
 
-For a church that posts each sermon to more than one place. A sermon on the website
-must have its passage and its speaker, and must be posted to every place named in
-`places`. It catches a week that was only half done: the video went up and the podcast
-did not, or the passage was never filled in.
+Use this if you post each sermon in more than one place. It makes sure that every sermon on the website
+has a passage and a speaker, and that it's posted everywhere you list in
+`places`. It catches weeks that only got half done, like when the video went up but the podcast
+didn't.
 
-- It comes as a warning. Leave it one until the church trusts it, then set
-  `level = "error"` if a half-posted sermon should hold the website back.
-- `places` has no default, because only the church knows where it posts. The names are
-  the ones the church's flows post to, as they stand in `posts`:
-  `uv run kit show SERMON` shows them for one sermon.
-- Set `since` to the first Sunday the church posted everywhere. Without it, every older
-  sermon that was only ever posted to one place is reported.
-- To ask for other pieces, write `needs`. `needs = ["passage", "speaker", "summary"]`
-  also asks for a summary.
+- It starts as a warning. Once you trust it, you can set
+  `level = "error"`, so the website doesn't update until every sermon is posted.
+- You have to fill in `places`, because only you know where you post. Use the names from your flows.
+  `uv run kit show SERMON` shows them for one sermon, under `posts`.
+- Set `since` to the first Sunday you started posting everywhere. Otherwise, you'll get a warning for every older
+  sermon.
+- To require something else, use `needs`. `needs = ["passage", "speaker", "summary"]`
+  also requires a summary.
 
 ## When no check here says it
 
-Write the church's own: a few lines in `custom/checks/`, with `needs`, `places`, a shape
-a piece must fit, or a short piece of code for anything else.
-[Build your own](custom.md#a-check) has each.
+Write your own. It's a few lines in `custom/checks/`. You can require certain details or places, limit something like the length of a
+title, or use a little code for anything else.
+[Build your own](custom.md#a-check) shows each kind.
