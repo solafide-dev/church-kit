@@ -58,8 +58,7 @@ Text is always shown as plain text. A block cannot put HTML or a script on the p
 
 ## Showing something ChurchKit does not keep
 
-A block can show any piece. Most of what a church wants here is its own, though: nothing
-in the kit is called "small group questions". A church adds a piece of its own to its
+A block can show any piece. ChurchKit doesn't have a piece called "small group questions", though. A church adds a piece of its own to its
 sermon data, and a block shows it.
 
 1. **Make the piece.** One small file says what it is and what shape it has:
@@ -89,8 +88,7 @@ sermon data, and a block shows it.
    the church's agent doing the writing
    ([Build your own](../../../docs/custom.md#a-tool)).
 
-`uv run kit check` holds every sermon's questions to the shape the piece gives, exactly
-as it does the kit's own pieces, so a page is never built from something malformed.
+`uv run kit check` makes sure every sermon's questions are in the right format, the same way it checks everything else.
 
 ## Checking your work
 

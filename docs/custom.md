@@ -18,41 +18,41 @@ remove it.
 
 The rest of this page is for whoever builds it: your agent, or someone who knows a little programming.
 
-What a church makes is in the same formats as the kit's own and lives in one folder, `custom/`. A flow names it, `uv run kit check` checks it, and an update never touches it.
+Everything you build uses the same formats as ChurchKit's own parts and goes in one folder, `custom/`. Your flows use it by name, `uv run kit check` checks it, and an update never touches it.
 
-For an AI agent this is how work is done, and not a last resort: where no tool exists for something, it writes one
-here and uses it ([Working with an AI agent](ai-agents.md#an-agent-uses-tools-and-builds-the-ones-that-are-missing)).
+If you're an AI agent, this is the normal way to work, not a last resort. When there's no tool for something, write one
+here and use it ([Working with an AI agent](ai-agents.md#an-agent-uses-tools-and-builds-the-ones-that-are-missing)).
 
-One thing is not built here: a tool, a task or a flow that has an AI write a sermon, a prayer for the church or a
+There's one thing you may not build here: a tool, a task or a flow that has an AI write a sermon, a prayer for the church or a
 word of counsel ([What an agent will not do](ai-agents.md#what-an-agent-will-not-do-and-what-it-will-tell-you)).
 
-Look first at what
-there is ([The tools](tools.md), [The providers](providers.md), [Pieces and tasks](tasks.md)). Often a setting is all
-that is needed, or a change to what an agent is asked ([Settings](settings.md#shaping-what-an-agent-is-asked)).
+First, look at what's
+already there ([The tools](tools.md), [The providers](providers.md), [Pieces and tasks](tasks.md)). Often you only need to change a setting,
+or what an agent is asked to do ([Settings](settings.md#shaping-what-an-agent-is-asked)).
 
 ## What a church can make
 
-| What | For | Where it goes | What it is called |
+| What | What it's for | Where it goes | Its name |
 | --- | --- | --- | --- |
-| [A type of data](data-types.md) | Something the church keeps, and does the same work for each time: a retreat, a class, a baptism. | `custom/types/<name>.json` | `custom-<name>` |
-| [A piece of data](#a-piece-of-sermon-data) | Something your church keeps about each sermon, service or song that the kit does not: questions for small groups, a link to the handout. | `custom/pieces/<name>.json` | `custom-<name>` |
-| [A task](#a-task) | A job the kit has no task for: filing the recording away, emailing the preacher the transcript. | `custom/tasks/<name>.json` | `custom-<name>` |
-| [A tool](#a-tool) | A way of doing a task, the kit's or your own: a program, a job for the agent, or a person handing something over. | `custom/tools/<name>/` | `custom-<name>` |
-| [A provider](#a-provider) | An outside system your church uses that the kit has no provider for: its church management system, another place to post, another way of being told things. | `custom/providers/<name>/` | `custom-<name>` |
-| [A check](#a-check) | A rule every sermon is held to before the website is published: "every sermon has a passage". | `custom/checks/<name>.toml` | `custom-<name>` |
-| [A maker](#a-tool-that-makes-something) | Something made from the church's data for people to use: a printed index, a page of this term's sermons. | `custom/tools/make-<name>/` | `custom-make-<name>` |
-| [A block of the bulletin](bulletin.md#7-a-block-of-the-churchs-own) | A part of the bulletin that the kit has none for. | `custom/blocks/<name>.typ` | `custom-<name>` |
+| [A type of data](data-types.md) | Something the church keeps track of, with the same steps each time: a retreat, a class, a baptism. | `custom/types/<name>.json` | `custom-<name>` |
+| [A piece of data](#a-piece-of-sermon-data) | Something you want to save with each sermon, service or song that ChurchKit doesn't: small group questions, or a link to the handout. | `custom/pieces/<name>.json` | `custom-<name>` |
+| [A task](#a-task) | A job ChurchKit has no task for: filing the recording, or emailing the transcript to the preacher. | `custom/tasks/<name>.json` | `custom-<name>` |
+| [A tool](#a-tool) | A way to do a task, either ChurchKit's or your own: a program, a job for the agent, or a person handing something over. | `custom/tools/<name>/` | `custom-<name>` |
+| [A provider](#a-provider) | An outside system ChurchKit has no provider for: your church management system, another place to post, or another way to get messages. | `custom/providers/<name>/` | `custom-<name>` |
+| [A check](#a-check) | A rule every sermon has to pass before the website is published, such as "every sermon has a passage". | `custom/checks/<name>.toml` | `custom-<name>` |
+| [A maker](#a-tool-that-makes-something) | Something people can use, made from the church's data: a printed index, or a page of this season's sermons. | `custom/tools/make-<name>/` | `custom-make-<name>` |
+| [A block of the bulletin](bulletin.md#7-a-block-of-the-churchs-own) | A part of the bulletin that ChurchKit doesn't have. | `custom/blocks/<name>.typ` | `custom-<name>` |
 
-Four more things a church shapes need nothing built here: how all it makes looks
+You can change four more things without building anything here: how everything looks
 ([Your church's look](design-language.md)), what an agent is
-asked ([Settings](settings.md#shaping-what-an-agent-is-asked)), the church's own flows
-([Your own flow](your-own-flow.md)), and sections of its own on each sermon's page
+asked to do ([Settings](settings.md#shaping-what-an-agent-is-asked)), your flows
+([Your own flow](your-own-flow.md)), and extra sections on each sermon's page
 ([Sections of your own](../tools/make-website/docs/sections.md)).
 
 ## The name: `custom-` in front
 
-You name a thing by its file or folder: `custom/tools/slide-by-book/`. The kit puts
-`custom-` in front, and everywhere the thing is called, it is called by that name:
+The file or folder gives a thing its name: `custom/tools/slide-by-book/`. ChurchKit adds
+`custom-` to the front, and you use that full name everywhere:
 
 ```toml
 [steps.slide]
@@ -64,19 +64,19 @@ uv run kit use custom-slide-by-book latest
 uv run kit tool custom-slide-by-book
 ```
 
-Its settings are `config/custom-slide-by-book.toml`, and its files are in
+Its settings are in `config/custom-slide-by-book.toml`, and its files are in
 `resources/custom-slide-by-book/`. Inside its own file, write the plain name
 (`name = "slide-by-book"`), or leave `name` out.
 
-The reason is updates. A church's own thing can never have the same name as one of the
-kit's, now or later. If a later version of the kit comes with a tool that does what
-yours does, yours carries on exactly as before, and your flow still names it. You can
-then try the kit's beside it and decide which your church uses.
+This is because of updates. Your tool can never have the same name as one of
+ChurchKit's, now or later. If a later version comes with a tool that does what
+yours does, yours keeps working exactly as before, and your flow still uses it. You can
+then try ChurchKit's tool too and decide which one to use.
 
 ## A piece of sermon data
 
-A piece is one thing known about a sermon, with a fixed shape. A church's own piece is
-kept in the sermon's record, under its name, beside the kit's pieces.
+A piece is one fact about a sermon, with a fixed format. Your own piece is
+saved in the sermon's record, under its name, next to ChurchKit's pieces.
 
 `custom/pieces/questions.json`:
 
@@ -90,12 +90,12 @@ kept in the sermon's record, under its name, beside the kit's pieces.
 
 | Key | What it holds |
 | --- | --- |
-| `title` | A word or two for lists. |
-| `about` | What the piece is, in a sentence. A tool's author and an agent both read this. |
-| `on` | The type of data it belongs to, when that is one of the kit's other than a sermon: `"service"`. A type of your own lists its pieces itself. |
-| `schema` | The piece's shape, as [JSON Schema](https://json-schema.org/understanding-json-schema/). Required. |
+| `title` | A word or two, for lists. |
+| `about` | What the piece is, in a sentence. People who write tools read this, and so do agents. |
+| `on` | The type of data it belongs to, if that's one of ChurchKit's types other than a sermon: `"service"`. A type of your own lists its pieces itself. |
+| `schema` | The piece's format, as [JSON Schema](https://json-schema.org/understanding-json-schema/). Required. |
 
-Some shapes to start from:
+Here are some formats to start from:
 
 | The piece is | `schema` |
 | --- | --- |
@@ -105,8 +105,8 @@ Some shapes to start from:
 | Yes or no | `{"type": "boolean"}` |
 | A number | `{"type": "number", "minimum": 0}` |
 
-The piece is `custom-questions` from then on, and it is held to its shape as strictly as
-the kit's own pieces are:
+From then on, the piece is called `custom-questions`, and ChurchKit checks its format as strictly as
+its own:
 
 ```sh
 uv run kit pieces                         # it is in the list
@@ -115,23 +115,23 @@ uv run kit show latest
 uv run kit check                          # every sermon's questions are checked against the shape
 ```
 
-A value that does not fit is refused when it is set, refused when a tool hands it back,
-and reported by `uv run kit check` if it is written into a record by hand.
+If a value doesn't fit, ChurchKit refuses it when you set it or when a tool hands it back.
+If someone writes it into a record by hand, `uv run kit check` reports it.
 
-What can then be done with it:
+Once you have a piece:
 
-- a tool can give it, or need it ([A task](#a-task), [A tool](#a-tool));
+- a tool can create it or require it ([A task](#a-task), [A tool](#a-tool));
 - a check can require it ([A check](#a-check));
 - the website can show it on each sermon's page
   ([Sections of your own](../tools/make-website/docs/sections.md)).
 
-Keep the piece small. For anything large (a document, a picture, a recording), keep a link to it in the piece.
+Keep the piece small. For anything large (a document, a picture, a recording), save a link to it instead.
 
 ## A task
 
-A task is one job, done on a sermon, on another record, or for the church as a whole. Its contract says what the
-job needs and what it hands back. Make a task when no task of the kit's describes the job
-(`uv run kit tasks` lists them). To do one of the kit's tasks another way, you need only
+A task is one job, done for a sermon, for another record, or for the church as a whole. Its contract says what the
+job needs and what it hands back. Make a task if none of ChurchKit's tasks fits the job
+(`uv run kit tasks` lists them). If you want to do one of ChurchKit's tasks in a different way, you only need
 a tool.
 
 `custom/tasks/write-questions.json`:
@@ -149,26 +149,25 @@ a tool.
 | Key | What it holds |
 | --- | --- |
 | `title`, `about` | Required. What the job is. |
-| `needs` | Pieces the sermon must have before the job can be done. A tool that does the task is not run until then. |
-| `uses` | Pieces handed to the tool when the sermon has them. |
-| `gives` | What the job is there to hand back. If a tool hands back nothing for one of these, the step is not done. |
-| `may_give` | What it may also hand back, when it is there to be found. |
-| `changes` | Pieces it takes and hands back altered. |
-| `shows` | The pieces that can be seen in what it makes: `["title", "speaker"]`. When one of them changes, the step is done again ([Flows](flows.md#when-something-changes)). Left out, the step is done once, whatever changes afterwards. See [Done again when something changes](#done-again-when-something-changes). |
-| `scope` | `"sermon"` (the default): one sermon at a time. The name of another type, such as `"service"`: one of those at a time. `"start"`: it begins sermons, or, with `"on": "service"` beside it, records of that type. `"collection"`: every sermon that is ready, at once. `"church"`: work for the church as a whole, on no sermon; such a task names no pieces, and its tools go in a flow that says `on = "church"` ([Flows](flows.md)). |
+| `needs` | Pieces the sermon must have first. ChurchKit doesn't run the tool until they're there. |
+| `uses` | Pieces the tool gets if the sermon has them. |
+| `gives` | What the job is supposed to hand back. If a tool hands back nothing for one of these, the step isn't done. |
+| `may_give` | What it can also hand back, if it finds it. |
+| `changes` | Pieces it takes in and hands back changed. |
+| `shows` | The pieces people can see in what it makes: `["title", "speaker"]`. If one of them changes, ChurchKit does the step again ([Flows](flows.md#when-something-changes)). If you leave this out, the step is done once, no matter what changes later. See [Done again when something changes](#done-again-when-something-changes). |
+| `scope` | `"sermon"` (the default): one sermon at a time. The name of another type, such as `"service"`: one of those at a time. `"start"`: it starts new sermons, or records of another type if you add `"on": "service"`. `"collection"`: every sermon that's ready, all at once. `"church"`: work for the church as a whole, not for a sermon. A task like that doesn't list any pieces, and its tools go in a flow that says `on = "church"` ([Flows](flows.md)). |
 
-A piece is named as `uv run kit pieces` prints it: the kit's plainly, your own with
-`custom-` in front. A task may give nothing at all, when the job is done for its own
-sake and leaves nothing on the record: moving the recording to the church's archive is
-one.
+Write each piece's name the way `uv run kit pieces` prints it: ChurchKit's as they are, and your own with
+`custom-` in front. A task doesn't have to give anything. Moving the recording to the church's archive, for
+example, leaves nothing on the record.
 
-The task is `custom-write-questions`. `uv run kit tasks custom-write-questions` shows
-its contract, and a tool does it.
+This task is called `custom-write-questions`. `uv run kit tasks custom-write-questions` shows
+its contract. Next, it needs a tool to do it.
 
 ### Done again when something changes
 
-A task of your own is done once, unless its contract says what `shows` in the thing it
-makes. A handout with the sermon's title on it is out of date when the title is corrected,
+Your own task is done once, unless its contract lists what `shows` in the thing it
+makes. If a handout has the sermon's title on it, it's out of date when someone corrects the title,
 so its task says so:
 
 ```json
@@ -176,35 +175,35 @@ so its task says so:
 "shows": ["title"]
 ```
 
-Now a new title makes the handout again. Name only what can be seen in the result. Leave
-`shows` out for anything that should happen once, such as sending an email, telling people
-or filing something away: with `shows`, a corrected title would send the email again.
+Now a new title remakes the handout. Only list what people can see in the result. Leave
+`shows` out for anything that should happen once, such as sending an email, telling people something
+or filing something. With `shows`, a corrected title would send the email again.
 
-- What a step after an approval changes never does a step before that approval again.
-- Two tasks must not each change what the other shows, or each would open the other for
-  ever. `uv run kit check` and `uv run kit flows` warn of it, and `uv run kit go` stops after
+- If a step after an approval changes something, that never redoes a step before the approval.
+- Two tasks can't each change what the other one shows, or they'd keep restarting each other
+  forever. `uv run kit check` and `uv run kit flows` warn you about it, and `uv run kit go` stops after
   three times.
 
 ## A tool
 
-A tool is a folder in `custom/tools/`. Inside it:
+A tool is a folder in `custom/tools/`. It can have these files:
 
 | File | What it is |
 | --- | --- |
-| `tool.toml` | Always there. Says which task the tool does, what kind of thing does the work, its settings and its set-up. |
-| `tool.py` | For a program: the code. |
-| `prompt.md` | For a job the agent does: the instructions the agent follows. |
+| `tool.toml` | Always there. It says which task the tool does, who or what does the work, its settings and its setup. |
+| `tool.py` | The code, for a program. |
+| `prompt.md` | The instructions, for a job the agent does. |
 
 There are three kinds:
 
-- **`program`**: code does the work. Free to run, and the same every time.
-- **`agent`**: the agent running the kit does the work, following `prompt.md`. Use it for
-  judgment (writing, reading a picture) and for anything done through the agent's own
+- **`program`**: code does the work. It's free to run, and does the same thing every time.
+- **`agent`**: the agent does the work, following `prompt.md`. Use it for anything that takes
+  judgment (writing, reading a picture), and for anything that goes through the agent's own
   connections (posting to a site).
 - **`person`**: someone hands something over, and code records it.
 
-A tool does one task, the kit's or one of your own, and the task's contract says what
-the tool is given and what it must hand back:
+A tool does one task, either ChurchKit's or your own. The task's contract says what
+the tool gets and what it must hand back:
 
 ```sh
 uv run kit tasks                 # every task, and the tools that do it
@@ -222,15 +221,15 @@ Make the sermon's picture from its details.
   tools: make-card
 ```
 
-The kit checks everything a tool hands back against the contract, and saves nothing that
-does not fit. [Pieces and tasks](tasks.md) has every contract of the kit's and the exact
-shape of every piece.
+ChurchKit checks everything a tool hands back against the contract, and doesn't save anything that
+doesn't fit. [Pieces and tasks](tasks.md) has all of ChurchKit's contracts and the exact
+format of every piece.
 
 ### A program: a worked example
 
-A church that preaches through books has artwork for each series, and wants each
-sermon's picture to be the one for its book. That is the kit's task `make-a-slide`, done
-another way.
+Say your church preaches through books of the Bible and has artwork for each series. You want each
+sermon to use the picture for its book. That's ChurchKit's task `make-a-slide`, done
+a different way.
 
 `custom/tools/slide-by-book/tool.toml`:
 
@@ -275,11 +274,11 @@ def run(job) -> dict:
     return {"picture": None}  # not found; never a guess
 ```
 
-That is the whole tool. Try it:
+That's the whole tool. Try it:
 
 ```sh
 uv run kit check                                 # is the tool well formed?
-uv run kit tool custom-slide-by-book             # its settings in force, and its set-up
+uv run kit tool custom-slide-by-book             # its settings, and its setup
 uv run kit use custom-slide-by-book latest       # run it on the newest sermon, outside any flow
 ```
 
@@ -289,8 +288,8 @@ uv run kit use custom-slide-by-book latest       # run it on the newest sermon, 
 Done.
 ```
 
-Then name it in the flow in place of the kit's `make-card`, and write the flow's page
-again:
+Then put it in the flow in place of ChurchKit's `make-card`, and update the flow's
+page:
 
 ```toml
 [steps.slide]
@@ -306,128 +305,128 @@ uv run kit flows write
 
 | Key | What it holds |
 | --- | --- |
-| `name` | The folder's name. Lower-case words joined by hyphens. May be left out. |
+| `name` | The folder's name, in lower case with hyphens between the words. You can leave it out. |
 | `task` | The task it does, by the name `uv run kit tasks` prints. |
 | `kind` | `"program"`, `"agent"` or `"person"`. |
-| `title` | A few words for lists and for the flow's picture. |
+| `title` | A few words, for lists and for the flow's picture. |
 | `about` | What it does, in a sentence or two, for someone choosing between tools. |
-| `best` | Where it works best. |
+| `best` | When it's the best choice. |
 | `cost` | What it costs to run, in money and time. |
-| `answer` | For an agent's tool: `"json"` (the default) or `"text"`, when the agent writes prose that the tool's code then reads. |
-| `service` | For an agent's tool: `true` lets the church choose the provider that offers `answering` to answer it: the church's agent (`agent`, the default) or a model asked in its place (such as `gemini`). The tool then also has the settings `answered_by` and `model`. |
-| `place` | For a tool of your own that posts to one place: the name that place has in the church's flows. |
-| `reads` | For a tool that makes something: the pieces it uses, so that a person can see what it depends on. |
-| `at_approval` | What to do with what the church says at the next pause after this tool's step, in a sentence. It is shown with the pause in `uv run kit next` and after `uv run kit pass`, so a tool can learn from approval: `make-card` has what the person said about the slide written down for next time. `$resources` is the tool's folder in `resources/`. |
+| `answer` | For an agent's tool: `"json"` (the default), or `"text"` if the agent writes normal text and the tool's code reads it. |
+| `service` | For an agent's tool: with `true`, the church can choose which provider that offers `answering` does the job: the church's agent (`agent`, the default) or an AI model (such as `gemini`). The tool then also has the settings `answered_by` and `model`. |
+| `place` | For your own tool that posts to one place: the name of that place in the church's flows. |
+| `reads` | For a tool that makes something: the pieces it uses, so people can see what it depends on. |
+| `at_approval` | One sentence that says what to do with the church's comments at the next pause after this tool's step. `uv run kit next` shows it with the pause, and so does `uv run kit pass` afterward. That way a tool can learn from an approval. `make-card`, for example, has the agent write down what the person said about the card for next time. `$resources` is the tool's folder in `resources/`. |
 
-`title`, `about`, `task` and `kind` are required. `best` and `cost` are what a church
-reads when it chooses, so fill them in.
+`title`, `about`, `task` and `kind` are required. Churches read `best` and `cost`
+when they choose a tool, so fill those in too.
 
-**Settings.** Each is a table, `[settings.<name>]`:
+**Settings.** Each one is a table, `[settings.<name>]`:
 
 | Key | What it holds |
 | --- | --- |
-| `about` | Required. What the setting is, in words the church can act on. |
-| `default` | The value when the church gives none. Its kind (text, number, true or false, list) is the kind the church's value must be. |
-| `required` | `true` when the tool cannot work until the church has filled it in. |
+| `about` | Required. What the setting does, in words that help the church decide. |
+| `default` | The value if the church doesn't set one. The church's value has to be the same kind (text, number, true or false, list). |
+| `required` | `true` if the tool can't work until the church fills it in. |
 | `choices` | The only values allowed. |
 
-The value in force is the tool's default, then `config/<tool>.toml`, then the flow step's
-`with` ([Settings](settings.md)). The tool reads it as `job.settings["name"]`. Every
-agent's tool also has the setting `instructions` without declaring it
+ChurchKit starts with the tool's default. `config/<tool>.toml` overrides that, and the flow step's
+`with` overrides both ([Settings](settings.md)). The tool reads the result as `job.settings["name"]`. Every
+agent's tool also has the setting `instructions`, without having to list it
 ([Settings](settings.md#shaping-what-an-agent-is-asked)).
 
-**What a starting tool takes.** A tool that begins sermons lists what is passed to it on
-the command line, as `[takes.<name>]` with `about` and, if it must be given,
-`required = true`. `uv run kit start FLOW --name value` hands them over as `job.args`.
+**What a starting tool takes.** If a tool starts new sermons, list what people can pass to it on
+the command line as `[takes.<name>]`, with `about` and, if it's needed,
+`required = true`. `uv run kit start FLOW --name value` passes them to the tool as `job.args`.
 
-**Set-up.** Each `[[setup]]` item is one thing that must be true before the tool can
+**Setup.** Each `[[setup]]` item is one thing that has to be true before the tool can
 run:
 
 | Key | What it holds |
 | --- | --- |
-| `what` | What must be true, as a plain statement. |
-| `check` | How the kit can tell. See below. |
-| `how` | What to do when it is not. |
+| `what` | What has to be true, as a plain statement. |
+| `check` | How ChurchKit can tell. See below. |
+| `how` | What to do if it isn't. |
 
-| `check` | Is done when |
+| `check` | It's done when |
 | --- | --- |
 | `program:ffmpeg` | That program is installed. |
 | `python:faster_whisper` | That Python package is installed. |
 | `setting:design` | That setting has a value. |
-| `secret:NAME` | A key of that name is in the environment or in `.env`. |
+| `secret:NAME` | There's a key with that name in the environment or in `.env`. |
 | `file:default.jpg` | That file is in `resources/<tool>/`. |
-| `confirm:trial_post` | Someone has written `trial_post = true` under `[setup]` in `config/<tool>.toml`. For what only a person can vouch for. |
-| `tool:model_here` | The function `model_here(settings)` in the tool's `tool.py` returns true. For what the tool does by itself on its first run, such as downloading a model: the `how` says what the first run will do and what to allow for it. |
+| `confirm:trial_post` | Someone has written `trial_post = true` under `[setup]` in `config/<tool>.toml`. Use this for things only a person can confirm. |
+| `tool:model_here` | The function `model_here(settings)` in the tool's `tool.py` returns true. Use this for things the tool does itself on its first run, such as downloading a model. In `how`, say what the first run will do and how much time or space it needs. |
 
-A step whose tool lacks set-up is not run; the kit says what is needed first. A
-`confirm:` item does not stop a run, since the trial it asks for is itself a run, and
-nor does a `tool:` item, since the run does it. `uv run kit check` warns until each is
+If a tool's setup isn't finished, ChurchKit doesn't run the step and tells you what's missing. There are two exceptions. A
+`confirm:` item doesn't stop a run, because you need a run to do the trial. And
+a `tool:` item doesn't either, because the run takes care of it. `uv run kit check` warns you until each one is
 done.
 
 ### What a program is given
 
-A program's `tool.py` has one function. Which one depends on the task:
+A program's `tool.py` has one main function. Which one depends on the task:
 
 | The task works on | Function | Hands back |
 | --- | --- | --- |
 | One sermon (most tasks) | `run(job)` | A dictionary with a key for each piece. `{}` for a task that gives nothing. |
-| Every sermon that is ready, at once (sending the data) | `run_all(job)` | The same; usually `{}`. |
-| No sermon yet: it begins them | `start(job)` | A list, with one entry for each sermon found. |
+| Every sermon that's ready, all at once (sending the data) | `run_all(job)` | The same, but usually `{}`. |
+| No sermon yet, because it starts them | `start(job)` | A list, with one entry for each sermon it found. |
 
-A tool that takes many minutes may have a second function, `minutes_for_an_hour(job)`. It
-returns the least and the most minutes it takes for an hour of the recording, such as
-`(10, 40)`, or `None` when this one is quick. The kit says so before the step begins, so that
-no agent gives it a time limit.
+If a tool takes many minutes, you can add a second function, `minutes_for_an_hour(job)`. It
+returns the fewest and the most minutes it needs for an hour of the recording, such as
+`(10, 40)`, or `None` if this run is quick. ChurchKit says so before the step starts, so
+no agent sets a time limit on it.
 
-`job` holds everything the tool may use:
+`job` has everything the tool can use:
 
 | | |
 | --- | --- |
-| `job.needs` | Each piece the task needs or uses, where the sermon has it. A recording, a video or a picture is `{"file": full path, ...}`. The transcript is `{"model", "duration", "segments"}`, each segment `[start, end, text]`. `media` and `posts` are lists ([the data format](data-format.md#where-the-recording-exists-media)). |
-| `job.settings` | The settings in force. |
+| `job.needs` | Each piece the task needs or uses, if the sermon has it. A recording, a video or a picture is `{"file": full path, ...}`. The transcript is `{"model", "duration", "segments"}`, and each segment is `[start, end, text]`. `media` and `posts` are lists ([the data format](data-format.md#where-the-recording-exists-media)). |
+| `job.settings` | The settings, with the church's own values applied. |
 | `job.church` | `church.toml`, as a dictionary. `job.church["church"]["name"]` is the church's name. |
-| `job.record` | The whole record, to read. Do not write to it; hand pieces back. `from kit import copies` has what is worked out from it: `copies.playable(job.record)`, `copies.length(job.record)`, `copies.posted(job.record, "youtube")`. |
-| `job.gives` | The pieces this run is asked for. |
-| `job.work` | The working folder, `work/<id>/`. Recordings and other large files go here. It stays on this machine. |
-| `job.folder` | This step's own folder inside it, for scratch files. |
+| `job.record` | The whole record. Only read it. To change something, hand pieces back. `from kit import copies` works out more from it: `copies.playable(job.record)`, `copies.length(job.record)`, `copies.posted(job.record, "youtube")`. |
+| `job.gives` | The pieces this run should hand back. |
+| `job.work` | The working folder, `work/<id>/`. Put recordings and other large files here. It stays on this computer. |
+| `job.folder` | This step's own folder inside it, for temporary files. |
 | `job.resources` | `resources/<tool>/`: the files the church keeps for this tool. |
-| `job.log("...")` | Print a line of progress. |
-| `job.tell("...")` | Print something a person should know before they approve what is made. It is said again with the next pause. |
-| `job.batch` | For `run_all`: the sermons this run is for. |
+| `job.log("...")` | Prints a line of progress. |
+| `job.tell("...")` | Prints something a person should know before they approve the result. ChurchKit repeats it at the next pause. |
+| `job.batch` | For `run_all`: the sermons in this run. |
 | `job.args`, `job.records` | For `start`: what was passed on the command line, and every sermon there is. |
 
-The rules a program keeps:
+A program follows these rules:
 
-- **Hand pieces back; do not save them.** Return `{"picture": {"file": path}}` and the
-  kit copies the picture in, notes what filled it, and refuses anything that does not
+- **Hand pieces back. Don't save them yourself.** Return `{"picture": {"file": path}}`. ChurchKit
+  copies the picture, records which tool it came from, and refuses anything that doesn't
   fit the contract (`'speaker' is not something 'Make a slide' gives. It gives: picture.`).
-- **Never guess.** Return `None` for a piece that could not be found or made.
-- **Stop in plain words.** `raise SystemExit("The recording is silent, so there is nothing to level.")`
-  is shown to whoever ran the step, and the step stays to be done.
-- **Say "not yet" when that is all it is.** When what the job works from has simply not come,
-  `from kit import runner`, then `raise runner.NotYet("the form has not been sent back")`. The
-  step waits and says so, nothing counts as failed, and the next `uv run kit go` tries again.
-  The reason is kept in `work/`, on this machine, and so is what `job.tell` is given.
-- **Expect company.** `job.folder` is this step's alone. `job.work` is shared with the
-  sermon's other steps, so give a file you write there a name of its own.
-- **Keep large files in `job.work`.** Hand back the file's path. The kit keeps recordings,
-  videos and subtitles out of the repository, and compresses a picture to fit.
-- **Do nothing twice.** A step may be run again. Write over your own earlier file; do
-  not make a second one.
-- **Keep keys out.** A key comes from the environment: `from kit.settings import secret`,
-  then `secret("NAME")`, with a `secret:NAME` set-up item. Never print it, and never
+- **Never guess.** Return `None` for a piece you couldn't find or make.
+- **If you have to stop, say why in plain words.** `raise SystemExit("The recording is silent, so there is nothing to level.")`
+  shows that message to the person who ran the step, and the step stays open.
+- **If something just isn't there yet, say so.** If the tool is waiting for something that hasn't arrived,
+  use `from kit import runner`, then `raise runner.NotYet("the form has not been sent back")`. The
+  step waits and shows the reason. It doesn't count as a failure, and the next `uv run kit go` tries again.
+  The reason is saved in `work/`, on this computer, and so is anything you pass to `job.tell`.
+- **Don't mix up files with other steps.** Only this step uses `job.folder`. The sermon's other steps share
+  `job.work`, so give any file you write there its own name.
+- **Keep large files in `job.work`.** Hand back the file's path. ChurchKit keeps recordings,
+  videos and subtitles out of the repository, and compresses pictures to fit.
+- **Don't do anything twice.** A step can run more than once. Overwrite your own earlier file instead
+  of making a second one.
+- **Keep keys secret.** Get a key from the environment with `from kit.settings import secret`,
+  then `secret("NAME")`, and add a `secret:NAME` setup item. Never print a key or
   write it to a file.
 
-`from kit import media` has helpers for recordings: `media.probe(path)` says what a file
-is, `media.ffmpeg(...)` runs ffmpeg and stops it if it gets stuck, `media.download(url,
-path)` fetches a file. Where ffmpeg is to write AAC sound, give it `"-c:a", "aac",
-*media.AAC_CODER`: left to itself, one version of ffmpeg never finishes on some
-recordings. Code may be split across files in the tool's folder (`from . import helper`).
+`from kit import media` has helpers for recordings. `media.probe(path)` tells you what a file
+is, `media.ffmpeg(...)` runs ffmpeg and stops it if it gets stuck, and `media.download(url,
+path)` downloads a file. If ffmpeg has to write AAC audio, add `"-c:a", "aac",
+*media.AAC_CODER`. Without that, one version of ffmpeg never finishes on some
+recordings. You can split your code across several files in the tool's folder (`from . import helper`).
 
 <a id="a-tool-that-begins-sermons"></a>
 ### A tool that begins records
 
-`start(job)` returns a list. Each entry has the pieces found for one sermon, and how to
+`start(job)` returns a list. Each entry has the pieces it found for one sermon, and how to
 recognize that sermon if it already has a record:
 
 ```python
@@ -441,36 +440,36 @@ def start(job) -> list[dict]:
     }]
 ```
 
-`media` says where the recording is, and `posts` that it was put out there: leave `posts` away for a copy that only
-exists. `match` is `{"place": name, "id": the place's own id}` for something found where it is
-posted, or `{"original": file name}` for a recording handed over. A recording for a day that
-has a sermon begun and no recording yet joins that sermon: the kit does this from the date,
-and asks when it cannot tell which. A sermon that is already known is refreshed, and only in the pieces this same tool gave it; a person's
-word and other tools' work are left alone. `tools/import-podcast/` and `tools/take-in/`
-are the ones to read.
+`media` says where the recording is, and `posts` says it was published there. Leave `posts` out if the copy
+just exists and wasn't posted. `match` is `{"place": name, "id": the place's own id}` for something you found where it's
+posted, or `{"original": file name}` for a recording someone handed over. If a sermon was already started for that day and has
+no recording yet, the new recording joins that sermon. ChurchKit works this out from the date,
+and asks if it can't tell which sermon it is. If ChurchKit already knows the sermon, it only updates the pieces this same tool gave it. It leaves
+what people entered, and other tools' work, alone. To see how it's done, read `tools/import-podcast/` and
+`tools/take-in/`.
 
-For another type (`"on": "service"` in the task), each entry has the `pieces`, and `source`:
-`{"from": "churchtrac", "id": its id there}`. The same thing read again is known by that, or by the pieces its type is
-told by. What changed there is taken; what a person changed here stays, and is said.
+For another type (`"on": "service"` in the task), each entry has `pieces` and `source`:
+`{"from": "churchtrac", "id": its id there}`. That's how ChurchKit recognizes the same thing when it reads it again. It can also use the pieces that tell
+one record of that type from another. ChurchKit takes in what changed there, but keeps what a person changed here, and tells you.
 
-An agent's tool (`kind = "agent"`) that begins records of another type needs no `start`: its job says what to hand back, one or a list, and what comes
-back is taken in. Two functions, where it has them, stand on either side of that. `given(job)` returns the entries when a person gave them with the
-command, and otherwise `None`; `take(job, found)` looks at what was handed back and returns what is to be taken in, or raises
-`runner.Refused([...])` with the reasons, and the answer stays to be corrected. `tools/find-clips/` is the one to read.
+An agent's tool (`kind = "agent"`) that starts records of another type doesn't need `start`. Its job says what to hand back, one record or a list, and ChurchKit takes in
+what comes back. You can add two functions, one for before and one for after. `given(job)` returns the entries if a person passed them with the
+command, and `None` if not. `take(job, found)` looks at what the agent handed back and returns what to take in. Or it raises
+`runner.Refused([...])` with the reasons, and the agent has to correct its answer. For an example, read `tools/find-clips/`.
 
-A tool that begins sermons through a provider (`kind = "provider"`) calls
-`job.through(...)`. When the way in fails, the kit writes the agent a job to repair it
-or fall back, in `work/_kit/<step>/job.md`, and nothing is begun. Its way in has to be a
-program, unless the tool lets the agent do the provider's part: then it has a
-`hand_back(job)` that returns, in words, what the agent hands back and where, and its
-`start(job)` raises `runner.AgentsJob(hand_back(job))` when it has nothing handed back
-yet. The kit writes that job in the same place, and `start(job)` reads what was handed
-back on the next run. `tools/take-from-storage/` is the one to read.
+If a tool starts sermons through a provider (`kind = "provider"`), it calls
+`job.through(...)`. If the way in fails, ChurchKit writes the agent a job to repair it
+or use another way, in `work/_kit/<step>/job.md`, and doesn't start anything. The way in has to be a
+program, unless the tool lets the agent do the provider's part. In that case, the tool has a
+`hand_back(job)` that returns, in words, what the agent should hand back and where. Its
+`start(job)` raises `runner.AgentsJob(hand_back(job))` if nothing has been handed back
+yet. ChurchKit writes that job in the same place, and `start(job)` reads what was handed
+back on the next run. For an example, read `tools/take-from-storage/`.
 
 ### A job for the agent
 
-An agent's tool is a `tool.toml` and a `prompt.md`. The prompt is the description any
-agent follows, so write it for an agent that has never seen the church: what to do, what
+An agent's tool is a `tool.toml` and a `prompt.md`. Any agent might follow the
+prompt, so write it for one that has never seen the church: what to do, what
 to use, the rules, and what to hand back.
 
 `custom/tools/questions/tool.toml`, for the task made above:
@@ -499,32 +498,32 @@ this sermon.
 - Use only what the sermon says. Do not bring in other passages or teaching.
 ```
 
-In the prompt, `$name` is replaced by the setting of that name. `$church` is the
-church's name, `$gives` the pieces asked for, and `$resources` the tool's folder in
+In the prompt, ChurchKit replaces `$name` with the setting of that name. `$church` is the
+church's name, `$gives` is the pieces the job asks for, and `$resources` is the tool's folder in
 `resources/`. Write `$$` for a dollar sign.
 
-When the step comes up, the kit writes the job for the agent: the prompt with the
-settings filled in, the exact shape of the answer (taken from the pieces the task
-gives, so here `{"custom-questions": [...]}` with a list of text), and the material (every piece the task needs or uses
-that the sermon has). The agent writes its answer to a file, and the kit checks it
-against the contract like any other tool's
+When it's time for the step, ChurchKit writes the job for the agent. It has the prompt with the
+settings filled in, the exact format of the answer (taken from the pieces the task
+gives, so here it's `{"custom-questions": [...]}` with a list of text), and the material (every piece the task needs or uses
+that the sermon has). The agent writes its answer to a file, and ChurchKit checks it
+against the contract, like any other tool's
 ([Working with an AI agent](ai-agents.md)). `uv run kit tool custom-questions --prompt`
 prints what the agent will be asked.
 
-Two optional functions in a `tool.py` beside the prompt change that:
+You can change that with two optional functions in a `tool.py` next to the prompt:
 
-- `prepare(job)` builds the job itself, and returns
-  `{"instructions": text, "material": text}`, with `"image": (mime type, bytes)` when
-  there is a picture to look at. `tools/write-posts/tool.py` is a short one.
-- `finish(job, text)` reads an answer written as prose (`answer = "text"`) and returns
+- `prepare(job)` builds the job itself. It returns
+  `{"instructions": text, "material": text}`, plus `"image": (mime type, bytes)` if
+  there's a picture to look at. `tools/write-posts/tool.py` is a short example.
+- `finish(job, text)` reads an answer written as normal text (`answer = "text"`) and returns
   the pieces. `tools/read-transcript/tool.py` does this.
 
 ### A transcriber of your own
 
-A tool that does the task `transcribe` with another program than Whisper need not copy what the kit does around it.
-`kit/hearing.py` finds and fills stretches without words, leaves out what the program says again and again, sets the times right
-and makes sentences. `kit/sound.py` measures the recording and makes a very quiet one louder in a copy. Your tool gives them the
-hearing alone: an object with the length of the recording (`length`) and three ways to hear it, or four.
+You can write a tool that does the task `transcribe` with a program other than Whisper. You don't have to copy everything ChurchKit does around it.
+`kit/hearing.py` finds and fills parts with no words, leaves out what the program keeps repeating, corrects the times
+and builds sentences. `kit/sound.py` measures the recording, and makes a louder copy if it's very quiet. Your tool only does the
+listening. It's an object with the length of the recording (`length`) and three or four ways to hear it.
 
 ```python
 # custom/tools/hear-it/tool.py
@@ -563,42 +562,42 @@ def run(job):
     return {"transcript": {"model": "the program's name", **transcript}}
 ```
 
-Each word is its start, its end and its text, with a space in front where a word begins, and all times are in seconds from the start of
-the recording. Where the program itself doubts that a line was said, give it `unsure=True`: it is left out, and noted in `invented`.
+Each word has its start, its end and its text, with a space in front if it begins a new word. All times are in seconds from the start of
+the recording. If the program itself isn't sure a line was said, add `unsure=True`. ChurchKit leaves that line out and notes it in `invented`.
 
-A program that first looks for speech, and passes over what does not sound like it, misses what is said between songs. Give it a fourth
-way, `unfiltered(self, start, end)`: the lines in one stretch, songs and all, with nothing passed over. The kit asks for it where a long stretch
-still has no words, and keeps what was spoken. A program that passes over nothing leaves it out.
+Some programs look for speech first and skip anything that doesn't sound like it. They miss what people say between songs. If yours does that, add a fourth
+way, `unfiltered(self, start, end)`, which returns the lines in one part of the recording, songs included, with nothing skipped. ChurchKit uses it when a long part
+still has no words, and keeps what was spoken. If your program doesn't skip anything, leave it out.
 
-`tools/transcribe/` is a whole one. It also transcribes one channel alone where two cancel each other (`sound.cancelling`,
+`tools/transcribe/` is a complete example. It can also transcribe just one channel, if the two cancel each other out (`sound.cancelling`,
 `sound.one_channel`).
 
 ## A provider
 
-A provider is an outside system and the ways in to it
-([Providers and ways in](providers-and-ways-in.md)). Write one when the church's work
-reaches a system the kit has no provider for. It keeps how to get in out of any one
-tool, and out of the agent's memory.
+A provider is an outside system and the ways to get into it
+([Providers and ways in](providers-and-ways-in.md)). Write one when the church uses
+a system ChurchKit has no provider for. Then how to get in is written down in one place, not buried in one
+tool or in the agent's memory.
 
 A provider is a folder, `custom/providers/<name>/`, with a `provider.toml` and one file
 for each way in.
 
 ### One that is instructions alone
 
-The first version of a provider is often what the agent found on its first visit,
-written down in order. That is already worth having: the next visit starts from it.
+The first version of a provider is often just what the agent found on its first visit,
+written down in order. That's already useful, because the next visit starts from there.
 
 ```toml
 # custom/providers/office-calendar/provider.toml
 title = "The office calendar"
 about = "The calendar the church office keeps: who is serving when, and which rooms are taken."
 
-[services.rota]
-title = "Rota"
-about = "Who is down to do what, on which day."
+[services.schedule]
+title = "Schedule"
+about = "Who is doing what, on which day."
 
-[services.rota.actions.read]
-about = "Read who is down to preach, lead and serve on a given day."
+[services.schedule.actions.read]
+about = "Read who is scheduled to preach, lead and serve on a given day."
 hands_back = "Each role and who has it, by role only."
 
 [[ways]]
@@ -608,7 +607,7 @@ about = "The agent reads it in a browser, signed in to the church office's accou
 needs = "A browser the agent can use that stays signed in."
 
 [[ways.setup]]
-what = "The agent has read next Sunday's rota and a person has confirmed it is right"
+what = "The agent has read next Sunday's schedule and a person has confirmed it is right"
 check = "confirm:read_once"
 how = "Read it, and say it back to the person in the chat."
 
@@ -625,7 +624,7 @@ asked to sign in, stop and tell a person.
 What this system holds about people is private. Read what the job asks for and no
 more. Never copy a name, an address or a phone number into the repository.
 
-## rota.read
+## schedule.read
 
 1. Open the calendar named **Serving**, and choose the day.
 2. Each entry is a role, then who has it.
@@ -635,54 +634,54 @@ more. Never copy a name, an address or a phone number into the repository.
 Open the calendar. You are in if the calendar named **Serving** is in the list. Change nothing.
 ```
 
-What goes where:
+Here's what goes where:
 
 | In `provider.toml` | What it is |
 | --- | --- |
 | `title`, `about` | What the system is, in a sentence. |
-| `[services.<name>]` | Something it offers, with a short `title` and an `about`. Use a name the kit already has where one fits (`repository`, `posting`, `importing`, `notify`, `storage`, `answering`, `service-planning`), with the same title as the kit's providers give it (`uv run kit check` says when two differ), so the kit's tools can use your provider. |
-| `[services.<name>.actions.<action>]` | One thing that can be asked of it: `about`, and `hands_back` in words. On `posting.post`, `picture = "square"` says the place crops art to a square: the kit then hands over a square copy of the sermon's picture. |
-| `at` under `[services.notify]` | For a way to reach one person: what they are called there, in words ("their address"). It is then asked for with each [person](people.md) who has that way. |
-| `[services.people]`, action `list` | For a system the church's list of people is read from: a program that returns rows, each with Name, and Title and Email where there are any ([People](people.md#where-people-are-kept)). |
-| `[[ways]]` | A way in: `name`, `kind` (`"agent"` for instructions, `"program"` for code), `about`, and `needs`, which says what a church must have for it. List them in the order you would prefer them. A way for only some of the services lists them: `services = ["importing"]`. |
-| `[[ways.setup]]` | What must be true before that way is used: `what`, `check` and `how`, as for a tool. `needed_for = ["posting.clip"]` keeps one to those actions, and `not_for = [...]` keeps it from them: a sermon posted as a trial says nothing of a clip. |
-| `[settings.<key>]` | A setting of the provider: `about` and `default`, and `needed_for = ["service.action"]` for one that only those actions cannot do without. `way`, `fallback` and `setup` are the kit's own words. |
+| `[services.<name>]` | Something it offers, with a short `title` and an `about`. If one of ChurchKit's own names fits (`repository`, `posting`, `importing`, `notify`, `storage`, `answering`, `service-planning`), use it, with the same title ChurchKit's providers give it, so ChurchKit's tools can use your provider. `uv run kit check` tells you if two titles differ. |
+| `[services.<name>.actions.<action>]` | One thing you can ask it to do: `about`, and `hands_back` in words. On `posting.post`, `picture = "square"` says the place crops pictures to a square, so ChurchKit hands over a square copy of the sermon's picture. |
+| `at` under `[services.notify]` | For a way to reach one person: what their address is called there, in words ("their address"). ChurchKit then asks for it for each [person](people.md) who uses that way. |
+| `[services.people]`, action `list` | For a system that has the church's list of people: a program that returns rows, each with a Name, and a Title and an Email if there are any ([People](people.md#where-people-are-kept)). |
+| `[[ways]]` | A way in: `name`, `kind` (`"agent"` for instructions, `"program"` for code), `about`, and `needs`, which says what a church needs to use it. List them in the order you'd recommend. If a way only covers some of the services, list those: `services = ["importing"]`. |
+| `[[ways.setup]]` | What has to be true before you use that way: `what`, `check` and `how`, as for a tool. `needed_for = ["posting.clip"]` limits an item to those actions, and `not_for = [...]` leaves those actions out. For example, a trial post of a sermon doesn't prove that clips work. |
+| `[settings.<key>]` | One of the provider's settings: `about` and `default`, and `needed_for = ["service.action"]` if only those actions need it. `way`, `fallback` and `setup` are ChurchKit's own names, so don't use them. |
 
-A way whose kind is `agent` needs a file named for it beside `provider.toml`:
-`website.md`, `built-in.md`. What stands before its first heading applies to every
-action. A heading `## <service>.<action>` holds what is said for that action, and
-`## Check` says how to tell the way works without changing anything. A provider's code
-may also have `cautions(need, settings, confirmed, needs)`, which returns what the place
-will refuse this sermon (a video too long, a picture it will not take); the kit puts it
-at the top of the agent's job, before anything is done. `$name` in the
-file is filled from the provider's settings.
+A way of the kind `agent` needs a file with the same name next to `provider.toml`:
+`website.md`, `built-in.md`. Anything above its first heading applies to every
+action. Under a heading `## <service>.<action>`, put the instructions for that action. Under
+`## Check`, say how to tell whether the way works without changing anything. A provider's code
+can also have `cautions(need, settings, confirmed, needs)`. It returns anything the place
+will refuse for this sermon (a video that's too long, or a picture it won't accept). ChurchKit puts that
+at the top of the agent's job, before the agent does anything. In the
+file, `$name` is filled in from the provider's settings.
 
-The provider is then `custom-office-calendar`: its settings are
-`config/custom-office-calendar.toml`, the agent's notes are
+The provider is then called `custom-office-calendar`. Its settings are in
+`config/custom-office-calendar.toml`, the agent's notes are in
 `resources/custom-office-calendar/notes.md`, and `uv run kit provider custom-office-calendar`
-shows all of it. With no tool that uses it, the agent still reads it there before it
-goes in. A tool that does use it is a job for the agent that says, in its `prompt.md`,
+shows all of it. Even if no tool uses the provider, the agent can read it there before it
+signs in. If you want a tool that uses it, make a job for the agent whose `prompt.md` says
 to read the schedule through the provider.
 
 ### Its page
 
-Give the provider a page, as each of the kit's has ([The providers](providers.md)): a
-`guide.md` beside `provider.toml`, written for the church and its agent, with no
-heading of its own at the top. The kit's providers use the same six parts, and a
-church's should too: what it is for; which way in to choose and why; what to have ready;
-what to ask the agent to do, written so the church can hand it over as it stands; what
-only a person can do, and where the agent stops and hands back; and traps.
+Give the provider a page, like each of ChurchKit's has ([The providers](providers.md)). Write a
+`guide.md` next to `provider.toml`, for the church and its agent. Don't put a
+heading at the top. ChurchKit's providers all have the same six parts, and yours
+should too: what it's for; which way in to choose, and why; what to have ready;
+what to ask the agent to do, written so the church can copy it as it is; what
+only a person can do, and where the agent stops and hands back; and common problems.
 
-`uv run kit reference` then writes `custom/providers/<name>/README.md`: the provider's
-title, the guide, and its ways in and settings read from `provider.toml`. GitHub shows it
-when anyone opens the folder. Write links in `guide.md` as they will work from that
-folder. `uv run kit check` warns when the page is missing or no longer matches.
+`uv run kit reference` then writes `custom/providers/<name>/README.md`, with the provider's
+title, your guide, and the ways in and settings from `provider.toml`. GitHub shows that page
+when someone opens the folder. Write the links in `guide.md` so they work from that
+folder. `uv run kit check` warns you if the page is missing or out of date.
 
 ### One with a program
 
-A way whose kind is `program` is a function in `provider.py`, beside `provider.toml`.
-Its name is the way, the service and the action, joined with underscores, with any
-hyphen written as an underscore:
+A way of the kind `program` is a function in `provider.py`, next to `provider.toml`.
+Its name is the way, the service and the action, joined with underscores. Change any
+hyphen to an underscore:
 
 ```python
 """Vimeo: uploading a video with a token."""
@@ -703,52 +702,57 @@ def token_check(settings: dict) -> str:
     return "signed in as the church's account"
 ```
 
-A program is given the provider's settings, and whatever the tool that works through it
-passes. `post` passes `place`, the `title` and `words` written for that place, `file`
-(the video, or the recording when there is no video), `picture`, `subtitles` and `date`,
-each a full path or empty; it files what comes back under the place's name. `save`
-passes `message`. `import-podcast` passes nothing and reads the feed that comes back.
-`import-youtube` passes `skip` (the ids it already has) and `limit`, and reads back
-`listed`, `videos`, `skipped`, `left` and `held`, as [YouTube's page](providers/youtube.md#reference)
-describes. `fetch-recording` passes `url`, `want` (`"audio"` or `"video"`), `height`
-and `folder`, and takes back the downloaded file's path. Take what you use by name and let `**what` hold the rest.
-`providers/facebook/provider.py` in the kit is a whole one to read.
+The program gets the provider's settings, plus whatever the tool that uses it
+passes:
 
-`<way>_check` is what `uv run kit provider NAME --check` runs for that way. A program
-takes its key with `secret("NAME")`, which reads the machine's environment and `.env`,
-and declares it in the way's set-up: `check = "secret:VIMEO_TOKEN"`.
+- `post` passes `place`, the `title` and `words` written for that place, `file`
+  (the video, or the recording if there's no video), `picture`, `subtitles` and `date`.
+  The files are full paths, or empty. It saves what comes back under the place's name.
+- `save` passes `message`.
+- `import-podcast` passes nothing and reads the feed that comes back.
+- `import-youtube` passes `skip` (the ids it already has) and `limit`, and reads
+  `listed`, `videos`, `skipped`, `left` and `held`, as described on [YouTube's page](providers/youtube.md#reference).
+- `fetch-recording` passes `url`, `want` (`"audio"` or `"video"`), `height`
+  and `folder`, and expects the path of the downloaded file.
 
-When a program fails, raise an error that says what went wrong in plain words. The kit
-gives those words to the agent, with the steps to repair the way and the next way to
-fall back to.
+Name the ones you use, and let `**what` catch the rest.
+`providers/facebook/provider.py` is a complete example.
+
+`uv run kit provider NAME --check` runs `<way>_check` for that way. A program
+gets its key with `secret("NAME")`, which looks in the computer's environment and `.env`.
+List the key in the way's setup: `check = "secret:VIMEO_TOKEN"`.
+
+If a program fails, raise an error that says what went wrong in plain words. ChurchKit
+passes those words to the agent, along with the steps to repair the way and the next way to
+try.
 
 ### Another place to post
 
-A place to post is a provider that offers `posting.post`. The kit's one posting tool,
-`post`, then uses it, and no new tool is needed.
+A place to post is a provider that offers `posting.post`. ChurchKit's one posting tool,
+`post`, can then use it, so you don't need a new tool.
 
-1. Write the provider in `custom/providers/vimeo/`, offering
-   `[services.posting.actions.post]`, with at least one way in. Its instructions say
-   what posting there involves, and what comes back: `id_there`, the place's own id for the post; a `url` that begins
-   `https://`; and `when` it went up, with its zone.
+1. Write the provider in `custom/providers/vimeo/`. It offers
+   `[services.posting.actions.post]` and has at least one way in. Its instructions say
+   how to post there and what to hand back: `id_there`, the place's own id for the post; a `url` that starts with
+   `https://`; and `when` it was posted, with the time zone.
 
-   Offer `[services.posting.actions.find]` as well: how to look in the place for a
-   sermon's post, made by hand or by an earlier try, and bring back the same three. A
-   way that is instructions puts it under `## posting.find`, and the kit gives it to the
-   agent ahead of every post, so nothing is posted twice; it also lets the tool
+   Offer `[services.posting.actions.find]` as well. That's how to look for a
+   sermon's post that's already there, whether a person made it or an earlier try did, and hand back the same three things. If the
+   way is instructions, put this under `## posting.find`. ChurchKit gives it to the
+   agent before every post, so nothing gets posted twice. It also lets the tool
    `find-post` pick up a post the church made by hand. A program has
    `<way>_posting_find(settings, title="", words="", date="", **what)`, which hands back
-   the post or `{}`; `post` asks it before it posts. It is also handed `kept`, the name of a file of its own in `work/`: a place
-   whose last request can be lost on the way writes there which post it sent off, and asks after that one the next time.
+   the post or `{}`, and `post` calls it before posting. It also gets `kept`, the name of a file of its own in `work/`. If
+   the place can lose track of a request along the way, the program writes there which post it sent, and asks about that one next time.
 
-   For [clips](clips.md) of a sermon the place offers `posting.clip` and `posting.find-clip` in the same way, and the
-   tool is `post-clip`. A place that takes its label for what AI made only on a post that is up offers `posting.label`: a function
-   `<way>_posting_label(settings, id="", url="", **what)`, which stops nothing and hands back `labelled`.
+   For [clips](clips.md), the place offers `posting.clip` and `posting.find-clip` in the same way, and the
+   tool is `post-clip`. Some places only let you add their "made with AI" label after a post is up. Those offer `posting.label`, a function
+   `<way>_posting_label(settings, id="", url="", **what)`. It never stops anything, and it hands back `labelled`.
 2. Choose the way in `config/custom-vimeo.toml`.
-3. Have the words written for the place: in the flow's `write-posts` step,
-   `with = { places = ["youtube", "vimeo"] }`. `post` is given the wording for its own
+3. Have the text written for that place. In the flow's `write-posts` step, set
+   `with = { places = ["youtube", "vimeo"] }`. `post` gets the text for its own
    place, and waits until there is some.
-4. Add the step to the flow, after the pause and whatever makes the video, and run
+4. Add the step to the flow, after the pause and after whatever makes the video, and run
    `uv run kit flows write`:
 
    ```toml
@@ -757,33 +761,33 @@ A place to post is a provider that offers `posting.post`. The kit's one posting 
    with = { place = "vimeo", provider = "custom-vimeo" }
    ```
 
-Post one sermon as a trial and show the church before confirming it
+Post one sermon as a trial, and show the church before you confirm it
 ([Posting your sermons](publishing.md)).
 
 ### Somewhere else to keep the repository
 
-A provider that offers `repository.send` and `repository.fetch` can stand in for `github`. Its `send` must
-send every changed file under the paths it is given, pictures included, and must be
-able to remove and rename a file, not only add one. `fetch` brings in what others saved, for
-`uv run kit pull`. Name it in `config/save.toml` as
-`provider`. The kit's own, `providers/github/provider.py`, is the model.
+A provider that offers `repository.send` and `repository.fetch` can replace `github`. Its `send` has to
+send every changed file under the paths it gets, pictures included. It also has to be
+able to remove and rename files, not just add them. `fetch` brings in what others saved, for
+`uv run kit pull`. Set it as `provider` in
+`config/save.toml`. Use ChurchKit's own, `providers/github/provider.py`, as your model.
 
 ### Somewhere else to send what is made
 
-A provider that offers `delivery.send` takes what the kit made: the website, a bulletin, slides, a video.
-The tool `send` then uses it (`to = "custom-office-printer"`). It is given `what` it is, its `name`, and `file`, the full path
-of the file, or of the folder for the website. `providers/folder/provider.py` is a short one to read.
+A provider that offers `delivery.send` can take what ChurchKit makes: the website, a bulletin, slides, or a video.
+The tool `send` then uses it (`to = "custom-office-printer"`). The provider gets `what` it is, its `name`, and `file`, the full path
+of the file, or of the folder for the website. `providers/folder/provider.py` is a short example.
 
-Write the steps that made any key in `agent/setup.md`, and why the provider exists in
+Write down how you made any key in `agent/setup.md`, and why the provider exists in
 `agent/decisions.md` ([`agent/README.md`](../agent/README.md)).
 
 ## A check
 
-`uv run kit check` holds every sermon to the kit's rules before the website is
-published: a record is well formed, a transcript is where the record says. A check of
-the church's own adds a rule of the church's. It is the thing to reach for when the
-church says "this must never go out without...", and when a mistake has been made once
-and should not be made again.
+`uv run kit check` checks every sermon against ChurchKit's rules before the website is
+published. For example, the record has to be in the right format, and the transcript has to be where the record says it is. A check of
+your own adds a rule of your own. Use one when the
+church says "this must never go out without...", or when someone made a mistake that
+shouldn't happen again.
 
 `custom/checks/has-passage.toml`:
 
@@ -798,16 +802,16 @@ needs = ["passage"]
 
 | Key | What it holds |
 | --- | --- |
-| `title` | Required. The rule, in a few words. It is shown beside whatever the check finds. |
+| `title` | Required. The rule, in a few words. It's shown next to anything the check finds. |
 | `about` | Why the church has the rule. |
-| `level` | `"error"` (the default): the website is not published until it is put right. `"warning"`: it is reported, and nothing is stopped. |
+| `level` | `"error"` (the default): the website isn't published until someone fixes it. `"warning"`: ChurchKit reports it but doesn't stop anything. |
 | `sermons` | `"public"` (the default): sermons that are on the website. `"all"`: every record. |
-| `since` | Only sermons dated on or after this day. Leave it out for every sermon. |
+| `since` | Only check sermons dated on or after this day. Leave it out to check every sermon. |
 | `needs` | Pieces each sermon must have. |
-| `places` | Places each sermon must be posted to, by the names they have in the church's flows: `places = ["youtube", "spotify"]`. |
-| `[shape.<piece>]` | More that a piece must fit, as JSON Schema, on top of the piece's own shape. |
+| `places` | Places each sermon must be posted to, by their names in the church's flows: `places = ["youtube", "spotify"]`. |
+| `[shape.<piece>]` | Extra rules for a piece's format, as JSON Schema, on top of the piece's own. |
 
-A rule about a piece's shape, saved as `custom/checks/short-title.toml`:
+Here's a rule about a piece's format, saved as `custom/checks/short-title.toml`:
 
 ```toml
 title = "Titles fit on a slide"
@@ -817,9 +821,9 @@ level = "warning"
 maxLength = 60
 ```
 
-For a rule those cannot say, put a Python file beside it with the same name. Its
-`check(record)` is given one sermon's record and returns a line for each thing wrong.
-`custom/checks/named-in-full.py`, beside `named-in-full.toml`:
+If those keys can't express your rule, add a Python file with the same name next to it. Its
+`check(record)` gets one sermon's record and returns a line for each thing that's wrong.
+This is `custom/checks/named-in-full.py`, next to `named-in-full.toml`:
 
 ```python
 def check(record) -> list[str]:
@@ -827,30 +831,30 @@ def check(record) -> list[str]:
     return [] if " " in speaker else [f"the speaker is {speaker!r}, not a full name"]
 ```
 
-What a check finds is reported with the sermon and the rule:
+ChurchKit reports what a check finds with the sermon and the rule:
 
 ```
 data/sermons/2026-03-08-the-good-shepherd.json: has no passage (custom-has-passage: Every sermon has a passage)
 ```
 
-`uv run kit checks` lists the church's checks, and the ones that come with the kit,
-which a church turns on and does not have to write ([Checks](checks.md)). Look there
+`uv run kit checks` lists your church's checks, and the ones that come with ChurchKit,
+which you can turn on without writing anything ([Checks](checks.md)). Look there
 first. A check only reads. It never changes a
-record; putting a sermon right is a person's or a tool's work
+record. Fixing a sermon is up to a person or a tool
 ([Fixing things](fixing-things.md)).
 
-Begin a new rule as a warning, or with `since` set to today, unless every old sermon
-already passes it: an error on a sermon from years ago stops the website being
+Start a new rule as a warning, or with `since` set to today, unless every old sermon
+already passes. An error on a sermon from years ago stops the website from being
 published until someone goes back and fixes it.
 
 ## A tool that makes something
 
-Most tools add to what is kept. One called `make-...` reads it and gives files:
-the website ([the Sermon Indexer](../tools/make-website/README.md)), a bulletin, a video.
-A church's own might be a printed index for the church library, or a page of this term's
+Most tools add to a sermon's record. A tool called `make-...` reads the records and makes files:
+the website ([the Sermon Indexer](../tools/make-website/README.md)), a bulletin, or a video.
+You could make a printed index for the church library, or a page of this season's
 sermons.
 
-It is a tool like any other, for a task of the church's own that works on many sermons at
+It's a tool like any other, for a task of your own that works on many sermons at
 once (`custom/tasks/titles.json`):
 
 ```json
@@ -886,48 +890,48 @@ def run_all(job) -> dict:
     return {}
 ```
 
-`uv run kit make titles` makes it from everything the church has (here in `work/_kit/titles.txt`), and it can be a step of a
-flow. `job.batch` is every record of the type its task works on. `reads` lists the pieces it uses, so that a person can
+`uv run kit make titles` makes it from everything the church has (this one is saved as `work/_kit/titles.txt`). It can also be a step in a
+flow. `job.batch` is every record of the type its task works on. `reads` lists the pieces it uses, so people can
 see what it depends on.
 
-`uv run kit send` does not take what a tool of the church's own made: it takes the website, and the kit's own pieces that are files
-(`uv run kit pieces`). To get such a file to somebody, have the tool write it where it is needed, or make the next step a job for the agent that
-hands it over.
+`uv run kit send` can't send what your own tools make. It only sends the website, and ChurchKit's own pieces that are files
+(`uv run kit pieces`). To get your file to someone, have the tool save it where they need it, or make the next step a job for the agent to
+hand it over.
 
 ## Before you rely on it
 
-- `uv run kit check` reports anything in `custom/` that is not well formed, in plain
-  words.
-- `uv run kit tool NAME` shows a tool's settings in force and each set-up item, done or
-  to do.
-- `uv run kit use NAME SERMON` runs a tool on one sermon outside any flow. Add
+- `uv run kit check` tells you in plain words if anything in `custom/` isn't in the right
+  format.
+- `uv run kit tool NAME` shows a tool's settings, and which setup items are done or
+  still to do.
+- `uv run kit use NAME SERMON` runs a tool on one sermon, outside any flow. Add
   `--setting value` to try a setting for that run.
-- Run it on a real sermon, of the real size, before the flow depends on it.
-- Say why it exists in `agent/decisions.md`, so that whoever looks after the church's
-  kit next knows it is there on purpose.
+- Try it on a real, full-length sermon before your flow depends on it.
+- Write down why it exists in `agent/decisions.md`, so the next person who takes care of
+  ChurchKit at your church knows it's there on purpose.
 
-Never change anything that came with the kit (`tools/`, `contracts/`,
-`kit/`): an update replaces it, and your change with it. To do what one of the kit's
-tools does differently, copy its folder into `custom/tools/` and change the copy.
+Never change anything that came with ChurchKit (`tools/`, `contracts/`,
+`kit/`). An update replaces it, and your change is lost. If you want one of ChurchKit's
+tools to work differently, copy its folder into `custom/tools/` and change the copy.
 
-Everything in `custom/` is saved in the church's repository. A key or a password never goes in it.
+Everything in `custom/` is saved in the church's repository, so never put a key or a password in it.
 
 ## Giving it back to the kit
 
-Everything in `custom/` is in the kit's own formats so that it can become part of the
-kit. A tool, a task, a piece or a check that another church could use is welcome, and
-so are fixes.
+Everything in `custom/` uses ChurchKit's own formats, so it can become part of
+ChurchKit. If another church could use your tool, task, piece or check, we'd love to have it. We
+welcome fixes too.
 
 - The project is at
   [github.com/solafide-dev/church-kit](https://github.com/solafide-dev/church-kit). Open
-  an issue to talk a change over, or a pull request with it.
-- In the kit, the thing loses its `custom-` and may be given a better name. A church
-  that made it keeps its own copy under the old name for as long as it likes.
-- `uv sync`, then `uv run pytest` runs the tests, and `uv run kit check` checks the
-  starter itself. A tool in the kit has a test in `tests/`.
-- After changing a contract or a `tool.toml`, run
-  `uv run kit reference`, which writes the reference pages again, and
-  `uv run kit flows write` for the example flows' pages.
-- Scripture text in the kit must be public domain or licensed for this use. Copyrighted
-  translations such as the ESV are never stored, shown or processed.
-- Add a line to `CHANGELOG.md` saying what changed and what a church has to do.
+  an issue to talk about a change, or send a pull request with it.
+- In ChurchKit, your tool loses its `custom-` and might get a better name. Your church
+  can keep its own copy under the old name as long as you like.
+- `uv sync`, then `uv run pytest` runs the tests, and `uv run kit check` checks a fresh copy of
+  ChurchKit. Every tool in ChurchKit has a test in `tests/`.
+- After you change a contract or a `tool.toml`, run
+  `uv run kit reference` to update the reference pages, and
+  `uv run kit flows write` to update the example flows' pages.
+- Scripture text in ChurchKit must be public domain or licensed for this use. Never store, show or process
+  copyrighted translations such as the ESV.
+- Add a line to `CHANGELOG.md` that says what changed and what a church has to do.

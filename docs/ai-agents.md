@@ -89,7 +89,7 @@ programs they run. It's safe to approve the ones below. If you can choose
   (`uv run kit tool transcribe` lists them). After that, it doesn't connect to anything.
 - **Reading or downloading from YouTube** (`yt-dlp`) connects to youtube.com and to
   different names ending in googlevideo.com. Always allow googlevideo.com.
-- **Every other website** asks the first time, like your church's Google account
+- **For every other website,** the agent asks the first time, like your church's Google account
   or facebook.com. Go through them during setup, in
   stage 9 of [Start here](start.md), and not on a Sunday.
 
@@ -113,8 +113,7 @@ never see the key itself. That means:
 - **A web address that works as a key** (like the Google Drive script's address) can't go in this kind of
   storage. Keep it in `.env` on the computer ([Google Drive](providers/drive.md)).
 - **`git push` can't use a stored key,** so save with the `github` provider's way
-  `token` ([Saving the church's work](saving.md#with-a-token)). git can't read a private repository
-  there either, but `uv run kit pull` can. Let GitHub build and publish the website.
+  `token` ([Saving the church's work](saving.md#with-a-token)). With these agents, plain git can't read a private repository either, but `uv run kit pull` can. Let GitHub build and publish the website.
 
 ## What to tell it
 
@@ -248,7 +247,7 @@ writes are a different thing. They restate what a person preached, and your chur
 answers for them, so have someone read them before they go out.
 
 **It will tell you when teaching seems to depart from the creeds.** If something in a
-sermon it is working on, or in your church's statement of faith at set-up, seems to
+sermon it is working on, or in your church's statement of faith at setup, seems to
 depart from the Apostles' or Nicene Creed, or from what
 [the historic creeds](https://solafide.dev/creeds-and-confessions/) teach about the
 Trinity and the person of Christ, it tells you privately. It quotes the words and says

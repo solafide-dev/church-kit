@@ -104,7 +104,7 @@ A [clip](../clips.md) is a vertical video of three minutes or less, so YouTube a
   you answer this. For a sermon, the answer is no (`made_for_kids = false`).
 - **You can't add captions while a video is still uploading.** Wait until it's done, and add them on the
   video's **Subtitles** page.
-- **There may be videos on the channel you don't recognize.** Look through them before you change anything. Make a video private instead of deleting it.
+- **There may be videos on the channel you don't recognize.** Look through them before you change anything. Only change one if the church says so, and make it private instead of deleting it.
 - **Importing doesn't work from an online server.** YouTube blocks it. Import from a computer at home or
   in the church office.
 - **A certificate error** from `yt-dlp` on an agent's machine behind a proxy: yt-dlp

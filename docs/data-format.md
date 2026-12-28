@@ -1,10 +1,10 @@
 # The data format
 
-What is in `data/`, for anyone who writes a tool, or feeds the kit from a system of their own. This is
+This page is for programmers. It describes every file in `data/`, in case you're writing a tool or connecting a system of your own. This is
 data format 3.
 
-You do not need this to correct a sermon: `uv run kit set` does that
-([Fixing things](fixing-things.md)). To see what one sermon holds, `uv run kit show SERMON`.
+You don't need any of this to correct a sermon. Use `uv run kit set` for that
+([Fixing things](fixing-things.md)). To see what's saved for one sermon, run `uv run kit show SERMON`.
 
 ```
 data/
@@ -27,14 +27,14 @@ work/
   <type>/<id>/                     the files made from anything else, such as a bulletin
 ```
 
-`data/` is saved in the church's repository. `work/` stays on the machine. All of it is UTF-8 JSON, and
-`uv run kit check` checks every file and changes nothing. The shape of each piece is a JSON Schema in
-`contracts/pieces/`; `uv run kit pieces --schema` prints them.
+`data/` is saved in the church's repository. `work/` stays on the computer. The records are UTF-8 JSON.
+`uv run kit check` checks every file and doesn't change anything. The shape of each piece is a JSON Schema in
+`contracts/pieces/`, and `uv run kit pieces --schema` prints them all.
 
-**Two files for one sermon.** The record holds what lasts: what the sermon is, where its recording
-exists, what was posted, who gave each part, and what has happened to it. The work holds what is in
-hand: which flow it is on, which steps are done, the working files, the words of posts to come. When
-the last flow is finished, the work's file goes, and the record has a line that says so.
+**A sermon has two files.** The record has everything that lasts: what the sermon is, where its recording
+is, what was posted, where each detail came from, and its history. The progress file has the work that's still going
+on: which flows the sermon is on, which steps are done, the working files, and any posts that haven't gone out yet. When
+the last flow is finished, ChurchKit deletes the progress file and adds a line to the record's history.
 
 ## The least a sermon needs
 
@@ -51,8 +51,8 @@ the last flow is finished, the work's file goes, and the record has a line that 
 }
 ```
 
-With that it has a page on the website. Prefer the kit's commands to writing a file yourself: they check
-the shape and note who gave what. A program that writes files runs `uv run kit check` afterwards.
+That's enough for a page on the website. Use ChurchKit's commands instead of writing files yourself, if you can. They check
+the format and record where each detail came from. If your program does write files, run `uv run kit check` afterward.
 
 ## A sermon
 
@@ -95,104 +95,104 @@ the shape and note who gave what. A program that writes files runs `uv run kit c
 
 | Key | What it holds |
 | --- | --- |
-| `id` | The name of its files, and the last part of its page's address: the date and the title, in lower case with hyphens. Once the sermon is public it never changes. A second one of the same day and title has `-2`. A sermon with no title yet has `sermon` in its place, and takes its real id when the title comes. |
+| `id` | The name of its files, and the last part of its web address: the date and the title, in lower case with hyphens. It never changes once the sermon is public. If two sermons have the same day and title, the second one ends in `-2`. A sermon with no title yet uses `sermon` instead, and gets its real id when you add the title. |
 | `type` | `"sermon"`. |
-| `title`, `date`, `speaker` | The title as the church words it; the day, in the church's time zone; who preached. |
-| `passage` | `"Ephesians 6:10-20"`. Several are joined with `"; "`, and more verses of one chapter with a comma: `"Isaiah 54:7-8, 10"`. |
-| `topical` | `true` when it draws on several passages and is not preached from one. |
-| `description` | The church's own words about it, as they were posted. |
-| `summary`, `topics`, `sections` | A short write-up from the transcript alone; what it is about, by names from `data/topics.json`; and the stretches that teach on a topic, in seconds. |
+| `title`, `date`, `speaker` | The title, the day (in the church's time zone), and who preached. |
+| `passage` | `"Ephesians 6:10-20"`. Separate several passages with `"; "`, and more verses from the same chapter with a comma: `"Isaiah 54:7-8, 10"`. |
+| `topical` | `true` if the sermon draws on several passages instead of being preached from one. |
+| `description` | The church's own description, as it was posted. |
+| `summary`, `topics`, `sections` | A short summary that comes only from the transcript; the sermon's topics, using names from `data/topics.json`; and which parts of the sermon cover each topic, in seconds. |
 | `picture` | `file`, a copy inside `data/` of at most about 400 KB, or `url`, an `https://` address. |
-| `ai_content` | `true` when the recording is AI-generated or altered, such as a test sermon read by a made-up voice. A post to YouTube then says so. |
-| `public` | Whether the website may show it. [Below](#when-it-is-on-the-website). |
-| `note` | A line shown under the transcript: "The recording ends early." |
-| `transcript` | Which file it is, the `model` that made it, its `duration`, a fingerprint of its words as the kit wrote them (`made`), and `timed_on`: the copy its times are counted on. |
+| `ai_content` | `true` if the recording was made or altered with AI, such as a test sermon with an AI voice. YouTube posts then say so. |
+| `public` | Whether the website can show it. See [below](#when-it-is-on-the-website). |
+| `note` | A note shown under the transcript: "The recording ends early." |
+| `transcript` | The name of the transcript file, the `model` that made it, its `duration`, a fingerprint of the words as ChurchKit wrote them (`made`), and `timed_on`, the copy of the recording that its times match. |
 
 ### Where the recording exists: `media`
 
-One entry for each copy, wherever it is: a live stream, an episode, a video, the original in a folder.
+There's one entry for each copy of the recording: a livestream, a podcast episode, a video, or the original in a folder.
 
 | Key | What it holds |
 | --- | --- |
-| `id` | What this copy is called here: `"stream"`, `"youtube"`, `"podcast"`. |
+| `id` | The name of this copy: `"stream"`, `"youtube"`, `"podcast"`. |
 | `at` | Where it is: `"youtube"`, `"spotify"`, `"podcast"`, `"drive"`, or any other name. |
 | `kind` | `"audio"` or `"video"`. |
-| `url` | Its page, for a person to open. |
-| `file_url`, `bytes` | The address of the sound file itself, which the website can play, and its size. |
-| `id_there` | The place's own id for it. |
+| `url` | The page where a person can open it. |
+| `file_url`, `bytes` | The address of the audio file itself, so the website can play it, and its size. |
+| `id_there` | That site's own id for it. |
 | `duration` | How long the whole file is, in seconds. |
-| `sermon_bounds` | Where the sermon is in it: `start` and `end`, in seconds of that file. A file that is the sermon alone has 0 and its last second. |
-| `shift` | Only where the two starts do not say it: how many seconds later than the transcript's this copy's times are. |
-| `play` | `false` when the website should not play it: it was taken down, made private, or is kept for the church alone. |
+| `sermon_bounds` | Where the sermon starts and ends in this file: `start` and `end`, in seconds. If the file is just the sermon, that's 0 and the last second. |
+| `shift` | How many seconds later this copy's times are than the transcript's. It's only there if the two `start` times don't already show that. |
+| `play` | `false` if the website shouldn't play it, because it was taken down, made private, or is only for the church. |
 
-So how long the sermon is, and how to play a copy that holds a whole service from the right moment, are
-worked out from the copies and written nowhere else.
+ChurchKit works out the sermon's length from these entries, and where to start playing a recording of the whole
+service. It doesn't save either one anywhere else.
 
 ### The day it goes out: `goes_out`
 
-A date, with an hour behind it or without, by the church's clock: `"2026-12-28"`, `"2026-12-28 18:00"`. The steps that post it wait for that day. A sermon or a clip without one waits for nothing.
+A date, with or without a time, in the church's time zone: `"2026-12-28"`, `"2026-12-28 18:00"`. The posting steps wait for it. Without one, a sermon or clip doesn't wait.
 
 ### Where it goes: `goes_to`
 
-A list of places, `["facebook", "facebook-story"]`, by the names of the steps that post. Left out, it goes wherever its flow takes it.
+A list of places, `["facebook", "facebook-story"]`, using the names from the posting steps. Without it, the sermon or clip goes everywhere its flow posts.
 
 ### What was put out: `posts`
 
-One entry for each post. Whether a sermon is posted to a place is read here, so that nothing is
+There's one entry for each post. ChurchKit checks this list before it posts anything, so nothing gets
 posted twice.
 
 | Key | What it holds |
 | --- | --- |
-| `at` | The place, by the name the church's flow gives it. |
-| `when` | When it went out, with its zone. |
-| `media` | The `id` of the copy it carried. A post that only had a link has none. |
-| `url`, `id_there` | Its address and the place's id for it, where they are not those of the copy. |
-| `title`, `words` | What it went out with. |
+| `at` | The place, using the name in the church's flow. |
+| `when` | When it was posted, with the time zone. |
+| `media` | The `id` of the copy in the post. If the post only had a link, this is left out. |
+| `url`, `id_there` | The post's address and that site's id for it, if they're different from the copy's. |
+| `title`, `words` | The title and text of the post. |
 
 ### Who gave what: `sources`
 
-One entry for each part. `media.youtube` is one copy, `media.youtube.sermon_bounds` where the sermon is
-in it, `posts.facebook` one post, and `posts.facebook.words` its words.
+There's one entry for each detail. For example, `media.youtube` is one copy of the recording, `media.youtube.sermon_bounds` is where the sermon is
+in it, `posts.facebook` is one post, and `posts.facebook.words` is its text.
 
 | Key | What it holds |
 | --- | --- |
 | `by` | `"person"`, `"agent"` (an agent, or a language model) or `"tool"` (a program). |
-| `tool`, `model` | The tool, and the model where one answered. The tool `measure` only measured the file, and `shift` worked the value out from another copy. |
-| `at`, `kit` | When, and by which version of the kit. |
-| `was` | A short value that was there before, when a tool replaced another tool's. |
+| `tool`, `model` | The tool, and the model if one answered. The tool `measure` means ChurchKit only measured the file. `shift` means it worked out the value from another copy. |
+| `at`, `kit` | When, and which version of ChurchKit. |
+| `was` | The old value, if it's short and a tool replaced another tool's. |
 
 Three rules:
 
-- **A part with no entry is a person's word.** So a file written by hand needs no `sources`.
-- **A person's word is not replaced** by a tool or an agent. The kit says that it was kept.
-- **A tool's part may be replaced** by another tool, an agent or a person.
+- **If a detail has no entry, a person entered it.** So a file you write by hand doesn't need `sources`.
+- **A tool or an agent never replaces what a person entered.** ChurchKit tells you when it keeps a person's version.
+- **A tool, an agent or a person can replace what a tool entered.**
 
-The one exception is a job whose whole purpose is to change a thing: cutting a recording moves the
-transcript's times. The part stays the person's.
+There's one exception: a job that's meant to change something. Cutting a recording, for example, adjusts the
+times in the transcript. The transcript still counts as the person's.
 
 ### What has happened to it: `history`
 
-Lines, oldest first, never rewritten.
+A list of events, oldest first. ChurchKit only adds to it and never rewrites it.
 
-| `what` | When there is a line |
+| `what` | What happened |
 | --- | --- |
-| `made` | The record was begun. |
-| `finished` | It finished a flow: `flow`, the `steps` that were done, who `approved` it and when, with whom was asked and what they answered where the pause said whom, what the recording was (`recording`), and words that were never posted (`unsent`). |
-| `changed` | Something was changed after that: `parts`, what it `was` if that is short, and a `note` that says why. |
-| `repaired` | A repair, such as a transcript made again. |
-| `moved` | It was moved to a newer data format. |
-| `noted` | Somebody added a note (`uv run kit note`). |
+| `made` | The record was started. |
+| `finished` | It finished a flow. This has the `flow`, the `steps` that were done, who `approved` it and when, details about the recording (`recording`), and any text that was never posted (`unsent`). If the pause named people, it also has who was asked and what they answered. |
+| `changed` | Something changed after that: which `parts`, what it `was` if that's short, and a `note` that says why. |
+| `repaired` | Something was repaired, such as a transcript that was made again. |
+| `moved` | It was converted to a newer data format. |
+| `noted` | Someone added a note (`uv run kit note`). |
 
-The ordinary steps of a week make no lines: `sources` has them.
+Normal weekly steps don't add anything here. You'll find those in `sources`.
 
 ### When it is on the website
 
-`public` is `true` once somebody has said yes at the pause in its flow, or when its flow has no pause. What a
-person sets stands: `public: false` keeps it off, and nobody is asked to work on it. While its flow
-cannot be read, `public` is left as it was.
+`public` becomes `true` when someone approves the sermon at the pause in its flow, or right away if the flow has no pause. If a
+person sets it, it stays that way. `public: false` keeps the sermon off the website, and nobody is asked to work on it. If ChurchKit can't
+read the flow's file, it doesn't change `public`.
 
-A sermon is then shown once it has a title, a date, and something to play or a transcript to read. A
-copy can be played when it has a `file_url` or is a video on YouTube, and does not say `play: false`.
+The website then shows the sermon once it has a title, a date, and either something to play or a transcript to read. The website
+can play a copy that has a `file_url` or is a YouTube video, unless it says `play: false`.
 
 ## The work on it
 
@@ -222,29 +222,29 @@ copy can be played when it has a `file_url` or is a video on YouTube, and does n
 
 | Key | What it holds |
 | --- | --- |
-| `flows` | Each flow it is on, with what is noted of each step: `done`, the `tool` and who (`by`), a `note`; `showed`, a short digest of what could be seen in what it made; `again`, when it is to be done over; for a question, when it was `asked`, about what, and the mark of each card it `offered` to choose from; and why a tool said `not_yet`. For a question that says whom it asks: `asked_of` (whom, `at` what time and by which `way`), `answers` (`by` whom, what they `said`, and their `words`), `earlier` (the same of a question that was put before), and `of`, who "all" were when it was put. `(missing)` in place of a step holds whom it was asked for what is missing. |
-| `finished` | The flows it has finished, where another is still going on. |
-| `files` | The working files: their names in `work/<id>/` on the machine that made them, and of the recording its length, loudness and where the sermon is in it. |
-| `words` | The title and words written for each place and not posted yet. They move to the post when it goes out. |
-| `filed`, `cut_again` | That the original was moved to its folder for the ones that are done; and a new start and end that wait for a yes. |
-| `stand_in_id`, `page_stays` | That the id is a stand-in until there is a title; and that its page was there before, and stays. |
+| `flows` | Each flow it's on, with notes about each step. A step can have: when it was `done`, the `tool` and who did it (`by`), and a `note`; `showed`, a short digest of the details that are visible in what it made; `again`, if it has to be redone; and `not_yet`, the reason a tool gave for waiting. A question has when it was `asked`, what it was about, and a mark for each card it `offered` as a choice. If the pause names people, it also has `asked_of` (who was asked, `at` what time, and which `way`), `answers` (who answered, `by`; what they `said`; and their `words`), `earlier` (the same for an earlier version of the question), and `of` (everyone who counted as "all" when it was asked). `(missing)`, in place of a step, has who was asked for missing details. |
+| `finished` | The flows it has finished, if it's still on another one. |
+| `files` | The working files, by their names in `work/<id>/` on the computer that made them. For the recording, it also has the length, the loudness, and where the sermon is in it. |
+| `words` | The title and text for each place where it hasn't been posted yet. They move to the post when it goes out. |
+| `filed`, `cut_again` | That the original recording was moved to the folder for finished ones; and a new start and end that are waiting for approval. |
+| `stand_in_id`, `page_stays` | That the id is temporary until there's a title; and that the sermon already had a page, which stays. |
 
-A fact is in one of the two files only.
+Each fact is only in one of the two files.
 
-A run of a flow for the church as a whole is `data/progress/church/<flow>.json`, with `run` (when it
-began), `about` (what was put to people in it), `last` (the run before it), and `kept` (every run before it that put something to people and had an answer).
+A flow for the whole church saves its run in `data/progress/church/<flow>.json`, with `run` (when it
+started), `about` (what people were asked), `last` (the run before it), and `kept` (every earlier run that asked people something and got an answer).
 
 ## The other types
 
-An order of service, a song and a record of the church's own have the same `id`, `type`, `sources` and
-`history`, and their own pieces between them: [Orders of service](orders-of-service.md#what-a-service-holds),
+Orders of service, songs and your own types of records all have `id`, `type`, `sources` and
+`history` too, plus their own details: [Orders of service](orders-of-service.md#what-a-service-holds),
 [Songs](songs.md#what-a-song-holds), [Clips in detail](clips-in-detail.md#a-clip-is-a-thing-of-its-own), [Keeping track of anything else](data-types.md). A person has `name`, `also_called`,
-`titles`, `reach`, a list of ways with `by` and `at`, and `at_once`, true for somebody who is asked by all of them at the same time ([People](people.md)). One read from an outside system also
-says so: `from`, or for a song `copies`, with where it is (`at`), its `id` there and when it was
+`titles`, `reach` (a list of ways to reach them, with `by` and `at`), and `at_once`, which is true if they're asked every way at the same time ([People](people.md)). If a record came from another
+system, `from` says where, or `copies` for a song. It has the place (`at`), the record's `id` there, and when it was
 `fetched`.
 
-A type that the church keeps on one machine is not in `data/`: its record is
-`work/<type>/<id>/record.json`, with `progress.json` beside it
+If you keep a type on one computer only, it isn't in `data/`. The record is
+`work/<type>/<id>/record.json`, with `progress.json` next to it
 ([Settings](settings.md#where-each-kind-of-thing-is-kept)).
 
 ## A transcript
@@ -262,21 +262,21 @@ A type that the church keeps on one machine is not in `data/`: its record is
 }
 ```
 
-Each segment is its start and end in seconds and its words. More keys say what the transcriber measured,
-in the same seconds:
+Each segment has a start and an end, in seconds, and the words. The other keys show what the transcriber found.
+Their times are in seconds, too:
 
 | Key | What it holds |
 | --- | --- |
-| `filled` | Each stretch that still had sound and no words when the whole had been transcribed in order, and was transcribed again by itself. What was said between songs, and found by hearing a long stretch once more, is here too. |
-| `refill` | The shortest such stretch it looked for, in seconds. |
-| `punctuated` | How many words without a full stop make a passage that is read again for its punctuation. It is there whether or not one was found. |
-| `invented` | Each thing left out, with its times: a line the transcriber most likely made up in music or a pause, one it said again and again, and words it said twice where two parts meet. One that was really said is put back with `uv run kit transcripts SERMON --put-back "LINE"`. |
-| `unheard` | Each stretch that has sound and still no words: start, end, and how many seconds of it have sound. |
-| `measured` | The shortest stretch looked for when an older transcript was measured afterwards. |
+| `filled` | Each part that had sound but no words after the first pass, and was transcribed again by itself. This includes speech between songs that was found by listening to a long part once more. |
+| `refill` | The shortest part it looked for, in seconds. |
+| `punctuated` | How many words in a row without a period make ChurchKit read a passage again for its punctuation. It's there even if no passage needed it. |
+| `invented` | Everything that was left out, with its times: lines the transcriber probably made up during music or a pause, lines it kept repeating, and words it wrote twice where two parts meet. If something was really said, put it back with `uv run kit transcripts SERMON --put-back "LINE"`. |
+| `unheard` | Each part that has sound but still no words: the start, the end, and how many seconds have sound. |
+| `measured` | The shortest part ChurchKit looked for when it checked an older transcript later. |
 
 ## The topic list
 
-`data/topics.json`: groups, each with its topics.
+`data/topics.json` has groups of topics:
 
 ```json
 [
@@ -293,6 +293,6 @@ in the same seconds:
 ]
 ```
 
-`synonyms` help the reader choose a topic, and help people find it in search. No two topics share a
-name. A name that a sermon has and this list does not is left off the website, and
-`uv run kit check` says so.
+`synonyms` help the agent choose a topic, and help people find it when they search. Each topic needs a different
+name. If a sermon uses a topic that isn't on this list, the website doesn't show that topic, and
+`uv run kit check` tells you.

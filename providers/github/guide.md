@@ -61,7 +61,7 @@ For the agent:
    A store that takes a value only through a page the person pastes into needs the token
    made in **the same browser as that page**. If your browser's copy does not reach the
    person's computer, the person makes the token in their own browser and pastes it into
-   your store's page there. That is the one copy and paste in the whole set-up.
+   your store's page there. That is the one copy and paste in the whole setup.
 3. **Write the steps** in `agent/setup.md`, as you did them: the account, each field and
    choice, the expiry date, and where the token is kept. Never the token.
 4. **Check:** `uv run kit provider github --check`. It reads the repository back, says
@@ -94,7 +94,7 @@ git commit -m "The website's Action, as ChurchKit VERSION has it [skip ci]" .git
 git push
 ```
 
-Keep `[skip ci]` in the note: the new file may call a part of the kit that is not there until you save, and with it GitHub does not run the file yet. If the
+Keep `[skip ci]` in the note. The new file may need parts of ChurchKit that aren't there until you save, and this keeps GitHub from running it too early. If the
 push is refused for a workflow there too, run `gh auth refresh -s workflow` and push again. Then, on your own machine:
 
 ```sh

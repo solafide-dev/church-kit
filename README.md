@@ -248,7 +248,7 @@ processed.
 
 ## For developers
 
-`uv sync --all-extras`, then `uv run pytest` runs the tests, and `uv run kit check` checks the starter itself. The
+`uv sync --all-extras`, then `uv run pytest` runs the tests, and `uv run kit check` checks a fresh copy of ChurchKit. The
 contracts are in `contracts/`, the code that reads them in `kit/`, each tool in `tools/`, each provider in
 `providers/`. [Build your own](docs/custom.md) says how each is made. If something does not work as a guide says, please
 [open an issue](https://github.com/solafide-dev/church-kit/issues).

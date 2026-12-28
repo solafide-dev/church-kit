@@ -8,7 +8,7 @@ You don't have to. You can add a sermon website and leave everything else alone:
 - **Nobody changes how they post.**
 - **You don't need anyone's password.** ChurchKit only reads what the public can already see.
 - **It doesn't change anything your church has:** no posts, descriptions, podcast settings or accounts.
-- **You can undo it** by deleting two folders on GitHub.
+- **You can undo it** by deleting two repositories on GitHub. (A repository is a folder that keeps its history.)
 
 ## What to say to your agent
 
@@ -29,7 +29,7 @@ can do a lot more, but here it only does this one job, called the
 | `fetch` | Downloads each recording so it can be transcribed. | It only reads. |
 | `transcribe` | Transcribes the recording. | Your computer. |
 | `read` | Reads the transcript, writes a summary, and finds the topics and the passage. | Your computer, or your AI agent. |
-| `publish` | Saves the sermon information in a private folder on GitHub. GitHub builds the website and puts it in a public one. | Those two folders on GitHub, and nothing else. |
+| `publish` | Saves the sermon information in a private repository on GitHub. GitHub builds the website and puts it in a public one. | Those two repositories, and nothing else. |
 
 All your church's podcast service or YouTube channel sees is one download of each recording, just like any other listener.
 

@@ -3,7 +3,7 @@
 > "Some of our older sermons don't have a transcript, and some don't have a summary."
 
 If your sermons are already in ChurchKit but some are missing a transcript, a summary, topics or artwork, your agent can fill in what's missing.
-It leaves everything else alone.
+It skips whatever a sermon already has.
 
 ## What to say to your agent
 
@@ -83,7 +83,7 @@ one off this flow, use `uv run kit leave fill-gaps SERMON`.
 
 ## Doing a piece over
 
-This flow never replaces what a sermon already has. If you don't like a summary, make it again:
+This flow skips any step whose result a sermon already has. When it writes a summary, it may also clean up the title, unless a person entered it. If you don't like a summary, make it again:
 
 ```sh
 uv run kit do SERMON read --again

@@ -144,8 +144,7 @@ and for what.
 
 `uv run kit flows` lists each flow with one of three words.
 
-- **has problems:** the flow cannot be the job it says it is. The line under it says
-  why. For example, a step's tool needs a piece that no step gives:
+- **has problems:** the flow can't work the way it's written. The line under it says why. For example, a step's tool needs a piece that no step gives:
 
   ```
   step 'video': make-video needs the picture (picture), and no step before it gives
@@ -157,7 +156,7 @@ and for what.
   Other problems: a tool that does not exist, a step that comes after one that is not in
   the flow, steps that go round in a loop, a setting in `with` that the tool does not
   have.
-- **needs set-up:** the flow is sound, and a tool in it is not ready on this machine: a
+- **needs setup:** the flow is sound, and a tool in it is not ready on this machine: a
   program is not installed, or a setting only the church can give is empty. Each line
   says what is needed and how to do it.
 - **ready.**
@@ -245,8 +244,7 @@ each flow's import and then every step a program can do.
 **A sermon begins at its date.** `plan` needs only the day; the rest can come later.
 
 - **The same day planned again** is the same sermon. What was empty is filled in, and
-  what is there is left. If the title given is another one, the kit stops and says both
-  ways on: change that sermon's title, or begin another sermon that day with `--another`.
+  what is there is left. If the title given is another one, ChurchKit stops and gives you two choices: change that sermon's title, or start another sermon that day with `--another`.
 - **A recording taken in for a day with a sermon begun** and no recording joins that
   sermon, whichever flow took it in. If two sermons are waiting for one that day, the kit
   stops and asks which: `--for SERMON`, or `--another`.
@@ -279,11 +277,10 @@ A sermon that joins a flow stays on those it is on already. Last Sunday's sermon
 
 - `uv run kit next SERMON` lists each flow by itself. A step that two of them have is typed with its flow:
   `uv run kit do SERMON weekly.read`.
-- What one flow has made, the other need not. A place that one has posted to is not posted to by the other.
+- If one flow has already made something, the other one doesn't make it again. If one has posted the sermon somewhere, the other one doesn't post it there.
 - Every flow's yes is asked for. The sermon is on the website once each pause that holds it back has been
   passed.
-- `uv run kit leave FLOW SERMON` takes it off one it has not finished. What was done stays done. In a church with an admin, nothing new of one that
-  waited for a yes goes out until there is one ([People](people.md#asking-and-what-came-back)).
+- `uv run kit leave FLOW SERMON` takes it off one it has not finished. What's done stays done. If your church has an admin and the sermon was waiting for approval, nothing new goes out until someone approves it ([People](people.md#asking-and-what-came-back)).
   `uv run kit join FLOW SERMON --instead` puts it on one and takes it off the others.
 
 A sermon that is taken off a flow before anyone said yes to it there stays off the website, and the kit says how
@@ -340,15 +337,13 @@ step, like "look at the page", doesn't hold anything back. If the flow has no st
 has no pause, a sermon gets its page as soon as people can read it or play it.
 
 Once a sermon has a page, it keeps it, even if something has to be approved again or the sermon joins another
-flow. That way, links keep working. The one exception is a sermon that people can only read. It comes off the website until
-someone approves it again. ChurchKit tells you whenever it takes a page down or holds one back.
+flow. That way, links keep working. The one exception is a sermon that people can only read, and that's on the website only because of an approval in the flow it's still on. If what was approved changes, it comes off the website
+until someone approves it again. ChurchKit tells you whenever it takes a page down or holds one back.
 
 If ChurchKit can't read a flow's file, it can't tell whether the flow needs approval, so nothing new goes on the
 website until you fix it. `uv run kit flows` tells you what's wrong.
 
-A tool before the pause may ask for what the person said to be kept: `make-card`, when the card is made new each week,
-has their words about it written in `design/language.md`, so the
-next card is closer to what they like. `uv run kit next` shows that with the pause, and
+A step before the pause may ask the agent to save what the person says. When the card is new each week, `make-card` saves their comments in `design/language.md`, so the next card is closer to what they like. `uv run kit next` shows that with the pause, and
 `uv run kit pass` says it again once the pause is passed.
 
 ### When something changes
@@ -360,8 +355,7 @@ to remember what to redo.
 changes, ChurchKit makes the card again and tells you why: "the title changed since this was done".
 Then it redoes whatever used the card, like the video.
 
-**A yes lets out what there was to let out.** With each yes the kit keeps the places the flow posted to then. A step for another
-place that is put into the flow later is not done for what had its yes before, unless its `goes_to` names the place
+**An approval only covers the places your flow posted to at the time.** If you add another place later, ChurchKit doesn't post earlier sermons and clips there, unless `goes_to` names the place
 ([Where it goes](clips.md#where-it-goes)).
 
 **It asks for approval again.** If anything the person approved changes before the

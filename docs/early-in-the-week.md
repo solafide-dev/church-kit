@@ -126,7 +126,7 @@ the passages. `uv run kit next` then lists what each one still needs.
 **Have a guest preacher?** Start the sermon with the date.
 `uv run kit ask --missing SERMON` tells the agent what to ask the guest for.
 
-**Two sermons on the same day?** Start the second one with `--another`. When a recording comes in, ChurchKit
+**Two sermons on the same day?** Start the second one with `--another`. If both are still waiting for a recording when one comes in, ChurchKit
 asks which sermon it belongs to.
 
 **Use your order of service.** If it lists the

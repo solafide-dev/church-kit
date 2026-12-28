@@ -63,7 +63,7 @@ uv run kit agree
   ```
 
   It's still one question, and the first answer counts, whether it's a yes or a no. The agent then sends a short note the other ways, so the person
-  doesn't answer again. If one way doesn't work, the agent uses the others and tells you. This setting works right away, without an admin's approval. Without it, the agent tries one way
+  doesn't answer again. If one way doesn't work, the agent uses the others and tells you. This setting works right away. Unlike a new address or title, it doesn't need an admin's approval. Without it, the agent tries one way
   at a time.
 - **Other names.** `--also` adds another name your church uses. That way, when the speaker is "Pastor Tom", ChurchKit
   knows it's Tom Hale. You don't need it for a title in front of the name if the person has that title.
@@ -121,7 +121,7 @@ approve = { title = "elder" }
 
 You can list more than one title, `approve = { title = ["elder", "admin"] }`, and any of them can approve. You can also use `yes`,
 `in_turn` and `no_answer`: `approve = { title = "elder", yes = 2 }`.
-Until you add this line, ChurchKit doesn't check who approves a pause.
+Until you add this line, ChurchKit doesn't check who approves a pause that doesn't name anyone.
 **After that, it applies to every pause that doesn't name anyone.** That includes a pause where the agent only checks a fact and doesn't need approval, so go
 through your flows when you add this line, and mark those pauses as shown below.
 
@@ -281,7 +281,8 @@ tells you where it is and who to ask about it. It doesn't take anything down.
 stays off the website and doesn't get posted, even if you put it on another flow. It needs a yes, or someone who's allowed to settle it can release it.
 Ask them first, and record what they say: `uv run kit set SERMON public true --by WHO --way WAY --words "what they said"`. `uv run kit show` tells you if a sermon or clip is on hold.
 
-**A second flow doesn't get around it either.** If one flow is waiting for approval before it posts somewhere, another flow that posts to the same place waits too.
+**A second flow doesn't get around it either.** If one flow is waiting for approval before it posts somewhere, another flow that posts to the same place without asking anyone waits too. A flow with its own pause goes
+by its own approval.
 
 ## Who may do what
 
@@ -304,12 +305,12 @@ pastor = "elder"
 | `approve` | Approve any pause that doesn't name someone, except [what the agent checks itself](#what-the-agent-checks-itself). | ChurchKit doesn't check who approves. |
 | `correct` | Make corrections with `uv run kit set` and `uv run kit unset`, using `--by`. | ChurchKit doesn't ask who's making the correction. |
 | `approve_design` | Approve [a design](design-language.md). | An admin. |
-| `settle` | Settle a pause that someone said no to, or that nobody can answer or did. They can also release a sermon that's still waiting for approval (`uv run kit set SERMON public true --by WHO --way WAY --words "..."`, after you've asked them). | An admin. |
+| `settle` | Settle a pause when someone said no, when nobody is able to answer, or when nobody did. They can also release a sermon that's still waiting for approval (`uv run kit set SERMON public true --by WHO --way WAY --words "..."`, after you've asked them). | An admin. |
 | `change_flows` | Change a flow. | An admin. |
 | `change_settings` | Change `config/`, including your own prompts there, and `church.toml`. | An admin. |
 | `change_people` | Change titles, and how people are reached. | An admin. |
 | `change_this` | Change this table. | An admin. |
-| Your own words, in quotes | Ask the agent to do that. With `yes`, they decide it together ([above](#all-the-elders-for-something-that-is-no-sermon)). `then` is `"propose"` (the owner has to approve it first) or `"do"`. | The agent tells the owner and doesn't do it. |
+| Your own words, in quotes | Ask the agent to do that. With `yes`, they decide it together ([above](#all-the-elders-for-something-that-is-no-sermon)). `then` is `"propose"` (the owner, the person who set up the agent, has to approve it first) or `"do"`. | The agent tells the owner and doesn't do it. |
 
 To check one person, use `uv run kit may "change the wording on the website" --by john-carter --way email`.
 `uv run kit requests` lists your own lines, along with any rules in [`config/requests.toml`](providers-and-ways-in.md#who-may-ask-the-agent-for-what).

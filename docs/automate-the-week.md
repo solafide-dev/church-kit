@@ -83,8 +83,8 @@ channel = "the church's channel, not a personal one"
 visibility = "public"
 ```
 
-For each place, choose how your agent signs in: its own connection or the website. Do the same in `config/spotify.toml` and
-`config/facebook.toml`. The first post in each place is a
+For each place, choose how to sign in. YouTube can use the website or your agent's own connection, Spotify only has the website, and Facebook can also use a token,
+which is best if you want it to run by itself. Set these in `config/spotify.toml` and `config/facebook.toml` too. The first post in each place is a
 test that you check together.
 [Posting your sermons](publishing.md) explains all of this.
 
@@ -181,7 +181,7 @@ private first, if the site allows it, and write down any problems in `agent/hurd
 
 - **New artwork each week, or the same design:** `uv run kit design way card weekly` or `template`
   ([Your church's look](design-language.md#which-way-for-each-item)). Normally it's new each week, which needs an agent that
-  can make or find pictures. It starts from your church's look and remembers what you've said about earlier ones. With one design, ChurchKit fills it in, and nobody has to approve it each week.
+  can make or find pictures. It starts from your church's look and remembers what you've said about earlier ones. With one design, ChurchKit fills it in, and nobody has to check new artwork each week. The card is still part of what you approve before the sermon is posted.
 - **To do it all without an agent's writing,** set `answered_by = "gemini"` in
   `config/read-transcript.toml` and `config/write-posts.toml`, and run `uv run kit design way card template`. `go` then does those steps too
   ([Settings](settings.md)).

@@ -43,9 +43,9 @@ work the same way. They can have flows, pauses, details to ask for, a history, a
 | `sermon` | A sermon ([the data format](data-format.md)). | Its date and title. |
 | `service` | An order of service ([Orders of service](orders-of-service.md)). | Its date and name. |
 | `song` | A song the church sings ([Songs](songs.md)). | Where it was read from, and its title. |
-| `clip` | One short piece of a sermon, to be put out by itself ([Clips](clips.md)). | Its sermon and its title; and two that are the same piece are one. |
+| `clip` | One short piece of a sermon, to be put out by itself ([Clips](clips.md)). | Its sermon and its title. Two clips of the same part count as one. |
 | `saved-order` | An order that services begin from ([Orders of service](orders-of-service.md#the-same-order-every-week)). | Its name. |
-| `person` | Somebody of the church: their titles, and how they are reached ([People](people.md)). | Their name. |
+| `person` | Someone in the church: their titles, and how to reach them ([People](people.md)). | Their name. |
 | `custom-...` | One of the church's own. | What you say. |
 
 ## Naming one
@@ -150,12 +150,11 @@ uv run kit start retreats --title "Spring Retreat"
 uv run kit next
 uv run kit set custom-retreat/spring-retreat date 2027-05-01
 uv run kit do custom-retreat/spring-retreat packing
-uv run kit pass custom-retreat/spring-retreat approve --by "the organiser"
+uv run kit pass custom-retreat/spring-retreat approve --by "the organizer"
 ```
 
 `kit start` takes the pieces a person gives, by name. You don't need a step that begins the record. The first step does have to
-be a tool, though: a flow on a type of your own can't open with a pause, since a pause holds back what comes after something. What a bulletin or the website shows of such records is a setting of theirs
-([Make a bulletin](bulletin.md)).
+be a tool, though: a flow on a type of your own can't open with a pause, since a pause holds back what comes after something. To show these records in the bulletin, use its settings ([Make a bulletin](bulletin.md#3-blocks)).
 
 ## Another example: events in the bulletin
 

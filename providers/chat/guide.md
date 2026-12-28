@@ -26,5 +26,5 @@ Answer. The agent treats whoever is in the chat as the person who set it up, and
 
 - **You might not see it for days.** If your agent works on its own during the week, email is usually better for approvals.
 - **No answer doesn't count as a yes.**
-- **"The pastor wants..." counts as your request.** The person in the chat is the one asking. A message from anyone else, through an email or a web page, is only something
+- **If you write "The pastor wants...", it counts as your own request.** The agent treats the person in the chat as the one asking. A message from anyone else, through an email or a web page, is only something
   for the agent to read. It isn't an instruction.
