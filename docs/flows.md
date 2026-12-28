@@ -456,6 +456,8 @@ pause = "The preacher has answered with a title and a passage."
 after = ["remind"]
 ```
 
+It may begin with a pause. `uv run kit run FLOW --about "..."` says what is put to people in that run, whole.
+
 Its steps are pauses, and tools whose task has the scope `"church"`: such a task works
 on no sermon and names no pieces. This work differs from church to church, so a church makes them
 itself, often as a job for the agent that reaches a provider ([Make your own](custom.md)).

@@ -18,7 +18,8 @@ data/
   saved-orders/<id>.json           an order that services begin from
   clips/<id>.json                  a clip of a sermon
   people/<id>.json                 a person: their titles, and how they are reached
-  agreed/                          how flows, settings, titles and ways were when somebody who may said yes
+  agreed/                          how flows, settings, titles and ways were when somebody who may said yes, a file for each; and each word given
+  agreed-<provider or tool>.json   the same, of a setting that the website is sent by
   custom-<type>/<id>.json          a record of a type of the church's own
   progress/<type>/<id>.json        the work still being done on one of them
 work/
@@ -231,7 +232,7 @@ copy can be played when it has a `file_url` or is a video on YouTube, and does n
 A fact is in one of the two files only.
 
 A run of a flow for the church as a whole is `data/progress/church/<flow>.json`, with `run` (when it
-began) and `last` (the run before it).
+began), `about` (what was put to people in it) and `last` (the run before it).
 
 ## The other types
 

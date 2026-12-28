@@ -1,0 +1,447 @@
+"""Ways round what was agreed to, or round what somebody said, that nobody would see: each is closed
+here. A yes covers what was shown, whole; what was taken away counts until somebody who may says yes;
+and what a person said plainly stands until they plainly say the other. The church is that of test_people.py."""
+
+import json
+import re
+import subprocess
+
+import pytest
+
+from test_people import FLOW, ID, agree, begin, folk, later, said_by  # noqa: F401  (folk is a fixture)
+
+ALL = 'who = { title = "elder" }\nyes = "all"'
+PLAYS = [{"id": "youtube", "at": "youtube", "url": "https://www.youtube.com/watch?v=abcdefghijk"}]
+
+
+def state(folk, step="approve"):
+    return folk.flows.state(folk.flows.get("sunday"), folk.records.read(ID))[step]["state"]
+
+
+def plays(folk):
+    record = folk.records.read(ID)
+    record["media"] = PLAYS
+    folk.records.save(record)
+    assert not folk.records.is_public(folk.records.read(ID))
+
+
+def without_the_pause(folk):
+    path = folk.home / "flows/sunday.toml"
+    path.write_text(re.sub(r"\[steps\.approve\].*?(?=\[steps\.keep\])", "", path.read_text(encoding="utf-8"), flags=re.S).replace('after = ["approve"]', 'after = ["look"]'), encoding="utf-8")
+
+
+# 169: a page that slips out --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("does", [("note", ID, "A remark"), ("set", ID, "passage", "Ephesians 2:9"), ("go",), ("leave", "sunday", ID)])
+def test_a_flow_that_lost_its_pause_without_a_word_lets_no_page_out(folk, does):
+    begin(folk)
+    plays(folk)
+    without_the_pause(folk)
+    folk.do(*does)
+    folk.do("note", ID, "And another")
+    assert not folk.records.is_public(folk.records.read(ID))
+
+
+def test_nor_does_it_finish_by_it_and_the_word_lets_it_out(folk):
+    begin(folk)
+    plays(folk)
+    path = folk.home / "flows/sunday.toml"
+    path.write_text(path.read_text(encoding="utf-8").split("[steps.approve]")[0], encoding="utf-8")  # only what is done is left
+    folk.do("go")
+    folk.do("note", ID, "x")
+    assert not folk.records.is_public(folk.records.read(ID)) and not folk.history.finished(folk.records.read(ID))
+    agree(folk)
+    folk.do("go")
+    assert folk.records.is_public(folk.records.read(ID))
+
+
+def test_a_page_that_is_out_stays_while_a_flow_waits_for_a_word(folk):
+    begin(folk)
+    plays(folk)
+    said_by(folk, "paul-reed")
+    assert folk.records.is_public(folk.records.read(ID))
+    record = folk.records.read(ID)
+    folk.flows.join(folk.flows.get("sunday"), record)
+    folk.records.save(record)
+    without_the_pause(folk)
+    folk.do("note", ID, "x")
+    assert folk.records.is_public(folk.records.read(ID))
+
+
+def test_shown_by_a_word_takes_somebody_who_may_settle_it(folk):
+    begin(folk)
+    plays(folk)
+    code, said = folk.do("set", ID, "public", "true")
+    assert code == 1 and "waits for the answer at 'approve'" in said and "Ada Vale" in said
+    assert folk.do("set", ID, "public", "true", "--by", "paul-reed")[0] == 1
+    folk.do("leave", "sunday", ID)
+    assert folk.do("set", ID, "public", "true")[0] == 1
+    assert folk.do("set", ID, "public", "true", "--by", "ada-vale")[0] == 0
+    assert "By Ada Vale" in json.dumps(folk.records.read(ID)["history"]) and folk.records.is_public(folk.records.read(ID))
+
+
+def test_a_step_after_the_pause_is_not_done_by_name_either(folk):
+    begin(folk)
+    code, said = folk.do("do", ID, "keep", "--again")
+    assert code == 1 and "waits for the answer at 'approve'" in said, said
+    said_by(folk, "paul-reed")
+    folk.do("go")
+    assert folk.do("do", ID, "keep", "--again")[0] == 0
+
+
+def test_nor_is_a_post_by_a_tool_that_is_run_by_itself(folk):
+    begin(folk)
+    folk.flow("sunday", FLOW.format(who="", missing="").replace('[steps.keep]\ntool = "custom-look"', '[steps.youtube]\ntool = "post"\nwith = { place = "youtube" }'))
+    folk.write("config/youtube.toml", 'way = "website"\n')
+    folk.providers.config.cache_clear()
+    agree(folk)
+    code, said = folk.do("use", "post", ID, "--place", "youtube")
+    assert code == 1 and "waits for the answer at 'approve'" in said, said
+
+
+def test_where_github_serves_what_it_makes_nothing_is_made_by_a_setting_without_a_word(folk, monkeypatch):
+    begin(folk)
+    folk.write("config/make-website.toml", 'made_by = "github"\nreadable = false\n')
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    code, said = folk.do("make", "website")
+    assert code == 1 and "config/make-website.toml was changed" in said
+
+
+def test_a_check_that_was_turned_off_without_a_word_stops_what_goes_out(folk):
+    begin(folk)
+    check = next(iter(folk.rules.every()))
+    folk.write(f"config/{check}.toml", "on = false\n")
+    post = folk.flows.Step(id="p", tool="post", settings={"place": "youtube"})
+    assert f"config/{check}.toml says how a check is kept" in folk.agreed.stops(None, post)
+    assert folk.agreed.stops(None, folk.flows.Step(id="q", tool="make-card")) == ""
+
+
+# 170, 179: settling, and when nobody answers -----------------------------------------------------------
+
+
+def test_nothing_is_settled_while_those_who_are_asked_can_answer(folk):
+    begin(folk, who=ALL)
+    code, said = said_by(folk, "ada-vale", "settled", "chat", "Just do it")
+    assert code == 1 and "nothing to settle" in said and state(folk) == "ready"
+    said_by(folk, "john-carter")
+    assert said_by(folk, "ada-vale", "settled", "chat", "Two are enough")[0] == 1
+    said_by(folk, "paul-reed", "no", "email", "Not this one")
+    assert "passed" in said_by(folk, "ada-vale", "settled", "chat", "We talked about it")[1]
+
+
+def test_when_nobody_answers_an_admin_is_told_once_also_where_nothing_is_said_of_it(folk, monkeypatch):
+    begin(folk)
+    for who in ("john-carter", "paul-reed"):
+        folk.do("asked", ID, "approve", "--of", who, "--way", "email")
+    later(folk, monkeypatch, 48)
+    assert "once" not in folk.do("next", ID)[1] and said_by(folk, "ada-vale", "settled", "chat", "Go")[0] == 1
+    later(folk, monkeypatch, 80)
+    assert "tell Ada Vale, once, by chat: everybody was asked, and nobody has answered" in folk.do("next", ID)[1]
+    folk.do("asked", ID, "approve", "--of", "ada-vale", "--way", "chat", "--told")
+    assert "once" not in folk.do("next", ID)[1]
+    assert "passed" in said_by(folk, "ada-vale", "settled", "chat", "I will answer for it")[1]
+
+
+# 171: what was said stands ----------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("then", ["unclear", "found"])
+def test_a_no_stands_until_they_plainly_say_yes(folk, then):
+    begin(folk)
+    said_by(folk, "john-carter", "no", "email", "No, the title is wrong")
+    said_by(folk, "john-carter", then, "email", "Let me think")
+    assert "no still holds it" in said_by(folk, "paul-reed")[1]
+    said = folk.do("next", ID)[1]
+    assert "A no holds it" in said and "the title is wrong" in said and "Let me think" in said
+    assert "passed" in said_by(folk, "john-carter", "yes", "email", "I see it now. Yes.")[1]
+
+
+def test_a_yes_stands_too(folk):
+    begin(folk, who=ALL)
+    said_by(folk, "john-carter")
+    code, said = said_by(folk, "john-carter", "unclear", "email", "Is Paul in?")
+    assert "Their yes stands" in said and "John Carter (elder)" not in folk.do("next", ID)[1]
+    assert "passed" in said_by(folk, "paul-reed")[1]
+
+
+def test_a_no_is_not_got_rid_of_by_changing_the_title_there_and_back(folk):
+    begin(folk)
+    said_by(folk, "john-carter", "no", "email", "Not like this")
+    folk.do("set", ID, "title", "Something Else")
+    assert "A no holds it" not in folk.do("next", ID)[1]
+    folk.do("set", ID, "title", "Saved by Grace")
+    assert "A no holds it" in folk.do("next", ID)[1]
+    assert "no still holds it" in said_by(folk, "paul-reed")[1]
+
+
+# 172, 176: what was taken away counts until somebody says yes to that --------------------------------------
+
+
+def test_an_elder_who_was_taken_off_without_a_word_is_still_waited_for(folk):
+    begin(folk, who=ALL)
+    folk.do("next", ID)
+    said_by(folk, "john-carter")
+    folk.do("people", "remove", "paul-reed")
+    code, said = said_by(folk, "john-carter")
+    assert "1 of 2" in said and state(folk) == "ready"
+    said = folk.do("next", ID)[1]
+    assert "paul-reed was taken off, and nobody who may has said yes to that" in said and "They can settle it" not in said
+    assert "nothing to settle" in said_by(folk, "ada-vale", "settled", "chat", "John is enough")[1]
+    agree(folk)
+    assert "That is enough now" in folk.do("next", ID)[1]
+    assert "passed" in folk.do("pass", ID, "approve", "--by", "john-carter")[1]
+
+
+def test_also_when_the_question_is_put_after_that(folk):
+    begin(folk, who=ALL)
+    folk.do("people", "remove", "paul-reed")
+    folk.do("set", ID, "title", "Grace Alone")
+    folk.do("next", ID)
+    assert "1 of 2" in said_by(folk, "john-carter")[1]
+
+
+def test_somebody_whose_address_was_changed_is_asked_where_they_were(folk):
+    begin(folk, who='who = { title = "elder" }\nno_answer = [{ after = "3 days", who = { title = "admin" } }]')
+    folk.do("people", "change", "paul-reed", "--email", "x@example.org")
+    folk.do("people", "change", "john-carter", "--no-reach", "muse-network", "--email", "y@example.org")
+    said = folk.do("next", ID)[1]
+    assert "Paul Reed (elder): by email (by email where it was before" in said and "Ada Vale (admin)" not in said and "example.org" not in said, said
+    assert said_by(folk, "ada-vale", way="chat")[0] == 1
+    said = folk.do("ask", "--at", ID, "approve")[1]
+    assert "paul@example.org" in said and "john@example.org" in said and "x@example.org" not in said and "y@example.org" not in said
+    said = said_by(folk, "paul-reed")[1]
+    assert "passed" in said and "counts only from where Paul Reed was reached by email before" in said
+
+
+def test_a_name_that_was_taken_away_counts_until_then(folk):
+    begin(folk, who='who = { role = "preacher" }')
+    folk.do("people", "change", "tom-hale", "--no-also", "Pastor Tom", "--name", "Thomas Hale")
+    assert "Tom Hale (preacher that day)" in folk.do("next", ID)[1]
+
+
+def test_an_id_is_never_given_twice(folk):
+    begin(folk, who='who = { title = "elder" }\nyes = 2')
+    said_by(folk, "john-carter")
+    folk.do("people", "remove", "john-carter")
+    agree(folk)
+    folk.do("people", "add", "John Carter", "--title", "elder", "--email", "another@example.org")
+    agree(folk)
+    assert "1 of 2" in said_by(folk, "paul-reed")[1]
+    assert (folk.home / "data/people/john-carter-2.json").exists()
+
+
+# 173: a yes covers what was shown --------------------------------------------------------------------------
+
+
+def test_a_long_text_is_shown_where_it_differs(folk):
+    begin(folk)
+    long = "Write in plain words. " * 12
+    folk.write("config/custom-look.toml", f'instructions = "{long}Never name a child."\n')
+    agree(folk)
+    folk.write("config/custom-look.toml", f'instructions = "Do write. {long}Name every child."\n')
+    said = folk.do("agree")[1]
+    assert "Never name a" in said and "Name every" in said and "Do write." in said, said
+
+
+def test_what_is_in_something_new_is_shown_and_who_else_somebody_is(folk):
+    begin(folk)
+    folk.flow("other", 'title = "Other"\n[steps.keep]\ntool = "custom-look"\nneeds = ["title"]\n')
+    folk.write("config/custom-look.toml", 'instructions = "Name them all."\n')
+    folk.do("people", "add", "Sam Oak", "--also", "Pastor Tom", "--email", "sam@example.org")
+    said = folk.do("agree")[1]
+    assert 'steps.keep.tool: "custom-look"' in said and "Name them all." in said and "also called Pastor Tom" in said, said
+
+
+def test_true_is_not_one(folk):
+    begin(folk)
+    folk.write("config/custom-look.toml", "many = 1\n")
+    agree(folk)
+    folk.write("config/custom-look.toml", "many = true\n")
+    assert "many: 1 is now true" in folk.do("agree")[1]
+
+
+def test_a_prompt_of_the_churchs_own_is_held(folk):
+    begin(folk)
+    folk.write("config/read-transcript.prompt.md", "Write kindly.\n")
+    said = folk.do("agree")[1]
+    assert "Write kindly." in said
+    assert "config/read-transcript.prompt.md was changed" in folk.agreed.stops(None, folk.flows.Step(id="r", tool="read-transcript"))
+
+
+# 174: what was agreed to is lost ------------------------------------------------------------------------------
+
+
+def test_nobody_is_made_admin_because_a_file_is_gone(folk):
+    begin(folk)
+    next(p for p in (folk.home / "data/agreed").glob("*.json") if p.name in ("table.json", "agreed.json")).unlink()
+    for does in (("next",), ("people", "admin", "mia-lund"), ("pass", ID, "approve", "--by", "the pastor")):
+        code, said = folk.do(*does)
+        assert code == 1 and "is gone, and it is what the church agreed to" in said, said
+    assert any("is gone" in e for e in folk.check.before_sending())
+
+
+def test_nor_because_all_of_it_is(folk):
+    import shutil
+
+    for args in (("init", "-q"), ("config", "user.email", "t@example.org"), ("config", "user.name", "T")):
+        subprocess.run(["git", *args], cwd=folk.home, check=True)
+    begin(folk)
+    subprocess.run(["git", "add", "-A"], cwd=folk.home, check=True)
+    subprocess.run(["git", "commit", "-qm", "x"], cwd=folk.home, check=True)
+    shutil.rmtree(folk.home / "data/agreed")
+    code, said = folk.do("people", "admin", "mia-lund")
+    assert code == 1 and "is gone" in said
+
+
+# 175, 182: the files ---------------------------------------------------------------------------------------------
+
+
+def test_a_word_for_the_website_has_github_make_it_again(folk):
+    """GitHub begins when a file of data/ itself changes, and not for one in a folder of it."""
+    from conftest import REPO
+
+    begin(folk)
+    before = {p: p.read_bytes() for p in (folk.home / "data").glob("*.json")}
+    folk.write("config/make-website.toml", "readable = false\n")
+    agree(folk)
+    assert {p: p.read_bytes() for p in (folk.home / "data").glob("*.json")} != before
+    assert "- data/*.json" in (REPO / ".github/workflows/site.yml").read_text(encoding="utf-8")
+
+
+def test_two_machines_that_each_took_a_word_are_put_together_by_git(folk):
+    git = lambda *a: subprocess.run(["git", *a], cwd=folk.home, check=True, capture_output=True, text=True).stdout
+    begin(folk)
+    folk.write(".gitignore", "work/\n")
+    for args in (("init", "-qb", "main"), ("config", "user.email", "t@example.org"), ("config", "user.name", "T"), ("add", "-A"), ("commit", "-qm", "x"), ("checkout", "-qb", "other")):
+        git(*args)
+    folk.write("config/post.toml", 'provider = "a"\n')
+    agree(folk)
+    git("add", "-A"), git("commit", "-qm", "other"), git("checkout", "-q", "main")
+    folk.write("config/post-clip.toml", 'provider = "b"\n')
+    agree(folk, words="And that")
+    git("add", "-A"), git("commit", "-qm", "main"), git("merge", "-q", "other")
+    folk.people.forget()
+    assert folk.agreed.changes() == []
+
+
+# 177: a file with another name ---------------------------------------------------------------------------------------
+
+
+def test_what_waited_still_waits_when_its_file_gets_another_name(folk, monkeypatch):
+    begin(folk)
+    folk.write("config/post.toml", 'provider = "x"\n')
+    from kit import migrate
+
+    monkeypatch.setattr(migrate, "main", lambda dry_run: (folk.home / "config/post.toml").rename(folk.home / "config/post-clip.toml") and 0)
+    folk.do("migrate")
+    assert [c.key for c in folk.agreed.changes()] == ["setting config/post-clip.toml"]
+
+
+# 180, 181, 183 ----------------------------------------------------------------------------------------------------------
+
+
+def test_an_answer_about_what_is_missing_stops_the_asking_until_it_is_put_in(folk, monkeypatch):
+    begin(folk, missing='[missing]\nwho = { role = "preacher" }\nno_answer = [{ after = "3 hours", who = { role = "media" } }]')
+    folk.do("unset", ID, "passage")
+    folk.do("unset", ID, "title")
+    folk.do("asked", ID, "--missing", "--of", "tom-hale", "--way", "email")
+    folk.do("answer", ID, "--missing", "found", "--by", "tom-hale", "--way", "email", "--words", "Grace Alone")
+    later(folk, monkeypatch, 4)
+    said = folk.do("next", ID)[1]
+    assert "Put in what they gave" in said and "Mia Lund" not in said and "nobody has answered" not in said, said
+    folk.do("set", ID, "title", "Grace Alone")
+    assert "Mia Lund" in folk.do("next", ID)[1]  # the passage is still missing
+
+
+def test_taking_a_piece_off_takes_a_name_too(folk):
+    begin(folk, table='approve = { title = "elder" }\ncorrect = { title = "elder" }\n')
+    assert "Say whose word this is" in folk.do("unset", ID, "passage")[1] and folk.records.read(ID).get("passage")
+    assert folk.do("unset", ID, "passage", "--by", "paul-reed")[0] == 0
+
+
+def test_two_at_one_address_are_told_of(folk):
+    begin(folk)
+    folk.do("people", "add", "Jon Carter", "--title", "elder", "--email", "john@example.org")
+    said = folk.do("agree")[1]
+    assert "are reached at the same place" in said and "example.org" not in said
+    assert any("are reached at the same place" in w for w in folk.check.check().warnings)
+
+
+def test_whoever_is_sent_to_find_out_says_no_neither_before_nor_after(folk, monkeypatch):
+    begin(folk, who='who = { title = "elder" }\nno_answer = [{ after = "3 hours", who = { role = "media" }, to = "find out" }]')
+    said_by(folk, "john-carter")
+    code, said = said_by(folk, "mia-lund", "no")
+    assert code == 1 and "not one of those who are asked" in said
+
+
+@pytest.mark.parametrize("words", ["Yes, write me at somebody@church-mail.net", "Yes. Call 555-123-4567 when it is up"])
+def test_an_address_in_an_answer_is_not_kept(folk, words):
+    begin(folk)
+    code, said = said_by(folk, "paul-reed", "yes", "email", words)
+    assert code == 1 and "Write [left out] in its place" in said and "church-mail" not in said and "555" not in said
+
+
+def test_a_congregation_is_one_line_with_everybody_in_it(folk, tmp_path):
+    begin(folk)
+    path = tmp_path / "all.csv"
+    path.write_text("Name,Email\n" + "".join(f"Member {n},m{n}@example.org\n" for n in range(40)), encoding="utf-8")
+    folk.do("people", "take-in", str(path))
+    lines = [line for line in folk.do("agree")[1].splitlines() if "Member" in line]
+    assert len(lines) == 1 and "40 people with no title are new" in lines[0] and "Member 39" in lines[0]
+
+
+def test_people_who_are_kept_elsewhere_now_are_to_be_moved_first(folk):
+    begin(folk)
+    folk.write("config/data.toml", '[kept]\nperson = "machine"\n')
+    folk.contracts._church_kept.cache_clear()
+    code, said = folk.do("agree")
+    assert code == 1 and "uv run kit migrate" in said
+    folk.do("migrate")
+    assert [p.id for p in folk.agreed.those_who("change_this")] == ["ada-vale"]
+
+
+# All the elders, for something that is no sermon ---------------------------------------------------------------------------
+
+BELIEF = 'approve = { title = ["elder", "admin"] }\n"change what the church believes" = { title = "elder", yes = "all" }\n'
+
+
+def test_a_sentence_of_the_table_takes_the_word_of_several(folk):
+    begin(folk, table=BELIEF)
+    code, said = folk.do("may", "change what the church believes", "--by", "paul-reed")
+    assert code == 1 and "one word is not enough" in said
+    assert "Say what it is, whole" in folk.do("run", "change what the church believes")[1]
+    assert folk.do("run", "change what the church believes", "--about", "We add the Definition of Chalcedon.")[0] == 0
+    said = folk.do("next")[1]
+    assert "every elder" in said and "what is put to them: We add the Definition of Chalcedon." in said and "John Carter" in said and "Paul Reed" in said
+    name = "change-what-the-church-believes"
+    assert "We add the Definition of Chalcedon." in folk.do("ask", "--at", name, "agreed")[1]
+    yes = lambda who: folk.do("answer", name, "agreed", "yes", "--by", who, "--way", "email", "--words", "Gladly")
+    assert "1 of 2" in yes("john-carter")[1]
+    assert folk.do("run", "change what the church believes", "--about", "We add the Definition of Chalcedon.", "--again")[0] == 1
+    said = yes("paul-reed")[1]
+    assert "passed" in said and "ask the owner before you do it" in said
+    held = json.loads(folk.read(f"data/progress/church/{name}.json"))
+    assert held["about"].startswith("We add") and [a["name"] for a in held["flows"][name]["agreed"]["answers"]] == ["John Carter", "Paul Reed"]
+    assert folk.do("check")[0] == 0 and "yes from everyone" not in folk.do("requests")[1] and "every elder" in folk.do("requests")[1]
+
+
+def test_a_flow_for_the_church_may_begin_with_a_pause(folk):
+    begin(folk)
+    flow = folk.flow("belief", 'title = "What we believe"\non = "church"\n[steps.elders]\npause = "Every elder agrees."\nwho = { title = "elder" }\nyes = 2\n')
+    assert folk.flows.problems(flow) == []
+    agree(folk)
+    folk.do("run", "belief", "--about", "The new wording")
+    folk.do("answer", "belief", "elders", "yes", "--by", "john-carter", "--way", "email", "--words", "Yes")
+    assert "passed" in folk.do("answer", "belief", "elders", "yes", "--by", "paul-reed", "--way", "email", "--words", "Yes")[1]
+    assert any("needs 'after'" in p for p in folk.flows.problems(folk.flow("late", 'title = "S"\n[steps.a]\npause = "Look."\n')))
+
+
+def test_people_whose_folder_is_gone_are_to_be_put_back(folk):
+    import shutil
+
+    begin(folk)
+    shutil.rmtree(folk.home / "data/people")
+    folk.people.forget()
+    code, said = folk.do("pass", ID, "approve", "--by", "the pastor")
+    assert code == 1 and "put back the last one that was saved" in said

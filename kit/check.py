@@ -27,7 +27,7 @@ from pathlib import Path
 from . import CONFIG, CUSTOM, CUSTOM_PREFIX, DATA, FLOWS, FORMAT, KIT, PICTURE_DIR, RESOURCES, ROOT, SERMON_DIR, TRANSCRIPT_DIR
 from . import agreed, asking, bulletins, contracts, copies, flows, history, notify, people, private, progress, providers, records, rules, services, tools, unheard, version, who_may
 from .settings import CHURCH_TOML, settings
-from .text import clock
+from .text import clock, slugify
 
 # What was on a sermon's record in data format 2 and is not on it now.
 WAS_ON_RECORD = (*contracts.WAS_CALLED, "flow", "filled", "source", "hidden", "filed")
@@ -317,15 +317,20 @@ def check_people(known_flows: dict, report: Report) -> None:
     for record in here:
         for problem in people.wrong_with([e for e in record.get("reach", ()) if isinstance(e, dict)], record.get("titles", ())):
             report.error(records.path_for(records.ref(record)), problem)
-    asked = {**{f"flows/{f.name}.toml, step '{s.id}'": s.rule for f in known_flows.values() for s in f.steps.values() if s.rule},
+    for flow in known_flows.values():
+        if not flow.action and any(slugify(a) == flow.name for a in rules.asked):
+            report.errors.append(f"flows/{flow.name}.toml has the name of a sentence in config/{who_may.FILE}, and both are asked by that name. Give the flow another.")
+    asked = {**{f"flows/{f.name}.toml, step '{s.id}'": s.rule for f in known_flows.values() if not f.action for s in f.steps.values() if s.rule},
              **{f"flows/{f.name}.toml, [missing]": f.missing for f in known_flows.values() if f.missing},
-             **{f"config/{who_may.FILE}, {key}": rule for key, rule in (("approve", rules.approve), ("missing", rules.missing)) if rule}}
+             **{f"config/{who_may.FILE}, {key}": rule for key, rule in (("approve", rules.approve), ("missing", rules.missing), *((repr(a), r) for a, r in rules.asked.items())) if rule}}
     if not here:
         if asked and not agreed.begun():
             report.warnings.append(f"{next(iter(asked))} says whom to ask, and nobody is written down, so it is passed as before. The first is an admin: uv run kit people add \"NAME\" --title admin --reach chat")
         return
     if not agreed.begun():
         report.warnings.append("people are written down, and the church has no admin yet, so nobody's titles count: uv run kit people admin NAME")
+    for one, other in agreed._at_one_place(here):
+        report.warnings.append(f"{one['name']} and {other['name']} are reached at the same place, so a yes from there may be either's, and the kit counts one for each. Give each a way of their own.")
     titles = rules.counts([t for r in here for t in r.get("titles", ())])
     everybody = people.every()
     able = {p.name for p in providers.offering("notify", "ask")}
@@ -665,6 +670,9 @@ def check_flows(report: Report) -> dict:
 def check(report: Report | None = None) -> Report:
     report = report or Report()
     settings()  # stops with a plain message if church.toml has a problem
+    if gone := agreed.lost():
+        report.errors.append(gone)
+        return report
     for problem in (*contracts.problems(), *contracts.kept_problems()):
         report.errors.append(problem)
 

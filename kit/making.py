@@ -7,6 +7,7 @@ commands run the same tools outside a flow.
 
 from __future__ import annotations
 
+import os
 import shutil
 import tempfile
 from contextlib import contextmanager
@@ -45,6 +46,11 @@ def _ready(tool: tools.Tool, values: dict) -> None:
 
 def make(what: str, args: dict) -> None:
     """Make something from everything the church has: the website, or something of its own."""
+    if what == "website" and os.environ.get("GITHUB_ACTIONS"):  # there it is served as soon as it is made
+        from . import agreed
+
+        if stopped := agreed.stops(None, flows.Step(id="website", tool="make-website")):
+            raise SystemExit(f"Nothing was made. {stopped}")
     tool = _maker(what)
     _ready(tool, {})
     if tool.kind != "program" and not tools.by_design(tool, tools.settings_for(tool)):

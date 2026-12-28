@@ -22,7 +22,7 @@ and private. Its website is served from another, a public one, which only the ki
 | `flows/*.md`, `flows/README.md` | Each flow's page, written by `uv run kit flows write`. | No. Change the `.toml` and run that again. |
 | `flows/examples/` | The example flows that come with the kit. | No. Copy one into `flows/` to use it. |
 | `data/sermons/`, `data/transcripts/`, `data/pictures/`, `data/services/`, `data/songs/`, `data/saved-orders/`, `data/clips/`, `data/custom-<type>/` | What the church keeps: one record for each thing (`docs/data-format.md`). | Through the kit's commands (`uv run kit set`, `uv run kit unset`, `uv run kit do`, `uv run kit songs`). By hand only where `docs/fixing-things.md` or `docs/songs.md` says so. |
-| `data/people/`, `data/agreed/` | The church's people with how they are reached, and what somebody who may has agreed to (`docs/people.md`). | Through `uv run kit people` and `uv run kit agree`, never by hand. |
+| `data/people/`, `data/agreed/`, `data/agreed-*.json` | The church's people with how they are reached, and what somebody who may has agreed to (`docs/people.md`). | Through `uv run kit people` and `uv run kit agree`, never by hand. |
 | `data/progress/` | The work still being done on each: which flows it is on, which steps are done, what waits and for whom. | Through the kit's commands. |
 | `data/topics.json` | The church's list of topics. | Yes, when the church asks. |
 | `resources/` | Files a tool's settings point at, and `resources/<provider>/notes.md`: your own notes on getting in to each provider. | Yes. |

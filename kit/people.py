@@ -224,7 +224,9 @@ def add(name: str, titles=(), reach=(), also=(), here: list[dict] | None = None)
         raise SystemExit(f"{same['name']} is written down already ({same['id']}). To change them: uv run kit people change {same['id']} ... "
                          "Where it is somebody else of the same name, write the two so that they can be told apart.")
     make_sure_private()
-    used = {r["id"] for r in here}
+    from . import agreed
+
+    used = {r["id"] for r in here} | agreed.ids()  # nor one that somebody had: what they said yes to is theirs
     base = person_id = slugify(name)
     n = 2
     while person_id in used:

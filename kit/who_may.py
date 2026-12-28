@@ -37,6 +37,7 @@ ACTIONS = {
     "change_people": "change people's titles and how they are reached",
     "change_this": "change who may do what",
 }
+ALONE = 3 * 86400  # how long those who are asked have, where nothing says what comes when nobody answers: then an admin is told
 OPEN = ("approve", "correct")  # nobody is named for these until the church does
 TO = ("approve", "find out")
 THEN = ("propose", "do")
@@ -158,6 +159,7 @@ class Table:
     missing: Rule | None = None  # whom to ask for what is missing, in a flow that does not say
     may: dict = None  # action -> its `who`, for those that are written
     then: dict = None  # a church's own action -> "propose" or "do"
+    asked: dict = None  # a church's own action that takes more than one word -> its Rule: it is put to them as a pause is
     counts_as: dict = None  # a title -> the titles it counts as, folded
     problems: list = None
 
@@ -181,7 +183,7 @@ def table(raw: dict) -> Table:
     """The table as it is written, with what is wrong with it."""
     out: list[str] = []
     where = f"config/{FILE}"
-    made = Table(raw, may={}, then={}, counts_as={}, problems=out)
+    made = Table(raw, may={}, then={}, asked={}, counts_as={}, problems=out)
     for action, given in raw.items():
         if action == "counts_as":
             for title, others in given.items() if isinstance(given, dict) else ():
@@ -213,6 +215,19 @@ def table(raw: dict) -> Table:
             out.append(f"{spot}: 'then' is {then!r}. It is \"propose\" (the owner says yes first) or \"do\".")
         if own:
             made.then[action] = then if then in THEN else "propose"
+            if {*rest} & {*_KEYS}:
+                rule = {k: v for k, v in rest.items() if k in _KEYS}
+                short = {k: v for k, v in rest.items() if k not in _KEYS}
+                if short and "who" in rule:
+                    out.append(f"{spot}: '{next(iter(short))}' is not known beside 'who'. Put it in 'who'.")
+                if not short and "who" not in rule:
+                    out.append(f"{spot}: says how many, and not whom: {{ title = \"elder\", yes = \"all\" }}.")
+                elif asks_ := read_rule({**({"who": short} if short else {}), **rule}, spot, out):
+                    made.asked[action], made.may[action] = asks_, asks_.who
+                continue
+        elif short := [k for k in rest if k in _KEYS]:
+            out.append(f"{spot}: '{short[0]}' is for `approve` and for the church's own sentences. For this, one word of somebody who may is enough.")
+            continue
         if who := read_who(rest, spot, out, ("title", "person")):
             made.may[action] = who
     return made

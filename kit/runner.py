@@ -616,6 +616,24 @@ def reaches_outside(step: flows.Step) -> bool:
     return flows.is_posting(step) or step.tool == "send"
 
 
+def _unanswered(flow: flows.Flow | None, step: flows.Step, record: dict) -> str:
+    """Why a step that is asked for by name is not done all the same: a pause before it, that says whom it asks, has not
+    had its answer. For a tool run by itself, that puts something out: a pause before a step for the same place."""
+    for mine in [flow] if flow else flows.under_way(record):
+        if flows.closed(mine, record):
+            continue
+        if flow is None and (stopped := agreed.stops(mine, None)):
+            return stopped
+        where = None
+        for s in [step] if flow else [s for s in mine.steps.values() if flows.is_posting(s) and days.place_of(s) == days.place_of(step)]:
+            for a in flows.ancestors(mine, s.id):
+                if mine.steps[a].is_pause and asking.look(mine, mine.steps[a], record):
+                    where = where or flows.state(mine, record)
+                    if where[a]["state"] not in ("done", "skipped"):
+                        return f"it waits for the answer at '{a}': uv run kit next {records.ref(record)}"
+    return ""
+
+
 def _handed_in(flow: flows.Flow, step: flows.Step, record: dict, done: bool) -> bool:
     """Whether an agent says that it has done this step: that is taken in on any day."""
     return done or read_answer(make_job(step, record, None, flow)) is not None
@@ -630,6 +648,8 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
     in_flow = flow is not None
     if (again or not in_flow and reaches_outside(step)) and (stopped := agreed.stops(flow, step)):  # the state of a step says it for the rest
         return {"state": "not ready", "notes": [stopped]}
+    if (again or not in_flow and flows.is_posting(step)) and record is not None and (waits := _unanswered(flow, step, record)):
+        return {"state": "not ready", "notes": [waits]}
     if in_flow and not again:
         where = flows.state(flow, record)[step.id]
         if where["state"] in ("done", "skipped"):
@@ -799,6 +819,8 @@ def pass_pause(flow: flows.Flow, step: flows.Step, record: dict, by: str, note: 
     if where["state"] != "ready":
         return f"not reached yet: {where['why']}"
     if it := asking.look(flow, step, record):
+        if it.enough and (seen or not flows.since_asked(flow, step, record)):  # whom it asks was changed, and what was said is enough for that
+            return asking.close(flow, step, record, it)[0]
         return (f"not passed. {it.stopped}" if it.stopped else f"not passed. This pause says whom it asks, so it takes the answer of somebody who is written down: "
                 f"uv run kit answer {records.ref(record)} {step.id} yes --by WHO --way WAY --words \"their own words\"")
     if not seen and (different := flows.since_asked(flow, step, record)):

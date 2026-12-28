@@ -22,9 +22,10 @@ from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import DATA, FLOWS, ROOT
+from . import CONFIG, DATA, FLOWS, ROOT
 from . import agreed, asking, contracts, copies, days, history, people, progress, records, tools, who_may
 from .settings import ConfigError
+from .text import slugify
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 WRITTEN = "<!-- Written by `uv run kit flows write` from {source}. Do not edit this page: change the .toml and run that again. -->"
@@ -61,6 +62,7 @@ class Flow:
     problems: list[str] = field(default_factory=list)
     on: str = "sermon"  # the type of thing that goes through it, or "church": it runs for the church as a whole
     missing: who_may.Rule | None = None  # whom to ask for what is missing
+    action: str = ""  # the sentence of the church's table that this asks people about, where it is no file of its own
 
 
 def load(path: Path) -> Flow:
@@ -169,8 +171,42 @@ def _work_out_after(flow: Flow) -> None:
 
 
 def every(folder: Path | None = None) -> dict[str, Flow]:
-    folder = folder or FLOWS
-    return {p.stem: load(p) for p in sorted(folder.glob("*.toml"))} if folder.is_dir() else {}
+    church, folder = folder is None, folder or FLOWS
+    out = {p.stem: load(p) for p in sorted(folder.glob("*.toml"))} if folder.is_dir() else {}
+    if church:
+        out = {**_of_the_table(), **out}
+    return out
+
+
+def _of_the_table() -> dict[str, Flow]:
+    """A sentence of the church's own table that takes the word of several is put to them as the
+    one pause of a flow for the church as a whole, and kept as one: `uv run kit run "..." --about "..."`."""
+    if not agreed.TABLE.exists() and not (CONFIG / who_may.FILE).exists():
+        return {}
+    out = {}
+    for action, rule in agreed.table().asked.items():
+        name = slugify(action)
+        out[name] = Flow(name, CONFIG / who_may.FILE, action[:1].upper() + action[1:], on="church", action=action,
+                         steps={"agreed": Step("agreed", pause=f"To {action}." if not action.lower().startswith("to ") else f"{action}.", rule=rule)})
+    return out
+
+
+def after_the_yes(flow: Flow) -> str:
+    """What comes once a sentence of the church's table has its yeses."""
+    if not flow.action:
+        return ""
+    return {"do": "now do it, as it was put to them, and tell the owner afterwards", "propose": "now prepare it, as it was put to them, and ask the owner before you do it"}[agreed.table().then[flow.action]]
+
+
+def about(record: dict) -> str:
+    """What a run of a flow for the church as a whole puts to people, whole."""
+    return str(progress.of(record).get("about") or "") if records.is_run(record) else ""
+
+
+def waits_for_a_word(record: dict) -> str:
+    """Why nothing new may come of the flows it is on: one of them was changed, and nobody who may has said yes to that. ""
+    when none was."""
+    return next(filter(None, (agreed.stops(flow, None) for flow in under_way(record))), "")
 
 
 def get(name: str) -> Flow:
@@ -322,7 +358,7 @@ def problems(flow: Flow) -> list[str]:
         if step.is_pause:
             if step.needs:
                 out.append(f"{where}: a pause waits for a person, so it takes no 'needs'. Put it on the steps before the pause.")
-            if not step.after:
+            if not step.after and flow.on != "church":
                 out.append(f"{where}: a pause holds back what comes after something, so it needs 'after'.")
             continue
         tool = tool_of(step)
@@ -528,6 +564,8 @@ def digest(record: dict, what: str, values: dict | None = None) -> str:
     """A piece as a few letters that change when it does; "" when it is not there. For a
     file kept in work/, which may be on another machine, it is what the record says of it. The
     website that was made here counts as one, for a pause where somebody looks at it."""
+    if what == "about":
+        return hashlib.sha256(about(record).encode("utf-8")).hexdigest()[:10] if about(record) else ""
     if what == "website":
         from . import live
 
@@ -628,7 +666,8 @@ def shown(flow: Flow | None, step: Step, record: dict) -> dict[str, str]:
             pieces += [p for p in (*gives(flow.steps[a]), *changes(flow.steps[a])) if p not in pieces and p not in _NOT_LOOKED_AT]
         later = _asked_later(flow, step)
         site = {"website": seen} if any(_makes_the_website(flow.steps[a]) for a in ancestors(flow, step.id)) and (seen := digest(record, "website")) else {}
-        return {**{p: digest(record, p) for p in pieces if p not in later}, **site}
+        put = {"about": digest(record, "about")} if about(record) else {}
+        return {**{p: digest(record, p) for p in pieces if p not in later}, **site, **put}
     tool = tool_of(step)
     if tool is None or tool.contract is None or not tool.contract.single:
         return {}
@@ -787,7 +826,7 @@ def _put(flow: Flow, step: Step, record: dict) -> None:
     if held.get("showed") != showed or offers and held.get("offered") != offers:
         entry = ledger(flow, record).get(step.id) or {}
         stands = bool(entry.get("stands")) and not changed(step, record, entry)  # a no came after enough had said yes: it is still about the same thing
-        records.jot(record, flow.name, step.id, waits_for="a person", asked=records.now(), asked_about=showed, offered=offers or None, **asking.afresh(flow, step, record, entry, stands))
+        records.jot(record, flow.name, step.id, waits_for="a person", asked=records.now(), asked_about=showed, offered=offers or None, **asking.afresh(flow, step, record, entry, stands, showed))
 
 
 def note_waiting(flow: Flow | None, record: dict) -> None:
@@ -1303,6 +1342,8 @@ def _through(flow: Flow, record: dict, now: dict[str, dict]) -> bool:
     else is done. One whose question has been put waits for its answer."""
     if flow.problems:  # a file that cannot be read has no steps, and nothing left to do in it is not everything done
         return False
+    if agreed.stops(flow, None):  # nor is it by a flow that lost a step without anybody's word
+        return False
     held = ledger(flow, record)
     since = lambda s: (flow.steps[s].is_pause and not held.get(s)
                        and any("done" in (held.get(o) or {}) and s in ancestors(flow, o) for o in flow.steps))
@@ -1584,7 +1625,7 @@ def leave(name: str, record: dict) -> bool:
     off it. Returns whether it was on it."""
     if name not in progress.flows(record):
         return False
-    if records.is_sermon(record) and not record.get("public") and not records.hidden(record) and (unapproved(record) or unread(record)):
+    if records.is_sermon(record) and not record.get("public") and not records.hidden(record) and (unapproved(record) or unread(record) or waits_for_a_word(record)):
         record["public"] = False
         history.set_source(record, "public", "tool", records.LEFT)
     work = progress.of(record)  # the files and the words stay: another flow may want them

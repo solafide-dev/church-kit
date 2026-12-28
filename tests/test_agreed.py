@@ -27,7 +27,7 @@ def test_a_flow_that_is_changed_without_a_word_stops_until_there_is_one(folk):
     assert code == 1 and "may agree to none of this" in said and "Ada Vale (chat)" in said
     assert "agreed to by Ada Vale" in folk.do("agree", "--by", "ada-vale", "--way", "chat", "--words", "Yes, change the question")[1]
     assert "passed" in said_by(folk, "john-carter")[1]
-    assert folk.agreed.lock()["words"][-1]["words"] == "Yes, change the question"
+    assert folk.agreed.words()[-1]["words"] == "Yes, change the question"
 
 
 def test_a_setting_stops_the_steps_that_hang_on_it_and_no_other(folk):
@@ -52,10 +52,9 @@ def test_a_new_title_or_way_counts_for_nothing_until_it_is_agreed_to(folk):
     folk.do("people", "change", "mia-lund", "--title", "elder")
     assert "not one of those" in said_by(folk, "mia-lund")[1]
     folk.do("people", "change", "paul-reed", "--email", "somebody.else@example.org")
-    assert "nobody has agreed to that" in said_by(folk, "paul-reed")[1]
     code, said = folk.do("agree")
     assert "Paul Reed is reached by email in another place than before" in said and "example.org" not in said and "Mia Lund has the title elder now" in said
-    assert "it was paul@example.org" in folk.do("people", "show", "paul-reed")[1]
+    assert "so paul@example.org is where they are asked" in folk.do("people", "show", "paul-reed")[1]
     # His own word by the way he had is enough for where he is reached, and for nothing else.
     code, said = folk.do("agree", "--by", "paul-reed", "--way", "email", "--words", "Yes, that is my new address")
     assert code == 0 and "agreed to by Paul Reed" in said and "still waits: Mia Lund has the title elder" in said, said
@@ -99,7 +98,7 @@ def test_somebody_taken_off_is_gone_and_their_yes_stays_by_name(folk):
     said_by(folk, "john-carter")
     folk.do("people", "remove", "john-carter")
     agree(folk)
-    assert not folk.records.path_for("person/john-carter").exists() and "john-carter" not in folk.read("data/agreed/people.json")
+    assert not folk.records.path_for("person/john-carter").exists() and json.loads(folk.read("data/agreed/people/john-carter.json")) == {"gone": True}
     assert "John Carter said yes" in folk.do("next", ID)[1]
 
 

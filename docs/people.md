@@ -40,7 +40,7 @@ uv run kit agree
 
 `uv run kit people change WHO` changes somebody (`--title`, `--no-title`, `--email`, `--reach`, `--no-reach`, `--also`,
 `--name`), `uv run kit people show WHO` prints them with their addresses, and `uv run kit people remove WHO` takes them off. What
-somebody said yes to stays as it was, by their name.
+somebody said yes to stays as it was, by their name. Somebody else of the same name is somebody else.
 
 **A title that counts as another** is a line in `config/who-may.toml`:
 
@@ -89,7 +89,8 @@ One yes from any elder passes it. The few lines for other wishes:
 approve = { title = "elder" }
 ```
 
-It takes `yes`, `in_turn` and `no_answer` too, with `who`: `approve = { who = { title = "elder" }, yes = 2 }`.
+Two titles stand in one line, `approve = { title = ["elder", "admin"] }`: any of them will do. It takes `yes`,
+`in_turn` and `no_answer` as well: `approve = { title = "elder", yes = 2 }`.
 Until a church writes this line, a pause that names nobody is passed as it always was.
 
 ### When nobody answers
@@ -112,7 +113,7 @@ same people again, by their next way.
   those who are asked may say yes themselves.
 - **A title or a role that nobody has that day** goes on to the next line at once.
 - **When all are through** and nobody has answered, the kit has an admin told, once, and the step
-  waits. Silence is never a yes.
+  waits. Where nothing is said of `no_answer`, that is three days after the last was asked. Silence is never a yes.
 
 ### What is missing
 
@@ -127,7 +128,27 @@ no_answer = [{ after = "3 hours", who = { role = "media" } }]
 ```
 
 `uv run kit ask --missing SERMON` then says whom, and where they are reached. The same line in `config/who-may.toml`
-(`missing = ...`) holds for every flow that does not say.
+(`missing = ...`) holds for every flow that does not say. An answer is kept with
+`uv run kit answer SERMON --missing found ...`. Nobody else is then asked while what they gave is still to be put in
+(`uv run kit set`).
+
+### All the elders, for something that is no sermon
+
+A sentence of the church's own in the table takes the same keys:
+
+```toml
+# config/who-may.toml
+"change what the church believes" = { title = "elder", yes = "all" }
+```
+
+```sh
+uv run kit run "change what the church believes" --about "The statement of faith gets this line: ..."
+uv run kit next
+```
+
+It is asked, answered and kept as a pause is. What stands after `--about` is what is put to each of them, whole, and
+their yes is to that and to nothing else. Where more is to be done than ask, write
+[a flow for the church as a whole](flows.md#a-flow-that-runs-for-the-church-as-a-whole). Such a flow may begin with its pause.
 
 ## Asking, and what came back
 
@@ -158,11 +179,15 @@ names whoever was asked too, so that they can be told.
   yes to what is in it. The words are kept with the sermon, with who, when and by which way.
 - **By a way that is theirs.** An answer counts from the address, or the connection, that is written down for
   that person. The agent has to look: the kit cannot see where a message came from.
+- **An address or a phone number** in their words is left out, since the words are kept.
+- **What somebody said plainly stands** until they plainly say the other. "Let me think" takes back neither a no nor a yes.
 - **To what was there.** When something changes after the question was put, it is put afresh, and what was
   said of the old one counts no more ([Flows](flows.md#pauses)).
 
 **One clear no holds the step,** also where one yes would do. It goes on when whoever said no says yes after all, when
 what was asked about is changed and asked afresh, or when somebody who may settles it: `uv run kit answer SERMON STEP settled ...`.
+Changed back, the no is there again. A pause is settled only when a no holds it, or when the kit says that nobody can answer or
+nobody did, and never while those who are asked still can.
 A no that comes after enough had said yes holds what has not gone out yet. For what is out, the kit
 says where it is and to whom to go. It takes nothing down.
 
@@ -185,14 +210,14 @@ pastor = "elder"
 | Line | Who may | Left out |
 | --- | --- | --- |
 | `approve` | Say yes at a pause that names nobody itself. | As before: nobody is named. |
-| `correct` | Give `uv run kit set` its word, with `--by`. | As before: nobody's name is asked. |
+| `correct` | Give `uv run kit set` and `uv run kit unset` their word, with `--by`. | As before: nobody's name is asked. |
 | `approve_design` | Say yes to [a design](design-language.md). | An admin. |
-| `settle` | Settle a pause that a no holds, or that nobody can answer. | An admin. |
+| `settle` | Settle a pause that a no holds, or that nobody can answer or did; and have a sermon shown that still waits for an answer (`uv run kit set SERMON public true --by WHO`). | An admin. |
 | `change_flows` | Change a flow. | An admin. |
-| `change_settings` | Change `config/` and `church.toml`. | An admin. |
+| `change_settings` | Change `config/`, the church's own prompts in it among them, and `church.toml`. | An admin. |
 | `change_people` | Change titles, and how people are reached. | An admin. |
 | `change_this` | Change this table. | An admin. |
-| A sentence in quotes | Ask the agent for that. `then` is `"propose"` (the owner says yes first) or `"do"`. | Told to the owner, and not done. |
+| A sentence in quotes | Ask the agent for that, or, with `yes`, say yes to it together ([above](#all-the-elders-for-something-that-is-no-sermon)). `then` is `"propose"` (the owner says yes first) or `"do"`. | Told to the owner, and not done. |
 
 `uv run kit may "change the wording on the website" --by john-carter --way email` answers for one person, and
 `uv run kit requests` prints the church's own lines, with those of [`config/requests.toml`](providers-and-ways-in.md#who-may-ask-the-agent-for-what)
@@ -211,14 +236,22 @@ uv run kit agree --by ada-vale --way chat --words "Yes, let the elders approve i
 The first says what is different and whose word it takes. The agent puts that to them in plain words. The second takes
 their yes, for all of it at once. Until then:
 
-- a flow that was changed does none of its steps;
-- a setting that was changed stops the steps whose tool or provider it belongs to, and nothing else;
-- a new title, or a new address, counts for nothing. For their own ways somebody's own word is enough, by a way
-  they had before.
+- a flow that was changed does none of its steps, and no new page comes onto the website by it;
+- a setting that was changed stops the steps whose tool or provider it belongs to, and nothing else. A check that was
+  changed stops what goes out;
+- what is new counts for nothing: a title, an address, a person. What was changed or taken away counts as it was. Somebody who was taken off
+  is still waited for, and somebody whose address was changed is asked at the one before;
+- for their own ways somebody's own word is enough, by a way they had before.
+
+A yes covers what `uv run kit agree` showed, so that is all of it: a text that was changed where it was changed, and something new with what is in it.
 
 A comment or another order of the lines is no change. What is confirmed under `[setup]` is no
-setting. An [update](updating.md) of the kit touches none of these files, and `uv run kit migrate` carries over what was agreed to.
+setting. What the church made for itself in `custom/`, its files in `resources/` and its look in `design/`, which has [a yes of
+its own](design-language.md), are not held by this. An [update](updating.md) of the kit touches none of these files, and `uv run kit migrate` carries over what was agreed to.
 Saving the church's work is never stopped by it.
+
+What was agreed to is in `data/agreed/`, a file for each thing. Where it is gone, the kit stops and says to put back the last that was saved. Where two
+machines were given different words about the same thing, `uv run kit pull` names the file: keep either one, and run `uv run kit agree` again.
 
 **There is always one admin.** The last cannot be taken off. One who has gone and cannot be asked is
 replaced with `uv run kit people admin NAME --instead-of WHO --why "..."`. That takes nobody's word, and writes itself into `agent/decisions.md`, where whoever
@@ -232,8 +265,8 @@ could change these files too. Who can write there is GitHub's own list, and that
 In `data/people/`, in the church's repository, once the kit has seen that it is private. Where
 others can read it, nobody is written down, and `uv run kit save` stops if it turns public later.
 
-- **On this machine alone:** `person = "machine"` under `[kept]` in `config/data.toml`
-  ([Settings](settings.md#where-each-kind-of-thing-is-kept)).
+- **On this machine alone:** `person = "machine"` under `[kept]` in `config/data.toml`, and then `uv run kit migrate`, which moves those
+  there are ([Settings](settings.md#where-each-kind-of-thing-is-kept)).
 - **A church that saves somewhere the kit cannot ask,** and knows that nobody else can read it, writes
   `person = "repository"` there.
 

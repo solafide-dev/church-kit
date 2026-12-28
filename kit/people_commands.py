@@ -182,12 +182,12 @@ def _show(args) -> int:
         print(f"  also called: {', '.join(record['also_called'])}")
     for entry in record.get("reach", ()):
         by = entry["by"]
-        new = by not in person.ways
-        was = people.before(record, by) if new else ""
-        print(f"  {by}" + (f": {entry['at']}" if entry.get("at") else "") + (f"   (nobody who may has said yes to this yet{f'; it was {was}' if was else ''})" if new else ""))
+        new = by not in person.ways or person.at(by) != entry.get("at", "")
+        was = person.at(by) if new else ""
+        print(f"  {by}" + (f": {entry['at']}" if entry.get("at") else "") + (f"   (nobody who may has said yes to this yet{f', so {was} is where they are asked' if was else ''})" if new else ""))
     for by in dict.fromkeys(part.removeprefix("reach.") for line in history.lines(record, "changed") for part in line.get("parts", ()) if part.startswith("reach.")):
         if by not in [e["by"] for e in record.get("reach", ())]:
-            print(f"  {by}, no longer: {people.before(record, by) or 'as it was'}")
+            print(f"  {by}, no longer: {people.before(record, by) or 'as it was'}" + ("   (nobody who may has said yes to this yet)" if by in person.ways else ""))
     if agreed.begun() and set(person.titles) != set(record.get("titles", ())):
         print(f"  the titles that count until somebody who may says yes to the change: {', '.join(person.titles) or 'none'}")
     print("Write no address in a note, a log or a message.")
@@ -306,9 +306,12 @@ def cmd_agree(args) -> int:
     if not agreed.begun():
         print("The church has no admin yet, so no change waits for anybody's word (docs/people.md).")
         return 0
+    if astray := agreed.misplaced():
+        raise SystemExit(f"{astray[0].upper()}{astray[1:]}")
     if not args.by:
         print("\n".join(agreed.show()))
         return 0
+    asking.no_address(args.words)
     with records.BOOKS:
         print("\n".join(agreed.agree(args.by, args.way, args.words)))
     return 0
@@ -319,6 +322,9 @@ def cmd_may(args) -> int:
     if args.action not in who_may.ACTIONS and args.action not in rules.may:
         raise SystemExit(f"config/who-may.toml has no line for {args.action!r}. It has: {', '.join([*who_may.ACTIONS, *(repr(a) for a in rules.then)])}. What nobody is named for is told to the owner, and not done.")
     who = rules.whose(args.action)
+    if args.action in rules.asked and not args.by:
+        print(f"{who_may.asks(rules.asked[args.action])}: uv run kit run \"{args.action}\" --about \"what it is, whole\"")
+        return 0
     then = {"propose": "Prepare it, and ask the owner before you do it.", "do": "Do it, and tell the owner afterwards."}.get(rules.then.get(args.action, ""), "")
     if not args.by:
         print(f"{who_may.words(who)}: {agreed.whom_for(args.action)}" if who else "nobody is named for this, so it is as it was before there was a table")
@@ -326,6 +332,9 @@ def cmd_may(args) -> int:
     person = people.find(args.by)
     if args.way:
         agreed.check_way(person, args.way)
+    if args.action in rules.asked:
+        print(f"no: one word is not enough. {who_may.asks(rules.asked[args.action])}. Put it to them: uv run kit run \"{args.action}\" --about \"what it is, whole\"")
+        return 1
     if not who or agreed.may(person, args.action):
         print(f"yes. {then}".strip())
         return 0
@@ -359,7 +368,7 @@ def how_to_ask(record: dict, step_id: str, step_of, message: str = "", of: str =
             raise SystemExit(f"{records.ref(record)} {step.id}: " + ("already passed" if where["state"] == "done" else f"not to be asked yet: {where['why']}"))
         said = flows.put_question(flow, step, record)
     name = records.called(record)
-    text = "\n\n".join(filter(None, [f"About {name}: {step.pause.strip()}", message, *said]))
+    text = "\n\n".join(filter(None, [f"About {name}: {step.pause.strip()}", flows.about(record), message, *said]))
     job = asking.how(flow, step, record, step_id, text, of)
     if not job:
         raise SystemExit("This pause names nobody, and no line `approve` in config/who-may.toml does. Ask the church in the way it chose: uv run kit ask \"...\"")
@@ -413,6 +422,8 @@ def answer(record: dict, step_id: str, step_of, by: str, way: str, said: str, wo
     taken, out = asking.answer(flow, step, record, by, way, said, words, seen)
     print(f"{records.ref(record)} {step.id}: {out[0]}")
     print("\n".join(f"  {line}" for line in out[1:]), end="\n" if out[1:] else "")
+    if out[0] == "passed" and (then := flows.after_the_yes(flow)):
+        print(f"  {then}")
     if out[0] == "passed":
         for line in flows.at_approval(flow, step.id):
             print(f"  now, with what they said: {line}")

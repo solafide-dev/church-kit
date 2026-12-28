@@ -207,12 +207,12 @@ def run_of(flow_name: str) -> Record | None:
     return Record({"id": RUN_ID + flow_name, "type": RUN, "title": work.get("title") or flow_name}, work) if work else None
 
 
-def begin_run(flow_name: str, title: str = "") -> Record:
-    """Begin a fresh run of such a flow. The run before it is kept as `last`."""
+def begin_run(flow_name: str, title: str = "", about: str = "") -> Record:
+    """Begin a fresh run of such a flow. The run before it is kept as `last`. `about` is what is put to people in it, whole."""
     before = progress.read(f"{RUN}/{flow_name}")
-    work = {"title": title or flow_name, "run": now(), "flows": {flow_name: {}}}
+    work = {"title": title or flow_name, "run": now(), **({"about": about} if about else {}), "flows": {flow_name: {}}}
     if steps := (before.get("flows") or {}).get(flow_name):
-        work["last"] = {"run": before.get("run", ""), "steps": steps,
+        work["last"] = {"run": before.get("run", ""), **({"about": before["about"]} if before.get("about") else {}), "steps": steps,
                         **({"finished": done} if (done := (before.get("finished") or {}).get(flow_name)) else {})}
     record = Record({"id": RUN_ID + flow_name, "type": RUN, "title": title or flow_name}, work)
     save(record)
@@ -489,6 +489,8 @@ def settle_public(record: dict) -> None:
         return
     waits, before = flows.unapproved(record), record.get("public")
     out = not waits or bool(before) and (bool(playable(record)) or not flows.approval_withdrawn(record, waits))
+    if out and not before and flows.waits_for_a_word(record):
+        return  # a flow it is on was changed, and nobody who may has said yes to that: it may have lost the pause that held this
     if before != out:
         record["public"] = out
         history.set_source(record, "public", "tool", "approval" if out else "kit")
