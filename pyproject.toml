@@ -41,7 +41,7 @@ gpu = [
 ]
 
 [project.scripts]
-kit = "kit.cli:main"
+kit = "kit.start:main"
 
 [dependency-groups]
 dev = ["pypdfium2>=4.30", "pytest>=8"]

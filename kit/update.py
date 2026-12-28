@@ -50,7 +50,7 @@ def whose(path: str) -> str:
     return "kit"
 
 
-OF_THE_KIT = ("kit/", "contracts/", "docs/", "tests/", "tools/", "providers/", "checks/", "flows/examples/", ".agents/skills/")
+OF_THE_KIT = ("bin/", "kit/", "contracts/", "docs/", "tests/", "tools/", "providers/", "checks/", "flows/examples/", ".agents/skills/")
 ITS_FILES = ("AGENTS.md", "CLAUDE.md", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml", "uv.lock", ".gitignore", ".gitattributes", ".env.example", ".claude/skills", ".grok/skills")
 
 

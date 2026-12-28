@@ -25,7 +25,7 @@ import subprocess
 from pathlib import Path
 
 from . import CONFIG, CUSTOM, CUSTOM_PREFIX, DATA, FLOWS, FORMAT, KIT, PICTURE_DIR, RESOURCES, ROOT, SERMON_DIR, TRANSCRIPT_DIR
-from . import agreed, asking, bulletins, contracts, copies, flows, history, notify, people, private, progress, providers, records, reports, rules, services, tools, unheard, version, who_may
+from . import agreed, asking, bulletins, contracts, copies, flows, history, notify, people, private, progress, providers, records, reports, rules, skills, services, tools, unheard, version, who_may
 from .settings import CHURCH_TOML, settings
 from .text import clock, slugify
 
@@ -719,6 +719,7 @@ def _check(report: Report | None = None) -> Report:
     check_rules(found, report)
     check_things(known_flows, report)
     check_people(known_flows, report)
+    report.warnings += skills.for_check()
     _check_strays(report)
 
     pointed = {(r.get("transcript") or {}).get("file") for r in found.values() if isinstance(r.get("transcript"), dict)}

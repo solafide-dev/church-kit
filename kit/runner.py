@@ -534,8 +534,10 @@ def write_job(job: Job, asked: dict) -> Path:
         f"## What to do\n\n{asked['instructions'].strip()}\n{shape}\n"
         f"## The material\n\n{asked['material'].strip()}\n"
     )
+    from . import start
+
     path = job.folder / "job.md"
-    path.write_text(text, encoding="utf-8", newline="\n")
+    path.write_text(start.as_typed(text) if start.running else text, encoding="utf-8", newline="\n")
     # What the job was written from: something may change before the answer is handed in.
     records.write_json(job.folder / "showed.json", job.showed)
     return path
@@ -819,6 +821,10 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
     except (SystemExit, media.MediaError) as stop:
         return {"state": "failed", "notes": [str(stop)]}
     except Exception as exc:  # a tool failed; say so and let the caller go on to other work
+        from . import faults
+
+        if ours := faults.in_a_step(exc, tool, step.id):
+            return {"state": "failed", "notes": ours}
         return {"state": "failed", "notes": [f"{type(exc).__name__}: {exc}", traceback.format_exc(limit=3)]}
 
 

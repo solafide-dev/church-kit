@@ -559,8 +559,8 @@ def _shown(key: str, now: list[int] | None = None) -> list[int]:
 
 
 def write(kind: str, title: str, given: dict[str, str], files: list[str] = (), output: str = "", fine: list[str] = (), same: int = 0, new: bool = False,
-          on: int = 0, mended: str = "", looked: str = "") -> list[str]:
-    """Make a report of a few plain parts, and post it by the church's way. What to tell the agent."""
+          on: int = 0, mended: str = "", looked: str = "", of: str = "", skill: str = "") -> list[str]:
+    """Make a report of a few plain parts, and post it by the church's way. What to tell the agent. `of`: the fault that the kit kept (kit.faults)."""
     if why := why_not():
         raise SystemExit(why)
     if lacking := [name for name in NEEDED[kind] if not given.get(name, "").strip()]:
@@ -582,6 +582,8 @@ def write(kind: str, title: str, given: dict[str, str], files: list[str] = (), o
             _drop(old)
     others = [r for r in waits if (FOLDER / f"{r['id']}.json").exists()]
     mine = [r for r in every() if r.get("text") == text or not new and (fault and r.get("fault") == fault or kind == "problem" and r.get("title") == title)]
+    if of and mine:  # it was told of before, by hand or from another machine: that report is this fault's
+        _keep({**mine[0], "of": of})
     if before := next((r for r in mine if r.get("state") in OPEN), None):
         if before.get("text") != text:  # what was begun has other words, and those are not shown as if they were these
             return [f"Nothing new was written: this fault was begun already in other words, as {before['id']}. If it is posted: uv run kit report again {before['id']} finds it.",
@@ -621,7 +623,7 @@ def write(kind: str, title: str, given: dict[str, str], files: list[str] = (), o
             raise SystemExit("\n".join([*out, "Nothing was posted yet. These may be about the same:", *(f"  {_told(one)}" for one in near), NEVER, "Look at them. Then run the same command again, with",
                                         "  --same NUMBER   where one of them is the same: yours goes under it as a comment", "  --new           where none of them is"]))
     report = {"id": secrets.token_hex(5), "kind": kind, "title": title, "fault": fault, "text": text, "version": version.current(), "at": history.now(), "state": "ready", "on": on or None,
-              "on_what": next((one["what"] for one in found if one["number"] == on), ""), "mended": mended, "fine": list(fine), "new": new, "seen": seen}
+              "on_what": next((one["what"] for one in found if one["number"] == on), ""), "mended": mended, "fine": list(fine), "new": new, "seen": seen, **({"of": of} if of else {}), **({"skill": skill} if skill else {})}
     report["body"] = _body(kind, parts, output, code, report["id"], fault, bool(on))
     if len(report["body"]) > LONGEST:
         raise SystemExit(f"This is {len(report['body'])} characters long, and GitHub takes about {LONGEST}. " + ("Share fewer files: --files with those that matter most. Name the rest in --how." if files else "Say it shorter."))

@@ -192,10 +192,20 @@ Tell the person the address of their repository. It is theirs.
    secure store. The first folder may be deleted afterwards.
 2. Where `uv` is missing, `pip install uv` installs it. Then `uv sync` and `uv run kit check`, which should
    say 0 errors. Its warnings say what is still to be set up.
-3. Read `AGENTS.md` at the top. It is the standing instruction for every session from now on, and its
+   From here on `bin/kit` is the same command as `uv run kit`, and works in every shell, also where `uv` is not on the path
+   (on Windows, `bin\kit`). What the kit prints names it that way.
+3. **Link the kit's skills where you look for skills,** so that you find the right one from a short message in every session:
+
+   ```sh
+   uv run kit skills link
+   ```
+
+   It knows where Muse keeps them, and asks which agent you are where it can't tell. It also puts one line in your own standing instructions, which says to read the church's `AGENTS.md` first. If a program may not write
+   that file, it prints the line: put it in yourself, and run `uv run kit skills` to see that it's there. If you're always opened in the church's own folder and find the skills there: `uv run kit skills link --none`.
+4. Read `AGENTS.md` at the top. It is the standing instruction for every session from now on, and its
    "Rules that must not be broken" are not optional.
-4. Read [How it fits together](how-it-works.md). The rest of this page uses its words.
-5. From now on, what you learn and decide goes in `agent/`, in the forms `agent/README.md` gives. No
+5. Read [How it fits together](how-it-works.md). The rest of this page uses its words.
+6. From now on, what you learn and decide goes in `agent/`, in the forms `agent/README.md` gives. No
    password, key or code is ever written there.
 
 ### Stage 5. Ask about the church, and agree what you will do

@@ -204,6 +204,8 @@ more.
 | `show SERMON` | Shows everything about a sermon: its details, who entered them, what's done, whether its page is live, and its history. |
 | `map`, `map FLOW`, `map SERMON` | Makes a picture you can read on a phone: all your flows, one of them, or where a sermon is. `map FLOW --to DRAFT` shows a change before it's made ([Looking after your flows](looking-after-flows.md)). |
 | `map people` | Makes two pictures: who's who, and who gets asked what ([People](people.md#see-whos-who-and-who-gets-asked-what)). |
+| `skills`, `skills link` | Shows ChurchKit's skills, and links them where your agent looks for skills. You can run it at any time. |
+| `skills aside NAME` | Puts one of the agent's own skills aside, and keeps a copy. |
 | `who`, `who sermon` | Says who has to say yes before something goes out. |
 | `ask "..."`, `tell "..."` | Asks or tells the church something, the way it chose. `ask --missing SERMON` asks for a sermon's missing details. |
 

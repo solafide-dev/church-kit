@@ -13,6 +13,7 @@
     uv run kit next [SERMON]          what is next, and who does it
     uv run kit map [FLOW | SERMON]    a picture of all the flows, of one, or of where a sermon is in it
     uv run kit map people             two pictures: who is who, and who gets asked what
+    uv run kit skills link            link the kit's skills where your agent looks for skills; safe at any time
     uv run kit who [WHAT]             who has to say yes before a sermon, a clip or a bulletin goes out
     uv run kit place NAME             everything that names a place the church posts to
     uv run kit remind --role R --every "DAY HH:MM"   a reminder that comes around; kit serving DAY ROLE NAME says who is on
@@ -55,13 +56,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import DATA, FLOWS, ROOT
+from . import DATA, FLOWS, KIT, ROOT
 from . import asking, contracts, copies, days, flows, history, locks, progress, question, records, runner, tools
 
 
@@ -393,6 +396,12 @@ Where the rest is to be read
   CHANGELOG.md has what changed and what it asks of a church; `uv run kit version` prints the part of it that is new here.
   docs/updating.md, "Take in a newer version", has the way from here to the save, with `uv run kit migrate` in it for
   what a version keeps elsewhere now.""")
+    from . import skills
+
+    if skills.here() is not None:  # by the kit that has just come, and not by the one that is running
+        done = subprocess.run([sys.executable, "-m", "kit", "skills", "link"], cwd=ROOT, capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(KIT)})
+        if done.stdout.strip():
+            print(f"\nThe kit's skills, where your agent looks for skills\n  " + done.stdout.strip().replace("\n", "\n  "))
     return 0
 
 
@@ -424,6 +433,22 @@ def cmd_tell(args) -> int:
         raise SystemExit(f"Say what to {args.command}: uv run kit {args.command} \"...\"")
     print(notify.job("ask" if args.command == "ask" else "tell", message, urgent=getattr(args, "urgent", False)))
     return 0
+
+
+def cmd_skills(args) -> int:
+    from . import skills
+
+    if args.action == "aside":
+        if not args.name:
+            raise SystemExit("Say which: uv run kit skills aside NAME")
+        print("\n".join(skills.aside(args.name)))
+        return 0
+    if args.action == "link" and args.none:
+        lines, whole = skills.none(), True
+    else:
+        lines, whole = skills.link(args.agent, args.folder, args.page) if args.action == "link" else skills.listed()
+    print("\n".join(lines))
+    return 0 if whole else 1
 
 
 def cmd_who(args) -> int:
@@ -1095,9 +1120,9 @@ def _next(args) -> int:
         for line in (*_sermons_to_begin(), *library.to_ask()):
             print(line)
             shown += 1
-    from . import agreed, overview
+    from . import agreed, faults, overview, skills
 
-    for line in [*(overview.due() if not args.sermon and not args.flow else []), *agreed.in_short()]:
+    for line in [*faults.for_next(), *(skills.not_shared() if not args.sermon and not args.flow else []), *(overview.due() if not args.sermon and not args.flow else []), *agreed.in_short()]:
         print(line)
         shown += 1
     if not shown:
@@ -2222,6 +2247,14 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--was", default="", metavar="COMMIT", help="what changed since a commit (HEAD: since the last save), or since it was `agreed` to")
     p.add_argument("--means", action="append", default=[], metavar="\"STEP: before | after\"", help="with --to or --was: what a step's new words mean for people")
     p.set_defaults(run=cmd_map)
+    p = sub.add_parser("skills", help="the kit's skills, and whether they are linked where your agent looks for skills; `link` sees to it, at any time")
+    p.add_argument("action", nargs="?", choices=["list", "link", "aside"], default="list")
+    p.add_argument("name", nargs="?", default="", help="with aside: a skill of your own that the kit's takes the place of")
+    p.add_argument("--agent", default="", choices=["", "muse", "claude", "codex", "grok"], help="which agent you are")
+    p.add_argument("--folder", default="", help="where you look for skills of your own, for an agent that is not named here")
+    p.add_argument("--page", default="", help="the file with your own standing instructions, such as ~/AGENTS.md")
+    p.add_argument("--none", action="store_true", help="you are opened in the church's folder and find the skills there")
+    p.set_defaults(run=cmd_skills)
     p = sub.add_parser("who", help="who has to say yes before something goes out, in a sentence to send")
     p.add_argument("what", nargs="*", help="a sermon, a clip, a bulletin, or a flow's name; left out: all of it")
     p.set_defaults(run=cmd_who)
@@ -2404,7 +2437,7 @@ def _what_to_take_in() -> bool:
 # and telling a person. Every other command is refused until then, a new one too: a sermon
 # would not be known again, and would be brought in or posted a second time, or a website
 # would be made with none in it.
-BEFORE_THE_MOVE = ("version", "migrate", "check", "pull", "update", "providers", "provider", "tell", "ask", "requests", "reference", "report")
+BEFORE_THE_MOVE = ("version", "migrate", "check", "pull", "update", "providers", "provider", "tell", "ask", "requests", "reference", "report", "skills")
 
 
 def _not_moved() -> str:

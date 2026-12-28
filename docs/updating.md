@@ -91,6 +91,18 @@ Send the update and what it asked of you together, with one `uv run kit save`. I
 alone is refused. Everything else goes with such a token. There are two ways, the token's permission or the one file sent ahead:
 [A change to a workflow](providers/github.md#a-change-to-a-workflow).
 
+### The kit's skills, and your agent
+
+ChurchKit comes with skills for your agent, in `.agents/skills/`. An agent that's always opened in the church's folder finds them there. One that has a folder of its own, like Muse, needs a link to each:
+
+```sh
+uv run kit skills link            # links what's new, takes out what's gone, and checks the line in the agent's own instructions
+uv run kit skills                 # only looks
+```
+
+It's safe to run at any time, and it never touches the agent's own skills. `uv run kit update` runs it once they've been linked, and `uv run kit check` says if something is missing. If the agent has a skill of its own for the same work, `uv run kit skills aside NAME` puts
+it aside whole, and the agent uses ChurchKit's. If yours knew something ChurchKit's doesn't, tell us: `uv run kit report gap`.
+
 ### Hearing of a new version
 
 Once a day `uv run kit next` asks the kit's public list of versions, and says in one line when

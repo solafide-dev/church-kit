@@ -36,6 +36,8 @@ def add(sub) -> None:
             q.add_argument(f"--{name}", default="", required=name in reports.NEEDED[kind], help=helps[name])
         if kind in ("problem", "security"):
             q.add_argument("--output", default="", metavar="FILE", help="a file in work/ with what the command printed. Only the lines that say what is wrong are used")
+        if kind == "gap":
+            q.add_argument("--skill", default="", metavar="NAME", help="the skill you wrote, as its folder is called. It is kept with the report here, and not posted")
         if kind == "built":
             q.add_argument("--files", nargs="+", default=[], required=True, metavar="PATH", help="its folder or its files, in custom/")
         if kind != "security":
@@ -44,6 +46,13 @@ def add(sub) -> None:
             _looked(q)
         _fine(q)
         q.set_defaults(run=_write, part=kind)
+    q = parts.add_parser("fault", help="ChurchKit itself broke: report the last one the kit kept. Nothing is to be filled in")
+    q.add_argument("--drop", action="store_true", help="it is not to be reported, and is not named again")
+    q.add_argument("--same", type=int, default=0, metavar="NUMBER", help="it is the same as this one: put yours under it")
+    q.add_argument("--new", action="store_true", help="none of those you were shown is the same")
+    _looked(q)
+    _fine(q)
+    q.set_defaults(run=_fault)
     q = parts.add_parser("comment", help="say something under an issue or a discussion that is there")
     q.add_argument("number", type=int)
     q.add_argument("words")
@@ -100,7 +109,16 @@ def _write(args) -> int:
     kind = args.part
     with records.BOOKS:
         return _say(reports.write(kind, args.title, {name: getattr(args, name) for name, _ in reports.PARTS[kind]}, getattr(args, "files", []), getattr(args, "output", ""), args.fine,
-                                  getattr(args, "same", 0), getattr(args, "new", False), looked=getattr(args, "looked", "")))
+                                  getattr(args, "same", 0), getattr(args, "new", False), looked=getattr(args, "looked", ""), skill=getattr(args, "skill", "")))
+
+
+def _fault(args) -> int:
+    from . import faults
+
+    with records.BOOKS:
+        if args.drop:
+            return _say(faults.report(drop=True))
+        return _say(faults.report(same=args.same, new=args.new, looked=args.looked, fine=args.fine))
 
 
 def _comment(args) -> int:

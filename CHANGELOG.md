@@ -17,16 +17,17 @@ There is nothing to move, and none of the church's flows changes.
 
 ### For the church's agent
 
-1. **Read `AGENTS.md` again.** It is new and short. The rest is in `docs/for-the-agent.md`, for when you need it.
-2. **Whoever writes in your own chat is the owner,** and what they write there counts, however else they are asked. `uv run kit people` says who that is. If it names nobody and there are several admins: ask one of them by a way of theirs, and then `uv run kit people change WHO --owner`.
-3. **A change that waits for a yes no longer stops anything.** Run `uv run kit agree`: it says each in words, and takes a yes or a no to each. If something of yours waits there from before, ask about it now.
-4. **Is nobody written down?** Ask the person you work with once what name to use and how to reach them, and make them the first admin. After a no, don't ask again.
-5. **Run `uv run kit map`, and look.** Where a step's words aren't what people at church would say, give it `says` (`docs/looking-after-flows.md`). Then send the church the picture and its words. If something "goes out without a yes", ask whether they want that. If it says "Still needed?", ask once: `uv run kit flows keep NAME --by WHO`, or `away`.
-6. **Send the admin `uv run kit map people`,** where people are written down, and ask once about anybody it says can't be reached.
-7. **If you wrote a tool of your own for a reminder,** look at `uv run kit remind`. Yours goes on working.
-8. **If a check says something "notes a step" its flow no longer has:** `uv run kit flows tidy FLOW` (#3).
-9. **Over Muse Network,** a word for word quote that answers your question is that person's answer. A bare "approved" isn't.
-10. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.12.0"`.
+1. **Run `uv run kit skills link`,** and do what it says. From now on `bin/kit` is the kit's command, also where `uv` is not on the path.
+2. **Read `AGENTS.md` again.** It is new and short. The rest is in `docs/for-the-agent.md`, for when you need it.
+3. **Whoever writes in your own chat is the owner,** and what they write there counts, however else they are asked. `uv run kit people` says who that is. If it names nobody and there are several admins: ask one of them by a way of theirs, and then `uv run kit people change WHO --owner`.
+4. **A change that waits for a yes no longer stops anything.** Run `uv run kit agree`: it says each in words, and takes a yes or a no to each. If something of yours waits there from before, ask about it now.
+5. **Is nobody written down?** Ask the person you work with once what name to use and how to reach them, and make them the first admin. After a no, don't ask again.
+6. **Run `uv run kit map`, and look.** Where a step's words aren't what people at church would say, give it `says` (`docs/looking-after-flows.md`). Then send the church the picture and its words. If something "goes out without a yes", ask whether they want that. If it says "Still needed?", ask once: `uv run kit flows keep NAME --by WHO`, or `away`.
+7. **Send the admin `uv run kit map people`,** where people are written down, and ask once about anybody it says can't be reached.
+8. **If you wrote a tool of your own for a reminder,** look at `uv run kit remind`. Yours goes on working.
+9. **If a check says something "notes a step" its flow no longer has:** `uv run kit flows tidy FLOW` (#3).
+10. **Over Muse Network,** a word for word quote that answers your question is that person's answer. A bare "approved" isn't.
+11. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.12.0"`.
 
 Leave alone: what flows did before, and everything that is posted or approved.
 
@@ -46,6 +47,12 @@ Leave alone: what flows did before, and everything that is posted or approved.
 - **"Remind whoever is on slides every Saturday morning."** `uv run kit remind` writes the flow, with no program to write, and says what to put on the schedule. If it was due and didn't run, `uv run kit next` says so. `uv run kit serving` writes down who's on.
 - **"Take Spotify out."** `uv run kit place spotify` lists everything that names it, and what your website plays from there. `uv run kit agree` says so too when a change leaves something behind.
 - **`AGENTS.md` is a quarter of its old length,** and starts with what people really write. The rest moved to [For the agent: the details](docs/for-the-agent.md).
+
+**When something breaks, and starting**
+
+- **ChurchKit says when it broke itself,** in a few lines and not a page of code, and gives your agent one command to report it, with nothing to fill in: `uv run kit report fault`. If you've said yes to reports, that yes covers it. `uv run kit next` keeps naming it until it's reported or dropped.
+- **`bin/kit` works in every shell,** also where `uv` isn't on the path (on Windows, `bin\kit`). `uv run kit` works as before. What ChurchKit prints names `bin/kit`.
+- **`uv run kit skills link`** links ChurchKit's skills where your agent looks for its own, and puts one line in the agent's own instructions. It's safe to run at any time, and an update runs it by itself.
 
 **Pictures**
 
