@@ -62,11 +62,11 @@ Sign in to GitHub as an owner, or to the web host, to make the key or the hook.
 
 This part is written from `providers/church-website/provider.toml` by `uv run kit reference`. `uv run kit provider church-website` prints the same, with the way in this church chose and what is still to set up.
 
-The provider is `church-website`. The church's main website, where the sermon pages are inside it. It takes them in when it is built, so after they are sent it has to be built again. The kit starts that build, and changes nothing there.
+The provider is `church-website`. Your church's main website, when your sermon pages are part of it. It has to be rebuilt before new sermon pages show up. ChurchKit starts the rebuild, and doesn't change anything else there.
 
 ### What it gives
 
-**Having a website built** (`building`). Starting a build of a website that is made somewhere else than here.
+**Having a website built** (`building`). Starting a rebuild of a website that's built somewhere else.
 
 - **`building.start`:** Have it built again, now.
 
@@ -74,12 +74,12 @@ The provider is `church-website`. The church's main website, where the sermon pa
 
 In the order they are preferred. The church chooses one, as `way` in `config/church-website.toml`, and may list others it has set up and checked as `fallback`.
 
-- **`key`** (a program). For a website that GitHub Actions builds. git moves one tag, `sermon-pages`, in the website's repository, with a key that opens that repository and no other, and a small workflow there starts the website's own build. No branch is touched. *Needs:* The website's repository named in `repository`; the workflow there that listens for the tag; and the key, as CHURCH_WEBSITE_KEY. `uv run kit setup website` makes the key and puts it where the Action finds it.
+- **`key`** (a program). For a website that GitHub Actions builds. ChurchKit moves a tag, `sermon-pages`, in the website's repository, and a small workflow there starts the rebuild. It uses a key that only opens that repository, and it doesn't touch any branch. *Needs:* The website's repository, named in `repository`; the workflow there that listens for the tag; and the key, as CHURCH_WEBSITE_KEY. `uv run kit setup website` makes the key and saves it where the Action can find it.
   - Set-up: git is installed. Install git from git-scm.com.
   - Set-up: The program ssh is installed. It comes with git for Windows, and with almost every other system. Otherwise install OpenSSH.
   - Set-up: The website's repository is named. Write `repository = "owner/name"` in config/church-website.toml.
   - Set-up: The key is here as CHURCH_WEBSITE_KEY. For the GitHub Action it is a secret of the church's repository: `uv run kit setup website --yes`, where an owner is signed in to GitHub, makes it. First `uv run kit pull` there, in a folder with nothing unsaved.
-- **`hook`** (a program). For a website that a host builds, such as Cloudflare Pages or Netlify. The host gives an address, a build hook, and builds the website each time that address is called. *Needs:* The hook's address, as CHURCH_WEBSITE_HOOK. Whoever has it can start a build and nothing else, so it is kept as a secret.
+- **`hook`** (a program). For a website that a web host builds, like Cloudflare Pages or Netlify. The host gives you an address, called a build hook, and rebuilds the website whenever something opens it. *Needs:* The hook's address, as CHURCH_WEBSITE_HOOK. Keep it secret. Anyone who has it can start a rebuild, but nothing else.
   - Set-up: The build hook's address is here as CHURCH_WEBSITE_HOOK. Make a build hook at the host (at Cloudflare Pages: the project, Settings, Builds, Deploy hooks). For the GitHub Action keep it as a secret of the church's own repository: Settings, Secrets and variables, Actions, New repository secret. For a machine of the church's: in its .env.
 
 ### Settings
@@ -88,4 +88,4 @@ In `config/church-website.toml`, beside `way` and `fallback`:
 
 | Setting | What it is | Unless the church says otherwise |
 | --- | --- | --- |
-| `repository` | For the way `key`: the repository of the church's own website, as owner/name. | `""` |
+| `repository` | For the way `key`: the repository of your main website, as owner/name. | `""` |

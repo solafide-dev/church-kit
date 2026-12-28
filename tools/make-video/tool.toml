@@ -2,9 +2,9 @@ name = "make-video"
 task = "make-a-video"
 kind = "program"
 title = "Make a video from the audio and the picture"
-about = "Makes a video that shows the sermon's picture for the length of its audio, for places that only take video. The audio recording is kept as it is. A recording that is already a video becomes the sermon's video as it stands."
-best = "A church that records audio only and wants its sermons on YouTube or Facebook as well."
-cost = "Free. From about 10 to 40 minutes for an hour of audio, depending on the machine, and longer on a slow one."
+about = "Makes a video that shows the sermon's artwork while the audio plays, for places that only accept video. It doesn't change the audio. If your recording is already a video, it uses that."
+best = "You only record audio, and you'd like your sermons on YouTube or Facebook."
+cost = "Free. About 10 to 40 minutes for an hour of audio, and longer on a slow computer."
 
 [settings.width]
 about = "The video's width in pixels."
@@ -15,11 +15,11 @@ about = "The video's height in pixels."
 default = 1080
 
 [settings.rate]
-about = "Frames a second. The picture does not move, so this only matters to places that refuse unusual rates."
+about = "Frames per second. The picture doesn't move, so this only matters if a website refuses unusual rates."
 default = 30
 
 [settings.keyframe_seconds]
-about = "The longest the video goes between whole frames (keyframes), in seconds. Some places refuse a video whose keyframes are far apart."
+about = "The longest gap between full frames (keyframes), in seconds. Some websites refuse a video if they're too far apart."
 default = 10
 
 [[setup]]

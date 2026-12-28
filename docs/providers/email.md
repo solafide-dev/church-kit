@@ -58,17 +58,17 @@ For the agent:
 
 This part is written from `providers/email/provider.toml` by `uv run kit reference`. `uv run kit provider email` prints the same, with the way in this church chose and what is still to set up.
 
-The provider is `email`. Email between the agent and the church's people. It reaches a person wherever they are, and the thread is a record of what was asked and what was answered. An email's sender can be faked, so who may ask for what is the church's rule, not the email's word.
+The provider is `email`. Email between your agent and your church's people. It reaches people wherever they are, and you have a record of what was asked and answered. Because a sender's address can be faked, your church's rules decide who can ask for what.
 
 ### What it gives
 
-**Notifying** (`notify`). Telling the church something, asking it something and waiting for the answer, and taking requests from its people.
+**Notifying** (`notify`). Telling someone something, asking a question and waiting for the answer, and taking requests.
 
 - **`notify.tell`:** Tell the church something. No answer is needed.
 - **`notify.ask`:** Ask the church something and wait for the answer of the person who may give it. Hands back: What was answered, who answered, and when.
 - **`notify.requests`:** Take what the church's people ask for by email.
 
-**Sending what was made** (`delivery`). Taking something the kit made to where it is needed.
+**Sending what was made** (`delivery`). Sending something ChurchKit made to where you need it.
 
 - **`delivery.send`:** Email a file the kit made to those the church named.
 
@@ -76,7 +76,7 @@ The provider is `email`. Email between the agent and the church's people. It rea
 
 In the order they are preferred. The church chooses one, as `way` in `config/email.toml`, and may list others it has set up and checked as `fallback`.
 
-- **`built-in`** (instructions for the agent, in `providers/email/built-in.md`). The agent sends and reads email through a mailbox or a connection its own product gives it. *Needs:* An agent that can send email and read the replies. The addresses are in the agent's own settings; or, for somebody the church has written down, with that person (docs/people.md).
+- **`built-in`** (instructions for the agent, in `providers/email/built-in.md`). Your agent sends and reads email with its own mailbox, or one you've connected to it. *Needs:* An agent that can send email and read the replies. The addresses are in the agent's own settings, or with the people you've added (docs/people.md).
   - Set-up: The agent has sent the church an email and read its reply. Send the person a short test, have them reply, and read the reply back to them in the chat.
 
 ### Settings
@@ -85,7 +85,7 @@ In `config/email.toml`, beside `way` and `fallback`:
 
 | Setting | What it is | Unless the church says otherwise |
 | --- | --- | --- |
-| `to` | Who is written to, in words, by what they are: "the pastor", "the church mailbox". Never an address: those stay in the agent's own settings, or with the person in data/people/. | `""` |
-| `answers_from` | Whose reply counts as the church's answer, in words, by what they are. Never an address. | `""` |
-| `subject` | How the subject line begins, so the church can find these emails. | `"Sermons"` |
-| `made_to` | Who is sent what the kit makes (a bulletin, a presentation), in words, by what they are: "the church office". Never an address. | `""` |
+| `to` | Who gets the emails, by title: "the pastor", "the church office". Never write an address here. Those stay in the agent's own settings, or with the person in data/people/. | `""` |
+| `answers_from` | Whose reply counts as the church's answer, by title. Never write an address. | `""` |
+| `subject` | How the subject line starts, so these emails are easy to find. | `"Sermons"` |
+| `made_to` | Who gets what ChurchKit makes, like bulletins and slides, by title: "the church office". Never write an address. | `""` |

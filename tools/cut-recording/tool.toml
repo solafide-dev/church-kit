@@ -2,9 +2,9 @@ name = "cut-recording"
 task = "cut-the-recording"
 kind = "program"
 title = "Cut the recording to the sermon"
-about = "Trims a recording of a whole service down to the sermon, using the start and stop that were found in the transcript. The transcript and the topic sections are moved to match, so nothing has to be transcribed again, and each place that still holds the whole service is given the offset that keeps the website's times right there."
-best = "A church that records or streams whole services and wants the sermon by itself."
-cost = "Free. A video is encoded again, which takes a few minutes to half an hour for an hour of video, depending on the machine."
+about = "Trims a recording of the whole service down to the sermon, using the start and end found in the transcript. It adjusts the times in the transcript and the topic sections to match, so nothing has to be transcribed again. If the whole service is also posted somewhere, it saves where the sermon starts there, so the website still jumps to the right place."
+best = "You record or livestream the whole service and want just the sermon."
+cost = "Free. If the recording is a video, it has to be converted again. An hour of video takes a few minutes to half an hour, depending on your computer."
 
 [settings.lead_in]
 about = "Seconds to keep before the sermon's start."
@@ -15,7 +15,7 @@ about = "Seconds to keep after the sermon's end."
 default = 0.0
 
 [settings.copy]
-about = "Cut without encoding again. Much faster, but a video then starts at the nearest key frame before the sermon, which can be several seconds early."
+about = "Cut without converting the video again. It's much faster, but the video may start several seconds early."
 default = false
 
 [[setup]]

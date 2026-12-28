@@ -3,17 +3,17 @@ task = "take-in-a-recording"
 kind = "provider"
 through = "storage.fetch"
 title = "Take in the newest recording from the church's storage"
-about = "Begins a sermon from the newest recording in the folder the church's recordings arrive in, such as a Google Drive folder the person who records drops each week's file into. A recording already taken in is left out, so running it twice begins nothing twice. How the folder is reached is the storage provider's, by the way in the church chose."
-best = "A church whose recording is dropped into a shared folder each week, so the week can start with nobody handing anything over."
-cost = "Free. The agent's own effort where the way in is the website or the agent's own connection."
+about = "Starts a sermon from the newest recording in your church's shared folder, like a Google Drive folder. It skips recordings it has already used, so running it twice doesn't start the same sermon twice."
+best = "Someone drops the recording in a shared folder each week, and you want the work to start without anyone sending it in."
+cost = "Free. Your agent does the work, unless the way in is a program."
 
 [settings.date_when_missing]
-about = "What the sermon's date is when the file's name holds none: \"ask\" leaves it empty for someone to give, \"last-sunday\" takes the Sunday on or before the day it is taken in, \"today\" takes that day."
+about = "What date to use when the file name doesn't have a date: \"ask\" leaves it blank for someone to fill in, \"last-sunday\" uses the most recent Sunday, and \"today\" uses today."
 default = "ask"
 choices = ["ask", "last-sunday", "today"]
 
 [settings.speaker]
-about = "Who preached, for every recording taken in. For a church with one regular preacher; a person can still give another with `uv run kit set`. Leave empty for none: the sermon then names no one, on the slide, in the posts or on the website."
+about = "Your regular preacher's name, to use when nobody gives one. You can still change it for one sermon with `uv run kit set`. Leave it empty if you don't have one. The sermon then doesn't name anyone, on the card, in the posts or on the website."
 default = ""
 
 [[setup]]

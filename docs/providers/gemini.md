@@ -48,11 +48,11 @@ Sign in to the Google account, and agree to Google's terms.
 
 This part is written from `providers/gemini/provider.toml` by `uv run kit reference`. `uv run kit provider gemini` prints the same, with the way in this church chose and what is still to set up.
 
-The provider is `gemini`. A language model from Google that a program can ask. It is optional: the church's agent answers the thinking steps itself unless a tool's `answered_by` names Gemini. A church chooses it for steps it wants answered without its agent, such as on a schedule with nobody there, or to save its agent's effort on long transcripts. Its free tier is enough for a church's week.
+The provider is `gemini`. Google's AI model. It's optional. Your agent reads the transcripts and writes the posts unless a tool's `answered_by` names Gemini. Use it if you want these steps to run on a schedule with nobody there, or to save your agent's effort on long transcripts. The free tier is enough for a normal week.
 
 ### What it gives
 
-**Answering** (`answering`). Doing a thinking step's job: reading a transcript, reading a picture, writing the posts. The church's agent does it unless a tool's `answered_by` names a model to ask in its place; either way the same instructions and material are given, and the answer is checked the same way.
+**Answering** (`answering`). Reading a transcript, reading a picture, or writing the posts. Your agent does this, unless a tool's `answered_by` names a model to use instead. Either one gets the same instructions, and the answer is checked the same way.
 
 - **`answering.answer`:** Send a step's instructions and material, and a picture when the step has one, and bring back the model's reply. Hands back: `text` (the model's reply) and `model` (the model that wrote it, saved with the answer).
 
@@ -60,7 +60,7 @@ The provider is `gemini`. A language model from Google that a program can ask. I
 
 In the order they are preferred. The church chooses one, as `way` in `config/gemini.toml`, and may list others it has set up and checked as `fallback`.
 
-- **`key`** (a program). The kit sends the job to Gemini's own web address with a key. Nobody needs to be signed in, and nothing is asked of the agent. *Needs:* A free Gemini key, made at aistudio.google.com with a Google account. On a machine of its own it goes in .env or the environment as GEMINI_API_KEY; on an agent that keeps keys in a secure store of its own, it is named there instead.
+- **`key`** (a program). ChurchKit sends the job to Gemini with a key. Nobody has to be signed in, and your agent doesn't have to do anything. *Needs:* A free Gemini key, made at aistudio.google.com with a Google account. Save it in .env or the computer's environment as GEMINI_API_KEY. If your agent has its own secure storage, keep it there and use its name instead.
   - Set-up: A Gemini key is available to this machine. Make a free key at aistudio.google.com and put it in .env as GEMINI_API_KEY, or in the machine's environment. On an agent with a secure store of its own, keep it there and write its name as 'credential' in config/gemini.toml. Then run `uv run kit provider gemini --check`.
 
 ### Settings
@@ -69,5 +69,5 @@ In `config/gemini.toml`, beside `way` and `fallback`:
 
 | Setting | What it is | Unless the church says otherwise |
 | --- | --- | --- |
-| `model` | The Gemini model to ask. A thinking tool's own `model` setting, when it has one, is asked instead. | `"gemini-4-hydrogen"` |
-| `credential` | On an agent that keeps the key in a secure store of its own: the name the key has there. A store that puts the key on each request itself names it like custom.gemini. Left empty, the key is read from GEMINI_API_KEY in the machine's environment or .env. | `""` |
+| `model` | Which Gemini model to use. If a tool has its own `model` setting, that one is used instead. | `"gemini-4-hydrogen"` |
+| `credential` | If your agent keeps the key in its own secure storage: the name the key has there, such as custom.gemini. Leave it empty to read the key from GEMINI_API_KEY in the computer's environment or .env. | `""` |

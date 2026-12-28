@@ -1,10 +1,10 @@
 name = "facebook"
 title = "Facebook"
-about = "The church's Facebook Page, where a sermon's video is put up as a post, and a clip of one as a Reel, as a story, or as both."
+about = "Your church's Facebook page. ChurchKit can post sermon videos there, and clips as Reels, stories, or both."
 
 [services.posting]
 title = "Publishing"
-about = "Putting a sermon up where people watch or listen, or finding one put up already, and bringing back its link."
+about = "Posting a sermon where people watch or listen, or finding a post that's already there, and saving the link."
 
 [services.posting.actions.post]
 about = "Put the sermon's video up on the church's Page with its title, words, cover and captions."
@@ -33,8 +33,8 @@ hands_back = "`labelled`: whether the place took it."
 [[ways]]
 name = "built-in"
 kind = "agent"
-about = "The agent posts through a connection to Facebook that its own product gives it."
-needs = "An agent whose product has a connection to the church's Page that can post a full-length video. Some can post only a short Reel with little text, which will not do for a sermon; try the check before choosing it."
+about = "Your agent posts with its own connection to Facebook."
+needs = "An agent with a connection to your church's page that can post a full-length video. Some can only post a short Reel with little text, which doesn't work for a sermon, so run the check before you choose this."
 
 [[ways.setup]]
 what = "The agent has posted to the Page once as a trial by its built-in connection, and the church has seen it"
@@ -57,8 +57,8 @@ how = "Post one clip as a story as a trial, and show the church on the same day:
 [[ways]]
 name = "website"
 kind = "agent"
-about = "The agent posts in a browser, on the Page itself or in Meta Business Suite, signed in as someone who manages the Page."
-needs = "A browser the agent can use that stays signed in to an account that manages the church's Page, and that can choose a file to upload."
+about = "Your agent posts in a browser, on the page itself or in Meta Business Suite, signed in as someone who manages the page."
+needs = "A browser your agent can use that stays signed in to an account that manages your church's page, and that can upload files."
 
 [[ways.setup]]
 what = "The agent has posted to the Page once as a trial in the browser, and the church has seen it"
@@ -81,8 +81,8 @@ how = "Post one clip as a story as a trial, and show the church on the same day:
 [[ways]]
 name = "token"
 kind = "program"
-about = "A program sends the video to Facebook's own web address with a token for the Page, waits while Facebook processes it, and brings back the link. Nobody is asked to approve each post."
-needs = "A Page token that can post to the church's Page, best made with a Meta system user so that it belongs to the church's Business portfolio and never expires (docs/providers/facebook.md), and the Page's id. For a church whose agent works with nobody watching, or whose agent's own connection asks a person to approve every post or cuts a sermon down to a Reel."
+about = "A program sends the video to Facebook with a token for your page, waits while Facebook processes it, and saves the link. Nobody has to approve each post."
+needs = "A token that can post to your church's page, and the page's ID. It's best to make the token with a Meta system user, so it belongs to your church's Business portfolio and doesn't expire (docs/providers/facebook.md). Choose this if your agent works on its own, or if its own connection asks you to approve every post or turns sermons into Reels."
 
 [[ways.setup]]
 what = "The token reads the church's Page"
@@ -108,17 +108,17 @@ needed_for = ["posting.story"]
 how = "Post one clip as a story as a trial, and show the church on the same day: a story is gone after a day."
 
 [settings.page]
-about = "The church's Page, by its name, so the agent can tell it is posting as the Page and not as a person."
+about = "The name of your church's page, so the agent can make sure it's posting as the page and not as a person."
 default = ""
 
 [settings.page_id]
-about = "For the way \"token\": the Page's id, as Meta's Business settings show it under Pages. It is public. It is not always the number in the Page's own address: a Page whose address is profile.php?id=... has another id, and Facebook's web address for programs answers only to that one."
+about = "For the way \"token\": the page's ID, as Meta's Business settings show it under Pages. It's public. It may not be the number in the page's web address: a page at profile.php?id=... has a different ID, and only that one works here."
 default = ""
 
 [settings.credential]
-about = "For the way \"token\", on an agent that keeps the token in a secure store of its own: the name the token has there. A store that puts the token on each request itself names it like custom.facebook-page. Left empty, the token is read from FACEBOOK_PAGE_TOKEN in the machine's environment."
+about = "For the way \"token\", if your agent keeps the token in its own secure storage: the name the token has there, such as custom.facebook-page. Leave it empty to read the token from FACEBOOK_PAGE_TOKEN in the computer's environment."
 default = ""
 
 [settings.captions_locale]
-about = "For the way \"token\": the language the sermon's subtitle file is in, as Facebook names languages."
+about = "For the way \"token\": the language of your captions, as Facebook writes it."
 default = "en_US"

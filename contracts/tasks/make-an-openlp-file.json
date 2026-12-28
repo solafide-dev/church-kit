@@ -1,7 +1,7 @@
 {
   "name": "make-an-openlp-file",
   "title": "Make a song file for OpenLP",
-  "about": "Make a file of a song that OpenLP, and any program that reads OpenLyrics, can take in.",
+  "about": "Make a file of a song that OpenLP, or another program that reads OpenLyrics, can import.",
   "scope": "song",
   "needs": [
     "title"

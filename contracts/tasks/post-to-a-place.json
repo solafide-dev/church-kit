@@ -1,7 +1,7 @@
 {
   "name": "post-to-a-place",
   "title": "Post to a place",
-  "about": "Put the recording up in one place with its wording, and bring back the link.",
+  "about": "Post the sermon in one place with its title and description, and save the link.",
   "scope": "sermon",
   "needs": [
     "recording",

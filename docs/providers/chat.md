@@ -35,11 +35,11 @@ Answer. The agent treats whoever is in the chat as the person who set it up, and
 
 This part is written from `providers/chat/provider.toml` by `uv run kit reference`. `uv run kit provider chat` prints the same, with the way in this church chose and what is still to set up.
 
-The provider is `chat`. The conversation the church already has with its agent. The simplest way to tell the church something or to ask it something, and the one every agent has. It only reaches a person when they next open the chat.
+The provider is `chat`. The chat you already use with your agent. It's the simplest way for the agent to tell you something or ask a question, and every agent has one. You only see a message when you open the chat.
 
 ### What it gives
 
-**Notifying** (`notify`). Telling the church something, asking it something and waiting for the answer, and taking requests from its people. **The kit uses the agent's own chat for this unless the church chooses another provider; nothing has to be set up for it.**
+**Notifying** (`notify`). Telling someone something, asking a question and waiting for the answer, and taking requests. **The kit uses the agent's own chat for this unless the church chooses another provider; nothing has to be set up for it.**
 
 - **`notify.tell`:** Tell the church something. No answer is needed.
 - **`notify.ask`:** Ask the church something and wait for the answer of the person who may give it. Hands back: What was answered, who answered, and when.
@@ -49,4 +49,4 @@ The provider is `chat`. The conversation the church already has with its agent. 
 
 In the order they are preferred. The church chooses one, as `way` in `config/chat.toml`, and may list others it has set up and checked as `fallback`.
 
-- **`chat`** (instructions for the agent, in `providers/chat/chat.md`). The agent writes in its chat with the church, and reads the answer there. *Needs:* Nothing to set up. It is slow when nobody is looking at the chat.
+- **`chat`** (instructions for the agent, in `providers/chat/chat.md`). The agent writes to you in the chat, and reads your answer there. *Needs:* Nothing to set up. If you don't check the chat often, answers take longer.

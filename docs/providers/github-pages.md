@@ -92,11 +92,11 @@ repositories**, the website's alone, with **Contents: Read and write**. Keep it 
 
 This part is written from `providers/github-pages/provider.toml` by `uv run kit reference`. `uv run kit provider github-pages` prints the same, with the way in this church chose and what is still to set up.
 
-The provider is `github-pages`. The church's website, served free by GitHub from a public repository of its own. That repository holds the finished pages and nothing else, and only the kit writes to it.
+The provider is `github-pages`. Free hosting for your sermon website. The website has its own public repository on GitHub, which only holds the finished pages. ChurchKit updates it for you.
 
 ### What it gives
 
-**Sending what was made** (`delivery`). Taking something the kit made to where it is needed.
+**Sending what was made** (`delivery`). Sending something ChurchKit made to where you need it.
 
 - **`delivery.send`:** Put the website that was made in the public repository, in place of the one that is there. It is kept as one saved change, replaced each time, so that a page taken down is gone. When no page has changed, nothing is sent.
 
@@ -104,13 +104,13 @@ The provider is `github-pages`. The church's website, served free by GitHub from
 
 In the order they are preferred. The church chooses one, as `way` in `config/github-pages.toml`, and may list others it has set up and checked as `fallback`.
 
-- **`key`** (a program). git sends it with a key that opens the public repository and no other. This is the way the GitHub Action goes, with the key kept as a secret of the church's own repository. *Needs:* The key, as WEBSITE_DEPLOY_KEY. `uv run kit setup website` makes it and puts it where the Action finds it.
+- **`key`** (a program). git publishes the website with a key that only opens the public repository. The GitHub Action uses this way, with the key saved as a secret in your church's own repository. *Needs:* The key, as WEBSITE_DEPLOY_KEY. `uv run kit setup website` makes it and saves it where the Action can find it.
   - Set-up: git is installed. Install git from git-scm.com.
   - Set-up: The program ssh is installed. It comes with git for Windows, and with almost every other system. Otherwise install OpenSSH.
   - Set-up: The key is here as WEBSITE_DEPLOY_KEY. For the GitHub Action it is a secret of the church's repository: `uv run kit setup website --new-key --yes`, where an owner is signed in to GitHub, makes a new one and puts it where the Action finds it. First `uv run kit pull` there, in a folder with nothing unsaved: the command also makes the website from that folder, and sends it. The key cannot be read from there: to send from this machine, choose the way "token" or "git-push".
-- **`token`** (a program). git sends it with a token, which git is handed for that one connection and does not keep. *Needs:* A fine-grained token with Contents set to read and write for the public repository, as WEBSITE_TOKEN; or GITHUB_TOKEN, where that token opens both repositories.
+- **`token`** (a program). git publishes the website with a token. git only uses it for that one connection, and doesn't save it. *Needs:* A fine-grained token for the public repository with Contents set to read and write, as WEBSITE_TOKEN. If your GITHUB_TOKEN opens both repositories, you can use that.
   - Set-up: git is installed. Install git from git-scm.com.
-- **`git-push`** (a program). git sends it as this machine is signed in. *Needs:* A machine where `git push` to the public repository works: a person's own computer signed in to GitHub.
+- **`git-push`** (a program). git publishes the website with the GitHub account that's signed in on this computer. *Needs:* A computer where `git push` to the public repository works, such as your own computer, signed in to GitHub.
   - Set-up: git is installed. Install git from git-scm.com.
 
 ### Settings
@@ -119,5 +119,5 @@ In `config/github-pages.toml`, beside `way` and `fallback`:
 
 | Setting | What it is | Unless the church says otherwise |
 | --- | --- | --- |
-| `repository` | The public repository that holds the website, as owner/name. `uv run kit setup website` makes it and writes it here. Never the church's own repository. Left empty, the website is still served from the church's own repository, as before 0.8. | `""` |
-| `branch` | The branch GitHub serves the website from. Not main or master: a machine that was not told that the church's own repository was renamed would save the church's work to that. | `"site"` |
+| `repository` | The public repository for the website, as owner/name. `uv run kit setup website` creates it and writes it here. Never use your church's own repository. If it's empty, the website still comes from your church's own repository, as it did before 0.8. | `""` |
+| `branch` | The branch GitHub serves the website from. Don't use main or master. A computer that still has the old name for your church's own repository could save your private files there. | `"site"` |

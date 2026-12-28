@@ -3,16 +3,16 @@ task = "send-what-was-made"
 kind = "provider"
 through = "delivery.send"
 title = "Send what was made to where it is needed"
-about = "Takes one thing the kit made from the church's data (`what`: the website, a bulletin, a presentation, a video, any other piece that is a file) to one place (`to`). A clip's video goes with its cover and with the words of its posts in a text beside it, so that a person can post it from a phone. It changes nothing in the data. How it gets there is the place's own: its provider's way in."
-best = "The website, in a church whose agent sends it; and anything made each week that has to be somewhere else."
+about = "Sends something ChurchKit made, like the website, a bulletin, slides or a video, to where you need it. When you send a clip, its cover and caption go with it, so you can post it from your phone."
+best = "A bulletin or slides that somebody needs every week. Also the website, if your agent publishes it."
 cost = "Free. From a few seconds to a few minutes."
 
 [settings.what]
-about = "What is sent: \"website\" (what `uv run kit make website` made), or the name of a piece that is a file, such as \"bulletin\". `uv run kit pieces` lists them."
+about = "What to send: \"website\" (what `uv run kit make website` built), or a piece that's a file, such as \"bulletin\". `uv run kit pieces` lists them."
 default = ""
 required = true
 
 [settings.to]
-about = "Where it is sent: a provider that takes what was made, such as \"github-pages\", \"folder\", \"drive\" or \"email\". `uv run kit providers` lists them."
+about = "Where to send it: \"github-pages\", \"folder\", \"drive\", \"email\", or another provider that accepts files. `uv run kit providers` lists them."
 default = ""
 required = true

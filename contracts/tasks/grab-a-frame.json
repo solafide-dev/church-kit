@@ -1,7 +1,7 @@
 {
   "name": "grab-a-frame",
   "title": "Grab a frame",
-  "about": "Take one still picture out of a video recording.",
+  "about": "Save one frame of a video as a picture.",
   "scope": "sermon",
   "needs": [
     "recording"

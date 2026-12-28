@@ -1,7 +1,7 @@
 {
  "name": "point-out-the-preacher",
  "title": "Point out the preacher",
- "about": "Say, from one picture of each shot of a clip's video, which person is preaching.",
+ "about": "Look at one picture of each shot in a clip's video, and say which person is preaching.",
  "scope": "clip",
  "needs": [
   "sermon",

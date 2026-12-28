@@ -3,22 +3,22 @@ task = "make-a-presentation"
 kind = "agent"
 item = "slides"
 title = "Make the slides"
-about = "Makes the slides of a service in the church's look (design/): a slide for each verse of a song in the order it is sung, for each passage, and for each response with what everyone says standing out, with no more on a slide than can be read from the back of the room. Every slide is a picture, 16 wide to 9 high and as many pixels high as design/design.toml says ([slides] size: 1080, 1440 or 2160), and they are made in three forms beside each other: a folder of pictures, a PDF, and a PowerPoint file that holds the pictures, so that whatever the church shows them with takes one. The words are not in the slides to be changed: they stay with the order of service and the church's songs, so a word is put right there and the slides are made again in seconds. The church's slides (design/templates/slides.typ) are used once a person has said yes to them; until then, and whenever they cannot be used, the kit's plain slides are made, and the person who approves is told."
-best = "Any church that shows words on a screen."
+about = "Makes the slides for a service in your church's look, with song lyrics in the order you sing them, Scripture readings, and responsive readings with the people's part easy to see. It never puts more on a slide than people can read from the back of the room. You get the slides three ways: a folder of pictures, a PDF and a PowerPoint file. Each slide is a picture (16:9; 1080, 1440 or 2160 pixels high, set in design/design.toml under [slides] size), so you can't edit the words on it. Fix a word in the order of service or the song, and ChurchKit makes the slides again in seconds. It uses your design once you've approved it. Until then, or if it can't use your design, it makes plain slides and tells the person who approves them."
+best = "You show words on a screen."
 cost = "Free. A few seconds."
 answer = "text"
 at_approval = "keep what the person said about the slides, good or bad, in design/language.md (uv run kit design remark \"...\" --by WHO --about slides). Only what the person means to stand for later ones, in their own words. Talk on the way to this one is not that, nor is anything that you, or whoever passed it on, put in words of your own. Where you are not sure, ask them: \"Shall I keep this for the next ones?\""
 
 [settings.way]
-about = "Leave empty: the church's choice is in design/design.toml ([slides] way). \"template\" on a step has code fill the church's slides there whatever the church chose."
+about = "Leave this empty to use your church's choice in design/design.toml ([slides] way). Set \"template\" on a step to always use the approved design there."
 default = ""
 
 [settings.hand_on]
-about = "Which form is the presentation that the flow's later steps send or hand over: \"powerpoint\" (a PowerPoint file that holds the pictures; PowerPoint, Keynote, Google Slides, ProPresenter and OpenLP all take it), \"pdf\", or \"pictures\" (the folder of pictures, as one zip file). All three are made every time, beside each other in the step's folder."
+about = "Which version later steps send: \"powerpoint\" (works with PowerPoint, Keynote, Google Slides, ProPresenter and OpenLP), \"pdf\", or \"pictures\" (all the pictures in one zip file). ChurchKit always makes all three and keeps them in the step's folder."
 default = "powerpoint"
 
 [settings.ccli_licence]
-about = "The church's CCLI licence number. A song that has a CCLI number may be shown only under a licence; with none written here the person who approves is told. Leave empty for none."
+about = "Your church's CCLI license number. You need a license to show a song that has a CCLI number. If this is empty, ChurchKit reminds the person who approves the slides."
 default = ""
 
 [[setup]]

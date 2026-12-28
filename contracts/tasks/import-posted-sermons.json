@@ -1,7 +1,7 @@
 {
   "name": "import-posted-sermons",
   "title": "Import what is already posted",
-  "about": "Read a place the church already posts to and start a record for each sermon found there.",
+  "about": "Start a sermon for each one the church has already posted somewhere.",
   "scope": "start",
   "needs": [],
   "uses": [],

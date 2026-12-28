@@ -1,7 +1,7 @@
 {
  "name": "post-a-clip",
  "title": "Post a clip",
- "about": "Put a clip's upright video up in one place with its wording, and bring back the link.",
+ "about": "Post a clip in one place with its title and caption, and save the link.",
  "scope": "clip",
  "needs": [
   "sermon",

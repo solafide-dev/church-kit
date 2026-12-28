@@ -3,28 +3,28 @@ task = "write-the-clips-posts"
 kind = "agent"
 service = true
 title = "Write a clip's posts"
-about = "Writes the title and the few words a clip is put out with, for each place it goes to, from what is said in the clip and the details of its sermon. The words are kept with the clip, under each place."
-best = "A church that puts out clips of its sermons."
-cost = "The agent's own effort for a few lines, or nothing on Gemini's free tier."
+about = "Writes a title and a short caption for a clip, for each place you post it, from what's said in the clip and the sermon's details."
+best = "You post clips of your sermons."
+cost = "The agent writes a few lines. Free with Gemini's free tier."
 
 [settings.places]
-about = "The places to write for, by the names they have in a clip's record, such as [\"facebook\", \"youtube\"]. A place where a person posts it by hand from a phone, such as \"instagram\", can be among them."
+about = "Where you post clips, such as [\"facebook\", \"youtube\"]. You can include a place where you post by hand from your phone, such as \"instagram\"."
 default = []
 required = true
 
 [settings.voice]
-about = "How the church's words with a clip should sound, in a sentence or two. Written with the church."
+about = "How your captions should sound, in a sentence or two. Write it together with your church."
 default = "Plain and warm. One or two short lines that make somebody want to hear it, then the sermon it is from. No hype, no emoji, no hashtags."
 
 [settings.title]
-about = "How a clip's title is made up, using {clip} (the clip's own title), {title} (the sermon's), {speaker} and {passage}. A part the sermon does not have is left out with its punctuation."
+about = "The pattern for a clip's title, using {clip} (the clip's own title), {title} (the sermon's), {speaker} and {passage}. If the sermon doesn't have one of these, it's left out, along with its punctuation."
 default = "{clip}"
 
 [settings.whole_sermon]
-about = "What a clip says of where the whole sermon is, as the church would say it: \"The whole sermon is on our YouTube channel and at sermons.example.org.\" Written out as words, since a link under a YouTube Short, or on Instagram, does not open. Left empty, nothing is said."
+about = "A sentence that tells people where to find the full sermon, such as \"The whole sermon is on our YouTube channel and at sermons.example.org.\" Write it in words, because links under a YouTube Short or on Instagram don't work. Leave it empty to say nothing."
 default = ""
 
 [settings.per_place]
-about = "For a place whose words differ from the rest: a table for that place with its own 'voice', its own 'title' pattern, or both."
+about = "For a place that needs its own style: a table with its own 'voice', its own 'title' pattern, or both."
 each = ["voice", "title"]
 default = {}

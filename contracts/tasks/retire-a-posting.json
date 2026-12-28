@@ -1,7 +1,7 @@
 {
   "name": "retire-a-posting",
   "title": "Retire a posting",
-  "about": "Hide or take down an earlier posting, such as a live stream replaced by a clean copy.",
+  "about": "Hide or take down an earlier post, such as a livestream that's been replaced by the sermon's own video.",
   "scope": "sermon",
   "needs": [
     "media"

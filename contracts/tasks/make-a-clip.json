@@ -1,7 +1,7 @@
 {
  "name": "make-a-clip",
  "title": "Make a clip from sound",
- "about": "Make a clip's upright video from its sound: a picture that moves with the voice, in the church's look, and the words as they are said.",
+ "about": "Make a vertical clip from audio, with graphics that move with the preacher's voice, captions, and the church's look.",
  "scope": "clip",
  "needs": [
   "sermon",

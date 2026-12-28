@@ -49,11 +49,11 @@ Pick the folder, and share it if it's on another computer.
 
 This part is written from `providers/folder/provider.toml` by `uv run kit reference`. `uv run kit provider folder` prints the same, with the way in this church chose and what is still to set up.
 
-The provider is `folder`. A folder this machine can reach: one on the church's own computer, on its network, or one that a program keeps level with a shared drive.
+The provider is `folder`. A folder on your computer, on your church's network, or one that syncs with a shared drive.
 
 ### What it gives
 
-**Sending what was made** (`delivery`). Taking something the kit made to where it is needed.
+**Sending what was made** (`delivery`). Sending something ChurchKit made to where you need it.
 
 - **`delivery.send`:** Copy it into the folder. A file of the same name that the kit put there is replaced; anything else there is left alone. Hands back: Where it was put.
 
@@ -61,7 +61,7 @@ The provider is `folder`. A folder this machine can reach: one on the church's o
 
 In the order they are preferred. The church chooses one, as `way` in `config/folder.toml`, and may list others it has set up and checked as `fallback`.
 
-- **`copy`** (a program). The kit copies it there. *Needs:* The folder, there and open to this machine.
+- **`copy`** (a program). ChurchKit copies the file there. *Needs:* A folder that already exists and that this computer can open.
 
 ### Settings
 
@@ -69,4 +69,4 @@ In `config/folder.toml`, beside `way` and `fallback`:
 
 | Setting | What it is | Unless the church says otherwise |
 | --- | --- | --- |
-| `path` | The folder, as this machine finds it: "/srv/church/bulletins", or "~/Dropbox/Church". It is the church's setting and may be in another place on another machine: there, set FOLDER_PATH in .env, which goes first. | `""` |
+| `path` | The folder, as this computer sees it: "/srv/church/bulletins", or "~/Dropbox/Church". If it's in a different place on another computer, set FOLDER_PATH in .env there, and that computer uses it instead. | `""` |

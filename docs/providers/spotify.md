@@ -85,11 +85,11 @@ when the episode is posted, the step hands back `spotify` alone, and the next ru
 
 This part is written from `providers/spotify/provider.toml` by `uv run kit reference`. `uv run kit provider spotify` prints the same, with the way in this church chose and what is still to set up.
 
-The provider is `spotify`. Spotify for Creators, where the church's podcast is hosted and each sermon is put up as an episode. Spotify also publishes the podcast's feed, which other podcast apps read.
+The provider is `spotify`. Spotify for Creators, which hosts your church's podcast. ChurchKit can post each sermon there as an episode. Spotify also publishes your podcast's feed, which other podcast apps read.
 
 ### What it gives
 
-**Publishing** (`posting`). Putting a sermon up where people watch or listen, or finding one put up already, and bringing back its link.
+**Publishing** (`posting`). Posting a sermon where people watch or listen, or finding a post that's already there, and saving the link.
 
 - **`posting.post`:** Put the sermon up as an episode of the church's show, with its title, words and art. Hands back: The post: `at` (the place), `id_there` (the episode's id), `url` (the episode's page) and `when` it went up, with its zone. With `also_feed`, a copy of the recording at `podcast` as well (`media`), once the feed shows the episode.
 - **`posting.find`:** Look in the place for this sermon's post, made by hand or by an earlier try, and bring back its link. Nothing is put up. Hands back: The post that was found: `at` (the place), `id_there`, `url` and `when`, or nothing when it is not there.
@@ -98,7 +98,7 @@ The provider is `spotify`. Spotify for Creators, where the church's podcast is h
 
 In the order they are preferred. The church chooses one, as `way` in `config/spotify.toml`, and may list others it has set up and checked as `fallback`.
 
-- **`website`** (instructions for the agent, in `providers/spotify/website.md`). The agent uploads in a browser, at Spotify for Creators, signed in to the church's account. Spotify offers a program no way to upload an episode, so this is the way in. *Needs:* A browser the agent can use that stays signed in to the church's Spotify account, and that can choose a file to upload.
+- **`website`** (instructions for the agent, in `providers/spotify/website.md`). Your agent uploads episodes in a browser, signed in to your church's account at Spotify for Creators. Spotify doesn't let outside programs upload episodes, so this is the only way. *Needs:* A browser your agent can use that stays signed in to your church's Spotify account, and that can upload files.
   - Set-up: The agent has posted an episode once as a trial, and the church has seen it. Post one sermon as a trial, show the church, and write what you learned in resources/spotify/notes.md.
 
 ### Settings
@@ -107,6 +107,6 @@ In `config/spotify.toml`, beside `way` and `fallback`:
 
 | Setting | What it is | Unless the church says otherwise |
 | --- | --- | --- |
-| `show` | The church's show, by its name, so the agent can tell it is in the right one. | `""` |
-| `send` | What goes up as the episode: "audio" (the recording's sound) or "video" (Spotify shows video where it can and plays the sound elsewhere). | `"audio"` |
-| `also_feed` | After posting, also read the show's own feed and bring back the episode's entry there (the address of its audio file), filed under the place `podcast`. The website plays a sermon's sound from that address. The feed's address is the `podcast` provider's setting `feed`, in config/podcast.toml. | `true` |
+| `show` | The name of your podcast, so the agent can make sure it's in the right one. | `""` |
+| `send` | What to upload: "audio" or "video". With "video", Spotify shows the video where it can and plays just the audio everywhere else. | `"audio"` |
+| `also_feed` | After posting, also read your podcast's feed and save the address of the episode's audio file, under the place `podcast`. The website plays the sermon from there. Set the feed's address in the `podcast` provider's setting `feed`, in config/podcast.toml. | `true` |

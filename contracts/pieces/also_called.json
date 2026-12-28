@@ -1,7 +1,7 @@
 {
  "name": "also_called",
  "title": "Other names",
- "about": "What else a person is called where the church writes them down, so that a sermon's speaker or a line of who serves is known to be them.",
+ "about": "Other names the church uses for a person, so they're recognized as a sermon's speaker or in a list of who serves.",
  "kept": "record",
  "on_record": "A list under `also_called`.",
  "schema": {

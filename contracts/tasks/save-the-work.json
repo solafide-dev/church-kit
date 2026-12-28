@@ -1,7 +1,7 @@
 {
   "name": "save-the-work",
   "title": "Save the work",
-  "about": "Send what has changed in the church's folder to its own repository.",
+  "about": "Save what has changed in the church's files to its own repository.",
   "on": "any",
   "scope": "collection",
   "needs": [],

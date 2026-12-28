@@ -1,7 +1,7 @@
 {
   "name": "make-a-slide",
   "title": "Make a slide",
-  "about": "Make the sermon's picture from its details.",
+  "about": "Make the sermon's artwork from its details.",
   "scope": "sermon",
   "needs": [
     "title"

@@ -118,18 +118,18 @@ A [clip](../clips.md) is a vertical video of three minutes or less, so YouTube a
 
 This part is written from `providers/youtube/provider.toml` by `uv run kit reference`. `uv run kit provider youtube` prints the same, with the way in this church chose and what is still to set up.
 
-The provider is `youtube`. The church's YouTube channel, where a sermon's video is put up, and a clip of one as a Short.
+The provider is `youtube`. Your church's YouTube channel. ChurchKit can post sermon videos there, and clips as Shorts.
 
 ### What it gives
 
-**Publishing** (`posting`). Putting a sermon up where people watch or listen, or finding one put up already, and bringing back its link.
+**Publishing** (`posting`). Posting a sermon where people watch or listen, or finding a post that's already there, and saving the link.
 
 - **`posting.post`:** Put the sermon's video up on the church's channel with its title, words, picture and captions. Hands back: The post: `at` (the place), `id_there` (the video's id), `url` (its address) and `when` it went up, with its zone.
 - **`posting.find`:** Look in the place for this sermon's post, made by hand or by an earlier try, and bring back its link. Nothing is put up. Hands back: The post that was found: `at` (the place), `id_there`, `url` and `when`, or nothing when it is not there.
 - **`posting.clip`:** Put a clip of a sermon, a short upright video, up on the church's channel with its title and words. YouTube makes an upright video of three minutes or less a Short by itself. Hands back: The post: `at` (the place), `id_there` (the video's id), `url` (its address) and `when` it went up, with its zone.
 - **`posting.find-clip`:** Look in the place for this clip, put up by hand or by an earlier try, and bring back its link. Nothing is put up. Hands back: The post that was found: `at` (the place), `id_there`, `url` and `when`, or nothing when it is not there.
 
-**Importing** (`importing`). Bringing in sermons that are already posted somewhere: the list of what is there, and each one's recording.
+**Importing** (`importing`). Bringing in sermons you've already posted: the list of what's there, and each recording.
 
 - **`importing.list`:** List the videos in the playlist or channel the church imports from (`import_from`), with the details of each one not already known: its title, when it went up, its description, length and thumbnail. Private, deleted, members-only, upcoming and live videos are counted and left out. Hands back: `listed` (the id of every video there), `videos` (for each new one: `id`, `title`, `url`, `published` or only its `day`, `description`, `duration` in seconds, `picture`), `skipped` (how many, by reason), `left` (new videos not asked about because YouTube refused) and `held` (left for later by a limit).
 - **`importing.fetch`:** Download one video to this machine: its sound alone, or its picture and sound. Hands back: The path of the downloaded file.
@@ -138,15 +138,15 @@ The provider is `youtube`. The church's YouTube channel, where a sermon's video 
 
 In the order they are preferred. The church chooses one, as `way` in `config/youtube.toml`, and may list others it has set up and checked as `fallback`.
 
-- **`built-in`** (instructions for the agent, in `providers/youtube/built-in.md`; for publishing only). The agent uploads through a connection to YouTube that its own product gives it. *Needs:* An agent whose product has a connection to YouTube that can upload a video and set its title, description, thumbnail, captions and who can see it. Few do.
+- **`built-in`** (instructions for the agent, in `providers/youtube/built-in.md`; for publishing only). Your agent uploads videos with its own connection to YouTube. *Needs:* An agent with a connection to YouTube that can upload a video and set its title, description, thumbnail, captions and visibility. Few of them can.
   - Set-up: The agent has posted to YouTube once as a trial by its built-in connection, and the church has seen it. Post one sermon as a trial, set so that only people with the link can see it, show the church, and write what you learned in resources/youtube/notes.md.
   - Set-up: The channel is verified, so it can put up a video longer than 15 minutes and a custom thumbnail. A channel that has not verified a phone number cannot put up a video longer than 15 minutes (YouTube takes it and then abandons it as "Video is too long") or set a custom thumbnail. In YouTube Studio: Settings, Channel, Feature eligibility, Intermediate features, Verify phone number. YouTube sends a code to the phone, so a person at the church does it. Then write verified = true under [setup] in config/youtube.toml.
   - Set-up: A clip has been posted to the channel once as a trial by the agent's built-in connection, and the church has seen it. Post one clip as a trial, set so that only people with the link can see it, and show the church. Then set who can see it as the church has it.
-- **`website`** (instructions for the agent, in `providers/youtube/website.md`; for publishing only). The agent uploads in a browser, in YouTube Studio, signed in to the church's channel. *Needs:* A browser the agent can use that stays signed in to the church's Google account, and that can choose a file to upload. Nothing else to set up.
+- **`website`** (instructions for the agent, in `providers/youtube/website.md`; for publishing only). Your agent uploads videos in YouTube Studio, in a browser signed in to your church's channel. *Needs:* A browser your agent can use that stays signed in to your church's Google account, and that can upload files. There's nothing else to set up.
   - Set-up: The agent has posted to YouTube once as a trial in the browser, and the church has seen it. Post one sermon as a trial, set so that only people with the link can see it, show the church, and write what you learned in resources/youtube/notes.md.
   - Set-up: The channel is verified, so it can put up a video longer than 15 minutes and a custom thumbnail. A channel that has not verified a phone number cannot put up a video longer than 15 minutes (YouTube takes it and then abandons it as "Video is too long") or set a custom thumbnail. In YouTube Studio: Settings, Channel, Feature eligibility, Intermediate features, Verify phone number. YouTube sends a code to the phone, so a person at the church does it. Then write verified = true under [setup] in config/youtube.toml.
   - Set-up: A clip has been posted to the channel once as a trial in the browser, and the church has seen it. Post one clip as a trial, set so that only people with the link can see it, and show the church. Then set who can see it as the church has it.
-- **`yt-dlp`** (a program; for importing only). The kit reads YouTube with yt-dlp, a free program. There is no account and nothing to sign in to: it sees only what anyone could see. It is the way in for bringing sermons in, and needs no choosing. *Needs:* yt-dlp, installed with `uv sync --extra youtube`, and a home or office connection: YouTube refuses requests for a video's details, and downloads, from GitHub and other hosted servers. Listing a playlist works anywhere.
+- **`yt-dlp`** (a program; for importing only). ChurchKit reads YouTube with yt-dlp, a free program. You don't need an account, because it only sees what's public. It's used to import sermons, and you don't have to choose it. *Needs:* yt-dlp, installed with `uv sync --extra youtube`, and a home or office internet connection. YouTube blocks video details and downloads from GitHub and most online servers. Listing a playlist works anywhere.
   - Set-up: The program that reads YouTube (yt-dlp) is installed. Run `uv sync --extra youtube` in the church's folder.
 
 ### Settings
@@ -155,11 +155,11 @@ In `config/youtube.toml`, beside `way` and `fallback`:
 
 | Setting | What it is | Unless the church says otherwise |
 | --- | --- | --- |
-| `import_from` | For importing: the playlist or channel sermons are brought in from, by its address (a playlist's id will do). A channel's address brings in its videos and its past live streams, and one video's address that video alone. This is not `playlist`, the playlist a posted video is added to. | `""` |
-| `pause` | For importing: seconds to wait between requests for videos' details, so YouTube does not refuse them. | `2.0` |
-| `channel` | The church's channel, in words or by its public address, so the agent can tell it is in the right one. | `""` |
-| `visibility` | Who can see the video once it is up: "public", "unlisted" or "private". | `"public"` |
-| `playlist` | A playlist to add the video to, by its address. Leave empty for none. | `""` |
-| `made_for_kids` | What to answer when YouTube asks whether the video is made for children. A sermon is not. | `false` |
-| `altered` | What to answer when YouTube asks whether the video is altered or synthetic content, for every sermon the church posts: true for a church whose recordings are all AI-generated or altered, such as test sermons with a made-up voice. Leave it false for real sermons; a single sermon is marked with `uv run kit set SERMON ai_content true`. | `false` |
-| `altered_note` | The line added at the end of the description of a video marked as altered or synthetic, so viewers are told too. | `"This video contains AI-generated or altered content."` |
+| `import_from` | The address of the playlist or channel to import sermons from (a playlist's id works too). With a channel, you get its videos and past livestreams. You can also use one video's address. Don't confuse this with `playlist`, which new videos are added to. | `""` |
+| `pause` | For importing: how many seconds to wait between videos, so YouTube doesn't block you. | `2.0` |
+| `channel` | The name or public address of your channel, so the agent can make sure it's in the right one. | `""` |
+| `visibility` | Who can see a new video: "public", "unlisted" or "private". | `"public"` |
+| `playlist` | The address of a playlist to add each new video to. Leave it empty for none. | `""` |
+| `made_for_kids` | What to answer when YouTube asks whether the video is made for kids. For a sermon, it's no. | `false` |
+| `altered` | What to answer when YouTube asks whether a video has altered or synthetic content. Set it to true only if all your recordings are AI-generated or altered, such as test sermons with an AI voice. Leave it false for real sermons. For just one sermon, use `uv run kit set SERMON ai_content true`. | `false` |
+| `altered_note` | A line to add at the end of the description of an altered or synthetic video, so viewers know. | `"This video contains AI-generated or altered content."` |

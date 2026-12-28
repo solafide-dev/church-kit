@@ -3,14 +3,14 @@ task = "make-a-slide"
 kind = "agent"
 item = "card"
 title = "Make the sermon's card"
-about = "Makes the picture that stands for one sermon on the website, on its video and in a post: its title, passage, speaker and date, in the church's look (design/). The church chooses the way in design/design.toml. New each week (the way it comes): the agent makes the card for this sermon from what it and the church have agreed and the collection of approved cards, art and all; the kit checks that every word is there and can be read, and a person says yes to it; it then joins the collection. Designed once: code fills the church's card (design/templates/card.typ) each week, once a person has said yes to the design; when the design cannot be used the kit's plain card is made in its place, and the person who approves is told. `uv run kit design status` says which it is."
-best = "Every church. A church with nobody to look at a card each week has it designed once: uv run kit design way card template."
-cost = "Free by code. New each week: whatever the agent's own tools cost, when it uses one for the art."
+about = "Makes the sermon's artwork, called its card. The website, the video and your posts all use it. It shows the title, passage, speaker and date in your church's look. Normally, the agent makes a new card each week, based on what you've told it and the cards you've approved before. ChurchKit checks that every word is there and easy to read, and you approve it. You can also approve one design, and ChurchKit fills it in every week by itself. If a week doesn't fit that design, it makes a plain card and tells the person who approves it. `uv run kit design status` shows which way you're using."
+best = "Every church. If nobody has time to approve a card each week, use one design: uv run kit design way card template."
+cost = "Free with one design. For a new card each week, it depends on the tools your agent uses to make the art."
 answer = "text"
 at_approval = "keep what the person said about the card, good or bad, in design/language.md (uv run kit design remark \"...\" --by WHO --about card). Only what the person means to stand for later ones, in their own words. Talk on the way to this one is not that, nor is anything that you, or whoever passed it on, put in words of your own. Where you are not sure, ask them: \"Shall I keep this for the next ones?\" Pass the pause with --note only where they gave a reason that is to be kept with the card: the note is shown as their words. The card joins the church's collection by itself. One of the options that was not chosen joins only when they ask: uv run kit design keep SERMON --option 2 --by WHO."
 
 [settings.way]
-about = "Leave empty: the church's choice is in design/design.toml ([card] way). \"template\" on one step of a flow has code fill the church's card there whatever the church chose, with no picture of the week: for a flow that works through many old sermons."
+about = "Leave this empty to use your church's choice in design/design.toml ([card] way). Set \"template\" on a step to always use the approved design there, with no new art. That helps when you're working through a lot of old sermons."
 default = ""
 
 [[setup]]

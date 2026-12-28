@@ -1,10 +1,10 @@
 name = "podcast"
 title = "A podcast's feed"
-about = "Any podcast, read through its feed: the public address every podcast host publishes, which lists each episode with its audio file. It is how sermons that are already posted to a podcast are brought in, whichever host the church uses. Nothing can be posted through a feed; posting is the host's own provider (Spotify has one)."
+about = "Your podcast's feed, the public web address that lists every episode with its audio file. ChurchKit uses it to bring in sermons you've already posted, from any podcast service. It can't post new episodes. For that, use your podcast's own service, like Spotify."
 
 [services.importing]
 title = "Importing"
-about = "Bringing in sermons that are already posted somewhere: the list of what is there, and each one's recording."
+about = "Bringing in sermons you've already posted: the list of what's there, and each recording."
 
 [services.importing.actions.list]
 about = "Fetch the feed (`feed`) as it stands now."
@@ -17,10 +17,10 @@ hands_back = "The path of the downloaded file."
 [[ways]]
 name = "feed"
 kind = "program"
-about = "The kit fetches the feed's address, and an episode's audio file from the address the feed gives. Both are public, so there is nothing to sign in to."
-needs = "The feed's address, for listing. A podcast host shows it in the show's settings, as the RSS feed."
+about = "ChurchKit reads the feed and downloads the audio from it. Both are public, so there's nothing to sign in to."
+needs = "The feed's address. Look for \"RSS feed\" in your podcast's settings."
 
 [settings.feed]
-about = "The address of the podcast's feed. A podcast host shows it in the show's settings, as the RSS feed. Spotify's `also_feed` reads the same address."
+about = "The address of your podcast's feed. Look for \"RSS feed\" in your podcast's settings. Spotify's `also_feed` uses the same address."
 default = ""
 needed_for = ["importing.list"]

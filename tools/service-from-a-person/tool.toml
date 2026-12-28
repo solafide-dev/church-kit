@@ -2,9 +2,9 @@ name = "service-from-a-person"
 task = "plan-a-service"
 kind = "agent"
 title = "Take an order of service from a person"
-about = "The agent writes down the order of service from whatever a person gives: words typed in the chat, a document, or a photo of a page."
-best = "A church that does not plan its services in a system the kit can read."
-cost = "The agent's own effort for one page."
+about = "The agent enters the order of service from whatever you give it: a message in the chat, a document or a photo of a page."
+best = "You don't plan your services in software ChurchKit can read."
+cost = "The agent reads one page."
 
 [takes.date]
 about = "The day of the service, as YYYY-MM-DD."
@@ -13,7 +13,7 @@ about = "The day of the service, as YYYY-MM-DD."
 about = "What the church calls the service."
 
 [takes.file]
-about = "The document or photo that was given, as a path on this machine."
+about = "The document or photo, as a path on this computer."
 
 [takes.text]
-about = "The order of service as it was typed."
+about = "The order of service, typed out."

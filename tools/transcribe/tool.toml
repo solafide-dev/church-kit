@@ -2,33 +2,33 @@ name = "transcribe"
 task = "transcribe"
 kind = "program"
 title = "Transcribe with Whisper"
-about = "Turns the recording into a transcript of timed sentences, with the Whisper speech-to-text model running on this machine. Uses a graphics card when there is one, and the processor otherwise. It reads the recording in order, each part with the text before it. A very quiet recording is made louder first, in a copy, and a long silence, a recording far too quiet, an empty channel or two channels that cancel each other is said. Where Whisper leaves a stretch of sound without words, often a reading of Scripture, it transcribes that stretch again on its own, and a long one between songs once more for what is said there (docs/fixing-things.md, \"Words missing from a transcript\")."
-best = "Any machine with a few gigabytes of memory. It is much quicker with a graphics card, and slowest on a small hosted machine."
-cost = "Free. The first run downloads the model by itself (about 1.6 GB for the default), one file at a time, from huggingface.co and one Hugging Face download server."
+about = "Turns the recording into a transcript, with the time of every sentence. It uses the Whisper speech-to-text model on this computer, with a graphics card if there is one. If the recording is very quiet, it makes a louder copy first. It tells you about long silences, very low volume, an empty channel, or two channels that cancel each other out. If Whisper skips a part, which often happens with a Scripture reading, it goes back and transcribes that part again (docs/fixing-things.md, \"Words missing from a transcript\")."
+best = "Any computer with a few gigabytes of memory. A graphics card makes it much faster. A small online server is the slowest."
+cost = "Free. The first time, it downloads the model by itself (about 1.6 GB) from huggingface.co and one other Hugging Face server."
 
 [settings.model]
 about = "The Whisper model."
 default = "large-v3-turbo"
 
 [settings.hint]
-about = "Words the model should expect, such as a name it spells wrong in every sermon. Leave it empty unless one does: Whisper takes a hint as words it has already heard, and with one it is more likely to leave a sentence out. Try it before keeping it: `uv run kit transcripts --hint --words \"...\" SERMON` transcribes a sermon with it and without and says which is better. Left empty, nothing is sent."
+about = "A word that Whisper gets wrong in every sermon, like a name. Leave it empty unless you need it, because a hint makes Whisper more likely to skip a sentence. Test it first: `uv run kit transcripts --hint --words \"...\" SERMON` transcribes a sermon with and without the hint, and tells you which is better."
 default = ""
 
 [settings.language]
-about = "The language spoken, as a two-letter code."
+about = "The language people speak in the recording, as a two-letter code."
 default = "en"
 
 [settings.device]
-about = "Where the model runs: \"auto\" uses a graphics card when this machine has one it can use, and the processor otherwise. The church's settings are the same on every machine its work is done on, so leave it \"auto\" unless every one of them is the same; \"cuda\" or \"cpu\" only forces it."
+about = "What to run the model on. \"auto\" uses a graphics card if this computer has one that works, and the processor if not. All your computers share this setting, so leave it on \"auto\" unless they're all the same. \"cuda\" or \"cpu\" forces one."
 default = "auto"
 choices = ["auto", "cuda", "cpu"]
 
 [settings.batch_size]
-about = "For a graphics card only: how many stretches of sound are worked on at once, such as 8. That is quicker there, but each stretch is read with nothing before it, so words are lost or misheard now and then where two meet, and full stops go astray. 0 reads the recording in order. A processor always does, since it gains no time the other way."
+about = "Only for a graphics card: how many parts of the recording to transcribe at once, such as 8. It's faster, but some words get lost or misheard where two parts meet, and some periods end up in the wrong place. 0 goes through the recording in order. A computer without a graphics card always does that."
 default = 0
 
 [settings.much]
-about = "When a transcript is made again: how many words in 100 must have changed for the summary, topics and sections an agent wrote from the old one to be written again. With fewer they stay, unless 100 words or more changed in one place. What a person wrote always stays."
+about = "When you transcribe a sermon again, this decides whether the agent rewrites the summary, topics and sections. It's the number of words in 100 that have to change. If fewer change, they stay, unless 100 or more words changed in one place. Anything a person wrote always stays."
 default = 5
 
 [[setup]]

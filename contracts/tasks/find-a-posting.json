@@ -1,7 +1,7 @@
 {
   "name": "find-a-posting",
   "title": "Find a posting",
-  "about": "Look in one place for this sermon's post, whether a person put it up by hand or an earlier try did, and bring back its link. Nothing is put up.",
+  "about": "Look in one place for this sermon's post, whether a person or an earlier try put it there, and save its link. Don't post anything.",
   "scope": "sermon",
   "needs": [
     "title"

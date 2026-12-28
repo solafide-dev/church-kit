@@ -3,28 +3,28 @@ task = "write-the-posts"
 kind = "agent"
 service = true
 title = "Write the posts"
-about = "Writes the title and the words to post with the sermon in each place the church posts to, from the sermon's summary and details. The words are kept with the sermon, under each place. A sermon with no speaker is posted naming no one."
-best = "A church that posts sermons to places that each want a title and a description."
-cost = "The agent's own effort for a short piece of writing, or nothing on Gemini's free tier."
+about = "Writes a title and description for each place you post your sermon, from the summary and the sermon's details. If the sermon has no speaker, the posts don't name anyone."
+best = "You post your sermons on YouTube, Facebook or your podcast."
+cost = "The agent writes a short piece for each place. Free with Gemini's free tier."
 
 [settings.places]
-about = "The places to write for, by the names they have in a sermon's record, such as [\"youtube\", \"facebook\"]."
+about = "Where you post sermons, such as [\"youtube\", \"facebook\"]."
 default = []
 required = true
 
 [settings.voice]
-about = "How the church's posts should sound, in a sentence or two. Written with the church."
+about = "How your posts should sound, in a sentence or two. Write it together with your church."
 default = "Plain and warm. Say what the sermon is about and invite people to listen. No hype, no emoji, no hashtags."
 
 [settings.title]
-about = "How a post's title is made up, using {title}, {speaker}, {passage} and {date}. A part the sermon does not have is left out with its punctuation, so a sermon with no speaker names no one."
+about = "The pattern for a post's title, using {title}, {speaker}, {passage} and {date}. If the sermon doesn't have one of these, it's left out, along with its punctuation."
 default = "{title} | {passage}"
 
 [settings.per_place]
-about = "For a place whose posts differ from the rest: a table for that place with its own 'voice', its own 'title' pattern, or both. They stand in for the ones above for that place only. For example: per_place = { facebook = { voice = \"Two short lines. No speaker, no link.\", title = \"{title}\" } }."
+about = "For a place that needs its own style: a table with its own 'voice', its own 'title' pattern, or both. It replaces the settings above for that place only. For example: per_place = { facebook = { voice = \"Two short lines. No speaker, no link.\", title = \"{title}\" } }."
 each = ["voice", "title"]
 default = {}
 
 [settings.from_transcript]
-about = "Give the writer the whole transcript as well as the summary. Better words, for about fifty times the reading."
+about = "Give the writer the whole transcript instead of just the summary. The posts turn out better, but there's about fifty times as much to read."
 default = false

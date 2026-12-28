@@ -1,7 +1,7 @@
 {
   "name": "take-in-songs",
   "title": "Take in songs",
-  "about": "Songs are read in from where the church keeps them, into its library. One that was read from there before is found again, and what is new there is taken.",
+  "about": "Bring songs into the church's library from wherever the church keeps them. Songs that are already here are recognized, and only what's new comes in.",
   "scope": "start",
   "on": "song",
   "needs": [],

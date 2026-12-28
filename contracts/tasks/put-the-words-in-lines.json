@@ -1,7 +1,7 @@
 {
  "name": "put-the-words-in-lines",
  "title": "Put the words in lines",
- "about": "Look at what was heard beside the transcript, settle which words were said, and break them into the phrases and lines they are shown in.",
+ "about": "Compare what was heard with the transcript, decide which words were said, and split them into short lines for the screen.",
  "scope": "clip",
  "needs": [
   "sermon",

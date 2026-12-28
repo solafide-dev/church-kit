@@ -1,7 +1,7 @@
 {
   "name": "take-in-a-recording",
   "title": "Take in a recording",
-  "about": "A recording arrives, from a person who hands it over or from the church's own storage, with whatever details come with it. This starts the sermon's record.",
+  "about": "Start a sermon from a new recording, which a person sends in or which arrives in the church's shared folder, along with any details that come with it.",
   "scope": "start",
   "needs": [],
   "uses": [],

@@ -1,7 +1,7 @@
 {
   "name": "receive-the-recording",
   "title": "Receive the recording",
-  "about": "A person hands over the recording of a sermon whose record already exists, because it was planned before it was preached.",
+  "about": "Add the recording to a sermon that was planned before it was preached.",
   "scope": "sermon",
   "needs": [
     "date"

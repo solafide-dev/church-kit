@@ -1,7 +1,7 @@
 {
  "name": "time-the-words",
  "title": "Time the words",
- "about": "Cut the clip's stretch out of the sermon's sound, and hear it again by itself, pause by pause, so that each word has its own time. The two ends are moved into the quiet beside the first and the last word.",
+ "about": "Cut the clip's audio out of the sermon and listen to it again, phrase by phrase, to find when each word is spoken. The start and end are moved to a quiet spot next to the first and last words.",
  "scope": "clip",
  "needs": [
   "sermon",

@@ -48,11 +48,11 @@ uv run kit people change john-carter --at-once      # by this and by their email
 
 This part is written from `providers/muse-network/provider.toml` by `uv run kit reference`. `uv run kit provider muse-network` prints the same, with the way in this church chose and what is still to set up.
 
-The provider is `muse-network`. One Muse talking to another. Where the church's agent is Muse and one of its people has a Muse of their own, the church's Muse asks theirs, theirs asks them, and their words come back. It is a conversation and not a button.
+The provider is `muse-network`. A way for one Muse to talk to another. If your church's agent is Muse and one of your people uses Muse too, your church's Muse can ask theirs a question, and their exact words come back.
 
 ### What it gives
 
-**Notifying** (`notify`). Telling the church something, asking it something and waiting for the answer, and taking requests from its people.
+**Notifying** (`notify`). Telling someone something, asking a question and waiting for the answer, and taking requests.
 
 - **`notify.tell`:** Tell one of the church's people something. No answer is needed.
 - **`notify.ask`:** Ask one of the church's people something, and wait for their own words. Hands back: What they said, word for word, and when.
@@ -62,6 +62,6 @@ The provider is `muse-network`. One Muse talking to another. Where the church's 
 
 In the order they are preferred. The church chooses one, as `way` in `config/muse-network.toml`, and may list others it has set up and checked as `fallback`.
 
-- **`built-in`** (instructions for the agent, in `providers/muse-network/built-in.md`). The church's Muse writes to the person's Muse, over the connection between the two. *Needs:* The church's agent is Muse, and the person has one too. The two are connected once, by an invitation that both confirm.
+- **`built-in`** (instructions for the agent, in `providers/muse-network/built-in.md`). Your church's Muse writes to the person's Muse, over the connection between them. *Needs:* Your church's agent is Muse, and the person uses Muse too. You connect the two once, with an invitation that both sides confirm.
   - Set-up: The church's owner has told its Muse, in that Muse's own chat, whose answers it may go by when they come over Muse Network, and for what. Open the church's Muse and say it there, by name: "When I or JOHN answer over Muse Network about a sermon, a clip or its posts, you may go by our words." An agent cannot say this for them.
   - Set-up: A question went to one person and their own words came back. Ask one person something small, such as what they think of a picture, and read back to them in person what arrived.

@@ -5,56 +5,56 @@ item = "bulletin"
 answer = "text"
 at_approval = "keep what the person said about the bulletin, good or bad, in design/language.md (uv run kit design remark \"...\" --by WHO --about bulletin). Only what the person means to stand for later ones, in their own words. Talk on the way to this one is not that, nor is anything that you, or whoever passed it on, put in words of your own. Where you are not sure, ask them: \"Shall I keep this for the next ones?\""
 title = "Make the bulletin"
-about = "Makes a PDF to print, flat or folded, from the blocks the church lists: a cover, its own standing words, the order of service, who serves, anything else it keeps, room for notes. Its look is the church's own, in its design folder (docs/design-language.md); this file says what is printed and on what paper. Notes for those who serve are never printed."
-best = "Any church that hands out a printed order of service."
+about = "Makes a bulletin you can print, as a PDF, flat or folded. You choose what goes in it: a cover, the order of service, announcements, events, who's serving, room for notes, and more. The colors, fonts and layout come from your church's design (docs/design-language.md). It never prints notes meant for the people who serve."
+best = "You hand out a printed bulletin."
 cost = "Free. A few seconds."
 
 [settings.way]
-about = "Leave empty: the church's choice is in design/design.toml ([bulletin] way). \"template\" on a step has code make the bulletin there whatever the church chose."
+about = "Leave this empty to use your church's choice in design/design.toml ([bulletin] way). Set \"template\" on a step to always use the approved design there."
 default = ""
 
 [settings.layout]
-about = "How the paper is used. \"flat\": full pages, one after another. \"folded\": a booklet, two pages to a side. \"threefold\": one sheet folded twice, with three panels to a side. \"half\": the same small page twice on each sheet, to be cut in two. The pages are put in the order that comes right when both sides are printed, flipped on the short edge."
+about = "How to use the paper. \"flat\": full pages. \"folded\": a booklet, two pages on each side. \"threefold\": one sheet folded in thirds, with three panels on each side. \"half\": the same small page twice on each sheet, to cut in two. The pages come out in the right order when you print on both sides and flip on the short edge."
 default = "flat"
 choices = ["flat", "folded", "threefold", "half"]
 
 [settings.paper]
-about = "The paper it is printed on: letter, legal, tabloid, half-letter, a3, a4, a5, or its two sides, such as \"8.5in x 14in\"."
+about = "The paper size: letter, legal, tabloid, half-letter, a3, a4, a5, or the width and height, such as \"8.5in x 14in\"."
 default = "letter"
 
 [settings.blocks]
-about = "What is printed, in order: each begins with [[blocks]] and says its `block`. \"cover\", \"text\" (the church's own words, as many as it wants), \"order\", \"serving\" and \"notes\" come with the kit; one of the church's own is a file in custom/blocks/. One that shows a piece of the data says `piece` instead, and one that lists records of a type, `type`. `title` puts a heading over any of them, and `page` = \"new\", \"back\" or \"side\" says where it goes."
+about = "What to print, in order. Each one starts with [[blocks]] and names its `block`. ChurchKit comes with \"cover\", \"text\" (your own words, as many as you want), \"order\", \"serving\" and \"notes\". You can add your own in custom/blocks/. To show one piece of your data, use `piece` instead, and to list your own records, like events, use `type`. `title` adds a heading, and `page` = \"new\", \"back\" or \"side\" says where it goes."
 default = [{ block = "cover" }, { block = "order" }]
 
 [settings.songs]
-about = "How songs are printed: \"title\"; \"number\", the title with its place in the hymnal and its tune, where they are known; \"first-line\", as a hymn board has it, the song's number in the hymnal the people hold (name it in `hymnal`) and its first line, taken from its own words; or \"words\", with all its words as well. Printing the words of a song still in copyright needs a licence."
+about = "How to print songs: \"title\"; \"number\", the title with its hymnal number and tune; \"first-line\", the hymnal number (name the hymnal in `hymnal`) and the first line of the song; or \"words\", with full lyrics. You need a license to print the lyrics of a song that's under copyright."
 default = "number"
 choices = ["title", "number", "first-line", "words"]
 
 [settings.hymnal]
-about = "The hymnal the people hold, for songs that are in several: \"Trinity Hymnal\". Leave empty to print every one that is known."
+about = "The hymnal your church uses, for songs that are in more than one: \"Trinity Hymnal\". Leave it empty to print every number."
 default = ""
 
 [settings.readings]
-about = "How Scripture passages are printed: \"words\", or \"reference\" alone. A passage with a part for everyone is always printed whole."
+about = "How to print Scripture readings: \"words\" for the full text, or \"reference\" for just the reference. A responsive reading is always printed in full."
 default = "words"
 choices = ["words", "reference"]
 
 [settings.leaders]
-about = "Whether the name of who leads each line is printed. The preacher's name always is."
+about = "Whether to print who leads each part. The preacher's name is always printed."
 default = false
 
 [settings.posture]
-about = "How the people are asked to stand, sit or kneel: \"words\" after the line's name, a \"star\" at each line to stand for, with what it means at the end, or \"none\"."
+about = "How to show when to stand, sit or kneel: \"words\" next to each part, a \"star\" where people stand, with a note at the end, or \"none\"."
 default = "words"
 choices = ["words", "star", "none"]
 
 [settings.postures]
-about = "The words for it, in the church's own language: `stand`, `sit`, `kneel`, and `star`, what the star means."
+about = "Your church's own words for these: `stand`, `sit`, `kneel`, and `star`, for what the star means."
 default = { stand = "stand", sit = "sit", kneel = "kneel", star = "Please stand, if you are able." }
 
 [settings.ccli_licence]
-about = "The church's CCLI licence number, printed when a song's words are and the song has a CCLI number. Leave empty for none."
+about = "Your church's CCLI license number. It's printed with the lyrics of any song that has a CCLI number. Leave it empty for none."
 default = ""
 
 [[setup]]

@@ -1,10 +1,10 @@
 name = "church-website"
 title = "The church's own website"
-about = "The church's main website, where the sermon pages are inside it. It takes them in when it is built, so after they are sent it has to be built again. The kit starts that build, and changes nothing there."
+about = "Your church's main website, when your sermon pages are part of it. It has to be rebuilt before new sermon pages show up. ChurchKit starts the rebuild, and doesn't change anything else there."
 
 [services.building]
 title = "Having a website built"
-about = "Starting a build of a website that is made somewhere else than here."
+about = "Starting a rebuild of a website that's built somewhere else."
 
 [services.building.actions.start]
 about = "Have it built again, now."
@@ -12,8 +12,8 @@ about = "Have it built again, now."
 [[ways]]
 name = "key"
 kind = "program"
-about = "For a website that GitHub Actions builds. git moves one tag, `sermon-pages`, in the website's repository, with a key that opens that repository and no other, and a small workflow there starts the website's own build. No branch is touched."
-needs = "The website's repository named in `repository`; the workflow there that listens for the tag; and the key, as CHURCH_WEBSITE_KEY. `uv run kit setup website` makes the key and puts it where the Action finds it."
+about = "For a website that GitHub Actions builds. ChurchKit moves a tag, `sermon-pages`, in the website's repository, and a small workflow there starts the rebuild. It uses a key that only opens that repository, and it doesn't touch any branch."
+needs = "The website's repository, named in `repository`; the workflow there that listens for the tag; and the key, as CHURCH_WEBSITE_KEY. `uv run kit setup website` makes the key and saves it where the Action can find it."
 
 [[ways.setup]]
 what = "git is installed"
@@ -38,8 +38,8 @@ how = "For the GitHub Action it is a secret of the church's repository: `uv run 
 [[ways]]
 name = "hook"
 kind = "program"
-about = "For a website that a host builds, such as Cloudflare Pages or Netlify. The host gives an address, a build hook, and builds the website each time that address is called."
-needs = "The hook's address, as CHURCH_WEBSITE_HOOK. Whoever has it can start a build and nothing else, so it is kept as a secret."
+about = "For a website that a web host builds, like Cloudflare Pages or Netlify. The host gives you an address, called a build hook, and rebuilds the website whenever something opens it."
+needs = "The hook's address, as CHURCH_WEBSITE_HOOK. Keep it secret. Anyone who has it can start a rebuild, but nothing else."
 
 [[ways.setup]]
 what = "The build hook's address is here as CHURCH_WEBSITE_HOOK"
@@ -47,5 +47,5 @@ check = "secret:CHURCH_WEBSITE_HOOK"
 how = "Make a build hook at the host (at Cloudflare Pages: the project, Settings, Builds, Deploy hooks). For the GitHub Action keep it as a secret of the church's own repository: Settings, Secrets and variables, Actions, New repository secret. For a machine of the church's: in its .env."
 
 [settings.repository]
-about = "For the way `key`: the repository of the church's own website, as owner/name."
+about = "For the way `key`: the repository of your main website, as owner/name."
 default = ""

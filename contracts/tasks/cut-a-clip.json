@@ -1,7 +1,7 @@
 {
  "name": "cut-a-clip",
  "title": "Cut a clip from video",
- "about": "Make a clip's upright video from the sermon's own video: cut around the person preaching, with the words as they are said.",
+ "about": "Make a vertical clip from the sermon's video, cropped to the preacher, with captions.",
  "scope": "clip",
  "needs": [
   "sermon",

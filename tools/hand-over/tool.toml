@@ -2,12 +2,12 @@ name = "hand-over"
 task = "receive-the-recording"
 kind = "person"
 title = "Hand over the recording"
-about = "Takes the recording of a sermon that was planned before it was preached, and files it with that sermon. The steps that need a recording wait for this one."
-best = "A flow that begins with plan. A flow that begins from the recording itself uses take-in."
+about = "Adds the recording to a sermon that you started planning before it was preached. Any step that needs the recording waits for this one."
+best = "Your flow starts with `plan`. If your flow starts with the recording, use take-in instead."
 cost = "Free."
 
 [takes.file]
-about = "The recording: an audio or a video file on this machine. The kit keeps a copy of its own in work/, so the original can be moved or changed afterwards."
+about = "The recording: an audio or video file on this computer. ChurchKit keeps its own copy in work/, so you can move or change the original afterward."
 required = true
 
 [[setup]]

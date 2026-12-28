@@ -3,28 +3,28 @@ task = "import-posted-sermons"
 kind = "provider"
 through = "importing.list"
 title = "Import from YouTube"
-about = "Reads the church's YouTube playlist or channel and begins a record for each video: its title, date, the passage named in its title or description, its thumbnail, and where it plays. Private, deleted, upcoming and live videos are left for a later run. What it reads from is the `youtube` provider's setting `import_from`; reading YouTube is the provider's, by the program yt-dlp, with no account."
-best = "A church that already posts each sermon, or streams each service, to YouTube. Needs a home or office connection: YouTube refuses requests for a video's details from GitHub and other hosted servers."
-cost = "Free. One request for the list, then one for each new video, two seconds apart."
+about = "Reads your church's YouTube playlist or channel and starts a sermon for each video, with its title, date and thumbnail. It finds the passage in the title or description. It skips videos that are private, deleted, upcoming or live now, and checks them again next time. Set the playlist or channel in the `youtube` provider's setting `import_from`. It uses the program yt-dlp, so you don't need an account."
+best = "You already post your sermons or livestreams on YouTube. You need a home or office internet connection, because YouTube blocks GitHub and most online servers."
+cost = "Free. It checks the list once, then looks up each new video, two seconds apart."
 
 [settings.provider]
-about = "The provider YouTube is read through."
+about = "The provider that reads YouTube."
 default = "youtube"
 
 [settings.place]
-about = "The name this place has in a sermon's record."
+about = "The name YouTube has in a sermon's record."
 default = "youtube"
 
 [settings.speaker]
-about = "Who preached, for a video whose description names no one. For a church with one regular preacher. Leave empty for none."
+about = "Your regular preacher's name, to use when a video's description doesn't name the preacher. Leave it empty if you don't have one. The sermon then doesn't name anyone, on the card, in the posts or on the website."
 default = ""
 
 [settings.since]
-about = "Leave out anything posted before this day, written like \"2026-12-01\". For a church that wants this done only for what it posts from now on. Leave empty to bring in everything that is there."
+about = "Skip anything posted before this day, written like \"2026-12-01\". Use it if you only want new sermons. Leave it empty to bring in everything."
 default = ""
 
 [takes.video]
-about = "One video alone, by its address, in place of what `import_from` names."
+about = "The address of one video to bring in, instead of what `import_from` names."
 
 [takes.limit]
-about = "Look up at most this many new videos, in the order they are listed."
+about = "The most new videos to look up at once, in the order they're listed."

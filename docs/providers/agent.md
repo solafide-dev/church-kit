@@ -52,11 +52,11 @@ instead.
 
 This part is written from `providers/agent/provider.toml` by `uv run kit reference`. `uv run kit provider agent` prints the same, with the way in this church chose and what is still to set up.
 
-The provider is `agent`. The AI agent the church runs the kit with. It answers the thinking steps itself (reading a transcript, reading a picture, writing the posts) unless a tool's `answered_by` names another provider. Every church that has an agent has this, with nothing to set up.
+The provider is `agent`. Your church's own AI agent. It reads transcripts, reads pictures and writes the posts, unless a tool's `answered_by` names another provider. There's nothing to set up.
 
 ### What it gives
 
-**Answering** (`answering`). Doing a thinking step's job: reading a transcript, reading a picture, writing the posts. The church's agent does it unless a tool's `answered_by` names a model to ask in its place; either way the same instructions and material are given, and the answer is checked the same way. **The kit uses the church's agent for this unless the church chooses another provider; nothing has to be set up for it.**
+**Answering** (`answering`). Reading a transcript, reading a picture, or writing the posts. Your agent does this, unless a tool's `answered_by` names a model to use instead. Either one gets the same instructions, and the answer is checked the same way. **The kit uses the church's agent for this unless the church chooses another provider; nothing has to be set up for it.**
 
 - **`answering.answer`:** Do a step's job from its instructions and material, and hand back the answer in the shape the job asks for. Hands back: The answer, in `answer.json` or `answer.md` in the step's folder in `work/`, which the kit checks against the task's contract.
 
@@ -64,4 +64,4 @@ The provider is `agent`. The AI agent the church runs the kit with. It answers t
 
 In the order they are preferred. The church chooses one, as `way` in `config/agent.toml`, and may list others it has set up and checked as `fallback`.
 
-- **`itself`** (instructions for the agent, in `providers/agent/itself.md`). The kit writes the job to `work/<sermon>/<step>/job.md`, and the agent does it and writes its answer beside it. `uv run kit next` lists the jobs waiting. *Needs:* Nothing to set up: an agent that can read files, run commands and write files in the church's repository.
+- **`itself`** (instructions for the agent, in `providers/agent/itself.md`). ChurchKit writes the job to `work/<sermon>/<step>/job.md`, and the agent does it and saves its answer next to it. `uv run kit next` lists the jobs that are waiting. *Needs:* An agent that can read and write files in the church's folder and run commands there. There's nothing to set up.

@@ -1,7 +1,7 @@
 {
  "name": "files",
  "title": "Files",
- "about": "Files that go with the song where it was read from: a chord chart, sheet music. The kit keeps their names, and not the files.",
+ "about": "Files that go with the song where it came from, such as a chord chart or sheet music. The kit keeps their names, not the files.",
  "kept": "record",
  "on_record": "A list under `files`, each with `name`, and `at` and `id` where it is kept.",
  "schema": {

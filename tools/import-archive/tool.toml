@@ -2,32 +2,32 @@ name = "import-archive"
 task = "import-an-archive"
 kind = "program"
 title = "Import a folder of old recordings"
-about = "Begins a record for each recording in a folder, reading the date, the title, and the speaker and passage where they are there, from each file's name. A file whose name holds no date is listed and left alone."
-best = "Years of recordings on a disk, named in a regular way. Run it on the machine that holds them."
-cost = "Free. Each recording is copied into the working folder, so take in a batch at a time (`--limit`) on a disk that is nearly full."
+about = "Starts a sermon for each recording in a folder. It reads the date and title from the file name, and the speaker and passage if they're there. If a file name has no date, it lists the file and skips it."
+best = "You have years of recordings on a hard drive with consistent file names. Run it on the computer that has them."
+cost = "Free. It copies each recording, so do a few at a time (`--limit`) if your disk is almost full."
 
 [settings.name_pattern]
-about = "How the files are named, without the ending: the words {date}, {title}, {speaker} and {passage} with whatever is written between them. \"{date} - {title}\" reads \"2019-04-21 - He Is Risen.mp3\". Files that do not fit are still taken in if their name holds a date written year first."
+about = "How your files are named, without the ending: the words {date}, {title}, {speaker} and {passage}, with whatever comes between them. \"{date} - {title}\" matches \"2019-04-21 - He Is Risen.mp3\". Files that don't match are still brought in if the name has a date that starts with the year."
 default = "{date} - {title}"
 
 [settings.date_format]
-about = "How a date is written in the names, in Python's strptime letters. \"%Y-%m-%d\" is 2019-04-21, \"%m-%d-%y\" is 04-21-19, \"%B %d, %Y\" is April 21, 2019."
+about = "How dates are written in the names, in Python's strptime letters. \"%Y-%m-%d\" is 2019-04-21, \"%m-%d-%y\" is 04-21-19, and \"%B %d, %Y\" is April 21, 2019."
 default = "%Y-%m-%d"
 
 [settings.speaker]
-about = "Who preached, for a file whose name names no one. Leave empty for none."
+about = "The preacher's name, for files that don't have one. Leave it empty for none."
 default = ""
 
 [settings.endings]
-about = "The kinds of file that are recordings."
+about = "Which kinds of files are recordings."
 default = [".mp3", ".m4a", ".wav", ".flac", ".ogg", ".aac", ".wma", ".mp4", ".mov", ".mkv", ".m4v", ".avi", ".webm"]
 
 [takes.folder]
-about = "The folder that holds the recordings. Folders inside it are read too."
+about = "The folder that holds the recordings. It also looks in the folders inside it."
 required = true
 
 [takes.limit]
-about = "Take in at most this many new recordings, the oldest first."
+about = "The most new recordings to bring in at once, starting with the oldest."
 
 [[setup]]
 what = "ffmpeg is installed (it tells the kit what kind of file each recording is)"

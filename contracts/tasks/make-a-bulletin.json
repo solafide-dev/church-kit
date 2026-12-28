@@ -1,7 +1,7 @@
 {
   "name": "make-a-bulletin",
   "title": "Make a bulletin",
-  "about": "Make the printed order of service.",
+  "about": "Make the printed bulletin from the order of service.",
   "scope": "service",
   "needs": [
     "date",

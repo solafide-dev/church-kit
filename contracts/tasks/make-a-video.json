@@ -1,7 +1,7 @@
 {
   "name": "make-a-video",
   "title": "Make a video",
-  "about": "Make a video of the sermon from its audio and its picture, for places that only take video.",
+  "about": "Make a video from the sermon's audio and its artwork, for places that only accept video.",
   "scope": "sermon",
   "needs": [
     "recording",

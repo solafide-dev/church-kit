@@ -3,9 +3,9 @@ task = "plan-a-service"
 kind = "provider"
 through = "service-planning.read"
 title = "Take an order of service from the church's planning system"
-about = "Reads one service from the system the church plans its services in, such as ChurchTrac. What is kept here is a copy: a change is made there, and the service is read again."
-best = "A church that plans its services in a system the kit has a provider for."
-cost = "The agent's own effort where the way in is the website."
+about = "Reads one service from your planning software, like ChurchTrac. ChurchKit keeps a copy. When something changes, change it in your planning software and have ChurchKit read it again."
+best = "You plan your services in software that ChurchKit has a provider for."
+cost = "Your agent reads the service in a web browser."
 
 [takes.date]
 about = "The day of the service, as YYYY-MM-DD."

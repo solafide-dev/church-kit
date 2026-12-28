@@ -2,8 +2,8 @@ name = "words-for-service"
 task = "add-the-words-of-passages"
 kind = "program"
 title = "Add the words of the passages"
-about = "Puts the words of each Scripture passage in the order of service, from a free translation the kit carries. Words that are there already are never written over. The sermon's passage is left as a reference."
-best = "Any church that prints or shows the passages it reads."
+about = "Fills in the text of each Scripture reading in the order of service, from a free translation. It doesn't replace anything that's already there. For the sermon's passage, it leaves just the reference."
+best = "You print your readings or show them on a screen."
 cost = "Free. Instant."
 
 [settings.version]

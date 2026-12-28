@@ -49,7 +49,7 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 
 ### 1. Import from YouTube
 
-- **Tool:** `import-youtube`. Reads the church's YouTube playlist or channel and begins a record for each video: its title, date, the passage named in its title or description, its thumbnail, and where it plays. Private, deleted, upcoming and live videos are left for a later run. What it reads from is the `youtube` provider's setting `import_from`; reading YouTube is the provider's, by the program yt-dlp, with no account.
+- **Tool:** `import-youtube`. Reads your church's YouTube playlist or channel and starts a sermon for each video, with its title, date and thumbnail. It finds the passage in the title or description. It skips videos that are private, deleted, upcoming or live now, and checks them again next time. Set the playlist or channel in the `youtube` provider's setting `import_from`. It uses the program yt-dlp, so you don't need an account.
 - **Who:** code runs it.
 - **Needs:** nothing.
 - **Gives:** title, date, media, posts.
@@ -60,7 +60,7 @@ Set `import_from` in config/youtube.toml to the playlist of the church's live st
 
 ### 2. Fetch the recording
 
-- **Tool:** `fetch-recording`. Downloads a sermon's recording from a place it is already posted into the working folder, so other steps can work on it. A YouTube video is fetched through the provider `youtube` (by the program yt-dlp, with no account), a podcast episode's audio through `podcast`, and any other place through the provider named like it. An address that belongs to no provider, such as an audio file on the church's own site, is downloaded directly. It says which it did.
+- **Tool:** `fetch-recording`. Downloads a sermon's recording from where it's posted, so other steps can use it. YouTube videos come through the provider `youtube` (with the program yt-dlp, and no account), and podcast episodes come through `podcast`. If the recording is somewhere else, like an audio file on your church's website, it downloads the file directly. It tells you which one it used.
 - **Who:** code runs it.
 - **Needs:** media.
 - **Gives:** recording.
@@ -69,7 +69,7 @@ Set `import_from` in config/youtube.toml to the playlist of the church's live st
 
 ### 3. Transcribe with Whisper
 
-- **Tool:** `transcribe`. Turns the recording into a transcript of timed sentences, with the Whisper speech-to-text model running on this machine. Uses a graphics card when there is one, and the processor otherwise. It reads the recording in order, each part with the text before it. A very quiet recording is made louder first, in a copy, and a long silence, a recording far too quiet, an empty channel or two channels that cancel each other is said. Where Whisper leaves a stretch of sound without words, often a reading of Scripture, it transcribes that stretch again on its own, and a long one between songs once more for what is said there (docs/fixing-things.md, "Words missing from a transcript").
+- **Tool:** `transcribe`. Turns the recording into a transcript, with the time of every sentence. It uses the Whisper speech-to-text model on this computer, with a graphics card if there is one. If the recording is very quiet, it makes a louder copy first. It tells you about long silences, very low volume, an empty channel, or two channels that cancel each other out. If Whisper skips a part, which often happens with a Scripture reading, it goes back and transcribes that part again (docs/fixing-things.md, "Words missing from a transcript").
 - **Who:** code runs it.
 - **Needs:** recording (and uses, when there: title, speaker, passage).
 - **Gives:** transcript.
@@ -77,7 +77,7 @@ Set `import_from` in config/youtube.toml to the playlist of the church's live st
 
 ### 4. Read the transcript
 
-- **Tool:** `read-transcript`. Reads the sermon's transcript and writes a short summary, tags it with topics from the church's list, marks the stretches that teach on a topic, names the passage it is preached from, and tidies the title. For a recording of a whole service it also finds where the sermon starts and stops. Everything comes from the transcript; nothing is guessed.
+- **Tool:** `read-transcript`. Reads the sermon's transcript and writes a short summary. It also picks topics from your church's list, marks which parts of the sermon cover each topic, finds the main passage, and cleans up the title. If the recording is the whole service, it finds where the sermon starts and ends. Everything comes from the transcript. It never guesses.
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** transcript (and uses, when there: title, speaker, passage, picture).
 - **Gives:** summary.
@@ -94,7 +94,7 @@ Someone is given the words at each end of the sermon, kept and left out, with th
 
 ### 6. Cut the recording to the sermon
 
-- **Tool:** `cut-recording`. Trims a recording of a whole service down to the sermon, using the start and stop that were found in the transcript. The transcript and the topic sections are moved to match, so nothing has to be transcribed again, and each place that still holds the whole service is given the offset that keeps the website's times right there.
+- **Tool:** `cut-recording`. Trims a recording of the whole service down to the sermon, using the start and end found in the transcript. It adjusts the times in the transcript and the topic sections to match, so nothing has to be transcribed again. If the whole service is also posted somewhere, it saves where the sermon starts there, so the website still jumps to the right place.
 - **Who:** code runs it.
 - **Needs:** recording, where the sermon is (and uses, when there: transcript, sections).
 - **Changes:** recording, transcript, where the sermon is, sections.
@@ -102,7 +102,7 @@ Someone is given the words at each end of the sermon, kept and left out, with th
 
 ### 7. Level the audio
 
-- **Tool:** `level-audio`. Brings the recording's loudness to a steady, standard level, so quiet and loud sermons play alike. Measures first, then corrects in a second pass. A video keeps its picture untouched.
+- **Tool:** `level-audio`. Evens out the volume, so quiet sermons and loud ones play at about the same level. If the recording is a video, the picture doesn't change.
 - **Who:** code runs it.
 - **Needs:** recording.
 - **Gives:** loudness.
@@ -111,7 +111,7 @@ Someone is given the words at each end of the sermon, kept and left out, with th
 
 ### 8. Make the sermon's card
 
-- **Tool:** `make-card`. Makes the picture that stands for one sermon on the website, on its video and in a post: its title, passage, speaker and date, in the church's look (design/). The church chooses the way in design/design.toml. New each week (the way it comes): the agent makes the card for this sermon from what it and the church have agreed and the collection of approved cards, art and all; the kit checks that every word is there and can be read, and a person says yes to it; it then joins the collection. Designed once: code fills the church's card (design/templates/card.typ) each week, once a person has said yes to the design; when the design cannot be used the kit's plain card is made in its place, and the person who approves is told. `uv run kit design status` says which it is.
+- **Tool:** `make-card`. Makes the sermon's artwork, called its card. The website, the video and your posts all use it. It shows the title, passage, speaker and date in your church's look. Normally, the agent makes a new card each week, based on what you've told it and the cards you've approved before. ChurchKit checks that every word is there and easy to read, and you approve it. You can also approve one design, and ChurchKit fills it in every week by itself. If a week doesn't fit that design, it makes a plain card and tells the person who approves it. `uv run kit design status` shows which way you're using.
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** title (and uses, when there: passage, speaker, date).
 - **Gives:** picture.
@@ -119,7 +119,7 @@ Someone is given the words at each end of the sermon, kept and left out, with th
 
 ### 9. Make subtitles from the transcript
 
-- **Tool:** `make-subtitles`. Writes a subtitle file from the transcript's timed sentences, with long sentences split into captions short enough to read.
+- **Tool:** `make-subtitles`. Makes captions from the transcript, and splits long sentences so they're easy to read.
 - **Who:** code runs it.
 - **Needs:** transcript.
 - **Gives:** subtitles.
@@ -127,7 +127,7 @@ Someone is given the words at each end of the sermon, kept and left out, with th
 
 ### 10. Write the posts
 
-- **Tool:** `write-posts`. Writes the title and the words to post with the sermon in each place the church posts to, from the sermon's summary and details. The words are kept with the sermon, under each place. A sermon with no speaker is posted naming no one.
+- **Tool:** `write-posts`. Writes a title and description for each place you post your sermon, from the summary and the sermon's details. If the sermon has no speaker, the posts don't name anyone.
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** title (and uses, when there: summary, transcript, speaker, passage, sections).
 - **Gives:** wording.
@@ -136,7 +136,7 @@ Someone is given the words at each end of the sermon, kept and left out, with th
 
 ### 11. Make a video from the audio and the picture
 
-- **Tool:** `make-video`. Makes a video that shows the sermon's picture for the length of its audio, for places that only take video. The audio recording is kept as it is. A recording that is already a video becomes the sermon's video as it stands.
+- **Tool:** `make-video`. Makes a video that shows the sermon's artwork while the audio plays, for places that only accept video. It doesn't change the audio. If your recording is already a video, it uses that.
 - **Who:** code runs it.
 - **Needs:** recording, picture.
 - **Gives:** video.
@@ -146,7 +146,7 @@ The recording is a video already, so this only marks it as the sermon's video. I
 
 ### 12. Post the sermon to a place
 
-- **Tool:** `post`. Puts the sermon up in one place with the title and words written for that place, and brings back the link. A flow uses it once for each place: YouTube, Spotify, Facebook, or any other the church has a provider for. How the place is reached is the provider's, by the way in the church chose.
+- **Tool:** `post`. Posts the sermon in one place, with the title and description written for it, and saves the link. Use one step for each place: YouTube, Spotify, Facebook, or another provider you've added.
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** recording, wording (and uses, when there: video, picture, subtitles, title, date, altered or ai-made).
 - **Gives:** posts.
@@ -155,7 +155,7 @@ The recording is a video already, so this only marks it as the sermon's video. I
 
 ### 13. Hide the live stream
 
-- **Tool:** `hide-stream`. Once the sermon is up by itself, the agent hides the live stream it was cut from, in the way this church has chosen, so people find the sermon and not the whole service. The record then notes that the stream is hidden, and the website stops playing from it.
+- **Tool:** `hide-stream`. After the sermon is posted by itself, the agent hides the livestream it came from, so people find the sermon instead of the whole service. ChurchKit saves that the livestream is hidden, and the website stops playing from it.
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** media.
 - **Changes:** media.
@@ -163,7 +163,7 @@ The recording is a video already, so this only marks it as the sermon's video. I
 
 ### 14. Save the church's work to its repository
 
-- **Tool:** `save`. Sends what has changed in the church's folder (the sermon data, flows, settings, resources, the church's look in design/, the agent's notes and everything in custom/) to the church's repository, as one saved change. The website is made from it afterwards, by GitHub or by the agent. How it gets there is the repository provider's: by `git push`, by a token, or by the agent's own connection.
+- **Tool:** `save`. Saves your church's files to GitHub: sermons, services, songs, flows, settings, designs, your agent's notes, and anything in custom/. If the website needs to change, it's rebuilt afterward. It saves by `git push`, with a token, or through your agent's own connection.
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** nothing (and uses, when there: title).
 - **Comes after:** Hide the live stream.

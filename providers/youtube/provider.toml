@@ -1,10 +1,10 @@
 name = "youtube"
 title = "YouTube"
-about = "The church's YouTube channel, where a sermon's video is put up, and a clip of one as a Short."
+about = "Your church's YouTube channel. ChurchKit can post sermon videos there, and clips as Shorts."
 
 [services.posting]
 title = "Publishing"
-about = "Putting a sermon up where people watch or listen, or finding one put up already, and bringing back its link."
+about = "Posting a sermon where people watch or listen, or finding a post that's already there, and saving the link."
 
 [services.posting.actions.post]
 about = "Put the sermon's video up on the church's channel with its title, words, picture and captions."
@@ -24,7 +24,7 @@ hands_back = "The post that was found: `at` (the place), `id_there`, `url` and `
 
 [services.importing]
 title = "Importing"
-about = "Bringing in sermons that are already posted somewhere: the list of what is there, and each one's recording."
+about = "Bringing in sermons you've already posted: the list of what's there, and each recording."
 
 [services.importing.actions.list]
 about = "List the videos in the playlist or channel the church imports from (`import_from`), with the details of each one not already known: its title, when it went up, its description, length and thumbnail. Private, deleted, members-only, upcoming and live videos are counted and left out."
@@ -38,8 +38,8 @@ hands_back = "The path of the downloaded file."
 name = "built-in"
 kind = "agent"
 services = ["posting"]
-about = "The agent uploads through a connection to YouTube that its own product gives it."
-needs = "An agent whose product has a connection to YouTube that can upload a video and set its title, description, thumbnail, captions and who can see it. Few do."
+about = "Your agent uploads videos with its own connection to YouTube."
+needs = "An agent with a connection to YouTube that can upload a video and set its title, description, thumbnail, captions and visibility. Few of them can."
 
 [[ways.setup]]
 what = "The agent has posted to YouTube once as a trial by its built-in connection, and the church has seen it"
@@ -63,8 +63,8 @@ how = "Post one clip as a trial, set so that only people with the link can see i
 name = "website"
 kind = "agent"
 services = ["posting"]
-about = "The agent uploads in a browser, in YouTube Studio, signed in to the church's channel."
-needs = "A browser the agent can use that stays signed in to the church's Google account, and that can choose a file to upload. Nothing else to set up."
+about = "Your agent uploads videos in YouTube Studio, in a browser signed in to your church's channel."
+needs = "A browser your agent can use that stays signed in to your church's Google account, and that can upload files. There's nothing else to set up."
 
 [[ways.setup]]
 what = "The agent has posted to YouTube once as a trial in the browser, and the church has seen it"
@@ -88,8 +88,8 @@ how = "Post one clip as a trial, set so that only people with the link can see i
 name = "yt-dlp"
 kind = "program"
 services = ["importing"]
-about = "The kit reads YouTube with yt-dlp, a free program. There is no account and nothing to sign in to: it sees only what anyone could see. It is the way in for bringing sermons in, and needs no choosing."
-needs = "yt-dlp, installed with `uv sync --extra youtube`, and a home or office connection: YouTube refuses requests for a video's details, and downloads, from GitHub and other hosted servers. Listing a playlist works anywhere."
+about = "ChurchKit reads YouTube with yt-dlp, a free program. You don't need an account, because it only sees what's public. It's used to import sermons, and you don't have to choose it."
+needs = "yt-dlp, installed with `uv sync --extra youtube`, and a home or office internet connection. YouTube blocks video details and downloads from GitHub and most online servers. Listing a playlist works anywhere."
 
 [[ways.setup]]
 what = "The program that reads YouTube (yt-dlp) is installed"
@@ -97,35 +97,35 @@ check = "python:yt_dlp"
 how = "Run `uv sync --extra youtube` in the church's folder."
 
 [settings.import_from]
-about = "For importing: the playlist or channel sermons are brought in from, by its address (a playlist's id will do). A channel's address brings in its videos and its past live streams, and one video's address that video alone. This is not `playlist`, the playlist a posted video is added to."
+about = "The address of the playlist or channel to import sermons from (a playlist's id works too). With a channel, you get its videos and past livestreams. You can also use one video's address. Don't confuse this with `playlist`, which new videos are added to."
 default = ""
 needed_for = ["importing.list"]
 
 [settings.pause]
-about = "For importing: seconds to wait between requests for videos' details, so YouTube does not refuse them."
+about = "For importing: how many seconds to wait between videos, so YouTube doesn't block you."
 default = 2.0
 
 [settings.channel]
-about = "The church's channel, in words or by its public address, so the agent can tell it is in the right one."
+about = "The name or public address of your channel, so the agent can make sure it's in the right one."
 default = ""
 
 [settings.visibility]
-about = "Who can see the video once it is up: \"public\", \"unlisted\" or \"private\"."
+about = "Who can see a new video: \"public\", \"unlisted\" or \"private\"."
 default = "public"
 choices = ["public", "unlisted", "private"]
 
 [settings.playlist]
-about = "A playlist to add the video to, by its address. Leave empty for none."
+about = "The address of a playlist to add each new video to. Leave it empty for none."
 default = ""
 
 [settings.made_for_kids]
-about = "What to answer when YouTube asks whether the video is made for children. A sermon is not."
+about = "What to answer when YouTube asks whether the video is made for kids. For a sermon, it's no."
 default = false
 
 [settings.altered]
-about = "What to answer when YouTube asks whether the video is altered or synthetic content, for every sermon the church posts: true for a church whose recordings are all AI-generated or altered, such as test sermons with a made-up voice. Leave it false for real sermons; a single sermon is marked with `uv run kit set SERMON ai_content true`."
+about = "What to answer when YouTube asks whether a video has altered or synthetic content. Set it to true only if all your recordings are AI-generated or altered, such as test sermons with an AI voice. Leave it false for real sermons. For just one sermon, use `uv run kit set SERMON ai_content true`."
 default = false
 
 [settings.altered_note]
-about = "The line added at the end of the description of a video marked as altered or synthetic, so viewers are told too."
+about = "A line to add at the end of the description of an altered or synthetic video, so viewers know."
 default = "This video contains AI-generated or altered content."

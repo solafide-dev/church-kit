@@ -1,7 +1,7 @@
 {
   "name": "place",
   "title": "Place",
-  "about": "Where the service is held, when it is worth saying.",
+  "about": "Where the service is held, if it's worth mentioning.",
   "kept": "record",
   "on_record": "A string under `place`.",
   "schema": {

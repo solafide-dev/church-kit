@@ -1,7 +1,7 @@
 {
  "name": "post-a-story",
  "title": "Post a clip as a story",
- "about": "Put a clip's upright video up as a story, which has no words with it and is gone after a day, and note that it was there.",
+ "about": "Post a clip as a story, which has no caption and disappears after a day, and save that it was posted.",
  "scope": "clip",
  "needs": [
   "sermon",

@@ -1,7 +1,7 @@
 {
  "name": "performers",
  "title": "Performers",
- "about": "Who recorded or performs the song, which is not who wrote it.",
+ "about": "Who recorded or performs the song. That isn't always who wrote it.",
  "kept": "record",
  "on_record": "A list under `performers`.",
  "schema": {

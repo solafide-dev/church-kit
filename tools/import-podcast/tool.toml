@@ -3,28 +3,28 @@ task = "import-posted-sermons"
 kind = "provider"
 through = "importing.list"
 title = "Import from a podcast feed"
-about = "Reads the church's podcast feed and begins a record for each episode: its title, date, speaker and passage (read from the episode's description), its picture, and where it plays. It works with any podcast host, because every host publishes a feed. Run again, it adds what is new and fills in what the feed has since gained, such as the audio file of an episode the agent posted to Spotify. The feed's address is the `podcast` provider's setting `feed`, in config/podcast.toml."
-best = "A church that already posts each sermon to a podcast. Runs anywhere, GitHub included."
-cost = "Free. One request to the feed each run."
+about = "Reads your church's podcast feed and starts a sermon for each episode, with its title, date, picture and audio. It finds the speaker and passage in the episode's description. It works with any podcast service. When you run it again, it adds new episodes and fills in anything the feed didn't have before. The feed's address is the `podcast` provider's setting `feed`, in config/podcast.toml."
+best = "You already post your sermons as a podcast. It runs anywhere, including on GitHub."
+cost = "Free. It checks the feed once each time it runs."
 
 [settings.provider]
-about = "The provider the feed is read through."
+about = "The provider that reads the feed."
 default = "podcast"
 
 [settings.place]
-about = "The name this place has in a sermon's record."
+about = "The name this podcast has in a sermon's record."
 default = "podcast"
 
 [settings.speaker]
-about = "Who preached, for an episode whose description names no one. For a church with one regular preacher. Leave empty for none."
+about = "Your regular preacher's name, to use when an episode's description doesn't name the preacher. Leave it empty if you don't have one. The sermon then doesn't name anyone, on the card, in the posts or on the website."
 default = ""
 
 [settings.since]
-about = "Leave out anything posted before this day, written like \"2026-12-01\". For a church that wants this done only for what it posts from now on. Leave empty to bring in everything that is there."
+about = "Skip anything posted before this day, written like \"2026-12-01\". Use it if you only want new sermons. Leave it empty to bring in everything."
 default = ""
 
 [takes.limit]
-about = "Add at most this many new sermons, the newest first. A way to start with part of a large back catalogue."
+about = "The most new sermons to add at once, starting with the newest. Use it to try a few before you bring in the rest."
 
 [takes.feed_file]
-about = "Read the feed from a file on this machine instead of the address."
+about = "Read the feed from a file on this computer instead of from the web."

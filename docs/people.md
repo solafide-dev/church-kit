@@ -30,21 +30,20 @@ it,** even if someone else said yes, until you've worked it out. If nobody answe
 
 The rest of this page is for your agent, or for you at a command line.
 
-A church that writes down nobody needs none of what follows. Its pauses go on as they are: somebody says
-yes, and `uv run kit pass SERMON STEP --by "the pastor"` records it.
+Until you add someone, nothing changes. A pause still waits until somebody says yes, and `uv run kit pass SERMON STEP --by "the pastor"` records it.
 
-Three words, each for one thing:
+ChurchKit uses three words:
 
-| Word | What it is | Where it is kept |
+| Word | What it means | Where it's kept |
 | --- | --- | --- |
-| **Person** | Somebody, with a name. A member of the congregation with no title is a person too. | `data/people/` |
-| **Title** | What somebody *is* in the church: elder, deacon, admin. Whatever words the church uses, and as many for one person as are true. | With the person. |
-| **Role** | What somebody *does on one day*: preacher, media, music. | With that day: a sermon's speaker, and who serves in its order of service. |
+| **Person** | Someone with a name. A church member with no title is a person too. | `data/people/` |
+| **Title** | What someone *is* in your church: elder, deacon, admin. Use your own words. A person can have several. | With the person. |
+| **Role** | What someone *does on a certain day*: preacher, media, music. | With that day: the sermon's speaker, or the people serving in the order of service. |
 
 ## Writing somebody down
 
-The first person is the church's **admin**, whoever answers for the agent and its flows. Everything
-the church has set up so far counts as it stands. Ask them under what name they want to stand: it is written beside each yes they give, in the church's repository.
+The first person you add is the church's **admin**, the one who's responsible for the agent and how it's set up. Everything you've already
+set up stays the way it is. Ask the admin what name they want to use, because it's saved next to each approval they give.
 
 ```sh
 uv run kit people add "Ada Vale" --title admin --reach chat
@@ -54,41 +53,40 @@ uv run kit people
 uv run kit agree
 ```
 
-- **By all their ways at once.** Most people answer sooner when they can use whichever they like. `--at-once` has somebody asked by every way that is written down for them, at the same time:
+- **How to reach them.** List the ways in the order to try them. You can use
+  [the agent's chat](providers/chat.md), [email](providers/email.md),
+  [Muse Network](providers/muse-network.md), or [one you add yourself](custom.md#a-provider).
+- **Asking every way at once.** People often answer sooner if they can use whichever one they see first:
 
   ```sh
   uv run kit people change john-carter --at-once        # and back: --one-by-one
   ```
 
-  It is one question, and one answer: whichever way it comes by, it counts once, a no as well as a yes. The agent then says so by the other ways, shortly, so that nobody answers an old question later. When one way cannot be sent by, the others count, and it is said. Without this, one way is
-  tried after the other. It changes no title and no address, so it counts as soon as it is written.
-- **Ways** are written in the order to try them, or to be used together. Each is a provider that can ask somebody:
-  [the agent's chat](providers/chat.md), [email](providers/email.md),
-  [Muse Network](providers/muse-network.md), or [one of the church's own](custom.md#a-provider).
-- **`--also`** is another name the church writes them by, so that "Pastor Tom" as a sermon's speaker is
-  known to be Tom Hale. A title they have may stand in front of their name without it.
-- **After the first, each counts once an admin has said yes** to what was written: that is the last
-  command ([below](#a-change-takes-a-word)). One yes does for all of them.
+  It's still one question, and the first answer counts, whether it's a yes or a no. The agent then sends a short note the other ways, so the person
+  doesn't answer again. If one way doesn't work, the agent uses the others and tells you. This setting works right away, without an admin's approval. Without it, the agent tries one way
+  at a time.
+- **Other names.** `--also` adds another name your church uses. That way, when the speaker is "Pastor Tom", ChurchKit
+  knows it's Tom Hale. You don't need it for a title in front of the name if the person has that title.
+- **An admin has to approve each new person.** That's what the last command is for ([below](#a-change-takes-a-word)). One yes covers everyone on the list.
 
-`uv run kit people change WHO` changes somebody (`--title`, `--no-title`, `--email`, `--reach`, `--no-reach`, `--at-once`, `--one-by-one`, `--also`,
-`--name`), `uv run kit people show WHO` prints them with their addresses, and `uv run kit people remove WHO` takes them off. What
-somebody said yes to stays as it was, by their name. Somebody else of the same name is somebody else.
+To change someone, use `uv run kit people change WHO` (`--title`, `--no-title`, `--email`, `--reach`, `--no-reach`, `--at-once`, `--one-by-one`, `--also`,
+`--name`). `uv run kit people show WHO` prints their details, including addresses, and `uv run kit people remove WHO` takes them off the list. Anything they
+already approved stays approved, under their name. If you later add someone else with the same name, ChurchKit treats them as a different person.
 
-**A title that counts as another** is a line in `config/who-may.toml`:
+**If one title includes another,** say so in `config/who-may.toml`. Here, a pastor counts as an elder:
 
 ```toml
 [counts_as]
 pastor = "elder"
 ```
 
-**A role** is never written with the person. `preacher` is the sermon's `speaker`. Any other is the `role` in `serving`
-of that day's [order of service](orders-of-service.md), as the church words it there. An order of service may hold
-nothing else than its date, its name and who serves. In a flow for the church as a whole, it is
-the next service to come.
+**Don't save a role with a person.** Roles change from week to week. The `preacher` is the sermon's `speaker`. Every other role comes from `serving`
+in that day's [order of service](orders-of-service.md), in the words you use there. If you only want to track who's serving, an order of service can have just a date,
+a name and the people. In a flow for the whole church, roles come from the next service.
 
 ## Whom a step asks
 
-A pause says it with `who`:
+Use `who` on a pause:
 
 ```toml
 [steps.approve]
@@ -97,38 +95,39 @@ after = ["card"]
 who = { title = "elder" }
 ```
 
-One yes from any elder passes it. The few lines for other wishes:
+This needs a yes from any one elder. Here are some other choices:
 
-| What the church wants | The lines |
+| Who should approve | What to write |
 | --- | --- |
 | Any elder, or an admin | `who = { title = ["elder", "admin"] }` |
-| One person by name | `who = { person = "John Carter" }` |
-| Whoever preaches that day | `who = { role = "preacher" }` |
+| One person | `who = { person = "John Carter" }` |
+| Whoever is preaching that day | `who = { role = "preacher" }` |
 | Two elders | `who = { title = "elder" }` and `yes = 2` |
 | Every elder | `who = { title = "elder" }` and `yes = "all"` |
 | An elder *and* an admin | `who = [{ title = "elder" }, { title = "admin" }]` and `yes = "each"` |
-| One after the other, each with a day to answer | `in_turn = "1 day"` (or `true`: the next is asked when the one before has answered) |
+| One at a time, with a day to answer | `in_turn = "1 day"` (or `true`, to wait for each answer before asking the next person) |
 
-- **Different people.** Somebody who is an elder and an admin does not sign twice.
-- **"All" is counted when the question is put.** An elder added since is asked the next time.
-- **The step's own `who` decides,** also for somebody whose title is nowhere else named for approving, such as
-  a guest who preaches.
+- **It takes different people.** If someone is both an elder and an admin, their yes only counts once.
+- **"All" means everyone who has the title when the agent asks.** If you add an elder later, they're asked the next time.
+- **`who` on a step always wins.** It can name someone who doesn't normally approve things, like
+  a guest preacher.
 
-**For every flow at once,** write it in the church's table, and leave `who` out of the steps:
+**To use the same rule everywhere,** write it in `config/who-may.toml`, and leave `who` off the steps:
 
 ```toml
 # config/who-may.toml
 approve = { title = "elder" }
 ```
 
-Two titles stand in one line, `approve = { title = ["elder", "admin"] }`: any of them will do. It takes `yes`,
-`in_turn` and `no_answer` as well: `approve = { title = "elder", yes = 2 }`.
-Until a church writes this line, a pause that names nobody is passed as it always was. **From then on it holds for every pause that names nobody,** also for one that asks for no yes and is only there for the agent to look something up. Go
-through the flows as you write it, and give such a pause the line below.
+You can list more than one title, `approve = { title = ["elder", "admin"] }`, and any of them can approve. You can also use `yes`,
+`in_turn` and `no_answer`: `approve = { title = "elder", yes = 2 }`.
+Until you add this line, ChurchKit doesn't check who approves a pause.
+**After that, it applies to every pause that doesn't name anyone.** That includes a pause where the agent only checks a fact and doesn't need approval, so go
+through your flows when you add this line, and mark those pauses as shown below.
 
 ### What the agent checks itself
 
-Some pauses wait for a fact and not for a yes: "Is the sermon out yet?", before its clips go up. Such a pause says so:
+Sometimes a pause just waits for a fact, like "Is the sermon online yet?" before its clips go up. The agent can check that itself:
 
 ```toml
 [steps.approve]
@@ -141,9 +140,11 @@ after = ["approve"]
 who = "agent"
 ```
 
-The agent looks, and passes it itself, with what it saw: `uv run kit pass CLIP sermon-out --by "the agent" --note "..."`. The flow's page says of it: *the agent checks this itself*. It is never what is meant when `who` is left out, and
-**it stands only after a pause at which a person said yes.** A flow in which none comes before it has a problem, and does nothing until that is mended: the agent never gives the yes to what goes out. Once the church has an admin, writing this line is a change to a flow and takes
-[a word](#a-change-takes-a-word), as any does.
+The agent looks, and then records what it saw: `uv run kit pass CLIP sermon-out --by "the agent" --note "..."`. The flow's page says *the agent checks this itself*.
+
+**It only works after a pause where a person said yes,** because the agent never approves what goes out. If no such pause comes first, ChurchKit reports a problem, and the flow doesn't run until
+you fix it. ChurchKit never assumes `who = "agent"`. You have to write it, and like any change to a flow, it needs
+[an admin's approval](#a-change-takes-a-word) if you have an admin.
 
 ### When nobody answers
 
@@ -158,18 +159,19 @@ no_answer = [
 ]
 ```
 
-Each line comes that long after the last question of the one before. `way = "next"` in place of `who` asks the
-same people again, by their next way. Somebody who is asked by all of them at once has none left, and the line after it comes at once. The time runs from the last question that was sent.
+This asks the preacher first. After three hours, it asks the person running media to find out. A day after that, it asks an elder.
 
-- **`to = "find out"`** sends somebody to go and ask. What they bring is an answer, and no yes. Left out,
-  those who are asked may say yes themselves.
-- **A title or a role that nobody has that day** goes on to the next line at once.
-- **When all are through** and nobody has answered, the kit has an admin told, once, and the step
-  waits. Where nothing is said of `no_answer`, that is three days after the last was asked. Silence is never a yes.
+- **`to = "find out"`** asks someone to go and get the answer. They can bring back an answer, but they can't approve. Without it,
+  the next person can approve it themselves.
+- **`way = "next"`** instead of `who` asks the same person again, using the next way on their list. If they were already asked every way
+  at once, it moves on right away.
+- **The time starts when the last question was sent.**
+- **If nobody has that title or role that day,** it moves on right away.
+- **If everyone has been asked and nobody answers,** the agent tells an admin once, and the step waits. Without `no_answer`, that happens three days after the last question. No answer never counts as a yes.
 
 ### What is missing
 
-A flow's `ask` lists what a person is asked for. `[missing]`, above the first step, says who that is:
+A flow's `ask` lists the details it needs from a person. `[missing]`, above the first step, says who to ask:
 
 ```toml
 ask = ["title", "passage"]
@@ -179,14 +181,13 @@ who = { role = "preacher" }
 no_answer = [{ after = "3 hours", who = { role = "media" } }]
 ```
 
-`uv run kit ask --missing SERMON` then says whom, and where they are reached. The same line in `config/who-may.toml`
-(`missing = ...`) holds for every flow that does not say. An answer is kept with
-`uv run kit answer SERMON --missing found ...`. Nobody else is then asked while what they gave is still to be put in
-(`uv run kit set`).
+`uv run kit ask --missing SERMON` then says who to ask and how to reach them. To use the same rule for every flow, write
+`missing = ...` in `config/who-may.toml`. When an answer comes, record it with
+`uv run kit answer SERMON --missing found ...`, and enter the details with `uv run kit set`. Until you've entered them, nobody else gets asked.
 
 ### All the elders, for something that is no sermon
 
-A sentence of the church's own in the table takes the same keys:
+You can use the same rules for a decision that has nothing to do with a sermon. Write it in your own words:
 
 ```toml
 # config/who-may.toml
@@ -198,14 +199,12 @@ uv run kit run "change what the church believes" --about "The statement of faith
 uv run kit next
 ```
 
-`yes` is what makes it a question that is put to people: `yes = 1` means that one is enough. A line without it says only who may ask the agent for that.
+`yes` is what makes this a question for people to answer. `yes = 1` means one is enough. Without `yes`, the line only says who can ask the agent to do it.
 
-It is asked, answered and kept as a pause is. What stands after `--about` is what is put to each of them, whole, and
-their yes is to that and to nothing else. Every one that had an answer is kept, and `uv run kit show change-what-the-church-believes` prints
-what was put to them and what each said. Put the same words to them again later, and a no that nobody took back still stands.
+Everyone sees exactly what you write after `--about`, and their answer only covers that. ChurchKit keeps each decision, and `uv run kit show change-what-the-church-believes` shows
+what people were asked and what each one said. If you ask the same thing again later, an earlier no still counts until that person changes their mind.
 
-A no, or a silence of three days, may be settled by an admin, here as at any pause ([below](#who-may-do-what)). So "all the elders" is all of them only
-as long as no admin settles it. A church that means the elders and nobody else writes both lines:
+**An admin can settle a no, or a question nobody has answered in three days** ([below](#who-may-do-what)). If only the elders should be able to do that, add this line too:
 
 ```toml
 # config/who-may.toml
@@ -213,12 +212,12 @@ as long as no admin settles it. A church that means the elders and nobody else w
 settle = { title = "elder" }
 ```
 
-`settle` holds for every pause. Where more is to be done than ask, write
-[a flow for the church as a whole](flows.md#a-flow-that-runs-for-the-church-as-a-whole). Such a flow may begin with its pause.
+`settle` applies to every pause. If there's more to do than ask, write
+[a flow for the whole church](flows.md#a-flow-that-runs-for-the-church-as-a-whole). That kind of flow can start with a pause.
 
 ## Asking, and what came back
 
-`uv run kit next` says whom to ask now, by which ways, who was asked and what they said:
+`uv run kit next` shows who to ask now, how to reach them, who has already been asked, and what they said:
 
 ```
 2027-01-03-saved-by-grace  (flow: sunday)
@@ -230,7 +229,7 @@ settle = { title = "elder" }
             how: uv run kit ask --at 2027-01-03-saved-by-grace approve
 ```
 
-The kit sends nothing. The agent asks, and writes down what happened:
+ChurchKit doesn't send anything itself. The agent asks, and records what happened:
 
 ```sh
 uv run kit ask --at latest approve        # the whole question, ready to send; whom to ask, where, and how
@@ -238,41 +237,44 @@ uv run kit asked latest approve --of john-carter --way email         # once for 
 uv run kit answer latest approve yes --by john-carter --way email --words "Ship it"
 ```
 
-An answer is `yes`, `no`, `unclear` or `found`. When somebody was asked by several ways, `kit answer` says by which of them to tell them that it is settled. The first that are enough pass the step, and the kit
-names whoever was asked too, so that they can be told.
+An answer is `yes`, `no`, `unclear` or `found`. As soon as enough people have said yes, the step is done, and ChurchKit lists
+anyone else who was asked, so the agent can let them know. If someone was asked more than one way, `kit answer` says which of the other ways to use to tell them it's settled.
 
-- **Their own words.** The agent asks what somebody says to it, and not for "a yes". A yes to opening a file is no
-  yes to what is in it. The words are kept with the sermon, with who, when and by which way.
-- **One message with all of it.** `uv run kit ask --at` writes the question as one text, the same for every way: who asks and for which church, why they are asked, the title, the whole words of each post, the places, the day, what follows from a yes, and how to answer; and beside
-  it the files to attach, with their size. The agent sends it as it stands.
-- **A question that goes to somebody elsewhere stands by itself.** They, and whatever carries it to them, know nothing of what was said in your chat. It says who asks, and for which church; why; the thing itself, and not a link to go and find; and what follows from a
-  yes and from a no.
-- **A yes with a change in it** ("yes, but make the title larger") is written down as `unclear`. The change is made, what is there then is shown, and it is asked again.
-- **By a way that is theirs.** An answer counts from the address, or the connection, that is written down for
-  that person. The agent has to look: the kit cannot see where a message came from.
-- **An address or a phone number** in their words is left out by the agent, since the words are kept: `[left out]` stands in its place. The
-  kit refuses words with an email address in them, or a phone number that begins with `+` or has ten digits as in America. Other
-  numbers it cannot tell from a verse, a time or a sum, so the agent looks for them itself.
-- **What somebody said plainly stands** until they plainly say the other. "Let me think" takes back neither a no nor a yes.
-- **To what was there.** When something changes after the question was put, it is put afresh, and what was
-  said of the old one counts no more ([Flows](flows.md#pauses)).
+What the agent keeps to:
 
-**One clear no holds the step,** also where one yes would do. It goes on when whoever said no says yes after all, when
-what was asked about is changed and asked afresh, or when somebody who may settles it: `uv run kit answer SERMON STEP settled ...`.
-Changed back, the no is there again. A pause is settled only when a no holds it, or when the kit says that nobody can answer or
-nobody did, and never while those who are asked still can.
-A no that comes after enough had said yes holds what has not gone out yet. For what is out, the kit
-says where it is and to whom to go. It takes nothing down.
+- **It asks what people think, not for "a yes".** Someone might say yes to opening a file without agreeing to what's in it.
+  Their exact words are saved with the sermon, along with who said them, when, and how they answered.
+- **It sends one complete message.** `uv run kit ask --at` writes the whole question: who's asking and for which church, why, the title, the full text of each post, where it will be posted and when, what happens after a yes, and how to answer. It also
+  lists the files to attach, with their sizes. The agent sends it exactly as written.
+- **The message makes sense on its own.** The person reading it hasn't seen your chat, so it includes the actual words and pictures instead of a link to go find them, and says what happens after a
+  yes or a no.
+- **"Yes, but..." isn't a yes yet.** If someone says "Yes, but make the title larger," the agent records it as `unclear`, makes the change, shows them the new version, and asks again.
+- **The answer has to come from the right place.** It only counts if it comes from the address or connection you saved for
+  that person. The agent has to check this, because ChurchKit can't see where a message came from.
+- **It leaves out addresses and phone numbers,** because people's answers are saved. It writes `[left out]` instead.
+  ChurchKit refuses an email address, a phone number that starts with `+`, or a ten-digit American number. It can't recognize
+  other phone numbers, so the agent checks for those.
+- **A clear answer counts until the person clearly changes it.** "Let me think about it" doesn't cancel a yes or a no.
+- **An answer only covers what the person saw.** If something changes after the agent asks, it asks again, and the earlier
+  answers don't count ([Flows](flows.md#pauses)).
 
-**Taking a sermon or a clip off a flow is no answer.** Once the church has an admin, one that is taken off (`uv run kit leave`) while a pause still held
-something back stays off the website and is posted nowhere, whatever flow it is put on next, until there is a yes. Or somebody who may settle it lets it
-out. Ask them first, and write down what they say: `uv run kit set SERMON public true --by WHO --way WAY --words "what they said"`. `uv run kit show` says of a sermon and of a clip that it is held.
+**One clear no stops the step,** even if you only need one yes. It can go ahead when the person who said no changes to a yes, when
+you change what they objected to and ask again, or when someone who's allowed to settle it does: `uv run kit answer SERMON STEP settled ...`.
+If you change it back to the way it was, the no counts again. You can only settle a pause if someone said no, or if ChurchKit says that nobody can answer or
+nobody did. You can't settle it while the people who were asked still have time to answer.
 
-**Nor is another flow beside it a way round.** As long as one flow waits for an answer before it posts to a place, a second flow that posts there and asks nobody waits too.
+If a no comes in after enough people said yes, it stops anything that hasn't gone out yet. If something is already posted, ChurchKit
+tells you where it is and who to ask about it. It doesn't take anything down.
+
+**You can't skip an approval by taking a sermon or clip off its flow.** Once your church has an admin, anything you remove (`uv run kit leave`) while it's still waiting for approval
+stays off the website and doesn't get posted, even if you put it on another flow. It needs a yes, or someone who's allowed to settle it can release it.
+Ask them first, and record what they say: `uv run kit set SERMON public true --by WHO --way WAY --words "what they said"`. `uv run kit show` tells you if a sermon or clip is on hold.
+
+**A second flow doesn't get around it either.** If one flow is waiting for approval before it posts somewhere, another flow that posts to the same place waits too.
 
 ## Who may do what
 
-One table for the whole church, by title:
+One table covers the whole church, by title:
 
 ```toml
 # config/who-may.toml
@@ -286,88 +288,86 @@ change_flows    = { title = "admin" }
 pastor = "elder"
 ```
 
-| Line | Who may | Left out |
+| Line | What these people can do | If you leave it out |
 | --- | --- | --- |
-| `approve` | Say yes at a pause that names nobody itself: every one of them, but for [what the agent checks itself](#what-the-agent-checks-itself). | As before: nobody is named. |
-| `correct` | Give `uv run kit set` and `uv run kit unset` their word, with `--by`. | As before: nobody's name is asked. |
-| `approve_design` | Say yes to [a design](design-language.md). | An admin. |
-| `settle` | Settle a pause that a no holds, or that nobody can answer or did; and have a sermon shown that still waits for an answer (`uv run kit set SERMON public true --by WHO --way WAY --words "..."`, once they were asked). | An admin. |
+| `approve` | Approve any pause that doesn't name someone, except [what the agent checks itself](#what-the-agent-checks-itself). | ChurchKit doesn't check who approves. |
+| `correct` | Make corrections with `uv run kit set` and `uv run kit unset`, using `--by`. | ChurchKit doesn't ask who's making the correction. |
+| `approve_design` | Approve [a design](design-language.md). | An admin. |
+| `settle` | Settle a pause that someone said no to, or that nobody can answer or did. They can also release a sermon that's still waiting for approval (`uv run kit set SERMON public true --by WHO --way WAY --words "..."`, after you've asked them). | An admin. |
 | `change_flows` | Change a flow. | An admin. |
-| `change_settings` | Change `config/`, the church's own prompts in it among them, and `church.toml`. | An admin. |
+| `change_settings` | Change `config/`, including your own prompts there, and `church.toml`. | An admin. |
 | `change_people` | Change titles, and how people are reached. | An admin. |
 | `change_this` | Change this table. | An admin. |
-| A sentence in quotes | Ask the agent for that, or, with `yes`, say yes to it together ([above](#all-the-elders-for-something-that-is-no-sermon)). `then` is `"propose"` (the owner says yes first) or `"do"`. | Told to the owner, and not done. |
+| Your own words, in quotes | Ask the agent to do that. With `yes`, they decide it together ([above](#all-the-elders-for-something-that-is-no-sermon)). `then` is `"propose"` (the owner has to approve it first) or `"do"`. | The agent tells the owner and doesn't do it. |
 
-`uv run kit may "change the wording on the website" --by john-carter --way email` answers for one person, and
-`uv run kit requests` prints the church's own lines, with those of [`config/requests.toml`](providers-and-ways-in.md#who-may-ask-the-agent-for-what)
-where a church has that.
+To check one person, use `uv run kit may "change the wording on the website" --by john-carter --way email`.
+`uv run kit requests` lists your own lines, along with any rules in [`config/requests.toml`](providers-and-ways-in.md#who-may-ask-the-agent-for-what).
 
 ### A change takes a word
 
-Once the church has an admin, a change to a flow, a setting, somebody's titles or ways, or this
-table counts when somebody who may has said yes to it. An agent makes the change it was asked for, and then:
+Once your church has an admin, some changes need approval before they count: changes to a flow, a setting, someone's titles or how to reach them, or this
+table. The agent makes the change you asked for, and then runs:
 
 ```sh
 uv run kit agree
 uv run kit agree --by ada-vale --way chat --words "Yes, let the elders approve it"
 ```
 
-The first says what is different and whose word it takes. The agent puts that to them in plain words. The second takes
-their yes, for all of it at once. Until then:
+The first command lists what changed and who has to approve it. The agent explains it to that person in plain English. The second command records
+their yes, for everything on the list. Until then:
 
-- a flow that was changed does none of its steps, and no new page comes onto the website by it;
-- a setting that was changed stops the steps whose tool or provider it belongs to, and nothing else. A check that was
-  changed stops what goes out;
-- what is new counts for nothing: a title, an address, a person. What was changed or taken away counts as it was. Somebody who was taken off
-  is still waited for, and somebody whose address was changed is asked at the one before;
-- for their own ways somebody's own word is enough, by a way they had before.
+- a flow you changed doesn't run, and it doesn't add new pages to the website;
+- a setting you changed stops the steps that use it, and nothing else. If you changed a check, nothing goes
+  out;
+- anything new doesn't count yet, like a new title, address or person. Anything you changed or removed still works the old way. If you removed someone,
+  ChurchKit still waits for their answer, and if you changed an address, it uses the old one;
+- people can approve changes to how they're reached themselves, if they answer from an address or connection they already had.
 
-A yes covers what `uv run kit agree` showed, so that is all of it: a text that was changed where it was changed, and something new with what is in it.
+A yes covers everything `uv run kit agree` showed.
 
-A comment or another order of the lines is no change. What is confirmed under `[setup]` is no
-setting. What the church made for itself in `custom/`, its files in `resources/` and its look in `design/`, which has [a yes of
-its own](design-language.md), are not held by this. An [update](updating.md) of the kit touches none of these files, and `uv run kit migrate` carries over what was agreed to.
-Saving the church's work is never stopped by it.
+These don't need approval: adding a comment or changing the order of lines, confirming something under `[setup]`, anything in `custom/` or `resources/`, and
+your designs in `design/`, which have [their own approval](design-language.md). An [update](updating.md) doesn't change any of the files that need approval, and `uv run kit migrate` keeps
+the approvals you have. You can always save your work.
 
-Two people with titles who are reached at one address each count for one yes. `uv run kit check` names them, so that each can be given a way of their own.
+If two people with titles share an address, both of their answers count as one. `uv run kit check` tells you who they are, so you can give each one their own.
 
-What was agreed to is in `data/agreed/`, a file for each thing. Where it is gone, the kit stops and says to put back the last that was saved. Where two
-machines were given different words about the same thing, `uv run kit pull` names the file: keep either one, and run `uv run kit agree` again.
+ChurchKit keeps what was approved in `data/agreed/`. If that folder is missing, ChurchKit stops and tells you to restore the last saved copy. If two
+computers have different approvals for the same thing, `uv run kit pull` tells you which file it is. Keep either one, and run `uv run kit agree` again.
 
-**There is always one admin.** The last cannot be taken off. One who has gone and cannot be asked is
-replaced with `uv run kit people admin NAME --instead-of WHO --why "..."`. That takes nobody's word, and writes itself into `agent/decisions.md`, where whoever
-works there next is shown it.
+**There's always at least one admin.** You can't remove the last one. If the only admin has left and can't be reached, replace them
+with `uv run kit people admin NAME --instead-of WHO --why "..."`. This doesn't need anyone's approval, but it's written in `agent/decisions.md`, so the next person or agent
+to work here sees it.
 
-**This makes a change seen. It is no wall.** The agent, and anybody who can write to the church's repository,
-could change these files too. Who can write there is GitHub's own list, and that is the wall.
+**This makes changes visible. It doesn't lock the files.** Your agent, and anyone else who can save to your church's repository,
+could still edit them. To control that, manage who has access on GitHub.
 
 ## Where people are kept
 
-In `data/people/`, in the church's repository, once the kit has seen that it is private. Where
-others can read it, nobody is written down, and `uv run kit save` stops if it turns public later.
+People are saved in `data/people/`, in your church's private repository. ChurchKit checks that it's private before it saves anyone. If others
+can read it, ChurchKit won't add people, and `uv run kit save` stops if the repository becomes public later.
 
-- **On this machine alone:** `person = "machine"` under `[kept]` in `config/data.toml`, and then `uv run kit migrate`, which moves those
-  there are ([Settings](settings.md#where-each-kind-of-thing-is-kept)). They are then written down, changed and asked on that machine only. Another machine
-  says which one it is, and writes nobody down.
-- **A church that saves somewhere the kit cannot ask,** and knows that nobody else can read it, writes
+- **To keep people on one computer only,** write `person = "machine"` under `[kept]` in `config/data.toml`, and run `uv run kit migrate` to move anyone
+  you've already added ([Settings](settings.md#where-each-kind-of-thing-is-kept)). You can then only add, change and ask people from that computer. Any other
+  computer tells you which one it is.
+- **If you don't save to GitHub,** ChurchKit can't check whether your files are private. If you know nobody else can read them, write
   `person = "repository"` there.
 
-An address is on no website, in no bulletin, and in no log. A repository keeps its history, also of somebody who was taken off.
+Addresses never go on the website, in the bulletin or in a log. The repository does keep its history, including people you've removed.
 
-**The whole congregation** can be kept there too, or read when it is needed, to find somebody or how to reach them. Nothing here sends a message to everybody on it.
+**You can keep your whole congregation here,** or just look someone up in a list when you need to. ChurchKit doesn't send messages to everyone on it.
 
 ```sh
-uv run kit people take-in "C:\Lists\directory.csv"    # writes everybody on it down
-uv run kit people everyone "lee"                      # reads it, and keeps nothing
+uv run kit people take-in "C:\Lists\directory.csv"    # adds everyone on the list
+uv run kit people everyone "lee"                      # looks someone up, and saves nothing
 ```
 
-The second reads the list named in `config/people.toml`:
+The second command uses the list you name in `config/people.toml`:
 
 ```toml
 # config/people.toml
 from = "work/directory.csv"
 ```
 
-`from` is a file saved from a sheet as `.csv`, with a column Name (or First name and Last name) and, where there
-are any, Title and Email. No other column is read. Or it is [a provider of the church's own](custom.md#a-provider) that offers `people.list`:
-a program that hands back rows with those columns. Somebody whose yes is to count is written down here.
+`from` can be a spreadsheet saved as `.csv`. It needs a Name column (or First name and Last name), and it can have
+Title and Email columns. ChurchKit ignores any others. It can also be [a provider you've built](custom.md#a-provider) that offers `people.list`,
+a program that returns rows with those columns. To count someone's approval, you have to add them here.

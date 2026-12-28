@@ -3,14 +3,14 @@ task = "post-a-story"
 kind = "provider"
 through = "posting.story"
 title = "Post a clip as a story"
-about = "Puts a clip's upright video up as a story of the church's Facebook Page. A story has no words with it, lasts a minute at the most, and is gone after a day. It is a post of its own, beside the clip's Reel or without one, and the clip's record keeps that it was there, so that it is never a story twice. A clip that is longer by its closing card alone ends inside that card."
-best = "A church that wants its clips among its Page's stories. It needs its provider set up, and a trial story the church has seen."
-cost = "The agent's own effort where the way in is the website or the agent's own connection. Facebook is free to post to."
+about = "Posts a clip as a story on your church's Facebook page. A story has no caption, can't be longer than a minute, and disappears after a day. You can post a clip as a Reel, a story, or both. ChurchKit remembers each story, so it never posts the same one twice. If only the closing screen runs past a minute, it cuts it there."
+best = "You want your clips in your page's stories. Set up Facebook first, and approve a test story."
+cost = "Free to post. Your agent does the work, unless the way in is a program."
 
 [settings.place]
-about = "What the story is called in the clip's record. The place that has the stories, with \"-story\" behind it."
+about = "What the story is called in the clip's record: the place's name, followed by \"-story\"."
 default = "facebook-story"
 
 [settings.provider]
-about = "The provider the story is put up through. Left empty, it is the one named like the place, without \"-story\"."
+about = "The provider to use. Leave it empty to use the one with the same name as the place, without \"-story\"."
 default = ""

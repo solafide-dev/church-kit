@@ -1,10 +1,10 @@
 name = "muse-network"
 title = "Muse Network"
-about = "One Muse talking to another. Where the church's agent is Muse and one of its people has a Muse of their own, the church's Muse asks theirs, theirs asks them, and their words come back. It is a conversation and not a button."
+about = "A way for one Muse to talk to another. If your church's agent is Muse and one of your people uses Muse too, your church's Muse can ask theirs a question, and their exact words come back."
 
 [services.notify]
 title = "Notifying"
-about = "Telling the church something, asking it something and waiting for the answer, and taking requests from its people."
+about = "Telling someone something, asking a question and waiting for the answer, and taking requests."
 at = "the name their connection has in the church's Muse"
 
 [services.notify.actions.tell]
@@ -20,8 +20,8 @@ about = "Take what one of the church's people asks for through their Muse."
 [[ways]]
 name = "built-in"
 kind = "agent"
-about = "The church's Muse writes to the person's Muse, over the connection between the two."
-needs = "The church's agent is Muse, and the person has one too. The two are connected once, by an invitation that both confirm."
+about = "Your church's Muse writes to the person's Muse, over the connection between them."
+needs = "Your church's agent is Muse, and the person uses Muse too. You connect the two once, with an invitation that both sides confirm."
 
 [[ways.setup]]
 what = "The church's owner has told its Muse, in that Muse's own chat, whose answers it may go by when they come over Muse Network, and for what"

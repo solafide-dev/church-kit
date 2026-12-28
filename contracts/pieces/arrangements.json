@@ -1,7 +1,7 @@
 {
  "name": "arrangements",
  "title": "Arrangements",
- "about": "The ways the church sings the song. With none, its parts are sung once each, as written.",
+ "about": "The ways the church sings the song. If there are none, its parts are sung once each, in the order written.",
  "kept": "record",
  "on_record": "A list under `arrangements`. `order` names parts by their `id`, one named again each time it comes back.",
  "schema": {

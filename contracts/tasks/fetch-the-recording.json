@@ -1,7 +1,7 @@
 {
   "name": "fetch-the-recording",
   "title": "Fetch the recording",
-  "about": "Download the sermon from where it plays, so the runner holds the file.",
+  "about": "Download the sermon from where it's posted, so other steps can use the file.",
   "scope": "sermon",
   "needs": [
     "media"

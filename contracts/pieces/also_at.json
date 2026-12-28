@@ -1,7 +1,7 @@
 {
  "name": "also_at",
  "title": "Also at",
- "about": "The other times the same order is used on the day, as 24-hour time.",
+ "about": "Other times the same order is used that day, in 24-hour time.",
  "kept": "record",
  "on_record": "A list under `also_at`, such as [\"08:00\"].",
  "schema": {

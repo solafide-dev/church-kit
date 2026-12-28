@@ -1,7 +1,7 @@
 {
   "name": "add-the-words-of-passages",
   "title": "Add the words of the passages",
-  "about": "Find the words of each Scripture passage in the order of service, in a free translation.",
+  "about": "Fill in the text of each Scripture reading in the order of service, from a free translation.",
   "scope": "service",
   "needs": [
     "lines"

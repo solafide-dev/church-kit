@@ -1,7 +1,7 @@
 {
  "name": "authors",
  "title": "Authors",
- "about": "Who wrote the song, each with what they did. `unknown` where the source names somebody and does not say what for.",
+ "about": "Who wrote the song, and what each person did. `unknown` means the source names somebody but doesn't say what they did.",
  "kept": "record",
  "on_record": "A list under `authors`.",
  "schema": {

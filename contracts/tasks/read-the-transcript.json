@@ -1,7 +1,7 @@
 {
   "name": "read-the-transcript",
   "title": "Read the transcript",
-  "about": "Read the transcript once and give back any of: a summary, topics, sections, the passage, a tidied title, and where the sermon is in the recording. A step may ask for only some of them.",
+  "about": "Read the transcript once and hand back a summary, topics, sections, the passage, a cleaned-up title, and where the sermon is in the recording. A step can ask for just some of these.",
   "scope": "sermon",
   "needs": [
     "transcript"

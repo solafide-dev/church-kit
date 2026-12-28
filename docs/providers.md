@@ -10,84 +10,84 @@ Each provider offers one or more **services**, and a service is the same thing w
 
 ### Publishing
 
-`posting`. Putting a sermon up where people watch or listen, or finding one put up already, and bringing back its link. Its actions: `clip`, `find`, `find-clip`, `label`, `post`, `story`.
+`posting`. Posting a sermon where people watch or listen, or finding a post that's already there, and saving the link. Its actions: `clip`, `find`, `find-clip`, `label`, `post`, `story`.
 
 | Provider | What it is | Its actions here |
 | --- | --- | --- |
-| [Facebook](providers/facebook.md) | The church's Facebook Page, where a sermon's video is put up as a post, and a clip of one as a Reel, as a story, or as both. | `posting.post`, `posting.find`, `posting.clip`, `posting.find-clip`, `posting.story`, `posting.label` |
-| [Spotify](providers/spotify.md) | Spotify for Creators, where the church's podcast is hosted and each sermon is put up as an episode. Spotify also publishes the podcast's feed, which other podcast apps read. | `posting.post`, `posting.find` |
-| [YouTube](providers/youtube.md) | The church's YouTube channel, where a sermon's video is put up, and a clip of one as a Short. | `posting.post`, `posting.find`, `posting.clip`, `posting.find-clip` |
+| [Facebook](providers/facebook.md) | Your church's Facebook page. ChurchKit can post sermon videos there, and clips as Reels, stories, or both. | `posting.post`, `posting.find`, `posting.clip`, `posting.find-clip`, `posting.story`, `posting.label` |
+| [Spotify](providers/spotify.md) | Spotify for Creators, which hosts your church's podcast. ChurchKit can post each sermon there as an episode. Spotify also publishes your podcast's feed, which other podcast apps read. | `posting.post`, `posting.find` |
+| [YouTube](providers/youtube.md) | Your church's YouTube channel. ChurchKit can post sermon videos there, and clips as Shorts. | `posting.post`, `posting.find`, `posting.clip`, `posting.find-clip` |
 
 ### Importing
 
-`importing`. Bringing in sermons that are already posted somewhere: the list of what is there, and each one's recording. Its actions: `fetch`, `list`.
+`importing`. Bringing in sermons you've already posted: the list of what's there, and each recording. Its actions: `fetch`, `list`.
 
 | Provider | What it is | Its actions here |
 | --- | --- | --- |
-| [A podcast's feed](providers/podcast.md) | Any podcast, read through its feed: the public address every podcast host publishes, which lists each episode with its audio file. It is how sermons that are already posted to a podcast are brought in, whichever host the church uses. Nothing can be posted through a feed; posting is the host's own provider (Spotify has one). | `importing.list`, `importing.fetch` |
-| [YouTube](providers/youtube.md) | The church's YouTube channel, where a sermon's video is put up, and a clip of one as a Short. | `importing.list`, `importing.fetch` |
+| [A podcast's feed](providers/podcast.md) | Your podcast's feed, the public web address that lists every episode with its audio file. ChurchKit uses it to bring in sermons you've already posted, from any podcast service. It can't post new episodes. For that, use your podcast's own service, like Spotify. | `importing.list`, `importing.fetch` |
+| [YouTube](providers/youtube.md) | Your church's YouTube channel. ChurchKit can post sermon videos there, and clips as Shorts. | `importing.list`, `importing.fetch` |
 
 ### Storage
 
-`storage`. Folders of the church's own where recordings are kept: one they arrive in, and one they are moved to when the work on them is done. Its actions: `fetch`, `file`.
+`storage`. Your church's folders for recordings: one for new ones, and one for finished ones. Its actions: `fetch`, `file`.
 
 | Provider | What it is | Its actions here |
 | --- | --- | --- |
-| [Google Drive](providers/drive.md) | The church's Google Drive, where recordings are dropped into a folder to be taken in, and moved to another folder once the sermon is done. | `storage.fetch`, `storage.file` |
+| [Google Drive](providers/drive.md) | Your church's Google Drive. ChurchKit picks up new recordings from one folder, and moves them to another when the sermon is done. | `storage.fetch`, `storage.file` |
 
 ### Repository
 
-`repository`. The church's own copy of its files, kept where those the church lets in can read it and where its history is held. Its actions: `fetch`, `send`.
+`repository`. The church's own copy of its files, with their history. Only people the church lets in can read it. Its actions: `fetch`, `send`.
 
 | Provider | What it is | Its actions here |
 | --- | --- | --- |
-| [GitHub](providers/github.md) | Where the church's repository is kept: its sermon data, flows, settings and the agent's notes. Sending a change there is what saves the church's work, and GitHub then rebuilds the website. | `repository.send`, `repository.fetch` |
+| [GitHub](providers/github.md) | Where your church's files are stored: sermons, services, songs, flows, settings and your agent's notes. ChurchKit saves your changes there, and GitHub rebuilds the website when it needs to. | `repository.send`, `repository.fetch` |
 
 ### Sending what was made
 
-`delivery`. Taking something the kit made to where it is needed. Its actions: `send`.
+`delivery`. Sending something ChurchKit made to where you need it. Its actions: `send`.
 
 | Provider | What it is | Its actions here |
 | --- | --- | --- |
-| [Google Drive](providers/drive.md) | The church's Google Drive, where recordings are dropped into a folder to be taken in, and moved to another folder once the sermon is done. | `delivery.send` |
-| [Email](providers/email.md) | Email between the agent and the church's people. It reaches a person wherever they are, and the thread is a record of what was asked and what was answered. An email's sender can be faked, so who may ask for what is the church's rule, not the email's word. | `delivery.send` |
-| [A folder](providers/folder.md) | A folder this machine can reach: one on the church's own computer, on its network, or one that a program keeps level with a shared drive. | `delivery.send` |
-| [GitHub Pages](providers/github-pages.md) | The church's website, served free by GitHub from a public repository of its own. That repository holds the finished pages and nothing else, and only the kit writes to it. | `delivery.send` |
+| [Google Drive](providers/drive.md) | Your church's Google Drive. ChurchKit picks up new recordings from one folder, and moves them to another when the sermon is done. | `delivery.send` |
+| [Email](providers/email.md) | Email between your agent and your church's people. It reaches people wherever they are, and you have a record of what was asked and answered. Because a sender's address can be faked, your church's rules decide who can ask for what. | `delivery.send` |
+| [A folder](providers/folder.md) | A folder on your computer, on your church's network, or one that syncs with a shared drive. | `delivery.send` |
+| [GitHub Pages](providers/github-pages.md) | Free hosting for your sermon website. The website has its own public repository on GitHub, which only holds the finished pages. ChurchKit updates it for you. | `delivery.send` |
 
 ### Having a website built
 
-`building`. Starting a build of a website that is made somewhere else than here. Its actions: `start`.
+`building`. Starting a rebuild of a website that's built somewhere else. Its actions: `start`.
 
 | Provider | What it is | Its actions here |
 | --- | --- | --- |
-| [The church's own website](providers/church-website.md) | The church's main website, where the sermon pages are inside it. It takes them in when it is built, so after they are sent it has to be built again. The kit starts that build, and changes nothing there. | `building.start` |
+| [The church's own website](providers/church-website.md) | Your church's main website, when your sermon pages are part of it. It has to be rebuilt before new sermon pages show up. ChurchKit starts the rebuild, and doesn't change anything else there. | `building.start` |
 
 ### Notifying
 
-`notify`. Telling the church something, asking it something and waiting for the answer, and taking requests from its people. Its actions: `ask`, `requests`, `tell`. The kit uses [the agent's own chat](providers/chat.md) unless the church chooses another; nothing has to be set up for it.
+`notify`. Telling someone something, asking a question and waiting for the answer, and taking requests. Its actions: `ask`, `requests`, `tell`. The kit uses [the agent's own chat](providers/chat.md) unless the church chooses another; nothing has to be set up for it.
 
 | Provider | What it is | Its actions here |
 | --- | --- | --- |
-| [The agent's own chat](providers/chat.md) (the default) | The conversation the church already has with its agent. The simplest way to tell the church something or to ask it something, and the one every agent has. It only reaches a person when they next open the chat. | `notify.tell`, `notify.ask`, `notify.requests` |
-| [Email](providers/email.md) | Email between the agent and the church's people. It reaches a person wherever they are, and the thread is a record of what was asked and what was answered. An email's sender can be faked, so who may ask for what is the church's rule, not the email's word. | `notify.tell`, `notify.ask`, `notify.requests` |
-| [Muse Network](providers/muse-network.md) | One Muse talking to another. Where the church's agent is Muse and one of its people has a Muse of their own, the church's Muse asks theirs, theirs asks them, and their words come back. It is a conversation and not a button. | `notify.tell`, `notify.ask`, `notify.requests` |
+| [The agent's own chat](providers/chat.md) (the default) | The chat you already use with your agent. It's the simplest way for the agent to tell you something or ask a question, and every agent has one. You only see a message when you open the chat. | `notify.tell`, `notify.ask`, `notify.requests` |
+| [Email](providers/email.md) | Email between your agent and your church's people. It reaches people wherever they are, and you have a record of what was asked and answered. Because a sender's address can be faked, your church's rules decide who can ask for what. | `notify.tell`, `notify.ask`, `notify.requests` |
+| [Muse Network](providers/muse-network.md) | A way for one Muse to talk to another. If your church's agent is Muse and one of your people uses Muse too, your church's Muse can ask theirs a question, and their exact words come back. | `notify.tell`, `notify.ask`, `notify.requests` |
 
 ### Answering
 
-`answering`. Doing a thinking step's job: reading a transcript, reading a picture, writing the posts. The church's agent does it unless a tool's `answered_by` names a model to ask in its place; either way the same instructions and material are given, and the answer is checked the same way. Its actions: `answer`. The kit uses [the church's agent](providers/agent.md) unless the church chooses another; nothing has to be set up for it.
+`answering`. Reading a transcript, reading a picture, or writing the posts. Your agent does this, unless a tool's `answered_by` names a model to use instead. Either one gets the same instructions, and the answer is checked the same way. Its actions: `answer`. The kit uses [the church's agent](providers/agent.md) unless the church chooses another; nothing has to be set up for it.
 
 | Provider | What it is | Its actions here |
 | --- | --- | --- |
-| [The church's agent](providers/agent.md) (the default) | The AI agent the church runs the kit with. It answers the thinking steps itself (reading a transcript, reading a picture, writing the posts) unless a tool's `answered_by` names another provider. Every church that has an agent has this, with nothing to set up. | `answering.answer` |
-| [Google Gemini](providers/gemini.md) | A language model from Google that a program can ask. It is optional: the church's agent answers the thinking steps itself unless a tool's `answered_by` names Gemini. A church chooses it for steps it wants answered without its agent, such as on a schedule with nobody there, or to save its agent's effort on long transcripts. Its free tier is enough for a church's week. | `answering.answer` |
+| [The church's agent](providers/agent.md) (the default) | Your church's own AI agent. It reads transcripts, reads pictures and writes the posts, unless a tool's `answered_by` names another provider. There's nothing to set up. | `answering.answer` |
+| [Google Gemini](providers/gemini.md) | Google's AI model. It's optional. Your agent reads the transcripts and writes the posts unless a tool's `answered_by` names Gemini. Use it if you want these steps to run on a schedule with nobody there, or to save your agent's effort on long transcripts. The free tier is enough for a normal week. | `answering.answer` |
 
 ### Service planning
 
-`service-planning`. Where the church plans its services: the order of each one, and the words of its songs. Its actions: `library`, `read`, `songs`.
+`service-planning`. Where the church plans its services: the order of each one, and the lyrics of its songs. Its actions: `library`, `read`, `songs`.
 
 | Provider | What it is | Its actions here |
 | --- | --- | --- |
-| [ChurchTrac](providers/churchtrac.md) | The church management system where the church plans its services: the order of service, who leads each line, and the song library with the words of the songs. | `service-planning.read`, `service-planning.songs`, `service-planning.library` |
+| [ChurchTrac](providers/churchtrac.md) | Church management software. ChurchKit can read your order of service, who leads each part, and your song library with its lyrics. | `service-planning.read`, `service-planning.songs`, `service-planning.library` |
 
 ## A provider of the church's own
 

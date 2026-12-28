@@ -35,7 +35,7 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 
 ### 1. Take an order of service from the church's planning system
 
-- **Tool:** `service-from-planner`. Reads one service from the system the church plans its services in, such as ChurchTrac. What is kept here is a copy: a change is made there, and the service is read again.
+- **Tool:** `service-from-planner`. Reads one service from your planning software, like ChurchTrac. ChurchKit keeps a copy. When something changes, change it in your planning software and have ChurchKit read it again.
 - **Who:** the agent does it, following the tool's description.
 - **Needs:** nothing.
 - **Gives:** date, name, lines.
@@ -45,7 +45,7 @@ For a church with no planning system, use the tool `service-from-a-person` here:
 
 ### 2. Find the songs in the library
 
-- **Tool:** `songs-from-library`. Says which song of the church's library each song in the order of service is, by its title, so that the bulletin and the presentation have its words, its writers and its place in the hymnal. A title that two songs have is asked about, never guessed.
+- **Tool:** `songs-from-library`. Matches each song in the order of service to a song in your library by its title, so the bulletin and the slides have the lyrics, the authors and the hymnal number. If two songs have the same title, it asks you which one.
 - **Who:** code runs it.
 - **Needs:** date, name, lines (and uses, when there: songs from the library).
 - **Gives when it is there to be found:** songs from the library.
@@ -55,7 +55,7 @@ The church's songs are read into its library by the flow `songs`. A church that 
 
 ### 3. Add the words of the passages
 
-- **Tool:** `words-for-service`. Puts the words of each Scripture passage in the order of service, from a free translation the kit carries. Words that are there already are never written over. The sermon's passage is left as a reference.
+- **Tool:** `words-for-service`. Fills in the text of each Scripture reading in the order of service, from a free translation. It doesn't replace anything that's already there. For the sermon's passage, it leaves just the reference.
 - **Who:** code runs it.
 - **Needs:** lines.
 - **Gives when it is there to be found:** words of the passages.
@@ -63,7 +63,7 @@ The church's songs are read into its library by the flow `songs`. A church that 
 
 ### 4. Make the bulletin
 
-- **Tool:** `make-bulletin`. Makes a PDF to print, flat or folded, from the blocks the church lists: a cover, its own standing words, the order of service, who serves, anything else it keeps, room for notes. Its look is the church's own, in its design folder (docs/design-language.md); this file says what is printed and on what paper. Notes for those who serve are never printed.
+- **Tool:** `make-bulletin`. Makes a bulletin you can print, as a PDF, flat or folded. You choose what goes in it: a cover, the order of service, announcements, events, who's serving, room for notes, and more. The colors, fonts and layout come from your church's design (docs/design-language.md). It never prints notes meant for the people who serve.
 - **Who:** code runs it, filling the church's design (design/). When the church has it made new each week instead, the agent does it.
 - **Needs:** date, name, lines (and uses, when there: time, also at, place, season, theme, serving, words of the passages, songs from the library, words of the songs).
 - **Gives:** bulletin.
@@ -71,7 +71,7 @@ The church's songs are read into its library by the flow `songs`. A church that 
 
 ### 5. Make the slides
 
-- **Tool:** `make-presentation`. Makes the slides of a service in the church's look (design/): a slide for each verse of a song in the order it is sung, for each passage, and for each response with what everyone says standing out, with no more on a slide than can be read from the back of the room. Every slide is a picture, 16 wide to 9 high and as many pixels high as design/design.toml says ([slides] size: 1080, 1440 or 2160), and they are made in three forms beside each other: a folder of pictures, a PDF, and a PowerPoint file that holds the pictures, so that whatever the church shows them with takes one. The words are not in the slides to be changed: they stay with the order of service and the church's songs, so a word is put right there and the slides are made again in seconds. The church's slides (design/templates/slides.typ) are used once a person has said yes to them; until then, and whenever they cannot be used, the kit's plain slides are made, and the person who approves is told.
+- **Tool:** `make-presentation`. Makes the slides for a service in your church's look, with song lyrics in the order you sing them, Scripture readings, and responsive readings with the people's part easy to see. It never puts more on a slide than people can read from the back of the room. You get the slides three ways: a folder of pictures, a PDF and a PowerPoint file. Each slide is a picture (16:9; 1080, 1440 or 2160 pixels high, set in design/design.toml under [slides] size), so you can't edit the words on it. Fix a word in the order of service or the song, and ChurchKit makes the slides again in seconds. It uses your design once you've approved it. Until then, or if it can't use your design, it makes plain slides and tells the person who approves them.
 - **Who:** code runs it, filling the church's design (design/). When the church has it made new each week instead, the agent does it.
 - **Needs:** date, name, lines (and uses, when there: time, also at, season, theme, words of the passages, songs from the library, words of the songs).
 - **Gives:** presentation.
@@ -86,7 +86,7 @@ Someone from the church looks at the bulletin and the presentation, and says the
 
 ### 7. Keep what was sung
 
-- **Tool:** `keep-what-was-sung`. The day after a service, writes down what was sung at it: each song's parts in order, and its key, as they were planned by then. A song that is changed later does not change what was sung. If something else was sung on the day, say so first, or set it afterwards.
+- **Tool:** `keep-what-was-sung`. The day after a service, saves what you sang: each song, its key, and the order of its verses, as they were planned. If you change the song later, this record stays the same. If you sang something different that day, update the service first, or correct it afterward.
 - **Who:** code runs it.
 - **Needs:** date, lines (and uses, when there: songs from the library).
 - **Changes:** songs from the library.

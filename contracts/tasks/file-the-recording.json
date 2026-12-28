@@ -1,7 +1,7 @@
 {
   "name": "file-the-recording",
   "title": "File the recording",
-  "about": "Move the original recording out of the folder in the church's storage it arrived in, into the folder for recordings that are done. It is moved, never copied or deleted.",
+  "about": "Move the original recording from the folder it arrived in to the folder for finished recordings. It's moved, never copied or deleted.",
   "scope": "sermon",
   "needs": [
     "recording"

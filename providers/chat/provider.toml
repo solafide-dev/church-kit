@@ -1,11 +1,11 @@
 name = "chat"
 title = "The agent's own chat"
-about = "The conversation the church already has with its agent. The simplest way to tell the church something or to ask it something, and the one every agent has. It only reaches a person when they next open the chat."
+about = "The chat you already use with your agent. It's the simplest way for the agent to tell you something or ask a question, and every agent has one. You only see a message when you open the chat."
 default_for = ["notify"]
 
 [services.notify]
 title = "Notifying"
-about = "Telling the church something, asking it something and waiting for the answer, and taking requests from its people."
+about = "Telling someone something, asking a question and waiting for the answer, and taking requests."
 
 [services.notify.actions.tell]
 about = "Tell the church something. No answer is needed."
@@ -20,5 +20,5 @@ about = "Take what the church's people ask for."
 [[ways]]
 name = "chat"
 kind = "agent"
-about = "The agent writes in its chat with the church, and reads the answer there."
-needs = "Nothing to set up. It is slow when nobody is looking at the chat."
+about = "The agent writes to you in the chat, and reads your answer there."
+needs = "Nothing to set up. If you don't check the chat often, answers take longer."

@@ -2,21 +2,21 @@ name = "clip-from-video"
 task = "cut-a-clip"
 kind = "program"
 title = "Make a clip from the sermon's video"
-about = "Cuts the sermon's own video upright around the person who is preaching, and lays the clip's words over it as they are said, with the closing card, in the church's look. The frame stands still, and goes gently after a preacher who leaves the middle of it. It measures how large the preacher's face comes out, and whether it stays in the frame, and tells the person who is asked when it is too small to be worth watching on a phone, is cut through by the edge, or was not found."
-best = "A church that films its sermons with a camera that is framed on the preacher. From one at the back of the room the preacher comes out small and soft."
-cost = "Free. About two minutes for a one-minute clip on four processors, before the words are drawn over it."
+about = "Crops the sermon's video to a vertical clip around the preacher, and adds the captions, the closing screen and your church's look. The frame stays still, and gently follows a preacher who moves away from the middle. It checks how large the preacher's face is and whether it stays in the frame. If the face is too small to watch on a phone, gets cut off, or can't be found, it tells the person who approves the clip."
+best = "You film your sermons with a camera that's close to the preacher. If your camera is at the back of the room, the preacher will look small and blurry."
+cost = "Free. About two minutes for a one-minute clip on a computer with four processors, plus the time to draw the captions."
 
 [settings.camera]
-about = "\"follow\": the frame stands still while the preacher is in the middle of it, and moves with one who walks. \"still\": it never moves; it stands where they are most of the time."
+about = "\"follow\": the frame stays still while the preacher is in the middle, and moves when they walk. \"still\": the frame never moves. It stays where the preacher is most of the time."
 default = "follow"
 choices = ["follow", "still"]
 
 [settings.closer]
-about = "How much closer the frame is than the whole height of the picture: 1 is the whole height, 1.5 is half as close again. Closer is larger and softer: a 1080p recording is made 1.8 times larger already at 1. One shot alone comes closer by `closer` in the answer of who-is-preaching."
+about = "How far to zoom in. 1 uses the full height of the video, and 1.5 is half again as close. Zooming in makes the preacher larger and blurrier: a 1080p video is already enlarged 1.8 times at 1. To zoom in on just one shot, use `closer` in the answer of who-is-preaching."
 default = 1.0
 
 [settings.height]
-about = "How many pixels high the video is at the most, when it is fetched from YouTube."
+about = "The tallest video to download from YouTube, in pixels."
 default = 1080
 
 [[setup]]

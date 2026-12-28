@@ -2,12 +2,12 @@ name = "time-words"
 task = "time-the-words"
 kind = "program"
 title = "Time a clip's words"
-about = "Cuts the clip's stretch out of the sermon's sound and hears it again by itself, one stretch of speech between two pauses at a time, so that each word can light up as it is said. Moves the clip's two ends into the quiet beside its first and last word, evens its loudness, and lists where what it hears differs from the transcript. Where the sermon's times have changed since the clip was begun, it finds the same words again and moves the clip there."
-best = "Every clip. It works with the transcriber of the tool `transcribe` and its settings."
-cost = "Free. About five minutes for a clip of forty seconds on a machine with two processors, and about one where there are many."
+about = "Works out exactly when each word in a clip is spoken, so the captions light up at the right time. It cuts the clip's audio out of the sermon and listens to it again, one phrase at a time. It also moves the start and end to a quiet spot, evens out the volume, and lists any words that don't match the transcript. If the sermon was trimmed after you picked the clip, it finds the same words again."
+best = "Every clip. It uses the same settings as the tool `transcribe`."
+cost = "Free. A forty-second clip takes about five minutes on a computer with two processors, and about one minute on a faster one."
 
 [settings.loudness]
-about = "The loudness the clip's sound is brought to, in LUFS. -14 is about what the places for short videos play at."
+about = "How loud to make the clip, in LUFS. Most short-video apps play at about -14."
 default = -14.0
 
 [[setup]]

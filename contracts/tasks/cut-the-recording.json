@@ -1,7 +1,7 @@
 {
   "name": "cut-the-recording",
   "title": "Cut the recording",
-  "about": "Trim the recording to the sermon, and move every time that was measured on the longer recording: the transcript, the sections, and the offset of each place that still holds the longer one.",
+  "about": "Trim the recording to the sermon, and adjust every time that was based on the longer recording: in the transcript, in the sections, and for each place that still has the longer one.",
   "scope": "sermon",
   "needs": [
     "recording",

@@ -50,11 +50,11 @@ Someone may need to sign in to the podcast service so your agent can find the ad
 
 This part is written from `providers/podcast/provider.toml` by `uv run kit reference`. `uv run kit provider podcast` prints the same, with the way in this church chose and what is still to set up.
 
-The provider is `podcast`. Any podcast, read through its feed: the public address every podcast host publishes, which lists each episode with its audio file. It is how sermons that are already posted to a podcast are brought in, whichever host the church uses. Nothing can be posted through a feed; posting is the host's own provider (Spotify has one).
+The provider is `podcast`. Your podcast's feed, the public web address that lists every episode with its audio file. ChurchKit uses it to bring in sermons you've already posted, from any podcast service. It can't post new episodes. For that, use your podcast's own service, like Spotify.
 
 ### What it gives
 
-**Importing** (`importing`). Bringing in sermons that are already posted somewhere: the list of what is there, and each one's recording.
+**Importing** (`importing`). Bringing in sermons you've already posted: the list of what's there, and each recording.
 
 - **`importing.list`:** Fetch the feed (`feed`) as it stands now. Hands back: The feed itself, for a tool to read the episodes from.
 - **`importing.fetch`:** Download one episode's audio file to this machine. Hands back: The path of the downloaded file.
@@ -63,7 +63,7 @@ The provider is `podcast`. Any podcast, read through its feed: the public addres
 
 In the order they are preferred. The church chooses one, as `way` in `config/podcast.toml`, and may list others it has set up and checked as `fallback`.
 
-- **`feed`** (a program). The kit fetches the feed's address, and an episode's audio file from the address the feed gives. Both are public, so there is nothing to sign in to. *Needs:* The feed's address, for listing. A podcast host shows it in the show's settings, as the RSS feed.
+- **`feed`** (a program). ChurchKit reads the feed and downloads the audio from it. Both are public, so there's nothing to sign in to. *Needs:* The feed's address. Look for "RSS feed" in your podcast's settings.
 
 ### Settings
 
@@ -71,4 +71,4 @@ In `config/podcast.toml`, beside `way` and `fallback`:
 
 | Setting | What it is | Unless the church says otherwise |
 | --- | --- | --- |
-| `feed` | The address of the podcast's feed. A podcast host shows it in the show's settings, as the RSS feed. Spotify's `also_feed` reads the same address. | `""` |
+| `feed` | The address of your podcast's feed. Look for "RSS feed" in your podcast's settings. Spotify's `also_feed` uses the same address. | `""` |

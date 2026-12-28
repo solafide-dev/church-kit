@@ -1,10 +1,10 @@
 name = "github-pages"
 title = "GitHub Pages"
-about = "The church's website, served free by GitHub from a public repository of its own. That repository holds the finished pages and nothing else, and only the kit writes to it."
+about = "Free hosting for your sermon website. The website has its own public repository on GitHub, which only holds the finished pages. ChurchKit updates it for you."
 
 [services.delivery]
 title = "Sending what was made"
-about = "Taking something the kit made to where it is needed."
+about = "Sending something ChurchKit made to where you need it."
 
 [services.delivery.actions.send]
 about = "Put the website that was made in the public repository, in place of the one that is there. It is kept as one saved change, replaced each time, so that a page taken down is gone. When no page has changed, nothing is sent."
@@ -12,8 +12,8 @@ about = "Put the website that was made in the public repository, in place of the
 [[ways]]
 name = "key"
 kind = "program"
-about = "git sends it with a key that opens the public repository and no other. This is the way the GitHub Action goes, with the key kept as a secret of the church's own repository."
-needs = "The key, as WEBSITE_DEPLOY_KEY. `uv run kit setup website` makes it and puts it where the Action finds it."
+about = "git publishes the website with a key that only opens the public repository. The GitHub Action uses this way, with the key saved as a secret in your church's own repository."
+needs = "The key, as WEBSITE_DEPLOY_KEY. `uv run kit setup website` makes it and saves it where the Action can find it."
 
 [[ways.setup]]
 what = "git is installed"
@@ -33,8 +33,8 @@ how = "For the GitHub Action it is a secret of the church's repository: `uv run 
 [[ways]]
 name = "token"
 kind = "program"
-about = "git sends it with a token, which git is handed for that one connection and does not keep."
-needs = "A fine-grained token with Contents set to read and write for the public repository, as WEBSITE_TOKEN; or GITHUB_TOKEN, where that token opens both repositories."
+about = "git publishes the website with a token. git only uses it for that one connection, and doesn't save it."
+needs = "A fine-grained token for the public repository with Contents set to read and write, as WEBSITE_TOKEN. If your GITHUB_TOKEN opens both repositories, you can use that."
 
 [[ways.setup]]
 what = "git is installed"
@@ -44,8 +44,8 @@ how = "Install git from git-scm.com."
 [[ways]]
 name = "git-push"
 kind = "program"
-about = "git sends it as this machine is signed in."
-needs = "A machine where `git push` to the public repository works: a person's own computer signed in to GitHub."
+about = "git publishes the website with the GitHub account that's signed in on this computer."
+needs = "A computer where `git push` to the public repository works, such as your own computer, signed in to GitHub."
 
 [[ways.setup]]
 what = "git is installed"
@@ -53,9 +53,9 @@ check = "program:git"
 how = "Install git from git-scm.com."
 
 [settings.repository]
-about = "The public repository that holds the website, as owner/name. `uv run kit setup website` makes it and writes it here. Never the church's own repository. Left empty, the website is still served from the church's own repository, as before 0.8."
+about = "The public repository for the website, as owner/name. `uv run kit setup website` creates it and writes it here. Never use your church's own repository. If it's empty, the website still comes from your church's own repository, as it did before 0.8."
 default = ""
 
 [settings.branch]
-about = "The branch GitHub serves the website from. Not main or master: a machine that was not told that the church's own repository was renamed would save the church's work to that."
+about = "The branch GitHub serves the website from. Don't use main or master. A computer that still has the old name for your church's own repository could save your private files there."
 default = "site"

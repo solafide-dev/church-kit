@@ -3,15 +3,15 @@ task = "find-a-posting"
 kind = "provider"
 through = "posting.find"
 title = "Find the sermon's post in a place"
-about = "Looks in one place for this sermon's post and brings back its link, putting nothing up. For a place the church posts to by hand, so the website and the record still get the link; and for a post an earlier try made before it stopped. Until the post is there, the step waits. How the place is reached is the provider's, by the way in the church chose."
-best = "A church that posts to a place itself, by hand, and wants the kit to pick the link up. The `post` tool already looks first before it puts anything up."
-cost = "Free. The agent's own effort where the way in is the website or the agent's own connection."
+about = "Looks for this sermon's post in one place and saves the link. It doesn't post anything. Use it when you post somewhere yourself and want the link on your website. If the post isn't there yet, the step waits and checks again next time."
+best = "You post to a place by hand and want ChurchKit to find the link. You don't need this with the `post` tool, which already checks before it posts."
+cost = "Free. Your agent does the work, unless the way in is a program."
 
 [settings.place]
-about = "The place to look in, as it is named in a sermon's record: \"youtube\", \"spotify\", \"facebook\", or the name of another the church has a provider for. Each step says its own: with = { place = \"facebook\" }."
+about = "Where to look, using the name in the sermon's record: \"youtube\", \"spotify\", \"facebook\", or another provider you've added. Set it on each step: with = { place = \"facebook\" }."
 default = ""
 required = true
 
 [settings.provider]
-about = "The provider the place is reached through. Left empty, it is the provider named like the place."
+about = "The provider to use. Leave it empty to use the one with the same name as the place."
 default = ""

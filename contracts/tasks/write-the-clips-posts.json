@@ -1,7 +1,7 @@
 {
  "name": "write-the-clips-posts",
  "title": "Write the posts of a clip",
- "about": "Write the title and words for each place a clip will be posted, from what is said in it and adding nothing the preacher did not say.",
+ "about": "Write a title and caption for each place a clip will be posted, from what's said in it. Add nothing the preacher didn't say.",
  "scope": "clip",
  "needs": [
   "sermon",

@@ -1,7 +1,7 @@
 {
   "name": "plan-a-service",
   "title": "Take an order of service",
-  "about": "An order of service arrives, from a person or from the system the church plans its services in. This begins its record, or brings it up to date.",
+  "about": "Take in an order of service, from a person or from the church's planning software. This starts its record, or updates it.",
   "scope": "start",
   "on": "service",
   "needs": [],

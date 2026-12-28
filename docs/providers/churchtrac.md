@@ -62,11 +62,11 @@ services = ["Sunday Worship", "Christmas Eve"]
 
 This part is written from `providers/churchtrac/provider.toml` by `uv run kit reference`. `uv run kit provider churchtrac` prints the same, with the way in this church chose and what is still to set up.
 
-The provider is `churchtrac`. The church management system where the church plans its services: the order of service, who leads each line, and the song library with the words of the songs.
+The provider is `churchtrac`. Church management software. ChurchKit can read your order of service, who leads each part, and your song library with its lyrics.
 
 ### What it gives
 
-**Service planning** (`service-planning`). Where the church plans its services: the order of each one, and the words of its songs.
+**Service planning** (`service-planning`). Where the church plans its services: the order of each one, and the lyrics of its songs.
 
 - **`service-planning.read`:** Read one service's order: its date, time and name, and each line as the church wrote it. Nothing is changed. Hands back: `date`, `time`, `name` and `lines`, in the shape of an order of service, with whatever is not there left out, and `source` with the service's own number in ChurchTrac.
 - **`service-planning.songs`:** Read the words of the songs in a service from the song library, with their composers, copyright and CCLI number. Nothing is changed. Hands back: `song_words`: for each song, by its title in the service, its `verses`, and `key`, `tempo`, `order`, `composers`, `copyright` and `ccli` where the library has them.
@@ -76,7 +76,7 @@ The provider is `churchtrac`. The church management system where the church plan
 
 In the order they are preferred. The church chooses one, as `way` in `config/churchtrac.toml`, and may list others it has set up and checked as `fallback`.
 
-- **`website`** (instructions for the agent, in `providers/churchtrac/website.md`). The agent reads the service in a browser, signed in to the church's ChurchTrac account. ChurchTrac offers programs no way in, so this is the way. *Needs:* A browser the agent can use that stays signed in to the church's ChurchTrac account, with access to Worship and nothing more.
+- **`website`** (instructions for the agent, in `providers/churchtrac/website.md`). Your agent reads the service in a browser, signed in to your church's ChurchTrac account. ChurchTrac doesn't let outside programs connect, so this is the only way. *Needs:* A browser your agent can use that stays signed in to your church's ChurchTrac account, with access to Worship and nothing else.
   - Set-up: The agent has read one service, and a person has compared it with ChurchTrac and found it right. Read the coming service with a person watching, show them each line, and write what you learned in resources/churchtrac/notes.md.
 
 ### Settings
@@ -85,4 +85,4 @@ In `config/churchtrac.toml`, beside `way` and `fallback`:
 
 | Setting | What it is | Unless the church says otherwise |
 | --- | --- | --- |
-| `services` | Which entries in ChurchTrac's list are services, by their names there ("Sunday Worship"). The list also holds rotas, such as cleaning and nursery. Leave empty to have the agent tell them apart by their outlines. | `[]` |
+| `services` | Which entries in ChurchTrac's list are services, by their names there ("Sunday Worship"). The list also has volunteer schedules in it, like cleaning and nursery. Leave it empty, and the agent tells them apart by looking inside. | `[]` |

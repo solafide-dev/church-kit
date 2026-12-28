@@ -2,16 +2,16 @@ name = "find-clips"
 task = "find-clips"
 kind = "agent"
 title = "Find clips in a sermon"
-about = "The agent reads a sermon's whole transcript and hands back the pieces that are good by themselves: where each begins and ends, why it is good, and what somebody who did not hear the sermon could take wrongly from it. Each becomes a clip of its own, on the flow that asked. A piece that is a clip already is not begun twice. In a flow that cuts its clips from video, the agent is shown where the cameras change and how large the faces are there. A person who knows which piece they want gives its two times, and nothing is read."
-best = "A church that puts short pieces of its sermons where people come across them. The sermon needs its transcript."
-cost = "The agent's own effort: about 15,000 words of reading for an hour's sermon."
+about = "The agent reads the whole transcript and picks the parts that stand on their own. For each one, it says where it starts and ends, why it's good, and what someone who didn't hear the sermon might take the wrong way. Each part becomes its own clip. It doesn't start the same clip twice. If your clips come from video, the agent also sees where the camera changes and how large the preacher's face is. If you already know which part you want, give its start and end times, and the agent doesn't have to read anything."
+best = "You want short clips of your sermons for social media. The sermon needs a transcript first."
+cost = "The agent reads about 15,000 words for an hour-long sermon."
 
 [takes.sermon]
-about = "The sermon to look in: its id, any part of the id that no other sermon shares, or \"latest\"."
+about = "The sermon to look in: its id, any part of the id that no other sermon has, or \"latest\"."
 required = true
 
 [takes.start]
-about = "Where the piece begins, when a person has chosen it: 7:27, or seconds of the transcript."
+about = "Where the clip starts, if you've already picked it: 7:27, or the number of seconds."
 
 [takes.end]
 about = "Where it ends."
@@ -20,20 +20,20 @@ about = "Where it ends."
 about = "With 'start' and 'end': a short name for the clip."
 
 [takes.why]
-about = "With 'start' and 'end': why it was chosen."
+about = "With 'start' and 'end': why you picked it."
 
 [settings.look_for]
-about = "What this church looks for in a clip, in its own words: who it is for, what it should do for them, what it would rather not put out."
+about = "What makes a good clip for your church, in your own words: who it's for, what it should do for them, and what you'd rather not post."
 default = ""
 
 [settings.how_many]
-about = "The most clips to hand back for one sermon. Fewer, or none, when fewer are good."
+about = "The most clips to pick from one sermon. The agent picks fewer if there aren't that many good ones."
 default = 3
 
 [settings.shortest]
-about = "The fewest seconds a clip is to last."
+about = "The shortest a clip can be, in seconds."
 default = 20
 
 [settings.longest]
-about = "The most seconds a clip is to last, its closing card of about 3 seconds with it: at 60, a piece takes no more than about 57 to say. Facebook's web address for programs takes no more than 90, and the kit finds none that would be longer."
+about = "The longest a clip can be, in seconds. This includes the closing screen, which is about 3 seconds. At 60, the preacher speaks for about 57 seconds at most. A program can't post more than 90 seconds to Facebook, so ChurchKit doesn't pick anything longer than that."
 default = 60

@@ -1,11 +1,11 @@
 name = "agent"
 title = "The church's agent"
-about = "The AI agent the church runs the kit with. It answers the thinking steps itself (reading a transcript, reading a picture, writing the posts) unless a tool's `answered_by` names another provider. Every church that has an agent has this, with nothing to set up."
+about = "Your church's own AI agent. It reads transcripts, reads pictures and writes the posts, unless a tool's `answered_by` names another provider. There's nothing to set up."
 default_for = ["answering"]
 
 [services.answering]
 title = "Answering"
-about = "Doing a thinking step's job: reading a transcript, reading a picture, writing the posts. The church's agent does it unless a tool's `answered_by` names a model to ask in its place; either way the same instructions and material are given, and the answer is checked the same way."
+about = "Reading a transcript, reading a picture, or writing the posts. Your agent does this, unless a tool's `answered_by` names a model to use instead. Either one gets the same instructions, and the answer is checked the same way."
 
 [services.answering.actions.answer]
 about = "Do a step's job from its instructions and material, and hand back the answer in the shape the job asks for."
@@ -14,5 +14,5 @@ hands_back = "The answer, in `answer.json` or `answer.md` in the step's folder i
 [[ways]]
 name = "itself"
 kind = "agent"
-about = "The kit writes the job to `work/<sermon>/<step>/job.md`, and the agent does it and writes its answer beside it. `uv run kit next` lists the jobs waiting."
-needs = "Nothing to set up: an agent that can read files, run commands and write files in the church's repository."
+about = "ChurchKit writes the job to `work/<sermon>/<step>/job.md`, and the agent does it and saves its answer next to it. `uv run kit next` lists the jobs that are waiting."
+needs = "An agent that can read and write files in the church's folder and run commands there. There's nothing to set up."

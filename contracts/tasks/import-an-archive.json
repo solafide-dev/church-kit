@@ -1,7 +1,7 @@
 {
   "name": "import-an-archive",
   "title": "Import an archive",
-  "about": "Take a folder of recordings the church holds, with a list of their details, and start a record for each.",
+  "about": "Start a sermon for each recording in a folder of old recordings.",
   "scope": "start",
   "needs": [],
   "uses": [],

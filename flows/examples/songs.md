@@ -22,7 +22,7 @@ Blue steps are done by code. Yellow steps are done by the agent. Green steps wai
 
 ### 1. Take in songs from OpenLP
 
-- **Tool:** `library-from-openlp`. Reads songs from files that OpenLP exported (OpenLyrics), into the church's library: the words in their parts, the order, the chords, the authors, the hymnals. Read again, it finds the same songs and takes only what is new. A song that was made here and sent to OpenLP comes back to itself.
+- **Tool:** `library-from-openlp`. Brings songs from OpenLP into your song library, with their lyrics, verse order, chords, authors and hymnal numbers. When you do it again, it recognizes the songs you already have and only brings in what's new. If you sent a song to OpenLP from here, it recognizes that one too.
 - **Who:** code runs it.
 - **Needs:** nothing.
 - **Gives:** title.

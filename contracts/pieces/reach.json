@@ -1,7 +1,7 @@
 {
  "name": "reach",
  "title": "Ways to reach them",
- "about": "How a person is reached, the way to try first standing first: a provider that can notify, and what they are called there, such as an address.",
+ "about": "How to reach a person, with the way to try first listed first: a provider that can notify, and their name or address there.",
  "kept": "record",
  "on_record": "A list under `reach`, each with `by` and, where the way has one, `at`.",
  "schema": {

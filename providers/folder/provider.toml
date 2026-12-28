@@ -1,10 +1,10 @@
 name = "folder"
 title = "A folder"
-about = "A folder this machine can reach: one on the church's own computer, on its network, or one that a program keeps level with a shared drive."
+about = "A folder on your computer, on your church's network, or one that syncs with a shared drive."
 
 [services.delivery]
 title = "Sending what was made"
-about = "Taking something the kit made to where it is needed."
+about = "Sending something ChurchKit made to where you need it."
 
 [services.delivery.actions.send]
 about = "Copy it into the folder. A file of the same name that the kit put there is replaced; anything else there is left alone."
@@ -13,9 +13,9 @@ hands_back = "Where it was put."
 [[ways]]
 name = "copy"
 kind = "program"
-about = "The kit copies it there."
-needs = "The folder, there and open to this machine."
+about = "ChurchKit copies the file there."
+needs = "A folder that already exists and that this computer can open."
 
 [settings.path]
-about = "The folder, as this machine finds it: \"/srv/church/bulletins\", or \"~/Dropbox/Church\". It is the church's setting and may be in another place on another machine: there, set FOLDER_PATH in .env, which goes first."
+about = "The folder, as this computer sees it: \"/srv/church/bulletins\", or \"~/Dropbox/Church\". If it's in a different place on another computer, set FOLDER_PATH in .env there, and that computer uses it instead."
 default = ""
