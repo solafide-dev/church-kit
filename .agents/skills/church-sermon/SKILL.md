@@ -18,8 +18,9 @@ The kit knows every step. You put in what people give you, run it, do the jobs t
    - Yes: `uv run kit set SERMON title "..."`, and so for `passage` and `speaker`.
    - "I", or "preaching this Sunday" with no name, is the one who writes to you: `uv run kit people` has the name. Put it down, and say so in your answer. Somebody else's name you never guess.
 3. **A recording:** `uv run kit do SERMON recording --file PATH`. If `next` names that step otherwise, use its name.
-4. **Carry on:** `uv run kit go SERMON`, then `uv run kit next SERMON`. Do what is now [yours](#a-step-that-is-yours).
-5. **Say,** with no command and no file name, what you put down, what you are making now, and the next thing you need from them. Finish this turn with that, also when nothing is needed until Sunday.
+4. **Carry on:** `uv run kit go SERMON`, then `uv run kit next SERMON`. 
+5. **Answer now, before any long job.** They wait for "got it", and not for the card. With no command and no file name: what you put down, for which date, what you make next, and the next thing you need from them.
+6. **Then do what is [yours](#a-step-that-is-yours).** If you cannot answer and go on, end with the answer, and begin the job the next time you run: `next` still has it.
 
 Give `uv run kit go` no time limit: transcribing and video take many minutes and print nothing. Run it in the background if you must.
 

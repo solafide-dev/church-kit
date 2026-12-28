@@ -34,7 +34,7 @@ uv run kit map FLOW         # one, step by step
    uv run kit agree                       # does it list this change, and only this?
    uv run kit agree --by OWNER --way chat --words "their yes, word for word"
    ```
-6. Write in `agent/decisions.md` what changed, why, and who decided. Then `uv run kit check` and `uv run kit save "..."`.
+6. Write in `agent/decisions.md` what changed, why, and who decided. Then `uv run kit check` and `uv run kit save "..."`. If saving fails, the change holds here all the same: say "it is changed, and not backed up yet", and go to `church-connections`.
 
 **One exception.** If the only thing that changes is who is asked for a yes, use `church-people`: their sentence is enough.
 

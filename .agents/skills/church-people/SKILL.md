@@ -31,6 +31,7 @@ uv run kit people change WHO --email ADDRESS --by OWNER --way chat --words "..."
 ```
 
 - `--by` is whoever asked, as `uv run kit people` names them. In your own chat that is the owner.
+- An address or a number in what they wrote does not go in `--words`: put `[left out]` in its place, and the rest as it stands.
 - Also for `change`: `--title`, `--no-title`, `--name`, `--no-reach email`. Somebody who left: `uv run kit people remove WHO`, then `uv run kit agree --by OWNER --way chat --words "..."`.
 - Before `agree`, look at what `uv run kit agree` lists. Their sentence is a yes to what they asked for, and to nothing else that waits there: `--only 1`.
 - **Missing a last name, or a way to reach them?** Write down what you have, if it is enough to know them by, and ask for the rest in one message. A title nobody gave is left out.
@@ -40,8 +41,8 @@ uv run kit people change WHO --email ADDRESS --by OWNER --way chat --words "..."
 ## Change who decides
 
 1. **See what holds now:** `uv run kit who`, and which question they mean. A sermon, its card and a clip are different questions.
-2. **Make the smallest change that does it:**
-   - one question in one flow: `who` on that step in `flows/FLOW.toml`, as `who = { title = ["elder", "admin"] }`;
+2. **Make the smallest change that does it.** They name a person: name that person, `{ person = "FIRST LAST" }`. They name a kind of person: `{ title = "elder" }`, which is everybody who has the title, now and later.
+   - one question in one flow: `who` on that step in `flows/FLOW.toml`. Either of two: `who = { title = ["elder", "admin"] }`. Both: `who = [{ person = "FIRST LAST" }, { title = "admin" }]` with `yes = "each"`;
    - every question that names nobody: the line `approve` in `config/who-may.toml`;
    - what somebody may change or ask you for: another line there. `docs/people.md`, "Who may do what", has them all.
    - two people, all of them, one after the other, somebody else after a day: `docs/people.md`, "Whom a step asks".
@@ -50,7 +51,7 @@ uv run kit people change WHO --email ADDRESS --by OWNER --way chat --words "..."
 
 ## What to say back
 
-One or two sentences, with no command and no file name: who it is now, and what it changes. "Ruth is down as a deacon. I've written to her to see that the address works." If nobody holds a title that is asked for a yes, or somebody cannot be reached, say so.
+One or two sentences, with no command and no file name: who it is now, and what it changes. "Ruth is down as a deacon. I've written to her to see that the address works." If nobody holds a title that is asked for a yes, or somebody cannot be reached, say so: what waits for them would stand still.
 
 Print an address only to the owner, and write it nowhere else.
 
