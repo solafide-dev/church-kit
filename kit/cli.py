@@ -1813,7 +1813,7 @@ def _show_history(record: dict) -> None:
     print("  history:")
     for line in held:
         who = ", ".join(filter(None, [line.get("by", ""), line.get("tool", "")]))
-        what = line["what"] + (f" the flow {line['flow']}" if line.get("flow") else "") + (f": {', '.join(line['parts'])}" if line.get("parts") else "")
+        what = "still on the flow " + line["flow"] if line.get("still_on") else line["what"] + (f" the flow {line['flow']}" if line.get("flow") else "") + (f": {', '.join(line['parts'])}" if line.get("parts") else "")
         was = "; ".join(f"it was {json.dumps(v, ensure_ascii=False)}" for v in (line.get("was") or {}).values())
         yes = "; ".join(f"{a['step']} passed by {a.get('by', 'a person')} on {_day(a['at'])}" + "".join(f" ({asking._called(x)}, {x['said']}, by {x['way']}: \"{x['words']}\")" for x in a.get("answers", ())) for a in line.get("approved") or [])
         steps = f"done there: {', '.join(line['steps'])}" if line["what"] == "left" and line.get("steps") else ""

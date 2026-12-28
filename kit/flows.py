@@ -1838,11 +1838,11 @@ def leave(name: str, record: dict) -> bool:
 def keep_known(record: dict, name: str, held: dict, note: str = "") -> None:
     """Before steps are let go that did not end with their flow: a line of history with what was done at them,
     who said yes and what everybody said. Nothing when nothing was done or said."""
-    asked = [{"step": s, **{k: v for k, v in (("by", e.get("by")), ("at", e.get("done")), ("note", e.get("note")), *((k, e.get(k)) for k in asking.KEPT)) if v}}
-             for s, e in held.items() if "tool" not in e and s != asking.MISSING and ("done" in e or any(e.get(k) for k in asking.KEPT))]
+    asked = [{"step": s, **{k: v for k, v in (("by", e.get("by")), ("at", e.get("done") or e.get("asked")), ("note", e.get("note")), *((k, e.get(k)) for k in asking.KEPT)) if v}}
+             for s, e in held.items() if "tool" not in e and s != asking.MISSING and ("done" in e or e.get("asked") or any(e.get(k) for k in asking.KEPT))]
     done = [s for s, e in held.items() if "done" in e]
     if done or asked:
-        history.add(record, "left", flow=name, steps=done, approved=[a for a in asked if a["step"] in done], asked=[a for a in asked if a["step"] not in done], note=note)
+        history.add(record, "left", flow=name, steps=done, approved=[a for a in asked if a["step"] in done], asked=[a for a in asked if a["step"] not in done], note=note, still_on=bool(note))
 
 
 def gone_steps(flow: Flow, record: dict) -> dict:
