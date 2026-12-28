@@ -193,6 +193,14 @@ def test_an_elder_who_was_taken_off_without_a_word_is_still_waited_for(folk):
     assert "passed" in folk.do("pass", ID, "approve", "--by", "john-carter")[1]
 
 
+def test_nor_is_somebody_else_asked_in_their_place_at_once(folk):
+    begin(folk, who=ALL + '\nno_answer = [{ after = "3 days", who = { title = "admin" } }]')
+    said_by(folk, "john-carter")
+    folk.do("people", "remove", "paul-reed")
+    assert "Ada Vale (admin)" not in folk.do("next", ID)[1]
+    assert said_by(folk, "ada-vale", way="chat")[0] == 1
+
+
 def test_also_when_the_question_is_put_after_that(folk):
     begin(folk, who=ALL)
     folk.do("people", "remove", "paul-reed")

@@ -288,7 +288,7 @@ def look(flow, step, record: dict) -> Look | None:
             asks = [datetime.fromisoformat(a["at"]) for a in entry.get("asked_of", ()) if a.get("stage") == before.number]
             # Nobody there to be asked, or not enough of them ever to be enough: the next at once.
             able = {p.id for p in before.folk} if before.to != "approve" else {p.id for p in out.approvers}
-            hopeless = not before.folk or before.to == "approve" and out.filled(able) < len(out.seats)
+            hopeless = (not before.folk or before.to == "approve" and out.filled(able) < len(out.seats)) and not (out.pending and before.number == 0)
             turns = number == 1 and rule.in_turn and not isinstance(rule.in_turn, bool)  # each has their time first
             waits = turns and len({a["by"] for a in entry.get("asked_of", ()) if a.get("stage") == 0}) < len(before.folk)
             if hopeless:
