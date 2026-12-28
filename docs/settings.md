@@ -1,24 +1,30 @@
 # Settings
 
-A church's settings are in a few places, each for one kind of thing:
+You can change almost anything about how ChurchKit works. The easiest way is to tell your agent what you want:
+
+> Our posts sound too formal. Make them friendlier.
+
+> Always end our Facebook posts with our service times.
+
+This page is for your agent, or for you at a command line. Settings are in a few places:
 
 | Where | What it holds |
 | --- | --- |
-| `church.toml` | Who the church is, and how many steps are done at once. How it looks is in `design/` ([Your church's look](design-language.md)). |
-| `config/<tool>.toml` | The church's settings for one tool. One file each. |
-| `config/<tool>.prompt.md` | A prompt of the church's own for a tool an agent does, in place of the tool's. Most churches have none. |
-| `config/<provider>.toml` | How the church gets in to an outside system ([below](#a-providers-settings)). |
+| `church.toml` | Your church's name, location and time zone. Your branding is in `design/` ([Your church's look](design-language.md)). |
+| `config/<tool>.toml` | Your settings for one tool. Each tool has its own file. |
+| `config/<tool>.prompt.md` | Your own instructions for one of the agent's jobs, to use instead of ChurchKit's. Most churches don't need this. |
+| `config/<provider>.toml` | How to get into an outside service ([below](#a-providers-settings)). |
 | `config/data.toml` | Where each kind of thing is kept ([below](#where-each-kind-of-thing-is-kept)). |
 | `config/who-may.toml`, `config/people.toml` | Who may do what, by title, and where the church's list of people is ([People](people.md)). |
 | `resources/<tool>/` | Files a tool's settings point at: the words and pictures of the bulletin's blocks, a style guide for posts. |
 
-All of it is saved in the church's private repository. Keys and passwords are in none of them, since what is
-saved stays in the repository's history for good: see [Keys](#keys). `uv run kit check` looks for the obvious
-ones, and for an email address, a phone number or a link to a private file, and reports each as an error.
+These files are all saved in your church's private repository. Never put a key or a password in them, because anything you
+save stays in the history for good. See [Keys](#keys). `uv run kit check` looks for keys, email addresses, phone numbers and links to private files, and reports them as
+errors.
 
 ## `church.toml`
 
-The church itself. Every key is explained beside it in the file.
+This file is about your church. Each line has an explanation next to it.
 
 ```toml
 schema = 3
@@ -30,37 +36,29 @@ url = "https://example.org"
 timezone = "America/Chicago"           # required
 ```
 
-- `[church]` is used by nearly every tool: the name goes on slides and in posts, the
-  town is a hint for transcription, and the time zone decides a sermon's date.
-- How things look is not here: the church's colors, fonts and logo, and the design of its card, slides,
-  bulletin and website, are in the folder `design/` ([Your church's look](design-language.md)).
-- `[work]` is optional and holds one setting, `at_once`: how many steps `uv run kit go`
-  does at the same time, where they are programs that work on this machine only. Left out,
-  it is 2 on a machine with four processors or more, and otherwise 1. Set it to 1 on a
-  machine that is short of memory or has other work to do.
-- `schema` is the version of the file's layout. Leave it alone.
+- Almost every tool uses `[church]`. Your name goes on slides and in posts, and the time zone decides a sermon's date.
+- Your colors, fonts, logo and designs are in the folder `design/` instead ([Your church's look](design-language.md)).
+- `[work]` is optional. Its one setting, `at_once`, is how many steps `uv run kit go`
+  does at the same time. Normally it's 2 on a computer with four or more processors, and 1 on anything smaller. Set it to 1 if the
+  computer is low on memory or busy with other work.
+- Don't change `schema`. It's the version of this file's layout.
 
-The settings of one tool go in that tool's own file. The kit stops with a plain message if it finds a section
-here that it does not know.
+Settings for a tool go in that tool's own file. If ChurchKit finds a section it doesn't recognize here, it tells you.
 
 ## A tool's settings: three layers
 
-Every tool comes with settings and a default for each, so a tool with nothing set runs
-in a way that suits most churches. A value comes from three layers, the later one
-winning:
+Every tool comes with default settings that work for most churches. ChurchKit looks in three places, and the last one
+it finds wins:
 
 1. **The tool's default,** in its own `tool.toml`.
-2. **The church's setting,** in `config/<tool>.toml`.
+2. **Your setting,** in `config/<tool>.toml`.
 3. **One step's setting,** in a flow: `with = { ... }` on that step.
 
-So `config/` holds only what this church does differently, and a flow holds only what
-one step does differently from the church's usual.
+So you only write down what you want to change.
 
-The website is a tool too: its
-defaults are in `tools/make-website/tool.toml`, and the church's are in
+The website is a tool too. Your settings for it go in
 `config/make-website.toml`
-([Every setting](../tools/make-website/docs/settings.md)). A tool the
-church made for itself is called with `custom-` in front, so its settings are in
+([Every setting](../tools/make-website/docs/settings.md)). For a tool you've built, use
 `config/custom-<name>.toml` ([Build your own](custom.md)).
 
 ```toml
@@ -83,8 +81,8 @@ uv run kit tools              # every tool, and whether it is set up here
 uv run kit tool transcribe    # one tool
 ```
 
-The second prints each setting, what it means, its value in force, and where that value
-came from:
+The second command shows each setting, what it means, its current value, and where that value
+comes from:
 
 ```
 Settings in force:
@@ -98,15 +96,14 @@ Settings in force:
 
 ### Settings only the church can give
 
-A few settings have no sensible default: a podcast feed's address, which places to write
-posts for, how this church posts to YouTube. `uv run kit tool NAME` marks them
-"(must come from the church)", and a tool with one still empty is "needs set-up" and
-will not run. `uv run kit flows` lists every one a flow is waiting on.
+A few settings don't have a default, like your podcast feed's address or the places you
+post. `uv run kit tool NAME` marks them
+"(must come from the church)". The tool won't run until you fill them in. `uv run kit flows` lists the ones your flow is waiting for.
 
 ### A setting that is a table
 
-Some settings hold several values, such as the website's `bible`. Write only the lines
-you want to change; the rest keep their defaults.
+Some settings have several values, like the website's `bible`. Only write the lines
+you want to change.
 
 ```toml
 # config/make-website.toml
@@ -118,8 +115,8 @@ display_abbreviation = "KJV"
 
 ### Changing a setting for one run
 
-`uv run kit use TOOL SERMON --name value` runs one tool on one sermon, outside any flow,
-with the settings given:
+`uv run kit use TOOL SERMON --name value` runs one tool on one sermon with a different
+setting, without changing your flow:
 
 ```sh
 uv run kit use transcribe latest --device cpu
@@ -128,8 +125,8 @@ uv run kit use make-card latest --way template
 
 ### Mistakes are caught
 
-A setting the tool does not have, or a value of the wrong kind, is an error in
-`uv run kit check`, and it names the file:
+If you misspell a setting or use the wrong kind of value, `uv run kit check` tells you
+which file it's in:
 
 ```
 config/level-audio.toml: 'loudness' is not a setting of level-audio. Its settings: bitrate, peak, range, target.
@@ -137,13 +134,12 @@ config/level-audio.toml: 'loudness' is not a setting of level-audio. Its setting
 
 ## Set-up that someone has to vouch for
 
-A tool lists the set-up it needs. A program can check most of it: whether ffmpeg is
-installed, whether a setting is filled in, whether a key is there. Some of it only a
-person can vouch for: that the agent has posted to YouTube once as a trial and the
-church has seen it, or that this machine can push to the church's repository.
+Each tool lists what it needs. ChurchKit can check most of it, like whether ffmpeg is
+installed or a setting is filled in. Some things only a
+person can confirm, like whether you've seen the agent's test post on YouTube.
 
-`uv run kit tool NAME` shows those as `TO CONFIRM`, with what to do. When it is so,
-write it under `[setup]` in the tool's settings file, or the provider's:
+`uv run kit tool NAME` shows those as `TO CONFIRM`, and tells you what to do. When it's done,
+write it under `[setup]` in the tool's or the provider's settings file:
 
 ```toml
 # config/youtube.toml
@@ -153,61 +149,53 @@ way = "website"
 trial_post = true
 ```
 
-A set-up item waiting to be confirmed does not stop the tool from running, because the
-trial is itself a run. `uv run kit check` keeps warning about it until it is confirmed.
+You can still run the tool before you confirm it, because the
+test is a run too. `uv run kit check` keeps reminding you until you do.
 
 ## Who answers a thinking step
 
-Three tools need a language model: `read-transcript`, `write-posts` and `read-picture`.
-Each has two settings for who does the thinking:
+Three tools read or write something: `read-transcript`, `write-posts` and `read-picture`.
+Two settings decide who does the work:
 
 | Setting | What it is |
 | --- | --- |
 | `answered_by` | The provider that answers. `"agent"`, the default, is [the church's agent](providers/agent.md): the agent running the kit does the job itself, with nothing to set up. `"gemini"` is [Google Gemini](providers/gemini.md), optional: the kit sends the same job to Gemini in the agent's place. |
 | `model` | With a provider, the model to ask; left empty, the provider's own `model` setting (`config/gemini.toml`). With an agent, a label saved with the answer, such as the agent's own model name. |
 
-Answering is a service that providers offer, like posting
-([Providers and ways in](providers-and-ways-in.md)), and the church's agent is the
-provider the kit uses unless the church chooses another. Nothing has to be set up for it:
-no key is needed, nothing is sent anywhere by the kit, and a church that has never
-touched `answered_by` is already using it.
+Normally your agent does it, and you don't have to set anything up.
 
-Gemini is for a church that wants some steps answered without its agent. With
-`"gemini"`, the step becomes one a program can do, so `uv run kit go` runs it with nobody
-there. It needs a free key (see "Keys"), and a sermon is well inside the free tier's
-limits. Choose it tool by tool:
+With Gemini, `uv run kit go` can do these steps with nobody
+there. You need a free key (see "Keys"), and a sermon is well within the free tier's
+limits. Choose it for each tool:
 
 ```toml
 # config/read-transcript.toml
 answered_by = "gemini"
 ```
 
-The same job and the same checks apply either way. If Gemini fails (the key has run
-out, the service is down), the step falls back to the church's agent: it becomes the
-agent's job, with what failed written at the top, and the next run asks Gemini again.
+Gemini gets the same job your agent would, and ChurchKit checks its answer the same way. If Gemini fails, because the key
+expired or the service is down, the job goes to your agent, along with what went wrong. The next run tries Gemini again.
 
 ## Shaping what an agent is asked
 
-A tool an agent does comes with a **prompt**: the written description of the job, which
-any agent follows. The kit's prompts are written to suit most churches. A church shapes
-what its agent is asked in three ways, from the lightest to the heaviest. Use the
-lightest that does what you need.
+Each of the agent's jobs comes with a **prompt**, the written instructions for that job. They work for most churches, but you
+can change them in three ways. Start with the
+simplest one that does what you need.
 
 | | What you write | Where | Use it when |
 | --- | --- | --- | --- |
-| 1 | **A setting the prompt has a blank for.** | `config/<tool>.toml` | The tool already has a setting for it: the voice of the church's posts, how it posts to YouTube. |
-| 2 | **More instructions,** added after the tool's prompt. | `instructions = "..."` in `config/<tool>.toml` | The church wants something the settings cannot say: "never name a child", "always end with the service times". |
-| 3 | **A prompt of the church's own,** in place of the tool's. | `config/<tool>.prompt.md` | The church wants the job itself described differently, and the first two cannot get there. |
+| 1 | **A setting the prompt has a blank for.** | `config/<tool>.toml` | The tool already has a setting for it, like how your posts should sound. |
+| 2 | **More instructions,** added after the tool's prompt. | `instructions = "..."` in `config/<tool>.toml` | No setting covers it: "never name a child", "always end with the service times". |
+| 3 | **Your own prompt,** instead of the tool's. | `config/<tool>.prompt.md` | You want the whole job done differently, and the first two can't do that. |
 
-`uv run kit tool NAME` says which of the three are in use for a tool, and
-`uv run kit tool NAME --prompt` prints the prompt in force with whatever is added
-after it.
+`uv run kit tool NAME` shows which of these a tool is using.
+`uv run kit tool NAME --prompt` shows the full instructions the agent gets.
 
 ### 1. A setting the prompt has a blank for
 
-A prompt has blanks, written `$name`, and each is filled from the setting of that name.
-The prompt of `write-posts` has the line "The church's voice: `$voice`", and the church
-sets the voice:
+A prompt has blanks, written `$name`, that are filled in from the setting with the same name.
+The prompt for `write-posts` has the line "The church's voice: `$voice`", and you
+set the voice:
 
 ```toml
 # config/write-posts.toml
@@ -215,14 +203,13 @@ places = ["youtube", "facebook"]
 voice = "Plain and warm. Two or three sentences. No emoji, no hashtags."
 ```
 
-`uv run kit tool write-posts` lists "Settings written into it". This is the way the
-tool was built to be changed, so it carries on working when the kit is updated and the
-tool's prompt is improved.
+`uv run kit tool write-posts` lists these under "Settings written into it". They keep working when an update improves the
+prompt, so use a setting whenever there is one.
 
 ### 2. More instructions
 
-Every tool an agent does has the setting `instructions`. Whatever the church writes
-there is given to the agent after the tool's own prompt, under the heading "For this
+Every one of the agent's tools has the setting `instructions`. The agent reads what you write
+there after the tool's own prompt, under the heading "For this
 church":
 
 ```toml
@@ -233,13 +220,11 @@ End the Facebook post with: Sundays at 10:30, 12 High Street.
 """
 ```
 
-The tool's prompt is still given in full and still improves with updates. Because the
-church's words come last, write them to add to the prompt or to narrow it, and say so
-plainly when they are meant to overrule something in it ("Ignore the length given
+The agent still gets the whole prompt, and updates still improve it. If your instructions should replace something in the prompt, say so
+clearly ("Ignore the length given
 above: write one sentence.").
 
-A flow's step can give its own with `with = { instructions = "..." }`, for one step
-alone.
+To use instructions for just one step in a flow, write `with = { instructions = "..." }` on that step.
 
 ### 3. A prompt of the church's own
 
@@ -249,39 +234,35 @@ Copy the tool's prompt and change the copy:
 cp tools/write-posts/prompt.md config/write-posts.prompt.md
 ```
 
-From then on the agent is given `config/write-posts.prompt.md` and not the tool's. The
-blanks work in it as they do in the tool's: `$voice` is still filled from the setting,
-`$church` is the church's name, and `$$` is a dollar sign. `instructions`, when set, is
-still added after it. Delete the file to go back to the tool's prompt.
+From then on, the agent gets `config/write-posts.prompt.md` instead of the tool's. The
+blanks still work: `$voice` comes from the setting,
+`$church` is your church's name, and `$$` is a dollar sign. If you've set `instructions`, they're
+still added at the end. To go back to the tool's prompt, delete the file.
 
-Two things do not change, whatever the prompt says:
+Two things stay the same, no matter what the prompt says:
 
-- **What the agent hands back is still checked** against the task's contract. A prompt
-  cannot make a tool give a piece its task does not give, or give one in another shape.
-- **The material is the same:** the pieces of the sermon the task needs and uses.
+- **ChurchKit still checks the answer.** A prompt
+  can't make a tool produce something different from what its task allows.
+- **The agent gets the same material.**
 
 ### Using them together, and when the kit is updated
 
-- The three stack. The prompt in force is the church's own if there is one and the
-  tool's if not; its blanks are filled from the settings; `instructions` is added last.
-- **A prompt of the church's own stops following the kit.** When an update improves the
-  tool's prompt, or gives it a new setting with a new blank, the church's copy has
-  neither until someone compares the two and brings the change across. After an update,
-  compare `tools/<tool>/prompt.md` with `config/<tool>.prompt.md` for each prompt the
-  church has replaced. [Updating](updating.md) lists this among the things to do.
-- **A blank left out of the church's own prompt makes its setting do nothing.** If the
-  copy no longer says `$voice`, changing `voice` changes nothing. Keep the blanks, or
-  know which you dropped.
-- **Say why.** Note in `agent/decisions.md` what the church asked for that led to
-  `instructions` or to a prompt of its own, so that the next person or agent does not
+- You can use all three together. ChurchKit starts with your own prompt, or the tool's if you don't have one. It fills in
+  the blanks and adds your `instructions` at the end.
+- **Updates don't change your own prompt.** If an update improves the
+  tool's prompt, compare `tools/<tool>/prompt.md` with your `config/<tool>.prompt.md`, and copy over
+  anything you want. [Updating](updating.md) reminds you to do this.
+- **Keep the blanks.** If your prompt doesn't say `$voice`, changing the `voice` setting doesn't do
+  anything.
+- **Write down why.** In `agent/decisions.md`, note what your church asked for, so the next person or agent doesn't
   undo it.
-- A tool the church made itself, in `custom/tools/`, has its prompt in its own folder.
-  Change that file directly: it is the church's already
+- A tool you've built, in `custom/tools/`, has its prompt in its own folder.
+  You can change that file directly
   ([Build your own](custom.md#a-job-for-the-agent)).
 
 ## A provider's settings
 
-How the church gets in to an outside system is a settings file too, named for the
+Each outside service has its own settings file too, named after the
 provider ([Providers and ways in](providers-and-ways-in.md)):
 
 ```toml
@@ -296,21 +277,19 @@ import_from = "https://www.youtube.com/@yourchurch"         # where sermons are 
 trial_post = true
 ```
 
-`uv run kit provider NAME` shows every way in, every setting and what is in force, and
-`uv run kit check` refuses a way, a fallback or a setting the provider does not have.
-The agent's own notes on a provider are a file beside the tools' resources:
+`uv run kit provider NAME` shows every way in, every setting and its current value. `uv run kit check` tells you if something is
+misspelled. Your agent's notes on a provider are in
 `resources/<provider>/notes.md`.
 
-Two more files hold how the church is told and asked things, and who may ask its agent
-for what: `config/notify.toml` and `config/requests.toml`. Both are explained with
-providers. A church that has written its people down has its table of who may do what in
-`config/who-may.toml`, and a change to a setting then takes the word of somebody who may ([People](people.md#a-change-takes-a-word)).
+Two more files control how your agent contacts you, and who can ask it for
+things: `config/notify.toml` and `config/requests.toml` ([Providers and ways in](providers-and-ways-in.md#telling-and-asking-the-church)). If you've added people, `config/who-may.toml` says who can do what, and changing a setting needs
+approval ([People](people.md#a-change-takes-a-word)).
 
 <a id="where-each-kind-of-thing-is-kept"></a>
 ## Where each kind of thing is kept
 
-Sermons, orders of service, songs and the church's own types are saved in the repository with the rest, so
-that every machine has them. A church that would sooner keep one kind on one machine alone says so:
+ChurchKit saves your sermons, services, songs and other records to GitHub, so all your computers
+have them. To keep one kind on just one computer:
 
 ```toml
 # config/data.toml
@@ -319,14 +298,14 @@ service = "machine"          # or "repository", which is what it is without this
 custom-visit = "machine"
 ```
 
-Then run `uv run kit migrate`, which moves the ones there are. Kept on the machine, they are in `work/`, are
-never sent, and are lost with the machine unless you keep a copy. What was saved before stays in the
-repository's history. Sermons are always in the repository, since the website is made there.
+Then run `uv run kit migrate` to move the ones you already have. They're now in `work/` and are never sent anywhere, so if you lose that computer, you lose them, unless you keep a
+copy. Anything you saved before stays in the
+repository's history. Sermons always have to be in the repository, because the website is built there.
 
 ## `resources/`
 
-Files a tool's settings point at, one folder a tool. A setting names the file, and the
-tool looks for it in its own folder:
+This folder has files that your settings use, like pictures. Each tool has its own folder here. Write the file's name in the
+setting:
 
 ```toml
 # config/make-bulletin.toml
@@ -335,14 +314,13 @@ block = "cover"
 picture = "harbor.jpg"                    # resources/make-bulletin/harbor.jpg
 ```
 
-Keep pictures small, a few hundred kilobytes each: they travel with the repository, so
-another machine or another agent has the same files to work from. A recording is too large for
-this: it goes in the church's storage.
+Keep pictures small, a few hundred kilobytes each, because they're saved to GitHub with everything else. Don't put
+recordings here. They're too big.
 
 ## Keys
 
-A key belongs to a provider's way in, and only a way that is a program needs one. The ones the kit's own
-providers read:
+A key is like a password for a program. You only need one if you chose a way in that uses it. These are the ones ChurchKit's
+providers use:
 
 | Key | Provider and way in | What it is |
 | --- | --- | --- |
@@ -353,26 +331,24 @@ providers read:
 | `DRIVE_SCRIPT_URL` | `drive`, `apps-script` | The address of the church's own Drive script ([The week from a Drive folder](from-drive.md)). |
 
 - **On your own machine,** put it in a file named `.env` at the top of the church's
-  folder: `GEMINI_API_KEY=...`. That file is ignored by git and is never saved.
-  `.env.example` shows the form.
+  folder: `GEMINI_API_KEY=...`. ChurchKit never saves that file.
+  `.env.example` shows what it looks like.
 - **On GitHub,** make it a repository secret: Settings, Secrets and variables, Actions,
   New repository secret.
-- **On an agent that keeps keys in a secure store of its own,** keep it there, and write
-  the name it has there as `credential` in the provider's settings file
-  (`config/gemini.toml`, `config/github.toml`, `config/facebook.toml`). The agent puts it
-  on each request itself, and the kit never sees it.
-- **Anywhere else,** set it in the machine's environment.
+- **If your agent has its own secure storage,** keep the key there, and write
+  its name as `credential` in the provider's settings file
+  (`config/gemini.toml`, `config/github.toml`, `config/facebook.toml`). ChurchKit never sees the key itself.
+- **Anywhere else,** set it in the computer's environment.
 
-Never write a key in `church.toml`, `config/`, a flow or `agent/`. A provider of the church's own names the keys
-it needs in the same way ([Build your own](custom.md#one-with-a-program)). How each key was made,
-so it can be made again, is written in `agent/setup.md` ([agent/README.md](../agent/README.md)).
+Never write a key in `church.toml`, `config/`, a flow or `agent/`. If you build your own provider, it can use keys the same
+way ([Build your own](custom.md#one-with-a-program)). Write down how you made each key in
+`agent/setup.md`, so you can make it again ([agent/README.md](../agent/README.md)).
 
 ## Trying another church's folder
 
-`KIT_HOME` points every command at another folder that holds a `church.toml`, `config/`,
-`flows/`, `custom/` and `data/`, while the kit's own tools and code come from the copy
-you run. It is for the
-kit's maintainers and for trying a change against a copy of a church's data.
+`KIT_HOME` runs every command on a different church's folder, with the tools and code from the copy
+you're in. It's for ChurchKit's
+maintainers, and for testing a change on a copy of a church's data.
 
 ```sh
 KIT_HOME=../another-church uv run kit check
