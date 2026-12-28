@@ -1,0 +1,17 @@
+title = "A sermon, read and shown"
+about = "A made-up flow for the pages of docs/under-the-hood. The transcript is there already."
+starts = "churchkit start lesson --date 2026-12-27"
+ask = ["title", "date", "transcript"]
+
+[steps.plan]
+tool = "plan"
+
+[steps.read]
+tool = "read-transcript"
+
+[steps.subtitles]
+tool = "make-subtitles"
+
+[steps.approve]
+pause = "Can this sermon be shown with this title and summary?"
+after = ["read", "subtitles"]

@@ -1,0 +1,43 @@
+{
+ "id": "morning-field",
+ "type": "song",
+ "title": "Morning Field",
+ "authors": [
+  {
+   "name": "Ben Example",
+   "role": "unknown"
+  }
+ ],
+ "copyright": "Public domain",
+ "parts": [
+  {"id": "v1", "kind": "verse", "number": 1, "lines": ["The field is wet with morning", "The gate is open wide"]},
+  {"id": "v2", "kind": "verse", "number": 2, "lines": ["We walk the row together", "The basket at our side"]}
+ ],
+ "arrangements": [
+  {"id": "main", "order": ["v1", "v2"]}
+ ],
+ "copies": [
+  {
+   "at": "openlp",
+   "id": "morning-field.xml",
+   "fetched": "2026-12-22T15:00:00+00:00",
+   "seen": {
+    "title": "e2a29ef95bf9",
+    "authors": "e18004945d38",
+    "copyright": "27dd0f1c37c6",
+    "parts": "d31fb085e7e9",
+    "arrangements": "fed4c04de4b1"
+   }
+  }
+ ],
+ "sources": {
+  "title": {"by": "tool", "tool": "library-from-openlp", "at": "2026-12-22T15:00:00+00:00", "kit": "0.12.0"},
+  "authors": {"by": "tool", "tool": "library-from-openlp", "at": "2026-12-22T15:00:00+00:00", "kit": "0.12.0"},
+  "copyright": {"by": "tool", "tool": "library-from-openlp", "at": "2026-12-22T15:00:00+00:00", "kit": "0.12.0"},
+  "parts": {"by": "tool", "tool": "library-from-openlp", "at": "2026-12-22T15:00:00+00:00", "kit": "0.12.0"},
+  "arrangements": {"by": "tool", "tool": "library-from-openlp", "at": "2026-12-22T15:00:00+00:00", "kit": "0.12.0"}
+ },
+ "history": [
+  {"at": "2026-12-22T15:00:00+00:00", "kit": "0.12.0", "what": "made", "by": "tool", "tool": "library-from-openlp"}
+ ]
+}

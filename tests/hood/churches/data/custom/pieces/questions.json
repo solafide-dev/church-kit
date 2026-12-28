@@ -1,0 +1,5 @@
+{
+  "title": "Questions",
+  "about": "Questions for small groups to talk over after hearing the sermon.",
+  "schema": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 2}
+}

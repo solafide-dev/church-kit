@@ -1,0 +1,51 @@
+{
+ "id": "2026-12-20-the-good-shepherd",
+ "type": "sermon",
+ "title": "The Good Shepherd",
+ "date": "2026-12-20",
+ "speaker": "Sam Reed",
+ "passage": "John 10:11-18",
+ "summary": "In this sermon on John 10, Sam shows that the shepherd himself is the gate of the fold. Nothing reaches the sheep unless it goes past him, and he does not run away when the wolf comes. The sermon calls listeners to listen for his voice this week and to rest, since their safety hangs on him and not on their own strength.",
+ "topics": [
+  "Who Jesus Is"
+ ],
+ "sections": [],
+ "public": true,
+ "media": [
+  {"id": "podcast", "at": "podcast", "url": "https://example.org/shepherd", "file_url": "https://example.org/shepherd.mp3", "id_there": "ep-1", "duration": 178, "sermon_bounds": {"start": 0, "end": 178}}
+ ],
+ "transcript": {
+  "file": "transcripts/2026-12-20-the-good-shepherd.json",
+  "model": "large-v3-turbo",
+  "duration": 178.0,
+  "made": "sha256:a2906f80df688a6a7b9b1f057e6db14525ecfc3cc16e43057c442ed12dafc8db",
+  "sermon_bounds": {
+   "start": 0,
+   "end": 178.0
+  }
+ },
+ "posts": [
+  {"at": "facebook", "when": "2026-12-22T16:00:00+00:00", "url": "https://example.org/post/1"}
+ ],
+ "sources": {
+  "date": {"by": "person", "tool": "plan", "at": "2026-12-21T15:00:00+00:00", "kit": "0.12.0"},
+  "title": {"by": "person", "tool": "plan", "at": "2026-12-21T15:00:00+00:00", "kit": "0.12.0"},
+  "speaker": {"by": "person", "tool": "plan", "at": "2026-12-21T15:00:00+00:00", "kit": "0.12.0"},
+  "passage": {"by": "person", "tool": "plan", "at": "2026-12-21T15:00:00+00:00", "kit": "0.12.0"},
+  "public": {"by": "tool", "tool": "approval", "at": "2026-12-21T15:20:00+00:00", "kit": "0.12.0"},
+  "transcript.sermon_bounds": {"by": "tool", "tool": "measure", "at": "2026-12-21T15:00:00+00:00", "kit": "0.12.0"},
+  "transcript": {"by": "person", "at": "2026-12-21T15:00:00+00:00", "kit": "0.12.0"},
+  "summary": {"by": "agent", "tool": "read-transcript", "at": "2026-12-21T15:20:00+00:00", "kit": "0.12.0", "model": "agent"},
+  "topics": {"by": "agent", "tool": "read-transcript", "at": "2026-12-21T15:20:00+00:00", "kit": "0.12.0", "model": "agent"},
+  "sections": {"by": "agent", "tool": "read-transcript", "at": "2026-12-21T15:20:00+00:00", "kit": "0.12.0", "model": "agent"},
+  "media.podcast": {"by": "person", "at": "2026-12-21T15:20:00+00:00", "kit": "0.12.0"},
+  "media.podcast.sermon_bounds": {"by": "tool", "tool": "measure", "at": "2026-12-21T15:20:00+00:00", "kit": "0.12.0"},
+  "posts.facebook": {"by": "person", "at": "2026-12-22T15:00:00+00:00", "kit": "0.12.0"}
+ },
+ "history": [
+  {"at": "2026-12-21T15:00:00+00:00", "kit": "0.12.0", "what": "made", "by": "person", "tool": "plan"},
+  {"at": "2026-12-21T15:20:00+00:00", "kit": "0.12.0", "what": "finished", "flow": "lesson", "approved": [{"step": "approve", "by": "the pastor", "at": "2026-12-21T15:20:00+00:00"}], "steps": ["plan", "read", "subtitles", "approve"]},
+  {"at": "2026-12-21T15:20:00+00:00", "kit": "0.12.0", "what": "changed", "by": "person", "parts": ["media.podcast"]},
+  {"at": "2026-12-22T15:00:00+00:00", "kit": "0.12.0", "what": "changed", "by": "person", "parts": ["posts.facebook"]}
+ ]
+}

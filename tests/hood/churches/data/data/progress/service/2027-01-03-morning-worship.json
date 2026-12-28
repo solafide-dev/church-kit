@@ -1,0 +1,12 @@
+{
+ "for": "service/2027-01-03-morning-worship",
+ "flows": {
+  "service": {
+   "begin": {"done": "2026-12-22T15:30:00+00:00", "tool": "service-from-saved-order", "by": "tool"},
+   "songs": {"done": "2026-12-22T15:30:00+00:00", "tool": "songs-from-library", "by": "tool", "showed": {"lines": "19a8ebf5bf", "look:songs-from-library": "e10808d439"}},
+   "passages": {"done": "2026-12-22T15:30:00+00:00", "tool": "words-for-service", "by": "tool", "showed": {"lines": "19a8ebf5bf", "look:words-for-service": "e10808d439"}},
+   "approve": {"done": "2026-12-22T15:30:00+00:00", "by": "the pastor", "showed": {"date": "49a797306c", "name": "b9586ac53c", "passage_words": "43efa507c6", "songs": "64803c2bf2", "lines": "19a8ebf5bf", "time": "c0f67ad125", "also_at": "", "place": "", "season": "", "theme": "", "serving": "", "notes": ""}},
+   "sung": {"not_yet": "the service is on Sunday, January 3, 2027. What was sung is kept the day after"}
+  }
+ }
+}

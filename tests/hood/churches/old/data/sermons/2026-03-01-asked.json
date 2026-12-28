@@ -1,0 +1,38 @@
+{
+ "id": "2026-03-01-asked",
+ "title": "Asked",
+ "date": "2026-03-01",
+ "passage": "John 10",
+ "recording": {
+  "file": "a.mp3",
+  "original": "2026-03-01.mp3",
+  "kind": "audio",
+  "duration": 60.0,
+  "fingerprint": "sha256:0101010101010101010101010101010101010101010101010101010101010101"
+ },
+ "picture": {
+  "file": "pictures/2026-03-01-asked.jpg"
+ },
+ "places": {
+  "youtube": {
+   "title": "Asked",
+   "words": "Hear Asked"
+  },
+  "facebook": {
+   "title": "Asked",
+   "words": "Hear Asked"
+  }
+ },
+ "flow": {
+  "name": "sunday",
+  "steps": {
+   "slide": {"at": "2026-12-24T21:40:14+00:00", "tool": "custom-slide", "by": "tool", "showed": {"title": "f11daab610", "passage": "0d436e24e8", "speaker": "", "date": "db9b71c8e0"}},
+   "words": {"at": "2026-12-24T21:40:14+00:00", "tool": "custom-words", "by": "tool", "showed": {"title": "f11daab610", "passage": "0d436e24e8", "speaker": "", "summary": ""}}
+  }
+ },
+ "filled": {
+  "picture": {"by": "tool", "tool": "custom-slide", "at": "2026-12-24T21:40:14+00:00"},
+  "wording.youtube": {"by": "tool", "tool": "custom-words", "at": "2026-12-24T21:40:14+00:00"},
+  "wording.facebook": {"by": "tool", "tool": "custom-words", "at": "2026-12-24T21:40:14+00:00"}
+ }
+}

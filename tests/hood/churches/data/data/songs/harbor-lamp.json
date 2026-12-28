@@ -1,0 +1,44 @@
+{
+ "id": "harbor-lamp",
+ "type": "song",
+ "title": "Harbor Lamp",
+ "authors": [
+  {
+   "name": "Ann Example",
+   "role": "unknown"
+  }
+ ],
+ "copyright": "Public domain",
+ "parts": [
+  {"id": "v1", "kind": "verse", "number": 1, "lines": ["A lamp is on the harbor wall", "And every ship may see", "The keeper wakes the whole night long", "And keeps a light for me"]},
+  {"id": "c1", "kind": "chorus", "lines": ["Keep the lamp, keep the lamp", "Till the morning finds the sea"]},
+  {"id": "v2", "kind": "verse", "number": 2, "lines": ["The rocks are many in the bay", "The wind is seldom still", "But over every darkened wave", "The light is on the sill"]}
+ ],
+ "arrangements": [
+  {"id": "main", "order": ["v1", "c1", "v2"]}
+ ],
+ "copies": [
+  {
+   "at": "openlp",
+   "id": "harbor-lamp.xml",
+   "fetched": "2026-12-22T15:00:00+00:00",
+   "seen": {
+    "title": "37c07c86d515",
+    "authors": "01bc4902f7c6",
+    "copyright": "27dd0f1c37c6",
+    "parts": "f63e0fe091ab",
+    "arrangements": "db9fdc054805"
+   }
+  }
+ ],
+ "sources": {
+  "title": {"by": "tool", "tool": "library-from-openlp", "at": "2026-12-22T15:00:00+00:00", "kit": "0.12.0"},
+  "authors": {"by": "tool", "tool": "library-from-openlp", "at": "2026-12-22T15:00:00+00:00", "kit": "0.12.0"},
+  "copyright": {"by": "tool", "tool": "library-from-openlp", "at": "2026-12-22T15:00:00+00:00", "kit": "0.12.0"},
+  "parts": {"by": "tool", "tool": "library-from-openlp", "at": "2026-12-22T15:00:00+00:00", "kit": "0.12.0"},
+  "arrangements": {"by": "tool", "tool": "library-from-openlp", "at": "2026-12-22T15:00:00+00:00", "kit": "0.12.0"}
+ },
+ "history": [
+  {"at": "2026-12-22T15:00:00+00:00", "kit": "0.12.0", "what": "made", "by": "tool", "tool": "library-from-openlp"}
+ ]
+}

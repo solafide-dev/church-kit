@@ -1,0 +1,58 @@
+{
+ "id": "2026-03-29-finished",
+ "title": "Finished",
+ "date": "2026-03-29",
+ "passage": "John 10",
+ "recording": {
+  "file": "leveled.mp3",
+  "original": "2026-03-29.mp3",
+  "kind": "audio",
+  "duration": 60.0,
+  "fingerprint": "sha256:2929292929292929292929292929292929292929292929292929292929292929"
+ },
+ "video": {
+  "file": "video.mp4"
+ },
+ "loudness": -16.0,
+ "picture": {
+  "file": "pictures/2026-03-29-finished.jpg"
+ },
+ "places": {
+  "youtube": {
+   "id": "2026-03-29-finished",
+   "url": "https://example.org/youtube",
+   "title": "Finished",
+   "words": "Hear Finished"
+  },
+  "facebook": {
+   "id": "2026-03-29-finished",
+   "url": "https://example.org/facebook",
+   "title": "Finished",
+   "words": "Hear Finished"
+  }
+ },
+ "flow": {
+  "name": "sunday",
+  "steps": {
+   "slide": {"at": "2026-12-24T21:40:20+00:00", "tool": "custom-slide", "by": "tool", "showed": {"title": "1d299617f7", "passage": "0d436e24e8", "speaker": "", "date": "5b70c40ca0"}},
+   "words": {"at": "2026-12-24T21:40:20+00:00", "tool": "custom-words", "by": "tool", "showed": {"title": "1d299617f7", "passage": "0d436e24e8", "speaker": "", "summary": ""}},
+   "approve": {"at": "2026-12-24T21:40:20+00:00", "by": "the pastor", "showed": {"title": "1d299617f7", "passage": "0d436e24e8", "speaker": "", "date": "5b70c40ca0", "wording": "d8c2529b4f", "picture": "9350d03852"}},
+   "level": {"at": "2026-12-24T21:40:20+00:00", "tool": "custom-level", "by": "tool", "showed": {"recording.fingerprint": "f3e60000b4"}},
+   "video": {"at": "2026-12-24T21:40:20+00:00", "tool": "custom-video", "by": "tool", "showed": {"recording": "5c7db4bf2c", "picture": "9350d03852"}},
+   "youtube": {"at": "2026-12-24T21:40:21+00:00", "tool": "custom-post", "by": "tool", "showed": {"title": "1d299617f7", "wording": "6d584598f9", "picture": "9350d03852", "recording.fingerprint": "f3e60000b4"}},
+   "facebook": {"at": "2026-12-24T21:40:21+00:00", "tool": "custom-post", "by": "tool", "showed": {"title": "1d299617f7", "wording": "b02d0b6ad8", "picture": "9350d03852", "recording.fingerprint": "f3e60000b4"}},
+   "last": {"at": "2026-12-24T21:40:21+00:00", "by": "the office", "showed": {"title": "1d299617f7", "passage": "0d436e24e8", "speaker": "", "date": "5b70c40ca0", "video": "65bb7a7628", "loudness": "5cf4f80557", "recording": "5c7db4bf2c", "wording": "d8c2529b4f", "picture": "9350d03852"}}
+  },
+  "finished": "2026-12-24T21:40:21+00:00"
+ },
+ "filled": {
+  "picture": {"by": "tool", "tool": "custom-slide", "at": "2026-12-24T21:40:20+00:00"},
+  "wording.youtube": {"by": "tool", "tool": "custom-words", "at": "2026-12-24T21:40:20+00:00"},
+  "wording.facebook": {"by": "tool", "tool": "custom-words", "at": "2026-12-24T21:40:20+00:00"},
+  "loudness": {"by": "tool", "tool": "custom-level", "at": "2026-12-24T21:40:20+00:00"},
+  "recording": {"by": "person", "tool": "", "at": "2026-12-24T21:40:20+00:00", "of": "0081779c287d567d"},
+  "video": {"by": "tool", "tool": "custom-video", "at": "2026-12-24T21:40:20+00:00", "of": "4d0f6b6cfcf85852"},
+  "places.youtube": {"by": "tool", "tool": "custom-post", "at": "2026-12-24T21:40:21+00:00"},
+  "places.facebook": {"by": "tool", "tool": "custom-post", "at": "2026-12-24T21:40:21+00:00"}
+ }
+}

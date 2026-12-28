@@ -1,0 +1,29 @@
+{
+ "id": "2026-12-27-the-gate",
+ "type": "sermon",
+ "title": "The Gate",
+ "date": "2026-12-27",
+ "speaker": "Sam Reed",
+ "public": false,
+ "transcript": {
+  "file": "transcripts/2026-12-27-the-gate.json",
+  "model": "large-v3-turbo",
+  "duration": 465.0,
+  "made": "sha256:2fe4ff83736bf6f76ef1272a8a2fc4313d4ffd69840d4af7f400e178a5bbc332",
+  "sermon_bounds": {
+   "start": 0,
+   "end": 465.0
+  }
+ },
+ "sources": {
+  "date": {"by": "person", "tool": "plan", "at": "2026-12-27T21:00:00+00:00", "kit": "0.12.0"},
+  "title": {"by": "person", "tool": "plan", "at": "2026-12-27T21:00:00+00:00", "kit": "0.12.0"},
+  "speaker": {"by": "person", "tool": "plan", "at": "2026-12-27T21:00:00+00:00", "kit": "0.12.0"},
+  "public": {"by": "tool", "tool": "kit", "at": "2026-12-27T21:00:00+00:00", "kit": "0.12.0"},
+  "transcript.sermon_bounds": {"by": "tool", "tool": "measure", "at": "2026-12-27T21:00:00+00:00", "kit": "0.12.0"},
+  "transcript": {"by": "person", "at": "2026-12-27T21:00:00+00:00", "kit": "0.12.0"}
+ },
+ "history": [
+  {"at": "2026-12-27T21:00:00+00:00", "kit": "0.12.0", "what": "made", "by": "person", "tool": "plan"}
+ ]
+}
