@@ -96,7 +96,8 @@ command with `--fine "those words"`. What you call fine is kept with the report.
 uv run kit report post 1a2b3c4d5e
 ```
 
-If there is, run the command again with other words. The first one is dropped. This is for you to look at, so don't ask the church.
+If there is, run the command again with other words, or another title. The first one is dropped, or ChurchKit names it so that you can take it away with `uv run kit report drop`. Only the text
+you were shown is posted, so change the command and not the file. This is for you to look at, so don't ask the church.
 
 ## Get it there
 

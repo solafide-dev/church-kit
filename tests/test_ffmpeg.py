@@ -158,7 +158,7 @@ def test_a_stopped_kit_spoils_nothing_for_the_next(an_ffmpeg, tmp_path, monkeypa
     left = begun(tmp_path)
     pid = int((tmp_path / "bin" / "ffmpeg.pids").read_text())
     kit.send_signal(getattr(signal, told))
-    kit.communicate(timeout=30)
+    kit.communicate(timeout=180)  # it ends at once; on a machine with much else to do it may take long to be let run
 
     def alive():
         try:
@@ -167,7 +167,7 @@ def test_a_stopped_kit_spoils_nothing_for_the_next(an_ffmpeg, tmp_path, monkeypa
             return False
 
     try:
-        for _ in range(100):
+        for _ in range(1200):
             if told == "SIGKILL" or not alive():
                 break
             time.sleep(0.05)

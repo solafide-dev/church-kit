@@ -423,7 +423,6 @@ def test_the_finished_text_is_read_before_it_is_posted(hub):
     code, said = hub.do(*FAULT[:-1], "It stopped with an error, and no file was made.\nOSError: 28 no space for pictures")  # with other words: the first is dropped
     assert len(hub.asked()) == 1 and hub.asked()[0]["id"] != report["id"]
     assert "# Post this now" in hub.do("post", hub.asked()[0]["id"])[1] and hub.asked()[0]["state"] == "begun"
-    assert "is kept" in hub.do("drop", hub.asked()[0]["id"])[1] and len(hub.asked()) == 1
     hub.do("idea", "Something about picnics", "--wanted", "To plan picnics")
     ready = next(r for r in hub.asked() if r["state"] == "ready")
     assert "nothing was posted" in hub.do("drop", ready["id"])[1] and len(hub.asked()) == 1
@@ -542,3 +541,108 @@ def test_a_plain_word_that_is_somebodys_name_is_found_behind_a_title(private):
     sure = private.cleaned.known()
     assert not private.cleaned.clean("It will print the page.", sure, ()).unsure
     assert "pastor page" in private.cleaned.clean("It was for pastor page today.", sure, ()).never
+
+
+# The second look ------------------------------------------------------------------------------------------
+
+
+def test_a_title_that_was_put_right_after_the_reading_stands_and_the_old_one_is_gone(private):
+    private.do("problem", "Making a video stops for grillmaster zorvath", *FAULT[2:])
+    code, said = private.do(*FAULT)
+    assert code == 0 and "zorvath" not in said and private.reports.READ in said and [r["title"] for r in private.asked()] == [FAULT[1]], said
+    private.do("post", private.asked()[0]["id"])
+    code, said = private.do("problem", "Video making stops at its last picture", *FAULT[2:])  # one that was begun is not shown as if it were this
+    assert FAULT[1] not in said and "# Post this now" not in said and "kit report drop" in said and len(private.asked()) == 1, said
+    assert "taken away" in private.do("drop", private.asked()[0]["id"])[1] and not private.asked()
+
+
+def test_a_kind_without_a_mark_names_the_one_that_was_written_before(private):
+    private.do("idea", "Reminders for grillmaster zorvath", "--wanted", "To be reminded")
+    old = private.asked()[0]["id"]
+    said = private.do("idea", "Reminders for the whole church", "--wanted", "To be reminded")[1]
+    assert f"kit report drop {old}" in said, said
+
+
+def test_one_that_was_begun_and_is_there_is_not_taken_away(hub):
+    hub.send(*FAULT)
+    report = hub.asked()[0]
+    hub.hub.put(12, report["title"], report["body"])
+    assert "is kept" in hub.do("drop", report["id"])[1] and len(hub.asked()) == 1
+
+
+@pytest.mark.parametrize("begun", [False, True])
+def test_only_the_text_that_was_read_is_posted(private, begun):
+    private.do("idea", "Reminders by the evening before", "--wanted", "To be reminded")
+    report = private.asked()[0]
+    path = f"agent/reports/{report['id']}.json"
+    if begun:
+        private.do("post", report["id"])
+    kept = json.loads(private.read(path))
+    private.write(path, json.dumps({**kept, "body": kept["body"].replace("To be reminded", "To be reminded twice")}))
+    code, said = private.do("again" if begun else "post", report["id"])
+    assert "changed since you read it" in said and "reminded twice" in said and "# Post this now" not in said, said
+    for more in ("with John Carter", "password: hunter2x"):
+        private.write(path, json.dumps({**kept, "body": kept["body"].replace("To be reminded", more)}))
+        code, said = private.do("again" if begun else "post", report["id"])
+        assert code == 1 and "Not posted" in said and "hunter2x" not in said, said
+
+
+def test_somebody_who_is_written_down_after_the_reading_stops_it(private):
+    private.do("idea", "Reminders by the evening before", "--wanted", "To ask grillmaster zorvath")
+    private.write("data/people/z.json", json.dumps({"id": "z", "type": "person", "name": "Ben Zorvath"}))
+    code, said = private.do("post", private.asked()[0]["id"])
+    assert code == 1 and "written down more since" in said and private.asked()[0]["state"] == "ready", said
+
+
+def test_a_no_before_the_post_is_no_reading(hub):
+    hub.do(*FAULT)
+    hub.do("answer", "no", "--by", "the pastor")
+    assert hub.do("post", hub.asked()[0]["id"])[0] == 1 and "read" not in hub.asked()[0]
+
+
+PLAIN = "2027-01-03-a: Make the video\n  There is no room left on this disk for the video.\n2027-01-03-b: Words\n  summary: kept for now\nran 1 steps, 1 did not finish\nwaiting:\n  2027-01-03-a  video: code (it did not finish)\n  2027-01-03-b  approve: a person\n"
+
+
+def test_what_a_step_says_in_a_plain_sentence_is_taken(hub):
+    hub.write("work/go.txt", PLAIN)
+    said = hub.reports._output("work/go.txt")
+    assert "There is no room left on this disk" in said and "summary" not in said and "approve" not in said, said
+    a, b = (hub.reports._fault("problem", {"ran": "uv run kit go", "happened": "x"}, text) for text in (said, PLAIN.replace("no room left on this disk for the video", "no card for this sermon")))
+    assert a and b and a != b
+
+
+def test_a_short_error_is_known_by_its_place(hub):
+    log = "Traceback (most recent call last):\n  File \"/x/church-kit/reporting/kit/runner.py\", line 9, in go\n  File \"/x/custom/tools/look/tool.py\", line 2, in WHERE\nKeyError: 'speaker'\n"
+    hub.write("work/a.txt", log)
+    said = hub.reports._output("work/a.txt")
+    assert 'File "kit/runner.py"' in said and 'File "custom/tools/look/tool.py"' in said, said
+    a, b, c = (hub.reports._fault("problem", {"ran": "uv run kit go", "happened": text}, text) for text in (log, log.replace("line 2", "line 5").replace("speaker", "title"), log.replace("WHERE", "other")))
+    assert a and a == b != c
+
+
+R = "a1b2c3d4e5f6g7h8"
+
+
+@pytest.mark.parametrize("text, whole", [
+    (f"PCO_SECRET: {R}", True), (f"| secret | {R} |", True), (f'<input name="token" value="{R}">', True), (f'x = os.environ.get("PCO_TOKEN", "{R}")', False), (json.dumps({"name": "api_key", "value": R}), False),
+    (json.dumps({"tokens": [R]}), False), (f'H = "Bearer {R}"', False), ("app password: abcd efgh ijkl mnop", True),
+])
+def test_a_key_in_a_file_that_is_shared_is_told_of(private, text, whole):
+    assert private.cleaned.clean(text, private.sure, (), code=True, whole=whole).unsure
+
+
+@pytest.mark.parametrize("text", ["code 10900 from Meta", "md5 " + "ab12" * 8, "etag: " + "ab12" * 8, 'tokenizer = "large-v3"', "KeyError: 'speaker2'", 'token_uri = "https://oauth2.googleapis.com/token"', '"H264-HIGH"', "code 1234"])
+def test_a_harmless_line_stops_no_file(private, text):
+    done = private.cleaned.clean(text, private.sure, (), code=True)
+    assert not done.unsure, done
+
+
+@pytest.mark.parametrize("text", ["key_" * 15000, "a." * 30000])
+@pytest.mark.parametrize("code", [True, False])
+def test_a_word_without_an_end_takes_no_time(private, text, code):
+    import time
+
+    private.cleaned._no_name()
+    began = time.monotonic()
+    done = private.cleaned.clean(text, private.sure, (), code=code)
+    assert time.monotonic() - began < 10 and (done.unsure if code else done.text == "[an id]")

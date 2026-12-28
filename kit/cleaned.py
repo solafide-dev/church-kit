@@ -342,7 +342,7 @@ def _link(m: re.Match, code: bool = False, before: str = "") -> str:
         return "[a link]" + rest
     if _of(host, OPEN_HOSTS) or host in ("github.com", "raw.githubusercontent.com") and parts.path.lower().startswith(("/solafide-dev/", "/orgs/solafide-dev/")):
         return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path, "", parts.fragment)).removeprefix(before) + rest
-    if code and not parts.query and (host.startswith(("api.", "www.googleapis.", "graph.")) or (_of(host, KNOWN_HOSTS) or _in_the_guides(host)) and len(parts.path.strip("/")) < 2):
+    if code and not parts.query and (host.startswith(("api.", "oauth2.", "accounts.google.", "www.googleapis.", "graph.")) or (_of(host, KNOWN_HOSTS) or _in_the_guides(host)) and len(parts.path.strip("/")) < 2):
         return m[0]  # where a program asks
     known_host = _of(host, KNOWN_HOSTS)
     return (f"[a link to {known_host}]" if known_host else "[a link]") + rest
@@ -417,6 +417,7 @@ PHONES = re.compile(r"(?<![\w.:/-])(?:\d{3}[-. ]\d{4}|0\d{1,4}[ /-]\d{3,8}(?:[ -
 STREETS = re.compile(r"(?i)\b\d{1,6}\s+(?:[^\W\d_][\w'.-]*\s+){1,4}(?:road|street|avenue|lane|boulevard|highway|parkway|circle)\b(?:\s+\d+)?|\b(?:p\.?\s?o\.?\s+box|postfach)\s+\d+|\b[^\W\d_]+(?:stra(?:\u00df|ss)e|weg|platz|gasse)\s+\d+")
 COORDINATES = re.compile(r"-?\d{1,3}\.\d{4,}\s*,\s*-?\d{1,3}\.\d{4,}")
 SPOKEN_MAIL = re.compile(r"(?i)\b[\w.-]+ (?:at|\(at\)|\[at\]) [\w-]+ (?:dot|\(dot\)|\[dot\]) [a-z]{2,6}\b|[\w.+-]+%40[\w-]+(?:\.[\w-]+)+")
+LONG = re.compile(r"[\w.+/=-]{1000,}")
 IDS = re.compile(r"(?<![\w+/=-])(?=[\w+/=-]*\d)(?=[\w+/=-]*[a-z])(?=[\w+/=-]*[A-Z])[\w+/=-]{20,}(?![\w-])|(?<![\w.-])\d{10,}(?:-\w+)?(?![\w-])")
 STRINGS = re.compile(r"\"\"\".*?\"\"\"|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|(?:#|//)[^\n]*|/\*.*?\*/", re.S)
 LISTED = re.compile(r"[\"']([A-Z][a-z]+)[\"']\s*,\s*[\"']([A-Z][a-z]+)[\"']")
@@ -468,8 +469,16 @@ def clean(text: str, held: Known, fine: tuple[str, ...] = (), code: bool = False
 
         done.text = pattern.sub(one, done.text)
 
+    # A word without an end cannot be looked through, and takes very long to try: a font in a stylesheet, say.
+    for m in reversed(list(LONG.finditer(done.text))):
+        if code:
+            ask(place(m.start()), f"has one word of {len(m[0])} letters, which cannot be looked through")
+        else:
+            done.out["an id"] = done.out.get("an id", 0) + 1
+        done.text = done.text[:m.start()] + "[an id]" + done.text[m.end():]
+
     # A key, whatever else is there: nothing is posted, and what it is is not said again.
-    if found := keys.find(done.text, sorted(held.keys), _no_name(), code):
+    if found := keys.find(done.text, sorted(held.keys), _no_name(), code and not whole):
         for start, _, what in found:
             ask(place(start), f"has {what}. Take it out there. If it was ever shown to anybody, it is to be made anew", True)
         spans: list[list[int]] = []
@@ -507,6 +516,9 @@ def clean(text: str, held: Known, fine: tuple[str, ...] = (), code: bool = False
     take(STREETS, "an address", asks=True)
     take(re.compile(r"(?<![\w.])(?!127\.0\.0\.1|0\.0\.0\.0)(?:\d{1,3}\.){3}\d{1,3}(?![\w.])"), "a machine's address", never=False)
     take(IDS, "an id", lambda m: m[0] if keys.COMMIT.search(m.string[max(0, m.start() - 24):m.start()]) else "[an id]", never=False)
+    for m in keys.MIXED.finditer(done.text):
+        if not keys.COMMIT.search(done.text[max(0, m.start() - 24):m.start()]) and not (code and any(a < m.end() and m.start() < b for a, b in told)):
+            ask(m[0], "may be a key")
     take(_either(held.ids), "a record")
     if held.handles:
         take(re.compile("|".join(rf"[\w.-]*{re.escape(h)}[\w.-]*" for h in sorted(held.handles, key=len, reverse=True)), re.I), "a person")

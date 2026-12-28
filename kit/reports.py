@@ -299,9 +299,22 @@ RAISED = re.compile(r"^\s*(?:[\w.]+\.)?\w*(?:Error|Exception|Exit|Interrupt|Time
 WRONG = re.compile(r"(?i)\b(?:\w*error|fail(?:s|ed|ure)?|refused|denied|rejected|crash(?:ed)?|fatal|panic|invalid|unrecogni[sz]ed|unsupported|unexpected|not found|no such|could not|can(?:no|')t|cannot|unable to|not done|"
                    r"answered [1-9]\d\d+|exit(?:ed)?(?: with)?(?: code| status)? [1-9]\d*|timed out|does not apply)\b")
 SUMMARY = re.compile(r"(?i)^\s*(?:ran \d+ steps?\b|this command did not succeed|uv run kit |every command says|log saved|see the log)")
-NOT_DONE = re.compile(r"(?i)\bdid not finish\b")
-FRAME = re.compile(r"^\s*File \"[^\"]*?((?:kit|tools|providers|custom|checks)[/\\][^\"]*)\", line (\d+), in (\S+)")
+NOT_DONE = re.compile(r"(?i)\b(?<!\(it )did not finish\b")
+LEFT_OVER = re.compile(r"^\s+(\S+)\s+\S+: .*\(it did not finish\)")  # as `kit go` lists it at its end
+FRAME = re.compile(r"^\s*File \"(?:[^\"]*?[/\\])??((?:custom[/\\](?:tools|providers|checks|blocks)|(?:kit|tools|providers|checks)(?![^\"]*[/\\](?:kit|custom|tools|providers|checks)[/\\]))[/\\][^\"]*)\", line (\d+), in (\S+)")
 VERSION = re.compile(r"(?i)^\s*[\w .-]{2,30}?(?: version)?[ =:]+v?\d+(?:\.\d+)+[\w.+-]*\s*$")
+
+
+def _refusals(lines: list[str]) -> list[int]:
+    """What a step said when it stopped, in a plain sentence: the lines under it, for each that `kit go` says did not finish."""
+    out = []
+    for who in dict.fromkeys(m[1] for line in lines if (m := LEFT_OVER.match(line))):
+        at = next((n for n in range(len(lines) - 1, -1, -1) if lines[n].startswith(f"{who}: ")), None)
+        for n in range(at + 1, min(at + 5, len(lines))) if at is not None else ():
+            if not lines[n].strip() or SUMMARY.match(lines[n]) or lines[n].strip().startswith("Traceback") or re.match(r"\S+: ", lines[n]):
+                break
+            out.append(n)
+    return out
 
 
 def _wrong_lines(text: str) -> list[str]:
@@ -310,7 +323,7 @@ def _wrong_lines(text: str) -> list[str]:
     raised = [n for n, line in enumerate(lines) if RAISED.match(line)]
     after = [next((k for k in range(n + 1, len(lines)) if lines[k].strip()), None) for n, line in enumerate(lines) if NOT_DONE.search(line) and not SUMMARY.match(line)]
     other = [n for n, line in enumerate(lines) if WRONG.search(line) and not SUMMARY.match(line)]
-    return [lines[n].strip() for n in dict.fromkeys((*reversed(raised), *(n for n in reversed(after) if n is not None and not SUMMARY.match(lines[n])), *reversed(other)))]
+    return [lines[n].strip() for n in dict.fromkeys((*reversed(raised), *_refusals(lines), *(n for n in reversed(after) if n is not None and not SUMMARY.match(lines[n])), *reversed(other)))]
 
 
 def _output(name: str) -> str:
@@ -417,7 +430,11 @@ def _fault(kind: str, given: dict[str, str], output: str) -> str:
         return hashlib.sha256(f"guide {_plainly(given.get('page', '').replace('/', ' '))} {_plainly(given.get('says') or given['happened'])}".encode()).hexdigest()[:8]
     if kind != "problem":
         return ""
-    line = next((said for wrong in _wrong_lines(output or given["happened"]) if len(set((said := _plainly(wrong)).split()) - LITTLE) > 1), "")
+    wrong_lines = _wrong_lines(output or given["happened"]) or [text.strip() for text in output.splitlines() if text.strip() and not FRAME.match(text) and not VERSION.match(text) and not SUMMARY.match(text) and not re.match(r"\(\d+ other lines", text)]
+    line = next((said for wrong in wrong_lines if len(set((said := _plainly(wrong)).split()) - LITTLE) > 1), "")
+    frames = [m for text in (output or given["happened"]).splitlines() if (m := FRAME.match(text))]
+    if not line and frames and (raised := next((w for w in _wrong_lines(output or given["happened"]) if RAISED.match(w)), "")):
+        line = f"{_plainly(raised)} {frames[-1][1]} {frames[-1][3]}"  # "KeyError" says too little: where it was says more
     command = re.search(r"kit ([a-z]+)", given["ran"])
     return hashlib.sha256(f"{command[1] if command else _plainly(given['ran'])} {line}".encode()).hexdigest()[:8] if line else ""
 
@@ -471,11 +488,16 @@ def write(kind: str, title: str, given: dict[str, str], files: list[str] = (), o
     title, output = _line(parts.pop("title")), parts.pop("output")
     fault = _fault(kind, parts, output)
     text = hashlib.sha256(json.dumps([kind, title, parts, on], sort_keys=True).encode()).hexdigest()[:12]
-    for old in every():  # one that was written before and not posted, and is written anew: the new one stands
-        if old.get("state") == "ready" and old["kind"] == kind and old.get("title") == title and old.get("on") == (on or old.get("on")) and not old.get("read"):
+    waits = [r for r in every() if r.get("state") == "ready" and r["kind"] == kind and r.get("text") != text]
+    for old in waits:  # one that was written before and not posted, and is written anew: the new one stands
+        if old.get("title") == title and kind != "comment" or fault and old.get("fault") == fault or kind == "comment" and old.get("on") == on:
             _drop(old)
+    others = [r for r in waits if (FOLDER / f"{r['id']}.json").exists()]
     mine = [r for r in every() if r.get("text") == text or not new and (fault and r.get("fault") == fault or kind == "problem" and r.get("title") == title)]
     if before := next((r for r in mine if r.get("state") in OPEN), None):
+        if before.get("text") != text:  # what was begun has other words, and those are not shown as if they were these
+            return [f"Nothing new was written: this fault was begun already in other words, as {before['id']}. If it is posted: uv run kit report again {before['id']} finds it.",
+                    f"If it is not, and these words are to stand in its place: uv run kit report drop {before['id']}, and then the same command again. If it is another fault: the same command with --new"]
         return [f"This one was begun already, as {before['id']}.", *again(before["id"])]
     if before := next(iter(mine), None):
         return [f"Reported already on {_day_of(before['at'])}: {before.get('url', 'in private')}. One report is enough for a fault, however often it happens.",
@@ -512,8 +534,28 @@ def write(kind: str, title: str, given: dict[str, str], files: list[str] = (), o
     report["body"] = _body(kind, parts, output, code, report["id"], fault, bool(on))
     if len(report["body"]) > LONGEST:
         raise SystemExit(f"This is {len(report['body'])} characters long, and GitHub takes about {LONGEST}. " + ("Share fewer files: --files with those that matter most. Name the rest in --how." if files else "Say it shorter."))
-    _keep(report)
-    return [*out, *_to_read(report)]
+    report["looked"] = _look_through(report)
+    return [*out, *_to_read(report), *(["", "Written before, and not posted. Where this one is in its place, take that one away:", *(f"  \"{r['title']}\": uv run kit report drop {r['id']}" for r in others)] if others else [])]
+
+
+def _look_through(report: dict) -> str:
+    """What there is to find in the finished text, as a mark: the same later, unless the text was changed or the church knows more by then."""
+    done = cleaned.clean(f"{report.get('title', '')}\n{report['body']}", cleaned.known(), weakness=True)
+    return hashlib.sha256(json.dumps([sorted(w for w, _ in done.unsure), sorted(done.out)]).encode()).hexdigest()[:16]
+
+
+def _seen(report: dict) -> str:
+    return hashlib.sha256(f"{report.get('title', '')}\n{report['body']}".encode()).hexdigest()[:16]
+
+
+def _changed(report: dict) -> list[str]:
+    """What to say where the text is not the one that was shown, or has something in it that the kit did not find then. [] where it may go."""
+    if _look_through(report) != report.get("looked"):
+        raise SystemExit(f"Not posted. There is something in {report['id']} now that may be private: its text was changed, or the church has written down more since. "
+                         f"Take it away with `uv run kit report drop {report['id']}`, and write it again with the command, which says what it is.")
+    if _seen(report) != report.get("shown"):
+        return ["The text was changed since you read it, so it is not posted yet.", *_to_read({k: v for k, v in report.items() if k != "read"})]
+    return []
 
 
 def _drop(report: dict) -> None:
@@ -524,6 +566,9 @@ def _drop(report: dict) -> None:
 def drop(report_id: str) -> list[str]:
     """Take away a report that was written and is not to be posted."""
     report = get(report_id)
+    if report.get("state") == "begun" and report["kind"] != "security" and not _find(report):
+        _drop(report)
+        return [f"{report_id} is not there, and is taken away. If somebody was sent a link for it, tell them not to use it."]
     if report.get("state") != "ready":
         return [f"{report_id} was begun or posted, so it is kept. " + (f"It is at {report['url']}" if report.get("url") else f"To see whether it is there: uv run kit report again {report_id}")]
     _drop(report)
@@ -531,7 +576,8 @@ def drop(report_id: str) -> list[str]:
 
 
 def _to_read(report: dict) -> list[str]:
-    """The finished text, whole, with the one question to the agent."""
+    """The finished text, whole, with the one question to the agent. What was shown is noted, so that nothing else is posted."""
+    _keep({**report, "shown": _seen(report)})
     where = f"as a comment under number {report['on']}" if report.get("on") else PLACES[KINDS[report["kind"]][1]]
     return [f"# Read this once before it is posted ({where})", "", *([f"Title: {report['title']}", ""] if report.get("title") else []), "~" * 60, report["body"], "~" * 60, "",
             f"{READ} A program has looked, and it does not find everything: a first name, a place, what somebody told you.",
@@ -560,9 +606,12 @@ def post(report_id: str) -> list[str]:
     report = get(report_id)
     if report.get("state") not in OPEN:
         return [f"{report_id} is posted: {report.get('url', '')}"]
+    if why := why_not():
+        raise SystemExit(why)
     if report["state"] == "ready" and not report.get("read"):
-        report = {**report, "read": history.now()}
-        _keep(report)
+        if changed := _changed(report):
+            return changed
+        _keep({**report, "read": history.now()})
     return again(report_id)
 
 
@@ -615,7 +664,8 @@ def _for_a_person(report: dict, text: Path) -> list[str]:
 def _is_posted(report: dict, url: str) -> list[str]:
     number = re.search(r"/(?:issues|discussions)/(\d+)", url)
     kept = {**report, "state": "posted", "url": url, "number": int(number[1]) if number else None}
-    kept.pop("body", None)
+    for done in ("body", "shown", "looked"):
+        kept.pop(done, None)
     _keep(kept)
     if kept["kind"] == "comment" and kept.get("mended"):
         for other in every():
@@ -665,7 +715,7 @@ def again(report_id: str, by: str = "") -> list[str]:
                         f"Only if it is not: uv run kit report again {report_id} --way {way()}"]
         elif url := _find(report):
             return _is_posted(report, url)
-    return _send(report, by)
+    return _changed(report) or _send(report, by)
 
 
 def posted(report_id: str, url: str) -> list[str]:

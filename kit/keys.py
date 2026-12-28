@@ -25,17 +25,20 @@ from pathlib import Path
 
 KEPT = Path(__file__).with_name("keys.json")
 # A name that says that a secret comes behind it. "keyword" and "author" are none.
-NAME = r"[\w.-]*(?:passw(?:or)?d|passwort|passcode|pass[ _-]?phrase|pwd|secret|token|key(?!word|board|frame|note)|cookie|auth(?!or(?!iz))|credential|session(?!s)|signature|bearer)[\w.-]*"
+NAME = r"[\w.-]{0,60}?(?:passw(?:or)?d|passwort|passcode|pass[ _-]?phrase|pwd|secret|token(?!iz)|key(?!word|board|frame|note|error)|cookie|auth(?!or(?!iz))|credential|session(?!s)|signature|bearer)[\w.-]{0,60}"
 NAMED = re.compile(rf"(?i)(?<![\w.-]){NAME}[\"'\]`]*\s*(?:=>|:=|[:=]|\bis\b|\bwas\b)\s*(?:(?:bearer|basic)\s+)?(?:[brf]{{0,2}}(?P<q>[\"'`])(?P<quoted>(?:(?!(?P=q)).)+)(?P=q)|(?P<bare>[^\s\"'`,;(){{}}\[\]<>]++)(?!\s*[(\[]))")
 OWN = (
     ("a private key", re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY")),
     ("a name with its password", re.compile(r"(?i)(?<![\w-])(?:-u|--user)[ =]?[\"']?[^\s\"':]+:[^\s\"'@]{3,}|//[^\s/:@]+:[^\s/@]+@|(?<![\w/:.-])[\w.-]+:(?!//)[^\s:/@]{4,}@[\w-]+\.[a-z]{2,}")),
     ("a long number in hex", re.compile(r"(?i)(?<![\w-])[0-9a-f]{32,}(?![\w-])")),
     ("a Google sign-in", re.compile(r"(?<![\w/])[14]/(?:/)?0[\w-]{10,}|(?<!\w)GOCSPX-[\w-]{8,}|(?<!\w)ya29\.[\w-]{10,}")),
-    ("a sign-in code", re.compile(r"(?i)(?<!exit )(?<!error )(?<!status )(?<!return )(?<!zip )(?<!answer )\b(?:pin|code|otp)\b(?:\s+(?:is|was)\b|\s*[:=])?\s+\d{4,8}(?!\d)|(?<![\w-])(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9]{4}-[A-Z0-9]{4}(?![\w-])")),
+    ("a sign-in code", re.compile(r"(?i)(?<!exit )(?<!error )(?<!status )(?<!return )(?<!zip )(?<!answer )\b(?:pin|code|otp)\b(?:\s+(?:is|was)\b|\s*[:=])\s*\d{4,8}(?!\d)|\b(?:code|enter|type)\W+(?:is\W+|this\W+)?(?-i:[A-Z0-9]{4}-[A-Z0-9]{4})(?![\w-])|(?-i:(?<![\w-])(?=[A-Z]*\d)(?=\d*[A-Z])[A-Z0-9]{4}-(?=[A-Z]*\d)(?=\d*[A-Z])[A-Z0-9]{4}(?![\w-]))")),
+    ("an app password", re.compile(r"(?i)\bpassword\W{1,3}(?:is\W+)?(?-i:[a-z]{4} [a-z]{4} [a-z]{4} [a-z]{4})\b")),
     ("a SendGrid key", re.compile(r"(?<!\w)SG\.[\w.-]{16,}")),
 )
-COMMIT = re.compile(r"(?i)(?:\b(?:commit|sha|sha1|sha256|revision|tree|blob|digest|checksum|fingerprint)\b|/commit/|@)\W{0,4}$")
+COMMIT = re.compile(r"(?i)(?:\b(?:commit|sha|sha1|sha256|revision|tree|blob|digest|checksum|fingerprint|md5|etag|hash)\b|/commit/|@)\W{0,4}$")
+# Letters and digits mixed, with nothing that a name in a program has between them: it may be a key, and may be none.
+MIXED = re.compile(r"(?<![\w/+.=-])(?=[A-Za-z]*\d)(?=\d*[A-Za-z])(?=(?:[A-Za-z]*\d){3})[A-Za-z0-9]{16,}(?![\w/+=-])")
 
 
 def _flags_inside(pattern: str) -> str:
@@ -140,7 +143,7 @@ def find(text: str, own=(), plain=frozenset(), code: bool = False) -> list[tuple
                 found.append((m.start(), m.end(), f"what looks like a key ({name})"))
     for what, pattern in OWN:
         for m in pattern.finditer(text):
-            if what == "a long number in hex" and len(m[0]) in (40, 64) and COMMIT.search(text[max(0, m.start() - 24):m.start()]):
+            if what == "a long number in hex" and len(m[0]) in (32, 40, 64) and COMMIT.search(text[max(0, m.start() - 24):m.start()]):
                 continue
             found.append((m.start(), m.end(), f"what looks like {what}"))
     from .check import PRIVATE
@@ -150,7 +153,7 @@ def find(text: str, own=(), plain=frozenset(), code: bool = False) -> list[tuple
     for m in NAMED.finditer(text):
         value = m["quoted"] or m["bare"] or ""
         header = re.match(r"[\w.]*-[\w.-]*\s*:|(?i:cookie|authorization)\s*:", m[0]) is not None or text[max(0, m.start() - 1):m.start()] in ("?", "&")  # no name in a program has a hyphen
-        if code and not m["quoted"] and not header or len(value) < 6 or " " in value or re.search(r"\$\{|\{\w*\}|^\$|^%\w+%$", value):
+        if code and not m["quoted"] and not header or len(value) < 6 or " " in value or re.search(r"\$\{|\{\w*\}|^\$|^%\w+%$|^https?://[^?@]*$|^\d{4}-\d\d-\d\d|^oauth2?$", value):  # a link has a look of its own
             continue
         if not _is_plain(value.rstrip(".:"), plain):
             found.append((m.start(), m.end(), "what stands behind a name like \"password\" or \"token\""))
