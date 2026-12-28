@@ -611,6 +611,10 @@ def _means(change: Change) -> list[str]:
             said = ["It goes away, and nothing starts it any more. What was done on it stays known."]
         else:
             said = difference.sentences(old, new) or [f"{line}." for line in _differs(change.was, change.now)]
+        if old is None:  # all that is in it, since the yes is to all of it
+            for step in new.steps.values():
+                more = [f"{k}: {v}" for k, v in step.settings.items()] + ([f"asks: {' '.join(step.pause.split())}"] if step.pause else []) + ([f"note: {' '.join(step.note.split())}"] if step.note else [])
+                said.append(f"\u201c{plainly._said(new, step)[0]}\u201d ({difference._tool(step) if step.tool else difference._who(new, step)})" + (f". {'; '.join(more)}" if more else "") + ".")
         wrong = flows.problems(new) if new else []
         return [*said, *(f"It can't work as it is written: {w}" for w in wrong)]
     if kind == "table":

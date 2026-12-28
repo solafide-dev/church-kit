@@ -474,14 +474,18 @@ def test_what_the_kit_knows_to_be_untrue_is_not_passed_and_nobody_is_told(folk, 
 
 def test_the_agent_never_gives_the_yes_to_what_goes_out(folk):
     begin(folk)
+
+    def as_written(text):
+        as_written.last = folk.flows.load(folk.write("flows/sunday.toml", text))
+
     for text in (OUT.format(who="").replace('pause = "The card is right."', 'pause = "The card is right."\nwho = "agent"'),
                  OUT.format(who='who = "agent"').replace('after = ["approve"]', 'after = ["look"]')):
-        folk.flow("sunday", text)
-        assert any("only after somebody has said yes" in p for p in folk.flows.get("sunday").problems), text
-    folk.flow("sunday", OUT.format(who='who = "agent"\nyes = 2'))
-    assert any("asks nobody, so 'yes'" in p for p in folk.flows.get("sunday").problems)
-    folk.flow("sunday", OUT.format(who=""))
-    assert not folk.flows.get("sunday").steps["sermon-out"].by_agent, "never what is meant when nothing is said"
+        as_written(text)
+        assert any("only after somebody has said yes" in p for p in as_written.last.problems), text
+    as_written(OUT.format(who='who = "agent"\nyes = 2'))
+    assert any("asks nobody, so 'yes'" in p for p in as_written.last.problems)
+    as_written(OUT.format(who=""))
+    assert not as_written.last.steps["sermon-out"].by_agent, "never what is meant when nothing is said"
 
 
 def test_what_the_agent_checked_is_no_yes_that_a_new_place_goes_by(folk):

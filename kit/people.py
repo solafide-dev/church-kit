@@ -161,6 +161,10 @@ def _looked() -> tuple[bool | None, str]:
         name = code.repository(settings)
         return code.is_private(settings, way.name), name
     except (Exception, SystemExit):
+        pass
+    try:  # there is no key on this machine, say: what anybody would see can still be looked at. Saving looks by its own way, all the same
+        return (code.is_private(settings, "git-push") if name and provider.name == "github" else None), name
+    except (Exception, SystemExit):
         return None, name
 
 
