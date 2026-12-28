@@ -11,6 +11,7 @@ happens, and not how to use it. For that, begin with [How it fits together](how-
 
 ## Concepts
 
+- [How work moves](under-the-hood/how-work-moves.md): What starts ChurchKit, what it does from `churchkit start` to a finished flow, where it stops, and who has to go on from there.
 
 ## Commands
 

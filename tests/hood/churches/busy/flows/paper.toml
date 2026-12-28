@@ -1,0 +1,10 @@
+title = "Is there paper?"
+on = "church"
+every = "Friday 09:00"
+
+[steps.look]
+tool = "custom-look-in-the-cupboard"
+
+[steps.buy]
+pause = "Shall I buy paper?"
+after = ["look"]

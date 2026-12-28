@@ -1,0 +1,6 @@
+{
+  "title": "Copy it out",
+  "about": "Copy it out.",
+  "needs": ["title"],
+  "gives": []
+}

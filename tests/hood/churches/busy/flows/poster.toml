@@ -1,0 +1,14 @@
+title = "The poster in the hall"
+expects = ["title", "custom-handout"]
+
+[steps.photo]
+tool = "custom-fetch-photo"
+
+[steps.print]
+tool = "custom-print"
+
+[steps.fold]
+tool = "custom-fold"
+
+[steps.hang-up]
+tool = "custom-hang-up"

@@ -1,0 +1,5 @@
+name = "fetch-photo"
+task = "custom-fetch-photo"
+kind = "program"
+title = "Fetch the photo"
+about = "Fetch the photo."
