@@ -34,7 +34,7 @@ of service.)
 For the agent:
 
 1. **Sign in** with the person at the browser. They type the password.
-2. **Name the services.** ChurchTrac's list holds rotas beside the services. Ask which
+2. **Name the services.** ChurchTrac's list holds schedules beside the services. Ask which
    names are services, and write them as `services` in `config/churchtrac.toml`.
 3. **Read one service** by `providers/churchtrac/website.md`, and show the person each
    line. When they say it is right, write `read_once = true` under `[setup]`.
@@ -61,7 +61,7 @@ services = ["Sunday Worship", "Christmas Eve"]
   one.
 - **A song's box is the same.** The agent has to open it to read the song, and leaves it by
   reloading the page, never by Close.
-- **Rotas look like services** in the list. The outline tells them apart.
+- **Schedules look like services** in the list. The outline tells them apart.
 - **A copy goes stale.** Read the service again after it is changed in ChurchTrac, before
   the bulletin is printed.
 

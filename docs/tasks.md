@@ -23,6 +23,7 @@ A sermon and an order of service are two [types of data](data-types.md). Each ha
 | <a id="also_called"></a>Other names | `also_called` | a person | What else a person is called where the church writes them down, so that a sermon's speaker or a line of who serves is known to be them. | In the sermon's record. |
 | <a id="apart"></a>Not the same song as | `apart` | a song | The songs a person has said are not this one, though they look like it, so that nobody is asked again. | In the sermon's record. |
 | <a id="arrangements"></a>Arrangements | `arrangements` | a song | The ways the church sings the song. With none, its parts are sung once each, as written. | In the sermon's record. |
+| <a id="at_once"></a>Asked by all their ways at once | `at_once` | a person | Whether a person is asked by every one of their ways at the same time, and answers by whichever suits them. Without it, one way is tried after the other. | In the sermon's record. |
 | <a id="authors"></a>Authors | `authors` | a song | Who wrote the song, each with what they did. `unknown` where the source names somebody and does not say what for. | In the sermon's record. |
 | <a id="bulletin"></a>Bulletin | `bulletin` | an order of service | The printed order of service, as a PDF ready to print. | On the working machine only, in `work/<sermon>/`. Never in the repository. |
 | <a id="ccli"></a>CCLI number | `ccli` | a song | The song's own CCLI number. The church's licence number is a setting of what prints it. | In the sermon's record. |

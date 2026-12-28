@@ -70,7 +70,7 @@ summaries or transcripts, see [Fill the gaps](fill-the-gaps.md).
 
 Once your sermons are transcribed, your agent can search all of them for you.
 
-> Which sermons have we done on Romans, and when? Has anyone ever preached about debt?
+> When have we preached on Romans? Have we ever had a sermon on debt?
 
 **Comes with ChurchKit.**
 
@@ -95,18 +95,18 @@ sends them to your group leaders.
 
 **Your agent builds it.** [Build your own](custom.md#a-piece-of-sermon-data) shows how, step by step.
 
-### Make weekday readings
+### Make daily readings for the week
 
-Give people something from Sunday's sermon to read each day. Your agent picks a passage the preacher used, quotes a sentence from the
+Help people keep thinking about Sunday's sermon all week. Your agent picks a passage the preacher used, quotes a sentence from the
 sermon, and adds a question. It doesn't add its own teaching or write prayers.
 
-> Make five weekday readings from Sunday's sermon. For each day, give me a passage, a quote from the sermon and a question.
+> Make five daily readings from Sunday's sermon. For each day, give me a passage, a quote from the sermon and a question.
 
 **Your agent builds it,** the same way it builds the small group questions.
 
 ### Post something midweek
 
-Remind people about Sunday's sermon on Wednesday with a short clip.
+Post a short clip on Wednesday to remind people about Sunday's sermon.
 
 > Every Wednesday, post a short clip from Sunday's sermon.
 
@@ -188,7 +188,7 @@ Your agent can send the worship team Sunday's songs, with the key and verse orde
 
 ### Get an elder's approval
 
-Your agent can email one elder and message another in a chat. It waits for a clear yes from one of them before it posts anything.
+Your agent can email one elder and message another in a chat. It won't post anything until one of them says yes.
 
 > Before you post anything, check with our elders. Any one of them can approve it. I'll tell you how to reach each one.
 
@@ -236,7 +236,7 @@ Your agent needs to be able to sign in to your website and your Facebook page.
 
 ### Plan a retreat
 
-Your agent keeps track of the speaker, the location and the packing list, and tells you what still has to be done.
+Your agent keeps track of the speaker, the location and the packing list, and tells you what's left to do.
 
 > We have a retreat in May. Help me keep track of the speaker, the location and the packing list, and tell me what we still need to do.
 

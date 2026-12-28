@@ -17,7 +17,7 @@ One short email. What happened first; what, if anything, they need to do; nothin
 
 ## notify.ask
 
-One email that can be answered in a word or a sentence. Ask what they say to it, in their own words. Put what they need to decide in
+One email that can be answered in a word or a sentence. Where the kit wrote the question, send that text as it stands, under the subject it has, with the files attached. Otherwise: ask what they say to it, in their own words; put what they need to decide in
 the email itself: the title, the words, the picture attached. Say plainly what a reply
 of "yes" will cause to happen.
 

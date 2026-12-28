@@ -47,6 +47,18 @@ class Person:
     def ways(self) -> list[str]:
         return list(dict.fromkeys(by for by, _ in self.reach))
 
+    @property
+    def at_once(self) -> bool:
+        """Whether they are asked by all of their ways at the same time, and not by one after the other."""
+        return bool(self.record.get("at_once")) and len(self.ways) > 1
+
+    def by_ways(self, ways: list[str] | None = None) -> str:
+        """Their ways in words: "muse-network and email, at the same time", or "muse-network, then email"."""
+        ways = self.ways if ways is None else ways
+        if self.at_once and len(ways) > 1:
+            return f"{', '.join(ways[:-1])} and {ways[-1]}, at the same time"
+        return ", then ".join(ways)
+
     def at(self, way: str) -> str:
         return next((at for by, at in self.reach if by == way), "")
 
@@ -216,7 +228,7 @@ def wrong_with(reach: list[dict], titles: list[str] = ()) -> list[str]:
     return out
 
 
-def add(name: str, titles=(), reach=(), also=(), here: list[dict] | None = None) -> dict:
+def add(name: str, titles=(), reach=(), also=(), here: list[dict] | None = None, at_once: bool = False) -> dict:
     """Write somebody down. The caller holds the books. `here` is everybody there is already, for a list
     that is taken in one after the other; they are added to it."""
     name = " ".join(name.split())
@@ -236,7 +248,7 @@ def add(name: str, titles=(), reach=(), also=(), here: list[dict] | None = None)
     n = 2
     while person_id in used:
         person_id, n = f"{base}-{n}", n + 1
-    given = {"name": name, "also_called": list(also), "titles": list(titles), "reach": list(reach)}
+    given = {"name": name, "also_called": list(also), "titles": list(titles), "reach": list(reach), "at_once": at_once}
     record = records.new(KIND, person_id, **{k: v for k, v in given.items() if v})
     if problems := [line for k, v in given.items() if v for line in contracts.validate(k, v)]:
         raise SystemExit("\n".join(problems))

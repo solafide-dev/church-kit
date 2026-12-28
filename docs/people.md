@@ -1,12 +1,36 @@
 # People
 
-> "Ask any of the elders. Whichever of them you can reach."
+> "Any of the elders can approve it. Ask whichever one you can reach."
 
-The kit can know the church's people: what each is in the church, how each is reached, and who may
-do what. A flow can then say whom a step asks, how many have to say yes, and what comes when nobody
-answers.
+ChurchKit can keep track of who's who at your church: your elders, your deacons, the office staff, the volunteers. It knows the best way to reach each
+one, and what each one is allowed to decide. Then your agent knows who to ask, and what to do when nobody answers.
 
-A church that writes down nobody needs none of this. Its pauses go on as they are: somebody says
+## What to say to your agent
+
+> Before you post anything, check with our elders. Any one of them can approve it. John likes email. Paul uses the chat.
+
+> Ask John by email and in the chat at the same time. Whichever he answers first is fine.
+
+> If nobody answers by the next day, let me know.
+
+> Any change to our statement of faith needs a yes from every elder.
+
+> Anyone in the office can fix a sermon title. Only I can change how things are set up.
+
+**What happens then.** Your agent asks each person what they think, in the way they like to be asked. It keeps their answer in their own words. **One clear no stops
+it,** even if someone else said yes, until you've worked it out. If nobody answers, that never counts as a yes.
+
+**You don't have to do any of this.** If one person approves everything at your church, your agent just asks that person.
+
+**Is it private?** Names and email addresses stay in your church's private files. They never go on the website or in the bulletin.
+
+**It isn't a mailing list.** You can keep your whole church directory here, but ChurchKit won't email everyone in it.
+
+---
+
+The rest of this page is for your agent, or for you at a command line.
+
+A church that writes down nobody needs none of what follows. Its pauses go on as they are: somebody says
 yes, and `uv run kit pass SERMON STEP --by "the pastor"` records it.
 
 Three words, each for one thing:
@@ -20,7 +44,7 @@ Three words, each for one thing:
 ## Writing somebody down
 
 The first person is the church's **admin**, whoever answers for the agent and its flows. Everything
-the church has set up so far counts as it stands.
+the church has set up so far counts as it stands. Ask them under what name they want to stand: it is written beside each yes they give, in the church's repository.
 
 ```sh
 uv run kit people add "Ada Vale" --title admin --reach chat
@@ -30,7 +54,15 @@ uv run kit people
 uv run kit agree
 ```
 
-- **Ways** are written in the order to try them. Each is a provider that can ask somebody:
+- **By all their ways at once.** Most people answer sooner when they can use whichever they like. `--at-once` has somebody asked by every way that is written down for them, at the same time:
+
+  ```sh
+  uv run kit people change john-carter --at-once        # and back: --one-by-one
+  ```
+
+  It is one question, and one answer: whichever way it comes by, it counts once, a no as well as a yes. The agent then says so by the other ways, shortly, so that nobody answers an old question later. When one way cannot be sent by, the others count, and it is said. Without this, one way is
+  tried after the other. It changes no title and no address, so it counts as soon as it is written.
+- **Ways** are written in the order to try them, or to be used together. Each is a provider that can ask somebody:
   [the agent's chat](providers/chat.md), [email](providers/email.md),
   [Muse Network](providers/muse-network.md), or [one of the church's own](custom.md#a-provider).
 - **`--also`** is another name the church writes them by, so that "Pastor Tom" as a sermon's speaker is
@@ -38,7 +70,7 @@ uv run kit agree
 - **After the first, each counts once an admin has said yes** to what was written: that is the last
   command ([below](#a-change-takes-a-word)). One yes does for all of them.
 
-`uv run kit people change WHO` changes somebody (`--title`, `--no-title`, `--email`, `--reach`, `--no-reach`, `--also`,
+`uv run kit people change WHO` changes somebody (`--title`, `--no-title`, `--email`, `--reach`, `--no-reach`, `--at-once`, `--one-by-one`, `--also`,
 `--name`), `uv run kit people show WHO` prints them with their addresses, and `uv run kit people remove WHO` takes them off. What
 somebody said yes to stays as it was, by their name. Somebody else of the same name is somebody else.
 
@@ -127,7 +159,7 @@ no_answer = [
 ```
 
 Each line comes that long after the last question of the one before. `way = "next"` in place of `who` asks the
-same people again, by their next way.
+same people again, by their next way. Somebody who is asked by all of them at once has none left, and the line after it comes at once. The time runs from the last question that was sent.
 
 - **`to = "find out"`** sends somebody to go and ask. What they bring is an answer, and no yes. Left out,
   those who are asked may say yes themselves.
@@ -166,6 +198,8 @@ uv run kit run "change what the church believes" --about "The statement of faith
 uv run kit next
 ```
 
+`yes` is what makes it a question that is put to people: `yes = 1` means that one is enough. A line without it says only who may ask the agent for that.
+
 It is asked, answered and kept as a pause is. What stands after `--about` is what is put to each of them, whole, and
 their yes is to that and to nothing else. Every one that had an answer is kept, and `uv run kit show change-what-the-church-believes` prints
 what was put to them and what each said. Put the same words to them again later, and a no that nobody took back still stands.
@@ -199,16 +233,21 @@ settle = { title = "elder" }
 The kit sends nothing. The agent asks, and writes down what happened:
 
 ```sh
-uv run kit ask --at latest approve        # what to ask, where each is reached, and how
-uv run kit asked latest approve --of john-carter --way email
+uv run kit ask --at latest approve        # the whole question, ready to send; whom to ask, where, and how
+uv run kit asked latest approve --of john-carter --way email         # once for each way; --failed "why" where it could not be sent
 uv run kit answer latest approve yes --by john-carter --way email --words "Ship it"
 ```
 
-An answer is `yes`, `no`, `unclear` or `found`. The first that are enough pass the step, and the kit
+An answer is `yes`, `no`, `unclear` or `found`. When somebody was asked by several ways, `kit answer` says by which of them to tell them that it is settled. The first that are enough pass the step, and the kit
 names whoever was asked too, so that they can be told.
 
 - **Their own words.** The agent asks what somebody says to it, and not for "a yes". A yes to opening a file is no
   yes to what is in it. The words are kept with the sermon, with who, when and by which way.
+- **One message with all of it.** `uv run kit ask --at` writes the question as one text, the same for every way: who asks and for which church, why they are asked, the title, the whole words of each post, the places, the day, what follows from a yes, and how to answer; and beside
+  it the files to attach, with their size. The agent sends it as it stands.
+- **A question that goes to somebody elsewhere stands by itself.** They, and whatever carries it to them, know nothing of what was said in your chat. It says who asks, and for which church; why; the thing itself, and not a link to go and find; and what follows from a
+  yes and from a no.
+- **A yes with a change in it** ("yes, but make the title larger") is written down as `unclear`. The change is made, what is there then is shown, and it is asked again.
 - **By a way that is theirs.** An answer counts from the address, or the connection, that is written down for
   that person. The agent has to look: the kit cannot see where a message came from.
 - **An address or a phone number** in their words is left out by the agent, since the words are kept: `[left out]` stands in its place. The
@@ -315,7 +354,7 @@ others can read it, nobody is written down, and `uv run kit save` stops if it tu
 
 An address is on no website, in no bulletin, and in no log. A repository keeps its history, also of somebody who was taken off.
 
-**The whole congregation,** for a mailing list, say, can be kept there too, or read when it is needed:
+**The whole congregation** can be kept there too, or read when it is needed, to find somebody or how to reach them. Nothing here sends a message to everybody on it.
 
 ```sh
 uv run kit people take-in "C:\Lists\directory.csv"    # writes everybody on it down

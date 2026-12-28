@@ -24,7 +24,10 @@ There is nothing to move. Two things are different from now on where a church ma
 6. **Where the church has written down who may approve:** to let out what was left without its answer, ask the person who may settle it first, and write down how they said it and their words (`--way`, `--words`), as with any answer.
 7. **Where `approve` is in `config/who-may.toml`,** go through the flows for a pause that names nobody and asks for no yes, but has you look something up ("is the sermon out yet?"). That line holds for it too, so your `uv run kit pass` is refused there. Offer the church
    `who = "agent"` on it (`docs/people.md`, "What the agent checks itself"), and write it only with their word.
-8. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.10.1"`.
+8. **Where somebody has more than one way,** ask them whether they want to be asked by all of them at once, and answer by whichever suits them: `uv run kit people change WHO --at-once`.
+9. **When you ask at a pause,** send what `uv run kit ask --at` writes as it stands, by every way, with the files it names. Do not put a message together yourself any more. If something in it is wrong, put that right where it is from and ask for the text again.
+10. **Where the admin stands under a name they were never asked about,** ask them: `uv run kit people change WHO --name "..."`, and then `uv run kit agree`.
+11. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.10.1"`.
 
 Leave alone: clips that are drawn or posted. None has to be made again.
 
@@ -66,6 +69,15 @@ Leave alone: clips that are drawn or posted. None has to be made again.
 - **`uv run kit show`** of a clip says that it is held back, as it does of a sermon.
 - **Two words given in the same second** are kept in the order they were given.
 - **A pause can say that the agent checks it itself:** `who = "agent"`, for a fact and not for a yes. It stands only after a pause at which a person said yes. [What the agent checks itself](docs/people.md#what-the-agent-checks-itself). The guide says now that `approve` holds for every pause that names nobody.
+
+- **Somebody can be asked by all of their ways at the same time,** by Muse Network and by email, say, and answer by whichever they like: `uv run kit people change WHO --at-once`. It is one question and one answer. The kit says by which other ways to tell them that it is settled, and `kit asked ... --failed "why"` keeps that
+  one of them could not be sent. [Writing somebody down](docs/people.md#writing-somebody-down). Without it, one way is tried after the other, as before.
+- **`uv run kit ask --at` writes the whole question as one text, ready to send, the same by every way:** who asks and for which church, why they are asked, the title, the words of each post, the places, the day, what follows from a yes and how to answer, with a subject for an email; and beside it the files to attach, with their size. For a clip, a sermon, and
+  what is put to people for the church as a whole.
+- **Asking again by the next way** where somebody has no other goes on to whoever comes after. It waited for ever.
+- **Every command that `uv run kit next` prints can be typed as it stands,** also for something that is put to people for the church as a whole (`church/flow-...`): `kit ask`, `kit asked` and `kit answer` refused that name.
+- **`uv run kit run` with a line of the table that has no `yes`** says that this is what is missing, and that `yes = 1` means one is enough.
+- **[People](docs/people.md)** says how a question is put to somebody elsewhere, so that it stands by itself, and what is done with a yes that has a change in it. What the agent is handed for [Muse Network](docs/providers/muse-network.md) has the question in that form.
 
 **Updating**
 

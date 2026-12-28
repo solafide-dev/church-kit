@@ -1,0 +1,10 @@
+{
+ "name": "at_once",
+ "title": "Asked by all their ways at once",
+ "about": "Whether a person is asked by every one of their ways at the same time, and answers by whichever suits them. Without it, one way is tried after the other.",
+ "kept": "record",
+ "on_record": "`at_once`, true. Left out where one way is tried after the other.",
+ "schema": {
+  "type": "boolean"
+ }
+}

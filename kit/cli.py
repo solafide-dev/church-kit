@@ -58,6 +58,7 @@ from . import asking, contracts, copies, days, flows, history, locks, progress, 
 
 def _sermon(text: str) -> dict:
     """A sermon by its id, by the only id that contains the text, or "latest"."""
+    text = text.removeprefix(f"{records.RUN}/") if text.startswith(f"{records.RUN}/{records.RUN_ID}") else text  # as `kit next` writes a run
     if text.startswith(records.RUN_ID):
         text = text[len(records.RUN_ID):]
     if text in flows.every() and flows.every()[text].on == "church":
@@ -677,7 +678,14 @@ def _many(flow: flows.Flow) -> str:
 
 
 def cmd_run(args) -> int:
-    flow = next((f for f in flows.every().values() if f.action and f.action.casefold() == " ".join(args.flow.split()).casefold()), None) or flows.get(args.flow)
+    from . import agreed, who_may
+
+    said = " ".join(args.flow.split()).casefold()
+    flow = next((f for f in flows.every().values() if f.action and f.action.casefold() == said), None)
+    if flow is None and (line := next((a for a in agreed.table().then if a.casefold() == said), "")):
+        raise SystemExit(f"\"{line}\" is a line in config/{who_may.FILE} without `yes`, so it says who may ask for that, and there is nothing to put to anybody. To have people say yes to it together, "
+                         "write how many beside whom, in the same braces: yes = 1 means that one is enough, and \"all\" is everybody. Then: uv run kit agree")
+    flow = flow or flows.get(args.flow)
     about = " ".join(args.about.split())
     if flow.on != "church":
         raise SystemExit(f"The flow {flow.name!r} works on sermons. Begin sermons on it with `uv run kit start {flow.name}`.")

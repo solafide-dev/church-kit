@@ -238,8 +238,8 @@ began), `about` (what was put to people in it), `last` (the run before it), and 
 
 An order of service, a song and a record of the church's own have the same `id`, `type`, `sources` and
 `history`, and their own pieces between them: [Orders of service](orders-of-service.md#what-a-service-holds),
-[Songs](songs.md#what-a-song-holds), [Clips](clips-in-detail.md#a-clip-is-a-thing-of-its-own), [Keeping track of anything else](data-types.md). A person has `name`, `also_called`,
-`titles` and `reach`, a list of ways with `by` and `at` ([People](people.md)). One read from an outside system also
+[Songs](songs.md#what-a-song-holds), [Clips in detail](clips-in-detail.md#a-clip-is-a-thing-of-its-own), [Keeping track of anything else](data-types.md). A person has `name`, `also_called`,
+`titles`, `reach`, a list of ways with `by` and `at`, and `at_once`, true for somebody who is asked by all of them at the same time ([People](people.md)). One read from an outside system also
 says so: `from`, or for a song `copies`, with where it is (`at`), its `id` there and when it was
 `fetched`.
 

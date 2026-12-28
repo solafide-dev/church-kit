@@ -7,7 +7,7 @@ from kit import KIT, check, contracts, tools
 
 def test_the_contracts_agree_with_each_other():
     assert contracts.problems() == []
-    assert len(contracts.pieces()) == 66 and len(contracts.tasks()) == 42
+    assert len(contracts.pieces()) == 67 and len(contracts.tasks()) == 42
 
 
 def test_every_tool_is_sound_and_fulfils_a_task():

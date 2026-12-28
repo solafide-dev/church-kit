@@ -19,7 +19,7 @@ video, and posts it to YouTube, your podcast and Facebook. It can also pull the 
 through years of old recordings. [Automate the whole week](docs/automate-the-week.md)
 
 It can turn a sermon's best moments into short vertical videos, with captions that light up as they're spoken
-([Clips](docs/clips.md)). It can build a website where people search every sermon and read along while they listen, too
+([Clips](docs/clips.md)). It can also build a website where people can search all your sermons and read along as they listen
 ([The Sermon Indexer](tools/make-website/README.md)).
 
 ### Sunday services
@@ -52,8 +52,8 @@ and handles them from then on. What comes with ChurchKit is just the starting po
 
 ## What a week can look like
 
-> **Saturday.** Your agent emails this Sunday's preacher and asks for the title and passage. An hour after the answer comes in, the
-> sermon artwork is done.
+> **Saturday.** Your agent emails this Sunday's preacher and asks for the title and passage. An hour after getting the
+> answer, it has the sermon artwork ready.
 >
 > **Sunday.** Your sound tech drops the recording in a shared folder. That afternoon, your agent sends you the
 > summary, the artwork and the posts. You write back, "The second sentence isn't quite what Pastor John said." It fixes that,
@@ -87,7 +87,7 @@ latest version.
 - **It doesn't guess.** If your agent doesn't know something, it asks you. When you correct something, your correction stays.
 - **It never takes the pastor's place.** It won't write sermons, prayers or pastoral advice
   ([here's why](docs/ai-agents.md#what-an-agent-will-not-do-and-what-it-will-tell-you)).
-- **You can start for free.** ChurchKit is free, and so is putting your sermon website online. Some AI agents charge a monthly fee, but a
+- **It costs nothing to start.** ChurchKit is free, and so is putting your sermon website online. Some AI agents charge a monthly fee, but a
   free account is enough to get started.
 
 ## How it works
