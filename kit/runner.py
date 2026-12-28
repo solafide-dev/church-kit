@@ -86,6 +86,7 @@ class Job:
     what: str = "changed"  # what the record's history calls it: "repaired" for a repair
     note: str = ""  # why it is done, where that was said: kept in the record's history
     by_program: bool = False  # whether the answer is a program's, which cannot correct it and hand it in again
+    by_name: bool = False  # whether this step was asked for by itself, to be done again
     work_in: Path | None = None  # a working folder of the caller's, in place of the sermon's own
 
     def mark_done(self) -> None:
@@ -175,18 +176,27 @@ class Job:
             raise SystemExit(f"{self.provider.title} is not set up: " + " ".join(lacking))
         return self.provider
 
+    @property
+    def only_ask(self) -> str:
+        """Why the way in may only ask after a post that was sent off, and put nothing out; "" when it may."""
+        step = self.flow.steps.get(self.step) if self.flow is not None and self.record is not None else None
+        return days.only_ask(self.flow, step, self.record, self.by_name) if step else ""
+
     def through(self, **what):
         """Have the provider do this tool's action by the way in the church chose, which
         is a program. Returns what the provider hands back."""
         from . import providers
 
         service, action = self.tool.through.split(".", 1)
+        only_ask = self.only_ask
         try:
-            return providers.call(self.provider, self.way, service, action, log=self.log, **what)
+            return providers.call(self.provider, self.way, service, action, log=self.log, **what, **({"only_ask": only_ask} if only_ask else {}))
         except private.NotSaved:  # the way in works, and what it was given is not to go
             raise
-        except (SystemExit, Exception) as failure:
-            raise WayFailed(str(failure) or type(failure).__name__, isinstance(failure, providers.MayYetCome)) from None
+        except providers.NotNow as later:
+            raise NotYet(str(later)) from None
+        except (SystemExit, Exception) as failure:  # what may only be asked after is not put up by another way either
+            raise WayFailed(str(failure) or type(failure).__name__, bool(only_ask) or isinstance(failure, providers.MayYetCome)) from None
 
     def also(self, action: str, **what):
         """Have the provider do another action of the same service by the same way, when
@@ -201,14 +211,14 @@ class Job:
         try:
             return providers.call(self.provider, self.way, service, action, log=self.log, **what)
         except (SystemExit, Exception) as failure:
-            raise WayFailed(str(failure) or type(failure).__name__) from None
+            raise WayFailed(str(failure) or type(failure).__name__, bool(self.only_ask)) from None
 
 
 def _done(job: Job, record: dict, by: str) -> None:
     """Note in the work that a job's step is done, in place of what was noted of it before."""
     progress.of(record).setdefault("flows", {}).setdefault(job.flow.name, {})[job.step] = {
         "done": job.at or records.now(), "tool": job.tool.name, "by": by, **_showed(job), **({"told": job.told} if job.told else {}),
-        **({"places": days.places(job.flow)} if job.step in job.flow.steps and flows.is_posting(job.flow.steps[job.step]) else {})}
+        **({"places": days.places(job.flow, record)} if job.step in job.flow.steps and flows.is_posting(job.flow.steps[job.step]) else {})}
 
 
 def _asked_for(step: flows.Step, record: dict | None, flow: flows.Flow | None) -> tuple[str, ...]:
@@ -641,6 +651,7 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
         if why := clips.stopped(record):
             return {"state": "not ready", "notes": [f"nothing more is done with this clip: {why}"]}
     job = make_job(step, record, args, flow)
+    job.by_name = again
     if again:
         job.gives = flows.gives(step)  # asked for by name: all of it
     job.in_flow, job.afresh, job.note = in_flow, True, note
@@ -673,6 +684,9 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
     if in_flow and record is not None:
         for line in sound.unasked(flow, step, record):
             job.log(f"to tell the church, since this flow asks nobody before it posts: {line}")
+    if (why := job.only_ask) and tools.does(tool, job.settings) == "agent" and not done and read_answer(job) is None:
+        # A program sent it off, and the way in is another now: an agent would put up a second one, and on the wrong day.
+        return {"state": "not ready", "notes": [f"it was sent off by a program, and nobody saw the end of it: look at {job.provider.title if job.provider else 'the place'}. If it is there, note it with `uv run kit set`. Put up no other: {why}"]}
     module = tools.module(tool)
     try:
         if tool.kind == "provider" and tools.does(tool, job.settings) == "program" and not done and read_answer(job) is None:
@@ -780,7 +794,7 @@ def pass_pause(flow: flows.Flow, step: flows.Step, record: dict, by: str, note: 
         since = "the question was put" if step.id in flows.asked(flow, record) else "it was passed before, and that yes does not count for what is there now"
         return (f"not passed. The {flows.names(different)} changed since {since}. Show the person what is there now and ask again "
                 f"(`uv run kit next {records.ref(record)}` says what to tell them). When they have seen it and said yes: uv run kit pass {records.ref(record)} {step.id} --by {json.dumps(by, ensure_ascii=False)} --seen")
-    entry = {"done": records.now(), "by": by, "showed": flows.shown(flow, step, record), **({"places": there} if (there := days.places(flow)) else {})}
+    entry = {"done": records.now(), "by": by, "showed": flows.shown(flow, step, record), **({"places": there} if (there := days.places(flow, record)) else {})}
     if note:
         entry["note"] = note
     progress.of(record).setdefault("flows", {}).setdefault(flow.name, {})[step.id] = entry
@@ -1327,8 +1341,9 @@ def awaiting_trial(step: flows.Step) -> str:
         if name in ("trial_post", "trial_clip", "trial_story") and item["done"] is None and item.get("provider"):
             kind = "sermon" if name == "trial_post" else "clip"
             what = name.removeprefix("trial_")
+            look = "look at it on the same day, signed in" if what == "story" else "look at it signed out"
             return (f"{item['provider']}'s trial {what} is not confirmed yet, so `kit go` posts {'nothing' if what == 'post' else f'no {what}'} there. Post the one "
-                    f"{kind} chosen for the trial with `uv run kit do {kind.upper()} {step.id}`, look at it signed out, and when the "
+                    f"{kind} chosen for the trial with `uv run kit do {kind.upper()} {step.id}`, {look}, and when the "
                     f"church has seen it write {name} = true under [setup] in config/{item['provider']}.toml.")
     return ""
 

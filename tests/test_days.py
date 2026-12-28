@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -304,7 +304,7 @@ def test_a_step_that_is_new_does_not_reach_back(church, capsys, monkeypatch, clo
         assert at(church) == ["facebook"]
     church.flow("posting", LOOKED + STORY + end)
     code, said = church.kit("next", CLIP, capsys=capsys)
-    assert "note    story: the step that posts to facebook-story is newer than its yes" in said and 'goes_to "also facebook-story"' in said, said
+    assert "note    story: facebook-story was not among its places when it had its yes" in said and 'goes_to "also facebook-story"' in said, said
     church.kit("go", capsys=capsys)
     assert at(church) == ["facebook"] and not stories.asked
     code, said = church.kit("set", CLIP, "goes_to", "also facebook-story", capsys=capsys)
@@ -387,3 +387,107 @@ def test_the_flag_is_for_a_step_that_posts(church):
     church.flow("posting", LOOKED + 'only_when_named = "yes"\n[steps.send]\ntool = "send"\nwhat = "video"\nto = "folder"\nonly_when_named = true\n')
     said = " ".join(church.flows.problems(church.flows.get("posting")))
     assert "is true or false" in said and "is for a step that posts to a place" in said
+
+
+# What was sent off and never put out ----------------------------------------------------------------
+
+
+def broken_off(church, monkeypatch, text, step):
+    """A post whose last request never arrived on Monday. Returns the requests that put something out, or begin to, since."""
+    stories = by_flow(church, monkeypatch, text)
+    code_of = church.providers.module(church.providers.get("facebook"))
+    before, tried, line = code_of.send, [], {"down": True}
+
+    def send(settings, request):
+        body = request.data or b""
+        if b"upload_phase=finish" in body and line["down"]:
+            raise code_of.Failed("Facebook could not be reached (timed out).")
+        if b"upload_phase" in body:
+            tried.append(body)
+        if request.full_url.endswith("?fields=status,permalink_url") and not any(b"finish" in b and (b"_id=55" in b) is ("/55?" in request.full_url) for b in tried):
+            return {"status": {"video_status": "upload_complete", "publishing_phase": {"status": "not_started"}}}
+        return before(settings, request)
+
+    monkeypatch.setattr(code_of, "send", send)
+    church.kit("set", CLIP, "goes_out", "monday")
+    return stories, tried, line
+
+
+def kept_for(church, place, hours):
+    path = church.home / f"work/{CLIP}/begun-{place}.json"
+    path.write_text(json.dumps({**json.loads(path.read_text()), "at": (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()}))
+    return path
+
+
+@pytest.mark.parametrize("step, place", [("reel", "facebook"), ("story", "facebook-story")])
+@pytest.mark.parametrize("since", ["the day went by", "it was moved", "it does not go there"])
+@pytest.mark.parametrize("hours", [0, 2])
+def test_a_post_that_never_went_out_goes_out_on_no_other_day_and_to_no_other_place(church, capsys, monkeypatch, clock, step, place, since, hours):
+    """157: the last request was made again, there and then."""
+    stories, tried, line = broken_off(church, monkeypatch, LOOKED + STORY, step)
+    clock("2026-12-28T09:00")
+    church.kit("do", CLIP, step, capsys=capsys)
+    note = kept_for(church, place, hours)
+    line["down"] = False
+    tried.clear()
+    if since == "the day went by":
+        clock("2026-12-29T09:00")
+    elif since == "it was moved":
+        church.kit("set", CLIP, "goes_out", "friday", capsys=capsys)
+    else:
+        church.kit("set", CLIP, "goes_to", f"not {place}", capsys=capsys)
+    other = "facebook-story" if place == "facebook" else "facebook"
+    for command in (("do", CLIP, step), ("go",), ("do", CLIP, step)):
+        code, said = church.kit(*command, capsys=capsys)
+        assert place not in at(church), said
+        assert "Do not post it by another way" not in said and "failed" not in said, said
+    assert note.exists() is (hours == 0)  # after an hour that request is no longer on its way
+    if since == "it does not go there":
+        return
+    assert other not in at(church) and not tried
+    clock("2027-01-01T09:00")
+    church.kit("set", CLIP, "goes_out", "today", capsys=capsys)
+    for _ in range(2):
+        code, said = church.kit("go", capsys=capsys)
+    assert at(church).count(place) == 1, said
+
+
+def test_what_was_sent_off_is_put_up_by_no_other_way_on_another_day(church, capsys, monkeypatch, clock):
+    broken_off(church, monkeypatch, LOOKED, "reel")
+    clock("2026-12-28T09:00")
+    church.kit("do", CLIP, "reel", capsys=capsys)
+    clock("2026-12-29T09:00")
+    (church.home / f"work/{CLIP}/reel/job.md").unlink()
+    church.write("config/facebook.toml", 'way = "website"\npage = "Grace Chapel"\n')
+    church.providers.config.cache_clear()
+    code, said = church.kit("do", CLIP, "reel", capsys=capsys)
+    assert code == 1 and "Put up no other" in said and not (church.home / f"work/{CLIP}/reel/job.md").exists(), said
+
+
+@pytest.mark.parametrize("asked", [True, False])
+def test_a_flag_that_is_taken_off_does_not_reach_back(church, capsys, monkeypatch, clock, asked):
+    """158: a yes kept the place of a step that was only for those that are named."""
+    end = '[steps.keep]\npause = "Is it there?"\nafter = "reel"\n'
+    text = LOOKED if asked else LOOKED.replace('[steps.look]\npause = "Is it right?"\nafter = "words"\n', "").replace('after = "look"\n', "")
+    story = STORY if asked else STORY.replace('after = "look"\n', "")
+    stories = by_flow(church, monkeypatch, text + story + "only_when_named = true\n" + end, approved=asked)
+    church.kit("go", capsys=capsys)
+    church.flow("posting", text + story + end)
+    code, said = church.kit("go", capsys=capsys)
+    assert at(church) == ["facebook"] and not stories.asked, said
+
+
+def test_a_day_that_goes_by_while_the_yes_is_wanted_is_told(church, capsys, monkeypatch, clock):
+    by_flow(church, monkeypatch, LOOKED, approved=False)
+    church.kit("set", CLIP, "goes_out", "monday", capsys=capsys)
+    clock("2026-12-29T09:00")
+    code, said = church.kit("go", capsys=capsys)
+    assert "to tell the church:" in said and "waits for something else too" in said, said
+
+
+def test_also_on_a_finished_clip_names_no_place_nobody_asked_for(church, capsys, monkeypatch, clock):
+    by_flow(church, monkeypatch, LOOKED)
+    church.kit("go", capsys=capsys)
+    church.flow("posting", LOOKED + STORY + '[steps.tube]\ntool = "post-clip"\nafter = "look"\nwith = { place = "youtube" }\n')
+    code, said = church.kit("set", CLIP, "goes_to", "also facebook-story", capsys=capsys)
+    assert church.records.read(CLIP)["goes_to"] == ["facebook", "facebook-story"] and "youtube" not in said, said

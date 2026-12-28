@@ -245,19 +245,9 @@ no other permission, and nothing in the app changes.
 ## A story
 
 A sermon goes to the Page as a video, a clip as a Reel, and a clip as **a story** as well, or only as that. Each is a step of its own in
-the church's flow, so one clip may have both, on one day or on two:
+the church's flow, so one clip may have both. The Reel's step is `post-clip` with `facebook` as its place, and the story's is `post-story`, which needs nothing said.
 
-```toml
-[steps.reel]
-tool = "post-clip"
-with = { place = "facebook" }
-
-[steps.story]
-tool = "post-story"
-only_when_named = true      # where only some clips are to be stories
-```
-
-With `only_when_named`, a clip is a story only when its record says so: `uv run kit set clip/... goes_to "also facebook-story"`. Without it, every clip on the flow is one
+Where only some clips are to be stories, write `only_when_named = true` on the story's step. Then a clip is a story only when its record says so: `uv run kit set clip/... goes_to "also facebook-story"`. Without that line, every clip on the flow is one
 ([Where it goes](../clips.md#where-it-goes)).
 
 - **A story has no words with it, and is gone after a day.** So the Page cannot be asked later whether a clip was one. The clip's record keeps it, as a post at `facebook-story`,

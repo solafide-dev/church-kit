@@ -26,7 +26,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-from kit.providers import MayYetCome
+from kit.providers import MayYetCome, NotNow
 from kit.settings import secret
 from kit.web import NoRedirect, trust
 
@@ -263,6 +263,8 @@ def may_yet_come(kept: str):
     which then sends nobody to post it by another way. An answer that breaks off is such a failure too."""
     try:
         yield
+    except NotNow:
+        raise
     except (SystemExit, Exception) as failure:
         if begun(kept):
             raise MayYetCome(str(failure) if isinstance(failure, SystemExit) else f"Facebook's answer could not be read ({type(failure).__name__}: {failure}).") from None
@@ -312,6 +314,14 @@ def _age(at: str) -> float:
 def over(kept: str) -> None:
     if kept:
         Path(kept).unlink(missing_ok=True)
+
+
+def not_now(kept: str, only_ask: str) -> NotNow:
+    """A post that was sent off and never put out, on a day that is not its own or in a place that it is not to
+    go to: it stays as it is. The note goes after an hour, when its last request can no longer be on its way; until then it is asked after again."""
+    if _age(begun(kept).get("at", "")) > LONG_ENOUGH:
+        over(kept)
+    return NotNow(f"it was sent to Facebook, which has not put it out. Nothing was posted now: {only_ask}")
 
 
 def asked_after(settings: dict, held: dict, kept: str) -> dict:
@@ -368,10 +378,10 @@ def up(settings: dict, video: str, log=print) -> dict:
     return {"id": video, "url": _address(about.get("permalink_url") or f"/{page}/videos/{video}"), "at": datetime.now(timezone.utc).isoformat()}
 
 
-def taken_up(settings: dict, file: Path, kept: str, title: str, words: str, picture: Path | None, log=print) -> dict | None:
+def taken_up(settings: dict, file: Path, kept: str, title: str, words: str, picture: Path | None, log=print, only_ask: str = "") -> dict | None:
     """The sermon's post that an earlier try sent off and did not see through, or None when there
     is none, Facebook has given it up, or its
-    last request never arrived and the video was made again since: nobody has seen that one, so it is left where it is."""
+    last request never arrived and the video was made again since: nobody has seen that one, so it is left where it is. With `only_ask` nothing is put out: it stops where something would be."""
     if not (held := begun(kept)):
         return None
     status = asked_after(settings, held, kept).get("status") or {}
@@ -390,6 +400,8 @@ def taken_up(settings: dict, file: Path, kept: str, title: str, words: str, pict
     log("an earlier try sent this to Facebook and did not see it through; that one is taken up, and nothing is sent twice")
     if newer:
         log(OLDER)
+    if unfinished and only_ask:
+        raise not_now(kept, only_ask)
     if unfinished:  # the last request never arrived: it is made again, for the same video
         with put_out(kept, held):
             return finished(settings, held["session"], held["id"], title, words, picture, log)
@@ -522,7 +534,7 @@ def _story_address(settings: dict, video: str, post: str) -> str:
     return ""
 
 
-def _story_taken_up(settings: dict, file: Path, kept: str, ai: bool, log=print) -> dict | None:
+def _story_taken_up(settings: dict, file: Path, kept: str, ai: bool, log=print, only_ask: str = "") -> dict | None:
     """The story that an earlier try sent off and did not see through, or None when there is none, or it is
     known not to be out."""
     if not (held := begun(kept)):
@@ -541,6 +553,8 @@ def _story_taken_up(settings: dict, file: Path, kept: str, ai: bool, log=print) 
     log("an earlier try sent this story to Facebook and did not see it through; that one is taken up, and nothing is sent twice")
     if another(held, file):
         log(OLDER)
+    if never and not _story_is_out(status) and only_ask:
+        raise not_now(kept, only_ask)
     if never and not _story_is_out(status):
         with put_out(kept, held):
             return _finish_the_story(settings, held["id"], ai, kept, held, log)
@@ -557,14 +571,16 @@ def _story_asked_after(settings: dict, video: str, kept: str, log=print) -> dict
     return {"id": video, "url": _story_address(settings, video, ""), "at": datetime.now(timezone.utc).isoformat()}
 
 
-def token_posting_story(settings: dict, log=print, file: str = "", ai: bool = False, kept: str = "", **_) -> dict:
+def token_posting_story(settings: dict, log=print, file: str = "", ai: bool = False, kept: str = "", only_ask: str = "", **_) -> dict:
     video = Path(file)
     if not file or not video.is_file():
         raise SystemExit("There is no video file to post. A step that makes the clip has to come first.")
     fits(video, "story", STORY)
     with may_yet_come(kept):
-        if posted := _story_taken_up(settings, video, kept, ai, log):
+        if posted := _story_taken_up(settings, video, kept, ai, log, only_ask):
             return posted
+        if only_ask:
+            raise not_now(kept, only_ask)
         with asking("the start of the story"):
             began = graph(settings, f"{page_id(settings)}/video_stories", {"upload_phase": "start"})
         story = str(began["video_id"])
@@ -581,7 +597,7 @@ def token_posting_story(settings: dict, log=print, file: str = "", ai: bool = Fa
 # The way "token" ---------------------------------------------------------------------
 
 
-def token_posting_clip(settings: dict, log=print, title: str = "", words: str = "", file: str = "", cover: str = "", others=(), kept: str = "", **_) -> dict:
+def token_posting_clip(settings: dict, log=print, title: str = "", words: str = "", file: str = "", cover: str = "", others=(), kept: str = "", only_ask: str = "", **_) -> dict:
     if there := reel_there(settings, words, others):
         log(f"already on the Page, so it was not posted again: {there['url']}")
         return there
@@ -591,7 +607,10 @@ def token_posting_clip(settings: dict, log=print, title: str = "", words: str = 
     fits(video)
     picture = Path(cover) if cover and Path(cover).is_file() else None
     with may_yet_come(kept):
-        posted = taken_up(settings, video, kept, title, words, picture, log) or upload(settings, video, title, words, picture, log=log, kept=kept)
+        posted = taken_up(settings, video, kept, title, words, picture, log, only_ask)
+        if not posted and only_ask:
+            raise not_now(kept, only_ask)
+        posted = posted or upload(settings, video, title, words, picture, log=log, kept=kept)
     log(f"posted to Facebook: {posted['url']}")
     return posted
 
@@ -605,7 +624,7 @@ def token_posting_find_clip(settings: dict, log=print, words: str = "", others=(
 
 
 def token_posting_post(settings: dict, log=print, title: str = "", words: str = "", file: str = "",
-                       picture: str = "", subtitles: str = "", others=(), kept: str = "", **_) -> dict:
+                       picture: str = "", subtitles: str = "", others=(), kept: str = "", only_ask: str = "", **_) -> dict:
     there = already_there(settings, title, words, others)
     srt = Path(subtitles) if subtitles and Path(subtitles).is_file() and Path(subtitles).suffix.lower() == ".srt" else None
     if there:
@@ -619,7 +638,9 @@ def token_posting_post(settings: dict, log=print, title: str = "", words: str = 
         raise SystemExit("There is no video file to post. A step that makes the video has to come first.")
     cover = Path(picture) if picture and Path(picture).is_file() else None
     with may_yet_come(kept):
-        earlier = taken_up(settings, video, kept, title, words, cover, log)
+        earlier = taken_up(settings, video, kept, title, words, cover, log, only_ask)
+        if not earlier and only_ask:
+            raise not_now(kept, only_ask)
         posted = earlier or upload(settings, video, title, words, cover, log=log, kept=kept)
     if srt and not (earlier and has_captions(settings, posted["id"])):
         captions(settings, posted["id"], srt, log=log)
