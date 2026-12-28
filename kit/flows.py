@@ -400,6 +400,8 @@ def at_approval(flow: Flow, step_id: str) -> list[str]:
     """What the tools of the steps before a pause ask to be done with what the church says
     there: a tool that learns from approval, such as make-card, writes it down."""
     out = []
+    if flow.steps[step_id].by_agent:
+        return out  # nobody was asked, so nobody said anything
     for earlier in reversed(ancestors(flow, step_id)):
         tool = tool_of(flow.steps[earlier])
         if tool is not None and tool.at_approval and doer(flow.steps[earlier]) != "code":
@@ -1020,7 +1022,7 @@ def at_the_question(flow: Flow, step: Step, record: dict) -> list[str]:
     from . import edges, sound
 
     return [*([line] if (line := asked_again(flow, step, record)) else []),
-            *(f"tell them as you ask: {line}" for line in (*edges.to_tell(flow, step, record), *sound.to_tell(flow, step, record), *told(flow, step.id, record), *days.to_tell(flow, step, record), *_of_a_clip(record), *still_old(flow, record)))]
+            *(f"{'to know as you look' if step.by_agent else 'tell them as you ask'}: {line}" for line in (*edges.to_tell(flow, step, record), *sound.to_tell(flow, step, record), *told(flow, step.id, record), *days.to_tell(flow, step, record), *_of_a_clip(record), *still_old(flow, record)))]
 
 
 def _of_a_clip(record: dict) -> list[str]:

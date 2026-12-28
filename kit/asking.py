@@ -718,6 +718,10 @@ def _which(it: Look, person: Person, given: dict) -> str:
     if asked and not any((a["way"], a["words"]) == (given["way"], given["words"]) for a in mine):
         return ""
     who = person.name or person.id
+    if asked:
+        return (f"These are the same words by {given['way']} as before, so they are taken for that same old message, however often they are written down. "
+                f"If {who} has answered since with just the same words, ask them to say it in a few more (\"the yes stands\"), or to answer by {before['way']}, "
+                f"where they said {before['said']}. Or somebody who may settle it does: {agreed.whom_for('settle')}. Until then the no holds")
     return (f"{who} said {before['said']} by {before['way']} (\"{before['words']}\") and {given['said']} by {given['way']} (\"{given['words']}\"), and which came last is not known here. "
             f"Ask {who} which one stands, and write down their answer to that, in their new words. Until then the no holds")
 

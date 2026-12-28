@@ -836,6 +836,8 @@ def pass_pause(flow: flows.Flow, step: flows.Step, record: dict, by: str, note: 
         return "already passed"
     if where["state"] != "ready":
         return f"not reached yet: {where['why']}"
+    if step.by_agent and (first := days.sermon_first(flow, record)):  # the agent looks up a fact, and this one is known here
+        return f"not passed. {first[0].upper()}{first[1:]}. So it is not so yet: leave it, and look again when the sermon has its yes"
     if it := asking.look(flow, step, record):
         if it.enough and (seen or not flows.since_asked(flow, step, record)):  # whom it asks was changed, and what was said is enough for that
             return asking.close(flow, step, record, it)[0]

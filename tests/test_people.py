@@ -450,6 +450,28 @@ def test_a_pause_may_say_that_the_agent_checks_it_itself(folk):
     assert "- **Who:** the agent checks this itself." in page and page.count("the agent checks this itself") == 1
 
 
+def test_what_the_kit_knows_to_be_untrue_is_not_passed_and_nobody_is_told(folk, monkeypatch):
+    """A clip's `who = "agent"` pause that its sermon is out, while the sermon has no yes."""
+    begin(folk)
+    folk.own_tool("look", 'task = "custom-look"\nkind = "agent"\ntitle = "Look"\nabout = "Look."\nat_approval = "Keep what they say about how it looks."\n', prompt="Look.")
+    folk.flow("clips", 'title = "Clips"\non = "clip"\n' + OUT.format(who='who = "agent"').split("\n", 1)[1])
+    agree(folk)
+    clip = folk.records.new("clip", "2027-01-05-grace", title="Grace", sermon=f"sermon/{ID}")
+    done = {"done": "2027-01-04T10:00:00+00:00", "by": "tool"}
+    clip.work["flows"] = {"clips": {"look": {**done, "told": ["the sound is quiet"]}, "approve": {**done, "by": "John Carter"}}}
+    folk.records.save(clip)
+    monkeypatch.setattr(folk.clips, "sermon_of", lambda clip: folk.records.read(ID))
+    said = folk.do("next", "clip/2027-01-05-grace")[1]
+    assert "you check this yourself" in said and "has not had its own yes yet" in said and "the sound is quiet" in said and "tell them as you ask" not in said, said
+    code, said = folk.do("pass", "clip/2027-01-05-grace", "sermon-out", "--by", "the agent", "--note", "It is out.")
+    assert code == 1 and "not passed" in said and "has not had its own yes yet" in said, said
+    sermon = folk.records.read(ID)
+    folk.records.put(sermon, "public", True, by="person")
+    folk.records.save(sermon)
+    code, said = folk.do("pass", "clip/2027-01-05-grace", "sermon-out", "--by", "the agent", "--note", "It is out.")
+    assert code == 0 and "passed" in said and "with what they said" not in said, said
+
+
 def test_the_agent_never_gives_the_yes_to_what_goes_out(folk):
     begin(folk)
     for text in (OUT.format(who="").replace('pause = "The card is right."', 'pause = "The card is right."\nwho = "agent"'),
@@ -772,9 +794,10 @@ def where(folk):
 def test_a_yes_by_another_way_than_their_own_no_is_asked_about(folk):
     at_once(folk)
     said_by(folk, "john-carter", "no", "email", "Please wait")
-    for _ in range(2):  # typed twice, it is still the same old yes
-        code, said = said_by(folk, "john-carter", "yes", "muse-network", "Good")
-        assert "which came last is not known" in said and "Ask John Carter which one stands" in said and where(folk) == "ready", said
+    said = said_by(folk, "john-carter", "yes", "muse-network", "Good")[1]
+    assert "which came last is not known" in said and "Ask John Carter which one stands" in said and where(folk) == "ready", said
+    said = said_by(folk, "john-carter", "yes", "muse-network", "Good")[1]  # typed twice, it is still the same old yes, and it says so
+    assert "same words" in said and "or to answer by email" in said and "Ada Vale" in said and "which came last" not in said and where(folk) == "ready", said
     assert '"Good"' in folk.do("next", ID)[1], "their words are kept"
     code, said = said_by(folk, "john-carter", "yes", "muse-network", "The yes. I had looked again.")
     assert "passed" in said and where(folk) == "done", said
@@ -794,3 +817,57 @@ def test_what_somebody_says_after_the_pause_was_passed_is_kept(folk):
     code, said = said_by(folk, "john-carter", "unclear", "muse-network", "Yes, but make the title larger")
     assert "already passed" in said and "kept" in said and "nothing of it is out yet" in said and "that is a no for now" in said, said
     assert any("make the title larger" in p.read_text(encoding="utf-8") for p in (folk.home / "data").rglob("*.json")) and where(folk) == "done"
+
+
+# A yes that lets one post out and not the other ---------------------------------------------------------
+
+TWO = '''title = "Week"
+[steps.look]
+tool = "custom-look"
+[steps.first]
+pause = "Can the posts go out?"
+after = ["look"]
+[steps.youtube]
+tool = "post"
+with = { place = "youtube" }
+after = ["first"]
+[steps.second]
+pause = "Can it go on Facebook too?"
+after = ["AFTER"]
+[steps.facebook]
+tool = "post"
+with = { place = "facebook" }
+after = ["second"]
+'''
+
+
+@pytest.mark.parametrize("after", ["first", "look", "youtube"])
+def test_a_yes_that_posts_to_one_place_and_not_to_the_other_says_so(folk, after):
+    begin(folk)
+    folk.flow("week", TWO.replace("AFTER", after))
+    agree(folk)
+    record = folk.records.read(ID)
+    record.work["flows"] = {"week": {"look": {"done": "2026-12-02T10:00:00+00:00", "by": "tool"}}}
+    folk.records.put(record, "wording", {p: {"title": f"Title for {p}", "words": f"Words for {p}"} for p in ("youtube", "facebook")}, by="agent")
+    folk.records.save(record)
+    text = the_text(folk.do("ask", "--at", ID, "first")[1])
+    assert "doesn't post anything yet" not in text and "it goes out on YouTube as soon as" in text, text
+    # Beside this pause, and not behind it, Facebook is no matter of this yes at all.
+    assert ("The church's website waits for another question." if after == "look" else "Facebook and the church's website wait for another question.") in text, text
+    assert "Words for youtube" in text, text
+
+
+@pytest.mark.parametrize("line, kept", [
+    ('listen to this place in the clip: "sow the kit and go. Then `x` rest": it was also heard as "so"', '"sow the kit and go. Then `x` rest"'),
+    ('this could be misheard by somebody who did not hear the sermon: "is it work/life or life" and more', '"is it work/life or life"'),
+    ('It has now: "He is risen." Run `uv run kit next`.', '"He is risen."'),
+])
+def test_what_was_said_stays_whole_in_the_question(folk, line, kept):
+    text = folk.question._plain(line)
+    assert kept in text and "uv run" not in text, text
+
+
+def test_a_command_or_a_path_in_quotes_is_still_left_out(folk):
+    for line in ('Do this: "uv run kit go now".', 'It is in "/home/a/church folder/card.png".', 'Look at "work/x/card.png".', "the kit found nothing. See `x`."):
+        text = folk.question._plain(line)
+        assert "uv run" not in text and "card.png" not in text and "`" not in text and "the kit" not in text, text

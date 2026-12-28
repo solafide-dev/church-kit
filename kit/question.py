@@ -136,6 +136,8 @@ _PLAIN: tuple[tuple[str, object], ...] = (
 )
 _CHOICE = re.compile(r"\d+ cards were made to choose from|the church chooses from|\.png has this week's card beside|this card was handed in as a finished picture")  # of the card, and settled with it
 _BUTTONS = re.compile(r"(?:option \d+: |every option: )?(.+?) stands? at .+?, (?:where the apps lay their own buttons and words|too near the side), .*")
+_QUOTED = re.compile(r"\"[^\"]*\"|\u201c[^\u201d]*\u201d")
+_NO_SPEECH = re.compile(r"^\S*$|\buv run\b|(?:^|\s)(?:/|~/|[A-Za-z]:[\\/])[\w.-]+[\\/]")  # in quotes, and still a name, a command or a path
 _ORDERS = re.compile(r"\buv run\b|`|\(docs/|\bkit (?:set|go|do|next)\b|(?:^|[\s(\"'])(?:/|~/|[A-Za-z]:[\\/]+|work/|data/|config/|design/)[\w.~-]")  # a command, a guide or a path
 
 
@@ -146,8 +148,19 @@ def _plain(line: str) -> str:
         if found := re.fullmatch(pattern, line, re.S):
             line = new(found) if callable(new) else found.expand(new)
             break
-    line = " ".join(part for part in re.split(r"(?<=[.?!]) ", line) if not _ORDERS.search(part)).strip()
+    # What somebody said stays as it was said, whatever is in it: it is set aside while the rest is looked through.
+    said: list[str] = []
+
+    def aside(m: re.Match) -> str:
+        if _NO_SPEECH.search(m[0][1:-1]):
+            return m[0]
+        said.append(m[0])
+        return f"\x01{len(said) - 1}" + ("\x03" if m[0][-2] in ".?!" else "\x02")
+
+    line = _QUOTED.sub(aside, line)
+    line = " ".join(part for part in re.split(r"(?<=[.?!\x03]) ", line) if not _ORDERS.search(part)).strip()
     line = line.replace("the kit", "the program I use")
+    line = re.sub(r"\x01(\d+)[\x02\x03]", lambda m: said[int(m[1])], line)
     return line and line[0].upper() + line[1:] + ("" if line[-1] in ".?!\u201d\"" else ".")
 
 
@@ -192,6 +205,18 @@ def _open(flow, step, now: dict, before) -> list:
     return [s for s in flows.order(flow) if s.is_pause and s.id != step.id and s.id in wanted and now[s.id]["state"] not in ("done", "skipped")]
 
 
+def _parted(flow, step, now: dict) -> tuple[list, list]:
+    """The posts that wait for this pause, in two parts: those that go out by a yes here, and those that
+    another person's yes is still to come for."""
+    posts = [s for s in _after(flow, step, now) if flows.is_posting(s)]
+    waits = [s for s in posts if any(p.is_yes for p in _open(flow, step, now, [s]))]
+    return [s for s in posts if s not in waits], waits
+
+
+def _places(steps) -> list[str]:
+    return list(dict.fromkeys(days.place_of(s) for s in steps))
+
+
 def _words(record: dict, places: list[str]) -> list[str]:
     """What is written for each place that it goes to, whole; once where it is the same."""
     alike: dict[tuple, list[str]] = {}
@@ -225,10 +250,19 @@ def _follows(flow, step, record: dict, rule, now: dict, places: list[str]) -> st
     from . import clips
 
     after = _after(flow, step, now)
-    posts = [s for s in after if flows.is_posting(s)]
+    going, waiting = _parted(flow, step, now)
     page = records.is_sermon(record) and not record.get("public") and step.id in flows._holds_back(flow)
     site = "the church's website"
-    later = _open(flow, step, now, [*posts, *(flows.publishers(flow) if page else [])])
+    beside = [flow.steps[p] for p in flows._holds_back(flow) if p != step.id and now[p]["state"] not in ("done", "skipped")] if page else []
+    page_waits = any(s.is_yes for s in beside)
+    some = bool(going or page and not page_waits)  # something goes out by a yes here
+    if some:
+        places = _places(going)
+    held = [p for p in _places(waiting) if p not in places] if some else []
+    held = [*map(_called, held), *([site] if some and page_waits else [])]
+    page = page and not (some and page_waits)
+    before = {s.id for s in _open(flow, step, now, going if some else waiting)} | ({s.id for s in beside} if page else set())
+    later = [s for s in flows.order(flow) if s.id in before]
     several = rule is not None and (not isinstance(rule.yes, int) or rule.yes > 1)
     yes = "Once everyone who's needed has said yes" if several else "If you say yes"
     if (places or page) and (people := [s for s in later if s.is_yes]):
@@ -255,6 +289,9 @@ def _follows(flow, step, record: dict, rule, now: dict, places: list[str]) -> st
         out.append(f"{yes}, {checks}it goes out {where} as soon as it's ready.")
     if clips.is_clip(record) and places and days.sermon_first(flow, record):
         out.append("It still waits until the whole sermon has been approved.")
+    if held:
+        what = _list(held)
+        out.append(f"{what[0].upper()}{what[1:]} {'waits' if len(held) == 1 else 'wait'} for another question.")
     return " ".join(out)
 
 
@@ -267,8 +304,7 @@ def _asks(flow, step, record: dict, now: dict, places: list[str]) -> tuple[str, 
     from . import clips
 
     kind, shown = _kind(record) if not records.is_run(record) else "", flows.shown(flow, step, record)
-    posts = [s for s in _after(flow, step, now) if flows.is_posting(s)]
-    more = any(s.is_yes for s in _open(flow, step, now, posts))
+    more = not _parted(flow, step, now)[0]
     again = any(flow.steps[a].is_yes for a in flows.ancestors(flow, step.id))
     if flow.action:
         own = short = "Do you say yes to this?"
@@ -348,7 +384,7 @@ def question(flow, step, record: dict, rule: who_may.Rule | None, more: list[str
 
     church, now = settings()["church"]["name"], flows.state(flow, record)
     after = _after(flow, step, now)
-    places = list(dict.fromkeys(days.place_of(s) for s in after if flows.is_posting(s)))
+    places = _places(s for s in after if flows.is_posting(s))
     sermon = clips.sermon_of(record) if clips.is_clip(record) else None
     asked, short = _asks(flow, step, record, now, places)
     hello = f"Hi! This is the AI agent that helps {church}."
@@ -358,7 +394,9 @@ def question(flow, step, record: dict, rule: who_may.Rule | None, more: list[str
         why = f" I haven't been able to get an answer from {_whose(rule)}, so I'm asking you." if rule and instead else f" This needs a yes from {_whose(rule)}, so I'm asking you." if rule else ""
         parts = [hello + why, asked]
     # What is written for later stays out of a question that is not about it, such as one about the card alone.
-    shown, all_of_it = flows.shown(flow, step, record), not any(s.is_yes for s in _open(flow, step, now, [s for s in after if flows.is_posting(s)]))
+    # Where a part goes out by this yes, that part's words are here.
+    going, waiting = _parted(flow, step, now)
+    shown, all_of_it = flows.shown(flow, step, record), bool(going) or not waiting
     if about := flows.about(record):
         parts.append(f"{records.called(record)}:\n\n{about}")
     else:
@@ -370,7 +408,7 @@ def question(flow, step, record: dict, rule: who_may.Rule | None, more: list[str
             lines.append(f"What's said in it: \u201c{said}\u201d")
         parts.append("\n".join(lines))
     if "wording" in shown or all_of_it:
-        parts += _words(record, places)
+        parts += _words(record, _places(going) if going and "wording" not in shown else places)
     settled = [line for line in more if _CHOICE.search(line)] if _card_is_settled(flow, step, now) else []
     more = [line for line in more if line not in settled]
     choice = any("cards were made to choose from" in line for line in more)
