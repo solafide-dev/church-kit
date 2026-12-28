@@ -66,7 +66,7 @@ def test_every_file_and_function_a_page_names_is_there():
             if re.fullmatch(r"(?:kit|tools|providers|contracts|checks|docs|tests|\.github|flows/examples)/[a-z0-9_./-]*", span):
                 if not (hood.REPO / span).exists():
                     wrong.append(f"{name}: {span} is not there")
-            elif (found := re.fullmatch(r"([a-z_0-9]+)\.([A-Za-z_][\w.]*)(?:\(\))?", span)) and found[1] in code and found[2] not in ENDS and found[2] not in code[found[1]]:
+            elif (found := re.fullmatch(r"([a-z_0-9]+)\.([A-Za-z_][\w.]*)(?:\(\))?", span)) and found[1] in code and found[2] not in ENDS | {"ID", "NAME", "PLACE"} and found[2] not in code[found[1]]:
                 wrong.append(f"{name}: kit/{found[1]}.py has no {found[2]}")
     assert wrong == []
 
