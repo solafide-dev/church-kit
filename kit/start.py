@@ -28,6 +28,7 @@ PARTS = {"services": ("what draws and prints", ("typst", "numpy", "pypdfium2", "
          "transcribe": ("what turns speech into text", ("faster_whisper", "onnxruntime", "av")),
          "youtube": ("what reads YouTube", ("yt_dlp",)),
          "gpu": ("what a graphics card needs", ("nvidia.cublas",))}
+AS_POSTED = "~" * 60
 running = False  # whether this is a command of its own, and not a test or a program that uses the kit
 _one = threading.Lock()
 
@@ -43,7 +44,10 @@ def command() -> str:
 
 def as_typed(text: str) -> str:
     """A text with the kit's command as it can be typed here."""
-    return text if command() == COMMAND else TYPED.sub(lambda _: command(), text)
+    if command() == COMMAND:
+        return text
+    parts = text.split(AS_POSTED)  # what is to be posted stands between two such lines, and is shown to the letter
+    return AS_POSTED.join(part if n % 2 and n < len(parts) - 1 else re.sub(r"(?m)^(?!Title: ).*$", lambda line: TYPED.sub(lambda _: command(), line[0]), part) for n, part in enumerate(parts))
 
 
 # On the path ---------------------------------------------------------------------------------------

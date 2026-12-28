@@ -181,6 +181,8 @@ def test_churchkit_is_put_on_a_path_that_is_there_and_printed_as_it_can_be_typed
 
     assert "No folder of yours is on the path" in start.put_on_the_path()[1]
     assert start.as_typed("Run churchkit next, or `churchkit people add`; never ./churchkit twice.") == "Run ./churchkit next, or `./churchkit people add`; never ./churchkit twice."
+    shown = f"Title: churchkit map falls over\n{'~' * 60}\nchurchkit map ...\n{'~' * 60}\nchurchkit report post 1"
+    assert start.as_typed(shown) == shown.replace("churchkit report", "./churchkit report")  # a report is shown as it is posted
     monkeypatch.setenv("PATH", f"/usr/bin{os.pathsep}{path}")
     where, said = start.put_on_the_path()
     assert where == path / "churchkit" and "works from any folder" in said and start.as_typed("churchkit next") == "churchkit next"
