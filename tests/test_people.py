@@ -377,3 +377,34 @@ def test_all_waits_for_somebody_who_cannot_be_reached_and_not_for_one_who_came_l
     assert "passed" in said_by(folk, "sam-oak")[1]
     folk.do("go")
     assert 'Paul Reed, yes, by email: "Good, go ahead."' in folk.do("show", ID)[1]
+
+
+def test_every_line_the_guide_shows_is_read_as_it_stands(church):
+    """The TOML in docs/people.md, and the lines in its table of wishes."""
+    import re
+    import tomllib
+
+    from conftest import REPO
+
+    text = (REPO / "docs/people.md").read_text(encoding="utf-8")
+    seen = 0
+    for block in re.findall(r"^```toml\n(.*?)^```", text, re.S | re.M):
+        raw = tomllib.loads(block)
+        for name, step in raw.pop("steps", {}).items():
+            flow = church.flow("guide", f'title = "G"\n[steps.card]\ntool = "make-card"\n{block}')
+            assert not [p for p in flow.problems if name in p] and flow.steps[name].rule, flow.problems
+            seen += 1
+        if "missing" in raw and "ask" in raw:
+            flow = church.flow("guide", f'title = "G"\n{block}')
+            assert flow.missing.no_answer and not flow.problems
+            seen += 1
+        elif "from" not in raw and raw:
+            assert church.who_may.table(raw).problems == []
+            seen += 1
+    for lines in re.findall(r"^\| [^|]+ \| (`(?:who|in_turn) = .+?) \|$", text, re.M):
+        given = "\n".join(re.findall(r"`([a-z_]+ = [^`]+)`", lines))
+        given = given if "who" in given else f'who = {{ title = "elder" }}\n{given}'
+        out = []
+        assert church.who_may.read_rule(tomllib.loads(given), "x", out) and out == [], lines
+        seen += 1
+    assert seen >= 12
