@@ -10,7 +10,7 @@ media). `who` names titles, roles or people, one or a list, and is read the same
 
 The table has a line for each thing that somebody may do. Where a line is left out it is an
 admin's, but for two: a pause that names nobody is then passed as it always was (`approve`), and
-`kit set` asks nobody's name (`correct`).
+`churchkit set` asks nobody's name (`correct`).
 
 Nothing here reads a person or a date: kit.asking does.
 """

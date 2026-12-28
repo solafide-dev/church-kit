@@ -462,7 +462,7 @@ def ends(text: str, words_: int = 6) -> str:
 
 
 def line(clip: dict) -> list[str]:
-    """One clip in a list, for `kit clips`."""
+    """One clip in a list, for `churchkit clips`."""
     from .text import clock
 
     stretch, out = clip.get("stretch") or {}, []

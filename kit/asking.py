@@ -412,7 +412,7 @@ def _names(folk: list[str]) -> str:
 
 
 def lines(flow, step, record: dict, typed: str) -> list[str]:
-    """What `kit next` says under a pause, or under what is missing: whom to ask now and how, who was asked, and what they said."""
+    """What `churchkit next` says under a pause, or under what is missing: whom to ask now and how, who was asked, and what they said."""
     if (it := look(flow, step, record)) is None:
         return []
     ref = records.ref(record)

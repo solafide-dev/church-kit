@@ -137,7 +137,7 @@ def missing(transcript: dict) -> list:
 
 
 def unsure() -> tuple[int, int, int, int]:
-    """For `kit check`: how many transcripts are still to be measured, how many were made
+    """For `churchkit check`: how many transcripts are still to be measured, how many were made
     by 0.6.0 to 0.6.2 and are to be transcribed again, how many run on without full
     stops, and how many have lines Whisper is known to make up. A person's transcript is
     counted for none: it is theirs."""
@@ -169,7 +169,7 @@ def unsure() -> tuple[int, int, int, int]:
 
 
 def badly_joined() -> list[str]:
-    """For `kit check`: the sermons whose transcript was made by 0.8.0 to 0.8.4. A few sentences in it
+    """For `churchkit check`: the sermons whose transcript was made by 0.8.0 to 0.8.4. A few sentences in it
     may be wrong where two pieces of the hearing met. Most of those read like any others, so they
     are not told from the text, and these are told by the version alone. A person's is left out."""
     try:
@@ -282,7 +282,7 @@ def plain_model(name: str) -> bool:
 
 def persons(record: dict) -> bool:
     """The transcript is a person's: they gave it, or corrected the kit's since it was
-    written (`kit transcripts --corrected` says so for one made before 0.6.4)."""
+    written (`churchkit transcripts --corrected` says so for one made before 0.6.4)."""
     return records.who_gave(record, "transcript") == "person" or bool(records.corrected(record))
 
 

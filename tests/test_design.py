@@ -806,7 +806,7 @@ main(sys.argv[1:])
                          ids=lambda c: " ".join(c))
 def test_a_machine_with_no_drawing_programs_runs_what_github_and_a_saving_machine_run(looked, command):
     """GitHub runs `uv sync --locked` and `churchkit check`, with no extras, before it makes
-    any church's website; `kit save` runs the same check. None of these may need the programs
+    any church's website; `churchkit save` runs the same check. None of these may need the programs
     that draw. Each is run here in a process of its own with those programs hidden."""
     import os
     import subprocess
@@ -935,7 +935,7 @@ def test_the_plain_ones_own_fault_is_told_to_the_person_who_approves(looked, cap
 
 
 def test_a_card_that_cannot_be_read_over_its_picture_is_foreseen(looked, capsys):
-    """60: `kit next` drew the words alone, so it could not foresee what cannot be read. A card is drawn whole."""
+    """60: `churchkit next` drew the words alone, so it could not foresee what cannot be read. A card is drawn whole."""
     lock, engine = design(looked).lock, design(looked).engine
     Image.new("RGB", (1920, 1080), "#f4efe6").save(looked.home / "design" / "art" / "pale.png")  # the colour of the words
     looked.write("design/design.toml", DESIGN.replace('picture = "none"', 'picture = "pale.png"'))
@@ -1262,7 +1262,7 @@ def in_words(church, capsys):
 
 
 def test_a_reading_of_the_fonts_that_fails_is_tried_again_and_then_said_plainly(looked, capsys, monkeypatch):
-    """74: two readings of the fonts were tried once alone, and `kit go` could end on a raw error."""
+    """74: two readings of the fonts were tried once alone, and `churchkit go` could end on a raw error."""
     import typst
 
     assert looked.kit("design", "show", "card", capsys=capsys)[0] == 0 and looked.kit("design", "approve", "card", "--by", "the pastor", capsys=capsys)[0] == 0
@@ -1848,7 +1848,7 @@ def test_the_job_says_nothing_of_how_a_card_should_look_and_says_what_each_membe
                                       ("layout", "`layout` in its about.json"), ("by", "`by` in its about.json is not a text"), ("list", "its about.json is not a record of a member"),
                                       ("empty", "it has no about.json")])
 def test_a_member_that_cannot_be_used_is_passed_over_and_named(based, capsys, how, why):
-    """87: one bad file ended the job, and `design show`, `design status` and `kit check`, in a raw error."""
+    """87: one bad file ended the job, and `design show`, `design status` and `churchkit check`, in a raw error."""
     bad, good = _card(based, "2026-03-01", "The Vine", capsys=capsys), _card(based, "2026-03-08", "The Gate", _dark, capsys=capsys)
     folder = based.home / "design" / "collection" / "card" / bad
     about = json.loads((folder / "about.json").read_text(encoding="utf-8"))
@@ -2056,7 +2056,7 @@ def test_a_finished_picture_of_the_churchs_script_goes_to_the_yes_and_joins(base
 
 @pytest.mark.parametrize("sent, asked", [("option", False), ("option and a title", True), ("her own", True), ("made again", True), ("from an email", True)])
 def test_to_choose_an_option_answers_the_question_that_offered_it(based, capsys, tmp_path, sent, asked):
-    """`kit pass` refused it, as a change since the question was put."""
+    """`churchkit pass` refused it, as a change since the question was put."""
     ID = _two(based, capsys)
     option = based.home / "work" / ID / "slide" / "option-2.png"
     if sent == "her own":

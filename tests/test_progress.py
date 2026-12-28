@@ -118,7 +118,7 @@ def test_a_kit_that_stopped_after_a_post_does_not_post_again(two, capsys):
 
 
 def test_a_tool_is_tried_on_a_sermon_that_has_finished(church, capsys):
-    """`kit use` takes up the files this machine kept of it, and puts them back."""
+    """`churchkit use` takes up the files this machine kept of it, and puts them back."""
     church.flow("weekly", 'title = "W"\n[steps.take]\ntool = "hand-over"\n')
     record = church.sermon(flow="weekly")
     church.write("work/x.mp3", "sound")

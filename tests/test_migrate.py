@@ -382,7 +382,7 @@ def test_two_different_feeds_are_not_merged_silently(church, capsys):
 
 
 def test_a_settings_file_calls_its_tool_by_its_name(church, capsys):
-    """`kit update` renames config/sermon-index.toml by itself, and leaves what is written in it."""
+    """`churchkit update` renames config/sermon-index.toml by itself, and leaves what is written in it."""
     church.write("config/make-website.toml", "# This church's settings for the tool `sermon-index`. Anything left out takes the default.\n"
                  "# `churchkit tool sermon-index` shows every setting.\n# It was called sermon-index until 0.8, at https://grace.example/sermon-index/.\n\ntitle = \"The sermon-index of Grace\"\nurl = \"https://example.org\"\n")
     church.write("config/save.toml", "# This church's settings for the tool `send`. `churchkit tool send` shows them; send me a note.\nmessage = \"Saved\"\n")

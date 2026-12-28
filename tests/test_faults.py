@@ -15,7 +15,7 @@ from tests.test_people import begin, folk  # noqa: F401 (a fixture)
 
 @pytest.fixture
 def broken(folk, monkeypatch):
-    """A church with an admin, in which `kit clips` falls over with something of the church's in the error."""
+    """A church with an admin, in which `churchkit clips` falls over with something of the church's in the error."""
     begin(folk)
     hub = Hub()
     monkeypatch.setattr(folk.reports, "_open", hub.open)

@@ -91,13 +91,13 @@ def test_every_command_in_the_guides_is_one_the_kit_has():
         if page.name in ("CHANGELOG.md", "updating.md"):  # these name what things used to be called
             continue  # it names the earlier version's commands too
         for span in spans(page):
-            for found in re.finditer(r"churchkit ([a-z]+)((?: +(?!uv run)[^#|;&]*)?)", span):
+            for found in re.finditer(r"churchkit ([a-z]+)((?: +(?!churchkit)[^#|;&]*)?)", span):
                 command, rest = found.group(1), found.group(2)
                 if command not in known:
                     wrong.append(f"{name_of(page)}: `churchkit {command}` is not a command")
                     continue
                 flags = {flag for action in known[command]._actions for flag in action.option_strings}
-                parts = next((a.choices for a in known[command]._actions if isinstance(a.choices, dict)), None)  # a command with parts of its own: `kit design show`
+                parts = next((a.choices for a in known[command]._actions if isinstance(a.choices, dict)), None)  # a command with parts of its own: `churchkit design show`
                 if parts:
                     part = (rest.split() or [""])[0]
                     if part and re.fullmatch(r"[a-z]+", part) and part not in parts:

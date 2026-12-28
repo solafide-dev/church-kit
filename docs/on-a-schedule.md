@@ -98,7 +98,7 @@ You can give a clip or a sermon a day to go out, `goes_out`, and a time ([On its
 
 - Run it every day. It only posts what's due.
 - A timer uses the computer's time zone. If that isn't your church's, adjust for it, and leave some time before midnight.
-- When `kit go` prints **"to tell the church:"**, something missed its day. Have your agent pass that on, or check with `churchkit clips`.
+- When `churchkit go` prints **"to tell the church:"**, something missed its day. Have your agent pass that on, or check with `churchkit clips`.
 
 ## A timer on your own computer
 

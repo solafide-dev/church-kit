@@ -407,7 +407,7 @@ def test_a_date_in_a_handed_over_files_name(name, day):
 
 def test_a_sermon_on_spotify_before_the_feed_was_read_gets_its_feed_entry_on_the_next_run(church, capsys, monkeypatch):
     """K21: posted to Spotify before the church turned the feed on, so its record has no
-    `podcast` entry and its page no sound. `kit next` says so; `kit go` adds it."""
+    `podcast` entry and its page no sound. `churchkit next` says so; `churchkit go` adds it."""
     church.write("config/spotify.toml", 'way = "website"\nshow = "Grace Chapel"\n')
     church.flow("done", 'title = "Done"\nexpects = ["transcript"]\n[steps.read]\ntool = "read-transcript"\n')
     record = church.sermon("2026-11-15-the-good-shepherd", flow="done", title="The Good Shepherd", date="2026-11-15",

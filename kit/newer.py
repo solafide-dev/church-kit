@@ -2,7 +2,7 @@
 a day.
 
 What leaves the machine is one request for the public list of the kit's versions, the same
-that git makes, with nothing about the church in it. It is asked while `kit next` does its
+that git makes, with nothing about the church in it. It is asked while `churchkit next` does its
 own work, and is never in the way: with no network, or a slow one, nothing is said, and it
 is asked again the next day. Nothing is ever updated by it. `look_for_updates = false` in
 config/github.toml turns it off, and `hold = "0.8.0"` keeps a church at that version.
@@ -19,8 +19,8 @@ from datetime import datetime, timezone
 from . import WORK, update, version
 
 KEPT = WORK / "_kit" / "newer.json"
-LONGEST = 1.0  # seconds `kit next` may take longer for it, once a day
-PATIENCE = 5.0  # seconds the request itself may take, when `kit next` takes as long anyway
+LONGEST = 1.0  # seconds `churchkit next` may take longer for it, once a day
+PATIENCE = 5.0  # seconds the request itself may take, when `churchkit next` takes as long anyway
 
 
 def _kept() -> dict:

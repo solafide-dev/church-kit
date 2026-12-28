@@ -55,7 +55,7 @@ def ours() -> dict[str, Path]:
 
 
 def of_the_kit(name: str) -> bool:
-    """Whether a skill came with the kit: its skill.yaml, which `kit reference` writes for each of them, says so."""
+    """Whether a skill came with the kit: its skill.yaml, which `churchkit reference` writes for each of them, says so."""
     try:
         text = (FOLDER / name / "skill.yaml").read_text(encoding="utf-8")
         return text.startswith("# Written by `") and "kit reference`" in text.partition("\n")[0]
@@ -279,7 +279,7 @@ def aside(name: str) -> list[str]:
 
 
 def not_shared() -> list[str]:
-    """Skills that were made in the church's own folder and are the kit's to know of: each told of once, and until then in `kit next`."""
+    """Skills that were made in the church's own folder and are the kit's to know of: each told of once, and until then in `churchkit next`."""
     from . import reports
 
     try:
@@ -317,14 +317,14 @@ def _wrong(now: Stand) -> list[str]:
 
 
 def for_check() -> list[str]:
-    """What `kit check` says of the links: nothing where nobody has linked them, and this is not a machine of Muse's."""
+    """What `churchkit check` says of the links: nothing where nobody has linked them, and this is not a machine of Muse's."""
     if os.environ.get("CI") or not ours() or _noted().get("none") or (spot := here()) is None:
         return []
     return _wrong(stand(*spot))
 
 
 def after_update() -> list[str]:
-    """`kit update` brings new skills: they are linked at once, where they were linked before or this is Muse's machine."""
+    """`churchkit update` brings new skills: they are linked at once, where they were linked before or this is Muse's machine."""
     if _noted().get("none") or not ours():
         return []
     lines, _ = link(ask=False)

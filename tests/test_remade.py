@@ -248,7 +248,7 @@ def test_the_sermon_is_looked_for_in_another_recording_whoever_wrote_the_summary
 
 @pytest.mark.parametrize("others", [True, False], ids=["the reading had been skipped", "the reading is still to be done"])
 def test_a_summary_given_outside_the_flow_is_written_again_too(sermon, capsys, others):
-    """One given with `kit use`: the step of the flow was never done, and only the figure was said."""
+    """One given with `churchkit use`: the step of the flow was never done, and only the figure was said."""
     sermon.flow("g", FLOW.replace('title = "F"', 'title = "G"').replace('after = ["transcribe"]', 'after = ["transcribe"]\n[steps.end]\npause = "Is it well?"\nafter = ["read"]'))
     record = sermon.sermon("2026-03-22-use", flow="g", title="Use", date="2026-03-22")
     sermon.id, sermon.folder = record["id"], sermon.home / "work" / record["id"]

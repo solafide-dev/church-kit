@@ -165,7 +165,7 @@ schedule, and the person who approves the clip sees it too. You can move the day
 
 Something has to run `churchkit go` on that day to post it. See [Something that goes out on a day](on-a-schedule.md#something-that-goes-out-on-a-day).
 
-**ChurchKit doesn't post late.** If the computer was off from Sunday to Friday, Friday's clip goes out, and `kit go` tells you that the other two didn't. Give them a new day, which can be `today`.
+**ChurchKit doesn't post late.** If the computer was off from Sunday to Friday, Friday's clip goes out, and `churchkit go` tells you that the other two didn't. Give them a new day, which can be `today`.
 If a post gets interrupted at the last step, ChurchKit checks Facebook for it later and saves the link if it's there. It doesn't post it on a different day.
 If a clip went out in one place but not another, it waits for a new day for the other place.
 

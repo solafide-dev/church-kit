@@ -325,7 +325,7 @@ def test_only_what_the_church_names_is_sent(sending, capsys, way):
         church.write("config/github.toml", church.read("config/github.toml").replace('"token"', '"git-push"').replace("can_send", "can_push"))
         church.providers.config.cache_clear()
     church.write("agent/kit.json", "{}")
-    church.write("kit/new.py", "one\n")  # as `kit update` saves the kit's own files
+    church.write("kit/new.py", "one\n")  # as `churchkit update` saves the kit's own files
     git(church.home, "add", "agent/kit.json", "kit")
     git(church.home, "commit", "-q", "-m", "Take in a newer kit")
     church.write("volunteers.csv", "Jane Doe,555-0100\n")

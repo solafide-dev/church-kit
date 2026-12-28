@@ -114,7 +114,7 @@ def sent_off(step, record: dict) -> bool:
 def only_ask(flow, step, record: dict, by_name: bool = False) -> str:
     """Why a post that was sent off may be asked after and no more: today is not its day, or it does not go to this
     place. Then nothing is put out, neither its last request nor another file. "" when it may be. `by_name` is
-    a step that was asked for by itself (`kit do --again`), which goes to its place whatever is said of places."""
+    a step that was asked for by itself (`churchkit do --again`), which goes to its place whatever is said of places."""
     from . import flows
 
     if flow is None or not flows.is_posting(step) or not sent_off(step, record):

@@ -236,7 +236,7 @@ def question(a: dict, b: dict, why: str) -> str:
 
 
 def to_ask() -> list[str]:
-    """What `kit next` says of the library: that pairs wait for a person's word."""
+    """What `churchkit next` says of the library: that pairs wait for a person's word."""
     many = len(songs.alike(every()))
     return [f"songs: {many} pair{'s' if many > 1 else ''} in the library may be one song, and a person says. `churchkit songs --alike` lists them, with a command for each answer."] if many else []
 

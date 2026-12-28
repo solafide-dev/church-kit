@@ -1400,10 +1400,10 @@ def _printed_before(record: dict) -> str:
 
 
 def awaiting_trial(step: flows.Step) -> str:
-    """Why `kit go` leaves a posting step alone: the place's way in is a program, and the
+    """Why `churchkit go` leaves a posting step alone: the place's way in is a program, and the
     church has not yet seen a trial post there. Without this, once several sermons are
-    approved, one `kit go` would post every one of them before anyone had looked at the
-    first. The trial is posted on purpose, one sermon, with `kit do`. Empty when the
+    approved, one `churchkit go` would post every one of them before anyone had looked at the
+    first. The trial is posted on purpose, one sermon, with `churchkit do`. Empty when the
     step may run."""
     tool = flows.tool_of(step)
     if tool is None or tool.kind != "provider" or flows.doer(step) != "code":
@@ -1414,7 +1414,7 @@ def awaiting_trial(step: flows.Step) -> str:
             kind = "sermon" if name == "trial_post" else "clip"
             what = name.removeprefix("trial_")
             look = "look at it on the same day, signed in" if what == "story" else "look at it signed out"
-            return (f"{item['provider']}'s trial {what} is not confirmed yet, so `kit go` posts {'nothing' if what == 'post' else f'no {what}'} there. Post the one "
+            return (f"{item['provider']}'s trial {what} is not confirmed yet, so `churchkit go` posts {'nothing' if what == 'post' else f'no {what}'} there. Post the one "
                     f"{kind} chosen for the trial with `churchkit do {kind.upper()} {step.id}`, {look}, and when the "
                     f"church has seen it write {name} = true under [setup] in config/{item['provider']}.toml.")
     return ""
@@ -1446,7 +1446,7 @@ def only_here() -> list[str]:
 
 @contextmanager
 def saved_with_the_rest():
-    """Around a save that is no step of a flow (`kit save`). It sends all there is, so every step that is ready and
+    """Around a save that is no step of a flow (`churchkit save`). It sends all there is, so every step that is ready and
     only saves is done by it, and what is sent says so already. When nothing was sent, they are as they were."""
     jobs = []
     for flow in flows.every().values():

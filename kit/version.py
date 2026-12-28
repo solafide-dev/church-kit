@@ -112,7 +112,7 @@ def earlier() -> list[str]:
 
 
 def notice() -> str | None:
-    """One line for `kit check` when the kit has changed under the church."""
+    """One line for `churchkit check` when the kit has changed under the church."""
     was, now = seen(), current()
     if was == now:
         return None

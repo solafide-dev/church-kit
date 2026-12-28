@@ -172,7 +172,7 @@ def _listed(blocks: str, *_stamp) -> list[tuple]:
 
     try:
         return bulletins.listed({"blocks": json.loads(blocks)})
-    except ValueError:  # `kit check` says what is wrong with them
+    except ValueError:  # `churchkit check` says what is wrong with them
         return []
 
 
@@ -270,7 +270,7 @@ def _bulletins(values: dict) -> set[Path]:
     try:
         design = bulletins.design(values.get("design") or bulletins.chosen(), values)
         files |= {ROOT / "design" / "bulletin.toml", *bulletins.stylesheets(values, design), *bulletins.templates(values, design).values(), *(block.template for block, _ in _blocks(values))}
-    except ValueError:  # `kit check` says what is wrong
+    except ValueError:  # `churchkit check` says what is wrong
         pass
     fonts = ROOT / "design" / "fonts"
     return {p for p in files if p.is_file()} | ({p for p in fonts.glob("*") if p.suffix.lower() in (".ttf", ".otf", ".ttc", ".otc")} if fonts.is_dir() else set())

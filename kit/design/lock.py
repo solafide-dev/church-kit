@@ -237,7 +237,7 @@ def weeks_for(item: str, at: Path | None = None, most: int = 3) -> dict[str, dic
     if at is None or Path(at).resolve() == ROOT.resolve():
         try:
             out |= engine.past(item, most)
-        except (SystemExit, Exception):  # a church with no data yet, or data that cannot be read: `kit check` says so
+        except (SystemExit, Exception):  # a church with no data yet, or data that cannot be read: `churchkit check` says so
             pass
     return out
 

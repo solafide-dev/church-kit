@@ -68,7 +68,7 @@ def _called(place: str) -> str:
 # Whether the church's own words are for the person ------------------------------------------------------
 
 _TO_THE_AGENT = re.compile(
-    r"`|\buv run\b|\bthe (?:church's )?agent\b|\bthe owner\b|\bwhoever\b|\breminder\b|\bsilence is\b|\bno reply\b|\bpass(?:es)? (?:this|it)\b"
+    r"`|\buv run\b|(?-i:\bchurchkit\b)|\bthe (?:church's )?agent\b|\bthe owner\b|\bwhoever\b|\breminder\b|\bsilence is\b|\bno reply\b|\bpass(?:es)? (?:this|it)\b"
     r"|^\s*(?:the (?:person|pastor|preacher|elders?|church|admin|office)|some(?:one|body)|an? \w+)\b[^.?]*\b(?:says?|said|approves?|has|have|looks?|watch(?:es|ed)?|checks?)\b", re.I)
 
 
@@ -136,8 +136,8 @@ _PLAIN: tuple[tuple[str, object], ...] = (
 _CHOICE = re.compile(r"\d+ cards were made to choose from|the church chooses from|\.png has this week's card beside|this card was handed in as a finished picture")  # of the card, and settled with it
 _BUTTONS = re.compile(r"(?:option \d+: |every option: )?(.+?) stands? at .+?, (?:where the apps lay their own buttons and words|too near the side), .*")
 _QUOTED = re.compile(r"\"[^\"]*\"|\u201c[^\u201d]*\u201d")
-_NO_SPEECH = re.compile(r"^\S*$|\buv run\b|(?:^|\s)(?:/|~/|[A-Za-z]:[\\/])[\w.-]+[\\/]")  # in quotes, and still a name, a command or a path
-_ORDERS = re.compile(r"\buv run\b|`|\(docs/|\bkit (?:set|go|do|next)\b|(?:^|[\s(\"'])(?:/|~/|[A-Za-z]:[\\/]+|work/|data/|config/|design/)[\w.~-]")  # a command, a guide or a path
+_NO_SPEECH = re.compile(r"^\S*$|\buv run\b|(?-i:\bchurchkit\b)|(?:^|\s)(?:/|~/|[A-Za-z]:[\\/])[\w.-]+[\\/]")  # in quotes, and still a name, a command or a path
+_ORDERS = re.compile(r"\buv run\b|(?-i:\bchurchkit\b)|`|\(docs/|\bkit (?:set|go|do|next)\b|(?:^|[\s(\"'])(?:/|~/|[A-Za-z]:[\\/]+|work/|data/|config/|design/)[\w.~-]")  # a command, a guide or a path
 
 
 def _plain(line: str) -> str:

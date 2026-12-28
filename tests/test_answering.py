@@ -83,7 +83,7 @@ def test_gemini_answers_in_the_agents_place(church, capsys, monkeypatch):
     church.kit("do", SERMON, "posts", "--again", capsys=capsys)
     assert sent["path"] == "/gemini-test:generateContent"
 
-    # The church's work uses Gemini, so `kit providers` says so, and why.
+    # The church's work uses Gemini, so `churchkit providers` says so, and why.
     code, said = church.kit("providers", capsys=capsys)
     assert "answering" in said and "`answered_by` in config/custom-fake-posts.toml" in said
     assert [line for line in said.splitlines() if line.startswith("gemini")][0].split()[1:3] == ["set", "up"]
@@ -164,7 +164,7 @@ def test_an_empty_answered_by_means_the_agent(church, capsys):
         assert church.providers.answers_by_program(tool, values) is False
     assert church.flows.doer(flow.steps["posts"]) == "agent"
 
-    # `kit providers` shows the agent filling answering, and why.
+    # `churchkit providers` shows the agent filling answering, and why.
     code, said = church.kit("providers", capsys=capsys)
     rows = [line.split(None, 2) for line in said.splitlines() if line.strip().startswith("answering")]
     assert rows == [["answering", "agent", "the kit's own, for every thinking step whose `answered_by` is not set"]]

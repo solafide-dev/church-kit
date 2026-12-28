@@ -669,7 +669,7 @@ def test_the_question_for_a_clip_is_one_text_with_all_that_goes_out(folk):
     for part in (f"the AI agent that helps {church}", "Before I go ahead, I need a yes from an elder, so I'm asking you.", "Can this clip go out like this? Please watch it to the end with the sound on", "The clip and its words are right.", "I'm writing about the clip \u201cA gift\u201d, from the sermon \u201cSaved by Grace\u201d on Ephesians 2:8", "Come with empty hands.",
                  "Here's the post for Facebook and YouTube:\n\nA gift\n\nHear it.\n\nThe whole sermon is on our channel.", "I've attached the video and the cover picture.", "If you say yes, it goes out on Facebook and YouTube on", ", from noon.", "Just reply in your own words"):
         assert part in text, (part, text)
-    assert text.count("The whole sermon is on our channel.") == 1 and "example.org" not in text and "uv run" not in text and ID not in text, text
+    assert text.count("The whole sermon is on our channel.") == 1 and "example.org" not in text and "churchkit" not in text and "uv run" not in text and ID not in text, text
     assert "Subject, for an email: Sermons: Can this clip go out like this? \u201cA gift\u201d\n" in said, "with what the church finds these emails by"
     assert "clip.mp4` (2.3 MB)" in said and "cover.jpg` (41 KB)" in said
     assert said.count("~~~text") == 1, "one text, whichever ways there are"
@@ -683,7 +683,7 @@ def test_the_question_for_a_clip_is_one_text_with_all_that_goes_out(folk):
 def test_the_question_for_a_sermon_and_for_the_church_as_a_whole(folk):
     begin(folk, table='approve = { title = "elder" }\n"choose the trial mug" = { title = "admin", yes = 1 }\n')
     text = folk.do("ask", "--at", ID, "approve", "Mind the second line. To change it: churchkit set X title Y")[1].partition("~~~text\n")[2].partition("\n~~~")[0]
-    assert "the sermon \u201cSaved by Grace\u201d on Ephesians 2:8, by Pastor Tom, " in text and "The card is right." in text and "- Mind the second line.\n" in text and "uv run" not in text and "If you say yes" in text, text
+    assert "the sermon \u201cSaved by Grace\u201d on Ephesians 2:8, by Pastor Tom, " in text and "The card is right." in text and "- Mind the second line.\n" in text and "churchkit" not in text and "uv run" not in text and "If you say yes" in text, text
     folk.do("run", "choose the trial mug", "--about", "The blue one, for the welcome table.")
     text = folk.do("ask", "--at", "choose-the-trial-mug", "agreed")[1].partition("~~~text\n")[2].partition("\n~~~")[0]
     assert "I'd like your okay on something: choose the trial mug. Here's the plan:\n\nThe blue one, for the welcome table." in text and "a yes from an admin" in text and "If you say yes, I'll" in text, text
@@ -951,10 +951,10 @@ def test_a_yes_that_posts_to_one_place_and_not_to_the_other_says_so(folk, after)
 ])
 def test_what_was_said_stays_whole_in_the_question(folk, line, kept):
     text = folk.question._plain(line)
-    assert kept in text and "uv run" not in text, text
+    assert kept in text and "churchkit" not in text and "uv run" not in text, text
 
 
 def test_a_command_or_a_path_in_quotes_is_still_left_out(folk):
     for line in ('Do this: "churchkit go now".', 'It is in "/home/a/church folder/card.png".', 'Look at "work/x/card.png".', "the kit found nothing. See `x`."):
         text = folk.question._plain(line)
-        assert "uv run" not in text and "card.png" not in text and "`" not in text and "the kit" not in text, text
+        assert "churchkit" not in text and "uv run" not in text and "card.png" not in text and "`" not in text and "the kit" not in text, text

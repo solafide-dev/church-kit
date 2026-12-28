@@ -37,7 +37,7 @@ stays on your computer.
 ChurchKit runs `churchkit check` first. If there's an error, it doesn't save, and it tells you what
 to fix.
 
-**The repository has to be private.** It has names, notes and orders of service in it. `kit save` checks every
+**The repository has to be private.** It has names, notes and orders of service in it. `churchkit save` checks every
 time, and stops if the public could read it. Your website is in a separate repository that only
 has the finished pages ([Putting it online](../tools/make-website/docs/online.md)).
 
@@ -54,12 +54,12 @@ churchkit pull
 ```
 
 Run this before you start, if someone else, another computer or another agent may have saved something. Also run it
-if `kit save` says that GitHub has changes this folder doesn't. You keep your own unsaved changes.
+if `churchkit save` says that GitHub has changes this folder doesn't. You keep your own unsaved changes.
 Use it instead of `git pull`, which can't read a private repository if the computer only has a
 token.
 
 - **If you both changed the same lines,** ChurchKit doesn't bring anything in, and tells you which file it is. Set your change
-  aside, run `kit pull`, and then make your change again.
+  aside, run `churchkit pull`, and then make your change again.
 - **If it gets interrupted,** the next command tells you. Run `churchkit pull` again. It restores
   your unsaved changes and finishes.
 
@@ -148,7 +148,7 @@ a deleted file, a renamed file and a few hundred files at once. If it can't do a
 | Somebody else saved at the same moment | The same. |
 | Both changed the same lines | It tells you which file. Your version is still here. Decide what the lines should say, then save again. |
 | Anyone can read the repository | Make it private. The message tells you how. `churchkit save --still-public "..."` saves once anyway. If there are orders of service, songs, work files or notes in it, it saves nothing and lists them, unless you give the flag twice. |
-| `kit check` finds an error | Fix what it lists. |
+| `churchkit check` finds an error | Fix what it lists. |
 | A change saved here with git holds a file that is not in `paths` | It tells you which file. If it should be saved, add it to `paths`. |
 | The repository there has nothing in common with this folder | Your church's repository was renamed, and the website now has its old name. The message tells you how to point this folder at the right one. |
 | This change has a file of `.github/workflows/` in it | Your token isn't allowed to change workflows. It can save everything else. [GitHub](providers/github.md#a-change-to-a-workflow) has the two ways. |

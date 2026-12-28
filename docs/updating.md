@@ -75,7 +75,7 @@ The last command also lists any ChurchKit file you changed yourself.
 It fetches the kit from its own repository, works out what changed since the version you have,
 and puts that into your folder as one ordinary change. It sends nothing: your next
 `churchkit save` does. Your repository can be private and need not be a fork of the kit's.
-`agent/kit.json` says which version you have; only `kit update` writes it. An update by a kit older than 0.8 writes none, and none has to be made by hand: the next
+`agent/kit.json` says which version you have; only `churchkit update` writes it. An update by a kit older than 0.8 writes none, and none has to be made by hand: the next
 update finds the version by itself, and writes it.
 
 - **Your files are never changed:** `church.toml`; everything in `config/`, `data/`,
@@ -241,9 +241,9 @@ The first says what would be done and changes nothing. The second does it. Then:
   put there itself is in order. Show the person anything else. Deleting it does not take it out of the history: a password or a key in it must be changed.
 - `churchkit check` should say 0 errors.
 - **The church's look is in one folder now, `design/`:** its colours, fonts and logo, what the slide tools and the bulletin knew of it,
-  and the website's own files. Run `churchkit design status`. Read what `kit migrate` printed, and put right what it named: a tool or
+  and the website's own files. Run `churchkit design status`. Read what `churchkit migrate` printed, and put right what it named: a tool or
   a prompt of the church's own that still says `branding/`, `slide-plain` or `slide-designed`, or a setting that has no place any more.
-  A font that `kit migrate` or `kit check` says has no file is brought in with `churchkit design take`. Nobody is asked again for a yes to
+  A font that `churchkit migrate` or `churchkit check` says has no file is brought in with `churchkit design take`. Nobody is asked again for a yes to
   a week that has one. [The church's look](design-language.md) is the guide.
 - **A church that had its look in words** (it used the tool `slide-designed`, with a design language and examples) has no card yet that is drawn
   from them: the agent drew each one itself. The move carries over the words, and the cards the church chose are the first of its
@@ -252,12 +252,12 @@ The first says what would be done and changes nothing. The second does it. Then:
 - **Which pages change.** None, for most churches. One that has sermons cut out of whole services, and comes from a version before 0.7.2, will see those sermons' pages
   change a little: what was said before and after the sermon is folded away at the sentence now, and no longer at the paragraph, and some
   paragraphs and the passages named beside them fall differently. No word that was said is lost. A passage that a sermon's record gives twice stands once in the lists.
-- **Look for the line about the website** near the end of what `kit migrate` printed. `Compared: the website reads the same look as
+- **Look for the line about the website** near the end of what `churchkit migrate` printed. `Compared: the website reads the same look as
   before the move, setting for setting.` is what you want: the website looks as it did. **At `NOT THE SAME`, stop.** It names what
   differs. Save nothing, go no further, and tell the person, with that line. Where it says that the look could not be compared, run
   `churchkit make website` and look at the pages before you go on.
 
-What `kit migrate` could not do itself, it says, with what to do:
+What `churchkit migrate` could not do itself, it says, with what to do:
 
 - **`[branding]` stays in `church.toml`:** a design file of the church's own was there before the move. The website goes on as it was.
   Bring the two together as it says, and run `churchkit migrate` again.
@@ -268,7 +268,7 @@ What `kit migrate` could not do itself, it says, with what to do:
 What the church had written in `[branding]`, with its remarks, is kept in `design/moved-in-0.8/branding-as-it-was.toml`. When
 `branding/` holds nothing but its `README.md`, it may be deleted.
 
-If `kit migrate` says "Nothing was moved", it names the file that stopped it and what is wrong.
+If `churchkit migrate` says "Nothing was moved", it names the file that stopped it and what is wrong.
 Put that right and run it again.
 
 <a id="before-step-4-facebook"></a>
@@ -508,7 +508,7 @@ It is `git pull` this once, because the older kit there knows no `kit pull`. Fro
 a machine has only a token. Where git cannot read the private repository there, make a fresh copy beside the old folder, as
 [Start here](start.md#stage-4-get-it-onto-your-machine-and-read-its-rules) says, and move `.env` and `work/` into it.
 
-`kit migrate` takes in what only that machine knew, and changes nothing
+`churchkit migrate` takes in what only that machine knew, and changes nothing
 that has been moved. Where the machine has an older copy of something that was moved elsewhere, it
 keeps both and says where each is.
 
@@ -517,7 +517,7 @@ keeps both and says where each is.
 - In `agent/setup.md` (a church that has none gets one now: `agent/README.md` says what goes in it): that the repository is private, its name if that is new, where the website's repository is, and how
   its key is made again (first `churchkit pull`, in a folder with nothing unsaved, since the command also sends the website as that folder has it; then `churchkit setup website --new-key --yes`). Where the church posts to Facebook with an app of its own: the address of its privacy page.
 - In `agent/decisions.md`: what was done, on which day, and who said yes.
-- Anywhere in your notes that says `git pull`, `sermon-index`, `kit build`, or that the repository is
+- Anywhere in your notes that says `git pull`, `sermon-index`, `churchkit build`, or that the repository is
   public.
 - **What starts the work by itself, outside the repository:** a schedule, a saved instruction or a memory in your own product, on each
   machine. `kit` cannot see those. Look for each one, and put `churchkit pull` where it says `git pull`. A weekly start that begins with
@@ -594,7 +594,7 @@ being given them.
 ## Moving from a version before 0.7
 
 `churchkit migrate` does every move there has been, one after another, so the steps above are the
-same. A kit older than 0.6.3 has no `kit update`. Bring the new one in with git:
+same. A kit older than 0.6.3 has no `churchkit update`. Bring the new one in with git:
 
 ```sh
 git remote add upstream https://github.com/solafide-dev/church-kit.git

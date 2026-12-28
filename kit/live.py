@@ -3,7 +3,7 @@
 Saved is not live: a sermon is saved in the church's own repository, and its page is live
 once a website made from it has been sent and is being served. Every website the kit makes
 carries `made.json`: which kit made it, when, and for each sermon a few letters that change
-when its page would (`as`), and since when it has been there like that (`since`). `kit show`
+when its page would (`as`), and since when it has been there like that (`since`). `churchkit show`
 asks the website itself for it.
 """
 

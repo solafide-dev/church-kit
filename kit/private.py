@@ -1,6 +1,6 @@
 """That the church's repository is private, asked before anything is saved there.
 
-From 0.8 it holds names, notes, orders of service and the words of songs, so `kit save` stops
+From 0.8 it holds names, notes, orders of service and the words of songs, so `churchkit save` stops
 where the public can read it, and says what to do. A church on its way from an earlier version
 is let through until its data has been moved to format 3; for the few saves it needs after
 that and before its repository is private, `churchkit save --still-public` lets one through on

@@ -1,6 +1,6 @@
 """Finding what a transcript is missing: the stretches of a recording with sound and no
-words (kit.unheard), the transcriber filling them as it goes, `kit check` warning about
-an older transcript that lacks them, and `kit transcripts` measuring and transcribing
+words (kit.unheard), the transcriber filling them as it goes, `churchkit check` warning about
+an older transcript that lacks them, and `churchkit transcripts` measuring and transcribing
 again."""
 
 from __future__ import annotations

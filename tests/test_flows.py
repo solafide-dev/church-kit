@@ -183,7 +183,7 @@ after = ["approve"]
 
 
 def test_taking_a_piece_off_opens_its_step_again_and_the_files_made_from_it(church, capsys):
-    """K14: `kit unset SERMON picture` opens the slide step again, and the video made from
+    """K14: `churchkit unset SERMON picture` opens the slide step again, and the video made from
     the old picture; the approval is asked again; a posting step is never opened."""
     church.write("config/youtube.toml", 'way = "website"\nchannel = "Grace Chapel"\n')
     church.flow("slide", SLIDE_FLOW)

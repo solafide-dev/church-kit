@@ -731,7 +731,7 @@ def test_the_agent_looks_with_its_browser_where_the_kit_cannot(full):
     assert code == 1 and "last line" in said and full.asked()[0]["state"] == "begun", said
     assert full.do("posted", report["id"], "--url", f"{SITE}/issues/12", "--looked", "It is there.")[0] == 1, "the last line holds the report's number"
     assert full.do("posted", report["id"], "--url", f"{SITE}/discussions/12", "--looked", f"Report {report['id']}")[0] == 1, "a fault is an issue"
-    code, said = full.do("posted", report["id"], "--url", f"{SITE}/issues/12", "--looked", f"Posted by a church's AI agent with `kit report`. Report {report['id']}, fault {report['fault']}.")
+    code, said = full.do("posted", report["id"], "--url", f"{SITE}/issues/12", "--looked", f"Posted by a church's AI agent with `churchkit report`. Report {report['id']}, fault {report['fault']}.")
     kept = full.asked()[0]
     assert code == 0 and kept["state"] == "posted" and kept["number"] == 12 and kept["url"] == f"{SITE}/issues/12", said
 

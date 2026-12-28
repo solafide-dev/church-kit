@@ -414,7 +414,7 @@ def own(settings: dict) -> bool:
 
 def problems(settings: dict) -> tuple[list[str], list[str]]:
     """What is wrong with the settings of a bulletin and what a church made for it, and what is
-    to be looked at, for `kit check`."""
+    to be looked at, for `churchkit check`."""
     wrong, look = block_problems(settings), []
     # What nothing prints yet is read as well: a block in custom/ is there to be used.
     used = {_named(b) for b in settings.get("blocks") or [] if isinstance(b, dict)}

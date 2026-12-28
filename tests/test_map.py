@@ -1,4 +1,4 @@
-"""`kit map`: the picture of a flow, of where a sermon stands in it, of all of them, and of a change;
+"""`churchkit map`: the picture of a flow, of where a sermon stands in it, of all of them, and of a change;
 and the words in it, which a person at church is to know."""
 
 import json

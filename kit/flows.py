@@ -571,7 +571,7 @@ def _cautions(flow: Flow) -> list[str]:
                        "them, name them in 'after'.")
     for steps in loops(flow):
         out.append(f"steps {_and([repr(s) for s in steps])} each change what another of them works from, so they would be done again and again. "
-                   "`kit go` stops after three times, and what comes after them is not done. Take out of one task's `shows` what need not "
+                   "`churchkit go` stops after three times, and what comes after them is not done. Take out of one task's `shows` what need not "
                    "be done again for, or have one tool do both jobs.")
     return out
 
@@ -1450,7 +1450,7 @@ def to_ask(flow: Flow, record: dict) -> list[dict]:
         return []
     now = state(flow, record)
     left = [flow.steps[s] for s, w in now.items() if w["state"] not in ("done", "skipped") and not flow.steps[s].is_pause]
-    away = records.elsewhere(record)  # there, on another machine: `kit next` says so by the step
+    away = records.elsewhere(record)  # there, on another machine: `churchkit next` says so by the step
     lacks = lambda s, p: p != "media" and p not in away and not records.has(record, p, settings(s))
     needed = [p for s in left for p in needs(s) if lacks(s, p)]
     out = []

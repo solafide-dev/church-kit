@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from . import KIT, ROOT
 
 CHURCH_TOML = ROOT / "church.toml"
-SCHEMA = 3  # 2 kept the church's look here, in [branding]; it is in design/ now, and `kit migrate` moves it
+SCHEMA = 3  # 2 kept the church's look here, in [branding]; it is in design/ now, and `churchkit migrate` moves it
 
 
 class ConfigError(SystemExit):

@@ -96,7 +96,7 @@ def test_a_week_starts_from_the_newest_recording_in_drive_and_ends_by_filing_it(
     assert church.records.recordings(record)[0]["filed"] and [n for n, _, _ in script.done.values()] == ["2026-03-08 Sunday.mp3"]
     assert church.flows.state(flow, record)["file"]["state"] == "done"
 
-    # `kit providers` says Drive is how this church's storage is reached, and why.
+    # `churchkit providers` says Drive is how this church's storage is reached, and why.
     code, said = church.kit("providers", capsys=capsys)
     assert "storage      drive" in said and "the only provider that offers storage.fetch" in said
 
@@ -272,7 +272,7 @@ def test_an_undated_recording_is_asked_about_when_a_sermon_of_another_day_waits(
 
 def _commands(said: str) -> list[list[str]]:
     """Each command the question gives, as a shell reads it, without `churchkit`."""
-    return [shlex.split(line[line.index("churchkit"):])[3:] for line in said.splitlines() if "churchkit start" in line]
+    return [shlex.split(line[line.index("churchkit"):])[1:] for line in said.splitlines() if "churchkit start" in line]
 
 
 @pytest.mark.parametrize("day", ["", "2031-01-05 "])

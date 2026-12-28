@@ -389,7 +389,7 @@ def with_heard(words: list[list], new: list[list], start: float, end: float) -> 
 
 
 def main(record: dict) -> int:
-    """`kit edges SERMON`: hear the few seconds around each end again, and say what is there."""
+    """`churchkit edges SERMON`: hear the few seconds around each end again, and say what is there."""
     ref, held = records.ref(record), around(record)
     recording = records.get(record, "recording")
     if held and held["to_come"]:

@@ -368,7 +368,7 @@ def as_finished(path: Path) -> lock.Made:
 
 
 def _ref(item: str, given: str) -> str:
-    """What a week is called where an item has another type than a sermon: `kit design show clip --week ID`."""
+    """What a week is called where an item has another type than a sermon: `churchkit design show clip --week ID`."""
     return given if item == "card" or "/" in given else f"{'clip' if item == 'clip' else 'service'}/{given}"
 
 
@@ -1225,7 +1225,7 @@ RUN = {"moving": cmd_moving, "keep": cmd_keep, "starts": cmd_starts, "start": cm
 
 
 def add(sub) -> None:
-    """The parts of `kit design`, for the command line."""
+    """The parts of `churchkit design`, for the command line."""
     p = sub.add_parser("status", help="where each item stands: whose design it is made in, and whether the church's yes holds")
     p = sub.add_parser("starts", help="the looks a church can begin from")
     p = sub.add_parser("start", help="make the design folder from a starting point, or bring one item in again from one")
@@ -1302,7 +1302,7 @@ def _before_the_move() -> None:
     try:
         held = tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     except (tomllib.TOMLDecodeError, UnicodeDecodeError):
-        return  # `kit check` says what is wrong with it
+        return  # `churchkit check` says what is wrong with it
     if "branding" in held:
         raise Stop("This church's look is still [branding] in church.toml, from before version 0.8. Move it to design/ first, which changes no page and asks nobody anything:\n"
                    "  churchkit migrate --dry-run   says what would be moved\n  churchkit migrate             moves it\nThen run this again.")

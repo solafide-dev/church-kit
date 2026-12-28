@@ -106,7 +106,7 @@ folder that another web server can use.
 If you don't choose an address, your website is at `https://OWNER.github.io/sermons`.
 
 For `sermons.yourchurch.org`, run the setup with `--address`, as above. Then the person who manages your church's
-domain adds one record, which `kit setup website` prints: a `CNAME` for `sermons` that points to
+domain adds one record, which `churchkit setup website` prints: a `CNAME` for `sermons` that points to
 `OWNER.github.io`. (At Cloudflare, set it to "DNS only".) This doesn't affect your main website
 or your email. GitHub needs up to an hour to set up security. Then run the setup one more time ([`churchkit pull` first](#before-it-is-run-again))
 to turn on https.

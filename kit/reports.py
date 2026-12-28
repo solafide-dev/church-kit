@@ -379,21 +379,21 @@ def _setup() -> str:
 
 
 def _foot(report_id: str, fault: str = "") -> str:
-    return f"---\nPosted by a church's AI agent with `kit report`. Report {report_id}{f', fault {fault}' if fault else ''}."
+    return f"---\nPosted by a church's AI agent with `churchkit report`. Report {report_id}{f', fault {fault}' if fault else ''}."
 
 
 RAISED = re.compile(r"^\s*(?:[\w.]+\.)?\w*(?:Error|Exception|Exit|Interrupt|Timeout|Warning)\b\s*(?::.*)?$")  # as a program in Python ends
 WRONG = re.compile(r"(?i)\b(?:\w*error|fail(?:s|ed|ure)?|refused|denied|rejected|crash(?:ed)?|fatal|panic|invalid|unrecogni[sz]ed|unsupported|unexpected|not found|no such|could not|can(?:no|')t|cannot|unable to|not done|"
                    r"answered [1-9]\d\d+|exit(?:ed)?(?: with)?(?: code| status)? [1-9]\d*|timed out|does not apply)\b")
-SUMMARY = re.compile(r"(?i)^\s*(?:ran \d+ steps?\b|this command did not succeed|(?:uv run |bin/)kit |every command says|log saved|see the log)")
+SUMMARY = re.compile(r"(?i)^\s*(?:ran \d+ steps?\b|this command did not succeed|uv run kit |(?:\./)?churchkit [a-z]every command says|log saved|see the log)")
 NOT_DONE = re.compile(r"(?i)\b(?<!\(it )did not finish\b")
-LEFT_OVER = re.compile(r"^\s+(\S+)\s+\S+: .*\(it did not finish\)")  # as `kit go` lists it at its end
+LEFT_OVER = re.compile(r"^\s+(\S+)\s+\S+: .*\(it did not finish\)")  # as `churchkit go` lists it at its end
 FRAME = re.compile(r"^\s*File \"(?:[^\"]*?[/\\])??((?:custom[/\\](?:tools|providers|checks|blocks)|(?:kit|tools|providers|checks)(?![^\"]*[/\\](?:kit|custom|tools|providers|checks)[/\\]))[/\\][^\"]*)\", line (\d+), in (\S+)")
 VERSION = re.compile(r"(?i)^\s*[\w .-]{2,30}?(?: version)?[ =:]+v?\d+(?:\.\d+)+[\w.+-]*\s*$")
 
 
 def _refusals(lines: list[str]) -> list[int]:
-    """What a step said when it stopped, in a plain sentence: the lines under it, for each that `kit go` says did not finish."""
+    """What a step said when it stopped, in a plain sentence: the lines under it, for each that `churchkit go` says did not finish."""
     out = []
     for who in dict.fromkeys(m[1] for line in lines if (m := LEFT_OVER.match(line))):
         at = next((n for n in range(len(lines) - 1, -1, -1) if lines[n].startswith(f"{who}: ")), None)
@@ -405,7 +405,7 @@ def _refusals(lines: list[str]) -> list[int]:
 
 
 def _wrong_lines(text: str) -> list[str]:
-    """The lines that say what went wrong, the last thing raised first; what `kit go` says last of every run is none."""
+    """The lines that say what went wrong, the last thing raised first; what `churchkit go` says last of every run is none."""
     lines = text.splitlines()
     raised = [n for n, line in enumerate(lines) if RAISED.match(line)]
     after = [next((k for k in range(n + 1, len(lines)) if lines[k].strip()), None) for n, line in enumerate(lines) if NOT_DONE.search(line) and not SUMMARY.match(line)]
@@ -695,7 +695,7 @@ def _to_read(report: dict) -> list[str]:
     _keep({**report, "shown": _seen(report)})
     where = f"as a comment under number {report['on']}" if report.get("on") else PLACES[KINDS[report["kind"]][1]]
     return [f"# Read this once before it is posted ({where})", "", *([f"Title: {report['title']}", ""] if report.get("title") else []), "~" * 60, report["body"], "~" * 60, "",
-            f"{READ} A program has looked, and it does not find everything: a first name, a place, what somebody told you. This look is yours. The church's yes to reports covers the post, so do not ask for one.",
+            f"{READ} A program has looked, and it does not find everything: a first name, a place, what somebody told you. This look is yours. Do not ask the church for a yes: the one it gave to reports covers the post.",
             f"  There is nothing: churchkit report post {report['id']}   (now, and then go on with your work)",
             "  There is something: run the command again with other words, and this one is dropped. Not to be posted at all: churchkit report drop " + report["id"]]
 

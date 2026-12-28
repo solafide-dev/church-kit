@@ -169,7 +169,7 @@ after = ["approve"]
 churchkit set clip/... video PATH-OF-THAT-FILE        # and cover, where it has one
 churchkit leave FLOW clip/...                         # the flow that would draw it again
 churchkit join clip-ready clip/...
-churchkit next clip/...                               # the question, about this file; then `kit pass` with what they said
+churchkit next clip/...                               # the question, about this file; then `churchkit pass` with what they said
 ```
 
 **If the clip's files are on another computer,** ChurchKit doesn't remake them on this one. `churchkit next` tells you where they are. Keep working on that computer, or copy the clip's folder in `work/` over. To remake it here anyway, use

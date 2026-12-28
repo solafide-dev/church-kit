@@ -297,7 +297,7 @@ churchkit ask --to john-carter "I sent you a short video as a test. Does it play
 ```
 
 ChurchKit writes a short message around it and shows how to reach that person. The message says that their answer won't post anything or count as a yes.
-If something is waiting for approval, use the pause, or `kit run` as shown above. `kit run` asks for a yes or a no, so it won't take an open question.
+If something is waiting for approval, use the pause, or `churchkit run` as shown above. `churchkit run` asks for a yes or a no, so it won't take an open question.
 If a question is part of the text people are approving, like a line from a catechism, put it in quotes.
 
 ## Asking, and what came back
@@ -323,7 +323,7 @@ churchkit answer latest approve yes --by john-carter --way email --words "Ship i
 ```
 
 An answer is `yes`, `no`, `unclear` or `found`. As soon as enough people have said yes, the step is done, and ChurchKit lists
-anyone else who was asked, so the agent can let them know. If someone was asked more than one way, `kit answer` says which of the other ways to use to tell them it's settled.
+anyone else who was asked, so the agent can let them know. If someone was asked more than one way, `churchkit answer` says which of the other ways to use to tell them it's settled.
 
 What the agent keeps to:
 

@@ -330,7 +330,7 @@ def _toml(path: Path):
     try:
         return _plain(tomllib.loads(path.read_text(encoding="utf-8")))
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
-        return {"": "it cannot be read"}  # which `kit check` says too
+        return {"": "it cannot be read"}  # which `churchkit check` says too
 
 
 def _flat(value, at: str = "") -> dict:
@@ -926,7 +926,7 @@ def instead(record: dict, why: str) -> None:
 
 @contextmanager
 def carried(why: str):
-    """While the kit itself rewrites the church's files (`kit migrate`): what was agreed to before is agreed to after."""
+    """While the kit itself rewrites the church's files (`churchkit migrate`): what was agreed to before is agreed to after."""
     waited = {c.key for c in changes()}
     yield
     _forget()

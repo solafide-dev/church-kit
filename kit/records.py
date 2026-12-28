@@ -112,7 +112,7 @@ def _old(path: Path) -> bool:
     try:
         held = json.loads(text)
     except ValueError:
-        return False  # `kit check` says what is wrong with it
+        return False  # `churchkit check` says what is wrong with it
     return isinstance(held, dict) and (format3.is_old(held) if held.get("type") else any(k in held for k in ("flow", "filled", "places")))
 
 

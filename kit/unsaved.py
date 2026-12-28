@@ -1,4 +1,4 @@
-"""What was not saved while `kit pull` brings in what others saved.
+"""What was not saved while `churchkit pull` brings in what others saved.
 
 The files are put back to what git has for a moment, so what was not saved is first given to
 git's own list (`git stash list`), and a note of it is kept in work/_kit/. When the pull is
@@ -65,5 +65,5 @@ def said() -> str:
     held = waiting()
     if not held or locks.busy("the folder"):  # a pull is under way in another process
         return ""
-    return ("`kit pull` was stopped half way here, and what was not saved then is not in the files now. It is safe in git "
+    return ("`churchkit pull` was stopped half way here, and what was not saved then is not in the files now. It is safe in git "
             f"({_listed(held['stash']) or held['stash'][:10]} in `git stash list`). Run `churchkit pull` before anything else: it puts it back.")

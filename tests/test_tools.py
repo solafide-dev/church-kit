@@ -979,7 +979,7 @@ def test_the_churchs_work_is_saved_outside_a_flow_with_one_command(pushed, capsy
 @needs_git
 def test_a_settings_file_that_cannot_be_read_is_not_sent(pushed, capsys):
     """Providence, 2026-12-20: a hand-edited settings file with a broken string was saved,
-    and the website's run failed on it twice. `kit save` now runs the whole check first."""
+    and the website's run failed on it twice. `churchkit save` now runs the whole check first."""
     church = pushed
     before = git(church.remote, "log", "-1", "--format=%H")
     church.write("config/write-posts.toml", 'instructions = Speaker names carry their office.\n"""\n')
@@ -1444,7 +1444,7 @@ def test_a_new_start_on_a_cut_recording_is_refused_with_what_puts_it_right(churc
     for line in said[said.index("To cut it again"):].splitlines()[1:]:
         if "kit go" in line or "kit next" in line:
             continue
-        asked = shlex.split(line.split("     (")[0].replace("PATH", shlex.quote(str(sound))))[3:]
+        asked = shlex.split(line.split("     (")[0].replace("PATH", shlex.quote(str(sound))))[1:]
         if asked[2] == "sermon_bounds":
             church.kit("go", capsys=capsys)
             church.kit("next", capsys=capsys)

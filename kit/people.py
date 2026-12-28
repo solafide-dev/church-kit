@@ -188,7 +188,7 @@ def make_sure_private(seen: bool = False) -> None:
     if private is False:
         raise SystemExit(f"Nobody was written down: anyone can read {name}, and how somebody is reached is not to be read there. "
                          f"Make the repository private first: docs/saving.md says how.\n{ELSE}")
-    if kept_on_purpose() or seen or any_here():  # who is here already went through this; and `kit save` looks again before anything is sent
+    if kept_on_purpose() or seen or any_here():  # who is here already went through this; and `churchkit save` looks again before anything is sent
         return
     where = f"https://github.com/{name}" if name else "the church's repository at GitHub"
     raise SystemExit("Nobody was written down yet: the kit could not see whether the church's repository is private, and people's addresses go in it.\n"

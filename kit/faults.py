@@ -150,7 +150,7 @@ def what_to_do(fault: dict) -> list[str]:
 
 
 def for_next() -> list[str]:
-    """For `kit next`: what is still to be reported, a line each. Where the church said no, nothing goes on about it."""
+    """For `churchkit next`: what is still to be reported, a line each. Where the church said no, nothing goes on about it."""
     from . import reports
 
     try:

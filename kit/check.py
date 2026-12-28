@@ -780,7 +780,7 @@ def _check(report: Report | None = None) -> Report:
 
 
 def before_sending() -> list[str]:
-    """What stops the church's work being sent: every error `kit check` finds, a settings
+    """What stops the church's work being sent: every error `churchkit check` finds, a settings
     file that cannot be read among them. The website's run would stop on the same errors
     once it had arrived, so it is said here, before anything leaves the machine."""
     try:

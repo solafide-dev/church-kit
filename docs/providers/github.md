@@ -104,7 +104,7 @@ churchkit pull
 churchkit save "Take in the newest ChurchKit"
 ```
 
-`kit pull` sees that the file is already there and goes on. You can delete the folder `workflow-ahead` afterward.
+`churchkit pull` sees that the file is already there and goes on. You can delete the folder `workflow-ahead` afterward.
 
 <a id="reports"></a>
 ## Your token can't post reports

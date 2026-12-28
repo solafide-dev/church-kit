@@ -63,7 +63,7 @@ churchkit songs solid rock      # by title, words, a writer's name, or the hymna
 churchkit show song/the-solid-rock
 ```
 
-If only one song matches, `kit songs` also shows when you sang it.
+If only one song matches, `churchkit songs` also shows when you sang it.
 
 ChurchKit knows this from your services. The step `sung` in the service flow saves what you sang the day after. For a bigger question, like
 "What haven't we sung in a year?", your agent looks through `data/services/` and `data/songs/`. If you ask that often, have it build a small

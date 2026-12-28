@@ -107,7 +107,7 @@ from a home or office internet connection.
 ```toml
 # config/make-website.toml
 title = "Grace Community Church Sermons"
-url = "https://your-organization.github.io/sermons"     # `kit setup website` writes this one itself
+url = "https://your-organization.github.io/sermons"     # `churchkit setup website` writes this one itself
 listen_label = "Spotify"
 listen_url = "https://open.spotify.com/show/your-show-id"
 ```

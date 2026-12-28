@@ -158,7 +158,7 @@ def test_a_machine_whose_git_was_given_no_name_can_still_update(apart, capsys, m
 
 
 def test_a_fork_brought_here_by_an_older_kit_goes_on_without_one(apart, capsys):
-    """0.7's own `kit update` merges, as a fork does, and records nothing."""
+    """0.7's own `churchkit update` merges, as a fork does, and records nothing."""
     church = apart
     git(church.home, "fetch", "-q", "--no-tags", str(church.upstream), "refs/tags/v1.1.0")
     git(church.home, "merge", "-q", "--allow-unrelated-histories", "-X", "theirs", "-m", "Take in the kit's newest version", "FETCH_HEAD")

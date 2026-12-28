@@ -154,7 +154,7 @@ churchkit do custom-retreat/spring-retreat packing
 churchkit pass custom-retreat/spring-retreat approve --by "the organizer"
 ```
 
-`kit start` takes the pieces a person gives, by name. You don't need a step that begins the record. The first step does have to
+`churchkit start` takes the pieces a person gives, by name. You don't need a step that begins the record. The first step does have to
 be a tool, though: a flow on a type of your own can't open with a pause, since a pause holds back what comes after something. To show these records in the bulletin, use its settings ([Make a bulletin](bulletin.md#3-blocks)).
 
 ## Another example: events in the bulletin

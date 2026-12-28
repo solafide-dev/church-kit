@@ -1,6 +1,6 @@
 """Save the church's work to its repository, through the repository's provider.
 
-This is the sermon side: nothing goes out while `kit check` finds an error (something
+This is the sermon side: nothing goes out while `churchkit check` finds an error (something
 private, a settings file that cannot be read), the step is marked done in what is
 sent, and the note says which sermon it was. Getting it there is the provider's.
 """

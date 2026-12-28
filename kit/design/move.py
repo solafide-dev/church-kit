@@ -267,6 +267,7 @@ SHIPPED = (
     "bb255627c2881c3069dc3351bc46f60a097fd0e9afd5e1adf70a5a2271e3beb1",
     "1fa60877a3471a8fe4402bf15b077f9ba2e754d87ec6a4ae6a1463f7d7fe026a",
     "6282e2130f0df6af82845ce85a2638113e3c9f72f22105cf3f9d77f9cf5ab405",
+    "93b13ec642e31c70d854f93084ad729be14020b9e17417c40ca59cb9a0c98742",
 )
 
 
@@ -442,7 +443,7 @@ def cards(move: Move, said: list[str]) -> None:
         try:
             was = tomllib.loads(text)
         except tomllib.TOMLDecodeError:
-            continue  # `kit check` says what is wrong with it
+            continue  # `churchkit check` says what is wrong with it
         steps = {name: step for name, step in (was.get("steps") or {}).items() if isinstance(step, dict) and step.get("tool") in ("slide-plain", "slide-designed")}
         if not steps:
             continue
@@ -639,7 +640,7 @@ def _forget() -> None:
 
 
 def saved(move: Move) -> None:
-    """A church that lists what `kit save` sends has branding/ on its list: design/ takes its place."""
+    """A church that lists what `churchkit save` sends has branding/ on its list: design/ takes its place."""
     path = CONFIG / "github.toml"
     paths = _read(path).get("paths")
     if not isinstance(paths, list) or "design" in paths:

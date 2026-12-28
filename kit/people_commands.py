@@ -170,7 +170,7 @@ def _what_waits() -> None:
 
 
 def first_line() -> str:
-    """What is said when somebody is written down, and by `kit check`, while nobody is named for approving."""
+    """What is said when somebody is written down, and by `churchkit check`, while nobody is named for approving."""
     return ("nobody is named for approving yet, so a pause that names nobody is passed as before. To name them, in config/who-may.toml: "
             "approve = { title = \"elder\" }")
 

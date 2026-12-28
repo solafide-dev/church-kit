@@ -49,7 +49,7 @@
     churchkit migrate                bring a church from the earlier layout to this one
     churchkit version                the kit's version, what changed since the church last took one in, and what to do
     churchkit pull                   bring in what was saved to the church's repository by someone else
-    churchkit update [--to VERSION]  bring in the kit's newest version, or that one; `kit save` then sends it
+    churchkit update [--to VERSION]  bring in the kit's newest version, or that one; `churchkit save` then sends it
 """
 
 from __future__ import annotations
@@ -71,7 +71,7 @@ from . import start as starting
 
 def _sermon(text: str) -> dict:
     """A sermon by its id, by the only id that contains the text, or "latest"."""
-    text = text.removeprefix(f"{records.RUN}/") if text.startswith(f"{records.RUN}/{records.RUN_ID}") else text  # as `kit next` writes a run
+    text = text.removeprefix(f"{records.RUN}/") if text.startswith(f"{records.RUN}/{records.RUN_ID}") else text  # as `churchkit next` writes a run
     if text.startswith(records.RUN_ID):
         text = text[len(records.RUN_ID):]
     if text in flows.every() and flows.every()[text].on == "church":
@@ -199,7 +199,7 @@ def cmd_version(args) -> int:
     print(f"This church has taken in: {was or 'nothing is recorded'}")
     if (kit := update.recorded()) and kit.get("version") == now:
         print(f"The kit's own commit here: {kit['commit'][:10]} (agent/kit.json)")
-    if line := newer.newer():  # as last read by `kit next`; nothing is asked now
+    if line := newer.newer():  # as last read by `churchkit next`; nothing is asked now
         print(line)
     from . import reports
 
@@ -272,7 +272,7 @@ def cmd_make(args) -> int:
 
 
 def cmd_build(args) -> int:
-    """What `kit make website` was called before 0.8, for a script that still says so."""
+    """What `churchkit make website` was called before 0.8, for a script that still says so."""
     from . import making
 
     print("note: `churchkit build` is `churchkit make website` since version 0.8.", file=sys.stderr)
@@ -381,7 +381,7 @@ def cmd_update(args) -> int:
     if not result["merged"]:
         return 0
     # What was brought in and how to compare it comes first, and no list of commands: an agent that is handed orders by a
-    # tool, together with many new files, is right to stop at them. What there is to do is in the guide and in `kit version`.
+    # tool, together with many new files, is right to stop at them. What there is to do is in the guide and in `churchkit version`.
     kind, _, name = result["ref"].removeprefix("refs/").partition("/")
     print(f"""
 What was brought in
@@ -1666,7 +1666,7 @@ def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> 
                   for a in flows.ancestors(flow, cut.id))
     lines = [f"churchkit unset {ref} {p}" for p in ("recording", "transcript", "sections") if records.has(record, p)]
     lines += [] if fetched else [f"churchkit set {ref} recording PATH     (the whole recording, as it was before the cut)"]
-    lines += ["churchkit go", f"churchkit next {ref}     (do the steps that are yours, and `kit go` again, until it asks about the cut)",
+    lines += ["churchkit go", f"churchkit next {ref}     (do the steps that are yours, and `churchkit go` again, until it asks about the cut)",
               f"churchkit set {ref} sermon_bounds '{bounds}'"]
     return "\n  ".join([said, why, f"If this only trims it further, counted on the recording as it is now: churchkit set {ref} sermon_bounds '{bounds}' --further",
                           "To cut it again from the whole recording, which is transcribed and read afresh:", *lines])
@@ -1689,7 +1689,7 @@ def _day_or_places(record: dict, piece: str, text) -> str | list:
 
 
 def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
-    """`kit set` for a record of a type that is not a sermon."""
+    """`churchkit set` for a record of a type that is not a sermon."""
     before = _states(record)
     kind = contracts.types()[record["type"]]
     if piece not in kind.pieces:
@@ -2150,7 +2150,7 @@ def cmd_reference(args) -> int:
 
 def commands() -> argparse.ArgumentParser:
     """Every command and what it takes."""
-    parser = argparse.ArgumentParser(prog="kit", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(prog="churchkit", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
 
     sub.add_parser("check", help="check the settings, data, tools and flows").set_defaults(run=cmd_check)
@@ -2477,7 +2477,7 @@ def main(argv: list[str] | None = None) -> None:
     if given[:1] == ["design"] and not {"-h", "--help"} & set(given) and (stop := _not_moved()):
         raise SystemExit(stop)  # before its parts are read: none of them works on data that is not moved
     args = commands().parse_args(argv)
-    noticed = args.command not in ("version", "update") and _what_to_take_in()  # `kit version` says it all itself
+    noticed = args.command not in ("version", "update") and _what_to_take_in()  # `churchkit version` says it all itself
     from . import unsaved
 
     if args.command != "pull" and unsaved.NOTE.exists() and (line := unsaved.said()):

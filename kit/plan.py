@@ -52,7 +52,7 @@ class Planner:
                 starters = ", ".join(t.name for t in tools.every().values() if t.contract and t.contract.scope == "start")
                 raise SystemExit(f"{start} does not begin a sermon. Tools that do: {starters}. Or --from existing.")
             if tool.contract.on == "clip":
-                raise SystemExit("`kit plan` drafts flows for sermons. A flow for clips is written with the church: docs/clips.md has the tools, and docs/flows.md the file.")
+                raise SystemExit("`churchkit plan` drafts flows for sermons. A flow for clips is written with the church: docs/clips.md has the tools, and docs/flows.md the file.")
             self.on = tool.contract.on
             self.add(tool)
 
@@ -279,7 +279,7 @@ class Planner:
         begins = "sermons already in the data" if start == EXISTING else f"`{start}`"
         lines = [
             f"title = {json.dumps(name.replace('-', ' ').capitalize())}",
-            f"about = {json.dumps(f'Drafted by `kit plan`: it begins with {begins} and ends with {_words(goals)}. Say here, in a sentence, what this flow is for.')}",
+            f"about = {json.dumps(f'Drafted by `churchkit plan`: it begins with {begins} and ends with {_words(goals)}. Say here, in a sentence, what this flow is for.')}",
             f"starts = {json.dumps(starts)}",
         ]
         if self.expects:

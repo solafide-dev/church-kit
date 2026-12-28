@@ -1,4 +1,4 @@
-"""`kit map people`: who is who, and who gets asked what, as two pictures and in words. Everybody here is made up."""
+"""`churchkit map people`: who is who, and who gets asked what, as two pictures and in words. Everybody here is made up."""
 
 import pytest
 from PIL import Image

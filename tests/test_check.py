@@ -291,9 +291,9 @@ def test_ordinary_notes_pass(church):
 
 
 def test_a_kit_that_changed_under_the_church_is_noticed(church, capsys):
-    """The church records the version it has taken in. When the kit's differs, `kit check`
-    and `kit next` say so, `kit version` shows the changelog's entries since, and
-    `kit version --read` records the new one."""
+    """The church records the version it has taken in. When the kit's differs, `churchkit check`
+    and `churchkit next` say so, `churchkit version` shows the changelog's entries since, and
+    `churchkit version --read` records the new one."""
     now = church.version.current()
     assert church.version.notice() is None
 
@@ -345,7 +345,7 @@ def test_every_version_has_an_entry_in_the_changelog():
 def test_every_command_says_first_what_the_agent_has_still_to_take_in(church, capsys, monkeypatch):
     """When the kit is newer than the version the church took in, every command begins
     with the prompt of each version since the last that holds what came before, on the error stream, and goes
-    on to do its work. `kit version --read` stops it. CI hears nothing."""
+    on to do its work. `churchkit version --read` stops it. CI hears nothing."""
     older = "0.6.5"
     church.write("agent/kit-version", older + "\n")
     code, said = church.kit("next", capsys=capsys)
@@ -382,7 +382,7 @@ def test_every_command_says_first_what_the_agent_has_still_to_take_in(church, ca
 
 def test_a_version_is_not_recorded_as_taken_in_before_the_data_is_moved(church, capsys):
     """An older kit's last words after its update go from the check to `version --read`, and never
-    name `kit migrate`. Recorded then, the notice that does would be gone."""
+    name `churchkit migrate`. Recorded then, the notice that does would be gone."""
     church.sermon()
     church.write("data/kit.json", '{"format": 2}')
     church.write("agent/kit-version", "0.6.8\n")
@@ -392,7 +392,7 @@ def test_a_version_is_not_recorded_as_taken_in_before_the_data_is_moved(church, 
 
 def test_a_decision_someone_else_wrote_is_shown_until_it_is_marked_read(church, capsys):
     """Work someone else did in the church's repository is in agent/decisions.md. Each entry
-    not yet marked as read is printed by every command, and `kit version --read` marks it."""
+    not yet marked as read is printed by every command, and `churchkit version --read` marks it."""
     church.write("agent/decisions.md", "# Decisions\n\n## 2026-12-13: The owner approves every post\n\nDecided by: the owner.\n")
     church.kit("next", capsys=capsys)
     assert "Nothing records which entries of agent/decisions.md you have read" in church.err

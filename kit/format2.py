@@ -162,7 +162,7 @@ def digest(old: dict, what: str, values: dict | None = None) -> str:
 
 def record(new: dict) -> dict:
     """A record as format 2 had it, from one in format 3, as far as it is still known: for
-    `kit migrate`, which holds it against the one it converted. What it names that is not
+    `churchkit migrate`, which holds it against the one it converted. What it names that is not
     here is what was left out."""
     out = {k: v for k, v in new.items() if k not in ("type", "media", "posts", "public", "sources", "history", "ai_content", "from")}
     if new.get("type") not in (None, contracts.SERMON):

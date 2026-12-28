@@ -840,7 +840,7 @@ def to_make_and_send(dry_run: bool) -> bool:
             say(f"point {path.relative_to(ROOT).as_posix()} at tools/make-website/, where the website's files now are")
             if not dry_run:
                 path.write_text(text.replace("products/sermon-index/", "tools/make-website/"), encoding="utf-8", newline="\n")
-    # What the file says of itself in its remarks, in the kit's own words (what the church wrote of its past is its own): `kit update` may have renamed it already, and leaves what is in it.
+    # What the file says of itself in its remarks, in the kit's own words (what the church wrote of its past is its own): `churchkit update` may have renamed it already, and leaves what is in it.
     for name, was, now in (("make-website", "sermon-index", "make-website"), ("save", "send", "save")):
         path = CONFIG / f"{name}.toml"
         if dry_run and not path.exists():
