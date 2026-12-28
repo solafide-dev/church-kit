@@ -209,7 +209,7 @@ settle = { title = "elder" }
 The kit sends nothing. The agent asks, and writes down what happened:
 
 ```sh
-uv run kit ask --at latest approve        # what to ask, where each is reached, and how
+uv run kit ask --at latest approve        # the whole question, ready to send; whom to ask, where, and how
 uv run kit asked latest approve --of john-carter --way email         # once for each way; --failed "why" where it could not be sent
 uv run kit answer latest approve yes --by john-carter --way email --words "Ship it"
 ```
@@ -219,6 +219,8 @@ names whoever was asked too, so that they can be told.
 
 - **Their own words.** The agent asks what somebody says to it, and not for "a yes". A yes to opening a file is no
   yes to what is in it. The words are kept with the sermon, with who, when and by which way.
+- **One message with all of it.** `uv run kit ask --at` writes the question as one text, the same for every way: who asks and for which church, why they are asked, the title, the whole words of each post, the places, the day, what follows from a yes, and how to answer; and beside
+  it the files to attach, with their size. The agent sends it as it stands.
 - **A question that goes to somebody elsewhere stands by itself.** They, and whatever carries it to them, know nothing of what was said in your chat. It says who asks, and for which church; why; the thing itself, and not a link to go and find; and what follows from a
   yes and from a no.
 - **A yes with a change in it** ("yes, but make the title larger") is written down as `unclear`. The change is made, what is there then is shown, and it is asked again.

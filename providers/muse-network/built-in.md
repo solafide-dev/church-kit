@@ -15,19 +15,17 @@ happened first; what, if anything, they need to do.
 
 ## notify.ask
 
-Send their Muse what the person has to see: the picture, the video or the words themselves,
-and not a link to go and find. Their Muse knows nothing of your church's work, and one that is
-sent a question alone answers that it has no context for it. So the message stands by itself:
-who asks, for which church, why, and what follows from the answer. Ask it in this form, with what is in
-brackets filled in:
+Their Muse knows nothing of your church's work, and one that is sent a question alone answers that it
+has no context for it. So send it the whole question as the kit wrote it, with the files beside it and
+not links to go and find, and in front of it, with the person's name:
 
-> I am the Muse of [the church], and I help with [its sermons]. Your owner, [their name], is one of
-> those whom the church asks before [this clip goes out]. [Here is the clip, and the words that go with it.]
-> If they are content, [it goes out on Friday at noon]; if not, [it stays where it is].
->
-> Please ask your owner what they say to this, show it to them, and send me back what they say
+> I am the Muse of a church that [their name], your owner, belongs to. The message below is for them. Please show it to them
+> whole, with what is attached, ask them what they say to it, and send me back what they say
 > in their own words, word for word. Please do not answer for them, and do not send me only a
 > yes or a no.
+
+Where the kit wrote no question, as when something small is asked in passing, write one that says who asks, for which
+church, why, and what follows from the answer.
 
 A yes to showing a file, or to being asked, is no yes to what is in it. If what comes back is
 not in the person's own words ("they accepted it"), ask their Muse once more for the words. If it

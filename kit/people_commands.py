@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import agreed, asking, contracts, days, flows, history, people, records, runner, who_may
+from . import agreed, asking, contracts, days, flows, history, people, question, records, runner, who_may
 from .people import KIND
 
 
@@ -379,8 +379,8 @@ def how_to_ask(record: dict, step_id: str, step_of, message: str = "", of: str =
         if where["state"] != "ready":
             raise SystemExit(f"{records.ref(record)} {step.id}: " + ("already passed" if where["state"] == "done" else f"not to be asked yet: {where['why']}"))
         said = flows.put_question(flow, step, record)
-    name = records.called(record)
-    text = "\n\n".join(filter(None, [f"About {name}: {step.pause.strip()}", flows.about(record), message, *said]))
+    it = asking.look(flow, step, record)
+    text = "\n".join(question.told(question.question(flow, step, record, it.rule, [message, *said]))) if it else ""
     job = asking.how(flow, step, record, step_id, text, of)
     if not job:
         raise SystemExit("This pause names nobody, and no line `approve` in config/who-may.toml does. Ask the church in the way it chose: uv run kit ask \"...\"")

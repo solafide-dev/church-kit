@@ -347,7 +347,7 @@ def test_how_to_ask_gives_the_address_and_asks_for_their_words(folk):
     begin(folk)
     code, said = folk.do("ask", "--at", ID, "approve")
     assert code == 0, said
-    assert "About Saved by Grace: The card is right." in said and "1. muse-network: John Carter\n2. email: john@example.org" in said
+    assert "The question: The card is right." in said and "1. muse-network: John Carter\n2. email: john@example.org" in said
     assert 'and not for "a yes"' in said and "no yes to what is in it" in said and "Getting in to Muse Network" in said and "Getting in to Email" in said
     code, said = folk.do("ask", "--at", ID, "approve", "--of", "paul-reed")
     assert "paul@example.org" in said and "john@example.org" not in said
@@ -612,3 +612,52 @@ def test_one_by_one_again(folk):
     assert "muse-network, then email" in folk.do("people")[1] and "at_once" not in folk.records.read("person/john-carter")
     assert folk.do("people", "add", "Eve Stone", "--title", "elder", "--reach", "chat", "--email", "eve@example.org", "--at-once")[0] == 0
     assert folk.records.read("person/eve-stone")["at_once"] is True
+
+
+# The question as one text ----------------------------------------------------------------------------------
+
+
+def test_the_question_for_a_clip_is_one_text_with_all_that_goes_out(folk):
+    begin(folk)
+    folk.write("custom/tasks/see.json", json.dumps({"title": "See", "about": "See.", "scope": "clip", "needs": ["video", "cover", "wording"]}))
+    folk.own_tool("see", 'task = "custom-see"\nkind = "program"\ntitle = "See"\nabout = "See."\n', "def run(job):\n    return {}\n")
+    post = lambda place: f'[steps.{place}]\ntool = "post-clip"\nafter = ["approve"]\nwith = {{ place = "{place}" }}\n'
+    folk.write("flows/clips.toml", 'title = "C"\non = "clip"\nexpects = ["stretch", "video", "wording", "cover"]\n[steps.words]\ntool = "custom-see"\n[steps.approve]\npause = "The clip and its words are right."\nafter = ["words"]\n' + post("facebook") + post("youtube"))
+    agree(folk)
+    clip = folk.records.new("clip", "2027-01-03-a-gift", sermon=ID, title="A gift", stretch={"start": 1.0, "end": 9.0, "said": "Come with empty hands."})
+    clip.work["flows"] = {"clips": {}}
+    for piece, name, size in (("video", "clip.mp4", 2_340_000), ("cover", "cover.jpg", 41_000)):
+        path = folk.write(f"work/clip/{clip['id']}/{name}", "x" * size)
+        folk.records.put(clip, piece, {"file": str(path)}, by="tool", tool="make-clip")
+    same = {"title": "A gift", "words": "Hear it.\n\nThe whole sermon is on our channel."}
+    folk.records.put(clip, "wording", {"facebook": same, "youtube": dict(same)}, by="agent", tool="write-clip-posts")
+    folk.records.save(clip)
+    ref = "clip/2027-01-03-a-gift"
+    folk.do("go", ref)
+    far = (datetime.now() + timedelta(days=5)).date().isoformat()
+    folk.do("set", ref, "goes_out", f"{far} 12:00")
+    code, said = folk.do("ask", "--at", ref, "approve")
+    assert code == 0, said
+    text = said.partition("~~~text\n")[2].partition("\n~~~")[0]
+    church = folk.settings.settings()["church"]["name"]
+    for part in (f"helps {church} with its work", "you are one of those who are asked: one yes is enough, from any elder", 'the clip "A gift"', 'From the sermon: "Saved by Grace", Ephesians 2:8', "Come with empty hands.", "The question: The clip and its words are right.",
+                 "The words for Facebook and YouTube:\n\nA gift\n\nHear it.\n\nThe whole sermon is on our channel.", "Where it goes: Facebook and YouTube", "from 12:00", "With a yes it goes out to Facebook and YouTube on", "With a no nothing", "How to answer: reply"):
+        assert part in text, (part, text)
+    assert text.count("The whole sermon is on our channel.") == 1 and "example.org" not in text and "uv run" not in text and ID not in text, text
+    assert f"Subject, where the way has one: {church}: the clip \"A gift\", for your answer" in said
+    assert "clip.mp4` (2.3 MB)" in said and "cover.jpg` (41 KB)" in said
+    assert said.count("~~~text") == 1, "one text, whichever ways there are"
+    (folk.home / "work" / ref / "clip.mp4").unlink()
+    assert "on the machine that made it and not here" in folk.do("ask", "--at", ref, "approve")[1]
+    assert folk.do("set", ref, "goes_to", "facebook")[0] == 0
+    text = folk.do("ask", "--at", ref, "approve")[1].partition("~~~text\n")[2].partition("\n~~~")[0]
+    assert "The words for Facebook:" in text and "YouTube" not in text, text
+
+
+def test_the_question_for_a_sermon_and_for_the_church_as_a_whole(folk):
+    begin(folk, table='approve = { title = "elder" }\n"choose the trial mug" = { title = "admin", yes = 1 }\n')
+    text = folk.do("ask", "--at", ID, "approve", "Mind the second line. To change it: uv run kit set X title Y")[1].partition("~~~text\n")[2].partition("\n~~~")[0]
+    assert "Title: Saved by Grace" in text and "Passage: Ephesians 2:8" in text and "Preached by: Pastor Tom" in text and "The question: The card is right." in text and "- Mind the second line.\n" in text and "uv run" not in text and "With a yes" in text, text
+    folk.do("run", "choose the trial mug", "--about", "The blue one, for the welcome table.")
+    text = folk.do("ask", "--at", "choose-the-trial-mug", "agreed")[1].partition("~~~text\n")[2].partition("\n~~~")[0]
+    assert "Choose the trial mug:\n\nThe blue one, for the welcome table." in text and "from any admin" in text and "With a yes this is settled." in text, text

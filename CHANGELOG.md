@@ -25,8 +25,9 @@ There is nothing to move. Two things are different from now on where a church ma
 7. **Where `approve` is in `config/who-may.toml`,** go through the flows for a pause that names nobody and asks for no yes, but has you look something up ("is the sermon out yet?"). That line holds for it too, so your `uv run kit pass` is refused there. Offer the church
    `who = "agent"` on it (`docs/people.md`, "What the agent checks itself"), and write it only with their word.
 8. **Where somebody has more than one way,** ask them whether they want to be asked by all of them at once, and answer by whichever suits them: `uv run kit people change WHO --at-once`.
-9. **Where the admin stands under a name they were never asked about,** ask them: `uv run kit people change WHO --name "..."`, and then `uv run kit agree`.
-10. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.10.1"`.
+9. **When you ask at a pause,** send what `uv run kit ask --at` writes as it stands, by every way, with the files it names. Do not put a message together yourself any more. If something in it is wrong, put that right where it is from and ask for the text again.
+10. **Where the admin stands under a name they were never asked about,** ask them: `uv run kit people change WHO --name "..."`, and then `uv run kit agree`.
+11. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.10.1"`.
 
 Leave alone: clips that are drawn or posted. None has to be made again.
 
@@ -71,6 +72,8 @@ Leave alone: clips that are drawn or posted. None has to be made again.
 
 - **Somebody can be asked by all of their ways at the same time,** by Muse Network and by email, say, and answer by whichever they like: `uv run kit people change WHO --at-once`. It is one question and one answer. The kit says by which other ways to tell them that it is settled, and `kit asked ... --failed "why"` keeps that
   one of them could not be sent. [Writing somebody down](docs/people.md#writing-somebody-down). Without it, one way is tried after the other, as before.
+- **`uv run kit ask --at` writes the whole question as one text, ready to send, the same by every way:** who asks and for which church, why they are asked, the title, the words of each post, the places, the day, what follows from a yes and how to answer, with a subject for an email; and beside it the files to attach, with their size. For a clip, a sermon, and
+  what is put to people for the church as a whole.
 - **Asking again by the next way** where somebody has no other goes on to whoever comes after. It waited for ever.
 - **Every command that `uv run kit next` prints can be typed as it stands,** also for something that is put to people for the church as a whole (`church/flow-...`): `kit ask`, `kit asked` and `kit answer` refused that name.
 - **`uv run kit run` with a line of the table that has no `yes`** says that this is what is missing, and that `yes = 1` means one is enough.
