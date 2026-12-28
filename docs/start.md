@@ -387,7 +387,7 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
 6. **Ask whether you may send reports.** Ask it once, in these words:
 
    > "Can I send reports to help improve ChurchKit? I'd post when something breaks, and share new things I build so other churches can use them. The posts are public and come from your
-   > church's GitHub account, so people could tell it's you. I'll never include names, contact info, passwords or anything else private."
+   > church's GitHub account, so people could tell it's you. I leave out names, contact info, passwords and anything else private."
 
    Write down the answer: `uv run kit report answer yes --by WHO`, or `no`. In a church with an admin, the admin answers (`uv run kit report ask` says how). No answer is a
    no. After a yes you post by yourself; after a no, don't ask again. [Report a problem, share what you built](reports.md) has the rest.

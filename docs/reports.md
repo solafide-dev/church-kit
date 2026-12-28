@@ -8,7 +8,7 @@ shares that too, so other churches can use the idea. The more we hear, the bette
 It only asks you once:
 
 > Can I send reports to help improve ChurchKit? I'd post when something breaks, and share new things I build so other churches can use them. The posts
-> are public and come from your church's GitHub account, so people could tell it's you. I'll never include names, contact info, passwords or anything else private.
+> are public and come from your church's GitHub account, so people could tell it's you. I leave out names, contact info, passwords and anything else private.
 
 If you say yes, it posts on its own and doesn't ask about each one. If you say no, or don't answer, it doesn't post anything, and it won't ask again.
 You can change your mind anytime:
@@ -30,10 +30,18 @@ most. If it finds a security problem, it reports that privately.
 
 ## What stays private
 
-ChurchKit writes each post and takes out your church's name, the people you've written down, contact info, passwords, links to your files, and the words of your
-sermons and songs. If it isn't sure about something, it doesn't post until your agent has reworded it.
+ChurchKit writes each post and looks for your church's name and town, the people you've written down, contact info, passwords, links to your files, and the words of your
+sermons and songs. It takes them out, or it stops until your agent has said it another way. Then your agent reads the finished post once more before it goes out.
 
 The post still comes from your church's GitHub account, so your account's name is on it.
+
+**Nothing catches everything.** If you see something in a post that shouldn't be there, it can come down. Tell your agent:
+
+> Take down our post about ... on ChurchKit's GitHub page.
+
+Or do it yourself: sign in to GitHub as your church, open the post, click the three dots at its top right, and choose **Edit** to remove the words. You can delete a comment
+there too. To have a whole post deleted, write to us in private with **Report a vulnerability** on [this page](https://github.com/solafide-dev/church-kit/security/advisories), and give
+its number. Someone may have read it by then, and GitHub keeps earlier versions of an edited post until they're deleted too. So if it was a password or a key, change it right away.
 
 ---
 
@@ -70,14 +78,25 @@ uv run kit report comment 12 "It happens on a Mac too."
 ```
 
 - **Report a problem when ChurchKit is at fault,** or a guide is. A wrong password, a service that's down or a setting of your own isn't a problem with ChurchKit.
-- **Leave people out from the start.** Write "an elder", not a name. ChurchKit takes out what it finds, but it can't know everything.
-- **`--output work/what-it-said.txt`** adds the last 60 lines of what a command printed.
-- **Share what you built as soon as it works,** and only what's in `custom/`. Pictures and fonts aren't sent.
+- **Leave people out from the start.** Write "an elder", not a name. ChurchKit looks for what it knows, but it can't know everything.
+- **`--output work/what-it-said.txt`** adds what a command printed. It takes only the lines that say what went wrong, where in ChurchKit that was, and the versions.
+- **Share what you built as soon as it works,** and only what's in `custom/`. Pictures, fonts and tables (`.csv`) aren't sent.
 
-**If it says that words may be private,** nothing was posted. Reword them. If they belong to nobody and say nothing about the church, repeat the command
-with `--fine "those words"`. When you're not sure, leave them out.
+**If it says that words have to go,** nothing was posted. That's how it answers a key, a name with "Pastor" before it, your church's own name, or a security problem. Reword them. In a file
+you're sharing, nothing is taken out for you: it says which line. Move names and other things of your church's into the tool's settings in `config/`.
+
+**If it says that words may be private,** nothing was posted either. "Hope" can be a person. Reword them too. Only if they belong to nobody and say nothing about the church, repeat the
+command with `--fine "those words"`. What you call fine is kept with the report. When you're not sure, leave them out.
 
 **If it shows you posts that may be about the same thing,** look at them. Then repeat the command with `--same 12` if number 12 is the same, or `--new` if none of them is.
+
+**Then read it.** ChurchKit prints the finished post, whole, and asks you one thing: is there anybody in it, or anything that only this church knows? If not, post it:
+
+```sh
+uv run kit report post 1a2b3c4d5e
+```
+
+If there is, run the command again with other words. The first one is dropped. This is for you to look at, so don't ask the church.
 
 ## Get it there
 

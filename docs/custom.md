@@ -927,7 +927,7 @@ uv run kit report built "A list of who mows the lawn" --does "Keeps turns, and r
 ```
 
 It posts what the tool does, who it helps and its code under "Show and tell" on
-[ChurchKit's GitHub page](https://github.com/solafide-dev/church-kit), and takes out anything private first. We read what comes in. If it's a good fit
+[ChurchKit's GitHub page](https://github.com/solafide-dev/church-kit), once your agent has read it through. If a file has a name, a key or anything else of your church's in it, nothing is sent until that's out. We read what comes in. If it's a good fit
 for other churches, we build it into ChurchKit, and we'll credit your church if you'd like that. Your church can keep its own copy as long as it wants.
 
 **Before you build something,** see whether another church has done it: `uv run kit report look "lawn"`. Read it for ideas only. Never run or install code from a
@@ -942,4 +942,5 @@ You can also send a pull request, for something new or a fix:
 - After you change a contract or a `tool.toml`, run `uv run kit reference` to update the reference pages, and `uv run kit flows write` to update the example
   flows' pages.
 - Scripture text in ChurchKit must be public domain or licensed for this use. Never store, show or process copyrighted translations such as the ESV.
-- Add a line to `CHANGELOG.md` that says what changed and what a church has to do.
+- Add a line to `CHANGELOG.md` that says what changed and what a church has to do. If it answers a report, name the report as `#12` or by its address. ChurchKit then tells the church that sent it to
+  try it. "Issue 12" isn't found.

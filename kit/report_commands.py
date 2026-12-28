@@ -33,7 +33,7 @@ def add(sub) -> None:
         for name, _ in reports.PARTS[kind]:
             q.add_argument(f"--{name}", default="", required=name in reports.NEEDED[kind], help=helps[name])
         if kind in ("problem", "security"):
-            q.add_argument("--output", default="", metavar="FILE", help="a file in the church's folder with what the command printed; its last 60 lines are used")
+            q.add_argument("--output", default="", metavar="FILE", help="a file in work/ with what the command printed. Only the lines that say what is wrong are used")
         if kind == "built":
             q.add_argument("--files", nargs="+", default=[], required=True, metavar="PATH", help="its folder or its files, in custom/")
         if kind != "security":
@@ -47,6 +47,12 @@ def add(sub) -> None:
     q.add_argument("--mended", choices=["yes", "no"], default="", help="you tried what a new version mended: whether it is")
     _fine(q)
     q.set_defaults(run=_comment)
+    q = parts.add_parser("post", help="post a report, once you have read its finished text")
+    q.add_argument("id")
+    q.set_defaults(run=_locked(lambda args: reports.post(args.id)))
+    q = parts.add_parser("drop", help="take away a report that was written and is not to be posted")
+    q.add_argument("id")
+    q.set_defaults(run=_locked(lambda args: reports.drop(args.id)))
     q = parts.add_parser("posted", help="write down where a report stands, once you have posted it")
     q.add_argument("id")
     q.add_argument("--url", required=True)
@@ -58,7 +64,7 @@ def add(sub) -> None:
 
 
 def _fine(q) -> None:
-    q.add_argument("--fine", action="append", default=[], metavar="WORDS", help="words the kit was not sure of, which are nobody's and tell nothing of the church")
+    q.add_argument("--fine", action="append", default=[], metavar="WORDS", help="words the kit was not sure of, which are nobody's and tell nothing of the church. They are kept with the report")
 
 
 def _say(lines: list[str]) -> int:
