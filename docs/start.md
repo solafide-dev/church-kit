@@ -364,7 +364,7 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
    - Where more than one tool can do a step (`uv run kit tasks` lists them, and you may
      be able to build another), weigh them for this church and give the person the
      choice: what each would ask of them to set up and each week, which you recommend,
-     and why. `AGENTS.md`, "Where more than one way can do a job", has what to weigh.
+     and why. [For the agent](for-the-agent.md#where-more-than-one-way-can-do-a-job-the-church-chooses) has what to weigh.
      Posting is the usual case: a tool that works through the place's website needs
      nothing set up but a sign-in; one that is a program is steadier but needs a key,
      and is only worth offering if you can make that key yourself or walk them through

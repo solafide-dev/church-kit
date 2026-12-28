@@ -447,7 +447,7 @@ approval and a lock, and code fills it in without anyone looking.
 | Good for | A card with its own picture each week, or a church that wants each bulletin made by hand. | A church that wants one design to stay, or has nobody to look each week. |
 | If a check finds a fault | ChurchKit refuses it, and you fix it. | ChurchKit's plain one goes out, and the church is told. |
 
-Recommend one, and let the church choose ("Where more than one way can do a job", in `AGENTS.md`).
+Recommend one, and let the church choose ("Where more than one way can do a job", in [For the agent](for-the-agent.md#where-more-than-one-way-can-do-a-job-the-church-chooses)).
 
 A church can switch at any time. To go from a collection to one design, run `uv run kit design way card template`, then `uv run kit design start card --from NAME`
 with a card from the collection. Then show it and get it approved. If you switch the other way, the old design joins the collection.

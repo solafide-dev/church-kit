@@ -120,6 +120,7 @@ You can also read these at [solafide.dev/church-kit](https://solafide.dev/church
 | [What you could do with it](docs/ideas.md) | Ideas for your week and the whole church year, with a message you can send your agent for each one. |
 | [Start here](docs/start.md) | The one message that gets an AI agent to set everything up with you. |
 | [Working with an AI agent](docs/ai-agents.md) | What to ask your agent for, how it does the work, and what it won't do. |
+| [For the agent: the details](docs/for-the-agent.md) | What your agent reads when it needs it, beside `AGENTS.md`. |
 | [Set up by yourself](docs/by-yourself.md) | The same setup, done by hand at a command line. |
 
 ### Sermons every week

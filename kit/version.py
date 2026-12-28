@@ -215,7 +215,7 @@ def banner() -> str | None:
         if mark_ in before:
             parts.append(f"{head} What that asks comes before the week's work: uv run kit version")
         else:
-            parts += [f"{head} Do this first, before the week's work,\nversion by version (AGENTS.md, \"Know which version you are on\"):", *whole]
+            parts += [f"{head} Do this first, before the week's work,\nversion by version (docs/for-the-agent.md, \"Know which version you are on\"):", *whole]
     unseen = decisions_unread()
     if unseen is None:
         parts.append("Nothing records which entries of agent/decisions.md you have read. Read it all: it is how the\n"
