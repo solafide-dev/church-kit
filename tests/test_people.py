@@ -507,3 +507,108 @@ def test_a_question_that_is_asked_elsewhere_stands_by_itself(folk):
     folk.do("next", ID)
     code, said = folk.do("ask", "--at", ID, "approve")
     assert code == 0 and "stands by itself" in said and "for which church" in said and "A yes with a change in it" in said, said
+
+
+# By all of their ways at once ------------------------------------------------------------------------------
+
+
+JOHN = 'who = { person = "John Carter" }\nno_answer = [{ after = "1 day", who = { person = "Paul Reed" } }]'
+
+
+def asked(folk, way, *more, of="john-carter"):
+    return folk.do("asked", ID, "approve", "--of", of, "--way", way, *more)
+
+
+def test_somebody_is_asked_by_all_of_their_ways_at_once_and_answers_once(folk):
+    begin(folk, who=JOHN)
+    assert "by muse-network, then email" in folk.do("next", ID)[1], "one after the other, where nothing is said"
+    assert folk.do("people", "change", "john-carter", "--at-once")[0] == 0
+    assert "muse-network and email, at the same time" in folk.do("people")[1] and not folk.agreed.changes(), "no title and no address: it takes no word"
+    code, said = folk.do("next", ID)
+    assert "John Carter: by muse-network and email, at the same time" in said and "--way muse-network" in said and "--way email" in said, said
+    job = folk.do("ask", "--at", ID, "approve")[1]
+    assert "By each of these, now" in job and "john@example.org" in job and "muse-network: John Carter" in job, job
+    assert asked(folk, "muse-network")[0] == 0
+    said = folk.do("next", ID)[1]
+    assert "asked John Carter by muse-network" in said and "Ask now:\n              John Carter: by email" in said, said
+    assert asked(folk, "email")[0] == 0
+    said = folk.do("next", ID)[1]
+    assert "asked John Carter by muse-network and email" in said and "Ask now" not in said, said
+    code, said = said_by(folk, "john-carter", way="email")
+    assert code == 0 and "passed" in said and "say so to John Carter by muse-network too" in said and "Answered by email, nothing more to do" in said, said
+    entry = folk.records.read(ID).work["flows"]["sunday"]["approve"]
+    assert entry["by"] == "John Carter" and [a["way"] for a in entry["asked_of"]] == ["muse-network", "email"]
+
+
+def test_two_ways_are_one_person_where_two_yeses_are_needed(folk):
+    begin(folk, who='who = { title = "elder" }\nyes = 2')
+    folk.do("people", "change", "john-carter", "--at-once")
+    for way in ("muse-network", "email"):
+        asked(folk, way)
+    said_by(folk, "john-carter", way="muse-network")
+    code, said = said_by(folk, "john-carter", way="email")
+    assert "passed" not in said and "1 of 2" in said, said
+
+
+def test_another_answer_by_another_way_holds_it(folk):
+    begin(folk, who=JOHN)
+    folk.do("people", "change", "john-carter", "--at-once")
+    for way in ("muse-network", "email"):
+        asked(folk, way)
+    assert "passed" in said_by(folk, "john-carter", way="muse-network")[1]
+    said = said_by(folk, "john-carter", "no", way="email", words="Wait, the passage is wrong.")[1]
+    assert "held" in said
+    assert folk.flows.state(folk.flows.get("sunday"), folk.records.read(ID))["keep"]["state"] != "ready"
+
+
+def test_a_way_that_fails_is_said_and_the_other_counts_with_its_time(folk, monkeypatch):
+    begin(folk, who=JOHN)
+    folk.do("people", "change", "john-carter", "--at-once")
+    asked(folk, "muse-network")
+    later(folk, monkeypatch, 5)
+    code, said = asked(folk, "email", "--failed", "The mailbox refused it")
+    assert code == 0 and "What goes by another way counts" in said, said
+    assert asked(folk, "email", "--failed", "john@gracechapel.net bounced")[0] == 1, "no address is kept"
+    said = folk.do("next", ID)[1]
+    assert "could not be sent to John Carter by email: The mailbox refused it. What went by another way counts" in said and "Ask now" not in said, said
+    later(folk, monkeypatch, 25)  # a day after the one that went, and not after the one that did not
+    assert "Paul Reed" in folk.do("next", ID)[1].partition("Ask now")[2]
+    assert "say so to" not in said_by(folk, "john-carter", way="muse-network")[1], "nothing went by email"
+
+
+def test_the_time_runs_from_the_last_that_was_sent(folk, monkeypatch):
+    begin(folk, who=JOHN)
+    folk.do("people", "change", "john-carter", "--at-once")
+    asked(folk, "muse-network")
+    record = folk.records.read(ID)
+    entry = record.work["flows"]["sunday"]["approve"]
+    entry["asked_of"][0]["at"] = (datetime.now(timezone.utc) - timedelta(hours=20)).isoformat()
+    folk.records.save(record)
+    asked(folk, "email")
+    later(folk, monkeypatch, 10)
+    assert "Ask now" not in folk.do("next", ID)[1]
+    later(folk, monkeypatch, 25)
+    assert "Paul Reed" in folk.do("next", ID)[1].partition("Ask now")[2]
+
+
+def test_one_who_was_reached_by_no_way_is_tried_by_the_next(folk):
+    begin(folk, who=JOHN)  # one after the other
+    asked(folk, "muse-network", "--failed", "No connection of that name")
+    said = folk.do("next", ID)[1]
+    assert "John Carter: by email" in said.partition("Ask now")[2], said
+
+
+def test_asking_by_the_next_way_goes_on_where_there_is_none(folk, monkeypatch):
+    begin(folk, who='who = { person = "Paul Reed" }\nno_answer = [{ after = "1 hour", way = "next" }, { after = "1 hour", who = { person = "John Carter" } }]')
+    asked(folk, "email", of="paul-reed")
+    later(folk, monkeypatch, 2)
+    assert "John Carter" in folk.do("next", ID)[1].partition("Ask now")[2]
+
+
+def test_one_by_one_again(folk):
+    begin(folk, who=JOHN)
+    folk.do("people", "change", "john-carter", "--at-once")
+    folk.do("people", "change", "john-carter", "--one-by-one")
+    assert "muse-network, then email" in folk.do("people")[1] and "at_once" not in folk.records.read("person/john-carter")
+    assert folk.do("people", "add", "Eve Stone", "--title", "elder", "--reach", "chat", "--email", "eve@example.org", "--at-once")[0] == 0
+    assert folk.records.read("person/eve-stone")["at_once"] is True

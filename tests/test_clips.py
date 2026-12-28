@@ -498,14 +498,13 @@ def test_a_word_put_right_moves_neither_the_ends_nor_the_times_of_a_clip(church,
     assert code == 0 and len(hearings) > many, "somebody asked for new ones"
 
 
-def test_a_machine_without_the_sermons_folder_takes_nothing_for_changed(church, capsys, monkeypatch):
+def test_a_machine_without_the_sermons_folder_takes_nothing_for_changed(church):
     """The times of its words are in work/, on the machine that transcribed it. A clip that has its yes keeps it elsewhere."""
     rows = [[0.0, 20.0, "One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty."]]
     a_sermon(church, rows)
     words = [[n * 0.5, n * 0.5 + 0.4, w] for n, w in enumerate(rows[0][2].split())]  # said twice as quickly as the sentence would have it
     church.write(f"work/{ID}/words.json", json.dumps({"of": church.records.words_fingerprint(church.records.read_transcript(church.records.read(ID))), "words": words}))
-    monkeypatch.setattr("kit.edges.words_in", lambda folder: words if (folder / "words.json").exists() else [])
-    monkeypatch.setattr(church.edges, "words_in", lambda folder: words if (folder / "words.json").exists() else [])
+    assert church.edges.words_in(church.home / "work" / ID) == words
     clip = a_clip(church, 2.0, 4.95)
     assert clip["stretch"]["said"] == "five six seven eight nine ten"
     mark = church.flows.digest(clip, "stretch")

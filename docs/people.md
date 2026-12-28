@@ -30,7 +30,15 @@ uv run kit people
 uv run kit agree
 ```
 
-- **Ways** are written in the order to try them. Each is a provider that can ask somebody:
+- **By all their ways at once.** Most people answer sooner when they can use whichever they like. `--at-once` has somebody asked by every way that is written down for them, at the same time:
+
+  ```sh
+  uv run kit people change john-carter --at-once        # and back: --one-by-one
+  ```
+
+  It is one question, and one answer: whichever way it comes by, it counts once, a no as well as a yes. The agent then says so by the other ways, shortly, so that nobody answers an old question later. When one way cannot be sent by, the others count, and it is said. Without this, one way is
+  tried after the other. It changes no title and no address, so it counts as soon as it is written.
+- **Ways** are written in the order to try them, or to be used together. Each is a provider that can ask somebody:
   [the agent's chat](providers/chat.md), [email](providers/email.md),
   [Muse Network](providers/muse-network.md), or [one of the church's own](custom.md#a-provider).
 - **`--also`** is another name the church writes them by, so that "Pastor Tom" as a sermon's speaker is
@@ -38,7 +46,7 @@ uv run kit agree
 - **After the first, each counts once an admin has said yes** to what was written: that is the last
   command ([below](#a-change-takes-a-word)). One yes does for all of them.
 
-`uv run kit people change WHO` changes somebody (`--title`, `--no-title`, `--email`, `--reach`, `--no-reach`, `--also`,
+`uv run kit people change WHO` changes somebody (`--title`, `--no-title`, `--email`, `--reach`, `--no-reach`, `--at-once`, `--one-by-one`, `--also`,
 `--name`), `uv run kit people show WHO` prints them with their addresses, and `uv run kit people remove WHO` takes them off. What
 somebody said yes to stays as it was, by their name. Somebody else of the same name is somebody else.
 
@@ -127,7 +135,7 @@ no_answer = [
 ```
 
 Each line comes that long after the last question of the one before. `way = "next"` in place of `who` asks the
-same people again, by their next way.
+same people again, by their next way. Somebody who is asked by all of them at once has none left, and the line after it comes at once. The time runs from the last question that was sent.
 
 - **`to = "find out"`** sends somebody to go and ask. What they bring is an answer, and no yes. Left out,
   those who are asked may say yes themselves.
@@ -202,11 +210,11 @@ The kit sends nothing. The agent asks, and writes down what happened:
 
 ```sh
 uv run kit ask --at latest approve        # what to ask, where each is reached, and how
-uv run kit asked latest approve --of john-carter --way email
+uv run kit asked latest approve --of john-carter --way email         # once for each way; --failed "why" where it could not be sent
 uv run kit answer latest approve yes --by john-carter --way email --words "Ship it"
 ```
 
-An answer is `yes`, `no`, `unclear` or `found`. The first that are enough pass the step, and the kit
+An answer is `yes`, `no`, `unclear` or `found`. When somebody was asked by several ways, `kit answer` says by which of them to tell them that it is settled. The first that are enough pass the step, and the kit
 names whoever was asked too, so that they can be told.
 
 - **Their own words.** The agent asks what somebody says to it, and not for "a yes". A yes to opening a file is no

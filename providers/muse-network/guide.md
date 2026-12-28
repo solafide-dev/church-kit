@@ -2,7 +2,7 @@ Where the church's agent is Muse and one of its people has a Muse of their own, 
 The church's Muse sends a card, a clip or a question to the person's Muse; theirs shows it to them;
 what they say comes back in their own words. It suits somebody who talks to their Muse all day and
 reads little email. It is a way to reach one person, so it is written down with that person
-([People](../people.md)), and not for the whole church.
+([People](../people.md)), and not for the whole church. It goes well together with email: with `--at-once`, somebody is asked by both at the same time, and answers by whichever they see first.
 
 ## Which way in to choose
 
@@ -25,6 +25,7 @@ For the agent, with the name as it stands among your connections:
 
 ```sh
 uv run kit people change john-carter --reach "muse-network=John Carter"
+uv run kit people change john-carter --at-once      # by this and by their email, at the same time
 ```
 
 ## What only a person can do
@@ -40,5 +41,5 @@ uv run kit people change john-carter --reach "muse-network=John Carter"
   its owner gave to something else, such as to opening the picture.
 - **"I have no answer yet" is no answer.** Theirs may come a minute later or the next day.
 - **A connection's name is the address.** Somebody else of the same first name is somebody else.
-- **They may not see it at once.** Give the person a second way, such as email, and let the step
-  say what comes when nobody answers ([People](../people.md#when-nobody-answers)).
+- **They may not see it at once.** Give the person a second way, such as email, and have them asked by both at the
+  same time (`--at-once`), or let the step say what comes when nobody answers ([People](../people.md#when-nobody-answers)).

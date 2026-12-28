@@ -247,7 +247,7 @@ def those_who(action: str) -> list[Person]:
 
 
 def reached(person: Person) -> str:
-    return f"{person.name or person.id} ({', then '.join(person.ways) or 'no way to reach them is written down'})"
+    return f"{person.name or person.id} ({person.by_ways() or 'no way to reach them is written down'})"
 
 
 def whom_for(action: str) -> str:

@@ -9,7 +9,8 @@
   "name",
   "also_called",
   "titles",
-  "reach"
+  "reach",
+  "at_once"
  ],
  "kept": "repository",
  "folder": "people"

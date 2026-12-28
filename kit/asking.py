@@ -284,10 +284,12 @@ def look(flow, step, record: dict) -> Look | None:
             found, stage.lacks, _ = _folk(after.who, record, everybody, rules)
             stage.folk = list({p.id: p for slot in found for p in slot}.values())
         if before.open:
-            asks = [datetime.fromisoformat(a["at"]) for a in entry.get("asked_of", ()) if a.get("stage") == before.number]
+            asks = _times([a for a in entry.get("asked_of", ()) if a.get("stage") == before.number])
             # Nobody there to be asked, or not enough of them ever to be enough: the next at once.
             able = {p.id for p in before.folk} if before.to != "approve" else {p.id for p in out.approvers}
-            hopeless = (not before.folk or before.to == "approve" and out.filled(able) < len(out.seats)) and not (out.pending and before.number == 0)
+            # Asked again by another way, and none of them has one that was not used: there is nothing to wait for.
+            spent = bool(before.way) and not asks and not any(_left(p, before, entry) for p in before.folk)
+            hopeless = (not before.folk or spent or before.to == "approve" and out.filled(able) < len(out.seats)) and not (out.pending and before.number == 0)
             turns = number == 1 and rule.in_turn and not isinstance(rule.in_turn, bool)  # each has their time first
             waits = turns and len({a["by"] for a in entry.get("asked_of", ()) if a.get("stage") == 0}) < len(before.folk)
             if hopeless:
@@ -308,8 +310,20 @@ def _wanted(flow, record: dict) -> tuple[str, ...]:
     return tuple(w["piece"] for w in flows.to_ask(flow, record))
 
 
+def _times(asks: list[dict]) -> list[datetime]:
+    """When these were asked: those that were sent; or, where none could be, when that was tried."""
+    return [datetime.fromisoformat(a["at"]) for a in ([a for a in asks if "failed" not in a] or asks)]
+
+
+def _left(p: Person, stage: Stage, entry: dict) -> list[str]:
+    """The ways by which somebody can still be asked at a stage. All of them at the same time where that is how they are asked."""
+    asked = [a for a in entry.get("asked_of") or () if name(a["by"]) == p.id and a.get("to") != "told"]
+    used = {a["way"] for a in asked if stage.way or a.get("stage") == stage.number}
+    return [w for w in p.ways if w not in used and (stage.way in ("", "next") or w == stage.way)]
+
+
 def to_ask(it: Look) -> list[tuple[Person, Stage, list[str]]]:
-    """Whom to ask now, each with the ways to try."""
+    """Whom to ask now, each with the ways to try; or, for somebody who is asked by all of theirs at once, those that are left to send by."""
     if it.stopped or it.enough or it.held or it.found:
         return []
     out, given, plain = [], it.answers(), it.plain()
@@ -320,24 +334,19 @@ def to_ask(it: Look) -> list[tuple[Person, Stage, list[str]]]:
         if not stage.open:
             continue
         here = [a for a in asked if a.get("stage") == stage.number]
-        mine = {name(a["by"]) for a in here}
+        sent = {name(a["by"]) for a in here if "failed" not in a}
+        # Somebody whose question is not sent yet by every way that it is to go by; and one whom no try has reached.
+        partly = [p for p in stage.folk if not clear(p) and (p.id in sent and p.at_once or p.id not in sent and any(name(a["by"]) == p.id for a in here)) and _left(p, stage, it.entry)]
+        mine = {name(a["by"]) for a in here} - {p.id for p in partly}
         before = {name(a["by"]) for a in asked}
-        wanted = [p for p in stage.folk if p.id not in mine and not clear(p) and (stage.way or p.id not in before)
+        wanted = [p for p in stage.folk if p.id not in mine and p not in partly and not clear(p) and (stage.way or p.id not in before)
                   and (stage.to != "approve" or it.filled({*it.yeses, p.id}) > done)]
         if stage.number == 0 and it.rule.in_turn and wanted:
-            last = max((datetime.fromisoformat(a["at"]) for a in here), default=None)
+            last = max(_times(here), default=None)
             answered = all(clear(p) for p in stage.folk if p.id in mine)
             long = it.rule.in_turn if not isinstance(it.rule.in_turn, bool) else None
-            wanted = wanted[:1] if not mine or answered or long and _now() >= last + timedelta(seconds=long) else []
-        for p in wanted:
-            used = [a["way"] for a in asked if name(a["by"]) == p.id]
-            ways = p.ways
-            if stage.way == "next":
-                ways = [w for w in p.ways if w not in used]
-            elif stage.way:
-                ways = [w for w in p.ways if w == stage.way and w not in used]
-            if ways:
-                out.append((p, stage, ways))
+            wanted = [] if partly else wanted[:1] if not mine or answered or long and _now() >= last + timedelta(seconds=long) else []
+        out += [(p, stage, ways) for p in (*partly, *wanted) if (ways := _left(p, stage, it.entry))]
     return out
 
 
@@ -353,7 +362,7 @@ def stuck(it: Look, step=True) -> str:
         if step is None:
             return "nobody can be asked for what is missing: " + "; ".join(lacks)
         return "it cannot be met as it is written: " + ("; ".join(lacks) or f"{len(it.seats)} different people have to say yes, and there are {it.filled(able)} who can")
-    if asks := [datetime.fromisoformat(a["at"]) for a in it.entry.get("asked_of", ()) if a.get("stage") is not None]:
+    if asks := _times([a for a in it.entry.get("asked_of", ()) if a.get("stage") is not None]):
         if _now() >= max(asks) + timedelta(seconds=it.stages[-1].after or who_may.ALONE):
             return "everybody was asked, and " + ("not enough have answered" if it.yeses else "nobody has answered")
     return ""
@@ -426,7 +435,12 @@ def lines(flow, step, record: dict, typed: str) -> list[str]:
     for p in {p.id: p for s in it.stages for p in s.folk}.values():
         asks = [a for a in it.entry.get("asked_of", ()) if name(a["by"]) == p.id and a.get("to") != "told"]
         if asks and p.id not in it.plain() and given.get(p.id, {}).get("said") != "found":
-            out.append(f"asked {p.name or p.id} by {asks[-1]['way']} {ago(asks[-1]['at'])}" + (", no answer yet" + (f". They can be reached by {', and by '.join(rest)} too" if (rest := [w for w in p.ways if w not in {a["way"] for a in asks}]) else "") if p.id not in given else ""))
+            sent, failed = [a for a in asks if "failed" not in a], [a for a in asks if "failed" in a]
+            rest = [w for w in p.ways if w not in {a["way"] for a in asks}]
+            if sent:
+                by = _names(list(dict.fromkeys(a["way"] for a in sent))) if p.at_once else sent[-1]["way"]
+                out.append(f"asked {p.name or p.id} by {by} {ago(sent[-1]['at'])}" + (", no answer yet" + (f". They can be reached by {', and by '.join(rest)} too" if rest and not p.at_once else "") if p.id not in given else ""))
+            out += [f"it could not be sent to {p.name or p.id} by {a['way']}: {a['failed']}. " + ("What went by another way counts. " if sent else "" if rest else "They were reached by no way. ") + "Tell the church, so that this way is put right" for a in failed]
     now = to_ask(it)
     for stage in it.stages:
         out += [f"note: {line}" for line in stage.lacks if stage.open]
@@ -436,11 +450,12 @@ def lines(flow, step, record: dict, typed: str) -> list[str]:
             continue
         head = "Ask now" if to == "approve" else "Send now, to find out (what they bring is an answer, and no yes)"
         out.append(f"{head}{', all at once' if len(mine) > 1 else ''}:")
-        out += [f"  {p.name or p.id}{f' ({as_})' if (as_ := why(p, s, it, record)) else ''}: by {', then '.join(ways)}{_before(p, ways)}" for p, s, ways in mine]
+        out += [f"  {p.name or p.id}{f' ({as_})' if (as_ := why(p, s, it, record)) else ''}: by {p.by_ways(ways)}{_before(p, ways)}" for p, s, ways in mine]
     if now:
         first, stage, ways = now[0]
         out += [f"how: uv run kit ask --at {spot}" if step else f"how: uv run kit ask --missing {ref}",
-                f"when asked: uv run kit asked {spot} --of {first.id} --way {ways[0]}"]
+                *(f"when asked{f' by {w}' if first.at_once else ''}: uv run kit asked {spot} --of {first.id} --way {w}" for w in (ways if first.at_once else ways[:1])),
+                *(["where one of them cannot be sent, the same with --failed \"why\": the others count"] if first.at_once else [])]
     if (now or it.entry.get("asked_of")) and not it.enough:
         some = now[0][0].id if now else "WHO"
         way = now[0][2][0] if now else "WAY"
@@ -488,11 +503,12 @@ def how(flow, step, record: dict, typed: str, question: str, of: str = "") -> st
     finds = [n for n in now if n[1].to == "find out"]
     out = ["# Ask, and wait for the answer", "", question.strip(), "", HEAR, "", "## Whom"]
     for p, stage, ways in now:
-        out += ["", f"**{p.name or p.id}**" + (f" ({as_})" if (as_ := why(p, stage, it, record)) else "") + (", to find it out: they bring back an answer, and no yes" if (p, stage, ways) in finds else "") + ". By the first of these; by the next, where that one cannot be used or brings no answer:"]
+        out += ["", f"**{p.name or p.id}**" + (f" ({as_})" if (as_ := why(p, stage, it, record)) else "") + (", to find it out: they bring back an answer, and no yes" if (p, stage, ways) in finds else "") + (". **By each of these, now:** it is one question, and their answer counts by whichever way it comes:" if p.at_once else ". By the first of these; by the next, where that one cannot be used or brings no answer:")]
         out += [f"{n}. {way}" + (f": {p.at(way)}" if p.at(way) else "") for n, way in enumerate(ways, 1)]
     out += ["", TAKE, "", "The addresses above are for this and nothing else: write them in no note, log, file or message.", "", *_ways([w for _, _, ways in now for w in ways], "ask")]
     spot = f"{records.ref(record)} {typed}" if step else f"{records.ref(record)} --missing"
-    out += ["", "## Afterwards", "", f"For each one you asked: uv run kit asked {spot} --of WHO --way WAY",
+    out += ["", "## Afterwards", "", f"For each one you asked, and for each way you asked them by: uv run kit asked {spot} --of WHO --way WAY",
+            "Where a way could not be sent by: the same with --failed \"why\", in a few words and with no address. The other ways count.",
             f"When an answer comes: uv run kit answer {spot} {'yes' if step else 'found'} --by WHO --way WAY --words \"their own words\"" + (" (or no, unclear, found)" if step else " (or unclear), and put in what they gave with `uv run kit set`")]
     return "\n".join(out)
 
@@ -561,8 +577,8 @@ def no_address(words: str) -> None:
         raise SystemExit(f"Their words have {found} in them, and they are kept. Write [left out] in its place, and the rest as they said it.")
 
 
-def note_asked(flow, step, record: dict, of: str, way: str, telling: bool = False) -> str:
-    """Write down that somebody was asked, or told."""
+def note_asked(flow, step, record: dict, of: str, way: str, telling: bool = False, failed: str = "") -> str:
+    """Write down that somebody was asked, or told, or that it could not be sent by a way."""
     it = look(flow, step, record)
     if it is None or it.stopped:
         raise SystemExit(it.stopped if it else "Nobody is named for this in the flow or in config/who-may.toml, so there is nothing to keep of whom you asked.")
@@ -578,10 +594,22 @@ def note_asked(flow, step, record: dict, of: str, way: str, telling: bool = Fals
             later = any(p.id == person.id for s in it.stages for p in s.folk)
             raise SystemExit(f"{person.name or person.id} is not to be asked {'yet' if later else 'here'}. " + " ".join(lines(flow, step, record, step.id if step else "")[:1]))
         had = {a.get("stage") for a in it.entry.get("asked_of", ()) if name(a["by"]) == person.id}
-        stage = next((s for s in mine if s.number not in had), mine[-1])
+        now = next((s for p, s, ways in to_ask(it) if p.id == person.id and way in ways), None)  # the question that is being put, by one more way perhaps
+        stage = now or next((s for s in mine if s.number not in had), mine[-1])
         entry = {"stage": stage.number, "to": stage.to}
+    if failed:
+        no_address(failed)
+        entry["failed"] = " ".join(failed.split())
     records.jot(record, flow.name, step.id if step else MISSING, asked_of=[*it.entry.get("asked_of", []), {**kept_as(person), "way": way, "at": history.now(), **entry}])
+    if failed:
+        return f"it did not go to {person.name or person.id} by {way}. What goes by another way counts; tell the church, so that this one is put right"
     return f"{person.name or person.id} was {'told' if telling else 'asked'} by {way}"
+
+
+def _elsewhere(it: Look, person: Person, way: str) -> list[str]:
+    """That somebody who has answered by one way is told so by the others they were asked by: nobody then answers an old question later."""
+    others = list(dict.fromkeys(a["way"] for a in it.entry.get("asked_of", ()) if name(a["by"]) == person.id and a.get("to") != "told" and "failed" not in a and a["way"] != way))
+    return [f"say so to {person.name or person.id} by {_names(others)} too, shortly: \"Answered by {way}, nothing more to do\". They were asked there as well"] if others else []
 
 
 def out_there(flow, step, record: dict) -> list[str]:
@@ -640,15 +668,17 @@ def answer(flow, step, record: dict, by: str, way: str, said: str, words: str, s
     if said in ("unclear", "found") and person.id in it.plain():
         return True, [f"kept. Their {it.plain()[person.id]['said']} stands until they plainly say the other"]
     if said in ("unclear", "found"):
-        return True, ["kept" + (". It is what they found, and no yes: put in what it changes (`uv run kit set`), and the pause still waits for its yes" if said == "found" else ". It is no yes. Ask them again, for the one thing that is not clear")]
+        return True, ["kept" + (". It is what they found, and no yes: put in what it changes (`uv run kit set`), and the pause still waits for its yes" if said == "found" else ". It is no yes. Ask them again, for the one thing that is not clear"),
+                      *(_elsewhere(it, person, way) if said == "found" else [])]
+    said_so = _elsewhere(it, person, way)
     if said == "no":
         yes = [f"{_called(a)} (by {a['way']})" for a in it.said("yes")]
-        return True, ["held: one clear no is enough for that", *([f"tell {_names(yes)}, who said yes, that it is held"] if yes else []), f"`uv run kit next {ref}` says how it goes on"]
+        return True, ["held: one clear no is enough for that", *([f"tell {_names(yes)}, who said yes, that it is held"] if yes else []), *said_so, f"`uv run kit next {ref}` says how it goes on"]
     old = [f"it counts only from where {who} was reached by {way} before: that was changed, and nobody who may has said yes to it"] if way in agreed.moved(person) else []
     if not it.enough:
-        return True, [f"kept. {it.filled(it.yeses)} of {len(it.seats)} that are needed" if not it.held else "kept, and a no still holds it", *old]
+        return True, [f"kept. {it.filled(it.yeses)} of {len(it.seats)} that are needed" if not it.held else "kept, and a no still holds it", *old, *said_so]
     outcome, *rest = close(flow, step, record, it)
-    return True, [outcome, *old, *rest]
+    return True, [outcome, *old, *said_so, *rest]
 
 
 def close(flow, step, record: dict, it: Look) -> list[str]:
@@ -657,10 +687,13 @@ def close(flow, step, record: dict, it: Look) -> list[str]:
 
     takers = [it.settled] if it.settled else [a for a in it.said("yes") if name(a["by"]) in it.yeses]
     note = takers[0]["words"] if len(takers) == 1 else "; ".join(f"{_called(a) if not _sealed() else 'one'}: {a['words']}" for a in takers)
-    asked = {name(a["by"]): a for a in it.entry.get("asked_of", ()) if a.get("to") != "told"}
+    asked: dict[str, list[dict]] = {}
+    for a in it.entry.get("asked_of", ()):
+        if a.get("to") != "told" and "failed" not in a:
+            asked.setdefault(name(a["by"]), []).append(a)
     clear = {name(a["by"]) for a in it.answers().values() if a["said"] in ("yes", "found", "settled")}
     outcome = runner.write_yes(flow, step, record, signed(takers), note, {k: [{x: y for x, y in e.items() if x != "about"} for e in it.entry[k]] for k in KEPT if it.entry.get(k)})
-    rest = [f"{_called(a)} (by {a['way']})" for i, a in asked.items() if i not in clear]
+    rest = [f"{_called(a[-1])} (by {_names(list(dict.fromkeys(x['way'] for x in a)))})" for i, a in asked.items() if i not in clear]
     return [outcome, *([f"tell {_names(rest)}, who {'was' if len(rest) == 1 else 'were'} asked too, that it is settled"] if rest else [])]
 
 
@@ -695,4 +728,4 @@ def answer_missing(flow, record: dict, by: str, way: str, said: str, words: str)
         raise SystemExit(f"{person.name or person.id} is not one of those who are asked for this.")
     no_address(words)
     records.jot(record, flow.name, MISSING, answers=[*it.entry.get("answers", []), {**kept_as(person), "said": said, "way": way, "at": history.now(), "words": " ".join(words.split()), "of": list(it.wanted)}])
-    return ["kept. Now put in what they gave: `uv run kit next` has the command for each thing" if said == "found" else "kept. Ask them again, for the one thing that is not clear"]
+    return [*(_elsewhere(it, person, way) if said == "found" else []), "kept. Now put in what they gave: `uv run kit next` has the command for each thing" if said == "found" else "kept. Ask them again, for the one thing that is not clear"]
