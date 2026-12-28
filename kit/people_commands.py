@@ -87,6 +87,9 @@ def _reach(args) -> list[dict]:
 
 def _list(args) -> int:
     here = people.all_records()
+    if not here and (where := agreed.elsewhere()):
+        print(where)
+        return 0
     if not here:
         print("Nobody is written down, and nothing needs it. docs/people.md says what it is for.\nThe first is an admin: uv run kit people add \"NAME\" --title admin --reach chat")
         return 0
@@ -419,6 +422,7 @@ def cmd_answer(args, sermon, step_of) -> int:
 def answer(record: dict, step_id: str, step_of, by: str, way: str, said: str, words: str, seen: bool = False) -> int:
     """Take an answer at a pause, and print what comes of it. The caller holds the books."""
     flow, step = _pause(record, step_id, step_of)
+    flows.note_waiting(flow, record)  # so that what was said to the same question before stands beside this
     taken, out = asking.answer(flow, step, record, by, way, said, words, seen)
     print(f"{records.ref(record)} {step.id}: {out[0]}")
     print("\n".join(f"  {line}" for line in out[1:]), end="\n" if out[1:] else "")

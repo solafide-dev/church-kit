@@ -154,7 +154,12 @@ ELSE = ("Or keep them on this machine alone, where no other machine and no other
 
 
 def make_sure_private() -> None:
-    """Stop before anybody is written down in a repository that others can read, or that nobody can speak for."""
+    """Stop before anybody is written down in a repository that others can read, or that nobody can speak for; or
+    beside people who are kept on another machine, or are gone from this one."""
+    from . import agreed
+
+    if where := agreed.elsewhere():
+        raise SystemExit(f"Nobody was written down here: {where[0].lower()}{where[1:]}")
     if contracts.kept(KIND) == "machine":
         return
     private, name = _looked()

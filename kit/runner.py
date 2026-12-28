@@ -619,6 +619,10 @@ def reaches_outside(step: flows.Step) -> bool:
 def _unanswered(flow: flows.Flow | None, step: flows.Step, record: dict) -> str:
     """Why a step that is asked for by name is not done all the same: a pause before it, that says whom it asks, has not
     had its answer. For a tool run by itself, that puts something out: a pause before a step for the same place."""
+    if unasked := flows.goes_out_unasked(flow, step, record):
+        return unasked
+    if flow is None and agreed.begun() and (gone := flows.unread(record)):
+        return f"flows/{gone[0]}.toml is not there or cannot be read, so whether it waits for an answer is not known"
     for mine in [flow] if flow else flows.under_way(record):
         if flows.closed(mine, record):
             continue
@@ -836,6 +840,7 @@ def write_yes(flow: flows.Flow, step: flows.Step, record: dict, by: str, note: s
     if note:
         entry["note"] = note
     progress.of(record).setdefault("flows", {}).setdefault(flow.name, {})[step.id] = entry
+    flows.by_the_yes(flow, record)
     _join_the_collection(flow, step, record, by, note)
     flows.close(flow, record)
     records.save(record)

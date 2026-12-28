@@ -28,7 +28,7 @@ from pathlib import Path
 from . import DATA, WORK
 
 FOLDER = DATA / "progress"
-KEYS = ("for", "title", "run", "about", "stand_in_id", "page_stays", "files", "cut_again", "filed", "words", "flows", "finished", "last", "sources")
+KEYS = ("for", "title", "run", "about", "stand_in_id", "page_stays", "files", "cut_again", "filed", "words", "flows", "finished", "last", "kept", "sources")
 
 
 def path_for(ref: str) -> Path:

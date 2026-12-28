@@ -22,6 +22,7 @@ import copy
 import difflib
 import hashlib
 import json
+import platform
 import re
 import subprocess
 import tomllib
@@ -58,7 +59,7 @@ def _json(path: Path) -> dict:
         raise SystemExit(f"{path.relative_to(ROOT).as_posix()} cannot be read ({err}). It is what the church agreed to, so nothing goes on without it: {BACK}") from None
 
 
-BACK = "put back the last one that was saved (`git checkout HEAD -- data/agreed`, or the side of it that stands, where two were put together)."
+BACK = "put back the last one that was saved (`git checkout HEAD -- data/agreed`, and data/people where that is gone too; or the side of it that stands, where two were put together)."
 
 
 def _of(kind: str, name: str) -> Path:
@@ -108,21 +109,35 @@ def words() -> list[dict]:
 
 
 @lru_cache(maxsize=1)
-def _saved_before() -> bool:
-    """Whether what was last saved here had it."""
+def _saved_before(head: tuple) -> bool:
+    """Whether what was last saved here had it. `head`: what git last did here, so that it is asked again after that."""
     return subprocess.run(["git", "cat-file", "-e", "HEAD:./data/agreed/table.json"], cwd=ROOT, capture_output=True).returncode == 0
 
 
 def lost() -> str:
     """That what the church agreed to is gone, or a part of it, or "". It is then not begun anew: anybody could be made its admin."""
-    if not FOLDER.is_dir() and not people.any_here():
+    if not FOLDER.is_dir() and not people.any_here() and not (CONFIG / who_may.FILE).exists():
         return ""
     if not TABLE.exists():
-        rest = any(FOLDER.rglob("*.json")) or any(f.is_dir() for f in _people_folders()) or people.any_here() and (ROOT / ".git").exists() and _saved_before()
+        rest = any(FOLDER.rglob("*.json")) or any(f.is_dir() for f in _people_folders()) or (ROOT / ".git").exists() and _saved_before(_stat(ROOT / ".git" / "logs" / "HEAD"))
         return f"data/agreed/table.json is gone, and it is what the church agreed to, so nothing goes on without it: {BACK}" if rest else ""
     if people.any_here() and not _all()["ids"]:
         return f"What was agreed to of the church's people is gone (data/agreed/people/), so nobody's word can be taken: {BACK}"
     return ""
+
+
+def elsewhere() -> str:
+    """Where the church's people are, when it has an admin and none of them is here. "" when they are here, or there are none."""
+    if not TABLE.exists() or people.any_here():
+        return ""
+    if astray := misplaced():
+        return f"{astray[0].upper()}{astray[1:]}"
+    if contracts.kept(KIND) == "machine":
+        name = _json(TABLE).get("people_on")
+        return (f"The church's people are kept on {f'the machine {name!r}' if name else 'another machine'} alone (`person = \"machine\"` in config/data.toml), so they are written down and changed there, "
+                "and their answers taken. To have them on every machine: write `person = \"repository\"` there, in a private repository, and run `uv run kit migrate` on that machine. "
+                "If it is gone for good with everybody on it: take data/agreed/ out, save that with git, and begin again with an admin")
+    return "data/people/ is empty or gone: put back the last one that was saved (`git checkout HEAD -- data/people`)"
 
 
 def misplaced() -> str:
@@ -571,7 +586,8 @@ def _write(held: dict, folk: dict, word: dict) -> None:
     at = history.now()
     stamp = f"{at[:19].replace(':', '-')}-{hashlib.sha256(json.dumps([at, word], sort_keys=True).encode()).hexdigest()[:6]}"
     records.write_json(FOLDER / "words" / f"{stamp}.json", {"at": at, **word})
-    records.write_json(TABLE, {"table": held["table"], "requests": held["requests"]})  # last: with it, it has begun
+    on = {"people_on": platform.node()} if contracts.kept(KIND) == "machine" and platform.node() else {}
+    records.write_json(TABLE, {"table": held["table"], "requests": held["requests"], **on})  # last: with it, it has begun
     _forget()
 
 

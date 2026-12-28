@@ -196,7 +196,7 @@ def _check_pieces(path: Path, record: dict, kind: contracts.Type, report: Report
         whole = False
     else:
         for part, entry in gave.items():
-            if part.partition(".")[0] not in (*contracts.pieces(), "public"):
+            if part.partition(".")[0] not in (*contracts.pieces(), "public", flows.MARK):
                 report.warn(path, f"'sources' names {part!r}, which is not a piece of data.")
             if not isinstance(entry, dict) or entry.get("by") not in history.BY:
                 report.error(path, f"'sources' should say who gave {part!r}: \"person\", \"tool\" or \"agent\".")
@@ -330,7 +330,7 @@ def check_people(known_flows: dict, report: Report) -> None:
     if not agreed.begun():
         report.warnings.append("people are written down, and the church has no admin yet, so nobody's titles count: uv run kit people admin NAME")
     for one, other in agreed._at_one_place(here):
-        report.warnings.append(f"{one['name']} and {other['name']} are reached at the same place, so a yes from there may be either's, and the kit counts one for each. Give each a way of their own.")
+        report.notes.append(f"{one['name']} and {other['name']} are reached at the same place, so a yes from there may be either's, and the kit counts one for each. Give each a way of their own.")
     titles = rules.counts([t for r in here for t in r.get("titles", ())])
     everybody = people.every()
     able = {p.name for p in providers.offering("notify", "ask")}

@@ -256,8 +256,7 @@ def look(flow, step, record: dict) -> Look | None:
     if astray := agreed.misplaced():
         return Look(rule, [], [set()], entry, astray)
     if not people.any_here():
-        return Look(rule, [], [set()], entry, "the church's people are kept on another machine (config/data.toml), so whom to ask is not known here" if contracts.kept(KIND) == "machine"
-                    else "data/people/ is empty or gone, so whom to ask is not known: put back the last one that was saved (`git checkout HEAD -- data/people`)")
+        return Look(rule, [], [set()], entry, f"that is not known here. {agreed.elsewhere()}")
     if not agreed.begun():
         return Look(rule, [], [set()], entry, "the church has no admin yet, so nobody's titles count: uv run kit people admin NAME makes somebody who is written down the first")
     everybody, rules = people.every(), agreed.table()

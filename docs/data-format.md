@@ -232,7 +232,7 @@ copy can be played when it has a `file_url` or is a video on YouTube, and does n
 A fact is in one of the two files only.
 
 A run of a flow for the church as a whole is `data/progress/church/<flow>.json`, with `run` (when it
-began), `about` (what was put to people in it) and `last` (the run before it).
+began), `about` (what was put to people in it), `last` (the run before it), and `kept` (every run before it that put something to people and had an answer).
 
 ## The other types
 

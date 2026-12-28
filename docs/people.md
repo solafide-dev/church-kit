@@ -147,7 +147,19 @@ uv run kit next
 ```
 
 It is asked, answered and kept as a pause is. What stands after `--about` is what is put to each of them, whole, and
-their yes is to that and to nothing else. Where more is to be done than ask, write
+their yes is to that and to nothing else. Every one that had an answer is kept, and `uv run kit show change-what-the-church-believes` prints
+what was put to them and what each said. Put the same words to them again later, and a no that nobody took back still stands.
+
+A no, or a silence of three days, may be settled by an admin, here as at any pause ([below](#who-may-do-what)). So "all the elders" is all of them only
+as long as no admin settles it. A church that means the elders and nobody else writes both lines:
+
+```toml
+# config/who-may.toml
+"change what the church believes" = { title = "elder", yes = "all" }
+settle = { title = "elder" }
+```
+
+`settle` holds for every pause. Where more is to be done than ask, write
 [a flow for the church as a whole](flows.md#a-flow-that-runs-for-the-church-as-a-whole). Such a flow may begin with its pause.
 
 ## Asking, and what came back
@@ -179,7 +191,9 @@ names whoever was asked too, so that they can be told.
   yes to what is in it. The words are kept with the sermon, with who, when and by which way.
 - **By a way that is theirs.** An answer counts from the address, or the connection, that is written down for
   that person. The agent has to look: the kit cannot see where a message came from.
-- **An address or a phone number** in their words is left out, since the words are kept.
+- **An address or a phone number** in their words is left out by the agent, since the words are kept: `[left out]` stands in its place. The
+  kit refuses words with an email address in them, or a phone number that begins with `+` or has ten digits as in America. Other
+  numbers it cannot tell from a verse, a time or a sum, so the agent looks for them itself.
 - **What somebody said plainly stands** until they plainly say the other. "Let me think" takes back neither a no nor a yes.
 - **To what was there.** When something changes after the question was put, it is put afresh, and what was
   said of the old one counts no more ([Flows](flows.md#pauses)).
@@ -190,6 +204,10 @@ Changed back, the no is there again. A pause is settled only when a no holds it,
 nobody did, and never while those who are asked still can.
 A no that comes after enough had said yes holds what has not gone out yet. For what is out, the kit
 says where it is and to whom to go. It takes nothing down.
+
+**Taking a sermon or a clip off a flow is no answer.** Once the church has an admin, one that is taken off (`uv run kit leave`) while a pause still held
+something back stays off the website and is posted nowhere, whatever flow it is put on next, until there is a yes. Or somebody who may settle it lets it
+out: `uv run kit set SERMON public true --by WHO`.
 
 ## Who may do what
 
@@ -250,6 +268,8 @@ setting. What the church made for itself in `custom/`, its files in `resources/`
 its own](design-language.md), are not held by this. An [update](updating.md) of the kit touches none of these files, and `uv run kit migrate` carries over what was agreed to.
 Saving the church's work is never stopped by it.
 
+Two people with titles who are reached at one address each count for one yes. `uv run kit check` names them, so that each can be given a way of their own.
+
 What was agreed to is in `data/agreed/`, a file for each thing. Where it is gone, the kit stops and says to put back the last that was saved. Where two
 machines were given different words about the same thing, `uv run kit pull` names the file: keep either one, and run `uv run kit agree` again.
 
@@ -266,7 +286,8 @@ In `data/people/`, in the church's repository, once the kit has seen that it is 
 others can read it, nobody is written down, and `uv run kit save` stops if it turns public later.
 
 - **On this machine alone:** `person = "machine"` under `[kept]` in `config/data.toml`, and then `uv run kit migrate`, which moves those
-  there are ([Settings](settings.md#where-each-kind-of-thing-is-kept)).
+  there are ([Settings](settings.md#where-each-kind-of-thing-is-kept)). They are then written down, changed and asked on that machine only. Another machine
+  says which one it is, and writes nobody down.
 - **A church that saves somewhere the kit cannot ask,** and knows that nobody else can read it, writes
   `person = "repository"` there.
 

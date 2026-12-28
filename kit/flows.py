@@ -203,6 +203,93 @@ def about(record: dict) -> str:
     return str(progress.of(record).get("about") or "") if records.is_run(record) else ""
 
 
+# Taken off a flow before its answer. In a church that has an admin, a sermon or a clip that is taken off
+# a flow while a pause there still held something back carries a mark (`waits`, among its sources), and
+# nothing new of it goes out while it has that: no page, no post by a flow that asks nobody, none by a tool
+# run by itself. A yes takes the mark away, or the word of somebody who may settle it. `left_unanswered` is
+# the one place that says so, whatever the flows say now. Where nobody is written down there is no such
+# mark: there, to take one off a flow and put it on another is how it is let out.
+
+MARK = "waits"
+
+
+def left_unanswered(record: dict) -> str:
+    """Why nothing new of it may go out: it was taken off a flow before it had its answer there. "" when it may."""
+    if not agreed.begun():
+        return ""
+    if mark := history.source(record, MARK):
+        return f"it was taken off the flow {mark.get('flow')!r} before it had its answer there"
+    left = history.source(record, "public")  # one that was taken off before the church had an admin
+    return "it was taken off a flow before it had its answer there" if records.LEFT in (left.get("tool"), left.get("was")) else ""
+
+
+def answered(record: dict) -> None:
+    """Take the mark away: there is a yes, or the word of somebody who may settle it. The caller saves."""
+    history.drop_source(record, MARK)
+    left = history.source(record, "public")
+    if left.get("tool") == records.LEFT:
+        history.set_source(record, "public", "tool", "kit")
+    left.pop("was", None)
+
+
+def _lets_out(flow: Flow) -> list[str]:
+    """The pauses of a flow that something waits for before it goes out: a post, or the page."""
+    posts = {a for s in flow.steps.values() if is_posting(s) for a in ancestors(flow, s.id) if flow.steps[a].is_pause}
+    page = set(_holds_back(flow)) if flow.on == contracts.SERMON else set()
+    return [s for s in flow.steps if s in posts | page]
+
+
+def by_the_yes(flow: Flow, record: dict) -> None:
+    """A pause was passed: when nothing of this flow that goes out waits for another, that is the answer the mark waited for."""
+    if left_unanswered(record) and (pauses := _lets_out(flow)):
+        now = state(flow, record)
+        if all(now[p]["state"] in ("done", "skipped") for p in pauses):
+            answered(record)
+
+
+def _mark(name: str, record: dict) -> None:
+    """Before it is taken off a flow: keep that it waited there, and what was said to it there."""
+    flow, held = every().get(name), progress.steps(record, name)
+    if records.kind_of(record) not in (contracts.SERMON, "clip"):
+        return
+    if flow is None or flow.problems or agreed.stops(flow, None):
+        waits = True  # what it asks for is not known, or was changed and nobody who may has said yes to that
+    elif closed(flow, record):
+        waits = False
+    else:
+        now, out = state(flow, record), set(_lets_out(flow))
+        if record.get("public"):  # its page is there: only a post can still wait
+            out = {a for s in flow.steps.values() if is_posting(s) for a in ancestors(flow, s.id) if flow.steps[a].is_pause}
+        waits = any(now[p]["state"] not in ("done", "skipped") for p in out)
+    if waits:
+        before = history.source(record, MARK).get("said") or {}
+        said = {step: kept for step, entry in held.items() if (kept := _said_so_far(entry))}
+        history.set_source(record, MARK, "tool", records.LEFT, flow=name, said={**before, **({name: said} if said else {})} or None)
+
+
+def _said_so_far(entry: dict) -> list[dict]:
+    """What was said to a question that is not settled yet, with what it was about, for when it is put again."""
+    if "done" in entry and "again" not in entry:
+        return []
+    now = [{**{k: entry[k] for k in ("answers", "asked_of") if entry.get(k)}, "about": entry.get("asked_about") or entry.get("showed")}] if entry.get("answers") else []
+    return [*(entry.get("earlier") or []), *now]
+
+
+def said_before(flow: Flow, record: dict) -> None:
+    """Where a run puts the same words to people as one before it: what they said to them stands. Of a run that was
+    passed, a no that was settled and never taken back does. The caller saves."""
+    old = next((r for r in reversed(progress.of(record).get("kept") or []) if r.get("about") == about(record)), None) if about(record) else None
+    for step, entry in ((old or {}).get("steps") or {}).items():
+        said = entry.get("answers") or []
+        if old.get("finished"):
+            plain = {a["by"]: a for a in said if a["said"] in ("yes", "no")}
+            said, asked_of = [a for a in plain.values() if a["said"] == "no"], None
+        else:
+            asked_of = entry.get("asked_of")
+        if said and step in flow.steps:
+            progress.step(record, flow.name, step)["earlier"] = [{"answers": said, **({"asked_of": asked_of} if asked_of else {}), "about": {"about": digest(record, "about")}}]
+
+
 def waits_for_a_word(record: dict) -> str:
     """Why nothing new may come of the flows it is on: one of them was changed, and nobody who may has said yes to that. ""
     when none was."""
@@ -1173,7 +1260,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
                     out[step_id] = {"state": "blocked", "why": why}
     if agreed.begun():  # a flow or a setting that was changed without a word stops what hangs on it
         for step_id, where in out.items():
-            if where["state"] == "ready" and (why := agreed.stops(flow, flow.steps[step_id])):
+            if where["state"] == "ready" and (why := agreed.stops(flow, flow.steps[step_id])) or where["state"] in ("ready", "blocked") and (why := goes_out_unasked(flow, flow.steps[step_id], record)):
                 out[step_id] = {"state": "blocked", "why": why}
     # A step that gives only working files (a recording, subtitles) is a means to the
     # steps after it. When those are all done or skipped, it has nothing left to do.
@@ -1192,6 +1279,14 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
         if after_it and all(out[s]["state"] in ("done", "skipped") for s in after_it):
             out[step.id] = {"state": "skipped", "why": "nothing after it still needs doing"}
     return out
+
+
+def goes_out_unasked(flow: Flow | None, step: Step, record: dict) -> str:
+    """Why a step does not put it out: it was left without its answer, and no pause stands before this step. "" when it may."""
+    if not is_posting(step) or flow is not None and any(flow.steps[a].is_pause for a in ancestors(flow, step.id)):
+        return ""
+    why = left_unanswered(record)
+    return f"{why}. Put it on a flow that asks for it, or have it settled by {agreed.whom_for('settle')}: uv run kit set {records.ref(record)} public true --by WHO" if why else ""
 
 
 def _holds_back(flow: Flow) -> list[str]:
@@ -1607,7 +1702,7 @@ def join(flow: Flow, record: dict) -> None:
     """Put it on a flow, from the beginning. The other flows it is on go on."""
     work, path = progress.of(record), records.work_folder(record) / LAST
     _forget_finished(flow, record)
-    if records.left_waiting(record):  # taken off another before anyone said yes to it: this one decides from here
+    if records.left_waiting(record) and not agreed.begun():  # taken off another before anyone said yes to it: this one decides from here
         history.set_source(record, "public", "tool", "kit")
     if not work.get("files") and path.exists():  # finished on this machine before, which still has its files
         kept = json.loads(path.read_text(encoding="utf-8"))
@@ -1616,7 +1711,12 @@ def join(flow: Flow, record: dict) -> None:
         work["page_stays"] = True
     elif record.get("public") and history.given_by(record, "public") != "person" and not records.is_public(record):
         record["public"] = False  # it has no page yet, so this flow decides
-    work.setdefault("flows", {})[flow.name] = {}
+    steps: dict = {}
+    if agreed.begun():  # what somebody said stands, also when it is begun again: to the same question
+        held = work.get("flows", {}).get(flow.name)
+        said = {s: kept for s, e in held.items() if (kept := _said_so_far(e))} if held is not None else (history.source(record, MARK).get("said") or {}).get(flow.name) or {}
+        steps = {s: {"earlier": kept} for s, kept in said.items()}
+    work.setdefault("flows", {})[flow.name] = steps
 
 
 def leave(name: str, record: dict) -> bool:
@@ -1625,6 +1725,8 @@ def leave(name: str, record: dict) -> bool:
     off it. Returns whether it was on it."""
     if name not in progress.flows(record):
         return False
+    if agreed.begun():
+        _mark(name, record)
     if records.is_sermon(record) and not record.get("public") and not records.hidden(record) and (unapproved(record) or unread(record) or waits_for_a_word(record)):
         record["public"] = False
         history.set_source(record, "public", "tool", records.LEFT)

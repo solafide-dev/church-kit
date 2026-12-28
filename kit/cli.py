@@ -683,7 +683,11 @@ def cmd_run(args) -> int:
         raise SystemExit(f"The last run of {flow.name!r} is not finished (`uv run kit next {flow.name}` says what is left). "
                          "To leave it and begin afresh, add --again.")
     with records.BOOKS:
-        records.begin_run(flow.name, flow.title, about)
+        record = records.begin_run(flow.name, flow.title, about)
+        if about:
+            flows.said_before(flow, record)
+            records.save(record)
+            flows.note_waiting(flow, record)
     print(f"Began a run of {flow.name}. " + (f"`uv run kit next {flow.name}` says whom to ask." if flow.action else f"`uv run kit go {flow.name}` does what code can; `uv run kit next {flow.name}` says what is left."))
     return 0
 
@@ -1104,10 +1108,12 @@ def _shown_past_a_pause(record: dict, by: str) -> None:
     asks = lambda f, s: s.is_pause and asking.look(f, s, record) is not None
     pause = flows.unapproved(record)
     held = f"it waits for the answer at '{pause}'" if pause and any(asks(f, f.steps[pause]) for f in flows.under_way(record) if pause in f.steps) else flows.waits_for_a_word(record)
-    if not held and records.left_waiting(record) and any(asks(f, s) for f in flows.every().values() if f.on == contracts.SERMON for s in f.steps.values()):
-        held = "it was taken off a flow before it had its answer there"
+    held = held or flows.left_unanswered(record)
+    if not held and (gone := flows.unread(record)):
+        held = f"flows/{gone[0]}.toml is not there or cannot be read, so whether it waits for an answer is not known"
     if held and not (by and agreed.may(people.find(by), "settle")):
         raise SystemExit(f"Not shown: {held}. To show it all the same takes the word of {agreed.whom_for('settle')}: --by WHO")
+    flows.answered(record)
 
 
 def cmd_set(args) -> int:
@@ -1123,6 +1129,12 @@ def cmd_set(args) -> int:
 
 def _set(record: dict, args) -> int:
     before = _states(record)
+    if args.piece == "public" and records.kind_of(record) == "clip" and flows.left_unanswered(record):  # a clip has no page: only that it may go out again
+        _shown_past_a_pause(record, args.by)
+        history.add(record, "noted", by="person", note=f"It may go out, though it was taken off a flow before its answer. {args.note}".strip())
+        records.save(record)
+        print(f"{records.ref(record)}: it may go out")
+        return 0
     if not records.is_sermon(record):
         return _set_on_a_thing(record, args.piece, args.value, args.note)
     if args.piece in ("public", "hidden"):
@@ -1534,6 +1546,8 @@ def cmd_show(args) -> int:
             pause = "" if records.hidden(record) or record.get("public") else flows.unapproved(record)
             unread = [] if record.get("public") else flows.unread(record)
             shown = ("no, a person has said that it is not to be shown" if records.hidden(record)
+                     else f"not yet: {flows.left_unanswered(record)}. A yes puts it there, or somebody who may settle it: uv run kit set {records.ref(record)} public true --by WHO"
+                     if not record.get("public") and flows.left_unanswered(record) and not pause
                      else f"not yet. It was taken off a flow before anyone said yes to it. To put it there: uv run kit set {records.ref(record)} public true"
                      if records.left_waiting(record) and not pause
                      else f"not yet. flows/{unread[0]}.toml is not there or cannot be read, so nobody knows whether it waits for a yes (`uv run kit flows`)" if unread
@@ -1545,7 +1559,24 @@ def cmd_show(args) -> int:
             print(f"  live: {said}")
     _show_steps(record)
     _show_history(record)
+    _show_runs(record)
     return 0
+
+
+def _show_runs(record: dict) -> None:
+    """What was put to people in the runs of a flow for the church as a whole, and what each said, the newest first."""
+    if not records.is_run(record):
+        return
+    work, name = progress.of(record), record["id"].removeprefix(records.RUN_ID)
+    now = {"run": work.get("run", ""), "about": work.get("about", ""), "steps": (work.get("flows") or {}).get(name) or {}, "finished": (work.get("finished") or {}).get(name)}
+    for run in (now, *reversed(work.get("kept") or [])):
+        said = [(step, a) for step, e in run["steps"].items() for a in e.get("answers") or ()]
+        if not said:
+            continue
+        passed = [f"{step} passed by {e.get('by', 'a person')} on {_day(e['done'])}" for step, e in run["steps"].items() if e.get("done") and "again" not in e]
+        print(f"  put to them on {_day(run['run'])}: {run.get('about') or record.get('title')}" + (f"  ({'; '.join(passed)})" if passed else "  (not passed)"))
+        for step, a in said:
+            print(f"    {_day(a['at'])}  {asking._called(a)}, {a['said']}, by {a['way']}: \"{a['words']}\"")
 
 
 def _clock(seconds: float) -> str:
@@ -1633,7 +1664,12 @@ def cmd_leave(args) -> int:
 
 
 def _say_left_waiting(record: dict) -> None:
-    if records.left_waiting(record):
+    from . import agreed
+
+    if why := flows.left_unanswered(record):
+        print(f"  {why[0].upper()}{why[1:]}, so nothing new of it goes out until there is a yes. Put it on a flow that asks for it, "
+              f"or have it settled by {agreed.whom_for('settle')}: uv run kit set {records.ref(record)} public true --by WHO")
+    elif records.left_waiting(record):
         print(f"  Nobody has said yes to it, so it stays off the website. To put it there: uv run kit set {records.ref(record)} public true")
 
 

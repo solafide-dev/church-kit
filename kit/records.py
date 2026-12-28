@@ -208,10 +208,17 @@ def run_of(flow_name: str) -> Record | None:
 
 
 def begin_run(flow_name: str, title: str = "", about: str = "") -> Record:
-    """Begin a fresh run of such a flow. The run before it is kept as `last`. `about` is what is put to people in it, whole."""
+    """Begin a fresh run of such a flow. The run before it is kept as `last`; and every run that put something to people
+    and had an answer, in `kept`. `about` is what is put to people in it, whole."""
     before = progress.read(f"{RUN}/{flow_name}")
     work = {"title": title or flow_name, "run": now(), **({"about": about} if about else {}), "flows": {flow_name: {}}}
-    if steps := (before.get("flows") or {}).get(flow_name):
+    if before.get("kept"):
+        work["kept"] = before["kept"]
+    steps = (before.get("flows") or {}).get(flow_name)
+    if steps and before.get("about") and any(e.get("answers") for e in steps.values()):  # a decision: every one is kept
+        work["kept"] = [*work.get("kept", []), {"run": before.get("run", ""), "about": before["about"], "steps": steps,
+                                               **({"finished": done} if (done := (before.get("finished") or {}).get(flow_name)) else {})}]
+    elif steps:
         work["last"] = {"run": before.get("run", ""), **({"about": before["about"]} if before.get("about") else {}), "steps": steps,
                         **({"finished": done} if (done := (before.get("finished") or {}).get(flow_name)) else {})}
     record = Record({"id": RUN_ID + flow_name, "type": RUN, "title": title or flow_name}, work)
@@ -485,7 +492,7 @@ def settle_public(record: dict) -> None:
         return
     from . import flows
 
-    if flows.unread(record) or left_waiting(record) and not flows.said_yes(record):
+    if flows.unread(record) or left_waiting(record) and not flows.said_yes(record) or not record.get("public") and flows.left_unanswered(record):
         return
     waits, before = flows.unapproved(record), record.get("public")
     out = not waits or bool(before) and (bool(playable(record)) or not flows.approval_withdrawn(record, waits))

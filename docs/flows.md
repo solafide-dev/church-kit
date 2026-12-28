@@ -283,7 +283,8 @@ A sermon that joins a flow stays on those it is on already. Last Sunday's sermon
 - What one flow has made, the other need not. A place that one has posted to is not posted to by the other.
 - Every flow's yes is asked for. The sermon is on the website once each pause that holds it back has been
   passed.
-- `uv run kit leave FLOW SERMON` takes it off one it has not finished. What was done stays done.
+- `uv run kit leave FLOW SERMON` takes it off one it has not finished. What was done stays done. In a church with an admin, nothing new of one that
+  waited for a yes goes out until there is one ([People](people.md#asking-and-what-came-back)).
   `uv run kit join FLOW SERMON --instead` puts it on one and takes it off the others.
 
 A sermon that is taken off a flow before anyone said yes to it there stays off the website, and the kit says how
