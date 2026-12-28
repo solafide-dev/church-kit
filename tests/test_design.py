@@ -1430,7 +1430,7 @@ def test_the_weeks_card_is_shown_beside_the_last_few_that_were_approved(based, c
     assert str(folder / "the-collection.png") in job and f"newest first ({second}, {first})" in job and "Whose design it is" in job and "the-last-few" not in job, job
     assert "Yes to The Gate." in job and (folder / "the-collection.png").is_file()
     said = based.kit("next", ID, capsys=capsys)[1]
-    assert f"{folder / 'beside-the-last-few.png'} has this week's card beside the last 2 that were approved" in said, said
+    assert f"{(folder / 'beside-the-last-few.png').relative_to(based.home).as_posix()} has this week's card beside the last 2 that were approved" in said, said
     said = based.kit("design", "show", "card", "--week", ID, capsys=capsys)[1]
     assert "beside the last 2 that were approved" in said and (based.home / "work" / "design" / "card" / "week" / "beside" / f"{ID}.png").is_file(), said
     # An older sermon done late is put beside those before it, and not beside later ones.
