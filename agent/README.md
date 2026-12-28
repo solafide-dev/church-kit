@@ -69,7 +69,8 @@ Changed: `flows/weekly.toml` (new steps `check-the-cut` and `cut`; `read` now ha
 The last line names what was changed for this decision, in the same commit: a flow, a
 tool's settings, a file in `resources/`. A decision does not describe the work; the flow
 does. An entry with nothing to put on that line changed nothing about the work, and does
-not belong in this file.
+not belong in this file. One exception: what the church was offered, and what it said, stands here
+even where it said no, so that nobody offers it again.
 
 "Decided by" is a person's role, or "the agent". When the agent decides something itself,
 it says so here; it does not leave the choice to be found in a log.

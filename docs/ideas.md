@@ -218,8 +218,8 @@ Your agent checks the schedule and reminds each person that they're serving on S
 
 > Every Friday, remind everyone who's serving on Sunday and tell them what they're doing.
 
-**Your agent builds it** from the names in your order of service. See
-[jobs for the whole church](flows.md#a-flow-that-runs-for-the-church-as-a-whole).
+**Your agent builds it** from the names in your order of service. There's
+[a full example](flows.md#a-flow-that-runs-for-the-church-as-a-whole).
 
 ## The rest of the church year
 

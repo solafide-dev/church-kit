@@ -279,6 +279,20 @@ Files (`file`, `picture`) are in `resources/make-bulletin/`; a picture of the ch
 | `across` | On a page with columns, it stands over all of them, at the top. |
 | `box` | A tinted box round it. |
 
+### This week's announcements
+
+Keep what changes each week in a file, and not in the settings:
+
+```toml
+[[blocks]]
+block = "text"
+title = "Announcements"
+file = "news.txt"
+```
+
+The words are then in `resources/make-bulletin/news.txt`. When they change, the bulletin is made again and its yes is asked for again. In a church that has
+[an admin](people.md#a-change-takes-a-word), a change in `config/` waits for the admin's word each time, and a change in that file does not.
+
 ### Any piece of the data, with no code
 
 The same two lines as on the website show one piece:
@@ -355,7 +369,7 @@ and `ccli_licence`. `uv run kit tool make-bulletin` explains each. The logo is t
 
 A song is printed in one of four ways (`songs`): its `title`; its title with its `number` in the hymnal and its tune;
 its `first-line`, as a hymn board has it, for a church whose people hold a hymn book: the number in that book (name the
-book in `hymnal`) and the song's first line, taken from its own words; or all its `words`.
+book in `hymnal`) and the song's first line, taken from its own words, so the song has to be in the library with them; or all its `words`.
 
 ## 5. A stylesheet
 

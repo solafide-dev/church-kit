@@ -82,7 +82,7 @@ A flow [for the church as a whole](flows.md#a-flow-that-runs-for-the-church-as-a
 runs two commands:
 
 ```sh
-uv run kit run saturday && uv run kit go saturday
+uv run kit run friday && uv run kit go friday
 ```
 
 `uv run kit run` refuses while the last run is unfinished. That is worth knowing about: have the agent tell the church.

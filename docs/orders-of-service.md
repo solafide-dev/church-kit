@@ -53,8 +53,32 @@ uv run kit flows
 `uv sync --extra services --extra transcribe`.
 
 If the order does not come from a planning system, change `tool` in the step `read`. If the church keeps no
-songs here, take the step `songs` out: a song then has the words its line brings, or its title alone.
-The steps:
+songs here, take the step `songs` out, and write `after = ["read"]` on `passages`: a song then has the words its line brings, or its title and its number in the hymnal.
+
+**For a church with no screen, and hymn books in the pews,** the whole flow is this:
+
+```toml
+# flows/bulletin.toml
+title = "The bulletin"
+on = "service"
+
+[steps.read]
+tool = "service-from-a-person"
+
+[steps.passages]
+tool = "words-for-service"
+after = ["read"]
+
+[steps.bulletin]
+tool = "make-bulletin"
+after = ["passages"]
+
+[steps.approve]
+pause = "Someone from the church looks at the bulletin, and says it can be printed."
+after = ["bulletin"]
+```
+
+The steps of the example:
 
 | Step | What it does | Who |
 | --- | --- | --- |

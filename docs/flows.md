@@ -444,20 +444,73 @@ cannot come first in it, since it needs something to come `after`.
 
 Some work is about no one thing that is kept: a reminder to whoever preaches next, a schedule
 read from the church's management system and sent round. A flow for it says
-`on = "church"`:
+`on = "church"`. This one reminds the volunteers, whose names are in the order of service:
 
 ```toml
-title = "Saturday: ask the preacher"
+# flows/friday.toml
+title = "Friday: remind the volunteers"
 on = "church"
-starts = "Every Saturday morning, run `uv run kit run saturday` and then `uv run kit go saturday`."
+starts = "Every Friday morning, run `uv run kit run friday` and then `uv run kit go friday`."
 
 [steps.remind]
-tool = "custom-remind-the-preacher"
-
-[steps.answered]
-pause = "The preacher has answered with a title and a passage."
-after = ["remind"]
+tool = "custom-remind"
 ```
+
+The tool is the church's own ([Build your own](custom.md)). Its task, `custom/tasks/remind.json`:
+
+```json
+{
+  "title": "Remind those who serve",
+  "about": "Tell each person who serves at the next service what they are down for.",
+  "scope": "church"
+}
+```
+
+The tool itself, `custom/tools/remind/tool.toml`:
+
+```toml
+task = "custom-remind"
+kind = "agent"
+title = "Remind the volunteers"
+about = "The agent reminds each person who serves at the next service, in the way they are reached."
+```
+
+What the agent is asked, `custom/tools/remind/prompt.md`:
+
+```markdown
+Remind each person below what they are doing at this service. For each one, run
+`uv run kit tell --to NAME "..."`, which says where they are reached and how, and send it.
+Someone the kit doesn't know, or can't reach: tell the church, and don't guess.
+If you reminded someone about this service already, don't do it again. Write in `agent/log/` who was
+reminded, by name only, and who was not.
+```
+
+And who serves, looked up and put into the job, `custom/tools/remind/tool.py`:
+
+```python
+"""Who serves at the next service."""
+
+from datetime import date
+
+from kit import records, tools
+
+
+def prepare(job) -> dict:
+    today = date.today().isoformat()
+    coming = sorted((s for s in records.every(on="service") if s["date"] >= today), key=lambda s: s["date"])
+    if not coming or not coming[0].get("serving"):
+        raise SystemExit("The next service, or who serves at it, isn't here yet. Ask the church for it.")
+    service = coming[0]
+    who = [f"- {each['role']}: {', '.join(each['names'])}" for each in service["serving"]]
+    when = f"{service['name']}, {service['date']} {service.get('time', '')}"
+    return {"instructions": tools.prompt(job.tool), "material": "\n".join([when, *who])}
+```
+
+Without `tool.py` the job holds the prompt alone: such a task works on no record, so nothing is handed to it. `uv run kit tell --to` needs the people
+[written down](people.md), with how each is reached. The kit sends nothing itself and does not see whether something was sent, so the prompt has the agent write down
+who was reminded. A church that wants to read the messages first has the agent show them in the chat.
+
+A flow like this can wait for an answer, too: the agent asks the preacher in one step, and a pause after it says "The preacher has answered with a title and a passage."
 
 It may begin with a pause. `uv run kit run FLOW --about "..."` says what is put to people in that run, whole.
 
@@ -468,11 +521,10 @@ itself, often as a job for the agent that reaches a provider ([Build your own](c
 There is no sermon to carry the flow's progress, so the flow keeps its own:
 
 ```sh
-uv run kit run saturday          # begin a run
-uv run kit go saturday           # do what code can
-uv run kit next saturday         # what is left, and for whom
-uv run kit do saturday remind    # one step
-uv run kit pass saturday answered --by "the pastor"
+uv run kit run friday            # begin a run
+uv run kit go friday             # do what code can
+uv run kit next friday           # what is left, and for whom
+uv run kit do friday remind      # one step: the agent's job, and again when it is done
 ```
 
 A run is kept in `data/progress/church/<flow>.json`. `uv run kit run` begins a fresh one each time
