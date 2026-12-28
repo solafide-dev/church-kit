@@ -147,9 +147,12 @@ def _long_here(flow: flows.Flow) -> bool:
 
 
 def _left_over(one: Seen, every: list[Seen]) -> list[str]:
-    """Why a flow looks left over, in sentences for a person; nothing when it does not, or was used or set up in the last month."""
+    """Why a flow looks left over, in sentences for a person; nothing when it does not.
+
+    One that was used or set up in the last month is left alone, but for a job that was done in one go, where another flow
+    in use does all of it and more: that one was made for the one time."""
     flow = one.flow
-    if one.on or (not _old(one.last_at) if one.last_at else not _long_here(flow)):  # of a new one nobody can tell: it has not had its turn yet
+    if one.on:
         return []
     in_use = [o for o in every if o is not one and o.flow.on == flow.on and (o.on or o.last_at and not _old(o.last_at))]
     same = next((o for o in in_use if _jobs(flow) <= _jobs(o.flow)), None)
@@ -158,6 +161,13 @@ def _left_over(one: Seen, every: list[Seen]) -> list[str]:
     brings = first is not None and plainly._is(first, *plainly.BRINGS)
     if brings and not covers:
         return []  # what is posted next may come in by it
+    if not _old(one.last_at) if one.last_at else not _long_here(flow):  # of a new one nobody can tell: it has not had its turn yet
+        in_one_go = len(one.done) == 1 or len({_day(at) for at, _ in one.done}) == 1
+        more = [o for o in in_use if _jobs(flow) < _jobs(o.flow) or brings and _gives(flow) < _gives(o.flow)]
+        if not (in_one_go and more):
+            return []
+        same = next((o for o in more if _jobs(flow) < _jobs(o.flow)), None)
+        covers = same or more[0]
     if not one.done:
         why = ["It has never been used." if not one.last_at else "Nothing was ever finished on it."]
     elif len(one.done) == 1:

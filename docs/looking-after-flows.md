@@ -93,7 +93,7 @@ or `uv run kit migrate`, if it changed one of your flows.
 - it was used once, and that's finished;
 - another flow that you still use does everything it does. If it's a flow that brings in sermons, it could bring in one you already have a second time.
 
-A flow is never on this list if something is still on it, or if it was used or set up in the last month. A flow that brings in sermons is only on it if another flow you use does that job too. Ask the church once, with the reason. Then record what they said:
+A flow is never on this list if something is still on it, or if it was used or set up in the last month. There's one exception to the month: a flow that did its whole job in one go, when another flow you use does all of that and more. A flow that brings in sermons is only on it if another flow you use does that job too. Ask the church once, with the reason. Then record what they said:
 
 ```sh
 uv run kit flows keep website --by "the pastor"     # it stays, and you won't be told again

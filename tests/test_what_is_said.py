@@ -277,6 +277,26 @@ def test_nothing_used_or_set_up_in_the_last_month_is_left_over(church):
     assert why(church, "new") == ""
 
 
+def test_a_job_that_was_done_in_one_go_is_named_at_once_where_another_flow_does_more(church, capsys):
+    looks(church, "weekly", "Weekly")
+    text = (church.home / "flows/weekly.toml").read_text()
+    church.flow("weekly", text + '[steps.words]\ntool = "write-posts"\nafter = ["look"]\nwith = { places = ["youtube"] }\n')
+    ran(church, "weekly", "w", 1)
+    looks(church, "once", "Once")
+    ran(church, "once", "o", 1)
+    looks(church, "archive", "Archive", '[steps.bring]\ntool = "import-podcast"\n')
+    for n in range(3):
+        ran(church, "archive", f"a{n}", 13)
+    assert "used once" in why(church, "once") and "the same steps, and more" in why(church, "once")
+    assert "brought in 3 sermons" in why(church, "archive") and why(church, "weekly") == ""
+    church.kit("flows", "keep", "archive", "--by", "x", capsys=capsys)
+    assert why(church, "archive") == ""  # that stands
+    ran(church, "once", "p", 3)
+    assert why(church, "once") == ""  # on two days: it is in use
+    church.sermon("q", flow="once", title="Q", date="2026-01-04")
+    assert why(church, "once") == ""
+
+
 def test_a_flow_that_brings_things_in_is_left_over_only_where_another_in_use_does_it_too(church):
     looks(church, "website", "Website", '[steps.bring]\ntool = "import-podcast"\n')
     for n in range(5):

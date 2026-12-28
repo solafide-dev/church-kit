@@ -41,7 +41,7 @@ Leave alone: what flows did before, and everything that is posted or approved.
 
 **Looking after flows**
 
-- **ChurchKit says when a flow looks left over, and why.** It was never used, it was used once and that's finished, or another flow does the same job. A flow that was used or set up in the last month is never named. Your agent asks you once.
+- **ChurchKit says when a flow looks left over, and why.** It was never used, it was used once and that's finished, or another flow does the same job. A flow that was used or set up in the last month is left alone, unless it did its job in one go and another flow you use does all of that and more. Your agent asks you once.
 - **`uv run kit flows away` and `back`** put a flow away and take it back. What it did stays known. If something on it isn't finished, ChurchKit names it and puts nothing away.
 - **`uv run kit flows` starts with how to show them,** and so does each flow's page.
 
