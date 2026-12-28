@@ -208,6 +208,9 @@ def banner() -> str | None:
             whole.append(f"--- {title}\n\n{said}")
             if passed and number == ENOUGH:
                 whole.insert(0, passed_over(passed))
+        from . import reports
+
+        whole += [f"--- {line}" for line in reports.to_try()]
         showing.add(mark_ := _mark("\n".join([head, *whole])))
         if mark_ in before:
             parts.append(f"{head} What that asks comes before the week's work: uv run kit version")

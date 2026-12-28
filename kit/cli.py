@@ -35,6 +35,7 @@
     uv run kit asked | answer ...     write down whom you asked, and what they said in their own words
     uv run kit agree                  what was changed that takes the word of somebody who may, and that word
     uv run kit may "..." --by WHO     whether somebody may do a thing
+    uv run kit report ...             tell the people who make ChurchKit what is wrong, and share what you built
     uv run kit tasks | pieces         the contracts
     uv run kit plan ...               draft a flow from what the church wants
     uv run kit migrate                bring a church from the earlier layout to this one
@@ -188,6 +189,10 @@ def cmd_version(args) -> int:
         print(f"The kit's own commit here: {kit['commit'][:10]} (agent/kit.json)")
     if line := newer.newer():  # as last read by `kit next`; nothing is asked now
         print(line)
+    from . import reports
+
+    for line in reports.to_try():
+        print(f"\n{line}")
     unseen = version.decisions_unread()
     if unseen:
         decided = "\nIn agent/decisions.md, not yet marked as read:\n\n" + "\n\n".join(text for _, text in unseen)
@@ -1994,6 +1999,9 @@ def commands() -> argparse.ArgumentParser:
     from . import people_commands
 
     people_commands.add(sub, _sermon, _step_of)
+    from . import report_commands
+
+    report_commands.add(sub)
     p = sub.add_parser("use", help="run one tool on one sermon, outside any flow")
     p.add_argument("tool")
     p.add_argument("sermon")
@@ -2055,7 +2063,7 @@ def _what_to_take_in() -> bool:
 # and telling a person. Every other command is refused until then, a new one too: a sermon
 # would not be known again, and would be brought in or posted a second time, or a website
 # would be made with none in it.
-BEFORE_THE_MOVE = ("version", "migrate", "check", "pull", "update", "providers", "provider", "tell", "ask", "requests", "reference")
+BEFORE_THE_MOVE = ("version", "migrate", "check", "pull", "update", "providers", "provider", "tell", "ask", "requests", "reference", "report")
 
 
 def _not_moved() -> str:

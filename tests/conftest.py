@@ -256,6 +256,14 @@ def church(tmp_path, monkeypatch):
     from kit import edges
 
     monkeypatch.setattr(edges, "hear", lambda *args: None)
+    # And none asks GitHub what is there, or posts there: a test that needs an answer gives it.
+    from kit import reports, reports_app
+
+    def nobody(*args, **_):
+        raise AssertionError(f"a test asked GitHub: {args}")
+
+    monkeypatch.setattr(reports, "_open", nobody)
+    monkeypatch.setattr(reports_app, "_post", nobody)
     yield Church(home)
     _forget_the_kit()
 

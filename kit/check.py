@@ -25,7 +25,7 @@ import subprocess
 from pathlib import Path
 
 from . import CONFIG, CUSTOM, CUSTOM_PREFIX, DATA, FLOWS, FORMAT, KIT, PICTURE_DIR, RESOURCES, ROOT, SERMON_DIR, TRANSCRIPT_DIR
-from . import agreed, asking, bulletins, contracts, copies, flows, history, notify, people, private, progress, providers, records, rules, services, tools, unheard, version, who_may
+from . import agreed, asking, bulletins, contracts, copies, flows, history, notify, people, private, progress, providers, records, reports, rules, services, tools, unheard, version, who_may
 from .settings import CHURCH_TOML, settings
 from .text import clock, slugify
 
@@ -477,7 +477,7 @@ def check_tools(report: Report) -> None:
         if tool.kind == "provider" and tools.config(tool.name).get("provider"):
             for problem in tools.provider_problems(tool, tools.settings_for(tool), f"config/{tool.name}.toml"):
                 report.errors.append(problem)
-    for problem in notify.problems():
+    for problem in (*notify.problems(), *reports.problems()):
         report.errors.append(problem)
     known = tools.every()
     was = {old: new for new, old in tools.WAS.items() if not private.moved()}
@@ -500,8 +500,8 @@ def check_tools(report: Report) -> None:
                 continue  # what the church says of one of the kit's checks; rules.py reads it
             if tool is None and path.stem in providers.every():
                 continue  # how the church gets in to a provider; checked above
-            if tool is None and path.stem in ("notify", "requests", "data", "who-may", "people"):
-                continue  # how the church is told and asked, who may do what, where each type is kept, and where its people are listed; read elsewhere
+            if tool is None and path.stem in ("notify", "requests", "data", "who-may", "people", "reports"):
+                continue  # how the church is told and asked, whether its agent may post reports, who may do what, where each type is kept, and where its people are listed; read elsewhere
             if tool is None:
                 hint = (f" A tool of the church's own is called {CUSTOM_PREFIX}{path.stem}, so its settings are in "
                         f"config/{CUSTOM_PREFIX}{path.stem}.toml." if (CUSTOM_PREFIX + path.stem) in known else "")
