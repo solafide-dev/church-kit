@@ -5,6 +5,7 @@ and what a person said plainly stands until they plainly say the other. The chur
 import json
 import re
 import subprocess
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -785,8 +786,9 @@ def test_a_clip_that_was_left_and_joined_again_goes_out_with_its_yes(folk):
 
 def test_words_given_in_one_second_keep_their_order_and_old_ones_are_read(folk, monkeypatch):
     begin(folk)
-    monkeypatch.setattr(folk.history, "now", lambda: "2027-01-04T10:00:00+00:00")
-    folk.write("data/agreed/words/2027-01-04T10-00-00-ffffff.json", json.dumps({"at": "2027-01-04T10:00:00+00:00", "words": "old"}))
+    at = (datetime.now(timezone.utc) + timedelta(hours=1)).replace(microsecond=0).isoformat()  # after what the church was begun with, whatever day this runs
+    monkeypatch.setattr(folk.history, "now", lambda: at)
+    folk.write(f"data/agreed/words/{at[:19].replace(':', '-')}-ffffff.json", json.dumps({"at": at, "words": "old"}))
     for n in range(8):
         folk.write("config/transcribe.toml", f"much = {n + 6}\n")
         folk.tools.config.cache_clear() if hasattr(folk.tools.config, "cache_clear") else None

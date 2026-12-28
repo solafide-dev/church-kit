@@ -1,6 +1,7 @@
 """Data types: a flow that works on something other than a sermon."""
 
 import json
+from datetime import timedelta
 
 import pytest
 
@@ -284,15 +285,16 @@ about = "By hand."
 
 def test_a_finished_service_that_changed_at_its_source_is_open_again_and_an_unchanged_one_is_not(church, capsys):
     services(church)
-    ref = "service/2026-12-27-morning-worship"
-    church.write("planner.json", json.dumps({"date": "2026-12-27", "name": "Morning worship"}))
-    church.kit("start", "services", "--date", "2026-12-27", capsys=capsys)
+    day = (church.days.now().date() + timedelta(days=7)).isoformat()  # still to come: one whose day is over is not opened again
+    ref = f"service/{day}-morning-worship"
+    church.write("planner.json", json.dumps({"date": day, "name": "Morning worship"}))
+    church.kit("start", "services", "--date", day, capsys=capsys)
     church.kit("go", capsys=capsys)
     assert ended(church.records.read(ref)) and church.records.read(ref)["custom-checked"] == "Morning worship"
-    church.kit("start", "services", "--date", "2026-12-27", capsys=capsys)
+    church.kit("start", "services", "--date", day, capsys=capsys)
     assert ended(church.records.read(ref))  # nothing changed
-    church.write("planner.json", json.dumps({"date": "2026-12-27", "name": "Lessons and carols"}))
-    church.kit("start", "services", "--date", "2026-12-27", capsys=capsys)
+    church.write("planner.json", json.dumps({"date": day, "name": "Lessons and carols"}))
+    church.kit("start", "services", "--date", day, capsys=capsys)
     assert not ended(church.records.read(ref))
     assert "the name changed" in church.kit("next", capsys=capsys)[1]
     church.kit("go", capsys=capsys)
