@@ -337,8 +337,8 @@ step, like "look at the page", doesn't hold anything back. If the flow has no st
 has no pause, a sermon gets its page as soon as people can read it or play it.
 
 Once a sermon has a page, it keeps it, even if something has to be approved again or the sermon joins another
-flow. That way, links keep working. The one exception is a sermon that people can only read. It comes off the website until
-someone approves it again. ChurchKit tells you whenever it takes a page down or holds one back.
+flow. That way, links keep working. The one exception is a sermon that people can only read, and that's on the website only because of an approval in the flow it's still on. If what was approved changes, it comes off the website
+until someone approves it again. ChurchKit tells you whenever it takes a page down or holds one back.
 
 If ChurchKit can't read a flow's file, it can't tell whether the flow needs approval, so nothing new goes on the
 website until you fix it. `uv run kit flows` tells you what's wrong.

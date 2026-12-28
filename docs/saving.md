@@ -147,7 +147,7 @@ a deleted file, a renamed file and a few hundred files at once. If it can't do a
 | GitHub has changes this folder does not | `uv run kit pull`, then save again. |
 | Somebody else saved at the same moment | The same. |
 | Both changed the same lines | It tells you which file. Your version is still here. Decide what the lines should say, then save again. |
-| Anyone can read the repository | Make it private. The message tells you how. `uv run kit save --still-public "..."` saves once anyway, but not your orders of service, songs, work files or notes. It lists those, and only saves them if you give the flag twice. |
+| Anyone can read the repository | Make it private. The message tells you how. `uv run kit save --still-public "..."` saves once anyway. If there are orders of service, songs, work files or notes in it, it saves nothing and lists them, unless you give the flag twice. |
 | `kit check` finds an error | Fix what it lists. |
 | A change saved here with git holds a file that is not in `paths` | It tells you which file. If it should be saved, add it to `paths`. |
 | The repository there has nothing in common with this folder | Your church's repository was renamed, and the website now has its old name. The message tells you how to point this folder at the right one. |

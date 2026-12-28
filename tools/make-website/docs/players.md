@@ -29,7 +29,7 @@ player = "audio"      # which the page shows first: "audio" or "video"
 switch = true         # offer a button for the other
 ```
 
-The website remembers which one each visitor picked. With
+Each visitor's own browser remembers which one they picked. With
 `switch = false`, the page only shows the first.
 
 When someone clicks a sentence in the transcript, a topic or a Scripture reference, the player jumps to

@@ -226,4 +226,4 @@ uv run kit set clip/... posts '[{"at": "instagram", "url": "https://www.instagra
 ## AI voices
 
 If the sermon was read by an AI voice, mark it with `uv run kit set SERMON ai_content true`. ChurchKit then says so wherever the site asks, for its clips too. If a recording says near its beginning or end that it was made with AI, and you haven't marked it,
-ChurchKit asks you about it before anything gets posted. Trimming a real sermon and adding captions doesn't count as AI content.
+ChurchKit tells you when you're asked to approve it. If your flow has no pause, it only prints a note and then posts, so mark the sermon first. Trimming a real sermon and adding captions doesn't count as AI content.

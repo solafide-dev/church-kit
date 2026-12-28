@@ -336,7 +336,7 @@ This fixes transcripts from older versions:
 - **Made before 0.6:** ChurchKit never checked these for missing words. It compares each one with its recording, saves what it finds in the transcript (`unheard` and `measured`), and transcribes it again if words are
   missing.
 - **Made by 0.6.0 to 0.6.2:** these versions could skip a single sentence, and comparing doesn't always find that, so ChurchKit transcribes them all
-  again. It knows the version from when the transcript was last saved. Anything saved with 0.6.3 or later is fine.
+  again. It knows the version from when the transcript was last saved. Versions 0.6.3 and later don't have this problem.
 - **Made by 0.6.3 or 0.6.4:** these may be missing periods, as above.
 
 If a recording isn't on this computer, ChurchKit downloads it from where the sermon is posted, into `work/_kit/transcripts/`, and

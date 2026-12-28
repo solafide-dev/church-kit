@@ -211,7 +211,7 @@ a backup.
   for weeks.
 - **You can run it as often as you like.** It doesn't repeat finished steps, and an import only adds
   what's new.
-- **Two runs at the same time are fine** on one computer. If one is already doing a step,
-  the other skips it. Two computers don't know about
+- **Two runs at the same time are fine** in the same folder on one computer. If one is already doing a step,
+  the other skips it. Two computers, or two copies of the folder, don't know about
   each other, so only let one of them post.
 - **If something changes after a question was asked,** `uv run kit next` asks it again.

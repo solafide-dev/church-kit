@@ -206,8 +206,8 @@ own words.
 - **What you still have to confirm,** like a test post, or whether saving
   works from this computer.
 
-Then try it on one sermon before you use it for a year of them. If the flow posts something,
-set `visibility` to `"unlisted"` or `"private"` for the test.
+Then try it on one sermon before you use it for a year of them. If it posts to YouTube, set `visibility` to `"unlisted"` or `"private"` in `config/youtube.toml` for the test. Facebook's
+`token` way always posts publicly, so read [Posting your sermons](publishing.md#the-trial-post) first.
 
 ## When a flow changes under sermons that used it
 

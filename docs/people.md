@@ -121,7 +121,7 @@ approve = { title = "elder" }
 
 You can list more than one title, `approve = { title = ["elder", "admin"] }`, and any of them can approve. You can also use `yes`,
 `in_turn` and `no_answer`: `approve = { title = "elder", yes = 2 }`.
-Until you add this line, ChurchKit doesn't check who approves a pause.
+Until you add this line, ChurchKit doesn't check who approves a pause that doesn't name anyone.
 **After that, it applies to every pause that doesn't name anyone.** That includes a pause where the agent only checks a fact and doesn't need approval, so go
 through your flows when you add this line, and mark those pauses as shown below.
 
@@ -270,7 +270,8 @@ tells you where it is and who to ask about it. It doesn't take anything down.
 stays off the website and doesn't get posted, even if you put it on another flow. It needs a yes, or someone who's allowed to settle it can release it.
 Ask them first, and record what they say: `uv run kit set SERMON public true --by WHO --way WAY --words "what they said"`. `uv run kit show` tells you if a sermon or clip is on hold.
 
-**A second flow doesn't get around it either.** If one flow is waiting for approval before it posts somewhere, another flow that posts to the same place waits too.
+**A second flow doesn't get around it either.** If one flow is waiting for approval before it posts somewhere, another flow that posts to the same place without asking anyone waits too. A flow with its own pause goes
+by its own approval.
 
 ## Who may do what
 
