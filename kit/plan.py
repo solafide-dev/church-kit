@@ -245,7 +245,7 @@ class Planner:
             else:
                 behind = set(gate) | {d for g in gate for d in self.steps if g in self.ancestors(d)}
                 before = [i for i in self.steps if i not in behind and self.task_of(i).scope != "start"]
-                self.steps["approve"] = {"pause": "Someone from the church looks at what was made for this sermon and says it can go out.",
+                self.steps["approve"] = {"pause": "Can this sermon go out as it is? If something isn't right, what should be different?",
                                          "after": before or list(self.steps)[:1], "with": {}, "note": ""}
                 for step_id in gate:
                     self.link("approve", step_id)

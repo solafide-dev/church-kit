@@ -15,7 +15,7 @@ flowchart TD
   passages["Add the words of the passages"]:::code
   bulletin["Make the bulletin"]:::code
   presentation["Make the slides"]:::code
-  approve{{"Pause: Someone from the church looks at the bulletin and the pre..."}}:::person
+  approve{{"Pause: Are the bulletin and the slides right? If something isn't..."}}:::person
   sung["Keep what was sung"]:::code
   read --> songs
   songs --> passages
@@ -77,9 +77,9 @@ The church's songs are read into its library by the flow `songs`. A church that 
 - **Gives:** presentation.
 - **Comes after:** Add the words of the passages.
 
-### 6. Pause: Someone from the church looks at the bulletin and the pre...
+### 6. Pause: Are the bulletin and the slides right? If something isn't...
 
-Someone from the church looks at the bulletin and the presentation, and says they are right.
+Are the bulletin and the slides right? If something isn't right, what should be different?
 
 - **Who:** a person. Nothing after this step happens until someone records that it is done.
 - **Comes after:** Make the bulletin, Make the slides.
@@ -90,6 +90,6 @@ Someone from the church looks at the bulletin and the presentation, and says the
 - **Who:** code runs it.
 - **Needs:** date, lines (and uses, when there: songs from the library).
 - **Changes:** songs from the library.
-- **Comes after:** Pause: Someone from the church looks at the bulletin and the pre....
+- **Comes after:** Pause: Are the bulletin and the slides right? If something isn't....
 
 Done the day after the service. Leave it out if the church does not want to know what it sang, and when.

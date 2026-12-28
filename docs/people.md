@@ -150,7 +150,7 @@ you fix it. ChurchKit never assumes `who = "agent"`. You have to write it, and l
 
 ```toml
 [steps.details]
-pause = "The preacher has said that the title and the passage are right."
+pause = "Are the title and the passage right?"
 after = ["card"]
 who = { role = "preacher" }
 no_answer = [
@@ -246,6 +246,15 @@ What the agent keeps to:
   Their exact words are saved with the sermon, along with who said them, when, and how they answered.
 - **It sends one complete message.** `uv run kit ask --at` writes the whole question: who's asking and for which church, why, the title, the full text of each post, where it will be posted and when, what happens after a yes, and how to answer. It also
   lists the files to attach, with their sizes. The agent sends it exactly as written.
+- **The question speaks to the person who gets it.** Write `pause` in the flow as a question to them: "Can this sermon go out as it is?" Put anything that's for the agent, like when to ask or when to send a reminder, in the step's `note`:
+
+  ```toml
+  [steps.approve]
+  pause = "Can this sermon go out as it is? If something isn't right, what should be different?"
+  note = "For the agent: ask on Monday morning. If nobody has answered by Tuesday, ask once more."
+  ```
+
+  The agent sees the note when it gets to the pause, and it's never sent. If a pause is worded to the agent, ChurchKit asks in its own words instead, and tells the agent to have it fixed.
 - **The message makes sense on its own.** The person reading it hasn't seen your chat, so it includes the actual words and pictures instead of a link to go find them, and says what happens after a
   yes or a no.
 - **"Yes, but..." isn't a yes yet.** If someone says "Yes, but make the title larger," the agent records it as `unclear`, makes the change, shows them the new version, and asks again.
@@ -255,6 +264,8 @@ What the agent keeps to:
   ChurchKit refuses an email address, a phone number that starts with `+`, or a ten-digit American number. It can't recognize
   other phone numbers, so the agent checks for those.
 - **A clear answer counts until the person clearly changes it.** "Let me think about it" doesn't cancel a yes or a no.
+- **If someone says yes one way and no another,** ChurchKit can't tell which came last. The no counts until the agent has asked them which one they meant.
+- **Anything they say after the step is done is kept too.** If they wanted something changed and it hasn't gone out yet, the agent records a no, makes the change, and asks again.
 - **An answer only covers what the person saw.** If something changes after the agent asks, it asks again, and the earlier
   answers don't count ([Flows](flows.md#pauses)).
 

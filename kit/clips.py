@@ -519,8 +519,8 @@ def to_tell(clip: dict) -> list[str]:
     if sermon is not None and not records.hidden(sermon) and not sermon.get("public"):
         from . import flows
 
-        waits = flows.unapproved(sermon)
-        out.append(f"the sermon it is from, {sermon['id']}, has not had its own yes yet" + (f" (it waits at '{waits}')" if waits else "") + (". The clip waits for that before it goes out" if _sermon_first(clip) else ""))
+        waits = flows.kept_back(sermon)
+        out.append(f"the sermon it is from, {sermon['id']}, has not had its own yes yet" + (f" ({waits})" if waits else "") + (". The clip waits for that before it goes out" if _sermon_first(clip) else ""))
     from . import sound
 
     return [*out, *sound.says_it_is_made(sermon), *([line] if (line := told(clip)) else [])]

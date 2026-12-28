@@ -347,7 +347,7 @@ def test_how_to_ask_gives_the_address_and_asks_for_their_words(folk):
     begin(folk)
     code, said = folk.do("ask", "--at", ID, "approve")
     assert code == 0, said
-    assert "The question: The card is right." in said and "1. muse-network: John Carter\n2. email: john@example.org" in said
+    assert "What we need to be sure of: The card is right." in said and "1. muse-network: John Carter\n2. email: john@example.org" in said
     assert 'and not for "a yes"' in said and "no yes to what is in it" in said and "Getting in to Muse Network" in said and "Getting in to Email" in said
     code, said = folk.do("ask", "--at", ID, "approve", "--of", "paul-reed")
     assert "paul@example.org" in said and "john@example.org" not in said
@@ -640,24 +640,157 @@ def test_the_question_for_a_clip_is_one_text_with_all_that_goes_out(folk):
     assert code == 0, said
     text = said.partition("~~~text\n")[2].partition("\n~~~")[0]
     church = folk.settings.settings()["church"]["name"]
-    for part in (f"helps {church} with its work", "you are one of those who are asked: one yes is enough, from any elder", 'the clip "A gift"', 'From the sermon: "Saved by Grace", Ephesians 2:8', "Come with empty hands.", "The question: The clip and its words are right.",
-                 "The words for Facebook and YouTube:\n\nA gift\n\nHear it.\n\nThe whole sermon is on our channel.", "Where it goes: Facebook and YouTube", "from 12:00", "With a yes it goes out to Facebook and YouTube on", "With a no nothing", "How to answer: reply"):
+    for part in (f"the AI agent that helps {church}", "This needs a yes from an elder", "Can this clip go out? Please watch it to the end with the sound on", "The clip and its words are right.", "Clip: \u201cA gift\u201d", "Sermon: \u201cSaved by Grace\u201d, Ephesians 2:8", "Come with empty hands.",
+                 "The post for Facebook and YouTube:\n\nA gift\n\nHear it.\n\nThe whole sermon is on our channel.", "Attached: the video and the cover picture.", "If you say yes, it goes out on Facebook and YouTube on", ", from noon.", "Just reply in your own words"):
         assert part in text, (part, text)
     assert text.count("The whole sermon is on our channel.") == 1 and "example.org" not in text and "uv run" not in text and ID not in text, text
-    assert f"Subject, where the way has one: {church}: the clip \"A gift\", for your answer" in said
+    assert "Subject, for an email: Sermons: Can this clip go out? \u201cA gift\u201d\n" in said, "with what the church finds these emails by"
     assert "clip.mp4` (2.3 MB)" in said and "cover.jpg` (41 KB)" in said
     assert said.count("~~~text") == 1, "one text, whichever ways there are"
     (folk.home / "work" / ref / "clip.mp4").unlink()
     assert "on the machine that made it and not here" in folk.do("ask", "--at", ref, "approve")[1]
     assert folk.do("set", ref, "goes_to", "facebook")[0] == 0
     text = folk.do("ask", "--at", ref, "approve")[1].partition("~~~text\n")[2].partition("\n~~~")[0]
-    assert "The words for Facebook:" in text and "YouTube" not in text, text
+    assert "The post for Facebook:" in text and "YouTube" not in text, text
 
 
 def test_the_question_for_a_sermon_and_for_the_church_as_a_whole(folk):
     begin(folk, table='approve = { title = "elder" }\n"choose the trial mug" = { title = "admin", yes = 1 }\n')
     text = folk.do("ask", "--at", ID, "approve", "Mind the second line. To change it: uv run kit set X title Y")[1].partition("~~~text\n")[2].partition("\n~~~")[0]
-    assert "Title: Saved by Grace" in text and "Passage: Ephesians 2:8" in text and "Preached by: Pastor Tom" in text and "The question: The card is right." in text and "- Mind the second line.\n" in text and "uv run" not in text and "With a yes" in text, text
+    assert "Title: Saved by Grace" in text and "Passage: Ephesians 2:8" in text and "Preacher: Pastor Tom" in text and "The card is right." in text and "- Mind the second line.\n" in text and "uv run" not in text and "If you say yes" in text, text
     folk.do("run", "choose the trial mug", "--about", "The blue one, for the welcome table.")
     text = folk.do("ask", "--at", "choose-the-trial-mug", "agreed")[1].partition("~~~text\n")[2].partition("\n~~~")[0]
-    assert "Choose the trial mug:\n\nThe blue one, for the welcome table." in text and "from any admin" in text and "With a yes this is settled." in text, text
+    assert "Choose the trial mug:\n\nThe blue one, for the welcome table." in text and "a yes from an admin" in text and "If you say yes, I'll" in text, text
+
+
+# What a person gets, on a phone ---------------------------------------------------------------------------
+
+
+def the_text(said):
+    return said.partition("~~~text\n")[2].partition("\n~~~")[0]
+
+
+def two_pauses(folk, first="Is this the card you want?", more=""):
+    """A sermon whose card has a pause of its own, beside the one for the rest: as a church makes its card early."""
+    begin(folk)
+    folk.write("custom/tasks/card.json", json.dumps({"title": "Card", "about": "C.", "needs": ["title"], "gives": ["picture"]}))
+    folk.own_tool("card", 'task = "custom-card"\nkind = "program"\ntitle = "Card"\nabout = "C."\n', "def run(job):\n    return {}\n")
+    folk.write("custom/tasks/posts.json", json.dumps({"title": "Words", "about": "W.", "needs": ["title"], "gives": ["wording"]}))
+    folk.own_tool("posts", 'task = "custom-posts"\nkind = "program"\ntitle = "Words"\nabout = "W."\n', "def run(job):\n    return {}\n")
+    folk.flow("week", f'title = "W"\n[steps.slide]\ntool = "custom-card"\n[steps.card-yes]\npause = "{first}"\nafter = ["slide"]\n{more}[steps.posts]\ntool = "custom-posts"\nafter = ["slide"]\n'
+                      '[steps.approve]\npause = "May this sermon go out as it is here?"\nafter = ["posts"]\n[steps.youtube]\ntool = "post"\nwith = { place = "youtube" }\nafter = ["card-yes", "approve"]\n')
+    agree(folk)
+    record = folk.records.read(ID)
+    record.work["flows"] = {"week": {"slide": {"done": "2027-01-02T10:00:00+00:00", "by": "tool"}, "posts": {"done": "2027-01-02T10:00:00+00:00", "by": "tool"}}}
+    folk.records.put(record, "wording", {"youtube": {"title": "Saved", "words": "Hear it."}}, by="agent", tool="write-posts")
+    folk.records.save(record)
+
+
+def test_a_yes_that_is_not_the_last_is_not_said_to_send_the_sermon_out(folk):
+    two_pauses(folk)
+    text = the_text(folk.do("ask", "--at", ID, "card-yes")[1])
+    assert "A yes here doesn't post anything yet. There will be one more question before anything goes out, about the words of each post." in text, text
+    assert "it goes out" not in text and "website" not in text and "as soon as" not in text and "Hear it." not in text, text
+    text = the_text(folk.do("ask", "--at", ID, "approve")[1])
+    assert "doesn't post anything yet" in text and "about the picture" in text and "Hear it." in text, text
+    assert folk.do("answer", ID, "card-yes", "yes", "--by", "paul-reed", "--way", "email", "--words", "I like it.")[0] == 0
+    text = the_text(folk.do("ask", "--at", ID, "approve")[1])
+    assert "If you say yes, it goes out on YouTube and the church's website as soon as it's ready." in text, text
+
+
+def test_the_note_of_a_pause_is_shown_to_the_agent_and_is_not_sent(folk):
+    two_pauses(folk, more='note = "For the agent: ask before the service, and send a reminder."\n')
+    for args in (("next", ID), ("do", ID, "card-yes")):
+        assert "for you, and not to be sent: ask before the service, and send a reminder." in folk.do(*args)[1], args
+    said = folk.do("ask", "--at", ID, "card-yes")[1]
+    assert "reminder" not in the_text(said) and "## For you, and not to be sent\n\nask before the service, and send a reminder." in said, said
+    assert "worded to you" not in said
+
+
+@pytest.mark.parametrize("pause", ["The owner says yes or no to the card, and `uv run kit set` is run alone.", "Somebody from the church has looked at the card and says it can go out.", "No reply means nothing is posted; send one reminder."])
+def test_a_pause_that_is_worded_to_the_agent_is_not_sent_and_the_agent_is_told(folk, pause):
+    two_pauses(folk, first=pause)
+    said = folk.do("ask", "--at", ID, "card-yes")[1]
+    assert pause not in the_text(said) and "Is this the picture you want for this sermon?" in the_text(said), said
+    assert "This pause is worded to you" in said and pause in said
+
+
+def test_what_was_noted_for_the_agent_is_put_in_a_persons_words_or_left_out(folk):
+    question = folk.question
+    plain = question._plain
+    for line in ("/home/x/work/a/beside-the-last-few.png has this week's card beside the last 4 that were approved. Send it with the card", "posts is as it was: the title changed since it was made. `uv run kit go` makes it again.",
+                 "before you ask, run `uv run kit edges X`: it hears those few seconds again", "Look at C:\\\\church\\\\work\\\\a.png"):
+        assert plain(line) == "", line
+    assert plain('the sermon starts at 0:35 (35.0 s). First words kept: "Verse 17.", from 0:36 (36.1 s). Last words left out before them: "Let us pray.", until 0:34 (34.0 s).') == \
+        'The sermon will start at 0:35. Its first words: "Verse 17." Cut off just before that: "Let us pray."'
+    assert plain('after "a lot of", "It\'s" was heard, the transcript has "is", and the clip has "is". Listen there.') == \
+        'Please listen right after "a lot of". It sounded like "It\'s", but the transcript has "is". The clip follows the transcript.'
+    assert plain('at the beginning, "Oh" was heard, the transcript has nothing, and the clip has "Oh". Listen there.').endswith("the transcript has nothing there. The clip shows what it sounded like.")
+    know, mine = question._to_know(["words that are said stand at the foot, where the apps lay their own buttons and words, at 0.6 seconds. Clear of them: 210", "\u201cPsalm 1\u201d stands at the foot, where the apps lay their own buttons and words, at 9 seconds. Clear of them: 210"], "")
+    assert know == ["On a phone, the app's own buttons may cover part of this: the words being said and \u201cPsalm 1\u201d."] and not mine
+
+
+def test_a_picture_that_a_note_names_by_its_path_is_attached(folk):
+    begin(folk)
+    folk.write(f"work/{ID}/design/card/beside-the-last-few.png", "x")
+    line = f"/home/other machine/church/work/{ID}/design/card/beside-the-last-few.png has this week's card beside the last one that was approved. Send it with the card"
+    folk.records.jot(folk.records.read(ID), "sunday", "look", told=[line])
+    said = folk.do("ask", "--at", ID, "approve")[1]
+    assert "other machine" not in the_text(said) and "this week's card next to the last few" in the_text(said) and f"{ID}/design/card/beside-the-last-few.png` (" in said, said
+    (folk.home / f"work/{ID}/design/card/beside-the-last-few.png").unlink()
+    assert "beside-the-last-few.png, which is on the machine that made it" in folk.do("ask", "--at", ID, "approve")[1]
+
+
+def test_somebody_who_is_sent_to_find_out_is_not_asked_for_a_yes(folk, monkeypatch):
+    begin(folk, who='who = { role = "preacher" }\nno_answer = [{ after = "1 hour", who = { role = "media" }, to = "find out" }, { after = "2 hours", who = { title = "elder" } }]\n')
+    text = the_text(folk.do("ask", "--at", ID, "approve")[1])
+    assert "This needs a yes from the preacher" in text, text
+    folk.do("asked", ID, "approve", "--of", "tom-hale", "--way", "email")
+    later(folk, monkeypatch, 2)
+    text = the_text(folk.do("ask", "--at", ID, "approve")[1])
+    assert "I hope you can find it out for me" in text and "Please ask the preacher" in text and "a yes from you won't count" in text and "If you say yes" not in text and "Can this" not in text.split("asking the preacher")[0], text
+    folk.do("asked", ID, "approve", "--of", "mia-lund", "--way", "email")
+    later(folk, monkeypatch, 9)
+    said = folk.do("ask", "--at", ID, "approve")[1]
+    assert "I haven't been able to get an answer from the preacher, so I'm asking you." in the_text(said) and "If you say yes" in the_text(said), said
+
+
+# Two answers of one person -----------------------------------------------------------------------------
+
+
+def at_once(folk):
+    begin(folk)
+    folk.do("people", "change", "john-carter", "--at-once")
+    for way in ("email", "muse-network"):
+        assert asked(folk, way)[0] == 0
+
+
+def where(folk):
+    return folk.flows.state(folk.flows.get("sunday"), folk.records.read(ID))["approve"]["state"]
+
+
+def test_a_yes_by_another_way_than_their_own_no_is_asked_about(folk):
+    at_once(folk)
+    said_by(folk, "john-carter", "no", "email", "Please wait")
+    for _ in range(2):  # typed twice, it is still the same old yes
+        code, said = said_by(folk, "john-carter", "yes", "muse-network", "Good")
+        assert "which came last is not known" in said and "Ask John Carter which one stands" in said and where(folk) == "ready", said
+    assert '"Good"' in folk.do("next", ID)[1], "their words are kept"
+    code, said = said_by(folk, "john-carter", "yes", "muse-network", "The yes. I had looked again.")
+    assert "passed" in said and where(folk) == "done", said
+
+
+def test_the_no_may_stand_and_a_yes_where_they_said_no_is_a_yes(folk):
+    at_once(folk)
+    said_by(folk, "john-carter", "no", "email", "Please wait")
+    said_by(folk, "john-carter", "yes", "muse-network", "Good")
+    assert "held" in said_by(folk, "john-carter", "no", "muse-network", "No, wait please.")[1] and where(folk) == "ready"
+    assert "passed" in said_by(folk, "john-carter", "yes", "muse-network", "Now it is good.")[1]
+
+
+def test_what_somebody_says_after_the_pause_was_passed_is_kept(folk):
+    at_once(folk)
+    said_by(folk, "john-carter", "yes", "email")
+    code, said = said_by(folk, "john-carter", "unclear", "muse-network", "Yes, but make the title larger")
+    assert "already passed" in said and "kept" in said and "nothing of it is out yet" in said and "that is a no for now" in said, said
+    assert any("make the title larger" in p.read_text(encoding="utf-8") for p in (folk.home / "data").rglob("*.json")) and where(folk) == "done"

@@ -96,17 +96,19 @@ def only_ask(flow, step, record: dict, by_name: bool = False) -> str:
 
 
 def sermon_first(flow, record: dict) -> str:
-    """Why a clip does not go out yet though it may itself: its sermon is on a flow and has not had its own yes, as such
-    a sermon is not on the website either. "" where nothing holds it: its sermon is public, on no flow, or its flow has
-    no pause; or the clip's flow says `ahead = true`."""
-    from . import clips, flows, records
+    """Why a clip does not go out yet though it may itself: its sermon has not had its own yes (`flows.kept_back`), as such
+    a sermon is not on the website either, whether it is still on its flow or was taken off it. "" where nothing holds it:
+    its sermon is public, was never asked about, or its flow has no pause; or the clip's flow says `ahead = true`. Without a
+    flow, for a tool that is run by itself, a flow that the clip is on says that."""
+    from . import agreed, clips, flows, records
 
-    if flow is not None and flow.ahead or not clips.is_clip(record) or (sermon := clips.sermon_of(record)) is None or sermon.get("public") or records.hidden(sermon):
+    if not clips.is_clip(record) or (sermon := clips.sermon_of(record)) is None or sermon.get("public") or records.hidden(sermon):
         return ""
-    pause = flows.unapproved(sermon)
-    if not pause and (broken := flows.unread(sermon)):
-        return f"its sermon, {sermon['id']}, is on the flow {broken[0]}, which cannot be read, so whether it has had its yes is not known (uv run kit flows)"
-    return pause and f"its sermon, {sermon['id']}, has not had its own yes yet (it waits at '{pause}'), and a clip does not go out before its sermon"
+    known = flows.every()
+    if any(f.ahead and (flow is not None or not agreed.stops(f, None)) for f in ([flow] if flow is not None else [known[n] for n in flows.names_on(record) if n in known])):
+        return ""
+    why = flows.kept_back(sermon)
+    return why and f"its sermon, {sermon['id']}, has not had its own yes yet ({why}), and a clip does not go out before its sermon"
 
 
 def holds(step, record: dict, sent: bool = True, flow=None) -> dict:

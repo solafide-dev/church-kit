@@ -90,8 +90,8 @@ def as_timed(job, sermon: dict, stretch: dict) -> dict | None:
     was = json.loads(Path(heard).read_text(encoding="utf-8"))
     if "stretch" in was:
         same = was["stretch"] == [given["start"], given["end"]]
-    else:  # timed before 0.10.1, which did not write it down: the ends are this tool's own, and the sound is as long as they say
-        same = history.source(clip, "stretch").get("tool") == "time-words" and abs(media.probe(Path(there))["duration"] - (given["end"] - given["start"])) < 0.02
+    else:  # timed before 0.10.1, which did not write it down: nobody gave other ends since it was timed, whoever gave them before, and the sound is as long as they say
+        same = history.source(clip, "stretch").get("at", "") <= records.source_of(clip, "sound").get("at", "") and abs(media.probe(Path(there))["duration"] - (given["end"] - given["start"])) < 0.02
     if not same or not was["words"] or clip_words.alike(clip_words.tokens(was["words"]), _plain(stretch["said"])) < STILL_IT:
         return None
     words, differ = clip_words.beside(was["words"], stretch["said"])

@@ -27,11 +27,11 @@ from .parts import (Drawing, Footage, Glow, Ground, Lamp, Light, Mark, Part, Pic
 from .words import Page, Words
 
 
-def over_video(video, clip: dict, out, say=print) -> dict:
-    """Put a clip's words, names and closing card on its upright video, in the church's look: over.py."""
+def over_video(video, clip: dict, out, say=print, faces=()) -> dict:
+    """Put a clip's words, names and closing card on its upright video, in the church's look: over.py. `faces`: where the preacher's stands."""
     from .over import over_video as work
 
-    return work(video, clip, out, say)
+    return work(video, clip, out, say, faces)
 
 
 __all__ = ["W", "H", "FPS", "Canvas", "Clip", "Phrase", "Word", "Stop", "Part", "Stage", "Ground", "Picture", "Footage", "Shade", "Glow", "Rays", "Light", "Lamp", "Sky", "Drawing", "Mark", "Sign",

@@ -152,7 +152,7 @@ expects = ["video", "wording"]
 tool = "find-clips"
 
 [steps.approve]
-pause = "The owner has seen and heard this clip and read its words."
+pause = "Can this clip go out as it is? Please watch it to the end with the sound on, and read the words of the posts. If something isn't right, what should be different?"
 after = ["find"]
 
 [steps.facebook]
@@ -167,6 +167,9 @@ uv run kit leave FLOW clip/...                         # the flow that would dra
 uv run kit join clip-ready clip/...
 uv run kit next clip/...                               # the question, about this file; then `kit pass` with what they said
 ```
+
+**On a machine that does not have the clip's files,** nothing of it is timed, heard or drawn anew by itself: they are on the machine that made them, and `uv run kit next` says so. Go on there, or copy the clip's folder in `work/`. Only
+`uv run kit do clip/... STEP --again` makes it anew here, and that asks for a yes again.
 
 ## When the sermon changes
 

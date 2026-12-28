@@ -12,7 +12,7 @@ flowchart TD
   fetch["Fetch the recording"]:::code
   transcribe["Transcribe with Whisper"]:::code
   read["Read the transcript"]:::agent
-  check_the_cut{{"Pause: Someone is given the words at each end of the sermon, kep..."}}:::person
+  check_the_cut{{"Pause: Does the sermon start and end in the right place? The wor..."}}:::person
   cut["Cut the recording to the sermon"]:::code
   level["Level the audio"]:::code
   slide["Make the sermon's card"]:::agent
@@ -85,12 +85,14 @@ Set `import_from` in config/youtube.toml to the playlist of the church's live st
 - **Set for this step:** `whole_service` = `True`.
 - **Comes after:** Transcribe with Whisper.
 
-### 5. Pause: Someone is given the words at each end of the sermon, kep...
+### 5. Pause: Does the sermon start and end in the right place? The wor...
 
-Someone is given the words at each end of the sermon, kept and left out, with their times (`uv run kit next` has them), and says whether they are right. If an end is off, move it with `uv run kit set SERMON sermon_bounds '{"start": 1680, "end": 4370}'`.
+Does the sermon start and end in the right place? The words at each end are below, with what is cut off. If an end is off, where should it be?
 
 - **Who:** a person. Nothing after this step happens until someone records that it is done.
 - **Comes after:** Read the transcript.
+
+For the agent: `uv run kit next` has the words at each end, kept and left out, with their times. If an end is off, move it with `uv run kit set SERMON sermon_bounds '{"start": 1680, "end": 4370}'`, and ask again.
 
 ### 6. Cut the recording to the sermon
 
@@ -98,7 +100,7 @@ Someone is given the words at each end of the sermon, kept and left out, with th
 - **Who:** code runs it.
 - **Needs:** recording, where the sermon is (and uses, when there: transcript, sections).
 - **Changes:** recording, transcript, where the sermon is, sections.
-- **Comes after:** Pause: Someone is given the words at each end of the sermon, kep....
+- **Comes after:** Pause: Does the sermon start and end in the right place? The wor....
 
 ### 7. Level the audio
 

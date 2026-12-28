@@ -793,3 +793,24 @@ def test_words_given_in_one_second_keep_their_order_and_old_ones_are_read(folk, 
         agree(folk, words=f"Word {n}.")
     given = [w.get("words") for w in folk.agreed.words()]
     assert given[-9:] == ["old", *(f"Word {n}." for n in range(8))]
+
+
+# 194: a clip whose sermon was refused ------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("how", ["left", "changed"])
+def test_a_clip_does_not_go_out_when_its_sermon_was_refused_and_left_or_its_flow_lost_the_pause(folk, how):
+    begin(folk)
+    folk.write("config/facebook.toml", 'way = "website"\n[setup]\ntrial_clip = true\n')
+    folk.write("flows/clips.toml", 'title = "C"\non = "clip"\nexpects = ["stretch", "video", "wording"]\n[steps.facebook]\ntool = "post-clip"\nwith = { place = "facebook" }\n')
+    folk.providers.config.cache_clear()
+    agree(folk)
+    clip = folk.records.new("clip", "2027-01-03-a-gift", sermon=ID, title="A gift", stretch={"start": 1.0, "end": 9.0})
+    clip.work["flows"] = {"clips": {}}
+    folk.records.save(clip)
+    said_by(folk, "john-carter", "no", words="Do not post this")
+    folk.do("leave", "sunday", ID) if how == "left" else without_the_pause(folk)
+    first = folk.days.sermon_first(folk.flows.get("clips"), folk.records.read("clip/2027-01-03-a-gift"))
+    assert "a clip does not go out before its sermon" in first, first
+    code, said = folk.do("use", "post-clip", "clip/2027-01-03-a-gift", "--place", "facebook")
+    assert code == 1 and "before its sermon" in said, said

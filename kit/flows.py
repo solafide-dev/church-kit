@@ -1166,6 +1166,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
     out: dict[str, dict] = {}
     remade: dict[str, tuple[str, ...]] = {}  # the steps and pauses open again, with the pieces each will hand back
     held_by: set[str] = set()  # those of them that something waits for
+    away = records.elsewhere(record)
     for step in order(flow):
         entry = done.get(step.id, {})
         again = "again" in entry and not _begun_whole(step, record)  # asked to be done again, and not yet done
@@ -1210,6 +1211,11 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
             out[step.id] = {"state": "done", "why": ""}
             continue
         tool = tool_of(step)
+        # What a clip's step made is on another machine. It is not made anew for that, which would want another yes: `--again` does it.
+        if flow.on == "clip" and "again" not in entry and not step.is_pause and tool and tool.contract and (theirs := [p for p in gives(step) if p in away]):
+            made = f"{', '.join(away[p] for p in theirs)}, {records.AWAY}. To make it anew here, which asks for its yes again: uv run kit do {records.ref(record)} {step.id} --again"
+            out[step.id] = {"state": "blocked", "why": f"{why_again}. It needs {made}"} if again else {"state": "skipped", "why": f"a clip already has what this gives: {made}"}
+            continue
         if not again and not step.is_pause and (settled := days.settled(flow, step, record)) and not copies.posted(record, days.place_of(step)):
             out[step.id] = {"state": "skipped", **settled}
             continue
@@ -1255,7 +1261,6 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
             continue
         missing = [p for p in needs(step) if not records.has(record, p, values)]
         unset = tools.lacking(tool, step.settings)
-        away = records.elsewhere(record)
         if missing and all(p in away for p in missing):
             names = ", ".join(away[p] for p in missing)
             out[step.id] = {"state": "blocked", "why": f"needs {names}, {records.AWAY}"}
@@ -1310,7 +1315,7 @@ def goes_out_unasked(flow: Flow | None, step: Step, record: dict) -> str:
         return ""
     if why := left_unanswered(record):
         return f"{why}. Put it on a flow that asks for it, or have it settled by {to_settle(record)}"
-    return _waits_beside(flow, step, record)
+    return days.sermon_first(flow, record) or _waits_beside(flow, step, record)
 
 
 def to_settle(record: dict) -> str:
@@ -1379,6 +1384,18 @@ def unread(record: dict) -> list[str]:
     names = progress.flows(record)
     found = every() if names else {}
     return [n for n in names if n not in found or found[n].problems]
+
+
+def kept_back(record: dict) -> str:
+    """Why a sermon that is not on the website may not be shown yet, nor anything go out that points to it; "" when it may.
+    The one place that says so: its page (`records.settle_public`) and its clips (`days.sermon_first`) both ask here."""
+    if gone := unread(record):
+        return f"it is on the flow {gone[0]}, which cannot be read, so whether it has had its yes is not known (uv run kit flows)"
+    if records.left_waiting(record) and not said_yes(record) or left_unanswered(record):
+        return "it was taken off a flow before it had its yes there"
+    if pause := unapproved(record):
+        return f"it waits at '{pause}'"
+    return waits_for_a_word(record)
 
 
 def said_yes(record: dict) -> bool:

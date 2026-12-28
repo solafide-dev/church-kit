@@ -380,7 +380,16 @@ def how_to_ask(record: dict, step_id: str, step_of, message: str = "", of: str =
             raise SystemExit(f"{records.ref(record)} {step.id}: " + ("already passed" if where["state"] == "done" else f"not to be asked yet: {where['why']}"))
         said = flows.put_question(flow, step, record)
     it = asking.look(flow, step, record)
-    text = "\n".join(question.told(question.question(flow, step, record, it.rule, [message, *said]))) if it else ""
+    text = ""
+    if it and not it.stopped:
+        # One text for all of them, but for somebody who only finds out, and for somebody who is asked in place of the first.
+        groups: dict[tuple[bool, bool], list[str]] = {}
+        for p, stage, _ in asking.whom(it, of):
+            groups.setdefault((stage.to == "find out", stage.number > 0 and not stage.way), []).append(p.name or p.id)
+        for (finds, instead), names in groups.items():
+            put = question.question(flow, step, record, it.rule, [message, *said], finds, instead)
+            text += "\n".join(question.told(put, asking._names(names) if len(groups) > 1 else "")) + "\n\n"
+        text = "\n\n".join([text.strip(), *(line.replace("for you, and not to be sent: ", "## For you, and not to be sent\n\n") for line in question.for_the_agent(step))])
     job = asking.how(flow, step, record, step_id, text, of)
     if not job:
         raise SystemExit("This pause names nobody, and no line `approve` in config/who-may.toml does. Ask the church in the way it chose: uv run kit ask \"...\"")

@@ -53,7 +53,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import DATA, FLOWS, ROOT
-from . import asking, contracts, copies, days, flows, history, locks, progress, records, runner, tools
+from . import asking, contracts, copies, days, flows, history, locks, progress, question, records, runner, tools
 
 
 def _sermon(text: str) -> dict:
@@ -788,10 +788,11 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
             continue
         if where["state"] == "ready" and step.by_agent:
             lines.append(f"  ready   {step_id}: you check this yourself. {step.pause.strip()}\n"
-                         + "".join(f"            {line}\n" for line in flows.put_question(flow, step, record))
+                         + "".join(f"            {line}\n" for line in (*question.for_the_agent(step), *flows.put_question(flow, step, record)))
                          + f"            {runner.looked_up(record, _typed(flow, step_id, record))}")
         elif where["state"] == "ready" and step.is_pause:
             lines.append(f"  ready   {step_id}: a pause for a person. {step.pause.strip()}\n"
+                         + "".join(f"            {line}\n" for line in question.for_the_agent(step))
                          + (f"            what is put to them: {put}\n" if (put := flows.about(record)) else "")
                          + "".join(f"            {line}\n" for line in flows.put_question(flow, step, record))
                          + ("\n".join(f"            {line}" for line in whom) if (whom := asking.lines(flow, step, record, _typed(flow, step_id, record)))

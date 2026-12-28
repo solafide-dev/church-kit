@@ -492,12 +492,15 @@ def settle_public(record: dict) -> None:
         return
     from . import flows
 
-    if flows.unread(record) or left_waiting(record) and not flows.said_yes(record) or not record.get("public") and flows.left_unanswered(record):
+    if flows.unread(record):
         return
     waits, before = flows.unapproved(record), record.get("public")
-    out = not waits or bool(before) and (bool(playable(record)) or not flows.approval_withdrawn(record, waits))
-    if out and not before and flows.waits_for_a_word(record):
-        return  # a flow it is on was changed, and nobody who may has said yes to that: it may have lost the pause that held this
+    if before:
+        out = not waits or bool(playable(record)) or not flows.approval_withdrawn(record, waits)
+    elif (why := flows.kept_back(record)) and not waits:
+        return  # nothing is asked of it now, and it is held all the same: it was taken off a flow, or that was changed and nobody who may has said yes to it
+    else:
+        out = not why
     if before != out:
         record["public"] = out
         history.set_source(record, "public", "tool", "approval" if out else "kit")

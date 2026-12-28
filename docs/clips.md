@@ -68,7 +68,7 @@ tool = "make-clip"
 tool = "write-clip-posts"
 
 [steps.approve]
-pause = "Somebody from the church has watched the clip with its sound and read its words, and says it can go out."
+pause = "Can this clip go out as it is? Please watch it to the end with the sound on, and read the words of the posts. If something isn't right, what should be different?"
 after = ["draw", "words"]
 
 [steps.facebook]
@@ -194,7 +194,9 @@ A sermon has `goes_to` in the same way.
 A clip sends people to the whole sermon, so it does not go out while that is nowhere to be seen. As long as the sermon is on a flow and waits at a pause for its yes, the steps that post its clips wait too, also when the clip
 has its own yes and its day has come. It is what keeps such a sermon off the website. `uv run kit next` and `uv run kit clips` say which sermon a clip waits for. When its day goes by meanwhile, that is told as any other, and it wants another day.
 
-A sermon that is on no flow, or on one with no pause, holds nothing, and nor does one that is on the website already. A church that wants its clips out first, to invite people to Sunday perhaps, says so at the top of the clips' flow:
+A sermon that was taken off its flow before it had its yes holds its clips too, until somebody lets it out. And a tool that somebody runs by itself (`uv run kit use post-clip`) waits in the same way.
+
+A sermon that was never on a flow, or is on one with no pause, holds nothing, and nor does one that is on the website already. A church that wants its clips out first, to invite people to Sunday perhaps, says so at the top of the clips' flow:
 
 ```toml
 on = "clip"

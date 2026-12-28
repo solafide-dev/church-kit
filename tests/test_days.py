@@ -557,6 +557,29 @@ def test_a_church_may_have_its_clips_go_ahead(church, capsys, monkeypatch, clock
     assert "is for a flow of clips" in church.kit("flows", capsys=capsys)[1]
 
 
+def test_a_clip_waits_too_when_its_sermon_was_taken_off_its_flow_without_a_yes(church, capsys, monkeypatch, clock):
+    refs = three(church, monkeypatch, Reels())
+    waiting_sermon(church, capsys)
+    church.kit("leave", "week", ID, capsys=capsys)
+    assert church.records.read(ID)["public"] is False
+    clock("2026-12-28T09:00")
+    church.kit("go", CLIP, capsys=capsys)
+    assert out(church, refs) == [False] * 3
+    assert "was taken off a flow before it had its yes" in church.kit("next", CLIP, capsys=capsys)[1]
+    code, said = church.kit("use", "post-clip", CLIP, "--place", "facebook", capsys=capsys)
+    assert code == 1 and "before its sermon" in said and out(church, refs) == [False] * 3, said
+    church.kit("set", ID, "public", "true", capsys=capsys)
+    church.kit("go", CLIP, capsys=capsys)
+    assert out(church, refs) == [True, False, False]
+
+
+def test_a_tool_that_is_run_by_itself_waits_for_the_sermon_too(church, capsys, monkeypatch, clock):
+    refs = three(church, monkeypatch, Reels())
+    waiting_sermon(church, capsys)
+    code, said = church.kit("use", "post-clip", CLIP, "--place", "facebook", capsys=capsys)
+    assert code == 1 and "it waits at 'approve'" in said and out(church, refs) == [False] * 3, said
+
+
 @pytest.mark.parametrize("sermons_flow", [None, SUBTITLED])
 def test_a_sermon_on_no_flow_or_with_no_pause_holds_nothing(church, capsys, monkeypatch, clock, sermons_flow):
     refs = three(church, monkeypatch, Reels())

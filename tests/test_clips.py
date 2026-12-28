@@ -457,7 +457,7 @@ def timed_and_drawn(church, monkeypatch, capsys):
     tone(folder / "a.wav", 10, [(1.0, 2.0), (3.2, 4.0), (4.5, 5.0), (6.0, 8.0)])
     put_file(sermon, "recording", {"file": "a.wav", "kind": "audio", "duration": 10.0})
     church.records.save(sermon)
-    church.flow("clips", FLOW + '[steps.look]\npause = "Is it right?"\nafter = ["lines"]\n')
+    church.flow("clips", FLOW + '[steps.look]\npause = "Is it right?"\nafter = ["lines"]\n[steps.facebook]\ntool = "post-clip"\nwith = { place = "facebook" }\nafter = ["look"]\n')
     a_clip(church, 3.0, 5.2, flow="clips")
     said, hearings = [[3.2, 3.6, "Come"], [3.6, 4.0, "with"], [4.05, 4.8, "empty"], [4.8, 5.0, "hands."]], []
     transcribe = church.tools.module(church.tools.get("transcribe"))
@@ -496,6 +496,48 @@ def test_a_word_put_right_moves_neither_the_ends_nor_the_times_of_a_clip(church,
     assert now["stretch"]["said"] == "Come now with empty hands."
     code, said = church.kit("do", CLIP, "time", "--again", capsys=capsys)
     assert code == 0 and len(hearings) > many, "somebody asked for new ones"
+
+
+def as_an_older_version_left_it(church, given_at):
+    """Timed before 0.10.1, which did not write down the stretch it heard, with ends that a person gave."""
+    clip = church.records.read(CLIP)
+    path = church.records.file_of(clip, "heard")
+    path.write_text(json.dumps({k: v for k, v in json.loads(path.read_text(encoding="utf-8")).items() if k != "stretch"}), encoding="utf-8")
+    clip["sources"]["stretch"] = {"by": "person", "tool": "find-clips", "at": given_at, "kit": "0.9.1"}
+    church.records.save(clip)
+
+
+@pytest.mark.parametrize("given_at, anew", [("2026-12-20T10:00:00+00:00", False), ("2099-01-01T10:00:00+00:00", True)])
+def test_a_clip_that_an_older_version_timed_is_not_heard_anew_for_a_word(church, capsys, monkeypatch, given_at, anew):
+    before, hearings = timed_and_drawn(church, monkeypatch, capsys)
+    as_an_older_version_left_it(church, given_at)
+    many = len(hearings)
+    code, said = church.kit("do", CLIP, "time", capsys=capsys)
+    assert code == 0 and (len(hearings) > many) == anew, said  # ends that were given after it was timed are other ends, as far as is known
+    if not anew:
+        now = church.records.read(CLIP)
+        assert now["stretch"]["start"] == before["stretch"]["start"] and now["stretch"]["end"] == before["stretch"]["end"]
+
+
+def test_a_clip_is_not_timed_anew_where_its_files_are_on_another_machine(church, capsys, monkeypatch):
+    before, hearings = timed_and_drawn(church, monkeypatch, capsys)
+    rewrite(church, [[3.0, 5.0, "Come with empty hands."], [6.0, 8.0, "But why?"]])  # nothing changed
+    church.kit("next", CLIP, capsys=capsys)
+    assert church.kit("leave", "clips", CLIP, capsys=capsys)[0] == 0 and church.kit("join", "clips", CLIP, capsys=capsys)[0] == 0
+    church.kit("next", CLIP, capsys=capsys)
+    assert church.kit("pass", CLIP, "look", "--by", "the pastor", capsys=capsys)[0] == 0
+    clip = church.records.read(CLIP)
+    for piece in ("sound", "heard"):
+        church.records.file_of(clip, piece).unlink()
+    many, state = len(hearings), lambda: church.flows.state(church.flows.get("clips"), church.records.read(CLIP))
+    assert state()["time"]["state"] == "skipped" and "another machine" in state()["time"]["why"] and state()["look"]["state"] == "done", state()
+    church.kit("go", CLIP, capsys=capsys)
+    assert len(hearings) == many and state()["look"]["state"] == "done"
+    rewrite(church, [[3.0, 5.0, "Come now with empty hands."], [6.0, 8.0, "But why?"]])
+    church.records.jot(church.records.read(CLIP), "clips", "time", done="2026-12-27T10:00:00+00:00", by="tool", showed={"stretch": "another"})
+    code, said = church.kit("do", CLIP, "time", capsys=capsys)
+    assert code == 1 and "made on another machine" in said and "--again" in said and len(hearings) == many, said
+    assert church.kit("do", CLIP, "time", "--again", capsys=capsys)[0] == 0 and len(hearings) > many, "asked for by name, it is made here"
 
 
 def test_a_machine_without_the_sermons_folder_takes_nothing_for_changed(church):

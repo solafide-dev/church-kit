@@ -25,7 +25,7 @@ tool = "make-presentation"
 after = ["passages"]
 
 [steps.approve]
-pause = "Someone from the church looks at the bulletin and the presentation, and says they are right."
+pause = "Are the bulletin and the slides right? If something isn't right, what should be different?"
 after = ["bulletin", "presentation"]
 
 [steps.sung]

@@ -24,7 +24,7 @@ from string import Template
 from zoneinfo import ZoneInfo
 
 from . import DIST, WORK
-from . import agreed, asking, contracts, copies, days, edges, flows, format2, history, locks, machine, media, private, progress, records, remade, shown, sound, tools, who_may
+from . import agreed, asking, contracts, copies, days, edges, flows, format2, history, locks, machine, media, private, progress, question, records, remade, shown, sound, tools, who_may
 from .settings import settings as church_settings
 from .text import marked, slugify
 
@@ -665,11 +665,11 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
             if flows.open_again(flow, record):  # finished before: its files and notes are taken up again for this
                 records.save(record)
     if step.by_agent:
-        return {"state": "waiting", "notes": [f"you check this yourself: {step.pause.strip()}", *flows.put_question(flow, step, record), looked_up(record, step.id)]}
+        return {"state": "waiting", "notes": [f"you check this yourself: {step.pause.strip()}", *question.for_the_agent(step), *flows.put_question(flow, step, record), looked_up(record, step.id)]}
     if step.is_pause:
         said = flows.put_question(flow, step, record)
         whom = asking.lines(flow, step, record, step.id)
-        return {"state": "waiting", "notes": [f"a pause: {step.pause.strip()}", *said,
+        return {"state": "waiting", "notes": [f"a pause: {step.pause.strip()}", *question.for_the_agent(step), *said,
                                                *(whom or ["to ask the church, in the way it chose: uv run kit ask \"...\"",
                                                           f"when it has happened: uv run kit pass {records.ref(record)} {step.id} --by WHO"]),
                                                *(f"and with what they say, {line}" for line in flows.at_approval(flow, step.id))]}

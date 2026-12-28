@@ -18,14 +18,15 @@ There is nothing to move. Two things are different from now on where a church ma
 2. **Where it cuts clips from video,** read "From video" in `docs/clips-in-detail.md` and "Over a video" in `docs/clips-look.md`. Look at a design of its own over a real clip (`uv run kit design show clip --week CLIP`): move a name or shade off the preacher's face, and take the yes anew. If you copied `clip-from-video` into `custom/`, take that copy out and use the kit's.
 3. **Pass on what is said of the picture** at the pause: a face that leaves it, a preacher not found, words over a face.
 4. **When you read a transcript,** look twice at small words that turn a sentence around (not, no, is, has).
-5. **A clip that was stuck at "after posts":** `uv run kit next clip/...`. If somebody said yes to a file, do not draw it again: `docs/clips-in-detail.md`, "When only a word was wrong".
-6. **To let out what was left without its answer,** ask the person who may settle it first, and record it with `--way` and `--words`.
-7. **Where `approve` is in `config/who-may.toml`,** it holds also for a pause where you only look something up. Offer `who = "agent"` there (`docs/people.md`, "What the agent checks itself"), and write it only with their word.
-8. **Where somebody has more than one way,** ask if they want to be asked by all at once: `uv run kit people change WHO --at-once`.
-9. **At a pause,** send what `uv run kit ask --at` writes as it stands, by every way, with its files. If it is wrong, mend the source and ask for it again.
-10. **Where the admin was never asked under what name they stand,** ask: `uv run kit people change WHO --name "..."`, then `uv run kit agree`.
-11. **Read `docs/ideas.md`,** which is new, and in `AGENTS.md` "When the church asks what else is possible". You may tell the church of https://solafide.dev/church-kit/ideas/ **once,** with one or two ideas that fit it. Write in `agent/decisions.md` what they said. `docs/data-types.md` and `docs/your-own-flow.md` are rewritten.
-12. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.10.1"`.
+5. **Word each pause as a question to the person who gets it,** before the first `uv run kit ask --at`: "Can this sermon go out as it is?" Put what is for you (when to ask, a reminder, a command) in the step's `note`, beginning "For the agent:". You are shown it at the pause, and it is not sent. Then `uv run kit flows write` and `uv run kit agree`. The kit says which pause is still worded to you. (`docs/people.md`, "Asking, and what came back")
+6. **A clip that was stuck at "after posts":** `uv run kit next clip/...`. If somebody said yes to a file, do not draw it again: `docs/clips-in-detail.md`, "When only a word was wrong".
+7. **To let out what was left without its answer,** ask the person who may settle it first, and record it with `--way` and `--words`.
+8. **Where `approve` is in `config/who-may.toml`,** it holds also for a pause where you only look something up. Offer `who = "agent"` there (`docs/people.md`, "What the agent checks itself"), and write it only with their word.
+9. **Where somebody has more than one way,** ask if they want to be asked by all at once: `uv run kit people change WHO --at-once`.
+10. **At a pause,** send what `uv run kit ask --at` writes as it stands, by every way, with its files. If it is wrong, mend the source and ask for it again.
+11. **Where the admin was never asked under what name they stand,** ask: `uv run kit people change WHO --name "..."`, then `uv run kit agree`.
+12. **Read `docs/ideas.md`,** which is new, and in `AGENTS.md` "When the church asks what else is possible". You may tell the church of https://solafide.dev/church-kit/ideas/ **once,** with one or two ideas that fit it. Write in `agent/decisions.md` what they said. `docs/data-types.md` and `docs/your-own-flow.md` are rewritten.
+13. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.10.1"`.
 
 Leave alone: clips that are drawn or posted.
 
@@ -50,9 +51,12 @@ Leave alone: clips that are drawn or posted.
 - **On another machine, a clip that has its yes keeps it.** Where the sermon's folder in `work/` was not there, the times of its words were missing, and the clip was taken for changed and wanted to be timed and approved anew. A file that is not on this machine is no change.
 - **A word that is put right moves nothing else.** The clip keeps its beginning, its end, its sound and the times of the words that stand. Before, it was heard anew, and came out a little longer or shorter with other times. [When only a word was wrong](docs/clips-in-detail.md#when-only-a-word-was-wrong).
 
+- **That holds for a clip that an older version timed,** also where a person gave its ends.
+- **Nothing of a clip is timed, heard or drawn anew because its files are on another machine.** Where a clip had been taken off its flow and put back, `uv run kit go` on such a machine timed it anew, and its yes was gone. To make it anew there all the same: `uv run kit do clip/... STEP --again`.
+
 **Posting clips**
 
-- **A clip waits for its sermon's yes.** [Not before its sermon](docs/clips.md#not-before-its-sermon).
+- **A clip waits for its sermon's yes.** [Not before its sermon](docs/clips.md#not-before-its-sermon). That holds also when its sermon was refused and then taken off its flow, when that flow lost its pause without a word, and for a tool that is run by itself (`uv run kit use post-clip`).
 
 **Working with the kit**
 
@@ -71,7 +75,9 @@ Leave alone: clips that are drawn or posted.
 - **Somebody can be asked by all of their ways at the same time,** by Muse Network and by email, say, and answer by whichever they like: `uv run kit people change WHO --at-once`. It is one question and one answer. The kit says by which other ways to tell them that it is settled, and `kit asked ... --failed "why"` keeps that
   one of them could not be sent. [Writing somebody down](docs/people.md#writing-somebody-down). Without it, one way is tried after the other, as before.
 - **`uv run kit ask --at` writes the whole question as one text, ready to send, the same by every way:** who asks and for which church, why they are asked, the title, the words of each post, the places, the day, what follows from a yes and how to answer, with a subject for an email; and beside it the files to attach, with their size. For a clip, a sermon, and
-  what is put to people for the church as a whole.
+  what is put to people for the church as a whole. It is short and in plain words, for somebody who reads it on a phone, with no path, no command and nothing that is for the agent. Where another pause is still open before anything goes out, it says that a yes posts nothing yet. Somebody who is only sent to find out is asked for that, and not for a yes.
+- **The `note` of a pause is for the agent.** It is shown at the pause, by `kit next`, `kit do` and `kit ask --at`, and never sent. A pause that is itself worded to the agent is not sent either: the kit asks in its own words, and says so. The example flows ask the person now.
+- **A yes by one way and a no by another, from the same person,** is not taken for a yes: which came last is not known, so the kit says to ask them which one stands. And what somebody says after a pause was passed ("yes, but make the title larger") is kept, with what is out already.
 - **Asking again by the next way** where somebody has no other goes on to whoever comes after. It waited for ever.
 - **Every command that `uv run kit next` prints can be typed as it stands,** also for something that is put to people for the church as a whole (`church/flow-...`): `kit ask`, `kit asked` and `kit answer` refused that name.
 - **`uv run kit run` with a line of the table that has no `yes`** says that this is what is missing, and that `yes = 1` means one is enough.

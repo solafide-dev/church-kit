@@ -83,7 +83,7 @@ by hyphens. It is what you type in `uv run kit do SERMON <id>`.
 | `what`, `to` | For the tool `send`: what is sent, and to which provider. `what = "bulletin"`, `to = "folder"`. |
 | `gives` | Only some of what the tool's task can give: `gives = ["sermon_bounds"]`. Leave it out to ask for everything. |
 | `only_when_named` | For a step that posts to a place: `true` has it done only for a sermon or a clip whose `goes_to` names that place ([Where it goes](clips.md#where-it-goes)). The rest are settled without it. |
-| `note` | Anything a reader should know about this step. It is printed on the flow's page. |
+| `note` | Anything a reader should know about this step. It is printed on the flow's page. At a pause it is where words for the agent belong: the agent is shown it there, and it is never sent to whoever is asked ([People](people.md#asking-and-what-came-back)). |
 
 A step has either `tool` or `pause`, never both.
 
