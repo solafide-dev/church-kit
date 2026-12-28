@@ -1,0 +1,5 @@
+name = "copy"
+task = "custom-copy"
+kind = "program"
+title = "Copy it out"
+about = "Copy it out."

@@ -72,13 +72,17 @@ def make(name: str, top: Path, at: str = BEGINS, git: bool = False) -> Church:
     for path in kit_files():
         (home / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(REPO / path, home / path, follow_symlinks=False)
-    shutil.copytree(given, home, dirs_exist_ok=True)
+    chain = [given]  # a church with a file `like` has all that the church it names has, and its own over it
+    while (chain[0] / "like").exists():
+        chain.insert(0, HERE / "churches" / (chain[0] / "like").read_text(encoding="utf-8").strip())
+    for one in chain:
+        shutil.copytree(one, home, dirs_exist_ok=True, ignore=shutil.ignore_patterns("like"))
     import tomllib
 
     for path, text in {"data/kit.json": (REPO / "data/kit.json").read_text(encoding="utf-8"),
                        "agent/kit-version": tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"] + "\n",
                        "data/topics.json": "[]\n"}.items():
-        if not (given / path).exists():
+        if not any((one / path).exists() for one in chain):
             (home / path).parent.mkdir(parents=True, exist_ok=True)
             (home / path).write_text(text, encoding="utf-8")
     for word, script in {"churchkit": "run.py", "written": "look.py written", "opened": "look.py opened"}.items():
@@ -224,7 +228,7 @@ def main(args: list[str]) -> int:
         top = Path(tempfile.mkdtemp(prefix="hood-"))
         church = make(top=top, **_wanted(" ".join(args[1:]) or "small"))
         (top / "env").write_text("".join(f"export {k}={json.dumps(v)}\n" for k, v in church.env.items()) + f"cd {church.home}\n")
-        print(f"A church to look around in. In a shell of its own:\n  . {top}/env\nThe clock stands still at {church.env['GIT_AUTHOR_DATE']}: write another time in $HOOD/clock. When you are done: rm -r {top}")
+        print(f"A church to look around in. In a shell of its own:\n  . {top}/env\nThe clock stands still at {church.env['GIT_AUTHOR_DATE']}: write another time in $HOOD/clock. It is in the machine's folder for temporary things, and can stay there.")
         return 0
     write = "--write" in args
     pages = [Path(a).resolve() for a in args if not a.startswith("--")] or sorted(PAGES.rglob("*.md"))

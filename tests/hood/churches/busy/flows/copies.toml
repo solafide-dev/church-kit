@@ -1,0 +1,5 @@
+title = "A copy for the office"
+expects = ["title"]
+
+[steps.copy]
+tool = "custom-copy"

@@ -1,0 +1,5 @@
+name = "print"
+task = "custom-print"
+kind = "program"
+title = "Print the poster"
+about = "Print the poster."
