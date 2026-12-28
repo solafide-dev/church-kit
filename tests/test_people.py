@@ -392,7 +392,7 @@ def test_every_line_the_guide_shows_is_read_as_it_stands(church):
         raw = tomllib.loads(block)
         for name, step in raw.pop("steps", {}).items():
             flow = church.flow("guide", f'title = "G"\n[steps.card]\ntool = "make-card"\n{block}')
-            assert not [p for p in flow.problems if name in p] and flow.steps[name].rule, flow.problems
+            assert not [p for p in flow.problems if name in p] and (flow.steps[name].rule or flow.steps[name].by_agent), flow.problems
             seen += 1
         if "missing" in raw and "ask" in raw:
             flow = church.flow("guide", f'title = "G"\n{block}')

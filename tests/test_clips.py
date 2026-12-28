@@ -448,6 +448,101 @@ def test_a_clips_words_are_timed_from_the_sermons_recording(church, capsys, monk
         assert abs(sound.getnframes() / 48000 - (clip["stretch"]["end"] - clip["stretch"]["start"])) < 0.002
 
 
+def timed_and_drawn(church, monkeypatch, capsys):
+    """A clip on a flow, timed, put in lines, and its sermon's transcript put right in one word since."""
+    pytest.importorskip("numpy")
+    sermon = a_sermon(church, [[3.0, 5.0, "Come with empty hands."], [6.0, 8.0, "But why?"]])
+    folder = church.home / "work" / ID
+    folder.mkdir(parents=True)
+    tone(folder / "a.wav", 10, [(1.0, 2.0), (3.2, 4.0), (4.5, 5.0), (6.0, 8.0)])
+    put_file(sermon, "recording", {"file": "a.wav", "kind": "audio", "duration": 10.0})
+    church.records.save(sermon)
+    church.flow("clips", FLOW + '[steps.look]\npause = "Is it right?"\nafter = ["lines"]\n')
+    a_clip(church, 3.0, 5.2, flow="clips")
+    said, hearings = [[3.2, 3.6, "Come"], [3.6, 4.0, "with"], [4.05, 4.8, "empty"], [4.8, 5.0, "hands."]], []
+    transcribe = church.tools.module(church.tools.get("transcribe"))
+
+    def open_for(settings, file):  # heard anew it comes out a little otherwise, as a transcriber does
+        hearings.append(file)
+        whole, late = church.media.probe(file)["duration"], 0.1 * (len(hearings) > 2)
+        begin = 0.5 if whole > 4 else 3.05 - late
+        return lambda a, b: [[w[0] - begin - late, w[1] - begin - late, w[2]] for w in said if begin + a <= (w[0] + w[1]) / 2 < begin + b]
+
+    monkeypatch.setattr(transcribe, "open_for", open_for, raising=False)
+    monkeypatch.setattr(church.tools, "lacking", lambda *a, **k: [])
+    assert church.kit("do", CLIP, "time", capsys=capsys)[0] == 0
+    church.kit("do", CLIP, "lines", capsys=capsys)
+    answer(church, f"{CLIP}/lines", "Come with\nempty hands.")
+    assert church.kit("do", CLIP, "lines", capsys=capsys)[0] == 0
+    before = church.records.read(CLIP)
+    rewrite(church, [[3.0, 5.0, "Come now with empty hands."], [6.0, 8.0, "But why?"]])
+    return before, hearings
+
+
+def test_a_word_put_right_moves_neither_the_ends_nor_the_times_of_a_clip(church, capsys, monkeypatch):
+    before, hearings = timed_and_drawn(church, monkeypatch, capsys)
+    sound = church.records.file_of(before, "sound").read_bytes()
+    many = len(hearings)
+    code, said = church.kit("do", CLIP, "time", capsys=capsys)
+    assert code == 0 and "stays where it is" in said, said
+    church.kit("do", CLIP, "lines", capsys=capsys)
+    answer(church, f"{CLIP}/lines", "Come now with\nempty hands.")
+    assert church.kit("do", CLIP, "lines", capsys=capsys)[0] == 0
+    now = church.records.read(CLIP)
+    ends = lambda clip: (clip["stretch"]["start"], clip["stretch"]["end"])
+    assert ends(now) == ends(before) and len(hearings) == many and church.records.file_of(now, "sound").read_bytes() == sound
+    was, is_ = ({w[2]: w[:2] for w in church.clips.words(clip["timed_words"])} for clip in (before, now))
+    assert {w: is_[w] for w in was if w != "with"} == {w: t for w, t in was.items() if w != "with"} and is_["Come"][0] <= is_["now"][0] <= is_["with"][0]
+    assert now["stretch"]["said"] == "Come now with empty hands."
+    code, said = church.kit("do", CLIP, "time", "--again", capsys=capsys)
+    assert code == 0 and len(hearings) > many, "somebody asked for new ones"
+
+
+def test_a_machine_without_the_sermons_folder_takes_nothing_for_changed(church, capsys, monkeypatch):
+    """The times of its words are in work/, on the machine that transcribed it. A clip that has its yes keeps it elsewhere."""
+    rows = [[0.0, 20.0, "One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty."]]
+    a_sermon(church, rows)
+    words = [[n * 0.5, n * 0.5 + 0.4, w] for n, w in enumerate(rows[0][2].split())]  # said twice as quickly as the sentence would have it
+    church.write(f"work/{ID}/words.json", json.dumps({"of": church.records.words_fingerprint(church.records.read_transcript(church.records.read(ID))), "words": words}))
+    monkeypatch.setattr("kit.edges.words_in", lambda folder: words if (folder / "words.json").exists() else [])
+    monkeypatch.setattr(church.edges, "words_in", lambda folder: words if (folder / "words.json").exists() else [])
+    clip = a_clip(church, 2.0, 4.95)
+    assert clip["stretch"]["said"] == "five six seven eight nine ten"
+    mark = church.flows.digest(clip, "stretch")
+    assert church.clips.under(clip)["state"] == "same"
+    (church.home / "work" / ID / "words.json").unlink()
+    assert church.clips.under(clip)["state"] == "same" and church.flows.digest(clip, "stretch") == mark and church.clips.may_go(clip) == ""
+    rewrite(church, [[0.0, 20.0, rows[0][2].replace("seven ", "heaven ")]])
+    assert church.clips.under(church.records.read(CLIP))["state"] == "changed", "another word is a change on any machine"
+    rewrite(church, [[30.0, 50.0, rows[0][2]]])
+    assert church.clips.under(church.records.read(CLIP))["state"] != "same"
+
+
+def test_other_ends_are_heard_anew(church, capsys, monkeypatch):
+    before, hearings = timed_and_drawn(church, monkeypatch, capsys)
+    many = len(hearings)
+    church.kit("set", CLIP, "stretch", "3.3-5.1", capsys=capsys)
+    church.kit("do", CLIP, "time", capsys=capsys)
+    assert len(hearings) > many
+
+
+def test_a_clip_whose_stretch_a_person_gives_does_not_wait_to_be_found_again(church, capsys, monkeypatch):
+    before, _ = timed_and_drawn(church, monkeypatch, capsys)
+    church.kit("unset", CLIP, "stretch", capsys=capsys)
+    code, said = church.kit("set", CLIP, "stretch", f"{before['stretch']['start']}-{before['stretch']['end']}", capsys=capsys)
+    assert code == 0, said
+    assert church.kit("do", CLIP, "time", capsys=capsys)[0] == 0
+    church.kit("do", CLIP, "lines", capsys=capsys)
+    answer(church, f"{CLIP}/lines", "Come now with\nempty hands.")
+    assert church.kit("do", CLIP, "lines", capsys=capsys)[0] == 0
+    clip = church.records.read(CLIP)
+    state = church.flows.state(church.flows.get("clips"), clip)
+    assert state["find"]["state"] == "done" and state["look"]["state"] == "ready", state
+    church.kit("next", CLIP, capsys=capsys)  # the question is put afresh, about what is there now
+    assert church.kit("pass", CLIP, "look", "--by", "the pastor", capsys=capsys)[0] == 0
+    assert clip["stretch"]["start"] == before["stretch"]["start"] and clip["stretch"]["end"] == before["stretch"]["end"]
+
+
 # Words and posts --------------------------------------------------------------------------
 
 

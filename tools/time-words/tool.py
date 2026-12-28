@@ -6,7 +6,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from kit import clip_words, clips, media, records, sound, tools
+from kit import clip_words, clips, history, media, records, sound, tools
 from kit.text import clock
 
 AROUND = 2.5  # seconds before and after the stretch that are looked at for the quiet beside its ends
@@ -75,12 +75,40 @@ def _ends(words: list, silences: list, said: str, begin: float, end: float) -> t
     return (first, last) if first <= last else (middle[0], middle[-1])
 
 
+def as_timed(job, sermon: dict, stretch: dict) -> dict | None:
+    """The clip as it was timed before, when only its words were put right since: the same ends, the same sound and the
+    same times, with the transcript's words as they are now beside what was heard. A word that is new gets its time among
+    the others when the words are put in lines. None where it has to be heard: it never was, its ends are others now, the
+    recording is another, or somebody asked for this step by name."""
+    if job.by_name or not job.in_flow:
+        return None
+    clip, given = job.record, job.needs["stretch"]
+    heard, there = records.file_of(clip, "heard"), records.file_of(clip, "sound")
+    mark = clips.recording_mark(sermon)
+    if heard is None or there is None or (stretch["start"], stretch["end"]) != (given["start"], given["end"]) or given.get("of") and mark and given["of"] != mark:
+        return None
+    was = json.loads(Path(heard).read_text(encoding="utf-8"))
+    if "stretch" in was:
+        same = was["stretch"] == [given["start"], given["end"]]
+    else:  # timed before 0.10.1, which did not write it down: the ends are this tool's own, and the sound is as long as they say
+        same = history.source(clip, "stretch").get("tool") == "time-words" and abs(media.probe(Path(there))["duration"] - (given["end"] - given["start"])) < 0.02
+    if not same or not was["words"] or clip_words.alike(clip_words.tokens(was["words"]), _plain(stretch["said"])) < STILL_IT:
+        return None
+    words, differ = clip_words.beside(was["words"], stretch["said"])
+    new = job.folder / "heard.json"
+    new.write_text(json.dumps({**was, "words": words, "differ": differ, "transcript": stretch["said"], "stretch": [given["start"], given["end"]]}, ensure_ascii=False), encoding="utf-8", newline="\n")
+    job.log(f"only its words were put right, so it stays where it is, with its sound and the times it has. To have it heard again: uv run kit do {records.ref(clip)} {job.step} --again")
+    return {"stretch": {"start": given["start"], "end": given["end"], "said": stretch["said"], **({"of": mark} if mark else {})}, "sound": {"file": str(there)}, "heard": {"file": str(new)}}
+
+
 def run(job) -> dict:
     sermon = clips.sermon_of(job.record)
     if sermon is None:
         raise SystemExit(f"The clip's sermon, {job.record.get('sermon')}, is not there.")
     stretch = where(job, sermon)
     said = stretch["said"]
+    if kept := as_timed(job, sermon, stretch):
+        return kept
     file, shift = clips.source(sermon, "audio", job.log)
     length = media.probe(file)["duration"]
     a = max(stretch["start"] + shift - AROUND, 0.0)
@@ -121,9 +149,9 @@ def run(job) -> dict:
         out = job.folder / "sound.wav"
         _even(around, low, size, pan, float(job.settings["loudness"]), out)
     words, differ = clip_words.beside(words, said)
-    heard = job.folder / "heard.json"
-    heard.write_text(json.dumps({"words": words, "quiet": [list(s) for s in inside], "differ": differ, "transcript": said}, ensure_ascii=False), encoding="utf-8", newline="\n")
     now = {"start": round(a + low - shift, 2), "end": round(a + low - shift + size, 2)}
+    heard = job.folder / "heard.json"
+    heard.write_text(json.dumps({"words": words, "quiet": [list(s) for s in inside], "differ": differ, "transcript": said, "stretch": [now["start"], now["end"]]}, ensure_ascii=False), encoding="utf-8", newline="\n")
     job.log(f"{len(words)} words in {size:.1f} seconds, from {clock(now['start'])}. " + (f"In {len(differ)} place{'s' if len(differ) != 1 else ''} what was heard differs from the transcript" if differ
             else "What was heard is what the transcript has"))
     mark = clips.recording_mark(sermon)

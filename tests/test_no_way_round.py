@@ -756,6 +756,30 @@ def test_a_clip_is_held_beside_another_flow_too_and_kit_show_says_when_it_is_hel
     assert "held back" not in folk.do("show", ref)[1]
 
 
+def test_a_clip_that_was_left_and_joined_again_goes_out_with_its_yes(folk):
+    """The road a church took to have a stuck clip go on: it is held until there is a yes, and not for good."""
+    begin(folk)
+    folk.write("config/facebook.toml", 'way = "website"\n[setup]\ntrial_clip = true\n')
+    folk.write("custom/tasks/see.json", json.dumps({"title": "See", "about": "See.", "scope": "clip", "needs": ["title"]}))
+    folk.own_tool("see", 'task = "custom-see"\nkind = "program"\ntitle = "See"\nabout = "See."\n', "def run(job):\n    return {}\n")
+    folk.write("flows/clips.toml", 'title = "C"\non = "clip"\nahead = true\nexpects = ["stretch", "video", "wording"]\n[steps.words]\ntool = "custom-see"\n[steps.look]\npause = "Is it right?"\nafter = ["words"]\nwho = { title = "elder" }\n'
+               '[steps.facebook]\ntool = "post-clip"\nwith = { place = "facebook" }\nafter = ["look"]\n')
+    folk.providers.config.cache_clear()
+    agree(folk)
+    ref = "clip/2027-01-03-a-gift"
+    clip = folk.records.new("clip", "2027-01-03-a-gift", sermon=ID, title="A gift", stretch={"start": 1.0, "end": 9.0})
+    clip.work["flows"] = {"clips": {}}
+    folk.records.save(clip)
+    folk.do("leave", "clips", ref)
+    assert folk.flows.left_unanswered(folk.records.read(ref))
+    assert folk.do("join", "clips", ref)[0] == 0
+    folk.do("go")
+    folk.do("next", ref)
+    code, said = folk.do("answer", ref, "look", "yes", "--by", "john-carter", "--way", "email", "--words", "It is good.")
+    assert code == 0 and not folk.flows.left_unanswered(folk.records.read(ref)), said
+    assert "before it had its answer" not in folk.flows.state(folk.flows.get("clips"), folk.records.read(ref))["facebook"]["why"]
+
+
 # 192 --------------------------------------------------------------------------------------------------
 
 

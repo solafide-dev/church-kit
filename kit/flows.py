@@ -1130,6 +1130,13 @@ LEFT = ("left as it is, because what it works from kept changing while it was do
         "`uv run kit check` says which steps keep changing it")
 
 
+def _begun_whole(step: Step, record: dict) -> bool:
+    """Whether a step that begins records has nothing left to give this one. It is never handed in again for a record that
+    is there, so where all that it is sure to give is there, by its own hand or a person's, nothing waits for it."""
+    tool = tool_of(step)
+    return bool(tool and tool.contract and tool.contract.scope == "start") and all(records.has(record, p, settings(step)) for p in sure(step))
+
+
 def state(flow: Flow, record: dict) -> dict[str, dict]:
     """For each step, where this sermon stands: {"state": "done" | "skipped" | "ready" |
     "waiting" | "blocked", "why": words}.
@@ -1161,7 +1168,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
     held_by: set[str] = set()  # those of them that something waits for
     for step in order(flow):
         entry = done.get(step.id, {})
-        again = "again" in entry  # asked to be done again, and not yet done
+        again = "again" in entry and not _begun_whole(step, record)  # asked to be done again, and not yet done
         why_again = "asked to be done again" if again else ""
         if not stays and "done" in entry and not again:
             before = ancestors(flow, step.id)

@@ -127,6 +127,15 @@ def _still_there(stretch: dict, transcript: dict, heard: list[list]) -> bool:
     return any(_tokens(said_in(transcript, stretch["start"] + a, stretch["end"] + b, heard)) == said for a in (0, -EDGE, EDGE) for b in (0, EDGE, -EDGE))
 
 
+def _said_there(stretch: dict, transcript: dict) -> bool:
+    """The same, where the time of each word is not known: it is kept in the sermon's folder in work/, which another machine
+    does not have. The sentences that the stretch reaches into then have its words, one after another. A file that is not
+    here is no change: only other words are."""
+    said = _tokens(stretch["said"])
+    there = _tokens(" ".join(s[2] for s in transcript.get("segments") or [] if s[1] > stretch["start"] - EDGE and s[0] < stretch["end"] + EDGE))
+    return any(there[n:n + len(said)] == said for n in range(len(there) - len(said) + 1))
+
+
 def under(clip: dict, sermon: dict | None = None) -> dict:
     """The clip's stretch against its sermon as it is now: {"state", "now", "to"}. The state is
     "same"; "moved", with `to` the stretch where the same words are now; "changed", with `now`
@@ -140,6 +149,8 @@ def under(clip: dict, sermon: dict | None = None) -> dict:
 
     heard = edges.words_in(records.work_folder(sermon))
     now = said_in(transcript, stretch["start"], stretch["end"], heard)
+    if not heard and stretch.get("said") and _said_there(stretch, transcript):
+        return {"state": "same", "now": now}
     if not stretch.get("said") or _still_there(stretch, transcript, heard):
         return {"state": "same", "now": now}
     if to := _found(stretch, transcript, heard):

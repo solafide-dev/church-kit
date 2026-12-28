@@ -99,6 +99,10 @@ through the flows as you write it, and give such a pause the line below.
 Some pauses wait for a fact and not for a yes: "Is the sermon out yet?", before its clips go up. Such a pause says so:
 
 ```toml
+[steps.approve]
+pause = "The clip and its words are right."
+who = { title = "elder" }
+
 [steps.sermon-out]
 pause = "The whole sermon can be watched on the church's channel."
 after = ["approve"]

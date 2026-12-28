@@ -3,7 +3,7 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
-## 0.10.1: clips from video, and a clip waits for its sermon (December 2026)
+## 0.10.1: clips from video, clips that are changed on the way, and a clip waits for its sermon (December 2026)
 
 ### What a church has to do
 
@@ -20,10 +20,11 @@ There is nothing to move. Two things are different from now on where a church ma
    top lies across the face of a preacher who is filmed close. Move it below the words, show the church, and take its yes anew. If you copied `clip-from-video` into `custom/` to mend its frame, go back to the kit's.
 3. **Pass on what is said of the picture** at the pause: a face that leaves the frame, a preacher who was not found, words over a face.
 4. **When you read a transcript,** look twice at the small words that turn a sentence round (`docs/fixing-things.md`, "A wrong word in the transcript").
-5. **Where the church has written down who may approve:** to let out what was left without its answer, ask the person who may settle it first, and write down how they said it and their words (`--way`, `--words`), as with any answer.
-6. **Where `approve` is in `config/who-may.toml`,** go through the flows for a pause that names nobody and asks for no yes, but has you look something up ("is the sermon out yet?"). That line holds for it too, so your `uv run kit pass` is refused there. Offer the church
+5. **Where a clip was stuck at "after posts"** though every step before its yes was done: look at `uv run kit next clip/...` now. If somebody said yes to a file and the clip was timed or drawn again since, do not have it drawn once more: `docs/clips.md`, "When only a word was wrong", says how that very file goes out.
+6. **Where the church has written down who may approve:** to let out what was left without its answer, ask the person who may settle it first, and write down how they said it and their words (`--way`, `--words`), as with any answer.
+7. **Where `approve` is in `config/who-may.toml`,** go through the flows for a pause that names nobody and asks for no yes, but has you look something up ("is the sermon out yet?"). That line holds for it too, so your `uv run kit pass` is refused there. Offer the church
    `who = "agent"` on it (`docs/people.md`, "What the agent checks itself"), and write it only with their word.
-7. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.10.1"`.
+8. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.10.1"`.
 
 Leave alone: clips that are drawn or posted. None has to be made again.
 
@@ -41,6 +42,12 @@ Leave alone: clips that are drawn or posted. None has to be made again.
 - **Words that lie over the face are told of.**
 - **A design is looked at over the clip's own picture** before the whole is drawn: `uv run kit design show clip --week CLIP`. [Over a video](docs/clips-look.md#over-a-video).
 - **One design for all the clips of a sermon:** `uv run kit design week clip SERMON --all`. [How](docs/clips-look.md#one-design-for-all-the-clips-of-a-sermon).
+
+**Clips that are changed on the way**
+
+- **A clip whose stretch was taken off and given again is no longer stuck.** The step that found it was marked to be done again, which nothing could do, and all that came after waited for it. A clip that is in this state is right again with this version, by itself.
+- **On another machine, a clip that has its yes keeps it.** Where the sermon's folder in `work/` was not there, the times of its words were missing, and the clip was taken for changed and wanted to be timed and approved anew. A file that is not on this machine is no change.
+- **A word that is put right moves nothing else.** The clip keeps its beginning, its end, its sound and the times of the words that stand. Before, it was heard anew, and came out a little longer or shorter with other times. [When only a word was wrong](docs/clips.md#when-only-a-word-was-wrong).
 
 **Posting clips**
 

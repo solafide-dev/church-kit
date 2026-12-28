@@ -138,6 +138,39 @@ The two programs that find people come from their own projects, once, the first 
 was trained on pictures whose own license is for non-commercial use). The kit checks that each is the file it knows. They
 run on your machine, and no picture leaves it.
 
+## When only a word was wrong
+
+Put the word right in [the sermon's transcript](fixing-things.md#a-wrong-word-in-the-transcript). The clip's words are then timed and put in lines again, and it is drawn again. It keeps its beginning, its end, its sound and the time of every word that stands; a word that is new gets its time
+between its neighbours. To have the piece heard anew all the same: `uv run kit do clip/... STEP --again`, with the step that times the words. Other ends, given with `uv run kit set clip/... stretch`, are always heard anew.
+
+**What is drawn again is another file, and wants a yes of its own.** Where somebody said yes to a file and that very file is to go out, do not draw it again. Give it to the clip, and take the clip through a flow that makes nothing:
+
+```toml
+# flows/clip-ready.toml
+title = "A clip that is made already"
+on = "clip"
+expects = ["video", "wording"]
+
+[steps.find]
+tool = "find-clips"
+
+[steps.approve]
+pause = "The owner has seen and heard this clip and read its words."
+after = ["find"]
+
+[steps.facebook]
+tool = "post-clip"
+with = { place = "facebook" }
+after = ["approve"]
+```
+
+```sh
+uv run kit set clip/... video PATH-OF-THAT-FILE        # and cover, where it has one
+uv run kit leave FLOW clip/...                         # the flow that would draw it again
+uv run kit join clip-ready clip/...
+uv run kit next clip/...                               # the question, about this file; then `kit pass` with what they said
+```
+
 ## When the sermon changes
 
 A clip keeps the words that were there when it was chosen, and looks at its sermon each time.
