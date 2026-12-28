@@ -1,0 +1,18 @@
+{
+ "for": "sermon/2026-12-27-the-good-shepherd",
+ "files": {
+  "recording": {"file": "recording.mp3", "kind": "audio", "duration": 204.0}
+ },
+ "words": {
+  "hall": {
+   "title": "The Good Shepherd",
+   "words": "Come and hear about the shepherd who knows his sheep."
+  }
+ },
+ "flows": {
+  "sunday": {}
+ },
+ "sources": {
+  "words.hall": {"by": "person", "at": "2026-12-28T22:02:35+00:00", "kit": "0.12.0"}
+ }
+}

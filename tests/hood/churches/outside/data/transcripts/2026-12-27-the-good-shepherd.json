@@ -1,0 +1,11 @@
+{
+ "model": "test",
+ "duration": 204.0,
+ "segments": [
+  [0.0, 4.0, "Good morning, church."],
+  [4.5, 9.0, "Turn with me to John 10."],
+  [70.0, 75.0, "The shepherd knows his sheep."],
+  [140.0, 146.0, "And his sheep know his voice."],
+  [200.0, 204.0, "Let us pray."]
+ ]
+}

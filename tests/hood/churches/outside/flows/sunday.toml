@@ -1,0 +1,21 @@
+title = "A sermon goes out"
+about = "An example for these pages: the sermon is posted at the Hall, a made-up place, and saved."
+starts = "The sermon is there already."
+expects = ["title", "date", "recording", "transcript"]
+
+[steps.posts]
+tool = "write-posts"
+with = { places = ["hall"] }
+
+[steps.approve]
+pause = "Can this sermon go out?"
+after = ["posts"]
+
+[steps.hall]
+tool = "post"
+with = { place = "hall" }
+after = ["approve"]
+
+[steps.publish]
+tool = "save"
+after = ["hall"]

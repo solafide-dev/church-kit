@@ -1,0 +1,6 @@
+way = "wire"
+fallback = ["by-hand"]
+
+[setup]
+trial_post = true
+hand_tried = true
