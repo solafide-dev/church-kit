@@ -1,0 +1,5 @@
+name = "hang-up"
+task = "custom-hang-up"
+kind = "program"
+title = "Hang it up"
+about = "Writes the handout into the folder for the notice board."

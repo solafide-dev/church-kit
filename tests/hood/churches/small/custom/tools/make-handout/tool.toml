@@ -1,0 +1,5 @@
+name = "make-handout"
+task = "custom-make-handout"
+kind = "program"
+title = "Make the handout"
+about = "Sets the title, the passage and the questions as one page of text."

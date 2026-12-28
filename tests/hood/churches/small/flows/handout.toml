@@ -1,0 +1,19 @@
+title = "The handout for small groups"
+ask = ["title", "passage"]
+
+[steps.plan]
+tool = "plan"
+
+[steps.questions]
+tool = "custom-write-questions"
+
+[steps.handout]
+tool = "custom-make-handout"
+
+[steps.approve]
+pause = "Can this handout be printed?"
+after = ["handout"]
+
+[steps.hang-up]
+tool = "custom-hang-up"
+after = ["approve"]

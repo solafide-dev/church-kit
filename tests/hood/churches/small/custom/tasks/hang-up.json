@@ -1,0 +1,6 @@
+{
+  "title": "Hang it up",
+  "about": "Put the handout in the folder for the notice board.",
+  "needs": ["custom-handout"],
+  "gives": []
+}

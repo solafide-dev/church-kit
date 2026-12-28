@@ -59,7 +59,7 @@ def test_each_readme_lists_every_guide_beside_it_once():
     for home in SETS:
         rows = re.findall(r"^\| \[([^\]]+)\]\(docs/([a-z0-9/-]+)\.md\) \| (.+) \|$", (home / "README.md").read_text(encoding="utf-8"), re.M)
         listed = [name for _, name, _ in rows]
-        beside = sorted(p.relative_to(home / "docs").with_suffix("").as_posix() for p in (home / "docs").rglob("*.md"))
+        beside = sorted(name for p in (home / "docs").rglob("*.md") if not (name := p.relative_to(home / "docs").with_suffix("").as_posix()).startswith("under-the-hood/"))  # docs/under-the-hood.md lists those
         assert sorted(listed) == beside, f"{name_of(home / 'README.md')}'s tables and its docs/ do not hold the same guides"
         assert len(set(listed)) == len(listed)
         assert all(about.strip() for _, _, about in rows)

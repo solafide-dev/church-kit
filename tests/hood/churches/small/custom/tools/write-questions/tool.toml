@@ -1,0 +1,5 @@
+name = "write-questions"
+task = "custom-write-questions"
+kind = "agent"
+title = "Write the questions"
+about = "The agent writes questions for small groups."

@@ -1,0 +1,8 @@
+{
+  "title": "Make the handout",
+  "about": "Set the title, the passage and the questions as one page of text.",
+  "needs": ["title", "custom-questions"],
+  "uses": ["passage"],
+  "gives": ["custom-handout"],
+  "shows": ["title", "passage", "custom-questions"]
+}
