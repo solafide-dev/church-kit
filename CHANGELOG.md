@@ -14,24 +14,20 @@ There is nothing to move. Two things are different from now on where a church ma
 
 ### For the church's agent
 
-1. **Where the church posts clips,** tell it: a clip that has its yes and its day now waits while its sermon still waits for a yes at a pause of its own flow, as that sermon is not on the website either. `uv run kit clips` says which clips wait. If the church wants its clips out first, write
-   `ahead = true` at the top of the clips' flow (`docs/clips.md`, "Not before its sermon"). Do not write it unless they say so.
-2. **Where it cuts clips from video,** read "From video" in `docs/clips-in-detail.md` and "Over a video" in `docs/clips-look.md`. If the church has a design of its own for clips (`design/templates/clip.py`), look at it over a real one: `uv run kit design show clip --week CLIP`. A name or a shade at the
-   top lies across the face of a preacher who is filmed close. Move it below the words, show the church, and take its yes anew. If you copied `clip-from-video` into `custom/` to mend its frame, go back to the kit's.
-3. **Pass on what is said of the picture** at the pause: a face that leaves the frame, a preacher who was not found, words over a face.
-4. **When you read a transcript,** look twice at the small words that turn a sentence round (`docs/fixing-things.md`, "A wrong word in the transcript").
-5. **Where a clip was stuck at "after posts"** though every step before its yes was done: look at `uv run kit next clip/...` now. If somebody said yes to a file and the clip was timed or drawn again since, do not have it drawn once more: `docs/clips-in-detail.md`, "When only a word was wrong", says how that very file goes out.
-6. **Where the church has written down who may approve:** to let out what was left without its answer, ask the person who may settle it first, and write down how they said it and their words (`--way`, `--words`), as with any answer.
-7. **Where `approve` is in `config/who-may.toml`,** go through the flows for a pause that names nobody and asks for no yes, but has you look something up ("is the sermon out yet?"). That line holds for it too, so your `uv run kit pass` is refused there. Offer the church
-   `who = "agent"` on it (`docs/people.md`, "What the agent checks itself"), and write it only with their word.
-8. **Where somebody has more than one way,** ask them whether they want to be asked by all of them at once, and answer by whichever suits them: `uv run kit people change WHO --at-once`.
-9. **When you ask at a pause,** send what `uv run kit ask --at` writes as it stands, by every way, with the files it names. Do not put a message together yourself any more. If something in it is wrong, put that right where it is from and ask for the text again.
-10. **Where the admin stands under a name they were never asked about,** ask them: `uv run kit people change WHO --name "..."`, and then `uv run kit agree`.
-11. **Read the guides again that were rewritten:** `docs/ideas.md`, which is new, and `docs/data-types.md`, `docs/your-own-flow.md`, `docs/on-a-schedule.md`. Then `AGENTS.md`, "When the church asks what else is possible". The kit is for any work a church does again and again, and not for sermons alone.
-   You may tell the church of `docs/ideas.md` (https://solafide.dev/church-kit/ideas/) **once,** with one or two ideas in it that would fit them. If they pass, leave it at that, and write in `agent/decisions.md` what was offered and what they said.
+1. **Where the church posts clips,** tell it: a clip now waits for its sermon's yes, even when it has its own and its day has come. `uv run kit clips` says which wait. Only if the church wants clips out first: `ahead = true` (`docs/clips.md`, "Not before its sermon").
+2. **Where it cuts clips from video,** read "From video" in `docs/clips-in-detail.md` and "Over a video" in `docs/clips-look.md`. Look at a design of its own over a real clip (`uv run kit design show clip --week CLIP`): move a name or shade off the preacher's face, and take the yes anew. Drop a copy of `clip-from-video` in `custom/`.
+3. **Pass on what is said of the picture** at the pause: a face that leaves it, a preacher not found, words over a face.
+4. **When you read a transcript,** look twice at small words that turn a sentence around.
+5. **A clip that was stuck at "after posts":** `uv run kit next clip/...`. If somebody said yes to a file, do not draw it again: `docs/clips-in-detail.md`, "When only a word was wrong".
+6. **To let out what was left without its answer,** ask the person who may settle it first, and record it with `--way` and `--words`.
+7. **Where `approve` is in `config/who-may.toml`,** it holds also for a pause where you only look something up. Offer `who = "agent"` there (`docs/people.md`, "What the agent checks itself"), and write it only with their word.
+8. **Where somebody has more than one way,** ask if they want to be asked by all at once: `uv run kit people change WHO --at-once`.
+9. **At a pause,** send what `uv run kit ask --at` writes as it stands, by every way, with its files. If it is wrong, mend the source and ask for it again.
+10. **Where the admin was never asked under what name they stand,** ask: `uv run kit people change WHO --name "..."`, then `uv run kit agree`.
+11. **Read `docs/ideas.md`,** which is new, and in `AGENTS.md` "When the church asks what else is possible". You may tell the church of https://solafide.dev/church-kit/ideas/ **once,** with one or two ideas that fit it. Write in `agent/decisions.md` what they said. `docs/data-types.md` and `docs/your-own-flow.md` are rewritten.
 12. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.10.1"`.
 
-Leave alone: clips that are drawn or posted. None has to be made again.
+Leave alone: clips that are drawn or posted.
 
 ### What changed
 
