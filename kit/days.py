@@ -117,7 +117,11 @@ def settled(flow, step, record: dict) -> dict:
     if step.only_when_named:
         return {"why": f"it goes to {place} only when that is said of it: uv run kit set {ref} {WHERE} \"also {place}\""}
     held = flows.ledger(flow, record)
-    asked = [held[a] for a in flows.ancestors(flow, step.id) if flow.steps[a].is_pause and "done" in (held.get(a) or {})]
+    first = flows.ancestors(flow, step.id)
+    pauses = [held.get(s.id) or {} for s in flows.order(flow) if s.is_pause and s.id in first]
+    if any("done" not in yes for yes in pauses):
+        return {}  # it waits for a yes, and that one will say
+    asked = sorted(pauses, key=lambda yes: yes["done"])[-1:]  # the last yes was given with everything in front of them
     # A yes, or where nobody was asked a post, from before the kit kept the places: a story was none of them.
     unknown = [] if flows.tool_of(step).contract.name == "post-a-story" else [place]
     before = asked or [e for s, e in held.items() if s != step.id and s in flow.steps and flows.is_posting(flow.steps[s]) and "done" in (e or {})]

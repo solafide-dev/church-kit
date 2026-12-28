@@ -313,6 +313,16 @@ def test_a_step_that_is_new_does_not_reach_back(church, capsys, monkeypatch, clo
     assert at(church) == ["facebook", "facebook-story"], said
 
 
+def test_the_last_yes_is_the_one_that_covers_a_step(church, capsys, monkeypatch, clock):
+    by_flow(church, monkeypatch, LOOKED)
+    second = LOOKED.replace('[steps.reel]', '[steps.again]\npause = "And now?"\nafter = "look"\n[steps.reel]').replace('after = "look"\nwith', 'after = "again"\nwith') + STORY.replace('"look"', '"again"')
+    church.flow("posting", second)
+    state = lambda: church.flows.state(church.flows.get("posting"), church.records.read(CLIP))["story"]
+    assert state()["state"] == "waiting"  # a yes is still to come, and will say
+    church.kit("pass", CLIP, "again", "--by", "the pastor", capsys=capsys)
+    assert state()["state"] == "ready", state()
+
+
 def test_a_new_step_does_not_reach_back_where_nobody_is_asked(church, capsys, monkeypatch, clock):
     plain = LOOKED.replace('[steps.look]\npause = "Is it right?"\nafter = "words"\n', "").replace('after = "look"\n', "")
     stories = by_flow(church, monkeypatch, plain + '[steps.keep]\npause = "Is it there?"\nafter = "reel"\n', approved=False)
