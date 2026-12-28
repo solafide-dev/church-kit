@@ -406,7 +406,8 @@ A program follows these rules:
 - **If something just isn't there yet, say so.** If the tool is waiting for something that hasn't arrived,
   use `from kit import runner`, then `raise runner.NotYet("the form has not been sent back")`. The
   step waits and shows the reason. It doesn't count as a failure, and the next `uv run kit go` tries again.
-  The reason is saved in `work/`, on this computer, and so is anything you pass to `job.tell`.
+  ChurchKit saves the reason with the sermon's progress in `data/progress/`, along with anything you pass to `job.tell`. That's
+  saved in the church's repository, so don't put anything private in either one.
 - **Don't mix up files with other steps.** Only this step uses `job.folder`. The sermon's other steps share
   `job.work`, so give any file you write there its own name.
 - **Keep large files in `job.work`.** Hand back the file's path. ChurchKit keeps recordings,
@@ -444,7 +445,7 @@ def start(job) -> list[dict]:
 just exists and wasn't posted. `match` is `{"place": name, "id": the place's own id}` for something you found where it's
 posted, or `{"original": file name}` for a recording someone handed over. If a sermon was already started for that day and has
 no recording yet, the new recording joins that sermon. ChurchKit works this out from the date,
-and asks if it can't tell which sermon it is. If ChurchKit already knows the sermon, it only updates the pieces this same tool gave it. It leaves
+and asks if it can't tell which sermon it is. If ChurchKit already knows the sermon, it updates the pieces this same tool gave it and fills in any that are missing. It can also add to `media` and `posts`. It leaves
 what people entered, and other tools' work, alone. To see how it's done, read `tools/import-podcast/` and
 `tools/take-in/`.
 
@@ -653,8 +654,7 @@ action. Under a heading `## <service>.<action>`, put the instructions for that a
 `## Check`, say how to tell whether the way works without changing anything. A provider's code
 can also have `cautions(need, settings, confirmed, needs)`. It returns anything the place
 will refuse for this sermon (a video that's too long, or a picture it won't accept). ChurchKit puts that
-at the top of the agent's job, before the agent does anything. In the
-file, `$name` is filled in from the provider's settings.
+at the top of the agent's job, before the agent does anything. In the way's own file, such as `website.md`, ChurchKit fills in `$name` from the provider's settings.
 
 The provider is then called `custom-office-calendar`. Its settings are in
 `config/custom-office-calendar.toml`, the agent's notes are in
@@ -694,7 +694,7 @@ from kit.settings import secret
 def token_posting_post(settings: dict, log=print, title="", words="", file="", picture="", subtitles="", **what) -> dict:
     key = secret("VIMEO_TOKEN")
     ...  # look for it first: never post twice
-    return {"id_there": "...", "url": "https://vimeo.com/...", "when": "2026-03-08T18:20:00+00:00"}
+    return {"id": "...", "url": "https://vimeo.com/...", "at": "2026-03-08T18:20:00+00:00"}
 
 
 def token_check(settings: dict) -> str:
@@ -734,7 +734,8 @@ A place to post is a provider that offers `posting.post`. ChurchKit's one postin
 1. Write the provider in `custom/providers/vimeo/`. It offers
    `[services.posting.actions.post]` and has at least one way in. Its instructions say
    how to post there and what to hand back: `id_there`, the place's own id for the post; a `url` that starts with
-   `https://`; and `when` it was posted, with the time zone.
+   `https://`; and `when` it was posted, with the time zone. Those are the names an agent uses. A program
+   returns the same three things as `id`, `url` and `at`.
 
    Offer `[services.posting.actions.find]` as well. That's how to look for a
    sermon's post that's already there, whether a person made it or an earlier try did, and hand back the same three things. If the
@@ -742,8 +743,8 @@ A place to post is a provider that offers `posting.post`. ChurchKit's one postin
    agent before every post, so nothing gets posted twice. It also lets the tool
    `find-post` pick up a post the church made by hand. A program has
    `<way>_posting_find(settings, title="", words="", date="", **what)`, which hands back
-   the post or `{}`, and `post` calls it before posting. It also gets `kept`, the name of a file of its own in `work/`. If
-   the place can lose track of a request along the way, the program writes there which post it sent, and asks about that one next time.
+   the post or `{}`, and `post` calls it before posting. The function that posts, `<way>_posting_post`, also gets `kept`, the path of a file in `work/`
+   where it can keep notes. If a request can get lost on the way to the place, write down there which post you sent, and ask about that one next time.
 
    For [clips](clips.md), the place offers `posting.clip` and `posting.find-clip` in the same way, and the
    tool is `post-clip`. Some places only let you add their "made with AI" label after a post is up. Those offer `posting.label`, a function
