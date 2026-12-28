@@ -85,34 +85,34 @@ recording or a video, stays in `work/` on the machine ([Saving the church's work
 
 ## Tools
 
-A tool is a folder with a file that says what it does. There are four kinds:
+A tool does one job. There are four kinds:
 
 | Kind | Who does the work | Examples |
 | --- | --- | --- |
-| A program | Code, with nobody there. | `transcribe`, `level-audio`, `cut-recording`, `make-video` |
-| The agent's | The agent, following the tool's written instructions. A few can be answered by a language model such as Gemini instead. | `read-transcript`, `write-posts` |
-| A person's | Someone hands something over. | `take-in`, `plan` |
-| Through a provider | Code or the agent, by the way in the church chose. | `post`, `save`, `send`, `import-youtube` |
+| A program | The computer does it by itself. | `transcribe`, `level-audio`, `cut-recording`, `make-video` |
+| The agent's | Your agent, following written instructions. For a few of these, you can use Gemini instead. | `read-transcript`, `write-posts` |
+| A person's | Someone provides something, like a recording or a date. | `take-in`, `plan` |
+| Through a provider | A program or your agent, using the way in you chose. | `post`, `save`, `send`, `import-youtube` |
 
-More than one tool can do the same task, and the flow names the one the church uses. What is drawn (the sermon's card, the slides,
-the bulletin) can be made in either of two ways by the same tool: by code, from a design the church approved once, or new
-each week by the agent ([Your church's look](design-language.md)). Every tool comes with settings, which a church changes in `config/<tool>.toml`
+Sometimes more than one tool can do the same job. Your flow names the one you use. The sermon's card, the slides and
+the bulletin can each be made two ways: from one design you've approved, or new
+each week by your agent ([Your church's look](design-language.md)). You can change any tool's settings in `config/<tool>.toml`
 ([Settings](settings.md)). [The tools](tools.md) lists them all.
 
 ## Providers
 
-A tool that reaches outside does not know how to get in. `post` knows which video and which words; the
-provider `youtube` knows how to get in to YouTube. There can be several ways in: a program with a
-key, the agent's own connection, or the website, with what the agent will see written out in order. The
-church chooses one when it is set up. When that way fails, the agent repairs it, or uses another the
-church has set up, and says so.
+A provider connects ChurchKit to an outside service. The tool `post` knows which video and description to use, and the
+provider `youtube` knows how to get into YouTube. There may be several ways in: a program with a
+key, your agent's own connection, or the website. You
+choose one during setup. If it stops working, your agent fixes it or uses a backup you've
+set up, and tells you.
 
 <a id="make-and-send"></a>
 ## Make, and send
 
-**Make** reads what is kept and gives files: the website, a bulletin, slides, a video, a song for
-OpenLP. **Send** takes what was made to where it is needed: the website's public repository, a folder in
-the office, the church's Drive, an email.
+**Make** turns your records into something you can use: the website, a bulletin, slides, a video, or a song for
+OpenLP. **Send** delivers it: to the website's public repository, a folder in
+the office, your church's Google Drive, or an email address.
 
 ```sh
 uv run kit make                                                       # what can be made
@@ -120,7 +120,7 @@ uv run kit make bulletin service/2026-12-27-morning-worship
 uv run kit send bulletin service/2026-12-27-morning-worship --to folder
 ```
 
-Both can be steps of a flow:
+Both can be steps in a flow:
 
 ```toml
 [steps.office]
@@ -130,55 +130,53 @@ to = "folder"
 after = ["approve"]
 ```
 
-If something has changed since the website was made, `send` makes it again first, and says what changed. Where
-somebody says yes to the website in a pause between the two steps, only what they saw goes: if it would be another
-one, it is made again and they are asked again.
+If something has changed since the website was built, `send` rebuilds it first and tells you what changed. If someone approves
+the website between the two steps, ChurchKit only publishes the version they saw. If it has changed, they're
+asked again.
 
-The website is made and sent by GitHub each time something it shows is saved
-([Putting it online](../tools/make-website/docs/online.md)). It has
-[guides of its own](../tools/make-website/README.md).
+Normally, GitHub rebuilds and publishes the website whenever you save something it shows
+([Putting it online](../tools/make-website/docs/online.md)). The website has
+[its own guides](../tools/make-website/README.md).
 
 ## What the church makes for itself
 
-Types, pieces, tasks, tools, providers, checks and blocks of the church's own go in `custom/`,
-in the same formats as the kit's. Each is called with `custom-` in front of its name, so that it is never
-mistaken for the kit's, and an update leaves it alone. What comes with the kit is a beginning. What a
-church needs beyond it, the church or its agent makes ([Build your own](custom.md)).
+Anything you or your agent builds goes in `custom/`: tools, providers, checks, your own kinds of records and more. Its name starts with `custom-`, so you can always tell it apart, and an update never changes it.
+What comes with ChurchKit is just the starting point ([Build your own](custom.md)).
 
 ## Who starts it, and who does what
 
-**Nothing starts by itself.** Whoever is there calls the kit: an agent, a person at a keyboard, or a
-schedule. Two commands do nearly all of it:
+**ChurchKit doesn't start by itself.** Your agent, a person or a
+schedule has to start it. Two commands do nearly all of the work:
 
-- `uv run kit go` does every step a program can do, and says what is left.
-- `uv run kit next` says what to ask people for, and what is waiting for whom.
+- `uv run kit go` does every step a program can do, and lists what's left.
+- `uv run kit next` shows what to ask people for, and who each step is waiting for.
 
-When a step is the agent's, `uv run kit do SERMON STEP` writes the job; the agent writes its answer to
-a file; and the same command again checks it and saves it
+If a step is the agent's, `uv run kit do SERMON STEP` writes the job. The agent writes its answer in
+a file, and runs the same command again to check it and save it
 ([Working with an AI agent](ai-agents.md#how-an-agent-does-one-of-the-kits-jobs)).
 
 | Who runs it | What happens |
 | --- | --- |
-| An agent with its own computer | It runs `go`, does its own steps, asks a person at the pauses, and carries on. |
+| An agent with its own computer | It runs `go`, does its own steps, asks for approval at the pauses, and keeps going. |
 | A person with a coding agent | The person starts it, and the agent does the steps that take judgment. |
-| A person alone | They run `go`. With a free Gemini key it does the reading and writing as well. |
+| A person alone | They run `go`. With a free Gemini key, it writes the summaries and posts too. |
 | A schedule | A timer runs `go --start` ([Running it on a schedule](on-a-schedule.md)). |
 
 ## What leaves the church's machine
 
-The kit reports to nobody. A recording is transcribed on the machine itself. A step sends only what it
-is for, to the provider it is for: a post to its place, the data to the church's own repository, and,
-where the church chose Gemini for a step, that step's material to Google. The agent that runs the kit is
-a product of its own: what it reads, it reads under its own maker's terms.
+ChurchKit doesn't report anything to its makers or anyone else. It transcribes recordings on your own computer. Each step only sends what it
+needs to the service it uses: a post to YouTube, your files to your own GitHub repository, or,
+if you chose Gemini for a step, that step's material to Google. Your AI agent is
+a separate product. Its maker's terms cover what it reads.
 
-Some things are fetched: programs when they are installed, the transcriber's model once, the two programs that find people in a
-video once where a church cuts [clips](clips.md) from it, the kit's list
-of versions once a day, a recording or a feed that a step asks for. A site that is asked sees the
-request. `uv`, which installs the programs, says in it which `uv`, Python, operating system and
-processor are asking.
+ChurchKit does download some things: programs when you install them, the transcription model once, two programs that find people in a
+video once if you make [clips](clips.md) from video, the list
+of ChurchKit versions once a day, and any recording or podcast feed a step needs. Those websites can see
+the request. `uv`, which installs the programs, also tells them your `uv` and Python versions, your operating system and
+your processor type.
 
-Three programs the kit uses would send something of their own accord. The kit turns each off before it
-is loaded, unless the church has set the same name itself in the machine's environment:
+Three programs that ChurchKit uses would normally send information on their own. ChurchKit turns that off,
+unless you've set the same name yourself in the computer's environment:
 
 | Program | What it would do | Turned off by |
 | --- | --- | --- |
@@ -186,7 +184,7 @@ is loaded, unless the church has set the same name itself in the machine's envir
 | huggingface_hub, which downloads the transcriber's model | Name the AI agent that runs it, and let Hugging Face's libraries send usage data | `HF_HUB_DISABLE_TELEMETRY=1` |
 | deno, which `yt-dlp` runs for YouTube | Ask deno.land whether there is a newer deno | `DENO_NO_UPDATE_CHECK=1` |
 
-This holds for what the kit runs. A program run by itself has only what is set on the machine.
+This only applies when ChurchKit runs these programs. If you run one yourself, it uses your computer's settings.
 
 ## The commands
 
@@ -197,82 +195,82 @@ more.
 
 | Command | What it does |
 | --- | --- |
-| `next [SERMON]` | What a person still has to give, what is waiting, and for whom. |
-| `go [SERMON...]` | Does every step a program can do. `--start` first looks for new sermons; `--flow` keeps to one flow; `--limit N` works on the newest N. |
-| `start FLOW --name value` | Begins something on a flow: takes in a recording, plans a sermon, reads a service or a feed. |
-| `do SERMON STEP` | Does one step, or gives the agent its job and takes the answer. `--file PATH` hands something over; `--again` does it over; `--note "..."` says why. |
-| `pass SERMON STEP --by WHO` | Writes down that a person said yes. |
-| `show SERMON` | Everything it has, who gave each part, how far it is, whether its page is live, and its history. |
-| `map SERMON`, `map FLOW` | A picture of it, for a phone. |
-| `ask "..."`, `tell "..."` | Asks or tells the church, in the way it chose. `ask --missing SERMON` asks for what that sermon lacks. |
+| `next [SERMON]` | Shows what's missing, what's waiting, and who it's waiting for. |
+| `go [SERMON...]` | Does every step a program can do. `--start` looks for new sermons first, `--flow` only runs one flow, and `--limit N` only works on the newest N. |
+| `start FLOW --name value` | Starts something: takes in a recording, plans a sermon, or reads a service or a podcast. |
+| `do SERMON STEP` | Does one step, or gives the agent its job and takes the answer. `--file PATH` adds a file, `--again` redoes the step, and `--note "..."` says why. |
+| `pass SERMON STEP --by WHO` | Records that someone approved it. |
+| `show SERMON` | Shows everything about a sermon: its details, who entered them, what's done, whether its page is live, and its history. |
+| `map SERMON`, `map FLOW` | Makes a picture you can read on a phone. |
+| `ask "..."`, `tell "..."` | Asks or tells the church something, the way it chose. `ask --missing SERMON` asks for a sermon's missing details. |
 
-**Putting right**
+**Fixing things**
 
 | Command | What it does |
 | --- | --- |
-| `set SERMON PIECE VALUE` | A person's word for one piece. `--note "..."` says why. |
-| `unset SERMON PIECE` | Takes a piece off, so that a tool can give it again. |
+| `set SERMON PIECE VALUE` | Corrects a detail. `--note "..."` says why. |
+| `unset SERMON PIECE` | Removes a detail, so a tool can fill it in again. |
 | `note SERMON "..."` | Adds a note to its history. |
-| `edges SERMON` | Hears the sermon's two ends again: which words are kept and which are left out. |
-| `transcripts` | Finds transcripts that miss words or full stops, or have lines the transcriber made up. `--fix` puts them right. `--again SERMON` transcribes that one again and says how much changed. `--put-back` puts back a line that was left out. |
-| `find --part PIECE --before VERSION` | What an older version of the kit made. `--tool` and `--by` ask who gave it. |
+| `edges SERMON` | Listens to the start and end of the sermon again, and shows which words are kept. |
+| `transcripts` | Finds transcripts with missing words, missing periods or made-up lines. `--fix` fixes them. `--again SERMON` transcribes one again and tells you how much changed. `--put-back` restores a line that was left out. |
+| `find --part PIECE --before VERSION` | Lists what an older version of ChurchKit made. `--tool` and `--by` search by who made it. |
 | `use TOOL SERMON` | Runs one tool on one sermon, outside any flow. |
-| `check` | Checks everything, and changes nothing. |
+| `check` | Checks everything for problems. It doesn't change anything. |
 
 **Flows, songs and services**
 
 | Command | What it does |
 | --- | --- |
-| `flows`, `flows write` | The church's flows and whether each is ready; and writes their pages. |
-| `join FLOW SERMON...` | Puts sermons on a flow, beside any they are on. `--missing PIECE` picks every sermon that lacks it; `--instead` takes them off the others. |
-| `leave FLOW SERMON` | Takes one off a flow it has not finished. |
-| `run FLOW` | Begins a run of a flow that works for the church as a whole. |
-| `plan NAME --from START --want GOAL...` | Drafts a flow from what the church wants to end with. |
-| `songs` | The church's library of songs ([Songs](songs.md)). |
-| `clips [SERMON]` | The clips of a sermon: where each is, where it was posted, and whether the sermon changed under it ([Clips](clips.md)). |
-| `save-order SERVICE "NAME"` | Keeps a service's order to begin others from. |
+| `flows`, `flows write` | Lists your flows and whether each one is ready; or updates their pages. |
+| `join FLOW SERMON...` | Adds sermons to a flow. `--missing PIECE` picks every sermon that's missing something, and `--instead` takes them off their other flows. |
+| `leave FLOW SERMON` | Takes a sermon off a flow. |
+| `run FLOW` | Starts a flow for the whole church, like a reminder. |
+| `plan NAME --from START --want GOAL...` | Drafts a flow from what you want at the end. |
+| `songs` | Lists your songs ([Songs](songs.md)). |
+| `clips [SERMON]` | Lists a sermon's clips, where they've been posted, and whether the sermon has changed since ([Clips](clips.md)). |
+| `save-order SERVICE "NAME"` | Saves an order of service to reuse. |
 
 **Making, sending, saving**
 
 | Command | What it does |
 | --- | --- |
 | `make WHAT [WHOSE]` | Makes the website, a bulletin, slides, a video. |
-| `design status`, `design show ITEM`, `design approve ITEM --by WHO` | The church's look: where each item stands; an item drawn over many weeks, or the collection of what is made new each week; and a person's yes to a design that code fills. [Your church's look](design-language.md) has the rest. |
-| `send WHAT [WHOSE] --to PLACE` | Sends what was made. |
-| `setup website` | Gives the website a public repository, a key and an address. It asks first. |
-| `save "..."` | Saves the church's work to its repository. |
-| `pull` | Brings in what others saved. |
-| `update`, `version`, `migrate` | Takes in a newer kit, says what changed, and moves the data where that is needed ([Updating](updating.md)). |
+| `design status`, `design show ITEM`, `design approve ITEM --by WHO` | Shows where each design stands, shows a design or the ones you've approved before, and records an approval. See [Your church's look](design-language.md). |
+| `send WHAT [WHOSE] --to PLACE` | Sends something to where you need it. |
+| `setup website` | Puts the website online. It tells you what it will do first. |
+| `save "..."` | Saves your files to GitHub. |
+| `pull` | Brings in what others have saved. |
+| `update`, `version`, `migrate` | Gets a newer version, shows what changed, and updates your files if needed ([Updating](updating.md)). |
 
 **Looking things up**
 
 | Command | What it does |
 | --- | --- |
-| `tools`, `tool NAME` | Every tool; or one, with its settings in force and its set-up. `--prompt` prints what the agent is asked. |
-| `providers`, `provider NAME` | Every provider and which does what; or one. `--check` tries the way chosen, and changes nothing. |
-| `tasks`, `pieces`, `checks` | The contracts, the pieces, and the church's checks. |
-| `requests` | Who may ask the agent for what. |
-| `people` | The church's people: their titles, and how they are reached ([People](people.md)). |
-| `asked`, `answer` | Write down whom you asked at a pause, and what they said in their own words. |
-| `agree` | What was changed that takes the word of somebody who may, and that word. |
-| `may` | Whether somebody may do a thing. |
+| `tools`, `tool NAME` | Lists every tool, or shows one with its settings and setup. `--prompt` prints the agent's instructions. |
+| `providers`, `provider NAME` | Lists every provider, or shows one. `--check` tests the way in you chose, without changing anything. |
+| `tasks`, `pieces`, `checks` | Lists every job, every kind of detail, and your checks. |
+| `requests` | Lists who can ask the agent for what. |
+| `people` | Lists your people, with their titles and how to reach them ([People](people.md)). |
+| `asked`, `answer` | Records who was asked, and what they said. |
+| `agree` | Lists changes that need approval, and records it. |
+| `may` | Tells you whether someone is allowed to do something. |
 
-`SERMON` is a sermon's id (`2026-03-08-the-good-shepherd`), any part of it that no other shares
-(`good-shepherd`), or `latest`. Anything else is called by its type and id:
-`service/2026-12-27-morning-worship`. When two flows a sermon is on have a step of the same name, say
-which: `weekly.approve`.
+`SERMON` is a sermon's id (`2026-03-08-the-good-shepherd`), any part of it that no other sermon has
+(`good-shepherd`), or `latest`. For anything else, use its type and id:
+`service/2026-12-27-morning-worship`. If a sermon is on two flows that both have a step with the same name, say
+which one: `weekly.approve`.
 
 ## Where everything is
 
 | Path | What it is |
 | --- | --- |
-| `church.toml` | Who the church is, and how its pages and pictures look. |
-| `config/` | The church's settings: `<tool>.toml`, `<provider>.toml`, `<check>.toml`, and `data.toml`, `notify.toml`, `requests.toml`, `who-may.toml` and `people.toml` ([Settings](settings.md)). |
-| `flows/` | The church's flows, each with a page the kit writes. `flows/examples/` are the kit's. |
-| `data/` | What is kept ([The data format](data-format.md)). |
-| `resources/` | Files that settings point at, and the agent's notes on each provider. |
-| `design/` | The church's look: its colors, fonts and logo, its look in words, its collection of approved cards, and a design for each item that code fills. |
-| `custom/` | What the church has made for itself. |
-| `agent/` | What the church's agent has learned and decided. |
-| `work/` | Recordings, working files, and what was made. On this machine only. |
-| `tools/`, `providers/`, `checks/`, `contracts/`, `kit/`, `docs/` | The kit. An update replaces them. |
+| `church.toml` | Your church's name, location and time zone. |
+| `config/` | Your settings: `<tool>.toml`, `<provider>.toml`, `<check>.toml`, and `data.toml`, `notify.toml`, `requests.toml`, `who-may.toml` and `people.toml` ([Settings](settings.md)). |
+| `flows/` | Your flows, each with its own page. `flows/examples/` come with ChurchKit. |
+| `data/` | Your records ([The data format](data-format.md)). |
+| `resources/` | Files your settings use, and your agent's notes on each provider. |
+| `design/` | Your branding: colors, fonts, logo, notes about what you like, and approved designs. |
+| `custom/` | Anything you or your agent has built. |
+| `agent/` | What your agent has learned and decided. |
+| `work/` | Recordings, working files, and finished videos and bulletins. Only on this computer. |
+| `tools/`, `providers/`, `checks/`, `contracts/`, `kit/`, `docs/` | ChurchKit itself. An update replaces these. |
