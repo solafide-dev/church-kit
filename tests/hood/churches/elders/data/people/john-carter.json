@@ -1,0 +1,21 @@
+{
+ "id": "john-carter",
+ "type": "person",
+ "name": "John Carter",
+ "titles": [
+  "elder"
+ ],
+ "reach": [
+  {
+   "by": "muse-network",
+   "at": "John C"
+  },
+  {
+   "by": "email",
+   "at": "john@example.org"
+  }
+ ],
+ "history": [
+  {"at": "2026-12-20T15:00:00+00:00", "kit": "0.12.0", "what": "made", "by": "person"}
+ ]
+}

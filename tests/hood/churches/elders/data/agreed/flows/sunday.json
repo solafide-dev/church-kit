@@ -1,0 +1,44 @@
+{
+ "of": "sunday",
+ "value": {
+  "title": "Sunday",
+  "ask": [
+   "title",
+   "passage"
+  ],
+  "missing": {
+   "who": {
+    "role": "preacher"
+   },
+   "no_answer": [
+    {
+     "after": "3 hours",
+     "who": {
+      "role": "media"
+     }
+    }
+   ]
+  },
+  "steps": {
+   "plan": {
+    "tool": "plan"
+   },
+   "draft": {
+    "tool": "custom-print-draft"
+   },
+   "approve": {
+    "pause": "Can this sermon go out like this?",
+    "note": "For the agent: ask on Monday morning.",
+    "after": [
+     "draft"
+    ]
+   },
+   "filed": {
+    "tool": "custom-print-draft",
+    "after": [
+     "approve"
+    ]
+   }
+  }
+ }
+}

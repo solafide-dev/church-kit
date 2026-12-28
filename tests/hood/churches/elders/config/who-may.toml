@@ -1,0 +1,7 @@
+approve = { title = "elder" }
+"change the statement of faith" = { title = "elder", yes = "all" }
+"change the wording on the website" = { title = "elder", then = "propose" }
+"print more copies" = { title = ["elder", "office"], then = "do" }
+
+[counts_as]
+pastor = "elder"

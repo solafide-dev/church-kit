@@ -1,0 +1,8 @@
+{
+ "of": "config/data.toml",
+ "value": {
+  "kept": {
+   "person": "repository"
+  }
+ }
+}

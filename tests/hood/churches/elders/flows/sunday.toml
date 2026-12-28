@@ -1,0 +1,21 @@
+title = "Sunday"
+ask = ["title", "passage"]
+
+[missing]
+who = { role = "preacher" }
+no_answer = [{ after = "3 hours", who = { role = "media" } }]
+
+[steps.plan]
+tool = "plan"
+
+[steps.draft]
+tool = "custom-print-draft"
+
+[steps.approve]
+pause = "Can this sermon go out like this?"
+note = "For the agent: ask on Monday morning."
+after = ["draft"]
+
+[steps.filed]
+tool = "custom-print-draft"
+after = ["approve"]

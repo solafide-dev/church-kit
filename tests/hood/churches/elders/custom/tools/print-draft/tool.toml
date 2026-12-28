@@ -1,0 +1,5 @@
+name = "print-draft"
+task = "custom-print-draft"
+kind = "program"
+title = "Print a draft"
+about = "Prints a draft of what is to go out."

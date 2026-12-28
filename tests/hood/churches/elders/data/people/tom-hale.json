@@ -1,0 +1,20 @@
+{
+ "id": "tom-hale",
+ "type": "person",
+ "name": "Tom Hale",
+ "also_called": [
+  "Pastor Tom"
+ ],
+ "titles": [
+  "pastor"
+ ],
+ "reach": [
+  {
+   "by": "email",
+   "at": "tom@example.org"
+  }
+ ],
+ "history": [
+  {"at": "2026-12-20T15:00:00+00:00", "kit": "0.12.0", "what": "made", "by": "person"}
+ ]
+}

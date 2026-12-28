@@ -1,0 +1,14 @@
+{
+ "id": "mia-lund",
+ "type": "person",
+ "name": "Mia Lund",
+ "reach": [
+  {
+   "by": "email",
+   "at": "mia@example.org"
+  }
+ ],
+ "history": [
+  {"at": "2026-12-20T15:00:00+00:00", "kit": "0.12.0", "what": "made", "by": "person"}
+ ]
+}
