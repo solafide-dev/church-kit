@@ -38,7 +38,8 @@ def test_add_john_he_is_an_elder(folk):
     folk.do("people", "change", "john-carter", "--email", "john@example.org")
     code, said = folk.do("people", "hello", "john-carter")
     assert code != 0 and "an admin has to say yes" in said  # nobody is written to before that
-    assert "those are the yes: do not ask twice" in folk.do("agree")[1]
+    said = folk.do("agree")[1]
+    assert "those words are the yes" in said and said.index("yes:  churchkit agree") < said.index("wait for their answer")  # what they asked for comes first
     said = folk.do("agree", "--by", "ada-vale", "--way", "chat", "--words", "Add John, he's an elder. Email is best.")[1]
     assert "say hello to John Carter" in said and "churchkit people hello john-carter" in said
     message, whole = job(folk.do("people", "hello", "john-carter")[1])

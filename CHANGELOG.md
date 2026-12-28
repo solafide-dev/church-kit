@@ -7,7 +7,7 @@ when updating. See `docs/updating.md` for how to update.
 
 ### What a church has to do
 
-1. **Update:** `churchkit update`, then `uv sync` with the extras the church uses, then `churchkit flows write`.
+1. **Update:** `uv run kit update`, one last time by its old name. Then `./churchkit flows write`: the new command gets whatever it needs by itself.
 2. **Ask your agent, "Show me our flows."** You get one picture of all of them. If a flow looks left over, your agent asks you once: keep it, or put it away?
 3. **If your agent doesn't have you written down yet,** it asks you once what to call you and how you like to be reached. You can say no.
 4. **If you've told ChurchKit who's who, ask, "Show me who gets asked what."** You get two pictures.

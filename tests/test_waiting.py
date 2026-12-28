@@ -163,3 +163,15 @@ def test_a_place_is_seen_whole_when_it_is_taken_out(folk):
     folk.write("flows/out.toml", posting.format('"spotify", ', ""))
     said = folk.do("agree")[1]
     assert "Spotify goes out of this flow, and is still named in: the step 'words' (places); config/posted-everywhere.toml: places" in said
+
+
+def test_what_somebody_asked_for_is_their_yes_and_only_changed_steps_have_to_be_seen_first(folk):
+    begin(folk, table='approve = { title = "admin" }\n')
+    flow = next(p for p in (folk.home / "flows").glob("*.toml") if "[steps.approve]" in p.read_text())
+    was = flow.read_text()
+    flow.write_text(was.replace("[steps.approve]\n", '[steps.approve]\nwho = { title = "elder" }\n', 1) if "who =" not in was else was.replace("who =", 'yes = 2\nwho =', 1))
+    folk.flows.forget() if hasattr(folk.flows, "forget") else None
+    said = folk.do("agree")[1]
+    assert "Then those words are the yes" in said and "have to have seen it" not in said, said
+    flow.write_text(was.replace("[steps.approve]\n", '[steps.approve]\nnote = "Something else"\n', 1))
+    assert f"have to have seen it before their yes counts: churchkit map {flow.stem} --was agreed" in folk.do("agree")[1]

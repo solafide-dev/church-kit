@@ -649,7 +649,7 @@ def show() -> list[str]:
     if not found:
         return ["Everything is as it was agreed to."]
     many = len(found) > 1
-    out = [f"{'This change waits' if not many else f'These {len(found)} changes wait'} for a yes. Until then everything goes on as it was agreed to last."
+    out = [f"{'This change does' if not many else f'These {len(found)} changes do'} not count yet. Until the yes is written down, everything goes on as it was agreed to last."
            + (" Each can be taken or refused by itself." if many else ""), ""]
     for number, change in enumerate(found, 1):
         head = plain_name(change)
@@ -658,7 +658,8 @@ def show() -> list[str]:
         out += [f"   - {line}" for line in (means if change.key.partition(' ')[0] != "person" else means[1:])]
         kind, _, name = change.key.partition(" ")
         if kind == "flow" and change.now:
-            out.append(f"   Show it, before and after: churchkit map {name} --was agreed" if change.was else f"   Show it: churchkit map {name}")
+            if not change.was or _steps_differ(change):
+                out.append("   More than who is asked is different, so they have to have seen it before their yes counts: churchkit map " + name + (" --was agreed" if change.was else ""))
             out += [f"   {line}" for line in _places_gone(change)]
         out.append(f"   whose yes: {whom_for(change.action)}")
         if change.only_ways:
@@ -667,13 +668,26 @@ def show() -> list[str]:
         out.append("")
     it = owner()
     who = f"--by {it.id} --way {CHAT}" if it and all(may(it, c.action) for c in found) else "--by WHO --way WAY"
-    out += ["Tell them in a sentence for each what will be different, and not the lines of a file." + (f" If you are talking with {it.name}, ask here: what they say in your chat counts (--way chat)." if it else ""),
-            "Only what they really wrote goes in --words. If one who may asked you for exactly this, in words of their own, those are the yes: do not ask twice.", "",
-            f"yes{' to all' if many else ''}:  {HOW} {who} --words \"...\""]
+    asked = it.name if it else "one who may"
+    out += [f"Did {asked} ask you for this, in words of their own? Then those words are the yes, and it is only not written down yet. Do not ask \"is this what you want?\". Run this now, with what they wrote:", "",
+            f"yes{' to all' if many else ''}:  {HOW} {who} --words \"...\"", "",
+            "Is there something in it that they did not ask for, or did nobody ask? Then tell them in a sentence for each what will be different, and not the lines of a file, and wait for their answer."
+            + (f" If you are talking with {it.name}, ask here: what they say in your chat counts (--way chat)." if it else "") + " Only what they really wrote goes in --words.", ""]
     out += [f"yes to some: {HOW} --only 1,3 {who} --words \"...\""] if many else []
     out += [f"no:   {HOW} --refuse 1 {who} --words \"...\"   (that file is put back as it was)"]
     records.write_json(SHOWN, {"shown": [[c.key, _digest(c)] for c in found]})
     return out
+
+
+def _steps_differ(change: Change) -> bool:
+    """Whether more of a flow is different than who is asked: what somebody has to have seen before their yes."""
+    asked = ("who", "yes", "in_turn", "no_answer")
+
+    def rest(raw):
+        return {k: ({s: {a: b for a, b in step.items() if a not in asked} if isinstance(step, dict) else step for s, step in v.items()} if k == "steps" and isinstance(v, dict) else v)
+                for k, v in (raw or {}).items() if k != "missing"}
+
+    return rest(change.was) != rest(change.now)
 
 
 def _places_gone(change: Change) -> list[str]:
