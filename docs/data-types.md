@@ -35,10 +35,10 @@ The rest of this page is for your agent, or for you at a command line.
 
 ## What a type is
 
-Everything the kit keeps is a **record**, one small file for each thing. Each kind of record is a **type**, and they all
-work the same way: flows, pauses, what to ask people for, the history, the picture for a phone.
+Everything ChurchKit keeps track of is a **record**, one small file for each thing. Each kind of record is a **type**, and they all
+work the same way. They can have flows, pauses, details to ask for, a history, and a picture of where things stand.
 
-| Type | What it is | How one is told from another |
+| Type | What it is | What makes each one different |
 | --- | --- | --- |
 | `sermon` | A sermon ([the data format](data-format.md)). | Its date and title. |
 | `service` | An order of service ([Orders of service](orders-of-service.md)). | Its date and name. |
@@ -50,8 +50,8 @@ work the same way: flows, pauses, what to ask people for, the history, the pictu
 
 ## Naming one
 
-A sermon is called by its id, or any part of it that no other shares. Everything else is called by its
-type and its id with a stroke between them:
+For a sermon, use its id, or any part of it that no other sermon has. For everything else, write its
+type, a slash, and its id:
 
 ```sh
 uv run kit show service/2026-12-27-morning-worship
@@ -77,14 +77,14 @@ Say your church has a retreat each year, and somebody writes a packing list for 
 | Key | What it holds |
 | --- | --- |
 | `title`, `about` | What it is, in words. |
-| `told_by` | The pieces that tell one from another. All must be given when one is begun, and the same ones again mean the same record. |
-| `pieces` | Everything kept about each one: the kit's pieces by their own names (`uv run kit pieces`), the church's with `custom-` in front. |
-| `kept` | Where its records are kept. Left out, they are saved in the repository, in `data/custom-retreat/`. `"machine"` keeps them in `work/`, on this machine alone. |
+| `told_by` | The details that make each one different. You have to give all of them when you start one. If you use the same ones again, you get the same record. |
+| `pieces` | Everything you keep about each one. Use ChurchKit's own pieces by name (`uv run kit pieces`), and put `custom-` in front of yours. |
+| `kept` | Where to keep the records. Normally, they're saved with your other files, in `data/custom-retreat/`. `"machine"` keeps them only on this computer, in `work/`. |
 
-It is `custom-retreat` from then on. A recording, a transcript and what is worked out from them go with
-a sermon: for a talk at the retreat, begin a sermon as well.
+From now on, its name is `custom-retreat`. Recordings and transcripts only go with
+sermons, so if you record a talk at the retreat, start a sermon for it too.
 
-**2. A piece of its own,** where the kit has none that fits, `custom/pieces/packing.json`:
+**2. A piece of its own,** if ChurchKit doesn't have one that fits, `custom/pieces/packing.json`:
 
 ```json
 {
@@ -189,8 +189,8 @@ events. For your church's main website, the agent needs a way in to it: [a provi
 
 ## Reading them from another system
 
-A type can have a tool that begins its records, as sermons have imports. Its task has the scope
-`"start"`, and says which type it begins:
+You can build a tool that starts records from another system, the way ChurchKit imports sermons. Its task has the scope
+`"start"`, and says which type it starts:
 
 ```json
 {
@@ -202,10 +202,10 @@ A type can have a tool that begins its records, as sermons have imports. Its tas
 }
 ```
 
-The tool can be a program, a job for the agent, or work through a provider
-([Build your own](custom.md#a-tool-that-begins-records)). Read again, it finds the same record, takes
-what changed there, and what was made from it is made again. What a person changed here stays, and
-you are told where the two differ.
+The tool can be a program, a job for your agent, or a connection through a provider
+([Build your own](custom.md#a-tool-that-begins-records)). When you run it again, it recognizes the same record, takes
+the changes, and redoes whatever used the old details. If you've changed something in ChurchKit, your version stays, and
+you're told where the two differ.
 
-A tool for one type can look at another's by its day, as `details-from-service` does:
+A tool for one type can look up another type by date, the way `details-from-service` does:
 `records.on_date("service", "2026-12-27")`.

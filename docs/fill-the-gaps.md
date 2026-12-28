@@ -22,21 +22,20 @@ This is the example flow `fill-gaps`. Its page, with a picture, is
 
 | Step | What it does | Skipped when | Who |
 | --- | --- | --- | --- |
-| `fetch` | Downloads the recording from where the sermon is posted. | The sermon already has its transcript, so nothing needs the recording. | Code |
-| `transcribe` | Turns the recording into a transcript. | The sermon has a transcript. | Code |
-| `read` | Reads the transcript: a summary, topics, the passage. | The sermon has a summary. | The agent, or Gemini |
-| `slide` | Draws the sermon's card, the picture that stands for it. | The sermon has a picture. | Code |
-| `publish` | Saves the church's work, and the website follows. | | Code |
+| `fetch` | Downloads the recording from where the sermon is posted. | The sermon already has a transcript. | Code |
+| `transcribe` | Transcribes the recording. | The sermon has a transcript. | Code |
+| `read` | Reads the transcript, writes a summary, picks topics and finds the passage. | The sermon has a summary. | The agent, or Gemini |
+| `slide` | Makes the sermon's card (its artwork). | The sermon has a picture. | Code |
+| `publish` | Saves your files, and the website updates. | | Code |
 
-Unlike the other examples, this flow has no step that begins sermons. It works on
-sermons that exist, and expects each to have a title, a date and somewhere it plays.
+This flow doesn't start new sermons. It works on
+the ones you already have, and each one needs a title, a date and somewhere to play it.
 
 ## What you need
 
-- **Sermons already in `data/`:** brought in by another flow, written by another tool,
-  or carried over from an earlier version of the kit.
-- **A machine to transcribe on,** if transcripts are among what is missing.
-- **Something to do the reading,** if summaries are: an agent, or a free Gemini key
+- **Sermons that are already in ChurchKit.**
+- **A computer to transcribe on,** if you're missing transcripts.
+- **An agent, or a free Gemini key,** if you're missing summaries
   ([Settings](settings.md), "Who answers a thinking step").
 
 ## Set it up
@@ -48,20 +47,20 @@ uv run kit flows write
 uv run kit check
 ```
 
-Add `--extra youtube` if the sermons play from YouTube. Those can only be fetched on a
-home or office connection.
+If your sermons are on YouTube, add `--extra youtube`. You need a
+home or office internet connection to download them.
 
 ## Run it
 
-**Put the sermons that need something on the flow:**
+**Choose the sermons:**
 
 ```sh
 uv run kit join fill-gaps --missing transcript summary picture
 ```
 
-That picks every sermon lacking any of the three. Name only the pieces you care about:
-`--missing summary` leaves sermons without pictures alone. `uv run kit pieces` lists
-every piece. To pick by hand instead, name the sermons:
+This picks every sermon that's missing any of the three. Only name what you want to add.
+For example, `--missing summary` ignores missing pictures. `uv run kit pieces` lists
+everything you can use. You can also name the sermons yourself:
 `uv run kit join fill-gaps 2019-04-21-he-is-risen 2019-04-28-the-road-to-emmaus`.
 
 **See what each needs:**
@@ -76,31 +75,30 @@ uv run kit next
 uv run kit go --limit 10       # ten sermons at a time, newest first
 ```
 
-`go` does every step a program can do. The agent then does each `read` step that is
-waiting, or `go` does those too when `read-transcript` is set to Gemini. A last `go`
-saves.
+`go` does every step a program can do. Then the agent does each `read` step. If you've set `read-transcript` to Gemini, `go` does those too. Run `go` once more to
+save.
 
-A sermon that is still on another flow goes on there as well: this one gives it what it lacks meanwhile. To take
-one off again: `uv run kit leave fill-gaps SERMON`.
+If a sermon is also on another flow, it continues there. To take
+one off this flow, use `uv run kit leave fill-gaps SERMON`.
 
 ## Doing a piece over
 
-This flow leaves what a sermon has. To make a summary again because the first was poor:
+This flow never replaces what a sermon already has. If you don't like a summary, make it again:
 
 ```sh
 uv run kit do SERMON read --again
 ```
 
-[Fixing things](fixing-things.md) has the rest.
+See [Fixing things](fixing-things.md) for more.
 
-To find what an older version of the kit made, and a newer one makes better:
+To find transcripts that an older version of ChurchKit made:
 `uv run kit find --part transcript --before 0.7.1`.
 
 ## Make it yours
 
-- **Only transcripts and summaries:** delete the `slide` step and take it out of
+- **To only add transcripts and summaries,** delete the `slide` step and take it out of
   `publish`'s `after`.
-- **Pictures with their own artwork:** take `with = { way = "template" }` off the `slide` step, and the card is made as the church chose for its weekly one ([Your church's look](design-language.md#which-way-for-each-item)).
-- **Subtitles or videos for old sermons:** add `make-subtitles` or `make-video` steps,
+- **For new artwork instead of your standard design,** take `with = { way = "template" }` off the `slide` step. It then uses the same choice as your weekly sermons ([Your church's look](design-language.md#which-way-for-each-item)).
+- **To add captions or videos to old sermons,** add `make-subtitles` or `make-video` steps,
   and a posting step for wherever they go.
-- **Anything else:** [Your own flow](your-own-flow.md).
+- **For anything else,** see [Your own flow](your-own-flow.md).

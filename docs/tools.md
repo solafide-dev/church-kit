@@ -257,10 +257,10 @@ Set-up:
 
 ### <a id="make-website"></a>Sermon Indexer: the website
 
-`make-website`. Builds the church's sermon website from its sermon data: a page for every sermon with its player, summary, topics and full transcript, search across every word preached, a Scripture index of every passage preached from or mentioned, and pages by topic and speaker. Each sermon plays from where the church posted it.
+`make-website`. Builds your church's sermon website. Every sermon gets a page with its player, summary, topics and full transcript. People can search every word that's been preached, look up a Bible passage, and browse by topic or speaker. Each sermon plays from the place you posted it.
 
 - **Task:** [Make the website](tasks.md#make-the-website).
-- **Works best for:** Every church. GitHub makes it and serves it for free each time what it is made from changes.
+- **Works best for:** Every church. GitHub hosts it for free, and rebuilds it whenever something it shows changes.
 - **Cost:** Free. From a few seconds to a minute or two.
 
 Settings (the church's go in `config/make-website.toml`):
@@ -269,18 +269,18 @@ Settings (the church's go in `config/make-website.toml`):
 | --- | --- | --- |
 | `title` | The website's name, shown in the browser tab and in link previews. | none: the church gives it |
 | `url` | The website's full address, such as https://sermons.example.org. | none: the church gives it |
-| `inside` | The place in the church's own website where the sermon pages go, such as https://yourchurch.org/sermons, for a church whose website puts its own header, menu, footer, colours and fonts around them. The pages are then made for it as well, without a frame, in the folder `inside/` of what is made and sent (docs/inside.md). Leave it empty for none. | `""` |
-| `moved` | The sermon pages are in the church's own website now, at `inside`, and people are to find them there. What is served at `url` then leads each old page to its new one. Turn it on only once the pages answer at `inside`: the kit asks first, and does not move while they are not there. | `false` |
-| `looked` | The address in `inside`, written here as well once a person has opened it in a browser and seen the sermon pages there. It counts for that address alone. It is for a church whose own website does not let the kit ask, and lets `moved` go ahead then. Where the kit is told that the pages are not there, it changes nothing. | `""` |
-| `made_by` | Who makes the website and sends it: "github" (a GitHub Action in the church's own repository, each time something the website is made from is saved) or "agent" (the church's agent, with the steps `make-website` and `send` in a flow, or the commands `uv run kit make website` and `uv run kit send website`). One of the two, so that they never overwrite each other: with "agent" the Action does nothing. | `"github"` |
-| `readable` | Show a sermon that has a title, a date and a transcript but nowhere to play yet, as something to read: its page has the transcript, the Scripture, the summary and the topics, and no player, and it is in the lists, search, topics and Scripture pages like any other. It waits for any pause in its flow to be passed. When a place to play is added later, its page gains the player and keeps its address. Set it to false to show only sermons that can be played. | `true` |
-| `player` | For a sermon that can be both listened to and watched, which the page shows first: "audio" or "video". | `"audio"` |
-| `switch` | For a sermon that can be both listened to and watched, offer a button that changes to the other. | `true` |
-| `listen_label` | The name of where people follow the church's sermons, such as "Spotify" or "YouTube". Shown as "Listen on ..." in the footer and "Open on ..." beside a sermon's audio player. | `""` |
-| `listen_url` | The address that goes with listen_label. Leave empty to hide the footer link. | `""` |
-| `credit` | Show the line "Created with the Sermon Indexer tool from solafide.dev" in the footer. | `true` |
+| `inside` | The address in your church's main website where the sermon pages go, such as https://yourchurch.org/sermons. Use this if your main website adds its own header, menu, footer, colors and fonts to them. ChurchKit then also makes the pages without a frame, in the folder `inside/` (docs/inside.md). Leave it empty if you don't need this. | `""` |
+| `moved` | Set this to true when the sermon pages are in your main website, at `inside`, and you want people to find them there. Each old page at `url` then sends people to the new one. Only turn it on once the pages are there. ChurchKit checks first, and doesn't move anything until they are. | `false` |
+| `looked` | If your main website blocks ChurchKit from checking it, open the address in `inside` in a browser. If the sermon pages are there, write the same address here, and `moved` can go ahead. It only counts for that one address, and only if ChurchKit can't check for itself. | `""` |
+| `made_by` | Who builds and publishes the website. "github": a GitHub Action in your church's own repository does it whenever you save something the website shows. "agent": your agent does it, with the steps `make-website` and `send` in a flow, or with `uv run kit make website` and `uv run kit send website`. Only one of them does it, so they don't overwrite each other. | `"github"` |
+| `readable` | Whether to show a sermon that has a title, a date and a transcript, but nowhere to play it yet. People can read the transcript, the Scripture, the summary and the topics, and find it in the lists and the search. If your flow has a pause, it has to be approved first. When you post the sermon, its page gets a player and keeps its address. Set it to false to only show sermons people can play. | `true` |
+| `player` | Which one to show first if a sermon has both audio and video: "audio" or "video". | `"audio"` |
+| `switch` | Whether to show a button to switch between audio and video. | `true` |
+| `listen_label` | The name of the place where people can follow your sermons, such as "Spotify" or "YouTube". It shows up as "Listen on ..." at the bottom of the page, and as "Open on ..." next to the audio player. | `""` |
+| `listen_url` | The address for listen_label. Leave it empty to hide the link at the bottom of the page. | `""` |
+| `credit` | Whether to show "Created with the Sermon Indexer tool from solafide.dev" at the bottom of the page. | `true` |
 | `bible` | The Bible shown on the site, and the ones used to spot Scripture read aloud. 'display' names a file in tools/make-website/bible/ and must be public domain or licensed for this use (never the ESV); 'display_name', 'display_abbreviation', 'display_url' and 'display_license' credit it; 'match' lists the translations compared with the transcript, which are never shown; 'link' is an optional link to read a passage elsewhere, with 'label', 'url' ({ref} becomes the reference, like "John+3:16") and 'note'. | see `uv run kit tool make-website` |
-| `blocks` | Sections of the church's own on each sermon's page, each showing one piece of the sermon's data. Each is a table with 'title' (the heading), 'piece' (the piece it shows: text, a list, a link as {url, label}, or a list of links) and 'after' (the part of the page it follows: "player", "scripture", "summary" or "transcript"; "summary" when left out). A sermon without the piece does not get the section. | `[]` |
+| `blocks` | Your own sections on each sermon's page. Each one shows one piece of the sermon's data, and needs a 'title' (the heading), a 'piece' (what to show: text, a list, a link as {url, label}, or a list of links) and 'after' (which part of the page it follows: "player", "scripture", "summary" or "transcript"; "summary" if you leave it out). If a sermon doesn't have that piece, its page doesn't show the section. | `[]` |
 
 ### <a id="service-from-saved-order"></a>Begin a service from a saved order
 

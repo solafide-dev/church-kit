@@ -651,7 +651,7 @@ def test_two_at_one_address_are_noted_also_once_that_is_agreed_to(folk):
 def test_the_guide_says_which_numbers_are_refused(folk):
     from conftest import REPO
 
-    assert "Other\n  numbers it cannot tell" in (REPO / "docs/people.md").read_text(encoding="utf-8") and "settle = { title = \"elder\" }" in (REPO / "docs/people.md").read_text(encoding="utf-8")
+    assert "It can't recognize other phone numbers" in " ".join((REPO / "docs/people.md").read_text(encoding="utf-8").split()) and "settle = { title = \"elder\" }" in (REPO / "docs/people.md").read_text(encoding="utf-8")
     begin(folk)
     assert said_by(folk, "paul-reed", "yes", "email", "Call 0171 555 0100, Psalm 119:105-112")[0] == 0
 

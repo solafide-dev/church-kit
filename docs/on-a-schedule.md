@@ -30,50 +30,47 @@ Whatever starts it, it runs the same command:
 uv run kit go --start     # look for what is new, then do every step a program can do
 ```
 
-A schedule with nobody reading what it prints runs that and no more. `uv run kit next` is for whoever will ask the
-person: it puts a question that has changed anew, and counts it as asked.
+If nobody reads what the schedule prints, only run this one. Don't add `uv run kit next`. When something has changed, `next` marks the new question as
+asked, so only run it if you're really going to ask someone.
 
 ## What a timer can and cannot do
 
-A timer can run programs. So a scheduled run does everything in a flow that is code:
-importing, fetching, leveling, transcribing, cards and slides from the church's design, videos, subtitles, bulletins, saving. With
-`answered_by = "gemini"` on the thinking tools ([Settings](settings.md)), it reads the
-transcript and writes the posts as well.
+A timer can only run programs. So on a schedule, ChurchKit can import, download, even out the volume, transcribe, make cards and slides from your approved design, make videos, captions and bulletins, and save. If you set
+`answered_by = "gemini"` on the writing tools ([Settings](settings.md)), it also writes the
+summaries and the posts.
 
-A step that is the agent's (posting through a website, a card that is new each week) and a pause wait for the agent and for a
-person. The timer does what it can, and leaves those.
+It can't do your agent's jobs, like posting through a website or designing a new card each week, and it can't approve anything. Those steps wait.
 
 So:
 
 | The flow | On a timer alone |
 | --- | --- |
-| [A website from what you already post](website-from-posts.md), with Gemini reading | Finishes by itself. Nobody does anything. |
-| The same, with an agent reading | Gets as far as the transcript. The agent does the reading when it next looks. |
-| Any flow with a pause | Gets everything ready, and waits for the yes. |
-| The bulletin, from a service that is here | Made again whenever the service has changed. |
+| [A website from what you already post](website-from-posts.md), with Gemini writing the summaries | Finishes by itself. Nobody has to do anything. |
+| The same, with an agent writing the summaries | Gets as far as the transcript. The agent does its part the next time it runs. |
+| Any flow with a pause | Gets everything ready, and waits for approval. |
+| The bulletin, from a service that's already in ChurchKit | Makes it again whenever the service changes. |
 
 ## An agent's own schedule
 
-An agent with its own computer usually has a way to wake itself: a schedule, a reminder,
-or a message arriving. That is the natural way to run a flow that needs the agent
-anyway.
+Most agents with their own computer can start themselves, with a schedule, a reminder
+or an incoming message. If your flow needs the agent anyway, this is the best way to run it.
 
-Have it, each time it wakes:
+Each time it starts, the agent should:
 
-1. Look for a new recording, wherever the church puts one, and take it in:
-   `uv run kit start weekly --file ...`. For a flow that imports, there is nothing to
-   look for; `go --start` does it.
+1. Look for a new recording, and start the sermon with it:
+   `uv run kit start weekly --file ...`. If your flow imports sermons, skip this, because
+   `go --start` does it.
 2. Run `uv run kit go --start`.
-3. Run `uv run kit next`, and do each step that is its own.
-4. At a pause, ask the person in the way the church chose, and stop until they answer.
+3. Run `uv run kit next`, and do its own steps.
+4. At a pause, ask for approval the way the church chose, and wait for an answer.
 
 Good to know:
 
-- Some agents cannot be called from outside. An email to the agent's mailbox when a recording is sent can wake such a
-  one. Have it look on a schedule as well, in case the email is missed.
-- A run started by a schedule, with nobody there, behaves differently from one started in
-  a chat: approval cards have nobody to press them, and sign-ins may have expired. Prove
-  a scheduled run before relying on it ([Start here](start.md), stage 9).
+- You can't start some agents from outside. An email to the agent when there's a new recording may
+  work. Have it check on a schedule too, in case it misses the email.
+- A scheduled run is different from one you start in
+  the chat. Nobody is there to press approve, and sign-ins may have expired. Test
+  a scheduled run before you count on it ([Start here](start.md), stage 9).
 - Write what starts the work, and where it is set, in `agent/setup.md`.
 
 ## A job that comes around
@@ -85,23 +82,23 @@ runs two commands:
 uv run kit run friday && uv run kit go friday
 ```
 
-`uv run kit run` refuses while the last run is unfinished. That is worth knowing about: have the agent tell the church.
-A yearly job, such as the furnace, can be a [record with a date](data-types.md) and a step that says "not yet" until the date is close. Then the daily
-`uv run kit go` is all it takes.
+`uv run kit run` won't start a new run if the last one isn't finished. Have the agent tell you when that happens.
+For a yearly job, like servicing the furnace, use a [record with a date](data-types.md) and a step that says "not yet" until the date is close. Then a daily
+`uv run kit go` is all you need.
 
 ## Something that goes out on a day
 
-A clip or a sermon may have a day, `goes_out`, and an hour ([On its day](clips.md#on-its-day)). Its posting steps run between that hour, or the beginning of the day, and midnight, by the church's clock. So the schedule has to run
-`uv run kit go` **on that day, after that hour,** and best more than once: a second run finds nothing to do, or does what a dropped line left undone.
+You can give a clip or a sermon a day to go out, `goes_out`, and a time ([On its day](clips.md#on-its-day)). ChurchKit posts it between that time and midnight, in your church's time zone. So the schedule has to run
+`uv run kit go` **on that day, after that time.** It's best to run it more than once. If a connection dropped the first time, the second run finishes the job.
 
-- Run it every day, and only what is due goes out. A schedule for the posting days alone does as well, until a day is moved.
-- The hour of a timer is the machine's. Where that is not the church's, reckon it over, and leave some room before midnight.
-- What `kit go` prints after **"to tell the church:"** is a day that went by. A run that nobody reads tells nobody: have the agent pass it on, or look with `uv run kit clips`.
+- Run it every day. It only posts what's due.
+- A timer uses the computer's time zone. If that isn't your church's, adjust for it, and leave some time before midnight.
+- When `kit go` prints **"to tell the church:"**, something missed its day. Have your agent pass that on, or check with `uv run kit clips`.
 
 ## A timer on your own computer
 
-A computer that is on when the timer fires can run the whole of a flow's code, on your
-own connection, which YouTube allows, and on your graphics card if it has one.
+If the computer is on at that time, it can run every step that's a program. It uses your
+own internet connection, which YouTube allows, and your graphics card if you have one.
 
 **Linux or macOS,** with cron (`crontab -e`). Sundays at three in the afternoon:
 
@@ -115,22 +112,22 @@ own connection, which YouTube allows, and on your graphics card if it has one.
 schtasks /Create /TN "ChurchKit" /SC WEEKLY /D SUN /ST 15:00 /TR "cmd /c cd /d C:\church-kit && uv run kit go --start >> work\schedule.log 2>&1"
 ```
 
-`work/` is not saved, so the log stays on the machine. Saving must work from that account without asking for
+The log is in `work/`, so it stays on the computer. Saving has to work from that account without asking for
 anything ([Saving the church's work](saving.md#choosing-how-it-gets-there)).
 
 ## GitHub's schedule
 
-GitHub can run the kit on a timer on its own machines, with no computer of the church's switched on. It suits
-**a podcast feed, with Gemini doing the reading.** YouTube refuses GitHub's machines, so what comes from there needs
-a computer of the church's or an agent's.
+GitHub can run ChurchKit on its own computers, so yours doesn't have to be on. This works well for
+**a podcast, with Gemini writing the summaries.** YouTube blocks GitHub, so for that you need
+your own computer or an agent's.
 
-GitHub gives a private repository 2,000 free minutes a month. An hour of preaching takes its machines about an hour to
-transcribe, so a sermon a week fits well, and a back catalog does not.
+A private repository gets 2,000 free minutes a month. GitHub needs about an hour to transcribe an hour of
+preaching. That's plenty for a sermon each week, but not for years of old ones.
 
 Run it by hand the first time (the **Run workflow** button) and read its log.
 
-Write this file as `.github/workflows/sermons.yml`, and save it (`uv run kit save "A schedule"`). GitHub takes it from a
-token only when that may change workflows ([GitHub](providers/github.md)). If the church has written `paths` in `config/github.toml`, `.github/workflows` has to be among
+Write this file as `.github/workflows/sermons.yml`, and save it (`uv run kit save "A schedule"`). GitHub only accepts this file from a
+token that's allowed to change workflows ([GitHub](providers/github.md)). If the church has written `paths` in `config/github.toml`, `.github/workflows` has to be among
 them, or the next save stops and says so. Without a token that may do it, add the file on the repository's page
 (**Add file**, **Create new file**), and run `uv run kit pull`:
 
@@ -193,30 +190,28 @@ What it needs, and why each part is there:
 - **The flow ends with `save`,** and `way = "git-push"` in `config/github.toml`. That step saves the new sermon.
 - **`GEMINI_API_KEY` as a repository secret** (Settings, Secrets and variables, Actions),
   and `answered_by = "gemini"` in `config/read-transcript.toml`.
-- **The last step has the website made.** What a workflow saves does not start other workflows by itself.
-- **`--limit 3`** keeps one run short. GitHub's machines have no graphics card, and
-  transcribing takes them long. A back catalog is better
-  done on a computer of your own ([A website from what you already post](website-from-posts.md)).
-- **The time** is in UTC, and GitHub may start a scheduled run late when it is busy.
-- **If a step fails,** the run shows red in the Actions tab, nothing half-done is lost,
+- **The last step rebuilds the website.** When one workflow saves something, GitHub doesn't start the others by itself.
+- **`--limit 3`** keeps each run short. GitHub's computers don't have graphics cards, so
+  transcribing is slow. It's better to do a lot of old sermons
+  on your own computer ([A website from what you already post](website-from-posts.md)).
+- **The time** is in UTC, and GitHub may start late when it's busy.
+- **If a step fails,** the run is red in the Actions tab. You don't lose anything,
   and the next run picks up where this one stopped.
 
 ## Starting when a recording arrives
 
-A timer is the simplest trigger, but a recording does not arrive on a timer. Where the
-church hands recordings over through something that can send a message (a form, a
-shared folder that notifies), have that message wake the agent, and keep the timer as
-the fallback. The first step is then the same either way: take the recording in.
+Recordings don't always arrive on time. If your church sends them through something that can send a message, like a form or a
+shared folder with notifications, have that message start the agent. Keep the timer as
+a backup.
 
 ## Whichever you choose
 
-- **Someone still has to look.** `uv run kit next` is the list of what is waiting for an
-  agent or a person. A timer that nobody reads the result of will leave sermons at a
-  pause for weeks.
-- **A run is safe to repeat.** A step that is done is not done again, and an import adds
-  only what is new.
-- **Two runs at once are safe** in the same folder on one machine: a step that one is doing,
-  the other leaves to it, says so, and goes on with the rest. Two machines do not know of
-  each other: let one of them do the posting.
-- **A question asked by a scheduled run is about what was there then.** If something changes
-  before the answer, `uv run kit next` puts it anew.
+- **Someone still has to check in.** `uv run kit next` lists what's waiting for your
+  agent or for a person. If nobody looks, a sermon can wait for approval
+  for weeks.
+- **You can run it as often as you like.** It doesn't repeat finished steps, and an import only adds
+  what's new.
+- **Two runs at the same time are fine** on one computer. If one is already doing a step,
+  the other skips it. Two computers don't know about
+  each other, so only let one of them post.
+- **If something changes after a question was asked,** `uv run kit next` asks it again.

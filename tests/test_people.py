@@ -681,7 +681,7 @@ def two_pauses(folk, first="Is this the card you want?", more=""):
                       '[steps.approve]\npause = "May this sermon go out as it is here?"\nafter = ["posts"]\n[steps.youtube]\ntool = "post"\nwith = { place = "youtube" }\nafter = ["card-yes", "approve"]\n')
     agree(folk)
     record = folk.records.read(ID)
-    record.work["flows"] = {"week": {"slide": {"done": "2027-01-02T10:00:00+00:00", "by": "tool"}, "posts": {"done": "2027-01-02T10:00:00+00:00", "by": "tool"}}}
+    record.work["flows"] = {"week": {"slide": {"done": "2026-12-02T10:00:00+00:00", "by": "tool"}, "posts": {"done": "2026-12-02T10:00:00+00:00", "by": "tool"}}}
     folk.records.put(record, "wording", {"youtube": {"title": "Saved", "words": "Hear it."}}, by="agent", tool="write-posts")
     folk.records.save(record)
 

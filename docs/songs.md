@@ -45,16 +45,15 @@ uv run kit flows write
 uv run kit start songs --folder "C:\Songs"
 ```
 
-**From a planning system** the kit has a provider for ([ChurchTrac](providers/churchtrac.md)): change the
-step in `flows/songs.toml` to `tool = "library-from-planner"`, and run `uv run kit start songs`. Where the way in
-is the website, the agent reads each song there, about a page for each, so a large library takes a while.
+**From your planning software,** if ChurchKit has a provider for it ([ChurchTrac](providers/churchtrac.md)): change the
+step in `flows/songs.toml` to `tool = "library-from-planner"`, and run `uv run kit start songs`. If the agent has to use the
+website, it reads one song at a time, about a page each, so a large library takes a while.
 
-**One by one.** Give your agent the words, on a page or in a photo, and have it write the song's file
-([What a song holds](#what-a-song-holds)), then run `uv run kit check`. It does not write a song's words
-from memory.
+**One at a time.** Give your agent the lyrics, typed or in a photo, and have it write the song's file
+([What a song holds](#what-a-song-holds)). Then run `uv run kit check`.
 
-**Read them again whenever they have changed there.** A song is known again. What is new there is taken; what a
-person changed here stays, and you are told where the two differ. Nothing is taken in twice.
+**You can bring them in again any time.** ChurchKit recognizes the songs it already has and only adds what's new. If you've
+changed a song in ChurchKit, your version stays, and you're told where the two differ.
 
 ## Look
 
@@ -64,45 +63,45 @@ uv run kit songs solid rock      # by title, words, a writer's name, or the hymn
 uv run kit show song/the-solid-rock
 ```
 
-When only one is found, `kit songs` also lists when it was sung.
+If only one song matches, `kit songs` also shows when you sang it.
 
-**What was sung, and when,** comes from the services: the step `sung` in their flow writes it down the day after. For a question about the whole library
-("What haven't we sung in a year?"), an agent works through `data/services/` and `data/songs/`. If it comes up often, make it a small
-[tool of your own](custom.md#a-tool-that-makes-something) that writes the list.
+ChurchKit knows this from your services. The step `sung` in the service flow saves what you sang the day after. For a bigger question, like
+"What haven't we sung in a year?", your agent looks through `data/services/` and `data/songs/`. If you ask that often, have it build a small
+[tool](custom.md#a-tool-that-makes-something) that makes the list.
 
 ## Two that may be one
 
-Libraries have doubles: "My Hope Is Built" and "The Solid Rock". The kit does not decide. It asks:
+Most song libraries have duplicates, like "My Hope Is Built" and "The Solid Rock." ChurchKit finds them and lets you decide:
 
 ```sh
 uv run kit songs --alike
 ```
 
-lists each pair, how they differ, and a command for each answer:
+This lists each pair, how they differ, and a command for each answer:
 
 ```sh
 uv run kit songs --same the-solid-rock my-hope-is-built     # they are one: the first stays
 uv run kit songs --apart the-solid-rock rock-of-ages        # they are two: never asked again
 ```
 
-When their words are not the same, say whose are used: `--words the-solid-rock`. The song that stays
-takes what only the other had, its arrangements among them, and every service that had the other now has
-this one, sung as it was. `uv run kit next` says when a pair is waiting.
+If the lyrics are different, say which ones to keep: `--words the-solid-rock`. The song you keep
+gets anything only the other one had, including its arrangements if the lyrics match. Every service that used the other song now uses
+this one. `uv run kit next` tells you when a pair is waiting for you.
 
 ## In a service
 
 The step `songs` in the flow for [orders of service](orders-of-service.md) finds each song by its title. If two
-songs have that title, it asks, and you say which:
+songs have the same title, it asks you which one:
 
 ```sh
 uv run kit songs --for service/2026-12-27 "The Solid Rock" the-solid-rock
 ```
 
-Add `--arrangement short` for another of its arrangements than the first. When a song is corrected here,
-the bulletin and the slides of a service that has not been held are made again.
+To use a different arrangement than the first one, add `--arrangement short`. If you correct a song,
+ChurchKit makes the bulletin and slides again for any service that hasn't happened yet.
 
-The day after, the step `sung` writes into the service what was sung: the parts in order, and the key. A song that is
-changed later does not change what was sung.
+The day after the service, the step `sung` saves what you sang, with the verse order and the key. If you change a song
+later, that record stays the same.
 
 ## Put one right
 
@@ -112,8 +111,8 @@ uv run kit set song/doxology arrangements '[{"id": "main", "order": ["v1"], "key
 uv run kit note song/the-solid-rock "We sing the second verse softly."
 ```
 
-`uv run kit show song/...` prints each piece as it is written. What you set is a person's word: reading the songs
-in again leaves it.
+`uv run kit show song/...` shows each detail the way it's written. Your corrections stay, even if you bring the songs
+in again.
 
 <a id="to-and-from-openlp"></a>
 ## To and from OpenLP
@@ -123,13 +122,13 @@ uv run kit songs --openlp "C:\For OpenLP"         # every song
 uv run kit songs --openlp "C:\For OpenLP" rock    # only these
 ```
 
-writes a file for each arrangement. In OpenLP: **File**, **Import**, **Song**, **OpenLyrics**. The command says
-what a file cannot hold, or OpenLP does not keep, such as the tune and the key. The song here keeps all of it.
+This makes a file for each arrangement. In OpenLP, choose **File**, **Import**, **Song**, **OpenLyrics**. The command tells you
+about anything OpenLP doesn't keep, like the tune and the key. ChurchKit still has all of it.
 
-Each file carries the song's id. When you change a song in OpenLP, export it and read it in here, it comes
-back to itself, and only what you changed is taken.
+If you change a song in OpenLP, export it and bring it back in. ChurchKit recognizes the song and only takes
+what you changed.
 
-To have a song's file made as a step of a flow, use the tool `make-openlp`.
+To make a song's file as part of a flow, use the tool `make-openlp`.
 
 ## What a song holds
 
@@ -165,8 +164,8 @@ A small one, `data/songs/doxology.json`:
 
 ## Traps
 
-- **The words of a song still in copyright.** The library is in the church's private repository. Printing them or
-  showing them needs the church's license.
+- **Songs under copyright.** You can keep them in your library, because it's private. You need your church's license to print the
+  lyrics or show them.
 - **Two exports, one inside the other's folder.** Each file is taken for a song of its own. Export into an empty
   folder.
 - **"The order is not clear".** A song typed as "V1, C, V1" with two different choruses has an order nobody can

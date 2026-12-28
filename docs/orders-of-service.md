@@ -33,12 +33,12 @@ The rest of this page is for your agent, or for you at a command line.
 
 ## Where the order comes from
 
-| Where it is planned | The tool for the first step |
+| Where you plan it | The tool for the first step |
 | --- | --- |
-| In a planning system the kit has a provider for ([ChurchTrac](providers/churchtrac.md)) | `service-from-planner` |
-| On paper, in a document, in somebody's head | `service-from-a-person`: give your agent the page, a photo of it, or the words. It writes it down line by line and says what is missing. |
-| Here, from the same order every week | `service-from-saved-order` ([below](#the-same-order-every-week)) |
-| In another system | One of your own ([Build your own](custom.md#a-tool-that-begins-records)) |
+| In planning software that ChurchKit can read ([ChurchTrac](providers/churchtrac.md)) | `service-from-planner` |
+| On paper, in a document, in somebody's head | `service-from-a-person`: give your agent the page, a photo of it, or the text. It enters each line and tells you what's missing. |
+| In ChurchKit, with the same order every week | `service-from-saved-order` ([below](#the-same-order-every-week)) |
+| In other software | One you build ([Build your own](custom.md#a-tool-that-begins-records)) |
 
 ## Set it up
 
@@ -49,7 +49,7 @@ uv run kit flows write
 uv run kit flows
 ```
 
-`uv sync` takes out what is not named, so name every extra this machine uses:
+`uv sync` removes any extra you don't name, so list every one this computer uses:
 `uv sync --extra services --extra transcribe`.
 
 If the order does not come from a planning system, change `tool` in the step `read`. If the church keeps no
@@ -96,23 +96,23 @@ The steps of the example:
 uv run kit start service --date 2026-12-27
 ```
 
-Where the order is the agent's to read, this writes its job in `work/_kit/read/job.md`. The agent writes
-its answer beside it, in `answer.json`, and the same command again takes it in. Then:
+If the agent has to read the order, this writes the job in `work/_kit/read/job.md`. The agent saves
+its answer next to it, in `answer.json`, and runs the same command again. Then:
 
 ```sh
 uv run kit go
 uv run kit next
 ```
 
-`next` puts the question for the pause, with what a person should know: a song with no words, one with
-no copyright line, a sermon with no preacher. When they have looked at both files and said yes:
+`next` asks for approval, and lists anything the person should know: a song with no lyrics, one with
+no copyright line, a sermon with no preacher. After they've looked at both files and said yes:
 
 ```sh
 uv run kit pass service/2026-12-27-morning-worship approve --by "the pastor"
 ```
 
-The files are in `work/service/2026-12-27-morning-worship/`. To put one where it is needed, in the
-folder the office prints from or the church's Drive, add a step:
+The files are in `work/service/2026-12-27-morning-worship/`. To send one somewhere, like the
+folder the office prints from or your church's Google Drive, add a step:
 
 ```toml
 [steps.office]
@@ -126,31 +126,31 @@ or do it by hand: `uv run kit send bulletin service/2026-12-27-morning-worship -
 
 ## When the order changes
 
-**It changed where it was planned.** Read it again with the same `uv run kit start service --date ...`.
-What is new there is taken, the bulletin and the slides are made again, and the yes is asked for again.
-Read it once more just before you print.
+**If you changed it in your planning software,** bring it in again with the same `uv run kit start service --date ...`.
+ChurchKit takes the changes, makes the bulletin and slides again, and asks for approval again.
+Do this one more time right before you print.
 
-**You want it different here.**
+**To change it in ChurchKit instead:**
 
 ```sh
 uv run kit set service/2026-12-27 time "10:00"
 ```
 
-What you give stands, also when the service is read again. If it is then changed there as well, you are
-told both, and what is here is kept. To take what is there: `uv run kit unset service/2026-12-27 time`,
-and read it again. The lines are one piece: a change to one of them makes the whole order yours. So for
-more than a small thing, change it where it is planned.
+Your change stays, even if you bring the service in again. If it's also been changed in your planning software, ChurchKit keeps yours and
+shows you both. To use the other one, run `uv run kit unset service/2026-12-27 time`
+and bring the service in again. The lines count as one item, so if you change one line here, ChurchKit keeps your whole order. For anything
+bigger than a small fix, change it in your planning software.
 
 ## The same order every week
 
-Keep one service's order, and begin others from it:
+Save the order from one service, and start others from it:
 
 ```sh
 uv run kit save-order service/2026-12-27 "Sunday morning" --bare
 ```
 
-It keeps the lines, who leads them and the time, and leaves out what is of the day: the sermon's title and
-notes, and with `--bare` the songs and the readings too. Then, in a flow whose first step is
+This saves the lines, who leads them and the time. It leaves out the sermon's title and
+notes. With `--bare`, it leaves out the songs and readings too. Then use a flow that starts with
 `service-from-saved-order`:
 
 ```toml
@@ -164,64 +164,63 @@ uv run kit start service --date 2027-01-03 --name "Morning worship" --order "Sun
 uv run kit show service/2027-01-03
 ```
 
-Put in the day's songs and passages: `uv run kit set service/2027-01-03 lines '[...]'`, with the lines from
-`show`. An agent does this from a message such as "Sunday we sing 100 and 521, and read Psalm 46".
+Add that day's songs and readings: `uv run kit set service/2027-01-03 lines '[...]'`, using the lines from
+`show`. Your agent can do this from a message like "On Sunday we're singing 100 and 521, and reading Psalm 46."
 
 ## The words of passages
 
-`words-for-service` puts in the Berean Standard Bible, or with `version = "kjv"` or `"asv"` in
-`config/words-for-service.toml` the King James or the American Standard Version. Words that a line has of
-its own are the ones used, so a psalm you have divided between leader and people stays so. The sermon's
-passage is left as a reference.
+`words-for-service` fills in the text from the Berean Standard Bible. For the King James or the American Standard Version, set `version = "kjv"` or `"asv"` in
+`config/words-for-service.toml`. If a line already has its own text, like a psalm you've split between the leader and the people, ChurchKit keeps it. For the sermon's
+passage, it only shows the reference.
 
-A passage may have parts: `Psalm 25:4-5, 6-7`, `Isaiah 54:7-8, 10`, `Romans 8:1; 5:8`. One that cannot be read
-is refused, with the reason and how to write it. A verse the translation does not have, and one with "or"
-in it, is told to you.
+A reading can have several parts: `Psalm 25:4-5, 6-7`, `Isaiah 54:7-8, 10`, `Romans 8:1; 5:8`. If ChurchKit can't understand a reference, it
+tells you why and how to write it. It also tells you if the translation doesn't have a verse, or if a reference has "or"
+in it.
 
-**The words of the ESV are never used.** Its publisher does not allow a program to work on them. A church
-that reads from it prints the references alone: `readings = "reference"` in `config/make-bulletin.toml`.
+**ChurchKit never uses the text of the ESV.** The publisher doesn't allow programs to process it. If your church
+reads from the ESV, print just the references: `readings = "reference"` in `config/make-bulletin.toml`.
 
 ## The slides
 
-The slides are drawn in the church's own design ([Your church's look](design-language.md#slides)), or in the kit's plain
-one in the church's colors until it has one: each verse in the order it is sung, each passage, and each response with
-what everyone says standing out. A line with no words has one slide with its name. The first slide of a song has its
-writers, its copyright and, when `ccli_licence` is set in `config/make-presentation.toml`, the church's license number.
-A long text takes more slides, not smaller type, and a line of a song is never cut in two.
+The slides use your church's design ([Your church's look](design-language.md#slides)). Until you have one, they use a plain
+design in your colors. They show each verse in the order you sing it, each reading, and each response, with the
+people's part easy to see. A line with no text gets one slide with its name. The first slide of a song shows the
+authors and the copyright. It also shows your license number, if you set `ccli_licence` in `config/make-presentation.toml`.
+Long texts use more slides instead of smaller type, and a line of a song is never split.
 
-Each slide is a picture, 1920 by 1080 or larger, and they come in every form a church's program takes: a folder of
-pictures (`pictures/`, and `pictures.zip`), a PDF, and a PowerPoint file that holds the pictures, with each slide's
-words in its notes. `hand_on` in `config/make-presentation.toml` says which is handed on. Because they are pictures,
-the font does not have to be on the computer that shows them, and a word is not mended on the screen: it is mended in
-the service or the song (`uv run kit set`), and the slides are made again in seconds.
+Each slide is a picture, 1920 by 1080 or larger. You get them as a folder of
+pictures (`pictures/` and `pictures.zip`), as a PDF, and as a PowerPoint file with each slide's
+text in the notes. `hand_on` in `config/make-presentation.toml` decides which one later steps send. Because they're pictures,
+you don't need the font on the computer that shows them. It also means you can't fix a typo on the slide itself. Fix it in
+the service or the song (`uv run kit set`), and ChurchKit makes the slides again in seconds.
 
-`uv run kit tool make-presentation` lists every setting. A church that shows its songs with OpenLP can
-send the songs there instead ([Songs](songs.md#to-and-from-openlp)).
+`uv run kit tool make-presentation` lists every setting. If you show your songs with OpenLP, you can
+send them there instead ([Songs](songs.md#to-and-from-openlp)).
 
 ## The sermon's details from the service
 
-When the Sermon line has the preacher, the title and the passage, nobody needs to be asked for them. Add
-this to the sermon's own flow, before the steps that need them:
+If your order of service lists the preacher, the title and the passage, you don't have to ask anyone for them. Add
+this to your sermon flow, before the steps that need them:
 
 ```toml
 [steps.details]
 tool = "details-from-service"
 ```
 
-It waits until the service is here, and takes the three from the service of the sermon's day. What a
-person gave the sermon stays. When the line changes, the sermon takes the new details, and what was made
-from the old ones is made and approved again; one that is finished or posted is left, and
-`uv run kit show` says so.
+This step waits until that day's service is in ChurchKit, and then copies the details from it. It doesn't replace anything a
+person entered. If the line changes later, the sermon gets the new details, and ChurchKit redoes the artwork and asks for approval
+again. If the sermon is already finished or posted, it stays the same, and
+`uv run kit show` tells you.
 
-If two services of a day have different sermons, the kit asks which. A church whose sermon is always from
-the same one says so once:
+If two services on the same day have different sermons, ChurchKit asks which one to use. If it's always
+the same service, set it once:
 
 ```toml
 # config/details-from-service.toml
 service = "Morning worship"
 ```
 
-`uv run kit next` also says when a service has a sermon in it and none is begun for that day.
+`uv run kit next` also reminds you if a service has a sermon and you haven't started one for that day.
 
 ## What a service holds
 
@@ -265,14 +264,14 @@ A response:
 }
 ```
 
-Services are saved with the church's other work, in its private repository. A church that would sooner
-keep them on one machine sets that in `config/data.toml`
+Services are saved with your church's other private files. If you'd rather
+keep them on one computer, set that in `config/data.toml`
 ([Settings](settings.md#where-each-kind-of-thing-is-kept)).
 
 ## Traps
 
-- **A bulletin printed too early.** Read the service again just before printing.
-- **A song with no words in the library** has a slide with its title and its writers, and nothing more.
-- **A song whose copyright nobody wrote down.** Its slides cannot say whose it is.
-- **Printing the words of a song still in copyright** needs a license. The title with its number in the
-  hymnal does not.
+- **Printing too early.** Bring the service in one more time right before you print.
+- **Missing lyrics.** If a song has no lyrics in the library, its slide only shows the title and the authors.
+- **Missing copyright.** If nobody entered it, the slides can't show it.
+- **Printing lyrics under copyright.** You need a license for that. You don't need one to print the title and the
+  hymnal number.
