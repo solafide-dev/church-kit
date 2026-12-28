@@ -154,11 +154,13 @@ def test_a_stopped_kit_spoils_nothing_for_the_next(an_ffmpeg, tmp_path, monkeypa
     code = ("import sys, threading\nfrom kit import media\nwith media.ending_ffmpeg():\n"
             "    t = threading.Thread(target=media.run_ffmpeg, args=('-i', 'a.mp3', sys.argv[1])); t.start(); t.join()\n")
     kit = subprocess.Popen([sys.executable, "-c", code, str(target)], cwd=ROOT, env={**os.environ, "KIT_HOME": str(tmp_path)},
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           # Tests that are run in the background ignore SIGINT, and what they start would too.
+                           preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))
     left = begun(tmp_path)
     pid = int((tmp_path / "bin" / "ffmpeg.pids").read_text())
     kit.send_signal(getattr(signal, told))
-    kit.communicate(timeout=180)  # it ends at once; on a machine with much else to do it may take long to be let run
+    kit.communicate(timeout=120)  # it ends at once; with much else to do on the machine it may wait to be let run
 
     def alive():
         try:
@@ -167,7 +169,7 @@ def test_a_stopped_kit_spoils_nothing_for_the_next(an_ffmpeg, tmp_path, monkeypa
             return False
 
     try:
-        for _ in range(1200):
+        for _ in range(100):
             if told == "SIGKILL" or not alive():
                 break
             time.sleep(0.05)
