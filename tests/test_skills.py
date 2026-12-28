@@ -97,3 +97,10 @@ def test_a_skill_made_here_that_nobody_was_told_of_is_named_once(muse, monkeypat
     said = muse.do("next")[1]
     assert "'our-lawn'" in said and "--skill our-lawn" in said and "church-people" not in said
     assert "our-lawn" not in muse.do("next")[1]
+
+
+def test_an_update_links_what_it_brought(muse, monkeypatch):
+    monkeypatch.setattr(muse.update, "update", lambda **_: {"merged": True, "ref": "refs/tags/v9", "version": "9", "commit": "abc", "from": "there"})
+    monkeypatch.setenv("KIT_HOME", str(muse.home))
+    code, said = muse.do("update")
+    assert code == 0 and "All 2 skills are linked" in said and (muse.mine / "church-flows").is_symlink(), said

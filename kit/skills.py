@@ -174,7 +174,7 @@ def _make_link(to: Path, at: Path) -> None:
             raise OSError(done.stderr.strip() or "Windows made no link") from None
 
 
-def link(agent: str = "", folder: str = "", page: str = "", ask: bool = True) -> tuple[list[str], bool]:
+def link(agent: str = "", folder: str = "", page: str = "") -> tuple[list[str], bool]:
     """Make every link that is missing, take out the dead ones, and see to the line. What to say, and whether all of it stands now."""
     if not ours():
         return ["There are no skills in .agents/skills/, so there is nothing to link."], True
@@ -182,7 +182,7 @@ def link(agent: str = "", folder: str = "", page: str = "", ask: bool = True) ->
         return (["Which agent are you? The kit's skills are to be linked in the folder where you look for skills of your own:",
                  *(f"  {title}: churchkit skills link --agent {name}   ({skills})" for name, (title, skills, _) in AGENTS.items()),
                  "  another: churchkit skills link --folder YOUR-FOLDER-OF-SKILLS --page YOUR-OWN-INSTRUCTIONS   (your docs say where; leave --page out if you have none)",
-                 "If you are always opened in the church's own folder, and find skills in its .agents/skills, .claude/skills or .grok/skills, nothing is needed: churchkit skills link --none"], False) if ask else ([], True)
+                 "If you are always opened in the church's own folder, and find skills in its .agents/skills, .claude/skills or .grok/skills, nothing is needed: churchkit skills link --none"], False)
     skills, own = spot
     out, now, failed = _on_the_path(), stand(skills, own), []
     for path in now.dead:
@@ -321,14 +321,6 @@ def for_check() -> list[str]:
     if os.environ.get("CI") or not ours() or _noted().get("none") or (spot := here()) is None:
         return []
     return _wrong(stand(*spot))
-
-
-def after_update() -> list[str]:
-    """`churchkit update` brings new skills: they are linked at once, where they were linked before or this is Muse's machine."""
-    if _noted().get("none") or not ours():
-        return []
-    lines, _ = link(ask=False)
-    return lines
 
 
 def none() -> list[str]:
