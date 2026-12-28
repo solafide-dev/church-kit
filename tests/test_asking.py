@@ -22,10 +22,10 @@ def test_why_an_approval_is_asked_again_is_said_wherever_it_is_shown(sunday, cap
         assert code == 1 and "that yes does not count" in said and "--seen" in said, said
     for command in (("next",), ("next", ID), ("show", ID), ("do", ID, "approve")):
         assert WHY in (said := sunday.kit(*command, capsys=capsys)[1]), said
-    from kit import draw
+    from kit import plainly
 
-    look, words = draw.standing(sunday.flows.get("sunday"), sunday.records.read(ID))["approve"]
-    assert look == "person" and "asked afresh: the title, wording and picture changed since the last yes" in words
+    look, words = plainly.standing(sunday.flows.get("sunday"), sunday.records.read(ID))["approve"]
+    assert look == "waits" and "Asked afresh: the title, wording and picture changed since the last yes" in words
     assert sunday.kit("map", ID, capsys=capsys)[0] == 0
     # The question has now been put about what is there.
     assert sunday.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)[0] == 0
