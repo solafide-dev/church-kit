@@ -1,54 +1,44 @@
-The church's Facebook Page, where each sermon's video goes up as a post with its title,
-its words, its picture as the cover and its subtitles as captions, and a [clip](../clips.md) of one as a
-Reel, as a story, or as both. The kit looks on the Page first, so nothing is posted twice.
+ChurchKit can post each sermon's video to your church's Facebook page, with a title, a description, a cover picture and
+captions. It can post [clips](../clips.md) as Reels, as stories, or as both. It checks your page first, so it doesn't post
+anything twice.
 
-This page is for the church and for its agent. The church can hand the agent the
-section "What to ask your agent to do" as it stands.
+Facebook takes the longest to set up, but you only do it once, and your agent does most of it.
 
 ## Which way in to choose
 
 There are three ways in.
 
-- **`token`, set up with a Meta system user.** A program posts with a token for the
-  Page. The token belongs to the church's Business portfolio, not to anyone's own
-  Facebook account: it never expires, it does not stop when someone changes their
-  password or leaves the church, and nobody is asked to approve each post. It takes
-  about an hour to set up once, and a person is needed for three small things on the
-  way. **This is the way to choose for a church whose agent works with nobody
-  watching.**
-- **`website`.** The agent posts in a browser, signed in as someone who manages the
-  Page. Nothing to set up but a sign-in, but it depends on that sign-in lasting, and
-  Facebook often asks the account's owner to approve a sign-in from a machine it has
-  not seen.
-- **`built-in`.** The agent's own product's connection to Facebook. Some post a sermon
-  as a short Reel with the words cut short, and some ask a person to approve every
-  post. Try it before choosing it.
+- **`token`.** ChurchKit posts with a key, called a token, that belongs to the church and not to anyone's personal
+  Facebook account. It doesn't expire, it keeps working when someone changes their
+  password or leaves the church, and nobody has to approve each post. It takes
+  about an hour to set up, and you'll need to help with three small
+  things. **Choose this if you want it to run by itself.**
+- **`website`.** Your agent posts in a browser, signed in as someone who manages your
+  page. All you do is sign in. But Facebook may sign it out, and it often asks the account's owner to approve a sign-in from a new
+  computer.
+- **`built-in`.** Your agent's own connection to Facebook. Some of these turn a sermon
+  into a short Reel and cut off the description, and some ask you to approve every
+  post. Test it before you choose it.
 
-The rest of this page sets up `token` with a system user. A shorter, older route to a
-Page token, from one person's own profile, is at the end; use it only where a Business
-portfolio cannot be made.
+The rest of this page sets up `token`. If you can't make a Business
+portfolio, there's an older way at the end.
 
 ## What to have ready
 
-- **A person with full control of the church's Page,** signed in to their own Facebook
-  in the browser the work is done in. They will type their Facebook password once.
-- **The church's own mailbox,** one the church owns and the agent or the person can
-  read. Meta sends a confirmation code there.
-- **The church's organization on GitHub,** where a short privacy page will go, in a small
-  public repository of its own ([The privacy page](#the-privacy-page)).
-- **Where the token will be kept:** the agent's own secure store, or `.env` on the
-  machine that runs the work ([Settings](../settings.md), "Keys").
-- About an hour, with the person close by for the three moments below.
+- **Someone with full control of your church's Facebook page,** signed in to their own Facebook
+  account in the agent's browser. They'll type their Facebook password once.
+- **An email address the church owns.** Meta sends a confirmation code to it.
+- **Your church's organization on GitHub,** for a short privacy page that Meta
+  requires ([The privacy page](#the-privacy-page)).
+- **A safe place for the token:** your agent's secure storage, or `.env` on the
+  computer that does the work ([Settings](../settings.md), "Keys").
+- **About an hour,** with that person nearby.
 
 ## What to ask your agent to do
 
-Give the agent this:
-
-> Set up Facebook posting for our church by the kit's `token` way, with a Meta system
-> user, as the page for the `facebook` provider says
-> (https://solafide.dev/church-kit/providers/facebook/). Do every step you can. When
-> you need me, leave that screen in front, tell me the one thing to do, and do nothing
-> else in that window until I say it is done.
+> Set up Facebook posting for our church, the way https://solafide.dev/church-kit/providers/facebook/ describes. Use the `token` way with a
+> Meta system user. Do every step you can. When you need me, leave that screen open, tell me the one thing to do, and
+> wait until I say I'm done.
 
 What follows is for the agent. The words in bold are Meta's own labels. Meta changes
 its pages; where a label differs, look for the nearest one and write what you found in
@@ -230,37 +220,37 @@ answers with into the store.
 
 ## Clips
 
-A clip of a sermon ([Clips](../clips.md)) goes up as a **Reel**. A token that posts sermons posts clips too: it needs
-no other permission, and nothing in the app changes.
+ChurchKit posts a [clip](../clips.md) as a **Reel**. If your token can post sermons, it can post clips, too. You don't need to change
+anything.
 
-- By the way `token`, Meta takes a Reel of 3 to 90 seconds, upright, 9 wide to 16 high, and at least 540 by 960. The
-  kit looks at the file first, and sends nothing that would be refused. Before the last request, the one that puts it out, the kit writes down the
-  number Facebook gave it. When the answer is lost, or Facebook is still at work, the next try asks after that one, and posts no other.
-- It goes up as a sermon does, with its title, its words and its own cover, and Facebook makes a Reel of it. So a token in a secure store is
-  needed for `graph.facebook.com` alone, as before.
-- **A trial of its own:** post one clip with `uv run kit do clip/... STEP`, look at it signed out, and write
-  `trial_clip = true` under `[setup]` in `config/facebook.toml`. The trial of a sermon says nothing of a clip.
-- By `website`, **Create reel** is the right button for a clip, and the wrong one for a whole sermon.
+- With `token`, a Reel has to be 3 to 90 seconds long and vertical (9 by 16), at least 540 by 960 pixels. ChurchKit
+  checks the file first and doesn't send one that Facebook would refuse. If the connection drops at the last step, the next try looks for the first post before it does
+  anything else, so nothing goes up twice.
+- The clip goes up the same way a sermon does, with its title, its description and its cover, and Facebook turns it into a Reel. A token in secure storage only
+  needs to work for `graph.facebook.com`.
+- **Do a test first.** Post one clip with `uv run kit do clip/... STEP`, look at it while you're signed out, and write
+  `trial_clip = true` under `[setup]` in `config/facebook.toml`. You need this even if you've already tested a sermon.
+- With `website`, use **Create reel** for a clip. Don't use it for a whole sermon.
 
 ## A story
 
-A sermon goes to the Page as a video, a clip as a Reel, and a clip as **a story** as well, or only as that. Each is a step of its own in
-the church's flow, so one clip may have both. The Reel's step is `post-clip` with `facebook` as its place, and the story's is `post-story`, which needs nothing said.
+A clip can go up as a Reel, as **a story**, or as both. Each one is its own step in your
+flow. The Reel uses `post-clip` with `facebook` as its place. The story uses `post-story`, with nothing else to set.
 
-Where only some clips are to be stories, write `only_when_named = true` on the story's step. Then a clip is a story only when its record says so: `uv run kit set clip/... goes_to "also facebook-story"`. Without that line, every clip on the flow is one
+If you only want some clips to be stories, write `only_when_named = true` on the story's step. Then choose the clips one at a time: `uv run kit set clip/... goes_to "also facebook-story"`. Without that line, every clip in the flow becomes a story
 ([Where it goes](../clips.md#where-it-goes)).
 
-- **A story has no words with it, and is gone after a day.** So the Page cannot be asked later whether a clip was one. The clip's record keeps it, as a post at `facebook-story`,
-  and that is what the kit goes by: a clip is a story once. To have it there again on purpose, `uv run kit unset clip/... posts.facebook-story`, and do the step again.
-- **It lasts 3 to 60 seconds.** A clip of a minute that is longer by its closing card alone ends inside that card, and whoever is asked for the yes is told so. One in which more than
-  a minute is said cannot be a story. A Reel may take 90 seconds.
-- Facebook takes no file for a story that was in a post before, so the kit sends the file again.
-- **A trial of its own:** one clip with `uv run kit do clip/... STEP`. Look at it on the same day, signed in to Facebook: to somebody signed out Facebook shows no story. Then write `trial_story = true` under `[setup]` in `config/facebook.toml`.
-- For a clip made by AI, Facebook's own label goes with a story's last request.
+- **A story has no description, and it's gone after a day.** ChurchKit can't check Facebook later to see whether a clip was a story, so it keeps its own record, as a post at `facebook-story`.
+  A clip only becomes a story once. To post it again on purpose, run `uv run kit unset clip/... posts.facebook-story` and do the step again.
+- **A story lasts 3 to 60 seconds.** If only the closing screen runs past a minute, ChurchKit cuts it there and tells the person who approves it. If the preacher talks for more than
+  a minute, the clip can't be a story. A Reel can be up to 90 seconds.
+- Facebook won't reuse a file from an earlier post, so ChurchKit uploads it again.
+- **Do a test first.** Post one with `uv run kit do clip/... STEP`. Look at it the same day while you're signed in, because Facebook doesn't show stories to people who are signed out. Then write `trial_story = true` under `[setup]` in `config/facebook.toml`.
+- If the clip was made with AI, Facebook's own label goes with the story.
 
-By the way `token`, a story needs nothing that a sermon does not: the same token, the same permissions.
+With `token`, a story uses the same token and the same permissions as a sermon.
 
-**By hand:** on the Page, or in Meta Business Suite, **Create story**, choose the clip's video, add nothing, **Share**. Then tell the kit, so that nobody does it again:
+**To post one yourself:** on your page or in Meta Business Suite, choose **Create story**, pick the clip's video, don't add anything, and click **Share**. Then tell ChurchKit, so it doesn't get posted again:
 
 ```sh
 uv run kit set clip/... posts '[{"at": "facebook-story"}]'
@@ -268,22 +258,21 @@ uv run kit set clip/... posts '[{"at": "facebook-story"}]'
 
 ## A recording made by AI
 
-Where a sermon's record says `ai_content`, its post and the posts of its clips get Facebook's own label for that. By the way `token`:
+If a sermon is marked `ai_content`, ChurchKit adds Facebook's AI label to the sermon's post and its clips. With `token`:
 
-- The label cannot be sent with a video. The kit puts it on as soon as the post is up. Facebook may refuse it, and then the kit says so and gives Facebook's reason. The post stands and
-  is not made again; a person may be able to put the label on in the post's own settings.
-- **That Facebook took the label does not say that people see it.** It may show only in Facebook's app, or not at all, and it may not show to somebody who is signed out. Facebook gives a program no sure way to read it back.
-- So **the words of the post say it themselves,** near their beginning: the end of long words is hidden behind "See more". Whoever is asked for the yes is told whether the words say it.
-- **A post that is up already,** whose sermon was marked only later: `uv run kit set SERMON ai_content true`, then `uv run kit do SERMON STEP --again` with the step that posts to Facebook. It puts the label on and posts
-  nothing. Facebook lets a program change only the posts that the same app made.
+- Facebook doesn't accept the label with the video, so ChurchKit adds it right after the post goes up. If Facebook refuses it, ChurchKit tells you why. The post stays up. You may be able to add the label yourself in the post's
+  settings.
+- **People may not see the label.** It might only show in Facebook's app, or not at all, and signed-out visitors may not see it. ChurchKit has no reliable way to check.
+- So **say it in the description too,** near the beginning, before Facebook cuts it off with "See more." When you approve the post, ChurchKit tells you whether the description says it.
+- **If the post is already up,** run `uv run kit set SERMON ai_content true`, then `uv run kit do SERMON STEP --again` with the step that posts to Facebook. It adds the label and doesn't
+  post again. Facebook only lets a program change posts that the same app made.
 
 <a id="the-privacy-page"></a>
 ## The privacy page
 
-A live app has to have a privacy policy that anyone can open, for as long as it is live. The
-church's own repository is private, so nothing in it will do. The page goes in **a small
-public repository of the church's own, called `policy`, which holds this page and nothing
-else.**
+Meta requires every live app to have a privacy policy that anyone can open. Your
+church's own repository is private, so the page can't go there. Put it in **a small
+public repository called `policy`, with nothing else in it.**
 
 1. Make the repository. Where an owner is signed in with GitHub's program `gh`:
 
@@ -322,69 +311,65 @@ else.**
 made private or takes another name: from then on the old address answers nobody. Where that has happened already, do it now.
 The old `PRIVACY.md` may then be deleted from the church's repository.
 
-A file in `design/website/` is not the way: it lands in the website's `assets/` folder and not
-at its top, and leaves the website whenever that folder is changed.
+Don't put the page in `design/website/`. It would end up in the website's `assets/` folder,
+and it would disappear when that folder changes.
 
 ## What only a person can do
 
-The agent does everything else, and stops at each of these with the screen left in
-front:
+Your agent does everything else. For each of these, it stops and leaves the screen open for you:
 
-| When | What the person does |
+| When | What you do |
 | --- | --- |
-| Making the app (step 3.3) | Types their Facebook password into **Please re-enter your password** and presses **Submit**. |
-| Confirming the portfolio's email (step 1.5) | Reads the code from the church's mailbox, if the agent cannot read that mailbox itself. |
-| Generating the token (step 5) | Clicks the app, and each permission, in the two lists, if the agent's browser cannot. |
-| The terms (below) | Agrees to them: they are agreed in the church's name, on the person's account. |
-| The trial post | Looks at it, and says it is right. |
+| Making the app (step 3.3) | Type your Facebook password into **Please re-enter your password** and click **Submit**. |
+| Confirming the portfolio's email (step 1.5) | Read the code from the church's email, if your agent can't. |
+| Generating the token (step 5) | Click the app and each permission in the two lists, if your agent's browser can't. |
+| The terms (below) | Agree to them for the church, on your own account. |
+| The test post | Look at it, and say whether it's right. |
 
-Nobody types a password or a code into the chat.
+Never type a password or a code into the chat.
 
 ## The terms
 
-Four things are agreed on the way, each by the person with full control of the Page:
+The person with full control of the page agrees to four things along the way:
 
-- Adding the Page: **Meta Commercial Terms** and **Pages, groups and events policies**,
-  on behalf of the portfolio, for every Page in it.
-- Making the app: the **Meta Platform Terms** and **Developer Policies**.
-- The first system user: Meta's **Non-discrimination policy** for advertising, on behalf
-  of the portfolio's system users. The kit runs no adverts.
-- Generating the token: installing the app for the system user.
+- When you add the page: **Meta Commercial Terms** and **Pages, groups and events policies**,
+  for every page in the portfolio.
+- When you make the app: the **Meta Platform Terms** and **Developer Policies**.
+- When you make the first system user: Meta's **Non-discrimination policy** for advertising. ChurchKit doesn't run any ads.
+- When you generate the token: installing the app for the system user.
 
-Tell the person what each is before they agree.
+The agent explains each one before you agree.
 
 ## Traps
 
-- **The wrong portfolio.** business.facebook.com's settings open the portfolio used
+- **The wrong portfolio.** business.facebook.com opens the one you used
   last, which may be someone else's. Start at `business.facebook.com/select/`.
-- **The wrong Page.** Many Pages share a church's name. Choose by the picture, then check
-  the address and id.
-- **The wrong Page id.** The number in the Page's address is not the one the kit needs.
-  Use the **ID** in Business settings, **Pages**; the check says plainly if it is wrong.
-- **"+ Add" grayed out under System users.** The portfolio has no app yet. Make the app
+- **The wrong page.** Many churches share a name. Choose yours by the picture, then check
+  the address and the ID.
+- **The wrong page ID.** ChurchKit doesn't use the number in the page's web address.
+  Use the **ID** in Business settings, **Pages**. The check tells you if it's wrong.
+- **"+ Add" is grayed out under System users.** The portfolio doesn't have an app yet. Make the app
   first.
-- **The password dialog lost behind another tab.** It stays open and waits. Leave it in
-  front.
-- **An unpublished app.** Its posts are seen only by the people who made it. Publish it,
-  and look at the trial signed out.
-- **The token closed before it was kept.** It is shown once. Generate another.
-- **"Facebook answered 400 ... subcode 33", or a dropped connection, just after an
-  upload.** The video is on the Page and not yet readable. The kit keeps looking for half
-  an hour before it gives up; when a try did stop there, the next finds the video on the
-  Page, posts nothing again, and adds the captions if it has none.
-- **"An earlier try may have put this out, and Facebook does not say how it stands".** The last request was sent and its answer never came. Nothing new
-  is posted until it is known, and it is not to be posted by another way or by hand either: it may still come. Look at the Page: when the post is there, note its address with `uv run kit set`; when it is not there after an
-  hour, delete the file the message names, and do the step again.
-- **What Facebook refused** is named in the message: the start of the upload, the file, or the last request, which puts the post out. A post whose last request was refused is not out, and the next try begins afresh.
-- **A privacy page that nobody can open.** One in the church's own repository stops answering
-  when that turns private, and so does a line for questions that leads to its issues
+- **You can't find the password box.** It may be behind another tab. It stays open until you fill it in.
+- **The app isn't published.** Only the people who made it can see its posts. Publish it,
+  and look at the test post while you're signed out.
+- **You closed the token before saving it.** Meta only shows it once. Generate another one.
+- **"Facebook answered 400 ... subcode 33", or the connection drops, right after an
+  upload.** The video is on your page, but Facebook isn't finished with it. ChurchKit keeps checking for half
+  an hour. If it still stops there, the next try finds the video, doesn't post it again, and adds any missing captions.
+- **"An earlier try may have put this out, and Facebook does not say how it stands".** ChurchKit sent the last request but never got an answer. Don't post it some other way or by hand, because it may still
+  show up. Check your page. If the post is there, save its address with `uv run kit set`. If it isn't there after an
+  hour, delete the file that the message names, and do the step again.
+- **Facebook refused something.** The message says what it was: the start of the upload, the file, or the last request, which publishes the post. If Facebook refused the last request, the post isn't up, and the next try starts over.
+- **Nobody can open the privacy page.** If it's in your church's own repository, it stops working
+  when that becomes private. So does a contact link that goes to that repository's issues
   ([The privacy page](#the-privacy-page)).
 
 ## The older route: a token from a person's own profile
 
-Where a Business portfolio cannot be made, a Page token can come from one person's own
-profile instead. It lasts only as long as that person keeps full control of the Page,
-keeps their password and keeps the app.
+If you can't make a Business portfolio, a page token can come from one person's Facebook
+profile. It stops working if that person loses full control of the page,
+changes their password or deletes the app.
 
 1. Make an app as in step 3, publish it, and add the same two permissions.
 2. In the app's **Graph API Explorer**, get a token for the person with

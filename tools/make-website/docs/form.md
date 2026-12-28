@@ -1,10 +1,10 @@
 # The pages without a frame
 
-For whoever builds the church's own website, a person or an agent: what ChurchKit hands over when the sermon pages are to be
-inside it, and what to do with it. What the church does is in [Inside the church's own website](inside.md).
+This page is for the developer or agent who builds the church's main website. It explains what ChurchKit gives you when the sermon pages go
+inside that website, and what to do with it. The church's side is in [Inside the church's own website](inside.md).
 
-ChurchKit makes what is inside each page. Your website puts its header, menu and footer around it, and gives it its colors and
-fonts. Everything is in one folder, `inside/`, and is replaced whole each time. Never edit what is in it.
+ChurchKit makes the content of each page. Your website adds its own header, menu, footer, colors and
+fonts. Everything is in one folder, `inside/`, and ChurchKit replaces the whole folder each time, so never edit anything in it.
 
 ## What is in the folder
 

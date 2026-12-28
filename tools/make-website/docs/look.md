@@ -1,17 +1,22 @@
 # Making it look like your church
 
-The church's look is in the folder `design/`, at the top of the church's copy of
-ChurchKit, and everything ChurchKit makes reads it: the website, the sermon's card, the
-slides and the bulletin. So the church's colors, its fonts and its logo are said once
+Your sermon website can use the same colors, fonts and logo as your sermon artwork, slides and bulletins. You set them once
 ([Your church's look](../../../docs/design-language.md)).
 
-**What the website shares with the rest is the colors, the fonts and the logo.** How its
-pages are laid out is its own: a theme, a few settings, and a stylesheet or templates when
-those are not enough. All of that is under `[website]` in `design/design.toml`, and its
-files are in `design/website/`.
+## What to say to your agent
 
-A new copy begins with the starter's example look, and `uv run kit check` says so until
-the church's own replaces it. To try things on your own computer:
+> Make our sermon website look like our church's main website. Here's the address. Show me the home page and one sermon.
+
+> Use a lighter header, and make the links dark green.
+
+The rest of this page is for your agent, or for you at a command line.
+
+The website's layout has its own settings: a theme, a few options, and a stylesheet or templates if you need
+more. They're under `[website]` in `design/design.toml`, and the
+files go in `design/website/`.
+
+A new copy of ChurchKit starts with a sample look, and `uv run kit check` reminds you until
+you replace it. To try things out on your own computer:
 
 ```sh
 uv run kit make website --quick
@@ -33,8 +38,8 @@ theme = "classic"
 | `paper` | Light header, warm background, serif headings. |
 | `bold` | Colored header, square corners, condensed headings. |
 
-A theme is where the website's colors and fonts begin. What the church says for itself
-is laid over it.
+A theme gives you a starting set of colors and fonts. Your own settings
+replace them.
 
 ## Colors and fonts
 

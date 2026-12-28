@@ -1,20 +1,16 @@
 # Scripture on the site
 
-The site finds every Scripture reference in a sermon and makes each one something a
-visitor can use:
+Your website finds the Scripture references in every sermon and makes them useful:
 
-- **On a sermon's page,** the passage it is preached from is shown in full, and every
-  reference in the summary and the transcript can be clicked to read the passage
+- **On a sermon's page,** people can read the sermon's main passage in full. They can also click any
+  reference in the summary or the transcript and read it
   without leaving the page.
-- **Scripture read aloud** is tinted in the transcript, where the preacher's words match
-  the text of a passage.
+- **When the preacher reads Scripture aloud,** the transcript highlights it.
 - **The Scripture index** lists every book of the Bible, the sermons preached from it,
-  and every place a passage from it is mentioned, each link opening the sermon at that
+  and every time a passage from it is mentioned. Each link opens the sermon at that
   moment.
 
-References are found afresh every time the site is built, in each sermon's details and
-its transcript. Nothing about them is stored in the sermon data, so an improvement to how
-they are found reaches every old sermon at the next build.
+The website finds the references each time it's built. If ChurchKit gets better at finding them, your old sermons improve too.
 
 ## The Bible that is shown
 
@@ -29,17 +25,15 @@ display_license = "public domain"
 match = ["bsb", "kjv", "asv"]            # compared with the transcript to spot Scripture read aloud
 ```
 
-- `display` is the translation whose text the site shows. `bsb` (Berean Standard
-  Bible), `kjv` (King James Version) and `asv` (American Standard Version) come with
-  the Sermon Indexer. All three are in the public domain.
-- `match` lists the translations compared with the transcript to spot Scripture being
-  read aloud. They are only compared, never shown. A preacher who reads from a
-  translation close to one of these is matched; listing all three catches the most.
+- `display` is the translation people see on the website. You can choose `bsb` (Berean Standard
+  Bible), `kjv` (King James Version) or `asv` (American Standard Version). All three are in the public domain.
+- `match` lists the translations ChurchKit uses to recognize Scripture that's
+  read aloud. People never see these. If your preacher uses a
+  different translation that's worded like one of them, ChurchKit can usually still tell. Keep all three to catch the most.
 
 ## A link to the translation your church reads
 
-Many churches read from a translation that may not be republished. The site cannot show
-its text, and it can link to it:
+If your church uses a translation that can't be copied to a website, you can link to it instead:
 
 ```toml
 # config/make-website.toml
@@ -49,16 +43,16 @@ url = "https://www.esv.org/{ref}/"       # {ref} becomes the reference, like "Jo
 note = "Due to licensing from Crossway, the ESV can't be shown here."
 ```
 
-Each passage then has a link to read it there, with the note beside it. Leave `url`
-empty for no link.
+Each passage then has a link to that translation, with your note next to it. Leave `url`
+empty if you don't want a link.
 
 ## Another Bible
 
-Another Bible can be shown only if the church has the right to publish it. Do not add a
-copyrighted translation without its publisher's permission, and never the ESV, whose
-terms forbid it. This is a rule of the project and not only advice: copyrighted
-translations are not stored, shown or processed.
+You can only show another translation if your church has the right to publish it. Don't add a
+copyrighted translation without the publisher's permission, and never add the ESV. Its
+terms don't allow it. ChurchKit doesn't store, show or process copyrighted
+translations.
 
-A translation the church may publish is one file,
-`tools/make-website/bible/<name>.json`, in the same shape as the three that are
-there, named by `display`.
+If you have the right to publish one, save it as
+`tools/make-website/bible/<name>.json`, in the same format as the three that are
+there, and put its name in `display`.

@@ -1,39 +1,37 @@
-The church's Google Drive. Recordings arrive there: whoever records the service drops the file into a folder
-("Sermon uploads"); the kit takes in the newest one it has not seen, and once the sermon is posted moves it to a second
-folder ("Done"). Your recordings are moved, never deleted. [The week from a Drive folder](../from-drive.md) is the whole
-week built on it. What the kit makes can go there too: `uv run kit send bulletin SERVICE --to drive` puts it in the folder named
+Your agent can pick up sermon recordings from a Google Drive folder. Whoever records the service drops the file in the folder, and ChurchKit takes it from
+there. After the sermon is posted, it moves the recording to a "Done" folder. It never deletes your recordings.
+[The week from a Drive folder](../from-drive.md) explains the whole week.
+
+ChurchKit can also put what it makes in Drive, like a bulletin. `uv run kit send bulletin SERVICE --to drive` saves it in the folder you name
 as `made`.
 
 ## Which way in to choose
 
-- **`apps-script`.** A small script in the church's own Google account lists, hands over
-  and moves the recordings, and the kit asks it over the web. It can touch the two
-  folders and nothing else, needs no key made in Google Cloud, and nobody approves each
-  move. **Choose it for a week that runs with nobody watching.**
-- **`built-in`.** The agent's own product's connection to Google Drive. Some cannot
-  download a full-length recording, and some ask a person to approve every move.
-- **`website`.** The agent works at drive.google.com in a browser signed in to the
+- **`apps-script`.** A small script in your church's Google account finds, downloads
+  and moves the recordings. It can only use those two
+  folders, and nobody has to approve each move. **Choose this if you want it to run by itself every week.**
+- **`built-in`.** Your agent's own connection to Google Drive. Some can't
+  download a full-length recording, and some ask you to approve every move.
+- **`website`.** Your agent uses drive.google.com in a browser, signed in to the
   church's Google account.
 
 ## What to have ready
 
-- **The church's Google account,** and a person who can sign in to it.
-- **Two folders** in its Drive: one recordings arrive in, and one for those that are
-  done. The person who records can add files to the first.
-- **For `apps-script`:** somewhere to keep the script's web address on the machine that
-  runs the work (`.env`, or the machine's environment), since the address is the key.
+- **Your church's Google account,** and someone who can sign in to it.
+- **Two folders** in Drive: one for new recordings, and one for finished ones. The person who records needs permission to add files to the first.
+- **For `apps-script`:** a private place to keep the script's web address on the computer that
+  does the work (`.env`, or the computer's environment). Treat that address like a password.
 
 ## What to ask your agent to do
 
-> Set up taking our recordings from Google Drive, as the page for the `drive` provider
-> says (https://solafide.dev/church-kit/providers/drive/), with the `apps-script` way.
-> Make the folders if they are not there, and show me the test file moving.
+> Set up Google Drive so you can pick up our recordings, the way https://solafide.dev/church-kit/providers/drive/ describes. Use the
+> `apps-script` way. Make the folders if we don't have them, and show me that a test file moves.
 
 For the agent: follow [The week from a Drive folder](../from-drive.md), "Setting up the
-script", step by step. In short: a new project at script.google.com signed in as the
-church, `providers/drive/apps-script.gs` pasted in, the two folders' ids at its top,
-`testMove` run once with the person there to approve, deployed as a web app run as the
-church's account, its address kept as `DRIVE_SCRIPT_URL`, and
+script", step by step. In short: make a new project at script.google.com signed in as the
+church, paste in `providers/drive/apps-script.gs`, and put the two folders' ids at its top. Run
+`testMove` once with the person there to approve it. Deploy it as a web app that runs as the
+church's account, keep its address as `DRIVE_SCRIPT_URL`, and run
 `uv run kit provider drive --check`. Write the folders by name in `config/drive.toml`:
 
 ```toml
@@ -43,38 +41,30 @@ inbox = "Sermon uploads"
 done = "Sermon uploads/Done"
 ```
 
-Write how the script was made in `agent/setup.md`, never its address or the folders'
+In `agent/setup.md`, write how you made the script. Never write its address or the folders'
 ids.
 
 ## What only a person can do
 
 - Sign in to the church's Google account.
-- Approve the script the first time it runs: Google asks the account's owner to let it
-  see and move files in Drive. The person's yes in the chat is enough for an agent signed
-  in as the church to click through itself.
-- Sign in again when Google asks the church's account to ("Verify it's you"), in the
-  agent's browser. The agent waits, and does nothing else in that window, until they
-  are done.
+- Approve the script the first time it runs. Google asks the account's owner to let it
+  see and move files in Drive. If the agent is signed in as the church, your yes in the chat is enough, and it can click through the screens itself.
+- Sign in again if Google asks ("Verify it's you"). The agent leaves that screen open for you and waits.
 
 ## Traps
 
-- **"Google hasn't verified this app".** Shown on the first run of the church's own
-  script, which Google has never reviewed. Expected: **Advanced**, then **Go to ChurchKit
+- **"Google hasn't verified this app."** You'll see this the first time, because it's your church's own
+  script and Google hasn't reviewed it. Click **Advanced**, then **Go to ChurchKit
   Drive (unsafe)**, then **Allow**.
-- **A script that is not the kit's.** Paste `providers/drive/apps-script.gs` whole. A
-  script written afresh may move the test file and still not answer the kit.
-- **Getting the address to the machine.** Never through the chat. An agent whose browser
-  cannot hand text to its machine can keep it in a private file in the church's Drive,
-  read it with its own Drive connection, and write it into `.env`.
-- **A folder's address or id in the repository.** Both are the way into the folder. Name
-  folders in words; the ids stay in the script, in the church's account.
-- **The script's address in the repository or the chat.** Anyone who has it can do what
-  the script does. If it leaks, deploy again for a new address.
-- **A new deployment has a new address.** After changing the script, deploy the same
-  deployment again (**Manage deployments**, edit, **New version**), or change
+- **Use ChurchKit's script, not a new one.** Paste in all of `providers/drive/apps-script.gs`. A
+  script the agent writes itself may move the test file and still not work with ChurchKit.
+- **Keep the script's address out of the chat and out of your church's files.** Anyone who has it can do what
+  the script does. If it gets out, deploy the script again to get a new address. If the agent can't copy it from its browser to its own computer, it can save it in a private file in the church's Drive,
+  read it with its Drive connection, and write it into `.env`.
+- **Don't save a folder's web address or id either.** Use the folder's name. The ids stay in the script.
+- **A new deployment has a new address.** After changing the script, update the same
+  deployment (**Manage deployments**, edit, **New version**), or change
   `DRIVE_SCRIPT_URL`.
-- **An agent's secure store that cannot put a secret into an address.** The script's
-  address is the secret, so keep it in `.env` on the machine, and write in
-  `agent/setup.md` how to deploy again for a new one.
-- **A connection that asks every time.** The week stops at the step that files the
-  recording until someone presses approve.
+- **Some agents' secure storage can't hold this address,** because the address itself is the secret. Keep it in `.env`, and write in
+  `agent/setup.md` how to make a new one.
+- **A connection that asks every time** stops the week at the last step until someone presses approve.

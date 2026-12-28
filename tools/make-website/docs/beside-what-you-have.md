@@ -1,91 +1,83 @@
 # Add it beside what your church already does
 
-Most churches already have a way of getting Sunday's sermon online. Often several people
-have a hand in it: one records, one uploads, the office writes the description, and
-somebody who left two years ago set up the accounts. It works, and nobody wants it
-disturbed.
+You'd like a sermon website, but you're not the person who posts the sermons. Maybe one person records, another uploads, the office writes
+the description, and whoever set up the accounts moved away two years ago. It works, and nobody wants you to mess with it.
 
-This guide is for someone who wants the sermon website and is not in charge of all that.
-It adds the Sermon Indexer beside what the church does now, so that:
+You don't have to. You can add a sermon website and leave everything else alone:
 
-- **nobody changes how they post.** The sermons keep going up exactly as they do today;
-- **you need nobody's password.** It reads what the public can already see;
-- **nothing the church has is altered.** No post, description, feed or setting is
-  touched;
-- **it can be undone** by deleting its two repositories.
+- **Nobody changes how they post.**
+- **You don't need anyone's password.** ChurchKit only reads what the public can already see.
+- **It doesn't change anything your church has:** no posts, descriptions, podcast settings or accounts.
+- **You can undo it** by deleting two folders on GitHub.
+
+## What to say to your agent
+
+> We only want a sermon website, made from what our church already posts. Don't change anything about how we post. Start with three sermons so I can show
+> people.
+
+Send this along with the message in [Start here](../../../docs/start.md). If you'd rather do it yourself, the steps are below.
 
 ## How it stays out of the way
 
-The Sermon Indexer needs sermon data, and [ChurchKit](../../../README.md) makes it. ChurchKit
-can run a church's whole week, but here it is used for one small job, called the
+The website needs information about each sermon, and [ChurchKit](../../../README.md) collects it. ChurchKit
+can do a lot more, but here it only does this one job, called the
 `website` flow:
 
 | Step | What it does | What it touches |
 | --- | --- | --- |
-| `import` | Reads the church's public podcast feed, or its public YouTube playlist, and begins a record for each sermon there. | Reads only. The same thing a podcast app does. |
-| `fetch` | Downloads each recording to the computer doing the work, so that it can be transcribed. | Reads only. |
-| `transcribe` | Turns the recording into a transcript. | Your computer. |
-| `read` | Reads the transcript and writes a summary, topics and the passage. | Your computer, or your AI agent. |
-| `publish` | Saves the sermon data in a private repository, and GitHub makes the website and puts it in a public one. | Those two repositories, and nothing else. |
+| `import` | Reads your church's public podcast feed or YouTube playlist, and starts a record for each sermon. | It only reads, like a podcast app does. |
+| `fetch` | Downloads each recording so it can be transcribed. | It only reads. |
+| `transcribe` | Transcribes the recording. | Your computer. |
+| `read` | Reads the transcript, writes a summary, and finds the topics and the passage. | Your computer, or your AI agent. |
+| `publish` | Saves the sermon information in a private folder on GitHub. GitHub builds the website and puts it in a public one. | Those two folders on GitHub, and nothing else. |
 
-Every step after the first works on a copy. The church's podcast host, its YouTube
-channel and its main website never hear from the kit, apart from a download of each
-recording, which is what any listener does.
+All your church's podcast service or YouTube channel sees is one download of each recording, just like any other listener.
 
 ## What you need, and what you do not
 
 You need:
 
-- **The address of the church's podcast feed, or of its YouTube playlist of sermons.**
-  Both are public. A podcast's feed address is on its host's settings page, and most
-  podcast directories show it. If you cannot find it, ask whoever uploads the sermons
-  for "the RSS feed address", which is not a secret.
-- **A free GitHub organization** to hold the data and the website. Name it for the church, so that it does not
-  depend on you.
-- **A computer to do the transcribing,** or an AI agent with one. Any computer works.
-- **Something to read each transcript:** the AI agent you already use, or a free Gemini
+- **The address of your church's podcast feed or YouTube playlist.**
+  Both are public. The feed's address is on the podcast service's settings page, and most
+  podcast directories show it. If you can't find it, ask whoever uploads the sermons
+  for "the RSS feed address." It isn't a secret.
+- **A free GitHub organization** to hold the files and the website. Name it for your church, so it isn't tied to
+  you personally.
+- **A computer to do the transcribing,** or an AI agent that has one. Any computer works.
+- **Something to write the summaries:** your AI agent, or a free Gemini
   key.
 
-You do not need:
+You don't need:
 
-- a login to the podcast host, to YouTube, to Facebook or to the church's website;
-- anyone to post differently, name files differently or fill in a form;
-- the church's domain. The site has a free address on GitHub from the first day, and
-  the church's own address can come later, or never.
+- a login for your podcast, YouTube, Facebook or your church's website;
+- anyone to post differently, name files differently or fill out a form;
+- your church's web address. The website gets a free address on GitHub. You can use your
+  church's own address later if you want to.
 
 ## Who to tell
 
-Nothing here needs anyone's permission in a technical sense, since everything it reads
-is public. Tell people anyway, before it is live:
+You don't need anybody's login or permission to make this work, because everything it reads
+is already public. Tell people anyway before you share it:
 
-- **A pastor or elder,** because it publishes a transcript of everything preached, and
-  makes it searchable. Some churches want certain sermons left out
+- **A pastor or elder.** The website publishes a transcript of every sermon and lets
+  people search it. Some churches want to leave certain sermons out
   (see "Leaving a sermon out" below).
-- **Whoever posts the sermons,** so that they know their descriptions are being read,
-  and are not surprised when you ask about one.
+- **Whoever posts the sermons.** They should know that the website uses their descriptions.
 
-Show them the site at its GitHub address first. It is public only to someone who has
-the address, and it is easy to take down.
+Show them the website at its GitHub address first. Nobody is likely to find it before you share the
+address, and you can take it down any time.
 
 ## Set it up
 
-With an AI agent, give it the message in [Start here](../../../docs/start.md) and say:
-"We only want the sermon website, from what the church already posts. Change nothing
-about how the church posts." The agent follows the same steps as below.
-
-By hand, follow [Set up by yourself](../../../docs/by-yourself.md) as far as having the
-church's copy of the kit on your computer, and then:
+These steps are for doing it by hand. Follow [Set up by yourself](../../../docs/by-yourself.md) until you have
+your church's copy of ChurchKit on your computer. Then:
 
 ```sh
 cp flows/examples/website.toml flows/website.toml
 uv sync --extra transcribe        # add --extra gpu on a machine with an NVIDIA card
 ```
 
-Where the sermons are read from is the setting of a provider, the kit's word for an
-outside system it reads or writes ([Providers and ways in](../../../docs/providers-and-ways-in.md)).
-Reading needs no account at either: both are public.
-
-**For a podcast,** give the feed's address to the provider `podcast`:
+**For a podcast,** save the feed's address:
 
 ```toml
 # config/podcast.toml
@@ -99,24 +91,23 @@ speaker = "John Smith"
 ```
 
 **For YouTube,** change the first step of `flows/website.toml` to
-`tool = "import-youtube"`, run `uv sync --extra youtube` as well, and give the
-playlist, or the channel, to the provider `youtube`:
+`tool = "import-youtube"`, run `uv sync --extra youtube` too, and save the address of the
+playlist or the channel:
 
 ```toml
 # config/youtube.toml
 import_from = "https://www.youtube.com/playlist?list=..."
 ```
 
-A podcast feed is the easier of the two. YouTube refuses requests for a video's audio
-from GitHub's and other hosted machines, so YouTube has to be worked on from a home or
-office connection.
+A podcast is easier. YouTube blocks downloads from GitHub and most online servers, so you'd have to do YouTube
+from a home or office internet connection.
 
 **Name the website:**
 
 ```toml
 # config/make-website.toml
 title = "Grace Community Church Sermons"
-url = "https://your-organisation.github.io/sermons"     # `kit setup website` writes this one itself
+url = "https://your-organization.github.io/sermons"     # `kit setup website` writes this one itself
 listen_label = "Spotify"
 listen_url = "https://open.spotify.com/show/your-show-id"
 ```
@@ -134,12 +125,12 @@ uv run kit check
 ```sh
 uv run kit start website --limit 3     # three to begin with
 uv run kit go                          # fetch and transcribe them
-uv run kit next                        # says the reading is waiting, and for whom
+uv run kit next                        # says the summaries are waiting, and for whom
 ```
 
-Have the reading done (your agent does each `read` step, or `go` does them itself with a
-Gemini key: [Settings](../../../docs/settings.md#who-answers-a-thinking-step)), then look at
-the site on your own computer before anyone else sees it:
+Your agent does each `read` step. If you use a Gemini key, `go` does them
+([Settings](../../../docs/settings.md#who-answers-a-thinking-step)). Then look at
+the website on your own computer before you show anyone:
 
 ```sh
 uv run kit make website --quick
@@ -147,8 +138,8 @@ uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 ```
 
 When it looks right, [put it online](online.md) and show the people you told.
-[A website from what you already post](../../../docs/website-from-posts.md), in ChurchKit's
-guides, then covers bringing in the rest of the back catalog a batch at a time.
+[A website from what you already post](../../../docs/website-from-posts.md)
+explains how to add the rest of your sermons, a few at a time.
 
 ## Each week after that
 
@@ -156,22 +147,21 @@ guides, then covers bringing in the rest of the back catalog a batch at a time.
 uv run kit go --start
 ```
 
-That looks for anything new in the feed or playlist and does every step a program can.
-Run it whenever suits you, some time after the sermon usually goes up. If the upload is
-late one week, nothing breaks: the sermon is picked up on the next run. With a podcast
-feed and a Gemini key the whole thing can run on a timer with nobody there
+This checks for new sermons and does everything a program can do.
+Run it any time after your sermon usually goes up. If the upload is
+late one week, the next run picks it up. If you use a podcast
+feed and a Gemini key, it can all run on a schedule by itself
 ([Running it on a schedule](../../../docs/on-a-schedule.md)).
 
 ## When what was posted is not quite right
 
-You do not control the titles and descriptions, and you do not need to.
+You can fix a mistake on the website without asking anyone to change what they posted.
 
-**The speaker and the passage** are read from the first lines of each description, in
-forms like `John Smith - Matthew 12:15-21`. What cannot be found is left empty, never
-guessed, and the reading step fills in the passage from the sermon itself when the
-preacher names one.
+**The speaker and the passage** come from the first lines of each description, when they look
+like `John Smith - Matthew 12:15-21`. If ChurchKit can't find one, it leaves it blank instead of
+guessing. It can also find the passage later in the sermon itself.
 
-**A wrong or missing detail** is put right on the website alone:
+**To fix a wrong or missing detail:**
 
 ```sh
 uv run kit set SERMON title "The Good Shepherd"
@@ -179,16 +169,14 @@ uv run kit set SERMON speaker "John Smith"
 uv run kit set SERMON passage "John 10:1-18"
 ```
 
-A person's word stands. A later import never replaces it, even when whoever posts the
-sermon edits the description afterwards. So the website can be right without anyone
-being asked to change what they wrote. If the same mistake comes up every week, that is
-the time to mention it, kindly, to whoever writes the descriptions.
+Your correction stays, even if someone edits the original description later. If you keep fixing the same mistake every week, that's
+a good time to mention it to whoever writes the descriptions.
 
-**A title like "Sunday Service, June 14"** can be replaced by the real title read from
-the video's thumbnail: `title_from = "picture"` in `config/read-transcript.toml`.
+**If your titles look like "Sunday Service, June 14,"** ChurchKit can read the real title from
+the video's thumbnail. Set `title_from = "picture"` in `config/read-transcript.toml`.
 
-**Something in the feed that is not a sermon** (an announcement, a trailer) gets a page
-like any other. Leave it out, as below.
+**If something in the feed isn't a sermon,** like an announcement or a trailer, it still gets a page.
+You can leave it out.
 
 ## Leaving a sermon out
 
@@ -197,30 +185,26 @@ uv run kit set SERMON public false       # off the website
 uv run kit set SERMON public true        # back again
 ```
 
-It keeps its place in the data, so the next import does not bring it back. To leave
+ChurchKit remembers, so the next import won't bring it back. To leave
 out everything before a certain day, set `since = "2020-01-01"` in the import tool's
 settings.
 
-When a post is taken down or made private where it was posted, leave the sermon out too, or have its page not play
-from there ([Listening and watching](players.md#what-a-page-can-play-from)).
+If someone takes down a sermon where it was posted, leave it out here too, or tell its page not to play
+it from there ([Listening and watching](players.md#what-a-page-can-play-from)).
 
 ## Keeping it out of people's way as it grows
 
-- **Its own address.** The site lives at its own address
-  (`your-organisation.github.io/sermons`, or later `sermons.yourchurch.org`). It is not
-  a page inside the church's main website, so whoever looks after that site has nothing
-  to install or maintain. A link to it is all the main site needs
-  ([Putting it online](online.md)). If whoever looks after that site wants the pages in it one day, they can be
+- **It has its own address.** Your main website doesn't change, so whoever runs it doesn't have to
+  install or maintain anything. All it needs is a link to your sermons
+  ([Putting it online](online.md)). If they'd like to add the sermon pages to the main website later, they can
   ([Inside the church's own website](inside.md)).
-- **It posts nothing.** The `website` flow has no step that does. If the church
-  later wants more of the week done for it, that is a decision for the people who post,
-  and [Automate the whole week](../../../docs/automate-the-week.md) is where it starts.
-- **Written down.** Everything about the set-up is in the repository: the settings in
-  `config/`, the flow in `flows/`, and, when an agent runs it, what the agent learned in
-  `agent/`. Someone else can take it over by reading it.
-- **The church's, not yours.** See that at least one other person from the church can sign in to the organization.
+- **It doesn't post anything.** If your church
+  wants more help later, talk to the people who post now, and start with
+  [Automate the whole week](../../../docs/automate-the-week.md).
+- **Someone else can take over.** The settings, the steps and your agent's notes are all saved with your church's files.
+- **It belongs to the church.** Make sure at least one other person can sign in to the GitHub organization.
 
 ## Undoing it
 
-Delete the website's public repository, and it is gone. Delete the private one too, if nobody wants the transcripts.
-Nothing else changes, because nothing else was changed.
+Delete the website's public repository on GitHub, and the website is gone. If nobody wants the transcripts, delete the private one too.
+Nothing else changes, because you never changed anything else.

@@ -3,7 +3,8 @@
 An AI agent can set up ChurchKit for you. You answer its questions, and it does the work. You don't
 need to know anything about computers. You need:
 
-- **An AI agent that has its own computer and web browser.** A free account is enough to start.
+- **An AI agent that has its own computer and web browser.** If you don't have one yet, start with [Muse](https://muse.ai), from Meta. A free account
+  is enough. Other agents with their own computer work too, like [GrokBot](https://x.ai/bot) (by xAI).
 - **About an hour.** The agent will ask you about your church, and now and then it will ask you to sign in somewhere or
   click a button.
 - **An idea of what you'd like help with.** It could be your sermons, the bulletin, your songs, clips for social media, or something else that

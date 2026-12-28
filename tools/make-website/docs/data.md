@@ -1,23 +1,23 @@
 # The data it reads
 
-The Sermon Indexer makes the website from the sermons in the church's [ChurchKit](../../../README.md): one small file for
-each in `data/sermons/`, with its transcript and picture beside it. This page says what it does with each part, for someone
-who decides what is worth making, or who feeds the website from a system of their own.
+The Sermon Indexer builds your website from the sermons in [ChurchKit](../../../README.md). Each sermon has a small file
+in `data/sermons/`, plus its transcript and artwork. This page explains what the website does with each piece. It helps if you're
+deciding what's worth adding, or if you want to use the website with a system of your own.
 
 ## Which sermons are on the website
 
-A sermon has a page once it may be shown, and has a **title**, a **date**, and **something to play** or a **transcript** to
+A sermon gets a page when it's approved and it has a **title**, a **date**, and either **something to play** or a **transcript** to
 read.
 
-**It may be shown** (`public` in its file) when somebody has said yes at the pause in its flow, or when its flow has no
-pause. A person can say it too: `uv run kit set SERMON public false` keeps one off, and `true` puts it there.
+**It's approved** (`public` in its file) when someone says yes at the pause in its flow, or right away if the flow doesn't have
+a pause. You can also decide yourself: `uv run kit set SERMON public false` keeps a sermon off the website, and `true` puts it on.
 
-So a sermon brought in from a podcast by a flow with no pause has a page at once, with its player, and gains its transcript
-and summary when those are made. One that has been transcribed and is posted nowhere has a page to be read. It is in the
-lists, the search, the topics and the Scripture pages like any other, and gains a player when it is posted. A church that
-wants only sermons that can be played sets `readable = false` in `config/make-website.toml`.
+If you import your podcast with a flow that has no pause, each sermon gets a page and a player right away. The transcript
+and summary show up when they're ready. If a sermon has a transcript but isn't posted anywhere, people can still read it and find it in the
+search. It gets a player once you post it. If you only
+want sermons that people can play, set `readable = false` in `config/make-website.toml`.
 
-`uv run kit show SERMON` says whether a sermon is on the website, why not when it is not, and since when its page is live.
+`uv run kit show SERMON` tells you whether a sermon is on the website, why it isn't, or how long its page has been live.
 
 ## What each piece adds
 
@@ -43,8 +43,8 @@ list of topics, `data/topics.json`, gives the Topics page its groups and each to
 
 ## `latest.json`
 
-Every build writes `latest.json` at the top of the site, for the church's main website
-or anything else to read:
+Each time the website is built, it includes a small file called `latest.json` about your newest sermon. Your main website
+can read it:
 
 | Key | What it holds |
 | --- | --- |
@@ -60,12 +60,11 @@ or anything else to read:
 
 ## Where the data comes from
 
-ChurchKit's tools make it. The shortest way is the flow `website`, which reads a podcast's feed or a YouTube playlist the
-church already posts to ([Add it beside what your church already does](beside-what-you-have.md)). A church that has ChurchKit
-do more of its week gets the same data as it goes.
+ChurchKit collects it. The easiest way is the flow `website`, which reads your podcast or YouTube playlist
+([Add it beside what your church already does](beside-what-you-have.md)). If ChurchKit posts your sermons, you already have everything the website needs.
 
-A church with a system of its own can write the files itself. They are plain JSON, described in full in
-[the data format](../../../docs/data-format.md), and `uv run kit check` checks every one. The least a sermon needs:
+If you have your own system, it can write the files itself. They're plain JSON, described in
+[the data format](../../../docs/data-format.md), and `uv run kit check` checks each one. This is the least a sermon needs:
 
 ```json
 {
@@ -82,6 +81,5 @@ A church with a system of its own can write the files itself. They are plain JSO
 
 ## What is not shown
 
-A sermon that nobody has approved, or that a person has said is not to be shown; a copy of the recording the church keeps to
-itself; and the text of a copyrighted Bible translation. Orders of service, songs, notes and what has happened to a sermon are
-not on the website.
+The website never shows a sermon that isn't approved, a recording you've kept private, or the text of a copyrighted Bible
+translation. It doesn't show your orders of service, songs, notes, or a sermon's history either.

@@ -1,47 +1,41 @@
-The church's YouTube channel. The kit does two things with it: it **publishes** each
-sermon's video there, with its title, words, picture and subtitles, and [clips](../clips.md) of it as Shorts; and it **imports**
-sermons the church has already posted, from a playlist or the whole channel, so they
-get transcripts, summaries and a page on the website.
+ChurchKit can post each sermon to your YouTube channel, with its title, description, thumbnail and captions. It can post
+[clips](../clips.md) as Shorts, too. It can also **import** sermons you've already posted, so they
+get transcripts, summaries and a page on your website.
 
 ## Which way in to choose
 
-**For publishing,** there are two:
+**To post,** there are two:
 
-- **`website`.** The agent uploads in YouTube Studio, in a browser signed in to the
-  church's Google account. Nothing to set up but that sign-in. This is the usual choice.
-- **`built-in`.** The agent's own product's connection to YouTube. Few can upload a
-  video and set its title, description, thumbnail, captions and who can see it; check
-  before choosing it.
+- **`website`.** Your agent uploads videos in YouTube Studio, in a browser signed in to the
+  church's Google account. Most churches use this one, since all you have to do is sign in.
+- **`built-in`.** Your agent's own connection to YouTube. Most of these can't upload a
+  video and also set its title, description, thumbnail, captions and visibility, so check
+  before you choose it.
 
-**For importing,** there is one, **`yt-dlp`**, a free program the kit installs. It sees
-only what anyone could see, so there is no account and nothing to sign in to, and it
-needs no choosing: a church that publishes by the website still imports by `yt-dlp`.
+**To import,** there's only one, **`yt-dlp`**, a free program that ChurchKit installs. It only sees
+public videos, so you don't have to sign in. You don't need to choose it. It works no matter how you post.
 
 ## What to have ready
 
-- **The church's Google account,** and a person who can sign in to it. A Google account
-  already has a YouTube channel of its own, named after the account. If the church has
-  no channel yet, that one can become the church's: rename it, and give it a handle
-  (`@yourchurch`) in YouTube Studio, **Customization**, **Profile**. No second channel
-  needs making.
-- **A browser the agent can use** that stays signed in to that account and can choose a
-  file to upload.
-- **A verified channel,** for most churches. A channel that has not verified a phone
-  number cannot put up a video longer than 15 minutes, and cannot set a custom
-  thumbnail. Most sermons are longer. Verifying is a code YouTube sends to a phone, so a
-  person at the church does it, once: YouTube Studio, **Settings**, **Channel**,
+- **Your church's Google account,** and someone who can sign in to it. If you don't have a YouTube channel yet, you can use the one that comes with that
+  account. Rename it, and give it a handle
+  (`@yourchurch`) in YouTube Studio, **Customization**, **Profile**.
+- **A browser your agent can use** that stays signed in and can upload files.
+- **A verified channel.** Until you verify a phone
+  number, YouTube won't accept videos longer than 15 minutes or custom
+  thumbnails, and most sermons are longer than that. YouTube sends a code to a phone, so someone
+  at your church has to do this once: YouTube Studio, **Settings**, **Channel**,
   **Feature eligibility**, **Intermediate features**, **Verify phone number**. Then write
   `verified = true` under `[setup]` in `config/youtube.toml`.
-- **For importing:** the address of the playlist of sermons, or of the channel. A
-  channel's address brings in its videos and its past live streams. And a home or office
-  connection: YouTube refuses requests for a video's details, and downloads, from GitHub
-  and other hosted servers.
+- **To import:** the address of your sermon playlist or your channel. If you use the
+  channel, you get all its videos and past livestreams. You also need a home or office
+  internet connection, because YouTube blocks downloads from GitHub
+  and most online servers.
 
 ## What to ask your agent to do
 
-> Set up YouTube for our church, as the page for the `youtube` provider says
-> (https://solafide.dev/church-kit/providers/youtube/). Look at the channel first and
-> tell me what is there before you change anything.
+> Set up YouTube for our church, the way https://solafide.dev/church-kit/providers/youtube/ describes. Look at our channel first, and
+> tell me what's there before you change anything.
 
 For the agent:
 
@@ -83,42 +77,37 @@ For the agent:
 
 ## Clips
 
-A clip of a sermon ([Clips](../clips.md)) is an upright video of three minutes or less, and YouTube makes that a
-**Short** by itself. It is uploaded like any video, by the same way in; nothing more is set up, and the channel need not
-be verified for it.
+A [clip](../clips.md) is a vertical video of three minutes or less, so YouTube automatically makes it a
+**Short**. There's nothing else to set up, and your channel doesn't have to be verified for it.
 
-- **A link in its words does not open.** The one that does is **Related video**, which can lead to the whole
-  sermon. YouTube offers it to a channel that has its advanced features.
-- **A trial of its own:** one clip that only people with the link can see. When the church has seen it, write
+- **Links in a Short's description don't work.** Use **Related video** to send people to the full
+  sermon. YouTube only offers it to channels with advanced features.
+- **Try one first,** as an unlisted video that only people with the link can see. When the church has seen it, write
   `trial_clip = true` under `[setup]` in `config/youtube.toml`.
 
 ## What only a person can do
 
 - Type the Google password, and approve the sign-in on their phone if Google asks.
 - Verify the channel's phone number with the code YouTube sends.
-- Say yes to any change to the channel itself: its name, handle, picture or banner.
-- Look at the trial post.
+- Approve any change to the channel itself, like its name, handle, picture or banner.
+- Check the test post.
 
 ## Traps
 
-- **"Processing abandoned: Video is too long".** The channel is not verified and the
-  video is over 15 minutes. The upload stays in Studio as a draft; it is not posted.
-  Verify the channel, delete nothing without the person's word, and post again.
-- **"To add custom thumbnails, verify your phone number".** The same: an unverified
-  channel. The video can go up without it.
+- **"Processing abandoned: Video is too long".** Your channel isn't verified, and the
+  video is over 15 minutes. It wasn't posted, but it's still in Studio as a draft.
+  Verify the channel and post again. The agent asks before it deletes anything.
+- **"To add custom thumbnails, verify your phone number".** Your channel isn't verified. The video can still go up without the thumbnail.
 - **"Is this video made for kids?"** YouTube will not save a video's visibility until
-  this is answered. A sermon is not (`made_for_kids = false`).
-- **Subtitles grayed out** while a video is still uploading. Finish, then add them on the
-  video's own **Subtitles** page.
-- **A video the church did not post.** Before changing a channel, look at every video on
-  it. Make one private rather than delete it, and only on the person's word.
-- **Importing from a server.** `yt-dlp` lists a playlist anywhere, but YouTube refuses a
-  video's details and downloads from hosted servers. Import from a computer at home or
+  you answer this. For a sermon, the answer is no (`made_for_kids = false`).
+- **You can't add captions while a video is still uploading.** Wait until it's done, and add them on the
+  video's **Subtitles** page.
+- **There may be videos on the channel you don't recognize.** Look through them before you change anything. Make a video private instead of deleting it.
+- **Importing doesn't work from an online server.** YouTube blocks it. Import from a computer at home or
   in the church office.
 - **A certificate error** from `yt-dlp` on an agent's machine behind a proxy: yt-dlp
   does not read `SSL_CERT_FILE`, so the machine's proxy certificate has to be added to
   the certificate bundle inside the kit's `.venv`. `uv sync` makes the `.venv` again and
   undoes it: write the fix in `agent/setup.md`, where the repair job sends the agent, and
   what the error looks like in `resources/youtube/notes.md`.
-- **`playlist` and `import_from` are different.** `playlist` is where a posted video is
-  added; `import_from` is where past sermons are read from.
+- **Don't mix up `playlist` and `import_from`.** New sermons get added to `playlist`. Past sermons come in from `import_from`.

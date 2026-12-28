@@ -67,7 +67,10 @@ You don't have to do all of this. Pick one thing, get it running, and add more w
 
 ## Getting started
 
-You need an AI agent that can use a computer and a web browser by itself. Set aside about an hour, and send it this:
+You need an AI agent that has its own computer and web browser. If you don't have one yet, start with [Muse](https://muse.ai), from Meta. A free
+account is enough. Others work too, like [GrokBot](https://x.ai/bot) (by xAI).
+
+Set aside about an hour, and send your agent this:
 
 > Read https://solafide.dev/church-kit/start/ and set up ChurchKit for our church. Follow it exactly, and ask me for
 > anything you need, one question at a time. I am not a technical person.
@@ -88,8 +91,8 @@ latest version.
 - **It doesn't guess.** If your agent doesn't know something, it asks you. When you correct something, your correction stays.
 - **It never takes the pastor's place.** It won't write sermons, prayers or pastoral advice
   ([here's why](docs/ai-agents.md#what-an-agent-will-not-do-and-what-it-will-tell-you)).
-- **It costs nothing to start.** ChurchKit is free, and so is putting your sermon website online. Some AI agents charge a monthly fee, but a
-  free account is enough to get started.
+- **It costs nothing to start.** ChurchKit is free, and so is putting your sermon website online. You can start with a free account
+  for your AI agent.
 
 ## How it works
 

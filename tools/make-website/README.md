@@ -1,63 +1,43 @@
 # Sermon Indexer
 
-A free website of every sermon your church has preached, where people can search every
-word, read along as they listen, and find sermons by book of the Bible, topic and
-speaker.
+The Sermon Indexer builds a free website for your church's sermons. People can search every sermon, read along while
+they listen, and browse by book of the Bible, topic or speaker.
 
-It is built from your church's sermon data and served as plain files, so there is no
-server to run, no database, and nothing to pay for. Each sermon plays from wherever your church
-posted it, so nobody has to move a recording.
+It plays each sermon from the place you already post it, like your podcast or YouTube, so you don't have to move any recordings.
+There's no server to run and nothing to pay for.
 
-The Sermon Indexer **ships with [ChurchKit](../../README.md), and requires the data
-ChurchKit builds.** ChurchKit is the free kit, also from
-[solafide.dev](https://solafide.dev), that keeps a small file of everything known about
-each sermon: its title, date, speaker and passage, its transcript, its summary and
-topics, and where it is posted. The Sermon Indexer reads those files and makes the
-website.
-
-You do not have to use the rest of ChurchKit to have the website. If your church
-already posts its sermons and you only want this, read
+It comes with [ChurchKit](../../README.md), free software that helps an AI agent take on your church's weekly work. ChurchKit transcribes your
+sermons and writes the summaries, and the Sermon Indexer turns them into a website. You don't have to use the rest of
+ChurchKit. If you already post your sermons and just want the website, read
 [Add it beside what your church already does](docs/beside-what-you-have.md).
 
-## What is on it
+## What people can do on it
 
-- **Home:** the newest sermons, and a search box that searches every word of every
+- **Find a sermon.** The home page shows your newest sermons and a search box that searches every word of every
   transcript.
-- **A page for each sermon:** the player, the summary, the topics, the Scripture it
-  refers to, and the full transcript. Click a sentence to play from there. Click a
-  Scripture reference to read the passage. **Save transcript as PDF** prints a clean
-  copy.
-- **All sermons,** by year.
-- **Scripture:** every book of the Bible, with the sermons preached from it and every
-  place a passage from it is mentioned.
-- **Topics:** each topic's page lists the sermons about it, and the parts of other
-  sermons that teach on it, each link opening at that part.
-- **Speakers,** once more than one person has preached.
-- **Sections of your own** on each sermon's page, such as questions for small groups or
-  a link to the handout.
-- **`latest.json`,** for the church's main website to show the newest sermon.
+- **Listen and read along.** Each sermon has a player, a summary, topics and the full transcript. Click a sentence to play the sermon from
+  there, or save the transcript as a PDF.
+- **Look up a passage.** Click any Scripture reference to read it. The Scripture index lists the sermons from each book of
+  the Bible, and every time a passage is mentioned.
+- **Browse** by year, topic or speaker. A topic's page links straight to the part of a sermon that covers it.
 
-## What it needs
+You can also [add your own sections](docs/sections.md) to each sermon, like small group questions or a link to the handout, and
+[show your newest sermon](docs/data.md#latestjson) on your church's main website.
 
-- **Sermons that are already online somewhere:** a podcast, or YouTube. A page plays the
-  sermon from there.
-- **A free GitHub organization** for the church. GitHub keeps the church's files, private, and serves the
-  website from a public repository of its own.
-- **A copy of ChurchKit,** which is where the sermon data lives and what builds the
-  site. An AI agent can set it up and run it, or a person with a terminal can.
+## What you need
 
-A sermon appears on the site once it has a title, a date, and somewhere to play or
-a transcript to read, and once somebody has said yes where its flow asks for that.
-The transcript, the summary, the topics and the Scripture index fill in as that data is
-made. [The data it reads](docs/data.md) says what each piece of data adds to a page.
+- **Sermons that are already online,** as a podcast or on YouTube.
+- **A free GitHub organization** for your church. GitHub stores your church's private files and puts the
+  website online.
+- **ChurchKit.** An AI agent can set it up for you, or you can do it yourself at a command line.
 
-## Getting it
+## Getting started
 
-| You are | Read |
+| If you | Read |
 | --- | --- |
-| Starting from nothing, with an AI agent to do the work | [Start here](../../docs/start.md), in ChurchKit's guides. Tell the agent you want the website. |
-| Someone who wants only the website, beside the way the church already posts | [Add it beside what your church already does](docs/beside-what-you-have.md) |
-| Already using ChurchKit | You have it. `uv run kit make website` makes it, `uv run kit setup website` puts it online, and the guides below change it. |
+| Want an AI agent to set it up | [Start here](../../docs/start.md), in ChurchKit's guides. Tell the agent you want the sermon website. |
+| Only want the website, and don't want to change how your church posts | [Add it beside what your church already does](docs/beside-what-you-have.md) |
+| Already use ChurchKit | Ask your agent to put your sermon website online. `uv run kit make website` builds it, and `uv run kit setup website` publishes it. |
 
 ## The documentation
 
@@ -68,39 +48,38 @@ The same guides are published at
 
 | Guide | What it covers |
 | --- | --- |
-| [Add it beside what your church already does](docs/beside-what-you-have.md) | Having the website without changing how anyone posts, without anyone's passwords, and in a way that can be undone. |
-| [Putting it online](docs/online.md) | Seeing it on your own computer, giving it a public repository and an address, how it stays up to date, taking a sermon down, and linking to it from the church's main website. |
+| [Add it beside what your church already does](docs/beside-what-you-have.md) | Add the website without changing how anyone posts or asking for passwords. |
+| [Putting it online](docs/online.md) | Publish the website, choose its address, keep it up to date, and take a sermon down. |
 
 ### Making it yours
 
 | Guide | What it covers |
 | --- | --- |
-| [Making it look like your church](docs/look.md) | Themes, the name and logo, colors, fonts, layout, and a stylesheet or page templates of your own. |
-| [Inside the church's own website](docs/inside.md) | The sermon pages in the church's main website, at an address such as `yourchurch.org/sermons`, with its menu and colors: moving there with no broken link, and having that website built again by itself. |
-| [Listening and watching](docs/players.md) | Which player a page shows, the switch between audio and video, and where people follow your sermons. |
-| [Scripture on the site](docs/scripture.md) | How references are found, the Bible that is shown, and a link out to another translation. |
-| [Sections of your own](docs/sections.md) | Adding a section to every sermon's page that shows something your church keeps about its sermons. |
+| [Making it look like your church](docs/look.md) | Set the theme, name, logo, colors, fonts and layout. |
+| [Inside the church's own website](docs/inside.md) | Put your sermon pages in your main website, at an address like `yourchurch.org/sermons`, without breaking old links. |
+| [Listening and watching](docs/players.md) | Choose between audio and video, and link to your podcast. |
+| [Scripture on the site](docs/scripture.md) | Choose which Bible the website shows, and link to another translation. |
+| [Sections of your own](docs/sections.md) | Add small group questions, a handout link or anything else to each sermon's page. |
 
 ### Reference
 
 | Guide | What it covers |
 | --- | --- |
-| [The data it reads](docs/data.md) | Which sermons are on the site, what each part of a sermon's data adds to a page, and `latest.json`. |
-| [The pages without a frame](docs/form.md) | For whoever builds the church's own website: what ChurchKit hands over, and what to do with it. |
+| [The data it reads](docs/data.md) | Which sermons show up, what each piece of information adds, and `latest.json`. |
+| [The pages without a frame](docs/form.md) | For the developer or agent who builds your church's main website. |
 | [Every setting](docs/settings.md) | Each setting in `config/make-website.toml`, with its default. |
 
 ## What it costs
 
-Nothing. The site is plain files on GitHub Pages. Making the transcripts and summaries
-it shows is ChurchKit's work, which runs on a computer the church already has and is
-built to cost nothing as well.
+Nothing. The website is free on GitHub Pages. ChurchKit makes the transcripts and summaries on a computer you already have,
+and it's free too.
 
 ## Scripture text
 
-The site shows passages from the [Berean Standard Bible](https://berean.bible), which is
-in the public domain. The King James Version and the American Standard Version come
-with it too. A link out to another translation's own website is a setting. Copyrighted
-translations such as the ESV are not stored, shown or processed.
+The website shows passages from the [Berean Standard Bible](https://berean.bible), which is
+in the public domain. You can use the King James Version or the American Standard Version instead, and you can
+link to another translation. The Sermon Indexer doesn't store, show or process copyrighted
+translations such as the ESV.
 
 ## License
 

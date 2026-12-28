@@ -1,19 +1,19 @@
 # Listening and watching
 
-A sermon's page plays the sermon from wherever the church posted it. The site stays small and free
-to host, and the church's podcast host and YouTube channel still count every play.
+Your sermon website plays each sermon from the place you posted it, like your podcast or YouTube. That keeps the website free to run, and your podcast and
+YouTube channel still count every play.
 
 ## What a page can play from
 
-Each sermon's data lists where its recording exists (`media`). A page can play one that is:
+A page can play a sermon from:
 
-- **a sound file with an address of its own,** which is what a podcast feed gives each episode. The
-  page shows an audio player, with a link to open the episode where the church posted it;
+- **your podcast,** or any other audio file with its own web address. The
+  page shows an audio player and a link to the episode;
 - **a YouTube video.** The page shows the YouTube player.
 
-A sermon with neither can still be there to read, by its transcript.
+If a sermon has neither one, people can still read the transcript.
 
-When a post was taken down or made private, tell the page not to play it:
+If you take a post down or make it private, tell the page not to play it:
 
 ```sh
 uv run kit set SERMON media '{"at": "youtube", "play": false}'
@@ -21,7 +21,7 @@ uv run kit set SERMON media '{"at": "youtube", "play": false}'
 
 ## Audio first, or video first
 
-A sermon posted as audio and as video can be both listened to and watched:
+If you post both audio and video, you choose which one people see first:
 
 ```toml
 # config/make-website.toml
@@ -29,20 +29,19 @@ player = "audio"      # which the page shows first: "audio" or "video"
 switch = true         # offer a button for the other
 ```
 
-A visitor's choice is remembered by their browser for the next sermon they open. With
-`switch = false` the page shows only the first.
+The website remembers which one each visitor picked. With
+`switch = false`, the page only shows the first.
 
-Clicking a sentence of the transcript, a topic's section or a Scripture reference plays
-from that moment in whichever player is showing.
+When someone clicks a sentence in the transcript, a topic or a Scripture reference, the player jumps to
+that moment.
 
 ## When the video is of the whole service
 
-Some churches post the sermon by itself as audio, and leave the video as the live stream
-of the whole service. Each copy in the sermon's data says where the sermon is in it
-(`sermon_bounds`), so a click on a sentence lands on the same words in either player. ChurchKit writes
-this down when it cuts the sermon from the stream
-([A sermon video from your live stream](../../../docs/from-a-live-stream.md)). For a video of a whole
-service that somebody else put up, say it yourself, in seconds:
+Maybe your podcast has just the sermon, but your YouTube video has the whole service. ChurchKit keeps track of where the sermon is in each recording
+(`sermon_bounds`), so a click on a sentence goes to the right place in either one. It
+knows this when it cuts the sermon from your livestream
+([A sermon video from your live stream](../../../docs/from-a-live-stream.md)). If you put up the video of the whole
+service yourself, tell ChurchKit where the sermon starts and ends, in seconds:
 
 ```sh
 uv run kit set SERMON media '{"at": "youtube", "url": "https://www.youtube.com/watch?v=abc123XYZ_0", "sermon_bounds": {"start": 1680, "end": 4370}}'
@@ -56,6 +55,6 @@ listen_label = "Spotify"
 listen_url = "https://open.spotify.com/show/your-show-id"
 ```
 
-The footer of every page then says "Listen on Spotify", with that link, and a sermon's
-audio player says "Open on Spotify" beside its link. Leave `listen_url` empty to hide the
-footer link.
+This adds a "Listen on Spotify" link at the bottom of every page, and an "Open on Spotify" link next to each
+audio player. Leave `listen_url` empty to hide the
+link at the bottom.

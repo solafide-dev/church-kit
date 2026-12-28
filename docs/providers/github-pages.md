@@ -1,72 +1,68 @@
 # GitHub Pages
 
-GitHub serves the church's website free of charge from a public repository. The church's own
-repository, with its records, its settings and its agent's notes, is private, so the website
-has one of its own: it holds the finished pages and nothing else, and only the kit writes to it.
+GitHub Pages puts your sermon website online for free. The website gets its own public folder on GitHub, which holds only the finished
+pages. Your church's other files stay in a separate, private one.
 
 ## What to ask your agent to do
 
-> Give our sermon website a repository of its own, as the page for the `github-pages` provider
-> says. Show me what will be made public before you do it.
+> Put our sermon website online, the way https://solafide.dev/church-kit/providers/github-pages/ describes. Before you do it, show me what will be
+> public.
 
-One command does it, run where someone is signed in to GitHub (`gh auth login`) as an owner of
+It takes one command. Run it where someone is signed in to GitHub (`gh auth login`) as an owner of
 the church's organization:
 
 ```sh
 uv run kit setup website
 ```
 
-It says what it will do, and does nothing until it is run again with `--yes`, because it makes
-something public. Each step looks whether it is done already. Where a step cannot be done by a
-command, it says what to press.
+It tells you what it's going to do. Because it makes something public, it doesn't do anything until you run it again with `--yes`. It skips any
+step that's already done. If a step has to be done by hand, it tells you what to click.
 
-**Run again for a website that is up, with `--yes` or `--new-key --yes`, it makes the website from the folder it is run in, and sends it.** So first
-`uv run kit pull`, in a folder with nothing unsaved (`git status --short` prints nothing) and nothing unsent (`git log --oneline @{u}..` prints
-nothing: an update is saved in the folder before it is sent). An older copy would put an older website up, and a
-change that is not saved yet would be public.
+**Be careful if your website is already online.** With `--yes` or `--new-key --yes`, this command rebuilds the website from the folder you run it in, and publishes it. An old copy
+of the folder would publish an old website, and an unsaved change would become public. So run
+`uv run kit pull` first, and make sure nothing is unsaved (`git status --short` prints nothing) or unsent (`git log --oneline @{u}..` prints
+nothing).
 
-**Where the agent's own machine has only a token,** the owner's computer can run the command
-([how](../updating.md#step-4-on-the-owners-computer)). `uv run kit setup website --by-hand` prints every step for a browser, and
-is for where that cannot be: for a church whose website is up already, it is away while the steps are done.
+**If your agent only has a token,** the owner can run the command on their own computer
+([here's how](../updating.md#step-4-on-the-owners-computer)). If that isn't possible either, `uv run kit setup website --by-hand` prints every step for a browser. If your website is
+already online, it will be down while you do them.
 
-**The address.** One of GitHub's own goes with the name of the repository that is served. So where the church's own repository serves the
-website today, the command gives that name to the website's new repository and renames the church's own, so that every link goes on
-working. Its settings, its secrets and a token for it stay with it. Every other copy of the church's folder has to be told
-(`git remote set-url origin ...`), before anything else is run there.
+**The address.** A GitHub address comes from the repository's name. If your church's own repository serves the
+website today, the command gives that name to the website's new repository and renames the church's, so your links keep
+working. The church's repository keeps its settings, its secrets and its token. On every other computer that has a copy of the church's folder, point it at the new name
+(`git remote set-url origin ...`) before you run anything else.
 
-**The pages are on a branch called `site`,** and there is no `main`. A machine that was forgotten, and still saves to the old name, looks
-for `main` first and stops, so that nothing of the church's gets there. If something does all the same, the website is not sent over it:
+**The pages are on a branch called `site`,** and there's no `main`. That protects you if you forget a computer that still saves to the old name. It looks
+for `main`, doesn't find it, and stops, so your private files don't end up there. If something does get there, ChurchKit won't publish the website over it:
 [Fixing things](../fixing-things.md#a-machine-saved-to-the-websites-repository).
 
 ## Which way in to choose
 
-- **`key`** is for the GitHub Action, which makes and sends the website each time something it is
-  made from is saved. Nothing has to be chosen for it: the Action always goes this way, with a key
-  that opens the website's repository and no other. To send it from a machine once all the same:
+- **`key`** is what most churches use, and you don't have to choose it. GitHub rebuilds and publishes the website every time you save something it
+  shows, with a key that only opens the website's repository. If you ever need to publish it from your own computer:
   `uv run kit send website --way git-push`, or `--way token`.
-- **`token`** or **`git-push`** are for a church whose agent, or a person's computer, sends the
-  website. Write `made_by = "agent"` in `config/make-website.toml`, so that only one does it.
+- **`token`** or **`git-push`** is for publishing the website from your agent's computer, or your own,
+  instead of from GitHub. Write `made_by = "agent"` in `config/make-website.toml`, so they don't both do it.
 
 ## What to have ready
 
-- The church's organization on GitHub, and someone who is an owner of it signed in where the command
-  is run.
-- For an address of the church's own (`sermons.yourchurch.org`): whoever manages the church's
-  domain, once, to add one `CNAME` record.
+- Your church's organization on GitHub, and one of its owners signed in where you run the command.
+- If you want your own address, like `sermons.yourchurch.org`, the person who manages your church's
+  domain. They add one `CNAME` record, once.
 
 ## What only a person can do
 
-Say yes to making the website's repository public, and sign in to GitHub. By hand, GitHub also asks them to confirm that it is them, by a
-password or a code, before it takes a key.
+Approve making the website public, and sign in to GitHub. If you do the steps by hand, GitHub also asks for a
+password or a code before it accepts a key.
 
 ## What is public, and what happens to a page that is taken down
 
-Everything in the website's repository can be read by anyone: the finished pages, the pictures, and `made.json`, which
-says which sermons are on the website, since when, and which version of the kit made it. Each new website takes the
-place of the last, so a sermon that is taken down is gone from the website and from the repository at once. GitHub may go
-on showing the old copy for a time to somebody who has its exact address.
-[Putting it online](../../tools/make-website/docs/online.md#taking-a-sermon-down) says what to do when something must
-vanish.
+Anyone can see what's in the website's repository: the finished pages, the pictures, and `made.json`, which
+lists the sermons on the website, when each one was added, and which version of ChurchKit built it. Each new version of the website replaces
+the last one. When you take a sermon down, it's gone from both places. For a while, GitHub may
+still show the old copy to someone who has its exact address.
+[Putting it online](../../tools/make-website/docs/online.md#taking-a-sermon-down) explains what to do if something has to be
+completely gone.
 
 ## The token
 
@@ -76,21 +72,21 @@ repositories**, the website's alone, with **Contents: Read and write**. Keep it 
 
 ## Traps
 
-- **The Action says GitHub did not take the key.** First `uv run kit pull`, in a folder with nothing unsaved. Then `uv run kit setup website --new-key --yes` makes a new
-  one, in place of the old, and keeps it as the secret.
-- **Deploy keys turned off.** GitHub turns them off in new organizations. `uv run kit setup
-  website` turns them on, when an owner is signed in, and says so before it does. **Every older key works again by that,**
-  in every repository there: it names those that may write, and one that nothing needs is deleted in that repository's **Settings**, **Deploy keys**.
-- **The address is in use by the old repository.** GitHub serves an address from one repository at
-  a time. The command takes it off the old one and puts it on the new one, one after the other, and the website goes on answering.
-- **A link to the old repository's issues.** The website's repository has its issues off, unless it takes the name of one that had them on. Turn them on in its
-  **Settings**, **Features**, where the church asks people to write there.
-- **The church's own repository served pages before.** GitHub stops that when it turns private, and nothing has to be turned off.
-- **"The website to be sent has 2 sermons, and the one that is there has 40".** It was not sent, since something is
-  probably missing. If it is meant to be so: `uv run kit send website --fewer`, or on GitHub the Action's **Run workflow**, with
-  the box ticked.
-- **The church's own repository named here.** Everything in the place named is replaced, so the
-  kit refuses it.
+- **GitHub didn't accept the key.** Run `uv run kit pull` first, in a folder with nothing unsaved. Then run `uv run kit setup website --new-key --yes`. It makes a new
+  key, replaces the old one, and saves it as the secret.
+- **Deploy keys are turned off.** GitHub turns them off in new organizations. If an owner is signed in, `uv run kit setup
+  website` tells you and then turns them on. **That also turns every older deploy key back on,**
+  in every repository in the organization. The command lists the ones that can make changes. If you don't need one, delete it in that repository's **Settings**, **Deploy keys**.
+- **The old repository is still using the address.** Only one repository can use an address at
+  a time. The command moves it from the old one to the new one, and the website stays up.
+- **A link goes to the old repository's issues.** The website's repository has issues turned off, unless it took the name of a repository that had them on. If you ask people to report problems there, turn them on in its
+  **Settings**, **Features**.
+- **Your church's own repository used to serve the website.** GitHub stops that when the repository becomes private. You don't have to turn anything off.
+- **"The website to be sent has 2 sermons, and the one that is there has 40".** ChurchKit didn't publish it, because something is
+  probably missing. If you meant to do that, run `uv run kit send website --fewer`. On GitHub, use the Action's **Run workflow** and
+  check the box.
+- **Don't name your church's own repository here.** Publishing the website replaces everything in the repository you name, so
+  ChurchKit refuses this one.
 
 ## Reference
 

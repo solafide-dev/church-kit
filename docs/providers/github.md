@@ -1,42 +1,33 @@
 # GitHub
 
-GitHub keeps the church's own repository, private: its sermons, orders of service, songs, flows, settings and
-the agent's notes. Saving the church's work sends what changed there, and `uv run kit pull` brings in what others
-saved ([Saving the church's work](../saving.md)). The website is served from another repository, a public one
+GitHub is a free service that stores your church's files. ChurchKit uses it to back up your sermons, services, songs and settings in a private folder,
+called a repository, that belongs to your church. If a computer dies or you switch agents, everything is still there
+([Saving the church's work](../saving.md)). Your sermon website has its own public repository
 ([GitHub Pages](github-pages.md)).
 
 ## Which way in to choose
 
-- **`git-push`.** git commits and pushes. Choose it on a person's own computer that is
-  already signed in to GitHub, or a machine where git can be given the church's token.
-- **`token`.** The changed files go to GitHub's own web address with a fine-grained token
-  for the church's repository alone. Choose it for an agent with its own computer,
-  especially one that keeps keys in a secure store of its own: it sends text, pictures,
-  removals and renames as one saved change, and nobody is asked to approve each save.
-- **`built-in`.** The agent's own product's connection to GitHub. Many send text files
-  only, or ask a person to approve every save. Choose it only after its check shows it
-  sends pictures and removals, and only if someone is happy to approve each save.
-
-For an agent working with nobody watching, `token` is the one.
+- **`token`.** Your agent uses a special key, called a token, that only opens your church's repository. **Choose this if your agent works on its own.** It can save
+  everything, including pictures and deleted files, and nobody has to approve each save.
+- **`git-push`.** Choose this on your own computer, if you're
+  already signed in to GitHub there.
+- **`built-in`.** Your agent's own connection to GitHub. Many of these only save text files, or ask you to approve every save. Choose it only if its check shows that it can
+  save pictures and delete files, and if you don't mind approving each save.
 
 ## What to have ready
 
-- **A GitHub account that belongs to the church,** made with the church's own mailbox,
-  and an organization the church owns, with the church's private repository in it, made from the kit's
-  template ([Start here](../start.md), stage 3). Signing up with the church's Google account
-  ("Continue with Google") needs no GitHub password: GitHub emails a code to the church's
-  mailbox instead.
-- That account must be an owner of the organization, or have write access to the
+- **A GitHub account that belongs to the church,** set up with the church's email address,
+  and a GitHub organization with your church's private repository in it ([Start here](../start.md), stage 3 sets this up). If you sign up with the church's Google account
+  ("Continue with Google"), you don't need a GitHub password. GitHub emails you a code instead.
+- That account has to own the organization, or have write access to the
   repository.
-- **Where the token will be kept:** the agent's secure store, or `.env` on the machine
-  that runs the work.
+- **A safe place for the token:** your agent's secure storage, or `.env` on the computer
+  that does the work.
 
 ## What to ask your agent to do
 
-> Set up saving to our GitHub repository by the kit's `token` way, as the page for the
-> `github` provider says (https://solafide.dev/church-kit/providers/github/). Make the
-> token for this one repository, keep it where your product keeps keys, and show me that
-> a save works.
+> Set up GitHub so you can save our files by yourself, the way https://solafide.dev/church-kit/providers/github/ describes. Use a token that
+> only opens our repository, keep it somewhere safe, and show me that saving works.
 
 For the agent:
 
@@ -84,18 +75,17 @@ For the agent:
 <a id="a-change-to-a-workflow"></a>
 ## A change to a workflow
 
-A workflow is what GitHub runs by itself, such as `.github/workflows/site.yml`, which makes the website. GitHub takes a
-change to one only from somebody who may change workflows. A token with **Contents** alone sends everything else, and
-is refused for a save that has such a file in it. `uv run kit save` says so and names the file, and nothing is saved on GitHub. Version 0.8.0
-of the kit changes `site.yml`; the entry of a later version says so when it does.
+A workflow is something GitHub runs by itself, like `.github/workflows/site.yml`, which builds your website. Some ChurchKit updates change that file, and
+GitHub only accepts the change from someone who's allowed to change workflows. If your token only has **Contents**, GitHub refuses the whole
+save. `uv run kit save` tells you which file caused it. The changelog says when a version changes this file.
 
-There are two ways. Either is enough.
+You can fix it either of these ways.
 
-**Give the token the permission.** A person signed in to GitHub opens the token (step 1 above has the way there), presses **Edit**, and adds
-**Workflows**, **Read and write**. Then save again. The token itself stays the same. It can from then on change what GitHub runs.
+**Give the token permission.** Someone signed in to GitHub opens the token (step 1 above shows where), clicks **Edit**, and adds
+**Workflows**, **Read and write**. Then save again. The token stays the same, but from now on it can change what GitHub runs.
 
-**Send that one file ahead,** from a machine where an owner is signed in to GitHub. The token stays as it is, and this is done again for each
-version that changes the file. VERSION is the kit's version that you took in, such as `0.8.0`. If `git config user.email` prints nothing
+**Or send that one file first,** from a computer where an owner is signed in to GitHub. The token doesn't change, but you'll do this again for each
+version that changes the file. VERSION is the version you're updating to, such as `0.8.0`. If `git config user.email` prints nothing
 there, [give git a name](../updating.md#a-name-for-git) first:
 
 ```sh
@@ -114,38 +104,33 @@ uv run kit pull
 uv run kit save "Take in the newest ChurchKit"
 ```
 
-`kit pull` finds the same file on both sides and goes on. The folder `workflow-ahead` may be deleted afterwards.
+`kit pull` sees that the file is already there and goes on. You can delete the folder `workflow-ahead` afterward.
 
 ## What only a person can do
 
-- Sign in to GitHub: the Google password, or the code GitHub emails to the church's
-  mailbox, typed into GitHub's page.
-- Agree how long the token lasts.
-- Where the agent's browser and its secure store cannot meet: make the token in their own
-  browser and paste it into the store's page.
+- Sign in to GitHub, with a password or the code that GitHub emails to the church.
+- Decide how long the token should last. When it runs out, your agent can't save until you make a new one.
+- Sometimes, make the token in your own browser and paste it into your agent's secure storage. Your agent will tell you if you need to.
 
 ## Traps
 
-- **Deploy keys and SSH.** Some agents' machines cannot reach GitHub over SSH at all: the
-  connection is reset before the key is checked. A deploy key is no use there, and turning
-  deploy keys on for an organization changes a policy for every repository in it. Use the
+- **Don't use deploy keys or SSH.** Some agents' computers can't reach GitHub over SSH at all, so a deploy key doesn't help. Turning
+  deploy keys on also changes a rule for every repository in the organization. Use the
   `token` way.
-- **A token made in the agent's own browser** that the person cannot copy out of it. Make
-  it where the store's page opens.
-- **A person's own GitHub account signed in to the agent's browser** stays signed in
-  there, with everything that account can reach. Sign in with the church's account, and
-  sign out of a personal one when the set-up is done.
-- **A built-in connection that asks every time.** Each save waits for a person to press
-  approve, so a flow left to run by itself stops at its last step.
-- **A fork cannot be private.** A repository made with **Fork** has to leave the fork network first: its **Settings**,
-  at the bottom **Leave fork network**, then **Change visibility**. One made from the template is private from the start.
-- **"Resource not accessible by integration"** from a built-in connection: it is not
-  installed on the church's organization with the repository chosen.
-- **GitHub has a change this folder does not.** The `token` way refuses to send, and says
-  to run `uv run kit pull` first. A private repository cannot be read by plain `git pull` on a
-  machine that has only the token.
-- **The token's end date.** Saving stops on that day. Write it in `agent/setup.md` and
-  tell the person before it comes.
+- **The token was made in the agent's browser, and you can't copy it out.** Make
+  it in the browser where the secure storage page opens.
+- **Someone's personal GitHub account is signed in to the agent's browser.** The agent can then reach everything that account can. Use the church's account, and
+  sign out of the personal one when you're done.
+- **A built-in connection that asks every time.** Each save waits for someone to press
+  approve, so work that should run by itself stops at the last step.
+- **A fork can't be private.** If your repository was made with **Fork**, open its **Settings**,
+  scroll down to **Leave fork network**, and then use **Change visibility**. A repository made from the template is private from the start.
+- **"Resource not accessible by integration"** from a built-in connection means it isn't
+  installed on the church's organization with this repository chosen.
+- **GitHub has a change this folder doesn't.** The `token` way won't send anything until you run
+  `uv run kit pull`. On a machine that only has the token, plain `git pull` can't read a private repository.
+- **The token runs out.** Saving stops on that day. Write the date in `agent/setup.md`, and
+  tell the person ahead of time.
 
 ## Reference
 

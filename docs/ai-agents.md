@@ -64,7 +64,8 @@ transcribe on your graphics card and download from YouTube. It works when you as
 
 **An agent with its own computer.** It has a machine, a browser and often an email
 address of its own, and it can work when nobody is there. It is the kind that can take
-over a church's whole week, and the kind [Start here](start.md) is written for.
+over a church's whole week, and the kind [Start here](start.md) is written for. If you don't have one yet, start with [Muse](https://muse.ai), from Meta,
+since a free account is enough. [GrokBot](https://x.ai/bot) (by xAI) is another.
 
 Agents differ in what their machines let them do. The kit meets that where it happens:
 each tool's set-up says what it needs and what it will reach (`uv run kit tool NAME`),

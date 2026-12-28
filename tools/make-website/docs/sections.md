@@ -1,12 +1,19 @@
 # Sections of your own
 
-A sermon's page has a player, the passage, a summary with topics, and the transcript.
-A church can add sections of its own to every sermon's page, each showing one thing the
-church keeps about its sermons: questions for small groups, a link to the printed
-handout, the songs sung that morning, the words the church posted with the recording.
+Every sermon's page has a player, the passage, a summary, topics and the transcript.
+You can add your own sections, like small group questions, a link to the
+handout, or a summary in Spanish.
 
-A section is called a **block**. It is a few lines of settings. There is no code to
-write and no page template to replace.
+## What to say to your agent
+
+> After each sermon, write five questions for our small groups, and put them on the sermon's page under the summary.
+
+> Add a link to our printed handout on each sermon's page.
+
+The rest of this page is for your agent, or for you at a command line.
+
+A section is called a **block**. It only takes a few lines of settings. You don't have to write any
+code or change a page template.
 
 ## A block shows one piece of sermon data
 
