@@ -24,7 +24,7 @@ from string import Template
 from zoneinfo import ZoneInfo
 
 from . import DIST, WORK
-from . import contracts, copies, days, edges, flows, format2, history, locks, machine, media, private, progress, records, remade, shown, sound, tools
+from . import agreed, asking, contracts, copies, days, edges, flows, format2, history, locks, machine, media, private, progress, records, remade, shown, sound, tools
 from .settings import settings as church_settings
 from .text import marked, slugify
 
@@ -601,6 +601,11 @@ def say_how_long(job: Job) -> None:
     job.log(f"this step may take many minutes{long}. It prints nothing while it works. Give this command no time limit, and do not stop it.")
 
 
+def reaches_outside(step: flows.Step) -> bool:
+    """Whether a tool that is run by itself puts something out."""
+    return flows.is_posting(step) or step.tool == "send"
+
+
 def _handed_in(flow: flows.Flow, step: flows.Step, record: dict, done: bool) -> bool:
     """Whether an agent says that it has done this step: that is taken in on any day."""
     return done or read_answer(make_job(step, record, None, flow)) is not None
@@ -613,6 +618,8 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
     `batch` is for a task that works on many sermons at once (pushing, building): the
     sermons this one run is for, `record` among them."""
     in_flow = flow is not None
+    if (again or not in_flow and reaches_outside(step)) and (stopped := agreed.stops(flow, step)):  # the state of a step says it for the rest
+        return {"state": "not ready", "notes": [stopped]}
     if in_flow and not again:
         where = flows.state(flow, record)[step.id]
         if where["state"] in ("done", "skipped"):
@@ -631,9 +638,10 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
                 records.save(record)
     if step.is_pause:
         said = flows.put_question(flow, step, record)
+        whom = asking.lines(flow, step, record, step.id)
         return {"state": "waiting", "notes": [f"a pause: {step.pause.strip()}", *said,
-                                               "to ask the church, in the way it chose: uv run kit ask \"...\"",
-                                               f"when it has happened: uv run kit pass {records.ref(record)} {step.id} --by WHO",
+                                               *(whom or ["to ask the church, in the way it chose: uv run kit ask \"...\"",
+                                                          f"when it has happened: uv run kit pass {records.ref(record)} {step.id} --by WHO"]),
                                                *(f"and with what they say, {line}" for line in flows.at_approval(flow, step.id))]}
     if record is not None and records.kind_of(record) == "clip":
         from . import clips
@@ -776,11 +784,19 @@ def pass_pause(flow: flows.Flow, step: flows.Step, record: dict, by: str, note: 
         return "already passed"
     if where["state"] != "ready":
         return f"not reached yet: {where['why']}"
+    if it := asking.look(flow, step, record):
+        return (f"not passed. {it.stopped}" if it.stopped else f"not passed. This pause says whom it asks, so it takes the answer of somebody who is written down: "
+                f"uv run kit answer {records.ref(record)} {step.id} yes --by WHO --way WAY --words \"their own words\"")
     if not seen and (different := flows.since_asked(flow, step, record)):
         since = "the question was put" if step.id in flows.asked(flow, record) else "it was passed before, and that yes does not count for what is there now"
         return (f"not passed. The {flows.names(different)} changed since {since}. Show the person what is there now and ask again "
                 f"(`uv run kit next {records.ref(record)}` says what to tell them). When they have seen it and said yes: uv run kit pass {records.ref(record)} {step.id} --by {json.dumps(by, ensure_ascii=False)} --seen")
-    entry = {"done": records.now(), "by": by, "showed": flows.shown(flow, step, record), **({"places": there} if (there := days.places(flow)) else {})}
+    return write_yes(flow, step, record, by, note)
+
+
+def write_yes(flow: flows.Flow, step: flows.Step, record: dict, by: str, note: str = "", said: dict | None = None) -> str:
+    """Write down that a pause is passed, by whom, and, where it says whom it asks, what was asked and answered."""
+    entry = {"done": records.now(), "by": by, "showed": flows.shown(flow, step, record), **({"places": there} if (there := days.places(flow)) else {}), **(said or {})}
     if note:
         entry["note"] = note
     progress.of(record).setdefault("flows", {}).setdefault(flow.name, {})[step.id] = entry
@@ -982,6 +998,8 @@ def start(flow: flows.Flow, step: flows.Step, args: dict | None = None) -> dict:
 def _start(flow: flows.Flow, step: flows.Step, args: dict | None) -> dict:
     """Run a tool that begins sermons, and write a record for each one it found. A sermon
     that already has a record is refreshed, but only in the pieces this same tool gave."""
+    if stopped := agreed.stops(flow, step):
+        raise Refused([stopped])
     args = dict(args or {})
     sermon = flow.on == contracts.SERMON  # which of a day's sermons this is, when a person says
     takes = flows.tool_of(step).takes if flows.tool_of(step) else {}

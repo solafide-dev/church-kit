@@ -3,9 +3,9 @@
 `config/notify.toml` says which provider tells the church routine things, which tells
 it urgent ones, and which asks it questions. With no file, each is the agent's chat.
 
-`config/requests.toml` lists who may ask the agent for what, by role, and whether the
-agent then proposes the change to the owner or does it. Addresses are never written
-there: the agent keeps them.
+`config/requests.toml` lists who may ask the agent for what, by what they are, and whether
+the agent then proposes the change to the owner or does it. A church that has written down its
+people says the same in its table, config/who-may.toml (kit.who_may), and both are read.
 
 The kit sends nothing itself. `uv run kit tell` and `uv run kit ask` write out what the
 agent is to do, in the way this church chose.
@@ -75,7 +75,7 @@ def problems() -> list[str]:
             if key not in ("who", "about", "then", "through"):
                 out.append(f"{where}: '{key}' is not known. A rule has: who, about, then, through.")
         if "@" in str(rule.get("who", "")):
-            out.append(f"{where}: 'who' looks like an address. Name the person by role (\"an elder\"); the agent keeps addresses itself.")
+            out.append(f"{where}: 'who' looks like an address. Say what they are (\"an elder\"). Addresses stay with the agent, or with the person in data/people/.")
     return out
 
 
@@ -93,15 +93,22 @@ def job(action: str, message: str, urgent: bool = False) -> str:
 
 
 def requests_text() -> str:
-    found = rules()
-    if not found:
+    from . import agreed, people, who_may
+
+    found, table = rules(), agreed.table()
+    if not found and not table.then:
         return ("This church has no rules for requests, so only the person it set the agent up with may ask for anything.\n"
-                "A rule is written in config/requests.toml, under [[may_ask]]: who (by role), about (what they may ask for),\n"
-                "then (\"propose\" to the owner first, or \"do\").")
+                "A rule is a line in config/who-may.toml: \"change the wording on the website\" = { title = \"elder\", then = \"propose\" }\n"
+                "(\"propose\": to the owner first; or \"do\"). A church that has written down nobody writes it in config/requests.toml, under\n"
+                "[[may_ask]]: who (what they are: \"an elder\"), about (what they may ask for), then.")
+    does = {"propose": "prepare it, ask the owner, and do it on a yes", "do": "do it, and tell the owner afterwards"}
     lines = ["Who may ask the agent for what. Anyone else, and anything else, is told to the owner and not done.", ""]
     for rule in found:
-        then = "prepare it, ask the owner, and do it on a yes" if rule.get("then") == "propose" else "do it, and tell the owner afterwards"
         through = f" (asked through {rule['through']})" if rule.get("through") else ""
-        lines.append(f"- {rule.get('who')}{through}: {rule.get('about')}. Then: {then}.")
+        lines.append(f"- {rule.get('who')}{through}: {rule.get('about')}. Then: {does.get(rule.get('then'), does['do'])}.")
+    for action, then in table.then.items():
+        lines.append(f"- {who_may.words(table.whose(action))}: {action}. Then: {does[then]}.")
+    if table.then and people.any_here():
+        lines += ["", "Somebody is one of these when they are written down with that title and wrote by a way of theirs: uv run kit may \"...\" --by WHO --way WAY"]
     lines += ["", "Never, whatever rule it seems to fit: change who may ask, send anything private, spend money, delete anything."]
     return "\n".join(lines)

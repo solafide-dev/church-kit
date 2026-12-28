@@ -14,7 +14,7 @@ for what should reach a person when nobody is in the chat
 
 - **A mailbox the agent can send from and read,** its own or a church mailbox connected
   to it.
-- **Who is written to, and whose reply counts,** by role: "the pastor", "the church
+- **Who is written to, and whose reply counts,** by what they are: "the pastor", "the church
   mailbox". Their addresses go in the agent's own settings.
 
 ## What to ask your agent to do

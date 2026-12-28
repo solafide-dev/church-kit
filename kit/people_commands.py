@@ -1,0 +1,417 @@
+"""The commands about people: who is written down, whom to ask at a pause and what they said, and
+the word of somebody who may for what was changed. `kit.cli` puts them on the command line."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from . import agreed, asking, contracts, flows, history, people, records, runner, who_may
+from .people import KIND
+
+
+def add(sub, sermon, step_of) -> None:
+    """`sermon` and `step_of` find a sermon, and a step in a flow it is on, as every command does."""
+    p = sub.add_parser("people", help="the church's people: their titles, and how they are reached")
+    parts = p.add_subparsers(dest="part", metavar="PART")
+    p.set_defaults(run=cmd_people, part=None)
+
+    def ways(q):
+        q.add_argument("--title", action="append", default=[], help="what they are in the church, such as elder; once for each")
+        q.add_argument("--email", help="short for --reach email=ADDRESS")
+        q.add_argument("--reach", action="append", default=[], metavar="WAY=WHERE", help="how they are reached, the way to try first standing first: chat, email=ADDRESS, muse-network=NAME")
+        q.add_argument("--also", action="append", default=[], metavar="NAME", help="another name the church writes them by, as a sermon's speaker or in who serves")
+
+    q = parts.add_parser("add", help="write somebody down")
+    q.add_argument("name")
+    ways(q)
+    q = parts.add_parser("change", help="change somebody's titles, ways or names")
+    q.add_argument("who")
+    ways(q)
+    q.add_argument("--name", help="what they are called now")
+    q.add_argument("--no-title", action="append", default=[], metavar="TITLE", help="a title they no longer have")
+    q.add_argument("--no-reach", action="append", default=[], metavar="WAY", help="a way they are no longer reached by")
+    q.add_argument("--no-also", action="append", default=[], metavar="NAME")
+    q = parts.add_parser("show", help="one person, with where they are reached; for the agent's eyes, and for no note or log")
+    q.add_argument("who")
+    q = parts.add_parser("remove", help="take somebody off; what they said yes to stays as it was")
+    q.add_argument("who")
+    q = parts.add_parser("take-in", help="write down everybody on a list saved as a file (.csv), with the columns Name, and if you have them Title and Email")
+    q.add_argument("file")
+    q = parts.add_parser("everyone", help="read the church's list from where it is kept (`from` in config/people.toml), and keep nothing of it")
+    q.add_argument("words", nargs="*", help="only those whose name has these words, with where they are reached")
+    q = parts.add_parser("admin", help="the church's first admin; or one in the place of an admin who has gone, which takes nobody's word and is written in agent/decisions.md")
+    q.add_argument("who")
+    q.add_argument("--instead-of", metavar="WHO", help="the admin who has gone")
+    q.add_argument("--why", default="", help="what happened, in a sentence")
+    q.add_argument("--email", help="short for --reach email=ADDRESS")
+    q.add_argument("--reach", action="append", default=[], metavar="WAY=WHERE")
+
+    p = sub.add_parser("agree", help="what was changed in flows, settings, people and who may do what, and nobody who may has said yes to; with --by, their yes")
+    _answer(p, required=False)
+    p.set_defaults(run=cmd_agree)
+    p = sub.add_parser("asked", help="write down that you asked somebody at a pause, or for what is missing")
+    p.add_argument("sermon")
+    p.add_argument("step", nargs="?")
+    p.add_argument("--missing", action="store_true", help="for what is missing, in place of a step")
+    p.add_argument("--of", required=True, metavar="WHO")
+    p.add_argument("--way", required=True)
+    p.add_argument("--told", action="store_true", help="they may settle it, and were told that it waits")
+    p.set_defaults(run=lambda args: cmd_asked(args, sermon, step_of))
+    p = sub.add_parser("answer", help="write down what somebody answered at a pause, in their own words; it is passed when that is enough")
+    p.add_argument("sermon")
+    p.add_argument("said", nargs="+", metavar="STEP yes|no|unclear|found|settled")
+    p.add_argument("--missing", action="store_true", help="an answer about what is missing, in place of a step: found, or unclear")
+    p.add_argument("--seen", action="store_true", help="they have seen what changed since they were asked")
+    _answer(p, required=True)
+    p.set_defaults(run=lambda args: cmd_answer(args, sermon, step_of))
+    p = sub.add_parser("may", help="whether somebody may do a thing, by config/who-may.toml; with nobody named, who may")
+    p.add_argument("action")
+    p.add_argument("--by", metavar="WHO")
+    p.add_argument("--way", default="", help="the way their word came by")
+    p.set_defaults(run=cmd_may)
+
+
+def _answer(p, required: bool) -> None:
+    p.add_argument("--by", required=required, metavar="WHO", help="whose word it is, as they are written down")
+    p.add_argument("--way", required=required, default="", help="the way it came by: chat, email, ...")
+    p.add_argument("--words", required=required, default="", help="what they said, in their own words")
+
+
+def cmd_people(args) -> int:
+    return {None: _list, "add": _add, "change": _change, "show": _show, "remove": _remove, "take-in": _take_in, "everyone": _everyone, "admin": _admin}[args.part](args)
+
+
+def _reach(args) -> list[dict]:
+    return [*(people.reach_of(r) for r in args.reach), *([{"by": "email", "at": args.email.strip()}] if args.email else [])]
+
+
+def _list(args) -> int:
+    here = people.all_records()
+    if not here:
+        print("Nobody is written down, and nothing needs it. docs/people.md says what it is for.\nThe first is an admin: uv run kit people add \"NAME\" --title admin --reach chat")
+        return 0
+    counted = {p.id: p for p in people.every()}
+    with_title = [r for r in here if r.get("titles") or counted[r["id"]].titles]
+    for record in with_title or here[:40]:
+        print(f"{record['id']}: {record['name']}" + (f" ({', '.join(record['titles'])})" if record.get("titles") else "") + f", {', then '.join(e['by'] for e in record.get('reach', ())) or 'no way to reach them'}")
+    if others := len(here) - len(with_title or here[:40]):
+        print(f"and {others} more" + (" with no title" if with_title else ""))
+    _what_waits()
+    return 0
+
+
+def _what_waits() -> None:
+    if not agreed.begun():
+        print("\nThe church has no admin yet, so nobody's titles count. The first: uv run kit people admin NAME")
+    elif waits := agreed.in_short():
+        print("\n" + "\n".join(waits))
+
+
+def first_line() -> str:
+    """What is said when somebody is written down, and by `kit check`, while nobody is named for approving."""
+    return ("nobody is named for approving yet, so a pause that names nobody is passed as before. To name them, in config/who-may.toml: "
+            "approve = { title = \"elder\" }")
+
+
+def _add(args) -> int:
+    reach = _reach(args)
+    with records.BOOKS:
+        first = not agreed.begun()
+        if first and not people.any_here():
+            rules = who_may.table(who_may.written())
+            if not reach or not agreed.among(people.Person("", args.name, tuple(args.title)), rules.whose("change_this"), rules):
+                raise SystemExit("The first person to be written down is the church's admin, with a way to reach them, since every change after that takes the word of one: "
+                                 f"uv run kit people add \"{args.name}\" --title admin --reach chat")
+        record = people.add(args.name, args.title, reach, args.also)
+        if first:
+            rules = who_may.table(who_may.written())
+            if agreed.among(people.Person(record["id"], record["name"], tuple(record.get("titles", ()))), rules.whose("change_this"), rules):
+                agreed.begin(record)
+    print(f"{record['id']}: {record['name']} is written down")
+    if first and agreed.begun():
+        print("They are the church's first admin. Everything counts as it stands now; a change of a flow, a setting, a title or a way takes the word of somebody who may from here on (docs/people.md).")
+    if first and agreed.table().approve is None:
+        print(first_line())
+    if not first:
+        _word_needed()
+    return 0
+
+
+def _word_needed() -> None:
+    if any(c.action == "change_people" for c in agreed.changes()):
+        print(f"It counts once somebody who may has said yes to it ({agreed.whom_for('change_people')}): {agreed.HOW}")
+
+
+def _change(args) -> int:
+    with records.BOOKS:
+        record = people.find(args.who).record
+        reach = [dict(e) for e in record.get("reach", ())]
+        for new in _reach(args):
+            old = next((e for e in reach if e["by"] == new["by"]), None)
+            if old is None:
+                reach.append(new)
+            else:
+                old.clear()
+                old.update(new)
+        gone = {w for w in args.no_reach}
+        folded = lambda names: {who_may.fold(n) for n in names}
+        titles = [t for t in record.get("titles", ()) if who_may.fold(t) not in folded(args.no_title)]
+        titles += [t for t in args.title if who_may.fold(t) not in folded(titles)]
+        also = [n for n in record.get("also_called", ()) if who_may.fold(n) not in folded(args.no_also)]
+        also += [n for n in args.also if who_may.fold(n) not in folded(also)]
+        reach = [e for e in reach if e["by"] not in gone]
+        if problems := people.wrong_with(reach, titles):
+            raise SystemExit("\n".join(problems))
+        did = [people.change(record, "titles", titles), people.change(record, "reach", reach), people.change(record, "also_called", also)]
+        if args.name:
+            did.append(people.change(record, "name", " ".join(args.name.split())))
+        if not any(did):
+            print(f"{record['id']}: nothing is different")
+            return 0
+        records.save(record)
+    print(f"{record['id']}: changed")
+    _word_needed()
+    return 0
+
+
+def _show(args) -> int:
+    person = people.find(args.who)
+    record = person.record
+    print(f"{record['id']}: {record['name']}" + (f" ({', '.join(record['titles'])})" if record.get("titles") else ""))
+    if record.get("also_called"):
+        print(f"  also called: {', '.join(record['also_called'])}")
+    for entry in record.get("reach", ()):
+        by = entry["by"]
+        new = by not in person.ways
+        was = people.before(record, by) if new else ""
+        print(f"  {by}" + (f": {entry['at']}" if entry.get("at") else "") + (f"   (nobody who may has said yes to this yet{f'; it was {was}' if was else ''})" if new else ""))
+    for by in dict.fromkeys(part.removeprefix("reach.") for line in history.lines(record, "changed") for part in line.get("parts", ()) if part.startswith("reach.")):
+        if by not in [e["by"] for e in record.get("reach", ())]:
+            print(f"  {by}, no longer: {people.before(record, by) or 'as it was'}")
+    if agreed.begun() and set(person.titles) != set(record.get("titles", ())):
+        print(f"  the titles that count until somebody who may says yes to the change: {', '.join(person.titles) or 'none'}")
+    print("Write no address in a note, a log or a message.")
+    return 0
+
+
+def _remove(args) -> int:
+    with records.BOOKS:
+        person = people.find(args.who)
+        left = [p for p in agreed.those_who("change_this") if p.id != person.id and p.ways] if agreed.begun() else [1]
+        if not left:
+            raise SystemExit(f"{person.name or person.id} is the only one who may change who may do what, and there is always one. Make somebody else an admin first: uv run kit people change WHO --title admin")
+        records.path_for(records.ref(person.record)).unlink()
+    print(f"{person.id}: taken off. What they said yes to stays as it was.")
+    _word_needed()
+    return 0
+
+
+def _take_in(args) -> int:
+    folk, unread = people.from_rows(people.read_list(Path(args.file)))
+    if not folk:
+        raise SystemExit("There is nobody on that list.")
+    if not agreed.begun():
+        raise SystemExit("The church's admin comes first: uv run kit people add \"NAME\" --title admin --reach chat")
+    new, there, wrong = 0, 0, []
+    with records.BOOKS:
+        known = {who_may.fold(r["name"]) for r in people.all_records()}
+        for number, one in enumerate(folk, 1):
+            if who_may.fold(one["name"]) in known:
+                there += 1
+                continue
+            if problems := people.wrong_with(one["reach"], one["titles"]):
+                wrong.append(f"  number {number} on the list: {problems[0]}")
+                continue
+            people.add(**one)
+            known.add(who_may.fold(one["name"]))
+            new += 1
+    print(f"{new} written down" + (f", {there} there already and left as they are" if there else ""))
+    if wrong:
+        print("not written down:\n" + "\n".join(wrong))
+    if unread:
+        print(f"not read, since nothing uses it: {', '.join(unread)}")
+    if new:
+        _word_needed()
+    return 1 if wrong else 0
+
+
+def _everyone(args) -> int:
+    folk = people.elsewhere()
+    if not folk:
+        raise SystemExit("No list is named, or nobody is on it. Name it in config/people.toml: from = \"a file saved as .csv\", or a provider that offers people.")
+    words = [who_may.fold(w) for w in args.words]
+    if not words:
+        print(f"{len(folk)} people are on the church's list. Nothing of it was kept. To find somebody: uv run kit people everyone NAME")
+        return 0
+    found = [p for p in folk if all(w in who_may.fold(p["name"]) for w in words)]
+    for p in found:
+        print(p["name"] + "".join(f", {e['by']}: {e['at']}" for e in p["reach"]))
+    print(f"{len(found)} of {len(folk)}. Nothing was kept. Write no address in a note, a log or a message.")
+    return 0 if found else 1
+
+
+def _admin(args) -> int:
+    from . import ROOT
+
+    reach = _reach(args)
+    with records.BOOKS:
+        begun = agreed.begun()
+        if begun and not (args.instead_of and args.why.strip()):
+            raise SystemExit("The church has an admin, so another takes the word of one: uv run kit people change WHO --title admin, and then uv run kit agree.\n"
+                             "Only where the last one has gone and cannot be asked: uv run kit people admin NAME --instead-of WHO --why \"what happened\"")
+        rules = agreed.table()
+        title = next((name for slot in rules.whose("change_this") for kind, name in slot if kind == "title"), "")
+        try:
+            record = people.find(args.who).record
+        except SystemExit:
+            record = people.add(args.who, [title] if title else [], reach) if reach else None
+            if record is None:
+                raise
+        else:
+            if title and not agreed.among(people.Person(record["id"], record["name"], tuple(record.get("titles", ()))), rules.whose("change_this"), rules):
+                people.change(record, "titles", [*record.get("titles", ()), title])
+            if reach:
+                people.change(record, "reach", [*reach, *(e for e in record.get("reach", ()) if e["by"] not in {r["by"] for r in reach})])
+            records.save(record)
+        if not begun:
+            agreed.begin(record)
+            print(f"{record['id']}: {record['name']} is the church's first admin. Everything counts as it stands now.")
+            if agreed.table().approve is None:
+                print(first_line())
+            return 0
+        gone = args.instead_of
+        try:
+            old = people.find(gone)
+        except SystemExit:  # their file went before anybody thought of this
+            old = None
+        agreed.instead(record, args.why.strip())
+        path = ROOT / "agent" / "decisions.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        before = path.read_text(encoding="utf-8").rstrip() + "\n\n" if path.exists() else "# Decisions\n\n"
+        who, was = (record["name"], old.name or old.id if old else gone) if contracts.kept(KIND) == "repository" else ("somebody", "the admin who has gone")
+        path.write_text(f"{before}## {history.now()[:10]}: {who} is an admin in the place of {was}\n\n{args.why.strip()}\n\n"
+                        "This took nobody's word, since there was no admin left to ask (`uv run kit people admin --instead-of`). Whoever reads this and did not know of it: ask.\n", encoding="utf-8", newline="\n")
+    print(f"{record['id']}: {record['name']} is an admin. That took nobody's word, and is written in agent/decisions.md, where whoever works here next is shown it.")
+    if old:
+        print(f"{old.name or old.id} is one still. To take the title off, with {record['name']}'s word: uv run kit people change {old.id} --no-title {title or 'TITLE'}, and then {agreed.HOW}")
+    return 0
+
+
+# The word for what was changed ------------------------------------------------------------------
+
+
+def cmd_agree(args) -> int:
+    if not agreed.begun():
+        print("The church has no admin yet, so no change waits for anybody's word (docs/people.md).")
+        return 0
+    if not args.by:
+        print("\n".join(agreed.show()))
+        return 0
+    with records.BOOKS:
+        print("\n".join(agreed.agree(args.by, args.way, args.words)))
+    return 0
+
+
+def cmd_may(args) -> int:
+    rules = agreed.table()
+    if args.action not in who_may.ACTIONS and args.action not in rules.may:
+        raise SystemExit(f"config/who-may.toml has no line for {args.action!r}. It has: {', '.join([*who_may.ACTIONS, *(repr(a) for a in rules.then)])}. What nobody is named for is told to the owner, and not done.")
+    who = rules.whose(args.action)
+    then = {"propose": "Prepare it, and ask the owner before you do it.", "do": "Do it, and tell the owner afterwards."}.get(rules.then.get(args.action, ""), "")
+    if not args.by:
+        print(f"{who_may.words(who)}: {agreed.whom_for(args.action)}" if who else "nobody is named for this, so it is as it was before there was a table")
+        return 0
+    person = people.find(args.by)
+    if args.way:
+        agreed.check_way(person, args.way)
+    if not who or agreed.may(person, args.action):
+        print(f"yes. {then}".strip())
+        return 0
+    print(f"no: it takes {who_may.words(who)} ({agreed.whom_for(args.action)})")
+    return 1
+
+
+# Asking at a pause --------------------------------------------------------------------------------
+
+
+def _pause(record: dict, text: str, step_of):
+    flow, step = step_of(record, text)
+    if not step.is_pause:
+        raise SystemExit(f"'{text}' is not a pause in the flow {flow.name!r}. Its pauses: {', '.join(s.id for s in flow.steps.values() if s.is_pause) or 'none'}.")
+    return flow, step
+
+
+def _flow_that_asks(record: dict):
+    """The flow whose [missing], or the table's, says whom to ask for what this one still needs."""
+    found = [f for n, f in flows.every().items() if n in flows.names_on(record) and flows.to_ask(f, record)]
+    return next((f for f in found if asking.look(f, None, record)), None)
+
+
+def how_to_ask(record: dict, step_id: str, step_of, message: str = "", of: str = "") -> str:
+    """The job of asking at one pause."""
+    with records.BOOKS:
+        record = runner._reread(record)
+        flow, step = _pause(record, step_id, step_of)
+        where = flows.state(flow, record)[step.id]
+        if where["state"] != "ready":
+            raise SystemExit(f"{records.ref(record)} {step.id}: " + ("already passed" if where["state"] == "done" else f"not to be asked yet: {where['why']}"))
+        said = flows.put_question(flow, step, record)
+    name = records.called(record)
+    text = "\n\n".join(filter(None, [f"About {name}: {step.pause.strip()}", message, *said]))
+    job = asking.how(flow, step, record, step_id, text, of)
+    if not job:
+        raise SystemExit("This pause names nobody, and no line `approve` in config/who-may.toml does. Ask the church in the way it chose: uv run kit ask \"...\"")
+    return job
+
+
+def missing(record: dict, message: str = "") -> str:
+    """The job of asking for what is missing, where the church says whom; else ""."""
+    if not (flow := _flow_that_asks(record)):
+        return ""
+    return asking.how(flow, None, record, "", " ".join(filter(None, (flows.ask_line(flow, record), message))))
+
+
+def cmd_asked(args, sermon, step_of) -> int:
+    with records.BOOKS:
+        record = sermon(args.sermon)
+        if args.missing:
+            if not (flow := _flow_that_asks(record)):
+                raise SystemExit("Nothing is missing, or nobody is named for it ([missing] in the flow, or in config/who-may.toml).")
+            step = None
+        elif args.step:
+            flow, step = _pause(record, args.step, step_of)
+            if (where := flows.state(flow, record)[step.id])["state"] != "ready":
+                raise SystemExit(f"{records.ref(record)} {step.id}: " + ("already passed" if where["state"] == "done" else f"not to be asked yet: {where['why']}"))
+            flows.note_waiting(flow, record)
+        else:
+            raise SystemExit("Say at which pause: uv run kit asked SERMON STEP --of WHO --way WAY (or --missing)")
+        print(f"{records.ref(record)} {args.step or 'what is missing'}: {asking.note_asked(flow, step, record, args.of, args.way, args.told)}")
+    return 0
+
+
+def cmd_answer(args, sermon, step_of) -> int:
+    said = args.said[-1].lower()
+    if said not in asking.SAID or len(args.said) != (1 if args.missing else 2):
+        raise SystemExit("Say at which pause and what the answer is: uv run kit answer SERMON STEP yes|no|unclear|found|settled --by WHO --way WAY --words \"...\"\n"
+                         "About what is missing: uv run kit answer SERMON --missing found|unclear --by WHO --way WAY --words \"...\"")
+    with records.BOOKS:
+        record = sermon(args.sermon)
+        if args.missing:
+            flow = _flow_that_asks(record)
+            if not flow:
+                raise SystemExit("Nothing is missing, or nobody is named for it ([missing] in the flow, or in config/who-may.toml).")
+            print("\n".join(f"  {line}" for line in asking.answer_missing(flow, record, args.by, args.way, said, args.words)))
+            return 0
+        return answer(record, args.said[0], step_of, args.by, args.way, said, args.words, args.seen)
+
+
+def answer(record: dict, step_id: str, step_of, by: str, way: str, said: str, words: str, seen: bool = False) -> int:
+    """Take an answer at a pause, and print what comes of it. The caller holds the books."""
+    flow, step = _pause(record, step_id, step_of)
+    taken, out = asking.answer(flow, step, record, by, way, said, words, seen)
+    print(f"{records.ref(record)} {step.id}: {out[0]}")
+    print("\n".join(f"  {line}" for line in out[1:]), end="\n" if out[1:] else "")
+    if out[0] == "passed":
+        for line in flows.at_approval(flow, step.id):
+            print(f"  now, with what they said: {line}")
+    return 0 if taken else 1

@@ -65,7 +65,7 @@ class Provider:
     folder: Path
     title: str
     about: str
-    services: dict = field(default_factory=dict)  # service -> {"title", "about", "actions": {action: {"about", "hands_back"}}}
+    services: dict = field(default_factory=dict)  # service -> {"title", "about", "actions": {action: {"about", "hands_back"}}, "at": what a person is called there, for `notify`}
     ways: list = field(default_factory=list)
     settings: dict = field(default_factory=dict)
     problems: list = field(default_factory=list)
@@ -118,7 +118,7 @@ def _read(folder: Path, prefix: str = "") -> Provider:
         for action, what in actions.items():
             if not isinstance(what, dict) or not what.get("about"):
                 problems.append(f"'{service}.{action}' needs an 'about' that says what it does.")
-        services[service] = {"title": spec.get("title", ""), "about": spec.get("about", ""), "actions": actions}
+        services[service] = {"title": spec.get("title", ""), "about": spec.get("about", ""), "actions": actions, "at": spec.get("at", "")}
     if not services:
         problems.append("offers no services.")
     ways = []
@@ -223,10 +223,11 @@ def title_problems() -> list[str]:
 def in_use() -> set[str]:
     """The providers this church's work goes through: those a step of one of its flows
     reaches, those it is told and asked through, and any it has a settings file for."""
-    from . import flows, notify, tools
+    from . import flows, notify, people, tools
 
     used = {name for name in every() if config(name)}
     used.update(notify.chosen(kind) for kind in notify.KINDS)
+    used.update(e["by"] for r in people.all_records() if r.get("titles") for e in r.get("reach", ()) if e.get("by") in every())
     for flow in flows.every().values():
         for step in flow.steps.values():
             tool = flows.tool_of(step)

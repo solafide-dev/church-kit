@@ -89,6 +89,11 @@ def send(what: str, to: str, record: dict | None, way: str = "", fewer: bool = F
         able = ", ".join(p.name for p in providers.offering("delivery", "send"))
         raise SystemExit(f"Say where: uv run kit send {what} ... --to PLACE. The places: {able}.")
     values = {"what": what, "to": to}
+    from . import agreed
+
+    also = [flows.Step(id="website", tool="make-website")] if what == "website" else []
+    if stopped := next(filter(None, (agreed.stops(None, s) for s in (flows.Step(id="send", tool="send", settings=values), *also))), ""):
+        raise SystemExit(f"Nothing was sent. {stopped}")
     if wrong := tools.provider_problems(tool, values, "--to"):
         raise SystemExit("\n".join(wrong))
     if what != "website" and record is None:

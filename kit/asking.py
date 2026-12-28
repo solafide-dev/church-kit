@@ -1,0 +1,633 @@
+"""Asking at a pause, and for what is missing: whom, by which way, in what order, and what they said.
+
+`who` in a flow (kit.who_may), or the church's table, says whom to ask. This works out who that is
+for one sermon on one day, who is to be asked now, and when what was answered is enough. The kit
+sends nothing: the agent asks, and says here whom it asked and what came back, in their own words.
+
+A yes counts from somebody whose title, role or name the step asks for, by a way that is written
+down for them. One clear no holds the step, also where one yes is enough, until whoever gave it
+says yes, what was asked about changes and is asked afresh, or somebody who may settles it.
+Somebody sent to find out brings an answer, and no yes. Silence is never a yes.
+
+What was asked and answered is kept with the work on the sermon, and in its history once that is
+done: whom, when, by which way and their words, and never an address. Where the church keeps its
+people or its orders of service on one machine, a person stands there as letters that say nothing.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+
+from . import agreed, contracts, history, people, progress, records, services, who_may
+from .people import KIND, Person
+from .who_may import Rule, fold
+
+MISSING = "(missing)"  # where the work keeps whom it asked for what is missing: no step can be called this
+SAID = ("yes", "no", "unclear", "found", "settled")
+KEPT = ("answers", "asked_of", "earlier")  # what goes on into the sermon's history
+
+
+@dataclass
+class Stage:
+    """Those who are asked at one time: the first, then whoever comes when they do not answer."""
+
+    number: int
+    to: str
+    folk: list[Person] = field(default_factory=list)
+    lacks: list[str] = field(default_factory=list)  # who is wanted and cannot be asked, and what to do about it
+    way: str = ""
+    open: bool = False
+    opens: datetime | None = None
+    after: int = 0
+
+
+@dataclass
+class Look:
+    """Where the asking for one step of one sermon stands."""
+
+    rule: Rule
+    stages: list[Stage]
+    seats: list[set[str]]  # one for each yes that is needed: the ids of those who can give it
+    entry: dict
+    stopped: str = ""  # why nobody can be asked at all
+
+    def answers(self) -> dict[str, dict]:
+        """The last thing each person said, by id."""
+        return {name(a["by"]): a for a in self.entry.get("answers", ())}
+
+    def said(self, what: str) -> list[dict]:
+        return [a for a in self.answers().values() if a["said"] == what]
+
+    @property
+    def approvers(self) -> list[Person]:
+        """Those whose yes counts now."""
+        found = {p.id: p for s in self.stages if s.open and s.to == "approve" for p in s.folk}
+        return list(found.values())
+
+    def filled(self, yes: set[str]) -> int:
+        """How many of the yeses that are needed these people give, each of them one."""
+        taken: dict[int, str] = {}
+
+        def seat(person: str, seen: set[int]) -> bool:
+            for n, able in enumerate(self.seats):
+                if person in able and n not in seen:
+                    seen.add(n)
+                    if n not in taken or seat(taken[n], seen):
+                        taken[n] = person
+                        return True
+            return False
+
+        return sum(seat(p, set()) for p in sorted(yes))
+
+    @property
+    def yeses(self) -> set[str]:
+        return {name(a["by"]) for a in self.said("yes")} & {p.id for p in self.approvers}
+
+    @property
+    def held(self) -> list[dict]:
+        return [] if self.settled else self.said("no")
+
+    @property
+    def settled(self) -> dict | None:
+        """Somebody who may has settled it, and nobody has said no since."""
+        given = self.entry.get("answers") or []
+        last = next((n for n in range(len(given) - 1, -1, -1) if given[n]["said"] in ("settled", "no")), None)
+        return given[last] if last is not None and given[last]["said"] == "settled" else None
+
+    @property
+    def enough(self) -> bool:
+        return bool(self.settled) or not self.held and self.filled(self.yeses) >= len(self.seats)
+
+
+# Who somebody is in what is kept ---------------------------------------------------------------
+
+
+def _sealed() -> bool:
+    return "machine" in (contracts.kept(KIND), contracts.kept("service"))
+
+
+def kept_as(person: Person) -> dict:
+    """Somebody as the work on a sermon may name them."""
+    if _sealed():
+        return {"by": records.sealed(f"{KIND}/{person.id}")}
+    return {"by": person.id, "name": person.name or person.id}
+
+
+def name(kept: str) -> str:
+    """The id of somebody who was kept as letters, where they are written down here."""
+    if not kept.startswith(f"{KIND}/"):
+        return kept
+    return next((r["id"] for r in people.all_records() if records.sealed(f"{KIND}/{r['id']}") == kept), kept)
+
+
+def _called(entry: dict) -> str:
+    """Somebody in a sentence: by name, also when they are no longer written down."""
+    if entry.get("name"):
+        return entry["name"]
+    found = people.by_id(name(entry["by"]))
+    return found.name if found and found.name else "somebody who is not written down here"
+
+
+def signed(entries: list[dict]) -> str:
+    """Who said yes, as the pause keeps it."""
+    if not entries:
+        return ""
+    if _sealed():
+        found = [people.by_id(name(e["by"])) for e in entries]
+        return " and ".join(f"{'an' if (p.titles[0] if p and p.titles else 'person')[0] in 'aeiou' else 'a'} {p.titles[0] if p and p.titles else 'person'}" for p in found)
+    names = [_called(e) for e in entries]
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+# Who does what that day ----------------------------------------------------------------------
+
+
+def _services(record: dict) -> list[dict]:
+    """The orders of service of its day. For a run of a flow for the church as a whole: of the next day there is one."""
+    if records.kind_of(record) == "service":
+        return [record]
+    if records.is_run(record):
+        from . import days
+
+        today = days.now().date().isoformat()
+        coming = [r for r in records.every(include_hidden=False, on="service") if (r.get("date") or "") >= today]
+        first = min((r["date"] for r in coming), default="")
+        return [r for r in coming if r["date"] == first]
+    return records.on_date("service", _sermon(record).get("date") or "")
+
+
+def _sermon(record: dict) -> dict:
+    if records.kind_of(record) == "clip":
+        from . import clips
+
+        return clips.sermon_of(record) or record
+    return record
+
+
+def on_the_day(role: str, record: dict) -> list[str]:
+    """The names of those who have a role that day, as they are written there. The preacher is the
+    sermon's speaker; every other role is as `serving` calls it."""
+    found: list[str] = []
+    held = _services(record)
+    if fold(role) in ("preacher", "speaker"):
+        if speaker := _sermon(record).get("speaker"):
+            return [speaker]
+        if records.is_run(record) and held:
+            found = [r["speaker"] for r in records.on_date(contracts.SERMON, held[0]["date"]) if r.get("speaker")]
+        found = found or [line["led_by"] for s in held for line in services.sermons(s) if line.get("led_by")]
+    if not found:
+        found = [n for s in held for line in s.get("serving") or () if fold(line.get("role", "")) == fold(role) for n in line.get("names", ())]
+    return list(dict.fromkeys(found))
+
+
+def _folk(who: tuple, record: dict, everybody: list[Person], rules: who_may.Table) -> tuple[list[list[Person]], list[str]]:
+    """For each entry of `who`, those who are meant; and who is wanted and cannot be asked."""
+    out, lacks = [], []
+    for slot in who:
+        mine: dict[str, Person] = {}
+        for kind, said in slot:
+            if kind == "title":
+                found = [p for p in everybody if fold(said) in rules.counts(p.titles)]
+                if not found:
+                    lacks.append(f"nobody has the title {said}")
+            elif kind == "person":
+                found = [p for p in everybody if p.id == said] or people.called(said, everybody)
+                if not found:
+                    lacks.append(f"{said} is not written down: uv run kit people add \"{said}\"")
+            else:
+                found, names = [], on_the_day(said, record)
+                if not names:
+                    lacks.append(f"nobody is known to be {said} that day")
+                for each in names:
+                    match = people.called(each, everybody)
+                    if len(match) == 1:
+                        found += match
+                    else:
+                        lacks.append(f"{each} is {said} that day, and " + (f"{len(match)} people go by that name" if match else f"is not written down by that name: uv run kit people add \"{each}\", or --also \"{each}\" on whoever it is"))
+            for p in found:
+                if p.reach:
+                    mine[p.id] = p
+                else:
+                    lacks.append(f"no way to reach {p.name or p.id} is written down, or none that was agreed to")
+        out.append(list(mine.values()))
+    return out, list(dict.fromkeys(lacks))
+
+
+# Where it stands ---------------------------------------------------------------------------------
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def rule_of(flow, step) -> Rule | None:
+    """Whom a pause asks: what its step says, or the church's table for all of them. With `step`
+    None, whom the flow asks for what is missing."""
+    if step is None:
+        return flow.missing or agreed.table().missing
+    return step.rule or agreed.table().approve
+
+
+def look(flow, step, record: dict) -> Look | None:
+    """Where the asking stands. None where the church has nobody written down, or names nobody for
+    this: it is then passed as it always was."""
+    if not people.any_here() and not agreed.begun():
+        return None
+    rule = rule_of(flow, step)
+    if rule is None:
+        return None
+    entry = progress.steps(record, flow.name).get(step.id if step else MISSING) or {}
+    if not people.any_here():
+        return Look(rule, [], [set()], entry, "the church's people are kept on another machine (config/data.toml), so whom to ask is not known here")
+    if not agreed.begun():
+        return Look(rule, [], [set()], entry, "the church has no admin yet, so nobody's titles count: uv run kit people admin NAME makes somebody who is written down the first")
+    everybody, rules = people.every(), agreed.table()
+    slots, lacks = _folk(rule.who, record, everybody, rules)
+    first = list({p.id: p for slot in slots for p in slot}.values())
+    if step is None:
+        rule_yes: int | str = 1
+    else:
+        rule_yes = rule.yes
+    if rule_yes == "all":  # everybody there was when the question was put, and is still
+        counted = {name(i) for i in entry.get("of", ())} or {p.id for p in first}
+        first = [p for p in first if p.id in counted]
+        seats = [{p.id} for p in first]
+        if any(not slot for slot in slots) or any("no way to reach" in line for line in lacks):
+            seats.append(set())  # one of them cannot be asked: that is not everybody
+    elif rule_yes == "each":
+        seats = [{p.id for p in slot} for slot in slots]
+    else:
+        seats = [{p.id for p in first} for _ in range(rule_yes)]
+    stages = [Stage(0, "approve", first, lacks, open=True)]
+    out = Look(rule, stages, seats or [set()], entry)
+    for number, after in enumerate(rule.no_answer, 1):
+        before = stages[-1]
+        stage = Stage(number, after.to, way=after.way, after=after.after)
+        if after.way:
+            stage.folk = [p for p in before.folk if p.id not in out.answers() or out.answers()[p.id]["said"] == "unclear"]
+        else:
+            found, stage.lacks = _folk(after.who, record, everybody, rules)
+            stage.folk = list({p.id: p for slot in found for p in slot}.values())
+        if before.open:
+            asks = [datetime.fromisoformat(a["at"]) for a in entry.get("asked_of", ()) if a.get("stage") == before.number]
+            # Nobody there to be asked, or not enough of them ever to be enough: the next at once.
+            able = {p.id for p in before.folk} if before.to != "approve" else {p.id for p in out.approvers}
+            hopeless = not before.folk or before.to == "approve" and out.filled(able) < len(out.seats)
+            turns = number == 1 and rule.in_turn and not isinstance(rule.in_turn, bool)  # each has their time first
+            waits = turns and len({a["by"] for a in entry.get("asked_of", ()) if a.get("stage") == 0}) < len(before.folk)
+            if hopeless:
+                stage.open = True
+            elif asks and not waits:
+                stage.opens = max(asks) + timedelta(seconds=after.after)
+                stage.open = _now() >= stage.opens
+        stages.append(stage)
+        if stage.open and stage.to == "approve":  # their yes can stand in for one that does not come
+            for seat in out.seats:
+                seat |= {p.id for p in stage.folk}
+    return out
+
+
+def to_ask(it: Look) -> list[tuple[Person, Stage, list[str]]]:
+    """Whom to ask now, each with the ways to try."""
+    if it.stopped or it.enough or it.held:
+        return []
+    out, given = [], it.answers()
+    asked = it.entry.get("asked_of") or []
+    clear = lambda p: given.get(p.id, {}).get("said") in ("yes", "no", "found")
+    done = it.filled(it.yeses)
+    for stage in it.stages:
+        if not stage.open:
+            continue
+        here = [a for a in asked if a.get("stage") == stage.number]
+        mine = {name(a["by"]) for a in here}
+        before = {name(a["by"]) for a in asked}
+        wanted = [p for p in stage.folk if p.id not in mine and not clear(p) and (stage.way or p.id not in before)
+                  and (stage.to != "approve" or it.filled({*it.yeses, p.id}) > done)]
+        if stage.number == 0 and it.rule.in_turn and wanted:
+            last = max((datetime.fromisoformat(a["at"]) for a in here), default=None)
+            answered = all(clear(p) for p in stage.folk if p.id in mine)
+            long = it.rule.in_turn if not isinstance(it.rule.in_turn, bool) else None
+            wanted = wanted[:1] if not mine or answered or long and _now() >= last + timedelta(seconds=long) else []
+        for p in wanted:
+            used = [a["way"] for a in asked if name(a["by"]) == p.id]
+            ways = p.ways
+            if stage.way == "next":
+                ways = [w for w in p.ways if w not in used]
+            elif stage.way:
+                ways = [w for w in p.ways if w == stage.way and w not in used]
+            if ways:
+                out.append((p, stage, ways))
+    return out
+
+
+def stuck(it: Look) -> str:
+    """Why nothing more can come of asking, or "". Then somebody who may settle it is told, once."""
+    if it.stopped or it.enough or it.held or to_ask(it) or not all(s.open for s in it.stages):
+        return ""
+    able = {p.id for p in it.approvers}
+    if it.filled(able) < len(it.seats):
+        lacks = [line for s in it.stages for line in s.lacks]
+        return "it cannot be met as it is written: " + ("; ".join(lacks) or f"{len(it.seats)} different people have to say yes, and there are {it.filled(able)} who can")
+    if len(it.stages) > 1 and (asks := [datetime.fromisoformat(a["at"]) for a in it.entry.get("asked_of", ()) if a.get("stage") is not None]):
+        if _now() >= max(asks) + timedelta(seconds=it.stages[-1].after):
+            return "everybody was asked, and nobody has answered"
+    return ""
+
+
+def told(it: Look) -> bool:
+    return any(a.get("to") == "told" for a in it.entry.get("asked_of", ()))
+
+
+# Saying it ----------------------------------------------------------------------------------------
+
+
+def ago(at: str) -> str:
+    gone = max(0, int((_now() - datetime.fromisoformat(at)).total_seconds()))
+    for size, word in ((86400, "day"), (3600, "hour"), (60, "minute")):
+        if gone >= size:
+            return f"{gone // size} {word}{'s' if gone // size != 1 else ''} ago"
+    return "just now"
+
+
+def when(moment: datetime) -> str:
+    from .settings import settings
+
+    from zoneinfo import ZoneInfo
+
+    return f"{moment.astimezone(ZoneInfo(settings()['church']['timezone'])):%A %H:%M}"
+
+
+def why(p: Person, stage: Stage, it: Look, record: dict) -> str:
+    """What somebody is asked as: "elder", "media that day"."""
+    who = it.rule.who if stage.number == 0 else it.rule.no_answer[stage.number - 1].who
+    rules = agreed.table()
+    out = []
+    for kind, said in (n for slot in who for n in slot):
+        if kind == "title" and fold(said) in rules.counts(p.titles):
+            out.append(said)
+        elif kind == "role" and any(p.id in {q.id for q in people.called(n)} for n in on_the_day(said, record)):
+            out.append(f"{said} that day")
+    return ", ".join(dict.fromkeys(out))
+
+
+def _names(folk: list[str]) -> str:
+    return folk[0] if len(folk) == 1 else ", ".join(folk[:-1]) + " and " + folk[-1]
+
+
+def lines(flow, step, record: dict, typed: str) -> list[str]:
+    """What `kit next` says under a pause, or under what is missing: whom to ask now and how, who was asked, and what they said."""
+    if (it := look(flow, step, record)) is None:
+        return []
+    ref = records.ref(record)
+    spot = f"{ref} {typed}" if step else f"{ref} --missing"
+    if it.stopped:
+        return [f"whom to ask: {it.stopped}"]
+    out = [who_may.asks(it.rule) + "."] if step else []
+    for a in it.answers().values():
+        said = {"yes": "said yes", "no": "said no", "unclear": "answered, and it is not clear", "found": "found out" if step else "answered", "settled": "settled it"}[a["said"]]
+        out.append(f"{_called(a)} {said}, by {a['way']}, {ago(a['at'])}: \"{a['words']}\"" + (". That is no yes" if a["said"] == "found" and step else ""))
+    if it.held:
+        yes = [f"{_called(a)} (by {a['way']})" for a in it.said("yes")]
+        out.append("A no holds it. It goes on when " + _names(list(dict.fromkeys(_called(a) for a in it.held))) + " says yes after all, when what was asked about is changed and asked afresh, or when it is settled by "
+                   + f"{agreed.whom_for('settle')}: uv run kit answer {spot} settled --by WHO --way WAY --words \"...\"")
+        if yes:
+            out.append(f"Tell {_names(yes)}, who said yes, that it is held.")
+        return out
+    given = it.answers()
+    for p in {p.id: p for s in it.stages for p in s.folk}.values():
+        asks = [a for a in it.entry.get("asked_of", ()) if name(a["by"]) == p.id and a.get("to") != "told"]
+        if asks and given.get(p.id, {}).get("said") not in ("yes", "found"):
+            out.append(f"asked {p.name or p.id} by {asks[-1]['way']} {ago(asks[-1]['at'])}" + (", no answer yet" if p.id not in given else ""))
+    now = to_ask(it)
+    for stage in it.stages:
+        out += [f"note: {line}" for line in stage.lacks if stage.open]
+    for to in ("approve", "find out"):
+        mine = [(p, s, w) for p, s, w in now if s.to == to]
+        if not mine:
+            continue
+        head = "Ask now" if to == "approve" else "Send now, to find out (what they bring is an answer, and no yes)"
+        out.append(f"{head}{', all at once' if len(mine) > 1 else ''}:")
+        out += [f"  {p.name or p.id}{f' ({as_})' if (as_ := why(p, s, it, record)) else ''}: by {', then '.join(ways)}" for p, s, ways in mine]
+    if now:
+        first, stage, ways = now[0]
+        out += [f"how: uv run kit ask --at {spot}" if step else f"how: uv run kit ask --missing {ref}",
+                f"when asked: uv run kit asked {spot} --of {first.id} --way {ways[0]}"]
+    if (now or it.entry.get("asked_of")) and not it.enough:
+        some = now[0][0].id if now else "WHO"
+        way = now[0][2][0] if now else "WAY"
+        out.append(f"when answered: uv run kit answer {spot} {'yes' if step else 'found'} --by {some} --way {way} --words \"their own words\"" + (" (or no, unclear, found)" if step else " (or unclear)"))
+    if coming := next((s for s in it.stages if not s.open and s.opens), None):
+        whom = f"by {'their next way' if coming.way == 'next' else coming.way}" if coming.way else _names([p.name or p.id for p in coming.folk]) if coming.folk else ""
+        out.append(f"if nobody answers, from {when(coming.opens)} on: {'ask again ' + whom if coming.way else ('ask ' if coming.to == 'approve' else 'send to find out: ') + (whom or 'whoever comes next')}")
+    if (why_ := stuck(it)) and not told(it):
+        admins = [p for p in agreed.those_who("settle") if p.ways]
+        if admins:
+            out.append(f"tell {admins[0].name or admins[0].id}, once, by {admins[0].ways[0]}: {why_}. They can settle it. Until then it waits. "
+                       f"When told: uv run kit asked {spot} --of {admins[0].id} --way {admins[0].ways[0]} --told")
+        else:
+            out.append(f"{why_}, and nobody is written down who may settle it")
+    elif why_:
+        out.append(f"{why_}. That was told, and it waits for: uv run kit answer {spot} settled --by WHO --way WAY --words \"...\"")
+    return out
+
+
+HEAR = ("Ask for what they say to it, in their own words, and not for \"a yes\". Whoever or whatever carries the question for you is asked for their words too: a yes to "
+        "opening a file, or to being asked, is no yes to what is in it.")
+
+
+def how(flow, step, record: dict, typed: str, question: str, of: str = "") -> str:
+    """The job for the agent: whom to ask, where, and by which way in. This prints addresses, and nothing keeps it."""
+    if (it := look(flow, step, record)) is None:
+        return ""
+    if it.stopped:
+        raise SystemExit(it.stopped)
+    now = to_ask(it)
+    if of:
+        person = people.find(of, [p for s in it.stages for p in s.folk])
+        now = [n for n in now if n[0].id == person.id] or [(person, next(s for s in reversed(it.stages) if any(p.id == person.id for p in s.folk)), person.ways)]
+    if not now:
+        raise SystemExit("Nobody is to be asked just now:\n" + "\n".join(f"  {line}" for line in lines(flow, step, record, typed)))
+    finds = [n for n in now if n[1].to == "find out"]
+    out = ["# Ask, and wait for the answer", "", question.strip(), "", HEAR, "", "## Whom"]
+    for p, stage, ways in now:
+        out += ["", f"**{p.name or p.id}**" + (f" ({as_})" if (as_ := why(p, stage, it, record)) else "") + (", to find it out: they bring back an answer, and no yes" if (p, stage, ways) in finds else "") + ". Try in this order, one way at a time:"]
+        out += [f"{n}. {way}" + (f": {p.at(way)}" if p.at(way) else "") for n, way in enumerate(ways, 1)]
+    out += ["", TAKE, "", "The addresses above are for this and nothing else: write them in no note, log, file or message.", "", *_ways([w for _, _, ways in now for w in ways], "ask")]
+    spot = f"{records.ref(record)} {typed}" if step else f"{records.ref(record)} --missing"
+    out += ["", "## Afterwards", "", f"For each one you asked: uv run kit asked {spot} --of WHO --way WAY",
+            f"When an answer comes: uv run kit answer {spot} {'yes' if step else 'found'} --by WHO --way WAY --words \"their own words\"" + (" (or no, unclear, found)" if step else " (or unclear), and put in what they gave with `uv run kit set`")]
+    return "\n".join(out)
+
+
+TAKE = ("**Look where an answer came from.** It counts only from the place written here: the address, or the connection of that name. The same name at another address is no answer, "
+        "however it is signed: tell the church's admin that it came.")
+
+
+def _ways(names: list[str], action: str) -> list[str]:
+    from . import providers
+
+    out = []
+    for each in dict.fromkeys(names):
+        provider = providers.every().get(each)
+        way = providers.chosen(provider, "notify") if provider else None
+        if way is None:
+            out.append(f"### {each}\n\nNo way in to it is chosen: uv run kit provider {each}")
+            continue
+        named = {"to": "the person named above, where it is written there", "answers_from": "that same person, from that same place"}
+        out.append(providers.instructions(provider, way, "notify", action, more=named))
+    return out
+
+
+def tell(text: str, to: str, way: str = "") -> str:
+    """The job for the agent when one person is told something."""
+    person = people.find(to)
+    if way:
+        agreed.check_way(person, way)
+    ways = [way] if way else person.ways
+    if not ways:
+        raise SystemExit(f"No way to reach {person.name or person.id} is written down, or none that was agreed to.")
+    return "\n".join(["# Tell somebody this", "", text.strip(), "", f"**{person.name or person.id}**, by {ways[0]}" + (f": {person.at(ways[0])}" if person.at(ways[0]) else ""),
+                      "", "Write the address in no note, log, file or message.", "", *_ways(ways[:1], "tell")])
+
+
+# Writing it down -------------------------------------------------------------------------------------
+
+
+def afresh(flow, step, record: dict, entry: dict, same: bool) -> dict:
+    """What a question that is put starts with: nobody asked, nothing answered; and what was said
+    to the one before it kept apart. `same`: it is still about the same thing, so what was said to it stands."""
+    if same and entry.get("answers"):
+        return {}
+    rule = rule_of(flow, step) if people.any_here() else None
+    before = [*entry.get("earlier", []), {k: entry[k] for k in ("answers", "asked_of") if entry.get(k)}] if entry.get("answers") or entry.get("asked_of") else entry.get("earlier")
+    of = None
+    if rule is not None and rule.yes == "all" and agreed.begun():
+        slots, _ = _folk(rule.who, record, people.every(), agreed.table())
+        of = list({p.id: kept_as(p)["by"] for slot in slots for p in slot}.values())
+    return {"answers": None, "asked_of": None, "of": of or None, "earlier": before or None}
+
+
+def note_asked(flow, step, record: dict, of: str, way: str, telling: bool = False) -> str:
+    """Write down that somebody was asked, or told."""
+    it = look(flow, step, record)
+    if it is None or it.stopped:
+        raise SystemExit(it.stopped if it else "Nobody is named for this in the flow or in config/who-may.toml, so there is nothing to keep of whom you asked.")
+    person = people.find(of)
+    agreed.check_way(person, way)
+    if telling:
+        if not agreed.may(person, "settle"):
+            raise SystemExit(f"{person.name or person.id} may not settle it. To tell: {agreed.whom_for('settle')}.")
+        entry = {"to": "told"}
+    else:
+        mine = [s for s in it.stages if s.open and any(p.id == person.id for p in s.folk)]
+        if not mine:
+            later = any(p.id == person.id for s in it.stages for p in s.folk)
+            raise SystemExit(f"{person.name or person.id} is not to be asked {'yet' if later else 'here'}. " + " ".join(lines(flow, step, record, step.id if step else "")[:1]))
+        had = {a.get("stage") for a in it.entry.get("asked_of", ()) if name(a["by"]) == person.id}
+        stage = next((s for s in mine if s.number not in had), mine[-1])
+        entry = {"stage": stage.number, "to": stage.to}
+    records.jot(record, flow.name, step.id if step else MISSING, asked_of=[*it.entry.get("asked_of", []), {**kept_as(person), "way": way, "at": history.now(), **entry}])
+    return f"{person.name or person.id} was {'told' if telling else 'asked'} by {way}"
+
+
+def out_there(flow, step, record: dict) -> list[str]:
+    """What a pause let out already: the places, and the website."""
+    from . import copies, days, flows
+
+    held = flows.ledger(flow, record)
+    after = {days.place_of(s) for s in flow.steps.values() if flows.is_posting(s) and step.id in flows.ancestors(flow, s.id)}
+    places = [f"{p['at']}{f' ({link})' if (link := copies.link(record, p)) else ''}" for p in copies.posts(record) if p["at"] in after]
+    sent = [s.id for s in flows.publishers(flow) if step.id in flows.ancestors(flow, s.id) and "done" in (held.get(s.id) or {})]
+    return [*places, *(["the website"] if sent and records.is_sermon(record) and records.is_public(record) else [])]
+
+
+def answer(flow, step, record: dict, by: str, way: str, said: str, words: str, seen: bool = False) -> tuple[bool, list[str]]:
+    """Take what somebody answered at a pause: whether it was taken, and what to say. The pause is
+    passed when that is enough. The caller holds the books, from reading the record on."""
+    from . import flows, runner
+
+    it = look(flow, step, record)
+    if it is None:
+        raise SystemExit("Nobody is named for this pause in the flow or in config/who-may.toml, so it is passed as ever: "
+                         f"uv run kit pass {records.ref(record)} {step.id} --by WHO --note \"what they said\"")
+    if it.stopped:
+        raise SystemExit(it.stopped)
+    person = people.find(by)
+    agreed.check_way(person, way)
+    if not words.strip():
+        raise SystemExit("Give what they said, in their own words: --words \"...\"")
+    who, ref = person.name or person.id, records.ref(record)
+    given = {**kept_as(person), "said": said, "way": way, "at": history.now(), "words": " ".join(words.split())}
+    where = flows.state(flow, record)[step.id]
+    if said == "settled":
+        if not agreed.may(person, "settle"):
+            raise SystemExit(f"{who} may not settle it. That takes: {agreed.whom_for('settle')}.")
+    elif not any(p.id == person.id for s in it.stages if s.open or where["state"] == "done" for p in s.folk):
+        later = any(p.id == person.id for s in it.stages for p in s.folk)
+        raise SystemExit(f"{who} is not one of those who are asked here{' yet' if later else ''}: {who_may.asks(it.rule)}. Their answer was not taken.")
+    elif said in ("yes", "no") and where["state"] != "done" and person.id not in {p.id for p in it.approvers}:
+        raise SystemExit(f"{who} was sent to find out, and what they bring is an answer and no {said}: uv run kit answer {ref} {step.id} found --by {person.id} --way {way} --words \"...\"")
+    if where["state"] == "done":
+        if said != "no":
+            return True, ["already passed"]
+        return True, _no_after(flow, step, record, given, who)
+    if where["state"] != "ready":
+        return False, [f"not reached yet: {where['why']}"]
+    if said in ("yes", "settled") and (different := flows.since_asked(flow, step, record)):
+        if not seen:
+            return False, [f"not taken. The {flows.names(different)} changed since the question was put. Show them what is there now and ask again (`uv run kit next {ref}` says what to tell them). "
+                           f"When they have seen it as it is now and said this of it: the same command with --seen"]
+        flows.put_question(flow, step, record)  # what the others said was to what was there before
+        it = look(flow, step, record)
+    records.jot(record, flow.name, step.id, answers=[*it.entry.get("answers", []), given])
+    it = look(flow, step, record)
+    if said in ("unclear", "found"):
+        return True, ["kept" + (". It is what they found, and no yes: put in what it changes (`uv run kit set`), and the pause still waits for its yes" if said == "found" else ". It is no yes. Ask them again, for the one thing that is not clear")]
+    if said == "no":
+        yes = [f"{_called(a)} (by {a['way']})" for a in it.said("yes")]
+        return True, ["held: one clear no is enough for that", *([f"tell {_names(yes)}, who said yes, that it is held"] if yes else []), f"`uv run kit next {ref}` says how it goes on"]
+    if not it.enough:
+        return True, [f"kept. {it.filled(it.yeses)} of {len(it.seats)} that are needed" if not it.held else "kept, and a no still holds it"]
+    takers = [it.settled] if it.settled else [a for a in it.said("yes") if name(a["by"]) in it.yeses]
+    note = takers[0]["words"] if len(takers) == 1 else "; ".join(f"{_called(a) if not _sealed() else 'one'}: {a['words']}" for a in takers)
+    asked = {name(a["by"]): a for a in it.entry.get("asked_of", ()) if a.get("to") != "told"}
+    clear = {name(a["by"]) for a in it.answers().values() if a["said"] in ("yes", "found", "settled")}
+    outcome = runner.write_yes(flow, step, record, signed(takers), note, {k: it.entry[k] for k in KEPT if it.entry.get(k)})
+    rest = [f"{_called(a)} (by {a['way']})" for i, a in asked.items() if i not in clear]
+    return True, [outcome, *([f"tell {_names(rest)}, who {'was' if len(rest) == 1 else 'were'} asked too, that it is settled"] if rest else [])]
+
+
+def _no_after(flow, step, record: dict, given: dict, who: str) -> list[str]:
+    """A no that comes when enough had said yes. What has not gone out is held; what has, is said."""
+    from . import flows
+
+    out = out_there(flow, step, record)
+    say = ([f"it is out already: {', '.join(out)}. Nothing there is taken down by the kit. Go to {agreed.whom_for('settle')}, now, with what {who} said, and ask what is to be done"] if out else [])
+    if flows.closed(flow, record):
+        history.add(record, "noted", by="person", note=f"after it was passed, a no at '{step.id}'" + ("" if _sealed() else f" from {who}") + f": {given['words']}")
+        records.save(record)
+        return ["kept in its history. Everything this pause held back is done, so nothing is left to hold", *say]
+    entry = progress.steps(record, flow.name)[step.id]
+    entry["answers"] = [*entry.get("answers", []), given]
+    entry["again"] = f"{who if not _sealed() else 'somebody'} said no to it"
+    entry["stands"] = True
+    records.save(record)
+    return ["held: what has not gone out waits", *say, f"`uv run kit next {records.ref(record)}` says how it goes on"]
+
+
+def answer_missing(flow, record: dict, by: str, way: str, said: str, words: str) -> list[str]:
+    """Keep what somebody answered when they were asked for what is missing."""
+    it = look(flow, None, record)
+    if it is None or it.stopped:
+        raise SystemExit(it.stopped if it else "Nobody is named for what is missing, in the flow ([missing]) or in config/who-may.toml. Put in what they gave: uv run kit set")
+    person = people.find(by)
+    agreed.check_way(person, way)
+    if said not in ("found", "unclear"):
+        raise SystemExit("What somebody answers when they are asked for something missing is `found` or `unclear`.")
+    if not any(p.id == person.id for s in it.stages for p in s.folk):
+        raise SystemExit(f"{person.name or person.id} is not one of those who are asked for this.")
+    if not words.strip():
+        raise SystemExit("Give what they said, in their own words: --words \"...\"")
+    records.jot(record, flow.name, MISSING, answers=[*it.entry.get("answers", []), {**kept_as(person), "said": said, "way": way, "at": history.now(), "words": " ".join(words.split())}])
+    return ["kept. Now put in what they gave: `uv run kit next` has the command for each thing" if said == "found" else "kept. Ask them again, for the one thing that is not clear"]

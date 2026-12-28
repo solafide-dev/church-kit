@@ -25,7 +25,7 @@ import subprocess
 from pathlib import Path
 
 from . import CONFIG, CUSTOM, CUSTOM_PREFIX, DATA, FLOWS, FORMAT, KIT, PICTURE_DIR, RESOURCES, ROOT, SERMON_DIR, TRANSCRIPT_DIR
-from . import bulletins, contracts, copies, flows, history, notify, private, progress, providers, records, rules, services, tools, unheard, version
+from . import agreed, asking, bulletins, contracts, copies, flows, history, notify, people, private, progress, providers, records, rules, services, tools, unheard, version, who_may
 from .settings import CHURCH_TOML, settings
 from .text import clock
 
@@ -236,7 +236,7 @@ def _work_of(path: Path, record: dict, known_flows: dict, report: Report) -> dic
             report.warn(where, f"is on the flow {name!r}, which is not in flows/. To take it off: uv run kit leave {name} {records.ref(record)}")
             continue
         for step in steps:
-            if step not in known_flows[name].steps:
+            if step not in known_flows[name].steps and step != asking.MISSING:
                 report.warn(where, f"notes a step '{step}' that the flow {name!r} no longer has.")
     for place in work.get("words") or {}:
         if copies.posted(record, place):
@@ -307,6 +307,46 @@ def check_things(known_flows: dict, report: Report) -> None:
                 report.error(paths[0].parent.parent, f"holds {contracts.one(kind.name)}, which stays on this machine and is never sent, and git "
                              "would send it. Put the line `work/` back in .gitignore, and take these files out of git with "
                              f"`git rm -r --cached work/{kind.name}`.")
+
+
+def check_people(known_flows: dict, report: Report) -> None:
+    """The church's people, whom its flows ask, and who may do what."""
+    rules = who_may.table(who_may.written())
+    report.errors += [*rules.problems, *people.settings_problems()]
+    here = people.all_records()
+    for record in here:
+        for problem in people.wrong_with([e for e in record.get("reach", ()) if isinstance(e, dict)], record.get("titles", ())):
+            report.error(records.path_for(records.ref(record)), problem)
+    asked = {**{f"flows/{f.name}.toml, step '{s.id}'": s.rule for f in known_flows.values() for s in f.steps.values() if s.rule},
+             **{f"flows/{f.name}.toml, [missing]": f.missing for f in known_flows.values() if f.missing},
+             **{f"config/{who_may.FILE}, {key}": rule for key, rule in (("approve", rules.approve), ("missing", rules.missing)) if rule}}
+    if not here:
+        if asked and not agreed.begun():
+            report.warnings.append(f"{next(iter(asked))} says whom to ask, and nobody is written down, so it is passed as before. The first is an admin: uv run kit people add \"NAME\" --title admin --reach chat")
+        return
+    if not agreed.begun():
+        report.warnings.append("people are written down, and the church has no admin yet, so nobody's titles count: uv run kit people admin NAME")
+    titles = rules.counts([t for r in here for t in r.get("titles", ())])
+    everybody = people.every()
+    able = {p.name for p in providers.offering("notify", "ask")}
+    for where, rule in asked.items():
+        for kind, name in dict.fromkeys(who_may.named(rule)):
+            if kind == "title" and who_may.fold(name) not in titles:
+                report.warnings.append(f"{where}: asks for the title {name!r}, which nobody has.")
+            elif kind == "person" and not any(p.id == name for p in everybody) and not people.called(name, everybody):
+                report.warnings.append(f"{where}: asks for {name!r}, who is not written down.")
+        for after in rule.no_answer:
+            if after.way not in ("", "next", *able):
+                report.errors.append(f"{where}: 'no_answer' has the way {after.way!r}. It is \"next\", or one of: {', '.join(sorted(able))}.")
+    for action, who in rules.may.items():
+        for kind, name in (n for slot in who for n in slot):
+            if kind == "title" and who_may.fold(name) not in titles:
+                report.warnings.append(f"config/{who_may.FILE}, {action}: names the title {name!r}, which nobody has.")
+    if rules.approve is None and not all(s.rule for f in known_flows.values() for s in f.steps.values() if s.is_pause):
+        from .people_commands import first_line
+
+        report.notes.append(first_line())
+    report.warnings += agreed.in_short()
 
 
 def check_transcript(path: Path, report: Report) -> None:
@@ -455,8 +495,8 @@ def check_tools(report: Report) -> None:
                 continue  # what the church says of one of the kit's checks; rules.py reads it
             if tool is None and path.stem in providers.every():
                 continue  # how the church gets in to a provider; checked above
-            if tool is None and path.stem in ("notify", "requests", "data"):
-                continue  # how the church is told and asked, who may ask, and where each type is kept; read elsewhere
+            if tool is None and path.stem in ("notify", "requests", "data", "who-may", "people"):
+                continue  # how the church is told and asked, who may do what, where each type is kept, and where its people are listed; read elsewhere
             if tool is None:
                 hint = (f" A tool of the church's own is called {CUSTOM_PREFIX}{path.stem}, so its settings are in "
                         f"config/{CUSTOM_PREFIX}{path.stem}.toml." if (CUSTOM_PREFIX + path.stem) in known else "")
@@ -663,6 +703,7 @@ def check(report: Report | None = None) -> Report:
 
     check_rules(found, report)
     check_things(known_flows, report)
+    check_people(known_flows, report)
     _check_strays(report)
 
     pointed = {(r.get("transcript") or {}).get("file") for r in found.values() if isinstance(r.get("transcript"), dict)}

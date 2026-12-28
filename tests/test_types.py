@@ -78,7 +78,7 @@ def test_the_kit_ships_a_sermon_and_a_service_and_every_piece_belongs_to_one():
     from kit import contracts
 
     kinds = {n: t for n, t in contracts.types().items() if not contracts.is_custom(n)}
-    assert set(kinds) == {"sermon", "service", "song", "saved-order", "clip"} and contracts.problems() == []
+    assert set(kinds) == {"sermon", "service", "song", "saved-order", "clip", "person"} and contracts.problems() == []
     listed = {p for t in kinds.values() for p in t.pieces}
     assert {n for n in contracts.pieces() if not contracts.is_custom(n)} == listed
     assert {contracts.kept(n) for n in kinds} == {"repository"}

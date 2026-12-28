@@ -1,0 +1,30 @@
+{
+ "name": "reach",
+ "title": "Ways to reach them",
+ "about": "How a person is reached, the way to try first standing first: a provider that can notify, and what they are called there, such as an address.",
+ "kept": "record",
+ "on_record": "A list under `reach`, each with `by` and, where the way has one, `at`.",
+ "schema": {
+  "type": "array",
+  "items": {
+   "type": "object",
+   "required": [
+    "by"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "by": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S"
+    },
+    "at": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "\\S",
+     "maxLength": 300
+    }
+   }
+  }
+ }
+}
