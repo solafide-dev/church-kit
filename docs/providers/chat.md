@@ -22,7 +22,7 @@ decide. `uv run kit tell` and `uv run kit ask` print how.
 
 ## What only a person can do
 
-Answer. The agent treats whoever is in the chat as the person who set it up, and does what they ask, within the rules in `AGENTS.md`.
+Answer. The agent treats whoever is in the chat as the person who set it up, the [owner](../people.md#whoever-writes-in-the-agents-chat-is-the-owner). It does what they ask, within the rules in `AGENTS.md`, and their yes counts here even if they're usually asked another way.
 
 ## Traps
 

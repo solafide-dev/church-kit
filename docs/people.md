@@ -54,6 +54,16 @@ ChurchKit uses three words:
 | **Title** | What someone *is* in your church: elder, deacon, admin. Use your own words. A person can have several. | With the person. |
 | **Role** | What someone *does on a certain day*: preacher, media, music. | With that day: the sermon's speaker, or the people serving in the order of service. |
 
+## Whoever writes in the agent's chat is the owner
+
+One person set up the agent and writes to it in its own chat. ChurchKit calls that person the **owner**. What they write there counts, however else they're reached. If they're usually asked by email and they
+happen to be in the chat, the agent asks them right there, and their answer counts.
+
+If your church has one admin, that's the owner. When you add a second admin, ChurchKit writes down which of them is in the chat (`owner` on that person). To change it:
+`uv run kit people change WHO --owner`. That takes an admin's yes.
+
+This is only for the owner. An elder's answer still has to come from the elder, by email or however you've saved it. "John says it's fine" in the chat is the owner talking, not John.
+
 ## Writing somebody down
 
 The first person you add is the church's **admin**, the one who's responsible for the agent and how it's set up. Everything you've already
@@ -103,13 +113,27 @@ a name and the people. In a flow for the whole church, roles come from the next 
 One sentence from an admin is enough. For "Add John, he's an elder. Email is best.":
 
 1. **Ask only for what's missing,** in one message: "What's John's last name, and his email address?"
-2. **Write him down:** `uv run kit people add "John Carter" --title elder --email john@example.org`. The first way you list is the first one tried.
-3. **Get an admin's yes.** `uv run kit agree` shows what's different. If an admin asked you for exactly this, their sentence is the yes, so don't ask again: `uv run kit agree --by ada-vale --way chat --words "Add John, he's an elder. Email is best."` If someone else asked, ask an admin.
+2. **Write him down.** If the owner or an admin asked you, their sentence is the yes, all in one go:
+
+   ```sh
+   uv run kit people add "John Carter" --title elder --email john@example.org --by ada-vale --way chat --words "Add John, he's an elder. Email is best."
+   ```
+
+3. **If someone else asked,** leave `--by` out, and ask an admin: `uv run kit agree`.
 4. **Say hello.** `uv run kit people hello john-carter` writes a short message for him. Send it, and wait.
 5. **When he answers,** record it: `uv run kit people hello john-carter --answered email`. An answer to any question counts too. Until then `uv run kit people` says "not tried yet."
 6. **Tell the admin in a sentence:** "John's added. He answered by email."
 
 If no answer comes, tell the admin and ask for another way. A hello isn't a question, so his answer isn't a yes to anything. Don't send one to a whole directory, only to people who'll be asked.
+
+## Who has to say yes?
+
+```sh
+uv run kit who                # everything
+uv run kit who sermon         # before a sermon goes out; or clip, bulletin, or a flow's name
+```
+
+One command, and it answers in sentences you can send.
 
 ## See who's who, and who gets asked what
 
@@ -388,17 +412,20 @@ uv run kit agree
 uv run kit agree --by ada-vale --way chat --words "Yes, let the elders approve it"
 ```
 
-The first command lists what changed and who has to approve it. The agent explains it to that person in plain English. The second command records
-their yes, for everything on the list. Until then:
+The first command lists each change by number, in plain words: what it was, what it would be, and who has to approve it. The agent explains it to that person. The second command
+records their yes. **Nothing stops while a change waits.** Everything goes on the way it was last approved, until the yes: the flows, the settings, the people and this table. `uv run kit next`, `uv run kit clips` and `uv run kit flows` say that something is waiting.
 
-- a flow you changed doesn't run, and it doesn't add new pages to the website;
-- a setting you changed stops the steps that use it, and nothing else. If you changed a check, nothing goes
-  out;
-- anything new doesn't count yet, like a new title, address or person. Anything you changed or removed still works the old way. If you removed someone,
-  ChurchKit still waits for their answer, and if you changed an address, it uses the old one;
-- people can approve changes to how they're reached themselves, if they answer from an address or connection they already had.
+Each change can be approved or refused by itself:
 
-A yes covers everything `uv run kit agree` showed.
+```sh
+uv run kit agree --only 1,3 --by ada-vale --way chat --words "Yes to the elders, and to the new address"
+uv run kit agree --refuse 2 --by ada-vale --way chat --words "No, keep Spotify"
+```
+
+A no puts that file back the way it was. A flow that's new doesn't run until someone approves it.
+
+If an admin asked for exactly this, their own sentence is the yes, and nobody asks them twice. For people it goes in one step: add `--by`, `--way` and `--words` to `uv run kit people add` or `change`.
+People can approve changes to how they're reached themselves, if they answer from an address or connection they already had.
 
 These don't need approval: adding a comment or changing the order of lines, confirming something under `[setup]`, anything in `custom/` or `resources/`, and
 your designs in `design/`, which have [their own approval](design-language.md). An [update](updating.md) doesn't change any of the files that need approval, and `uv run kit migrate` keeps
@@ -418,7 +445,7 @@ could still edit them. To control that, manage who has access on GitHub.
 
 ## Where people are kept
 
-People are saved in `data/people/`, in your church's private repository. ChurchKit checks that it's private before it saves anyone. If others
+People are saved in `data/people/`, in your church's private repository. ChurchKit checks that it's private before it saves anyone. If it can't tell, it asks your agent to do one thing: open the repository's page in a browser where nobody is signed in. If others
 can read it, ChurchKit won't add people, and `uv run kit save` stops if the repository becomes public later.
 
 - **To keep people on one computer only,** write `person = "machine"` under `[kept]` in `config/data.toml`, and run `uv run kit migrate` to move anyone

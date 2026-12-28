@@ -3,6 +3,7 @@ the word of somebody who may for what was changed. `kit.cli` puts them on the co
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
 from . import agreed, asking, contracts, days, flows, history, people, question, records, runner, who_may
@@ -22,12 +23,22 @@ def add(sub, sermon, step_of) -> None:
         q.add_argument("--at-once", action="store_true", help="ask them by all of their ways at the same time, and take the answer from whichever they use")
         q.add_argument("--also", action="append", default=[], metavar="NAME", help="another name the church writes them by, as a sermon's speaker or in who serves")
 
+    def word(q):
+        q.add_argument("--by", default="", metavar="WHO", help="who asked you for this, where they may: it is their yes too, and counts at once")
+        q.add_argument("--way", default="", help="the way they asked by: chat, email, ...")
+        q.add_argument("--words", default="", help="what they wrote, word for word")
+
     q = parts.add_parser("add", help="write somebody down")
     q.add_argument("name")
     ways(q)
+    word(q)
+    q.add_argument("--owner", action="store_true", help="whoever writes in your own chat is this person")
+    q.add_argument("--private", action="store_true", help="you opened the church's repository where nobody was signed in, and it was not to be seen")
     q = parts.add_parser("change", help="change somebody's titles, ways or names")
     q.add_argument("who")
     ways(q)
+    word(q)
+    q.add_argument("--owner", action="store_true", help="whoever writes in your own chat is this person, and nobody else")
     q.add_argument("--name", help="what they are called now")
     q.add_argument("--no-title", action="append", default=[], metavar="TITLE", help="a title they no longer have")
     q.add_argument("--no-reach", action="append", default=[], metavar="WAY", help="a way they are no longer reached by")
@@ -41,6 +52,7 @@ def add(sub, sermon, step_of) -> None:
     q.add_argument("--answered", default="", metavar="WAY", help="an answer from them came by this way, so it works")
     q = parts.add_parser("remove", help="take somebody off; what they said yes to stays as it was")
     q.add_argument("who")
+    word(q)
     q = parts.add_parser("take-in", help="write down everybody on a list saved as a file (.csv), with the columns Name, and if you have them Title and Email")
     q.add_argument("file")
     q = parts.add_parser("everyone", help="read the church's list from where it is kept (`from` in config/people.toml), and keep nothing of it")
@@ -54,6 +66,8 @@ def add(sub, sermon, step_of) -> None:
 
     p = sub.add_parser("agree", help="what was changed in flows, settings, people and who may do what, and nobody who may has said yes to; with --by, their yes")
     _answer(p, required=False)
+    p.add_argument("--only", default="", metavar="1,3", help="a yes to these alone, by the numbers they were shown with")
+    p.add_argument("--refuse", default="", metavar="2", help="a no to these: what was changed is put back as it was")
     p.set_defaults(run=cmd_agree)
     p = sub.add_parser("asked", help="write down that you asked somebody at a pause, or for what is missing")
     p.add_argument("sermon")
@@ -139,7 +153,7 @@ def _list(args) -> int:
     counted = {p.id: p for p in people.every()}
     with_title = [r for r in here if r.get("titles") or counted[r["id"]].titles]
     for record in with_title or here[:40]:
-        print(f"{record['id']}: {record['name']}" + (f" ({', '.join(record['titles'])})" if record.get("titles") else "") + f", {people.Person('', '', reach=tuple((e['by'], '') for e in record.get('reach', ())), record=record).by_ways() or 'no way to reach them'}" + (f" (not tried yet: {', '.join(new)})" if (new := people.untried(record)) else ""))
+        print(f"{record['id']}: {record['name']}" + (f" ({', '.join(record['titles'])})" if record.get("titles") else "") + f", {people.Person('', '', reach=tuple((e['by'], '') for e in record.get('reach', ())), record=record).by_ways() or 'no way to reach them'}" + (f" (not tried yet: {', '.join(new)})" if (new := people.untried(record)) else "") + (". The owner: whoever writes in your own chat" if (it := agreed.owner()) and it.id == record["id"] else ""))
     if others := len(here) - len(with_title or here[:40]):
         print(f"and {others} more" + (" with no title" if with_title else ""))
     print("To show somebody who is who, and who gets asked what: uv run kit map people")
@@ -162,6 +176,7 @@ def first_line() -> str:
 
 def _add(args) -> int:
     reach = _reach(args)
+    check_word(args.by, args.way, args.words, "change_people")
     with records.BOOKS:
         first = not agreed.begun()
         if first and not people.any_here():
@@ -169,7 +184,12 @@ def _add(args) -> int:
             if not reach or not agreed.among(people.Person("", args.name, tuple(args.title)), rules.whose("change_this"), rules):
                 raise SystemExit("The first person to be written down is the church's admin, with a way to reach them, since every change after that takes the word of one: "
                                  f"uv run kit people add \"{args.name}\" --title admin --reach chat")
-        record = people.add(args.name, args.title, reach, args.also, at_once=args.at_once)
+        was, rules = agreed.owner(), agreed.table()
+        record = people.add(args.name, args.title, reach, args.also, at_once=args.at_once, seen_private=args.private)
+        if args.owner or first and not any(r.get("owner") for r in people.all_records()):
+            _make_owner(record)
+        elif was and not was.owner and agreed.among(people.Person(record["id"], record["name"], tuple(record.get("titles", ()))), rules.whose("change_this"), rules):
+            _make_owner(was.record)  # one more admin: who writes in the agent's chat has to be written down now
         if first:
             rules = who_may.table(who_may.written())
             if agreed.among(people.Person(record["id"], record["name"], tuple(record.get("titles", ()))), rules.whose("change_this"), rules):
@@ -180,19 +200,48 @@ def _add(args) -> int:
     if first and agreed.table().approve is None:
         print(first_line())
     if not first:
-        _word_needed()
+        _word_needed(args)
     _what_next(record)
     if first and agreed.begun():
         print("Then offer a second admin, in case the first is away. They can skip it.")
     return 0
 
 
-def _word_needed() -> None:
-    if any(c.action == "change_people" for c in agreed.changes()):
-        print(f"It counts once somebody who may has said yes to it ({agreed.whom_for('change_people')}): {agreed.HOW}")
+def check_word(by: str, way: str, words: str, action: str) -> None:
+    """Before anything is written: that somebody's word, given in the same go, is one that can be taken."""
+    if not (by or way or words):
+        return
+    if not (by and way and words.strip()):
+        raise SystemExit("Somebody's word is three things together: --by WHO --way WAY --words \"what they wrote\"")
+    if agreed.begun():
+        agreed.word_of(by, way, words, action)
+        asking.no_address(words)
+
+
+def _make_owner(record: dict) -> None:
+    for other in people.all_records():
+        if other.get("owner") and other["id"] != record["id"]:
+            people.change(other, "owner", None)
+            records.save(other)
+    people.change(record, "owner", True)
+    records.save(record)
+    people.forget()
+
+
+def _word_needed(args) -> None:
+    mine = [c for c in agreed.changes() if c.action == "change_people"]
+    if mine and args.by and args.words.strip():
+        with records.BOOKS:
+            print("\n".join(agreed.take_at_once([c.key for c in mine], args.by, args.way, args.words)))
+        return
+    if mine:
+        it = agreed.owner()
+        print(f"It counts once somebody who may has said yes to it ({agreed.whom_for('change_people')}): {agreed.HOW}"
+              + (f"\nIf {it.name} asked you for this in your chat, that is the yes: run {agreed.HOW}, and then {agreed.HOW} --by {it.id} --way chat --words \"what they wrote\"" if it and agreed.may(it, "change_people") else ""))
 
 
 def _change(args) -> int:
+    check_word(args.by, args.way, args.words, "change_people")
     with records.BOOKS:
         record = people.find(args.who).record
         reach = [dict(e) for e in record.get("reach", ())]
@@ -217,6 +266,9 @@ def _change(args) -> int:
             raise SystemExit("--at-once or --one-by-one, and not both.")
         if args.at_once or args.one_by_one:
             did.append(people.change(record, "at_once", args.at_once or None))
+        if args.owner:
+            did.append(not record.get("owner"))
+            _make_owner(record)
         if args.name:
             did.append(people.change(record, "name", " ".join(args.name.split())))
         if not any(did):
@@ -224,7 +276,7 @@ def _change(args) -> int:
             return 0
         records.save(record)
     print(f"{record['id']}: changed")
-    _word_needed()
+    _word_needed(args)
     _what_next(record)
     return 0
 
@@ -252,6 +304,7 @@ def _show(args) -> int:
 
 
 def _remove(args) -> int:
+    check_word(args.by, args.way, args.words, "change_people")
     with records.BOOKS:
         person = people.find(args.who)
         left = [p for p in agreed.those_who("change_this") if p.id != person.id and p.ways] if agreed.begun() else [1]
@@ -260,7 +313,7 @@ def _remove(args) -> int:
         records.path_for(records.ref(person.record)).unlink()
         people.forget()
     print(f"{person.id}: taken off. What they said yes to stays as it was.")
-    _word_needed()
+    _word_needed(args)
     return 0
 
 
@@ -290,7 +343,7 @@ def _take_in(args) -> int:
     if unread:
         print(f"not read, since nothing uses it: {', '.join(unread)}")
     if new:
-        _word_needed()
+        _word_needed(argparse.Namespace(by="", words="", way=""))
     return 1 if wrong else 0
 
 
@@ -370,7 +423,9 @@ def cmd_agree(args) -> int:
         return 0
     asking.no_address(args.words)
     with records.BOOKS:
-        print("\n".join(agreed.agree(args.by, args.way, args.words)))
+        print("\n".join(agreed.agree(args.by, args.way, args.words, args.only, args.refuse)))
+        if not args.refuse:
+            _pages_again()
         people.heard(people.find(args.by), args.way)
         waiting = [(record, new) for record in people.all_records() if record.get("titles") and (new := people.untried(record))]  # a whole congregation gets no hello
         for record, new in waiting[:5]:
@@ -401,6 +456,17 @@ def cmd_may(args) -> int:
         return 0
     print(f"no: it takes {who_may.words(who)} ({agreed.whom_for(args.action)})")
     return 1
+
+
+def _pages_again() -> None:
+    """The flows' pages say what counts, so they are written again when that has changed."""
+    from . import FLOWS
+
+    flows.write_pages()
+    known = flows.every()
+    for page in FLOWS.glob("*.md") if FLOWS.is_dir() else ():
+        if page.name != "README.md" and page.stem not in known and "Written by `uv run kit flows write`" in page.read_text(encoding="utf-8")[:200]:
+            page.unlink()
 
 
 # Asking at a pause --------------------------------------------------------------------------------

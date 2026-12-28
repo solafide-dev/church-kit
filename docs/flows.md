@@ -67,6 +67,7 @@ The file's name is the flow's name: lower-case words joined by hyphens, such as
 | `[missing]` | Who to ask for missing details, if you've added people ([People](people.md#what-is-missing)). It's a table, so put it below the other keys and above the first step. |
 | `on` | What the flow works on. `"sermon"` when left out. Another [type of data](data-types.md), such as `"service"`. Or `"church"`, for a job that's for the whole church ([below](#a-flow-that-runs-for-the-church-as-a-whole)). |
 | `ahead` | For a flow of clips: `true` lets them go out before their sermon is approved ([Not before its sermon](clips.md#not-before-its-sermon)). |
+| `every` | For a flow with `on = "church"`: when it comes around, such as `"Saturday 09:00"` ([below](#a-flow-that-runs-for-the-church-as-a-whole)). |
 | `expects` | For a flow that works on sermons you already have: what each one needs before it joins, such as `["title", "date", "media"]`. |
 
 ### Each step
@@ -434,8 +435,30 @@ cannot come first in it, since it needs something to come `after`.
 ## A flow that runs for the church as a whole
 
 Some jobs aren't about one sermon or service, like reminding volunteers or sending out a
-schedule. For those, write
-`on = "church"`. This flow reminds the volunteers whose names are in the order of service:
+schedule. **For a reminder, one command writes the flow:**
+
+```sh
+uv run kit remind --role slides --every "Saturday 09:00"
+```
+
+It writes this, and that's all there is to it:
+
+```toml
+title = "Remind whoever is on slides"
+on = "church"
+every = "Saturday 09:00"
+
+[steps.remind]
+tool = "remind"
+with = { role = "slides" }
+```
+
+- **Who:** `--role` is whoever does that at the next service. `--title deacon` is everyone with the title, and `--person "Mia Lund"` is one person. With those two, say what the reminder says: `--say "Hi {name}, ..."`.
+- **Who's on slides this week** comes from the order of service. If you don't keep one, write it down by itself: `uv run kit serving 2027-01-03 slides "Mia Lund"`.
+- **When:** `every` is a day or several, and a time: `"Monday, Thursday 18:30"`, or `"day 07:00"`. **ChurchKit doesn't start anything by itself.** The command prints what your agent has to put on its own schedule. If it was due and didn't run, `uv run kit next` says so.
+
+For anything else, write a flow with
+`on = "church"` yourself, and a tool for it. This one tells every volunteer at once, in a tool of the church's own:
 
 ```toml
 # flows/friday.toml

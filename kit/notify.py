@@ -26,11 +26,12 @@ THEN = ("propose", "do")
 
 
 def _read(name: str) -> dict:
+    from . import agreed
+
     path = CONFIG / f"{name}.toml"
-    if not path.exists():
-        return {}
     try:
-        return tomllib.loads(path.read_text(encoding="utf-8"))
+        given = tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+        return agreed.in_force(path, given) if name != "requests" else given or {}
     except tomllib.TOMLDecodeError as err:
         raise ConfigError(f"not valid TOML: {err}", f"config/{name}.toml") from None
 
@@ -43,7 +44,9 @@ def chosen(kind: str) -> str:
 
 def rules() -> list[dict]:
     """Who may ask the agent for what."""
-    return [rule for rule in _read("requests").get("may_ask", []) if isinstance(rule, dict)]
+    from . import agreed
+
+    return [rule for rule in agreed.requests().get("may_ask", []) if isinstance(rule, dict)]
 
 
 def problems() -> list[str]:

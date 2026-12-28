@@ -23,6 +23,34 @@ WEEK = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sun
 _WRITTEN = re.compile(r"(\d{4}-\d{2}-\d{2}|[a-z]+)(?:[ T](\d{1,2}:\d{2}))?")
 
 
+WEEK = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+
+
+def comes_around(text: str) -> tuple[set[int], int, int] | None:
+    """"Saturday 09:00" as its days of the week and its time; None when it says no such thing."""
+    found = re.fullmatch(r"\s*(?:every\s+)?([a-z ,]+?)\s+(?:at\s+)?(\d{1,2}):(\d{2})\s*", text.casefold())
+    if not found or int(found[2]) > 23 or int(found[3]) > 59:
+        return None
+    named = [w for w in re.split(r"[\s,]+|\band\b", found[1]) if w and w != "and"]
+    if named == ["day"]:
+        return set(range(7)), int(found[2]), int(found[3])
+    which = {n for w in named for n, day in enumerate(WEEK) if w.rstrip("s") == day}
+    return (which, int(found[2]), int(found[3])) if named and all(w.rstrip("s") in WEEK for w in named) else None
+
+
+def last_due(text: str):
+    """When something that comes around was due last, by the church's own clock; None when it never is."""
+    if (said := comes_around(text)) is None:
+        return None
+    which, hour, minute = said
+    here = now()
+    for back in range(8):
+        at = (here - timedelta(days=back)).replace(hour=hour, minute=minute, second=0, microsecond=0)
+        if at.weekday() in which and at <= here:
+            return at
+    return None
+
+
 def now() -> datetime:
     """What the church's clock says, with no zone on it: a day is compared as it is written, also when the clocks change."""
     from .settings import settings

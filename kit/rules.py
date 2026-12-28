@@ -77,11 +77,13 @@ def _church(check: Check, raw: dict) -> dict:
     laid over what it came with."""
     path = CONFIG / f"{check.name}.toml"
     check.on = False
-    if not path.exists():
+    from . import agreed
+
+    if not path.exists() and not agreed.waits(f"config/{path.name}"):
         return raw
     where = f"config/{path.name}"
     try:
-        said = tomllib.loads(path.read_text(encoding="utf-8"))
+        said = agreed.in_force(path, tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else None)
     except (OSError, tomllib.TOMLDecodeError) as err:
         check.problems.append(f"{where} cannot be read ({err}).")
         return raw

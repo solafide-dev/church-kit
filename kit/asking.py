@@ -16,7 +16,7 @@ people or its orders of service on one machine, a person stands there as letters
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 
 from . import agreed, contracts, history, people, progress, records, services, who_may
@@ -219,6 +219,8 @@ def _folk(who: tuple, record: dict, everybody: list[Person], rules: who_may.Tabl
                     else:
                         lacks.append(f"{each} has the role {said} that day, and " + (f"{len(match)} people go by that name" if match else f"is not written down by that name: uv run kit people add \"{each}\", or --also \"{each}\" on whoever it is"))
             for p in found:
+                if not p.reach and p.record and agreed.is_owner(p):
+                    p = replace(p, reach=((agreed.CHAT, ""),))
                 if p.reach:
                     mine[p.id] = p
                 else:
@@ -336,7 +338,8 @@ def to_ask(it: Look) -> list[tuple[Person, Stage, list[str]]]:
         here = [a for a in asked if a.get("stage") == stage.number]
         sent = {name(a["by"]) for a in here if "failed" not in a}
         # Somebody whose question is not sent yet by every way that it is to go by; and one whom no try has reached.
-        partly = [p for p in stage.folk if not clear(p) and (p.id in sent and p.at_once or p.id not in sent and any(name(a["by"]) == p.id for a in here)) and _left(p, stage, it.entry)]
+        in_chat = {name(a["by"]) for a in here if a["way"] == agreed.CHAT and "failed" not in a}  # they were asked where they are talking with the agent: that is enough
+        partly = [p for p in stage.folk if not clear(p) and p.id not in in_chat and (p.id in sent and p.at_once or p.id not in sent and any(name(a["by"]) == p.id for a in here)) and _left(p, stage, it.entry)]
         mine = {name(a["by"]) for a in here} - {p.id for p in partly}
         before = {name(a["by"]) for a in asked}
         wanted = [p for p in stage.folk if p.id not in mine and p not in partly and not clear(p) and (stage.way or p.id not in before)
@@ -450,7 +453,7 @@ def lines(flow, step, record: dict, typed: str) -> list[str]:
             continue
         head = "Ask now" if to == "approve" else "Send now, to find out (what they bring is an answer, and no yes)"
         out.append(f"{head}{', all at once' if len(mine) > 1 else ''}:")
-        out += [f"  {p.name or p.id}{f' ({as_})' if (as_ := why(p, s, it, record)) else ''}: by {p.by_ways(ways)}{_before(p, ways)}" for p, s, ways in mine]
+        out += [f"  {p.name or p.id}{f' ({as_})' if (as_ := why(p, s, it, record)) else ''}: {IN_CHAT if agreed.is_owner(p) else ''}by {p.by_ways(ways)}{_before(p, ways)}" for p, s, ways in mine]
     if now:
         first, stage, ways = now[0]
         out += [f"how: uv run kit ask --at {spot}" if step else f"how: uv run kit ask --missing {ref}",
@@ -516,12 +519,21 @@ def how(flow, step, record: dict, typed: str, question: str, of: str = "") -> st
     for p, stage, ways in now:
         out += ["", f"**{p.name or p.id}**" + (f" ({as_})" if (as_ := why(p, stage, it, record)) else "") + (", to find it out: they bring back an answer, and no yes" if (p, stage, ways) in finds else "") + (". **By each of these, now:** it is one question, and their answer counts by whichever way it comes:" if p.at_once else ". By the first of these; by the next, where that one cannot be used or brings no answer:")]
         out += [f"{n}. {way}" + (f": {p.at(way)}" if p.at(way) else "") for n, way in enumerate(ways, 1)]
+        out += [_or_in_chat(p)] if agreed.is_owner(p) else []
     out += ["", TAKE, "", "The addresses above are for this and nothing else: write them in no note, log, file or message.", "", *_ways([w for _, _, ways in now for w in ways], "ask")]
     spot = f"{records.ref(record)} {typed}" if step else f"{records.ref(record)} --missing"
     out += ["", "## Afterwards", "", f"For each one you asked, and for each way you asked them by: uv run kit asked {spot} --of WHO --way WAY",
             "Where a way could not be sent by: the same with --failed \"why\", in a few words and with no address. The other ways count.",
             f"When an answer comes: uv run kit answer {spot} {'yes' if step else 'found'} --by WHO --way WAY --words \"their own words\"" + (" (or no, unclear, found)" if step else " (or unclear), and put in what they gave with `uv run kit set`"), WORDS]
     return "\n".join(out)
+
+
+IN_CHAT = "in your chat, if you are talking with them now, and that is enough; or else "
+
+
+def _or_in_chat(person: Person) -> str:
+    return (f"\n**If you are talking with {person.name} in your own chat now, ask there, and by no other way.** Show what it is about beside the question. "
+            "What they answer there counts, and is written down with --way chat.")
 
 
 WORDS = ("In --words goes only what they really wrote, word for word. If you have to shorten it, begin with \"Summary:\", so that nobody takes your words for theirs.")
@@ -592,14 +604,14 @@ def ask_openly(text: str, to: str, way: str = "") -> str:
     return "\n".join(["# Ask this, and wait for the answer", "", "## The question, ready to send", "", "Send this as it stands. If it speaks of a picture or a video, attach that, and not as a link.", "",
                       f"Subject, for an email: {question._subject('I have a question for you')}", "", "~~~text", question.open_question(text), "~~~", "",
                       "**Their answer is no yes to anything that waits,** also when it is \"yes\". What needs a yes is put with `uv run kit ask --at SERMON STEP`, or with `uv run kit run` for a line in config/who-may.toml.", "", *also,
-                      f"## Whom\n\n**{person.name or person.id}**.{each}", *(f"{n}. {w}" + (f": {person.at(w)}" if person.at(w) else "") for n, w in enumerate(ways, 1)), "",
+                      f"## Whom\n\n**{person.name or person.id}**.{each}", *(f"{n}. {w}" + (f": {person.at(w)}" if person.at(w) else "") for n, w in enumerate(ways, 1)), *([_or_in_chat(person)] if agreed.is_owner(person) else []), "",
                       TAKE, "", "The addresses above are for this and nothing else: write them in no note, log, file or message.", "", *_ways(ways, "ask"),
                       "", "Write what they answered, and when, in this run's file in `agent/log/`: only what they really wrote, and a summary marked as one."])
 
 
 def admin() -> Person | None:
     """The church's admin, for what the agent asks the church: the first who can be reached. None where there is none."""
-    return next((p for p in agreed.those_who("change_this") if p.ways), None) if agreed.begun() and people.any_here() else None
+    return agreed.owner() or next((p for p in agreed.those_who("change_this") if p.ways), None) if agreed.begun() and people.any_here() else None
 
 
 def ask_admin(text: str, person: Person) -> str:
@@ -608,6 +620,7 @@ def ask_admin(text: str, person: Person) -> str:
     others = [p.name for p in agreed.those_who("change_this") if p.ways and p.id != person.id]
     return "\n".join(["# Ask the church this, and wait for the answer", "", text.strip(), "", f"## Whom\n\n**{person.name or person.id}**, the church's admin.{each}",
                       *(f"{n}. {w}" + (f": {person.at(w)}" if person.at(w) else "") for n, w in enumerate(person.ways, 1)),
+                      *([_or_in_chat(person)] if agreed.is_owner(person) else []),
                       *([f"\nWhere no answer comes, {_names(others)} can be asked too: uv run kit ask --to WHO \"...\""] if others else []), "",
                       TAKE, "", "The addresses above are for this and nothing else: write them in no note, log, file or message.", "", *_ways(person.ways, "ask"),
                       "", "Write what was answered, by whom and when, in this run's file in `agent/log/`: only what they really wrote, and a summary marked as one."])

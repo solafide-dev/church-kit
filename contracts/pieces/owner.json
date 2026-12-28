@@ -1,0 +1,10 @@
+{
+ "name": "owner",
+ "title": "The owner",
+ "about": "Whether this is the person the agent works for: whoever writes in the agent's own chat. One person has it, or, where the church has one admin alone, it is that admin without saying so.",
+ "kept": "record",
+ "on_record": "`owner`, true, on one person. Left out on everybody else.",
+ "schema": {
+  "type": "boolean"
+ }
+}

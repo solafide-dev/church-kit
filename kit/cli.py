@@ -13,6 +13,9 @@
     uv run kit next [SERMON]          what is next, and who does it
     uv run kit map [FLOW | SERMON]    a picture of all the flows, of one, or of where a sermon is in it
     uv run kit map people             two pictures: who is who, and who gets asked what
+    uv run kit who [WHAT]             who has to say yes before a sermon, a clip or a bulletin goes out
+    uv run kit place NAME             everything that names a place the church posts to
+    uv run kit remind --role R --every "DAY HH:MM"   a reminder that comes around; kit serving DAY ROLE NAME says who is on
     uv run kit map FLOW --to DRAFT    what a change to a flow would change, before and after
     uv run kit go [SERMON]            do every next step that code can do
     uv run kit do SERMON STEP         do one step; for an agent's step, get the job or hand in the answer
@@ -226,7 +229,7 @@ def cmd_version(args) -> int:
             "    uv run kit version --since VERSION"
         )
     print(
-        "\nWhat to do now (AGENTS.md, \"Know which version you are on\"): do what each entry asks of the church's\n"
+        "\nWhat to do now (docs/for-the-agent.md, \"Know which version you are on\"): do what each entry asks of the church's\n"
         "agent; read the guides it names; look at `uv run kit tools` and `uv run kit checks` for what is new;\n"
         "go through the church's flows and settings for anything that could now be done better, and offer\n"
         "that to the church. Then record it, and every kit command stops saying so:\n"
@@ -423,6 +426,100 @@ def cmd_tell(args) -> int:
     return 0
 
 
+def cmd_who(args) -> int:
+    from . import people_picture
+
+    print(people_picture.before_it_goes_out(" ".join(args.what)))
+    return 0
+
+
+def cmd_place(args) -> int:
+    from . import places
+
+    print("\n".join(places.whole(args.name.casefold())))
+    return 0
+
+
+def cmd_serving(args) -> int:
+    """Who does what at a service: written down in the order of service of that day, which is begun with it where there is none."""
+    from . import people
+
+    def said(record):
+        who = "; ".join(f"{s['role']}: {', '.join(s['names'])}" for s in record.get("serving") or ()) or "nobody is written down yet"
+        return f"{record['date']}, {record.get('name', '')}: {who}"
+
+    if not args.day:
+        coming = sorted((r for r in records.every(on="service", include_hidden=False) if (r.get("date") or "") >= days.now().date().isoformat()), key=lambda r: r["date"])
+        print("\n".join(said(r) for r in coming) or "No service that is to come is written down. Who does what at one: uv run kit serving YYYY-MM-DD \"slides\" \"NAME\"")
+        return 0
+    try:
+        day = datetime.fromisoformat(args.day).date()
+    except ValueError:
+        raise SystemExit(f"{args.day!r} is no day. Write it like 2027-01-03.") from None
+    if not args.role or not args.names:
+        raise SystemExit("Say what they do, and who: uv run kit serving 2027-01-03 \"slides\" \"Mia Lund\"")
+    with records.BOOKS:
+        there = records.on_date("service", day.isoformat())
+        if args.at:
+            there = [r for r in there if args.at.casefold() in r.get("name", "").casefold()]
+        if len(there) > 1:
+            raise SystemExit(f"{day} has {len(there)} services: {', '.join(r['name'] for r in there)}. Say which: --at \"NAME\"")
+        record = there[0] if there else records.new("service", records.new_id(day.isoformat(), args.at or f"{day:%A} service", {r["id"] for r in records.every(on="service")}), date=day.isoformat(), name=args.at or f"{day:%A} service")
+        others = [s for s in record.get("serving") or [] if s["role"].casefold() != args.role.casefold()]
+        records.put(record, "serving", [*others, {"role": args.role, "names": args.names}], by="person")
+        records.save(record)
+    print(said(record))
+    for name in args.names:
+        if people.any_here() and not people.called(name):
+            print(f"{name} is not written down by that name, so nobody can write to them: uv run kit people add \"{name}\" --email ADDRESS")
+    return 0
+
+
+def cmd_remind(args) -> int:
+    """Write the flow for a reminder that comes around."""
+    from . import agreed, overview, people, people_commands
+    from .agreed import _value
+    from .text import slugify
+
+    given = [(k, v) for k, v in (("role", args.role), ("title", args.title), ("person", args.person)) if v]
+    if len(given) != 1:
+        raise SystemExit("Say who is reminded, one of these: --role slides (whoever does that at the next service), --title deacon, --person \"Mia Lund\"")
+    kind, whom = given[0]
+    people_commands.check_word(args.by, args.way, args.words, "change_flows")
+    if days.comes_around(args.every) is None:
+        raise SystemExit("Say when: --every \"Saturday 09:00\". A day or several (\"Monday, Thursday 18:30\"), or \"day 07:00\".")
+    if kind != "role" and not args.say:
+        raise SystemExit("Say what the reminder says: --say \"Hi {name}, ...\"")
+    who = f"whoever is on {whom}" if kind == "role" else f"every {whom}" if kind == "title" else whom
+    name = args.name or slugify(f"remind {whom}")
+    path = FLOWS / f"{name}.toml"
+    if path.exists() or flows.put_away(name).exists():
+        raise SystemExit(f"There is a flow {name!r} already. Change that one, or give this another name: --name")
+    if not flows.NAME.fullmatch(name):
+        raise SystemExit(f"{name!r} is no name for a flow: lower case words joined by hyphens.")
+    asks = {kind: whom, **({"message": args.say} if args.say else {})}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"title = {_value(f'Remind {who}')}\non = \"church\"\nevery = {_value(args.every)}\n\n[steps.remind]\ntool = \"remind\"\nwith = {_value(asks)}\n", encoding="utf-8", newline="\n")
+    flow = flows.load(path)
+    if wrong := flows.problems(flow):
+        path.unlink()
+        raise SystemExit("\n".join(wrong))
+    print(f"flows/{name}.toml is written: {flow.title}, every {args.every}.")
+    if agreed.begun() and any(c.key == f"flow {name}" for c in agreed.changes()):
+        with records.BOOKS:
+            print("\n".join(agreed.take_at_once([f"flow {name}"], args.by, args.way, args.words)) if args.by and args.words else f"It is new, so it starts once somebody who may has said yes to it: {agreed.HOW}")
+    flows.write_pages()
+    print(f"\nThe kit starts nothing by itself. Set this on your own schedule now, and say so if you cannot:\n  {overview.schedule(flow)}\nWhere it did not run, `uv run kit next` says so.")
+    if kind == "role":
+        run = records.Record({"id": records.RUN_ID + name, "type": records.RUN}, {})
+        if not asking.on_the_day(whom, run):
+            print(f"\nNobody is written down for {whom} at the next service yet, so the kit does not know who that is. Ask the church where that stands, or who it is each week, and write it down:\n"
+                  f"  uv run kit serving YYYY-MM-DD \"{whom}\" \"NAME\"")
+    elif kind == "person" and not people.called(whom):
+        print(f"\n{whom} is not written down, so nobody can write to them: uv run kit people add \"{whom}\" --email ADDRESS")
+    return 0
+
+
 def cmd_requests(args) -> int:
     from . import notify
 
@@ -467,9 +564,11 @@ def cmd_providers(args) -> int:
 
 
 def cmd_provider(args) -> int:
-    from . import providers
+    from . import agreed, providers
 
     provider = providers.get(args.name)
+    if agreed.waits(f"config/{provider.name}.toml"):
+        print(f"config/{provider.name}.toml was changed, and that waits for a yes ({agreed.HOW}). What is said below is what counts until then.\n")
     # A way may serve only some of the provider's services: the one each service uses.
     chosen = {w: s for s, w in reversed([(s, providers.chosen(provider, s)) for s in provider.services]) if w is not None}
     split = len(set(providers.chosen(provider, s) for s in provider.services)) > 1
@@ -605,7 +704,11 @@ def cmd_tools(args) -> int:
 
 
 def cmd_tool(args) -> int:
+    from . import agreed
+
     tool = tools.get(args.name)
+    if not args.prompt and (file := next((f for f in (f"config/{tool.name}.toml", f"config/{tool.name}.prompt.md") if agreed.waits(f)), "")):
+        print(f"{file} was changed, and that waits for a yes ({agreed.HOW}). What is said below is what counts until then.\n")
     task = tool.contract
     if args.prompt:
         if tool.kind not in ("agent", "provider"):
@@ -694,8 +797,12 @@ def cmd_flows(args) -> int:
             print(f"    look at this: {line}")
     if away := sorted(flows.put_away("x").parent.glob("*.toml")):
         print(f"put away: {', '.join(p.stem for p in away)}  (uv run kit flows back NAME)")
+    for flow in found.values():
+        if flow.every and not flow.problems:
+            print(f"{flow.name} comes around by itself only if your own schedule starts it. {overview.schedule(flow)}")
     if left := overview.left_over_lines():
         print("\n" + "\n".join(left))
+    _changes_wait()
     return 0
 
 
@@ -762,7 +869,7 @@ def _look_after(args) -> int:
               f"If something starts it by the clock (your own schedule), take that out too.")
     flows.write_pages()
     if any(c.key == f"flow {name}" for c in agreed.changes()):
-        print("This changed a flow, so it takes the word of somebody who may: uv run kit agree")
+        print("This changed a flow, so it counts once somebody who may has said yes to it. Until then everything goes on as it was: uv run kit agree")
     return 0
 
 
@@ -988,9 +1095,9 @@ def _next(args) -> int:
         for line in (*_sermons_to_begin(), *library.to_ask()):
             print(line)
             shown += 1
-    from . import agreed
+    from . import agreed, overview
 
-    for line in agreed.in_short():
+    for line in [*(overview.due() if not args.sermon and not args.flow else []), *agreed.in_short()]:
         print(line)
         shown += 1
     if not shown:
@@ -1951,7 +2058,15 @@ def cmd_clips(args) -> int:
         print("\n".join(f"  {line}" for line in clips.line(clip)))
     if not found:
         print(f"No clips of {sermon['id']} yet." if sermon else "No clips yet.")
+    _changes_wait()
     return 0
+
+
+def _changes_wait() -> None:
+    from . import agreed
+
+    if waits := agreed.in_short():
+        print("\n" + "\n".join(waits))
 
 
 def cmd_use(args) -> int:
@@ -2107,6 +2222,29 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--was", default="", metavar="COMMIT", help="what changed since a commit (HEAD: since the last save), or since it was `agreed` to")
     p.add_argument("--means", action="append", default=[], metavar="\"STEP: before | after\"", help="with --to or --was: what a step's new words mean for people")
     p.set_defaults(run=cmd_map)
+    p = sub.add_parser("who", help="who has to say yes before something goes out, in a sentence to send")
+    p.add_argument("what", nargs="*", help="a sermon, a clip, a bulletin, or a flow's name; left out: all of it")
+    p.set_defaults(run=cmd_who)
+    p = sub.add_parser("place", help="everything that names a place the church posts to, and what goes with it when it is taken out")
+    p.add_argument("name", help="youtube, spotify, facebook, ...")
+    p.set_defaults(run=cmd_place)
+    p = sub.add_parser("serving", help="who does what at a service: write it down, or see it")
+    p.add_argument("day", nargs="?", default="", metavar="YYYY-MM-DD")
+    p.add_argument("role", nargs="?", default="", help="what they do, such as \"slides\"")
+    p.add_argument("names", nargs="*", metavar="NAME")
+    p.add_argument("--at", default="", metavar="SERVICE", help="which service, where that day has several")
+    p.set_defaults(run=cmd_serving)
+    p = sub.add_parser("remind", help="a reminder that comes around: writes the flow, and says what to set on your schedule")
+    p.add_argument("--role", default="", help="whoever does this at the next service: slides, media")
+    p.add_argument("--title", default="", help="everybody with this title")
+    p.add_argument("--person", default="", metavar="NAME")
+    p.add_argument("--every", default="", help="\"Saturday 09:00\"")
+    p.add_argument("--say", default="", help="what it says, with {name}, {role}, {service}, {day}, {time}; left out: a short one about the role")
+    p.add_argument("--name", default="", help="the flow's name")
+    p.add_argument("--by", default="", metavar="WHO", help="who asked you for this, where they may: it is their yes too")
+    p.add_argument("--way", default="")
+    p.add_argument("--words", default="", help="what they wrote, word for word")
+    p.set_defaults(run=cmd_remind)
     p = sub.add_parser("next", help="what is next, and who does it")
     p.add_argument("sermon", nargs="?")
     p.add_argument("--flow")

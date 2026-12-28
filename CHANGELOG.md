@@ -17,20 +17,35 @@ There is nothing to move, and none of the church's flows changes.
 
 ### For the church's agent
 
-1. **When somebody asks about the flows,** send what `uv run kit map` or `uv run kit map FLOW` makes, picture and words. When they ask who decides or who gets asked: `uv run kit map people`. Never draw or describe these yourself.
-2. **Run `uv run kit map` now and look.** Where a step's words aren't what a person at church would say, give it `says` (`docs/looking-after-flows.md`).
-3. **Send the church that picture and its words.** If something "goes out without a yes", ask whether they want that. If it says "Still needed?", ask once: `uv run kit flows keep NAME --by WHO`, or `away`. Tell them first of anything unfinished, and take out a schedule of yours that starts it.
-4. **Show a change to a flow before the yes:** change a copy in `work/`, then `uv run kit map FLOW --to work/COPY.toml`, with `--means` for what it means to people.
-5. **If a check says something "notes a step" its flow no longer has:** `uv run kit flows tidy FLOW` (#3).
-6. **Is nobody written down (`uv run kit people`)?** Ask the person you work with once what name to use and how to reach them, and make them the first admin. After a no, write it in `agent/decisions.md` and don't ask again.
-7. **Is somebody written down?** Send the admin both pictures of `uv run kit map people`, and only to those who may see names. Ask once about anybody it says can't be reached. `uv run kit ask` now goes to the admin by all their ways.
-8. **`--words` takes only what they really wrote.** Over Muse Network, a word for word quote that answers your question is their answer. A bare "approved" isn't: ask for the words.
-9. **Read "A short sentence is enough" in `AGENTS.md`,** and `docs/looking-after-flows.md`.
+1. **Read `AGENTS.md` again.** It is new and short. The rest is in `docs/for-the-agent.md`, for when you need it.
+2. **Whoever writes in your own chat is the owner,** and what they write there counts, however else they are asked. `uv run kit people` says who that is. If it names nobody and there are several admins: ask one of them by a way of theirs, and then `uv run kit people change WHO --owner`.
+3. **A change that waits for a yes no longer stops anything.** Run `uv run kit agree`: it says each in words, and takes a yes or a no to each. If something of yours waits there from before, ask about it now.
+4. **Is nobody written down?** Ask the person you work with once what name to use and how to reach them, and make them the first admin. After a no, don't ask again.
+5. **Run `uv run kit map`, and look.** Where a step's words aren't what people at church would say, give it `says` (`docs/looking-after-flows.md`). Then send the church the picture and its words. If something "goes out without a yes", ask whether they want that. If it says "Still needed?", ask once: `uv run kit flows keep NAME --by WHO`, or `away`.
+6. **Send the admin `uv run kit map people`,** where people are written down, and ask once about anybody it says can't be reached.
+7. **If you wrote a tool of your own for a reminder,** look at `uv run kit remind`. Yours goes on working.
+8. **If a check says something "notes a step" its flow no longer has:** `uv run kit flows tidy FLOW` (#3).
+9. **Over Muse Network,** a word for word quote that answers your question is that person's answer. A bare "approved" isn't.
 10. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.12.0"`.
 
 Leave alone: what flows did before, and everything that is posted or approved.
 
 ### What changed
+
+**Your word counts where you are**
+
+- **What you write in your agent's own chat counts,** however else you're usually asked. Before, the agent had to refuse it if you'd asked to be reached by email. Everybody else's yes still has to come from them.
+- **You're asked in the chat when you're in the chat,** and not by email at the same time.
+- **A change that waits for a yes doesn't stop anything.** Everything goes on the way it was last approved. Before, changing a flow without a yes froze it, and clips that already had their yes didn't go out.
+- **Each change can be approved or refused by itself,** and `uv run kit agree` says in plain words what each one means.
+- **"Add John Carter, he's an elder"** takes one command, and the hello comes with it. If ChurchKit can't tell whether your repository is private, it finds out another way, or asks for one simple thing.
+
+**Ordinary requests**
+
+- **"Who has to say yes before a sermon goes out?"** `uv run kit who sermon` answers in a sentence.
+- **"Remind whoever is on slides every Saturday morning."** `uv run kit remind` writes the flow, with no program to write, and says what to put on the schedule. If it was due and didn't run, `uv run kit next` says so. `uv run kit serving` writes down who's on.
+- **"Take Spotify out."** `uv run kit place spotify` lists everything that names it, and what your website plays from there. `uv run kit agree` says so too when a change leaves something behind.
+- **`AGENTS.md` is a quarter of its old length,** and starts with what people really write. The rest moved to [For the agent: the details](docs/for-the-agent.md).
 
 **Pictures**
 

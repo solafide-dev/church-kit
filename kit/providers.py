@@ -338,11 +338,13 @@ def in_flows() -> set[str]:
 @lru_cache(maxsize=None)
 def config(name: str) -> dict:
     path = CONFIG / f"{name}.toml"
-    if not path.exists():
-        return {}
+    from . import agreed
+
     try:
-        return tomllib.loads(path.read_text(encoding="utf-8"))
+        return agreed.in_force(path, tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else None)
     except tomllib.TOMLDecodeError as err:
+        if agreed.waits(f"config/{name}.toml"):
+            return agreed.in_force(path, None)
         raise ConfigError(f"not valid TOML: {err}", f"config/{name}.toml") from None
 
 

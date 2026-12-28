@@ -400,3 +400,33 @@ def to_mend() -> list[str]:
     out += [f"{capital('; '.join(does))}: {who[:1].lower()}{who[1:].rstrip('.')}." for who, does, some in rights() if not some]
     out += [f"{what}: {whose}" for what, whose, some in requests() if not some]
     return list(dict.fromkeys(out)) if people.any_here() else []
+
+
+def before_it_goes_out(what: str = "") -> str:
+    """Who has to say yes before something goes out, in sentences that can be sent. `what`: a sermon, a clip, a type of the church's, or a flow."""
+    known = {n: f for n, f in flows.every().items() if not f.action and n not in {b.name for b in overview.broken()}}
+    asked = who_may.fold(what).removeprefix("a ").removeprefix("the ")
+    kinds = {k: t.title.casefold() for k, t in contracts.types().items()}
+    kind = next((k for k, title in kinds.items() if asked and (asked.rstrip("s") in (k, title) or k == "service" and asked in ("bulletin", "slides"))), "")
+    chosen = [known[asked]] if asked in known else [f for f in known.values() if not asked or f.on == kind]
+    if asked and not chosen:
+        return f"No flow here works on {what!r}. The flows: {', '.join(known)}."
+    out = []
+    for flow in chosen:
+        yes = [s for s in flows.order(flow) if s.is_yes]
+        one = "it" if flow.on == "church" else contracts.one(flow.on)
+        if not yes:
+            if said := plainly.unasked(flow):
+                out.append(f"{flow.title}: nobody is asked. {said}")
+            continue
+        groups: dict = {}
+        for step in yes:
+            groups.setdefault(plainly.rule_of(flow, step), []).append(f"\u201c{plainly._said(flow, step)[0]}\u201d")
+        said = []
+        for rule, questions_ in groups.items():
+            names = behind(rule.who) if rule else ""
+            who = plainly.who_says_yes(rule) if rule else "whoever the agent asks says yes"
+            said.append(f"{who}{plainly.times(len(questions_))}{f' ({names})' if names else ''}: {listed(questions_)}")
+        out.append(f"{flow.title}: before {one} goes on, {'; and '.join(said)}." + (f" {plainly.unasked(flow)}" if plainly.unasked(flow) else ""))
+    end = "One clear no stops it, and no answer is never a yes." if agreed.begun() else WAITS
+    return "\n".join([*out, end]) if out else "Nothing here goes out, and nobody is asked for a yes."

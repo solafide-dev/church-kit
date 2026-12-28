@@ -77,10 +77,16 @@ def load(path: Path | str = CHURCH_TOML) -> dict:
     path = Path(path)
     if not path.exists():
         raise ConfigError(f"{path} not found. Copy church.toml from the starter repo and fill in your church's details.")
+    from . import agreed
+
     try:
         given = tomllib.loads(path.read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError as err:
-        raise ConfigError(f"{path.name} is not valid TOML: {err}") from None
+        if path != CHURCH_TOML or not agreed.waits(path.name):
+            raise ConfigError(f"{path.name} is not valid TOML: {err}") from None
+        given = None
+    if path == CHURCH_TOML:
+        given = agreed.in_force(path, given)
 
     schema = given.get("schema")
     old = [name for name in MOVED if name in given]

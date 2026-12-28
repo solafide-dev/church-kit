@@ -76,7 +76,12 @@ again.
 3. **Do a test post** (below), and confirm it.
 4. **Write down what you learned** in `resources/youtube/notes.md`.
 
-### The trial post
+### Stop posting to a place
+
+`uv run kit place spotify` lists everything that names Spotify: the steps in your flows, the settings, words that are waiting, and what your website plays from there. Take it out of all of them at once.
+What's already posted stays up.
+
+## The trial post
 
 Before you count on a place, have the agent post there once and look at the
 result. Being able to read a site doesn't mean the agent can post to it.

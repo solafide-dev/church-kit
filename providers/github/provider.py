@@ -117,11 +117,15 @@ def ask(method: str, address: str, payload: dict | None, sign, path: str = "") -
 
 def is_private(settings: dict, way: str) -> bool | None:
     """Whether only those the church has let in can read its repository. None when GitHub
-    does not say. With the token GitHub is asked by it; otherwise it is asked as anyone would
+    does not say. With the token GitHub is asked by it; without one it is asked as anyone would
     ask, with no key: what it shows then is what anyone can read."""
     if way == "token":
-        said = call(settings, "GET", "").get("private")
-        return said if isinstance(said, bool) else None
+        try:
+            said = call(settings, "GET", "").get("private")
+        except (SystemExit, OSError):  # no key on this machine, or it is refused: what anyone would see can still be looked at
+            said = None
+        if isinstance(said, bool):
+            return said
     name = repository(settings)
     for address in (f"{API}/repos/{name}", f"{SITE}/{name}"):
         request = urllib.request.Request(address, headers={"User-Agent": "church-kit"})

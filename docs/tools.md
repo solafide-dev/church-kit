@@ -43,6 +43,7 @@ A church can make tools of its own in `custom/tools/`, called with `custom-` in 
 | [post-story](#post-story) | Post a clip as a story | code or the agent, by the provider's way in |
 | [read-picture](#read-picture) | Read the sermon's details from its picture | the agent |
 | [read-transcript](#read-transcript) | Read the transcript | the agent |
+| [remind](#remind) | Remind somebody | the agent |
 | [save](#save) | Save the church's work to its repository | code or the agent, by the provider's way in |
 | [send](#send) | Send what was made to where it is needed | code or the agent, by the provider's way in |
 | [service-from-a-person](#service-from-a-person) | Take an order of service from a person | the agent |
@@ -538,6 +539,24 @@ Settings (the church's go in `config/read-transcript.toml`):
 | `title_when_missing` | What to do if a sermon has no title. "leave" waits for someone to add one. "write" writes one from the sermon, using the preacher's own name for it if there is one. Only use "write" if someone checks the title before it goes out. | `"leave"` |
 | `whole_service` | Set this to true if the recording is the whole service. It then finds where the sermon starts and ends. | `false` |
 | `new_topics` | Whether it can add a new topic to data/topics.json when nothing on your list fits. | `true` |
+| `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
+
+### <a id="remind"></a>Remind somebody
+
+`remind`. Reminds a person, everyone with a title, or whoever has a role at the next service. ChurchKit looks up who that is and writes the message. Your agent sends it, in the way each person is reached.
+
+- **Task:** [Remind somebody](tasks.md#remind-somebody).
+- **Works best for:** A reminder that comes around, like telling whoever runs the slides on Saturday morning. `uv run kit remind` writes the flow for it.
+- **Cost:** Free. Seconds.
+
+Settings (the church's go in `config/remind.toml`):
+
+| Setting | What it is | Default |
+| --- | --- | --- |
+| `role` | Whoever does this at the next service, in the words your order of service uses for it, such as "slides". | `""` |
+| `title` | Everyone with this title, such as "deacon". | `""` |
+| `person` | One person, by the name you've saved. | `""` |
+| `message` | What the reminder says. These blanks are filled in: {name}, {role}, {service}, {day} and {time}. Leave it empty for a short message about the role at the next service. | `""` |
 | `instructions` | More for the agent to follow, in the church's own words, given after the tool's own prompt. For what the tool's other settings cannot say. | `""` |
 
 ### <a id="service-from-a-person"></a>Take an order of service from a person

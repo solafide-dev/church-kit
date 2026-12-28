@@ -16,7 +16,7 @@ from . import ROOT
 from . import agreed, draw as picture, flows, plainly
 from .plainly import Box, listed
 
-OF_ALL = {"title": "Its name", "starts": "How it starts", "ask": "What people are asked for", "missing": "Who is asked for what is missing", "expects": "What is there already", "on": "What it works on", "ahead": "Clips before the sermon's yes", "about": "What is said about it"}
+OF_ALL = {"title": "Its name", "starts": "How it starts", "ask": "What people are asked for", "missing": "Who is asked for what is missing", "expects": "What is there already", "on": "What it works on", "every": "When it comes around", "ahead": "Clips before the sermon's yes", "about": "What is said about it"}
 
 
 @dataclass
@@ -187,6 +187,16 @@ def _different(sheet: picture.Sheet, name: str, said) -> None:
     write(trial := picture.Sheet())
     sheet.box((picture.EDGE, top, picture.WIDTH - picture.EDGE, trial.y), "agent", edge="#9aa1a8", thick=3)
     write(sheet)
+
+
+def sentences(old: flows.Flow, new: flows.Flow) -> list[str]:
+    """Everything that is different, a sentence for each thing, by the names of the boxes."""
+    change = between(old, new)
+    called = lambda flow, step: "\u201c" + plainly._said(flow, flow.steps[step])[0] + "\u201d"
+    those = lambda flow, step: listed(called(flow, a) for a in flow.steps[step].after) or "nothing"
+    out = [f"{called(old, s)} goes away." for s in change.goes] + [f"{called(new, s)} is new." + (f" {_who(new, new.steps[s]).capitalize()}." if new.steps[s].is_pause else "") for s in change.comes]
+    out += [f"{called(new, s)} comes after: {those(new, s)}. Before, it came after: {those(old, s)}." for s in change.moved]
+    return out + [f"{called(new, s) if s in new.steps else OF_ALL[s]}: {w}" for s, w in change.words.items()]
 
 
 def as_agreed(name: str) -> flows.Flow | None:

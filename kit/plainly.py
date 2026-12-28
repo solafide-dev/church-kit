@@ -370,6 +370,10 @@ def purpose(flow: flows.Flow) -> str:
     """What the flow is for, in one sentence, from what its steps really do; "" where neither they nor its `about` say."""
     tasks = {t.name for s in flow.steps.values() if (t := task_of(s))}
     website = ["the sermon website"] if flow.on == contracts.SERMON and flows.publishers(flow) else []
+    if reminds := [s for s in flow.steps.values() if _is(s, "remind-somebody")]:
+        given = flows.settings(reminds[0])
+        whom = f"whoever is on {given['role']} at the next service" if given.get("role") else f"every {given['title']}" if given.get("title") else str(given.get("person") or "somebody")
+        return f"Reminds {whom}" + (f": \u201c{given['message']}\u201d" if given.get("message") else ".")
     made = list(dict.fromkeys(w for t, w in MAKES.items() if t in tasks))
     if tasks & {*BRINGS}:
         first = begins(flow)
@@ -390,6 +394,8 @@ def starting(flow: flows.Flow) -> str:
     first = begins(flow)
     if flow.on == "clip":
         return "from a sermon you already have"
+    if flow.every:
+        return f"every {flow.every}"
     if first is not None and _is(first, *BRINGS):
         return "when the agent looks for sermons that aren't here yet"
     if first is not None and (where := fetched_from(first)) is not None:

@@ -70,6 +70,7 @@ class Flow:
     on: str = "sermon"  # the type of thing that goes through it, or "church": it runs for the church as a whole
     ahead: bool = False  # of clips: they may go out before their sermon has its own yes
     missing: who_may.Rule | None = None  # whom to ask for what is missing
+    every: str = ""  # when a flow for the church as a whole comes around: "Saturday 09:00"
     action: str = ""  # the sentence of the church's table that this asks people about, where it is no file of its own
 
 
@@ -81,7 +82,9 @@ def load(path: Path, raw: dict | None = None, name: str = "") -> Flow:
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as err:
         return Flow(name, path, name, problems=[f"cannot be read as TOML ({err})."])
     flow = Flow(name, path, raw.get("title") or name, raw.get("about", ""), raw.get("starts", ""),
-                _called_now(raw.get("expects", [])), ask=_called_now(raw.get("ask", [])), on=str(raw.get("on", "sermon")), ahead=raw.get("ahead") is True)
+                _called_now(raw.get("expects", [])), ask=_called_now(raw.get("ask", [])), on=str(raw.get("on", "sermon")), ahead=raw.get("ahead") is True, every=str(raw.get("every", "")))
+    if "every" in raw and (flow.on != "church" or days.comes_around(flow.every) is None):
+        flow.problems.append("'every' says when a flow for the church as a whole (on = \"church\") comes around: a day or several, and a time, such as \"Saturday 09:00\", \"Monday, Thursday 18:30\" or \"day 07:00\".")
     if "ahead" in raw and (flow.on != "clip" or raw["ahead"] not in (True, False)):
         flow.problems.append("'ahead' is true or false, and is for a flow of clips (on = \"clip\"): with true they may go out before their sermon has its own yes.")
     if flow.on != "church" and flow.on not in contracts.types():
@@ -97,8 +100,8 @@ def load(path: Path, raw: dict | None = None, name: str = "") -> Flow:
             flow.problems.append(f"step '{step_id}': 'says' is its few words in a picture, or two of them, the second for the line below: says = [\"You get one email\", \"the summary and every post\"].")
             body["says"] = []
     for key in raw:
-        if key not in ("title", "about", "starts", "expects", "ask", "steps", "on", "ahead", "missing"):
-            flow.problems.append(f"unknown key '{key}'. A flow has title, about, on, starts, expects, ask, ahead, [missing] and [steps.<id>].")
+        if key not in ("title", "about", "starts", "expects", "ask", "steps", "on", "ahead", "missing", "every"):
+            flow.problems.append(f"unknown key '{key}'. A flow has title, about, on, every, starts, expects, ask, ahead, [missing] and [steps.<id>].")
     if "missing" in raw:
         flow.missing = _whom(raw["missing"], "[missing]", flow.problems)
     for step_id, body in (raw.get("steps") or {}).items():
@@ -197,7 +200,7 @@ def every(folder: Path | None = None) -> dict[str, Flow]:
     church, folder = folder is None, folder or FLOWS
     out = {p.stem: load(p) for p in sorted(folder.glob("*.toml"))} if folder.is_dir() else {}
     if church:
-        out = {**_of_the_table(), **out}
+        out = {**_of_the_table(), **agreed.flows_in_force(out)}
     return out
 
 
@@ -1930,6 +1933,8 @@ def page(flow: Flow) -> str:
     if flow.on == "church":
         lines += [f"**This flow runs for the church as a whole, and not on a sermon.** Begin a run with `uv run kit run {flow.name}`; "
                   f"then `uv run kit go {flow.name}` and `uv run kit next {flow.name}` as for any flow.", ""]
+    if flow.every:
+        lines += [f"**It comes around:** every {flow.every}. The kit starts nothing by itself: the agent's own schedule runs `uv run kit run {flow.name} --again` then, and goes on with what `uv run kit next {flow.name}` says.", ""]
     lines += ["```mermaid", "flowchart TD"]
     node = lambda step_id: step_id.replace("-", "_")
     for step in steps:

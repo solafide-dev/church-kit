@@ -315,6 +315,31 @@ def left_over_lines() -> list[str]:
     return out
 
 
+def due() -> list[str]:
+    """The flows that come around and did not run when they were due last, for the agent; and what its schedule has to do."""
+    from . import agreed
+
+    out = []
+    for flow in flows.every().values():
+        if not flow.every or flow.problems or agreed.stops(flow, None) or (at := days.last_due(flow.every)) is None:
+            continue
+        run = records.run_of(flow.name)
+        zone = ZoneInfo(settings()["church"]["timezone"])
+        if run and datetime.fromisoformat(progress.of(run)["run"]).astimezone(zone).replace(tzinfo=None) >= at:
+            continue
+        old = (days.now() - at).total_seconds() > 20 * 3600
+        if old and not run:
+            continue  # it was written after that, as far as anybody can tell: its first time is still to come
+        out.append(f"{flow.title}: " + (f"it was due on {at:%A} at {at:%H:%M} and did not run. Is it in your own schedule? {schedule(flow)}" if old
+                                        else f"due since {at:%A} {at:%H:%M}: uv run kit run {flow.name} --again, and then: uv run kit next {flow.name}"))
+    return out
+
+
+def schedule(flow: flows.Flow) -> str:
+    """What the agent has to set on its own schedule, whole."""
+    return f"Every {flow.every}: uv run kit run {flow.name} --again && uv run kit next {flow.name}, and do what that says."
+
+
 def unfinished(flow: flows.Flow) -> list[tuple[dict, str]]:
     """What is still on a flow and has not finished it, hidden ones too, with what is left for each."""
     there = ([run] if (run := records.run_of(flow.name)) else []) if flow.on == "church" else records.every(on=flow.on)

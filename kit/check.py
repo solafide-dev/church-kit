@@ -65,7 +65,7 @@ KIT_TOOLS = (
     "clip-from-video", "cut-recording", "details-from-service", "fetch-recording", "file-in-storage", "find-clips", "find-post", "grab-frame",
     "hand-over", "hide-stream", "import-archive", "import-podcast", "import-youtube", "keep-what-was-sung", "level-audio", "library-from-openlp",
     "library-from-planner", "make-bulletin", "make-card", "make-clip", "make-openlp", "make-presentation", "make-subtitles", "make-video", "make-website",
-    "plan", "post", "post-clip", "post-story", "read-picture", "read-transcript", "save", "send", "service-from-a-person", "service-from-planner",
+    "plan", "post", "post-clip", "post-story", "read-picture", "read-transcript", "remind", "save", "send", "service-from-a-person", "service-from-planner",
     "service-from-saved-order", "songs-from-library", "songs-from-planner", "take-from-storage", "take-in", "time-words", "transcribe",
     "who-is-preaching", "words-for-service", "words-in-lines", "write-clip-posts", "write-posts",
 )
@@ -669,6 +669,12 @@ def check_flows(report: Report) -> dict:
 
 
 def check(report: Report | None = None) -> Report:
+    """Everything as it is written: also what waits for a yes, and does not count yet."""
+    with agreed.as_written():
+        return _check(report)
+
+
+def _check(report: Report | None = None) -> Report:
     report = report or Report()
     settings()  # stops with a plain message if church.toml has a problem
     if gone := agreed.lost():

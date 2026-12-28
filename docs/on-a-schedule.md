@@ -22,6 +22,11 @@ you when you're not in the chat ([People](people.md), [email](providers/email.md
 
 The rest of this page is for your agent, or for you at a command line.
 
+## A reminder
+
+`uv run kit remind --role slides --every "Saturday 09:00"` writes the flow, and prints the one line to put on your schedule
+([Flows](flows.md#a-flow-that-runs-for-the-church-as-a-whole)).
+
 ## What the schedule runs
 
 Whatever starts it, it runs the same command:

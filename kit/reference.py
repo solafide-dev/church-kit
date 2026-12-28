@@ -26,7 +26,7 @@ KEPT = {
     "work": "On the working machine only, in `work/<sermon>/`. Never in the repository.",
     "progress": "In the work's file, `data/progress/`, while the work goes on.",
 }
-SCOPE = {
+SCOPE = {"church": "the church as a whole, on no record", 
     "sermon": "one sermon at a time",
     "start": "it begins sermons: each thing it finds gets a record",
     "collection": "every sermon it is run for, at once",

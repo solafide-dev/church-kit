@@ -204,6 +204,7 @@ more.
 | `show SERMON` | Shows everything about a sermon: its details, who entered them, what's done, whether its page is live, and its history. |
 | `map`, `map FLOW`, `map SERMON` | Makes a picture you can read on a phone: all your flows, one of them, or where a sermon is. `map FLOW --to DRAFT` shows a change before it's made ([Looking after your flows](looking-after-flows.md)). |
 | `map people` | Makes two pictures: who's who, and who gets asked what ([People](people.md#see-whos-who-and-who-gets-asked-what)). |
+| `who`, `who sermon` | Says who has to say yes before something goes out. |
 | `ask "..."`, `tell "..."` | Asks or tells the church something, the way it chose. `ask --missing SERMON` asks for a sermon's missing details. |
 
 **Fixing things**
@@ -226,6 +227,9 @@ more.
 | `flows`, `flows write` | Lists your flows and whether each one is ready; or updates their pages. |
 | `flows keep`, `flows away`, `flows back` | Keeps a flow that looks left over, puts one away, or takes it back. |
 | `flows tidy FLOW` | Moves notes about steps the flow no longer has into each sermon's history. |
+| `remind --role ROLE --every "DAY HH:MM"` | Writes a flow for a reminder, and says what to put on your schedule. |
+| `serving DAY ROLE NAME` | Writes down who does what at a service. |
+| `place NAME` | Lists everything that names a place you post to. |
 | `join FLOW SERMON...` | Adds sermons to a flow. `--missing PIECE` picks every sermon that's missing something, and `--instead` takes them off their other flows. |
 | `leave FLOW SERMON` | Takes a sermon off a flow. |
 | `run FLOW` | Starts a flow for the whole church, like a reminder. |
@@ -256,7 +260,7 @@ more.
 | `requests` | Lists who can ask the agent for what. |
 | `people` | Lists your people, with their titles and how to reach them ([People](people.md)). `people hello WHO` writes a short first message, to see that it reaches them. |
 | `asked`, `answer` | Records who was asked, and what they said. |
-| `agree` | Lists changes that need approval, and records it. |
+| `agree` | Lists changes that wait for a yes, and records a yes or a no to each. |
 | `may` | Tells you whether someone is allowed to do something. |
 | `report` | Tells the people who make ChurchKit what's wrong or missing, and shares what you've built, if your church said yes ([Report a problem](reports.md)). |
 

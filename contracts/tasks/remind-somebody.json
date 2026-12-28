@@ -1,0 +1,13 @@
+{
+  "name": "remind-somebody",
+  "title": "Remind somebody",
+  "about": "Remind a person, or whoever has a role at the next service, of something.",
+  "scope": "church",
+  "needs": [],
+  "uses": [],
+  "gives": [],
+  "may_give": [],
+  "changes": [],
+  "shows": [],
+  "says": ["A reminder is sent"]
+}

@@ -89,9 +89,9 @@ def _waits_for_a_word() -> bool:
 def answered() -> bool | None:
     """What the church said: True, False, or None when it was not asked. In a church with an admin a yes counts
     once somebody who may change a setting has given it."""
-    said = _config().get("post")
-    if said is True and _waits_for_a_word():
-        return None
+    if _config().get("post") is False:
+        return False  # a no holds at once, whoever wrote it
+    said = agreed.in_force(CONFIG / f"{FILE}.toml", _config()).get("post")  # what was agreed to last, while a change waits
     return said if isinstance(said, bool) else None
 
 

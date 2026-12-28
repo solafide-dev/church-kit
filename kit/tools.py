@@ -257,11 +257,13 @@ def config(name: str) -> dict:
     path = _file(name)
     if name == "send" and path.exists() and _file("save") == path:
         return {}  # it is about saving
-    if not path.exists():
-        return {}
+    from . import agreed
+
     try:
-        return tomllib.loads(path.read_text(encoding="utf-8"))
+        return agreed.in_force(path, tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else None)
     except tomllib.TOMLDecodeError as err:
+        if agreed.waits(f"config/{path.name}"):
+            return agreed.in_force(path, None)
         raise ConfigError(f"not valid TOML: {err}", f"config/{path.name}") from None
 
 
@@ -521,7 +523,11 @@ def prompt_path(tool: Tool) -> Path:
 
 
 def prompt(tool: Tool) -> str:
-    return prompt_path(tool).read_text(encoding="utf-8")
+    from . import agreed
+
+    own = CONFIG / f"{tool.name}.prompt.md"
+    said = agreed.prompt_in_force(own) if own.parent == agreed.CONFIG else None
+    return said if said is not None else (tool.folder / "prompt.md").read_text(encoding="utf-8")
 
 
 def blanks(tool: Tool) -> list[str]:
