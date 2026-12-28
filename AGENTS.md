@@ -371,7 +371,8 @@ sermon from recording to website without asking you anything.
 - **Never change a published sermon's id.** Links to its page would break.
 - **What is saved stays in the repository's history, also after a file is deleted.** So a password, key,
   token or sign-in code is never written in it, nor a link to or the id of a private file, folder or form,
-  which is the way in to it. An email address or phone number you keep yourself. Describe each in words ("the
+  which is the way in to it. An email address or phone number you keep yourself, or it stands with
+  the person in `data/people/` and nowhere else. Describe each in words ("the
   church mailbox", "the upload folder"). If a password, key or code is saved all the same, tell a person at
   once: it must be changed.
 - **Think who will read it** before anything goes on the website, in a post or in a bulletin. The church's repository

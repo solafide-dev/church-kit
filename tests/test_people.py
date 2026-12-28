@@ -359,3 +359,21 @@ def test_titles_that_count_as_another_and_a_title_before_a_name(folk):
     agree(folk)
     assert [p.id for p in folk.people.called("Pastor  tom hale")] == ["tom-hale"]
     assert "passed" in said_by(folk, "tom-hale")[1]
+
+
+def test_all_waits_for_somebody_who_cannot_be_reached_and_not_for_one_who_came_later(folk):
+    begin(folk, who='who = { title = "elder" }\nyes = "all"')
+    folk.do("people", "add", "Sam Oak", "--title", "elder")
+    agree(folk)
+    folk.do("set", ID, "title", "Grace Alone")
+    folk.do("next", ID)  # the question is put afresh, and Sam is one of all
+    assert "1 of 3" in said_by(folk, "john-carter")[1] and "2 of 3" in said_by(folk, "paul-reed")[1]
+    said = folk.do("next", ID)[1]
+    assert "no way to reach Sam Oak is written down" in said and "tell Ada Vale, once" in said, said
+    folk.do("people", "add", "Eli Ash", "--title", "elder")
+    folk.do("people", "change", "sam-oak", "--email", "sam@example.org")
+    agree(folk)
+    assert "Eli Ash (elder)" not in folk.do("next", ID)[1]
+    assert "passed" in said_by(folk, "sam-oak")[1]
+    folk.do("go")
+    assert 'Paul Reed, yes, by email: "Good, go ahead."' in folk.do("show", ID)[1]

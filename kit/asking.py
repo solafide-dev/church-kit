@@ -181,9 +181,9 @@ def on_the_day(role: str, record: dict) -> list[str]:
     return list(dict.fromkeys(found))
 
 
-def _folk(who: tuple, record: dict, everybody: list[Person], rules: who_may.Table) -> tuple[list[list[Person]], list[str]]:
-    """For each entry of `who`, those who are meant; and who is wanted and cannot be asked."""
-    out, lacks = [], []
+def _folk(who: tuple, record: dict, everybody: list[Person], rules: who_may.Table) -> tuple[list[list[Person]], list[str], list[Person]]:
+    """For each entry of `who`, those who are meant; what is wanted and cannot be asked, in words; and those of them who are meant and have no way."""
+    out, lacks, mute = [], [], {}
     for slot in who:
         mine: dict[str, Person] = {}
         for kind, said in slot:
@@ -209,9 +209,10 @@ def _folk(who: tuple, record: dict, everybody: list[Person], rules: who_may.Tabl
                 if p.reach:
                     mine[p.id] = p
                 else:
+                    mute[p.id] = p
                     lacks.append(f"no way to reach {p.name or p.id} is written down, or none that was agreed to")
         out.append(list(mine.values()))
-    return out, list(dict.fromkeys(lacks))
+    return out, list(dict.fromkeys(lacks)), list(mute.values())
 
 
 # Where it stands ---------------------------------------------------------------------------------
@@ -243,18 +244,15 @@ def look(flow, step, record: dict) -> Look | None:
     if not agreed.begun():
         return Look(rule, [], [set()], entry, "the church has no admin yet, so nobody's titles count: uv run kit people admin NAME makes somebody who is written down the first")
     everybody, rules = people.every(), agreed.table()
-    slots, lacks = _folk(rule.who, record, everybody, rules)
+    slots, lacks, mute = _folk(rule.who, record, everybody, rules)
     first = list({p.id: p for slot in slots for p in slot}.values())
-    if step is None:
-        rule_yes: int | str = 1
-    else:
-        rule_yes = rule.yes
+    rule_yes = 1 if step is None else rule.yes
     if rule_yes == "all":  # everybody there was when the question was put, and is still
-        counted = {name(i) for i in entry.get("of", ())} or {p.id for p in first}
+        counted = {name(i) for i in entry.get("of", ())} or {p.id for p in (*first, *mute)}
         first = [p for p in first if p.id in counted]
-        seats = [{p.id} for p in first]
-        if any(not slot for slot in slots) or any("no way to reach" in line for line in lacks):
-            seats.append(set())  # one of them cannot be asked: that is not everybody
+        seats = [{p.id} for p in first] + [set() for p in mute if p.id in counted]  # one who cannot be asked is missing from everybody
+        if not all(slots) and not mute:  # a title or a role that nobody has
+            seats.append(set())
     elif rule_yes == "each":
         seats = [{p.id for p in slot} for slot in slots]
     else:
@@ -267,7 +265,7 @@ def look(flow, step, record: dict) -> Look | None:
         if after.way:
             stage.folk = [p for p in before.folk if p.id not in out.answers() or out.answers()[p.id]["said"] == "unclear"]
         else:
-            found, stage.lacks = _folk(after.who, record, everybody, rules)
+            found, stage.lacks, _ = _folk(after.who, record, everybody, rules)
             stage.folk = list({p.id: p for slot in found for p in slot}.values())
         if before.open:
             asks = [datetime.fromisoformat(a["at"]) for a in entry.get("asked_of", ()) if a.get("stage") == before.number]
@@ -505,8 +503,8 @@ def afresh(flow, step, record: dict, entry: dict, same: bool) -> dict:
     before = [*entry.get("earlier", []), {k: entry[k] for k in ("answers", "asked_of") if entry.get(k)}] if entry.get("answers") or entry.get("asked_of") else entry.get("earlier")
     of = None
     if rule is not None and rule.yes == "all" and agreed.begun():
-        slots, _ = _folk(rule.who, record, people.every(), agreed.table())
-        of = list({p.id: kept_as(p)["by"] for slot in slots for p in slot}.values())
+        slots, _, mute = _folk(rule.who, record, people.every(), agreed.table())
+        of = list({p.id: kept_as(p)["by"] for slot in (*slots, mute) for p in slot}.values())
     return {"answers": None, "asked_of": None, "of": of or None, "earlier": before or None}
 
 
