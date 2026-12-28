@@ -16,11 +16,11 @@ There is nothing to move. Two things are different from now on where a church ma
 
 1. **Where the church posts clips,** tell it: a clip that has its yes and its day now waits while its sermon still waits for a yes at a pause of its own flow, as that sermon is not on the website either. `uv run kit clips` says which clips wait. If the church wants its clips out first, write
    `ahead = true` at the top of the clips' flow (`docs/clips.md`, "Not before its sermon"). Do not write it unless they say so.
-2. **Where it cuts clips from video,** read "From video" in `docs/clips.md` and "Over a video" in `docs/clips-look.md`. If the church has a design of its own for clips (`design/templates/clip.py`), look at it over a real one: `uv run kit design show clip --week CLIP`. A name or a shade at the
+2. **Where it cuts clips from video,** read "From video" in `docs/clips-in-detail.md` and "Over a video" in `docs/clips-look.md`. If the church has a design of its own for clips (`design/templates/clip.py`), look at it over a real one: `uv run kit design show clip --week CLIP`. A name or a shade at the
    top lies across the face of a preacher who is filmed close. Move it below the words, show the church, and take its yes anew. If you copied `clip-from-video` into `custom/` to mend its frame, go back to the kit's.
 3. **Pass on what is said of the picture** at the pause: a face that leaves the frame, a preacher who was not found, words over a face.
 4. **When you read a transcript,** look twice at the small words that turn a sentence round (`docs/fixing-things.md`, "A wrong word in the transcript").
-5. **Where a clip was stuck at "after posts"** though every step before its yes was done: look at `uv run kit next clip/...` now. If somebody said yes to a file and the clip was timed or drawn again since, do not have it drawn once more: `docs/clips.md`, "When only a word was wrong", says how that very file goes out.
+5. **Where a clip was stuck at "after posts"** though every step before its yes was done: look at `uv run kit next clip/...` now. If somebody said yes to a file and the clip was timed or drawn again since, do not have it drawn once more: `docs/clips-in-detail.md`, "When only a word was wrong", says how that very file goes out.
 6. **Where the church has written down who may approve:** to let out what was left without its answer, ask the person who may settle it first, and write down how they said it and their words (`--way`, `--words`), as with any answer.
 7. **Where `approve` is in `config/who-may.toml`,** go through the flows for a pause that names nobody and asks for no yes, but has you look something up ("is the sermon out yet?"). That line holds for it too, so your `uv run kit pass` is refused there. Offer the church
    `who = "agent"` on it (`docs/people.md`, "What the agent checks itself"), and write it only with their word.
@@ -47,7 +47,7 @@ Leave alone: clips that are drawn or posted. None has to be made again.
 
 - **A clip whose stretch was taken off and given again is no longer stuck.** The step that found it was marked to be done again, which nothing could do, and all that came after waited for it. A clip that is in this state is right again with this version, by itself.
 - **On another machine, a clip that has its yes keeps it.** Where the sermon's folder in `work/` was not there, the times of its words were missing, and the clip was taken for changed and wanted to be timed and approved anew. A file that is not on this machine is no change.
-- **A word that is put right moves nothing else.** The clip keeps its beginning, its end, its sound and the times of the words that stand. Before, it was heard anew, and came out a little longer or shorter with other times. [When only a word was wrong](docs/clips.md#when-only-a-word-was-wrong).
+- **A word that is put right moves nothing else.** The clip keeps its beginning, its end, its sound and the times of the words that stand. Before, it was heard anew, and came out a little longer or shorter with other times. [When only a word was wrong](docs/clips-in-detail.md#when-only-a-word-was-wrong).
 
 **Posting clips**
 
@@ -1507,7 +1507,7 @@ Leave alone: a key stays in this machine's `.env` or your secure store. Never ta
   before keeps being matched by its name when the length is the same too. `kit check`
   calls two sermons "recorded twice" only when the bytes are the same.
   `uv run kit set SERMON recording FILE` notes the new file's fingerprint.
-  ([Take in a recording](docs/from-a-file.md))
+  ([Take in a recording](docs/automate-the-week.md#when-the-recording-is-all-you-have))
 - **Drive: next week's file may have the same name.** `take-from-storage` leaves out only
   the recordings taken in and not yet filed away, refuses the same bytes twice, has a
   `speaker` setting, and takes files uploaded together in a set order (the date in their
@@ -1864,7 +1864,7 @@ they meant.
 
 ### One recording, with nothing else known
 
-- New guide and example flow: [One recording, with nothing else known](docs/from-a-file.md),
+- New guide and example flow: [One recording, with nothing else known](docs/automate-the-week.md#when-the-recording-is-all-you-have),
   `flows/examples/from-a-file.toml`. The kit works out the title, passage and date from
   the sermon itself.
 - **Sermons with no speaker name no one:** the summary, the posts, the slides and the

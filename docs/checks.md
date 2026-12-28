@@ -12,7 +12,7 @@ A **check** is one more rule every sermon is held to. There are two kinds:
 - **Checks that come with the kit.** They are in `checks/`, and each is off until the
   church turns it on. This guide lists them.
 - **Checks of the church's own**, in `custom/checks/`.
-  [Make your own](custom.md#a-check) says how to write one.
+  [Build your own](custom.md#a-check) says how to write one.
 
 `uv run kit checks` lists both, and says which are off.
 
@@ -69,4 +69,4 @@ did not, or the passage was never filled in.
 
 Write the church's own: a few lines in `custom/checks/`, with `needs`, `places`, a shape
 a piece must fit, or a short piece of code for anything else.
-[Make your own](custom.md#a-check) has each.
+[Build your own](custom.md#a-check) has each.

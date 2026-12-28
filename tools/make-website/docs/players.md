@@ -41,7 +41,7 @@ Some churches post the sermon by itself as audio, and leave the video as the liv
 of the whole service. Each copy in the sermon's data says where the sermon is in it
 (`sermon_bounds`), so a click on a sentence lands on the same words in either player. ChurchKit writes
 this down when it cuts the sermon from the stream
-([A sermon video out of the live stream](../../../docs/from-a-live-stream.md)). For a video of a whole
+([A sermon video from your live stream](../../../docs/from-a-live-stream.md)). For a video of a whole
 service that somebody else put up, say it yourself, in seconds:
 
 ```sh

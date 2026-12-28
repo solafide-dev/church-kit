@@ -1,9 +1,9 @@
-# Years of old recordings, put online
+# Put years of old recordings online
 
 > "I have years of old recordings I want online."
 
 A folder of recordings on a disk, never posted anywhere. Each one becomes a sermon with
-a transcript, a summary and topics. It is levelled, gets a card and a video, and is
+a transcript, a summary and topics. It is leveled, gets a card and a video, and is
 posted, so that the church's sermon website can play it and people can search all of it.
 
 This is the example flow `archive`. Its page, with a picture, is
@@ -49,7 +49,7 @@ and write for the place `"spotify"` in the `posts` step.
   a graphics card than without one, a few minutes to level, and 10 to 40 minutes to make into a
   video. Do two or three first, and see how long they take on your machine.
 - **An agent that can post,** signed in as the church.
-  [Posting to places](publishing.md) explains.
+  [Posting your sermons](publishing.md) explains.
 
 ## Set it up
 
@@ -130,7 +130,7 @@ ones. Write what you find in `agent/hurdles.md`.
 - **Old video recordings:** they work as they are. `make-video` uses a recording that is
   already a video as the sermon's video.
 - **The recordings are whole services:** add the steps that find and cut out the sermon,
-  from [A sermon video out of the live stream](from-a-live-stream.md).
+  from [A sermon video from your live stream](from-a-live-stream.md).
 - **The church says yes to each batch:** add a pause before `post`.
 - **Subtitles:** add a `make-subtitles` step after `transcribe`, and make `post` come
   after it.

@@ -1,7 +1,7 @@
 # Inside the church's own website
 
 The sermon pages can be part of the church's main website: at `yourchurch.org/sermons`, with that website's header, menu, footer,
-colours and fonts. The search, the players, the transcripts and the Scripture index are the same as on a website of their own.
+colors and fonts. The search, the players, the transcripts and the Scripture index are the same as on a website of their own.
 
 ChurchKit goes on making the pages and sending them to their public repository. The church's own website takes them from there each time it is built.
 

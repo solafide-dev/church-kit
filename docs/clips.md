@@ -1,193 +1,114 @@
 # Clips
 
-> "Take the best minute of Sunday's sermon and put it where people will come across it."
+> "We ought to be posting clips, but nobody has time to make them."
 
-A **clip** is one short piece of a sermon, made to be put out by itself: upright, for a phone, with the
-preacher's own words lit as he says them. The kit has the tools for each part of the work. A church's agent
-puts the ones it wants into a flow of the church's own.
+A clip is the best thirty seconds or so of a sermon, made for a phone: a vertical video with the words lighting up as they're
+spoken. People who would never go looking for a whole sermon come across it. Your agent finds the good parts, makes the clips, shows
+them to you, and posts them on the days you pick.
 
-A clip can be made from the sermon's **sound** alone, as a picture that moves with the voice, or cut from its
-**video**, around the person who is preaching.
+**You don't need video.** If all you have is audio, the agent draws a picture that moves with the voice. If you have video,
+it crops in on whoever is preaching.
 
-## A clip is a thing of its own
+## What to say to your agent
 
-One sermon may have several, so each clip has a record of its own, in `data/clips/`, of the type `clip`. A
-flow can work on clips, as it can on services and songs ([Things of your own](data-types.md)); its steps, its pauses,
-its history and what waits for whom are then the same as for a sermon. It is called `clip/` and its id:
+> Find three good clips in Sunday's sermon, and show them to me before anything goes out. Then post them to Facebook
+> and YouTube: one on Monday, one on Wednesday and one on Friday.
 
-```sh
-uv run kit clips                  # every clip: where it is in its sermon, and where it was posted
-uv run kit clips SERMON           # those of one sermon
-uv run kit show clip/latest       # everything one of them has
-```
+The first time, it will ask you a few things:
 
-What it keeps: its sermon; the stretch, where it begins and ends; why it was chosen; what could be misheard;
-its words with a time for each; who is preaching in it, when it is cut from video; and where it was posted. Its
-sound, its video and its cover stay in `work/`, on the machine that made them.
+- **What makes a good clip for you?** "Something that would speak to a neighbor who's never been to church. Nothing about our
+  own programs."
+- **Video or audio?** A camera that's close to the pulpit makes a good clip. If your camera is at the back of the room, the
+  preacher will look small and blurry, and audio works better.
+- **Where should they go?** It can post Facebook Reels and stories, and YouTube Shorts. For Instagram or anywhere
+  else, it [sends the clip and caption to your phone](#from-a-phone-instagram-or-anywhere-else), and you post it.
+- **What should it look like?** Your colors and fonts, and as much more as you'd like ([How a clip looks](clips-look.md)).
 
-## The tools
+## What you do
 
-| Tool | Who does it | What it does |
-| --- | --- | --- |
-| `find-clips` | The agent, or a person who names the piece | Begins a clip for each good piece of a sermon. |
-| `time-words` | A program | Cuts the piece out of the sound, evens its loudness, and hears it again by itself, so that each word has its own time. |
-| `words-in-lines` | The agent | Settles which words were said, and breaks them into what is seen at one time. |
-| `make-clip` | The agent, or code | From sound: draws the clip in the church's look ([How a clip looks](clips-look.md)). |
-| `who-is-preaching` | The agent, or a person it asks | From video: says who is preaching, from one picture of each shot. |
-| `clip-from-video` | A program | From video: cuts it upright around the preacher, with the words over it. |
-| `write-clip-posts` | The agent | Writes the title and the few words for each place. |
-| `post-clip` | The place's provider | Puts it up as a Reel on Facebook or a Short on YouTube. |
-| `post-story` | The place's provider | Puts it up as a story of the church's Facebook Page, beside the Reel or without one. |
-| `send` | The place's provider | Takes the finished clip, its cover and its words to a folder, a Drive or a mailbox. |
+Watch each clip and say yes or no. Watch it all the way through with the sound on, and then once with the sound off, since that's how a
+lot of people will see it. The agent will tell you:
 
-[The tools](tools.md) has the settings and the set-up of each. Making the words needs the transcriber
-(`uv sync --extra transcribe`), and drawing them needs the extra `services`. No graphics card is needed.
+- why it picked this part, and what someone who didn't hear the sermon might take the wrong way;
+- any word it wasn't sure of;
+- in a clip from video, any point where the preacher's face leaves the frame.
 
-**In a flow** they mostly come in this order. For a clip from sound: `find-clips`, `time-words`, `words-in-lines`, `make-clip`. For one from video:
-`find-clips`, `time-words`, `words-in-lines`, `who-is-preaching`, `clip-from-video`. After either, `write-clip-posts`, then `post-clip` for each place, `post-story`, or `send`. Whether a pause for a person
-stands before those last ones is the church's to say. [Your own flow](your-own-flow.md) says how a flow is written.
+One yes can cover all of them. You can also say "not that one," or "start it a sentence later." If you say something like "never one where we're
+laughing at somebody," it's written down for next time.
 
-**To go on with one clip alone,** name it: `uv run kit go clip/...`. Without a name, `uv run kit go` does whatever is ready on every flow of the church, the sermon's own included.
+**Watch for two things no program will catch:** kids, or people who didn't come to be filmed, next to the preacher; and music,
+which can get a clip muted or blocked.
 
-## Finding them
+---
 
-A flow that begins with `find-clips` is started with the sermon:
+The rest of this page is for your agent, or for you at a keyboard.
 
-```sh
-uv run kit start FLOW --sermon latest
-```
+## Set it up
 
-That writes the agent's job, with the whole transcript in it. The agent hands back at most `how_many` pieces, each one
-stretch with nothing left out, with **why** it is good and **what could be misheard** by somebody who did not
-hear the sermon. Say what your church looks for, in your own words:
+The kit has a tool for each part of the work. It doesn't come with a ready-made flow for clips, because every church wants them a little
+different. Here is a complete one, for clips from audio:
 
 ```toml
-# config/find-clips.toml
-look_for = "Something that would speak to a neighbour who has never been to church. Nothing about our own programs."
-how_many = 3
-shortest = 20
-longest = 60
-```
-
-When you know the piece already, name its two times, and nothing is read:
-
-```sh
-uv run kit start FLOW --sermon latest --start 7:27 --end 8:02 --title "Empty hands"
-```
-
-**A piece that is a clip already is not begun again,** also when it comes back under another name, or after its sermon was cut and every time
-in it moved. One piece is the same words, or nearly all of the same stretch; a short piece inside a longer one is a clip of its own when somebody asks for it. A clip that nobody
-wants is taken off the flow: `uv run kit leave FLOW clip/...`.
-
-**To move an end:** `uv run kit set clip/... stretch 7:25-8:02`. What was made of it is then made again.
-
-### What the person who says yes is told
-
-At a pause, `uv run kit next` prints what could be misheard, every place where the hearing and the transcript differ, whether he runs
-straight on where the clip ends, and whether the sermon itself still waits for its own yes. Give the person the clip itself, with its sound: how it ends, and
-whether the words are on time, is heard and not read.
-
-## The words
-
-`time-words` moves the two ends into the breath beside the first and the last word. Then it hears each stretch of
-speech between two pauses by itself, since a transcriber otherwise puts a word into the pause before it, and a word that lights
-in a silence is the first thing anybody sees.
-
-`words-in-lines` shows the agent what was heard beside what the transcript has. The agent writes the words, a line of text
-for each phrase and ` / ` where a line of the screen ends:
-
-```
-Imagine a man / who is handed / a priceless gift,
-wrapped and ready.
-```
-
-The kit puts the times to them. Where the hearing and the transcript agree, it takes those words and no others: a clip is what was
-said, and all of it. Where they differ, the agent chooses one of the two, and the person who is asked about the clip is told of each such
-place, and which was chosen. A word that both have wrong, a name perhaps, is put right in [the sermon's transcript](fixing-things.md) first.
-
-## From video
-
-The sermon's video has to be on this machine, or on YouTube, from where it is fetched (`uv sync --extra youtube`).
-
-1. `who-is-preaching` finds where one camera gives way to another, and makes one picture of each shot with a number on
-   everybody in it. The agent looks, and says which number is preaching. An agent that cannot see pictures sends
-   them to a person, who answers with the number.
-2. `clip-from-video` keeps to that person. The frame stands still, and goes gently after a preacher who walks.
-   `camera = "still"` in `config/clip-from-video.toml` has it never move.
-
-**Watch the picture to its end before anybody says yes to it.** The kit measures what it can, and tells the person who is asked:
-
-- **The face leaves the frame, or is cut through by its edge,** and when. It happens when somebody swings round quickly, or when the frame may not move. Begin or end the piece elsewhere, or let the frame follow.
-- **The preacher was not found** for half a second or more, and when. The kit then does not know whether they are in the picture.
-- **Words lie over the face,** in a design of your own.
-
-What no program tells you: hands leave an upright picture whenever the arms are spread, and somebody rubs his nose. The first second counts most.
-
-**An upright picture uses a third of a wide one,** and makes it larger. From a camera that is framed on the pulpit
-that is good. From one at the back of the room the preacher is small and soft: the kit measures the face, says so to
-the person who is asked, and a clip from the sound is then the better one. `closer = 1.5` comes half as close again, in every shot; for one shot alone, `closer` goes in
-the answer of `who-is-preaching`. Closer is softer.
-
-**Where the cameras change** is shown to whoever chooses the pieces, in a flow that cuts them from video: which views there are, from when to when to about five seconds, and how large the largest face would come out.
-It is something to weigh after the words. The video has to be on this machine for it.
-
-**The picture is not altered.** It is cut and made larger, and has as many pictures a second as the recording, where that is 24, 25 or 30: none is shown twice.
-
-The two programs that find people come from their own projects, once, the first time they are needed:
-[YOLOX-tiny](https://github.com/Megvii-BaseDetection/YOLOX) (Apache 2.0) and [YuNet](https://github.com/opencv/opencv_zoo) (MIT; it
-was trained on pictures whose own license is for non-commercial use). The kit checks that each is the file it knows. They
-run on your machine, and no picture leaves it.
-
-## When only a word was wrong
-
-Put the word right in [the sermon's transcript](fixing-things.md#a-wrong-word-in-the-transcript). The clip's words are then timed and put in lines again, and it is drawn again. It keeps its beginning, its end, its sound and the time of every word that stands; a word that is new gets its time
-between its neighbours. To have the piece heard anew all the same: `uv run kit do clip/... STEP --again`, with the step that times the words. Other ends, given with `uv run kit set clip/... stretch`, are always heard anew.
-
-**What is drawn again is another file, and wants a yes of its own.** Where somebody said yes to a file and that very file is to go out, do not draw it again. Give it to the clip, and take the clip through a flow that makes nothing:
-
-```toml
-# flows/clip-ready.toml
-title = "A clip that is made already"
+# flows/clips.toml
+title = "Clips of the sermon"
 on = "clip"
-expects = ["video", "wording"]
 
 [steps.find]
 tool = "find-clips"
 
+[steps.time]
+tool = "time-words"
+
+[steps.lines]
+tool = "words-in-lines"
+
+[steps.draw]
+tool = "make-clip"
+
+[steps.words]
+tool = "write-clip-posts"
+
 [steps.approve]
-pause = "The owner has seen and heard this clip and read its words."
-after = ["find"]
+pause = "Somebody from the church has watched the clip with its sound and read its words, and says it can go out."
+after = ["draw", "words"]
 
 [steps.facebook]
 tool = "post-clip"
 with = { place = "facebook" }
 after = ["approve"]
+
+[steps.youtube]
+tool = "post-clip"
+with = { place = "youtube" }
+after = ["approve"]
 ```
+
+**From video,** put these two in place of `draw`, and `cut` for it in `after`:
+
+```toml
+[steps.who]
+tool = "who-is-preaching"
+after = ["time"]
+
+[steps.cut]
+tool = "clip-from-video"
+```
+
+Then:
 
 ```sh
-uv run kit set clip/... video PATH-OF-THAT-FILE        # and cover, where it has one
-uv run kit leave FLOW clip/...                         # the flow that would draw it again
-uv run kit join clip-ready clip/...
-uv run kit next clip/...                               # the question, about this file; then `kit pass` with what they said
+uv sync --extra transcribe --extra services     # with any other extra this machine uses; from YouTube's video, --extra youtube too
+uv run kit flows                                # what is still to be set up
+uv run kit flows write
 ```
 
-## When the sermon changes
+Write what the church looks for, and where clips go:
 
-A clip keeps the words that were there when it was chosen, and looks at its sermon each time.
-
-- **The recording was cut, and every time moved:** the same words are found again, and the clip moves there when its words
-  are timed again.
-- **The transcript was put right inside the clip,** or the sermon has another title or passage: what shows it is made again, and a
-  yes is asked for again.
-- **Other words are there now:** the clip stops, and says so.
-- **The sermon was taken down:** nothing more is done with its clips; none is made, posted or sent. A clip that is out already is taken down by hand, in the
-  place itself.
-
-`uv run kit clips` and `uv run kit check` say which clips this is true of.
-
-## Posting
-
-Write the places in `config/write-clip-posts.toml`, and how the church sounds:
+```toml
+# config/find-clips.toml
+look_for = "Something that would speak to a neighbor who has never been to church. Nothing about our own programs."
+how_many = 3
+```
 
 ```toml
 # config/write-clip-posts.toml
@@ -196,6 +117,29 @@ whole_sermon = "The whole sermon is on our YouTube channel."
 ```
 
 A link under a YouTube Short, or on Instagram, does not open, so where the whole sermon is belongs in words.
+
+## Each week
+
+The sermon needs its transcript. Then:
+
+```sh
+uv run kit start clips --sermon latest     # the agent's job: choose the pieces
+uv run kit go
+uv run kit next                            # what is the agent's, and the question for the person
+uv run kit clips                           # every clip: its sermon, its day, and where it was posted
+```
+
+When somebody knows the piece they want, give its two times, and nothing has to be read:
+
+```sh
+uv run kit start clips --sermon latest --start 7:27 --end 8:02 --title "Empty hands"
+```
+
+A clip that nobody wants is taken off: `uv run kit leave clips clip/...`. To move an end:
+`uv run kit set clip/... stretch 7:25-8:02`. To go on with one alone: `uv run kit go clip/...`. A wrong word, a sermon that is changed afterwards, and
+everything else about making them is in [Clips in detail](clips-in-detail.md).
+
+## Posting
 
 `post-clip` puts a clip up in one place, by the way in the church chose there. **Look at a trial clip first:** a sermon
 that was posted says nothing of a clip. When the church has seen one, write `trial_clip = true` under `[setup]` in the place's
@@ -279,10 +223,8 @@ Then tell the kit, so that the clip's record has it and nobody posts it again:
 uv run kit set clip/... posts '[{"at": "instagram", "url": "https://www.instagram.com/reel/..."}]'
 ```
 
-## Songs, faces and voices
+## A made-up voice
 
-- **Music in a clip** can have it silenced or blocked. Choose a piece with speech alone.
-- **Children, and people who did not come to be filmed,** may be beside the preacher. Look at the whole clip before you say yes.
-- **A sermon read by a made-up voice** is said to be that where the place asks, for its clips too, once its record has it:
+A sermon read by a made-up voice is said to be that where the place asks, for its clips too, once its record has it:
   `uv run kit set SERMON ai_content true`. Where a recording says of itself, near its beginning or its end, that it is made by AI, and the record says nothing
   of it, the kit says so at the pause, or before it posts. Cutting and lettering a real sermon is not that.

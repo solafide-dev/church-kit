@@ -42,7 +42,7 @@ Each service has a title, the one a church reads, the same in every provider tha
 it, and [the providers](providers.md#by-what-they-give) are grouped under it. A
 service's name, the word in the files, is shared. Two providers that offer `posting` can both be used by the one tool `post`, and a church that kept its files somewhere other than GitHub would
 need only a provider that offers `repository`. A large system offers several services:
-a church management system might offer a rota, service plans and a song list, with one
+a church management system might offer a schedule, service plans and a song list, with one
 way of signing in for all three.
 
 ## Which provider does each thing
@@ -273,6 +273,6 @@ not fetched.
 
 When the church uses a system the kit has no provider for, the agent writes one, in
 `custom/providers/`, and it is called with `custom-` in front of its name.
-[Make your own](custom.md#a-provider) shows how. A provider can be instructions and
+[Build your own](custom.md#a-provider) shows how. A provider can be instructions and
 nothing more, so the first version is often just what the agent found on its first
 visit, written down in order.

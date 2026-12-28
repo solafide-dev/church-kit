@@ -4,7 +4,7 @@ A church's settings are in a few places, each for one kind of thing:
 
 | Where | What it holds |
 | --- | --- |
-| `church.toml` | Who the church is, and how many steps are done at once. How it looks is in `design/` ([The church's look](design-language.md)). |
+| `church.toml` | Who the church is, and how many steps are done at once. How it looks is in `design/` ([Your church's look](design-language.md)). |
 | `config/<tool>.toml` | The church's settings for one tool. One file each. |
 | `config/<tool>.prompt.md` | A prompt of the church's own for a tool an agent does, in place of the tool's. Most churches have none. |
 | `config/<provider>.toml` | How the church gets in to an outside system ([below](#a-providers-settings)). |
@@ -32,8 +32,8 @@ timezone = "America/Chicago"           # required
 
 - `[church]` is used by nearly every tool: the name goes on slides and in posts, the
   town is a hint for transcription, and the time zone decides a sermon's date.
-- How things look is not here: the church's colours, fonts and logo, and the design of its card, slides,
-  bulletin and website, are in the folder `design/` ([The church's look](design-language.md)).
+- How things look is not here: the church's colors, fonts and logo, and the design of its card, slides,
+  bulletin and website, are in the folder `design/` ([Your church's look](design-language.md)).
 - `[work]` is optional and holds one setting, `at_once`: how many steps `uv run kit go`
   does at the same time, where they are programs that work on this machine only. Left out,
   it is 2 on a machine with four processors or more, and otherwise 1. Set it to 1 on a
@@ -61,7 +61,7 @@ defaults are in `tools/make-website/tool.toml`, and the church's are in
 `config/make-website.toml`
 ([Every setting](../tools/make-website/docs/settings.md)). A tool the
 church made for itself is called with `custom-` in front, so its settings are in
-`config/custom-<name>.toml` ([Make your own](custom.md)).
+`config/custom-<name>.toml` ([Build your own](custom.md)).
 
 ```toml
 # config/transcribe.toml
@@ -277,7 +277,7 @@ Two things do not change, whatever the prompt says:
   undo it.
 - A tool the church made itself, in `custom/tools/`, has its prompt in its own folder.
   Change that file directly: it is the church's already
-  ([Make your own](custom.md#a-job-for-the-agent)).
+  ([Build your own](custom.md#a-job-for-the-agent)).
 
 ## A provider's settings
 
@@ -349,7 +349,7 @@ providers read:
 | `GEMINI_API_KEY` | `gemini`, `key` | A free key from [Google AI Studio](https://aistudio.google.com/apikey), for answering the thinking steps. |
 | `GITHUB_TOKEN` | `github`, `token` | A token for the church's repository alone ([Saving the church's work](saving.md)). |
 | `WEBSITE_TOKEN` | `github-pages`, `token` | A token for the website's repository, where the church's own machine sends the website. |
-| `FACEBOOK_PAGE_TOKEN` | `facebook`, `token` | A token for the church's Page ([Posting to places](publishing.md)). |
+| `FACEBOOK_PAGE_TOKEN` | `facebook`, `token` | A token for the church's Page ([Posting your sermons](publishing.md)). |
 | `DRIVE_SCRIPT_URL` | `drive`, `apps-script` | The address of the church's own Drive script ([The week from a Drive folder](from-drive.md)). |
 
 - **On your own machine,** put it in a file named `.env` at the top of the church's
@@ -364,7 +364,7 @@ providers read:
 - **Anywhere else,** set it in the machine's environment.
 
 Never write a key in `church.toml`, `config/`, a flow or `agent/`. A provider of the church's own names the keys
-it needs in the same way ([Make your own](custom.md#one-with-a-program)). How each key was made,
+it needs in the same way ([Build your own](custom.md#one-with-a-program)). How each key was made,
 so it can be made again, is written in `agent/setup.md` ([agent/README.md](../agent/README.md)).
 
 ## Trying another church's folder

@@ -1,4 +1,4 @@
-# Make your own
+# Build your own
 
 > "We need it to do something it does not do."
 
@@ -31,7 +31,7 @@ that is needed, or a change to what an agent is asked ([Settings](settings.md#sh
 | [A block of the bulletin](bulletin.md#7-a-block-of-the-churchs-own) | A part of the bulletin that the kit has none for. | `custom/blocks/<name>.typ` | `custom-<name>` |
 
 Four more things a church shapes need nothing built here: how all it makes looks
-([The church's look](design-language.md)), what an agent is
+([Your church's look](design-language.md)), what an agent is
 asked ([Settings](settings.md#shaping-what-an-agent-is-asked)), the church's own flows
 ([Your own flow](your-own-flow.md)), and sections of its own on each sermon's page
 ([Sections of your own](../tools/make-website/docs/sections.md)).
@@ -186,7 +186,7 @@ There are three kinds:
 
 - **`program`**: code does the work. Free to run, and the same every time.
 - **`agent`**: the agent running the kit does the work, following `prompt.md`. Use it for
-  judgement (writing, reading a picture) and for anything done through the agent's own
+  judgment (writing, reading a picture) and for anything done through the agent's own
   connections (posting to a site).
 - **`person`**: someone hands something over, and code records it.
 
@@ -415,7 +415,7 @@ recordings. Code may be split across files in the tool's folder (`from . import 
 ### A tool that begins records
 
 `start(job)` returns a list. Each entry has the pieces found for one sermon, and how to
-recognise that sermon if it already has a record:
+recognize that sermon if it already has a record:
 
 ```python
 def start(job) -> list[dict]:
@@ -649,7 +649,7 @@ The provider is then `custom-office-calendar`: its settings are
 `resources/custom-office-calendar/notes.md`, and `uv run kit provider custom-office-calendar`
 shows all of it. With no tool that uses it, the agent still reads it there before it
 goes in. A tool that does use it is a job for the agent that says, in its `prompt.md`,
-to read the rota through the provider.
+to read the schedule through the provider.
 
 ### Its page
 
@@ -745,7 +745,7 @@ A place to post is a provider that offers `posting.post`. The kit's one posting 
    ```
 
 Post one sermon as a trial and show the church before confirming it
-([Posting to places](publishing.md)).
+([Posting your sermons](publishing.md)).
 
 ### Somewhere else to keep the repository
 
@@ -757,7 +757,7 @@ able to remove and rename a file, not only add one. `fetch` brings in what other
 
 ### Somewhere else to send what is made
 
-A provider that offers `delivery.send` takes what the kit made: the website, a bulletin, anything of the church's own.
+A provider that offers `delivery.send` takes what the kit made: the website, a bulletin, slides, a video.
 The tool `send` then uses it (`to = "custom-office-printer"`). It is given `what` it is, its `name`, and `file`, the full path
 of the file, or of the folder for the website. `providers/folder/provider.py` is a short one to read.
 
@@ -876,6 +876,10 @@ def run_all(job) -> dict:
 `uv run kit make titles` makes it from everything the church has (here in `work/_kit/titles.txt`), and it can be a step of a
 flow. `job.batch` is every record of the type its task works on. `reads` lists the pieces it uses, so that a person can
 see what it depends on.
+
+`uv run kit send` does not take what a tool of the church's own made: it takes the website, and the kit's own pieces that are files
+(`uv run kit pieces`). To get such a file to somebody, have the tool write it where it is needed, or make the next step a job for the agent that
+hands it over.
 
 ## Before you rely on it
 

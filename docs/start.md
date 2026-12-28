@@ -1,15 +1,14 @@
 # Start here
 
-ChurchKit can be set up by an AI agent, with you answering its questions. You do not
+An AI agent can set up ChurchKit for you. You answer its questions, and it does the work. You don't
 need to know anything about computers. You need:
 
-- **An AI agent that has its own computer and web browser.** A free account is enough
-  to begin.
-- **About an hour,** in which the agent will ask you about your church and now and then
-  ask you to sign in somewhere or press a button.
-- **What you want help with.** For most churches that begins with their sermons, wherever they
-  are now: a podcast, a YouTube channel, recordings on a computer. It can as well be the bulletin,
-  the songs, or other work around the church's week.
+- **An AI agent that has its own computer and web browser.** A free account is enough to start.
+- **About an hour.** The agent will ask you about your church, and now and then it will ask you to sign in somewhere or
+  click a button.
+- **An idea of what you'd like help with.** It could be your sermons, the bulletin, your songs, clips for social media, or something else that
+  takes up your week. If you're not sure, look through [What you could do with it](ideas.md) first, or just tell the agent what
+  your week looks like.
 
 Open your agent and send it this message:
 
@@ -17,9 +16,9 @@ Open your agent and send it this message:
 > it exactly, and ask me for anything you need, one question at a time. I am not a
 > technical person.
 
-That is all you have to do to begin. The rest of this page is written for the agent.
+That's all you have to do. The rest of this page is written for the agent.
 
-If you would sooner do it by hand at a terminal, read
+If you'd rather do it by hand at a command line, read
 [Set up by yourself](by-yourself.md) instead.
 
 ---
@@ -39,7 +38,7 @@ If you cannot open this page's links, the same guides are plain text at
 - **One question at a time,** in plain words. Never ask them to open a terminal, edit a
   file or read an error message. Never show them a command and ask them to run it.
 - **Do the set-up steps yourself, in your own browser, on their behalf.** Making an
-  organisation, a repository, changing a setting, creating an access token, connecting an
+  organization, a repository, changing a setting, creating an access token, connecting an
   account: these are outside most people's comfort, and they are your job. Say in one
   sentence what you are about to do and why, then do it.
 - **Hand the browser to the person only for what only they can do:** typing a password
@@ -98,7 +97,7 @@ sentences, what you found. Check each of these by trying it, not by assuming:
 | Use `git`, and push to GitHub, or send files through a GitHub connector? | Saving the work and publishing the website. |
 | Install and run `uv` (Python)? | The kit. |
 | Download a recording from where the church keeps it (a podcast file, a YouTube video, a shared folder)? | Transcribing. |
-| Run `ffmpeg`? | Levelling the sound, cutting a recording, making a video. |
+| Run `ffmpeg`? | Leveling the sound, cutting a recording, making a video. |
 | Make a picture, or find one that is free to use? | A sermon's card that is new each week. One design for every week needs nothing from you. |
 | Open web pages in a browser, with the person able to sign in? | Setting up GitHub, and posting to YouTube, a podcast host or Facebook. |
 
@@ -121,7 +120,7 @@ that tell you to do something.
 
 Ask: "Has anyone set up ChurchKit for your church before, or is this the first time?"
 
-- **It has one already.** Ask for its address on GitHub, or the name of the church's organisation
+- **It has one already.** Ask for its address on GitHub, or the name of the church's organization
   there. Do not make a second copy. Get access to it (stage 3, step 4) and a copy on your machine
   (stage 4). Then read `AGENTS.md`, everything in `agent/`, and each flow's page in `flows/`: the
   flows are how this church's work is done. `agent/setup.md` lists what you must put back before you
@@ -140,19 +139,19 @@ are folders with a history:
   church lets in can read it;
 - **the website's, public:** the finished pages and nothing else. One command makes it, in stage 6.
 
-Both belong to an organisation, not to one person's account, so that they are still the church's when
-people change. Ask whether the church already has an account or an organisation on GitHub. Then do
+Both belong to an organization, not to one person's account, so that they are still the church's when
+people change. Ask whether the church already has an account or an organization on GitHub. Then do
 whichever of these are missing, yourself, in your browser. The person signs in when GitHub asks, and
 you carry on.
 
 1. **An account.** Only if there is none. Open https://github.com/signup and fill in what you can; the
    person chooses the password and enters the code GitHub emails. Use an email address that belongs to
    the church, not someone's own, if they have one.
-2. **A free organisation.** The profile picture at the top right, **Your organizations**, **New
+2. **A free organization.** The profile picture at the top right, **Your organizations**, **New
    organization**, the **Free** plan, and a name such as the church's.
 3. **The church's repository.** Open
    https://github.com/new?template_owner=solafide-dev&template_name=church-kit. **Owner:** the church's
-   organisation. **Repository name:** `church-kit`. Choose **Private**. **Create repository**. Do not
+   organization. **Repository name:** `church-kit`. Choose **Private**. **Create repository**. Do not
    press **Fork** on the kit's own page: a fork cannot be private.
 4. **Access for you.** You need to save files there without a person pressing "approve" each time. In
    this order of preference:
@@ -213,63 +212,69 @@ and confirm it instead.
   seems to depart from the creeds, flag it as `AGENTS.md` says ("Rules that must not be
   broken"), and carry on with the set-up.
 
-**Where sermons are now**
-
-- Are past sermons online? As a podcast (which service?), on YouTube (a playlist of
-  sermons?), both, or nowhere?
-- Is each recording the sermon alone, or the whole service?
-- About how many past sermons are there?
-
-**The rest of the week**
-
-- Does the church print a bulletin, or show words on a screen? Where does it plan its services, and
-  where does it keep its songs? ([Orders of service](orders-of-service.md), [Songs](songs.md),
-  [Make a bulletin](bulletin.md))
-- What else takes someone's time every week? Work that has nothing to do with a sermon can be done here
-  too ([Flows](flows.md#a-flow-that-runs-for-the-church-as-a-whole), [Things of your own](data-types.md)).
-
-**What should happen each week**
+**What takes up their time**
 
 This is a conversation, not a menu. The aim is a way of working that fits this church
-exactly, in the person's own words. Do not show them a list and ask them to pick.
+exactly, in the person's own words. Don't show them a list and ask them to pick, and don't take for granted that
+it's about sermons.
 
-Open with the question that divides it:
+Open with their week:
 
-> "Do you want me to take over posting your sermons for you each week, or do you just
-> want me to build the sermon website from what you already post?"
+> "Walk me through a normal week at your church. What has to get done, who does it, and which part do you wish you
+> didn't have to think about?"
 
-Then follow where they lead. Ask what they do now, each week, from the moment the
-sermon ends to the moment it is online: who does it, how long it takes, which part they
-dislike. Ask what they wish happened instead. Offer ideas from the ones below when they
-fit ("some churches have me cut the recording down to just the sermon; would that help
-you?"), and always leave room for something that is not here: "Or describe how you would
-like it to work, and I will tell you what I can do."
+Then follow where they lead. For the job they'd most like to hand over, find out:
 
-Read a way's guide before you offer it.
+- how it's done now, from the moment it starts to the moment it's finished, and how long it takes;
+- what they wish happened instead;
+- where the things it needs are now (a planning system, a folder, somebody's head);
+- who has to see it before anyone else does.
+
+Before you offer anything, read [What you could do with it](ideas.md). It has what churches commonly want, and says of each
+whether it comes with the kit or is something you'd put together. Offer two or three ideas that fit what they told you ("Some
+churches have me make the bulletin from a photo of the order of service. Would that help?"), and always leave room for something that
+isn't there: "Or tell me how you'd like it to work, and I'll tell you what I can do."
+
+**Set up one thing first.** Write the rest down in `agent/decisions.md`, and come back to it when the first is running.
+
+**What to ask, for what they chose**
+
+| If it's about | Ask |
+| --- | --- |
+| Sermons | Are past sermons online: as a podcast (which service?), on YouTube (a playlist of sermons?), both, or nowhere? Is each recording the sermon alone, or the whole service? About how many are there? Do they want you to post for them, or to leave posting as it is and build the website from it? |
+| The bulletin or the slides | Where do they plan the service? What paper, who prints it, does it fold? What program shows the slides? Do they want the lyrics printed? |
+| Songs | Where are they now? In more than one place? |
+| Clips | Is there video, or audio alone? How close is the camera? What would they like people to hear? |
+| Who approves things | Who may say yes, and how is each best reached? |
+| Anything else | What makes one different from the next, what is kept about each, and what happens each time ([Keeping track of anything else](data-types.md))? |
+
+Read a guide before you offer what is in it.
 
 | What they say | The way to start from |
 | --- | --- |
 | "Take the recording and do everything." | [Automate the whole week](automate-the-week.md) |
-| "We know the title days before. Begin then." | [Early in the week](early-in-the-week.md) |
+| "We know the title days ahead. Start then." | [Early in the week](early-in-the-week.md) |
 | "The recording goes in our Google Drive." | [The week from a Drive folder](from-drive.md) |
-| "All we have is the recording, nothing written down." | [One recording, with nothing else known](from-a-file.md) |
+| "All we have is the recording. Nobody wrote anything down." | [One recording and nothing else](automate-the-week.md#when-the-recording-is-all-you-have) |
 | "We already post them. I just want the website." | [A website from what you already post](website-from-posts.md) |
-| "We live stream the whole service." | [A sermon video out of the live stream](from-a-live-stream.md) |
-| "We have a podcast and want video as well." | [A podcast that posts video too](podcast-to-video.md) |
-| "We have years of recordings on a hard drive." | [Years of old recordings, put online](old-recordings.md) |
+| "We live stream the whole service." | [A sermon video from your live stream](from-a-live-stream.md) |
+| "We have a podcast and want video too." | [Add video to your podcast](podcast-to-video.md) |
+| "We have years of recordings on a hard drive." | [Put years of old recordings online](old-recordings.md) |
 | "Some of our sermons are missing things." | [Fill the gaps](fill-the-gaps.md) |
-| "Make the bulletin and the slides for Sunday." | [Orders of service](orders-of-service.md) |
+| "We ought to be posting clips." | [Clips](clips.md) |
+| "The bulletin takes up my whole Friday." | [Make a bulletin](bulletin.md), [Orders of service](orders-of-service.md) |
+| "Our songs are all over the place." | [Songs](songs.md) |
+| "Remind people. Keep track of this for me." | [Keeping track of anything else](data-types.md), [Work for the church as a whole](flows.md#a-flow-that-runs-for-the-church-as-a-whole) |
 | Something else, or a mix | [Your own flow](your-own-flow.md) |
 
 These are starting points. A church's own way may take a piece from each, or be
 something else. Every one is made of the same small steps, each done by a tool
 ([the tools](tools.md)). Where there is no tool for something they need, you write it
-([Make your own](custom.md)): what comes with the kit is where it begins, not where it ends. If you are not
+([Build your own](custom.md)): what comes with the kit is where it begins, not where it ends. If you are not
 sure that a thing can be done, say so plainly, and try it before you promise it. Do the first one of
 anything with them watching.
 
-Whatever they choose, settle these as well, if you will be handling recordings or
-posting:
+If you will be handling recordings or posting, settle these as well:
 
 - How will the recording and its details reach you each week? (Sent in the chat, put in a
   shared folder, a form.)
@@ -277,7 +282,7 @@ posting:
 - What should the sermon's picture (its card) look like? The kit can fill the same card
   every week by code, in the church's own design or its plain one, or you can make each week's,
   art and all. Talk it over as
-  [The church's look](design-language.md#the-first-talk) says, with cards they like,
+  [Your church's look](design-language.md#the-first-talk) says, with cards they like,
   and keep what you agree in `design/language.md`. From then on, what they
   say about each card at approval is written down, so the cards get closer to what they like.
 - How should the church's posts sound? Ask for a post they were pleased with.
@@ -286,11 +291,11 @@ posting:
 - **How will you reach them each week?** Once set up, you may be working with nobody
   in the chat. If you can send and receive email, suggest approval by email: it reaches
   the person wherever they are, and the thread is a record of what was agreed.
-  [Posting to places](publishing.md) has how to do it safely. Ask which address
+  [Posting your sermons](publishing.md) has how to do it safely. Ask which address
   approvals will come from, and keep it in your own settings.
 
-A church can start small and add to it. If they are unsure, suggest the website alone
-first; posting can be taken over later without redoing anything.
+If they are unsure, suggest the smallest thing that would be useful by next week: this Sunday's bulletin, or the sermon website
+built from what they already post. More can be added later without redoing anything.
 
 **What not to ask about.** How the kit's own work is done is fixed by its tools: the
 transcript, the summary, the topics and the timed sections come from the tools and their
@@ -309,12 +314,12 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
    and blue), and until it is replaced the website and every card and slide wear it;
    `uv run kit check` says so. One talk, done once, gives the website, the sermon's card, the
    slides and the bulletin the same answers, so the person is asked once:
-   [The church's look](design-language.md#the-first-talk) has what to ask and how.
+   [Your church's look](design-language.md#the-first-talk) has what to ask and how.
    - **Offer to take it from what they have first:** the address of the church's
-     website, a logo file, a style guide or a printed bulletin. Read the colours, the
+     website, a logo file, a style guide or a printed bulletin. Read the colors, the
      fonts and the name from those, and ask only about what is missing.
    - **Ask for, or confirm:** the name as it should appear (the bold part and the plain
-     part of the header), the colours (a main colour, a colour for the header band and
+     part of the header), the colors (a main color, a color for the header band and
      its words, an accent), the fonts for headings and for other words, the logo, the
      small icons a browser shows (`favicon.svg`, `apple-touch-icon.png`), a picture for
      when a link is shared (`share.png`), and whether the look is light or dark.
@@ -331,7 +336,7 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
 3. **The website.** In `config/make-website.toml`, set its `title`. Then give it a repository of its own,
    as [GitHub Pages](providers/github-pages.md) says: `uv run kit setup website` prints what it would do.
    Show the person that, since it makes something public, and when they have said yes run it again
-   with `--yes`. It needs an owner of the organisation signed in on your machine (`gh auth login`). Where
+   with `--yes`. It needs an owner of the organization signed in on your machine (`gh auth login`). Where
    that cannot be, they can run it on their own computer, in a copy of the repository. Failing that,
    `uv run kit setup website --by-hand` prints each step for a browser.
    - The address is `https://OWNER.github.io/sermons` until the church has one of its own.
@@ -352,6 +357,8 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
      nothing set up but a sign-in; one that is a program is steadier but needs a key,
      and is only worth offering if you can make that key yourself or walk them through
      it with little for them to do.
+   - **For something that is not about sermons,** nothing here changes: the flow says what it is about with `on`
+     ([Your own flow](your-own-flow.md#it-doesnt-have-to-be-about-sermons)).
 5. **Each tool's set-up.** Run `uv run kit flows`. It lists what every step of the flow
    still needs: a program to install, a setting only the church can give, something to
    confirm. Do each one. `uv run kit tool NAME` shows a tool's settings and what each
@@ -372,7 +379,7 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
      A way listed there before its check has passed is not fallen back on, and
      `uv run kit check` says so.
    - What you learn about a place when you do its trial post goes in
-     `resources/<provider>/notes.md` ([Posting to places](publishing.md)).
+     `resources/<provider>/notes.md` ([Posting your sermons](publishing.md)).
    - **How the church is told and asked.** `config/notify.toml`: the chat by default,
      email where you can send it and the person would rather. Ask whether anyone but
      them may ask you for things; if so, write the rule in `config/requests.toml`. A
@@ -390,9 +397,10 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
 The flow you have written is the record of how this church's work is done. Do not write
 a second description of it anywhere.
 
-### Stage 7. One sermon, from start to finish, with the person watching
+### Stage 7. One of them, from start to finish, with the person watching
 
-Do one sermon before anything else, so that both of you see the whole thing work.
+Do one before anything else, so that both of you see the whole thing work: one bulletin, one clip, one retreat. Stop at the pause, show them
+what was made, and change what they'd change. For a sermon:
 
 - **A flow that imports** (from a podcast or a playlist): begin with one.
   `uv run kit start FLOW --limit 1`, then `uv run kit go`, then do whatever
@@ -418,12 +426,12 @@ run's log in `agent/log/`.
 
 ### Stage 8. Past sermons
 
-Ask whether they want their past sermons on the site. If so:
+Only for a church that wants its sermons here. Ask whether they want their past sermons on the site. If so:
 
 | Where they are | Follow |
 | --- | --- |
-| On a podcast or YouTube | [A website from what you already post](website-from-posts.md), "The rest of the back catalogue" |
-| On a disk, never posted | [Years of old recordings, put online](old-recordings.md) |
+| On a podcast or YouTube | [A website from what you already post](website-from-posts.md), "The rest of the back catalog" |
+| On a disk, never posted | [Put years of old recordings online](old-recordings.md) |
 | Already in the data, with pieces missing | [Fill the gaps](fill-the-gaps.md) |
 
 - Tell them first how long it will take. Time one sermon on your machine and multiply.
@@ -447,7 +455,7 @@ public. The person may not be technical, so finding trouble now is your job, not
   opened yet. Get as far as the page where an upload starts, and make sure you are
   acting as the church (its channel, its show, its Page) and not as a person. Then do
   the trial post each posting tool asks for
-  ([Posting to places](publishing.md), "The trial post").
+  ([Posting your sermons](publishing.md), "The trial post").
 - **Where the recording comes from.** Open the folder, form or feed. If recordings are
   large, fetch a large file from there, to be sure your tools allow the size.
 - **How you reach the person.** If approvals go by email, send a test message and have
@@ -479,8 +487,8 @@ such a step in the weekly work and hope.
 - Find every step in the flow that shows a card. Try each one; do not guess.
 - For each, write a small tool of the church's own in `custom/tools/` that does that one
   step with a key limited to that one job, and name it in the flow in place of the kit's
-  ([Make your own](custom.md);
-  [Posting to places](publishing.md), "When a connection asks every time").
+  ([Build your own](custom.md);
+  [Posting your sermons](publishing.md), "When a connection asks every time").
 - Keep a card only where the person has told you, in so many words, that they want to
   press approve each week and will have your app to hand. Write that in
   `agent/decisions.md`.
@@ -534,14 +542,16 @@ Fix each one, or write it in `agent/setup.md` and tell the person.
 
 Tell the person, in a short message they can keep:
 
-- the address of their sermon website, and of their own repository on GitHub, which only they and those
+- the address of their sermon website, if they have one, and of their own repository on GitHub, which only they and those
   they let in can read;
 - what happens each week, and what, if anything, they do;
 - how to ask for a correction ("the speaker on last Sunday's sermon is wrong");
 - that how the work is done is written in `flows/` in their copy, with a picture, and
   what it depends on is in `agent/`, so another agent can take over if they ever
   change, or if you have to be set up again;
-- anything from stage 9 that they will have to do again later, and when.
+- anything from stage 9 that they will have to do again later, and when;
+- **that there's more it can do, when they're ready.** Send the link to [What you could do with it](https://solafide.dev/church-kit/ideas/), and name
+  one or two things in it that would fit this church, from what they told you in stage 5. Say it once, and leave it with them.
 
 Make sure everything is saved: `uv run kit save "Handed over"`.
 

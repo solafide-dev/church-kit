@@ -34,7 +34,7 @@ portfolio cannot be made.
   in the browser the work is done in. They will type their Facebook password once.
 - **The church's own mailbox,** one the church owns and the agent or the person can
   read. Meta sends a confirmation code there.
-- **The church's organisation on GitHub,** where a short privacy page will go, in a small
+- **The church's organization on GitHub,** where a short privacy page will go, in a small
   public repository of its own ([The privacy page](#the-privacy-page)).
 - **Where the token will be kept:** the agent's own secure store, or `.env` on the
   machine that runs the work ([Settings](../settings.md), "Keys").
@@ -145,7 +145,7 @@ The token is made for an app, and the app must belong to the church's portfolio.
 
 A system user is a member of the portfolio that is not a person. The token is its.
 
-1. **Settings**, then under **Users**, **System users**. The **+ Add** buttons are greyed
+1. **Settings**, then under **Users**, **System users**. The **+ Add** buttons are grayed
    out until the portfolio has an app, which is why the app comes first.
 2. **+ Add**. Meta first asks the person to accept its Non-discrimination policy for
    advertising on behalf of the portfolio's system users: **I accept** (below, "The
@@ -361,7 +361,7 @@ Tell the person what each is before they agree.
   the address and id.
 - **The wrong Page id.** The number in the Page's address is not the one the kit needs.
   Use the **ID** in Business settings, **Pages**; the check says plainly if it is wrong.
-- **"+ Add" greyed out under System users.** The portfolio has no app yet. Make the app
+- **"+ Add" grayed out under System users.** The portfolio has no app yet. Make the app
   first.
 - **The password dialog lost behind another tab.** It stays open and waits. Leave it in
   front.

@@ -8,7 +8,7 @@ has one of its own: it holds the finished pages and nothing else, and only the k
 > says. Show me what will be made public before you do it.
 
 One command does it, run where someone is signed in to GitHub (`gh auth login`) as an owner of
-the church's organisation:
+the church's organization:
 
 ```sh
 uv run kit setup website
@@ -47,7 +47,7 @@ for `main` first and stops, so that nothing of the church's gets there. If somet
 
 ## What to have ready
 
-- The church's organisation on GitHub, and someone who is an owner of it signed in where the command
+- The church's organization on GitHub, and someone who is an owner of it signed in where the command
   is run.
 - For an address of the church's own (`sermons.yourchurch.org`): whoever manages the church's
   domain, once, to add one `CNAME` record.
@@ -76,7 +76,7 @@ repositories**, the website's alone, with **Contents: Read and write**. Keep it 
 
 - **The Action says GitHub did not take the key.** First `uv run kit pull`, in a folder with nothing unsaved. Then `uv run kit setup website --new-key --yes` makes a new
   one, in place of the old, and keeps it as the secret.
-- **Deploy keys turned off.** GitHub turns them off in new organisations. `uv run kit setup
+- **Deploy keys turned off.** GitHub turns them off in new organizations. `uv run kit setup
   website` turns them on, when an owner is signed in, and says so before it does. **Every older key works again by that,**
   in every repository there: it names those that may write, and one that nothing needs is deleted in that repository's **Settings**, **Deploy keys**.
 - **The address is in use by the old repository.** GitHub serves an address from one repository at

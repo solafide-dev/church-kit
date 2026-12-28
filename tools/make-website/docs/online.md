@@ -47,7 +47,7 @@ be done.
 nothing). It makes the website from that folder and sends it each time. An older copy would put an older website up, with a sermon that
 was taken down since, and a change that is not saved yet would be public.
 
-It needs an owner of the church's organisation signed in to GitHub on that computer
+It needs an owner of the church's organization signed in to GitHub on that computer
 (`gh auth login`), which can be the owner's own and not the agent's. Where nobody can be, `uv run kit setup website --by-hand` prints each
 step for a browser; a website that is up already is then away until the last of them is done. [GitHub Pages](../../../docs/providers/github-pages.md) has more.
 
@@ -112,7 +112,7 @@ good (`/sermon/2026-03-08-the-good-shepherd/`), but a change of the first part b
 keeps them is into the church's own website, below.
 
 **To have the sermon pages in the church's main website,** at an address such as `yourchurch.org/sermons`, with that website's
-menu and colours: [Inside the church's own website](inside.md).
+menu and colors: [Inside the church's own website](inside.md).
 
 ## Taking a sermon down
 

@@ -40,7 +40,7 @@ You need:
   Both are public. A podcast's feed address is on its host's settings page, and most
   podcast directories show it. If you cannot find it, ask whoever uploads the sermons
   for "the RSS feed address", which is not a secret.
-- **A free GitHub organisation** to hold the data and the website. Name it for the church, so that it does not
+- **A free GitHub organization** to hold the data and the website. Name it for the church, so that it does not
   depend on you.
 - **A computer to do the transcribing,** or an AI agent with one. Any computer works.
 - **Something to read each transcript:** the AI agent you already use, or a free Gemini
@@ -148,7 +148,7 @@ uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 
 When it looks right, [put it online](online.md) and show the people you told.
 [A website from what you already post](../../../docs/website-from-posts.md), in ChurchKit's
-guides, then covers bringing in the rest of the back catalogue a batch at a time.
+guides, then covers bringing in the rest of the back catalog a batch at a time.
 
 ## Each week after that
 
@@ -218,7 +218,7 @@ from there ([Listening and watching](players.md#what-a-page-can-play-from)).
 - **Written down.** Everything about the set-up is in the repository: the settings in
   `config/`, the flow in `flows/`, and, when an agent runs it, what the agent learned in
   `agent/`. Someone else can take it over by reading it.
-- **The church's, not yours.** See that at least one other person from the church can sign in to the organisation.
+- **The church's, not yours.** See that at least one other person from the church can sign in to the organization.
 
 ## Undoing it
 

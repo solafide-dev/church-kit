@@ -30,7 +30,7 @@ way = "hook"
 ## What to have ready
 
 - **For `key`:** the small workflow in the website's repository
-  ([to copy](../../tools/make-website/docs/inside.md#having-the-website-built-again)), then `uv run kit setup website`, where an owner of the organisation is signed in to
+  ([to copy](../../tools/make-website/docs/inside.md#having-the-website-built-again)), then `uv run kit setup website`, where an owner of the organization is signed in to
   GitHub. It makes the key, and keeps it as the secret `CHURCH_WEBSITE_KEY` of the church's own repository.
 - **For `hook`:** the hook's address, made at the host. At Cloudflare Pages it is in the project's **Settings**, **Builds**, **Deploy hooks**. Keep it as the secret
   `CHURCH_WEBSITE_HOOK` of the church's own repository (**Settings**, **Secrets and variables**, **Actions**, **New repository secret**).

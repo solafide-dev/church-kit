@@ -64,7 +64,7 @@ uv run kit pull --new ../church-kit-copy
 
 ## Recordings stay on the machine
 
-A recording you hand over is copied into `work/<sermon>/`, with the video, the levelled sound and
+A recording you hand over is copied into `work/<sermon>/`, with the video, the leveled sound and
 the subtitles made from it. That copy is the one the kit works on: moving or changing the original
 changes nothing.
 
@@ -158,5 +158,5 @@ saved until it is.
 `look_for_updates`, `hold`. The note saved by a flow's step is `message` in `config/save.toml`.
 
 To keep the repository somewhere other than GitHub, write a provider for that place that offers
-`repository.send` and `repository.fetch` ([Make your own](custom.md#a-provider)), and name it as
+`repository.send` and `repository.fetch` ([Build your own](custom.md#a-provider)), and name it as
 `provider` in `config/save.toml`.

@@ -94,7 +94,7 @@ def design(clip, stage):
 | `clip.title`, `clip.passage`, `clip.speaker`, `clip.day`, `clip.series` | Of the sermon; `""` for what it has not |
 | `clip.name` | The clip's own title |
 | `clip.church`, `clip.address` | The church's name, and its website |
-| `clip.color("accent")` | A colour of the church's, by its name in `design/design.toml`. `on="dark"`, or `on=` the colour behind it, for the church's colours on that ground |
+| `clip.color("accent")` | A color of the church's, by its name in `design/design.toml`. `on="dark"`, or `on=` the color behind it, for the church's colors on that ground |
 | `clip.ground("dark")`, `clip.ground("light")` | A ground of the church's own to draw on. One church's `band` is black and another's is bone, so ask for what the design needs |
 | `clip.ink("accent", on=ground)` | The same for words: where it cannot be read there, the nearest that can |
 | `clip.font("display", 120, "bold")` | A font, for drawing words yourself |
@@ -106,7 +106,7 @@ def design(clip, stage):
 | --- | --- |
 | `ramp(t, 3, 0.5)` | 0 until 3 seconds, 1 half a second later, soft at both ends. `back=8`: down again at 8 |
 | `wave(t, 6)` | Slowly there and back, every 6 seconds |
-| `mix(a, b, by)` | Between two numbers, places or colours |
+| `mix(a, b, by)` | Between two numbers, places or colors |
 | `path(t, (0, (100, 900)), (2, (540, 700)))` | Where something is that goes from place to place |
 
 ## The parts
@@ -118,8 +118,8 @@ Every part takes `during=(from, to)`, either of which may be `None`, `fade=` in 
 
 | | |
 | --- | --- |
-| `Ground(colour, foot=, middle=, at=, size=)` | One colour; or going over into another at the foot; or with another round a place |
-| `Picture(file, start=(0.5, 0.5, 1), end=(0.4, 0.4, 1.3))` | A picture that is moved slowly. The three numbers: how far across and down is its middle, and how close. `wash=("#0a1020", 0.5)` lays a colour over it so that words can be read. `tone=(dark, light)` has it in two colours, for an engraving. `lit=clip.voice` has the brightest parts shine with the voice: for small bright things on a dark ground, such as windows at dusk, and not for a wide soft surface such as wool or a sky, which goes dull in patches when the voice is silent. In a pause and on the closing card the voice is 0: `lit=lambda t: 0.35 + 0.65 * clip.voice(t)` keeps some light there. `lit_from=` is how bright a part begins to shine, 0.55 where nothing is said; above 0.7 nothing shines fully. `seen_by=Glow(...)`: seen only as far as that light reaches. `box=` gives it a part of the clip |
+| `Ground(colour, foot=, middle=, at=, size=)` | One color; or going over into another at the foot; or with another round a place |
+| `Picture(file, start=(0.5, 0.5, 1), end=(0.4, 0.4, 1.3))` | A picture that is moved slowly. The three numbers: how far across and down is its middle, and how close. `wash=("#0a1020", 0.5)` lays a color over it so that words can be read. `tone=(dark, light)` has it in two colors, for an engraving. `lit=clip.voice` has the brightest parts shine with the voice: for small bright things on a dark ground, such as windows at dusk, and not for a wide soft surface such as wool or a sky, which goes dull in patches when the voice is silent. In a pause and on the closing card the voice is 0: `lit=lambda t: 0.35 + 0.65 * clip.voice(t)` keeps some light there. `lit_from=` is how bright a part begins to shine, 0.55 where nothing is said; above 0.7 nothing shines fully. `seen_by=Glow(...)`: seen only as far as that light reaches. `box=` gives it a part of the clip |
 | `Shade(box, colour, much, soft=)` | Darker behind words |
 | `Footage()` | The video of a clip that has one |
 
@@ -158,7 +158,7 @@ Every part takes `during=(from, to)`, either of which may be `None`, `fade=` in 
 | `Words(box=, size=, align=, stand=)` | A phrase at a time, each word lit as it is said. `style="built"`: a word is there only once it is said. `shade=0.6`: a soft shadow behind them, on a picture. `size=lambda n: 190 if n == 4 else 130`: the fifth phrase larger |
 | `Page(box=, size=)` | A page that moves up a row at a time |
 
-Both choose colours that can be read on `on=`. Give your own with `colour` (said), `now` (being
+Both choose colors that can be read on `on=`. Give your own with `colour` (said), `now` (being
 said) and `waiting`. Use one of the two, once.
 
 ## Drawing for yourself
@@ -233,7 +233,7 @@ A clip needs none. Where one serves:
 uv run kit design picture FILE --for clip/CLIP --is made|found|ours --from "who made it, or where it is from"
 ```
 
-A second one is `--option 2`, and is `clip.art[1]`. One that was found needs its licence (`--licence CC0`).
+A second one is `--option 2`, and is `clip.art[1]`. One that was found needs its license (`--licence CC0`).
 Large museums give photographs of old paintings and engravings away for any use; look on the museum's own
 page for the words that say so. The sermon's card is wide and has words on it, so little of it can fill an
 upright clip: a part of it may do, in a `box`. Look for a figure or a symbol that the church

@@ -1,4 +1,4 @@
-# A podcast that posts video too
+# Add video to your podcast
 
 > "I have a podcast, and want to start posting video too."
 
@@ -36,7 +36,7 @@ passage.
 - **A machine with `ffmpeg` installed.** Making the video takes from about 10 to 40
   minutes for an hour of audio, depending on the machine.
 - **An agent that can post to YouTube,** signed in as the church's channel.
-  [Posting to places](publishing.md) explains.
+  [Posting your sermons](publishing.md) explains.
 
 ## Set it up
 
@@ -68,10 +68,10 @@ a video for each.
 way = "website"            # or "built-in", where the agent's own connection can upload
 ```
 
-**Make the card yours.** It works with nothing set, in the church's colours from
-`design/design.toml`, light or dark; the words are always in a colour that can be read on the
+**Make the card yours.** It works with nothing set, in the church's colors from
+`design/design.toml`, light or dark; the words are always in a color that can be read on the
 background. A card of the church's own, with a picture behind it, its fonts and its logo, is
-designed once and approved by a person ([The church's look](design-language.md)):
+designed once and approved by a person ([Your church's look](design-language.md)):
 
 ```sh
 uv run kit design start card      # put the card's template in design/templates/ to change

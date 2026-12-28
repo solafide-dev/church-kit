@@ -1,28 +1,51 @@
-# The church's look
+# Your church's look
 
-> "Make our sermon pictures, slides and bulletin look like us."
+> "Can everything match? The bulletin and the slides look like they're from two different churches."
 
-A church has one look, and it is kept in one folder, `design/`. Everything the kit makes
-reads it: the sermon's card (the picture that stands for a sermon on its video, in the
-podcast and on its page), the slides for a service, the printed bulletin and the website.
-A colour, a font or the logo is said once there.
+Your church has one look, and the kit keeps it in one place: your colors, your fonts and your logo. Everything it makes
+uses them: the sermon card (the thumbnail for a sermon on YouTube, in the podcast and on its page), the slides,
+the printed bulletin, clips and the website.
 
-This guide is for the agent that designs with a church. **How things look is yours to work out
+![The six starting points: a card, two slides and two pages of the bulletin of each, with the same made-up week](pictures/design-starts.png)
+
+## What to say to your agent
+
+> Make our sermon graphics, slides and bulletin look like our church. Here's our logo, our website, a bulletin we were happy with, and
+> a sermon graphic I liked. Ask me what you need to know, and show me pictures.
+
+You don't need to know any design words. Send what you already have, and say what you like and don't like about what you're shown. You can begin from
+one of the six looks above, or from nothing.
+
+Later on, just say it when something bothers you:
+
+> The title is too small. My mother can't read it from the back.
+
+> I don't want pictures of people on the sermon graphic.
+
+The agent writes down what you said, so it still holds next month.
+
+**You have one choice to make for each item.** The agent can make it **new each week**, and you approve each one. Or you can approve **one
+design** that the kit fills in every week without asking. Unless you say otherwise, the sermon card is new each week, and the slides and bulletin have one design.
+
+---
+
+## For the agent
+
+The rest of this page is for the agent that designs with a church. A church's look is in one folder, `design/`, and everything the kit makes reads it.
+**How things look is yours to work out
 with the church, and the designs are yours to make.** What is here is tools you can reach for: a way
 to draw, checks that the words can be read, a place where what was approved is kept, and a lock
 for a design that code fills. The kit has no opinion on a church's taste. A church may want a hundred
 different cards, or one that a script of yours draws the same every week.
 
-The starting points below come with the kit as examples: to begin from, or to stop at if the church likes one.
-
-![The six starting points: a card, two slides and two pages of the bulletin of each, with the same made-up week](pictures/design-starts.png)
+The starting points in the picture above come with the kit as examples: to begin from, or to stop at if the church likes one.
 
 The programs that draw need `uv sync --extra services`, with any other extra this machine
 uses.
 
 ## How it works, in six lines
 
-1. The church's look is in `design/`: its colours and fonts, and what you and the church have agreed, in words.
+1. The church's look is in `design/`: its colors and fonts, and what you and the church have agreed, in words.
 2. **You design; the kit checks.** The kit draws what you made, saves every picture, and says what a program can find wrong: a word missing, words that cannot be read. Whether it is good is for your eyes, and then the church's.
 3. An item is made in one of two ways, and the church chooses which for each.
 4. **Made new each week, by you.** Out of the box the sermon's card is. You make it, art and all, with the church's words and its **collection** at hand: every card a person said yes to, which grows by itself. The only yes is each week's own.
@@ -33,7 +56,7 @@ uses.
 
 | In `design/` | What it is |
 | --- | --- |
-| `design.toml` | The colours and fonts by name, the logo, and how each item is made. Programs read this. |
+| `design.toml` | The colors and fonts by name, the logo, and how each item is made. Programs read this. |
 | `language.md` | Where you keep what you and the church have agreed about how things look, in whatever form serves you both. It goes into every job. No program reads it. |
 | `collection/` | What the church has said yes to of an item that is made new each week: `collection/card/NAME/` has a card as it was drawn, what drew it, its picture, and who said yes. The kit writes it. |
 | `templates/slides.typ`, `templates/card.typ` | The design of an item that code fills. Not there: the kit's plain one is used. |
@@ -80,13 +103,13 @@ lines = "all"              # a line with nothing to show has a slide with its na
 way = "template"
 ```
 
-The names of the colours are the website's, and every item draws with them: `bg`,
+The names of the colors are the website's, and every item draws with them: `bg`,
 `surface`, `text`, `muted`, `line`, `accent`, `accent-soft`, `band`, `band-text`,
 `band-muted`, `band-line`, `on-accent`. A church may add names of its own for its templates (`card-navy = "#1b2a49"`,
 and then `color("card-navy")`): the website passes over them. `uv run kit check` asks about one that is nearly
-a name of the kit's, in case it is misspelt.
+a name of the kit's, in case it is misspelled.
 
-**A dark ground.** The same names under `[colors.dark]` are the church's colours on a dark ground: the website uses them in
+**A dark ground.** The same names under `[colors.dark]` are the church's colors on a dark ground: the website uses them in
 dark mode, and a card or a slide can too. A gold that is right on paper is too dim on black, so a church usually has a
 lighter one there. What is left out has the kit's own value for the dark, except the accent and the band, which stay the church's. "Light and dark", below, has how a template asks for them.
 
@@ -98,7 +121,7 @@ muted = "#a29b8c"
 accent = "#d9a441"         # the church's colour, light enough to read on the dark
 ```
 
-**What the website shares, honestly:** the colours, the fonts and the logo. Its pages are
+**What the website shares, honestly:** the colors, the fonts and the logo. Its pages are
 laid out by its own templates and stylesheet, because a web page that must work on a phone
 and be read aloud by a screen reader is not drawn like a slide. Its part of `design.toml`
 is `[website]`.
@@ -107,7 +130,7 @@ is `[website]`.
 for posters, Bebas Neue (tall, narrow capitals) and Anton (the same, heavy), come with the kit; `uv run kit design fonts` lists what is there, by the name a
 template uses. A font the church's website loads from the web is not on this machine until
 its files are in `design/fonts/`: until then the kit draws in its own and says so. Bring
-one in with `uv run kit design take`, when its licence allows (those of Google Fonts do).
+one in with `uv run kit design take`, when its license allows (those of Google Fonts do).
 
 A font from Google Fonts often comes as one file for every weight (a variable font, with
 `[wght]` in its name), and the kit draws only the plain weight of such a file. Bring in a
@@ -116,7 +139,7 @@ with the font's own name in it, prints the address of the regular, the bold and 
 take each with `--as`, such as `--as PlayfairDisplay-Bold.ttf`. By hand: the family's download
 from fonts.google.com often has them in a folder `static/`.
 
-Keep the font's licence beside it, under a name that begins with `OFL` or has `licence` in it:
+Keep the font's license beside it, under a name that begins with `OFL` or has `licence` in it:
 `uv run kit design take https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplay/OFL.txt --as OFL-PlayfairDisplay.txt`,
 with the font's name in small letters and without spaces. (A few of Google's are under `apache/` in place of `ofl/`, with a `LICENSE.txt`.)
 
@@ -134,15 +157,15 @@ What to find out:
 
 - **What they have already.** "Could you send me a bulletin you were happy with, a photo of the screen on a Sunday, your logo, and a sermon picture you liked?" What exists is worth more than any description. Bring the files in (`uv run kit design take`), and look at them before you ask anything else. When a file is not what the church said it was (a "photograph" that is a painting, a logo that is somebody else's), say so before anything is made from it, and write the doubt beside its source.
 - **How it should feel.** "If a visitor saw only this, what should they think of the church?" And its opposite: "Is there anything you have seen at another church that you would not want?"
-- **The colours and the letters.** "Do you have colours you always use? On the sign, the website, the letterhead?" If they do not know the names of fonts, the files they sent will say.
+- **The colors and the letters.** "Do you have colors you always use? On the sign, the website, the letterhead?" If they do not know the names of fonts, the files they sent will say.
 - **The art on the sermon's card.** What have they liked, and why? Is there anything they would not want shown? Churches differ on this for reasons of conviction, so ask, and do not decide it.
 - **The room.** "What are the slides shown on, and who works it on a Sunday? How far away is the back row?" A projector in a bright room needs strong contrast and large type. Ask what program shows them ("Slides", below).
 - **The paper.** "What paper does the bulletin go on, who prints it, and does it fold?"
 - **Who says yes.** "Who should I show a design to, and who each week's card?"
 
-Then show, do not describe. Put the church's colours and fonts in `design/design.toml` first, so that everything is
+Then show, do not describe. Put the church's colors and fonts in `design/design.toml` first, so that everything is
 drawn as it would look for this church. `uv run kit design starts` lists the kit's starting points: each is a whole look, a
-card, slides and a bulletin, and they differ in how things are laid out and not only in colour.
+card, slides and a bulletin, and they differ in how things are laid out and not only in color.
 
 ```sh
 uv run kit design show card --from classic       # a starting point, in the church's colours
@@ -186,7 +209,7 @@ What each item has to do is the same for every church, and says nothing of style
 | Item | Must show | May show | Never |
 | --- | --- | --- | --- |
 | **card** (1920 by 1080, also seen 320 wide) | The sermon's title. Its passage and its speaker, when it has them. | Date, series, the church's name and mark, a picture behind. | A label for a piece that is not there ("with", and no speaker). Words of Scripture. Any word not in the data or approved. |
-| **slides** (1920 by 1080 each, or larger) | Every sung line, each time it is sung, never cut. What all say together, marked off from what one says. Readings, if the church shows them. Whose each song is, once. The sermon's title. | An opening slide, the song's title and verse, the mark, a picture or colour behind. | Notes for those who serve. Words off the screen or over each other. |
+| **slides** (1920 by 1080 each, or larger) | Every sung line, each time it is sung, never cut. What all say together, marked off from what one says. Readings, if the church shows them. Whose each song is, once. The sermon's title. | An opening slide, the song's title and verse, the mark, a picture or color behind. | Notes for those who serve. Words off the screen or over each other. |
 | **bulletin** (the church's paper) | The church, the service, the day. Every line of the order the church prints, in order. What all say together, whole. The songs' words, if the church prints them. Pages that fold. | Readings' words, who serves, the church's standing words, room for notes. | Notes for those who serve. Words nearer the edge than a printer prints. |
 
 A card and slides are templates in [Typst](https://typst.app/docs), 1920 by 1080, where
@@ -194,12 +217,12 @@ one point is one pixel. A template begins with `#import "/kit.typ": *`, which gi
 
 | Name | What it is |
 | --- | --- |
-| `sermon` | A card's sermon: `title`, `passage`, `speaker`, `day`, `date`, and `series` for a church that keeps a piece of its own called `custom-series` ([Make your own](custom.md#a-piece-of-sermon-data)). A piece that is not there is empty. |
+| `sermon` | A card's sermon: `title`, `passage`, `speaker`, `day`, `date`, and `series` for a church that keeps a piece of its own called `custom-series` ([Build your own](custom.md#a-piece-of-sermon-data)). A piece that is not there is empty. |
 | `church` | `name`, `location`, `url`. |
-| `color("accent")`, `font("display")` | A colour and a font of the church's, by its name in `design.toml`. `color` is for lines and shapes. |
-| `ink("muted")` | A colour **for words**: the church's own where it can be read on its ground, and the nearest to it that can where it cannot. |
-| `color(NAME, on: ground)`, `ink(NAME, on: ground)` | The same for what the thing stands on: `"light"`, `"dark"`, or a colour. See "Light and dark". |
-| `contrast(one, other)`, `is-dark(colour)` | How far two colours stand apart (words need 4.5), and whether a colour is a dark ground. |
+| `color("accent")`, `font("display")` | A color and a font of the church's, by its name in `design.toml`. `color` is for lines and shapes. |
+| `ink("muted")` | A color **for words**: the church's own where it can be read on its ground, and the nearest to it that can where it cannot. |
+| `color(NAME, on: ground)`, `ink(NAME, on: ground)` | The same for what the thing stands on: `"light"`, `"dark"`, or a color. See "Light and dark". |
+| `contrast(one, other)`, `is-dark(colour)` | How far two colors stand apart (words need 4.5), and whether a color is a dark ground. |
 | `art`, `logo` | The card's picture and the church's logo, for `image()`, or `none`. Any other picture of the design is read from where it is kept: `image("/design/art/texture.png")`. |
 | `has(value)` | Whether a piece is there. What is not there is left off, with its label and the room it took. |
 | `screen(fill:, body)` | The page: a card, or a slide. |
@@ -209,7 +232,7 @@ one point is one pixel. A template begins with `#import "/kit.typ": *`, which gi
 ### Light and dark
 
 Set words with `ink(...)` and draw lines and shapes with `color(...)`, and tell both what they stand on. Then one word
-turns a card from light to dark, in the church's own colours, and every word on it can still be read:
+turns a card from light to dark, in the church's own colors, and every word on it can still be read:
 
 ```typ
 #import "/kit.typ": *
@@ -224,10 +247,10 @@ turns a card from light to dark, in the church's own colours, and every word on 
 }))
 ```
 
-`ground` may be any colour, the church's `band` or one of a template's own: on a dark one the names come from `[colors.dark]`,
-on a light one from `[colors]`. `ink` then moves a colour towards black or white only as far as it has to, so a fixed colour
-typed into a template is hardly ever needed, and a colour changed in `design.toml` changes everywhere.
-Over a picture nobody knows the ground beforehand: put a wash or a panel under the words, and name its colour. The colours can be read whole as `design.colors` and `design.colors.dark`.
+`ground` may be any color, the church's `band` or one of a template's own: on a dark one the names come from `[colors.dark]`,
+on a light one from `[colors]`. `ink` then moves a color towards black or white only as far as it has to, so a fixed color
+typed into a template is hardly ever needed, and a color changed in `design.toml` changes everywhere.
+Over a picture nobody knows the ground beforehand: put a wash or a panel under the words, and name its color. The colors can be read whole as `design.colors` and `design.colors.dark`.
 
 Read the templates the starting point gave you before you change them; they are short and
 every part says what it is for. The bulletin is designed with settings first and templates
@@ -258,7 +281,7 @@ anything is used. A program can find them; none of them needs taste.
 | Every word of the week is there, spelled as given | A title cut off, a verse dropped, a line of a song lost between two slides. |
 | No word is there that the week did not give | A label left standing when its piece is missing ("Speaker:" with no speaker); words of the template's own that nobody approved. |
 | Words can be read against what is behind them | Contrast measured round every word, on the picture as drawn, picture and all. |
-| Words can be read wherever their kind may stand | Where the background is drawn or pictured and not one colour: each kind of words (a colour and a size) is measured over the brightest and the darkest part of everywhere words of that kind stand on that background, in any sample. A verse's number may miss the bright patch this week and land on it the next. A card is drawn over a white picture and a black one as well. This is checked when the design is shown and approved. |
+| Words can be read wherever their kind may stand | Where the background is drawn or pictured and not one color: each kind of words (a color and a size) is measured over the brightest and the darkest part of everywhere words of that kind stand on that background, in any sample. A verse's number may miss the bright patch this week and land on it the next. A card is drawn over a white picture and a black one as well. This is checked when the design is shown and approved. |
 | Words are drawn as they are read | A title cut by a box that clips, words shrunk or squeezed by a `scale`, words upside down or mirrored. The size measured is the size drawn. |
 | Words keep clear of the edges and of each other | Text off the page, or one line set over another. |
 | No word is smaller than the item's least size | A title shrunk to fit until nobody can read it from the back. |
@@ -506,14 +529,8 @@ plainly that this way of making slides does not give them that, and let it choos
 
 - It does not judge whether a design is good. The checks find what is broken; you and the church decide what is good.
 - It does not read a picture. Words inside a picture, and what a picture shows, are for eyes.
-- It does not make the website's pages from these templates. The website shares the colours, the fonts and the logo.
+- It does not make the website's pages from these templates. The website shares the colors, the fonts and the logo.
 - It does not write the words. A card shows the sermon's own details and a bulletin the service's own lines, spelled as they were given.
-
-## What to ask your agent to do
-
-> Make our sermon pictures, slides and bulletin look like our church, as the kit's guide
-> says (https://solafide.dev/church-kit/design-language/). Ask me what you need to know,
-> show me pictures, and use nothing I have not said yes to.
 
 ## Traps
 

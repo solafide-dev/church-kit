@@ -1,4 +1,4 @@
-# Posting to places
+# Posting your sermons
 
 > "Put it up on YouTube, Spotify and Facebook, the same way every week."
 
@@ -226,7 +226,7 @@ the church's own yes at a pause.
 - **Choose another way in.** That is what the provider's list is for: the website, or
   a program with a key that can do that one job and nothing else. If the provider has
   no way that suits, add one to a provider of the church's own
-  ([Make your own](custom.md#a-provider)). The key stays out of the repository, the
+  ([Build your own](custom.md#a-provider)). The key stays out of the repository, the
   steps that made it go in `agent/setup.md`, and the reason goes in
   `agent/decisions.md`.
 - **Keep the card only if someone wants it.** A person who runs this alone, or one who
@@ -274,7 +274,7 @@ with = { place = "vimeo", provider = "custom-vimeo" }
 after = ["approve", "video"]
 ```
 
-[Make your own](custom.md#a-provider) has the details.
+[Build your own](custom.md#a-provider) has the details.
 
 The website plays from any copy that has the address of its sound file, or is a YouTube video. A post anywhere else is
 kept with its link.
@@ -285,5 +285,5 @@ kept with its link.
 unlists, makes private or deletes the stream it was cut from. It needs the church's
 plain agreement first (`church_agreed = true` under `[setup]` in
 `config/hide-stream.toml`), and the job refuses when hiding the stream would leave the
-sermon with nowhere to play. [A sermon video out of the live stream](from-a-live-stream.md)
+sermon with nowhere to play. [A sermon video from your live stream](from-a-live-stream.md)
 shows it in a flow.

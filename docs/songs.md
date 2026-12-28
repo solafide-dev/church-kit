@@ -1,11 +1,37 @@
 # Songs
 
-> "Our songs are in OpenLP. I want the same words in the bulletin and on the screen."
+> "Our songs are in two places, and the words don't match."
 
-The kit keeps the church's songs in a library of its own: the words of each in their parts, the orders it
-is sung in, its keys, who wrote it, whose it is, and its number in the hymnal. They come in from where the
-church has them now, and go out again as files for OpenLP. A service's lines point to them, so the words
-are written once.
+The kit can keep all your church's songs in one library: the lyrics, the order each one is sung in, the keys, who
+wrote it, the copyright, and its number in the hymnal. The bulletin and the slides take the lyrics from there, so a typo you fix
+once stays fixed. The songs can go back out to OpenLP, too.
+
+## What to say to your agent
+
+> Bring our songs into ChurchKit. They're in OpenLP, and some are in ChurchTrac. When two look like the same song, show me both
+> and ask.
+
+Once they're in:
+
+> When did we last sing The Solid Rock?
+
+> What are ten songs we haven't sung in a long time?
+
+> There's a typo in the second verse of Holy, Holy, Holy. It should say "casting."
+
+> We sing the short version on communion Sundays: verse 1, the chorus, and verse 4.
+
+> Send our songs to OpenLP again.
+
+**When two songs might be the same one,** the agent shows you how they differ, and you decide. If the lyrics are different, you say which
+ones are right. Your agent never types in a song's lyrics from memory. They come from you, or from where you already have them.
+
+**Songs still under copyright** can be in your library, which is private. To print the lyrics or show them, your church needs its license,
+as it always has.
+
+---
+
+The rest of this page is for your agent, or for you at a keyboard.
 
 ## Bring them in
 
@@ -40,6 +66,10 @@ uv run kit show song/the-solid-rock
 ```
 
 When only one is found, `kit songs` also lists when it was sung.
+
+**What was sung, and when,** comes from the services: the step `sung` in their flow writes it down the day after. For a question about the whole library
+("What haven't we sung in a year?"), an agent works through `data/services/` and `data/songs/`. If it comes up often, make it a small
+[tool of your own](custom.md#a-tool-that-makes-something) that writes the list.
 
 ## Two that may be one
 
@@ -134,15 +164,10 @@ A small one, `data/songs/doxology.json`:
 }
 ```
 
-## What to ask your agent to do
-
-> Bring our songs into ChurchKit, as its guide says (https://solafide.dev/church-kit/songs/). They are in OpenLP.
-> When two look like one song, show me both and ask.
-
 ## Traps
 
 - **The words of a song still in copyright.** The library is in the church's private repository. Printing them or
-  showing them needs the church's licence.
+  showing them needs the church's license.
 - **Two exports, one inside the other's folder.** Each file is taken for a song of its own. Export into an empty
   folder.
 - **"The order is not clear".** A song typed as "V1, C, V1" with two different choruses has an order nobody can

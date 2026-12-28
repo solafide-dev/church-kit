@@ -41,7 +41,7 @@ already posts its sermons and you only want this, read
 
 - **Sermons that are already online somewhere:** a podcast, or YouTube. A page plays the
   sermon from there.
-- **A free GitHub organisation** for the church. GitHub keeps the church's files, private, and serves the
+- **A free GitHub organization** for the church. GitHub keeps the church's files, private, and serves the
   website from a public repository of its own.
 - **A copy of ChurchKit,** which is where the sermon data lives and what builds the
   site. An AI agent can set it up and run it, or a person with a terminal can.
@@ -75,8 +75,8 @@ The same guides are published at
 
 | Guide | What it covers |
 | --- | --- |
-| [Making it look like your church](docs/look.md) | Themes, the name and logo, colours, fonts, layout, and a stylesheet or page templates of your own. |
-| [Inside the church's own website](docs/inside.md) | The sermon pages in the church's main website, at an address such as `yourchurch.org/sermons`, with its menu and colours: moving there with no broken link, and having that website built again by itself. |
+| [Making it look like your church](docs/look.md) | Themes, the name and logo, colors, fonts, layout, and a stylesheet or page templates of your own. |
+| [Inside the church's own website](docs/inside.md) | The sermon pages in the church's main website, at an address such as `yourchurch.org/sermons`, with its menu and colors: moving there with no broken link, and having that website built again by itself. |
 | [Listening and watching](docs/players.md) | Which player a page shows, the switch between audio and video, and where people follow your sermons. |
 | [Scripture on the site](docs/scripture.md) | How references are found, the Bible that is shown, and a link out to another translation. |
 | [Sections of your own](docs/sections.md) | Adding a section to every sermon's page that shows something your church keeps about its sermons. |
@@ -102,7 +102,7 @@ in the public domain. The King James Version and the American Standard Version c
 with it too. A link out to another translation's own website is a setting. Copyrighted
 translations such as the ESV are not stored, shown or processed.
 
-## Licence
+## License
 
 MIT, as ChurchKit is. Made by [solafide.dev](https://solafide.dev). If something does
 not work as a guide says, please

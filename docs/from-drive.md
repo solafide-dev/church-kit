@@ -5,7 +5,7 @@
 The person who records Sunday's service puts the file in a folder in the church's Google
 Drive, and that is all they do. The kit takes the newest recording in that folder that
 it has not taken in before, and the week runs as in
-[Automate the whole week](automate-the-week.md): levelled, transcribed, read, a card,
+[Automate the whole week](automate-the-week.md): leveled, transcribed, read, a card,
 a video, subtitles and posts, a yes from the church, posted everywhere, and onto the
 website. Last, the recording is moved to a second folder for the ones that are done, so
 the first folder only ever holds what is still to do.

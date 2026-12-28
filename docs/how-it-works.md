@@ -1,77 +1,86 @@
 # How it fits together
 
-ChurchKit writes a church's work down so that an agent, a person or a schedule can do it the same way
-every week, and keeps what comes of it. This page has the ideas the other guides use, says who does
-which work, and lists the commands.
+Think of what an assistant in the church office does. They keep the records. They know how each job is done, and who to ask. They use
+the tools they have, and they can log in where the church has an account. ChurchKit is those same things written down, so that an AI agent, a person or
+a schedule can do the work the same way every week.
 
-Everything in it is about data: what comes in, where it is kept, what is made from it, and where that
-goes.
+This page explains the ideas behind it, who does which work, and every command. You don't need it to use ChurchKit. For what it could do for your
+church, read [What you could do with it](ideas.md).
+
+## The five parts
+
+| Part | What it is | For example |
+| --- | --- | --- |
+| **Records** | What your church keeps track of. Each one is a small file. | A sermon, an order of service, a song, a clip, a retreat |
+| **Flows** | Your church's jobs, written down step by step. | "Every Sunday", "The bulletin", "Before a wedding" |
+| **Tools** | What does one step. They come with the kit, or your agent writes them. | Transcribe a recording, print a bulletin |
+| **Providers** | The outside systems, and how to get into each. | YouTube, Google Drive, your planning software, email |
+| **People** | Who gets asked, how to reach them, and who can decide what. | The elders, whoever is running media this Sunday |
+
+Sermons are where the kit began, and where the most is ready-made. They are one use of it. A flow works the same way whether it's about
+a sermon, a service, a song, or something only your church does ([Keeping track of anything else](data-types.md)).
 
 ![A flow drawn from the top down, with the steps that can be done side by side standing side by side](pictures/flow.png)
 
-## The words
+A few more words come up in the guides:
 
-| Word | What it is |
+| Word | What it means |
 | --- | --- |
-| **Record** | One thing the church keeps, as a small file: a sermon, an order of service, a song, a clip. |
-| **Type** | A kind of record. The church can have its own: a retreat, a class ([Things of your own](data-types.md)). |
-| **Piece** | One part of a record, with a fixed shape: a title, a transcript, the lines of a service. |
-| **Flow** | A job of the church's, written down step by step ([Flows](flows.md)). |
-| **Step**, **pause** | One thing done in a flow, by a tool; or a point where a person says yes. |
-| **Task** | What a step is to do, as a contract: what it needs, and what it gives. |
-| **Tool** | What does a task: a program, a job for the agent, or a person handing something over. |
-| **Provider** | A system outside, such as YouTube or the church's Drive, and the ways in to it ([Providers and ways in](providers-and-ways-in.md)). |
+| **Type** | A kind of record: `sermon`, `service`, `song`, or one of your own. |
+| **Piece** | One part of a record, with a set shape: a title, a transcript, the lines of a service. |
+| **Step**, **pause** | One thing done in a flow, by a tool; or a point where it stops to ask a person. |
+| **Task** | What a step has to do, as a contract: what it needs, and what it hands back. More than one tool can do the same task. |
 
 ## A flow is a job, written down
 
-A flow is a file in `flows/`, such as `flows/sunday.toml`. Each step names the tool that does it:
+A flow is a file in `flows/`. Each step names the tool that does it. This one makes the bulletin:
 
 ```toml
-[steps.recording]
-tool = "hand-over"
-
-[steps.transcribe]
-tool = "transcribe"
+title = "The bulletin"
+on = "service"
 
 [steps.read]
-tool = "read-transcript"
+tool = "service-from-a-person"
+
+[steps.passages]
+tool = "words-for-service"
+
+[steps.bulletin]
+tool = "make-bulletin"
+after = ["passages"]
 
 [steps.approve]
-pause = "Someone from the church looks at the title and the summary, and says they can go out."
-after = ["read"]
+pause = "Someone from the church looks at the bulletin, and says it can be printed."
+after = ["bulletin"]
 ```
 
-**A step is done as soon as what it needs is there.** Transcribing needs a recording, so it waits for
-the step that brings one; nobody has to write that. Nothing depends on the day. A sermon can begin at
-its date, before anyone has recorded anything, and each job is done when the title, the passage or the
-recording it waited for comes in.
+**A step is done as soon as it has what it needs.** The passages can't be filled in until there's an order of service, so that step waits for the one that
+brings it. Nothing depends on what day it is. A sermon can begin at its date, before anyone has recorded anything, and each job gets
+done when the title, the passage or the recording it was waiting for comes in.
 
-**When something changes, what was made from it is made again.** A title corrected on Saturday opens
-the card again, then the video, and asks again for a yes that was given to the old one. What is
-posted is never posted twice.
+**When something changes, whatever was made from it is made again.** If a hymn is swapped on Friday, the bulletin is made again,
+and the kit asks for a new yes, because the old one was for a different bulletin. What's been posted is never posted twice.
 
-A sermon can be on more than one flow at a time: the week's, and one that fills in what old sermons
-lack. A flow can also work on orders of service, on songs, on clips of a sermon, on a type of the church's own, or on
-nothing at all: a reminder to whoever preaches next.
+A record can be on more than one flow at a time: a sermon can be on this week's, and on one that fills in what older sermons are missing. A flow can
+also be about nothing in particular, like a reminder to whoever preaches next
+([Work for the church as a whole](flows.md#a-flow-that-runs-for-the-church-as-a-whole)).
 
 ## What is kept
 
-Each sermon has a record in `data/sermons/`. It holds what the sermon is, where its recording exists
-(`media`), what was posted (`posts`), who gave each part (`sources`) and what has happened to it
-(`history`). The work still being done on it is in a file beside it, in `data/progress/`, and goes when
-the work is finished. Orders of service, songs, clips and the church's own types are kept the same way.
-[The data format](data-format.md) shows a whole one.
+Each record holds what the thing is, who gave each part of it, and what has happened to it. A sermon's also says where the
+recording can be played and where it was posted. The work still being done on it is in a second file, in `data/progress/`, which goes away when
+the work is finished. [The data format](data-format.md) shows a whole one.
 
 Four rules hold everywhere:
 
-- **Nothing is guessed.** What a tool cannot find is left empty, for another tool or a person.
+- **Nothing is guessed.** If a tool can't find something, it's left empty for another tool or a person.
 - **A person's word stands.** No tool replaces what a person gave.
-- **Everything handed back is checked** against its shape before it is saved, and refused with the
-  reason when it does not fit.
-- **It is known who gave what.** Each part says who or what gave it, when, and by which version of the
-  kit. `uv run kit find --part transcript --before 0.7.1` lists what an older version made.
+- **Everything handed back is checked** against its shape before it's saved. If it doesn't fit, it's refused, with the
+  reason.
+- **You can always see who gave what.** Each part says who or what gave it, when, and which version of the
+  kit was in use. `uv run kit find --part transcript --before 0.7.1` lists what an older version made.
 
-All of it is saved in the church's own repository, which is private. What is too large for one, a
+All of it is saved in your church's own private repository. Anything too big for that, like a
 recording or a video, stays in `work/` on the machine ([Saving the church's work](saving.md)).
 
 ## Tools
@@ -87,7 +96,7 @@ A tool is a folder with a file that says what it does. There are four kinds:
 
 More than one tool can do the same task, and the flow names the one the church uses. What is drawn (the sermon's card, the slides,
 the bulletin) can be made in either of two ways by the same tool: by code, from a design the church approved once, or new
-each week by the agent ([The church's look](design-language.md)). Every tool comes with settings, which a church changes in `config/<tool>.toml`
+each week by the agent ([Your church's look](design-language.md)). Every tool comes with settings, which a church changes in `config/<tool>.toml`
 ([Settings](settings.md)). [The tools](tools.md) lists them all.
 
 ## Providers
@@ -134,7 +143,7 @@ The website is made and sent by GitHub each time something it shows is saved
 Types, pieces, tasks, tools, providers, checks and blocks of the church's own go in `custom/`,
 in the same formats as the kit's. Each is called with `custom-` in front of its name, so that it is never
 mistaken for the kit's, and an update leaves it alone. What comes with the kit is a beginning. What a
-church needs beyond it, the church or its agent makes ([Make your own](custom.md)).
+church needs beyond it, the church or its agent makes ([Build your own](custom.md)).
 
 ## Who starts it, and who does what
 
@@ -151,7 +160,7 @@ a file; and the same command again checks it and saves it
 | Who runs it | What happens |
 | --- | --- |
 | An agent with its own computer | It runs `go`, does its own steps, asks a person at the pauses, and carries on. |
-| A person with a coding agent | The person starts it; the agent does the steps that take judgement. |
+| A person with a coding agent | The person starts it, and the agent does the steps that take judgment. |
 | A person alone | They run `go`. With a free Gemini key it does the reading and writing as well. |
 | A schedule | A timer runs `go --start` ([Running it on a schedule](on-a-schedule.md)). |
 
@@ -228,7 +237,7 @@ more.
 | Command | What it does |
 | --- | --- |
 | `make WHAT [WHOSE]` | Makes the website, a bulletin, slides, a video. |
-| `design status`, `design show ITEM`, `design approve ITEM --by WHO` | The church's look: where each item stands; an item drawn over many weeks, or the collection of what is made new each week; and a person's yes to a design that code fills. [The church's look](design-language.md) has the rest. |
+| `design status`, `design show ITEM`, `design approve ITEM --by WHO` | The church's look: where each item stands; an item drawn over many weeks, or the collection of what is made new each week; and a person's yes to a design that code fills. [Your church's look](design-language.md) has the rest. |
 | `send WHAT [WHOSE] --to PLACE` | Sends what was made. |
 | `setup website` | Gives the website a public repository, a key and an address. It asks first. |
 | `save "..."` | Saves the church's work to its repository. |
@@ -262,7 +271,7 @@ which: `weekly.approve`.
 | `flows/` | The church's flows, each with a page the kit writes. `flows/examples/` are the kit's. |
 | `data/` | What is kept ([The data format](data-format.md)). |
 | `resources/` | Files that settings point at, and the agent's notes on each provider. |
-| `design/` | The church's look: its colours, fonts and logo, its look in words, its collection of approved cards, and a design for each item that code fills. |
+| `design/` | The church's look: its colors, fonts and logo, its look in words, its collection of approved cards, and a design for each item that code fills. |
 | `custom/` | What the church has made for itself. |
 | `agent/` | What the church's agent has learned and decided. |
 | `work/` | Recordings, working files, and what was made. On this machine only. |

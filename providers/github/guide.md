@@ -20,11 +20,11 @@ For an agent working with nobody watching, `token` is the one.
 ## What to have ready
 
 - **A GitHub account that belongs to the church,** made with the church's own mailbox,
-  and an organisation the church owns, with the church's private repository in it, made from the kit's
+  and an organization the church owns, with the church's private repository in it, made from the kit's
   template ([Start here](../start.md), stage 3). Signing up with the church's Google account
   ("Continue with Google") needs no GitHub password: GitHub emails a code to the church's
   mailbox instead.
-- That account must be an owner of the organisation, or have write access to the
+- That account must be an owner of the organization, or have write access to the
   repository.
 - **Where the token will be kept:** the agent's secure store, or `.env` on the machine
   that runs the work.
@@ -42,7 +42,7 @@ For the agent:
    picture, **Settings**, **Developer settings**, **Personal access tokens**,
    **Fine-grained tokens**, **Generate new token**.
    - **Token name** and **Description:** what it is for ("ChurchKit saves").
-   - **Resource owner:** the church's organisation.
+   - **Resource owner:** the church's organization.
    - **Expiration:** agree it with the person. A custom date a year away is usual; tell
      them the date, because saving stops then until another is made.
    - **Repository access:** **Only select repositories**, the church's repository alone.
@@ -126,7 +126,7 @@ uv run kit save "Take in the newest ChurchKit"
 
 - **Deploy keys and SSH.** Some agents' machines cannot reach GitHub over SSH at all: the
   connection is reset before the key is checked. A deploy key is no use there, and turning
-  deploy keys on for an organisation changes a policy for every repository in it. Use the
+  deploy keys on for an organization changes a policy for every repository in it. Use the
   `token` way.
 - **A token made in the agent's own browser** that the person cannot copy out of it. Make
   it where the store's page opens.
@@ -138,7 +138,7 @@ uv run kit save "Take in the newest ChurchKit"
 - **A fork cannot be private.** A repository made with **Fork** has to leave the fork network first: its **Settings**,
   at the bottom **Leave fork network**, then **Change visibility**. One made from the template is private from the start.
 - **"Resource not accessible by integration"** from a built-in connection: it is not
-  installed on the church's organisation with the repository chosen.
+  installed on the church's organization with the repository chosen.
 - **GitHub has a change this folder does not.** The `token` way refuses to send, and says
   to run `uv run kit pull` first. A private repository cannot be read by plain `git pull` on a
   machine that has only the token.

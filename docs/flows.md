@@ -109,7 +109,7 @@ Write `after` where the pieces cannot say it:
 - **A step that sends work out,** such as the one that publishes. It needs nothing the
   other steps give, so without `after` it would be done first. `uv run kit flows` says so
   when a flow with a pause has a step that posts without waiting for it.
-- **A step that changes a piece another step works from.** Levelling changes the
+- **A step that changes a piece another step works from.** Leveling changes the
   recording, and the video is made from the recording. Either order is possible, so the
   kit does not choose: it warns, and you write which comes first.
 
@@ -261,7 +261,7 @@ old id still finds it until it is public.
 `uv run kit go --start --flow weekly`. Without `--flow`, every flow's starting step is
 run. If one flow takes in Sunday's recording and posts it, and another imports from the
 podcast that recording was posted to, the import can begin a second record for the same
-sermon before the first has been posted. Keep the importing flow for the back catalogue
+sermon before the first has been posted. Keep the importing flow for the back catalog
 and give its import a `since` date, or leave it out of the weekly run.
 
 A flow with no starting step works on sermons that are already in the data. Put them on
@@ -307,7 +307,7 @@ runs once for all the sermons that are ready for it.
 
 <a id="two-at-once"></a>
 **Two at once.** `go` does steps side by side when they are the kit's own programs and work
-on this machine only: levelling while transcribing, say. Each line then begins with the
+on this machine only: leveling while transcribing, say. Each line then begins with the
 name of its step. Anything that reaches outside (posting, saving, fetching), and any
 program of the church's own, is done by itself. Two are done at once on a machine with
 four processors or more, and otherwise one; `at_once` in
@@ -436,12 +436,13 @@ A sermon still part-way through when the flow changes takes up the flow as it no
 ## A flow for something other than a sermon
 
 A flow that says `on = "service"` works on orders of service, `on = "song"` on songs, `on = "clip"` on clips, and
-`on = "custom-..."` on a type of the church's own ([Things of your own](data-types.md)). Each one goes through the
-steps as a sermon does: the same states, the same pauses, the same list of what to ask for.
+`on = "custom-..."` on a type of the church's own ([Keeping track of anything else](data-types.md)). Each one goes through the
+steps as a sermon does: the same states, the same pauses, the same list of what to ask for. Such a flow begins with a tool. A pause
+cannot come first in it, since it needs something to come `after`.
 
 ## A flow that runs for the church as a whole
 
-Some work is about no one thing that is kept: a reminder to whoever preaches next, a rota
+Some work is about no one thing that is kept: a reminder to whoever preaches next, a schedule
 read from the church's management system and sent round. A flow for it says
 `on = "church"`:
 
@@ -462,7 +463,7 @@ It may begin with a pause. `uv run kit run FLOW --about "..."` says what is put 
 
 Its steps are pauses, and tools whose task has the scope `"church"`: such a task works
 on no sermon and names no pieces. This work differs from church to church, so a church makes them
-itself, often as a job for the agent that reaches a provider ([Make your own](custom.md)).
+itself, often as a job for the agent that reaches a provider ([Build your own](custom.md)).
 
 There is no sermon to carry the flow's progress, so the flow keeps its own:
 
@@ -490,11 +491,11 @@ These come with the kit, in `flows/examples/`. Each has a page with its drawing.
 | `sunday` | [Early in the week](early-in-the-week.md) |
 | `weekly` | [Automate the whole week](automate-the-week.md) |
 | `from-drive` | [The week from a Drive folder](from-drive.md) |
-| `from-a-file` | [One recording, with nothing else known](from-a-file.md) |
+| `from-a-file` | [One recording and nothing else](automate-the-week.md#when-the-recording-is-all-you-have) |
 | `website` | [A website from what you already post](website-from-posts.md) |
-| `live-stream` | [A sermon video out of the live stream](from-a-live-stream.md) |
-| `podcast-to-video` | [A podcast that posts video too](podcast-to-video.md) |
-| `archive` | [Years of old recordings, put online](old-recordings.md) |
+| `live-stream` | [A sermon video from your live stream](from-a-live-stream.md) |
+| `podcast-to-video` | [Add video to your podcast](podcast-to-video.md) |
+| `archive` | [Put years of old recordings online](old-recordings.md) |
 | `fill-gaps` | [Fill the gaps](fill-the-gaps.md) |
 | `service` | [Orders of service](orders-of-service.md) |
 | `songs` | [Songs](songs.md) |

@@ -1,13 +1,41 @@
 # Your own flow
 
-> "And so much more."
+> "That's close, but it's not how we do it."
 
-The examples are starting points. A flow is a short file that lists steps, and every step
-names a tool. The kit works out most of the order from what each step needs. Yours can take
-a piece from each example or be something none of them is. This page shows how to change a
-flow, how to have the kit draft one, and how to tell whether what you have will work.
+A flow is one of your church's jobs, written down step by step. The ones that come with the kit are starting points.
+Yours can borrow a piece from each of them, or be something none of them is.
 
-[Flows](flows.md) is the reference for the file itself. [The tools](tools.md) lists
+## What to say to your agent
+
+You don't have to know what a flow looks like. Describe the job:
+
+> Here's how we do it now: ... Here's what I wish happened: ... Set that up, and walk me through it before you use it.
+
+Changes work the same way:
+
+> From now on, wait for the passage before you make the sermon graphic.
+
+> Ask me before anything goes on Facebook. The website can go up without asking.
+
+> Skip the podcast. We don't use it anymore.
+
+Then ask, **"Show me a picture of it."** You'll get a drawing you can read on your phone, with every step, who does it, and
+where it stops to ask someone. That's the easiest way to see whether it's what you meant.
+
+## It doesn't have to be about sermons
+
+| You want | It's a flow for |
+| --- | --- |
+| Something done for each sermon | sermons (what a flow is about if it doesn't say) |
+| The bulletin and the slides for each service | orders of service: `on = "service"` |
+| Something done with your songs, or with clips | `on = "song"`, `on = "clip"` |
+| The same steps for each retreat, wedding or event | [something your church keeps track of](data-types.md): `on = "custom-..."` |
+| A reminder, a report, a volunteer schedule: a job that comes around, about nothing in particular | [the church as a whole](flows.md#a-flow-that-runs-for-the-church-as-a-whole): `on = "church"` |
+
+---
+
+The rest of this page is for your agent, or for you at a keyboard: how to change a flow, how to have the kit draft one, and how
+to tell whether it will work. [Flows](flows.md) is the reference for the file itself, and [the tools](tools.md) lists
 everything a step can name.
 
 ## Start from the nearest example
@@ -140,7 +168,7 @@ the next person does not undo it.
 
 ## Have the kit draft one
 
-Say how a sermon begins and what you want to end with, and the kit works backwards: for
+For a flow about sermons, say how a sermon begins and what you want to end with, and the kit works backwards: for
 each thing wanted it finds a tool that gives it, then what that tool needs, until it
 reaches the first step.
 
@@ -223,12 +251,6 @@ The card is made when the title is known, and the transcript when the recording 
 over, in whichever order they come. [Early in the week](early-in-the-week.md) goes
 through a whole flow made this way.
 
-## A flow for something else
-
-A flow need not be about sermons. `on = "service"` works on orders of service, `on = "song"` on songs, a church can
-have a type of its own ([Things of your own](data-types.md)), and `on = "church"` works on nothing but the day: a reminder, a rota
-([Flows](flows.md#a-flow-that-runs-for-the-church-as-a-whole)).
-
 ## When no tool does what you need
 
 Make it. If the church needs something done that no tool here does, or needs it done its own way (posting through
@@ -236,7 +258,7 @@ a particular service, a card made with a particular program), write a tool of th
 `custom/tools/` with a small file that says which task it does, and a step names it with
 `custom-` in front. When the job is one the kit has no task for at all (filing the
 recording in the church's archive, emailing the preacher the transcript), the church
-makes the task too. [Make your own](custom.md) shows how.
+makes the task too. [Build your own](custom.md) shows how.
 
 ## Running it
 

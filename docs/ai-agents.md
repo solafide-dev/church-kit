@@ -8,7 +8,7 @@ kit's jobs.
 
 | Work | Needs |
 | --- | --- |
-| Levelling, cutting, transcribing, videos, subtitles, slides, bulletins and cards from the church's design, checking the data, making the website | Nothing but a computer. These are programs. |
+| Leveling, cutting, transcribing, videos, subtitles, slides, bulletins and cards from the church's design, checking the data, making the website | Nothing but a computer. These are programs. |
 | Reading a transcript (summary, topics, passage, title), writing posts, reading a title off a slide | A language model: the agent itself, which is what the kit uses unless the church chooses otherwise, or a free Gemini key with no agent at all. |
 | Posting to YouTube or Spotify | An agent with a signed-in connection or browser, or a person doing it by hand. |
 | Posting to Facebook | A program with the church's own token, or either of those. |
@@ -18,7 +18,7 @@ kit's jobs.
 
 So an agent is not required to run ChurchKit. A person can run every command, and a
 schedule can run the ones that are programs. An agent is the easiest way to do the steps
-that take judgement or a signed-in account, and it is the only way most people will
+that take judgment or a signed-in account, and it is the only way most people will
 want to do the set-up.
 
 ## Two kinds of agent
@@ -63,7 +63,7 @@ there is a choice, ask for "always allow this site", so it is asked once:
 A connection of the agent's own that asks the person to approve every post or save is
 different: it cannot be told to stop, and a card like that stops the week until someone
 presses it. Choose another way in for unattended work
-([Posting to places](publishing.md#when-a-way-in-asks-every-time)). And nothing outside
+([Posting your sermons](publishing.md#when-a-way-in-asks-every-time)). And nothing outside
 can call an agent of this kind; [Running it on a schedule](on-a-schedule.md) says what
 starts its week.
 
@@ -270,7 +270,7 @@ church's choice; write it in `agent/decisions.md`.
 An agent working in the kit does not do the church's work by hand. Every action goes
 through a tool: one of the kit's, one the church already has in `custom/`, or one the
 agent writes then and there, in the kit's own format, and uses from that day on
-([Make your own](custom.md)). If it had to work something out by hand once, to learn
+([Build your own](custom.md)). If it had to work something out by hand once, to learn
 how a site or a service behaves, it turns what it learned into a tool before the next
 time. When a tool falls short the agent improves the tool; it does not finish the job
 around it.

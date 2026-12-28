@@ -3,12 +3,12 @@
 For someone at home with a terminal and with GitHub. If that is not you, use
 [Start here](start.md): you give an AI agent one message and answer its questions.
 
-You can run all of this without an agent. Two or three steps take judgement (summarizing a sermon,
+You can run all of this without an agent. Two or three steps take judgment (summarizing a sermon,
 writing a post), and those need an agent, a free Gemini key, or you.
 
 ## What you need
 
-- **A free GitHub organisation for the church.** It keeps the church's files, private, and serves
+- **A free GitHub organization for the church.** It keeps the church's files, private, and serves
   its website. Better the church's than your own account, so that it does not hang on one person.
 - **A computer** with [git](https://git-scm.com), [uv](https://docs.astral.sh/uv/) and
   [GitHub's own program, `gh`](https://cli.github.com). For sound and video,
@@ -23,7 +23,7 @@ owns its domain.
 Open the [kit's page on GitHub](https://github.com/solafide-dev/church-kit) and press **Use this template**,
 **Create a new repository**.
 
-- **Owner:** the church's organisation.
+- **Owner:** the church's organization.
 - **Name:** `church-kit`, or what you like.
 - **Private.**
 
@@ -49,7 +49,7 @@ uv run kit check
 ## 3. Say who the church is
 
 Open `church.toml`. Each setting is explained beside it. Set the church's `name` and `timezone`
-now; the colours can wait
+now; the colors can wait
 ([Making it look like your church](../tools/make-website/docs/look.md)). In
 `config/make-website.toml` set the website's `title`.
 
@@ -94,10 +94,10 @@ Pick the nearest, and follow its page:
 | A website from sermons you already post | [A website from what you already post](website-from-posts.md) |
 | Everything done from one recording | [Automate the whole week](automate-the-week.md) |
 | To begin before the sermon is preached | [Early in the week](early-in-the-week.md) |
-| A recording with nothing known about it | [One recording, with nothing else known](from-a-file.md) |
-| The sermon cut out of a live stream | [A sermon video out of the live stream](from-a-live-stream.md) |
-| Video for a podcast | [A podcast that posts video too](podcast-to-video.md) |
-| Old recordings online | [Years of old recordings, put online](old-recordings.md) |
+| A recording with nothing known about it | [One recording and nothing else](automate-the-week.md#when-the-recording-is-all-you-have) |
+| The sermon cut out of a live stream | [A sermon video from your live stream](from-a-live-stream.md) |
+| Video for a podcast | [Add video to your podcast](podcast-to-video.md) |
+| Old recordings online | [Put years of old recordings online](old-recordings.md) |
 | What is missing filled in | [Fill the gaps](fill-the-gaps.md) |
 | The bulletin and the slides for Sunday | [Orders of service](orders-of-service.md) |
 | Something else | [Your own flow](your-own-flow.md) |
@@ -110,7 +110,7 @@ uv run kit flows          # "ready", or exactly what is still missing
 uv run kit tools          # every tool, and whether it is set up on this machine
 ```
 
-## 6. Decide who does the steps that take judgement
+## 6. Decide who does the steps that take judgment
 
 - **A coding agent on your computer.** Open the folder in it and say: "Read `AGENTS.md`, then run
   `uv run kit next` and do the steps that are yours." No key is needed.
@@ -124,7 +124,7 @@ uv run kit tools          # every tool, and whether it is set up on this machine
 
   `uv run kit go` then does those steps itself.
 - **Code, for the sermon's card.** It is made new each week by an agent, unless you say otherwise: `uv run kit design way card template`
-  has code draw it, plainly in your colours until you have a design of your own ([The church's look](design-language.md)).
+  has code draw it, plainly in your colors until you have a design of your own ([Your church's look](design-language.md)).
 - **You.** `uv run kit do SERMON STEP` writes the job in plain words. Write the answer where it says,
   and run the same command again.
 
@@ -169,4 +169,4 @@ The words written for each place are in `uv run kit show latest`. The card is in
 and the video and subtitles are in `work/<sermon>/`.
 
 A step with the tool `find-post` looks for the post and does this for you
-([Posting to places](publishing.md#a-place-you-post-to-by-hand)).
+([Posting your sermons](publishing.md#a-place-you-post-to-by-hand)).

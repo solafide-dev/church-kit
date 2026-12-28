@@ -1,11 +1,45 @@
-# Things of your own
+# Keeping track of anything else
 
-> "We hold a retreat every spring. I want the kit to see that through as well."
+> "We have a retreat every spring. Can it keep up with that too?"
 
-What the kit keeps, it keeps as records: one small file for each sermon, each order of service, each
-song. A church can have records of anything else that it does the same work for each time: a retreat,
-a class, a baptism, a visit. Each kind is a **type**, and everything works the same for all of them:
-flows, pauses, what to ask people for, the history, the picture for a phone.
+Yes. The kit starts out knowing about sermons, orders of service, songs, clips and people. You can teach it
+about anything else your church does over and over: a retreat, a wedding, an event, a membership class, the yearly
+work on the building. It then keeps a record of each one, takes it through your steps, asks people for what's missing, and tells you
+what's left to do.
+
+## What to say to your agent
+
+> We have a retreat every spring. Help me keep track of it: the speaker, the location, the packing list, and
+> what's still up in the air.
+
+> Here's what we do for every wedding: ... Turn it into steps, and tell me each week what's left for the next one.
+
+> Keep track of our events. Put the next three weeks in the bulletin.
+
+Your agent will want to know:
+
+- **What makes one different from the next?** For a wedding, it's the names and the date.
+- **What do you want to keep about each one?** Start with a few things. You can add more later.
+- **What happens each time, and who does it?** Some of it the agent can do. Some of it a person does, and the agent just asks
+  whether it's done.
+- **Who should see something before other people do?**
+- **Is any of it private?** Names of visitors, for example, can stay on one computer and out of everything
+  the kit saves online.
+
+Once it's set up, ask "What's left for the retreat?" any time you like. The agent can also send you
+[a picture of where things stand](flows.md#the-flows-page-and-its-picture).
+
+**Is it only a reminder,** with nothing to keep track of? That's simpler:
+[work for the church as a whole](flows.md#a-flow-that-runs-for-the-church-as-a-whole).
+
+---
+
+The rest of this page is for your agent, or for you at a keyboard.
+
+## What a type is
+
+Everything the kit keeps is a **record**, one small file for each thing. Each kind of record is a **type**, and they all
+work the same way: flows, pauses, what to ask people for, the history, the picture for a phone.
 
 | Type | What it is | How one is told from another |
 | --- | --- | --- |
@@ -16,9 +50,6 @@ flows, pauses, what to ask people for, the history, the picture for a phone.
 | `saved-order` | An order that services begin from ([Orders of service](orders-of-service.md#the-same-order-every-week)). | Its name. |
 | `person` | Somebody of the church: their titles, and how they are reached ([People](people.md)). | Their name. |
 | `custom-...` | One of the church's own. | What you say. |
-
-For a job that keeps nothing, such as a reminder, a flow for the church as a whole is lighter
-([Flows](flows.md#a-flow-that-runs-for-the-church-as-a-whole)).
 
 ## Naming one
 
@@ -33,7 +64,7 @@ uv run kit show custom-retreat/latest
 
 ## Making one of your own
 
-Say the church holds retreats, and someone writes a packing list for each.
+Say your church has a retreat each year, and somebody writes a packing list for each one. Here is the whole thing, from start to finish.
 
 **1. The type,** `custom/types/retreat.json`:
 
@@ -125,9 +156,39 @@ uv run kit do custom-retreat/spring-retreat packing
 uv run kit pass custom-retreat/spring-retreat approve --by "the organiser"
 ```
 
-`kit start` takes the pieces a person gives, by name. A flow on a type of your own needs no step that
-begins it. What a bulletin or the website shows of such records is a setting of theirs
+`kit start` takes the pieces a person gives, by name. You don't need a step that begins the record. The first step does have to
+be a tool, though: a flow on a type of your own can't open with a pause, since a pause holds back what comes after something. What a bulletin or the website shows of such records is a setting of theirs
 ([Make a bulletin](bulletin.md)).
+
+## Another example: events in the bulletin
+
+A record doesn't need much of a flow to be useful. Say `custom/types/event.json` keeps a title, a date, a time and
+two pieces of the church's own, where it is and what to know about it:
+
+```json
+{
+  "title": "Event",
+  "about": "Something coming up at the church.",
+  "told_by": ["title", "date"],
+  "pieces": ["title", "date", "time", "custom-where", "custom-news"]
+}
+```
+
+These lines in `config/make-bulletin.toml` then print the next three weeks, and drop each event once it's over:
+
+```toml
+[[blocks]]
+title = "Coming up"
+type = "custom-event"
+label = "{title}"
+detail = "{date}, {time}, {custom-where}"
+words = "{custom-news}"
+days = 21
+many = 5
+```
+
+[Make a bulletin](bulletin.md#3-blocks) has the rest. The [sermon website](../tools/make-website/README.md) shows sermons, not
+events. For your church's main website, the agent needs a way in to it: [a provider of your own](custom.md#a-provider).
 
 ## Reading them from another system
 
@@ -145,7 +206,7 @@ A type can have a tool that begins its records, as sermons have imports. Its tas
 ```
 
 The tool can be a program, a job for the agent, or work through a provider
-([Make your own](custom.md#a-tool-that-begins-records)). Read again, it finds the same record, takes
+([Build your own](custom.md#a-tool-that-begins-records)). Read again, it finds the same record, takes
 what changed there, and what was made from it is made again. What a person changed here stays, and
 you are told where the two differ.
 

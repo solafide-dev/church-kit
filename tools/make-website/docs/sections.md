@@ -68,7 +68,7 @@ sermon data, and a block shows it.
    Saved as `custom/pieces/questions.json`, it is the piece `custom-questions`. Everything
    a church makes for itself is called with `custom-` in front, so it can never be
    confused with something that comes with the kit
-   ([Make your own](../../../docs/custom.md#a-piece-of-sermon-data)).
+   ([Build your own](../../../docs/custom.md#a-piece-of-sermon-data)).
 
 2. **Show it,** with the block at the top of this page.
 
@@ -80,7 +80,7 @@ sermon data, and a block shows it.
 
    Or a tool of the church's own can write them each week as a step of its flow, with
    the church's agent doing the writing
-   ([Make your own](../../../docs/custom.md#a-tool)).
+   ([Build your own](../../../docs/custom.md#a-tool)).
 
 `uv run kit check` holds every sermon's questions to the shape the piece gives, exactly
 as it does the kit's own pieces, so a page is never built from something malformed.

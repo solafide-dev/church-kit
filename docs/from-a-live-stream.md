@@ -1,4 +1,4 @@
-# A sermon video out of the live stream
+# A sermon video from your live stream
 
 > "We live stream, and I want a clean sermon video out of the stream."
 
@@ -37,7 +37,7 @@ This is the example flow `live-stream`. Its page, with a picture, is
   downloads from GitHub and other hosted servers. A whole service at full quality is one
   to three gigabytes, so it needs the disk space and a connection that can carry it.
 - **An agent that can post to YouTube and change a video there,** signed in as the
-  church's channel. [Posting to places](publishing.md) explains.
+  church's channel. [Posting your sermons](publishing.md) explains.
 - **A playlist that the streams land in,** or the channel itself. YouTube can add every
   stream to a playlist automatically; the kit reads that playlist through the provider
   `youtube`, by the program yt-dlp, with no account. Given the channel instead, it reads

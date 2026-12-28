@@ -2,10 +2,10 @@
 
 The church's look is in the folder `design/`, at the top of the church's copy of
 ChurchKit, and everything ChurchKit makes reads it: the website, the sermon's card, the
-slides and the bulletin. So the church's colours, its fonts and its logo are said once
-([The church's look](../../../docs/design-language.md)).
+slides and the bulletin. So the church's colors, its fonts and its logo are said once
+([Your church's look](../../../docs/design-language.md)).
 
-**What the website shares with the rest is the colours, the fonts and the logo.** How its
+**What the website shares with the rest is the colors, the fonts and the logo.** How its
 pages are laid out is its own: a theme, a few settings, and a stylesheet or templates when
 those are not enough. All of that is under `[website]` in `design/design.toml`, and its
 files are in `design/website/`.
@@ -31,12 +31,12 @@ theme = "classic"
 | `classic` | Black header, blue accent, rounded corners. |
 | `midnight` | Black and gold, dark on every device, engraved-style capitals. |
 | `paper` | Light header, warm background, serif headings. |
-| `bold` | Coloured header, square corners, condensed headings. |
+| `bold` | Colored header, square corners, condensed headings. |
 
-A theme is where the website's colours and fonts begin. What the church says for itself
+A theme is where the website's colors and fonts begin. What the church says for itself
 is laid over it.
 
-## Colours and fonts
+## Colors and fonts
 
 ```toml
 [colors]
@@ -58,7 +58,7 @@ body = '"Figtree", system-ui, sans-serif'
 ```
 
 Change `accent` first: links, buttons and highlights follow it. `band` is the header.
-These are the same colours the card, the slides and the bulletin draw with, so a sermon's
+These are the same colors the card, the slides and the bulletin draw with, so a sermon's
 picture and its page match. A name of the church's own under `[colors]` is for its cards, slides and bulletin, and the website passes over it.
 
 `[fonts]` names the church's fonts by family, for everything. A web page loads a font from
@@ -121,7 +121,7 @@ Indexer tool from solafide.dev".
 ## Inside the church's own website
 
 Sermon pages that are inside the church's main website have that website's look, and nothing on this page reaches them but
-`sermon_list` and page templates of your own. [The pages without a frame](form.md#its-look) says how they are given their colours.
+`sermon_list` and page templates of your own. [The pages without a frame](form.md#its-look) says how they are given their colors.
 
 ## Going further
 

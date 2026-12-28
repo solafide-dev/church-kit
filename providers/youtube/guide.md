@@ -77,7 +77,7 @@ For the agent:
    place of the picture.
 6. **The trial post.** Set `visibility = "unlisted"`, post one sermon with the person
    watching, show them, and put `visibility` back. Write `trial_post = true` under
-   `[setup]`. ([Posting to places](../publishing.md#the-trial-post))
+   `[setup]`. ([Posting your sermons](../publishing.md#the-trial-post))
 7. **For importing,** run `uv sync --extra youtube`, write `import_from`, and bring one
    sermon in first ([A website from what you already post](../website-from-posts.md)).
 
@@ -108,7 +108,7 @@ be verified for it.
   channel. The video can go up without it.
 - **"Is this video made for kids?"** YouTube will not save a video's visibility until
   this is answered. A sermon is not (`made_for_kids = false`).
-- **Subtitles greyed out** while a video is still uploading. Finish, then add them on the
+- **Subtitles grayed out** while a video is still uploading. Finish, then add them on the
   video's own **Subtitles** page.
 - **A video the church did not post.** Before changing a channel, look at every video on
   it. Make one private rather than delete it, and only on the person's word.

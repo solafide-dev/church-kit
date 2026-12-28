@@ -1,12 +1,23 @@
 # Automate the whole week
 
-> "I want to automate every part of my weekly sermon publishing."
+> "I don't want to think about posting the sermon ever again."
 
-Someone hands over Sunday's recording. That is the only thing a person has to do, apart
-from saying yes before it goes out. The recording is levelled and transcribed; the
-sermon is summarized and tagged with topics; a card, a video and subtitles are made;
-the words for each post are written; and the sermon goes up on YouTube, the podcast and
-Facebook, and onto the church's sermon website.
+Someone sends in Sunday's recording, and says yes before it goes out. That's all a person has to do. The agent
+evens out the sound, transcribes the sermon, writes a summary and tags the topics. It makes a card (the
+sermon's thumbnail), a video and subtitles, and writes each post. Then the sermon goes up on YouTube, your podcast and
+Facebook, and onto your sermon website.
+
+## What to say to your agent
+
+> Take over posting our sermon each week, the way https://solafide.dev/church-kit/automate-the-week/ describes. I'll send you
+> the recording. Show me everything before it goes out.
+
+It will ask where you post, how your posts should sound, what the card should look like, and who has to say yes. Do the first week
+together, with the posts set to private or unlisted.
+
+---
+
+The rest of this page is for your agent, or for you at a keyboard.
 
 This is the example flow `weekly`. Its page, with a picture of every step, is
 [flows/examples/weekly.md](../flows/examples/weekly.md).
@@ -27,7 +38,7 @@ This is the example flow `weekly`. Its page, with a picture of every step, is
 | `youtube`, `spotify`, `facebook` | Posts to each place, and brings back the link. | The agent, or code where the way in is a program |
 | `publish` | Saves the church's work, and the website shows the sermon some minutes later. | Code |
 
-Levelling and transcribing run side by side, and nothing is posted until the pause has
+Leveling and transcribing run side by side, and nothing is posted until the pause has
 been passed.
 
 ## What you need
@@ -37,7 +48,7 @@ been passed.
 - **A machine that does the work,** with `ffmpeg` installed. An agent's own computer, or
   yours. A graphics card makes transcribing much quicker, and is not needed.
 - **Something that can post:** an agent signed in as the church in each place, or, for Facebook, a program
-  with the church's own token. [Posting to places](publishing.md) explains.
+  with the church's own token. [Posting your sermons](publishing.md) explains.
 - **A way for the recording to reach the machine:** a shared folder, a message, a form.
   That is the church's to choose.
 
@@ -77,11 +88,11 @@ Each place the sermon goes is a provider, and the church chooses one way in to i
 agent's own connection, or the place's website. `config/spotify.toml` and
 `config/facebook.toml` are the same. The first time the agent posts to a place is a
 trial the church sees, and what the agent learns there it writes in the place's notes.
-[Posting to places](publishing.md) goes through all of it.
+[Posting your sermons](publishing.md) goes through all of it.
 
 Other settings worth a look, all optional: preachers' names as a hint for transcription
 (`config/transcribe.toml`), how the sermon's card looks
-([The church's look](design-language.md)), and how the summary refers to the preacher
+([Your church's look](design-language.md)), and how the summary refers to the preacher
 (`config/read-transcript.toml`). `uv run kit tool NAME` shows each tool's settings.
 
 **See what is still missing:**
@@ -134,22 +145,51 @@ Then, in order, with `uv run kit go` between them to let the programs run:
 
 An agent working alone does all of this itself, and comes to a person only at the pause.
 
+## When the recording is all you have
+
+A file from the sound desk or somebody's phone, and nobody wrote down the title, the preacher or the passage. The example flow
+`from-a-file` is made for that. It is this same flow, but it expects nothing except the file, and it posts to YouTube and Spotify.
+
+```sh
+cp flows/examples/from-a-file.toml flows/from-a-file.toml
+uv run kit start from-a-file --file "path/to/recording.mp3" --date 2026-03-08
+```
+
+| Detail | Where it comes from |
+| --- | --- |
+| The title | The agent writes it from the sermon: the preacher's own name for it when there is one, otherwise the main point. |
+| The passage | The agent finds it in the transcript. A sermon that draws on many passages is marked topical. |
+| The date | `--date`, or a date in the file's name (`2026-03-08 sermon.mp3`, `20260308.wav`). With neither, set it afterward: `uv run kit set latest date 2026-03-08`. The website shows no sermon without a date. |
+| The speaker | `--speaker`, or your regular preacher, as `speaker = "Sam Lee"` in `config/take-in.toml`. With neither, the sermon names no one. |
+
+Everything the agent worked out is shown at the pause, so it can be corrected before it goes out.
+
+**A sermon can have no speaker.** Maybe nobody knows who it was, or the church would rather not say. Then nothing names anyone: not the
+card, not the summary, not the posts, not the website. To add a name later: `uv run kit set latest speaker "Sam Lee"`.
+
+**Recordings are told apart by what is in them,** not by their names. A recorder that calls every week's file "Sunday service.mp3"
+begins a new sermon each week, and the same file handed over twice updates its own sermon.
+
+**A recording made with an AI voice** has to be marked as one: [Posting your sermons](publishing.md#ai-generated-or-altered-recordings).
+
+A whole folder of files: [Put years of old recordings online](old-recordings.md).
+
 ## What a person does
 
 - Hands over the recording.
 - Says yes at the pause, in whatever way the church chose: in the chat, or by replying
-  to an email ([Posting to places](publishing.md), "Approval by email").
+  to an email ([Posting your sermons](publishing.md), "Approval by email").
 
 ## The first week
 
 Do the first real week with the person watching. Post to each place as unlisted or
 private first where the place allows it, and write what you find in `agent/hurdles.md`.
-What to expect at each place is in [Posting to places](publishing.md).
+What to expect at each place is in [Posting your sermons](publishing.md).
 
 ## Make it yours
 
 - **A new card each week, or one design for every week:** `uv run kit design way card weekly` or `template`
-  ([The church's look](design-language.md#which-way-for-each-item)). A new one, which is how it comes, needs an agent that
+  ([Your church's look](design-language.md#which-way-for-each-item)). A new one, which is how it comes, needs an agent that
   can make or find pictures. It starts from the church's look and writes down what is said about each, so that the next is closer to
   what the church likes. With one design, code fills it, and nobody has to look at each.
 - **No agent for the thinking steps:** set `answered_by = "gemini"` in
@@ -158,7 +198,7 @@ What to expect at each place is in [Posting to places](publishing.md).
 - **The recording is the whole service:** add the steps that find and cut out the
   sermon. Set `whole_service = true` on the `read` step, so that it finds where the
   sermon begins and ends, and add a step with the tool `cut-recording` after it and
-  before levelling. [A sermon video out of the live stream](from-a-live-stream.md) shows
+  before leveling. [A sermon video from your live stream](from-a-live-stream.md) shows
   both steps; they work the same on a recording that was handed over.
 - **Video on Spotify as well as sound:** `send = "video"` in
   `config/spotify.toml`. Spotify refuses a video whose key frames are 15 seconds or
@@ -166,7 +206,7 @@ What to expect at each place is in [Posting to places](publishing.md).
 - **Places whose posts should differ:** `per_place` in `config/write-posts.toml` gives
   one place its own voice, its own title pattern, or both.
 - **Something the kit has no tool for,** such as filing the recording in the church's
-  archive afterwards: [Make your own](custom.md).
+  archive afterwards: [Build your own](custom.md).
 - **No pause,** once the church trusts the result: delete the `approve` step and take it
   out of each `after`. Or move it, so that only the posts wait for a yes.
 - **Anything else:** [Your own flow](your-own-flow.md).

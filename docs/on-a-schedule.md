@@ -1,9 +1,31 @@
 # Running it on a schedule
 
-> "It should be there on Sunday afternoon without anybody thinking of it."
+> "I want it done by Sunday afternoon without anyone having to remember."
 
-A flow says what is done. What starts it is the church's choice: an agent's own schedule, a timer on a computer, or
-GitHub. Whatever starts it, it runs the same command:
+A flow says what gets done. Something still has to start it. You have three choices: your agent's own schedule, a timer on a
+computer, or GitHub.
+
+## What to say to your agent
+
+> Every Sunday at three, look for the new recording and get started.
+
+> Every Friday morning, remind everyone who's serving on Sunday.
+
+> Every day at noon, post whatever is due today, and let me know if something got missed.
+
+Then ask, **"Can you really start on your own, with nobody in the chat?"** Agents differ here. A good one tries it once while you
+watch, and tells you how you'd notice if it ever stopped.
+
+**Someone still has to answer.** A schedule can get everything ready, but it can't say yes for you. Tell your agent how to reach
+you when you're not in the chat ([People](people.md), [email](providers/email.md)).
+
+---
+
+The rest of this page is for your agent, or for you at a keyboard.
+
+## What the schedule runs
+
+Whatever starts it, it runs the same command:
 
 ```sh
 uv run kit go --start     # look for what is new, then do every step a program can do
@@ -15,7 +37,7 @@ person: it puts a question that has changed anew, and counts it as asked.
 ## What a timer can and cannot do
 
 A timer can run programs. So a scheduled run does everything in a flow that is code:
-importing, fetching, levelling, transcribing, cards and slides from the church's design, videos, subtitles, bulletins, saving. With
+importing, fetching, leveling, transcribing, cards and slides from the church's design, videos, subtitles, bulletins, saving. With
 `answered_by = "gemini"` on the thinking tools ([Settings](settings.md)), it reads the
 transcript and writes the posts as well.
 
@@ -55,6 +77,19 @@ Good to know:
   a scheduled run before relying on it ([Start here](start.md), stage 9).
 - Write what starts the work, and where it is set, in `agent/setup.md`.
 
+## A job that comes around
+
+A flow [for the church as a whole](flows.md#a-flow-that-runs-for-the-church-as-a-whole) is begun afresh each time, so its schedule
+runs two commands:
+
+```sh
+uv run kit run saturday && uv run kit go saturday
+```
+
+`uv run kit run` refuses while the last run is unfinished. That is worth knowing about: have the agent tell the church.
+A yearly job, such as the furnace, can be a [record with a date](data-types.md) and a step that says "not yet" until the date is close. Then the daily
+`uv run kit go` is all it takes.
+
 ## Something that goes out on a day
 
 A clip or a sermon may have a day, `goes_out`, and an hour ([On its day](clips.md#on-its-day)). Its posting steps run between that hour, or the beginning of the day, and midnight, by the church's clock. So the schedule has to run
@@ -91,7 +126,7 @@ GitHub can run the kit on a timer on its own machines, with no computer of the c
 a computer of the church's or an agent's.
 
 GitHub gives a private repository 2,000 free minutes a month. An hour of preaching takes its machines about an hour to
-transcribe, so a sermon a week fits well, and a back catalogue does not.
+transcribe, so a sermon a week fits well, and a back catalog does not.
 
 Run it by hand the first time (the **Run workflow** button) and read its log.
 
@@ -161,7 +196,7 @@ What it needs, and why each part is there:
   and `answered_by = "gemini"` in `config/read-transcript.toml`.
 - **The last step has the website made.** What a workflow saves does not start other workflows by itself.
 - **`--limit 3`** keeps one run short. GitHub's machines have no graphics card, and
-  transcribing takes them long. A back catalogue is better
+  transcribing takes them long. A back catalog is better
   done on a computer of your own ([A website from what you already post](website-from-posts.md)).
 - **The time** is in UTC, and GitHub may start a scheduled run late when it is busy.
 - **If a step fails,** the run shows red in the Actions tab, nothing half-done is lost,

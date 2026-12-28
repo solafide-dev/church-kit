@@ -1,113 +1,114 @@
 # ChurchKit
 
-A church has work that comes round every week, and few people with the hours for it. ChurchKit is a free kit
-that lets an AI agent do that work with you: the sermon, the bulletin, the songs, a reminder to whoever serves on
-Sunday, the list of what the building needs. You say in plain words what you want done. The agent does it the same
-way every time, and asks before anything goes out.
+Every church has work that has to get done each week, and never enough people to do it. ChurchKit is a free kit
+that lets an AI agent take some of it on: the sermon, the bulletin, the songs, reminding the volunteers who
+serve on Sunday, keeping track of what the building needs. You tell the agent what you want in plain English. It does
+the job the same way every time, and it asks you before anything goes out.
 
-You do not have to be good with computers. Everything belongs to your church, and there is nothing to pay for the kit.
+You don't have to be good with computers. The kit is free, and everything in it belongs to your church.
 
-**[What you could do with it](docs/ideas.md)** is a page of ideas, each with a sentence to say to your agent.
-**[Start here](docs/start.md)** has the one message that sets it up.
+**[What you could do with it](docs/ideas.md)** is a page of ideas, each with something to say to your agent.
+**[Start here](docs/start.md)** has the one message that gets you set up.
 
 ## What it can do for you
 
-### The sermon
+### Your sermons
 
-Send the recording. The sound is evened out, the sermon is written down word for word and summed up, a picture and a video
-are made, and it goes to YouTube, your podcast and Facebook. It can take the sermon out of a live stream, or work
+Send in the recording. The agent cleans up the sound, transcribes the sermon, writes a summary, makes a thumbnail and a video,
+and posts it to YouTube, your podcast and Facebook. It can also pull the sermon out of your live stream, or work
 through years of old recordings. [The whole week](docs/automate-the-week.md)
 
 ### Clips for social media
 
-The best half minutes of a sermon, upright for a phone, with the words lit as they are said. They are made from your video, or from the
-sound alone, and each goes out on its day. [Clips](docs/clips.md)
+The best thirty seconds of a sermon, sized for a phone, with the words lighting up as they're spoken. It works from video or
+from audio alone, and you can spread the clips out over the week. [Clips](docs/clips.md)
 
 ### The bulletin and the slides
 
 ![Two pages of a folded bulletin: one with a call to worship for leader and people, two songs with all their words and a psalm, and one with the news, what is coming up, and lines for notes](docs/pictures/bulletin-week.png)
 
-Give it the order of service, from your planning system or from a photo of a page. It makes a bulletin ready to print, with the
-readings, the words of the songs, the news and what is coming up, and it makes the slides for the screen.
+Give it your order of service, from your planning software or a photo of a sheet of paper. It makes a bulletin that's ready to
+print, with the readings, the lyrics, the announcements and upcoming events. It makes the slides for Sunday too.
 [Make a bulletin](docs/bulletin.md) · [Orders of service](docs/orders-of-service.md)
 
 ### Your songs
 
-One library of all your songs, from OpenLP or your planning system, with their words, their keys, and what was sung when.
+All your songs in one library, brought in from OpenLP or your planning software: the lyrics, the keys, and when you last sang each one.
 [Songs](docs/songs.md)
 
-### A website of your sermons
+### A website for your sermons
 
-People search every word that was ever preached, read along as they listen, and look by book of the Bible, topic and
-speaker. You can have it and change nothing about how you post now. [The Sermon Indexer](tools/make-website/README.md)
+People can search every word that's been preached, follow along while they listen, and browse by book of the Bible, topic and
+speaker. You don't have to change how you post now. [The Sermon Indexer](tools/make-website/README.md)
 
-### A look of your own
+### Your church's look
 
-Your colours, your letters and your logo, agreed with you once, on the sermon's picture, the slides, the bulletin and the website.
-[The church's look](docs/design-language.md)
+Your colors, fonts and logo, worked out with you once and used everywhere: sermon graphics, slides, the bulletin and the website.
+[Your church's look](docs/design-language.md)
 
-### Your people, and who says yes
+### Your people, and who approves what
 
-It can know who your elders are and how each is best reached. It asks whoever should be asked, goes on to somebody else when
-nobody answers, and keeps what each of them said. For something weighty it can ask all of them. [People](docs/people.md)
+It can know who your elders are and the best way to reach each one. It asks the right person, moves on to someone else if there's no
+answer, and keeps a record of what each one said. For a big decision, it can ask all of them. [People](docs/people.md)
 
 ### Whatever else your church does
 
-A retreat, a wedding, a rota, church events, the boiler that is due every autumn. Tell the agent what the work is, and it writes down
-the steps with you and sees to them from then on. **What comes with the kit is where it begins, and not where it ends.**
+A retreat, a wedding, a volunteer schedule, church events, the furnace that needs service every fall. Tell the agent what the job is, and
+it works out the steps with you and keeps up with them from then on. **What comes with the kit is a starting point, not the limit.**
 [What you could do with it](docs/ideas.md)
 
-## What a week is like
+## What a week can look like
 
-> **Saturday.** The agent asks this Sunday's preacher for the title and the passage. The answer comes by email, and an hour later
-> the sermon's picture is made.
+> **Saturday.** The agent asks this Sunday's preacher for the title and the passage. The answer comes by email, and the sermon
+> graphic is ready an hour later.
 >
-> **Sunday.** Somebody puts the recording in the shared folder. That afternoon you get one message: the title, the summary, the picture, and what would
-> be posted. "The second sentence is not quite what John said," you write. It is put right, and you say yes.
+> **Sunday.** Someone drops the recording in the shared folder. That afternoon you get one message with the title, the summary, the
+> graphic, and everything it plans to post. You write back, "The second sentence isn't quite what John said." It fixes that, and
+> you say yes.
 >
-> **Monday.** The sermon is out, and has its page on your website. A clip goes out today, and another on Wednesday.
+> **Monday.** The sermon is out, and it has its own page on your website. The first clip goes up today, and another on Wednesday.
 >
-> **Thursday.** The bulletin for next Sunday is there to look at. One song has no words yet, and the agent asks you for them.
+> **Thursday.** Next Sunday's bulletin is ready for you to look over. One song is missing its lyrics, so the agent asks you for them.
 
-Yours may be all of this or one small part. Most churches do well to begin with one thing, and to add the next when the first
-runs by itself.
+Your church might want all of this, or just one piece of it. Start with one thing, and add the next once that's running
+smoothly.
 
-## How to begin
+## Getting started
 
-You need an AI agent that has a computer and a web browser of its own, and about an hour. Send it this:
+You need an AI agent that has its own computer and web browser, and about an hour. Send it this:
 
 > Read https://solafide.dev/church-kit/start/ and set up ChurchKit for our church. Follow it exactly, and ask me for
 > anything you need, one question at a time. I am not a technical person.
 
-It asks what you want help with, and does the setting up. [Start here](docs/start.md) says more. If you are at home at a
-keyboard and want no agent, [set it up by yourself](docs/by-yourself.md).
+It will ask what you'd like help with, and it does the setup. [Start here](docs/start.md) has more. If you're comfortable at a
+command line and don't want an agent, you can [set it up by yourself](docs/by-yourself.md).
 
-**Do you have it already?** Ask your agent: "What else could you do for us?" New versions and what is in each are on
-the [page of releases](https://github.com/solafide-dev/church-kit/releases), and [Updating](docs/updating.md) says how
-to take one in.
+**Already have it?** Ask your agent, "What else could you do for us?" Each new version is listed on the
+[releases page](https://github.com/solafide-dev/church-kit/releases), and [Updating](docs/updating.md) explains how
+to get it.
 
 ## What you can count on
 
-- **Nothing goes out without a yes,** for as long as you want to be asked.
-- **It is yours.** Everything is kept in plain files, in a private place that belongs to your church. You can change to another agent and
-  lose nothing.
-- **It does not guess.** What it does not know, it asks, and what a person said is never replaced by a machine.
-- **It is never the voice.** It does not write a sermon, a prayer or a word of counsel. It serves the people who do
+- **Nothing goes out until someone says yes,** for as long as you want it that way.
+- **It's yours.** Everything is kept in ordinary files, in a private place your church owns. You can switch to a different agent and
+  not lose a thing.
+- **It doesn't guess.** If it doesn't know, it asks. When a person has given it an answer, no tool overwrites it.
+- **It is never the voice.** It won't write a sermon, a prayer or a word of counsel. It serves the people who do
   ([why](docs/ai-agents.md#what-an-agent-will-not-do-and-what-it-will-tell-you)).
-- **It costs as little as can be.** The kit is free, the website is served for free, and most of the work is done by programs on
-  a computer that is there already. An agent has its maker's own price; a free account is enough to begin.
+- **It costs very little to run.** The kit is free, hosting the website is free, and most of the work is done by ordinary programs on
+  a computer you already have. What your agent costs is up to the company that makes it. A free account is enough to start.
 
 ## How it works, in a minute
 
-- **Your church's things are kept as data:** a sermon, an order of service, a song, a clip, a person, and any kind of thing of your own.
-  Each is a small file with everything known about it and who said so.
-- **A flow is a job, written down** step by step, so that a person can read it and an agent can follow it. A step is
-  done as soon as what it needs is there, and done again when what it shows has changed.
-- **A tool does one step.** Many come with the kit. Your agent writes the ones that are missing.
-- **A provider is a way in to a system outside,** such as YouTube, your Drive or your planning system.
-- **People are asked** where the flow says so.
+- **Your church's information is kept as data:** a sermon, an order of service, a song, a clip, a person, or anything else you
+  want to keep track of. Each one is a small file with what's known about it and who said so.
+- **A flow is a job, written down** step by step, so a person can read it and an agent can follow it. Each step gets
+  done as soon as it has what it needs, and gets redone if something it shows has changed.
+- **A tool does one step.** Many come with the kit, and your agent writes the ones that are missing.
+- **A provider is a way into an outside system,** like YouTube, your Google Drive or your planning software.
+- **People get asked** wherever the flow says to ask them.
 
-An agent runs it, or a person at a keyboard, or a schedule. [How it fits together](docs/how-it-works.md) has the whole picture.
+An agent can run it, or a person at a keyboard, or a schedule. [How it fits together](docs/how-it-works.md) has the full picture.
 
 ## The guides
 
@@ -131,17 +132,16 @@ They are published at [solafide.dev/church-kit](https://solafide.dev/church-kit/
 | [Automate the whole week](docs/automate-the-week.md) | One recording handed over; everything else done, approved and posted. |
 | [Early in the week](docs/early-in-the-week.md) | Beginning a sermon at its date, and what to ask people for. |
 | [The week from a Drive folder](docs/from-drive.md) | The same week, from the newest recording in the church's Google Drive folder. |
-| [A sermon video out of the live stream](docs/from-a-live-stream.md) | Finding the sermon in the stream of a whole service, cutting it out and posting it by itself. |
-| [One recording, with nothing else known](docs/from-a-file.md) | A file with no title, speaker or passage: the kit works them out. |
-| [A podcast that posts video too](docs/podcast-to-video.md) | A card and a video for each episode, posted to YouTube. |
-| [Posting to places](docs/publishing.md) | YouTube, Spotify and Facebook, the trial post, and the yes before anything goes out. |
+| [A sermon video from your live stream](docs/from-a-live-stream.md) | Finding the sermon in the stream of a whole service, cutting it out and posting it by itself. |
+| [Add video to your podcast](docs/podcast-to-video.md) | A card and a video for each episode, posted to YouTube. |
+| [Posting your sermons](docs/publishing.md) | YouTube, Spotify and Facebook, the trial post, and the yes before anything goes out. |
 
 ### Sermons you have already
 
 | Guide | What it covers |
 | --- | --- |
 | [A website from what you already post](docs/website-from-posts.md) | A searchable website from a podcast's feed or a YouTube playlist, with nothing about your posting changed. |
-| [Years of old recordings, put online](docs/old-recordings.md) | A folder of old recordings turned into searchable sermons. |
+| [Put years of old recordings online](docs/old-recordings.md) | A folder of old recordings turned into searchable sermons. |
 | [Fill the gaps](docs/fill-the-gaps.md) | Giving sermons that are here already what they lack. |
 | [Fixing things](docs/fixing-things.md) | Correcting a detail, a transcript or a cut; taking a sermon down; doing a step again; notes. |
 
@@ -150,6 +150,7 @@ They are published at [solafide.dev/church-kit](https://solafide.dev/church-kit/
 | Guide | What it covers |
 | --- | --- |
 | [Clips](docs/clips.md) | Short upright pieces of a sermon, from its sound or its video, with the words lit as they are said: found, made, and posted on their day. |
+| [Clips in detail](docs/clips-in-detail.md) | How the words get their times, how the frame keeps to the preacher, and what to do when a word was wrong or the sermon changed. |
 | [How a clip looks](docs/clips-look.md) | Designing a clip that moves with the voice: the parts there are, seeing it before it is drawn, and what the kit checks. |
 
 ### The service, and its songs
@@ -164,7 +165,7 @@ They are published at [solafide.dev/church-kit](https://solafide.dev/church-kit/
 
 | Guide | What it covers |
 | --- | --- |
-| [The church's look](docs/design-language.md) | One folder for how the sermon's card, the slides, the bulletin and the website look: worked out with the church, checked by the kit, approved by a person. |
+| [Your church's look](docs/design-language.md) | One folder for how the sermon's card, the slides, the bulletin and the website look: worked out with the church, checked by the kit, approved by a person. |
 
 ### People
 
@@ -176,9 +177,9 @@ They are published at [solafide.dev/church-kit](https://solafide.dev/church-kit/
 
 | Guide | What it covers |
 | --- | --- |
-| [Things of your own](docs/data-types.md) | Keeping track of something that is neither a sermon nor a service, such as a retreat or an event, from beginning to end. |
+| [Keeping track of anything else](docs/data-types.md) | Keeping track of something that is neither a sermon nor a service, such as a retreat or an event, from beginning to end. |
 | [Your own flow](docs/your-own-flow.md) | Changing a flow, or drafting one from what you want to end with. |
-| [Make your own](docs/custom.md) | Tools, tasks, pieces, providers and checks of the church's own. |
+| [Build your own](docs/custom.md) | Tools, tasks, pieces, providers and checks of the church's own. |
 
 ### Keeping it running
 
@@ -221,7 +222,7 @@ Each has a page: which way in to choose, what to have ready, what to ask your ag
 | [Email](docs/providers/email.md) | Telling and asking the church by email. |
 | [Muse Network](docs/providers/muse-network.md) | Asking somebody through their own Muse, where the church's agent is one. |
 | [The agent's own chat](docs/providers/chat.md) | Telling and asking it in the conversation that is there already. |
-| [The church's agent](docs/providers/agent.md) | The agent does the steps that take judgement itself. Nothing to set up. |
+| [The church's agent](docs/providers/agent.md) | The agent does the steps that take judgment itself. Nothing to set up. |
 | [Google Gemini](docs/providers/gemini.md) | A free language model that does chosen steps in the agent's place. |
 
 ## What is in the church's repository
@@ -253,9 +254,9 @@ processed.
 
 `uv sync --all-extras`, then `uv run pytest` runs the tests, and `uv run kit check` checks the starter itself. The
 contracts are in `contracts/`, the code that reads them in `kit/`, each tool in `tools/`, each provider in
-`providers/`. [Make your own](docs/custom.md) says how each is made. If something does not work as a guide says, please
+`providers/`. [Build your own](docs/custom.md) says how each is made. If something does not work as a guide says, please
 [open an issue](https://github.com/solafide-dev/church-kit/issues).
 
-## Licence
+## License
 
 MIT. See [LICENSE](LICENSE). Made by [solafide.dev](https://solafide.dev).

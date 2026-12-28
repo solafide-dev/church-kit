@@ -4,6 +4,9 @@ Your repository is your own copy of ChurchKit, so a newer version does not arriv
 You take it in when you are ready, with one command, and nothing of your church's is changed
 by it.
 
+**What is new?** Every version has a page of its own on [the list of releases](https://github.com/solafide-dev/church-kit/releases),
+with what changed and what a church has to do. You can read it before you decide. Your agent sees the same thing with `uv run kit version`.
+
 This page has two parts: taking in any newer version, and the one large move there has been,
 [from 0.7 to 0.8](#moving-from-07-to-08). Both are written so that an AI agent can do them
 with no other instructions.

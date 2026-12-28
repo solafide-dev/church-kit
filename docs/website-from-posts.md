@@ -95,7 +95,7 @@ uv run kit check
 
 ## The first sermons
 
-Start with a few, so you can see the whole thing work before the back catalogue:
+Start with a few, so you can see the whole thing work before the back catalog:
 
 ```sh
 uv run kit start website --limit 3     # three to begin with
@@ -121,7 +121,7 @@ uv run python -m http.server -d dist 8000      # then open http://localhost:8000
 When it looks right, give the website its place (`uv run kit setup website`:
 [Putting it online](../tools/make-website/docs/online.md)), and `uv run kit go` once more saves what is done.
 
-## The rest of the back catalogue
+## The rest of the back catalog
 
 ```sh
 uv run kit start website               # every sermon in the feed, playlist or channel

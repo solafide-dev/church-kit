@@ -1,13 +1,36 @@
 # Orders of service
 
-> "Make the bulletin and the slides for Sunday."
+> "Here's what we're doing on Sunday. Can you take it from there?"
 
 An order of service is what happens in one service, line by line: the songs, the readings, the prayers,
-the sermon. The kit keeps it, puts in the words of the songs and the passages, and makes what the
-service needs: a [bulletin](bulletin.md) to print and slides to show. It is there afterwards too: what
-was sung, and when, and who led.
+the sermon. Give it to your agent once. The kit fills in the lyrics and the Scripture passages, and makes the
+[bulletin](bulletin.md) and the slides from it. Afterward, you have a record of what was sung, when, and who led.
 
 ![Six slides: the service's name, a call to worship with what everyone says, a hymn's title with who wrote it, its first verse, a psalm, and the sermon with its passage and preacher](pictures/presentation.png)
+
+## What to say to your agent
+
+> Make the bulletin and the slides for this Sunday. Here's the order of service. Show me both before anything gets printed.
+
+You can send a photo of a page, paste it into the chat, or tell the agent where you plan your services. The first time, it will ask where your
+songs are, what paper you print on, and what program shows your slides.
+
+Some things people say after that:
+
+> Change the second hymn to Be Thou My Vision.
+
+> Next Sunday is the same order as this week. Here are the songs and the reading.
+
+> Save this as our Christmas Eve service.
+
+> Who's down for nursery this Sunday?
+
+**You look at both, and say yes.** The agent tells you if something is missing: a song with no lyrics, one with no copyright line, a sermon
+with no preacher. If anything changes after you've said yes, it makes new ones and asks you again.
+
+---
+
+The rest of this page is for your agent, or for you at a keyboard.
 
 ## Where the order comes from
 
@@ -16,7 +39,7 @@ was sung, and when, and who led.
 | In a planning system the kit has a provider for ([ChurchTrac](providers/churchtrac.md)) | `service-from-planner` |
 | On paper, in a document, in somebody's head | `service-from-a-person`: give your agent the page, a photo of it, or the words. It writes it down line by line and says what is missing. |
 | Here, from the same order every week | `service-from-saved-order` ([below](#the-same-order-every-week)) |
-| In another system | One of your own ([Make your own](custom.md#a-tool-that-begins-records)) |
+| In another system | One of your own ([Build your own](custom.md#a-tool-that-begins-records)) |
 
 ## Set it up
 
@@ -137,10 +160,10 @@ that reads from it prints the references alone: `readings = "reference"` in `con
 
 ## The slides
 
-The slides are drawn in the church's own design ([The church's look](design-language.md#slides)), or in the kit's plain
-one in the church's colours until it has one: each verse in the order it is sung, each passage, and each response with
+The slides are drawn in the church's own design ([Your church's look](design-language.md#slides)), or in the kit's plain
+one in the church's colors until it has one: each verse in the order it is sung, each passage, and each response with
 what everyone says standing out. A line with no words has one slide with its name. The first slide of a song has its
-writers, its copyright and, when `ccli_licence` is set in `config/make-presentation.toml`, the church's licence number.
+writers, its copyright and, when `ccli_licence` is set in `config/make-presentation.toml`, the church's license number.
 A long text takes more slides, not smaller type, and a line of a song is never cut in two.
 
 Each slide is a picture, 1920 by 1080 or larger, and they come in every form a church's program takes: a folder of
@@ -223,16 +246,10 @@ Services are saved with the church's other work, in its private repository. A ch
 keep them on one machine sets that in `config/data.toml`
 ([Settings](settings.md#where-each-kind-of-thing-is-kept)).
 
-## What to ask your agent to do
-
-> Set up orders of service for our church, as the kit's guide says
-> (https://solafide.dev/church-kit/orders-of-service/). Ask me where we plan our services and where our
-> songs are. Make the bulletin and the slides for this Sunday, and show me both before you go on.
-
 ## Traps
 
 - **A bulletin printed too early.** Read the service again just before printing.
 - **A song with no words in the library** has a slide with its title and its writers, and nothing more.
 - **A song whose copyright nobody wrote down.** Its slides cannot say whose it is.
-- **Printing the words of a song still in copyright** needs a licence. The title with its number in the
+- **Printing the words of a song still in copyright** needs a license. The title with its number in the
   hymnal does not.

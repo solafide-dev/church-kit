@@ -4,7 +4,7 @@
 
 A sermon can begin at its date, days before it is preached. Each job is then done as soon
 as what it needs is there. The card can be up on Sunday morning because the title came on
-Thursday. The recording is levelled and transcribed when it is handed over, whether or not
+Thursday. The recording is leveled and transcribed when it is handed over, whether or not
 anyone has sent the title yet.
 
 ![The flow for one Sunday, part-way through the week: the sermon is planned, the card waits for the passage, the recording step waits for the recording, and the rest come later](pictures/sermon.png)
@@ -21,7 +21,7 @@ This is the example flow `sunday`.
 | Its title, passage and speaker | `slide`: the sermon's card | The agent, or code from the church's own design |
 | The recording | `level`, `transcribe`, then `subtitles` | Code |
 | The transcript | `read`: the summary, topics and sections. Then `posts`: the words for each place. | The agent |
-| The card and the levelled recording | `video` | Code |
+| The card and the leveled recording | `video` | Code |
 | Everything above | `approve`: someone looks and says yes, once. | A person |
 | The yes | It goes up everywhere the church posts: `youtube`, `spotify`, `facebook`. Then `publish`, onto the website. | The agent, or code |
 

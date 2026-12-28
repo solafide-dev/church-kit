@@ -9,5 +9,5 @@ The website's own files, a part of the church's look. An update of the kit repla
 - **`templates/`:** page templates of your own, named as `templates` there.
 
 See `tools/make-website/docs/look.md`. Files ending in `.md` and the `templates` folder are not copied
-into the built site. The colours, the fonts and the look of everything else are in the folder above:
+into the built site. The colors, the fonts and the look of everything else are in the folder above:
 `docs/design-language.md`.

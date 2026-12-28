@@ -26,7 +26,7 @@ and private. Its website is served from another, a public one, which only the ki
 | `data/progress/` | The work still being done on each: which flows it is on, which steps are done, what waits and for whom. | Through the kit's commands. |
 | `data/topics.json` | The church's list of topics. | Yes, when the church asks. |
 | `resources/` | Files a tool's settings point at, and `resources/<provider>/notes.md`: your own notes on getting in to each provider. | Yes. |
-| `design/` | The church's look, said once for the sermon's card, the slides, the bulletin and the website: its colours, fonts and logo, its look in words, the collection of cards a person said yes to (`design/collection/`), and a design for each item that code fills, with its yes (`design/approved/`). | Yes, with the church, through `uv run kit design` (`docs/design-language.md`). Never `design/approved/`: `uv run kit design approve` writes it, when a person has said yes. |
+| `design/` | The church's look, said once for the sermon's card, the slides, the bulletin and the website: its colors, fonts and logo, its look in words, the collection of cards a person said yes to (`design/collection/`), and a design for each item that code fills, with its yes (`design/approved/`). | Yes, with the church, through `uv run kit design` (`docs/design-language.md`). Never `design/approved/`: `uv run kit design approve` writes it, when a person has said yes. |
 | `agent/` | What you know about doing this church's work; `agent/kit-version`, the version of the kit the church has taken in; `agent/kit.json`, the one that is here; and `agent/decisions-read`, which entries of `agent/decisions.md` you have read. | Yes. You write it. Leave `agent/README.md` alone. `uv run kit version --read` writes `agent/kit-version` and `agent/decisions-read`, and `uv run kit update` writes `agent/kit.json`. |
 | `custom/` | What the church has made for itself: types and pieces of data, tasks, tools, providers, checks, and blocks of the bulletin, each called with `custom-` in front of its name. | Yes. This is where anything you build goes. See `docs/custom.md`. |
 | `tools/`, `providers/`, `checks/` | The kit's tools, its providers (the outside systems and the ways in to each), and the checks a church can turn on (`docs/checks.md`). The website is the tool `tools/make-website/`. | No. See "Leave the kit alone". |
@@ -39,6 +39,7 @@ and private. Its website is served from another, a public one, which only the ki
 
 | Job | Guide |
 | --- | --- |
+| Answer "What else could you do for us?" | `docs/ideas.md`: read it, then offer two or three things that fit this church |
 | Understand the kit | `docs/how-it-works.md` |
 | Set the church up from nothing, with a person who is not technical | `docs/start.md` |
 | Do this week's sermon | `uv run kit next`, and the flow's page in `flows/` |
@@ -54,13 +55,14 @@ and private. Its website is served from another, a public one, which only the ki
 | Keep the church's songs, find one, join two that are one, send them to OpenLP | `docs/songs.md`, `uv run kit songs` |
 | Put the website online, or take a sermon down so that it is gone | `uv run kit setup website`, `tools/make-website/docs/online.md` |
 | Have the sermon pages inside the church's main website, or move them there | `tools/make-website/docs/inside.md`; for whoever builds that website, `tools/make-website/docs/form.md` |
-| Find good short pieces of a sermon, make clips of them from its sound or its video, and post them or send them to a phone | `docs/clips.md`, `docs/clips-look.md`, `uv run kit clips` |
+| Find good short pieces of a sermon, make clips of them from its sound or its video, and post them or send them to a phone | `docs/clips.md`, `docs/clips-in-detail.md`, `docs/clips-look.md`, `uv run kit clips` |
 | Send what was made to a folder, a Drive or a person | `uv run kit send`, `docs/how-it-works.md` |
 | Save the church's work, and bring in what others saved | `uv run kit save`, `uv run kit pull`, `docs/saving.md` |
 | Tell the church something, ask it something, or take a request from one of its people | `uv run kit tell`, `uv run kit ask`, `uv run kit requests`, and `docs/providers-and-ways-in.md` |
 | Write the church's people down, say whom a step asks and who may do what, and give a change somebody's word | `docs/people.md` |
 | Change how the church's work is done | `docs/your-own-flow.md`, `docs/flows.md` |
-| Keep, and do work on, something of the church's own | `docs/data-types.md` |
+| Keep track of something that is neither a sermon nor a service (a retreat, an event, a wedding, the building), and do its steps | `docs/data-types.md` |
+| Remind somebody, or do a job that comes around for the church as a whole | `docs/flows.md`, "A flow that runs for the church as a whole"; `docs/on-a-schedule.md` |
 | Change a tool's settings, or what you are asked to do in one of the kit's jobs | `docs/settings.md`, `uv run kit tool NAME` |
 | Take a sermon off the website; do a step again; find what an older version made | `docs/fixing-things.md` |
 | Bring in old sermons | `docs/old-recordings.md`, `docs/website-from-posts.md`, `docs/fill-the-gaps.md` |
@@ -70,6 +72,18 @@ and private. Its website is served from another, a public one, which only the ki
 | See what changed in the kit since the church last took a version in, and what it asks of you | `uv run kit version` (every command also says it first, until it is done) |
 | Update to a newer version of the kit, or move from 0.7 to 0.8 | `uv run kit update`, `docs/updating.md` and `CHANGELOG.md` |
 | Read or write sermon files from a program of your own | `docs/data-format.md` |
+
+### When the church asks what else is possible
+
+Most people at the church will never open the guides, so what they know of the kit is what you tell them. When somebody asks what else you
+could do, or tells you about work that wears them out, read `docs/ideas.md`.
+
+- **Offer two or three things that fit this church,** in plain words, and say of each what it would ask of them. Not the whole list.
+- **Say what comes with the kit and what you would build.** If you aren't sure something can be done, say so, and try it before you promise it.
+- **What isn't on that page may still be possible.** It is a page of examples. Ask how the job is done now, and look at `docs/data-types.md`,
+  `docs/your-own-flow.md` and `docs/custom.md`.
+- **Never push.** Bring it up on your own once, at the end of set-up or when a version's entry says to. After that, wait to be asked. Write
+  what was offered and what they said in `agent/decisions.md`.
 
 ## How the work is done
 
@@ -85,7 +99,7 @@ for it is done. You do not switch anything on.
 
 Most flows work on a sermon: each sermon goes through the steps. One that says
 `on = "service"` works on orders of service, `on = "song"` on songs, `on = "clip"` on clips, and a church may have types of its own. One
-that says `on = "church"` runs for the church as a whole (a reminder, a rota). A sermon can be on
+that says `on = "church"` runs for the church as a whole (a reminder, a schedule). A sermon can be on
 more than one flow at a time: a step that two of them have is typed `flow.step`.
 
 Run every command from the top of the repository.
@@ -419,10 +433,10 @@ file. If you have done it that way once to learn how it is done, the next thing 
 is turn what you learned into a tool, or into a provider's instructions. The second
 time is always the tool.
 
-- **Make it a program wherever the steps do not need judgement:** uploading, moving,
+- **Make it a program wherever the steps do not need judgment:** uploading, moving,
   renaming, converting, sending, calling a service. A program does the same thing every
   week, costs nothing to run, and can be read by a person.
-- **Where it needs judgement** (reading a transcript, writing words, looking at a
+- **Where it needs judgment** (reading a transcript, writing words, looking at a
   picture) the tool is a job for you, with its instructions in the tool's `prompt.md`.
   What you were told to do then lives in the repository, not in your memory.
 - **Where the way in to a system is its website,** that is still a tool: the steps are
