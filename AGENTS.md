@@ -46,6 +46,7 @@ and private. Its website is served from another, a public one, which only the ki
 | Do this week's sermon | `uv run kit next`, and the flow's page in `flows/` |
 | Begin a sermon before it is preached, and ask for what is missing | `docs/early-in-the-week.md` |
 | **Show or explain the flows, or say what one does** | `uv run kit map` (all of them, with words to send), `uv run kit map FLOW`, `docs/looking-after-flows.md`. Never draw or describe one yourself |
+| **Show who is who, who may do what, or who gets asked what** | `uv run kit map people`, `docs/people.md`. Never draw or describe it yourself |
 | Show someone where a sermon stands | `uv run kit map SERMON`: a picture for a phone |
 | Show a change to a flow before the yes | `uv run kit map FLOW --to DRAFT.toml` |
 | Ask about a flow that looks left over, put one away, take it back | `uv run kit flows`, `docs/looking-after-flows.md` |
@@ -118,6 +119,7 @@ uv run kit start FLOW --date 2027-01-03           # begin a sermon at its date, 
 uv run kit next                  # what to ask people for, what is waiting, and for whom
 uv run kit map                   # all the flows in one picture, and in words to send as they are
 uv run kit map FLOW              # a picture of one; `--to DRAFT.toml` shows a change to it, before and after
+uv run kit map people            # two pictures, and words: who is who, and who gets asked what. People's names are on them
 uv run kit map SERMON            # a picture of its progress, to send to someone
 uv run kit go                    # do every step that a program can do
 uv run kit do SERMON STEP        # do one step; for a step of yours, get the job or hand in the answer

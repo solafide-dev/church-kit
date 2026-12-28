@@ -11,7 +11,7 @@ import itertools
 from dataclasses import dataclass, replace
 from functools import lru_cache
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 from . import KIT
 from .plainly import Box
@@ -465,6 +465,18 @@ def _way_back(sheet: Sheet, box: Box, side: str, spans, top, bottom, comes: list
     lines = ["No: fixed, asked again"] if font(27).getlength("No: fixed, asked again") < abs(nearest - at) - 24 else ["No: fixed,", "asked again"]
     for n, line in enumerate(lines):
         sheet.words(at, top[box.id] - (28 if len(lines) == 1 else 42 - 30 * n), line, 27, ORANGE, anchor=anchor)
+
+
+def fewer(image: Image.Image) -> Image.Image:
+    """The picture in few colors, which makes a small file; every color that means something stays what it is, however little of it there is."""
+    ours = dict.fromkeys((GREEN, ORANGE, INK, FAINT, LINE, SOFT, PAPER, RED, BLUE, *(c for look in FILLS.values() for c in look)))
+    fixed = [v for c in ours for v in ImageColor.getrgb(c)]
+    found = image.quantize(200).getpalette()
+    near = lambda one: any(sum(abs(x - y) for x, y in zip(one, fixed[n:n + 3])) < 24 for n in range(0, len(fixed), 3))
+    rest = [v for n in range(0, len(found), 3) if not near(found[n:n + 3]) for v in found[n:n + 3]]  # a color beside one of ours would be taken for it
+    palette = Image.new("P", (1, 1))
+    palette.putpalette([*fixed, *rest][:768])
+    return image.quantize(palette=palette, dither=Image.Dither.NONE)
 
 
 def legend(sheet: Sheet, whose: str, stands: bool = False) -> None:

@@ -3,13 +3,14 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
-## 0.12.0: see your flows, and look after them (December 2026)
+## 0.12.0: see your flows and your people, and look after your flows (December 2026)
 
 ### What a church has to do
 
 1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses, then `uv run kit flows write`.
 2. **Ask your agent, "Show me our flows."** You get one picture of all of them. If a flow looks left over, your agent asks you once: keep it, or put it away?
-3. **See to the part below.** It ends with `uv run kit version --read` and one save.
+3. **If you've told ChurchKit who's who at your church, ask, "Show me who gets asked what."** You get two pictures: who's who, and who gets asked what.
+4. **See to the part below.** It ends with `uv run kit version --read` and one save.
 
 There is nothing to move, and none of the church's flows changes.
 
@@ -24,7 +25,9 @@ There is nothing to move, and none of the church's flows changes.
 5. **If `uv run kit check` says that something "notes a step" its flow no longer has,** and the step was taken out on purpose: `uv run kit flows tidy FLOW`. If you once left that warning alone, or worked around it, this settles it (#3).
 6. **Read `docs/looking-after-flows.md`,** which is new, with "A job you only do once" in it.
 7. **Where you ask somebody over Muse Network:** their Muse sends you their answer as a quote. Word for word, and in answer to the question you asked there, it is their answer: do not hold it back because a Muse wrote it. After a bare "approved" or a retelling, ask for the words. Nothing else is looser.
-8. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.12.0"`.
+8. **Where people are written down,** run `uv run kit map people`, and send the admin both pictures with their words. When somebody asks who decides what, who gets asked, or what happens when nobody answers, send these, and never draw or describe it yourself. If it says that somebody can't be reached or
+   that nobody is named for something, ask the church once what they want. People's names are on the pictures: send them only to those in the church who may see that, and put them in nothing that is saved or posted.
+9. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.12.0"`.
 
 Leave alone: what flows did before, and everything that is posted or approved.
 
@@ -39,6 +42,12 @@ Leave alone: what flows did before, and everything that is posted or approved.
 - **A change to a flow, before and after:** `uv run kit map FLOW --to DRAFT`. ChurchKit finds every difference itself, so nothing goes away unseen. `--was HEAD` and `--was agreed` show what has already changed.
 - **`says`** gives a step the church's own words.
 
+**People**
+
+- **Who's who, and who gets asked what,** as two pictures for a phone and in words: `uv run kit map people`. The first has each person's titles, how they're reached (never an address), what they may do, and who may ask the agent for what. The second has every question, who has to say yes, who's next if
+  nobody answers, and what happens in the end. A question that several flows ask is there once.
+- **It points out what's missing:** somebody who gets asked and can't be reached, a title nobody has, or something nobody is named for.
+
 **Looking after flows**
 
 - **ChurchKit says when a flow looks left over, and why.** It was never used, it was used once and that's finished, or another flow does the same job. A flow that was used or set up in the last month is left alone, unless it did its job in one go and another flow you use does all of that and more. Your agent asks you once.
@@ -52,7 +61,7 @@ Leave alone: what flows did before, and everything that is posted or approved.
 
 **Guides**
 
-- **[Looking after your flows](docs/looking-after-flows.md)** is new.
+- **[Looking after your flows](docs/looking-after-flows.md)** is new, and [People](docs/people.md) says how to see who's who.
 - **[Muse Network](docs/providers/muse-network.md)** says when an answer counts. The other person's Muse passes it on as a quote. If that's word for word, and answers the question asked there, it's their answer. A bare "approved" or a retelling isn't.
 
 ## 0.11.1: questions that read like a note, and reports that get through (December 2026)

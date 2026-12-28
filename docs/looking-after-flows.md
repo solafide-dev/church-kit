@@ -34,6 +34,7 @@ The rest of this page is for your agent, or for you at a command line.
 uv run kit map                    # all of them in one picture, and in words
 uv run kit map weekly             # one flow, step by step
 uv run kit map latest             # where one sermon is in its flow
+uv run kit map people             # who's who, and who gets asked what
 uv run kit map examples/sunday    # one of the examples that come with ChurchKit
 ```
 
@@ -56,7 +57,8 @@ says = ["You get one email", "the summary, and every post"]
 Do this for each step that uses a tool of your own. Otherwise, the picture shows the tool's title. To give a tool's words once for every flow, add `says` to
 [its task](custom.md) in `custom/tasks/`.
 
-If your church [says who gets asked](people.md#whom-a-step-asks), the picture says it too: any elder, every elder, one after the other, and who's next if nobody answers.
+If your church [says who gets asked](people.md#whom-a-step-asks), the picture says it too: any elder, every elder, one after the other, and who's next if nobody answers. To see that for all your flows
+at once, run `uv run kit map people` ([See who's who](people.md#see-whos-who-and-who-gets-asked-what)).
 
 A short question in a `pause`, up to 60 characters, is shown the way your church wrote it. For a longer one, ChurchKit uses a few words of its own, so put the question first and keep it short. The picture doesn't show what a pause says after its question. It only tells you when there are more questions.
 

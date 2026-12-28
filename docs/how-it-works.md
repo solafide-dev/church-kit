@@ -203,6 +203,7 @@ more.
 | `pass SERMON STEP --by WHO` | Records that someone approved it. |
 | `show SERMON` | Shows everything about a sermon: its details, who entered them, what's done, whether its page is live, and its history. |
 | `map`, `map FLOW`, `map SERMON` | Makes a picture you can read on a phone: all your flows, one of them, or where a sermon is. `map FLOW --to DRAFT` shows a change before it's made ([Looking after your flows](looking-after-flows.md)). |
+| `map people` | Makes two pictures: who's who, and who gets asked what ([People](people.md#see-whos-who-and-who-gets-asked-what)). |
 | `ask "..."`, `tell "..."` | Asks or tells the church something, the way it chose. `ask --missing SERMON` asks for a sermon's missing details. |
 
 **Fixing things**

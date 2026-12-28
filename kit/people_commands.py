@@ -102,6 +102,7 @@ def _list(args) -> int:
         print(f"{record['id']}: {record['name']}" + (f" ({', '.join(record['titles'])})" if record.get("titles") else "") + f", {people.Person('', '', reach=tuple((e['by'], '') for e in record.get('reach', ())), record=record).by_ways() or 'no way to reach them'}")
     if others := len(here) - len(with_title or here[:40]):
         print(f"and {others} more" + (" with no title" if with_title else ""))
+    print("To show somebody who is who, and who gets asked what: uv run kit map people")
     _what_waits()
     return 0
 

@@ -12,6 +12,7 @@
     uv run kit run FLOW               begin a run of a flow that works for the church as a whole
     uv run kit next [SERMON]          what is next, and who does it
     uv run kit map [FLOW | SERMON]    a picture of all the flows, of one, or of where a sermon is in it
+    uv run kit map people             two pictures: who is who, and who gets asked what
     uv run kit map FLOW --to DRAFT    what a change to a flow would change, before and after
     uv run kit go [SERMON]            do every next step that code can do
     uv run kit do SERMON STEP         do one step; for an agent's step, get the job or hand in the answer
@@ -681,6 +682,7 @@ def cmd_flows(args) -> int:
         print("To show or explain the flows to somebody:\n"
               "  uv run kit map            all of them in one picture, and in words to send as they are\n"
               "  uv run kit map FLOW       one of them, step by step (or a sermon: where it stands)\n"
+              "  uv run kit map people     who is who, and who gets asked what\n"
               f"{SEND}\n")
     for flow in found.values():
         bad, waiting = flows.problems(flow), flows.unready(flow)
@@ -1000,9 +1002,11 @@ SEND = "Send the picture as it is. Never draw or describe a flow from your own h
 
 
 def _picture(name: str, image) -> Path:
+    from . import draw
+
     path = records.WORK / "_kit" / name if isinstance(name, str) else name
     path.parent.mkdir(parents=True, exist_ok=True)
-    image.quantize(128).save(path, "PNG", optimize=True)
+    draw.fewer(image).save(path, "PNG", optimize=True)
     return path
 
 
@@ -1020,7 +1024,11 @@ def cmd_map(args) -> int:
         if left := overview.left_over_lines():
             print("\n(for you, and not to send)\n" + "\n".join(left))
         return 0
+    if args.what == "people":
+        return _map_people()
     record, example = None, args.what.removeprefix("flows/").removesuffix(".toml")
+    if args.what.startswith("flows/"):  # a flow by its file, also one that is called "people"
+        args.what = example
     if example.startswith("examples/"):
         flow = flows.every(FLOWS / "examples").get(example.removeprefix("examples/"))
         if flow is None:
@@ -1044,6 +1052,24 @@ def cmd_map(args) -> int:
     under += [flow.title, *filter(None, [flows.ask_line(flow, record)])] if not records.is_run(record) else [flows.about(record)] if flows.about(record) else []
     path = _picture(records.work_folder(record) / "map.png", draw.of_flow(str(records.called(record)), boxes, whose, looks, under))
     print(f"{path}\na picture of where {records.ref(record)} is in its flow, made to be read on a phone. {SEND}")
+    return 0
+
+
+def _map_people() -> int:
+    """Who is who, and who gets asked what."""
+    from . import agreed, people, people_picture as them
+
+    if where := agreed.elsewhere() or agreed.misplaced():
+        raise SystemExit(where[0].upper() + where[1:])
+    if people.any_here():
+        print(f"{_picture('who-is-who.png', them.who_is_who())}\nwho is who, how each is reached, and what they may do")
+    print(f"{_picture('who-gets-asked.png', them.who_is_asked())}\nwho gets asked what, and what happens when nobody answers\n"
+          "Both are made to be read on a phone. Send them as they are, and never draw or describe this from your own head.\n"
+          "People's names are on them: send them only to those in the church who may see that, and put them in no post, no report, no page and nothing that is saved.\n"
+          "The same in words, to send as they are:\n")
+    print("\n\n".join([*([them.words_who()] if people.any_here() else []), them.words_asked()]))
+    if mend := them.to_mend():
+        print("\n(for you, and not to send)\nBring this up with the church once, and ask what they want (docs/people.md):\n" + "\n".join(f"  {line}" for line in mend))
     return 0
 
 
@@ -2076,7 +2102,7 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--again", action="store_true", help="begin afresh though the last run is not finished")
     p.set_defaults(run=cmd_run)
     p = sub.add_parser("map", help="a picture: of all the flows, of one, of where a sermon is in it, or of a change to it")
-    p.add_argument("what", metavar="SERMON or FLOW", nargs="?", default="", help="left out: all the church's flows in one look. examples/NAME: one of the kit's examples")
+    p.add_argument("what", metavar="SERMON or FLOW", nargs="?", default="", help="left out: all the church's flows in one look. people: who is who, and who gets asked what. examples/NAME: one of the kit's examples")
     p.add_argument("--to", default="", metavar="DRAFT", help="a draft of the flow, a .toml file: what would change, before and after")
     p.add_argument("--was", default="", metavar="COMMIT", help="what changed since a commit (HEAD: since the last save), or since it was `agreed` to")
     p.add_argument("--means", action="append", default=[], metavar="\"STEP: before | after\"", help="with --to or --was: what a step's new words mean for people")

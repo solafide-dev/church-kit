@@ -220,3 +220,16 @@ def test_a_flow_beside_what_was_saved_and_beside_nothing(church, capsys):
     assert code == 0, said
     assert "would be new" in said
     assert church.kit("map", "sunday", "--was", "agreed", capsys=capsys)[0] != 0
+
+
+def test_a_color_that_means_something_is_not_lost_where_there_is_little_of_it(church):
+    from kit import draw
+
+    sheet = draw.Sheet()
+    for _ in range(12):
+        sheet.box((60, sheet.y, 1000, sheet.y + 120), "you", round_=True)
+        sheet.words(500, sheet.y + 60, "Is it all okay?", 34, "#ffffff", True, "mm")
+        sheet.y += 150
+    sheet.para("There is no way to reach them yet", 30, draw.RED)
+    colors = {c for _, c in draw.fewer(sheet.done()).convert("RGB").getcolors(1 << 24)}
+    assert {(179, 38, 30), (33, 122, 85), (255, 255, 255)} <= colors

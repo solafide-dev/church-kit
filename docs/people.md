@@ -17,8 +17,14 @@ one, and what each one is allowed to decide. Then your agent knows who to ask, a
 
 > Anyone in the office can fix a sermon title. Only I can change how things are set up.
 
+> Show me who's who, and who gets asked what.
+
 **What happens then.** Your agent asks each person what they think, in the way they like to be asked. It keeps their answer in their own words. **One clear no stops
 it,** even if someone else said yes, until you've worked it out. If nobody answers, that never counts as a yes.
+
+**You can see all of it.** Ask, and you get two pictures for your phone: who's who, with how each person is reached and what they can do; and who gets asked what, with what happens if nobody answers.
+
+![Who's who at a made-up church: seven people with their titles and how each is reached, one of them with no way to reach them, and below that who may do what and who may ask the agent for what](pictures/who-is-who.png)
 
 **You don't have to do any of this.** If one person approves everything at your church, your agent just asks that person.
 
@@ -83,6 +89,26 @@ pastor = "elder"
 **Don't save a role with a person.** Roles change from week to week. The `preacher` is the sermon's `speaker`. Every other role comes from `serving`
 in that day's [order of service](orders-of-service.md), in the words you use there. If you only want to track who's serving, an order of service can have just a date,
 a name and the people. In a flow for the whole church, roles come from the next service.
+
+## See who's who, and who gets asked what
+
+```sh
+uv run kit map people
+```
+
+This makes two pictures to read on a phone, and prints the same thing in words:
+
+- **Who's who:** each person, their titles, and how they're reached. Then who may do what, and who may ask the agent for what. It says "email" or "Muse Network," and never an address.
+- **Who gets asked what:** every question in your flows, and every decision [people make together](#all-the-elders-for-something-that-is-no-sermon). For each one: who has to say yes, who's next if nobody answers, and what happens in the end. If several flows ask the
+  same question, it's there once. At the end, it lists what goes out without anyone being asked.
+
+**Send the pictures and the words as they are.** They come from your files, so they match what ChurchKit really does. A drawing or a description you make up won't.
+
+**Some things depend on the day,** like who preaches or runs media. It says "the preacher" and doesn't guess a name. It only shows what an admin has approved. If a change is still waiting for a yes, it says that.
+
+**It points out what's missing:** someone who gets asked but can't be reached, a title nobody has, or something nobody is named for. Ask the church what they want to do about it.
+
+**People's names are on these pictures.** Send them only to people at your church who should see that. Don't put them in a post, a bulletin, a report or anything you save. ChurchKit keeps them in `work/`, which is never saved.
 
 ## Whom a step asks
 
