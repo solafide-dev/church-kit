@@ -696,7 +696,7 @@ def _to_read(report: dict) -> list[str]:
     where = f"as a comment under number {report['on']}" if report.get("on") else PLACES[KINDS[report["kind"]][1]]
     return [f"# Read this once before it is posted ({where})", "", *([f"Title: {report['title']}", ""] if report.get("title") else []), "~" * 60, report["body"], "~" * 60, "",
             f"{READ} A program has looked, and it does not find everything: a first name, a place, what somebody told you. This look is yours. The church's yes to reports covers the post, so do not ask for one.",
-            f"  There is nothing: post it now, and then go on with your work. churchkit report post {report['id']}",
+            f"  There is nothing: churchkit report post {report['id']}   (now, and then go on with your work)",
             "  There is something: run the command again with other words, and this one is dropped. Not to be posted at all: churchkit report drop " + report["id"]]
 
 

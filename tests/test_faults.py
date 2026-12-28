@@ -62,7 +62,7 @@ def test_one_command_writes_it_with_nothing_of_the_churchs_and_next_names_it_unt
     broken.do("report", "answer", "yes", "--by", "ada-vale", "--way", "chat", "--words", "Yes, go ahead.")
     fall(broken, "clips", typed=["clips", "Saved by Grace"])
     code, said = broken.do("report", "fault")
-    assert code == 0 and "# Read this once before it is posted" in said and "Title: kit clips falls over: KeyError in kit/cli.py, cmd_clips" in said, said
+    assert code == 0 and "# Read this once before it is posted" in said and "Title: churchkit clips falls over: KeyError in kit/cli.py, cmd_clips" in said, said
     assert 'in cmd_clips' in said and "churchkit clips ..." in said and "Paul Reed" not in said and "Saved by Grace" not in said and "may be the church's own" in said
     report = broken.reports.every()[-1]
     assert f"churchkit report again {report['id']}" in broken.do("next")[1]
