@@ -18,12 +18,12 @@ There is nothing to move. Two things are different from now on where a church ma
 2. **Where it cuts clips from video,** read "From video" in `docs/clips-in-detail.md` and "Over a video" in `docs/clips-look.md`. Look at a design of its own over a real clip (`uv run kit design show clip --week CLIP`): move a name or shade off the preacher's face, and take the yes anew. If you copied `clip-from-video` into `custom/`, take that copy out and use the kit's.
 3. **Pass on what is said of the picture** at the pause: a face that leaves it, a preacher not found, words over a face.
 4. **When you read a transcript,** look twice at small words that turn a sentence around (not, no, is, has).
-5. **Word each `pause` as a question to the person who gets it,** before the first `uv run kit ask --at`. What is for you goes in its `note`, which is not sent. Then `uv run kit flows write` and `uv run kit agree`. (`docs/people.md`, "Asking, and what came back")
+5. **Word each `pause` as a question to the person who gets it,** before the first `uv run kit ask --at`. What is for you goes in its `note`. Then `uv run kit flows write` and `uv run kit agree`. (`docs/people.md`)
 6. **A clip that was stuck at "after posts":** `uv run kit next clip/...`. If somebody said yes to a file, do not draw it again: `docs/clips-in-detail.md`, "When only a word was wrong".
 7. **To let out what was left without its answer,** ask the person who may settle it first, and record it with `--way` and `--words`.
 8. **Where `approve` is in `config/who-may.toml`,** it holds also for a pause where you only look something up. Offer `who = "agent"` there (`docs/people.md`, "What the agent checks itself"), and write it only with their word.
-9. **Where somebody has more than one way,** ask if they want to be asked by all at once: `uv run kit people change WHO --at-once`.
-10. **At a pause,** send what `uv run kit ask --at` writes as it stands, by every way, with its files. If it is wrong, mend the source and ask for it again.
+9. **Where somebody has more than one way,** offer to ask by all at once: `uv run kit people change WHO --at-once`.
+10. **At a pause,** send what `uv run kit ask --at` writes as it stands, by every way, with its files. What is wrong is mended at its source.
 11. **Where the admin was never asked under what name they stand,** ask: `uv run kit people change WHO --name "..."`, then `uv run kit agree`.
 12. **Read `docs/ideas.md`,** which is new, and in `AGENTS.md` "When the church asks what else is possible". You may tell the church of https://solafide.dev/church-kit/ideas/ **once,** with one or two ideas that fit it. Write in `agent/decisions.md` what they said. `docs/data-types.md` and `docs/your-own-flow.md` are rewritten.
 13. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.10.1"`.

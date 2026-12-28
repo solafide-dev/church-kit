@@ -554,11 +554,6 @@ def test_a_design_is_looked_at_over_the_clips_own_picture_and_told_of_a_face(chu
     assert code == 0 and "the kit's plain one" in said, said
     from PIL import Image
 
-    # The step whole, from the command to the file.
-    code, said = church.kit("do", ref, "cut", capsys=capsys)
-    assert code == 0 and "video: saved" in said and "1080 by 1920" in said, said
-    made = media.probe(church.records.file_of(church.records.read(ref), "video"))
-    assert made["kind"] == "video" and abs(made["duration"] - 7.0) < 0.2 and church.records.file_of(church.records.read(ref), "cover")
     page = next((church.home / "work/design/clip/week").glob("*00.50s.jpg"))
     green = Image.open(page).getpixel((540, 300))
     assert green[1] > green[0] + 15 and green[1] > green[2] + 30, "the video itself is behind the words"
@@ -574,6 +569,12 @@ def test_a_design_is_looked_at_over_the_clips_own_picture_and_told_of_a_face(chu
     code, said = church.kit("design", "show", "clip", "--week", ref, "--at", "0.5", capsys=capsys)
     assert "the design that this sermon's clips share" in said and "the words that are said lie over the preacher's face" in said, said
     assert church.design.commands.weeks_own(record, "clip") == shared and church.design.commands.weeks_own(record, "clip", shared=False) is None
+    shared.unlink()
+    # The step whole, from the command to the file.
+    code, said = church.kit("do", ref, "cut", capsys=capsys)
+    assert code == 0 and "video: saved" in said and "1080 by 1920" in said, said  # and where the face stands was handed on
+    made = media.probe(church.records.file_of(church.records.read(ref), "video"))
+    assert made["kind"] == "video" and abs(made["duration"] - 7.0) < 0.2 and church.records.file_of(church.records.read(ref), "cover")
 
 
 def test_a_face_under_words_is_told_and_not_refused(tmp_path):
