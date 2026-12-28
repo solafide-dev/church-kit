@@ -35,6 +35,27 @@ def _in_order(entry: dict, keys: tuple[str, ...]) -> dict:
     return {**{k: entry[k] for k in keys if k in entry}, **{k: v for k, v in entry.items() if k not in keys}}
 
 
+def handed_back(place: str, given: dict | None, log=print) -> dict:
+    """What a provider's program says of a post, as the record keeps it. The names are the record's own, `id_there` and `when`;
+    `id` and `at`, with the time in it, are the older ones, and as good. What it does not say is told: without its id or its
+    address a post cannot be told from another when the place is looked at, and may be taken for one that is not there yet."""
+    from datetime import datetime
+
+    given = given if isinstance(given, dict) else {}
+
+    def time(value) -> str:
+        try:
+            return str(value) if "T" in str(value) and datetime.fromisoformat(str(value).replace("Z", "+00:00")) else ""
+        except ValueError:
+            return ""  # `at` is the place's name in the record's own names
+
+    out = {"at": place, "when": given.get("when") or time(given.get("at")), "url": given.get("url"), "id_there": given.get("id_there") or given.get("id")}
+    out = {k: str(v) if k == "id_there" else v for k, v in out.items() if v}
+    if lacks := [name for key, name in (("id_there", "the post's id (`id_there`)"), ("url", "its address (`url`)"), ("when", "when it went up (`when`)")) if key not in out]:
+        log(f"{place} did not say {' or '.join(lacks)}, so the record does not have it" + ("" if "id_there" in out or "url" in out else ". Look at the place, and note it with `uv run kit set`: the post is up, and is not to be put up again"))
+    return out
+
+
 def label_made(job, there: dict) -> bool:
     """Have a place that offers it put its own label for what AI made on a post that is up. Whether it could be
     asked. The post stands whatever comes of it, so a failure is said and stops nothing."""

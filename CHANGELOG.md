@@ -18,7 +18,7 @@ There is nothing to move. Two things are different from now on where a church ma
 2. **Where it cuts clips from video,** read "From video" in `docs/clips-in-detail.md` and "Over a video" in `docs/clips-look.md`. Look at a design of its own over a real clip (`uv run kit design show clip --week CLIP`): move a name or shade off the preacher's face, and take the yes anew. If you copied `clip-from-video` into `custom/`, take that copy out and use the kit's.
 3. **Pass on what is said of the picture** at the pause: a face that leaves it, a preacher not found, words over a face.
 4. **When you read a transcript,** look twice at small words that turn a sentence around (not, no, is, has).
-5. **Word each `pause` as a question to the person who gets it,** before the first `uv run kit ask --at`. What is for you goes in its `note`. Then `uv run kit flows write` and `uv run kit agree`. (`docs/people.md`)
+5. **Word each `pause` as a question to the person who gets it,** before `uv run kit ask --at`. What is for you goes in its `note`. Then `uv run kit flows write` and `uv run kit agree`. (`docs/people.md`)
 6. **A clip that was stuck at "after posts":** `uv run kit next clip/...`. If somebody said yes to a file, do not draw it again: `docs/clips-in-detail.md`, "When only a word was wrong".
 7. **To let out what was left without its answer,** ask the person who may settle it first, and record it with `--way` and `--words`.
 8. **Where `approve` is in `config/who-may.toml`,** it holds also for a pause where you only look something up. Offer `who = "agent"` there (`docs/people.md`, "What the agent checks itself"), and write it only with their word.
@@ -60,6 +60,8 @@ Leave alone: clips that are drawn or posted.
 
 **Working with the kit**
 
+- **A post keeps its id and its time also from a program of the church's own that calls them `id_there` and `when`,** as the kit's texts do. The posting tools took `id` and `at` alone and dropped the others without a word. Both are taken now, and where an id, an address or a time is not given, the kit says so.
+- **What a tool notes for the person at a pause is kept in `data/progress/`, which is saved to the repository.** It names files from the church's folder on, and no longer by their whole path on the machine, and an address, a phone number or a key in it is left out.
 - **One YouTube video** can be brought in by its address: `--video` with a flow that begins with `import-youtube`, or as `import_from`.
 - **A machine with no thread to spare is said to be that,** and not a fault of the recording or the design. Fewer pieces of a clip are then drawn side by side, and the last waits and tries again.
 - **[A wrong word in the transcript](docs/fixing-things.md#a-wrong-word-in-the-transcript)** says which words to look at twice.

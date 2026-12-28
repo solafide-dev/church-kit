@@ -40,15 +40,11 @@ def run(job) -> dict:
         job.log(f"already in {place}, so it was not posted again: {there.get('url')}")
         if made:
             copies.label_made(job, there)
-        return {"posts": [handed_back(place, there)]}
+        return {"posts": [copies.handed_back(place, there, job.log)]}
     handed = job.through(place=place, title=title, words=wording["words"], file=job.needs["video"]["file"],
                          cover=(job.needs.get("cover") or {}).get("file") or "", others=others,
                          kept=str(job.work / f"begun-{place}.json"))
+    post = copies.handed_back(place, handed, job.log)
     if made:  # a place that takes no label with the video has it put on now; the post stands whatever comes of it
-        copies.label_made(job, handed)
-    return {"posts": [handed_back(place, handed)]}
-
-
-def handed_back(place: str, there: dict) -> dict:
-    """What a provider says of a post, as the record keeps it."""
-    return {"at": place, **{k: there[old] for k, old in (("when", "at"), ("url", "url"), ("id_there", "id")) if there.get(old)}}
+        copies.label_made(job, post)
+    return {"posts": [post]}

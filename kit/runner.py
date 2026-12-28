@@ -159,9 +159,11 @@ class Job:
 
     def tell(self, message: str) -> None:
         """Say something a person should know before they approve what is being made. It is
-        printed now, and again with the next pause. It is kept in work/, never in the record."""
+        printed now, and again with the next pause. Until then it is kept with the work on the record, in
+        data/progress/, which is saved to the church's repository: so a file is named from the church's folder on, and
+        an address, a phone number or a key is left out of what is kept."""
         self.log(message)
-        self.told.append(message)
+        self.told.append(to_keep(message))
 
     def use(self, name: str):
         """For a tool that chooses its provider sermon by sermon: go through this one, by
@@ -253,6 +255,17 @@ def make_job(step: flows.Step, record: dict | None, args: dict | None = None, fl
         job.provider = tools.provider_of(tool, settings)
         job.way = providers.chosen(job.provider, tool.through.split(".", 1)[0]) if job.provider else None
     return job
+
+
+def to_keep(message: str) -> str:
+    """Something a tool says, as it may stand in the repository."""
+    from .check import PRIVATE
+
+    for folder in dict.fromkeys((str(WORK.parent), str(WORK.parent.resolve()))):
+        message = message.replace(folder + os.sep, "")
+    for _, pattern in PRIVATE:
+        message = pattern.sub("[left out]", message)
+    return message
 
 
 # Taking an answer --------------------------------------------------------------------

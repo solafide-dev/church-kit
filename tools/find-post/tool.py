@@ -24,4 +24,4 @@ def run(job) -> dict:
     )
     if handed:
         job.log(f"found in {place}: {handed.get('url')}")
-    return {"posts": [{"at": place, **{k: handed[old] for k, old in (("when", "at"), ("url", "url"), ("id_there", "id")) if handed.get(old)}}] if handed else None}
+    return {"posts": [copies.handed_back(place, handed, job.log)] if handed else None}

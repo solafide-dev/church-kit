@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from kit import clips
+from kit import clips, copies
 
 
 def _video(job) -> Path:
@@ -24,4 +24,4 @@ def run(job) -> dict:
     place = clips.may_post(job)
     handed = job.through(place=place, file=str(_video(job)), ai=bool((clips.sermon_of(job.record) or {}).get("ai_content")),
                          kept=str(job.work / f"begun-{place}.json"))
-    return {"posts": [{"at": place, **{k: handed[old] for k, old in (("when", "at"), ("url", "url"), ("id_there", "id")) if handed.get(old)}}]}
+    return {"posts": [copies.handed_back(place, handed, job.log)]}

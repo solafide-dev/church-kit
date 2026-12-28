@@ -1649,3 +1649,38 @@ def test_a_video_is_cut_upright_with_the_clips_sound(church, tmp_path, path):
     f.upright(source, 0.5, 1.0, {"size": [640, 360]}, {"shots": [{"start": 0.0, "end": 1.0, "width": 202, "height": 358, "path": path}]}, sound, folder / "out.mp4", folder)
     about = church.media.probe(folder / "out.mp4")
     assert (about["width"], about["height"]) == (1080, 1920) and abs(about["duration"] - 1.0) < 0.05
+
+
+@pytest.mark.parametrize("names", [{"id_there": "9", "when": "2026-12-28T09:00:00+00:00"}, {"id": "9", "at": "2026-12-28T09:00:00+00:00"}, {"id_there": 9, "when": "2026-12-28T09:00:00+00:00", "at": "facebook"}])
+def test_a_program_of_the_churchs_own_may_use_the_names_of_the_record_or_the_older_ones(church, capsys, monkeypatch, names):
+    """A post whose id is dropped is one that may be put up twice."""
+    ready_to_post(church, way="token")
+    monkeypatch.setattr(church.tools, "lacking", lambda *a, **k: [])
+    monkeypatch.setattr(church.runner.Job, "also", lambda self, action, **what: None)
+    monkeypatch.setattr(church.runner.Job, "through", lambda self, **what: {"url": "https://www.facebook.com/reel/9/", **names})
+    code, said = church.kit("do", CLIP, "facebook", "--again", capsys=capsys)
+    post = church.records.read(CLIP)["posts"][0]
+    assert code == 0 and (post["id_there"], post["when"]) == ("9", "2026-12-28T09:00:00+00:00") and "did not say" not in said, (said, post)
+
+
+def test_what_a_place_does_not_say_of_a_post_is_told(church):
+    said = []
+    assert church.copies.handed_back("vimeo", {"url": "https://vimeo.com/1", "at": "vimeo"}, said.append) == {"at": "vimeo", "url": "https://vimeo.com/1"}
+    assert "id_there" in said[0] and "when it went up" in said[0]
+    assert church.copies.handed_back("vimeo", None, said.append) == {"at": "vimeo"} and "not to be put up again" in said[1]
+
+
+@pytest.mark.parametrize("tool", ["post", "post-clip", "post-story", "find-post"])
+def test_every_tool_that_notes_a_post_reads_it_in_one_place(tool):
+    from conftest import REPO
+
+    code = (REPO / f"tools/{tool}/tool.py").read_text(encoding="utf-8")
+    assert "copies.handed_back(" in code and '("id_there", "id")' not in code
+
+
+def test_what_a_tool_notes_for_a_person_is_kept_without_paths_and_addresses(church):
+    job = church.runner.Job.__new__(church.runner.Job)
+    job.told = []
+    job.tell(f"{church.runner.WORK / 'a' / 'option-2.png'} is the other card. Ask jo@church-mail.net or +1 555 010 2000")
+    kept = job.told[0].replace("\\", "/")
+    assert kept.startswith("work/a/option-2.png is the other card") and "jo@" not in kept and "555" not in kept and kept.count("[left out]") == 2
