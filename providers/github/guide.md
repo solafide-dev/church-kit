@@ -104,6 +104,13 @@ uv run kit save "Take in the newest ChurchKit"
 
 `kit pull` sees that the file is already there and goes on. You can delete the folder `workflow-ahead` afterward.
 
+<a id="reports"></a>
+## Your token can't post reports
+
+[Reports to ChurchKit](../reports.md) go to our repository, not yours. A fine-grained token only writes where its owner is a member, so GitHub answers
+403, "Resource not accessible by personal access token". No permission you add changes that. Your agent posts with its browser, signed in to the church's GitHub account, or sends you a link.
+Don't make a classic token for it. That kind can change every public repository you have, your website included.
+
 ## What only a person can do
 
 - Sign in to GitHub, with a password or the code that GitHub emails to the church.

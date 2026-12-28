@@ -177,6 +177,7 @@ You can also read these at [solafide.dev/church-kit](https://solafide.dev/church
 | [Keeping track of anything else](docs/data-types.md) | Retreats, weddings, events, maintenance: track each one and its steps. |
 | [Your own flow](docs/your-own-flow.md) | Change how a job gets done, or set up a new one. |
 | [Build your own](docs/custom.md) | Add tools, connections and rules of your own. |
+| [Report a problem, share what you built](docs/reports.md) | Let your agent tell us what's broken, and share what it builds with other churches. |
 
 ### Keep it running
 

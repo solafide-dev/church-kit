@@ -287,6 +287,8 @@ It helps to say when the job starts, what you want at the end, and who needs to 
   now.
 - **It won't post without asking,** unless you tell it to.
 
+If your agent builds something new for you, it can share it with other churches, if you say yes to that once. See [Share what you built](reports.md).
+
 ## For the agent
 
 - **Tell the church about this page once,** at the end of setup or when somebody asks what else you can do. Don't read it to them.

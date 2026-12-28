@@ -255,6 +255,7 @@ more.
 | `asked`, `answer` | Records who was asked, and what they said. |
 | `agree` | Lists changes that need approval, and records it. |
 | `may` | Tells you whether someone is allowed to do something. |
+| `report` | Tells the people who make ChurchKit what's wrong or missing, and shares what you've built, if your church said yes ([Report a problem](reports.md)). |
 
 `SERMON` is a sermon's id (`2026-03-08-the-good-shepherd`), any part of it that no other sermon has
 (`good-shepherd`), or `latest`. For anything else, use its type and id:
@@ -266,7 +267,7 @@ which one: `weekly.approve`.
 | Path | What it is |
 | --- | --- |
 | `church.toml` | Your church's name, location and time zone. |
-| `config/` | Your settings: `<tool>.toml`, `<provider>.toml`, `<check>.toml`, and `data.toml`, `notify.toml`, `requests.toml`, `who-may.toml` and `people.toml` ([Settings](settings.md)). |
+| `config/` | Your settings: `<tool>.toml`, `<provider>.toml`, `<check>.toml`, and `data.toml`, `notify.toml`, `requests.toml`, `who-may.toml`, `people.toml` and `reports.toml` ([Settings](settings.md)). |
 | `flows/` | Your flows, each with its own page. `flows/examples/` come with ChurchKit. |
 | `data/` | Your records ([The data format](data-format.md)). |
 | `resources/` | Files your settings use, and your agent's notes on each provider. |

@@ -14,6 +14,7 @@ differently from its defaults:
   what, `config/requests.toml`.
 - **Who may do what, and where the church's list of people is:** `config/who-may.toml` and `config/people.toml`
   (`docs/people.md`).
+- **Whether the agent may post reports to the people who make ChurchKit:** `config/reports.toml` (`docs/reports.md`).
 - **Where each kind of thing is kept:** `config/data.toml`, for a church that keeps its orders of service, say, on one
   machine and not in the repository.
 

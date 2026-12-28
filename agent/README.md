@@ -20,6 +20,7 @@ formats.
 | `agent/hurdles.md` | Every snag the agent has hit doing this church's work, and what to do instead. | The day the snag is met. |
 | `agent/setup.md` | Everything outside this repository that the work depends on, and how to put each back. | At set-up, and whenever any of it changes. |
 | `agent/log/` | One file for each run of the work. | During the run, as things happen. |
+| `agent/reports/` | One file for each report to the people who make ChurchKit: what it was, and its address there. | By `uv run kit report`, never by hand (`docs/reports.md`). |
 | `agent/kit-version` | The version of the kit the church has taken in: its changes read, and the church's flows looked over for what they could improve. | By `uv run kit version --read`, never by hand ([Updating](../docs/updating.md#after-an-update-what-changed)). |
 | `agent/decisions-read` | The heading of each entry of `agent/decisions.md` the church's agent has read. Every `kit` command shows the agent an entry not on it. | By `uv run kit version --read`, never by hand ([Updating](../docs/updating.md#after-an-update-what-changed)). |
 

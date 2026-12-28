@@ -384,15 +384,22 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
      email where you can send it and the person would rather. Ask whether anyone but
      them may ask you for things; if so, write the rule in `config/requests.toml`. A
      church with several who may say yes, or that wants to say who may change what, writes its people down: [People](people.md).
-6. **Check and save.** `uv run kit flows write` writes the flow's page.
+6. **Ask whether you may send reports.** Ask it once, in these words:
+
+   > "Can I send reports to help improve ChurchKit? I'd post when something breaks, and share new things I build so other churches can use them. The posts are public and come from your
+   > church's GitHub account, so people could tell it's you. I'll never include names, contact info, passwords or anything else private."
+
+   Write down the answer: `uv run kit report answer yes --by WHO`, or `no`. In a church with an admin, the admin answers (`uv run kit report ask` says how). No answer is a
+   no. After a yes you post by yourself; after a no, don't ask again. [Report a problem, share what you built](reports.md) has the rest.
+7. **Check and save.** `uv run kit flows write` writes the flow's page.
    `uv run kit version --read` records the version of the kit the church is starting
    on, and the decisions you have written as read, so that every command tells you when
    the kit changes or someone else writes one. `uv run kit check` must report 0 errors.
    Then `uv run kit save "Set up"`.
-7. **Read it back.** Tell the person, in plain words and in order, what will now happen
+8. **Read it back.** Tell the person, in plain words and in order, what will now happen
    to each sermon, from the flow's page. Ask if it is right. Record each choice in
    `agent/decisions.md` with who made it.
-8. **Send them the website's address.** `uv run kit show latest` says when a sermon's page is live.
+9. **Send them the website's address.** `uv run kit show latest` says when a sermon's page is live.
 
 The flow you have written is the record of how this church's work is done. Do not write
 a second description of it anywhere.
@@ -558,6 +565,6 @@ Make sure everything is saved: `uv run kit save "Handed over"`.
 ### If you are stuck
 
 Stop, tell the person plainly what failed and what you tried, and record it in the run's
-log. With their agreement, open an issue at
-https://github.com/solafide-dev/church-kit/issues that describes the problem. Anyone can read it, so put
+log. If they said yes to reports, report it: `uv run kit report problem` ([Report a problem](reports.md)). If ChurchKit isn't on
+your machine yet, and they agree, open an issue at https://github.com/solafide-dev/church-kit/issues that describes the problem. Anyone can read it, so put
 nothing of the church's in it.
