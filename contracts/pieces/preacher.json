@@ -3,7 +3,7 @@
  "title": "Where the preacher is",
  "about": "Who is preaching in each shot of a clip from video, as a point on that person: how far across the picture and how far down it, each from 0 to 1. The picture is cut upright around them.",
  "kept": "record",
- "on_record": "A list under `preacher`, one for each shot in order: `start` and `end` in seconds from the clip's beginning, and `x` and `y`. A shot nobody is preaching in has neither.",
+ "on_record": "A list under `preacher`, one for each shot in order: `start` and `end` in seconds from the clip's beginning, and `x` and `y`; `closer` where the frame comes closer in that shot than in the others. A shot nobody is preaching in has neither.",
  "schema": {
   "type": "array",
   "minItems": 1,
@@ -40,6 +40,11 @@
      "type": "number",
      "minimum": 0,
      "maximum": 1
+    },
+    "closer": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 4
     }
    }
   }

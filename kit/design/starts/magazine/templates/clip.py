@@ -31,18 +31,23 @@ def design(clip, stage):
     def the_paper(canvas, t):
         canvas.rect(0, top(t), W, H, paper)
         canvas.rect(80, top(t), 80 + 150, top(t) + 12, accent)
-        canvas.rect(80, 224, 80 + label.room()[0] + 48, 296, band)  # the church's name, on the picture
+        if not clip.video:
+            canvas.rect(80, 224, 80 + label.room()[0] + 48, 296, band)  # the church's name, on the picture
 
-    label = stage.add(Text(clip.church, at=(104, 272), size=34, weight=700, wide=760, rows=1, least=28, cut=True, upper=True, track=3, colour=clip.ink("band-text", on=band)))
-    stage.add(Words(box=(80, edge + 50, 960, 1370), size=118 if clip.video else 136, least=64, weight=400, on=paper, colour=ink, now=clip.ink("accent", on=paper), stand="middle"))
+    if clip.video:  # on the paper: a face may be where the picture's label would lie
+        stage.add(Text(clip.church, at=(80, 1392), size=32, weight=700, wide=860, rows=1, least=28, cut=True, upper=True, track=3, colour=ink, during=(None, clip.length + 0.35)))
+    else:
+        label = stage.add(Text(clip.church, at=(104, 272), size=34, weight=700, wide=760, rows=1, least=28, cut=True, upper=True, track=3, colour=clip.ink("band-text", on=band)))
+    stage.add(Words(box=(80, edge + 40, 960, 1340 if clip.video else 1370), size=118 if clip.video else 136, least=64, weight=400, on=paper, colour=ink, now=clip.ink("accent", on=paper), stand="middle"))
     before = dict(during=(None, clip.length + 0.35))
-    stage.add(Text(clip.title, at=(80, 1432), size=40, font="display", italic=True, wide=860, rows=1, least=28, cut=True, colour=ink, **before))
-    stage.add(Text(" \u00b7 ".join(filter(None, (clip.passage, clip.speaker))), at=(80, 1480), size=32, wide=860, rows=1, least=28, cut=True, colour=quiet, **before))
+    stage.add(Text(clip.title, at=(80, 1442 if clip.video else 1432), size=40, font="display", italic=True, wide=860, rows=1, least=28, cut=True, colour=ink, **before))
+    stage.add(Text(" \u00b7 ".join(filter(None, (clip.passage, clip.speaker))), at=(80, 1486 if clip.video else 1480), size=32, wide=860, rows=1, least=28, cut=True, colour=quiet, **before))
 
     stage.add(Stack(
         Text(clip.title, font="display", weight=400, size=140, least=62, rows=4, wide=880, colour=ink, lead=1.0, role="title"),
         Text(clip.passage, font="display", size=58, least=36, italic=True, wide=880, colour=clip.ink("accent", on=paper)),
         Text(clip.speaker, size=40, least=30, wide=880, colour=quiet),
+        *([Text(clip.church, size=38, weight=700, wide=880, colour=ink)] if clip.video else []),
         Text(clip.address, size=38, weight=700, wide=880, colour=ink),
         at=(80, 710), gap=30, during=(clip.length + 1.1, None), fade=0.5))
 

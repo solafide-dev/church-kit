@@ -293,6 +293,18 @@ names, a sermon with no passage and no speaker. `show` tries those. So:
 A design that was changed after its yes, and draws differently, is not used: the kit's plain clip is made
 in its place, and the person who approves is told.
 
+## One design for all the clips of a sermon
+
+Three clips of one sermon belong together. One design, in one file, serves them all:
+
+```sh
+uv run kit design week clip SERMON --all --from blank
+uv run kit design show clip --week CLIP               # over each of them in turn
+```
+
+The file is in the sermon's folder in `work/`, and every clip of that sermon that has no design of its own is drawn in it. So it has to hold for all of them: long phrases and short ones, and times by `clip.phrases` and not by a word. A clip that is
+to differ gets its own: `uv run kit design week clip CLIP --from WHAT`. When you change the file, a clip that is drawn already stays as it is until its step is done with `--again`.
+
 ## Over a video
 
 A clip that is cut from the sermon's own video has the same words, names and closing card. A design for
@@ -305,8 +317,16 @@ both asks which it is:
         stage.add(Ground(clip.ground("dark")))
 ```
 
-`Footage()` is the video. After the voice, its last picture stays, darker, behind the closing card. The
-preacher's face is as a rule in the upper half, so the words go below it. `plain` and the other starting
+`Footage()` is the video. After the voice, its last picture stays, darker, behind the closing card.
+
+**Everything goes below the face: the words, the church's name and any shade.** A preacher who is filmed close has his face between about 150 and 650 from the top, where a design for sound has the
+church's name, and a shade that is to help that name be read darkens his eyes. The front of a pulpit, from about 1200 down, is a good ground for words. The kit knows where the face is, and words that lie over it are
+told of; whether a shade does is for your eyes.
+
+**Look at it over the real picture before the whole is drawn.** As soon as the preacher is pointed out (`who-is-preaching`), `uv run kit design show clip --week CLIP --at 0,3,8` shows the design over the clip's
+own video, in the frame it will have. The first time the picture is cut for it, which takes about as long as the clip lasts; that cut is used again when the whole is drawn.
+
+A clip from video has as many pictures a second as the recording, where that is 24, 25 or 30 (`clip.fps`). Give your drawing times, and it does not matter. `plain` and the other starting
 points all have both. The words on a video are then laid on in the church's design where it has a part
 for one, and in the kit's plain one otherwise.
 
@@ -318,6 +338,8 @@ for one, and in the kit's plain one otherwise.
 | "“mercy” is not said in this clip" | `clip.at` was asked for a word that is not there as it is written; the words it has are listed |
 | "it was still at work on one moment after more than a minute" | A loop that never ends, or work that belongs above the function and not in it |
 | "a moment that is drawn twice comes out different" | Something is counted up from moment to moment, or left to chance |
+| "this machine is too busy just now: it gave ffmpeg ... no more threads" | Nothing is wrong with the design. Fewer pieces are drawn side by side by themselves when this happens; when even one finds no room, do it again later, or write `at_once = 1` under `[work]` in `church.toml` |
+| "... over the preacher's face" | Words or a name lie on it at the times that are given. Move them down. It is told and not refused |
 | "one moment takes 2.4 seconds" | The whole will be slow. Make once what does not change: a `Drawing`, a picture made ready above the function |
 | "words begin in a silence" | The times of the words want putting right, before the design |
 | "has no room" | Give the text more (`wide`, `rows`), or let it be smaller (`least`) |

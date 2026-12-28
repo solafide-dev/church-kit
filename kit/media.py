@@ -34,6 +34,30 @@ class MediaError(RuntimeError):
     pass
 
 
+class Crowded(MediaError):
+    """This machine had no thread to spare for ffmpeg. Nothing is wrong with what it was given."""
+
+
+def short_of_threads(said: str) -> bool:
+    """Whether a program ended because the machine gave it no more threads, in the words it has for that."""
+    return any(sign in said for sign in ("pthread_create", "can't start new thread", "Resource temporarily unavailable", "Cannot create thread"))
+
+
+def crowded() -> Crowded:
+    """That error, said so that whoever reads it knows what to do."""
+    now = machine.crowded()
+    return Crowded("this machine is too busy just now: it gave ffmpeg, or a program that draws, no more threads" + (f" ({now})" if now else "")
+                   + ". Nothing is wrong with the recording or the design. Run it again when less is being done here: what is done already is kept. "
+                   "`at_once = 1` under [work] in church.toml has the kit do one thing at a time")
+
+
+def failed(said: str) -> MediaError:
+    """What ffmpeg said as it failed, as an error; in plain words where the machine was the reason."""
+    if short_of_threads(said):
+        return crowded()
+    return MediaError(f"ffmpeg failed: {said or 'it ended before its last picture'}")
+
+
 def need(program: str) -> str:
     found = shutil.which(program)
     if not found:
@@ -104,7 +128,7 @@ def ffmpeg(*args: str) -> str:
     some filters report their measurements in."""
     done = run_ffmpeg(*args)
     if done.returncode != 0:
-        raise MediaError(f"ffmpeg failed: {done.stderr.strip()[-600:]}")
+        raise failed(done.stderr.strip()[-600:])
     return done.stderr
 
 
@@ -353,7 +377,7 @@ class Film:
             return MediaError(f"ffmpeg got stuck: it took no further picture for {STUCK} seconds, so it was stopped. This machine has {ffmpeg_version()}. Run the step again.")
         self.running.wait()
         self._err.seek(0)
-        return MediaError(f"ffmpeg failed: {self._err.read().decode('utf-8', 'replace').strip()[-600:] or 'it ended before its last picture'}")
+        return failed(self._err.read().decode("utf-8", "replace").strip()[-600:])
 
     def write(self, picture: bytes) -> None:
         self._since = time.monotonic()
@@ -428,10 +452,12 @@ def film_to(target: Path, width: int, height: int, rate: int, threads: int = 1):
 def film_from(source: Path, width: int, height: int, rate: int, start: float = 0.0, threads: int = 1) -> Film:
     """The pictures of a video from a time on: `film.read()` until it is None. Close it when done.
     Of a video that has `rate` pictures a second already, the first is the very one that is there at
-    that time, also when it was looked up and not read through to."""
-    steady = _pictures_a_second(Path(source)) == rate
-    begin = (round(start * rate) - 0.5) / rate if steady else start  # half a picture early: the next is the one, whichever way its time is rounded
-    keep = ["-vf", f"{'' if steady else f'fps={rate},'}scale={width}:{height}:flags=bicubic", *(_as_they_come() if steady else [])]
+    that time, also when it was looked up and not read through to, and also when the video's first
+    picture stands a little after its beginning."""
+    own, late = _pictures_of(Path(source))
+    steady = abs(own - rate) < 0.01
+    begin = late + (round(start * rate) - 0.5) / rate if steady and start > 0 else start  # half a picture early: the next is the one, whichever way its time is rounded
+    keep = ["-vf", f"{'' if steady else f'fps={rate}:start_time=0,'}scale={width}:{height}:flags=bicubic", *(_as_they_come() if steady else [])]
     return Film([*(["-ss", f"{begin:.5f}"] if begin > 0 else []), "-threads", threads, "-i", source, "-map", "0:v:0", *keep, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], width * height * 3, False)
 
 
@@ -441,15 +467,24 @@ def _as_they_come() -> list[str]:
     return ["-vsync", "0"] if known and (int(known[1]), int(known[2])) < (5, 1) else ["-fps_mode", "passthrough"]
 
 
-def _pictures_a_second(path: Path) -> float:
-    """How many pictures a second a video has, where it is the same all through; 0 where it is not."""
-    done = subprocess.run([need("ffprobe"), "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate,avg_frame_rate", "-of", "default=nw=1:nk=1", str(path)],
+def _pictures_of(path: Path) -> tuple[float, float]:
+    """How many pictures a second a video has, where it is the same all through, and 0 where it is
+    not; and how many seconds after the file's beginning its first picture stands."""
+    done = subprocess.run([need("ffprobe"), "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate,avg_frame_rate,start_time:format=start_time", "-of", "json", str(path)],
                           capture_output=True, text=True, encoding="utf-8", errors="replace")
-    rates = []
-    for said in done.stdout.split():
-        over, _, under = said.partition("/")
-        try:
-            rates.append(float(over) / float(under or 1))
-        except (ValueError, ZeroDivisionError):
-            return 0.0
-    return rates[0] if len(rates) == 2 and abs(rates[0] - rates[1]) < 0.01 else 0.0
+    try:
+        held = json.loads(done.stdout)
+        stream = held["streams"][0]
+        rates = [float(over) / float(under or 1) for over, _, under in (stream[name].partition("/") for name in ("r_frame_rate", "avg_frame_rate"))]
+    except (KeyError, IndexError, ValueError, ZeroDivisionError):
+        return 0.0, 0.0
+    try:
+        late = max(0.0, float(stream["start_time"]) - float(held["format"]["start_time"]))
+    except (KeyError, ValueError):
+        late = 0.0
+    return rates[0] if abs(rates[0] - rates[1]) < 0.01 else 0.0, late
+
+
+def pictures_a_second(path: Path) -> float:
+    """How many pictures a second a video has, where it is the same all through; 0 where it is not."""
+    return _pictures_of(Path(path))[0]

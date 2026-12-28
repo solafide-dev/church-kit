@@ -1272,19 +1272,22 @@ def looks(count, person, others=()):
 def test_the_frame_stands_still_for_a_preacher_who_stands(church):
     f = church.following
     seen = f.camera(looks(50, lambda i: 960 + (i % 3) * 10, others=[[0, 500, 500, 1080]]), [{"start": 0.0, "end": 10.0, "x": 0.5, "y": 0.34}], True)
-    assert not seen["moves"] and len(seen["path"]) == 1 and abs(seen["path"][0][1] + seen["width"] / 2 - 970) < 5
-    assert (seen["width"], seen["height"]) == (606, 1080) and seen["found"] == 1.0 and 140 < seen["face"] < 145
+    shot = seen["shots"][0]
+    assert not seen["moves"] and len(shot["path"]) == 1 and abs(shot["path"][0][1] + shot["width"] / 2 - 970) < 5
+    assert (shot["width"], shot["height"]) == (606, 1080) and seen["found"] == 1.0 and 140 < seen["face"] < 145
+    assert seen["outside"] == seen["lost"] == [] and f.told(seen) == [] and len(seen["faces"]) == 50
 
 
 def test_the_frame_goes_after_one_who_walks_and_not_after_somebody_else(church):
     f = church.following
     held = looks(100, lambda i: 400 + i * 8 if i % 7 else None, others=[[0, 500, 500, 1080]])  # not found in every look
     seen = f.camera(held, [{"start": 0.0, "end": 20.0, "x": 800 / 1920, "y": 0.34}], True)
-    lefts = [p[1] for p in seen["path"]]
-    assert seen["moves"] and lefts[0] < lefts[-1] and seen["found"] > 0.8
-    for t, left, _ in seen["path"]:
+    path = seen["shots"][0]["path"]
+    lefts = [p[1] for p in path]
+    assert seen["moves"] and lefts[0] < lefts[-1] and seen["found"] > 0.8 and seen["outside"] == []
+    for t, left, _ in path:
         assert left <= 400 + t * 5 * 8 <= left + seen["width"]
-    steps = [(b[1] - a[1]) / max(b[0] - a[0], 1e-6) for a, b in zip(seen["path"], seen["path"][1:])]
+    steps = [(b[1] - a[1]) / max(b[0] - a[0], 1e-6) for a, b in zip(path, path[1:])]
     assert max(steps) <= f.QUICK * 1.5 + 8  # gently
     assert not f.camera(held, [{"start": 0.0, "end": 20.0, "x": 800 / 1920, "y": 0.34}], False)["moves"]
 
@@ -1292,13 +1295,114 @@ def test_the_frame_goes_after_one_who_walks_and_not_after_somebody_else(church):
 def test_a_shot_nobody_preaches_in_and_a_machine_without_the_finders(church):
     f = church.following
     held = {"size": [1920, 1080], "shots": [[0.0, 4.0]], "looks": None}
-    assert f.camera(held, [{"start": 0.0, "end": 4.0}], True)["path"][0][1] == (1920 - 606) / 2
+    assert f.camera(held, [{"start": 0.0, "end": 4.0}], True)["shots"][0]["path"][0][1] == (1920 - 606) / 2
     seen = f.camera(held, [{"start": 0.0, "end": 4.0, "x": 0.9, "y": 0.3}], True)
-    assert seen["path"][0][1] == 1920 - 606 and seen["face"] == 0  # stays inside the picture
+    assert seen["shots"][0]["path"][0][1] == 1920 - 606 and seen["face"] == 0  # stays inside the picture
 
 
 def test_a_recording_that_is_upright_already_is_taken_whole(church):
     assert church.following.frame([1080, 1920]) == (1080, 1920) and church.following.frame([1920, 1080], 2.0)[0] == 302
+
+
+TURNS = [731, 715, 722, 735, 762, 809, 857, 924, 997, 1089, 1160, 1230, 1290, 1330, 1335, 1290, 1200, 1118, 1040, 960, 909, 880, 870]  # one who swings round, five looks to a second
+
+
+def test_one_who_turns_quickly_is_not_let_go_of(church):
+    f = church.following
+    held = looks(63, lambda i: 780 if i < 20 else 870 if i >= 43 else TURNS[i - 20], others=[[1500, 300, 1700, 900]])
+    shot = [{"start": 0.0, "end": 12.6, "x": TURNS[11] / 1920, "y": 0.34}]
+    seen = f.camera(held, shot, True)
+    assert seen["found"] == 1.0 and seen["lost"] == [] and seen["moves"], "their face was found in every look"
+    assert seen["outside"] == [] and f.told(seen) == []
+
+
+def test_a_face_that_leaves_the_frame_is_told_of_whatever_the_reason(church):
+    f = church.following
+    held = looks(63, lambda i: 780 if i < 20 else 870 if i >= 43 else TURNS[i - 20])
+    shot = [{"start": 0.0, "end": 12.6, "x": TURNS[11] / 1920, "y": 0.34}]
+    still = f.camera(held, shot, False)  # a church that has it never move
+    assert not still["moves"] and len(still["outside"]) == 1 and 5.5 < still["outside"][0][0] < 6.5
+    assert "leaves the frame" in f.told(still)[0] and "0:06" in f.told(still)[0]
+    low = looks(20, lambda i: 960)  # down out of a frame that comes close
+    for look in low["looks"][10:]:
+        look["people"], look["faces"] = [[860, 700, 1060, 1080, 0.8]], [[920, 760, 1000, 860, 0.9]]
+    assert f.camera(low, [{"start": 0.0, "end": 4.0, "x": 0.5, "y": 0.34, "closer": 2}], True)["outside"] or f.camera(low, [{"start": 0.0, "end": 4.0, "x": 0.5, "y": 0.34, "closer": 2}], True)["lost"]
+    gone = f.camera(looks(50, lambda i: 960 if i < 20 or i > 30 else None), [{"start": 0.0, "end": 10.0, "x": 0.5, "y": 0.34}], True)
+    assert gone["lost"] == [[4.0, 6.0]] and "did not find the preacher" in f.told(gone)[0] and "0:04 to 0:06" in f.told(gone)[0]
+
+
+def test_one_shot_may_come_closer_than_another(church):
+    held = looks(50, lambda i: 960)
+    held["shots"] = [[0.0, 5.0], [5.0, 10.0]]
+    seen = church.following.camera(held, [{"start": 0.0, "end": 5.0, "x": 0.5, "y": 0.34}, {"start": 5.0, "end": 10.0, "x": 0.5, "y": 0.34, "closer": 2}], True)
+    assert [s["width"] for s in seen["shots"]] == [606, 302] and seen["width"] == 302 and 140 < seen["face"] < 145
+    first, second = seen["faces"][0], seen["faces"][-1]
+    assert second[3] - second[1] == pytest.approx(2 * (first[3] - first[1]), rel=0.02)
+
+
+def two_cameras(path, at=37, rate="24000/1001", many=72):
+    """A made-up video: red at the left until picture `at`, and then blue at the right."""
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=gray:s=640x360:r={rate}:d=4", "-vf",
+                    f"drawbox=0:0:300:360:red:fill:enable='lt(n,{at})',drawbox=340:0:300:360:blue:fill:enable='gte(n,{at})'", "-frames:v", str(many), "-c:v", "libx264", "-pix_fmt", "yuv420p", str(path)], check=True)
+
+
+@needs_ffmpeg
+def test_a_change_of_camera_is_cut_at_the_very_picture(church, tmp_path, monkeypatch):
+    f, source, sound = church.following, tmp_path / "two.mp4", tmp_path / "a.wav"
+    two_cameras(source)
+    tone(sound, 2.5, [(0, 2.5)], 48000)
+    monkeypatch.setattr(f, "_finders", lambda log: None)
+    held = f.look(source, 0.0, 2.5, tmp_path / "looked")
+    assert held["rate"] == 24 and len(held["shots"]) == 2 and math.ceil(held["shots"][1][0] * 24) == 37, held["shots"]
+    seen = f.camera(held, [{"start": a, "end": b, "x": x, "y": 0.3, **more} for (a, b), x, more in zip(held["shots"], (0.2, 0.8), ({}, {"closer": 1.5}))], True)
+    f.upright(source, 0.0, 2.5, held, seen, sound, tmp_path / "out.mp4", tmp_path, held["rate"])
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(tmp_path / "out.mp4"), "-vf", "scale=1:1:flags=area", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    reds = [raw[n * 3] > 150 for n in range(len(raw) // 3)]
+    assert len(reds) == 60 and all(reds[:37]) and not any(reds[37:]), "no picture of one camera is cut where the other's preacher stands"
+
+
+@needs_ffmpeg
+def test_a_video_of_24_pictures_a_second_stays_one_and_is_the_same_looked_up_and_read_through(church, tmp_path):
+    from kit.stage.film import Reader
+
+    f, source, sound = church.following, tmp_path / "wide.mp4", tmp_path / "a.wav"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=640x360:r=24000/1001:d=3", "-pix_fmt", "yuv420p", str(source)], check=True)
+    tone(sound, 2.0, [(0, 2)], 48000)
+    assert f.rate_of(source) == 24
+    for start in (0.5, 0.513, 0.53):  # wherever it begins between two pictures
+        f.upright(source, start, 2.0, {"size": [640, 360]}, {"shots": [{"start": 0.0, "end": 2.0, "width": 202, "height": 358, "path": [[0.0, 200.0, 0.0]]}]}, sound, tmp_path / "out.mp4", tmp_path, 24)
+        assert church.media._pictures_of(tmp_path / "out.mp4") == (24.0, 0.0)
+        through, pictures = Reader(str(tmp_path / "out.mp4"), 108, 192, 24, 2.0), {}
+        for n in range(48):
+            pictures[n] = through.frame(n / 24).tobytes()
+        assert all(Reader(str(tmp_path / "out.mp4"), 108, 192, 24, 2.0).frame(n / 24).tobytes() == pictures[n] for n in (1, 20, 40)), start
+        assert len(set(pictures.values())) == 48, "none is shown twice"
+
+
+@needs_ffmpeg
+def test_a_video_whose_first_picture_is_late_is_looked_up_rightly(church, tmp_path):
+    """As the kit's own upright clips were before: the sound at 0, and the first picture a thirtieth later."""
+    from kit.stage.film import Reader
+
+    late = tmp_path / "late.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=d=2", "-itsoffset", "0.033334", "-f", "lavfi", "-i", "testsrc2=s=108x192:r=30:d=1.9", "-map", "1:v", "-map", "0:a", "-pix_fmt", "yuv420p", str(late)], check=True)
+    assert church.media._pictures_of(late)[1] > 0.02
+    through = Reader(str(late), 108, 192, 30, 1.9)
+    pictures = [through.frame(n / 30).tobytes() for n in range(50)]
+    assert all(Reader(str(late), 108, 192, 30, 1.9).frame(n / 30).tobytes() == pictures[n] for n in (1, 25, 49))
+
+
+@pytest.mark.parametrize("own, given", [(24000 / 1001, 24), (25, 25), (30000 / 1001, 30), (50, 25), (60000 / 1001, 30), (0, 30), (15, 30)])
+def test_how_many_pictures_a_second_a_clip_has(church, monkeypatch, own, given):
+    monkeypatch.setattr(church.media, "pictures_a_second", lambda path: own)
+    assert church.following.rate_of("a.mp4") == given
+
+
+def test_a_machine_without_a_thread_to_spare_is_said_in_plain_words(church):
+    media = church.media
+    wrong = media.failed("[vf#0:0 @ 0x55] pthread_create() failed: Resource temporarily unavailable\nError sending frames")
+    assert isinstance(wrong, media.Crowded) and "too busy just now" in str(wrong) and "Nothing is wrong with the recording" in str(wrong) and "0x55" not in str(wrong)
+    assert not isinstance(media.failed("Invalid data found"), media.Crowded) and "Invalid data found" in str(media.failed("Invalid data found"))
 
 
 def test_cuts_are_found_and_a_moving_preacher_is_none(church):
@@ -1319,6 +1423,50 @@ def test_a_finder_that_is_not_the_file_it_should_be_is_thrown_away(church, monke
     with pytest.raises(church.media.MediaError, match="is not the file the kit knows"):
         f.get_models(lambda *_: None)
     assert not list(f.models_folder().iterdir())
+
+
+VIDEO_FLOW = FLOW + '''[steps.preacher]
+tool = "who-is-preaching"
+after = ["time"]
+[steps.cut]
+tool = "clip-from-video"
+'''
+
+
+def test_whoever_finds_clips_for_video_is_shown_where_the_cameras_change(church, capsys, monkeypatch):
+    church.write("config/find-clips.toml", "shortest = 5\n")
+    a_sermon(church)
+    seen = {"views": [{"file": "view-1.jpg", "people": 1, "face": 250, "looked": True, "at": [[10.0, 60.0]]}, {"file": "view-2.jpg", "people": 14, "face": 57, "looked": True, "at": [[0.0, 10.0]]}], "more": 0}
+    __import__("kit.filmed")
+    monkeypatch.setattr(church.filmed, "cameras", lambda sermon, log=print: seen)
+    church.flow("sound", FLOW)
+    church.kit("start", "sound", "--sermon", ID, capsys=capsys)
+    assert "### The picture" not in church.read("work/_kit/find/job.md"), "a flow that makes its clips from sound has no use for it"
+    church.flow("filmed", VIDEO_FLOW)
+    church.kit("start", "filmed", "--sermon", ID, capsys=capsys)
+    job = church.read("work/_kit/find/job.md")
+    assert "250 pixels wide in a clip: good; seconds 10 to 60" in job and "57 pixels wide in a clip: too small" in job and "after the words" in job
+    monkeypatch.setattr(church.filmed, "cameras", lambda sermon, log=print: 1 / 0)
+    code, said = church.kit("start", "filmed", "--sermon", ID, capsys=capsys)
+    assert "could not be looked at" in church.read("work/_kit/find/job.md") and "agent's" in said, "it stops nobody from choosing"
+
+
+@needs_ffmpeg
+def test_the_cameras_of_a_sermon_are_found(church, tmp_path, monkeypatch):
+    __import__("kit.filmed")
+    f = church.filmed
+    video = tmp_path / "service.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=gray:s=320x180:r=10:d=60", "-vf", "drawbox=0:0:160:180:red:fill:enable='between(t,20,40)'", "-g", "10", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(video)], check=True)
+    monkeypatch.setattr(church.following, "_finders", lambda log: None)
+    monkeypatch.setattr(church.clips, "video_here", lambda sermon: (video, 0.0))
+    sermon = a_sermon(church)
+    seen = f.cameras(sermon, lambda line: None)
+    assert len(seen["views"]) == 2 and len(seen["views"][0]["at"]) == 2 and seen["more"] == 0
+    (a, b), = seen["views"][1]["at"]
+    assert abs(a - 20) <= 5 and abs(b - 40) <= 5 and (tmp_path / seen["views"][0]["file"]).is_file()
+    assert "seconds 0 to" in f.told(sermon)
+    monkeypatch.setattr(church.clips, "video_here", lambda sermon: None)
+    assert "not on this machine" in f.told(sermon)
 
 
 def filmed(church, monkeypatch):
@@ -1345,10 +1493,12 @@ def test_the_agent_says_who_is_preaching_in_each_shot(church, capsys, monkeypatc
     answer(church, f"{CLIP}/who-is-preaching", {"shots": [{"shot": 1, "nobody": True}, {"shot": 2, "nobody": True}]})
     code, said = church.kit("use", "who-is-preaching", CLIP, capsys=capsys)
     assert code == 1 and "Make it from the sound" in said
-    answer(church, f"{CLIP}/who-is-preaching", {"shots": [{"shot": 1, "who": 2}, {"shot": 2, "x": 0.4, "y": 0.2}], "remarks": "A child is beside him."})
+    answer(church, f"{CLIP}/who-is-preaching", {"shots": [{"shot": 1, "who": 2, "closer": 9}, {"shot": 2, "x": 0.4, "y": 0.2}]})
+    assert "from 1 to 4" in church.kit("use", "who-is-preaching", CLIP, capsys=capsys)[1]
+    answer(church, f"{CLIP}/who-is-preaching", {"shots": [{"shot": 1, "who": 2}, {"shot": 2, "x": 0.4, "y": 0.2, "closer": 1.5}], "remarks": "A child is beside him."})
     code, said = church.kit("use", "who-is-preaching", CLIP, capsys=capsys)
     assert code == 0 and "A child is beside him." in said, said
-    assert church.records.read(CLIP)["preacher"] == [{"start": 0.0, "end": 6.0, "x": 0.5, "y": 0.3}, {"start": 6.0, "end": 14.0, "x": 0.4, "y": 0.2}]
+    assert church.records.read(CLIP)["preacher"] == [{"start": 0.0, "end": 6.0, "x": 0.5, "y": 0.3}, {"start": 6.0, "end": 14.0, "x": 0.4, "y": 0.2, "closer": 1.5}]
 
 
 @needs_ffmpeg
@@ -1360,6 +1510,6 @@ def test_a_video_is_cut_upright_with_the_clips_sound(church, tmp_path, path):
     folder = tmp_path / "it's here"
     folder.mkdir()
     f = church.following
-    f.upright(source, 0.5, 1.0, {"size": [640, 360]}, {"width": 202, "height": 358, "path": path}, sound, folder / "out.mp4", folder)
+    f.upright(source, 0.5, 1.0, {"size": [640, 360]}, {"shots": [{"start": 0.0, "end": 1.0, "width": 202, "height": 358, "path": path}]}, sound, folder / "out.mp4", folder)
     about = church.media.probe(folder / "out.mp4")
     assert (about["width"], about["height"]) == (1080, 1920) and abs(about["duration"] - 1.0) < 0.05

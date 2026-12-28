@@ -115,9 +115,23 @@ The sermon's video has to be on this machine, or on YouTube, from where it is fe
 2. `clip-from-video` keeps to that person. The frame stands still, and goes gently after a preacher who walks.
    `camera = "still"` in `config/clip-from-video.toml` has it never move.
 
+**Watch the picture to its end before anybody says yes to it.** The kit measures what it can, and tells the person who is asked:
+
+- **The face leaves the frame, or is cut through by its edge,** and when. It happens when somebody swings round quickly, or when the frame may not move. Begin or end the piece elsewhere, or let the frame follow.
+- **The preacher was not found** for half a second or more, and when. The kit then does not know whether they are in the picture.
+- **Words lie over the face,** in a design of your own.
+
+What no program tells you: hands leave an upright picture whenever the arms are spread, and somebody rubs his nose. The first second counts most.
+
 **An upright picture uses a third of a wide one,** and makes it larger. From a camera that is framed on the pulpit
 that is good. From one at the back of the room the preacher is small and soft: the kit measures the face, says so to
-the person who is asked, and a clip from the sound is then the better one. `closer = 1.5` comes half as close again.
+the person who is asked, and a clip from the sound is then the better one. `closer = 1.5` comes half as close again, in every shot; for one shot alone, `closer` goes in
+the answer of `who-is-preaching`. Closer is softer.
+
+**Where the cameras change** is shown to whoever chooses the pieces, in a flow that cuts them from video: which views there are, from when to when to about five seconds, and how large the largest face would come out.
+It is something to weigh after the words. The video has to be on this machine for it.
+
+**The picture is not altered.** It is cut and made larger, and has as many pictures a second as the recording, where that is 24, 25 or 30: none is shown twice.
 
 The two programs that find people come from their own projects, once, the first time they are needed:
 [YOLOX-tiny](https://github.com/Megvii-BaseDetection/YOLOX) (Apache 2.0) and [YuNet](https://github.com/opencv/opencv_zoo) (MIT; it
@@ -198,6 +212,18 @@ uv run kit set clip/... goes_to "facebook, youtube"     # these and no others
 - Adding a place is the church's word, as the yes is. Taking one away, or moving the day, asks nobody again.
 
 A sermon has `goes_to` in the same way.
+
+### Not before its sermon
+
+A clip sends people to the whole sermon, so it does not go out while that is nowhere to be seen. As long as the sermon is on a flow and waits at a pause for its yes, the steps that post its clips wait too, also when the clip
+has its own yes and its day has come. It is what keeps such a sermon off the website. `uv run kit next` and `uv run kit clips` say which sermon a clip waits for. When its day goes by meanwhile, that is told as any other, and it wants another day.
+
+A sermon that is on no flow, or on one with no pause, holds nothing, and nor does one that is on the website already. A church that wants its clips out first, to invite people to Sunday perhaps, says so at the top of the clips' flow:
+
+```toml
+on = "clip"
+ahead = true
+```
 
 ### From a phone: Instagram, or anywhere else
 

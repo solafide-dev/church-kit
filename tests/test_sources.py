@@ -196,6 +196,19 @@ def test_a_channel_without_past_streams_is_still_listed(monkeypatch):
     assert handed["listed"] == ["vid00000001"] and handed["videos"][0]["day"] == "2026-12-06"
 
 
+@pytest.mark.parametrize("address, there", [
+    ("https://youtu.be/vid00000001?si=abc", "vid00000001"), ("https://www.youtube.com/watch?v=vid00000001&t=5s", "vid00000001"), ("youtube.com/live/vid00000001", "vid00000001"),
+    ("https://www.youtube.com/watch?v=vid00000001&list=PLZ2Jz8reqsJx9ZHCdwHuTA4zqzcMwAR13", ""), ("https://www.youtube.com/@church", ""), ("PLZ2Jz8reqsJx9ZHCdwHuTA4zqzcMwAR13", "")])
+def test_one_video_is_brought_in_by_its_address(monkeypatch, address, there):
+    pytest.importorskip("yt_dlp")
+    yt = provider("youtube")
+    assert yt.one_video(address) == there
+    monkeypatch.setattr(yt, "details", lambda video_id: {"id": video_id, "title": "A Sermon", "upload_date": "20261206"})
+    if there:
+        for handed in (yt.yt_dlp_importing_list({"import_from": address}), yt.yt_dlp_importing_list({"import_from": "https://www.youtube.com/@church"}, one=address)):
+            assert handed["listed"] == [there] and [v["title"] for v in handed["videos"]] == ["A Sermon"]
+
+
 def test_every_provider_of_the_kits_has_a_page_written_from_its_guide():
     from kit import KIT, providers, reference
 

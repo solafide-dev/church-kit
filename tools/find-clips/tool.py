@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from string import Template
 
-from kit import clips, contracts, edges, records, sound, tools
+from kit import clips, contracts, edges, filmed, records, sound, tools
 from kit.text import clock
 
 
@@ -94,7 +94,7 @@ def prepare(job) -> dict:
     rows = "\n".join(f"[{s[0]:.1f} - {s[1]:.1f}] {s[2]}" for s in clips.sentences(transcript, edges.words_in(records.work_folder(sermon))))
     return {"instructions": Template(tools.prompt(job.tool)).safe_substitute(values), "shape": SHAPE,
             "material": f"### The sermon\n\n{about}\n\n" + "".join(f"**Tell the person you work with:** {line}\n\n" for line in sound.says_it_is_made(sermon)) + (f"### Pieces of it that are clips already\n\nDo not hand these back.\n\n{have}\n\n" if have else "")
-            + f"### Transcript\n\nEach sentence begins with when it begins and ends, in seconds.\n\n{rows}"}
+            + (filmed.told(sermon, job.log) if filmed.wanted(job.flow) else "") + f"### Transcript\n\nEach sentence begins with when it begins and ends, in seconds.\n\n{rows}"}
 
 
 def take(job, found: list[dict]) -> list[dict]:

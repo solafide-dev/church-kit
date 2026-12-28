@@ -632,7 +632,7 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
             return {"state": "not ready", "notes": [where["why"]]}
     elif in_flow and (first := [a for a in flows.ancestors(flow, step.id) if "again" in (flows.ledger(flow, record).get(a) or {}) and flow.steps[a].is_pause]):
         return {"state": "not ready", "notes": [f"after {', '.join(first)}, which must be asked again first: `uv run kit next {records.ref(record)}` says what to tell them"]}
-    if in_flow and again and (held := days.holds(step, record)) and not copies.posted(record, flows.settings(step).get("place") or "") and not _handed_in(flow, step, record, done):
+    if in_flow and again and (held := days.holds(step, record, flow=flow)) and not copies.posted(record, flows.settings(step).get("place") or "") and not _handed_in(flow, step, record, done):
         return {"state": "not ready", "notes": [held["why"]]}
     if in_flow and again:
         with _BOOKS:
@@ -1001,7 +1001,7 @@ def _start(flow: flows.Flow, step: flows.Step, args: dict | None) -> dict:
     takes = flows.tool_of(step).takes if flows.tool_of(step) else {}
     which = str(args.pop("for", "")) if sermon and "for" not in takes else ""
     another = bool(args.pop("another", False)) if sermon and "another" not in takes else False
-    job = make_job(step, None, args)
+    job = make_job(step, None, args, flow)
     job.records = records.every(on=flow.on)
     tool, task = job.tool, job.tool.contract
     reasons = [f"{tool.name} does not take '{name}'. It takes: {', '.join(tool.takes) or 'nothing'}."

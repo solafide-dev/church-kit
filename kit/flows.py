@@ -59,6 +59,7 @@ class Flow:
     steps: dict[str, Step] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
     on: str = "sermon"  # the type of thing that goes through it, or "church": it runs for the church as a whole
+    ahead: bool = False  # of clips: they may go out before their sermon has its own yes
 
 
 def load(path: Path) -> Flow:
@@ -68,7 +69,9 @@ def load(path: Path) -> Flow:
     except (OSError, tomllib.TOMLDecodeError) as err:
         return Flow(name, path, name, problems=[f"cannot be read as TOML ({err})."])
     flow = Flow(name, path, raw.get("title") or name, raw.get("about", ""), raw.get("starts", ""),
-                _called_now(raw.get("expects", [])), ask=_called_now(raw.get("ask", [])), on=str(raw.get("on", "sermon")))
+                _called_now(raw.get("expects", [])), ask=_called_now(raw.get("ask", [])), on=str(raw.get("on", "sermon")), ahead=raw.get("ahead") is True)
+    if "ahead" in raw and (flow.on != "clip" or raw["ahead"] not in (True, False)):
+        flow.problems.append("'ahead' is true or false, and is for a flow of clips (on = \"clip\"): with true they may go out before their sermon has its own yes.")
     if flow.on != "church" and flow.on not in contracts.types():
         flow.problems.append(f"'on' is {flow.on!r}. It is a type of thing that goes through the flow ({', '.join(contracts.types())}; "
                              "a sermon when left out) or \"church\" (the flow runs for the church as a whole, on no data).")
@@ -77,15 +80,15 @@ def load(path: Path) -> Flow:
     if not raw.get("title"):
         flow.problems.append("missing 'title'.")
     for key in raw:
-        if key not in ("title", "about", "starts", "expects", "ask", "steps", "on"):
-            flow.problems.append(f"unknown key '{key}'. A flow has title, about, on, starts, expects, ask and [steps.<id>].")
+        if key not in ("title", "about", "starts", "expects", "ask", "steps", "on", "ahead"):
+            flow.problems.append(f"unknown key '{key}'. A flow has title, about, on, starts, expects, ask, ahead and [steps.<id>].")
     for step_id, body in (raw.get("steps") or {}).items():
         if not isinstance(body, dict):
             flow.problems.append(f"step '{step_id}' should be a table: [steps.{step_id}].")
             continue
         for key in body:
             if key not in ("tool", "pause", "after", "gives", "with", "note", "needs", "what", "to", "only_when_named"):
-                of_all = key in ("title", "about", "starts", "expects", "ask", "on")
+                of_all = key in ("title", "about", "starts", "expects", "ask", "on", "ahead")
                 flow.problems.append(f"step '{step_id}': unknown key '{key}'. " + ("It is said of the whole flow: put it at the top of the file, above the first [steps.<id>]." if of_all else "A step has tool or pause, after, needs, gives, with, only_when_named and note."))
         after = body.get("after", [])
         asked = {k: body[k] for k in ("what", "to") if k in body}  # what is sent and where, written on the step itself
@@ -1091,7 +1094,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
             out[step.id] = {"state": "blocked", "why": f"{tool.name} is not set up. {unset[0]}"}
         elif old := stale_copy(flow, record):
             out[step.id] = {"state": "blocked", "why": old}
-        elif day := days.holds(step, record):
+        elif day := days.holds(step, record, flow=flow):
             out[step.id] = {"state": "waiting", **day}
         else:
             out[step.id] = {"state": "ready", "why": why_again}
@@ -1592,6 +1595,8 @@ def page(flow: Flow) -> str:
         lines += [flow.about.strip(), ""]
     if flow.starts:
         lines += [f"**What starts it:** {flow.starts.strip()}", ""]
+    if flow.ahead:
+        lines += ["**A clip may go out before its sermon** has its own yes.", ""]
     if flow.expects:
         lines += [f"**A sermon joins this flow already having:** {_words(flow.expects)}.", ""]
     if flow.ask:

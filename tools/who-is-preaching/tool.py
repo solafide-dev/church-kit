@@ -69,18 +69,21 @@ def finish(job, text: str) -> dict:
     for shot in seen:
         answer, name = by.get(shot["shot"]), f"shot {shot['shot']}"
         row = {"start": shot["start"], "end": shot["end"]}
+        near = {"closer": answer["closer"]} if answer and "closer" in answer else {}
         if answer is None:
             reasons.append(f"{name}: there is no entry for it.")
         elif answer.get("nobody") is True:
             out.append(row)
+        elif "closer" in answer and not (isinstance(answer["closer"], (int, float)) and not isinstance(answer["closer"], bool) and 1 <= answer["closer"] <= 4):
+            reasons.append(f"{name}: `closer` is a number from 1 to 4.")
         elif "who" in answer:
             person = next((p for p in shot["people"] if p["who"] == answer["who"]), None)
             if person is None:
                 reasons.append(f"{name}: there is no number {answer['who']!r} in its picture.")
             else:
-                out.append({**row, "x": min(max(person["x"], 0), 1), "y": min(max(person["y"], 0), 1)})
+                out.append({**row, "x": min(max(person["x"], 0), 1), "y": min(max(person["y"], 0), 1), **near})
         elif all(isinstance(answer.get(k), (int, float)) and not isinstance(answer.get(k), bool) and 0 <= answer[k] <= 1 for k in ("x", "y")):
-            out.append({**row, "x": round(answer["x"], 3), "y": round(answer["y"], 3)})
+            out.append({**row, "x": round(answer["x"], 3), "y": round(answer["y"], 3), **near})
         else:
             reasons.append(f"{name}: say \"who\", or \"x\" and \"y\" from 0 to 1, or \"nobody\": true.")
     if not reasons and not any("x" in row for row in out):

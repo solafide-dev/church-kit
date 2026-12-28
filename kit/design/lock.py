@@ -456,7 +456,7 @@ def make(item: str, week: dict, at: Path | None = None, template: Path | None = 
         good, reason = holds(item, at)
         if good:
             try:
-                drawn = engine.draw(item, week, at, quick=quick, settings=settings)
+                drawn = engine.draw(item, week, at, quick=quick, settings=settings, times=times)
                 yes = read(item, at)
                 result = checked(drawn, set(yes["words"]))
                 if not result["faults"]:
@@ -468,7 +468,7 @@ def make(item: str, week: dict, at: Path | None = None, template: Path | None = 
                 why = [f"it could not be drawn this week: {err}"]
         else:
             why = [reason]
-    drawn = engine.draw(item, week, at, plain=True, quick=quick, settings=settings)
+    drawn = engine.draw(item, week, at, plain=True, quick=quick, settings=settings, times=times)
     result = checked(drawn)
     return Made(drawn, "instead" if why else "plain", why, [], result["notes"], held_back, lost=result["lost"], plain_faults=result["faults"], tell=result.get("tell") or {})
 

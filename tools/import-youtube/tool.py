@@ -61,7 +61,8 @@ def start(job) -> list[dict]:
     if since and note.exists():
         kept = json.loads(note.read_text(encoding="utf-8"))
         early = set(kept["ids"]) if kept.get("since") == since else set()
-    handed = job.through(skip=sorted((known | early) - {None}), limit=job.args.get("limit"))
+    one = {"one": str(job.args["video"])} if job.args.get("video") else {}
+    handed = job.through(skip=sorted((known | early) - {None}), limit=job.args.get("limit"), **one)
     listed = handed["listed"]
     skipped = dict(handed.get("skipped") or {})
     if before := len(early & set(listed)):

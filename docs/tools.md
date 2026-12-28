@@ -66,7 +66,7 @@ They run with no agent and no person: `uv run kit go` runs them.
 
 ### <a id="clip-from-video"></a>Make a clip from the sermon's video
 
-`clip-from-video`. Cuts the sermon's own video upright around the person who is preaching, and lays the clip's words over it as they are said, with the closing card, in the church's look. The frame stands still, and goes gently after a preacher who leaves the middle of it. It measures how large the preacher's face comes out, and says so when it is too small to be worth watching on a phone: a clip from the sound is then the better one.
+`clip-from-video`. Cuts the sermon's own video upright around the person who is preaching, and lays the clip's words over it as they are said, with the closing card, in the church's look. The frame stands still, and goes gently after a preacher who leaves the middle of it. It measures how large the preacher's face comes out, and whether it stays in the frame, and tells the person who is asked when it is too small to be worth watching on a phone, is cut through by the edge, or was not found.
 
 - **Task:** [Cut a clip from video](tasks.md#cut-a-clip-from-video).
 - **Works best for:** A church that films its sermons with a camera that is framed on the preacher. From one at the back of the room the preacher comes out small and soft.
@@ -77,7 +77,7 @@ Settings (the church's go in `config/clip-from-video.toml`):
 | Setting | What it is | Default |
 | --- | --- | --- |
 | `camera` | "follow": the frame stands still while the preacher is in the middle of it, and moves with one who walks. "still": it never moves; it stands where they are most of the time. | `"follow"` |
-| `closer` | How much closer the frame is than the whole height of the picture: 1 is the whole height, 1.5 is half as close again. Closer is larger and softer: a 1080p recording is made 1.8 times larger already at 1. | `1.0` |
+| `closer` | How much closer the frame is than the whole height of the picture: 1 is the whole height, 1.5 is half as close again. Closer is larger and softer: a 1080p recording is made 1.8 times larger already at 1. One shot alone comes closer by `closer` in the answer of who-is-preaching. | `1.0` |
 | `height` | How many pixels high the video is at the most, when it is fetched from YouTube. | `1080` |
 
 Set-up:
@@ -368,7 +368,7 @@ The kit writes the job (what to do, with what, and what to hand back), the agent
 
 ### <a id="find-clips"></a>Find clips in a sermon
 
-`find-clips`. The agent reads a sermon's whole transcript and hands back the pieces that are good by themselves: where each begins and ends, why it is good, and what somebody who did not hear the sermon could take wrongly from it. Each becomes a clip of its own, on the flow that asked. A piece that is a clip already is not begun twice. A person who knows which piece they want gives its two times, and nothing is read.
+`find-clips`. The agent reads a sermon's whole transcript and hands back the pieces that are good by themselves: where each begins and ends, why it is good, and what somebody who did not hear the sermon could take wrongly from it. Each becomes a clip of its own, on the flow that asked. A piece that is a clip already is not begun twice. In a flow that cuts its clips from video, the agent is shown where the cameras change and how large the faces are there. A person who knows which piece they want gives its two times, and nothing is read.
 
 - **Task:** [Find clips](tasks.md#find-clips).
 - **Works best for:** A church that puts short pieces of its sermons where people come across them. The sermon needs its transcript.
@@ -788,6 +788,7 @@ Settings (the church's go in `config/import-podcast.toml`):
 
 Given when a sermon is begun (`uv run kit start FLOW --name value`):
 
+- `--video`: One video alone, by its address, in place of what `import_from` names.
 - `--limit`: Look up at most this many new videos, in the order they are listed.
 
 Settings (the church's go in `config/import-youtube.toml`):

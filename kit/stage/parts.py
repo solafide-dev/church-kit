@@ -318,7 +318,7 @@ class Footage(Part):
         if stage.ground is None:
             stage.ground = (20, 20, 20)
         self.colour = rgb(self.colour if self.colour is not None else clip.color("band"))
-        self._reader = Reader(clip.video, W, H, FPS, clip.length)
+        self._reader = Reader(clip.video, W, H, clip.fps, clip.length)
 
     def draw(self, canvas, t):
         if canvas.dry:

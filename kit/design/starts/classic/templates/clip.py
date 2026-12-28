@@ -15,8 +15,7 @@ def design(clip, stage):
     if clip.video:
         stage.add(Footage(colour=paper, closing=0.93))
         stage.add(Shade((0, 1010, W, H), paper, 0.96, soft=120))
-        stage.add(Page(box=(110, 1040, 950, 1380), size=100, weight=400, on=paper, colour=ink, now=accent))
-        stage.add(Shade((0, 180, W, 330), paper, 0.92, soft=90, during=(None, clip.length)))
+        stage.add(Page(box=(110, 1040, 950, 1340), size=100, weight=400, on=paper, colour=ink, now=accent))
     else:
         stage.add(Ground(paper, middle=mix(paper, "#ffffff", 0.55), at=(540, 760), size=900))
         stage.ground = paper
@@ -25,9 +24,9 @@ def design(clip, stage):
         stage.add(Page(box=(110, 1030, 950, 1390), size=112, weight=400, on=paper, colour=ink, now=accent))
 
     before = dict(during=(None, clip.length + 0.4), align="center")
-    stage.add(Text(clip.church, at=(540, 272), size=34, wide=820, rows=1, least=28, cut=True, upper=True, track=6, colour=quiet if not clip.video else ink, **before))
+    stage.add(Text(clip.church, at=(540, 1398 if clip.video else 272), size=34, wide=820, rows=1, least=28, cut=True, upper=True, track=6, colour=quiet if not clip.video else ink, **before))
     for n, said in enumerate((clip.title, " \u00b7 ".join(filter(None, (clip.passage, clip.speaker))))):
-        stage.add(Text(said, at=(540, 1434 + 46 * n), size=38, wide=840, rows=1, least=28, cut=True, italic=True, colour=quiet if not clip.video else ink, **before))
+        stage.add(Text(said, at=(540, (1446 if clip.video else 1434) + (42 if clip.video else 46) * n), size=34 if clip.video else 38, wide=840, rows=1, least=28, cut=True, italic=True, colour=quiet if not clip.video else ink, **before))
 
     stage.add(Stack(
         Text(clip.title, font="display", weight=400, size=124, least=60, rows=4, wide=840, colour=ink, lead=1.02, role="title"),

@@ -33,6 +33,17 @@ def _told(err: BaseException, design: str) -> str:
     return where + said + (f"\n    {lines[-1].line}" if lines and lines[-1].line and not isinstance(err, Stop) else "")
 
 
+def _crowded(err: BaseException | None) -> bool:
+    """Whether what went wrong is the machine's, which had no thread to spare, and not the design's."""
+    from .. import media
+
+    while err is not None:
+        if isinstance(err, media.Crowded) or media.short_of_threads(str(err)):
+            return True
+        err = err.__cause__
+    return False
+
+
 def _holds() -> float:
     """MB of memory that this program holds now; where only the most it ever held is known, that; 0 where nothing is."""
     try:
@@ -145,7 +156,7 @@ def main(held: str, design: str) -> int:
         from PIL import Image
 
         from .. import media
-        from .canvas import FPS, H, W, Canvas
+        from .canvas import H, W, Canvas
         from .clip import read
 
         Image.MAX_IMAGE_PIXELS = None
@@ -159,7 +170,7 @@ def main(held: str, design: str) -> int:
         say(ready=True, after=clip.after, cover=float(cover) if cover is not None else None, parts=[type(p).__name__ for p in stage.parts])
     except BaseException as err:
         faulthandler.cancel_dump_traceback_later()
-        say(fault=_told(err, design))
+        say(fault=_told(err, design), crowded=_crowded(err))
         return 1
 
     waiting: list = []
@@ -211,15 +222,15 @@ def main(held: str, design: str) -> int:
                 Path(ask["to"]).write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
                 say(done=ask["n"])
             elif ask["do"] == "part":
-                with media.film_to(Path(ask["to"]), W, H, FPS, ask.get("threads", 1)) as film:
+                with media.film_to(Path(ask["to"]), W, H, clip.fps, ask.get("threads", 1)) as film:
                     for n in range(ask["first"], ask["last"]):
-                        film.write(moment(shown, n / FPS).tobytes())
+                        film.write(moment(shown, n / clip.fps).tobytes())
                         if (n - ask["first"]) % 5 == 4:
                             say(at=n)
                 say(done=ask["n"], memory=round(_holds()))
         except BaseException as err:
             faulthandler.cancel_dump_traceback_later()
-            say(fault=str(err))
+            say(fault=str(err), crowded=_crowded(err))
             return 1
 
 

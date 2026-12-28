@@ -96,9 +96,16 @@ def held_for(week: dict, look: dict, at: Path | None, notes: list[str]) -> dict:
     fonts = engine._fonts_for(look, at, notes)
     return {"words": words, "phrases": phrases, "length": float(clip.get("length") or words[-1][1] + 0.2), "quiet": clip.get("quiet") or [],
             "name": clip.get("title") or "", **{k: sermon.get(k) or "" for k in ("title", "passage", "speaker", "series")}, "day": long,
-            "church": engine._church(at), "logo": str(mark) if mark else None, "art": [str(p) for p in week.get("art") or []], "card": week.get("card"), "video": week.get("video"),
+            "church": engine._church(at), "logo": str(mark) if mark else None, "art": [str(p) for p in week.get("art") or []], "card": week.get("card"), "video": week.get("video"), **({"faces": week["faces"]} if week.get("faces") else {}), **_pace(week.get("video")),
             "pictures": [str(folder(at) / "art")] if (folder(at) / "art").is_dir() else [],
             "look": {"colors": look["colors"], "dark": look["dark"], "fonts": fonts, "ink": inks(look)[0], "places": engine.font_places(at)}}
+
+
+def _pace(video: str | None) -> dict:
+    """How many pictures a second a clip from video has: as many as its video, so that none is shown twice."""
+    from .. import following
+
+    return {"fps": following.rate_of(Path(video))} if video and video != "made-up" else {}
 
 
 def _mark(look: dict, at: Path | None) -> Path | None:
@@ -158,6 +165,8 @@ def draw(week: dict, look: dict, at: Path | None, source: Path, scramble: set | 
         seen = run.look(Path(source), held, times=[] if quick else times, grounds=not quick and len(times or ()) <= FEW, every=0 if times is not None and not quick else 0.1)
     except run.Fault as fault:
         raise _plainly(Path(source), at, fault) from None
+    except media.Crowded as crowded:
+        raise Busy(str(crowded)) from None
     except media.MediaError as err:
         raise Stop(str(err)) from None
     except MemoryError:
@@ -183,8 +192,14 @@ def make(week: dict, source: Path, out: Path, work: Path, say=print, cover: Path
         return run.draw(Path(source), held, Path(out), Path(work), sound=Path(sound) if sound else None, say=say, cover=cover)
     except run.Fault as fault:
         raise _plainly(Path(source), at, fault) from None
+    except media.Crowded as crowded:
+        raise Busy(str(crowded)) from None
     except media.MediaError as err:
         raise Stop(str(err)) from None
+
+
+def no_footage(source: Path) -> str:
+    return f"{source} has no part for the video this clip was cut from. Put stage.add(Footage()) first in it, or take the file away to have the church's design, or the kit's plain one."
 
 
 def for_video(source: Path) -> bool:

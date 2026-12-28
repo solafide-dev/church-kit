@@ -16,9 +16,9 @@ def design(clip, stage):
     stage.after = 4.6
 
     if clip.video:
-        stage.add(Footage(colour=night, closing=0.88), Shade((0, 960, W, 1500), night, 0.86, soft=260), Shade((0, 200, W, 320), night, 0.6, soft=150, during=(None, over)))
-        said = Words(box=(190, 940, 960, 1330), stand="foot", size=112, weight=400, on=night, colour=words, now=gold, shade=0.6, shade_colour=night)
-        first, last = 960, 1310
+        stage.add(Footage(colour=night, closing=0.88), Shade((0, 1110, W, H + 300), night, 0.86, soft=250))
+        said = Words(box=(190, 1000, 960, 1310), stand="foot", size=112, weight=400, on=night, colour=words, now=gold, shade=0.6, shade_colour=night)
+        first, last = 1030, 1290
     else:
         stage.add(Ground(night, foot=mix(band, "#000814", 0.45), middle=mix(band, "#000814", 0.35), at=(200, 900), size=900))
         said = Words(box=(190, 420, 960, 1300), size=140, weight=400, on=mix(night, band, 0.4), colour=words, now=gold)
@@ -48,13 +48,14 @@ def design(clip, stage):
     stage.add(said)
 
     before = dict(during=(None, over + 0.4))
-    stage.add(Sign(at=(80, 284), colour=words))
-    stage.add(Text(clip.title, at=(80, 1424), size=42, font="display", italic=True, wide=860, rows=1, least=28, cut=True, colour=words, **before))
-    stage.add(Text(" \u00b7 ".join(filter(None, (clip.passage, clip.speaker))), at=(80, 1472), size=32, wide=860, rows=1, least=28, cut=True, colour=clip.ink("band-muted", on=night) if not clip.video else words, **before))
+    stage.add(Sign(at=(80, 1390), size=34, colour=words, **before) if clip.video else Sign(at=(80, 284), colour=words))
+    stage.add(Text(clip.title, at=(80, 1440 if clip.video else 1424), size=42, font="display", italic=True, wide=860, rows=1, least=28, cut=True, colour=words, **before))
+    stage.add(Text(" \u00b7 ".join(filter(None, (clip.passage, clip.speaker))), at=(80, 1486 if clip.video else 1472), size=32, wide=860, rows=1, least=28, cut=True, colour=clip.ink("band-muted", on=night) if not clip.video else words, **before))
 
     stage.add(Stack(
         Text(clip.title, font="display", weight=400, size=160, least=60, rows=4, wide=860, colour=words, lead=1.0, role="title"),
         Rule(wide=150, high=4, colour=gold), 6,
         Text(clip.passage, font="display", size=60, least=36, italic=True, wide=860, colour=gold),
-        Text(clip.speaker, size=40, least=30, wide=860, colour=words), Text(clip.address, size=38, wide=860, colour=words),
+        Text(clip.speaker, size=40, least=30, wide=860, colour=words),
+        *([Text(clip.church, size=40, least=30, weight=700, wide=860, colour=words)] if clip.video else []), Text(clip.address, size=38, wide=860, colour=words),
         at=(80, 1430), foot=True, gap=28, during=(opens + 0.75, None), fade=0.7))

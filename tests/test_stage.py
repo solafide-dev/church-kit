@@ -350,7 +350,7 @@ def test_a_clip_goes_on_where_it_was_stopped(tmp_path, monkeypatch):
     from kit import media
 
     (tmp_path / "clip.py").write_text(HEAD + "    stage.after = 0.6\n" + GOOD.removeprefix(HEAD), encoding="utf-8")
-    monkeypatch.setattr(run, "PIECE", 45)
+    monkeypatch.setattr(run, "PIECE", 1.5)
     monkeypatch.setattr(run, "side_by_side", lambda: 2)
     given = held()
     a_voice(tmp_path / "sound.wav", given["length"])
@@ -533,6 +533,85 @@ def test_words_go_over_a_video(church, short, tmp_path, capsys):
     assert made["kind"] == "video" and abs(made["duration"] - 7.0) < 0.2
 
 
+@needs_ffmpeg
+def test_a_design_is_looked_at_over_the_clips_own_picture_and_told_of_a_face(church, short, tmp_path, capsys, monkeypatch):
+    """Before the whole is drawn. And one design serves all the clips of a sermon."""
+    from kit import media
+
+    church.write("design/design.toml", DESIGN)
+    short(church)
+    ref = a_clip(church)
+    church.flow("filmed", 'title = "F"\non = "clip"\nexpects = ["stretch", "timed_words", "sound", "preacher"]\n[steps.cut]\ntool = "clip-from-video"\n')
+    record = church.records.read(ref)
+    record["preacher"] = [{"start": 0.0, "end": 3.8, "x": 0.5, "y": 0.3}]
+    record.work["flows"] = {"filmed": {}}
+    church.records.save(record)
+    wide = tmp_path / "wide.mp4"
+    media.ffmpeg("-f", "lavfi", "-i", "color=0x406020:s=640x360:r=24000/1001:d=16", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", wide)
+    monkeypatch.setattr(church.clips, "source", lambda sermon, want, log, height=0: (wide, 0.0))
+    monkeypatch.setattr(church.following, "_finders", lambda log: None)
+    code, said = church.kit("design", "show", "clip", "--week", ref, "--at", "0.5,1.2", capsys=capsys)
+    assert code == 0 and "the kit's plain one" in said, said
+    from PIL import Image
+
+    page = next((church.home / "work/design/clip/week").glob("*00.50s.jpg"))
+    green = Image.open(page).getpixel((540, 300))
+    assert green[1] > green[0] + 15 and green[1] > green[2] + 30, "the video itself is behind the words"
+    code, said = church.kit("design", "week", "clip", "2027-01-10-empty-hands", "--all", "--from", "blank", capsys=capsys)
+    shared = church.home / "work/2027-01-10-empty-hands/design/clip/clip.py"
+    assert code == 0 and shared.is_file() and "Every clip of this sermon" in said, said
+    shared.write_text(GOOD, encoding="utf-8")
+    code, said = church.kit("design", "show", "clip", "--week", ref, "--at", "0.5", capsys=capsys)
+    assert code != 0 and "no part for the video" in said, said
+    shared.write_text(GOOD.replace('Ground(clip.color("band"))', "Footage()").replace("Words(", 'Words(on=clip.color("band"), '), encoding="utf-8")
+    real = church.following.camera
+    monkeypatch.setattr(church.following, "camera", lambda *a, **k: {**real(*a, **k), "faces": [[n / 5, 300, 700, 700, 1100] for n in range(20)]})
+    code, said = church.kit("design", "show", "clip", "--week", ref, "--at", "0.5", capsys=capsys)
+    assert "the design that this sermon's clips share" in said and "the words that are said lie over the preacher's face" in said, said
+    assert church.design.commands.weeks_own(record, "clip") == shared and church.design.commands.weeks_own(record, "clip", shared=False) is None
+
+
+def test_a_face_under_words_is_told_and_not_refused(tmp_path):
+    body = HEAD + """    stage.add(Ground(clip.color("band")))
+    stage.add(Words(box=(80, 1000, 960, 1300)))
+    stage.add(Text(clip.church, at=(80, 300), size=40), Text(clip.title, at=(80, 1400), size=40))
+"""
+    faces = [[n / 5, 60, 240, 400, 600] for n in range(19)]
+    got = looked(tmp_path, body, faces=faces)
+    assert got["faults"] == [] and len(got["tell"]["face"]) == 1 and "\u201cGrace Chapel\u201d lies over the preacher's face" in got["tell"]["face"][0]
+    assert "face" not in looked(tmp_path, body, faces=[[n / 5, 420, 340, 760, 700] for n in range(19)])["tell"]
+
+
+def test_a_piece_the_machine_had_no_thread_for_is_drawn_by_another(tmp_path, monkeypatch):
+    media = run.media  # the one that `run` knows, whatever other tests loaded since
+
+    path, begun, tries = tmp_path / "clip.py", [], []
+    path.write_text(GOOD, encoding="utf-8")
+    monkeypatch.setattr(run, "WAIT", 0)
+
+    class Drawer:
+        def __init__(self, *_):
+            begun.append(self)
+
+        def ask(self, told=None, **what):
+            tries.append(what["first"])
+            if len(tries) in refused:
+                raise media.crowded()
+            open(what["to"], "w").close()
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(run, "Worker", Drawer)
+    pieces = [(n, n * 96, (n + 1) * 96) for n in range(5)]
+    refused = {1, 2, 3}
+    run._all([Drawer()], path, path, tmp_path, pieces, 3, lambda line: None, 480)
+    assert len(list(tmp_path.glob("*.mp4"))) == 5, "each is drawn, by as many as there is room for"
+    refused = set(range(1, 100))
+    with pytest.raises(media.Crowded, match="too busy just now"):
+        run._all([Drawer()], path, path, tmp_path, pieces, 3, lambda line: None, 480)
+
+
 def test_a_long_look_is_shared_and_finds_the_same(tmp_path, monkeypatch):
     path = tmp_path / "clip.py"
     path.write_text(GOOD, encoding="utf-8")
@@ -567,6 +646,28 @@ def test_each_starting_point_holds_much_and_little(name):
         assert not drawn.seen.partly  # moments asked for by name are looked at by themselves
         got = clips.check(drawn, engine.rules("clip"))
         assert got["faults"] == [] and got["standing"] == [], (name, sample, got)
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize("name", ["plain", "classic", "modern", "magazine", "side-panel", "three-fold"])
+def test_no_starting_point_darkens_or_covers_the_face_of_a_preacher_filmed_close(name, tmp_path):
+    """A face that fills the upper half, as a camera on the pulpit gives it."""
+    import tomllib
+
+    from kit import media
+    from kit.design import clips, engine, look
+    from kit.design.commands import starts
+
+    folder, week = starts()[name]["folder"], engine.samples("clip")["from-video"]
+    media.ffmpeg("-f", "lavfi", "-i", f"color=0xb09070:s=1080x1920:r=24:d={week['clip']['length']}", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", tmp_path / "up.mp4")
+    box = (390, 150, 700, 620)
+    week = {**week, "video": str(tmp_path / "up.mp4"), "faces": [[n / 5, *box] for n in range(int(week["clip"]["length"] * 5) + 1)]}
+    own = look(said=tomllib.loads((folder / "design.toml").read_text(encoding="utf-8")))
+    drawn = clips.draw(week, own, None, folder / "templates" / "clip.py")
+    got = clips.check(drawn, engine.rules("clip"))
+    assert got["faults"] == [] and "face" not in got["tell"], got
+    page = np.asarray(drawn.seen.grounds[1].crop(box), np.int16)
+    assert abs(page - np.array([0xb0, 0x90, 0x70])).max() < 14, "the picture is as it was filmed there"
 
 
 def test_what_the_guide_shows_can_be_run(tmp_path):

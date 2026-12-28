@@ -26,6 +26,7 @@ from urllib.parse import parse_qs, urlparse
 _PLAYLIST_ID = re.compile(r"^[A-Za-z0-9_-]{10,}$")
 _GONE_TITLES = {"[Private video]", "[Deleted video]", "[Unavailable video]"}
 _CHANNEL = re.compile(r"^(?:https?://)?(?:www\.|m\.)?youtube\.com/(@[^/?#]+|channel/[^/?#]+|c/[^/?#]+|user/[^/?#]+)(/[^?#]*)?", re.I)
+_VIDEO = re.compile(r"^(?:https?://)?(?:youtu\.be/|(?:www\.|m\.)?youtube\.com/(?:live|shorts|embed)/)([A-Za-z0-9_-]{11})(?:[/?#].*)?$|^(?:https?://)?(?:www\.|m\.)?youtube\.com/watch\?([^#]+)", re.I)
 
 
 LONGEST_UNVERIFIED = 15 * 60  # seconds: the longest video a channel that is not verified can put up
@@ -63,10 +64,20 @@ def playlist_id(value: str) -> str:
     return value if _PLAYLIST_ID.match(value) else ""
 
 
-def sources(value: str) -> list[str]:
-    """The addresses to list for what the church imports from: a playlist, or a channel's
-    videos and its past live streams. [] when it is neither."""
+def one_video(value: str) -> str:
+    """The id of a video from its address, or "" where it is not the address of one alone."""
     value = (value or "").strip()
+    if "list=" in value or not (found := _VIDEO.match(value)):
+        return ""
+    return found[1] or parse_qs(found[2]).get("v", [""])[0]
+
+
+def sources(value: str) -> list[str]:
+    """The addresses to list for what the church imports from: a playlist, a channel's
+    videos and its past live streams, or one video. [] when it is none of them."""
+    value = (value or "").strip()
+    if video_id := one_video(value):
+        return [watch_url(video_id)]
     found = _CHANNEL.match(value)
     if found and "list=" not in value:
         base = f"https://www.youtube.com/{found.group(1)}"
@@ -161,7 +172,9 @@ def ydl(**options):
 
 def listing(address: str) -> list[dict]:
     """The entries at one address (a playlist, or a channel's tab), without asking about
-    each video."""
+    each video. One video's own address needs no list."""
+    if video_id := one_video(address):
+        return [{"id": video_id, "title": video_id}]  # what it is called, and whether it can be had, is asked next
     with ydl(extract_flat="in_playlist") as reader:
         info = reader.extract_info(address, download=False)
     return [e for e in info.get("entries") or [] if e and e.get("id")]
@@ -172,12 +185,12 @@ def details(video_id: str) -> dict:
         return reader.extract_info(watch_url(video_id), download=False)
 
 
-def yt_dlp_importing_list(settings: dict, skip=(), limit=None, log=print, **_) -> dict:
-    where = settings.get("import_from") or ""
+def yt_dlp_importing_list(settings: dict, skip=(), limit=None, log=print, one="", **_) -> dict:
+    where = one or settings.get("import_from") or ""
     addresses = sources(where)
     if not addresses:
-        raise SystemExit(f"config/youtube.toml: 'import_from' is {where!r}, which is not a playlist or a channel. "
-                         "Write the playlist's address (or its id), or the channel's, such as https://www.youtube.com/@church.")
+        raise SystemExit(f"{'--video' if one else 'config/youtube.toml: ' + repr('import_from')} is {where!r}, which is not a playlist, a channel or a video. "
+                         "Write the playlist's address (or its id), the channel's, such as https://www.youtube.com/@church, or one video's.")
     from yt_dlp.utils import DownloadError
 
     entries, seen = [], set()
@@ -249,6 +262,6 @@ def yt_dlp_check(settings: dict) -> str:
         return "yt-dlp is installed. Nothing to import from is set ('import_from'), so no list was read."
     addresses = sources(where)
     if not addresses:
-        raise SystemExit(f"'import_from' is {where!r}, which is not a playlist or a channel.")
+        raise SystemExit(f"'import_from' is {where!r}, which is not a playlist, a channel or a video.")
     found = listing(addresses[0])
     return f"Read {where}: {len(found)} videos listed. Nothing was downloaded and nothing changed."

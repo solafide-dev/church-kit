@@ -61,7 +61,7 @@ For the agent:
    channel = "Grace Chapel, youtube.com/@gracechapel"
    visibility = "public"          # "unlisted" or "private" for the trial
    playlist = ""                  # a playlist each new sermon is added to, by its address
-   import_from = ""               # the playlist or channel past sermons come in from
+   import_from = ""               # the playlist or channel past sermons come in from, or one video
    altered = false
    ```
 
@@ -166,7 +166,7 @@ In `config/youtube.toml`, beside `way` and `fallback`:
 
 | Setting | What it is | Unless the church says otherwise |
 | --- | --- | --- |
-| `import_from` | For importing: the playlist or channel sermons are brought in from, by its address (a playlist's id will do). A channel's address brings in its videos and its past live streams. This is not `playlist`, the playlist a posted video is added to. | `""` |
+| `import_from` | For importing: the playlist or channel sermons are brought in from, by its address (a playlist's id will do). A channel's address brings in its videos and its past live streams, and one video's address that video alone. This is not `playlist`, the playlist a posted video is added to. | `""` |
 | `pause` | For importing: seconds to wait between requests for videos' details, so YouTube does not refuse them. | `2.0` |
 | `channel` | The church's channel, in words or by its public address, so the agent can tell it is in the right one. | `""` |
 | `visibility` | Who can see the video once it is up: "public", "unlisted" or "private". | `"public"` |

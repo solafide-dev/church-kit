@@ -26,6 +26,16 @@ before it.
 - **A view he states in order to answer it** sounds like his own when it stands alone.
 - A prayer, or a long reading by itself, is rarely a piece.
 
+## When it is cut from the video
+
+Below is then what the cameras show, and when. The words come first. Of pieces that are as good:
+
+- take one where the preacher is large and one camera stays on him. From a camera at
+  the back of the room there is no clip of a person;
+- **look at how it begins**, if you can see pictures. The first second is what most people see of it. A
+  hand at his nose, his face in his notes or half turned away is a poor beginning for good words, and a
+  piece that begins a sentence earlier or later may be the better one.
+
 ## Rules
 
 - **One stretch, never two joined.** Nothing between its two ends is left out. Joining is

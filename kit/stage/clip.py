@@ -14,7 +14,7 @@ from pathlib import Path
 
 from ..colours import contrast
 
-FPS = 30
+FPS = 30  # of a clip from sound, and of what is kept of the voice; one from video has its video's (clip.fps)
 AFTER = 3.2  # seconds after the last word, for a closing card
 INK = 4.7  # what kit.typ asks of words on a ground, too
 
@@ -166,6 +166,7 @@ class Clip:
     art                the pictures that were brought in for this clip, as paths
     card               the sermon's card as a path, or None
     video              the upright video the words go on, or None: then the first part is Footage()
+    fps                how many pictures a second it has: 30, or what its video has
     """
 
     def __init__(self, held: dict):
@@ -181,6 +182,7 @@ class Clip:
         self.address = re.sub(r"^https?://(www\.)?|/+$", "", str((held.get("church") or {}).get("url") or ""))
         self.art = [str(p) for p in held.get("art") or []]
         self.card, self.logo, self.video = held.get("card"), held.get("logo"), held.get("video")
+        self.fps = int(held.get("fps") or FPS)
         self._voice = [float(v) for v in held.get("voice") or made_up_voice(self.words, self.length)]
         self._starts = [w.start for w in self.words]
         self._look = held["look"]

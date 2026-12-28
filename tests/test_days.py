@@ -491,3 +491,77 @@ def test_also_on_a_finished_clip_names_no_place_nobody_asked_for(church, capsys,
     church.flow("posting", LOOKED + STORY + '[steps.tube]\ntool = "post-clip"\nafter = "look"\nwith = { place = "youtube" }\n')
     code, said = church.kit("set", CLIP, "goes_to", "also facebook-story", capsys=capsys)
     assert church.records.read(CLIP)["goes_to"] == ["facebook", "facebook-story"] and "youtube" not in said, said
+
+
+# Not before its sermon ----------------------------------------------------------------------------------
+
+
+SUBTITLED = 'title = "Week"\nexpects = ["transcript"]\n[steps.subtitles]\ntool = "make-subtitles"\n'
+APPROVED = SUBTITLED + '[steps.approve]\npause = "Is it good?"\nafter = "subtitles"\n'
+
+
+def waiting_sermon(church, capsys, text=APPROVED):
+    church.flow("week", text)
+    code, said = church.kit("join", "week", ID, capsys=capsys)
+    assert code == 0, said
+    record = church.records.read(ID)
+    record.pop("public", None)  # nowhere to be seen yet
+    church.records.save(record)
+
+
+def test_a_clip_does_not_go_out_before_its_sermon(church, capsys, monkeypatch, clock):
+    refs = three(church, monkeypatch, Reels())
+    waiting_sermon(church, capsys)
+    clock("2026-12-28T09:00")  # the first one's day
+    code, said = church.kit("go", capsys=capsys)
+    assert out(church, refs) == [False] * 3 and "has not had its own yes yet (it waits at 'approve')" in said and "to tell the church" not in said, said
+    code, said = church.kit("next", CLIP, capsys=capsys)
+    assert "later   facebook" in said and "a clip does not go out before its sermon" in said and "Its day is Monday 28 December" in said, said
+    assert "not out yet: its sermon" in church.kit("clips", capsys=capsys)[1]
+    code, said = church.kit("do", CLIP, "facebook", "--again", capsys=capsys)
+    assert code == 1 and "before its sermon" in said, said
+    clock("2026-12-29T09:00")
+    code, said = church.kit("go", capsys=capsys)
+    assert "was to go out on Monday 28 December" in said and "It waits for something else too: its sermon" in said and out(church, refs) == [False] * 3, said
+    church.flow("week", APPROVED + "[steps.broken")
+    assert "cannot be read" in church.kit("next", f"clip/{ID}-two", capsys=capsys)[1], "nobody knows then whether it had its yes"
+    church.flow("week", APPROVED)
+    code, said = church.kit("pass", ID, "approve", "--by", "the pastor", capsys=capsys)
+    assert code == 0, said
+    clock("2026-12-30T09:00")  # the second one's day
+    church.kit("go", capsys=capsys)
+    assert out(church, refs) == [False, True, False]
+
+
+def test_a_sermon_that_is_to_be_seen_already_holds_nothing_when_it_is_asked_again(church, capsys, monkeypatch, clock):
+    refs = three(church, monkeypatch, Reels())
+    waiting_sermon(church, capsys)
+    record = church.records.read(ID)
+    record["public"] = True
+    church.records.save(record)
+    clock("2026-12-28T09:00")
+    church.kit("go", CLIP, capsys=capsys)
+    assert out(church, refs) == [True, False, False]
+
+
+def test_a_church_may_have_its_clips_go_ahead(church, capsys, monkeypatch, clock):
+    refs = three(church, monkeypatch, Reels())
+    waiting_sermon(church, capsys)
+    clock("2026-12-28T09:00")
+    name = next(iter(church.records.read(CLIP).work["flows"]))
+    path = church.home / "flows" / f"{name}.toml"
+    path.write_text("ahead = true\n" + path.read_text(encoding="utf-8"), encoding="utf-8")
+    church.kit("go", capsys=capsys)
+    assert out(church, refs) == [True, False, False]
+    church.flow("bad", 'title = "B"\nahead = true\n[steps.a]\npause = "?"\n')
+    assert "is for a flow of clips" in church.kit("flows", capsys=capsys)[1]
+
+
+@pytest.mark.parametrize("sermons_flow", [None, SUBTITLED])
+def test_a_sermon_on_no_flow_or_with_no_pause_holds_nothing(church, capsys, monkeypatch, clock, sermons_flow):
+    refs = three(church, monkeypatch, Reels())
+    if sermons_flow:
+        waiting_sermon(church, capsys, sermons_flow)
+    clock("2026-12-28T09:00")
+    church.kit("go", CLIP, capsys=capsys)
+    assert out(church, refs) == [True, False, False]

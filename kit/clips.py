@@ -19,7 +19,6 @@ from .punctuation import plain
 
 KIND = "clip"
 SIZE = (1080, 1920)
-FPS = 30
 CARD = 3.2  # seconds of closing card after the voice, as a design comes (kit.stage.clip.AFTER)
 MOST = 90  # seconds, with its closing card: the most that Facebook takes as a Reel from a program
 STORY = 59.9  # seconds: the most that goes up as a story, which Facebook ends at 60
@@ -365,6 +364,16 @@ def _working(sermon: dict) -> tuple[Path, float, dict] | None:
     return path, round(held["sermon_bounds"]["start"] - clock["start"], 2), held
 
 
+def video_here(sermon: dict) -> tuple[Path, float] | None:
+    """The sermon's video where it is on this machine already, with the seconds to add to the transcript's
+    times to find a place in it. Nothing is fetched."""
+    if (held := _working(sermon)) and held[2].get("kind") == "video":
+        return held[0], held[1]
+    folder = records.work_folder(sermon) / "for-clips"
+    return next(((there, way["offset"]) for way in copies.playable(sermon) if way["kind"] == "youtube" and folder.is_dir()
+                 for there in sorted(folder.glob(f"video-{way['media']}.*")) if ".part" not in there.name), None)
+
+
 def source(sermon: dict, want: str = "audio", log=print, height: int = 1080) -> tuple[Path, float]:
     """The recording a clip is cut from, and the seconds to add to the transcript's times to find
     a place in it: the one in work/, or a copy that can be fetched, which is then kept there.
@@ -451,11 +460,20 @@ def line(clip: dict) -> list[str]:
         out.append(f"  {ends(stretch['said'], 8)}")
     if when := days.line(clip):
         out.append(f"  {when}")
+    if days.open_places(clip) and (first := _sermon_first(clip)):
+        out.append(f"  not out yet: {first}")
     if warn := told(clip):
         out.append(f"  {warn}")
     if other := twin(clip):
         out.append(f"  {records.ref(other)} is the same piece. Only one of them can be posted to a place.")
     return out
+
+
+def _sermon_first(clip: dict) -> str:
+    """Why a clip waits for its sermon, in a flow that puts it out somewhere; "" when it does not."""
+    from . import flows
+
+    return next(filter(None, (days.sermon_first(f, clip) for f in flows.under_way(clip) if any(flows.is_posting(s) for s in f.steps.values()))), "")
 
 
 def out_there(sermon: dict) -> list[str]:
@@ -491,7 +509,7 @@ def to_tell(clip: dict) -> list[str]:
         from . import flows
 
         waits = flows.unapproved(sermon)
-        out.append(f"the sermon it is from, {sermon['id']}, has not had its own yes yet" + (f" (it waits at '{waits}')" if waits else ""))
+        out.append(f"the sermon it is from, {sermon['id']}, has not had its own yes yet" + (f" (it waits at '{waits}')" if waits else "") + (". The clip waits for that before it goes out" if _sermon_first(clip) else ""))
     from . import sound
 
     return [*out, *sound.says_it_is_made(sermon), *([line] if (line := told(clip)) else [])]

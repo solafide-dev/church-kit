@@ -27,7 +27,7 @@ from . import checks
 from .clip import FPS
 
 W, H = 1080, 1920
-PIECE = 4 * FPS  # pictures in a piece
+PIECE = 4  # seconds in a piece
 EACH = 700  # MB: what one that draws takes, with its ffmpeg
 HERE = Path(__file__).parent
 
@@ -70,7 +70,7 @@ class Worker:
             if got is None:
                 raise Fault(self._ended())
             if "fault" in got:
-                raise Fault(got["fault"])
+                raise media.crowded() if got.get("crowded") else Fault(got["fault"])
             if wanted in got:
                 return got
             if told:
@@ -218,6 +218,7 @@ def look(design: Path, held: dict, times: list[float] | None = None, grounds: bo
 
 
 SAMPLE = 6  # moments that say how long the rest will take
+WAIT = 15  # seconds until it is tried again, where the machine had no thread to spare
 WORTH = 8  # seconds of looking from which on more than one is set to it
 
 
@@ -317,17 +318,18 @@ def draw(design: Path, held: dict, out: Path, work: Path, sound: Path | None = N
     for old in work.glob("pieces-*") if work.is_dir() else ():  # of a design or of words that are no more
         if old != folder:
             shutil.rmtree(old, ignore_errors=True)
-    path = write_held(held, folder)
+    path, fps = write_held(held, folder), int(held.get("fps") or FPS)
     begun = time.monotonic()
     workers = [Worker(path, design)]
     try:
         first = workers[0]
         after, total = first.about["after"], float(held["length"]) + first.about["after"]
-        many = max(1, round(total * FPS))
-        pieces = [(n, a, min(a + PIECE, many)) for n, a in enumerate(range(0, many, PIECE))]
+        many = max(1, round(total * fps))
+        long = max(1, round(PIECE * fps))
+        pieces = [(n, a, min(a + long, many)) for n, a in enumerate(range(0, many, long))]
         left = [p for p in pieces if not (folder / f"{p[0]:03d}.mp4").is_file()]
         if left:
-            probe = [first.ask(do="frame", t=many / FPS * share, to=str(folder / "probe.rgb"))["took"] for share in (0.12, 0.5, 0.86)]
+            probe = [first.ask(do="frame", t=many / fps * share, to=str(folder / "probe.rgb"))["took"] for share in (0.12, 0.5, 0.86)]
             at_once = min(side_by_side(), len(left))
             each = sum(probe) / len(probe) * (0.85 if machine.threads() > 1 else 1.0) + (0.02 if machine.threads() > 1 else 0.09)  # and what ffmpeg takes
             pictures = sum(b - a for _, a, b in left)
@@ -347,12 +349,12 @@ def draw(design: Path, held: dict, out: Path, work: Path, sound: Path | None = N
             worker.close()
     listed = folder / "pieces.txt"
     listed.write_text("".join(f"file '{n:03d}.mp4'\n" for n, _, _ in pieces), encoding="utf-8")
-    with_sound = ["-i", sound, "-map", "0:v", "-map", "1:a:0", "-af", f"apad=whole_dur={many / FPS:.3f}", "-c:a", "aac", *media.AAC_CODER, "-b:a", "192k", "-ar", "48000", "-ac", "2"] if sound else ["-an"]
-    media.ffmpeg("-f", "concat", "-safe", "0", "-i", listed, *with_sound, "-c:v", "copy", "-t", f"{many / FPS:.3f}", "-movflags", "+faststart", out)
-    notes = checks.of_file(out, many / FPS, bool(sound))
+    with_sound = ["-i", sound, "-map", "0:v", "-map", "1:a:0", "-af", f"apad=whole_dur={many / fps:.3f}", "-c:a", "aac", *media.AAC_CODER, "-b:a", "192k", "-ar", "48000", "-ac", "2"] if sound else ["-an"]
+    media.ffmpeg("-f", "concat", "-safe", "0", "-i", listed, *with_sound, "-c:v", "copy", "-t", f"{many / fps:.3f}", "-movflags", "+faststart", out)
+    notes = checks.of_file(out, many / fps, bool(sound))
     shutil.rmtree(folder, ignore_errors=True)
     say(f"drawn in {time.monotonic() - begun:.0f} seconds: {out}")
-    return Whole(Path(out), Path(cover) if cover else None, many / FPS, notes)
+    return Whole(Path(out), Path(cover) if cover else None, many / fps, notes)
 
 
 def _all(workers: list, path: Path, design: Path, folder: Path, left: list, at_once: int, say, pictures: int) -> None:
@@ -365,6 +367,7 @@ def _all(workers: list, path: Path, design: Path, folder: Path, left: list, at_o
     began = time.monotonic()
     told = [began]
     lock = threading.Lock()
+    drawing, tries = [at_once], [None] * 3  # how many draw, and how often the last of them waits for a thread
 
     def far(n: int, many: int) -> None:
         with lock:
@@ -376,18 +379,37 @@ def _all(workers: list, path: Path, design: Path, folder: Path, left: list, at_o
 
     def one(worker) -> None:
         try:
-            if worker is None:
-                worker = Worker(path, design)
-                with lock:
-                    workers.append(worker)
             while not wrong:
+                with lock:
+                    try:
+                        n, first, last = todo.get_nowait()
+                    except queue.Empty:
+                        drawing[0] -= 1
+                        return
                 try:
-                    n, first, last = todo.get_nowait()
-                except queue.Empty:
-                    return
-                worker.ask(do="part", first=first, last=last, to=str(folder / f"{n:03d}.mp4"), threads=1 if at_once > 1 or machine.threads() < 2 else 2,
-                           told=lambda got: far(n, got["at"] + 1 - first) if "at" in got else None)
-                far(n, last - first)
+                    if worker is None:
+                        worker = Worker(path, design)
+                        with lock:
+                            workers.append(worker)
+                    worker.ask(do="part", first=first, last=last, to=str(folder / f"{n:03d}.mp4"), threads=1 if at_once > 1 or machine.threads() < 2 else 2,
+                               told=lambda got: far(n, got["at"] + 1 - first) if "at" in got else None)
+                    far(n, last - first)
+                except Exception as err:
+                    if not (isinstance(err, media.Crowded) or media.short_of_threads(str(err))):
+                        raise
+                    # The machine had no thread to spare: fewer go on, and the last of them waits a while and tries again.
+                    if worker is not None:
+                        worker.close()
+                        worker = None
+                    with lock:
+                        todo.put((n, first, last))
+                        if drawing[0] > 1:
+                            drawing[0] -= 1
+                            return
+                    if not tries:
+                        raise media.crowded() from None
+                    tries.pop()
+                    time.sleep(WAIT)
         except BaseException as err:
             wrong.append(err)
 

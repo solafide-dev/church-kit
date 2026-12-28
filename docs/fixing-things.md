@@ -167,6 +167,10 @@ uv run kit find --part picture --tool make-card
 
 ## A wrong word in the transcript
 
+**Look twice at the small words that turn a sentence round:** *not*, *no*, *is*, *has*, *was*, *can* and *cannot*. The transcriber hears nearly every word rightly, and a sentence that is wrong by one of
+these reads as smoothly as a right one. "She has a savior" heard as "She is a savior" says the opposite of what was preached, and no check of the kit can know it. So where a sentence that teaches something surprises you, or does not fit
+the one before it, do not summarize it or make a clip of it as it stands: have somebody listen to that place, and put it right.
+
 Open `data/transcripts/<id>.json` and correct the text. Each line is one sentence:
 
 ```json

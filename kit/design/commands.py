@@ -306,15 +306,26 @@ def week_folder(record: dict, item: str) -> Path:
     return records.work_folder(record) / "design" / item
 
 
-def weeks_own(record: dict, item: str, option: int = 1) -> Path | None:
-    """The week's own template (for a bulletin, its design folder), when it has one."""
+def weeks_own(record: dict, item: str, option: int = 1, shared: bool = True) -> Path | None:
+    """The week's own template (for a bulletin, its design folder), when it has one. A clip that has
+    none has its sermon's, where one was made for all of that sermon's clips (`shared`)."""
     folder = week_folder(record, item)
     if item != "card" and option > 1:
         return None  # there is one to choose from of anything but a card
     if item == "bulletin":
         return folder if (folder / "bulletin.toml").is_file() or (folder / "bulletin").is_dir() else None
     path = folder / _named(item, option)
-    return path if path.is_file() else None
+    if path.is_file():
+        return path
+    if item == "clip" and shared and (sermon := _sermon_under(record)) is not None:
+        return weeks_own(sermon, item, shared=False)
+    return None
+
+
+def _sermon_under(record: dict) -> dict | None:
+    from .. import clips
+
+    return clips.sermon_of(record) if clips.is_clip(record) else None
 
 
 def _named(item: str, option: int = 1) -> str:
@@ -440,7 +451,13 @@ def cmd_show(args, find) -> int:
         record = find(_ref(item, args.week))
         week = engine.of_record(record, item)
         new, begun = way(item) == "weekly", began(record, item)
-        if new and weeks_own(record, item) is None and not (item == "card" and finished_of(record)):
+        if item == "clip":
+            from .. import clips as pieces, filmed, records
+
+            if not pieces.is_clip(record):
+                raise Stop(f"{records.ref(record)} is no clip. A design for all of a sermon's clips is looked at over one of them: uv run kit clips {record['id']}")
+            week = filmed.over(week, record, print)  # over its own picture, where it is cut from video
+        if new and weeks_own(record, item) is None and not (item == "card" and finished_of(record)) and not week.get("video"):
             raise Stop(f"{NAMES[item].capitalize()} of {record['id']} is not begun. It is made new each week: uv run kit design week {item} {args.week} --from WHAT (one of the collection, "
                        + ("blank, " if item in ("card", "clip") else "") + "or a starting point).")
         shown, n = [], 1
@@ -455,6 +472,11 @@ def cmd_show(args, find) -> int:
             own = weeks_own(record, item, n)
             if own is None and item == "card" and n > 1:
                 own = weeks_own(record, item)
+            if week.get("video") and own is not None:
+                from . import clips
+
+                if not clips.for_video(own):
+                    raise Stop(clips.no_footage(own))
             made = lock.make(item, {**week, "name": week["name"] + (f"-option-{n}" if n > 1 else "")}, template=own, times=_times(args) if item == "clip" else None)
             shown.append((made, lock.Shown(made.drawn.data.get("name", "") or f"{week['name']}" + (f"-option-{n}" if n > 1 else ""), dict(week), made.drawn, made.faults, made.notes, pages=len(made.drawn.pages))))
             n += 1
@@ -475,7 +497,7 @@ def cmd_show(args, find) -> int:
         sheet = collection.beside(out / "week" / "beside" / f"{record['id']}.png", [(f"option {k}", s.drawn.pages[0]) for k, (_, s) in enumerate(shown, 1)], before, from_these)
         for k, (made, s) in enumerate(shown, 1):
             option = f"option {k}: " if len(shown) > 1 else ""
-            which = {"week": "this clip's own design" if item == "clip" else "this week's own design", "finished": "a finished picture, handed in whole", "own": "the church's design", "plain": "the kit's plain one: the church has no design of its own for it",
+            which = {"week": ("this clip's own design" if weeks_own(record, item, shared=False) else "the design that this sermon's clips share") if item == "clip" else "this week's own design", "finished": "a finished picture, handed in whole", "own": "the church's design", "plain": "the kit's plain one: the church has no design of its own for it",
                      "instead": "the kit's plain one, IN PLACE OF the church's design"}[made.which]
             print(f"{s.name}: {option}{which}.")
             for line in made.why:
@@ -945,8 +967,12 @@ def cmd_week(args, find) -> int:
     item = args.item
     if item not in DRAWN:
         raise Stop(f"The items: {', '.join(DRAWN)}.")
-    record = find(_ref(item, args.record))
-    folder, own = week_folder(record, item), (finished_of(record, args.option) if item == "card" else None) or weeks_own(record, item, args.option)
+    if args.all and item != "clip":
+        raise Stop("--all is for clips: one design for all the clips of a sermon.")
+    record = find(args.record if args.all else _ref(item, args.record))
+    if args.all and not records.is_sermon(record):
+        raise Stop(f"{records.ref(record)} is not a sermon. With --all, name the sermon whose clips are to share a design.")
+    folder, own = week_folder(record, item), (finished_of(record, args.option) if item == "card" else None) or weeks_own(record, item, args.option, shared=False)
     if own and not args.again:
         raise Stop(f"This week's {item} is begun already, and is left as it is: {own}. Go on with it, or begin afresh (what is there is kept aside) with --again.")
     collection.take_in()
@@ -963,6 +989,10 @@ def cmd_week(args, find) -> int:
     _write_begun(folder, item, files, args.option)
     (folder / "began.json").write_text(json.dumps({**began(record, item), str(args.option): name}), encoding="utf-8")
     print(f"{'The design' if item == 'clip' else f'This week{chr(39)}s own ' + NAMES[item].removeprefix('the ')} for {records.ref(record)}, begun from {name}: {weeks_own(record, item, args.option)}")
+    if args.all:
+        print("Every clip of this sermon that has no design of its own is drawn in it. It is yours to change. See it over one of them, and what is wrong with it: uv run kit design show clip --week CLIP\n"
+              "A clip that is drawn already stays as it is, until its step is done again (--again).")
+        return 0
     print(f"It is yours to change. See it, and what is wrong with it: uv run kit design show {item} --week {record['id']}")
     return 0
 
@@ -1254,6 +1284,7 @@ def add(sub) -> None:
     p.add_argument("--from", dest="start", default="", metavar="WHAT", help="what to begin from: one of the collection, blank, or a starting point")
     p.add_argument("--option", type=int, default=1)
     p.add_argument("--again", action="store_true", help="begin it afresh; what the week had is kept aside")
+    p.add_argument("--all", action="store_true", help="of clips: one design for all the clips of a sermon; name the sermon")
 
 
 def _before_the_move() -> None:

@@ -59,7 +59,7 @@ For the agent:
    channel = "Grace Chapel, youtube.com/@gracechapel"
    visibility = "public"          # "unlisted" or "private" for the trial
    playlist = ""                  # a playlist each new sermon is added to, by its address
-   import_from = ""               # the playlist or channel past sermons come in from
+   import_from = ""               # the playlist or channel past sermons come in from, or one video
    altered = false
    ```
 

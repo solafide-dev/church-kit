@@ -12,6 +12,10 @@ in it. Each has a number on them in the picture.
   their face: how far across the picture and how far down it, each from 0 to 1.
 - `{"shot": 1, "nobody": true}`: nobody is preaching in this shot (the congregation, a slide).
 
+Where the preacher is small in one shot and not in the others, that shot may come closer: add
+`"closer": 1.8` to its entry, from 1 (the whole height of the picture) to 4. Closer is larger, and
+softer: twice as close is about as far as a 1080p recording goes. Leave it out where he is large enough.
+
 **If you cannot see pictures,** do not guess from the numbers. Send each picture to a person at
 the church, in the way the church chose (`uv run kit ask "..."`), and ask: "Which number is the
 preacher?" Their answer is yours.

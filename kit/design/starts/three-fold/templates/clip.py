@@ -14,8 +14,8 @@ def design(clip, stage):
     window = arch(LEFT, RIGHT, TOP, FOOT)
 
     if clip.video:
-        stage.add(Footage(colour=band, closing=0.9), Shade((0, 990, W, H), band, 0.9, soft=200), Shade((0, 190, W, 310), band, 0.75, soft=120, during=(None, clip.length)))
-        stage.add(Words(box=(120, 1000, 960, 1330), size=116, align="center", weight=400, on=band, colour=words, now=gold))
+        stage.add(Footage(colour=band, closing=0.9), Shade((0, 1080, W, H), band, 0.9, soft=200))
+        stage.add(Words(box=(120, 1030, 960, 1330), size=112, align="center", weight=400, on=band, colour=words, now=gold))
     else:
         stage.add(Ground(band, foot=mix(band, "#000000", 0.42)))
         stage.ground = mix(band, "#000000", 0.2)
@@ -30,9 +30,9 @@ def design(clip, stage):
         stage.add(Words(box=(110, 1000, 970, 1350), size=126, align="center", weight=400, on=stage.ground, colour=words, now=gold))
 
     before = dict(during=(None, clip.length + 0.4), align="center")
-    stage.add(Text(clip.church, at=(540, 276), size=34, wide=820, rows=1, least=28, cut=True, upper=True, track=6, colour=words, **before))
-    stage.add(Text(clip.title, at=(540, 1424), size=42, wide=860, rows=1, least=28, cut=True, italic=True, colour=words, **before))
-    stage.add(Text(" \u00b7 ".join(filter(None, (clip.passage, clip.speaker))), at=(540, 1474), size=34, wide=860, rows=1, least=28, cut=True, colour=quiet if not clip.video else words, **before))
+    stage.add(Text(clip.church, at=(540, 1394 if clip.video else 276), size=34, wide=820, rows=1, least=28, cut=True, upper=True, track=6, colour=words, **before))
+    stage.add(Text(clip.title, at=(540, 1442 if clip.video else 1424), size=42, wide=860, rows=1, least=28, cut=True, italic=True, colour=words, **before))
+    stage.add(Text(" \u00b7 ".join(filter(None, (clip.passage, clip.speaker))), at=(540, 1488 if clip.video else 1474), size=34, wide=860, rows=1, least=28, cut=True, colour=quiet if not clip.video else words, **before))
 
     stage.add(Stack(
         Text(clip.title, font="display", weight=400, size=96, least=40, rows=4, wide=860, colour=words, lead=1.0, role="title"),

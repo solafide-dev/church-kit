@@ -13,8 +13,8 @@ def design(clip, stage):
     on_accent = clip.ink("on-accent", on=accent)
 
     if clip.video:
-        stage.add(Footage(), Shade((0, 980, W, 1500), band, 0.82, soft=300), Shade((0, 200, W, 320), band, 0.6, soft=160, during=(None, clip.length)))
-        words = Words(box=(120, 860, 960, 1330), stand="foot", size=190, least=80, upper=True, weight=400, on=band, colour=white, now=accent, shade=0.7, shade_colour=band, lead=0.92)
+        stage.add(Footage(), Shade((0, 1110, W, H + 300), band, 0.84, soft=260))
+        words = Words(box=(120, 960, 960, 1310), stand="foot", size=170, least=80, upper=True, weight=400, on=band, colour=white, now=accent, shade=0.7, shade_colour=band, lead=0.92)
     else:
         stage.add(Ground(band, foot=mix(band, "#000000", 0.35)))
         words = Words(box=(120, 380, 960, 1330), size=280, least=90, upper=True, weight=400, style="built", lead=0.90, on=lambda n: accent if turned(n) else band,
@@ -32,7 +32,7 @@ def design(clip, stage):
 
     @stage.paint
     def the_bar(canvas, t):
-        high = 60 + 1020 * clip.voice(t)
+        high = 40 + 260 * clip.voice(t) if clip.video else 60 + 1020 * clip.voice(t)  # on a picture it stays beside the words
         n = words.at(t)
         colour = dark if not clip.video and n is not None and n < len(words.shown) and turned(whose(n)) else accent
         canvas.rect(56, 1330 - high, 78, 1330, colour, 1 - ramp(t, clip.length + 0.1, 0.4))
@@ -51,8 +51,8 @@ def design(clip, stage):
             part.colour = colour
             part.draw(canvas, t)
 
-    names = [Text(clip.church, at=(120, 284), size=36, weight=700, wide=800, rows=1, least=28, cut=True, upper=True, track=2, **below),
-             Text("  /  ".join(filter(None, (clip.title, clip.passage))), at=(120, 1430), size=34, weight=700, wide=800, rows=1, least=28, cut=True, **below),
+    names = [Text(clip.church, at=(120, 1386 if clip.video else 284), size=36, weight=700, wide=800, rows=1, least=28, cut=True, upper=True, track=2, **below),
+             Text("  /  ".join(filter(None, (clip.title, clip.passage))), at=(120, 1434 if clip.video else 1430), size=34, weight=700, wide=800, rows=1, least=28, cut=True, **below),
              Text(clip.speaker, at=(120, 1478), size=32, wide=800, rows=1, least=28, cut=True, **below)]
     for part in names:
         part.ready(clip, stage)

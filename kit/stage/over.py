@@ -8,8 +8,8 @@ from __future__ import annotations
 from pathlib import Path
 
 
-def over_video(video, clip: dict, out, say=print) -> dict:
-    """`clip` is what kit.clips.material gives. Returns
+def over_video(video, clip: dict, out, say=print, faces=()) -> dict:
+    """`clip` is what kit.clips.material gives, and `faces` where the preacher's face stands (kit.following.camera). Returns
 
         {"file": the finished clip, "cover": a picture of it, "which": "week" (the clip's own design),
          "own" (the church's), "plain" (the kit's) or "instead" (the kit's, in place of the church's),
@@ -22,11 +22,11 @@ def over_video(video, clip: dict, out, say=print) -> dict:
     video, out = Path(video), Path(out)
     record = records.read(clip["ref"]) if clip.get("ref") else None
     week = clips.of_record(record) if record else {"name": out.stem, "sermon": clip.get("sermon") or {}, "clip": {}, "art": []}
-    week |= {"clip": {"title": clip.get("title") or "", "length": clip["length"], "phrases": clip["phrases"], "quiet": clip.get("quiet") or []}, "video": str(video),
+    week |= {"clip": {"title": clip.get("title") or "", "length": clip["length"], "phrases": clip["phrases"], "quiet": clip.get("quiet") or []}, "video": str(video), "faces": list(faces),
              "sound": str(clip["sound"]) if clip.get("sound") else str(video)}
     own = commands.weeks_own(record, "clip") if record else None
     if own is not None and not clips.for_video(own):
-        raise SystemExit(f"{own} has no part for the video this clip was cut from. Put stage.add(Footage()) first in it, or take the file away to have the church's design, or the kit's plain one.")
+        raise SystemExit(clips.no_footage(own))
     made = lock.make("clip", week, template=own)
     if made.faults or made.lost:
         raise SystemExit("The clip's words cannot go on its video yet:\n" + "\n".join(f"  {line}" for line in made.faults or made.plain_faults))

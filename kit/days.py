@@ -91,21 +91,40 @@ def only_ask(flow, step, record: dict, by_name: bool = False) -> str:
 
     if flow is None or not flows.is_posting(step) or not sent_off(step, record):
         return ""
-    held = holds(step, record, sent=False) or ({} if by_name else settled(flow, step, record, sent=False))
+    held = holds(step, record, sent=False, flow=flow) or ({} if by_name else settled(flow, step, record, sent=False))
     return held.get("why", "")
 
 
-def holds(step, record: dict, sent: bool = True) -> dict:
-    """Why a step that is otherwise ready waits for the day: {"day": "to come" | "over", "why"}; {} when it does
-    not. A post that was `sent_off` is let through on any day, to be asked after (`only_ask`)."""
+def sermon_first(flow, record: dict) -> str:
+    """Why a clip does not go out yet though it may itself: its sermon is on a flow and has not had its own yes, as such
+    a sermon is not on the website either. "" where nothing holds it: its sermon is public, on no flow, or its flow has
+    no pause; or the clip's flow says `ahead = true`."""
+    from . import clips, flows, records
+
+    if flow is not None and flow.ahead or not clips.is_clip(record) or (sermon := clips.sermon_of(record)) is None or sermon.get("public") or records.hidden(sermon):
+        return ""
+    pause = flows.unapproved(sermon)
+    if not pause and (broken := flows.unread(sermon)):
+        return f"its sermon, {sermon['id']}, is on the flow {broken[0]}, which cannot be read, so whether it has had its yes is not known (uv run kit flows)"
+    return pause and f"its sermon, {sermon['id']}, has not had its own yes yet (it waits at '{pause}'), and a clip does not go out before its sermon"
+
+
+def holds(step, record: dict, sent: bool = True, flow=None) -> dict:
+    """Why a step that is otherwise ready waits for the day, or a clip for its sermon: {"day": "to come" | "over" |
+    "sermon", "why"}; {} when it does not. A post that was `sent_off` is let through on any day, to be asked after (`only_ask`)."""
     from . import flows, records
 
-    if not flows.is_posting(step) or (day := stands(record)) in ("", "here") or sent and sent_off(step, record):
+    if not flows.is_posting(step) or sent and sent_off(step, record):
+        return {}
+    day, first = stands(record), sermon_first(flow, record)
+    if first and day != "over":
+        return {"day": "sermon", "why": first + (f". Its day is {said(record[PIECE])}" if day else "")}
+    if day in ("", "here"):
         return {}
     if day == "to come":
         return {"day": day, "why": f"it goes out on {said(record[PIECE])}"}
     return {"day": day, "why": f"its day, {said(record[PIECE]).partition(' from ')[0]}, went by without it, and nothing goes out late by itself. "
-                               f"To put it out on another: uv run kit set {records.ref(record)} {PIECE} DAY (a date, today, or friday)"}
+                               f"To put it out on another: uv run kit set {records.ref(record)} {PIECE} DAY (a date, today, or friday)" + (f". It waits for something else too: {first}" if first else "")}
 
 
 def place_of(step) -> str:
@@ -227,5 +246,5 @@ def missed(sermons: list[dict]) -> list[str]:
         if late:
             out.append(f"{records.ref(record)} was to go out on {said(record[PIECE]).partition(' from ')[0]}, and is not out: {', '.join(dict.fromkeys(late))}. It was not put out late. "
                        f"Ask for another day: uv run kit set {records.ref(record)} {PIECE} DAY"
-                       + ("" if any(w.get("day") for _, w in now_) else f". It waits for something else too: uv run kit next {records.ref(record)}"))
+                       + (f". It waits for something else too: {first}" if (first := next(filter(None, (sermon_first(f, record) for f in flows.under_way(record))), "")) else "" if any(w.get("day") for _, w in now_) else f". It waits for something else too: uv run kit next {records.ref(record)}"))
     return out

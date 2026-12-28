@@ -63,6 +63,7 @@ The file's name is the flow's name: lower-case words joined by hyphens, such as
 | `starts` | What starts it, and the command to run. This is a note for people and agents; the kit does not act on it. |
 | `ask` | What a person is asked for, early: `["title", "speaker"]`. `uv run kit next` begins with whichever of them are missing. |
 | `on` | What the flow works on. `"sermon"` when left out. Another [type of data](data-types.md), such as `"service"`. Or `"church"`: the flow runs for the church as a whole ([below](#a-flow-that-runs-for-the-church-as-a-whole)). |
+| `ahead` | For a flow of clips: `true` lets them go out before their sermon has its own yes ([Not before its sermon](clips.md#not-before-its-sermon)). |
 | `expects` | For a flow that sermons join part-way: the pieces a sermon already has when it joins, such as `["title", "date", "media"]`. |
 
 ### Each step

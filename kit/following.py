@@ -25,7 +25,11 @@ FPS = 5  # looks at the picture in a second
 WIDE = 1280  # how wide the picture is when it is looked at
 SURE_FACE, SURE_BODY = 0.6, 0.3
 SMALL, FAIR = 80, 130  # pixels a face is wide in the finished clip: under the first it is no clip of a person, over the second it is good
-QUICK = 90.0  # source pixels, of a picture 1280 wide, that the camera moves in a second at the most
+QUICK = 150.0  # source pixels, of a picture 1280 wide, that the camera moves in a second at the most
+FAR = 0.3  # of the frame's width: a face farther from its middle than this, and the frame does not stand still
+CALM = 0.19  # of the frame's width, to either side of its middle: as long as they stay in there, a frame that moves stands
+CUT = 0.15  # of a face: with more than this outside the frame, it is cut through
+SMALL_PICTURE = (64, 36)  # how large a picture is when one is laid against the next, to find where a shot begins
 
 MODELS = {
     "yolox_tiny.onnx": {"what": "YOLOX-tiny, which finds people", "license": "Apache 2.0", "of": "https://github.com/Megvii-BaseDetection/YOLOX", "size": "20 MB",
@@ -145,10 +149,11 @@ def _once(boxes, sure, shared: float = 0.45) -> list[list[float]]:
 
 def look(video: Path, start: float, length: float, folder: Path, log=print) -> dict:
     """What is in a stretch of a video, kept in `folder` so that it is looked at once:
-    {"size", "shots": [[begins, ends], ...], "looks": [{"people", "faces"}, ...] or None}. Boxes
-    are in pixels of the whole picture, times in seconds from the stretch's beginning."""
-    about = video.stat()
-    of = [video.name, about.st_size, about.st_mtime_ns, round(start, 2), round(length, 2)]
+    {"size", "rate", "shots": [[begins, ends], ...], "looks": [{"people", "faces"}, ...] or None}. Boxes
+    are in pixels of the whole picture, times in seconds from the stretch's beginning. A shot begins at
+    the very picture where the camera changes, of `rate` pictures a second."""
+    about, rate = video.stat(), rate_of(video)
+    of = [video.name, about.st_size, about.st_mtime_ns, round(start, 2), round(length, 2), rate]
     kept = folder / "looked.json"
     if kept.exists() and (held := json.loads(kept.read_text(encoding="utf-8"))).get("of") == of and held["looks"] is not None:
         return held
@@ -158,7 +163,10 @@ def look(video: Path, start: float, length: float, folder: Path, log=print) -> d
     info = media.probe(video)
     if info["kind"] != "video":
         raise media.MediaError(f"{video.name} has no picture in it.")
-    media.ffmpeg("-ss", f"{start:.3f}", "-i", video, "-t", f"{length:.3f}", "-an", "-vf", f"fps={FPS},scale='min({WIDE},iw)':-2", "-q:v", "3", folder / "look-%04d.jpg")
+    every, (across, down) = folder / "every.gray", SMALL_PICTURE
+    media.ffmpeg("-ss", f"{start:.3f}", "-t", f"{length:.3f}", "-i", video, "-filter_complex",
+                 f"[0:v:0]split=2[a][b];[a]fps={FPS},scale='min({WIDE},iw)':-2[looks];[b]fps={rate}:start_time=0,scale={across}:{down}:flags=area,format=gray[every]",
+                 "-map", "[looks]", "-q:v", "3", folder / "look-%04d.jpg", "-map", "[every]", "-f", "rawvideo", every)
     files = sorted(folder.glob("look-*.jpg"))
     if not files:
         raise media.MediaError(f"{video.name} has no picture at {start:.0f} seconds.")
@@ -174,15 +182,29 @@ def look(video: Path, start: float, length: float, folder: Path, log=print) -> d
     for file in files:
         with Image.open(file) as opened:
             image = opened.convert("RGB")
-        small.append(list(image.convert("L").resize((64, 36)).tobytes()))
+        small.append(list(image.convert("L").resize(SMALL_PICTURE).tobytes()))
         if finders:
-            scaled = lambda boxes: [[round(v * k, 1) for v in b[:4]] + [b[4]] for b in boxes]
-            looks.append({"people": scaled(finders.people(image)), "faces": scaled(finders.faces(image))})
-    held = {"of": of, "size": size, "shots": shots(small, looks or None, length), "looks": looks or None}
+            looks.append(_scaled(finders, image, k))
+    found = exactly(shots(small, looks or None, length), every.read_bytes(), rate, length)
+    every.unlink()
+    held = {"of": of, "size": size, "rate": rate, "shots": found, "looks": looks or None}
     from .records import write_json
 
     write_json(kept, held)
     return held
+
+
+def _scaled(finders, image, k: float) -> dict:
+    """Who is in a picture, in pixels of one `k` times as large."""
+    scaled = lambda boxes: [[round(v * k, 1) for v in b[:4]] + [b[4]] for b in boxes]
+    return {"people": scaled(finders.people(image)), "faces": scaled(finders.faces(image))}
+
+
+def rate_of(video: Path) -> int:
+    """How many pictures a second a clip of this video has: as many as the video, where that is 24, 25 or
+    30, so that none is shown twice; every second one of 48, 50 or 60; and 30 of any other."""
+    own = media.pictures_a_second(video)
+    return next((rate for rate in (24, 25, 30) for times in (1, 2) if abs(own - rate * times) < 0.1), 30)
 
 
 def _finders(log) -> Finders | None:
@@ -243,6 +265,32 @@ def shots(small: list[list[int]], looks: list[dict] | None, length: float) -> li
     return [[round(a, 2), round(b, 2)] for a, b in zip(edges, [*edges[1:], round(length, 2)])]
 
 
+def exactly(found: list[list[float]], every: bytes, rate: int, length: float) -> list[list[float]]:
+    """Shots whose edges were found a fifth of a second apart, each put at the very picture where the camera
+    changes. `every` is every picture of the stretch, small and grey. A dissolve has no such picture, and stays."""
+    much = SMALL_PICTURE[0] * SMALL_PICTURE[1]
+    picture = lambda n: every[n * much:(n + 1) * much]
+    apart = lambda a, b: sum(abs(p - q) for p, q in zip(picture(a), picture(b))) / much
+    many, edges = len(every) // much, [0.0]
+    for _, edge in found[:-1]:
+        first, last = max(1, math.floor((edge - 1.5 / FPS) * rate)), min(many - 1, math.ceil((edge + 0.5 / FPS) * rate))
+        if first < last:
+            jump, n = max((apart(n - 1, n), -n) for n in range(first, last + 1))
+            if jump >= max(8, 0.5 * apart(first - 1, last)):
+                edge = -n / rate - 0.005  # a hair before it, so that no rounding of a time puts it after
+        edges.append(round(edge, 3))
+    return [[a, b] for a, b in zip(edges, [*edges[1:], round(length, 2)])]
+
+
+def _within(held: dict, shot: dict) -> tuple[int, int]:
+    """The first and the last look that are of a shot and of no other. A look is of a moment that may lie a
+    tenth of a second to either side of its own."""
+    first = math.ceil((shot["start"] + 0.5 / FPS) * FPS - 1e-6) if shot["start"] > 0 else 0
+    last = _index(held, shot["end"] - 0.01) if shot["end"] >= held["shots"][-1][1] - 0.3 else math.floor((shot["end"] - 0.5 / FPS) * FPS + 1e-6)
+    first = min(first, _index(held, 1e9))
+    return first, max(first, min(last, _index(held, 1e9)))
+
+
 def _index(held: dict, seconds: float) -> int:
     count = len(held["looks"]) if held["looks"] else 10**9
     return min(max(int(seconds * FPS), 0), count - 1)
@@ -289,13 +337,13 @@ def _heads(looks: dict) -> list[dict]:
         if inside:
             n, f = min(inside, key=lambda each: each[1][1])
             taken.add(n)
-            out.append({"box": p, "x": (f[0] + f[2]) / 2, "y": (f[1] + f[3]) / 2, "face": True, "wide": f[2] - f[0]})
+            out.append({"box": p, "x": (f[0] + f[2]) / 2, "y": (f[1] + f[3]) / 2, "face": True, "wide": f[2] - f[0], "high": f[3] - f[1]})
         else:
-            out.append({"box": p, "x": (p[0] + p[2]) / 2, "y": p[1] + 0.15 * (p[3] - p[1]), "face": False, "wide": 0})
+            out.append({"box": p, "x": (p[0] + p[2]) / 2, "y": p[1] + 0.15 * (p[3] - p[1]), "face": False, "wide": 0, "high": 0})
     for n, f in enumerate(looks["faces"]):  # a face over a pulpit, with no body to be seen
         if n not in taken:
             high = f[3] - f[1]
-            out.append({"box": [f[0] - high * 0.6, f[1] - high * 0.3, f[2] + high * 0.6, f[3] + high * 2], "x": (f[0] + f[2]) / 2, "y": (f[1] + f[3]) / 2, "face": True, "wide": f[2] - f[0]})
+            out.append({"box": [f[0] - high * 0.6, f[1] - high * 0.3, f[2] + high * 0.6, f[3] + high * 2], "x": (f[0] + f[2]) / 2, "y": (f[1] + f[3]) / 2, "face": True, "wide": f[2] - f[0], "high": high})
     return out
 
 
@@ -303,30 +351,30 @@ def _heads(looks: dict) -> list[dict]:
 
 
 def follow(held: dict, shot: dict) -> dict:
-    """Where the person pointed at is all through a shot: {"x": [seconds, pixels across] for each
-    look they were found in, "found": the share of the looks, "face": how wide the face is, in
-    pixels}. `shot` is one of the piece `preacher`, its point taken in the middle of the shot."""
+    """Where the person pointed at is all through a shot: {"at": [{"t", "x", "y", "wide", "high"}, ...] for each
+    look they were found in, the size being their face's and 0 where it is not seen, "found": the share of the
+    looks, "lost": the seconds of the others, "face": how wide the face is, in pixels}. `shot` is one of the
+    piece `preacher`, its point taken in the middle of the shot."""
     wide, high = held["size"]
     here = (shot["x"] * wide, shot["y"] * high)
-    first, last = _index(held, shot["start"]), _index(held, max(shot["end"] - 0.01, shot["start"]))
-    begin = min(max(_index(held, (shot["start"] + shot["end"]) / 2), first), last)
     if not held["looks"]:
-        return {"x": [], "found": 0.0, "face": 0}
-    where: dict[int, float] = {}
-    faces = []
+        return {"at": [], "found": 0.0, "lost": [], "face": 0}
+    first, last = _within(held, shot)
+    begin = min(max(_index(held, (shot["start"] + shot["end"]) / 2), first), last)
+    where: dict[int, dict] = {}
     for way in (range(begin, last + 1), range(begin - 1, first - 1, -1)):
         x, y, lost = *here, 0
         for i in way:
             near = min(_heads(held["looks"][i]), key=lambda p: math.hypot(p["x"] - x, 0.5 * (p["y"] - y)), default=None)
-            reach = (0.05 + 0.02 * min(lost, 5)) * wide
+            reach = (0.07 + 0.02 * min(lost, 5)) * wide
             if near and math.hypot(near["x"] - x, 0.5 * (near["y"] - y)) < reach:
-                x, y, lost = 0.6 * x + 0.4 * near["x"], 0.6 * y + 0.4 * near["y"], 0
-                where[i] = near["x"]
-                if near["wide"]:
-                    faces.append(near["wide"])
+                x, y, lost = near["x"], near["y"], 0  # where they were last: a mean lags behind one who turns quickly, and lets go of them
+                where[i] = {"t": round(i / FPS, 2), "x": round(x, 1), "y": round(y, 1), "wide": near["wide"], "high": near["high"]}
             else:
                 lost += 1
-    return {"x": [[round(i / FPS, 2), round(where[i], 1)] for i in sorted(where)], "found": len(where) / (last - first + 1), "face": sorted(faces)[len(faces) // 2] if faces else 0}
+    faces = sorted(p["wide"] for p in where.values() if p["wide"])
+    return {"at": [where[i] for i in sorted(where)], "found": len(where) / (last - first + 1), "lost": [round(i / FPS, 2) for i in range(first, last + 1) if i not in where],
+            "face": faces[len(faces) // 2] if faces else 0}
 
 
 def frame(size: list[int], closer: float = 1.0) -> tuple[int, int]:
@@ -337,32 +385,88 @@ def frame(size: list[int], closer: float = 1.0) -> tuple[int, int]:
 
 
 def camera(held: dict, preacher: list[dict], move: bool, closer: float = 1.0, fps: int = 30) -> dict:
-    """The upright frame through the whole clip: {"width", "height", "path": [[seconds, left, top], ...],
-    only where it changes, "face": the narrowest shot's face in the finished clip, or 0 when none
-    was seen, "found": the least share of looks the person was found in, "moves"}."""
+    """The upright frame through the whole clip:
+
+        {"shots": [{"start", "end", "width", "height", "path": [[seconds, left, top], ...]}, ...], the path only where it changes,
+         "width": the narrowest shot's, "moves": whether it moves within a shot,
+         "face": the narrowest shot's face in the finished clip, or 0 when none was seen,
+         "found": the least share of looks the person was found in,
+         "outside": [[from, to], ...] where their face is cut through by the frame's edge or is not in it,
+         "lost": [[from, to], ...] where nobody was found, so that nothing is known,
+         "faces": [[seconds, left, top, right, foot], ...] where the face stands in the finished clip, 1080 by 1920}"""
     wide, high = held["size"]
-    across, down = frame(held["size"], closer)
-    path, faces, found, moves = [], [], [], False
+    out, faces, found, moves, outside, lost, stands = [], [], [], False, [], [], []
     for shot in preacher:
+        across, down = frame(held["size"], float(shot.get("closer") or closer))
+        one = {"start": shot["start"], "end": shot["end"], "width": across, "height": down}
         if "x" not in shot:  # nobody is preaching here: the middle of the picture
-            left, top = (wide - across) / 2, (high - down) / 2
-            path.append([shot["start"], left, top])
+            out.append({**one, "path": [[shot["start"], (wide - across) / 2, (high - down) / 2]]})
             continue
         seen = follow(held, shot)
         if seen["face"]:
             faces.append(seen["face"] * 1080 / across)
         top = min(max(shot["y"] * high - down * 0.36, 0), high - down)
-        spots = seen["x"]
-        if spots:
+        if seen["at"]:
             found.append(seen["found"])
-        middles = [x for _, x in spots] or [shot["x"] * wide]
+        middles = [p["x"] for p in seen["at"]] or [shot["x"] * wide]
         still = sorted(middles)[len(middles) // 2]
-        outside = sum(abs(x - still) > 0.3 * across for x in middles) / len(middles)
-        lefts = _moving(spots, shot, across, wide, fps) if move and outside > 0.02 else [[shot["start"], still]]
+        strays = any(abs(x - still) > FAR * across for x in middles)  # one look is enough: it is a face that leaves the picture
+        lefts = _moving([[p["t"], p["x"]] for p in seen["at"]], shot, across, wide, fps) if move and strays else [[shot["start"], still]]
         moves = moves or len(lefts) > 1
-        path += [[t, min(max(x - across / 2, 0), wide - across), top] for t, x in lefts]
-    return {"width": across, "height": down, "path": [[round(t, 3), round(x, 1), round(y, 1)] for t, x, y in path],
-            "face": round(min(faces)) if faces else 0, "found": min(found) if found else 0.0, "moves": moves}
+        path = [[round(t, 3), round(min(max(x - across / 2, 0), wide - across), 1), round(top, 1)] for t, x in lefts]
+        out.append({**one, "path": path})
+        k = 1080 / across
+        for p in seen["at"]:
+            left, _ = _stands(path, p["t"])
+            half, tall = (p["wide"] or seen["face"]) / 2, (p["high"] or seen["face"]) / 2
+            box = [(p["x"] - half - left) * k, (p["y"] - tall - top) * k, (p["x"] + half - left) * k, (p["y"] + tall - top) * k]
+            if p["wide"]:
+                stands.append([p["t"], *(round(v) for v in box)])
+            if max(-box[0], box[2] - 1080) > CUT * 2 * half * k or max(-box[1], box[3] - 1920) > CUT * 2 * tall * k:
+                outside.append(p["t"])
+        lost += seen["lost"]
+    return {"shots": out, "width": min(s["width"] for s in out), "moves": moves, "face": round(min(faces)) if faces else 0, "found": min(found) if found else 0.0,
+            "outside": _spans(outside), "lost": _spans(lost), "faces": stands}
+
+
+def _stands(path: list, t: float) -> tuple[float, float]:
+    """Where the frame's corner is at a time."""
+    here = path[0]
+    for row in path:
+        if row[0] > t + 1e-6:
+            break
+        here = row
+    return here[1], here[2]
+
+
+def _spans(times: list[float]) -> list[list[float]]:
+    """Looks that follow one another, as stretches of time."""
+    out: list[list[float]] = []
+    for t in sorted(times):
+        if out and t - out[-1][1] < 1.5 / FPS:
+            out[-1][1] = t
+        else:
+            out.append([t, t])
+    return out
+
+
+def told(seen: dict) -> list[str]:
+    """What the person who is asked about the clip should know of the frame. The kit says so whenever a
+    face leaves it, whatever the reason, and whenever it does not know."""
+    from .text import clock
+
+    def when(spans: list) -> str:
+        said = [clock(a) if clock(a) == clock(b) else f"{clock(a)} to {clock(b)}" for a, b in spans]
+        said = list(dict.fromkeys(said))
+        return ", ".join(said[:5]) + (f" and {len(said) - 5} times more" if len(said) > 5 else "")
+
+    out = []
+    if seen["outside"]:
+        out.append(f"the preacher's face leaves the frame, or is cut through by its edge, at {when(seen['outside'])} of the clip. Look there. It helps to begin or end the piece elsewhere, "
+                   "to have the frame follow (`camera = \"follow\"`), or to come less close (`closer`)")
+    if long := [span for span in seen["lost"] if span[1] - span[0] >= 0.5]:
+        out.append(f"the kit did not find the preacher in the picture at {when(long)} of the clip, so it does not know whether they are in the frame there. Look there")
+    return out
 
 
 def _moving(spots: list, shot: dict, across: float, wide: int, fps: int) -> list[list[float]]:
@@ -379,7 +483,7 @@ def _moving(spots: list, shot: dict, across: float, wide: int, fps: int) -> list
             last = before[1] + (after[1] - before[1]) * (i - before[0]) / (after[0] - before[0]) if before and after else (after or before or (0, last))[1]
         line.append(last)
     calm = [sorted(line[max(i - 2, 0):i + 3])[len(line[max(i - 2, 0):i + 3]) // 2] for i in range(count)]
-    band, at, wanted = 0.13 * across, calm[0], []
+    band, at, wanted = CALM * across, calm[0], []
     for x in calm:
         at = x - band if x > at + band else x + band if x < at - band else at
         wanted.append(at)
@@ -398,17 +502,30 @@ def _moving(spots: list, shot: dict, across: float, wide: int, fps: int) -> list
 
 
 def upright(video: Path, start: float, length: float, held: dict, seen: dict, sound: Path, out: Path, folder: Path, fps: int = 30) -> None:
-    """Cut the stretch upright, 1080 by 1920, with the clip's own sound."""
-    path = seen["path"]
-    same = all(p[1:] == path[0][1:] for p in path)
-    if same:
-        picture = f"fps={fps},crop={seen['width']}:{seen['height']}:{path[0][1]:.0f}:{path[0][2]:.0f},scale=1080:1920:flags=lanczos"
-    else:  # made larger first, so that the frame can move by less than one of its pixels
-        k = 1080 / seen["width"]
-        wide, high = (max(round(n * k / 2) * 2, m) for n, m in zip(held["size"], (1080, 1920)))
-        told = folder / "camera.txt"
-        told.write_text("".join(f"{t:.3f} crop x {min(x * k, wide - 1080):.1f}, crop y {min(y * k, high - 1920):.1f};\n" for t, x, y in path), encoding="utf-8", newline="\n")
-        named = str(told.resolve()).replace("\\", "/").replace(":", "\\:").replace("'", "'\\\\\\''")
-        picture = f"fps={fps},scale={wide}:{high}:flags=bicubic,sendcmd=f='{named}',crop=1080:1920:{path[0][1] * k:.1f}:{path[0][2] * k:.1f}"
-    media.ffmpeg("-ss", f"{start:.3f}", "-i", video, "-i", sound, "-t", f"{length:.3f}", "-map", "0:v:0", "-map", "1:a:0", "-vf", f"{picture},setsar=1",
+    """Cut the stretch upright, 1080 by 1920, with the clip's own sound. Each shot is cut by itself, from its
+    first picture to its last, and may come closer than another. The first picture stands at 0: a video whose
+    pictures do not fall on the clip's own would otherwise begin a picture late, and what is looked up in it
+    would be another picture than what is read through to."""
+    parts, chains = seen["shots"], []
+    begins = [math.ceil(round(shot["start"] * fps, 3)) if n else 0 for n, shot in enumerate(parts)]
+    for n, (shot, first) in enumerate(zip(parts, begins)):
+        path = [[t - first / fps, x, y] for t, x, y in shot["path"]]
+        trim = f"trim=start_frame={first}" + (f":end_frame={begins[n + 1]}" if n + 1 < len(parts) else "") + ",setpts=PTS-STARTPTS," if len(parts) > 1 else ""
+        if all(p[1:] == path[0][1:] for p in path):
+            chain = f"crop={shot['width']}:{shot['height']}:{path[0][1]:.0f}:{path[0][2]:.0f},scale=1080:1920:flags=lanczos"
+        else:  # made larger first, so that the frame can move by less than one of its pixels
+            k = 1080 / shot["width"]
+            wide, high = (max(round(n_ * k / 2) * 2, m) for n_, m in zip(held["size"], (1080, 1920)))
+            told_ = folder / f"camera-{n + 1}.txt"
+            told_.write_text("".join(f"{max(t, 0):.3f} crop x {min(x * k, wide - 1080):.1f}, crop y {min(y * k, high - 1920):.1f};\n" for t, x, y in path), encoding="utf-8", newline="\n")
+            named = str(told_.resolve()).replace("\\", "/").replace(":", "\\:").replace("'", "'\\\\\\''")
+            chain = f"scale={wide}:{high}:flags=bicubic,sendcmd=f='{named}',crop=1080:1920:{path[0][1] * k:.1f}:{path[0][2] * k:.1f}"
+        chains.append(f"{trim}{chain},setsar=1")
+    whole = f"[0:v:0]fps={fps}:start_time=0"
+    if len(chains) == 1:
+        graph = f"{whole},{chains[0]}[v]"
+    else:
+        names = range(len(chains))
+        graph = f"{whole},split={len(chains)}{''.join(f'[a{n}]' for n in names)};" + ";".join(f"[a{n}]{chain}[b{n}]" for n, chain in zip(names, chains)) + f";{''.join(f'[b{n}]' for n in names)}concat=n={len(chains)}:v=1:a=0[v]"
+    media.ffmpeg("-ss", f"{start:.3f}", "-i", video, "-i", sound, "-t", f"{length:.3f}", "-filter_complex", graph, "-map", "[v]", "-map", "1:a:0", "-r", str(fps),
                  "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", *media.AAC_CODER, "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", out)

@@ -1,6 +1,6 @@
 title = "A clip"
 about = "A short upright video of one piece of a sermon, that moves with the voice: for Reels and Shorts, where it is seen on a phone, often with the sound off."
-size = "1080 by 1920 pixels, 30 pictures a second. It is looked at on a phone, about 390 pixels wide."
+size = "1080 by 1920 pixels, 30 pictures a second, or 24 or 25 where it is cut from a video that has so many. It is looked at on a phone, about 390 pixels wide."
 must = [
   "Every word that is said, as it is said, while it is said.",
 ]

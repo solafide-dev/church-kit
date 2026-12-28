@@ -97,7 +97,7 @@ check = "python:yt_dlp"
 how = "Run `uv sync --extra youtube` in the church's folder."
 
 [settings.import_from]
-about = "For importing: the playlist or channel sermons are brought in from, by its address (a playlist's id will do). A channel's address brings in its videos and its past live streams. This is not `playlist`, the playlist a posted video is added to."
+about = "For importing: the playlist or channel sermons are brought in from, by its address (a playlist's id will do). A channel's address brings in its videos and its past live streams, and one video's address that video alone. This is not `playlist`, the playlist a posted video is added to."
 default = ""
 needed_for = ["importing.list"]
 

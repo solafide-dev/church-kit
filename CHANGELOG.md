@@ -3,6 +3,50 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
+## With the next version: clips from video
+
+(This part is written for whichever version it goes out with, and is moved there whole.)
+
+### What a church has to do
+
+Nothing has to be moved. Two things are different from now on where a church makes clips: **a clip does not go out before its sermon has its own yes**, and a clip from video looks a little different in the kit's own designs, with everything below the face.
+
+### For the church's agent
+
+1. **Where the church posts clips,** tell it: a clip that has its yes and its day now waits while its sermon still waits for a yes at a pause of its own flow, as that sermon is not on the website either. `uv run kit clips` says which clips wait. If the church wants its clips out first, write
+   `ahead = true` at the top of the clips' flow (`docs/clips.md`, "Not before its sermon"). Do not write it unless they say so.
+2. **Where it cuts clips from video,** read "From video" in `docs/clips.md` and "Over a video" in `docs/clips-look.md`. If the church has a design of its own for clips (`design/templates/clip.py`), look at it over a real one: `uv run kit design show clip --week CLIP`. A name or a shade at the
+   top lies across the face of a preacher who is filmed close. Move it below the words, show the church, and take its yes anew. If you copied `clip-from-video` into `custom/` to mend its frame, go back to the kit's.
+3. **Pass on what is said of the picture** at the pause: a face that leaves the frame, a preacher who was not found, words over a face.
+4. **When you read a transcript,** look twice at the small words that turn a sentence round (`docs/fixing-things.md`, "A wrong word in the transcript").
+
+Leave alone: clips that are drawn or posted. None has to be made again.
+
+### What changed
+
+**Clips from video**
+
+- **A recording of 24 pictures a second is no longer refused** with "a moment that is drawn twice comes out different", for which the design was blamed. A clip has as many pictures a second as its recording, where that is 24, 25 or 30; before, one in five was shown twice.
+- **The frame keeps to a preacher who turns quickly,** and goes after one whose face comes near its edge even for a moment. It let go of them before, and said that the frame stood still.
+- **The kit says so when the face leaves the frame,** or is cut through by its edge, and when the preacher was not found.
+- **A change of camera is cut at the very picture.** Before, a few pictures could show the wrong part of the room.
+- **One shot can come closer than the others:** `closer` in the answer of `who-is-preaching`.
+- **Whoever chooses the pieces is shown where the cameras change** and how large the faces are there, in a flow that cuts clips from video.
+- **The kit's own designs leave the face alone.** The church's name and its shade stood across the forehead of a preacher filmed close. They are under the words now.
+- **Words that lie over the face are told of.**
+- **A design is looked at over the clip's own picture** before the whole is drawn: `uv run kit design show clip --week CLIP`. [Over a video](docs/clips-look.md#over-a-video).
+- **One design for all the clips of a sermon:** `uv run kit design week clip SERMON --all`. [How](docs/clips-look.md#one-design-for-all-the-clips-of-a-sermon).
+
+**Posting clips**
+
+- **A clip waits for its sermon's yes.** [Not before its sermon](docs/clips.md#not-before-its-sermon).
+
+**Working with the kit**
+
+- **One YouTube video** can be brought in by its address: `--video` with a flow that begins with `import-youtube`, or as `import_from`.
+- **A machine with no thread to spare is said to be that,** and not a fault of the recording or the design. Fewer pieces of a clip are then drawn side by side, and the last waits and tries again.
+- **[A wrong word in the transcript](docs/fixing-things.md#a-wrong-word-in-the-transcript)** says which words to look at twice.
+
 ## 0.9.2: a clip as a story, on its day, and only where it is to go (December 2026)
 
 ### What a church has to do

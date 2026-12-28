@@ -77,6 +77,8 @@ give the playlist or the channel:
 import_from = "https://www.youtube.com/playlist?list=..."   # or the channel: https://www.youtube.com/@yourchurch
 ```
 
+**One video alone** is brought in by its own address: `uv run kit start FLOW --video https://youtu.be/...`, where the flow begins with `import-youtube` and `import_from` names the church's channel already; or with that address as `import_from`.
+
 A channel brings in its videos and its past live streams. A playlist of sermons alone
 is better where the channel holds other things too.
 

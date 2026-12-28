@@ -163,9 +163,11 @@ def check(seen, held: dict, rules: dict, approved: set | None = None) -> dict:
         notes.append(f"a line that is drawn runs through \u201c{name}\u201d, {_at(times)}")
     for (one, other), times in list(standing_on(seen).items())[:4]:
         tell.setdefault("touch", []).append(f"\u201c{one}\u201d stands on \u201c{other}\u201d: their letters touch, {_at(times)}")
+    for name, times in list(over_a_face(seen, held).items())[:4]:
+        tell.setdefault("face", []).append(f"{name} over the preacher's face, {_at(times)}")
     # Can they be read against what is behind them? --------------------------------------------------------------------
     faults += unreadable(seen, held, size)
-    if stepped := [t for t, ground in zip(seen.times, seen.grounds) if _steps(ground)]:
+    if not held.get("video") and (stepped := [t for t, ground in zip(seen.times, seen.grounds) if _steps(ground)]):
         notes.append(f"soft dark light shows steps, {_at(stepped)}: leave stage.grain at 1, and let light come from the stage's own parts and not from a picture with a smooth gradient in it")
     if not seen.steady:
         faults.append("a moment that is drawn twice comes out different: something in the design remembers what was drawn before it, or leaves things to chance. A clip is drawn in pieces, out of their order: "
@@ -183,11 +185,30 @@ def check(seen, held: dict, rules: dict, approved: set | None = None) -> dict:
     return {"faults": faults, "tell": tell, "notes": list(dict.fromkeys(notes)), "standing": own, "lost": lost}
 
 
+def over_a_face(seen, held: dict) -> dict:
+    """The words that stand on the preacher's face, as far as it is known where that is, and when."""
+    faces, out = held.get("faces") or [], {}
+    if not faces:
+        return out
+    for moment in seen.log:
+        near = min(faces, key=lambda f: abs(f[0] - moment["t"]))
+        if abs(near[0] - moment["t"]) > 0.15 or moment["t"] > held["length"]:
+            continue  # after the voice its last picture stays, dark, behind the closing card
+        _, left, top, right, foot = near
+        face = (left, top, right, foot)
+        for one in moment["said"]:
+            if one["alpha"] > FAINT and _over(_letters_of(one), face) > 0.02:
+                out.setdefault("the words that are said lie" if one["role"] == "words" else f"\u201c{_short(one['text'], 30)}\u201d lies", []).append(moment["t"])
+    return out
+
+
 def of_moments(seen, held: dict, rules: dict) -> dict:
     """What can be said of single moments that somebody asked for: words over each other, and words that cannot
     be read there. Whether every word is there and in time takes the whole clip."""
     faults = [f"\u201c{one}\u201d and \u201c{other}\u201d lie over each other, {_at(times)}" for (one, other), times in list(_lying_over(seen).items())[:4]]
-    return {"faults": faults + unreadable(seen, held, rules["checks"]), "tell": {"touch": said} if (said := [f"\u201c{one}\u201d stands on \u201c{other}\u201d: their letters touch, {_at(times)}" for (one, other), times in list(standing_on(seen).items())[:4]]) else {}}
+    tell = {"touch": [f"\u201c{one}\u201d stands on \u201c{other}\u201d: their letters touch, {_at(times)}" for (one, other), times in list(standing_on(seen).items())[:4]],
+            "face": [f"{name} over the preacher's face, {_at(times)}" for name, times in list(over_a_face(seen, held).items())[:4]]}
+    return {"faults": faults + unreadable(seen, held, rules["checks"]), "tell": {about: said for about, said in tell.items() if said}}
 
 
 def unreadable(seen, held: dict, size: dict) -> list[str]:
