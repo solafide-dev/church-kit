@@ -126,6 +126,52 @@ def test_each_thing_that_changed_is_a_sentence_of_its_own(church, was, now, said
     assert said in words and ".." not in words, words
 
 
+BULLETIN = '''title = "Bulletin"
+on = "service"
+[steps.take]
+tool = "service-from-a-person"
+[steps.bulletin]
+tool = "make-bulletin"
+after = ["take"]
+[steps.ok]
+pause = "Is the bulletin right?"
+after = ["{ok}"]
+[steps.send]
+tool = "send"
+what = "bulletin"
+to = "{to}"
+after = ["bulletin"{after}]
+'''
+
+
+@pytest.mark.parametrize("ok, to, after, said", [
+    ("bulletin", "folder", "", "Goes out without a yes: the bulletin (to a folder)."),
+    ("bulletin", "drive", "", "Goes out without a yes: the bulletin (to Google Drive)."),
+    ("bulletin", "folder", ', "ok"', ""),
+    ("take", "email", ', "ok"', "Nobody is asked about the bulletin (to somebody by email) before it is sent."),
+])
+def test_what_is_sent_before_the_yes_is_named_like_a_post(church, ok, to, after, said):
+    from kit import plainly
+
+    flow = church.flow("bulletin", BULLETIN.format(ok=ok, to=to, after=after))
+    assert flow.problems == [] and plainly.unasked(flow) == said
+
+
+@pytest.mark.parametrize("pause, more", [
+    ("Is the card right? Did the treasurer pay? May it go out?", "and two more questions"),
+    ("Is the card right? Did the treasurer pay for the license?", "and one more question"),
+    ("Is the card right? If something isn't right, what should be different?", ""),
+    ("Is the card right? It goes on the website.", ""),
+])
+def test_a_pause_that_asks_more_than_one_thing_does_not_look_as_if_it_asked_one(church, pause, more):
+    from kit import plainly
+
+    flow = church.flow("week", WEEK.replace("Is the card right?", pause))
+    box = boxes(flow)["card-yes"]
+    assert box.title == "Is the card right?" and box.under == "\n".join(filter(None, [more, "you say yes"]))
+    assert " ".join(filter(None, ["“Is the card right?”", more])) + " and “Is it all okay?”" in plainly.wanted(flow)
+
+
 def test_a_pause_in_the_churchs_own_words_still_says_that_it_takes_a_yes(church):
     text = WEEK.replace('pause = "Is the card right?"', 'pause = "Is the card right?"\nsays = ["The card is shown", "by email"]')
     assert boxes(church.flow("week", text))["card-yes"].under == "by email\nyou say yes"
@@ -157,7 +203,10 @@ def test_what_was_not_part_of_it_then_has_no_check_mark(church):
     out, looks_ = plainly.boxes_of(church.flows.get("week"), church.records.read("2026-01-04-a"))
     under = {b.id: b.under for b in out}
     assert looks_["card-yes"] == looks_["plan"] == "apart" and looks_["approve"] == looks_["card"] == "done"
-    assert under["card-yes"] == "Nobody was asked this" and under["plan"] == "Not done for this one"
+    assert under["card-yes"] == under["plan"] == "Not a step of its own then"
+    renamed = church.flow("week", WEEK.replace("approve", "the-yes"))  # its yes is in the history, under the old name
+    out, looks_ = plainly.boxes_of(renamed, church.records.read("2026-01-04-a"))
+    assert looks_["the-yes"] == "apart" and {b.id: b.under for b in out}["the-yes"] == "Not a step of its own then"
 
 
 @pytest.mark.parametrize("pause, title", [

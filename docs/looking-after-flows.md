@@ -58,7 +58,7 @@ Do this for each step that uses a tool of your own. Otherwise, the picture shows
 
 If your church [says who gets asked](people.md#whom-a-step-asks), the picture says it too: any elder, every elder, one after the other, and who's next if nobody answers.
 
-A short question in a `pause`, up to 60 characters, is shown the way your church wrote it. For a longer one, ChurchKit uses a few words of its own, so put the question first and keep it short.
+A short question in a `pause`, up to 60 characters, is shown the way your church wrote it. For a longer one, ChurchKit uses a few words of its own, so put the question first and keep it short. The picture doesn't show what a pause says after its question. It only tells you when there are more questions.
 
 ## Show a change before it's made
 
