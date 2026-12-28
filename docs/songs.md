@@ -2,9 +2,8 @@
 
 > "Our songs are in two places, and the words don't match."
 
-The kit can keep all your church's songs in one library: the lyrics, the order each one is sung in, the keys, who
-wrote it, the copyright, and its number in the hymnal. The bulletin and the slides take the lyrics from there, so a typo you fix
-once stays fixed. The songs can go back out to OpenLP, too.
+ChurchKit keeps all your songs in one library, with the lyrics, keys, verse order, copyright and hymnal numbers. Your bulletins and
+slides use the same lyrics, so when you fix a typo, it stays fixed. You can send your songs back to OpenLP, too.
 
 ## What to say to your agent
 
@@ -31,7 +30,7 @@ as it always has.
 
 ---
 
-The rest of this page is for your agent, or for you at a keyboard.
+The rest of this page is for your agent, or for you at a command line.
 
 ## Bring them in
 

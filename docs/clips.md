@@ -2,12 +2,11 @@
 
 > "We ought to be posting clips, but nobody has time to make them."
 
-A clip is the best thirty seconds or so of a sermon, made for a phone: a vertical video with the words lighting up as they're
-spoken. People who would never go looking for a whole sermon come across it. Your agent finds the good parts, makes the clips, shows
-them to you, and posts them on the days you pick.
+Clips are short vertical videos of a sermon's best moments, with captions that light up as they're spoken. Your agent finds the moments,
+makes the clips, shows them to you, and posts them on the days you pick.
 
-**You don't need video.** If all you have is audio, the agent draws a picture that moves with the voice. If you have video,
-it crops in on whoever is preaching.
+**You don't need video.** If all you have is audio, your agent makes graphics that move with the preacher's voice. If you have video, it
+crops in on the preacher.
 
 ## What to say to your agent
 
@@ -41,7 +40,7 @@ which can get a clip muted or blocked.
 
 ---
 
-The rest of this page is for your agent, or for you at a keyboard.
+The rest of this page is for your agent, or for you at a command line.
 
 ## Set it up
 

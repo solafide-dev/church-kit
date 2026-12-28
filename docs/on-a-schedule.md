@@ -2,8 +2,7 @@
 
 > "I want it done by Sunday afternoon without anyone having to remember."
 
-A flow says what gets done. Something still has to start it. You have three choices: your agent's own schedule, a timer on a
-computer, or GitHub.
+ChurchKit doesn't start by itself. You can have your agent start it on a schedule, set a timer on a computer, or use GitHub.
 
 ## What to say to your agent
 
@@ -21,7 +20,7 @@ you when you're not in the chat ([People](people.md), [email](providers/email.md
 
 ---
 
-The rest of this page is for your agent, or for you at a keyboard.
+The rest of this page is for your agent, or for you at a command line.
 
 ## What the schedule runs
 

@@ -1,8 +1,28 @@
 # Posting your sermons
 
-> "Put it up on YouTube, Spotify and Facebook, the same way every week."
+> "Put it on YouTube, Spotify and Facebook, the same way every week."
 
-For the agent doing the work, and for whoever sets it up.
+ChurchKit can post each sermon to YouTube, Spotify and Facebook, with the right title, description and artwork for each one. You see everything
+before it goes out. It checks each site first, so nothing gets posted twice.
+
+## What to say to your agent
+
+> Set up posting to our YouTube channel and our Facebook page. Do a test post that nobody else can see, and show it to me.
+
+> Here's a post we were happy with. Write ours like that.
+
+> Don't put hashtags or emojis in our posts.
+
+**What you'll do once:** sign in to each site when your agent asks, and look at the test post. Use accounts that belong to the church instead of one person's
+own account. That way nothing breaks when somebody moves on.
+
+**What you'll do each week:** read the posts and approve them. You can do that in the chat or by email.
+
+If you want to post something yourself, that's fine too. Your agent can [find your post and save the link](#a-place-you-post-to-by-hand).
+
+---
+
+The rest of this page is for your agent, or for you at a command line.
 
 ## How posting works
 

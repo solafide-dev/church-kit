@@ -9,7 +9,8 @@ goes out.
 Each idea says whether it's ready now:
 
 - **Comes with ChurchKit.** Your agent sets it up with you, and you can start using it.
-- **Your agent builds it.** ChurchKit has most of the pieces, and your agent adds what's missing. It only has to do that once.
+- **Your agent builds it.** ChurchKit has most of the pieces, and your agent adds what's missing. It only has to do that once. Ask it what's involved
+  before it starts.
 
 **These are just examples.** If you need something else, [tell your agent about it](#dont-see-what-you-need).
 
@@ -136,7 +137,7 @@ Your agent can turn a sermon transcript into a large-print handout you can take 
 ![Two pages of a folded bulletin: one with a responsive call to worship, two hymns with full lyrics and a psalm, and one with announcements, upcoming events and room for sermon notes](pictures/bulletin-week.png)
 
 Send in the order of service and get back a bulletin you can print. Add responsive readings, announcements, upcoming events and a
-place for notes. If you don't use a screen, print the full lyrics too.
+place for notes. If you don't use a screen, print the full lyrics too. To add announcements, just type them in the chat.
 
 > Make our bulletin for Sunday. Here's a photo of the order of service, and here's an old bulletin we like.
 

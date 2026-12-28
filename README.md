@@ -72,7 +72,8 @@ You need an AI agent that can use a computer and a web browser by itself. Set as
 > Read https://solafide.dev/church-kit/start/ and set up ChurchKit for our church. Follow it exactly, and ask me for
 > anything you need, one question at a time. I am not a technical person.
 
-The agent asks what you need help with, and it handles the setup. [Start here](docs/start.md) has the details. If you're
+The agent asks what you need help with, and it handles the setup. You only connect the accounts you want it to use, so you don't need
+YouTube to make a bulletin. [Start here](docs/start.md) has the details. If you're
 comfortable with a command line, you can also [set it up yourself](docs/by-yourself.md).
 
 **Already have ChurchKit?** Ask your agent, "What else could you do for us?" To see what's new, check the
@@ -232,7 +233,7 @@ Your church gets its own private copy of ChurchKit.
 | `AGENTS.md` | Instructions for the agent. |
 | `tools/`, `providers/`, `checks/`, `contracts/`, `kit/`, `docs/` | ChurchKit itself. Updates replace these. |
 
-Recordings and videos are too big to store here, so they stay on the computer that does the work, in `work/`. The sermon
+Recordings and videos are too big to store here, so they stay on your agent's computer (or yours, if you run ChurchKit yourself), in `work/`. The sermon
 website has its own public copy that holds only the finished pages.
 
 ## Scripture text

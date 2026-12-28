@@ -1,7 +1,7 @@
 # Set up by yourself
 
-For someone at home with a terminal and with GitHub. If that is not you, use
-[Start here](start.md): you give an AI agent one message and answer its questions.
+This page is for you if you're comfortable with a command line and with GitHub. If you're not, use
+[Start here](start.md). You send an AI agent one message and answer its questions.
 
 You can run all of this without an agent. Two or three steps take judgment (summarizing a sermon,
 writing a post), and those need an agent, a free Gemini key, or you.

@@ -1,11 +1,24 @@
 # Build your own
 
-> "We need it to do something it does not do."
+> "Can it do this one other thing?"
 
-What comes with the kit is where a church begins. Whatever else it needs done with its data, with a system
-it uses, or with work of its own, can be made here: a tool, a job for the agent, a way in to another system, a
-new kind of record, a rule. What a church makes is in the same formats as the kit's own and lives in one folder,
-`custom/`. A flow names it, `uv run kit check` checks it, and an update never touches it.
+If ChurchKit doesn't do something you need, your agent can add it: a new step, a connection to another service, something else to keep track of, or a
+rule. You don't have to know how. Tell your agent what you want:
+
+> After each sermon, write five questions for our small groups, and put them on the sermon's page.
+
+> We use Vimeo. Post our sermons there too.
+
+> Make a list of every sermon's date and title for the church library.
+
+Ask to see it work once before you rely on it. What your agent builds is saved with your church's files, so it's still there if you switch agents, and an update won't
+remove it.
+
+---
+
+The rest of this page is for whoever builds it: your agent, or someone who knows a little programming.
+
+What a church makes is in the same formats as the kit's own and lives in one folder, `custom/`. A flow names it, `uv run kit check` checks it, and an update never touches it.
 
 For an AI agent this is how work is done, and not a last resort: where no tool exists for something, it writes one
 here and uses it ([Working with an AI agent](ai-agents.md#an-agent-uses-tools-and-builds-the-ones-that-are-missing)).
@@ -13,7 +26,7 @@ here and uses it ([Working with an AI agent](ai-agents.md#an-agent-uses-tools-an
 One thing is not built here: a tool, a task or a flow that has an AI write a sermon, a prayer for the church or a
 word of counsel ([What an agent will not do](ai-agents.md#what-an-agent-will-not-do-and-what-it-will-tell-you)).
 
-This page is for whoever makes the thing: a person who programs a little, or the church's agent. Look first at what
+Look first at what
 there is ([The tools](tools.md), [The providers](providers.md), [Pieces and tasks](tasks.md)). Often a setting is all
 that is needed, or a change to what an agent is asked ([Settings](settings.md#shaping-what-an-agent-is-asked)).
 

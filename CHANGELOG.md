@@ -27,7 +27,9 @@ There is nothing to move. Two things are different from now on where a church ma
 8. **Where somebody has more than one way,** ask them whether they want to be asked by all of them at once, and answer by whichever suits them: `uv run kit people change WHO --at-once`.
 9. **When you ask at a pause,** send what `uv run kit ask --at` writes as it stands, by every way, with the files it names. Do not put a message together yourself any more. If something in it is wrong, put that right where it is from and ask for the text again.
 10. **Where the admin stands under a name they were never asked about,** ask them: `uv run kit people change WHO --name "..."`, and then `uv run kit agree`.
-11. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.10.1"`.
+11. **Read the guides again that were rewritten:** `docs/ideas.md`, which is new, and `docs/data-types.md`, `docs/your-own-flow.md`, `docs/on-a-schedule.md`. Then `AGENTS.md`, "When the church asks what else is possible". The kit is for any work a church does again and again, and not for sermons alone.
+   You may tell the church of `docs/ideas.md` (https://solafide.dev/church-kit/ideas/) **once,** with one or two ideas in it that would fit them. If they pass, leave it at that, and write in `agent/decisions.md` what was offered and what they said.
+12. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.10.1"`.
 
 Leave alone: clips that are drawn or posted. None has to be made again.
 
@@ -82,6 +84,17 @@ Leave alone: clips that are drawn or posted. None has to be made again.
 **Updating**
 
 - **`uv run kit update` says what it brought in** (version, tag, commit, and where from), how to compare that with the release, and where the rest is to be read. It prints no list of commands any more. It is the version you update from that speaks, so you see this from the next update on.
+
+**The guides**
+
+- **[What you could do with it](docs/ideas.md)** is new: ideas for a church's week and year, each with a message to send to its agent. It says of each whether it comes with the kit or the agent builds it.
+- **Most guides now begin with the person:** what they get, and what to say to their agent. What an agent or somebody at a command line needs comes after that.
+- **The talk at set-up** begins with what takes up the church's time, and no longer with its sermons. [Start here](docs/start.md#stage-5-ask-about-the-church-and-agree-what-you-will-do).
+- **A whole flow for clips** is in [Clips](docs/clips.md), to begin from. How captions get their times, and how the picture keeps to the preacher, moved to [Clips in detail](docs/clips-in-detail.md).
+- **`docs/from-a-file.md` is now a part of** [Automate the whole week](docs/automate-the-week.md#when-the-recording-is-all-you-have). The example flow `from-a-file` is as it was.
+- **"Data types" is now called** [Keeping track of anything else](docs/data-types.md), and says that a flow for a type of the church's own begins with a tool and not with a pause.
+- **`uv run kit send` takes the website and the kit's own files.** [Build your own](docs/custom.md#somewhere-else-to-send-what-is-made) said that it also takes what a church's own tool made. It does not.
+- **Every version is on a page of its own:** https://github.com/solafide-dev/church-kit/releases.
 
 ## 0.10.0: people, whom a step asks, and who may do what (December 2026)
 

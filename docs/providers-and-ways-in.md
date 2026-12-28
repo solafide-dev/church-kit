@@ -1,10 +1,19 @@
 # Providers and ways in
 
-> "Use our Drive, our YouTube and our email. Here is how you get in."
+> "We use Google Drive, YouTube and ChurchTrac. Can it work with those?"
 
-A church's work reaches systems outside: GitHub, where its files are kept; YouTube, Spotify and Facebook, where
-its sermons go; a podcast's feed; the planning system its services are in; email, where its people are asked
-things. In the kit each of those is a **provider**. Any system the church can get in to can be one.
+ChurchKit connects to services your church already uses, like YouTube, Google Drive and email. Each one is called a **provider**, and
+[the providers](providers.md) lists the ones that come with ChurchKit. If yours isn't on the list, your agent may still be able to connect to it. Ask:
+
+> We keep our volunteer schedule in Planning Center. Can you get to it? Tell me what you'd need from me.
+
+There's usually more than one **way in.** A program with a key runs by itself. Your agent may have a connection of its own. Or your agent can use the
+website, signed in as the church. Your agent tells you what each one takes to set up, and you choose. If one stops working, it can use another one you've set up,
+and it lets you know.
+
+---
+
+The rest of this page is for your agent, or for you at a command line.
 
 A provider says two things: what the system can be asked to do, and every way of
 getting in to it. A tool then does not have to know how. The tool that posts a sermon

@@ -2,11 +2,10 @@
 
 > "Can everything match? The bulletin and the slides look like they're from two different churches."
 
-Your church has one look, and the kit keeps it in one place: your colors, your fonts and your logo. Everything it makes
-uses them: the sermon card (the thumbnail for a sermon on YouTube, in the podcast and on its page), the slides,
-the printed bulletin, clips and the website.
+They can. Set your colors, fonts and logo once, and ChurchKit uses them for your sermon artwork, slides, bulletins, clips
+and website. In this guide, the artwork for a sermon is called its **card**.
 
-![The six starting points: a card, two slides and two pages of the bulletin of each, with the same made-up week](pictures/design-starts.png)
+![Six starting points: a card, two slides and two pages of the bulletin of each, with the same made-up week](pictures/design-starts.png)
 
 ## What to say to your agent
 
@@ -24,8 +23,8 @@ Later on, just say it when something bothers you:
 
 The agent writes down what you said, so it still holds next month.
 
-**You have one choice to make for each item.** The agent can make it **new each week**, and you approve each one. Or you can approve **one
-design** that the kit fills in every week without asking. Unless you say otherwise, the sermon card is new each week, and the slides and bulletin have one design.
+**You have one choice to make.** Your agent can make something **new each week**, and you approve each one. Or you can approve **one
+design**, and ChurchKit uses it every week. To start with, you get new sermon artwork each week, and one design for your slides and bulletins.
 
 ---
 

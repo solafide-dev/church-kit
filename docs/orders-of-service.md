@@ -2,9 +2,8 @@
 
 > "Here's what we're doing on Sunday. Can you take it from there?"
 
-An order of service is what happens in one service, line by line: the songs, the readings, the prayers,
-the sermon. Give it to your agent once. The kit fills in the lyrics and the Scripture passages, and makes the
-[bulletin](bulletin.md) and the slides from it. Afterward, you have a record of what was sung, when, and who led.
+Give your agent the order of service once. ChurchKit fills in the lyrics and the Scripture readings, then makes the
+[bulletin](bulletin.md) and the slides. Afterward, it remembers what you sang and who led.
 
 ![Six slides: the service's name, a call to worship with what everyone says, a hymn's title with who wrote it, its first verse, a psalm, and the sermon with its passage and preacher](pictures/presentation.png)
 
@@ -15,7 +14,7 @@ the sermon. Give it to your agent once. The kit fills in the lyrics and the Scri
 You can send a photo of a page, paste it into the chat, or tell the agent where you plan your services. The first time, it will ask where your
 songs are, what paper you print on, and what program shows your slides.
 
-Some things people say after that:
+After that, you can tell it things like:
 
 > Change the second hymn to Be Thou My Vision.
 
@@ -25,12 +24,12 @@ Some things people say after that:
 
 > Who's down for nursery this Sunday?
 
-**You look at both, and say yes.** The agent tells you if something is missing: a song with no lyrics, one with no copyright line, a sermon
-with no preacher. If anything changes after you've said yes, it makes new ones and asks you again.
+**You approve both.** Your agent tells you if something is missing: a song with no lyrics, one with no copyright line, a sermon
+with no preacher. If anything changes after you approve them, it makes new ones and asks you again.
 
 ---
 
-The rest of this page is for your agent, or for you at a keyboard.
+The rest of this page is for your agent, or for you at a command line.
 
 ## Where the order comes from
 

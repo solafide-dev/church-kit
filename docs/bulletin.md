@@ -2,19 +2,19 @@
 
 > "The bulletin takes up my whole Friday."
 
-Give the kit your order of service, and it makes a bulletin that's ready to print, with your church's look. You check it and say yes. If
-a hymn changes after that, it makes a new one and checks with you again.
+Send your agent the order of service, and ChurchKit makes a bulletin you can print, in your church's colors and fonts. You approve it. If a
+hymn changes after that, it makes a new one and checks with you again.
 
 ![Two pages of a folded bulletin: one with a call to worship for leader and people, two songs with all their words and a psalm, and one with the news, what is coming up, and lines for notes](pictures/bulletin-week.png)
 
-It can have any of these:
+It can include:
 
 - the order of service, with who leads and when to stand;
 - **responsive readings,** creeds and prayers, with what everyone says in bold;
 - **songs** by title, by hymnal number, or with **all the words,** if you don't use a screen;
 - Scripture readings, printed out or just the reference;
 - **this week's announcements** and **upcoming events;**
-- who's serving, a code to scan for giving, a picture, and room for sermon notes.
+- who's serving, a QR code for giving, a picture, and room for sermon notes.
 
 Print it on letter, legal or whatever you use: flat, folded into a booklet, folded in three, or two to a sheet and cut.
 
@@ -35,7 +35,7 @@ something changed.
 
 ---
 
-The rest of this page is for your agent, or for you at a keyboard.
+The rest of this page is for your agent, or for you at a command line.
 
 ## How it works
 

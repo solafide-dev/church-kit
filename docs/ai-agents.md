@@ -1,8 +1,43 @@
 # Working with an AI agent
 
-The kit is designed for an AI agent to run. This page says which work needs one, what
-kind suits which church, what to tell it, and exactly how an agent does one of the
-kit's jobs.
+> "What do I actually say to it?"
+
+Talk to your agent the way you'd talk to a new person in the church office. Tell it what you need, and correct it when something isn't right.
+
+## Things you can say
+
+**To get something done:**
+
+> Here's Sunday's recording. Post the sermon, and check with me first.
+
+> Make the bulletin for this Sunday from this photo.
+
+> When did we last sing The Solid Rock?
+
+**To change how it works:**
+
+> From now on, ask Pastor John for the title on Thursday instead of Saturday.
+
+> We want to start posting to Facebook. Set it up, and show me how it will work.
+
+> I've asked you for this three weeks in a row. Can you set it up so it happens by itself?
+
+**To find out more:**
+
+> What are you waiting on from me?
+
+> What else could you do for us?
+
+> Tell me what you checked and what you didn't.
+
+If you don't know whether something is possible, ask. [What you could do with it](ideas.md) has plenty of ideas.
+
+**When you say "Show me first," it will.** When it isn't sure of something, it should ask instead of guessing. If it does something by hand every week, ask it to
+make that a tool, so it's done the same way every time.
+
+---
+
+The rest of this page explains which jobs need an agent, which kind to choose, and how an agent does its work.
 
 ## Which work needs an agent
 
@@ -94,17 +129,6 @@ Everything an agent needs is in the repository. Point it there:
 
 `AGENTS.md` tells it what the repository is, what it may change, the rules it must keep,
 and when to stop and ask a person. Each flow's page in `flows/` tells it the job.
-
-Useful things to ask of it:
-
-- "Do this week's sermon. The recording is at ..."
-- "The speaker on last Sunday's sermon is wrong. It was Daniel Okafor."
-- "Make the bulletin for this Sunday from this page."
-- "When did we last sing The Solid Rock?"
-- "We want to start posting to Facebook as well. Set it up as the kit's page for
-  Facebook says, change the flow and show me its page."
-- "You did that by hand. Make it a tool and use the tool from now on."
-- "Tell me what you checked and what you did not."
 
 ## How an agent does one of the kit's jobs
 

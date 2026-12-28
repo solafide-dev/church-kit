@@ -1,7 +1,23 @@
 # Fixing things
 
-Every correction is a line you type, or ask your agent to. The website shows it a few minutes after you
-save.
+> "The speaker on last Sunday's sermon is wrong."
+
+Just tell your agent. It makes the correction, and your website shows it a few minutes later.
+
+> The speaker on last Sunday's sermon is wrong. It was Daniel Okafor.
+
+> The transcript says "Colossus." It should be "Colossians."
+
+> The sermon video cuts off the closing prayer.
+
+> Take last week's sermon down.
+
+When you correct something, your correction stays. ChurchKit won't replace it with its own version later. If a post is already up on YouTube or Facebook with the
+old information, your agent tells you where it is so it can be fixed there.
+
+---
+
+The rest of this page is for your agent, or for you at a command line.
 
 `SERMON` is a sermon's id, any part of its id that no other sermon shares, or `latest`. An order of service
 or a song is called by its type and its id (`service/2026-12-27-morning-worship`), and is put right in the

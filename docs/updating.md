@@ -1,19 +1,23 @@
 # Updating
 
-Your repository is your own copy of ChurchKit, so a newer version does not arrive by itself.
-You take it in when you are ready, with one command, and nothing of your church's is changed
-by it.
+> "Is there a new version? What would it change for us?"
 
-**What is new?** Every version has a page of its own on [the list of releases](https://github.com/solafide-dev/church-kit/releases),
-with what changed and what a church has to do. You can read it before you decide. Your agent sees the same thing with `uv run kit version`.
+Updates don't install themselves. You decide when to get one, and it doesn't touch your church's files: your sermons, settings, flows and
+branding stay the way they are. Tell your agent:
+
+> Update ChurchKit the way https://solafide.dev/church-kit/updating/ says. Tell me what's new for us before you change how
+> anything works.
+
+**To see what's new,** look at the [releases page](https://github.com/solafide-dev/church-kit/releases). Each version is listed there with what changed and
+what you need to do. Your agent can read the same thing with `uv run kit version`.
+
+---
+
+The rest of this page is for your agent, or for you at a command line.
 
 This page has two parts: taking in any newer version, and the one large move there has been,
 [from 0.7 to 0.8](#moving-from-07-to-08). Both are written so that an AI agent can do them
 with no other instructions.
-
-> Take in the newest ChurchKit, as its page Updating says
-> (https://solafide.dev/church-kit/updating/). Tell me what is new for us before you change how
-> anything is done.
 
 <a id="update"></a>
 ## Take in a newer version

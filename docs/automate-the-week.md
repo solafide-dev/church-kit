@@ -2,10 +2,11 @@
 
 > "I don't want to think about posting the sermon ever again."
 
-Someone sends in Sunday's recording, and says yes before it goes out. That's all a person has to do. The agent
-evens out the sound, transcribes the sermon, writes a summary and tags the topics. It makes a card (the
-sermon's thumbnail), a video and subtitles, and writes each post. Then the sermon goes up on YouTube, your podcast and
-Facebook, and onto your sermon website.
+Send in Sunday's recording, and approve the sermon before it goes out. ChurchKit does the rest. It evens out the volume, transcribes
+the sermon, writes a summary, makes the artwork, the video and the captions, and writes each post. Then it posts the sermon to YouTube, your
+podcast, Facebook and your website.
+
+In this guide, the sermon's artwork is called its **card**.
 
 ## What to say to your agent
 
@@ -17,7 +18,7 @@ together, with the posts set to private or unlisted.
 
 ---
 
-The rest of this page is for your agent, or for you at a keyboard.
+The rest of this page is for your agent, or for you at a command line.
 
 This is the example flow `weekly`. Its page, with a picture of every step, is
 [flows/examples/weekly.md](../flows/examples/weekly.md).

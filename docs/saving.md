@@ -1,9 +1,17 @@
 # Saving the church's work
 
-Everything the kit keeps for a church is in files: its sermons, its orders of service and songs, its
-flows and settings, its agent's notes. Saving sends what changed to the church's own repository on
-GitHub, so that it is safe when a computer is lost, and so that another machine or another agent
-can go on with it.
+> "What happens if this computer dies?"
+
+ChurchKit saves your church's files to a private account on GitHub: your sermons, services, songs, settings and your agent's notes. If you
+lose a computer or switch agents, you can pick up where you left off. Your agent does this for you. If you want to be sure, ask:
+
+> Is everything saved? When was the last time?
+
+**Recordings and videos aren't included,** because they're too big. Keep a copy of any recording that matters somewhere else, like your church's Google Drive.
+
+---
+
+The rest of this page is for your agent, or for you at a command line.
 
 ```sh
 uv run kit save "Choose email for approvals"

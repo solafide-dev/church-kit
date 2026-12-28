@@ -1,6 +1,19 @@
 # Checks
 
-> "This must never go out without a passage."
+> "Never put a sermon online without the passage."
+
+You can give ChurchKit rules that every sermon has to follow. Tell your agent:
+
+> Don't let a sermon go on the website without a passage and a speaker.
+
+> Warn me if a sermon made it to YouTube but not to our podcast.
+
+A rule can stop the website from updating until the problem is fixed, or it can just warn you. These rules are for sermons. For anything else, add a step where someone
+[approves it](people.md).
+
+---
+
+The rest of this page is for your agent, or for you at a command line.
 
 `uv run kit check` reads everything in the church's folder and changes nothing. `kit save` runs it before it sends
 anything, and GitHub before it makes the website, and neither goes on while there is an error. It holds the church to

@@ -2,10 +2,8 @@
 
 > "We have a retreat every spring. Can it keep up with that too?"
 
-Yes. The kit starts out knowing about sermons, orders of service, songs, clips and people. You can teach it
-about anything else your church does over and over: a retreat, a wedding, an event, a membership class, the yearly
-work on the building. It then keeps a record of each one, takes it through your steps, asks people for what's missing, and tells you
-what's left to do.
+Yes. ChurchKit can keep track of anything your church does more than once, like retreats, weddings, events, membership classes and building
+maintenance. It remembers the details, follows your checklist, asks people for what's missing, and tells you what's left to do.
 
 ## What to say to your agent
 
@@ -20,21 +18,20 @@ Your agent will want to know:
 
 - **What makes one different from the next?** For a wedding, it's the names and the date.
 - **What do you want to keep about each one?** Start with a few things. You can add more later.
-- **What happens each time, and who does it?** Some of it the agent can do. Some of it a person does, and the agent just asks
-  whether it's done.
+- **What happens each time, and who does it?** Your agent can do some of the steps. For the rest, it asks someone whether they're
+  done.
 - **Who should see something before other people do?**
-- **Is any of it private?** Names of visitors, for example, can stay on one computer and out of everything
-  the kit saves online.
+- **Is any of it private?** You can keep visitors' names on one computer, for example, instead of saving them online.
 
 Once it's set up, ask "What's left for the retreat?" any time you like. The agent can also send you
 [a picture of where things stand](flows.md#the-flows-page-and-its-picture).
 
-**Is it only a reminder,** with nothing to keep track of? That's simpler:
-[work for the church as a whole](flows.md#a-flow-that-runs-for-the-church-as-a-whole).
+**Do you just need a reminder?** That's simpler. See
+[jobs for the whole church](flows.md#a-flow-that-runs-for-the-church-as-a-whole).
 
 ---
 
-The rest of this page is for your agent, or for you at a keyboard.
+The rest of this page is for your agent, or for you at a command line.
 
 ## What a type is
 

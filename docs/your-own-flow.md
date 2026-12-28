@@ -34,7 +34,7 @@ where it stops to ask someone. That's the easiest way to see whether it's what y
 
 ---
 
-The rest of this page is for your agent, or for you at a keyboard: how to change a flow, how to have the kit draft one, and how
+The rest of this page is for your agent, or for you at a command line: how to change a flow, how to have the kit draft one, and how
 to tell whether it will work. [Flows](flows.md) is the reference for the file itself, and [the tools](tools.md) lists
 everything a step can name.
 
