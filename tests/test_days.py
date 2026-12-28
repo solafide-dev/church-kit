@@ -1,0 +1,244 @@
+"""The day something goes out: what waits for it, what is said of it, and what happens when it went by."""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime
+
+import pytest
+
+from test_clips import CLIP, ID, STORIES, Reels, a_sermon, answer, by_token, ready_to_post
+
+TWO = """title = "Trial"
+on = "clip"
+expects = ["video", "wording", "stretch", "timed_words"]
+[steps.look]
+pause = "Is it right?"
+after = "words"
+[steps.words]
+tool = "write-clip-posts"
+[steps.facebook]
+tool = "post-clip"
+after = "look"
+with = { place = "facebook" }
+"""
+SEEN = 'way = "token"\npage_id = "1234567890"\n[setup]\ntoken_reads = true\ntrial_clip = true\ntrial_post = true\n'
+
+
+@pytest.fixture
+def clock(church, monkeypatch):
+    """The church's clock, set by hand. 2026-12-27 is a Sunday."""
+    def at(text):
+        monkeypatch.setattr(church.days, "now", lambda: datetime.fromisoformat(text))
+    at("2026-12-27T15:00")
+    return at
+
+
+def three(church, monkeypatch, there):
+    """Three clips of one sermon, ready on Sunday, for Monday, Wednesday and Friday."""
+    by_token(church, monkeypatch, there)
+    ready_to_post(church, way="token", name="two", start=25.0, end=30.0, words="Two.")
+    ready_to_post(church, way="token", name="three", start=40.0, end=44.0, words="Three.")
+    church.write("config/facebook.toml", SEEN)
+    church.providers.config.cache_clear()
+    refs = [CLIP, f"clip/{ID}-two", f"clip/{ID}-three"]
+    for ref, day in zip(refs, ("monday", "wednesday", "2027-01-01 18:00")):
+        church.kit("set", ref, "goes_out", day)
+    return refs
+
+
+def out(church, refs):
+    return ["facebook" in [p["at"] for p in church.records.read(r).get("posts") or []] for r in refs]
+
+
+@pytest.mark.parametrize("typed, kept", [("today", "2026-12-27"), ("Tomorrow", "2026-12-28"), ("friday", "2027-01-01"), ("sunday", "2027-01-03"), ("Monday 9:05", "2026-12-28 09:05"),
+                                         ("2026-12-28T18:00", "2026-12-28 18:00"), ("2026-12-30", "2026-12-30")])
+def test_a_day_is_typed_as_people_say_it(church, clock, typed, kept):
+    assert church.days.read(typed) == kept and church.contracts.validate("goes_out", kept) == []
+
+
+@pytest.mark.parametrize("typed", ["soon", "2026-02-30", "2026-12-26", "monday 25:00", ""])
+def test_what_is_no_day_or_is_over_is_refused(church, clock, typed):
+    with pytest.raises(ValueError):
+        church.days.read(typed)
+
+
+@pytest.mark.parametrize("value", ["2026-02-30", "2026-12-28 9:00", "2026-12-28 24:30", "monday", "20261228"])
+def test_a_record_holds_a_day_in_one_way_only(church, value):
+    assert church.contracts.validate("goes_out", value)
+
+
+def test_each_goes_out_on_its_day_and_none_before(church, capsys, monkeypatch, clock):
+    refs = three(church, monkeypatch, Reels())
+    code, said = church.kit("go", capsys=capsys)
+    assert code == 0 and out(church, refs) == [False] * 3 and "it goes out on Monday 28 December" in said and "Friday 1 January 2027 from 18:00" in said, said
+    code, said = church.kit("next", capsys=capsys)
+    assert "later   facebook" in said and "it goes out on Wednesday 30 December" in said, said
+    code, said = church.kit("clips", capsys=capsys)
+    assert "goes out on Monday 28 December: facebook" in said, said
+    code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
+    assert code == 1 and "it goes out on Monday" in said
+    code, said = church.kit("do", CLIP, "facebook", "--again", capsys=capsys)
+    assert code == 1 and "it goes out on Monday" in said and not out(church, refs)[0]
+    clock("2026-12-28T00:01")
+    church.kit("go", capsys=capsys)
+    assert out(church, refs) == [True, False, False]
+    clock("2027-01-01T17:59")
+    church.kit("go", capsys=capsys)
+    assert out(church, refs) == [True, False, False]
+
+
+def test_a_machine_that_slept_puts_out_what_is_due_and_tells_what_it_missed(church, capsys, monkeypatch, clock):
+    refs = three(church, monkeypatch, Reels())
+    clock("2027-01-01T19:00")  # asleep since Sunday
+    for _ in range(2):
+        code, said = church.kit("go", capsys=capsys)
+        assert out(church, refs) == [False, False, True], said
+        assert said.count("to tell the church:") == 2 and "was to go out on Monday 28 December 2026" in said and "It was not put out late" in said, said
+    code, said = church.kit("next", capsys=capsys)
+    assert "missed  facebook" in said and "went by without it" in said, said
+    code, said = church.kit("clips", capsys=capsys)
+    assert "went by, and it is not out: facebook" in said, said
+    code, said = church.kit("set", CLIP, "goes_out", "today", capsys=capsys)
+    assert code == 0 and "goes out today: facebook" in said, said
+    code, said = church.kit("go", capsys=capsys)
+    assert out(church, refs) == [True, False, True] and said.count("to tell the church:") == 1, said
+
+
+def test_a_yes_holds_when_the_day_is_moved(church, capsys, monkeypatch, clock):
+    by_token(church, monkeypatch, Reels())
+    church.write("config/facebook.toml", SEEN)
+    church.write("config/write-clip-posts.toml", 'places = ["facebook"]\n')
+    church.providers.config.cache_clear()
+    church.flow("posting", TWO)
+    church.kit("set", CLIP, "goes_out", "monday", capsys=capsys)
+    code, said = church.kit("next", CLIP, capsys=capsys)
+    assert "tell them as you ask: goes out on Monday 28 December: facebook" in said, said
+    church.kit("set", CLIP, "goes_out", "tuesday", capsys=capsys)
+    code, said = church.kit("pass", CLIP, "look", "--by", "the pastor", capsys=capsys)
+    assert code == 0 and "passed" in said, said
+    code, said = church.kit("set", CLIP, "goes_out", "wednesday", capsys=capsys)
+    assert "asked again" not in said
+    clock("2026-12-30T09:00")
+    code, said = church.kit("go", capsys=capsys)
+    assert out(church, [CLIP]) == [True], said
+
+
+def test_with_no_day_nothing_waits(church, capsys, monkeypatch, clock):
+    by_token(church, monkeypatch, Reels())
+    church.write("config/facebook.toml", SEEN)
+    church.providers.config.cache_clear()
+    church.kit("set", CLIP, "goes_out", "friday", capsys=capsys)
+    church.kit("unset", CLIP, "goes_out", capsys=capsys)
+    church.kit("go", capsys=capsys)
+    assert out(church, [CLIP]) == [True]
+
+
+def test_what_was_sent_off_on_its_day_is_asked_after_the_day_after(church, capsys, monkeypatch, clock):
+    there = Reels()
+    _, code_of = by_token(church, monkeypatch, there)
+    church.write("config/facebook.toml", SEEN)
+    church.providers.config.cache_clear()
+    church.kit("set", CLIP, "goes_out", "monday", capsys=capsys)
+    clock("2026-12-28T23:59")
+    with monkeypatch.context() as now:
+        now.setattr(code_of, "wait_until_ready", lambda *a, **k: (_ for _ in ()).throw(SystemExit("still at work")))
+        church.kit("go", capsys=capsys)
+    assert out(church, [CLIP]) == [False]
+    clock("2026-12-29T09:00")
+    code, said = church.kit("go", capsys=capsys)
+    assert out(church, [CLIP]) == [True] and sum(b"upload_phase=start" in a[2] for a in there.asked) == 1, said
+
+
+def test_what_an_agent_posted_on_its_day_is_taken_in_later(church, capsys, clock):
+    ready_to_post(church)
+    church.kit("set", CLIP, "goes_out", "monday", capsys=capsys)
+    clock("2026-12-28T09:00")
+    church.kit("do", CLIP, "facebook", capsys=capsys)
+    answer(church, f"{CLIP}/facebook", {"posts": [{"at": "facebook", "url": "https://www.facebook.com/reel/9/", "id_there": "9"}]})
+    clock("2026-12-29T09:00")
+    code, said = church.kit("do", CLIP, "facebook", capsys=capsys)
+    assert code == 0 and out(church, [CLIP]) == [True], said
+
+
+def test_the_day_is_the_churchs_own_whatever_the_machine_says(church, monkeypatch):
+    class Late(datetime):
+        @classmethod
+        def now(cls, zone=None):
+            return datetime.fromisoformat("2026-12-29T03:30:00+00:00").astimezone(zone)  # still Monday evening in Chicago
+
+    monkeypatch.setattr(church.days, "datetime", Late)
+    assert church.days.now().isoformat() == "2026-12-28T21:30:00" and church.days.stands({"goes_out": "2026-12-28"}) == "here"
+    assert church.days.stands({"goes_out": "2026-12-29"}) == "to come" and church.days.stands({"goes_out": "2026-12-27 23:00"}) == "over"
+
+
+def test_a_sermon_has_a_day_too(church, capsys, clock):
+    a_sermon(church)
+    church.write("config/facebook.toml", SEEN)
+    church.flow("week", 'title = "Week"\nexpects = ["title", "video", "wording"]\n[steps.facebook]\ntool = "post"\nwith = { place = "facebook" }\n')
+    record = church.records.read(ID)
+    record.work["flows"] = {"week": {}}
+    church.records.put(record, "video", {"file": str(church.write(f"work/{ID}/film.mp4", "x"))}, by="tool")
+    church.records.put(record, "recording", {"file": str(church.write(f"work/{ID}/film2.mp4", "x")), "kind": "video"}, by="tool")
+    church.records.put(record, "wording", {"facebook": {"title": "T", "words": "W"}}, by="agent")
+    church.records.save(record)
+    code, said = church.kit("set", ID, "goes_out", "tuesday", capsys=capsys)
+    assert code == 0 and "goes out on Tuesday 29 December: facebook" in said, said
+    assert church.flows.state(church.flows.get("week"), church.records.read(ID))["facebook"]["day"] == "to come"
+
+
+def test_the_words_for_a_phone_say_the_day(church, capsys, tmp_path, clock):
+    clip = ready_to_post(church)
+    church.kit("set", CLIP, "goes_out", "monday 18:00", capsys=capsys)
+    church.write("config/folder.toml", f"path = {json.dumps(str(tmp_path))}\n")
+    church.providers.config.cache_clear()
+    code, said = church.kit("send", "video", CLIP, "--to", "folder", capsys=capsys)
+    assert code == 0 and next(tmp_path.rglob("*.txt")).read_text(encoding="utf-8").startswith("Goes out on Monday 28 December from 18:00\n"), said
+
+
+# The save that carries it ----------------------------------------------------------------------
+
+
+def saving(church, monkeypatch, send):
+    ready_to_post(church)
+    church.flow("posting", STORIES.split("[steps.story]")[0] + '[steps.publish]\ntool = "save"\nafter = "reel"\n')
+    church.write("config/github.toml", 'way = "token"\nrepository = "grace/sermons"\n')
+    church.providers.config.cache_clear()
+    monkeypatch.setenv("GITHUB_TOKEN", "x")
+    for name in ("before_sending",):
+        monkeypatch.setattr(church.check, name, lambda: [])
+    monkeypatch.setattr(church.private, "make_sure", lambda *a, **k: None)
+    monkeypatch.setattr(church.providers, "lacking", lambda *a, **k: [])
+    monkeypatch.setattr(church.providers, "call", send)
+    clip = church.records.read(CLIP)
+    church.records.put(clip, "posts", [{"at": "facebook", "url": "https://www.facebook.com/reel/9/"}], by="agent", tool="post-clip")
+    church.records.save(clip)
+    return church.flows.get("posting")
+
+
+def test_a_save_by_hand_does_the_step_that_only_saves(church, capsys, monkeypatch):
+    seen = []
+    flow = saving(church, monkeypatch, lambda *a, **k: seen.append(church.flows.closed(flow, church.records.read(CLIP))) or True)
+    assert church.flows.state(flow, church.records.read(CLIP))["publish"]["state"] == "ready"
+    code, said = church.kit("save", "Two clips", capsys=capsys)
+    assert code == 0 and "publish is done by this save" in said and seen == [True], said  # what was sent says so already
+    code, said = church.kit("next", capsys=capsys)
+    assert "publish" not in said, said
+
+
+def test_a_save_that_fails_leaves_the_step_to_be_done(church, capsys, monkeypatch):
+    def broken(*a, **k):
+        raise SystemExit("no line")
+
+    flow = saving(church, monkeypatch, broken)
+    code, said = church.kit("save", "Two clips", capsys=capsys)
+    assert code and church.flows.state(flow, church.records.read(CLIP))["publish"]["state"] == "ready", said
+
+
+def test_a_save_does_no_step_that_still_waits(church, capsys, monkeypatch):
+    flow = saving(church, monkeypatch, lambda *a, **k: True)
+    clip = church.records.read(CLIP)
+    church.records.take_off(clip, "posts.facebook")
+    church.records.save(clip)
+    code, said = church.kit("save", "Two clips", capsys=capsys)
+    assert code == 0 and "publish" not in said and church.flows.state(flow, church.records.read(CLIP))["publish"]["state"] == "waiting", said

@@ -55,6 +55,15 @@ Good to know:
   a scheduled run before relying on it ([Start here](start.md), stage 9).
 - Write what starts the work, and where it is set, in `agent/setup.md`.
 
+## Something that goes out on a day
+
+A clip or a sermon may have a day, `goes_out`, and an hour ([On its day](clips.md#on-its-day)). Its posting steps run between that hour, or the beginning of the day, and midnight, by the church's clock. So the schedule has to run
+`uv run kit go` **on that day, after that hour,** and best more than once: a second run finds nothing to do, or does what a dropped line left undone.
+
+- Run it every day, and only what is due goes out. A schedule for the posting days alone does as well, until a day is moved.
+- The hour of a timer is the machine's. Where that is not the church's, reckon it over, and leave some room before midnight.
+- What `kit go` prints after **"to tell the church:"** is a day that went by. A run that nobody reads tells nobody: have the agent pass it on, or look with `uv run kit clips`.
+
 ## A timer on your own computer
 
 A computer that is on when the timer fires can run the whole of a flow's code, on your

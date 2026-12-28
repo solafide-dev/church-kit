@@ -38,7 +38,7 @@ LEFT = "leave"  # what gave `public` when a sermon was taken off a flow that wai
 # (the pieces of the other types, a church's own) comes before the last two.
 KEYS = (
     "id", "type", "sermon", "title", "name", "date", "time", "speaker", "passage", "topical", "description", "summary",
-    "topics", "sections", "picture", "ai_content", "public", "note", "from", "media", "transcript", "posts",
+    "topics", "sections", "picture", "ai_content", "public", "note", "from", "media", "transcript", "goes_out", "posts",
 )
 LAST = ("sources", "history")
 BESIDE = ("id", "type", "public", "note", "from", "transcript", "picture", *LAST)  # what a record has that is no piece of it by itself

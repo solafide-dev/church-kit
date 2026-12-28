@@ -105,6 +105,19 @@ def _is_time(value) -> bool:
     return "T" in value
 
 
+@_formats.checks("day-and-hour")
+def _is_day_and_hour(value) -> bool:
+    if not isinstance(value, str):
+        return True
+    from .days import parts
+
+    try:
+        day, hour = parts(value)
+    except ValueError:
+        return False
+    return value == day.isoformat() + (f" {hour}" if hour else "") and len(hour) in (0, 5)
+
+
 @_formats.checks("scripture")
 def _is_scripture(value) -> bool:
     if not isinstance(value, str):

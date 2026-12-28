@@ -125,6 +125,10 @@ One entry for each copy, wherever it is: a live stream, an episode, a video, the
 So how long the sermon is, and how to play a copy that holds a whole service from the right moment, are
 worked out from the copies and written nowhere else.
 
+### The day it goes out: `goes_out`
+
+A date, with an hour behind it or without, by the church's clock: `"2026-12-28"`, `"2026-12-28 18:00"`. The steps that post it wait for that day. A sermon or a clip without one waits for nothing.
+
 ### What was put out: `posts`
 
 One entry for each post. Whether a sermon is posted to a place is read here, so that nothing is

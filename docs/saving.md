@@ -9,6 +9,8 @@ can go on with it.
 uv run kit save "Choose email for approvals"
 ```
 
+A save by hand carries everything, so a step of a flow that only saves, and was ready, is done by it, and the kit says which.
+
 The words are a note of what changed. In a flow the same thing is a step, usually the last:
 
 ```toml

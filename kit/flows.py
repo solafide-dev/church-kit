@@ -23,7 +23,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import DATA, FLOWS, ROOT
-from . import contracts, copies, history, progress, records, tools
+from . import contracts, copies, days, history, progress, records, tools
 from .settings import ConfigError
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -493,7 +493,7 @@ def under_way(record: dict) -> list[Flow]:
 # digests. When something changes that they may show, `old` beside them keeps the digest it
 # had, so that the kit can say so (`mark_old`, `still_old`). It never makes them again.
 
-_NOT_LOOKED_AT = ("media", "posts", "filed")  # where it was posted or moved to is not something to approve
+_NOT_LOOKED_AT = ("media", "posts", "filed", "goes_out")  # where it was posted or moved to, and on which day, is not something to approve
 
 
 def digest(record: dict, what: str, values: dict | None = None) -> str:
@@ -649,7 +649,7 @@ POSTING = ("post-to-a-place", "post-a-clip", "post-a-story")  # the tasks that p
 
 
 def is_posting(step: Step) -> bool:
-    return bool((tool := tool_of(step)) and tool.contract and tool.contract.name == "post-to-a-place")
+    return bool((tool := tool_of(step)) and tool.contract and tool.contract.name in POSTING)
 
 
 def _persons(step: Step, record: dict) -> bool:
@@ -847,7 +847,7 @@ def at_the_question(flow: Flow, step: Step, record: dict) -> list[str]:
     from . import edges, sound
 
     return [*([line] if (line := asked_again(flow, step, record)) else []),
-            *(f"tell them as you ask: {line}" for line in (*edges.to_tell(flow, step, record), *sound.to_tell(flow, step, record), *told(flow, step.id, record), *_of_a_clip(record), *still_old(flow, record)))]
+            *(f"tell them as you ask: {line}" for line in (*edges.to_tell(flow, step, record), *sound.to_tell(flow, step, record), *told(flow, step.id, record), *days.to_tell(flow, step, record), *_of_a_clip(record), *still_old(flow, record)))]
 
 
 def _of_a_clip(record: dict) -> list[str]:
@@ -977,6 +977,7 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
     is left as it was). What comes after a step that is open again waits for it, so nothing
     goes out half old.
 
+    A step that puts something out waits for its day (kit.days), with "to come" or "over" under `day`.
     A step whose tool said "not yet" is ready, with that reason under `not_yet`. A pause that
     was passed and is to be passed again says why under `again`."""
     done = ledger(flow, record)
@@ -1082,6 +1083,8 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
             out[step.id] = {"state": "blocked", "why": f"{tool.name} is not set up. {unset[0]}"}
         elif old := stale_copy(flow, record):
             out[step.id] = {"state": "blocked", "why": old}
+        elif day := days.holds(step, record):
+            out[step.id] = {"state": "waiting", **day}
         else:
             out[step.id] = {"state": "ready", "why": why_again}
             if later := entry.get("not_yet"):

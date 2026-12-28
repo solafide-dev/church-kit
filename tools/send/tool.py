@@ -41,7 +41,7 @@ def files(job) -> list[dict]:
 def _a_clip(job, record: dict, video) -> list[dict]:
     """A clip as somebody posts it from a phone: its video, its cover, and its words in a text to be
     copied, all under the clip's own name, since a folder may hold many."""
-    from kit import clips, copies
+    from kit import clips, copies, days
 
     if why := clips.may_go(record):
         raise SystemExit(f"Nothing was sent: {why}")
@@ -57,7 +57,8 @@ def _a_clip(job, record: dict, video) -> list[dict]:
     words = {place: w for place, w in records.written_words(record).items() if not copies.posted(record, place)}
     if words:
         text = folder / f"{record['id']}.txt"
-        text.write_text("\n\n".join(f"== {place} ==\n\n" + "\n\n".join(filter(None, [w.get("title"), w["words"]])) for place, w in words.items()) + "\n", encoding="utf-8", newline="\n")
+        when = f"Goes out on {days.said(record[days.PIECE])}\n\n" if record.get(days.PIECE) else ""
+        text.write_text(when + "\n\n".join(f"== {place} ==\n\n" + "\n\n".join(filter(None, [w.get("title"), w["words"]])) for place, w in words.items()) + "\n", encoding="utf-8", newline="\n")
         out.append({"name": f"{name}: its words", "file": text})
     elif not copies.posts(record):
         job.log(f"{records.ref(record)} has no words written for a post, so its video goes without any")

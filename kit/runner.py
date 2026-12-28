@@ -15,6 +15,7 @@ import os
 import re
 import shlex
 import traceback
+from contextlib import contextmanager
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -23,7 +24,7 @@ from string import Template
 from zoneinfo import ZoneInfo
 
 from . import DIST, WORK
-from . import contracts, copies, edges, flows, format2, history, locks, machine, media, private, progress, records, remade, shown, sound, tools
+from . import contracts, copies, days, edges, flows, format2, history, locks, machine, media, private, progress, records, remade, shown, sound, tools
 from .settings import settings as church_settings
 from .text import marked, slugify
 
@@ -599,6 +600,11 @@ def say_how_long(job: Job) -> None:
     job.log(f"this step may take many minutes{long}. It prints nothing while it works. Give this command no time limit, and do not stop it.")
 
 
+def _handed_in(flow: flows.Flow, step: flows.Step, record: dict, done: bool) -> bool:
+    """Whether an agent says that it has done this step: that is taken in on any day."""
+    return done or read_answer(make_job(step, record, None, flow)) is not None
+
+
 def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, done: bool, batch: list[dict] | None, args: dict | None, note: str) -> dict:
     """Do one step for one sermon. Returns {"state": "done" | "waiting" | "refused" |
     "failed" | "not ready", "notes": [...], "job": path of an agent's job file}.
@@ -611,10 +617,12 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
         if where["state"] in ("done", "skipped"):
             return {"state": "done", "already": True, "notes": [f"already {where['state']}" + (f": {where['why']}" if where["why"] else ""),
                                                              *([f"to do it again: uv run kit do {records.ref(record)} {step.id} --again"] if where["state"] == "done" and not step.is_pause else [])]}
-        if where["state"] != "ready":
+        if where["state"] != "ready" and not (where.get("day") and _handed_in(flow, step, record, done)):
             return {"state": "not ready", "notes": [where["why"]]}
     elif in_flow and (first := [a for a in flows.ancestors(flow, step.id) if "again" in (flows.ledger(flow, record).get(a) or {}) and flow.steps[a].is_pause]):
         return {"state": "not ready", "notes": [f"after {', '.join(first)}, which must be asked again first: `uv run kit next {records.ref(record)}` says what to tell them"]}
+    if in_flow and again and (held := days.holds(step, record)) and not copies.posted(record, flows.settings(step).get("place") or "") and not _handed_in(flow, step, record, done):
+        return {"state": "not ready", "notes": [held["why"]]}
     if in_flow and again:
         with _BOOKS:
             _freshen(record)
@@ -1348,6 +1356,31 @@ def only_here() -> list[str]:
     return lines
 
 
+@contextmanager
+def saved_with_the_rest():
+    """Around a save that is no step of a flow (`kit save`). It sends all there is, so every step that is ready and
+    only saves is done by it, and what is sent says so already. When nothing was sent, they are as they were."""
+    jobs = []
+    for flow in flows.every().values():
+        for step in flow.steps.values():
+            if step.tool != "save" or flow.problems or flow.on == "church" or tools.settings_for(tools.get("save"), step.settings).get("provider") != tools.settings_for(tools.get("save")).get("provider"):
+                continue
+            if there := [r for r in on_flow(flow) if flows.state(flow, r)[step.id]["state"] == "ready"]:
+                job = make_job(step, there[0], None, flow)
+                job.batch = there
+                jobs.append(job)
+    begun = []
+    try:
+        for job in jobs:
+            begun.append(job)
+            job.mark_done()
+        yield [(job.step, records.ref(r)) for job in jobs for r in job.batch]
+    except BaseException:
+        for job in reversed(begun):
+            job.unmark()
+        raise
+
+
 def missing_from_feed(record: dict) -> bool:
     """A sermon put up on Spotify with no entry for it in the show's feed, while the church
     has the feed read (`also_feed`): one posted before the feed was turned on, or before
@@ -1527,7 +1560,9 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
         record = current[index] = _reread(record)
         flows.note_waiting(flow, record)
         for step_id, where in flows.state(flow, record).items():
-            if where["state"] in ("ready", "blocked"):
+            if where.get("day"):
+                waiting.append((records.ref(record), step_id, where["why"]))
+            elif where["state"] in ("ready", "blocked"):
                 step = flow.steps[step_id]
                 who = "code (it did not finish)" if flows.doer(step) == "code" and where["state"] == "ready" else flows._DOERS[flows.doer(step)]
                 if where["state"] == "ready" and (index, step_id) in elsewhere:
@@ -1542,7 +1577,7 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
                     again = flows.asked_again(flow, step, record)
                     who += f"{f'. {again}' if again else ''} (`uv run kit next {records.ref(record)}` says what to ask them)"
                 waiting.append((records.ref(record), step_id, where["why"] if where["state"] == "blocked" else who))
-    return {"ran": ran, "failed": failed, "waiting": waiting}
+    return {"ran": ran, "failed": failed, "waiting": waiting, "missed": days.missed(current)}
 
 
 def _freshen(record: dict) -> None:

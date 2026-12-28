@@ -1,0 +1,11 @@
+{
+ "name": "goes_out",
+ "title": "The day it goes out",
+ "about": "The day on which it is put out in the places it goes to, by the church's clock, with an hour from which on where one is given. The steps that post it wait for it. Left out, they wait for nothing.",
+ "kept": "record",
+ "on_record": "A string under `goes_out`, such as 2026-12-28 or 2026-12-28 18:00.",
+ "schema": {
+  "type": "string",
+  "format": "day-and-hour"
+ }
+}

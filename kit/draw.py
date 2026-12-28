@@ -59,6 +59,10 @@ def standing(flow: flows.Flow, record: dict | None) -> dict[str, tuple[str, str]
             different = flows.since_put(flow, step, record)
             again = f"{where['again']} the last yes" if where.get("again") else (f"the {flows.names(different)} changed since the question was put" if different else "")
             out[step_id] = ("person", "Waiting for a person's yes" + (f", asked afresh: {again}" if again else ""))
+        elif where.get("day") == "to come":
+            out[step_id] = ("later", why[:1].upper() + why[1:])
+        elif where.get("day") == "over":
+            out[step_id] = ("person", "Its day went by without it. Waiting for another day")
         elif state == "ready" and where.get("left"):
             out[step_id] = ("stopped", "Left as it is: what it works from kept changing")
         elif state == "ready" and where.get("not_yet"):

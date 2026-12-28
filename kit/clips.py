@@ -14,7 +14,7 @@ from __future__ import annotations
 import difflib
 from pathlib import Path
 
-from . import contracts, copies, history, records
+from . import contracts, copies, days, history, records
 from .punctuation import plain
 
 KIND = "clip"
@@ -449,6 +449,8 @@ def line(clip: dict) -> list[str]:
     out.append(f"{records.ref(clip)}: \"{clip.get('title', '')}\", {long}{f'. Posted: {where}' if where else ''}{'. Not to be used' if records.hidden(clip) else ''}")
     if stretch.get("said"):
         out.append(f"  {ends(stretch['said'], 8)}")
+    if when := days.line(clip):
+        out.append(f"  {when}")
     if warn := told(clip):
         out.append(f"  {warn}")
     if other := twin(clip):

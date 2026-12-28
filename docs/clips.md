@@ -160,6 +160,24 @@ the same piece.
   a trial of its own, `trial_story = true`.
 - **YouTube:** an upright video of three minutes or less is a Short by itself ([YouTube](providers/youtube.md#clips)).
 
+### On its day
+
+Three clips that are ready on Sunday, with one yes for all of them, need not go out at once. Give each its day:
+
+```sh
+uv run kit set clip/... goes_out monday                 # the next Monday after today
+uv run kit set clip/... goes_out "2026-12-30 18:00"     # a date, and from which hour on
+uv run kit unset clip/... goes_out                      # no day: it goes as soon as it may
+```
+
+The steps that post it, to every place, wait for that day by the church's own clock (`timezone` in `church.toml`), whatever the clock of the machine says. `uv run kit clips` and `uv run kit next` say what goes
+out when, and whoever is asked for the yes hears it. A yes holds when the day is moved. On the day, `uv run kit go` posts what is due, so something has to run it then: [Something that goes out on a day](on-a-schedule.md#something-that-goes-out-on-a-day).
+
+**A day that went by is told, and nothing is posted late.** When the machine slept from Sunday to Friday, Friday's clip goes out, and `kit go` says of the other two that they did not. Give each another day; `today` is one.
+A clip that reached one place on its day and not another waits, for that other place, in the same way.
+
+A sermon can have a day too: `uv run kit set SERMON goes_out ...`. Its posts wait for it, and its page on the website does not.
+
 ### From a phone: Instagram, or anywhere else
 
 The kit does not post to Instagram. It sends the finished clip to where a phone finds it, and a person posts it:

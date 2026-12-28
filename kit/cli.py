@@ -48,7 +48,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import DATA, FLOWS, ROOT
-from . import contracts, copies, flows, history, locks, progress, records, runner, tools
+from . import contracts, copies, days, flows, history, locks, progress, records, runner, tools
 
 
 def _sermon(text: str) -> dict:
@@ -297,7 +297,11 @@ def cmd_save(args) -> int:
     for line in runner.only_here():
         print(f"note: {line}")
     if way.kind == "program":
-        if providers.call(provider, way, "repository", "send", message=message, log=print) and (said := making.the_website_is_made()):
+        with runner.saved_with_the_rest() as steps:
+            sent = providers.call(provider, way, "repository", "send", message=message, log=print)
+        for step_id, ref in steps:
+            print(f"{ref}: {step_id} is done by this save")
+        if sent and (said := making.the_website_is_made()):
             print(said)
         return 0
     print(f"# Save the church's work\n\nSend what has changed, as one saved change, with this note:\n\n    {message}\n\n"
@@ -751,7 +755,7 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
         elif where["state"] == "blocked":
             lines.append(f"  blocked {step_id}: {label}: {where['why']}")
         elif where["state"] == "waiting":
-            lines.append(f"  later   {step_id}: {label} ({who}), {where['why']}")
+            lines.append(f"  {'missed ' if where.get('day') == 'over' else 'later  '} {step_id}: {label} ({who}), {where['why']}")
     return lines
 
 
@@ -923,6 +927,7 @@ def _go(args, asked: list[str]) -> int:
             by_flow[name] = sorted(todo, key=records.sort_key, reverse=True)[: args.limit]
     ran = failed = 0
     waiting: list = []
+    missed: list = []  # what was to go out on a day that is over
     moved: list = []  # the sermons whose page came off the website, or is held back, by what was done
     for name, sermons in by_flow.items():
         flow = flows.get(name)
@@ -932,6 +937,7 @@ def _go(args, asked: list[str]) -> int:
         pages = [_page(record) for record in sermons]
         result = runner.go(flow, sermons)
         moved += [(before, records.ref(now), now) for before, record in zip(pages, sermons) if _page(now := runner._reread(record)) != before]
+        missed += [line for line in result["missed"] if line not in missed]
         ran, failed, waiting = ran + result["ran"], failed + result["failed"], waiting + result["waiting"]
     # A sermon on Spotify with no entry from the show's feed, finished or not (K21).
     looked = [_sermon(s) for s in args.sermons] if args.sermons else records.every(include_hidden=False)
@@ -946,6 +952,8 @@ def _go(args, asked: list[str]) -> int:
             print(f"  and {len(waiting) - 40} more")
     for before, sermon_id, record in moved:
         _say_of_the_page(before, record, f"{sermon_id}: ")
+    for line in missed:
+        print(f"to tell the church: {line}")
     return 1 if failed else 0
 
 
@@ -1085,6 +1093,8 @@ def _set(record: dict, args) -> int:
         value = args.value
     if args.piece in ("transcript", "recording", "video", "picture", "subtitles") and not isinstance(value, dict):
         value = {"file": str(value)} if args.piece != "picture" or not str(value).startswith("https://") else {"url": value}
+    if args.piece == days.PIECE:
+        value = _day_of(args.value)
     if args.piece == "recording":
         from . import media
 
@@ -1114,6 +1124,8 @@ def _set(record: dict, args) -> int:
     renamed = runner.settle_id(record)  # a sermon taken in with no title takes its real id once it has one
     records.save(record)
     print(f"{records.ref(record)}: {args.piece} {outcome}")
+    if args.piece == days.PIECE:
+        print(f"  {days.line(record) or 'it is out already in every place it goes to'}")
     for m in copies.media(record) if args.piece == "media" else ():
         if m["id"] not in there and (others := [o["id"] for o in copies.media(record, m["at"]) if o["id"] != m["id"]]):
             print(f"  there are {len(others) + 1} copies at {m['at']} now: {', '.join([*others, m['id']])}. If the new one is there in place of the other: "
@@ -1200,6 +1212,13 @@ def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> 
                           "To cut it again from the whole recording, which is transcribed and read afresh:", *lines])
 
 
+def _day_of(text: str) -> str:
+    try:
+        return days.read(text)
+    except ValueError as wrong:
+        raise SystemExit(str(wrong)) from None
+
+
 def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
     """`kit set` for a record of a type that is not a sermon."""
     before = _states(record)
@@ -1213,6 +1232,8 @@ def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
         value = text
     if contracts.pieces()[piece].kept == "work" and isinstance(value, str):
         value = {"file": value}
+    if piece == days.PIECE:
+        value = text = _day_of(text)
     if piece == "stretch":
         from . import clips
 
@@ -1233,6 +1254,8 @@ def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
     flows.mark_old(record, undated)
     records.save(record)
     print(f"{records.ref(record)}: {piece} {outcome}")
+    if piece == days.PIECE:
+        print(f"  {days.line(record) or 'it is out already in every place it goes to'}")
     if copied:
         print(f"  It was read from {copied}. What you gave stands here, also when it is read again; when it is changed there, you are told.")
     _say_what_follows(record, before)
