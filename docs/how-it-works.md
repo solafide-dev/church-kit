@@ -14,7 +14,7 @@ goes.
 | Word | What it is |
 | --- | --- |
 | **Record** | One thing the church keeps, as a small file: a sermon, an order of service, a song, a clip. |
-| **Type** | A kind of record. The church can have its own: a retreat, a class ([Data types](data-types.md)). |
+| **Type** | A kind of record. The church can have its own: a retreat, a class ([Things of your own](data-types.md)). |
 | **Piece** | One part of a record, with a fixed shape: a title, a transcript, the lines of a service. |
 | **Flow** | A job of the church's, written down step by step ([Flows](flows.md)). |
 | **Step**, **pause** | One thing done in a flow, by a tool; or a point where a person says yes. |

@@ -1,4 +1,4 @@
-# Data types
+# Things of your own
 
 > "We hold a retreat every spring. I want the kit to see that through as well."
 

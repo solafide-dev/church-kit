@@ -12,7 +12,7 @@ A clip can be made from the sermon's **sound** alone, as a picture that moves wi
 ## A clip is a thing of its own
 
 One sermon may have several, so each clip has a record of its own, in `data/clips/`, of the type `clip`. A
-flow can work on clips, as it can on services and songs ([Data types](data-types.md)); its steps, its pauses,
+flow can work on clips, as it can on services and songs ([Things of your own](data-types.md)); its steps, its pauses,
 its history and what waits for whom are then the same as for a sermon. It is called `clip/` and its id:
 
 ```sh

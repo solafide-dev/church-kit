@@ -226,7 +226,7 @@ and confirm it instead.
   where does it keep its songs? ([Orders of service](orders-of-service.md), [Songs](songs.md),
   [Make a bulletin](bulletin.md))
 - What else takes someone's time every week? Work that has nothing to do with a sermon can be done here
-  too ([Flows](flows.md#a-flow-that-runs-for-the-church-as-a-whole), [Data types](data-types.md)).
+  too ([Flows](flows.md#a-flow-that-runs-for-the-church-as-a-whole), [Things of your own](data-types.md)).
 
 **What should happen each week**
 

@@ -226,7 +226,7 @@ through a whole flow made this way.
 ## A flow for something else
 
 A flow need not be about sermons. `on = "service"` works on orders of service, `on = "song"` on songs, a church can
-have a type of its own ([Data types](data-types.md)), and `on = "church"` works on nothing but the day: a reminder, a rota
+have a type of its own ([Things of your own](data-types.md)), and `on = "church"` works on nothing but the day: a reminder, a rota
 ([Flows](flows.md#a-flow-that-runs-for-the-church-as-a-whole)).
 
 ## When no tool does what you need
