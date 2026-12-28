@@ -104,7 +104,7 @@ latest version.
 
 You can also run ChurchKit yourself, or put it on a schedule. [How it fits together](docs/how-it-works.md) explains the rest.
 
-## The guides
+## The documentation
 
 You can also read these at [solafide.dev/church-kit](https://solafide.dev/church-kit/). The sermon website has
 [its own guides](tools/make-website/README.md), at
