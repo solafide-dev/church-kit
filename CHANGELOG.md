@@ -9,25 +9,24 @@ when updating. See `docs/updating.md` for how to update.
 
 1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses, then `uv run kit flows write`.
 2. **Ask your agent, "Show me our flows."** You get one picture of all of them. If a flow looks left over, your agent asks you once: keep it, or put it away?
-3. **If you've told ChurchKit who's who at your church, ask, "Show me who gets asked what."** You get two pictures: who's who, and who gets asked what.
-4. **See to the part below.** It ends with `uv run kit version --read` and one save.
+3. **If your agent doesn't have you written down yet,** it asks you once what to call you and how you like to be reached. You can say no.
+4. **If you've told ChurchKit who's who, ask, "Show me who gets asked what."** You get two pictures.
+5. **See to the part below.** It ends with `uv run kit version --read` and one save.
 
 There is nothing to move, and none of the church's flows changes.
 
 ### For the church's agent
 
-1. **From now on, when somebody asks to see or understand the flows,** run `uv run kit map` (all of them) or `uv run kit map FLOW` (one), and send the picture and the words it prints. Never draw a flow yourself, and never describe one from memory. If you drew one before, it may have been wrong.
-2. **Run `uv run kit map` now, and look at the picture.** A step that uses a tool of the church's own shows the tool's title. Where that isn't something a person at church would say, give the step its own few words:
-   `says = ["You get one email", "the summary, and every post"]` (`docs/looking-after-flows.md`). In a church with an admin, that is a change to a flow: `uv run kit agree`.
-3. **Send the church that picture,** with its words. Read it first: if it says that something "goes out without a yes", ask whether they want it that way. If it says "Still needed?" about a flow, that is your one question: keep it, or put it away? Record the answer with `uv run kit flows keep NAME --by WHO` or `uv run kit flows away NAME --by WHO`. Put nothing away
-   without their word. If something is unfinished on it, the command names it: tell them that first. If you have a schedule that starts a flow they put away, take that out as well.
-4. **Before you change a flow, show the change:** change a copy in `work/`, and send the picture from `uv run kit map FLOW --to work/COPY.toml`. Say in `--means` what each change means for people. If a reminder or a check goes away, say so.
-5. **If `uv run kit check` says that something "notes a step" its flow no longer has,** and the step was taken out on purpose: `uv run kit flows tidy FLOW`. If you once left that warning alone, or worked around it, this settles it (#3).
-6. **Read `docs/looking-after-flows.md`,** which is new, with "A job you only do once" in it.
-7. **Where you ask somebody over Muse Network:** their Muse sends you their answer as a quote. Word for word, and in answer to the question you asked there, it is their answer: do not hold it back because a Muse wrote it. After a bare "approved" or a retelling, ask for the words. Nothing else is looser.
-8. **Where people are written down,** run `uv run kit map people`, and send the admin both pictures with their words. When somebody asks who decides what, who gets asked, or what happens when nobody answers, send these, and never draw or describe it yourself. If it says that somebody can't be reached or
-   that nobody is named for something, ask the church once what they want. People's names are on the pictures: send them only to those in the church who may see that, and put them in nothing that is saved or posted.
-9. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.12.0"`.
+1. **When somebody asks about the flows,** send what `uv run kit map` or `uv run kit map FLOW` makes, picture and words. When they ask who decides or who gets asked: `uv run kit map people`. Never draw or describe these yourself.
+2. **Run `uv run kit map` now and look.** Where a step's words aren't what a person at church would say, give it `says` (`docs/looking-after-flows.md`).
+3. **Send the church that picture and its words.** If something "goes out without a yes", ask whether they want that. If it says "Still needed?", ask once: `uv run kit flows keep NAME --by WHO`, or `away`. Tell them first of anything unfinished, and take out a schedule of yours that starts it.
+4. **Show a change to a flow before the yes:** change a copy in `work/`, then `uv run kit map FLOW --to work/COPY.toml`, with `--means` for what it means to people.
+5. **If a check says something "notes a step" its flow no longer has:** `uv run kit flows tidy FLOW` (#3).
+6. **Is nobody written down (`uv run kit people`)?** Ask the person you work with once what name to use and how to reach them, and make them the first admin. After a no, write it in `agent/decisions.md` and don't ask again.
+7. **Is somebody written down?** Send the admin both pictures of `uv run kit map people`, and only to those who may see names. Ask once about anybody it says can't be reached. `uv run kit ask` now goes to the admin by all their ways.
+8. **`--words` takes only what they really wrote.** Over Muse Network, a word for word quote that answers your question is their answer. A bare "approved" isn't: ask for the words.
+9. **Read "A short sentence is enough" in `AGENTS.md`,** and `docs/looking-after-flows.md`.
+10. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.12.0"`.
 
 Leave alone: what flows did before, and everything that is posted or approved.
 
@@ -48,6 +47,12 @@ Leave alone: what flows did before, and everything that is posted or approved.
   nobody answers, and what happens in the end. A question that several flows ask is there once.
 - **It points out what's missing:** somebody who gets asked and can't be reached, a title nobody has, or something nobody is named for.
 
+- **You come first at setup.** Your agent asks what to call you and how you like to be reached, and you're the first admin. It offers a second one, for when you're away.
+- **"Add John, he's an elder. Email is best."** is enough. Your agent asks for what's missing, an admin says yes, and John gets a short hello.
+- **Each way is tried before it counts:** `uv run kit people hello WHO` writes the message, and `uv run kit people` says which ways nobody has seen an answer from. A shared inbox is pointed out once.
+- **`uv run kit ask` goes to the admin by the ways saved for them,** all at once if that's how they're asked. Before, it went by the one way in `config/notify.toml`. Where nobody is written down, nothing changes.
+- **What somebody said is kept as they wrote it.** The kit now says so wherever it asks for `--words`, and a summary is marked as one.
+
 **Looking after flows**
 
 - **ChurchKit says when a flow looks left over, and why.** It was never used, it was used once and that's finished, or another flow does the same job. A flow that was used or set up in the last month is left alone, unless it did its job in one go and another flow you use does all of that and more. Your agent asks you once.
@@ -61,7 +66,7 @@ Leave alone: what flows did before, and everything that is posted or approved.
 
 **Guides**
 
-- **[Looking after your flows](docs/looking-after-flows.md)** is new, and [People](docs/people.md) says how to see who's who.
+- **[Looking after your flows](docs/looking-after-flows.md)** is new. [People](docs/people.md) and [Start here](docs/start.md) begin with the person who sets the agent up, and `AGENTS.md` says what a short sentence asks for.
 - **[Muse Network](docs/providers/muse-network.md)** says when an answer counts. The other person's Muse passes it on as a quote. If that's word for word, and answers the question asked there, it's their answer. A bare "approved" or a retelling isn't.
 
 ## 0.11.1: questions that read like a note, and reports that get through (December 2026)

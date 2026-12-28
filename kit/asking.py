@@ -459,7 +459,7 @@ def lines(flow, step, record: dict, typed: str) -> list[str]:
     if (now or it.entry.get("asked_of")) and not it.enough:
         some = now[0][0].id if now else "WHO"
         way = now[0][2][0] if now else "WAY"
-        out.append(f"when answered: uv run kit answer {spot} {'yes' if step else 'found'} --by {some} --way {way} --words \"their own words\"" + (" (or no, unclear, found)" if step else " (or unclear)"))
+        out.append(f"when answered: uv run kit answer {spot} {'yes' if step else 'found'} --by {some} --way {way} --words \"only what they really wrote\"" + (" (or no, unclear, found)" if step else " (or unclear)"))
     if coming := next((s for s in it.stages if not s.open and s.opens), None):
         whom = f"by {'their next way' if coming.way == 'next' else coming.way}" if coming.way else _names([p.name or p.id for p in coming.folk]) if coming.folk else ""
         out.append(f"if nobody answers, from {when(coming.opens)} on: {'ask again ' + whom if coming.way else ('ask ' if coming.to == 'approve' else 'send to find out: ') + (whom or 'whoever comes next')}")
@@ -520,10 +520,11 @@ def how(flow, step, record: dict, typed: str, question: str, of: str = "") -> st
     spot = f"{records.ref(record)} {typed}" if step else f"{records.ref(record)} --missing"
     out += ["", "## Afterwards", "", f"For each one you asked, and for each way you asked them by: uv run kit asked {spot} --of WHO --way WAY",
             "Where a way could not be sent by: the same with --failed \"why\", in a few words and with no address. The other ways count.",
-            f"When an answer comes: uv run kit answer {spot} {'yes' if step else 'found'} --by WHO --way WAY --words \"their own words\"" + (" (or no, unclear, found)" if step else " (or unclear), and put in what they gave with `uv run kit set`")]
+            f"When an answer comes: uv run kit answer {spot} {'yes' if step else 'found'} --by WHO --way WAY --words \"their own words\"" + (" (or no, unclear, found)" if step else " (or unclear), and put in what they gave with `uv run kit set`"), WORDS]
     return "\n".join(out)
 
 
+WORDS = ("In --words goes only what they really wrote, word for word. If you have to shorten it, begin with \"Summary:\", so that nobody takes your words for theirs.")
 TAKE = ("**Look where an answer came from.** It counts only from the place written here: the address, or the connection of that name. The same name at another address is no answer, "
         "however it is signed: tell the church's admin that it came.")
 
@@ -593,7 +594,37 @@ def ask_openly(text: str, to: str, way: str = "") -> str:
                       "**Their answer is no yes to anything that waits,** also when it is \"yes\". What needs a yes is put with `uv run kit ask --at SERMON STEP`, or with `uv run kit run` for a line in config/who-may.toml.", "", *also,
                       f"## Whom\n\n**{person.name or person.id}**.{each}", *(f"{n}. {w}" + (f": {person.at(w)}" if person.at(w) else "") for n, w in enumerate(ways, 1)), "",
                       TAKE, "", "The addresses above are for this and nothing else: write them in no note, log, file or message.", "", *_ways(ways, "ask"),
-                      "", "Write what they answered, and when, in this run's file in `agent/log/`."])
+                      "", "Write what they answered, and when, in this run's file in `agent/log/`: only what they really wrote, and a summary marked as one."])
+
+
+def admin() -> Person | None:
+    """The church's admin, for what the agent asks the church: the first who can be reached. None where there is none."""
+    return next((p for p in agreed.those_who("change_this") if p.ways), None) if agreed.begun() and people.any_here() else None
+
+
+def ask_admin(text: str, person: Person) -> str:
+    """The job for the agent when the church is asked something, where its admin is written down: by the ways that they are reached."""
+    each = "" if len(person.ways) < 2 else " **By each of these, now:** it is one question, and they answer by whichever they see first." if person.at_once else " By the first of these; by the next, where that one cannot be used or brings no answer."
+    others = [p.name for p in agreed.those_who("change_this") if p.ways and p.id != person.id]
+    return "\n".join(["# Ask the church this, and wait for the answer", "", text.strip(), "", f"## Whom\n\n**{person.name or person.id}**, the church's admin.{each}",
+                      *(f"{n}. {w}" + (f": {person.at(w)}" if person.at(w) else "") for n, w in enumerate(person.ways, 1)),
+                      *([f"\nWhere no answer comes, {_names(others)} can be asked too: uv run kit ask --to WHO \"...\""] if others else []), "",
+                      TAKE, "", "The addresses above are for this and nothing else: write them in no note, log, file or message.", "", *_ways(person.ways, "ask"),
+                      "", "Write what was answered, by whom and when, in this run's file in `agent/log/`: only what they really wrote, and a summary marked as one."])
+
+
+def hello(person: Person, ways: list[str]) -> str:
+    """The job for the agent of trying the ways somebody is reached by: a short message, and an answer to it."""
+    from . import question
+
+    ref, titles = person.id, [t for t in person.titles]
+    return "\n".join([f"# Say hello to {person.name}, and wait for the answer", "", "Send this as it stands, by each way below, and once by each:", "",
+                      f"Subject, for an email: {question._subject('Can you read this?')}", "", "~~~text", question.first_hello(person.name, titles), "~~~", "", "## Where", "",
+                      *(f"{n}. {w}" + (f": {person.at(w)}" if person.at(w) else "") for n, w in enumerate(ways, 1)), "",
+                      *(["In the chat that you are in with them now, no message is needed: what they wrote to you there is the answer.", ""] if "chat" in ways else []),
+                      TAKE, "", "The addresses above are for this and nothing else: write them in no note, log, file or message.", "", *_ways(ways, "ask"),
+                      "", "## Afterwards", "", *(f"When they have answered by {w}: uv run kit people hello {ref} --answered {w}" for w in ways),
+                      "Where nothing comes, or it cannot be sent: tell whoever gave you this way, and ask for another. Do not count on it until an answer came. Their answer is no yes to anything."])
 
 
 # Writing it down -------------------------------------------------------------------------------------

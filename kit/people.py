@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import csv
 import itertools
+import re
 import tomllib
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -252,6 +253,7 @@ def add(name: str, titles=(), reach=(), also=(), here: list[dict] | None = None,
     record = records.new(KIND, person_id, **{k: v for k, v in given.items() if v})
     if problems := [line for k, v in given.items() if v for line in contracts.validate(k, v)]:
         raise SystemExit("\n".join(problems))
+    history.add(record, "made", by="person")
     records.save(record)
     here.append(record)
     return record
@@ -272,14 +274,52 @@ def change(record: dict, piece: str, value) -> bool:
     if piece == "reach":  # each way by itself, so that somebody can still be asked by the one they had
         old = {e["by"]: e.get("at", "") for e in was or []}
         new = {e["by"]: e.get("at", "") for e in value or []}
-        moved = [by for by in old if new.get(by) != old[by]]
+        moved = [by for by in {**old, **new} if new.get(by) != old.get(by)]
         for by in moved:
-            history.changed(record, f"reach.{by}", old[by] or None, by="person", at=at)
+            history.changed(record, f"reach.{by}", old.get(by) or None, by="person", at=at)
         if not moved:
             history.changed(record, "reach", by="person", at=at)
     else:
         history.changed(record, piece, ", ".join(was) if isinstance(was, list) else was, by="person", at=at)
     return True
+
+
+SINCE = (0, 12)  # the version from which it is kept whether a way was tried
+
+
+def untried(record: dict) -> list[str]:
+    """The ways that count and by which nobody has seen an answer from them yet. Of one that was written down before the kit
+    kept this, nothing is said."""
+    from . import version
+
+    person, out = by_id(record.get("id", "")), []
+    for way in person.ways if person else ():
+        state = ""
+        for line in record.get("history") or []:
+            new = line.get("what") == "made" or line.get("what") == "changed" and f"reach.{way}" in line.get("parts", ())
+            if new and version._order(line.get("kit") or "0") >= SINCE:
+                state = "new"
+            elif line.get("way") == way:
+                state = "tried"
+        out += [way] if state == "new" else []
+    return out
+
+
+def heard(person: Person, way: str) -> bool:
+    """They answered by this way, so it works: kept once. The caller holds the books."""
+    if way not in untried(person.record):
+        return False
+    history.add(person.record, "noted", note=f"an answer came by {way}", way=way)
+    records.save(person.record)
+    return True
+
+
+SHARED = ("office", "info", "church", "contact", "hello", "admin", "mail", "team", "staff", "secretary")
+
+
+def shared(record: dict) -> bool:
+    """Whether they are reached at an inbox that several people may read, by the look of its name."""
+    return any(e.get("by") == "email" and re.split(r"[.+_-]", str(e.get("at", "")).partition("@")[0].casefold())[0] in SHARED for e in record.get("reach") or ())
 
 
 def before(record: dict, way: str) -> str:

@@ -203,6 +203,15 @@ Tell the person the address of their repository. It is theirs.
 Ask, one at a time. Skip anything you can find out yourself from the church's website,
 and confirm it instead.
 
+**The person you're talking with, first**
+
+They'll be the first person written down, so start with them:
+
+> "What name should I use for you, and how do you like to be reached? Here in this chat, by email, or both?"
+
+Keep the answer. You write them down as the church's first admin at the end of stage 6. If the address looks like a shared inbox
+(office@, info@), mention it once: "Anyone who reads that inbox can answer as you. Is that all right?" It's their choice.
+
 **The church**
 
 - Its name, town, and website.
@@ -385,24 +394,37 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
      `resources/<provider>/notes.md` ([Posting your sermons](publishing.md)).
    - **How the church is told and asked.** `config/notify.toml`: the chat by default,
      email where you can send it and the person would rather. Ask whether anyone but
-     them may ask you for things; if so, write the rule in `config/requests.toml`. A
-     church with several who may say yes, or that wants to say who may change what, writes its people down: [People](people.md).
+     them may ask you for things; if so, write the rule in `config/requests.toml`. Who is asked,
+     and how, comes at the end of this stage.
 6. **Ask whether you may send reports.** Ask it once, in these words:
 
    > "Can I send reports to help improve ChurchKit? I'd post when something breaks, and share new things I build so other churches can use them. The posts are public and come from your
    > church's GitHub account, so people could tell it's you. I leave out names, contact info, passwords and anything else private."
 
-   Write down the answer: `uv run kit report answer yes --by WHO`, or `no`. In a church with an admin, the admin answers (`uv run kit report ask` says how). No answer is a
+   Write down the answer: `uv run kit report answer yes --by WHO`, or `no`. No answer is a
    no. After a yes you post by yourself; after a no, don't ask again. [Report a problem, share what you built](reports.md) has the rest.
-7. **Check and save.** `uv run kit flows write` writes the flow's page.
+7. **Write down the person you're talking with, as the first admin.** Do this last, because from here on a change to how things are set up takes an admin's yes. (Everything you've set up so far stands.)
+
+   ```sh
+   uv run kit people add "Ada Vale" --title admin --reach chat --email ada@example.org --at-once
+   ```
+
+   - **Try each way before you count on it.** `uv run kit people hello ada-vale` writes a short message. Send it by each way, wait for a real answer, and record it: `uv run kit people hello ada-vale --answered email`. What they've just written to you in this
+     chat counts for the chat. If nothing comes, ask for another way.
+   - **Offer a second admin:** "Is there someone who should be able to decide things when you're away?" They can skip it.
+   - **Ask who else says yes to things, if anyone does.** One sentence is enough: "Add John, he's an elder. Email is best." [People](people.md#add-john-hes-an-elder) has the steps.
+   - If they'd rather not be written down, that's fine. Write that in `agent/decisions.md`, and go on.
+
+   When you change a setting or a flow later in this setup, `uv run kit agree` says what needs their yes. Tell them in a sentence what's different. One yes covers all of it.
+8. **Check and save.** `uv run kit flows write` writes the flow's page.
    `uv run kit version --read` records the version of the kit the church is starting
    on, and the decisions you have written as read, so that every command tells you when
    the kit changes or someone else writes one. `uv run kit check` must report 0 errors.
    Then `uv run kit save "Set up"`.
-8. **Read it back.** Tell the person, in plain words and in order, what will now happen
+9. **Read it back.** Tell the person, in plain words and in order, what will now happen
    to each sermon, from the flow's page. Ask if it is right. Record each choice in
    `agent/decisions.md` with who made it.
-9. **Send them the website's address.** `uv run kit show latest` says when a sermon's page is live.
+10. **Send them the website's address.** `uv run kit show latest` says when a sermon's page is live.
 
 The flow you have written is the record of how this church's work is done. Do not write
 a second description of it anywhere.
@@ -468,8 +490,8 @@ public. The person may not be technical, so finding trouble now is your job, not
   ([Posting your sermons](publishing.md), "The trial post").
 - **Where the recording comes from.** Open the folder, form or feed. If recordings are
   large, fetch a large file from there, to be sure your tools allow the size.
-- **How you reach the person.** If approvals go by email, send a test message and have
-  them reply, and make sure you can read the reply.
+- **How you reach each person.** `uv run kit people` says "not tried yet" where nobody has seen an answer. For each: `uv run kit people hello WHO`, a real
+  reply, and make sure you can read it.
 - **The tools.** `uv run kit tools` must show every tool in the flow as set up. Run each
   on a real file: `uv run kit use TOOL SERMON` runs one tool on one sermon.
 - **Deleting and renaming.** Save a file in `agent/log/`, rename it and save, then delete it and save.
@@ -555,7 +577,7 @@ Tell the person, in a short message they can keep:
 - the address of their sermon website, if they have one, and of their own repository on GitHub, which only they and those
   they let in can read;
 - what happens each week, and what, if anything, they do;
-- how to ask for a correction ("the speaker on last Sunday's sermon is wrong");
+- how to ask for a correction ("the speaker on last Sunday's sermon is wrong"), and that a short sentence is enough for anything: "Add John, he's an elder." "Take Sunday's sermon down.";
 - that how the work is done is written in `flows/` in their copy, with a picture, and
   what it depends on is in `agent/`, so another agent can take over if they ever
   change, or if you have to be set up again;

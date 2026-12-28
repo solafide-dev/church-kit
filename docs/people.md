@@ -7,6 +7,8 @@ one, and what each one is allowed to decide. Then your agent knows who to ask, a
 
 ## What to say to your agent
 
+> Add John, he's an elder. Email is best.
+
 > Before you post anything, check with our elders. Any one of them can approve it. John likes email. Paul uses the chat.
 
 > Ask John by email and in the chat at the same time. Whichever he answers first is fine.
@@ -25,6 +27,12 @@ it,** even if someone else said yes, until you've worked it out. If nobody answe
 **You can see all of it.** Ask, and you get two pictures for your phone: who's who, with how each person is reached and what they can do; and who gets asked what, with what happens if nobody answers.
 
 ![Who's who at a made-up church: seven people with their titles and how each is reached, one of them with no way to reach them, and below that who may do what and who may ask the agent for what](pictures/who-is-who.png)
+
+**You come first.** When you set up your agent, it asks what to call you and how you like to be reached, and you become the first admin: the person who decides how things are set up. You can add a second one for when you're away.
+
+**Each new person gets a short hello.** They write back a word or two, and then your agent knows it can reach them.
+
+**If you use a shared inbox,** like office@, anyone who reads it can answer as you. That may be fine. It's your choice.
 
 **You don't have to do any of this.** If one person approves everything at your church, your agent just asks that person.
 
@@ -89,6 +97,19 @@ pastor = "elder"
 **Don't save a role with a person.** Roles change from week to week. The `preacher` is the sermon's `speaker`. Every other role comes from `serving`
 in that day's [order of service](orders-of-service.md), in the words you use there. If you only want to track who's serving, an order of service can have just a date,
 a name and the people. In a flow for the whole church, roles come from the next service.
+
+## "Add John, he's an elder"
+
+One sentence from an admin is enough. For "Add John, he's an elder. Email is best.":
+
+1. **Ask only for what's missing,** in one message: "What's John's last name, and his email address?"
+2. **Write him down:** `uv run kit people add "John Carter" --title elder --email john@example.org`. The first way you list is the first one tried.
+3. **Get an admin's yes.** `uv run kit agree` shows what's different. If an admin asked you for exactly this, their sentence is the yes, so don't ask again: `uv run kit agree --by ada-vale --way chat --words "Add John, he's an elder. Email is best."` If someone else asked, ask an admin.
+4. **Say hello.** `uv run kit people hello john-carter` writes a short message for him. Send it, and wait.
+5. **When he answers,** record it: `uv run kit people hello john-carter --answered email`. An answer to any question counts too. Until then `uv run kit people` says "not tried yet."
+6. **Tell the admin in a sentence:** "John's added. He answered by email."
+
+If no answer comes, tell the admin and ask for another way. A hello isn't a question, so his answer isn't a yes to anything. Don't send one to a whole directory, only to people who'll be asked.
 
 ## See who's who, and who gets asked what
 
@@ -284,6 +305,7 @@ What the agent keeps to:
 
 - **It asks what people think, not for "a yes".** Someone might say yes to opening a file without agreeing to what's in it.
   Their exact words are saved with the sermon, along with who said them, when, and how they answered.
+- **`--words` is only what they really wrote,** word for word. If it has to be shorter, begin it with "Summary:", so nobody takes the agent's words for theirs.
 - **It sends one complete message.** `uv run kit ask --at` writes the whole question: who's asking and for which church, what it's about, the full text of each post, the one thing they're being asked, where it will be posted and when, and how to answer. It also
   lists the files to attach, with their sizes. The agent sends it exactly as written.
 - **The question speaks to the person who gets it.** Write `pause` in the flow as a question to them: "Can this sermon go out like this?" Put anything that's for the agent, like when to ask or when to send a reminder, in the step's `note`:

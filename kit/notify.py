@@ -2,6 +2,7 @@
 
 `config/notify.toml` says which provider tells the church routine things, which tells
 it urgent ones, and which asks it questions. With no file, each is the agent's chat.
+Where the church has an admin written down, a question goes to them by the ways that are written down for them.
 
 `config/requests.toml` lists who may ask the agent for what, by what they are, and whether
 the agent then proposes the change to the owner or does it. A church that has written down its
@@ -81,6 +82,10 @@ def problems() -> list[str]:
 
 def job(action: str, message: str, urgent: bool = False) -> str:
     """What the agent is to do to tell or ask the church, in the way it chose."""
+    from . import asking
+
+    if action == "ask" and (person := asking.admin()):  # they are written down with the ways they are reached, and those count
+        return asking.ask_admin(message, person)
     kind = "ask" if action == "ask" else "urgent" if urgent else "routine"
     provider = providers.get(chosen(kind))
     way = providers.chosen(provider, "notify")
@@ -89,7 +94,7 @@ def job(action: str, message: str, urgent: bool = False) -> str:
     head = {"tell": "Tell the church this", "ask": "Ask the church this, and wait for the answer"}[action]
     return (f"# {head}\n\n{message.strip()}\n\n"
             + providers.instructions(provider, way, "notify", action)
-            + ("\n\nWrite what was answered, by whom and when, in this run's file in `agent/log/`." if action == "ask" else ""))
+            + ("\n\nWrite what was answered, by whom and when, in this run's file in `agent/log/`: only what they really wrote, and a summary marked as one." if action == "ask" else ""))
 
 
 def requests_text() -> str:

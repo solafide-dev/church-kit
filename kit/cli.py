@@ -460,7 +460,7 @@ def cmd_providers(args) -> int:
             for provider, why in rows:
                 print(f"  {service:12} {provider:20} {why}")
     print(f"\nThe church is told routine things through `{notify.chosen('routine')}`, urgent things through "
-          f"`{notify.chosen('urgent')}`, and asked through `{notify.chosen('ask')}` (config/notify.toml; the chat when it is not there).")
+          f"`{notify.chosen('urgent')}`, and asked " + (f"by the ways its admin is reached (uv run kit people)" if asking.admin() else f"through `{notify.chosen('ask')}`") + " (config/notify.toml; the chat when it is not there).")
     print("\"not in use\" means no step of the church's flows goes through it, so there is nothing to set up.")
     print("`uv run kit provider NAME` says everything about one: its ways in, and how each is set up.")
     return 0

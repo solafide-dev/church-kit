@@ -184,8 +184,10 @@ uv run kit tell --urgent "Sunday's recording has not arrived."
 uv run kit ask "May Sunday's sermon go out? The title, the card and the posts are below."
 ```
 
+**If your church has an admin,** `uv run kit ask` goes to the admin, in the ways you've saved for them ([People](people.md)), and not by `ask` in this file. If they're asked every way at once, that goes for this too.
+
 If you've added people, a pause can name who to ask, and each person has their own ways to be reached
-([People](people.md)). These settings still apply to messages for the church in general.
+([People](people.md)). `routine` and `urgent` still apply to messages for the church in general.
 `uv run kit tell --to john-carter "..."` sends a message to one person, and `uv run kit ask --to john-carter "..."` asks them
 [a question that needs no yes](people.md#a-question-that-needs-no-yes).
 

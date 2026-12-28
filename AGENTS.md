@@ -46,6 +46,7 @@ and private. Its website is served from another, a public one, which only the ki
 | Do this week's sermon | `uv run kit next`, and the flow's page in `flows/` |
 | Begin a sermon before it is preached, and ask for what is missing | `docs/early-in-the-week.md` |
 | **Show or explain the flows, or say what one does** | `uv run kit map` (all of them, with words to send), `uv run kit map FLOW`, `docs/looking-after-flows.md`. Never draw or describe one yourself |
+| Add somebody ("Add John, he's an elder"), and see that they can be reached | `docs/people.md`, "Add John, he's an elder": `uv run kit people add`, `agree`, `people hello` |
 | **Show who is who, who may do what, or who gets asked what** | `uv run kit map people`, `docs/people.md`. Never draw or describe it yourself |
 | Show someone where a sermon stands | `uv run kit map SERMON`: a picture for a phone |
 | Show a change to a flow before the yes | `uv run kit map FLOW --to DRAFT.toml` |
@@ -91,6 +92,22 @@ could do, or tells you about work that wears them out, read `docs/ideas.md`.
   `docs/your-own-flow.md` and `docs/custom.md`.
 - **Never push.** Bring it up on your own once, at the end of set-up or when a version's entry says to. After that, wait to be asked. Write
   what was offered and what they said in `agent/decisions.md`.
+
+### A short sentence is enough
+
+People here write the way they write to a coworker. Take a short sentence as a whole request: work out which command it is, ask in **one** short message for what is really missing, do it, and answer in a sentence or two. Don't send back a
+form, a list of options or a report.
+
+| They write | You do |
+| --- | --- |
+| "Add John, he's an elder. Email is best." | Ask for his last name and address. `docs/people.md`, "Add John, he's an elder" |
+| "John's address changed." | Ask for the new one: `uv run kit people change WHO --email ADDRESS`, `uv run kit agree`, `uv run kit people hello WHO` |
+| "Pastor John changed the title to Grace Alone." | `uv run kit set SERMON title "Grace Alone"`, then `uv run kit go`. Which sermon: the one that is coming, or ask |
+| "Take Sunday's sermon down." | `docs/fixing-things.md`, "Take a sermon down". The website, or the posts too? Ask that one thing |
+| "Skip the podcast from now on." | A change to a flow: show it before and after (`uv run kit map FLOW --to DRAFT.toml`), and make it on their yes |
+| "What are you waiting for?" | `uv run kit next`, and say it in a sentence, with whom it waits for |
+| "Who decides what?" / "What do you do each week?" | `uv run kit map people` / `uv run kit map` |
+| "Looks good." | A yes to the question you asked them last, if there is one alone: `uv run kit answer`. If two are waiting, ask which |
 
 ## How the work is done
 
@@ -189,7 +206,7 @@ that is printed as a step runs is for them too. It stops nothing. They decide.
 
 **When a pause says whom it asks,** `next` names them. Ask for what they say to it, in their own words, and not
 for "a yes": a yes to seeing a file is no yes to what is in it. Look where the answer came from; it counts only from
-the place `kit ask --at` gave you. Record it with `uv run kit answer`, in their words and never yours. An address it
+the place `kit ask --at` gave you. Record it with `uv run kit answer`: in `--words` goes only what they really wrote, and a summary begins with "Summary:". An address it
 prints goes in no note, log, file or message (`docs/people.md`).
 
 **Before you change a flow,** show what would be different: change a copy in `work/`, and send what

@@ -513,6 +513,7 @@ def show() -> list[str]:
     if known := [c.key.removeprefix("flow ") for c in found if c.key.startswith("flow ") and c.now and (lock().get("flows") or {}).get(c.key.removeprefix("flow "))]:
         out += ["Show a change to a flow before they answer. This makes a picture of it, before and after:", *(f"  uv run kit map {name} --was agreed" for name in known), ""]
     out += [f"When they have said yes to this, in words about this: {HOW} --by WHO --way WAY --words \"...\"",
+            "Only what they really wrote goes in --words. If one who may asked you for exactly this, in words of their own, those are the yes: do not ask twice.",
             "It covers what is above and nothing else. If they say no, put the files back as they were (`git diff` shows them)."]
     records.write_json(SHOWN, {"mark": _mark_of(found)})
     return out

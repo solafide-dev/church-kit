@@ -254,7 +254,7 @@ more.
 | `providers`, `provider NAME` | Lists every provider, or shows one. `--check` tests the way in you chose, without changing anything. |
 | `tasks`, `pieces`, `checks` | Lists every job, every kind of detail, and your checks. |
 | `requests` | Lists who can ask the agent for what. |
-| `people` | Lists your people, with their titles and how to reach them ([People](people.md)). |
+| `people` | Lists your people, with their titles and how to reach them ([People](people.md)). `people hello WHO` writes a short first message, to see that it reaches them. |
 | `asked`, `answer` | Records who was asked, and what they said. |
 | `agree` | Lists changes that need approval, and records it. |
 | `may` | Tells you whether someone is allowed to do something. |

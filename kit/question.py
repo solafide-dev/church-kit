@@ -397,6 +397,16 @@ def _hello() -> str:
     return f"Hi! This is the AI agent that helps {settings()['church']['name']}."
 
 
+def first_hello(name: str, titles: list[str]) -> str:
+    """The first message to somebody who was written down: short, and all it wants is an answer."""
+    from .plainly import _an, listed
+
+    first = name.split()[0]
+    down = f" I have you down as {listed(_an(t) for t in titles)}. If that's wrong, tell me." if titles else ""
+    return "\n\n".join([f"Hi {name if first.endswith('.') or len(first) < 2 else first}! This is the AI agent that helps {settings()['church']['name']}. I may write to you here when the church has a question for you.{down}",
+                        "Please write back a word or two, so I know this reaches you."])
+
+
 def open_question(text: str) -> str:
     """A question that asks what somebody thinks or knows, and for no yes: nothing waits for it, and nothing goes out by it."""
     return "\n\n".join([_hello() + " I have a question for you.", text.strip(),

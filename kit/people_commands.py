@@ -35,6 +35,10 @@ def add(sub, sermon, step_of) -> None:
     q.add_argument("--one-by-one", action="store_true", help="ask them by one way after the other again")
     q = parts.add_parser("show", help="one person, with where they are reached; for the agent's eyes, and for no note or log")
     q.add_argument("who")
+    q = parts.add_parser("hello", help="try how somebody is reached: a short message to send by each way, and that they answered it")
+    q.add_argument("who")
+    q.add_argument("--way", default="", help="by this way alone")
+    q.add_argument("--answered", default="", metavar="WAY", help="an answer from them came by this way, so it works")
     q = parts.add_parser("remove", help="take somebody off; what they said yes to stays as it was")
     q.add_argument("who")
     q = parts.add_parser("take-in", help="write down everybody on a list saved as a file (.csv), with the columns Name, and if you have them Title and Email")
@@ -77,11 +81,47 @@ def add(sub, sermon, step_of) -> None:
 def _answer(p, required: bool) -> None:
     p.add_argument("--by", required=required, metavar="WHO", help="whose word it is, as they are written down")
     p.add_argument("--way", required=required, default="", help="the way it came by: chat, email, ...")
-    p.add_argument("--words", required=required, default="", help="what they said, in their own words")
+    p.add_argument("--words", required=required, default="", help="only what they really wrote, word for word; a summary begins with \"Summary:\"")
 
 
 def cmd_people(args) -> int:
-    return {None: _list, "add": _add, "change": _change, "show": _show, "remove": _remove, "take-in": _take_in, "everyone": _everyone, "admin": _admin}[args.part](args)
+    return {None: _list, "add": _add, "change": _change, "show": _show, "remove": _remove, "take-in": _take_in, "everyone": _everyone, "admin": _admin, "hello": _hello}[args.part](args)
+
+
+FIRST = """Nobody is written down yet. Ask the person you are talking with, once: what name they go by, and how they like to be reached (this chat, email, Muse Network, or several at once).
+They are the first admin, whose word counts for how things are set up:
+  uv run kit people add "NAME" --title admin --reach chat --email ADDRESS --at-once
+If they would rather not, that is fine: write it in agent/decisions.md, and don't ask again. docs/people.md says what it is for."""
+SHARED = "That looks like a shared inbox. Mention it to them once: anyone who reads it can answer as {name}. It is their choice."
+
+
+def _what_next(record: dict) -> None:
+    """After somebody was written down, or has a new way: what is still to be done, in the order it is done."""
+    ref, name = record["id"], record["name"]
+    if not record.get("reach"):
+        print(f"There is no way to reach {name} yet, so nobody can ask them anything. Ask for it, and then: uv run kit people change {ref} --email ADDRESS")
+    if people.shared(record):
+        print(SHARED.format(name=name))
+    if new := people.untried(record):
+        print(f"Nobody has seen an answer from {name} by {' or '.join(new)} yet. Try it before you count on it: uv run kit people hello {ref}")
+
+
+def _hello(args) -> int:
+    with records.BOOKS:
+        person = people.find(args.who)
+        if not person.ways:
+            waits = any(e.get("by") for e in person.record.get("reach", ()))
+            raise SystemExit(f"{person.name or person.id} can't be written to yet: " + (f"an admin has to say yes to how they are reached first. {agreed.HOW}" if waits else f"no way to reach them is written down. uv run kit people change {person.id} --email ADDRESS"))
+        if args.answered:
+            agreed.check_way(person, args.answered)
+            people.heard(person, args.answered)
+            left = people.untried(person.record)
+            print(f"{person.name} can be reached by {args.answered}." + (f" Still to be tried: {', '.join(left)}" if left else ""))
+            return 0
+        if args.way:
+            agreed.check_way(person, args.way)
+    print(asking.hello(person, [args.way] if args.way else people.untried(person.record) or person.ways))
+    return 0
 
 
 def _reach(args) -> list[dict]:
@@ -94,12 +134,12 @@ def _list(args) -> int:
         print(where)
         return 0
     if not here:
-        print("Nobody is written down, and nothing needs it. docs/people.md says what it is for.\nThe first is an admin: uv run kit people add \"NAME\" --title admin --reach chat")
+        print(FIRST)
         return 0
     counted = {p.id: p for p in people.every()}
     with_title = [r for r in here if r.get("titles") or counted[r["id"]].titles]
     for record in with_title or here[:40]:
-        print(f"{record['id']}: {record['name']}" + (f" ({', '.join(record['titles'])})" if record.get("titles") else "") + f", {people.Person('', '', reach=tuple((e['by'], '') for e in record.get('reach', ())), record=record).by_ways() or 'no way to reach them'}")
+        print(f"{record['id']}: {record['name']}" + (f" ({', '.join(record['titles'])})" if record.get("titles") else "") + f", {people.Person('', '', reach=tuple((e['by'], '') for e in record.get('reach', ())), record=record).by_ways() or 'no way to reach them'}" + (f" (not tried yet: {', '.join(new)})" if (new := people.untried(record)) else ""))
     if others := len(here) - len(with_title or here[:40]):
         print(f"and {others} more" + (" with no title" if with_title else ""))
     print("To show somebody who is who, and who gets asked what: uv run kit map people")
@@ -141,6 +181,9 @@ def _add(args) -> int:
         print(first_line())
     if not first:
         _word_needed()
+    _what_next(record)
+    if first and agreed.begun():
+        print("Then offer a second admin, in case the first is away. They can skip it.")
     return 0
 
 
@@ -182,6 +225,7 @@ def _change(args) -> int:
         records.save(record)
     print(f"{record['id']}: changed")
     _word_needed()
+    _what_next(record)
     return 0
 
 
@@ -327,6 +371,10 @@ def cmd_agree(args) -> int:
     asking.no_address(args.words)
     with records.BOOKS:
         print("\n".join(agreed.agree(args.by, args.way, args.words)))
+        people.heard(people.find(args.by), args.way)
+        waiting = [(record, new) for record in people.all_records() if record.get("titles") and (new := people.untried(record))]  # a whole congregation gets no hello
+        for record, new in waiting[:5]:
+            print(f"next: say hello to {record['name']}, to see that {' and '.join(new)} reaches them: uv run kit people hello {record['id']}")
     return 0
 
 
@@ -434,8 +482,11 @@ def cmd_answer(args, sermon, step_of) -> int:
             if not flow:
                 raise SystemExit("Nothing is missing, or nobody is named for it ([missing] in the flow, or in config/who-may.toml).")
             print("\n".join(f"  {line}" for line in asking.answer_missing(flow, record, args.by, args.way, said, args.words)))
+            people.heard(people.find(args.by), args.way)
             return 0
-        return answer(record, args.said[0], step_of, args.by, args.way, said, args.words, args.seen)
+        code = answer(record, args.said[0], step_of, args.by, args.way, said, args.words, args.seen)
+        people.heard(people.find(args.by), args.way)
+        return code
 
 
 def answer(record: dict, step_id: str, step_of, by: str, way: str, said: str, words: str, seen: bool = False) -> int:
