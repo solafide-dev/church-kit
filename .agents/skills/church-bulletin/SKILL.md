@@ -7,9 +7,9 @@ description: "Use when somebody wants the printed bulletin, handout or service s
 
 Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Run every command from there.
 
-Begin with `uv run kit make bulletin --example`. Read the part you need, and then do it:
+Begin with `churchkit make bulletin --example`. Read the part you need, and then do it:
 
 - `docs/bulletin.md`: making, changing and approving it
 - `docs/orders-of-service.md`: the service it is made from
 
-Before you finish: `uv run kit check`, and `uv run kit save "..."` if anything changed.
+Before you finish: `churchkit check`, and `churchkit save "..."` if anything changed.

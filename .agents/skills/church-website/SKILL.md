@@ -7,10 +7,10 @@ description: "Use when somebody talks about the website that shows the sermons: 
 
 Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Run every command from there.
 
-Begin with `uv run kit tool make-website`. Read the part you need, and then do it:
+Begin with `churchkit tool make-website`. Read the part you need, and then do it:
 
 - `tools/make-website/README.md`: lists the website's own guides
 - `tools/make-website/docs/online.md`: putting it online, its address
 - `tools/make-website/docs/inside.md`: inside another website
 
-Before you finish: `uv run kit check`, and `uv run kit save "..."` if anything changed.
+Before you finish: `churchkit check`, and `churchkit save "..."` if anything changed.

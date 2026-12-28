@@ -1,6 +1,6 @@
 # The nearest example for a new job
 
-Look at one with `uv run kit map examples/NAME`. Copy it, and never edit it where it is. Its guide says what has to be set up and what to ask.
+Look at one with `churchkit map examples/NAME`. Copy it, and never edit it where it is. Its guide says what has to be set up and what to ask.
 
 | They want | Example in `flows/examples/` | Guide |
 | --- | --- | --- |
@@ -17,6 +17,6 @@ Look at one with `uv run kit map examples/NAME`. Copy it, and never edit it wher
 | The songs kept in one library | `songs.toml` | `docs/songs.md` |
 | Short clips | none: the guide has it whole | `docs/clips.md` |
 
-None is near: `uv run kit plan NAME --from ... --want ... --approve --print` drafts one (`docs/your-own-flow.md`, "Have the kit draft one").
+None is near: `churchkit plan NAME --from ... --want ... --approve --print` drafts one (`docs/your-own-flow.md`, "Have the kit draft one").
 
 **Where the person would feel the difference** between two ways (something to set up, to sign in to, or to do each week), say what each asks of them, recommend one, and let them choose. It has to be free. Where only you would notice, choose, and write down why.

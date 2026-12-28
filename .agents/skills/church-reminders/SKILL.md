@@ -7,9 +7,9 @@ description: "Use when something should happen on its own or come around: remind
 
 Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Run every command from there.
 
-Begin with `uv run kit remind --help`. Read the part you need, and then do it:
+Begin with `churchkit remind --help`. Read the part you need, and then do it:
 
 - `docs/on-a-schedule.md`: what can start the work, and what cannot
 - `docs/flows.md`, "A flow that runs for the church as a whole"
 
-Before you finish: `uv run kit check`, and `uv run kit save "..."` if anything changed.
+Before you finish: `churchkit check`, and `churchkit save "..."` if anything changed.

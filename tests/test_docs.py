@@ -92,7 +92,7 @@ def test_every_command_in_the_guides_is_one_the_kit_has():
         if page.name in ("CHANGELOG.md", "updating.md"):  # these name what things used to be called
             continue  # it names the earlier version's commands too
         for span in spans(page):
-            for found in re.finditer(r"uv run kit ([a-z]+)((?: +(?!uv run)[^#|;&]*)?)", span):
+            for found in re.finditer(r"(?:uv run kit|\bchurchkit) ([a-z]+)((?: +(?!uv run)[^#|;&]*)?)", span):
                 command, rest = found.group(1), found.group(2)
                 if command not in known:
                     wrong.append(f"{name_of(page)}: `uv run kit {command}` is not a command")

@@ -7,10 +7,10 @@ description: "Use when the church wants something the kit does not come with: ke
 
 Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Run every command from there.
 
-Begin with `uv run kit report look "WORDS"`. Read the part you need, and then do it:
+Begin with `churchkit report look "WORDS"`. Read the part you need, and then do it:
 
 - `docs/data-types.md`: a new kind of record, with its steps
 - `docs/custom.md`: a tool, a task, a provider, a check, a piece of data
 - `docs/for-the-agent.md`, "Use a tool. Do nothing by hand twice"
 
-Before you finish: `uv run kit check`, and `uv run kit save "..."` if anything changed.
+Before you finish: `churchkit check`, and `churchkit save "..."` if anything changed.

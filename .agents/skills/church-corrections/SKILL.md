@@ -7,9 +7,9 @@ description: "Use when something about a sermon that is done or online is wrong 
 
 Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Run every command from there.
 
-Begin with `uv run kit show SERMON`. Read the part you need, and then do it:
+Begin with `churchkit show SERMON`. Read the part you need, and then do it:
 
 - `docs/fixing-things.md`: each of these has its own heading
 - `docs/publishing.md`: what is posted already has to be put right at the place itself
 
-Before you finish: `uv run kit check`, and `uv run kit save "..."` if anything changed.
+Before you finish: `churchkit check`, and `churchkit save "..."` if anything changed.

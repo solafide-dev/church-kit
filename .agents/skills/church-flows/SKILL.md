@@ -12,29 +12,29 @@ Each of the church's jobs is a flow: a file `flows/NAME.toml` that names each st
 ## Show it
 
 ```sh
-uv run kit map              # all the jobs in one picture, and in words
-uv run kit map FLOW         # one, step by step
+churchkit map              # all the jobs in one picture, and in words
+churchkit map FLOW         # one, step by step
 ```
 
-**Give them the picture itself:** attach the file it names. If you cannot attach here, say where it is. For all the jobs the command prints words too: send them as they are. For one job, read the picture and `flows/FLOW.md`, and say in three or four sentences what they do and where they are asked. Add nothing that is not there. `uv run kit flows` is for you: it says what is not set up.
+**Give them the picture itself:** attach the file it names. If you cannot attach here, say where it is. For all the jobs the command prints words too: send them as they are. For one job, read the picture and `flows/FLOW.md`, and say in three or four sentences what they do and where they are asked. Add nothing that is not there. `churchkit flows` is for you: it says what is not set up.
 
 ## Change it
 
 **Show first, then change.** They said what they want; they have not seen what goes with it. So a change to the steps takes two messages: the picture, and after their yes, "done".
 
-1. **Find all of it.** For a place they post to: `uv run kit place NAME` lists every flow and setting that names it, and what the website plays from there. Otherwise read `flows/FLOW.toml`.
+1. **Find all of it.** For a place they post to: `churchkit place NAME` lists every flow and setting that names it, and what the website plays from there. Otherwise read `flows/FLOW.toml`.
 2. **Change a copy:** `cp flows/FLOW.toml work/FLOW.toml`, and edit the copy. How each change is written: [references/changes.md](references/changes.md).
-3. **Make the picture:** `uv run kit map FLOW --to work/FLOW.toml`. Read all it lists. If something is there that nobody asked for, mend the copy.
+3. **Make the picture:** `churchkit map FLOW --to work/FLOW.toml`. Read all it lists. If something is there that nobody asked for, mend the copy.
 4. **Send the picture, and ask one question.** Say in plain words what goes, what is new, and what they would miss: a reminder that stops, a sound the website played from there, a yes nobody is asked for any more. **Then wait. Change nothing yet.**
-5. **When they say yes** (`OWNER` is whom `uv run kit people` calls the owner):
+5. **When they say yes** (`OWNER` is whom `churchkit people` calls the owner):
    ```sh
    cp work/FLOW.toml flows/FLOW.toml      # and the settings from step 1, in config/
-   uv run kit flows write
-   uv run kit flows                       # is it sound, and is each tool set up?
-   uv run kit agree                       # does it list this change, and only this?
-   uv run kit agree --by OWNER --way chat --words "their yes, word for word"
+   churchkit flows write
+   churchkit flows                       # is it sound, and is each tool set up?
+   churchkit agree                       # does it list this change, and only this?
+   churchkit agree --by OWNER --way chat --words "their yes, word for word"
    ```
-6. Write in `agent/decisions.md` what changed, why, and who decided. Then `uv run kit check` and `uv run kit save "..."`. If saving fails, the change holds here all the same: say "it is changed, and not backed up yet", and go to `church-connections`.
+6. Write in `agent/decisions.md` what changed, why, and who decided. Then `churchkit check` and `churchkit save "..."`. If saving fails, the change holds here all the same: say "it is changed, and not backed up yet", and go to `church-connections`.
 
 **One exception.** If the only thing that changes is who is asked for a yes, use `church-people`: their sentence is enough.
 
@@ -50,7 +50,7 @@ Ask how they do it now, what starts it, what they want at the end, and who says 
 
 ## One that is not needed
 
-If `uv run kit flows` says one looks left over, ask once: keep it, or put it away? Then `uv run kit flows keep NAME --by WHO`, or `away`. `back` brings it back. Nothing that it made is lost.
+If `churchkit flows` says one looks left over, ask once: keep it, or put it away? Then `churchkit flows keep NAME --by WHO`, or `away`. `back` brings it back. Nothing that it made is lost.
 
 ## What to say back
 
@@ -58,4 +58,4 @@ No command and no file name, unless they ask. Before: "Here is how it would go. 
 
 ## Seldom needed
 
-`docs/flows.md` (the file, all of it), `docs/your-own-flow.md` (changes, and a draft by `uv run kit plan`), `docs/settings.md` (a tool's settings), `docs/looking-after-flows.md` (the pictures; a step that is gone).
+`docs/flows.md` (the file, all of it), `docs/your-own-flow.md` (changes, and a draft by `churchkit plan`), `docs/settings.md` (a tool's settings), `docs/looking-after-flows.md` (the pictures; a step that is gone).

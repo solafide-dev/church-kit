@@ -7,9 +7,9 @@ description: "Use for the service itself: somebody sends or changes an order of 
 
 Read `AGENTS.md` at the top of the church's folder first, if you have not in this chat: it holds what keeps the church safe. Run every command from there.
 
-Begin with `uv run kit serving --help`. Read the part you need, and then do it:
+Begin with `churchkit serving --help`. Read the part you need, and then do it:
 
 - `docs/orders-of-service.md`: taking one in, changing it, slides, saved orders
 - `docs/design-language.md`, "Slides": how they look
 
-Before you finish: `uv run kit check`, and `uv run kit save "..."` if anything changed.
+Before you finish: `churchkit check`, and `churchkit save "..."` if anything changed.
