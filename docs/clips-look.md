@@ -1,22 +1,31 @@
 # How a clip looks, and how it moves
 
-> "Could that part be a short video, for people who never come across the whole sermon?"
+> "Can we make a short video out of that part, for people who'd never listen to the whole sermon?"
 
-A clip is a short upright video of one piece of a sermon. It is seen on a phone, for a moment,
-between other people's videos, and often with the sound off. This guide is for the agent that
-designs one from the sound of a sermon: a picture that moves with the preacher's voice, and his
-words as he says them. The words on a clip from real video are done the same way
+If you only have audio of a sermon, your agent can design a video for it: graphics that move with the preacher's voice, and
+captions that light up as the words are spoken. You don't need any design words. Tell your agent what you like:
+
+> Keep it simple. Our colors, big captions, and nothing flashy.
+
+> I like the one with the lights. Make the next one like that.
+
+> The captions are hard to read. Make them larger.
+
+---
+
+The rest of this page is for the agent that designs a clip. People see a clip on their phone for a moment,
+between other people's videos, and often with the sound off. Captions on a clip from real video work the same way
 ([below](#over-a-video)).
 
-How a piece is found, how its words get their times, and how a clip is posted: [Clips](clips.md). It is all
-done in that order, and the design comes when the words have their times.
+[Clips](clips.md) and [Clips in detail](clips-in-detail.md) explain how to pick a part of the sermon, time the words and post the clip. Do those steps in
+order. Start the design after the words have their times.
 
-You write one short Python file, `clip.py`. The kit has parts to put in it, draws it, and says what
-a program can see is wrong. **It has no opinion on what a clip should look like.** That comes from
-the piece, from the church (`design/language.md`), and from you.
+You write one short Python file, `clip.py`. ChurchKit gives you parts to use in it, draws the clip, and tells you about
+problems a program can find. **It has no opinion about what a clip should look like.** That comes from
+what the preacher says, from the church (`design/language.md`), and from you.
 
-It needs `uv sync --extra services`, with any other extra this machine uses, and ffmpeg. It needs no
-graphics card and no picture.
+You need `uv sync --extra services`, plus any other extra this computer uses, and ffmpeg. You don't need a
+graphics card or a picture.
 
 ## In short
 
@@ -27,34 +36,34 @@ uv run kit design show clip --week CLIP --at 3-4   # ten moments of that second,
 uv run kit do clip/CLIP STEP                       # hand it in, with a line or two in answer.md: the whole is drawn, with its sound
 ```
 
-`CLIP` is a clip's id, or a part of it that no other has. Instead of `blank`: one of the church's
-collection (`uv run kit design show clip`), or one of the kit's starting points
-(`plain`, `classic`, `modern`, `magazine`, `side-panel`, `three-fold`). Their files are in
-`kit/design/starts/NAME/templates/clip.py`, and are good to read: each is about a page.
+`CLIP` is a clip's id, or any part of it that no other clip has. Instead of `blank`, you can start from one the church has approved before
+(`uv run kit design show clip` lists them), or from one of ChurchKit's starting points
+(`plain`, `classic`, `modern`, `magazine`, `side-panel`, `three-fold`). Those are in
+`kit/design/starts/NAME/templates/clip.py`. Each one is about a page long and worth reading.
 
-To try something for no clip in particular: `uv run kit design sketch NAME --of clip --from blank`, and then
+To try out an idea without using a real clip: `uv run kit design sketch NAME --of clip --from blank`, and then
 `uv run kit design show clip --sketch NAME`.
 
 ## Before you write anything
 
-Read the words slowly, with their times. The job has them. Then answer these in a sentence each:
+Read the words slowly, with their times. They're in the job. Then answer each of these in one sentence:
 
-- **What happens in it?** A man is handed a gift and gets out his money. That can be drawn.
-- **Where does it turn?** Something should be seen to change there, and not only the words.
-- **Where does he pause?** A pause is the strongest place there is. Let something happen in it, or
-  let everything be still.
-- **What is the last thing said?** What is on the screen then is what is remembered.
-- **What would be lost if the picture were taken away?** If the answer is nothing, it is wallpaper.
-  Words on a plain ground are better than that.
+- **What happens?** Someone hands a man a gift, and he gets out his money. You can draw that.
+- **Where does it turn?** Something on the screen should change there, not just the words.
+- **Where does the preacher pause?** A pause is the strongest moment you have. Make something happen, or
+  keep everything still.
+- **What are the last words?** People remember what's on the screen at the end.
+- **What would you lose without the picture?** If the answer is nothing, it's just wallpaper.
+  Words on a plain background would be better.
 
-**One idea, carried all the way through,** does more than five. Some that began from the words alone,
-with nothing but drawn light and shapes:
+**One idea that runs through the whole clip** works better than five. Here are some that came straight from the words,
+using only light and shapes:
 
-| The piece | What is seen |
+| What the preacher says | What you see |
 | --- | --- |
-| A gift that somebody tries to pay for | A parcel in light from above. Coins are set beside it as he says so, and the light goes. At "come with empty hands" it returns, and the ribbon was a cross all along |
-| Names called out one after another | A small lamp is lit for each. When the last has been said they rise together, and the night over them is full of lights |
-| Rest, and a voice that slows | A window. The light in it comes down with the voice, and each pause goes down it as a shadow |
+| Someone tries to pay for a gift | A gift box with light shining down on it. Coins appear next to it when the preacher mentions them, and the light goes out. At "come with empty hands" the light comes back, and you see that the ribbon was a cross all along |
+| Names read out one after another | A small lamp lights up for each name. After the last one, they all rise together, and the night sky fills with lights |
+| Rest, in a voice that slows down | A window. The light in it dims as the voice slows, and each pause moves down it like a shadow |
 
 ## The file
 
@@ -73,97 +82,97 @@ def design(clip, stage):
     stage.add(Text(clip.title, at=(80, 1440), size=38, colour=words))
 ```
 
-- The picture is **1080 wide and 1920 high**. A place is `(across, down)`, from the top left.
-- Every time is **in seconds from where the clip begins**.
-- What is put on the stage first is **furthest back**.
-- **A number that may change can be a function of the time** instead:
-  `strength=lambda t: ramp(t, 3, 1.5)`. Everything moves this way.
-- **A moment is worked out from its time alone.** The clip is drawn in pieces, out of their order. So
-  nothing is counted up from one moment to the next, and chance has a fixed seed
+- The picture is **1080 wide and 1920 high**. A position is `(across, down)`, from the top left.
+- Every time is **in seconds from the start of the clip**.
+- What you add to the stage first is **the furthest back**.
+- **To make something move, use a function of time** instead of a number:
+  `strength=lambda t: ramp(t, 3, 1.5)`.
+- **Work out each frame from its time alone.** ChurchKit draws the clip in pieces, and not in order. So
+  don't add anything up from one frame to the next, and give random numbers a fixed seed
   (`numpy.random.default_rng(7)`).
 
 ### What `clip` knows
 
 | | |
 | --- | --- |
-| `clip.at("coins")` | When a word begins to be said. A few words too: `clip.at("empty hands")`. The second time it is said: `nth=2` |
+| `clip.at("coins")` | When a word starts. You can use a few words too: `clip.at("empty hands")`. For the second time it's said, add `nth=2` |
 | `clip.voice(t)` | How loud the voice is, 0 to 1 |
-| `clip.length`, `clip.end` | When the voice has ended, and when the clip has. Between them is the closing card: `stage.after = 3.2` seconds, or what you make it |
+| `clip.length`, `clip.end` | When the voice ends, and when the clip ends. The closing screen is in between. It lasts `stage.after = 3.2` seconds, unless you change it |
 | `clip.words` | Each with `.start`, `.end`, `.text` |
-| `clip.phrases` | What is seen together: `.start`, `.end`, and `.words`, the numbers of its words |
-| `clip.title`, `clip.passage`, `clip.speaker`, `clip.day`, `clip.series` | Of the sermon; `""` for what it has not |
+| `clip.phrases` | The words shown at the same time: `.start`, `.end`, and `.words`, the numbers of those words |
+| `clip.title`, `clip.passage`, `clip.speaker`, `clip.day`, `clip.series` | The sermon's details, or `""` if it doesn't have one |
 | `clip.name` | The clip's own title |
 | `clip.church`, `clip.address` | The church's name, and its website |
-| `clip.color("accent")` | A color of the church's, by its name in `design/design.toml`. `on="dark"`, or `on=` the color behind it, for the church's colors on that ground |
-| `clip.ground("dark")`, `clip.ground("light")` | A ground of the church's own to draw on. One church's `band` is black and another's is bone, so ask for what the design needs |
-| `clip.ink("accent", on=ground)` | The same for words: where it cannot be read there, the nearest that can |
+| `clip.color("accent")` | One of the church's colors, by its name in `design/design.toml`. Add `on="dark"`, or `on=` with the color behind it, to get the church's color for that background |
+| `clip.ground("dark")`, `clip.ground("light")` | One of the church's own background colors. One church's `band` is black and another's is off-white, so ask for the kind your design needs |
+| `clip.ink("accent", on=ground)` | A color for words. If the church's color would be hard to read there, you get the closest one that works |
 | `clip.font("display", 120, "bold")` | A font, for drawing words yourself |
-| `clip.card`, `clip.art[0]`, `clip.picture("window.jpg")` | The sermon's card (or `None`), a picture brought in for this clip, and one in `design/art/` |
+| `clip.card`, `clip.art[0]`, `clip.picture("window.jpg")` | The sermon's card (or `None`), a picture you added for this clip, and a picture in `design/art/` |
 
 ### Time
 
 | | |
 | --- | --- |
-| `ramp(t, 3, 0.5)` | 0 until 3 seconds, 1 half a second later, soft at both ends. `back=8`: down again at 8 |
-| `wave(t, 6)` | Slowly there and back, every 6 seconds |
-| `mix(a, b, by)` | Between two numbers, places or colors |
-| `path(t, (0, (100, 900)), (2, (540, 700)))` | Where something is that goes from place to place |
+| `ramp(t, 3, 0.5)` | 0 until 3 seconds, then 1 half a second later, with a smooth start and end. With `back=8`, it goes back down at 8 |
+| `wave(t, 6)` | Moves slowly back and forth, every 6 seconds |
+| `mix(a, b, by)` | A value between two numbers, positions or colors |
+| `path(t, (0, (100, 900)), (2, (540, 700)))` | The position of something that moves from place to place |
 
 ## The parts
 
-Every part takes `during=(from, to)`, either of which may be `None`, `fade=` in seconds, and
-`alpha=`. The first lines of each in `kit/stage/parts.py` and `kit/stage/words.py` say all that it takes.
+Every part accepts `during=(from, to)` (either one can be `None`), `fade=` in seconds, and
+`alpha=`. For everything a part accepts, read its first lines in `kit/stage/parts.py` or `kit/stage/words.py`.
 
-**Behind**
+**Backgrounds**
 
 | | |
 | --- | --- |
-| `Ground(colour, foot=, middle=, at=, size=)` | One color; or going over into another at the foot; or with another round a place |
-| `Picture(file, start=(0.5, 0.5, 1), end=(0.4, 0.4, 1.3))` | A picture that is moved slowly. The three numbers: how far across and down is its middle, and how close. `wash=("#0a1020", 0.5)` lays a color over it so that words can be read. `tone=(dark, light)` has it in two colors, for an engraving. `lit=clip.voice` has the brightest parts shine with the voice: for small bright things on a dark ground, such as windows at dusk, and not for a wide soft surface such as wool or a sky, which goes dull in patches when the voice is silent. In a pause and on the closing card the voice is 0: `lit=lambda t: 0.35 + 0.65 * clip.voice(t)` keeps some light there. `lit_from=` is how bright a part begins to shine, 0.55 where nothing is said; above 0.7 nothing shines fully. `seen_by=Glow(...)`: seen only as far as that light reaches. `box=` gives it a part of the clip |
-| `Shade(box, colour, much, soft=)` | Darker behind words |
-| `Footage()` | The video of a clip that has one |
+| `Ground(colour, foot=, middle=, at=, size=)` | One color, or a blend into another color at the bottom, or with another color around one spot |
+| `Picture(file, start=(0.5, 0.5, 1), end=(0.4, 0.4, 1.3))` | A picture that moves slowly. The three numbers are how far across and down its center is, and how close it is. `wash=("#0a1020", 0.5)` puts a color over it, so people can read the words. `tone=(dark, light)` shows it in two colors, which works for an engraving. `lit=clip.voice` makes the brightest parts glow with the voice. Use that for small bright things on a dark background, like windows at dusk. Don't use it for a wide, soft surface like wool or sky, because parts of it look dull when the voice is silent. During a pause and on the closing screen, the voice is 0. To keep some light there, use `lit=lambda t: 0.35 + 0.65 * clip.voice(t)`. `lit_from=` sets how bright a part has to be before it glows. It's 0.55 unless you change it, and above 0.7 nothing glows fully. With `seen_by=Glow(...)`, you only see the picture where that light reaches. `box=` limits it to one part of the clip |
+| `Shade(box, colour, much, soft=)` | A darker area behind words |
+| `Footage()` | The video, if the clip has one |
 
-**Light.** It is added to what is behind it. `voice=0.8` has eight tenths of it follow the voice.
-`travels=600` has it go outward from its source as the voice is heard, so many pixels a second.
+**Light.** Light brightens whatever is behind it. With `voice=0.8`, eight tenths of it follows the voice.
+With `travels=600`, it moves outward from its source as the preacher speaks, at that many pixels per second.
 `within=arch(...)` keeps it inside a shape.
 
 | | |
 | --- | --- |
-| `Glow(at=, size=, colour=, strength=)` | Soft and round, or `size=(700, 80)` for a pool on a table |
-| `Rays(at=(540, -300), toward=0, spread=30, count=9, reach=1500)` | In rays from a place, which may be outside the picture. `toward` is in degrees: 0 is down, 90 to the right |
-| `Lamp(at=, size=7)` | One small bright light. `at=` may be a function, and so it can travel |
-| `Sky(many=4000, opens=20, bursts=True, clear=[(80, 700, 960, 1300)])` | Thousands of lights that come slowly toward one; out of a single point, with `bursts`. `clear`: faint where words stand |
+| `Glow(at=, size=, colour=, strength=)` | Soft and round. Use `size=(700, 80)` for a pool of light on a table |
+| `Rays(at=(540, -300), toward=0, spread=30, count=9, reach=1500)` | Rays from one spot, which can be outside the picture. `toward` is in degrees: 0 is down, and 90 is to the right |
+| `Lamp(at=, size=7)` | One small, bright light. `at=` can be a function, so it can move |
+| `Sky(many=4000, opens=20, bursts=True, clear=[(80, 700, 960, 1300)])` | Thousands of lights that slowly come toward you. With `bursts`, they start from a single point. `clear` makes them faint behind the words |
 
-**Drawn**
-
-| | |
-| --- | --- |
-| `Stroke(points, width, colour, grows=)` | A line. `arch(left, right, top, foot)` and `circle(x, y, size)` give points. `grows=lambda t: ramp(t, 2, 3)` has it draw itself |
-| `Rule`, `Progress` | A short line; and one that fills as the clip goes on |
-| `Drawing(what, at=, wide=, turn=, closer=)` | Something drawn once and then moved: an SVG, a PNG, or a piece of Typst, as a card is written: `Drawing('#circle(radius: 40pt, fill: rgb("#c9a45c"))')` |
-| `Sign(at=, size=)` | Whose clip it is: the church's mark and its name beside it, or its name alone |
-| `Mark(at=, high=)` | The mark by itself. A church that has none has no hole there |
-
-**Words that stand**
+**Drawings**
 
 | | |
 | --- | --- |
-| `Text(text, at=, size=, font=, weight=, italic=, align=, wide=, rows=, least=, track=, upper=)` | A name, a title. Too long for its room, it is made smaller, down to `least`, and goes over `rows` rows. `cut=True` leaves off what still has no room: for a small line whose words are whole on the closing card |
-| `Stack(Text(...), Rule(...), 20, Text(...), at=, gap=, foot=)` | Things under one another. **What is not there takes no room**, so a sermon with no speaker leaves no hole. With `foot=True`, `at` is where the last one ends |
+| `Stroke(points, width, colour, grows=)` | A line. `arch(left, right, top, foot)` and `circle(x, y, size)` give you points. `grows=lambda t: ramp(t, 2, 3)` makes it draw itself |
+| `Rule`, `Progress` | A short line, and a line that fills as the clip plays |
+| `Drawing(what, at=, wide=, turn=, closer=)` | Something that's drawn once and then moved: an SVG, a PNG, or a piece of Typst, like a card uses: `Drawing('#circle(radius: 40pt, fill: rgb("#c9a45c"))')` |
+| `Sign(at=, size=)` | The church's logo with its name next to it, or just the name |
+| `Mark(at=, high=)` | Just the logo. If the church doesn't have one, it doesn't leave a gap |
 
-**The words that are said**
+**Titles and names**
 
 | | |
 | --- | --- |
-| `Words(box=, size=, align=, stand=)` | A phrase at a time, each word lit as it is said. `style="built"`: a word is there only once it is said. `shade=0.6`: a soft shadow behind them, on a picture. `size=lambda n: 190 if n == 4 else 130`: the fifth phrase larger |
-| `Page(box=, size=)` | A page that moves up a row at a time |
+| `Text(text, at=, size=, font=, weight=, italic=, align=, wide=, rows=, least=, track=, upper=)` | A name or a title. If it's too long, it gets smaller, down to `least`, and uses up to `rows` rows. `cut=True` cuts off anything that still doesn't fit. Use that for a small line, if the closing screen shows all of it |
+| `Stack(Text(...), Rule(...), 20, Text(...), at=, gap=, foot=)` | Several things, one below the other. **Anything that's missing takes no space**, so a sermon with no speaker doesn't leave a gap. With `foot=True`, `at` is where the last one ends |
 
-Both choose colors that can be read on `on=`. Give your own with `colour` (said), `now` (being
-said) and `waiting`. Use one of the two, once.
+**Captions**
+
+| | |
+| --- | --- |
+| `Words(box=, size=, align=, stand=)` | One phrase at a time. Each word lights up as it's spoken. With `style="built"`, a word only appears once it's spoken. `shade=0.6` puts a soft shadow behind the words, for use over a picture. `size=lambda n: 190 if n == 4 else 130` makes the fifth phrase larger |
+| `Page(box=, size=)` | A page of text that moves up one row at a time |
+
+Both choose colors that are easy to read on `on=`. To use your own, set `colour` (already spoken), `now` (being
+spoken) and `waiting`. Only use one of these two parts, and only once.
 
 ## Drawing for yourself
 
-What the parts do not do, you draw. Put this at its place among the parts:
+If no part does what you want, draw it yourself. Put this between the other parts, wherever it belongs from back to front:
 
 ```python
     falls = clip.at("coins")
@@ -177,103 +186,103 @@ What the parts do not do, you draw. Put this at its place among the parts:
         canvas.ring(300, 700 + 500 * down, 40, 4, "#8a6a2c")
 ```
 
-`canvas` has `rect`, `box`, `disc`, `ring`, `line`, `polygon` and `text`, each with `alpha=`; `paste` for
-a picture; `light` and `spots` for light of your own; and `picture`, everything so far, to change and
-give back. Work out once, above the function, whatever does not change.
+`canvas` has `rect`, `box`, `disc`, `ring`, `line`, `polygon` and `text`, and each one accepts `alpha=`. Use `paste` for
+a picture, and `light` and `spots` for your own light. `picture` is everything drawn so far, which you can change and
+give back. If something doesn't change, work it out once, above the function.
 
 ## Where things may stand
 
-The apps lay their own buttons and words over a clip. The kit tells you, and whoever says yes, when words stand there:
+Facebook and YouTube put their own buttons and text on top of a clip. ChurchKit tells you, and the person who approves the clip, if your words are in the way. Keep words out of:
 
-- **the top 210** and **the bottom 420** pixels: words go from 210 to 1500 down;
-- **the right 100**, below the middle: words go to 980 across, below 1000 down;
-- 40 from either side, everywhere.
+- **the top 210** and **the bottom 420** pixels, so words go between 210 and 1500 down;
+- **the right 100** pixels below the middle, so words stop at 980 across once they're more than 1000 down;
+- the 40 pixels along each side, everywhere.
 
-What is drawn may go anywhere, and should: an empty foot looks unfinished. Only what has to be read or
-understood keeps clear.
+Drawings can go anywhere, and they should. An empty bottom looks unfinished. Only keep the important parts, and anything people have to
+read, out of those areas.
 
-**Think of somebody who sees only this clip, and wants the rest.** The church's name and the sermon's
-title lead there, and a clip that has either for less than a second is told of. The passage and the
-preacher are worth having too. Most clips have them small all the way through,
-and large on the closing card.
+**Think about someone who only sees this clip and wants to hear more.** They need the church's name and the sermon's
+title to find it. ChurchKit tells you if either one shows for less than a second. The passage and the
+preacher's name help too. Most clips show these small the whole time
+and large on the closing screen.
 
 ## Look at it
 
-`show` saves a sheet of moments, and each of them at its full size. **Open them.** No fault means
-only that it can be read.
+`show` saves a sheet with frames from the clip, and each frame at full size. **Open them.** If ChurchKit finds no fault, that only means
+people can read it.
 
-**What the kit sees for you,** in three kinds:
+**ChurchKit reports three kinds of things:**
 
-| | What | And then |
+| | What | What happens |
 | --- | --- | --- |
-| **FAULT** | A word that is not shown while it is said, or comes late. Words that cannot be read on what is behind them, run out of the picture, or lie over each other. A design that remembers | It is not taken until it is mended |
-| **FOR WHOEVER SAYS YES** | No church's name on it, or no title. Words set in less than 54 pixels, or names in less than 28. Words where the apps have their buttons. More than 90 seconds with the closing card, which Facebook does not take from a program | You may mean it. The person is told of it at the flow's pause, and their yes is enough |
-| **note** | A line through words, dark light that goes down in steps, and the like | For you alone |
+| **FAULT** | A word that isn't shown while it's spoken, or shows up late. Words that are hard to read against the background, run off the picture, or overlap. A design that depends on earlier frames | You have to fix it before you can hand it in |
+| **FOR WHOEVER SAYS YES** | No church name, or no title. Captions smaller than 54 pixels, or names smaller than 28. Words where the apps put their buttons. More than 90 seconds with the closing screen, which Facebook doesn't accept from a program | You may have done it on purpose. The person hears about it when they're asked to approve the clip, and their yes is enough |
+| **note** | A line through words, dark areas that fade in visible steps, and similar things | Only you see this |
 
-**What only you see.** Look at these moments, with `--at 0,8.4,33` or a stretch of them, `--at 8-9`:
+**Check the rest yourself.** Look at these moments with `--at 0,8.4,33`, or a whole second with `--at 8-9`:
 
-1. **The first one.** It is what most people see and no more. Is there something to look at, and
+1. **The first frame.** It's all most people will see. Is there something to look at, and
    something to read?
-2. **Each turn, and each change from one phrase to the next.** Does anything jump, cross the words, or
-   lie over a face?
+2. **Every turn, and every change from one phrase to the next.** Does anything jump, cross the words, or
+   cover a face?
 3. **The longest pause.**
-4. **The end of the voice, and the second after it.** Do the last words go before the closing card
-   comes?
-5. **All of it at once, on the sheet.** Is it one thing from beginning to end? Is it this church's?
-6. **Once more as a stranger,** who has not read what it is meant to be. What would they say it shows? Simple shapes join into figures: a round light over an arc is soon a
+4. **The end of the voice, and the second after it.** Are the last words gone before the closing screen
+   appears?
+5. **The whole sheet at once.** Does it feel like one clip from start to finish? Does it look like this church?
+6. **Once more, as a stranger** who doesn't know what you had in mind. What would they say it shows? Simple shapes can turn into something else. A round light over an arc quickly looks like a
    person with a halo.
 
-Then change it, and look again. It is seldom right the second time either.
+Then change it and look again. It's rarely right the second time, either.
 
 ## Pictures
 
-A clip needs none. Where one serves:
+A clip doesn't need a picture. If you want one:
 
 ```sh
 uv run kit design picture FILE --for clip/CLIP --is made|found|ours --from "who made it, or where it is from"
 ```
 
-A second one is `--option 2`, and is `clip.art[1]`. One that was found needs its license (`--licence CC0`).
-Large museums give photographs of old paintings and engravings away for any use; look on the museum's own
-page for the words that say so. The sermon's card is wide and has words on it, so little of it can fill an
-upright clip: a part of it may do, in a `box`. Look for a figure or a symbol that the church
-does not show, also a small one, and for faces of people who have not agreed.
+For a second picture, add `--option 2`. It's `clip.art[1]`. If you found the picture somewhere, you have to give its license (`--licence CC0`).
+Many large museums let anyone use their photos of old paintings and engravings. Check the museum's own
+page to be sure. The sermon's card is wide and has words on it, so it doesn't fill a
+vertical clip well, but you can use part of it in a `box`. Check every picture for figures or symbols the church
+doesn't show, even small ones, and for the faces of people who haven't agreed to it.
 
 ## How long it takes
 
-A design of light and shapes that is worked out afresh for each moment takes about a third of a second a moment, and a photograph that moves and is lit by the voice about as long. For such a clip of a minute:
+A design with light and shapes takes about a third of a second per frame. So does a photo that moves and glows with the voice. For a one-minute clip like that:
 
-| | Where 8 can draw side by side | Where one draws alone |
+| | If 8 frames can be drawn at once | If only one can |
 | --- | --- | --- |
-| Some moments (`show --at 3-4`) | 10 seconds | 10 seconds |
-| A preview (`show`), which also goes through the whole clip for its words | under a minute | 3 to 4 minutes |
-| The whole, with that same look before it | 2 to 3 minutes | about 15 minutes |
+| A few frames (`show --at 3-4`) | 10 seconds | 10 seconds |
+| A preview (`show`), which also checks the words in the whole clip | under a minute | 3 to 4 minutes |
+| The whole clip, including that same check | 2 to 3 minutes | about 15 minutes |
 
-On a machine that is busy with other things each may take a few times as long. So look at a change with `--at`, which draws those
-moments and looks only at whether their words can be read and lie clear of each other, and at the whole with `show` when you think it is right. What does not change, made once in `design()`, saves the most.
+If the computer is busy, this can take a few times longer. So check a small change with `--at`. It only draws those
+frames, and only checks that their words are readable and don't overlap. Use `show` for the whole clip when you think it's right. You save the most time if you make anything that doesn't change just once, in `design()`.
 
-## The whole of it
+## Handing it in
 
-To hand it in, write a line or two for the person who approves, what is seen and why, into `answer.md` in the step's
-folder (`work/clip/CLIP/STEP/`, where the job is), and run `uv run kit do clip/CLIP STEP`. The design itself stays where it is. The kit looks at the
-whole clip once more, as `show` does, and then draws it. It says how long each will take before it begins, and how much is left as it goes on. A run
-that is stopped goes on where it was.
+Write a line or two for the person who approves the clip, about what they'll see and why. Save it as `answer.md` in the step's
+folder (`work/clip/CLIP/STEP/`, where the job is), and run `uv run kit do clip/CLIP STEP`. Leave the design where it is. ChurchKit checks the
+whole clip once more, the way `show` does, and then draws it. It tells you how long each part will take, and how much is left. If it gets
+interrupted, it picks up where it stopped.
 
-To hand in another one after that, change the design, and the lines if they are no longer true (what was handed in is kept beside
-the job as `accepted-answer.md`: copy it to `answer.md`), and run the same command with `--again`. The words in lines are done again in the same way.
+To hand in a new version later, change the design and run the same command with `--again`. If your lines aren't true anymore, change those too. (What you handed in is saved next to
+the job as `accepted-answer.md`. Copy it to `answer.md`.) To redo the captions' lines, do the same with that step.
 
 Then:
 
-- **You cannot hear it, and nor can the kit.** Say so, and advise the church to have somebody play it with its sound before it
-  goes out, above all the first ones. Whether each clip waits for that is the church's to say: it is a pause in its
-  flow. Where the chat shows no video, `uv run kit design moving CLIP` makes a moving picture of it without sound, to
-  see it by.
-- A person's yes, at a pause in the flow, puts the design in the church's collection, where the next clip may begin
-  from it. What they said of it goes there too, with `--note`.
+- **You can't hear the clip, and neither can ChurchKit.** Say so, and suggest that someone play it with the sound on before it
+  goes out, especially the first few. The church decides whether every clip waits for that, by putting a pause in its
+  flow. If the chat can't show video, `uv run kit design moving CLIP` makes a moving picture without sound that people can
+  look at.
+- When someone approves the clip at a pause in the flow, its design joins the church's collection, and you can start the next clip
+  from it. Use `--note` to save what they said about it.
 
 ## Designed once, and filled by code
 
-A church that wants every clip in one design has it made and approved once:
+If the church wants every clip to look the same, make one design and have it approved once:
 
 ```sh
 uv run kit design way clip template
@@ -282,33 +291,33 @@ uv run kit design show clip                        # over made-up clips, and the
 uv run kit design approve clip --by "the pastor"
 ```
 
-It is then `design/templates/clip.py`, and has to hold whatever comes: twenty seconds and sixty, long
-names, a sermon with no passage and no speaker. `show` tries those. So:
+The design is then `design/templates/clip.py`, and it has to work for every clip: twenty seconds or sixty, long
+names, a sermon with no passage or speaker. `show` tests those. So:
 
-- time things by `clip.phrases`, `clip.voice` and `clip.length`, and not by a word. Where you do use one,
-  say what holds when it is not said: `clip.at("light", otherwise=clip.length / 2)`;
-- put names in a `Stack`, with `rows`, `least` and, for the small lines, `cut=True`;
-- ask before you use a picture: `if clip.art: ... else: ...`.
+- time things with `clip.phrases`, `clip.voice` and `clip.length`, not with a certain word. If you do use a word,
+  say what to do when nobody says it: `clip.at("light", otherwise=clip.length / 2)`;
+- put names in a `Stack`, with `rows`, `least` and, for small lines, `cut=True`;
+- check whether there's a picture before you use one: `if clip.art: ... else: ...`.
 
-A design that was changed after its yes, and draws differently, is not used: the kit's plain clip is made
-in its place, and the person who approves is told.
+If you change the design after it's approved, and the result looks different, ChurchKit doesn't use it. It makes a plain clip
+instead, and tells the person who approves it.
 
 ## One design for all the clips of a sermon
 
-Three clips of one sermon belong together. One design, in one file, serves them all:
+If you make three clips from one sermon, they should look like they belong together. You can use one design file for all of them:
 
 ```sh
 uv run kit design week clip SERMON --all --from blank
 uv run kit design show clip --week CLIP               # over each of them in turn
 ```
 
-The file is in the sermon's folder in `work/`, and every clip of that sermon that has no design of its own is drawn in it. So it has to hold for all of them: long phrases and short ones, and times by `clip.phrases` and not by a word. A clip that is
-to differ gets its own: `uv run kit design week clip CLIP --from WHAT`. When you change the file, a clip that is drawn already stays as it is until its step is done with `--again`.
+The file is in the sermon's folder in `work/`. Every clip from that sermon uses it, unless the clip has its own design. So it has to work for all of them, with long phrases and short ones, and with times from `clip.phrases` instead of a certain word. To make one clip
+different, give it its own design: `uv run kit design week clip CLIP --from WHAT`. If you change the file, clips that are already drawn don't change until you redo their step with `--again`.
 
 ## Over a video
 
-A clip that is cut from the sermon's own video has the same words, names and closing card. A design for
-both asks which it is:
+A clip from the sermon's own video has the same captions, names and closing screen. If your design has to work for
+both kinds, check which one it is:
 
 ```python
     if clip.video:
@@ -317,29 +326,29 @@ both asks which it is:
         stage.add(Ground(clip.ground("dark")))
 ```
 
-`Footage()` is the video. After the voice, its last picture stays, darker, behind the closing card.
+`Footage()` is the video. After the voice ends, its last frame stays on the screen, darker, behind the closing screen.
 
-**Everything goes below the face: the words, the church's name and any shade.** A preacher who is filmed close has his face between about 150 and 650 from the top, where a design for sound has the
-church's name, and a shade that is to help that name be read darkens his eyes. The front of a pulpit, from about 1200 down, is a good ground for words. The kit knows where the face is, and words that lie over it are
-told of; whether a shade does is for your eyes.
+**Put everything below the preacher's face: the captions, the church's name and any shading.** In a close-up, the face is between about 150 and 650 from the top. That's where a design for audio puts the
+church's name, and shading behind the name would darken the preacher's eyes. The front of the pulpit, from about 1200 down, is a good place for words. ChurchKit knows where the face is and tells you if words cover
+it. You have to check the shading yourself.
 
-**Look at it over the real picture before the whole is drawn.** As soon as the preacher is pointed out (`who-is-preaching`), `uv run kit design show clip --week CLIP --at 0,3,8` shows the design over the clip's
-own video, in the frame it will have. The first time the picture is cut for it, which takes about as long as the clip lasts; that cut is used again when the whole is drawn.
+**Look at the design on the real video before you draw the whole clip.** Once you've pointed out the preacher (`who-is-preaching`), `uv run kit design show clip --week CLIP --at 0,3,8` shows the design on the clip's
+own video, cropped the way it will be. The first time, ChurchKit has to crop the video, which takes about as long as the clip itself. It uses that again when it draws the whole clip.
 
-A clip from video has as many pictures a second as the recording, where that is 24, 25 or 30 (`clip.fps`). Give your drawing times, and it does not matter. `plain` and the other starting
-points all have both. The words on a video are then laid on in the church's design where it has a part
-for one, and in the kit's plain one otherwise.
+A clip from video has the same number of frames per second as the recording, if that's 24, 25 or 30 (`clip.fps`). If you use times in your drawing, it doesn't matter. `plain` and the other starting
+points work for both kinds. If the church's design has a part for video, ChurchKit uses it for the captions. Otherwise, it uses its own plain
+one.
 
 ## When something is wrong
 
-| What is said | What it is |
+| Message | What it means |
 | --- | --- |
-| `line 34: ...` | A slip in your file, on that line |
-| "“mercy” is not said in this clip" | `clip.at` was asked for a word that is not there as it is written; the words it has are listed |
-| "it was still at work on one moment after more than a minute" | A loop that never ends, or work that belongs above the function and not in it |
-| "a moment that is drawn twice comes out different" | Something is counted up from moment to moment, or left to chance |
-| "this machine is too busy just now: it gave ffmpeg ... no more threads" | Nothing is wrong with the design. Fewer pieces are drawn side by side by themselves when this happens; when even one finds no room, do it again later, or write `at_once = 1` under `[work]` in `church.toml` |
-| "... over the preacher's face" | Words or a name lie on it at the times that are given. Move them down. It is told and not refused |
-| "one moment takes 2.4 seconds" | The whole will be slow. Make once what does not change: a `Drawing`, a picture made ready above the function |
-| "words begin in a silence" | The times of the words want putting right, before the design |
-| "has no room" | Give the text more (`wide`, `rows`), or let it be smaller (`least`) |
+| `line 34: ...` | There's a mistake in your file, on that line |
+| "“mercy” is not said in this clip" | `clip.at` can't find that word the way you wrote it. The message lists the words in the clip |
+| "it was still at work on one moment after more than a minute" | There's a loop that never ends, or something slow inside the function that should be above it |
+| "a moment that is drawn twice comes out different" | Something adds up from one frame to the next, or uses random numbers without a fixed seed |
+| "this machine is too busy just now: it gave ffmpeg ... no more threads" | Nothing is wrong with your design. ChurchKit automatically draws fewer pieces at once when this happens. If even one is too many, try again later, or write `at_once = 1` under `[work]` in `church.toml` |
+| "... over the preacher's face" | Words or a name cover the face at those times. Move them down. This is a warning, so you can still hand in the clip |
+| "one moment takes 2.4 seconds" | The whole clip will be slow. Make anything that doesn't change just once: use a `Drawing`, or prepare the picture above the function |
+| "words begin in a silence" | The captions' timing is wrong. Fix that before you work on the design |
+| "has no room" | Give the text more room (`wide`, `rows`), or let it get smaller (`least`) |
