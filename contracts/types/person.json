@@ -1,0 +1,16 @@
+{
+ "name": "person",
+ "title": "Person",
+ "about": "Somebody of the church: what they are called, what they are there, and how they are reached.",
+ "told_by": [
+  "name"
+ ],
+ "pieces": [
+  "name",
+  "also_called",
+  "titles",
+  "reach"
+ ],
+ "kept": "repository",
+ "folder": "people"
+}

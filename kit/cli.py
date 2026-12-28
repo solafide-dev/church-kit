@@ -30,6 +30,11 @@
     uv run kit tell "..." | ask "..."   tell or ask the church, in the way it chose
     uv run kit ask --missing SERMON   ask for what a sermon still needs a person to give
     uv run kit requests               who may ask the agent for what
+    uv run kit people                 the church's people: their titles, and how they are reached
+    uv run kit ask --at SERMON STEP   whom to ask at a pause, where they are reached, and how
+    uv run kit asked | answer ...     write down whom you asked, and what they said in their own words
+    uv run kit agree                  what was changed that takes the word of somebody who may, and that word
+    uv run kit may "..." --by WHO     whether somebody may do a thing
     uv run kit tasks | pieces         the contracts
     uv run kit plan ...               draft a flow from what the church wants
     uv run kit migrate                bring a church from the earlier layout to this one
@@ -48,7 +53,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import DATA, FLOWS, ROOT
-from . import contracts, copies, days, flows, history, locks, progress, records, runner, tools
+from . import asking, contracts, copies, days, flows, history, locks, progress, records, runner, tools
 
 
 def _sermon(text: str) -> dict:
@@ -357,24 +362,44 @@ def cmd_update(args) -> int:
     result = update.update(to=args.to or "", branch=args.branch or "")
     if not result["merged"]:
         return 0
-    print("\nThe kit's new version is here, as one change saved in this folder's history, and nothing has been sent yet. Now, in this order:\n"
-          "  uv sync                      (with the extras the church uses, such as --extra transcribe)\n"
-          "  uv run kit version           read what it says is to be done, and do it in that order\n"
-          "  uv run kit migrate           one run is enough for all the versions you take in, and it does nothing where there is nothing to move\n"
-          "  uv run kit flows write\n"
-          "  uv run kit check             0 errors before anything is sent\n"
-          "  uv run kit version --read\n"
-          f"  uv run kit save \"Take in ChurchKit {result['version'] or '...'}\"   sends the update, and what the church changed on account of it")
+    # What was brought in and how to compare it comes first, and no list of commands: an agent that is handed orders by a
+    # tool, together with many new files, is right to stop at them. What there is to do is in the guide and in `kit version`.
+    kind, _, name = result["ref"].removeprefix("refs/").partition("/")
+    print(f"""
+What was brought in
+  ChurchKit {result['version'] or '(its files name no version)'}, {'tag' if kind == 'tags' else 'branch'} {name}, commit {result['commit']}
+  from {result['from']}
+  It is one change in this folder's own history, and nothing was sent.
+
+How to compare it with the release
+  docs/updating.md, "When your agent asks whether the update is really meant": the commit that this tag has at the
+  source, and whether the kit's files here are that commit's. Neither needs anything that was brought in to be run.
+
+Where the rest is to be read
+  CHANGELOG.md has what changed and what it asks of a church; `uv run kit version` prints the part of it that is new here.
+  docs/updating.md, "Take in a newer version", has the way from here to the save, with `uv run kit migrate` in it for
+  what a version keeps elsewhere now.""")
     return 0
 
 
 def cmd_tell(args) -> int:
-    from . import notify
+    from . import asking, notify, people_commands
 
     message = " ".join(args.message)
+    if getattr(args, "to", None):
+        if not message:
+            raise SystemExit("Say what to tell them: uv run kit tell --to WHO \"...\"")
+        print(asking.tell(message, args.to, args.way))
+        return 0
+    if getattr(args, "at", None):
+        print(people_commands.how_to_ask(_sermon(args.at[0]), args.at[1], _step_of, message, args.of or ""))
+        return 0
     if getattr(args, "missing", None):
         record = _sermon(args.missing)
         _flow_of(record)
+        if job := people_commands.missing(record, message):
+            print(job)
+            return 0
         message = " ".join(filter(None, [*dict.fromkeys(flows.ask_line(flow, record) for flow in _flows_of(record)), message]))
         if not message:
             print(f"{records.ref(record)}: nobody has to be asked for anything. What the steps still to do need is there, or a step gives it.")
@@ -520,7 +545,12 @@ def cmd_checks(args) -> int:
 def cmd_migrate(args) -> int:
     from . import migrate
 
-    return migrate.main(dry_run=args.dry_run)
+    from . import agreed
+
+    if args.dry_run:
+        return migrate.main(dry_run=True)
+    with agreed.carried("the kit moved the church's files to its new layout (kit migrate)"):
+        return migrate.main(dry_run=False)
 
 
 def cmd_pieces(args) -> int:
@@ -647,18 +677,27 @@ def _many(flow: flows.Flow) -> str:
 
 
 def cmd_run(args) -> int:
-    flow = flows.get(args.flow)
+    flow = next((f for f in flows.every().values() if f.action and f.action.casefold() == " ".join(args.flow.split()).casefold()), None) or flows.get(args.flow)
+    about = " ".join(args.about.split())
     if flow.on != "church":
         raise SystemExit(f"The flow {flow.name!r} works on sermons. Begin sermons on it with `uv run kit start {flow.name}`.")
     if problems := flows.problems(flow):
-        raise SystemExit(f"flows/{flow.name}.toml has problems:\n  " + "\n  ".join(problems))
+        raise SystemExit(f"{'config/who-may.toml' if flow.action else f'flows/{flow.name}.toml'} has problems:\n  " + "\n  ".join(problems))
+    if flow.action and not about:
+        raise SystemExit(f"Say what it is, whole, since a yes is to that: uv run kit run \"{flow.action}\" --about \"...\"")
     before = records.run_of(flow.name)
+    if before and about and flows.about(before) == about and not flows.closed(flow, before) and any(e.get("answers") for e in progress.steps(before, flow.name).values()):
+        raise SystemExit(f"That is what was put to them already, and what they said to it stands: uv run kit next {flow.name}")
     if before and not flows.closed(flow, before) and progress.steps(before, flow.name) and not args.again:
         raise SystemExit(f"The last run of {flow.name!r} is not finished (`uv run kit next {flow.name}` says what is left). "
                          "To leave it and begin afresh, add --again.")
     with records.BOOKS:
-        records.begin_run(flow.name, flow.title)
-    print(f"Began a run of {flow.name}. `uv run kit go {flow.name}` does what code can; `uv run kit next {flow.name}` says what is left.")
+        record = records.begin_run(flow.name, flow.title, about)
+        if about:
+            flows.said_before(flow, record)
+            records.save(record)
+            flows.note_waiting(flow, record)
+    print(f"Began a run of {flow.name}. " + (f"`uv run kit next {flow.name}` says whom to ask." if flow.action else f"`uv run kit go {flow.name}` does what code can; `uv run kit next {flow.name}` says what is left."))
     return 0
 
 
@@ -726,6 +765,7 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
             how = (f"uv run kit do {records.ref(record)} {wanted['by']} --file PATH" if wanted["by"]
                    else f"uv run kit set {records.ref(record)} {wanted['piece']} {'PATH' if contracts.pieces()[wanted['piece']].kept in ('file', 'work') else '\"...\"'}")
             lines.append(f"            {wanted['piece']}: {waits}{later}{how}")
+        lines += [f"            {line}" for line in asking.lines(flow, None, record, "")]
     try:
         from .design import weekly
 
@@ -738,10 +778,16 @@ def _next_lines(flow: flows.Flow, record: dict) -> list[str]:
         label, who = flows._label(step), flows._DOERS[flows.doer(step)]
         if over and step.is_pause:
             continue
-        if where["state"] == "ready" and step.is_pause:
-            lines.append(f"  ready   {step_id}: a pause for a person. {step.pause.strip()}\n"
+        if where["state"] == "ready" and step.by_agent:
+            lines.append(f"  ready   {step_id}: you check this yourself. {step.pause.strip()}\n"
                          + "".join(f"            {line}\n" for line in flows.put_question(flow, step, record))
-                         + f"            when it has happened: uv run kit pass {records.ref(record)} {_typed(flow, step_id, record)} --by WHO"
+                         + f"            {runner.looked_up(record, _typed(flow, step_id, record))}")
+        elif where["state"] == "ready" and step.is_pause:
+            lines.append(f"  ready   {step_id}: a pause for a person. {step.pause.strip()}\n"
+                         + (f"            what is put to them: {put}\n" if (put := flows.about(record)) else "")
+                         + "".join(f"            {line}\n" for line in flows.put_question(flow, step, record))
+                         + ("\n".join(f"            {line}" for line in whom) if (whom := asking.lines(flow, step, record, _typed(flow, step_id, record)))
+                            else f"            when it has happened: uv run kit pass {records.ref(record)} {_typed(flow, step_id, record)} --by WHO")
                          + "".join(f"\n            and with what they say, {line}" for line in flows.at_approval(flow, step_id)))
         elif where["state"] == "ready" and (trial := runner.awaiting_trial(step)):
             lines.append(f"  ready   {step_id}: {label} ({who}), held for the trial: {trial}\n"
@@ -833,6 +879,11 @@ def _next(args) -> int:
         for line in (*_sermons_to_begin(), *library.to_ask()):
             print(line)
             shown += 1
+    from . import agreed
+
+    for line in agreed.in_short():
+        print(line)
+        shown += 1
     if not shown:
         print("Nothing is waiting: every sermon on a flow has finished it.")
     return 0
@@ -956,6 +1007,9 @@ def _go(args, asked: list[str]) -> int:
         _say_of_the_page(before, record, f"{sermon_id}: ")
     for line in missed:
         print(f"to tell the church: {line}")
+    from . import agreed
+
+    print("".join(f"{line}\n" for line in agreed.in_short()), end="")
     return 1 if failed else 0
 
 
@@ -975,7 +1029,11 @@ def _pass(args) -> int:
     flow, step = _step_of(record, args.step)
     if not step.is_pause:
         raise SystemExit(f"'{args.step}' is not a pause in the flow {flow.name!r}. Its pauses: {', '.join(pauses[flow.name]) or 'none'}.")
-    outcome = runner.pass_pause(flow, step, record, args.by, args.note, args.seen)
+    from . import asking, people_commands
+
+    if args.way and asking.look(flow, step, record):
+        return people_commands.answer(record, args.step, _step_of, args.by, args.way, "yes", args.words or args.note, args.seen)
+    outcome = runner.pass_pause(flow, step, record, args.by, args.note or args.words, args.seen)
     print(f"{records.ref(record)} {step.id}: {outcome}")
     if outcome == "passed":
         for line in flows.at_approval(flow, step.id):
@@ -1038,7 +1096,52 @@ def _say_what_follows(record: dict, before: dict) -> None:
         print(f"  {line}")
 
 
+def _whose_word(args) -> None:
+    """Stop where the church says who may correct what it keeps, and this is nobody's of them."""
+    from . import agreed, people
+
+    whose = agreed.table().whose("correct") if people.any_here() or agreed.begun() else ()
+    if whose or args.by:
+        if not args.by:
+            raise SystemExit(f"Say whose word this is: --by WHO. The church has written down who may correct what it keeps: {agreed.whom_for('correct')}")
+        person = people.find(args.by)
+        if whose and not agreed.may(person, "correct"):
+            raise SystemExit(f"{person.name or person.id} may not correct what the church keeps. That takes: {agreed.whom_for('correct')}")
+        if contracts.kept(people.KIND) == "repository":
+            args.note = f"{args.note.rstrip('. ')}. By {person.name or person.id}" if args.note.strip() else f"By {person.name or person.id}"
+
+
+def _shown_past_a_pause(record: dict, args) -> None:
+    """Stop where a sermon is to be shown by a word, and a pause that says whom it asks still holds it: that takes
+    somebody who may settle it, by name, with the way they said it and their words, as an answer does. Those are
+    kept with the change."""
+    from . import agreed, people
+
+    if not agreed.begun():
+        return
+    asks = lambda f, s: s.is_pause and asking.look(f, s, record) is not None
+    pause = flows.unapproved(record)
+    held = f"it waits for the answer at '{pause}'" if pause and any(asks(f, f.steps[pause]) for f in flows.under_way(record) if pause in f.steps) else flows.waits_for_a_word(record)
+    held = held or flows.left_unanswered(record)
+    if not held and (gone := flows.unread(record)):
+        held = f"flows/{gone[0]}.toml is not there or cannot be read, so whether it waits for an answer is not known"
+    if held:
+        person = people.find(args.by) if args.by else None
+        if person is None or not agreed.may(person, "settle"):
+            raise SystemExit(f"Not shown: {held}. To show it all the same takes the word of {flows.to_settle(record)}")
+        who = person.name or person.id
+        if not args.way or not args.words.strip():
+            raise SystemExit(f"Not shown: {held}. {who} may settle it. Ask them first, whether it is to go out all the same, and then write down how they said it and their words: "
+                             f"--by {person.id} --way WAY --words \"what they said\"")
+        agreed.check_way(person, args.way)
+        asking.no_address(args.words)
+        said = f"{args.way}: \u201c{' '.join(args.words.split())}\u201d"
+        args.note = " ".join(filter(None, [args.note.strip(), said]))
+    flows.answered(record)
+
+
 def cmd_set(args) -> int:
+    _whose_word(args)
     with records.BOOKS:
         record = _sermon(args.sermon)
         page = _page(record)
@@ -1049,12 +1152,22 @@ def cmd_set(args) -> int:
 
 
 def _set(record: dict, args) -> int:
+    if (args.way or args.words) and args.piece != "public":
+        raise SystemExit("--way and --words go with `public true --by WHO`, where somebody settles that a sermon or a clip goes out. For why something is corrected: --note")
     before = _states(record)
+    if args.piece == "public" and records.kind_of(record) == "clip" and flows.left_unanswered(record):  # a clip has no page: only that it may go out again
+        _shown_past_a_pause(record, args)
+        history.add(record, "noted", by="person", note=f"It may go out, though it was taken off a flow before its answer. {args.note}".strip())
+        records.save(record)
+        print(f"{records.ref(record)}: it may go out")
+        return 0
     if not records.is_sermon(record):
         return _set_on_a_thing(record, args.piece, args.value, args.note)
     if args.piece in ("public", "hidden"):
         yes = args.value.strip().lower() in ("true", "yes", "1")
         shown = yes if args.piece == "public" else not yes
+        if args.piece == "public" and shown:
+            _shown_past_a_pause(record, args)
         left = records.LEFT if records.left_waiting(record) else history.source(record, "public").get("was", "")
         record["public"] = shown
         if args.piece == "hidden" and shown:  # no longer kept back: its flow decides again
@@ -1278,6 +1391,7 @@ def _set_on_a_thing(record: dict, piece: str, text: str, note: str = "") -> int:
 def cmd_unset(args) -> int:
     """Take one piece off a sermon's record, with the note of what filled it. The piece
     is then missing, so a tool can fill it; a person's word no longer stands in the way."""
+    _whose_word(args)
     with records.BOOKS:
         record = _sermon(args.sermon)
         args.piece = {"bounds": "sermon_bounds", "altered": "ai_content"}.get(args.piece, args.piece)
@@ -1442,6 +1556,8 @@ def cmd_show(args) -> int:
             value = f"{len(value)}: " + ", ".join(v["topic"] if isinstance(v, dict) else v for v in value)
         print(f"  {piece.name:13} {json.dumps(value, ensure_ascii=False) if not isinstance(value, str) else value}"
               f"   {by(piece.name)}")
+    if records.kind_of(record) == "clip" and (why := flows.left_unanswered(record)):  # a sermon says it beside its page
+        print(f"  held back: {why}, so it goes out nowhere. A yes on a flow that asks for it lets it go, or {flows.to_settle(record)}")
     if records.is_sermon(record):
         if records.has(record, "sermon_bounds"):
             from . import edges
@@ -1458,6 +1574,8 @@ def cmd_show(args) -> int:
             pause = "" if records.hidden(record) or record.get("public") else flows.unapproved(record)
             unread = [] if record.get("public") else flows.unread(record)
             shown = ("no, a person has said that it is not to be shown" if records.hidden(record)
+                     else f"not yet: {flows.left_unanswered(record)}. A yes puts it there, or {flows.to_settle(record)}"
+                     if not record.get("public") and flows.left_unanswered(record) and not pause
                      else f"not yet. It was taken off a flow before anyone said yes to it. To put it there: uv run kit set {records.ref(record)} public true"
                      if records.left_waiting(record) and not pause
                      else f"not yet. flows/{unread[0]}.toml is not there or cannot be read, so nobody knows whether it waits for a yes (`uv run kit flows`)" if unread
@@ -1469,7 +1587,24 @@ def cmd_show(args) -> int:
             print(f"  live: {said}")
     _show_steps(record)
     _show_history(record)
+    _show_runs(record)
     return 0
+
+
+def _show_runs(record: dict) -> None:
+    """What was put to people in the runs of a flow for the church as a whole, and what each said, the newest first."""
+    if not records.is_run(record):
+        return
+    work, name = progress.of(record), record["id"].removeprefix(records.RUN_ID)
+    now = {"run": work.get("run", ""), "about": work.get("about", ""), "steps": (work.get("flows") or {}).get(name) or {}, "finished": (work.get("finished") or {}).get(name)}
+    for run in (now, *reversed(work.get("kept") or [])):
+        said = [(step, a) for step, e in run["steps"].items() for a in e.get("answers") or ()]
+        if not said:
+            continue
+        passed = [f"{step} passed by {e.get('by', 'a person')} on {_day(e['done'])}" for step, e in run["steps"].items() if e.get("done") and "again" not in e]
+        print(f"  put to them on {_day(run['run'])}: {run.get('about') or record.get('title')}" + (f"  ({'; '.join(passed)})" if passed else "  (not passed)"))
+        for step, a in said:
+            print(f"    {_day(a['at'])}  {asking._called(a)}, {a['said']}, by {a['way']}: \"{a['words']}\"")
 
 
 def _clock(seconds: float) -> str:
@@ -1506,7 +1641,7 @@ def _show_history(record: dict) -> None:
         who = ", ".join(filter(None, [line.get("by", ""), line.get("tool", "")]))
         what = line["what"] + (f" the flow {line['flow']}" if line.get("flow") else "") + (f": {', '.join(line['parts'])}" if line.get("parts") else "")
         was = "; ".join(f"it was {json.dumps(v, ensure_ascii=False)}" for v in (line.get("was") or {}).values())
-        yes = "; ".join(f"{a['step']} passed by {a.get('by', 'a person')} on {_day(a['at'])}" for a in line.get("approved") or [])
+        yes = "; ".join(f"{a['step']} passed by {a.get('by', 'a person')} on {_day(a['at'])}" + "".join(f" ({asking._called(x)}, {x['said']}, by {x['way']}: \"{x['words']}\")" for x in a.get("answers", ())) for a in line.get("approved") or [])
         more = ". ".join(filter(None, [was, yes, line.get("note", "").rstrip(".")]))
         print(f"    {_day(line['at'])}  {what}{f' ({who})' if who else ''}{f', kit {line['kit']}' if line.get('kit') else ''}{'. ' + more if more else ''}")
 
@@ -1557,7 +1692,12 @@ def cmd_leave(args) -> int:
 
 
 def _say_left_waiting(record: dict) -> None:
-    if records.left_waiting(record):
+    from . import agreed
+
+    if why := flows.left_unanswered(record):
+        print(f"  {why[0].upper()}{why[1:]}, so nothing new of it goes out until there is a yes. Put it on a flow that asks for it, "
+              f"or have it settled by {flows.to_settle(record)}")
+    elif records.left_waiting(record):
         print(f"  Nobody has said yes to it, so it stays off the website. To put it there: uv run kit set {records.ref(record)} public true")
 
 
@@ -1720,10 +1860,14 @@ def commands() -> argparse.ArgumentParser:
     p = sub.add_parser("tell", help="tell the church something, in the way it chose to be told")
     p.add_argument("message", nargs="+")
     p.add_argument("--urgent", action="store_true", help="use the way the church chose for what cannot wait")
+    p.add_argument("--to", metavar="WHO", help="one person who is written down, by the way they are to be reached first")
+    p.add_argument("--way", default="", help="with --to: by this way of theirs")
     p.set_defaults(run=cmd_tell)
     p = sub.add_parser("ask", help="ask the church something, in the way it chose to be asked")
     p.add_argument("message", nargs="*")
     p.add_argument("--missing", metavar="SERMON", help="ask for what this sermon still needs a person to give")
+    p.add_argument("--at", nargs=2, metavar=("SERMON", "STEP"), help="ask at a pause that says whom it asks: whom now, where they are reached, and how")
+    p.add_argument("--of", metavar="WHO", help="with --at: this one of them")
     p.set_defaults(run=cmd_tell)
     sub.add_parser("requests", help="who may ask the agent for what").set_defaults(run=cmd_requests)
     p = sub.add_parser("provider", help="one provider: what it offers, its ways in, its set-up")
@@ -1738,8 +1882,9 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("flow")
     p.add_argument("rest", nargs=argparse.REMAINDER, help="what the starting tool takes, as --name value")
     p.set_defaults(run=cmd_start)
-    p = sub.add_parser("run", help="begin a run of a flow that works for the church as a whole, on no sermon")
-    p.add_argument("flow")
+    p = sub.add_parser("run", help="begin a run of a flow that works for the church as a whole, on no sermon; or put a sentence of config/who-may.toml to those it names")
+    p.add_argument("flow", metavar="FLOW-OR-SENTENCE")
+    p.add_argument("--about", default="", help="what is put to people in this run, whole and in words: a yes is to that")
     p.add_argument("--again", action="store_true", help="begin afresh though the last run is not finished")
     p.set_defaults(run=cmd_run)
     p = sub.add_parser("map", help="a picture of where a sermon is in its flow, or of a flow alone")
@@ -1766,8 +1911,10 @@ def commands() -> argparse.ArgumentParser:
     p = sub.add_parser("pass", help="record that a pause has happened")
     p.add_argument("sermon")
     p.add_argument("step")
-    p.add_argument("--by", required=True, help="who said yes, by role: \"the pastor\"")
+    p.add_argument("--by", required=True, help="who said yes, by what they are: \"the pastor\"; at a pause that says whom it asks, somebody who is written down")
     p.add_argument("--note", default="")
+    p.add_argument("--way", default="", help="at a pause that says whom it asks: the way their answer came by")
+    p.add_argument("--words", default="", help="what they said, in their own words")
     p.add_argument("--seen", action="store_true", help="the person has seen what changed since they were asked")
     p.set_defaults(run=cmd_pass)
     p = sub.add_parser("set", help="a person's word for one piece of a sermon")
@@ -1775,12 +1922,16 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("piece")
     p.add_argument("value")
     p.add_argument("--note", default="", help="why: kept in the sermon's history")
+    p.add_argument("--by", default="", metavar="WHO", help="whose word it is; asked for where config/who-may.toml has the line `correct`")
+    p.add_argument("--way", default="", metavar="WAY", help="for `public true` that settles what waited for an answer: how they said it, such as chat")
+    p.add_argument("--words", default="", help="and what they said, in their own words")
     p.add_argument("--further", action="store_true", help="for sermon_bounds on a recording that is cut: trim it more, counted on it as it is now")
     p.set_defaults(run=cmd_set)
     p = sub.add_parser("unset", help="take a piece off a sermon, so that it can be filled again")
     p.add_argument("sermon")
     p.add_argument("piece", help="a piece's name; for one copy, media.NAME; for one place, posts.NAME or wording.NAME")
     p.add_argument("--note", default="", help="why: kept in the sermon's history")
+    p.add_argument("--by", default="", metavar="WHO", help="whose word it is; asked for where config/who-may.toml has the line `correct`")
     p.set_defaults(run=cmd_unset)
     p = sub.add_parser("note", help="add a note to a sermon's history")
     p.add_argument("sermon")
@@ -1831,6 +1982,9 @@ def commands() -> argparse.ArgumentParser:
 
     designing.add(p.add_subparsers(dest="part", required=True, metavar="PART"))
     p.set_defaults(run=lambda args: designing.run(args, _sermon))
+    from . import people_commands
+
+    people_commands.add(sub, _sermon, _step_of)
     p = sub.add_parser("use", help="run one tool on one sermon, outside any flow")
     p.add_argument("tool")
     p.add_argument("sermon")

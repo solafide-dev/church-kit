@@ -62,8 +62,15 @@ def make_sure(provider, way, log=print, on_purpose: int = 0) -> None:
     """Stop, with what to do, where the public can read the church's repository."""
     from . import providers, setup_website
 
+    from . import people
+
+    def stop_for_people(private: bool | None) -> None:
+        if why := people.why_not_saved(private):
+            raise NotSaved(f"Nothing was saved: {why}")
+
     code = providers.module(provider)
     if code is None or not hasattr(code, "is_private"):  # a place of the church's own that has no way to say
+        stop_for_people(None)
         return
     settings = providers.settings_for(provider)
     if hasattr(code, "saves_where_it_was_asked"):
@@ -71,10 +78,12 @@ def make_sure(provider, way, log=print, on_purpose: int = 0) -> None:
     try:
         name = code.repository(settings)
     except SystemExit:  # git saves it somewhere the provider does not know
+        stop_for_people(None)
         return
     private = code.is_private(settings, way.name)
     if private:
         return
+    stop_for_people(private)
     if private is None:
         log(f"note: {provider.title} could not be asked whether {name} is private, so nobody looked. Its page says so beside its name: https://github.com/{name}")
         return

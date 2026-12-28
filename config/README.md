@@ -12,6 +12,8 @@ differently from its defaults:
 - **The website's:** `config/make-website.toml`.
 - **Telling and asking the church:** `config/notify.toml`, and who may ask the agent for
   what, `config/requests.toml`.
+- **Who may do what, and where the church's list of people is:** `config/who-may.toml` and `config/people.toml`
+  (`docs/people.md`).
 - **Where each kind of thing is kept:** `config/data.toml`, for a church that keeps its orders of service, say, on one
   machine and not in the repository.
 

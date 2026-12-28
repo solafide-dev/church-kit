@@ -357,7 +357,7 @@ def to_tell(flow: flows.Flow, step: flows.Step, record: dict) -> list[str]:
     given = records.has(record, "sermon_bounds")
     if cut is None or flows.closed(flow, record) and not given:
         return []
-    pauses = [a for a in flows.ancestors(flow, cut.id) if flow.steps[a].is_pause]
+    pauses = [a for a in flows.ancestors(flow, cut.id) if flow.steps[a].is_yes]
     if step.id in pauses:
         return [*said_of_another(record), *(said(record) if given else [])]
     return said(record) if not pauses and cut.id in flows.ancestors(flow, step.id) and not given else []

@@ -1,0 +1,477 @@
+"""People, their titles and ways, the roles of a day, whom a pause asks, and who may do what.
+Everybody here is made up, with addresses at example.org."""
+
+import json
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+ID = "2027-01-03-saved-by-grace"
+STEP = '[steps.approve]\npause = "The card is right."\nafter = ["look"]\n'
+FLOW = '''title = "Sunday"
+ask = ["title", "passage"]
+{missing}
+[steps.look]
+tool = "custom-look"
+[steps.approve]
+pause = "The card is right."
+after = ["look"]
+{who}
+[steps.keep]
+tool = "custom-look"
+after = ["approve"]
+'''
+
+
+@pytest.fixture
+def folk(church, capsys, monkeypatch):
+    """A church with an admin, two elders, a preacher and somebody at the media desk, whose repository is private."""
+    church.write("custom/tasks/look.json", json.dumps({"title": "Look", "about": "Look.", "needs": ["title"]}))
+    church.own_tool("look", 'task = "custom-look"\nkind = "program"\ntitle = "Look"\nabout = "Look."\n', "def run(job):\n    return {}\n")
+    monkeypatch.setattr(church.people, "_looked", lambda: church.private_is)
+    church.private_is = (True, "grace/church")
+    church.capsys = capsys
+    church.do = lambda *a: church.kit(*a, capsys=capsys)
+    return church
+
+
+def begin(church, *flows, table='approve = { title = "elder" }\n', **asks):
+    """People written down and agreed to, a flow, and a sermon on it with its first step done."""
+    church.write("config/who-may.toml", table)
+    church.flow("sunday", FLOW.format(who=asks.get("who", ""), missing=asks.get("missing", "")))
+    for name, *more in (("Ada Vale", "--title", "admin", "--reach", "chat"), ("John Carter", "--title", "elder", "--reach", "muse-network=John Carter", "--email", "john@example.org"),
+                        ("Paul Reed", "--title", "elder", "--email", "paul@example.org"), ("Mia Lund", "--email", "mia@example.org"), ("Tom Hale", "--email", "tom@example.org", "--also", "Pastor Tom")):
+        code, said = church.do("people", "add", name, *more)
+        assert code == 0, said
+    agree(church)
+    service = church.records.new("service", "2027-01-03-morning", date="2027-01-03", name="Morning", serving=[{"role": "Media", "names": ["Mia Lund"]}])
+    church.records.save(service)
+    church.sermon(ID, flow="sunday", title="Saved by Grace", date="2027-01-03", speaker="Pastor Tom", passage="Ephesians 2:8")
+    church.do("go")
+
+
+def agree(church, by="ada-vale", way="chat", words="Yes, all of that."):
+    church.do("agree")
+    code, said = church.do("agree", "--by", by, "--way", way, "--words", words)
+    assert code == 0, said
+    return said
+
+
+def said_by(church, who, said="yes", way="email", words="Good, go ahead.", *more):
+    return church.do("answer", ID, "approve", said, "--by", who, "--way", way, "--words", words, *more)
+
+
+def later(church, monkeypatch, hours):
+    real = church.asking._now
+    monkeypatch.setattr(church.asking, "_now", lambda: datetime.now(timezone.utc) + timedelta(hours=hours))
+    return real
+
+
+def test_any_elder(folk):
+    begin(folk)
+    code, said = folk.do("next", ID)
+    print(said)
+    assert "one yes is enough, from any elder" in said and "john-carter" in said and "example.org" not in said
+    code, said = said_by(folk, "ada-vale", way="chat")
+    assert code == 1 and "not one of those who are asked" in said
+    assert folk.do("asked", ID, "approve", "--of", "john-carter", "--way", "email")[0] == 0
+    assert folk.do("asked", ID, "approve", "--of", "paul-reed", "--way", "email")[0] == 0
+    print(folk.do("next", ID)[1])
+    code, said = said_by(folk, "paul-reed")
+    print(said)
+    assert code == 0 and "passed" in said and "tell John Carter (by email), who was asked too" in said
+
+
+def test_a_church_with_nobody_written_down_has_nothing_different(folk):
+    folk.flow("sunday", FLOW.format(who="", missing=""))
+    folk.sermon(ID, flow="sunday", title="Saved by Grace", date="2027-01-03")
+    folk.do("go")
+    code, said = folk.do("next", ID)
+    assert f"            when it has happened: uv run kit pass {ID} approve --by WHO\n" in said and "who may" not in said
+    folk.write("config/post.toml", 'visibility = "x"\n')
+    assert folk.agreed.changes() == [] and "agree" not in folk.do("next")[1]
+    code, said = folk.do("pass", ID, "approve", "--by", "the pastor", "--note", "by email")
+    assert said == f"{ID} approve: passed\n"
+    line = folk.history.finished(folk.records.read(ID)) or {}
+    entry = (line.get("approved") or [None])[0] or folk.steps(folk.records.read(ID))["approve"]
+    assert entry["by"] == "the pastor" and not {"answers", "asked_of", "earlier"} & set(entry)
+    assert not (folk.home / "data/agreed").exists() and not (folk.home / "data/people").exists()
+
+
+def test_a_flow_that_names_somebody_is_passed_as_before_while_nobody_is_written_down(folk):
+    folk.flow("sunday", FLOW.format(who='who = { title = "elder" }', missing=""))
+    folk.sermon(ID, flow="sunday", title="Saved by Grace", date="2027-01-03")
+    folk.do("go")
+    assert "says whom to ask, and nobody is written down" in folk.do("check")[1]
+    assert folk.do("pass", ID, "approve", "--by", "the pastor")[0] == 0
+
+
+def test_people_without_a_line_for_approving_change_no_pause(folk):
+    begin(folk, table="")
+    assert "nobody is named for approving yet" in folk.do("check")[1]
+    assert "--by WHO" in folk.do("next", ID)[1]
+    assert folk.do("pass", ID, "approve", "--by", "the pastor")[1].strip().endswith("passed")
+
+
+def test_the_first_is_an_admin_and_the_line_about_approving_is_said(folk):
+    code, said = folk.do("people", "add", "John Carter", "--title", "elder", "--email", "john@example.org")
+    assert code == 1 and "The first person to be written down is the church's admin" in said and not folk.people.any_here()
+    code, said = folk.do("people", "add", "Ada Vale", "--title", "admin", "--reach", "chat")
+    assert code == 0 and "first admin" in said and "nobody is named for approving yet" in said and "approve = {" in said
+
+
+def test_a_yes_is_taken_only_from_who_may_by_a_way_that_is_theirs(folk):
+    begin(folk)
+    for args, why in ((("mia-lund",), "not one of those who are asked"), (("nobody",), "Nobody is written down"), (("paul-reed", "yes", "chat"), "not written down with the way 'chat'"),
+                      (("paul-reed", "yes", "email", " "), "in their own words"), (("ada-vale", "settled", "carrier"), "not written down with the way")):
+        code, said = said_by(folk, *args)
+        assert code == 1 and why in said, said
+    code, said = folk.do("pass", ID, "approve", "--by", "the pastor")
+    assert code == 1 and "takes the answer of somebody who is written down" in said
+    assert folk.do("pass", ID, "approve", "--by", "John Carter", "--way", "email", "--words", "Ship it")[1].strip().endswith("passed")
+    (entry,) = folk.history.finished(folk.records.read(ID))["approved"] if folk.history.finished(folk.records.read(ID)) else [folk.steps(folk.records.read(ID))["approve"]]
+    assert entry["by"] == "John Carter" and entry["note"] == "Ship it" and entry["answers"][0]["words"] == "Ship it"
+
+
+def test_all_the_elders_are_counted_when_the_question_is_put(folk):
+    begin(folk, who='who = { title = "elder" }\nyes = "all"')
+    folk.do("next", ID)
+    folk.do("people", "add", "Sam Oak", "--title", "elder", "--email", "sam@example.org")
+    agree(folk)
+    said = folk.do("next", ID)[1]
+    assert "every elder" in said and "Sam Oak" not in said, said
+    assert "1 of 2 that are needed" in said_by(folk, "john-carter")[1]
+    assert "passed" in said_by(folk, "paul-reed")[1]
+
+
+def test_put_afresh_everybody_is_counted_again_and_what_was_said_is_kept_apart(folk):
+    begin(folk, who='who = { title = "elder" }\nyes = "all"')
+    folk.do("next", ID)
+    said_by(folk, "john-carter")
+    folk.do("people", "add", "Sam Oak", "--title", "elder", "--email", "sam@example.org")
+    agree(folk)
+    folk.do("set", ID, "title", "Grace Alone")
+    code, said = said_by(folk, "paul-reed")
+    assert code == 1 and "changed since the question was put" in said
+    said = folk.do("next", ID)[1]
+    assert "Sam Oak" in said and "John Carter said yes" not in said
+    entry = folk.steps(folk.records.read(ID))["approve"]
+    assert entry["earlier"][0]["answers"][0]["name"] == "John Carter" and "answers" not in entry
+    for who, needed in (("john-carter", "1 of 3"), ("paul-reed", "2 of 3"), ("sam-oak", "passed")):
+        assert needed in said_by(folk, who)[1]
+
+
+def test_a_yes_to_what_changed_wipes_what_the_others_said_of_the_old(folk):
+    begin(folk, who='who = { title = "elder" }\nyes = 2')
+    folk.do("next", ID)
+    said_by(folk, "john-carter")
+    folk.do("set", ID, "title", "Grace Alone")
+    code, said = said_by(folk, "paul-reed", "yes", "email", "Better.", "--seen")
+    assert code == 0 and "1 of 2" in said, said
+
+
+def test_one_of_each_takes_two_people(folk):
+    begin(folk, who='who = [{ title = "elder" }, { title = "admin" }]\nyes = "each"')
+    folk.do("people", "change", "ada-vale", "--title", "elder")
+    agree(folk)
+    assert "1 of 2" in said_by(folk, "ada-vale", way="chat")[1]
+    said = folk.do("next", ID)[1]
+    assert "John Carter" in said and "Ada Vale (" not in said  # she is not asked twice
+    assert "passed" in said_by(folk, "john-carter")[1]
+
+
+def test_when_one_person_is_both_and_there_is_nobody_else_it_cannot_be_met_and_the_admin_is_told_once(folk):
+    begin(folk, who='who = [{ title = "elder" }, { title = "admin" }]\nyes = "each"')
+    for who in ("john-carter", "paul-reed"):
+        folk.do("people", "change", who, "--no-title", "elder")
+    folk.do("people", "change", "ada-vale", "--title", "elder")
+    agree(folk)
+    said_by(folk, "ada-vale", way="chat")
+    said = folk.do("next", ID)[1]
+    assert "tell Ada Vale, once, by chat: it cannot be met as it is written" in said and "2 different people have to say yes, and there are 1" in said, said
+    assert folk.do("asked", ID, "approve", "--of", "ada-vale", "--way", "chat", "--told")[0] == 0
+    said = folk.do("next", ID)[1]
+    assert "once" not in said and "it waits for" in said and "settled" in said
+    assert said_by(folk, "john-carter", "settled")[0] == 1
+    assert "passed" in said_by(folk, "ada-vale", "settled", "chat", "My word is enough this week.")[1]
+
+
+def test_any_of_these(folk):
+    begin(folk, who='who = { title = ["elder", "admin"] }')
+    assert "from any elder, or any admin" in folk.do("next", ID)[1]
+    assert "passed" in said_by(folk, "ada-vale", way="chat")[1]
+
+
+PREACHER = 'who = { role = "preacher" }\nno_answer = [{ after = "3 hours", who = { role = "media" }, to = "find out" }]'
+
+
+def test_the_preacher_and_after_three_hours_media_to_find_it_out(folk, monkeypatch):
+    begin(folk, who=PREACHER)
+    said = folk.do("next", ID)[1]
+    assert "Tom Hale (preacher that day)" in said and "Mia" not in said, said
+    assert said_by(folk, "mia-lund", "found")[0] == 1  # not yet
+    folk.do("asked", ID, "approve", "--of", "tom-hale", "--way", "email")
+    assert "if nobody answers, from" in folk.do("next", ID)[1]
+    later(folk, monkeypatch, 4)
+    said = folk.do("next", ID)[1]
+    assert "Send now, to find out" in said and "Mia Lund (media that day)" in said and "3 hours ago" in said or "4 hours ago" in said, said
+    code, said = said_by(folk, "mia-lund", "yes")
+    assert code == 1 and "no yes" in said
+    code, said = said_by(folk, "mia-lund", "found", "email", "He says the title is wrong.")
+    assert code == 0 and "no yes" in said and "He says the title is wrong" in folk.do("next", ID)[1]
+    assert folk.flows.state(folk.flows.get("sunday"), folk.records.read(ID))["approve"]["state"] == "ready"
+    assert "passed" in said_by(folk, "tom-hale")[1]
+
+
+def test_a_role_that_nobody_has_goes_on_at_once(folk):
+    begin(folk, who=PREACHER)
+    folk.do("unset", ID, "speaker")
+    said = folk.do("next", ID)[1]
+    assert "nobody has the role preacher that day" in said and "Send now, to find out" in said and "Mia Lund" in said, said
+
+
+def test_a_name_that_is_nobody_yet_is_said_with_the_command(folk):
+    begin(folk, who=PREACHER)
+    folk.do("set", ID, "speaker", "Guest Speaker")
+    assert 'Guest Speaker has the role preacher that day, and is not written down by that name: uv run kit people add "Guest Speaker"' in folk.do("next", ID)[1]
+
+
+def test_when_all_are_through_the_admin_is_told_once_and_silence_is_no_yes(folk, monkeypatch):
+    begin(folk, who='who = { title = "elder" }\nno_answer = [{ after = "1 hour", who = { title = "admin" } }]')
+    for who in ("john-carter", "paul-reed"):
+        folk.do("asked", ID, "approve", "--of", who, "--way", "email")
+    later(folk, monkeypatch, 2)
+    folk.do("asked", ID, "approve", "--of", "ada-vale", "--way", "chat")
+    later(folk, monkeypatch, 5)
+    said = folk.do("next", ID)[1]
+    assert "tell Ada Vale, once, by chat: everybody was asked, and nobody has answered" in said, said
+    folk.do("asked", ID, "approve", "--of", "ada-vale", "--way", "chat", "--told")
+    assert ", once," not in folk.do("next", ID)[1]
+    assert folk.flows.state(folk.flows.get("sunday"), folk.records.read(ID))["approve"]["state"] == "ready"
+    assert "passed" in said_by(folk, "ada-vale", way="chat")[1]  # a fallback who may approve
+
+
+def test_the_same_people_another_way(folk, monkeypatch):
+    begin(folk, who='who = { person = "John Carter" }\nno_answer = [{ after = "1 hour", way = "next" }]')
+    assert "by muse-network, then email" in folk.do("next", ID)[1]
+    folk.do("asked", ID, "approve", "--of", "john-carter", "--way", "muse-network")
+    assert "Ask now" not in folk.do("next", ID)[1]
+    later(folk, monkeypatch, 2)
+    said = folk.do("next", ID)[1]
+    assert "Ask now" in said and "John Carter: by email\n" in said, said
+
+
+def test_in_turn(folk, monkeypatch):
+    begin(folk, who='who = { title = "elder" }\nyes = "all"\nin_turn = "1 day"')
+    said = folk.do("next", ID)[1]
+    assert "John Carter" in said and "Paul Reed" not in said
+    folk.do("asked", ID, "approve", "--of", "john-carter", "--way", "email")
+    assert "Paul Reed" not in folk.do("next", ID)[1]
+    later(folk, monkeypatch, 25)
+    assert "Paul Reed (elder): by email" in folk.do("next", ID)[1]
+
+
+def test_one_clear_no_holds_it_until_it_is_settled(folk):
+    begin(folk, who='who = { title = "elder" }\nyes = 2')
+    said_by(folk, "john-carter")
+    code, said = said_by(folk, "paul-reed", "no", "email", "Not that picture.")
+    assert code == 0 and "held" in said and "tell John Carter (by email), who said yes" in said
+    said = folk.do("next", ID)[1]
+    assert "A no holds it" in said and "Not that picture." in said and "Ask now" not in said and "Tell John Carter" in said
+    assert "a no still holds it" in said_by(folk, "john-carter")[1]
+    assert "passed" in said_by(folk, "paul-reed", "yes", "email", "On second thought, fine.")[1]
+
+
+def test_a_no_is_settled_by_somebody_who_may_or_by_a_new_question(folk):
+    begin(folk)
+    said_by(folk, "paul-reed", "no")
+    folk.do("set", ID, "title", "Grace Alone")
+    assert "A no holds it" not in folk.do("next", ID)[1]  # what he said no to is not there any more
+    said_by(folk, "paul-reed", "no")
+    assert "may not settle it" in said_by(folk, "john-carter", "settled")[1]
+    assert "passed" in said_by(folk, "ada-vale", "settled", "chat", "We talked. It stays.")[1]
+
+
+def test_an_unclear_answer_is_no_yes(folk):
+    begin(folk)
+    code, said = said_by(folk, "paul-reed", "unclear", "email", "Paul accepted the picture")
+    assert code == 0 and "It is no yes" in said
+    assert "it is not clear" in folk.do("next", ID)[1]
+
+
+def test_a_no_after_enough_had_said_yes_holds_what_has_not_gone_out(folk):
+    begin(folk)
+    text = FLOW.format(who="", missing="").replace('[steps.keep]\ntool = "custom-look"', '[steps.keep]\ntool = "hand-over"')
+    folk.flow("sunday", text)
+    agree(folk)
+    assert "passed" in said_by(folk, "john-carter")[1]
+    code, said = said_by(folk, "paul-reed", "no", "email", "Stop, the date is wrong.")
+    assert code == 0 and "what has not gone out waits" in said, said
+    where = folk.flows.state(folk.flows.get("sunday"), folk.records.read(ID))
+    assert where["approve"]["state"] == "ready" and where["keep"]["state"] == "waiting"
+    said = folk.do("next", ID)[1]
+    assert "Stop, the date is wrong." in said and "John Carter said yes" in said and "A no holds it" in said, said
+    assert "passed" in said_by(folk, "paul-reed", "yes", "email", "I misread it. Go.")[1]
+
+
+def test_a_no_after_it_is_out_says_where_and_to_whom_to_go(folk):
+    begin(folk)
+    folk.flow("sunday", FLOW.format(who="", missing="").replace('[steps.keep]\ntool = "custom-look"', '[steps.youtube]\ntool = "post"\nwith = { place = "youtube" }'))
+    folk.write("config/youtube.toml", 'way = "website"\n')
+    agree(folk)
+    said_by(folk, "john-carter")
+    record = folk.records.read(ID)
+    record["posts"] = [{"at": "youtube", "id_there": "abcdefghijk", "when": "2027-01-03T12:00:00+00:00"}]
+    folk.records.save(record)
+    code, said = said_by(folk, "paul-reed", "no", "email", "Take it down.")
+    assert code == 0 and "it is out already: youtube" in said and "Go to Ada Vale (chat)" in said, said
+
+
+def test_what_is_missing_is_asked_of_whom_the_flow_names(folk):
+    begin(folk, missing='[missing]\nwho = { role = "preacher" }\nno_answer = [{ after = "3 hours", who = { role = "media" } }]')
+    folk.do("unset", ID, "passage")
+    said = folk.do("next", ID)[1]
+    assert "Tom Hale (preacher that day)" in said and f"kit ask --missing {ID}" in said, said
+    code, said = folk.do("ask", "--missing", ID)
+    assert code == 0 and "please send the passage" in said and "email: tom@example.org" in said and "Look where an answer came from" in said, said
+    assert folk.do("asked", ID, "--missing", "--of", "tom-hale", "--way", "email")[0] == 0
+    code, said = folk.do("answer", ID, "--missing", "found", "--by", "tom-hale", "--way", "email", "--words", "Ephesians 2:8")
+    assert code == 0 and "put in what they gave" in said
+    assert "Tom Hale answered, by email" in folk.do("next", ID)[1]
+    assert not [w for w in folk.check.check().warnings if "(missing)" in w]
+    folk.do("set", ID, "passage", "Ephesians 2:8")
+    assert "Tom Hale" not in folk.do("next", ID)[1]
+
+
+def test_how_to_ask_gives_the_address_and_asks_for_their_words(folk):
+    begin(folk)
+    code, said = folk.do("ask", "--at", ID, "approve")
+    assert code == 0, said
+    assert "About Saved by Grace: The card is right." in said and "1. muse-network: John Carter\n2. email: john@example.org" in said
+    assert 'and not for "a yes"' in said and "no yes to what is in it" in said and "Getting in to Muse Network" in said and "Getting in to Email" in said
+    code, said = folk.do("ask", "--at", ID, "approve", "--of", "paul-reed")
+    assert "paul@example.org" in said and "john@example.org" not in said
+
+
+def test_titles_that_count_as_another_and_a_title_before_a_name(folk):
+    begin(folk, table='approve = { title = "elder" }\n[counts_as]\npastor = "elder"\n')
+    folk.do("people", "change", "tom-hale", "--title", "pastor", "--no-also", "Pastor Tom")
+    agree(folk)
+    assert [p.id for p in folk.people.called("Pastor  tom hale")] == ["tom-hale"]
+    assert "passed" in said_by(folk, "tom-hale")[1]
+
+
+def test_all_waits_for_somebody_who_cannot_be_reached_and_not_for_one_who_came_later(folk):
+    begin(folk, who='who = { title = "elder" }\nyes = "all"')
+    folk.do("people", "add", "Sam Oak", "--title", "elder")
+    agree(folk)
+    folk.do("set", ID, "title", "Grace Alone")
+    folk.do("next", ID)  # the question is put afresh, and Sam is one of all
+    assert "1 of 3" in said_by(folk, "john-carter")[1] and "2 of 3" in said_by(folk, "paul-reed")[1]
+    said = folk.do("next", ID)[1]
+    assert "no way to reach Sam Oak is written down" in said and "tell Ada Vale, once" in said, said
+    folk.do("people", "add", "Eli Ash", "--title", "elder")
+    folk.do("people", "change", "sam-oak", "--email", "sam@example.org")
+    agree(folk)
+    assert "Eli Ash (elder)" not in folk.do("next", ID)[1]
+    assert "passed" in said_by(folk, "sam-oak")[1]
+    folk.do("go")
+    assert 'Paul Reed, yes, by email: "Good, go ahead."' in folk.do("show", ID)[1]
+
+
+def test_every_line_the_guide_shows_is_read_as_it_stands(church):
+    """The TOML in docs/people.md, and the lines in its table of wishes."""
+    import re
+    import tomllib
+
+    from conftest import REPO
+
+    text = (REPO / "docs/people.md").read_text(encoding="utf-8")
+    seen = 0
+    for block in re.findall(r"^```toml\n(.*?)^```", text, re.S | re.M):
+        raw = tomllib.loads(block)
+        for name, step in raw.pop("steps", {}).items():
+            flow = church.flow("guide", f'title = "G"\n[steps.card]\ntool = "make-card"\n{block}')
+            assert not [p for p in flow.problems if name in p] and flow.steps[name].rule, flow.problems
+            seen += 1
+        if "missing" in raw and "ask" in raw:
+            flow = church.flow("guide", f'title = "G"\n{block}')
+            assert flow.missing.no_answer and not flow.problems
+            seen += 1
+        elif "from" not in raw and raw:
+            assert church.who_may.table(raw).problems == []
+            seen += 1
+    for lines in re.findall(r"^\| [^|]+ \| (`(?:who|in_turn) = .+?) \|$", text, re.M):
+        given = "\n".join(re.findall(r"`([a-z_]+ = [^`]+)`", lines))
+        given = given if "who" in given else f'who = {{ title = "elder" }}\n{given}'
+        out = []
+        assert church.who_may.read_rule(tomllib.loads(given), "x", out) and out == [], lines
+        seen += 1
+    assert seen >= 12
+
+
+# What the agent checks itself ---------------------------------------------------------------------------
+
+
+OUT = """title = "Out"
+[steps.look]
+tool = "custom-look"
+[steps.approve]
+pause = "The card is right."
+after = ["look"]
+[steps.sermon-out]
+pause = "The sermon can be watched."
+after = ["approve"]
+{who}
+[steps.keep]
+tool = "custom-look"
+after = ["sermon-out"]
+"""
+
+
+def test_a_pause_may_say_that_the_agent_checks_it_itself(folk):
+    begin(folk)
+    folk.flow("sunday", OUT.format(who=""))
+    agree(folk)
+    folk.do("go")
+    said_by(folk, "john-carter")
+    code, said = folk.do("pass", ID, "sermon-out", "--by", "the agent")
+    assert code == 1 and "`approve` in config/who-may.toml holds for every such pause" in said and 'who = "agent"' in said, said
+    folk.flow("sunday", OUT.format(who='who = "agent"'))
+    assert "agree" in folk.do("next", ID)[1], "it is a change to a flow, and takes a word"
+    agree(folk)
+    code, said = folk.do("next", ID)
+    assert "sermon-out: you check this yourself. The sermon can be watched." in said and '--by "the agent"' in said and "Ask now" not in said, said
+    code, said = folk.do("do", ID, "sermon-out")
+    assert "you check this yourself" in said and "when you have looked" in said, said
+    code, said = folk.do("pass", ID, "sermon-out", "--by", "the agent", "--note", "It is on the channel.")
+    assert code == 0 and "passed" in said, said
+    page = folk.flows.page(folk.flows.get("sunday"))
+    assert "- **Who:** the agent checks this itself." in page and page.count("the agent checks this itself") == 1
+
+
+def test_the_agent_never_gives_the_yes_to_what_goes_out(folk):
+    begin(folk)
+    for text in (OUT.format(who="").replace('pause = "The card is right."', 'pause = "The card is right."\nwho = "agent"'),
+                 OUT.format(who='who = "agent"').replace('after = ["approve"]', 'after = ["look"]')):
+        folk.flow("sunday", text)
+        assert any("only after somebody has said yes" in p for p in folk.flows.get("sunday").problems), text
+    folk.flow("sunday", OUT.format(who='who = "agent"\nyes = 2'))
+    assert any("asks nobody, so 'yes'" in p for p in folk.flows.get("sunday").problems)
+    folk.flow("sunday", OUT.format(who=""))
+    assert not folk.flows.get("sunday").steps["sermon-out"].by_agent, "never what is meant when nothing is said"
+
+
+def test_what_the_agent_checked_is_no_yes_that_a_new_place_goes_by(folk):
+    """A posting step that came into the flow after the yes is not let out by the agent's own check after that."""
+    begin(folk)
+    folk.flow("sunday", OUT.format(who='who = "agent"').split("[steps.keep]")[0] + '[steps.youtube]\ntool = "post"\nafter = ["sermon-out"]\nwith = { place = "youtube" }\n')
+    agree(folk)
+    folk.do("go")
+    said_by(folk, "john-carter")
+    path = folk.home / "flows/sunday.toml"
+    path.write_text(path.read_text(encoding="utf-8") + '[steps.facebook]\ntool = "post"\nafter = ["sermon-out"]\nwith = { place = "facebook" }\n', encoding="utf-8")
+    agree(folk)
+    folk.do("pass", ID, "sermon-out", "--by", "the agent")
+    now = folk.flows.state(folk.flows.get("sunday"), folk.records.read(ID))
+    assert now["facebook"].get("new") == "facebook" and not now["youtube"].get("new"), now

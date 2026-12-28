@@ -3,13 +3,14 @@
 What changed in each version of ChurchKit (called Sermon Kit until 0.5), newest first, and what a church has to do
 when updating. See `docs/updating.md` for how to update.
 
-## With the next version: clips from video
-
-(This part is written for whichever version it goes out with, and is moved there whole.)
+## 0.10.1: clips from video, and a clip waits for its sermon (December 2026)
 
 ### What a church has to do
 
-Nothing has to be moved. Two things are different from now on where a church makes clips: **a clip does not go out before its sermon has its own yes**, and a clip from video looks a little different in the kit's own designs, with everything below the face.
+1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses, then `uv run kit flows write`.
+2. **See to the part below.** It ends with `uv run kit version --read` and one save.
+
+There is nothing to move. Two things are different from now on where a church makes clips: **a clip does not go out before its sermon has its own yes**, and a clip from video looks a little different in the kit's own designs, with everything below the face.
 
 ### For the church's agent
 
@@ -19,6 +20,10 @@ Nothing has to be moved. Two things are different from now on where a church mak
    top lies across the face of a preacher who is filmed close. Move it below the words, show the church, and take its yes anew. If you copied `clip-from-video` into `custom/` to mend its frame, go back to the kit's.
 3. **Pass on what is said of the picture** at the pause: a face that leaves the frame, a preacher who was not found, words over a face.
 4. **When you read a transcript,** look twice at the small words that turn a sentence round (`docs/fixing-things.md`, "A wrong word in the transcript").
+5. **Where the church has written down who may approve:** to let out what was left without its answer, ask the person who may settle it first, and write down how they said it and their words (`--way`, `--words`), as with any answer.
+6. **Where `approve` is in `config/who-may.toml`,** go through the flows for a pause that names nobody and asks for no yes, but has you look something up ("is the sermon out yet?"). That line holds for it too, so your `uv run kit pass` is refused there. Offer the church
+   `who = "agent"` on it (`docs/people.md`, "What the agent checks itself"), and write it only with their word.
+7. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.10.1"`.
 
 Leave alone: clips that are drawn or posted. None has to be made again.
 
@@ -46,6 +51,56 @@ Leave alone: clips that are drawn or posted. None has to be made again.
 - **One YouTube video** can be brought in by its address: `--video` with a flow that begins with `import-youtube`, or as `import_from`.
 - **A machine with no thread to spare is said to be that,** and not a fault of the recording or the design. Fewer pieces of a clip are then drawn side by side, and the last waits and tries again.
 - **[A wrong word in the transcript](docs/fixing-things.md#a-wrong-word-in-the-transcript)** says which words to look at twice.
+
+**People** (in a church that has written somebody down)
+
+- **A second flow that posts and asks nobody is no way round one that waits.** Put beside it, it waits for the same answer before it posts to the same place, for a sermon and for a clip.
+- **`uv run kit set ... public true --by WHO`** that settles something held back takes `--way` and `--words` too, and says that the person is to be asked first.
+- **`uv run kit show`** of a clip says that it is held back, as it does of a sermon.
+- **Two words given in the same second** are kept in the order they were given.
+- **A pause can say that the agent checks it itself:** `who = "agent"`, for a fact and not for a yes. It stands only after a pause at which a person said yes. [What the agent checks itself](docs/people.md#what-the-agent-checks-itself). The guide says now that `approve` holds for every pause that names nobody.
+
+**Updating**
+
+- **`uv run kit update` says what it brought in** (version, tag, commit, and where from), how to compare that with the release, and where the rest is to be read. It prints no list of commands any more. It is the version you update from that speaks, so you see this from the next update on.
+
+## 0.10.0: people, whom a step asks, and who may do what (December 2026)
+
+### What a church has to do
+
+1. **Update:** `uv run kit update`, then `uv sync` with the extras the church uses, then `uv run kit flows write`.
+2. **See to the part below.** It ends with `uv run kit version --read` and one save.
+
+There is nothing to move, and no flow or setting of the church's changes. A church that writes down nobody has every pause, every message and `uv run kit pass` as they were. Coming from 0.9.1 or older, do what each entry between asks, the oldest first.
+
+### For the church's agent
+
+1. **Read `docs/people.md`.**
+2. **Offer it to the church, and do only what it says yes to.** It is for a church where more than one person may say yes, where whoever may differs from step to step, or that wants to say who may change flows and settings. In plain words: "I can know who your elders are and how to reach each, ask whichever answers, and go on to somebody else when nobody does." A church with one person who says yes to everything needs nothing of it.
+3. **If they want it:**
+   - The first person is the admin, with a way to reach them: `uv run kit people add "NAME" --title admin --reach chat`. Ask who that is; do not take it for granted.
+   - Write down the others, then `uv run kit agree`, put to the admin what it lists, and record their words. Ask each person before you write down how they are reached.
+   - A title is what somebody is. What they do on one day is a role, and stays with that day (`speaker`, `serving`). Do not write "preacher" as anybody's title.
+   - Name who may approve: `approve = { title = "elder" }` in `config/who-may.toml`. Until that line is there, a pause that names nobody is passed as before.
+   - Where the flow should say whom a step asks, and what comes when nobody answers, `docs/people.md` has the lines. Change a flow only with the church.
+4. **From then on,** a change to a flow, a setting, a title, a way or the table waits for a word: `uv run kit agree`. When you confirm something under `[setup]`, nothing waits.
+5. **When you ask somebody,** ask what they say to it, in their own words, and look where the answer came from. Write no address in a note, a log or a message.
+6. **If you are Muse and one of them has a Muse,** read `docs/providers/muse-network.md`. Your owner has to tell you once, in your own chat, whose answers you may go by there, and for what.
+7. **Last,** `uv run kit version --read`, and `uv run kit save "Take in ChurchKit 0.10.0"`.
+
+Leave alone: `config/requests.toml`, which is read as it was; yeses that were given; and addresses you keep in your own settings, until the church wants its people written down.
+
+### What changed
+
+- **People:** `uv run kit people` writes down who somebody is, their titles, and how they are reached, the way to try first standing first. They are kept in the church's repository once the kit has seen that it is private, or on one machine. A list is taken in from a `.csv` file, or read when it is needed and kept nowhere. [People](docs/people.md).
+- **Whom a step asks:** `who` on a pause names titles, roles of the day or people; `yes` says how many (a number, `"all"`, or `"each"`), `in_turn` asks one after the other, and `no_answer` says what comes after how long: others, another way, or somebody who goes and finds out. `[missing]` does the same for a missing title or passage. [Whom a step asks](docs/people.md#whom-a-step-asks).
+- **Asking and answering:** `uv run kit ask --at SERMON STEP` says whom to ask now, where and how; `uv run kit asked` and `uv run kit answer` keep whom, when, by which way and their own words. One clear no holds the step until it is settled. Where nobody answers, an admin is told, once. A sermon or a clip that is taken off a flow before its answer goes out nowhere until there is one, or somebody who may settles it.
+- **Who may do what:** one table by title, `config/who-may.toml`, with a church's own actions in it, which may take the word of several ("all the elders") for something that is no sermon; each such decision is kept, with what everybody said. Flows, settings, titles, ways and the table itself are held to what somebody who may agreed to: a change without a word is said, what hangs on it stops, and `uv run kit agree` takes the word for all of it. [Who may do what](docs/people.md#who-may-do-what).
+- **[Muse Network](docs/providers/muse-network.md)** is a way to reach somebody through their own Muse, where the church's agent is one.
+- **`uv run kit tell --to WHO "..."`** tells one person.
+- **Title and role are two words** in every guide and message. What the kit used to call a role in `--by` and `config/requests.toml` is what somebody is.
+- **A flow for the church as a whole may begin with a pause,** and `uv run kit run FLOW --about "..."` says what is put to people in it.
+- **`uv run kit save` stops, also with `--still-public`,** where people are in a repository that others can read.
 
 ## 0.9.2: a clip as a story, on its day, and only where it is to go (December 2026)
 

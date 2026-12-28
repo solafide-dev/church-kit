@@ -261,7 +261,8 @@ def update(to: str = "", branch: str = "", log=print) -> dict:
                          "that the update arrives by itself and nothing of the church's is mixed into it.")
     source = upstream()
     log(f"fetching the kit from {source}")
-    git("fetch", "--quiet", "--no-tags", source, _wanted(source, to, branch))
+    wanted = _wanted(source, to, branch)
+    git("fetch", "--quiet", "--no-tags", source, wanted)
     theirs = git("rev-parse", "FETCH_HEAD^{commit}").stdout.strip()
     here, there = _version_at("HEAD"), _version_at(theirs)
     if here and there and order(there) < order(here):
@@ -287,4 +288,4 @@ def update(to: str = "", branch: str = "", log=print) -> dict:
         else:
             log(f"  {path} (kit's): both had changed the same place in it, and it is now as the kit has it. "
                 f"As it was here: git show {old}:{path}")
-    return {"merged": True, "version": there, "settled": settled}
+    return {"merged": True, "version": there, "commit": theirs, "ref": wanted, "from": source, "settled": settled}

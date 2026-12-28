@@ -33,7 +33,7 @@ A provider offers one or more **services**, and each service has **actions**.
 | `building` | Having a website built | Starting a build of a website that is made somewhere else, so that it takes the new sermon pages in. | `start` | `church-website` |
 | `posting` | Publishing | Putting a sermon up where people watch or listen, and finding a post already there. | `post`, `find` | `youtube`, `spotify`, `facebook` |
 | `importing` | Importing | Bringing in sermons already posted somewhere: the list of what is there, and each recording. | `list`, `fetch` | `youtube`, `podcast` |
-| `notify` | Notifying | Telling the church something, asking it something, and taking requests. | `tell`, `ask`, `requests` | `chat`, `email` |
+| `notify` | Notifying | Telling the church something, asking it something, and taking requests. | `tell`, `ask`, `requests` | `chat`, `email`, `muse-network` |
 | `storage` | Storage | Folders of the church's own where recordings arrive, and where they go when they are done. | `fetch`, `file` | `drive` |
 | `service-planning` | Service planning | Reading the order of a service, the words of its songs, and the song library. | `read`, `songs`, `library` | `churchtrac` |
 | `answering` | Answering | Doing a thinking step's job: reading a transcript, reading a picture, writing the posts. | `answer` | `agent` (the default), `gemini` |
@@ -195,6 +195,10 @@ uv run kit tell --urgent "Sunday's recording has not arrived."
 uv run kit ask "May Sunday's sermon go out? The title, the slide and the posts are below."
 ```
 
+Where the church has written its people down, a pause can say whom it asks, and each of them has ways of their own
+([People](people.md)). These three lines go on holding for everything that is for the church and not for one person.
+`uv run kit tell --to john-carter "..."` tells one.
+
 Each prints what the agent is to do, in the way the church chose, with the provider's
 rules: one message, what happened first, and for a question, who may answer it.
 Silence is never a yes, and a yes counts only from a person who may give it.
@@ -232,8 +236,10 @@ about = "a correction to a sermon's title, speaker or passage"
 then = "do"
 ```
 
-`who` is a role and not an address: the agent keeps the
-addresses itself. `then` is `"propose"` (the agent prepares the change, asks the owner
+`who` is what they are, and not an address: the agent keeps the
+addresses itself. A church that has written its people down says the same in one line of its table,
+`"a change of wording on the church's website" = { title = "elder", then = "propose" }`
+([People](people.md#who-may-do-what)), and `uv run kit may` says whether somebody is one of them. Both are read. `then` is `"propose"` (the agent prepares the change, asks the owner
 with it in front of them, and makes it on a yes) or `"do"` (the agent makes it and
 tells the owner afterwards). `uv run kit requests` prints the rules as the agent reads
 them.

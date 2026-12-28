@@ -70,6 +70,7 @@ Each provider offers one or more **services**, and a service is the same thing w
 | --- | --- | --- |
 | [The agent's own chat](providers/chat.md) (the default) | The conversation the church already has with its agent. The simplest way to tell the church something or to ask it something, and the one every agent has. It only reaches a person when they next open the chat. | `notify.tell`, `notify.ask`, `notify.requests` |
 | [Email](providers/email.md) | Email between the agent and the church's people. It reaches a person wherever they are, and the thread is a record of what was asked and what was answered. An email's sender can be faked, so who may ask for what is the church's rule, not the email's word. | `notify.tell`, `notify.ask`, `notify.requests` |
+| [Muse Network](providers/muse-network.md) | One Muse talking to another. Where the church's agent is Muse and one of its people has a Muse of their own, the church's Muse asks theirs, theirs asks them, and their words come back. It is a conversation and not a button. | `notify.tell`, `notify.ask`, `notify.requests` |
 
 ### Answering
 

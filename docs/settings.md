@@ -9,6 +9,7 @@ A church's settings are in a few places, each for one kind of thing:
 | `config/<tool>.prompt.md` | A prompt of the church's own for a tool an agent does, in place of the tool's. Most churches have none. |
 | `config/<provider>.toml` | How the church gets in to an outside system ([below](#a-providers-settings)). |
 | `config/data.toml` | Where each kind of thing is kept ([below](#where-each-kind-of-thing-is-kept)). |
+| `config/who-may.toml`, `config/people.toml` | Who may do what, by title, and where the church's list of people is ([People](people.md)). |
 | `resources/<tool>/` | Files a tool's settings point at: the words and pictures of the bulletin's blocks, a style guide for posts. |
 
 All of it is saved in the church's private repository. Keys and passwords are in none of them, since what is
@@ -302,7 +303,8 @@ The agent's own notes on a provider are a file beside the tools' resources:
 
 Two more files hold how the church is told and asked things, and who may ask its agent
 for what: `config/notify.toml` and `config/requests.toml`. Both are explained with
-providers.
+providers. A church that has written its people down has its table of who may do what in
+`config/who-may.toml`, and a change to a setting then takes the word of somebody who may ([People](people.md#a-change-takes-a-word)).
 
 <a id="where-each-kind-of-thing-is-kept"></a>
 ## Where each kind of thing is kept

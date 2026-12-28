@@ -17,6 +17,9 @@ data/
   songs/<id>.json                  a song
   saved-orders/<id>.json           an order that services begin from
   clips/<id>.json                  a clip of a sermon
+  people/<id>.json                 a person: their titles, and how they are reached
+  agreed/                          how flows, settings, titles and ways were when somebody who may said yes, a file for each; and each word given
+  agreed-<provider or tool>.json   the same, of a setting that the website is sent by
   custom-<type>/<id>.json          a record of a type of the church's own
   progress/<type>/<id>.json        the work still being done on one of them
 work/
@@ -174,7 +177,7 @@ Lines, oldest first, never rewritten.
 | `what` | When there is a line |
 | --- | --- |
 | `made` | The record was begun. |
-| `finished` | It finished a flow: `flow`, the `steps` that were done, who `approved` it and when, what the recording was (`recording`), and words that were never posted (`unsent`). |
+| `finished` | It finished a flow: `flow`, the `steps` that were done, who `approved` it and when, with whom was asked and what they answered where the pause said whom, what the recording was (`recording`), and words that were never posted (`unsent`). |
 | `changed` | Something was changed after that: `parts`, what it `was` if that is short, and a `note` that says why. |
 | `repaired` | A repair, such as a transcript made again. |
 | `moved` | It was moved to a newer data format. |
@@ -219,7 +222,7 @@ copy can be played when it has a `file_url` or is a video on YouTube, and does n
 
 | Key | What it holds |
 | --- | --- |
-| `flows` | Each flow it is on, with what is noted of each step: `done`, the `tool` and who (`by`), a `note`; `showed`, a short digest of what could be seen in what it made; `again`, when it is to be done over; for a question, when it was `asked`, about what, and the mark of each card it `offered` to choose from; and why a tool said `not_yet`. |
+| `flows` | Each flow it is on, with what is noted of each step: `done`, the `tool` and who (`by`), a `note`; `showed`, a short digest of what could be seen in what it made; `again`, when it is to be done over; for a question, when it was `asked`, about what, and the mark of each card it `offered` to choose from; and why a tool said `not_yet`. For a question that says whom it asks: `asked_of` (whom, `at` what time and by which `way`), `answers` (`by` whom, what they `said`, and their `words`), `earlier` (the same of a question that was put before), and `of`, who "all" were when it was put. `(missing)` in place of a step holds whom it was asked for what is missing. |
 | `finished` | The flows it has finished, where another is still going on. |
 | `files` | The working files: their names in `work/<id>/` on the machine that made them, and of the recording its length, loudness and where the sermon is in it. |
 | `words` | The title and words written for each place and not posted yet. They move to the post when it goes out. |
@@ -229,13 +232,14 @@ copy can be played when it has a `file_url` or is a video on YouTube, and does n
 A fact is in one of the two files only.
 
 A run of a flow for the church as a whole is `data/progress/church/<flow>.json`, with `run` (when it
-began) and `last` (the run before it).
+began), `about` (what was put to people in it), `last` (the run before it), and `kept` (every run before it that put something to people and had an answer).
 
 ## The other types
 
 An order of service, a song and a record of the church's own have the same `id`, `type`, `sources` and
 `history`, and their own pieces between them: [Orders of service](orders-of-service.md#what-a-service-holds),
-[Songs](songs.md#what-a-song-holds), [Clips](clips.md#a-clip-is-a-thing-of-its-own), [Data types](data-types.md). One read from an outside system also
+[Songs](songs.md#what-a-song-holds), [Clips](clips.md#a-clip-is-a-thing-of-its-own), [Data types](data-types.md). A person has `name`, `also_called`,
+`titles` and `reach`, a list of ways with `by` and `at` ([People](people.md)). One read from an outside system also
 says so: `from`, or for a song `copies`, with where it is (`at`), its `id` there and when it was
 `fetched`.
 

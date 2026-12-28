@@ -207,12 +207,19 @@ def run_of(flow_name: str) -> Record | None:
     return Record({"id": RUN_ID + flow_name, "type": RUN, "title": work.get("title") or flow_name}, work) if work else None
 
 
-def begin_run(flow_name: str, title: str = "") -> Record:
-    """Begin a fresh run of such a flow. The run before it is kept as `last`."""
+def begin_run(flow_name: str, title: str = "", about: str = "") -> Record:
+    """Begin a fresh run of such a flow. The run before it is kept as `last`; and every run that put something to people
+    and had an answer, in `kept`. `about` is what is put to people in it, whole."""
     before = progress.read(f"{RUN}/{flow_name}")
-    work = {"title": title or flow_name, "run": now(), "flows": {flow_name: {}}}
-    if steps := (before.get("flows") or {}).get(flow_name):
-        work["last"] = {"run": before.get("run", ""), "steps": steps,
+    work = {"title": title or flow_name, "run": now(), **({"about": about} if about else {}), "flows": {flow_name: {}}}
+    if before.get("kept"):
+        work["kept"] = before["kept"]
+    steps = (before.get("flows") or {}).get(flow_name)
+    if steps and before.get("about") and any(e.get("answers") for e in steps.values()):  # a decision: every one is kept
+        work["kept"] = [*work.get("kept", []), {"run": before.get("run", ""), "about": before["about"], "steps": steps,
+                                               **({"finished": done} if (done := (before.get("finished") or {}).get(flow_name)) else {})}]
+    elif steps:
+        work["last"] = {"run": before.get("run", ""), **({"about": before["about"]} if before.get("about") else {}), "steps": steps,
                         **({"finished": done} if (done := (before.get("finished") or {}).get(flow_name)) else {})}
     record = Record({"id": RUN_ID + flow_name, "type": RUN, "title": title or flow_name}, work)
     save(record)
@@ -321,6 +328,12 @@ def save(record: dict) -> None:
     if not isinstance(record, Record):
         raise TypeError("A record to be saved is one that kit.records read or made (records.read, records.every, records.new).")
     if not is_run(record):
+        if kind_of(record) == "person":
+            from . import people
+
+            if not path_for(ref(record)).exists():
+                people.make_sure_private()  # however it came to be written down
+            people.forget()
         settle_public(record)
         _write(path_for(ref(record)), record_text(record))
     _save_work(record)
@@ -479,10 +492,12 @@ def settle_public(record: dict) -> None:
         return
     from . import flows
 
-    if flows.unread(record) or left_waiting(record) and not flows.said_yes(record):
+    if flows.unread(record) or left_waiting(record) and not flows.said_yes(record) or not record.get("public") and flows.left_unanswered(record):
         return
     waits, before = flows.unapproved(record), record.get("public")
     out = not waits or bool(before) and (bool(playable(record)) or not flows.approval_withdrawn(record, waits))
+    if out and not before and flows.waits_for_a_word(record):
+        return  # a flow it is on was changed, and nobody who may has said yes to that: it may have lost the pause that held this
     if before != out:
         record["public"] = out
         history.set_source(record, "public", "tool", "approval" if out else "kit")

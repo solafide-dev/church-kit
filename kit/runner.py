@@ -24,7 +24,7 @@ from string import Template
 from zoneinfo import ZoneInfo
 
 from . import DIST, WORK
-from . import contracts, copies, days, edges, flows, format2, history, locks, machine, media, private, progress, records, remade, shown, sound, tools
+from . import agreed, asking, contracts, copies, days, edges, flows, format2, history, locks, machine, media, private, progress, records, remade, shown, sound, tools, who_may
 from .settings import settings as church_settings
 from .text import marked, slugify
 
@@ -611,6 +611,27 @@ def say_how_long(job: Job) -> None:
     job.log(f"this step may take many minutes{long}. It prints nothing while it works. Give this command no time limit, and do not stop it.")
 
 
+def reaches_outside(step: flows.Step) -> bool:
+    """Whether a tool that is run by itself puts something out."""
+    return flows.is_posting(step) or step.tool == "send"
+
+
+def _unanswered(flow: flows.Flow | None, step: flows.Step, record: dict) -> str:
+    """Why a step that is asked for by name is not done all the same: a pause before it, that says whom it asks, has not
+    had its answer. For a tool run by itself, that puts something out: a pause before a step for the same place."""
+    if unasked := flows.goes_out_unasked(flow, step, record):
+        return unasked
+    if flow is None or flows.closed(flow, record):
+        return ""
+    where = None
+    for a in flows.ancestors(flow, step.id):
+        if flow.steps[a].is_pause and asking.look(flow, flow.steps[a], record):
+            where = where or flows.state(flow, record)
+            if where[a]["state"] not in ("done", "skipped"):
+                return f"it waits for the answer at '{a}': uv run kit next {records.ref(record)}"
+    return ""
+
+
 def _handed_in(flow: flows.Flow, step: flows.Step, record: dict, done: bool) -> bool:
     """Whether an agent says that it has done this step: that is taken in on any day."""
     return done or read_answer(make_job(step, record, None, flow)) is not None
@@ -623,6 +644,10 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
     `batch` is for a task that works on many sermons at once (pushing, building): the
     sermons this one run is for, `record` among them."""
     in_flow = flow is not None
+    if (again or not in_flow and reaches_outside(step)) and (stopped := agreed.stops(flow, step)):  # the state of a step says it for the rest
+        return {"state": "not ready", "notes": [stopped]}
+    if (again or not in_flow and flows.is_posting(step)) and record is not None and (waits := _unanswered(flow, step, record)):
+        return {"state": "not ready", "notes": [waits]}
     if in_flow and not again:
         where = flows.state(flow, record)[step.id]
         if where["state"] in ("done", "skipped"):
@@ -639,11 +664,14 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
             _freshen(record)
             if flows.open_again(flow, record):  # finished before: its files and notes are taken up again for this
                 records.save(record)
+    if step.by_agent:
+        return {"state": "waiting", "notes": [f"you check this yourself: {step.pause.strip()}", *flows.put_question(flow, step, record), looked_up(record, step.id)]}
     if step.is_pause:
         said = flows.put_question(flow, step, record)
+        whom = asking.lines(flow, step, record, step.id)
         return {"state": "waiting", "notes": [f"a pause: {step.pause.strip()}", *said,
-                                               "to ask the church, in the way it chose: uv run kit ask \"...\"",
-                                               f"when it has happened: uv run kit pass {records.ref(record)} {step.id} --by WHO",
+                                               *(whom or ["to ask the church, in the way it chose: uv run kit ask \"...\"",
+                                                          f"when it has happened: uv run kit pass {records.ref(record)} {step.id} --by WHO"]),
                                                *(f"and with what they say, {line}" for line in flows.at_approval(flow, step.id))]}
     if record is not None and records.kind_of(record) == "clip":
         from . import clips
@@ -781,6 +809,11 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
         return {"state": "failed", "notes": [f"{type(exc).__name__}: {exc}", traceback.format_exc(limit=3)]}
 
 
+def looked_up(record: dict, step_id: str) -> str:
+    """How an agent writes down what it looked up itself."""
+    return f"when you have looked, and it is so: uv run kit pass {records.ref(record)} {step_id} --by \"the agent\" --note \"what you saw, and where\". While it is not so, leave it, and look again later"
+
+
 def pass_pause(flow: flows.Flow, step: flows.Step, record: dict, by: str, note: str = "", seen: bool = False) -> str:
     """Record a person's yes. Refused when something changed since the question was put, until
     it is put anew (`flows.put_question`), or `seen` says that the person has seen it as it is
@@ -790,14 +823,27 @@ def pass_pause(flow: flows.Flow, step: flows.Step, record: dict, by: str, note: 
         return "already passed"
     if where["state"] != "ready":
         return f"not reached yet: {where['why']}"
+    if it := asking.look(flow, step, record):
+        if it.enough and (seen or not flows.since_asked(flow, step, record)):  # whom it asks was changed, and what was said is enough for that
+            return asking.close(flow, step, record, it)[0]
+        return (f"not passed. {it.stopped}" if it.stopped else f"not passed. This pause says whom it asks, so it takes the answer of somebody who is written down: "
+                f"uv run kit answer {records.ref(record)} {step.id} yes --by WHO --way WAY --words \"their own words\""
+                + ("" if step.rule else f"\nIt names nobody itself, and `approve` in config/{who_may.FILE} holds for every such pause. Where this one asks for no yes, and is only something that you look up yourself, "
+                   f"the church can say so in the flow: who = \"{who_may.AGENT}\" (docs/people.md, \"What the agent checks itself\")"))
     if not seen and (different := flows.since_asked(flow, step, record)):
         since = "the question was put" if step.id in flows.asked(flow, record) else "it was passed before, and that yes does not count for what is there now"
         return (f"not passed. The {flows.names(different)} changed since {since}. Show the person what is there now and ask again "
                 f"(`uv run kit next {records.ref(record)}` says what to tell them). When they have seen it and said yes: uv run kit pass {records.ref(record)} {step.id} --by {json.dumps(by, ensure_ascii=False)} --seen")
-    entry = {"done": records.now(), "by": by, "showed": flows.shown(flow, step, record), **({"places": there} if (there := days.places(flow, record)) else {})}
+    return write_yes(flow, step, record, by, note)
+
+
+def write_yes(flow: flows.Flow, step: flows.Step, record: dict, by: str, note: str = "", said: dict | None = None) -> str:
+    """Write down that a pause is passed, by whom, and, where it says whom it asks, what was asked and answered."""
+    entry = {"done": records.now(), "by": by, "showed": flows.shown(flow, step, record), **({"places": there} if (there := days.places(flow, record)) else {}), **(said or {})}
     if note:
         entry["note"] = note
     progress.of(record).setdefault("flows", {}).setdefault(flow.name, {})[step.id] = entry
+    flows.by_the_yes(flow, record)
     _join_the_collection(flow, step, record, by, note)
     flows.close(flow, record)
     records.save(record)
@@ -996,6 +1042,8 @@ def start(flow: flows.Flow, step: flows.Step, args: dict | None = None) -> dict:
 def _start(flow: flows.Flow, step: flows.Step, args: dict | None) -> dict:
     """Run a tool that begins sermons, and write a record for each one it found. A sermon
     that already has a record is refreshed, but only in the pieces this same tool gave."""
+    if stopped := agreed.stops(flow, step):
+        raise Refused([stopped])
     args = dict(args or {})
     sermon = flow.on == contracts.SERMON  # which of a day's sermons this is, when a person says
     takes = flows.tool_of(step).takes if flows.tool_of(step) else {}
@@ -1589,7 +1637,7 @@ def go(flow: flows.Flow, sermons: list[dict], show=print) -> dict:
                     who = f"not yet: {where['not_yet']}"
                 elif where.get("left"):
                     who = flows.LEFT
-                elif where["state"] == "ready" and step.is_pause:
+                elif where["state"] == "ready" and step.is_yes:
                     again = flows.asked_again(flow, step, record)
                     who += f"{f'. {again}' if again else ''} (`uv run kit next {records.ref(record)}` says what to ask them)"
                 waiting.append((records.ref(record), step_id, where["why"] if where["state"] == "blocked" else who))

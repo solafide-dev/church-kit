@@ -261,7 +261,7 @@ def pause_for(flow, made_by: str, item: str) -> str:
     mentions the card; then the first that mentions it; and where none does, the first."""
     from .. import flows
 
-    after = [s for s in flows.order(flow) if s.is_pause and made_by in flows.ancestors(flow, s.id)]
+    after = [s for s in flows.order(flow) if s.is_yes and made_by in flows.ancestors(flow, s.id)]
     speaks = [s for s in after if re.search(rf"\b(?:{ABOUT[item]})s?\b", s.pause, re.I)]
     asks = [s for s in speaks if re.search(rf"\b(?:{ABOUT[item].removesuffix('|design|option')})s?\b", " ".join(re.findall(r"[^.?!]*\?", s.pause)) or s.pause, re.I)]
     return next((s.id for s in (asks or speaks or after)), "")

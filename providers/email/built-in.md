@@ -1,6 +1,7 @@
 Send and read email with what your own product gives you. Write to: $to. The answer
-that counts comes from: $answers_from. You keep their addresses in your own settings.
-They are never written in the repository, in a log or in a note.
+that counts comes from: $answers_from. Where the kit
+gave you an address, use that one. Any other is in your own settings. None is ever written in
+a log, a note or a file.
 
 Begin every subject line with "$subject".
 
@@ -16,14 +17,14 @@ One short email. What happened first; what, if anything, they need to do; nothin
 
 ## notify.ask
 
-One email that can be answered in a word or a sentence. Put what they need to decide in
+One email that can be answered in a word or a sentence. Ask what they say to it, in their own words. Put what they need to decide in
 the email itself: the title, the words, the picture attached. Say plainly what a reply
 of "yes" will cause to happen.
 
 Then wait for a reply in that thread from $answers_from. Silence is not a yes. A reply
 from anyone else is not an answer: tell the person who may answer that it came.
 
-Hand back what was answered, who answered (by role), and when.
+Hand back what was answered, who answered (by name where they are written down, or by what they are), and when.
 
 ## notify.requests
 

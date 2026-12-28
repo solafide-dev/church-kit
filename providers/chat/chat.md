@@ -13,7 +13,7 @@ sentence. Give what they need to decide beside it (the title, the picture, the w
 not a link to go and find them. Then wait. Do not take silence for a yes, and do not
 take a yes from anyone but a person who may give it.
 
-Hand back what was answered, who answered (by role), and when.
+Hand back what was answered, who answered (by name where they are written down, or by what they are), and when.
 
 ## notify.requests
 

@@ -22,9 +22,10 @@ from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import DATA, FLOWS, ROOT
-from . import contracts, copies, days, history, progress, records, tools
+from . import CONFIG, DATA, FLOWS, ROOT
+from . import agreed, asking, contracts, copies, days, history, people, progress, records, tools, who_may
 from .settings import ConfigError
+from .text import slugify
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 WRITTEN = "<!-- Written by `uv run kit flows write` from {source}. Do not edit this page: change the .toml and run that again. -->"
@@ -41,10 +42,17 @@ class Step:
     note: str = ""
     needs: tuple[str, ...] = ()  # pieces this church insists on, on top of the task's own
     only_when_named: bool = False  # a posting step that is done only for those whose record names its place (`goes_to`)
+    rule: who_may.Rule | None = None  # of a pause: whom it asks, where the flow says so
+    by_agent: bool = False  # of a pause: the agent looks for itself, and no yes to what goes out is asked here
 
     @property
     def is_pause(self) -> bool:
         return bool(self.pause)
+
+    @property
+    def is_yes(self) -> bool:
+        """Whether a person says yes here."""
+        return self.is_pause and not self.by_agent
 
 
 @dataclass
@@ -60,6 +68,8 @@ class Flow:
     problems: list[str] = field(default_factory=list)
     on: str = "sermon"  # the type of thing that goes through it, or "church": it runs for the church as a whole
     ahead: bool = False  # of clips: they may go out before their sermon has its own yes
+    missing: who_may.Rule | None = None  # whom to ask for what is missing
+    action: str = ""  # the sentence of the church's table that this asks people about, where it is no file of its own
 
 
 def load(path: Path) -> Flow:
@@ -80,31 +90,59 @@ def load(path: Path) -> Flow:
     if not raw.get("title"):
         flow.problems.append("missing 'title'.")
     for key in raw:
-        if key not in ("title", "about", "starts", "expects", "ask", "steps", "on", "ahead"):
-            flow.problems.append(f"unknown key '{key}'. A flow has title, about, on, starts, expects, ask, ahead and [steps.<id>].")
+        if key not in ("title", "about", "starts", "expects", "ask", "steps", "on", "ahead", "missing"):
+            flow.problems.append(f"unknown key '{key}'. A flow has title, about, on, starts, expects, ask, ahead, [missing] and [steps.<id>].")
+    if "missing" in raw:
+        flow.missing = _whom(raw["missing"], "[missing]", flow.problems)
     for step_id, body in (raw.get("steps") or {}).items():
         if not isinstance(body, dict):
             flow.problems.append(f"step '{step_id}' should be a table: [steps.{step_id}].")
             continue
         for key in body:
-            if key not in ("tool", "pause", "after", "gives", "with", "note", "needs", "what", "to", "only_when_named"):
+            if key not in ("tool", "pause", "after", "gives", "with", "note", "needs", "what", "to", "only_when_named", *who_may._KEYS):
                 of_all = key in ("title", "about", "starts", "expects", "ask", "on", "ahead")
-                flow.problems.append(f"step '{step_id}': unknown key '{key}'. " + ("It is said of the whole flow: put it at the top of the file, above the first [steps.<id>]." if of_all else "A step has tool or pause, after, needs, gives, with, only_when_named and note."))
+                flow.problems.append(f"step '{step_id}': unknown key '{key}'. " + ("It is said of the whole flow: put it at the top of the file, above the first [steps.<id>]." if of_all else "A step has tool or pause, after, needs, gives, with, only_when_named and note; a pause also who, yes, in_turn and no_answer."))
         after = body.get("after", [])
         asked = {k: body[k] for k in ("what", "to") if k in body}  # what is sent and where, written on the step itself
         if body.get("only_when_named", False) not in (True, False):
             flow.problems.append(f"step '{step_id}': 'only_when_named' is true or false.")
         if asked and body.get("tool") != "send":
             flow.problems.append(f"step '{step_id}': '{next(iter(asked))}' is for the tool `send`.")
+        rule = None
+        if named := [k for k in who_may._KEYS if k in body]:
+            if not body.get("pause"):
+                flow.problems.append(f"step '{step_id}': '{named[0]}' says whom a pause asks, and this step is no pause.")
+            elif body.get("who") == who_may.AGENT:
+                if len(named) > 1:
+                    flow.problems.append(f"step '{step_id}': who = \"{who_may.AGENT}\" asks nobody, so '{next(k for k in named if k != 'who')}' has nothing to say beside it.")
+            else:
+                rule = _whom({k: body[k] for k in named}, f"step '{step_id}'", flow.problems)
         flow.steps[step_id] = Step(
             id=step_id, tool=tools.now_called(body.get("tool", ""), {**asked, **dict(body.get("with", {}))}), pause=body.get("pause", ""),
             after=tuple([after] if isinstance(after, str) else after),
             gives=_called_now(body["gives"], given=True) if "gives" in body else None,
             settings={**(was := tools.meant(body.get("tool", ""))), **asked, **{k: v for k, v in dict(body.get("with", {})).items() if not was or k == "way"}},
-            only_when_named=body.get("only_when_named") is True, note=body.get("note", ""), needs=_called_now(body.get("needs", [])),  # (an old tool's own settings went with it: only `way` is kept of them)
+            only_when_named=body.get("only_when_named") is True, rule=rule, by_agent=bool(body.get("pause")) and body.get("who") == who_may.AGENT, note=body.get("note", ""), needs=_called_now(body.get("needs", [])),  # (an old tool's own settings went with it: only `way` is kept of them)
         )
     _work_out_after(flow)
+    for step in flow.steps.values():
+        if step.by_agent and not any(flow.steps[a].is_yes for a in ancestors(flow, step.id) if a in flow.steps):
+            flow.problems.append(f"step '{step.id}': the agent may check something itself only after somebody has said yes to what goes out, and no pause before this one asks a person. "
+                                 f"Put it after one, or take who = \"{who_may.AGENT}\" away, and a person is asked here.")
     return flow
+
+
+def _whom(given, where: str, problems: list[str]) -> who_may.Rule | None:
+    """Whom a pause, or a flow's [missing], asks."""
+    if not isinstance(given, dict):
+        problems.append(f"{where}: is a table that says whom to ask: who = {{ role = \"preacher\" }}.")
+        return None
+    if extra := [k for k in given if k not in who_may._KEYS]:
+        problems.append(f"{where}: '{extra[0]}' is not known. It takes: {', '.join(who_may._KEYS)}.")
+    if "who" not in given:
+        problems.append(f"{where}: '{next(iter(given), 'it')}' needs 'who' beside it: who = {{ title = \"elder\" }}.")
+        return None
+    return who_may.read_rule(given, where, problems)
 
 
 def _called_now(names, given: bool = False) -> tuple[str, ...]:
@@ -149,8 +187,129 @@ def _work_out_after(flow: Flow) -> None:
 
 
 def every(folder: Path | None = None) -> dict[str, Flow]:
-    folder = folder or FLOWS
-    return {p.stem: load(p) for p in sorted(folder.glob("*.toml"))} if folder.is_dir() else {}
+    church, folder = folder is None, folder or FLOWS
+    out = {p.stem: load(p) for p in sorted(folder.glob("*.toml"))} if folder.is_dir() else {}
+    if church:
+        out = {**_of_the_table(), **out}
+    return out
+
+
+def _of_the_table() -> dict[str, Flow]:
+    """A sentence of the church's own table that takes the word of several is put to them as the
+    one pause of a flow for the church as a whole, and kept as one: `uv run kit run "..." --about "..."`."""
+    if not agreed.TABLE.exists() and not (CONFIG / who_may.FILE).exists():
+        return {}
+    out = {}
+    for action, rule in agreed.table().asked.items():
+        name = slugify(action)
+        out[name] = Flow(name, CONFIG / who_may.FILE, action[:1].upper() + action[1:], on="church", action=action,
+                         steps={"agreed": Step("agreed", pause=f"To {action}." if not action.lower().startswith("to ") else f"{action}.", rule=rule)})
+    return out
+
+
+def after_the_yes(flow: Flow) -> str:
+    """What comes once a sentence of the church's table has its yeses."""
+    if not flow.action:
+        return ""
+    return {"do": "now do it, as it was put to them, and tell the owner afterwards", "propose": "now prepare it, as it was put to them, and ask the owner before you do it"}[agreed.table().then[flow.action]]
+
+
+def about(record: dict) -> str:
+    """What a run of a flow for the church as a whole puts to people, whole."""
+    return str(progress.of(record).get("about") or "") if records.is_run(record) else ""
+
+
+# Taken off a flow before its answer. In a church that has an admin, a sermon or a clip that is taken off
+# a flow while a pause there still held something back carries a mark (`waits`, among its sources), and
+# nothing new of it goes out while it has that: no page, no post by a flow that asks nobody, none by a tool
+# run by itself. A yes takes the mark away, or the word of somebody who may settle it. `left_unanswered` is
+# the one place that says so, whatever the flows say now. Where nobody is written down there is no such
+# mark: there, to take one off a flow and put it on another is how it is let out.
+
+MARK = "waits"
+
+
+def left_unanswered(record: dict) -> str:
+    """Why nothing new of it may go out: it was taken off a flow before it had its answer there. "" when it may."""
+    if not agreed.begun():
+        return ""
+    if mark := history.source(record, MARK):
+        return f"it was taken off the flow {mark.get('flow')!r} before it had its answer there"
+    left = history.source(record, "public")  # one that was taken off before the church had an admin
+    return "it was taken off a flow before it had its answer there" if records.LEFT in (left.get("tool"), left.get("was")) else ""
+
+
+def answered(record: dict) -> None:
+    """Take the mark away: there is a yes, or the word of somebody who may settle it. The caller saves."""
+    history.drop_source(record, MARK)
+    left = history.source(record, "public")
+    if left.get("tool") == records.LEFT:
+        history.set_source(record, "public", "tool", "kit")
+    left.pop("was", None)
+
+
+def _lets_out(flow: Flow) -> list[str]:
+    """The pauses of a flow that something waits for before it goes out: a post, or the page."""
+    posts = {a for s in flow.steps.values() if is_posting(s) for a in ancestors(flow, s.id) if flow.steps[a].is_pause}
+    page = set(_holds_back(flow)) if flow.on == contracts.SERMON else set()
+    return [s for s in flow.steps if s in posts | page]
+
+
+def by_the_yes(flow: Flow, record: dict) -> None:
+    """A pause was passed: when nothing of this flow that goes out waits for another, that is the answer the mark waited for."""
+    if left_unanswered(record) and (pauses := _lets_out(flow)):
+        now = state(flow, record)
+        if all(now[p]["state"] in ("done", "skipped") for p in pauses):
+            answered(record)
+
+
+def _mark(name: str, record: dict) -> None:
+    """Before it is taken off a flow: keep that it waited there, and what was said to it there."""
+    flow, held = every().get(name), progress.steps(record, name)
+    if records.kind_of(record) not in (contracts.SERMON, "clip"):
+        return
+    if flow is None or flow.problems or agreed.stops(flow, None):
+        waits = True  # what it asks for is not known, or was changed and nobody who may has said yes to that
+    elif closed(flow, record):
+        waits = False
+    else:
+        now, out = state(flow, record), set(_lets_out(flow))
+        if record.get("public"):  # its page is there: only a post can still wait
+            out = {a for s in flow.steps.values() if is_posting(s) for a in ancestors(flow, s.id) if flow.steps[a].is_pause}
+        waits = any(now[p]["state"] not in ("done", "skipped") for p in out)
+    if waits:
+        before = history.source(record, MARK).get("said") or {}
+        said = {step: kept for step, entry in held.items() if (kept := _said_so_far(entry))}
+        history.set_source(record, MARK, "tool", records.LEFT, flow=name, said={**before, **({name: said} if said else {})} or None)
+
+
+def _said_so_far(entry: dict) -> list[dict]:
+    """What was said to a question that is not settled yet, with what it was about, for when it is put again."""
+    if "done" in entry and "again" not in entry:
+        return []
+    now = [{**{k: entry[k] for k in ("answers", "asked_of") if entry.get(k)}, "about": entry.get("asked_about") or entry.get("showed")}] if entry.get("answers") else []
+    return [*(entry.get("earlier") or []), *now]
+
+
+def said_before(flow: Flow, record: dict) -> None:
+    """Where a run puts the same words to people as one before it: what they said to them stands. Of a run that was
+    passed, a no that was settled and never taken back does. The caller saves."""
+    old = next((r for r in reversed(progress.of(record).get("kept") or []) if r.get("about") == about(record)), None) if about(record) else None
+    for step, entry in ((old or {}).get("steps") or {}).items():
+        said = entry.get("answers") or []
+        if old.get("finished"):
+            plain = {a["by"]: a for a in said if a["said"] in ("yes", "no")}
+            said, asked_of = [a for a in plain.values() if a["said"] == "no"], None
+        else:
+            asked_of = entry.get("asked_of")
+        if said and step in flow.steps:
+            progress.step(record, flow.name, step)["earlier"] = [{"answers": said, **({"asked_of": asked_of} if asked_of else {}), "about": {"about": digest(record, "about")}}]
+
+
+def waits_for_a_word(record: dict) -> str:
+    """Why nothing new may come of the flows it is on: one of them was changed, and nobody who may has said yes to that. ""
+    when none was."""
+    return next(filter(None, (agreed.stops(flow, None) for flow in under_way(record))), "")
 
 
 def get(name: str) -> Flow:
@@ -212,7 +371,7 @@ def settings(step: Step) -> dict:
 def doer(step: Step) -> str:
     """Who does a step: "person", "agent" or "code"."""
     if step.is_pause:
-        return "person"
+        return "agent" if step.by_agent else "person"
     tool = tool_of(step)
     if tool is None:
         return "code"
@@ -302,7 +461,7 @@ def problems(flow: Flow) -> list[str]:
         if step.is_pause:
             if step.needs:
                 out.append(f"{where}: a pause waits for a person, so it takes no 'needs'. Put it on the steps before the pause.")
-            if not step.after:
+            if not step.after and flow.on != "church":
                 out.append(f"{where}: a pause holds back what comes after something, so it needs 'after'.")
             continue
         tool = tool_of(step)
@@ -508,6 +667,8 @@ def digest(record: dict, what: str, values: dict | None = None) -> str:
     """A piece as a few letters that change when it does; "" when it is not there. For a
     file kept in work/, which may be on another machine, it is what the record says of it. The
     website that was made here counts as one, for a pause where somebody looks at it."""
+    if what == "about":
+        return hashlib.sha256(about(record).encode("utf-8")).hexdigest()[:10] if about(record) else ""
     if what == "website":
         from . import live
 
@@ -582,7 +743,7 @@ def _asked_later(flow: Flow, pause: Step) -> set[str]:
     church's own let through, which may show anything."""
     after = [s for s in flow.steps.values() if pause.id in ancestors(flow, s.id)]
     cuts = [s for s in flow.steps.values() if "sermon_bounds" in changes(s)]
-    others = [s.id for s in flow.steps.values() if s.is_pause and s.id != pause.id and not any(s.id in ancestors(flow, c.id) for c in cuts)]
+    others = [s.id for s in flow.steps.values() if s.is_yes and s.id != pause.id and not any(s.id in ancestors(flow, c.id) for c in cuts)]
     sends = publishers(flow)
     if not any(all(q in ancestors(flow, s.id) for s in sends) for q in others):
         return set()  # its yes also lets the sermon's page out
@@ -608,7 +769,8 @@ def shown(flow: Flow | None, step: Step, record: dict) -> dict[str, str]:
             pieces += [p for p in (*gives(flow.steps[a]), *changes(flow.steps[a])) if p not in pieces and p not in _NOT_LOOKED_AT]
         later = _asked_later(flow, step)
         site = {"website": seen} if any(_makes_the_website(flow.steps[a]) for a in ancestors(flow, step.id)) and (seen := digest(record, "website")) else {}
-        return {**{p: digest(record, p) for p in pieces if p not in later}, **site}
+        put = {"about": digest(record, "about")} if about(record) else {}
+        return {**{p: digest(record, p) for p in pieces if p not in later}, **site, **put}
     tool = tool_of(step)
     if tool is None or tool.contract is None or not tool.contract.single:
         return {}
@@ -627,7 +789,7 @@ def _makes_the_website(step: Step) -> bool:
 def looked_at(flow: Flow, step: Step) -> list[tuple[Step, Step]]:
     """The pauses between making the website and this step, where somebody says yes to what
     was made: each with the step that made it."""
-    return [(flow.steps[p], flow.steps[m]) for p in ancestors(flow, step.id) if flow.steps[p].is_pause
+    return [(flow.steps[p], flow.steps[m]) for p in ancestors(flow, step.id) if flow.steps[p].is_yes
             for m in ancestors(flow, p) if _makes_the_website(flow.steps[m])]
 
 
@@ -689,7 +851,7 @@ def spared(flow: Flow, step: Step, other: Step, piece: str = "") -> bool:
     if other.is_pause:
         beside = step.id not in ancestors(flow, other.id)
         return other.id in ancestors(flow, step.id) or beside and piece not in _details(flow)
-    return any(flow.steps[p].is_pause and other.id in ancestors(flow, p) for p in ancestors(flow, step.id))
+    return any(flow.steps[p].is_yes and other.id in ancestors(flow, p) for p in ancestors(flow, step.id))
 
 
 def out_of_date(flow: Flow, record: dict) -> dict[str, list[str]]:
@@ -765,7 +927,9 @@ def asked(flow: Flow, record: dict) -> dict[str, dict]:
 def _put(flow: Flow, step: Step, record: dict) -> None:
     showed, offers, held = shown(flow, step, record), _offers(flow, step, record), asked(flow, record).get(step.id) or {}
     if held.get("showed") != showed or offers and held.get("offered") != offers:
-        records.jot(record, flow.name, step.id, waits_for="a person", asked=records.now(), asked_about=showed, offered=offers or None)
+        entry = ledger(flow, record).get(step.id) or {}
+        stands = bool(entry.get("stands")) and not changed(step, record, entry)  # a no came after enough had said yes: it is still about the same thing
+        records.jot(record, flow.name, step.id, waits_for="a person", asked=records.now(), asked_about=showed, offered=offers or None, **asking.afresh(flow, step, record, entry, stands, showed))
 
 
 def note_waiting(flow: Flow | None, record: dict) -> None:
@@ -838,7 +1002,8 @@ def asked_again(flow: Flow, step: Step, record: dict) -> str:
     it is asked for the first time and nothing has changed since."""
     question, out = asked(flow, record).get(step.id), []
     if again := state(flow, record)[step.id].get("again"):
-        out.append(f"It was passed before, and {again}. That yes does not count: ask again.")
+        out.append(f"It was passed before, and {again}. What has not gone out waits." if (ledger(flow, record).get(step.id) or {}).get("stands") and "said no" in again
+                   else f"It was passed before, and {again}. That yes does not count: ask again.")
     if question and (different := since_put(flow, step, record)):
         out.append(f"The {names(different)} changed since the question was put, so it must be asked afresh, about what is there now. "
                    "A yes to the old one does not count.")
@@ -1109,6 +1274,10 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
             for step_id, where in out.items():
                 if where["state"] in ("ready", "waiting"):
                     out[step_id] = {"state": "blocked", "why": why}
+    if agreed.begun():  # a flow or a setting that was changed without a word stops what hangs on it
+        for step_id, where in out.items():
+            if where["state"] == "ready" and (why := agreed.stops(flow, flow.steps[step_id])) or where["state"] in ("ready", "blocked") and (why := goes_out_unasked(flow, flow.steps[step_id], record)):
+                out[step_id] = {"state": "blocked", "why": why}
     # A step that gives only working files (a recording, subtitles) is a means to the
     # steps after it. When those are all done or skipped, it has nothing left to do.
     for step in reversed(order(flow)):
@@ -1126,6 +1295,53 @@ def state(flow: Flow, record: dict) -> dict[str, dict]:
         if after_it and all(out[s]["state"] in ("done", "skipped") for s in after_it):
             out[step.id] = {"state": "skipped", "why": "nothing after it still needs doing"}
     return out
+
+
+def goes_out_unasked(flow: Flow | None, step: Step, record: dict) -> str:
+    """Why a step does not put it out: it was left without its answer, and no pause stands before this step. "" when it may."""
+    if not is_posting(step) or flow is not None and any(flow.steps[a].is_pause for a in ancestors(flow, step.id)):
+        return ""
+    if why := left_unanswered(record):
+        return f"{why}. Put it on a flow that asks for it, or have it settled by {to_settle(record)}"
+    return _waits_beside(flow, step, record)
+
+
+def to_settle(record: dict) -> str:
+    """Who may let something out that was left without its answer, that they are to be asked first, and how their word is written down."""
+    return f"{agreed.whom_for('settle')}. Ask them first, and then: uv run kit set {records.ref(record)} public true --by WHO --way WAY --words \"what they said\""
+
+
+_beside: set[str] = set()  # the flows that are being asked just now, so that two that ask each other come to an end
+
+
+def _waits_beside(flow: Flow | None, step: Step, record: dict) -> str:
+    """Why a step with no pause before it does not put something out in a place: another flow it is on puts it out there
+    too, and waits for an answer first. A flow that asks nobody is no way round one that does. "" when none waits, and
+    always in a church that has nobody written down."""
+    from . import asking
+
+    if not agreed.begun():
+        return ""
+    if gone := unread(record):
+        return f"flows/{gone[0]}.toml is not there or cannot be read, so whether it waits for an answer is not known"
+    for other in under_way(record):
+        if flow is not None and other.name == flow.name or other.name in _beside:
+            continue
+        if stopped := agreed.stops(other, None):
+            return stopped
+        asks = [a for s in other.steps.values() if is_posting(s) and days.place_of(s) == days.place_of(step) for a in ancestors(other, s.id)
+                if other.steps[a].is_pause and asking.look(other, other.steps[a], record)]
+        if not asks:
+            continue
+        asked_by = {flow.name} - _beside if flow is not None else set()
+        _beside.update(asked_by)
+        try:
+            now = state(other, record)
+        finally:
+            _beside.difference_update(asked_by)
+        if waits := next((a for a in asks if now[a]["state"] not in ("done", "skipped")), ""):
+            return f"it waits for the answer at '{waits}' on the flow {other.name}: uv run kit next {records.ref(record)}"
+    return ""
 
 
 def _holds_back(flow: Flow) -> list[str]:
@@ -1276,6 +1492,8 @@ def _through(flow: Flow, record: dict, now: dict[str, dict]) -> bool:
     else is done. One whose question has been put waits for its answer."""
     if flow.problems:  # a file that cannot be read has no steps, and nothing left to do in it is not everything done
         return False
+    if agreed.stops(flow, None):  # nor is it by a flow that lost a step without anybody's word
+        return False
     held = ledger(flow, record)
     since = lambda s: (flow.steps[s].is_pause and not held.get(s)
                        and any("done" in (held.get(o) or {}) and s in ancestors(flow, o) for o in flow.steps))
@@ -1409,7 +1627,7 @@ def end(name: str, record: dict, at: str = "", keep: bool = True, **more) -> dic
                                **({"filed": work["filed"]["at"]} if work.get("filed") else {})},
                  "unsent": work.get("words")}
     line = history.add(record, "finished", at=at, flow=name,
-                       approved=[{"step": s, **{k: v for k, v in (("by", e.get("by")), ("at", e["done"]), ("note", e.get("note"))) if v}} for s, e in pauses.items()],
+                       approved=[{"step": s, **{k: v for k, v in (("by", e.get("by")), ("at", e["done"]), ("note", e.get("note")), *((k, e.get(k)) for k in asking.KEPT)) if v}} for s, e in pauses.items()],
                        steps=[s for s, e in held.items() if "done" in e],
                        showed={s: e["showed"] for s, e in held.items() if e.get("showed") and flow and s in flow.steps and not flow.steps[s].is_pause} if flow and made(flow) else None, **{**about, **more})
     _let_go(name, record, line["at"] if keep else "")
@@ -1539,7 +1757,7 @@ def join(flow: Flow, record: dict) -> None:
     """Put it on a flow, from the beginning. The other flows it is on go on."""
     work, path = progress.of(record), records.work_folder(record) / LAST
     _forget_finished(flow, record)
-    if records.left_waiting(record):  # taken off another before anyone said yes to it: this one decides from here
+    if records.left_waiting(record) and not agreed.begun():  # taken off another before anyone said yes to it: this one decides from here
         history.set_source(record, "public", "tool", "kit")
     if not work.get("files") and path.exists():  # finished on this machine before, which still has its files
         kept = json.loads(path.read_text(encoding="utf-8"))
@@ -1548,7 +1766,12 @@ def join(flow: Flow, record: dict) -> None:
         work["page_stays"] = True
     elif record.get("public") and history.given_by(record, "public") != "person" and not records.is_public(record):
         record["public"] = False  # it has no page yet, so this flow decides
-    work.setdefault("flows", {})[flow.name] = {}
+    steps: dict = {}
+    if agreed.begun():  # what somebody said stands, also when it is begun again: to the same question
+        held = work.get("flows", {}).get(flow.name)
+        said = {s: kept for s, e in held.items() if (kept := _said_so_far(e))} if held is not None else (history.source(record, MARK).get("said") or {}).get(flow.name) or {}
+        steps = {s: {"earlier": kept} for s, kept in said.items()}
+    work.setdefault("flows", {})[flow.name] = steps
 
 
 def leave(name: str, record: dict) -> bool:
@@ -1557,7 +1780,9 @@ def leave(name: str, record: dict) -> bool:
     off it. Returns whether it was on it."""
     if name not in progress.flows(record):
         return False
-    if records.is_sermon(record) and not record.get("public") and not records.hidden(record) and (unapproved(record) or unread(record)):
+    if agreed.begun():
+        _mark(name, record)
+    if records.is_sermon(record) and not record.get("public") and not records.hidden(record) and (unapproved(record) or unread(record) or waits_for_a_word(record)):
         record["public"] = False
         history.set_source(record, "public", "tool", records.LEFT)
     work = progress.of(record)  # the files and the words stay: another flow may want them
@@ -1587,6 +1812,26 @@ def _words(names) -> str:
     return ", ".join(known[n].title.lower() if n in known else n for n in names) or "nothing"
 
 
+def _then(rule: who_may.Rule) -> str:
+    """What comes when nobody answers, in words."""
+    said = []
+    for after in rule.no_answer:
+        minutes = after.after // 60
+        long = next(f"{minutes // n} {word}{'s' if minutes // n != 1 else ''}" for n, word in ((1440, "day"), (60, "hour"), (1, "minute")) if minutes % n == 0)
+        whom = who_may.words(after.who) if after.who else f"the same, by {'their next way' if after.way == 'next' else after.way}"
+        said.append(f" With no answer after {long}: {whom}{', to find out' if after.to == 'find out' else ''}.")
+    return "".join(said)
+
+
+BY_AGENT = "the agent checks this itself. No person is asked here: somebody has said yes before it. Nothing after this step happens until the agent records what it found."
+
+
+def _asks(rule: who_may.Rule) -> str:
+    asks = who_may.asks(rule)
+    turn = "" if not rule.in_turn else " They are asked one after the other."
+    return f"{asks[0].upper()}{asks[1:]}.{turn}{_then(rule)} Nothing after this step happens until then, and one clear no holds it."
+
+
 def page(flow: Flow) -> str:
     """The flow as a page for a person or an agent: the graph, then each step in words."""
     steps = order(flow)
@@ -1601,6 +1846,8 @@ def page(flow: Flow) -> str:
         lines += [f"**A sermon joins this flow already having:** {_words(flow.expects)}.", ""]
     if flow.ask:
         lines += [f"**A person is asked for:** {_words(flow.ask)}.", ""]
+    if flow.missing:
+        lines += [f"**Whom to ask for what is missing:** {who_may.words(flow.missing.who)}.{_then(flow.missing)}", ""]
     if flow.on not in ("church", contracts.SERMON):
         lines += [f"**This flow works on {contracts.one(flow.on)}, and not on a sermon.**", ""]
     if flow.on == "church":
@@ -1630,7 +1877,7 @@ def page(flow: Flow) -> str:
         lines.append(f"### {number}. {_label(step)}")
         lines.append("")
         if step.is_pause:
-            lines += [step.pause.strip(), "", "- **Who:** a person. Nothing after this step happens until someone records that it is done."]
+            lines += [step.pause.strip(), "", f"- **Who:** {_asks(step.rule) if step.rule else BY_AGENT if step.by_agent else 'a person. Nothing after this step happens until someone records that it is done.'}"]
         elif tool is None:
             lines.append(f"- **Tool:** `{step.tool}`, which does not exist.")
         else:

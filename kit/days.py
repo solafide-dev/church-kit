@@ -156,7 +156,7 @@ def settled(flow, step, record: dict, sent: bool = True) -> dict:
         return {"why": f"it goes to {place} only when that is said of it: uv run kit set {ref} {WHERE} \"also {place}\""}
     held = flows.ledger(flow, record)
     first = flows.ancestors(flow, step.id)
-    pauses = [held.get(s.id) or {} for s in flows.order(flow) if s.is_pause and s.id in first]
+    pauses = [held.get(s.id) or {} for s in flows.order(flow) if s.is_yes and s.id in first]
     if any("done" not in yes for yes in pauses):
         return {}  # it waits for a yes, and that one will say
     asked = sorted(pauses, key=lambda yes: yes["done"])[-1:]  # the last yes was given with everything in front of them

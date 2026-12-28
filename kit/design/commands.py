@@ -629,6 +629,11 @@ def cmd_approve(args) -> int:
                    + "has it joins the collection. " + ("To keep a sketch that a person liked: uv run kit design keep --sketch NAME --by WHO." if item == "card" else ""))
     if not lock.has_own(item):
         raise Stop(f"The church has no design of its own for {NAMES[item]}: the kit's plain one is used, and needs no yes. Begin one: uv run kit design start")
+    from .. import agreed
+
+    if agreed.begun():  # the church has written down who may say yes to a design
+        person = agreed.word_of(args.by, args.way, args.note or "", "approve_design")
+        args.by = person.name or person.id
     weeks = lock.weeks_for(item)
     if kept := lock.kept_shown(item, weeks):
         # It was shown, with no fault, and nothing it hangs on has changed since: the yes is to those pictures.
@@ -1237,7 +1242,8 @@ def add(sub) -> None:
     p = sub.add_parser("approve", help="record that a person of the church said yes to an item's design")
     p.add_argument("item")
     p.add_argument("--by", required=True, help="who said yes: \"the pastor\"")
-    p.add_argument("--note", help="anything they said with it")
+    p.add_argument("--note", "--words", help="what they said with it, in their own words")
+    p.add_argument("--way", default="", help="where the church has written its people down: the way their yes came by")
     p = sub.add_parser("remark", help="keep what a person said about the look and means to stand, in design/language.md")
     p.add_argument("words", help="what they said, in their own words: never yours, nor those of whoever passed it on")
     p.add_argument("--by", required=True, help="who said it")

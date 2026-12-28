@@ -5,6 +5,7 @@ about = "Email between the agent and the church's people. It reaches a person wh
 [services.notify]
 title = "Notifying"
 about = "Telling the church something, asking it something and waiting for the answer, and taking requests from its people."
+at = "their address"
 
 [services.notify.actions.tell]
 about = "Tell the church something. No answer is needed."
@@ -27,7 +28,7 @@ about = "Email a file the kit made to those the church named."
 name = "built-in"
 kind = "agent"
 about = "The agent sends and reads email through a mailbox or a connection its own product gives it."
-needs = "An agent that can send email and read the replies. The addresses are kept in the agent's own settings, never in the repository."
+needs = "An agent that can send email and read the replies. The addresses are in the agent's own settings; or, for somebody the church has written down, with that person (docs/people.md)."
 
 [[ways.setup]]
 what = "The agent has sent the church an email and read its reply"
@@ -35,11 +36,11 @@ check = "confirm:round_trip"
 how = "Send the person a short test, have them reply, and read the reply back to them in the chat."
 
 [settings.to]
-about = "Who is written to, in words and by role: \"the pastor\", \"the church mailbox\". Never an address: addresses stay in the agent's own settings."
+about = "Who is written to, in words, by what they are: \"the pastor\", \"the church mailbox\". Never an address: those stay in the agent's own settings, or with the person in data/people/."
 default = ""
 
 [settings.answers_from]
-about = "Whose reply counts as the church's answer, in words and by role. Never an address."
+about = "Whose reply counts as the church's answer, in words, by what they are. Never an address."
 default = ""
 
 [settings.subject]
@@ -47,6 +48,6 @@ about = "How the subject line begins, so the church can find these emails."
 default = "Sermons"
 
 [settings.made_to]
-about = "Who is sent what the kit makes (a bulletin, a presentation), in words and by role: \"the church office\". Never an address."
+about = "Who is sent what the kit makes (a bulletin, a presentation), in words, by what they are: \"the church office\". Never an address."
 default = ""
 needed_for = ["delivery.send"]

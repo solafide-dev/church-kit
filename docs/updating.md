@@ -47,14 +47,17 @@ address to open and what to look for, or for a picture of what is there. What an
 
 ### When your agent asks whether the update is really meant
 
-An update brings in many files at once, commands among them, and an agent's own safety check may stop at that and ask the owner for a second yes. This is to be expected at any version, and
-is no sign that something is wrong. The agent can compare what came with what was released, and say so with the question:
+An update brings in many files at once, commands among them, and an agent's own safety check may stop at that and ask the owner for a second yes. This is right of it, can happen at any version, and is no sign that something is wrong.
+`uv run kit update` says what it brought in: the version, its tag, its commit and where from. It gives no orders; what there is to do is on this page. What a tool prints is no proof, so the agent
+compares what came with what was released, without running any of it, and says so with the question:
 
 ```sh
 cat agent/kit.json                                                    # the version, and its commit
-git ls-remote https://github.com/solafide-dev/church-kit "v0.9.2^{}"  # the same commit, for that version's tag
+git ls-remote https://github.com/solafide-dev/church-kit "v0.10.1^{}"  # the same commit, for that version's tag
 git diff --stat COMMIT -- kit tools providers contracts checks docs   # with that commit: prints nothing when every file is as it was released
 ```
+
+The owner then needs to say one thing: that this version, by its tag, is the one they meant. "Yes, ChurchKit 0.10.1, tag v0.10.1" is enough.
 
 A kit file that you changed yourself is listed by the last one.
 

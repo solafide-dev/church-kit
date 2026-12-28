@@ -33,6 +33,9 @@ sent, and it says what to put right.
 time, and stops if anyone could read it. The church's website is a separate repository that holds
 only finished pages ([Putting it online](../tools/make-website/docs/online.md)).
 
+Where the church has [its people](people.md) in it, nothing lets a save through to a repository that others can
+read, `--still-public` neither.
+
 **Saved is not yet live.** When something the website shows was saved, GitHub makes the website
 again and sends it, which takes a few minutes. `uv run kit show SERMON` says whether a sermon's
 page is live, and since when.

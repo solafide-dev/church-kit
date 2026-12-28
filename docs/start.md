@@ -375,7 +375,8 @@ who says yes. Each of those is a setting of a tool, and you write their answer t
      `resources/<provider>/notes.md` ([Posting to places](publishing.md)).
    - **How the church is told and asked.** `config/notify.toml`: the chat by default,
      email where you can send it and the person would rather. Ask whether anyone but
-     them may ask you for things; if so, write the rule in `config/requests.toml`.
+     them may ask you for things; if so, write the rule in `config/requests.toml`. A
+     church with several who may say yes, or that wants to say who may change what, writes its people down: [People](people.md).
 6. **Check and save.** `uv run kit flows write` writes the flow's page.
    `uv run kit version --read` records the version of the kit the church is starting
    on, and the decisions you have written as read, so that every command tells you when

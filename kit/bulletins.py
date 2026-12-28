@@ -128,6 +128,8 @@ def block(name: str) -> Block:
         if spec.get("is", "file") not in ("file", "qr"):
             raise ValueError(f"{_where(told)}: [settings.{key}] `is` is {spec['is']!r}. It is \"file\", a file in resources/make-bulletin/, or \"qr\", an address drawn as a code to scan")
     for kind in said.get("reads", []):
+        if kind == "person":
+            raise ValueError(f"{_where(told)}: it reads the church's people, and how somebody is reached is printed nowhere")
         if kind not in contracts.types():
             raise ValueError(f"{_where(told)}: it reads {kind!r}, which is not a type of data. The types: {', '.join(contracts.types())}")
     template = path if own else TEMPLATES / f"{name}.typ"
@@ -183,6 +185,8 @@ def block_problems(settings: dict) -> list[str]:
 def _data_problems(name: str, given: dict) -> list[str]:
     """What is wrong with the data a block without code is to show."""
     kinds = contracts.types()
+    if "person" in (given.get("type"), given.get("of")):
+        return ["the church's people, and how they are reached, are printed nowhere"]
     if name == "piece":
         piece, of = given.get("piece"), given.get("of", "service")
         if not piece:

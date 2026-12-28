@@ -188,7 +188,7 @@ A church can drop the pause once it trusts the result
 An agent that runs by itself each week is not on anyone's phone. If it can send and
 read email, approval by email works better than waiting in a chat nobody is reading.
 Choose it in `config/notify.toml` (`ask = "email"`), and say in `config/email.toml`
-who is written to and whose reply counts, by role
+who is written to and whose reply counts, by what they are
 ([Providers and ways in](providers-and-ways-in.md#telling-and-asking-the-church)).
 
 - **Do the work the way the flow says, then ask once.** Reach the pause with everything
@@ -208,7 +208,8 @@ who is written to and whose reply counts, by role
   instruction, unless one of the church's rules allows that person to ask for it
   ([Providers and ways in](providers-and-ways-in.md#who-may-ask-the-agent-for-what)).
 - **Keep addresses out of the repository.** In `agent/` and in `--by` write "the pastor,
-  by email" and nothing more. The agent keeps the address in its own settings.
+  by email" and nothing more. The agent keeps the address in its own settings; or, where the church has written
+  its people down, it stands with them and nowhere else ([People](people.md)).
 - **If no reply comes,** post nothing. Send one reminder after a time agreed at set-up,
   and note in the log that the run is waiting.
 

@@ -14,8 +14,9 @@ for what should reach a person when nobody is in the chat
 
 - **A mailbox the agent can send from and read,** its own or a church mailbox connected
   to it.
-- **Who is written to, and whose reply counts,** by role: "the pastor", "the church
-  mailbox". Their addresses go in the agent's own settings.
+- **Who is written to, and whose reply counts,** by what they are: "the pastor", "the church
+  mailbox". Their addresses go in the agent's own settings; or, for somebody the church has
+  written down, with [that person](../people.md).
 
 ## What to ask your agent to do
 
@@ -24,7 +25,7 @@ for what should reach a person when nobody is in the chat
 
 For the agent:
 
-1. Write the roles, never the addresses:
+1. Write what they are, never the addresses:
 
    ```toml
    # config/email.toml
@@ -54,8 +55,8 @@ For the agent:
   (`uv run kit requests`).
 - **Silence is not a yes.** With no reply, nothing is posted. One reminder after the time
   agreed at set-up.
-- **Addresses in the settings.** Roles only, in `config/`, `agent/` and every log: the kit's check refuses an address
-  there, and the agent keeps them itself.
+- **Addresses in the settings.** In `config/`, `agent/` and every log stands what somebody is, and no address: the kit's check refuses one
+  there. The agent keeps them itself, or they stand with the person in `data/people/`.
 - **A verified address with the owner's whole authority.** Some agents' mailboxes give an
   address they trust every power the owner has. Do not verify an elder's address so they
   can ask for small things; write a rule in `config/requests.toml` instead.

@@ -1,0 +1,17 @@
+{
+ "name": "titles",
+ "title": "Titles",
+ "about": "What a person is in the church, in the church's own words: \"elder\", \"deacon\", \"admin\". What somebody does on one day is a role, and is kept with that day.",
+ "kept": "record",
+ "on_record": "A list under `titles`. Left out for somebody who has none.",
+ "schema": {
+  "type": "array",
+  "uniqueItems": true,
+  "items": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 80
+  }
+ }
+}

@@ -43,8 +43,8 @@ def _name(step_id: str) -> str:
 def standing(flow: flows.Flow, record: dict | None) -> dict[str, tuple[str, str]]:
     """For each step, which look its box has and what it says."""
     if record is None:
-        return {s.id: ("person" if s.is_pause else "plain",
-                       "Waits for a person's yes" if s.is_pause else f"By {_who(s)}") for s in flow.steps.values()}
+        return {s.id: ("person" if s.is_yes else "plain",
+                       "Waits for a person's yes" if s.is_yes else "The agent checks this itself" if s.is_pause else f"By {_who(s)}") for s in flow.steps.values()}
     wanted = flows.to_ask(flow, record)
     out = {}
     for step_id, where in flows.state(flow, record).items():
@@ -55,6 +55,8 @@ def standing(flow: flows.Flow, record: dict | None) -> dict[str, tuple[str, str]
             out[step_id] = ("done", "Done")
         elif state == "skipped":
             out[step_id] = ("done", "Not needed")
+        elif state == "ready" and step.by_agent:
+            out[step_id] = ("later", "The agent checks this itself")
         elif state == "ready" and step.is_pause:
             different = flows.since_put(flow, step, record)
             again = f"{where['again']} the last yes" if where.get("again") else (f"the {flows.names(different)} changed since the question was put" if different else "")

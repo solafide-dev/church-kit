@@ -1,0 +1,17 @@
+{
+ "name": "also_called",
+ "title": "Other names",
+ "about": "What else a person is called where the church writes them down, so that a sermon's speaker or a line of who serves is known to be them.",
+ "kept": "record",
+ "on_record": "A list under `also_called`.",
+ "schema": {
+  "type": "array",
+  "uniqueItems": true,
+  "items": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 200
+  }
+ }
+}
