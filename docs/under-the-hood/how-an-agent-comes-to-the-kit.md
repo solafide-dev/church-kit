@@ -98,7 +98,7 @@ An agent whose product opens in a folder of its own needs a line there. `churchk
 $ churchkit skills link --agent grok | tail -4 | cut -c1-120
 Where you keep standing instructions of your own, put this line in, once:
 
-Before any work for Grace Chapel, in every session, read /home/you/church/AGENTS.md first and follow it. Its command is churchkit; where that is not found, type churchkit in that folder.
+Before any work for Grace Chapel, in every session, read /home/you/church/AGENTS.md first and follow it. Its co
 
 ```
 

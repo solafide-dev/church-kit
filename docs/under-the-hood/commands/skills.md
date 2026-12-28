@@ -69,14 +69,13 @@ In this made-up church another program with the command's name is on the path al
 
 ```console
 $ churchkit skills link --agent claude | grep -v 'another program' | sed 's/skills: .*/skills: .../'
-/home/you/hood/bin/churchkit is another program of the name churchkit, and it is left as it is. This one is typed churchkit at the top of the church's folder.
 linked in /home/you/home/.claude/skills: ...
 /home/you/home/.claude/CLAUDE.md says now to read the church's AGENTS.md first.
 All 20 skills are linked in /home/you/home/.claude/skills, and /home/you/home/.claude/CLAUDE.md says to read the church's AGENTS.md first.
 $ ls ~/.claude/skills | wc -l
 20
 $ cut -c1-120 ~/.claude/CLAUDE.md
-Before any work for Grace Chapel, in every session, read /home/you/church/AGENTS.md first and follow it. Its command is churchkit; where that is not found, type churchkit in that folder.
+Before any work for Grace Chapel, in every session, read /home/you/church/AGENTS.md first and follow it. Its co
 $ cat work/_kit/skills.json
 {
  "folder": "/home/you/home/.claude/skills",
@@ -112,7 +111,6 @@ churchkit reference
 ```console
 $ churchkit skills link --folder ~/other --page ~/other.md > work/said; echo "exit $?"; grep -v '^linked\|another program' work/said
 exit 1
-/home/you/hood/bin/churchkit is another program of the name churchkit, and it is left as it is. This one is typed churchkit at the top of the church's folder.
 /home/you/home/other.md says now to read the church's AGENTS.md first.
 All 20 skills are linked in /home/you/home/other, and /home/you/home/other.md says to read the church's AGENTS.md first.
 /home/you/home/other/church-people is your own and has the name of a skill in the church's folder, so that one has no link. Put yours aside: churchkit skills aside church-people
@@ -130,7 +128,6 @@ The line that begins with "All" is there though one is not linked. The exit code
 ```console
 $ churchkit skills aside church-people | grep -v 'another program' | sed 's/skills: .*/skills: .../'
 church-people is put aside, whole, in /home/you/home/other-aside/church-people. You are not shown it any more.
-/home/you/hood/bin/churchkit is another program of the name churchkit, and it is left as it is. This one is typed churchkit at the top of the church's folder.
 linked in /home/you/home/other: church-people
 All 20 skills are linked in /home/you/home/other, and /home/you/home/other.md says to read the church's AGENTS.md first.
 Look through it once: does it know something that the kit's skill for this work does not? Tell of that, and not of what is this church's own: churchkit report gap "TITLE" --wanted "..." --missing "what the kit's skill lacks" --does "what yours says" --beside NAME-OF-THE-KITS-SKILL

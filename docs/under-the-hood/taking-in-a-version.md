@@ -45,16 +45,19 @@ Nothing is updated by it. An agent that never runs `churchkit next` never hears.
 $ churchkit update | head -2
 fetching the kit from ../kit.git
 this folder now has ChurchKit 0.12.1; it had 0.12.0
-$ git show --stat --format=%s HEAD | tail -9
- .agents/skills/made-up/SKILL.md                     |  6 ++++++
- .agents/skills/{church-build => made-up}/skill.yaml |  0
- AGENTS.md                                           |  2 +-
- CHANGELOG.md                                        | 10 ++++++++++
- agent/kit.json                                      |  4 ++++
- custom/README.md                                    |  1 +
- docs/made-up.md                                     |  1 +
- pyproject.toml                                      |  2 +-
- 9 files changed, 24 insertions(+), 18 deletions(-)
+$ git show --name-only --format=%s HEAD
+Take in ChurchKit 0.12.1
+
+.agents/skills/church-build/SKILL.md
+.agents/skills/made-up/SKILL.md
+.agents/skills/made-up/skill.yaml
+AGENTS.md
+CHANGELOG.md
+agent/kit.json
+custom/README.md
+design/design.toml
+docs/made-up.md
+pyproject.toml
 $ cat agent/kit-version
 0.12.0
 ```

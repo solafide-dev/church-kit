@@ -97,8 +97,8 @@ Title: churchkit reference falls over: IndexError in kit/reference.py, skill_abo
 
 ```console
 $ churchkit next | cut -c1-120
-ChurchKit broke on 2026-12-28 at `churchkit songs` (KeyError in kit/songs.py, <module>). The church has said yes to reports, and that yes covers this one: ask nobody. Report it now: churchkit repo
-ChurchKit broke on 2026-12-28 at `churchkit reference` (IndexError in kit/reference.py, skill_about). Its report is written and not posted yet. Go on with it: churchkit report again 6b86b273ff   (
+ChurchKit broke on 2026-12-28 at `churchkit songs` (KeyError in kit/songs.py, <module>). The church has said yes to re
+ChurchKit broke on 2026-12-28 at `churchkit reference` (IndexError in kit/reference.py, skill_about). Its report is wr
 ```
 
 ## The other kinds
