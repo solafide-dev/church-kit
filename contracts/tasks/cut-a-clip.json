@@ -26,5 +26,7 @@
   "timed_words",
   "sound",
   "preacher"
- ]
+ ],
+  "says": ["The clip is made", "from the video"],
+  "asks": "Is the clip okay?"
 }

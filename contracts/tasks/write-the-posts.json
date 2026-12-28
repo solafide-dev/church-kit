@@ -18,5 +18,6 @@
   ],
   "may_give": [],
   "changes": [],
-  "shows": ["title", "passage", "speaker", "summary"]
+  "shows": ["title", "passage", "speaker", "summary"],
+  "says": ["The posts are written"]
 }

@@ -43,6 +43,7 @@ class Step:
     needs: tuple[str, ...] = ()  # pieces this church insists on, on top of the task's own
     only_when_named: bool = False  # a posting step that is done only for those whose record names its place (`goes_to`)
     rule: who_may.Rule | None = None  # of a pause: whom it asks, where the flow says so
+    says: tuple[str, ...] = ()  # in a picture: this church's own few words for it, and a few more below them
     by_agent: bool = False  # of a pause: the agent looks for itself, and no yes to what goes out is asked here
 
     @property
@@ -99,9 +100,9 @@ def load(path: Path) -> Flow:
             flow.problems.append(f"step '{step_id}' should be a table: [steps.{step_id}].")
             continue
         for key in body:
-            if key not in ("tool", "pause", "after", "gives", "with", "note", "needs", "what", "to", "only_when_named", *who_may._KEYS):
+            if key not in ("tool", "pause", "after", "gives", "with", "note", "needs", "what", "to", "only_when_named", "says", *who_may._KEYS):
                 of_all = key in ("title", "about", "starts", "expects", "ask", "on", "ahead")
-                flow.problems.append(f"step '{step_id}': unknown key '{key}'. " + ("It is said of the whole flow: put it at the top of the file, above the first [steps.<id>]." if of_all else "A step has tool or pause, after, needs, gives, with, only_when_named and note; a pause also who, yes, in_turn and no_answer."))
+                flow.problems.append(f"step '{step_id}': unknown key '{key}'. " + ("It is said of the whole flow: put it at the top of the file, above the first [steps.<id>]." if of_all else "A step has tool or pause, after, needs, gives, with, only_when_named, says and note; a pause also who, yes, in_turn and no_answer."))
         after = body.get("after", [])
         asked = {k: body[k] for k in ("what", "to") if k in body}  # what is sent and where, written on the step itself
         if body.get("only_when_named", False) not in (True, False):
@@ -122,7 +123,7 @@ def load(path: Path) -> Flow:
             after=tuple([after] if isinstance(after, str) else after),
             gives=_called_now(body["gives"], given=True) if "gives" in body else None,
             settings={**(was := tools.meant(body.get("tool", ""))), **asked, **{k: v for k, v in dict(body.get("with", {})).items() if not was or k == "way"}},
-            only_when_named=body.get("only_when_named") is True, rule=rule, by_agent=bool(body.get("pause")) and body.get("who") == who_may.AGENT, note=body.get("note", ""), needs=_called_now(body.get("needs", [])),  # (an old tool's own settings went with it: only `way` is kept of them)
+            says=tuple([body["says"]] if isinstance(body.get("says"), str) else body.get("says", ())), only_when_named=body.get("only_when_named") is True, rule=rule, by_agent=bool(body.get("pause")) and body.get("who") == who_may.AGENT, note=body.get("note", ""), needs=_called_now(body.get("needs", [])),  # (an old tool's own settings went with it: only `way` is kept of them)
         )
     _work_out_after(flow)
     for step in flow.steps.values():

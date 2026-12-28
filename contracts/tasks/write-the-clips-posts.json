@@ -22,5 +22,7 @@
   "sermon",
   "title",
   "timed_words"
- ]
+ ],
+  "says": ["The posts are written", "a title and a few words for each"],
+  "asks": "Is the clip okay?"
 }

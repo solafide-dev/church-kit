@@ -20,5 +20,7 @@
  "shows": [
   "stretch",
   "heard"
- ]
+ ],
+  "says": ["The words are put in short lines"],
+  "says_with": {"time-the-words": ["The words are timed", "so each shows as it's said"]}
 }

@@ -911,8 +911,14 @@ def _next(args) -> int:
 
 
 def cmd_map(args) -> int:
-    from . import draw
+    from . import draw, overview, picture, plainly
 
+    if not args.what:
+        path = records.WORK / "_kit" / "map-all.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        overview.draw().save(path, "PNG", optimize=True)
+        print(f"{path}\na picture of all the church's flows, made to be read on a phone. The same in words:\n\n{overview.words()}")
+        return 0
     if args.what in flows.every():
         flow = flows.get(args.what)
         record = records.run_of(flow.name) if flow.on == "church" else None
@@ -923,7 +929,12 @@ def cmd_map(args) -> int:
         raise SystemExit(f"flows/{flow.name}.toml has problems:\n  " + "\n  ".join(problems))
     if record:
         flows.note_waiting(flow, record)
-    path = draw.save(flow, record)
+    if record:
+        path = draw.save(flow, record)
+    else:
+        path = records.WORK / "_kit" / f"map-{flow.name}.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        picture.of_flow(flow.title, overview.with_next(flow, plainly.boxes(flow))).save(path, "PNG", optimize=True)
     print(f"{path}\na picture of {f'where {records.ref(record)} is in its flow' if record else f'the flow {flow.name}'}, made to be read on a phone")
     return 0
 
@@ -1911,7 +1922,7 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("--again", action="store_true", help="begin afresh though the last run is not finished")
     p.set_defaults(run=cmd_run)
     p = sub.add_parser("map", help="a picture of where a sermon is in its flow, or of a flow alone")
-    p.add_argument("what", metavar="SERMON or FLOW")
+    p.add_argument("what", metavar="SERMON or FLOW", nargs="?", default="", help="left out: all the church's flows in one look")
     p.set_defaults(run=cmd_map)
     p = sub.add_parser("next", help="what is next, and who does it")
     p.add_argument("sermon", nargs="?")

@@ -14,5 +14,6 @@
     "passage"
   ],
   "changes": [],
-  "shows": ["recording.fingerprint"]
+  "shows": ["recording.fingerprint"],
+  "says": ["The details are read", "from the picture"]
 }

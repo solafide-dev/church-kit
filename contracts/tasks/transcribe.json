@@ -16,5 +16,6 @@
   ],
   "may_give": [],
   "changes": [],
-  "shows": ["recording.fingerprint"]
+  "shows": ["recording.fingerprint"],
+  "says": ["It's typed out", "word for word"]
 }

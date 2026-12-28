@@ -9,5 +9,7 @@
   "gives": [],
   "may_give": [],
   "changes": [],
-  "shows": []
+  "shows": [],
+  "says": ["The website is made"],
+  "asks": "Is the website okay?"
 }

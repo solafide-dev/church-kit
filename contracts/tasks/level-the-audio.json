@@ -14,5 +14,6 @@
   "changes": [
     "recording"
   ],
-  "shows": ["recording.fingerprint"]
+  "shows": ["recording.fingerprint"],
+  "says": ["The sound is evened out"]
 }

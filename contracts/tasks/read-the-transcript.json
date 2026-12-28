@@ -26,5 +26,7 @@
   "changes": [],
   "shows": [
     "recording.fingerprint"
-  ]
+  ],
+  "says": ["It's read through", "summary, topics, where to trim"],
+  "says_with": {"transcribe": ["It's typed out and read", "summary, topics, where to trim"]}
 }

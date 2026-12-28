@@ -37,5 +37,7 @@
     "passage_words",
     "songs",
     "song_words"
-  ]
+  ],
+  "says": ["The bulletin is made"],
+  "asks": "Is the bulletin okay?"
 }
