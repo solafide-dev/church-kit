@@ -9,16 +9,16 @@ This page shows how the parts fit together. Start with the first drawing. The re
 
 ```mermaid
 flowchart TD
-  start(["A person asks,<br>or a schedule fires"])
+  start(["A person asks, or a schedule fires"])
   agent["The church's agent"]
-  kit["ChurchKit reads the flow<br>and picks the next step"]
+  kit["ChurchKit reads the flow and picks the next step"]
   tool["A tool does the step"]
-  check{"Does the step<br>send something out?"}
-  save["The result is saved<br>with the church's records"]
-  yes{"Is every piece<br>approved?"}
-  ask["It waits. The kit says<br>whose yes is missing"]
+  check{"Does the step send something out?"}
+  save["The result is saved with the church's records"]
+  yes{"Is every piece approved?"}
+  ask["It waits. The kit says whose yes is missing"]
   outbox["The outbox sends it"]
-  place(["YouTube, Facebook,<br>Drive, the website"])
+  place(["YouTube, Facebook, Drive, the website"])
 
   start --> agent
   agent -->|runs go| kit
@@ -123,12 +123,12 @@ that's ready to fill in.
 
 ```mermaid
 flowchart TD
-  make["ChurchKit makes the<br>agent task: 4f2a"]
-  do["The agent follows the<br>instructions and fills in<br>the answer file"]
+  make["ChurchKit makes the agent task: 4f2a"]
+  do["The agent follows the instructions and fills in the answer file"]
   tell["It runs<br><b>churchkit answer 4f2a</b>"]
-  form{"Is the answer<br>in the right form?"}
-  back["It gets the task back,<br>with what's wrong"]
-  look["ChurchKit checks what was<br>really done, if it can"]
+  form{"Is the answer in the right form?"}
+  back["It gets the task back, with what's wrong"]
+  look["ChurchKit checks what was really done, if it can"]
   on["The tool goes on"]
 
   make --> do
