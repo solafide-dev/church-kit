@@ -111,15 +111,38 @@ that overlap. The arrows made it happen. The question to the pastor stays closed
 
 ### Code keeps going while the agent works
 
-`churchkit go` starts the code steps in the background and gives the agent its first task. Each `churchkit answer` saves the answer and
-hands back the next task right away. When the agent's queue is empty and code is still working, the command waits a few minutes, and then either
-hands over the next task or says to run `churchkit go` again.
+`churchkit go` starts the code steps in the background and stays to watch them. As soon as there's a task for the agent, it hands that over. The
+agent does it and runs `churchkit answer`, which saves the answer and either hands over the next task or goes back to watching.
+
+```mermaid
+flowchart TD
+  watch["The command watches<br>the background work"]
+  fine{"Is it still<br>running?"}
+  restart["Start it again,<br>from the step it was on"]
+  task{"Is there a task<br>for the agent?"}
+  hand["Hand it over"]
+  answer["The agent does it and<br>runs churchkit answer"]
+
+  watch --> fine
+  fine -->|no| restart
+  restart --> watch
+  fine -->|yes| task
+  task -->|not yet| watch
+  task -->|yes| hand
+  hand --> answer
+  answer --> watch
+```
+
+So a long step, like transcribing a sermon, is never left alone. Either the command is watching it, or the agent is busy with a task and comes
+right back. If the background work has stopped for any reason, ChurchKit notices and starts it again.
+
+The command ends when everything is done, or when all that's left is waiting on a person. Some agents can't leave a command running for long. For
+those, it stops after a set time and says to run `churchkit go` again. Nothing is lost in between.
 
 A question to a person doesn't hold up the queue. It's one open question among the rest.
 
-If the background process stops, because the computer restarted or for any other reason, the next `churchkit go` starts it again. The
-step it was on is done over. Results are saved one at a time, so two things that finish in the same second can't overwrite
-each other.
+Results are saved one at a time, so two things that finish in the same second can't overwrite each other. Everything ChurchKit needs to
+continue is in the church's own folder, not in the running program.
 
 ## Who does what
 
@@ -153,7 +176,8 @@ several working at the same time. A helper reached through an API can only think
 files, and some can use a browser.
 
 Both get the same tasks, in the same form, and their answers are checked the same way. If a helper can't do a task, it goes back into the agent's
-queue. So nothing depends on having a helper. It only makes some work faster.
+queue. So nothing depends on having a helper. It can make some work faster, or take work off an agent that's close to its weekly limit.
+The church chooses which tasks go to a helper, such as writing summaries.
 
 A helper is a provider, like the others below, and the church has to connect it first. Some cost money, and an API sends the church's words to
 another company. ChurchKit says both before the church turns one on.
