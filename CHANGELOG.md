@@ -37,8 +37,8 @@ Leave alone: what flows did before, and everything that is posted or approved.
 
 **Nothing of yours goes without a word**
 
-- **A transcript or picture that a person gave or corrected isn't taken off until you've asked them:** `churchkit unset` stops and says so, and `--replace` goes on after their yes. Before, the file was deleted at once, corrections and all.
-- **A copy is kept** in `work/dropped/`, on this computer, of what a command takes off or puts another in place of: a transcript, a picture, a saved order, a song that was joined with another, the picture for a week's card. The command says where.
+- **What a person gave or corrected isn't taken off until you've asked them,** whatever it is: a transcript, a picture, a summary, the description for a place, a title. `churchkit unset` stops and says so, and `--replace` goes on after their yes. Before, it was gone at once, corrections and all.
+- **A copy is kept** in `work/dropped/`, on this computer, of what a command takes off or puts another in place of: anything a person wrote, also when they write it anew, a transcript, a picture, a saved order, a song that was joined with another, the picture for a week's card. The command says where.
 - **`churchkit save-order` asks before it replaces an order** of the same name (`--replace`). Two orders with nearly the same name, or with names in other alphabets, no longer end up in one file.
 - **A file you send to a folder has its date and its service or sermon in its name:** `2026-12-27-morning-worship-bulletin.pdf`, and not `bulletin.pdf`. Before, this week's took the place of last week's. A new version of the same one still replaces it. In Google Drive and by email it's the same.
 - **`churchkit design take` and `design picture` keep a file they replace,** and leave it alone if the new one can't be used.

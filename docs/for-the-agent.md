@@ -42,7 +42,7 @@ and private. Its website is served from another, a public one, which only the ki
 | `tools/`, `providers/`, `checks/` | The kit's tools, its providers (the outside systems and the ways in to each), and the checks a church can turn on (`docs/checks.md`). The website is the tool `tools/make-website/`. | No. See "Leave the kit alone". |
 | `kit/`, `contracts/`, `docs/` | The kit's code, its contracts and its guides. | No. |
 | `.github/workflows/site.yml` | Checks the data, makes the website and sends it, each time something it shows is saved. | No. A schedule of the church's own goes in another file there (`docs/on-a-schedule.md`). |
-| `work/` | Recordings, videos, bulletins and working files. On this machine only: too large to be saved. A recording taken in is the church's own copy here; nothing outside changes it. `work/dropped/` has a copy of each transcript, picture, saved order and song that a command took off or replaced. | Yes. It is yours to work in. |
+| `work/` | Recordings, videos, bulletins and working files. On this machine only: too large to be saved. A recording taken in is the church's own copy here; nothing outside changes it. `work/dropped/` has a copy of what a person gave, and of each transcript, picture, saved order and song, that a command took off or replaced. | Yes. It is yours to work in. |
 | `README.md`, `CHANGELOG.md`, `LICENSE`, `pyproject.toml`, `uv.lock` | The project's own files. | No. |
 
 ## Which guide for which job
@@ -144,7 +144,7 @@ churchkit note SERMON "..."     # a remark for its history
 churchkit join FLOW SERMON      # put it on a flow, beside any it is on; `churchkit leave FLOW SERMON` takes it off
 churchkit find --part transcript --before 0.7.1  # what an older version of the kit made
 churchkit edges SERMON          # hear a cut's two ends again: which words are kept and which are left out
-churchkit unset SERMON PIECE                     # take a piece off, so a tool can fill it again
+churchkit unset SERMON PIECE                     # take a piece off, so a tool can fill it again; one a person gave needs their yes, and then --replace
 churchkit run FLOW              # begin a run of a flow that works for the church as a whole
 churchkit providers             # every outside system the work reaches, and the way in chosen
 churchkit pull                  # bring in what others saved; use it in place of `git pull`

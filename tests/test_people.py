@@ -225,7 +225,7 @@ def test_the_preacher_and_after_three_hours_media_to_find_it_out(folk, monkeypat
 
 def test_a_role_that_nobody_has_goes_on_at_once(folk):
     begin(folk, who=PREACHER)
-    folk.do("unset", ID, "speaker")
+    folk.do("unset", ID, "speaker", "--replace")
     said = folk.do("next", ID)[1]
     assert "nobody has the role preacher that day" in said and "Send now, to find out" in said and "Mia Lund" in said, said
 
@@ -329,7 +329,7 @@ def test_a_no_after_it_is_out_says_where_and_to_whom_to_go(folk):
 
 def test_what_is_missing_is_asked_of_whom_the_flow_names(folk):
     begin(folk, missing='[missing]\nwho = { role = "preacher" }\nno_answer = [{ after = "3 hours", who = { role = "media" } }]')
-    folk.do("unset", ID, "passage")
+    folk.do("unset", ID, "passage", "--replace")
     said = folk.do("next", ID)[1]
     assert "Tom Hale (preacher that day)" in said and f"kit ask --missing {ID}" in said, said
     code, said = folk.do("ask", "--missing", ID)

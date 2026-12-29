@@ -457,3 +457,64 @@ def test_a_report_stays_when_the_one_in_its_place_is_refused(hub):  # noqa: F811
     assert hub.asked() == [first]
     hub.hub.issues.clear()
     assert hub.do(*other)[0] == 0 and len(hub.asked()) == 1 and hub.asked()[0]["id"] != first["id"]
+
+
+# Anything else that a person wrote (46, for every piece) ------------------------------------------------------------------
+
+LONG = "The shepherd knows his sheep, and lays down his life for them. " * 8
+
+
+def test_what_a_person_wrote_is_not_taken_off_without_asking(church, capsys):
+    record = church.sermon()
+    church.kit("set", record["id"], "summary", LONG, capsys=capsys)
+    church.records.put(record := church.records.read(record["id"]), "description", "Written by the agent.", by="agent", tool="read-transcript")
+    church.records.save(record)
+    before = church.read(f"data/sermons/{record['id']}.json")
+    code, said = church.kit("unset", record["id"], "summary", capsys=capsys)
+    assert code == 1 and "a person gave" in said and "--replace" in said and church.read(f"data/sermons/{record['id']}.json") == before, said
+    code, said = church.kit("unset", record["id"], "summary", "--replace", capsys=capsys)
+    copy = kept(church, "summary")
+    assert code == 0 and [c.read_text(encoding="utf-8").strip() for c in copy] == [LONG.strip()] and copy[0].relative_to(church.home).as_posix() in said, said
+    assert "summary" not in church.records.read(record["id"])
+    code, said = church.kit("unset", record["id"], "description", capsys=capsys)  # an agent's goes at once, as before
+    assert code == 0 and not kept(church, "description"), said
+
+
+def test_the_words_for_a_place_are_held_to_the_same(church, capsys):
+    record = church.sermon(work={"words": {"facebook": {"title": "T", "words": LONG}}})
+    code, said = church.kit("unset", record["id"], "wording.facebook", capsys=capsys)
+    assert code == 1 and "a person gave" in said and church.records.read(record["id"]).work["words"], said
+    church.kit("set", record["id"], "wording", json.dumps({"facebook": {"title": "T", "words": "Shorter."}}), capsys=capsys)
+    assert [json.loads(c.read_text(encoding="utf-8"))["words"] for c in kept(church, "wording.facebook")] == [LONG]
+    assert church.kit("unset", record["id"], "wording.facebook", "--replace", capsys=capsys)[0] == 0
+    assert "Shorter." in "".join(c.read_text(encoding="utf-8") for c in kept(church, "wording.facebook"))
+
+
+def test_a_person_who_writes_anew_is_not_asked_and_the_old_words_are_kept(church, capsys):
+    record = church.sermon()
+    for piece in ("summary", "description", "note"):
+        church.kit("set", record["id"], piece, LONG, capsys=capsys)
+        code, said = church.kit("set", record["id"], piece, "Other words.", capsys=capsys)
+        assert code == 0 and "work/dropped/" in said and [c.read_text(encoding="utf-8").strip() for c in kept(church, piece)] == [LONG.strip()], said
+        assert church.kit("set", record["id"], piece, "Other words.", capsys=capsys)[0] == 0 and len(kept(church, piece)) == 1  # nothing replaced
+        assert church.records.read(record["id"])[piece] == "Other words."
+    clip = church.records.new("clip", f"{ID}-a", sermon=ID, title="First", stretch={"start": 1.0, "end": 9.0})
+    church.records.save(clip)
+    assert church.kit("set", f"clip/{ID}-a", "title", "Second", capsys=capsys)[0] == 0
+    assert [c.read_text(encoding="utf-8").strip() for c in kept(church, "title") if "clip" in c.as_posix()] == ["First"]
+
+
+def test_adding_to_what_a_person_gave_loses_nothing_and_keeps_no_copy(church, capsys):
+    record = church.sermon()
+    church.kit("set", record["id"], "media", '{"at": "youtube", "kind": "video", "url": "https://www.youtube.com/watch?v=abc12345678"}', capsys=capsys)
+    church.kit("set", record["id"], "media", '{"at": "youtube", "play": false}', capsys=capsys)
+    assert not kept(church, "media")
+
+
+def test_a_file_a_person_handed_in_is_kept_when_another_has_its_name(church, capsys):
+    record = church.sermon()
+    for folder, what in (("a", "one"), ("b", "two")):
+        path = church.write(f"{folder}/ours.srt", what)
+        code, said = church.kit("set", record["id"], "subtitles", path, capsys=capsys)
+        assert code == 0, said
+    assert [c.read_text() for c in kept(church, "ours")] == ["one"] and church.read(f"work/{record['id']}/ours.srt") == "two"

@@ -182,7 +182,7 @@ def test_a_persons_change_to_a_copy_is_kept_and_what_differs_is_said(church, cap
     church.kit("set", "morning", "lines", json.dumps([{"label": "Welcome"}, {"label": "Hymn", "title": "Doxology"}, {"label": "Baptism"}]), capsys=capsys)
     said = read(lines=[{"label": "Call to worship"}, *there["lines"]])
     assert 'only at planner: "Call to worship"; not the same in "Hymn"; only here: "Baptism"; only at planner: "Prayer"' in said, said
-    church.kit("unset", "morning", "time", capsys=capsys)  # the command it gives takes theirs
+    church.kit("unset", "morning", "time", "--replace", capsys=capsys)  # the command it gives takes theirs
     read(time="11:00")
     assert service()["time"] == "11:00" and church.records.who_gave(service(), "time") != "person"
     del there["lines"]

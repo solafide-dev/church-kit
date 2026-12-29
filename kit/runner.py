@@ -1331,7 +1331,7 @@ def _differs(flow: flows.Flow, record: dict, piece: str, there, place: str, new:
     if not new:
         return f"{ref}: its {called} stays as a person changed it here ({how})."
     return (f"{ref}: its {called} was changed at {place} since it was last read, and a person had changed it here ({how}). What is here is kept. To have what is there: "
-            f"churchkit unset {ref} {piece}, then read it again: churchkit start {flow.name}")
+            f"churchkit unset {ref} {piece} --replace, then read it again: churchkit start {flow.name}")
 
 
 def _free(base: str, used: set[str]) -> str:

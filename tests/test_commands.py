@@ -117,8 +117,8 @@ def test_a_piece_is_taken_off_so_that_a_tool_can_fill_it_again(church, capsys):
     transcript = church.home / "data" / record["transcript"]["file"]
     assert transcript.is_file()
 
-    code, said = church.kit("unset", FIRST, "summary", capsys=capsys)
-    assert code == 0 and said.strip() == f"{FIRST}: summary taken off"
+    code, said = church.kit("unset", FIRST, "summary", "--replace", capsys=capsys)
+    assert code == 0 and said.strip().endswith(f"{FIRST}: summary taken off")
     record = church.records.read(FIRST)
     assert "summary" not in record
     assert church.records.put(record, "summary", "A tool's.", by="agent", tool="read-transcript") == "set"
@@ -127,16 +127,16 @@ def test_a_piece_is_taken_off_so_that_a_tool_can_fill_it_again(church, capsys):
     assert code == 1 and "Say which: `places.youtube`. This sermon has: youtube." in said
     code, said = church.kit("unset", FIRST, "places.vimeo", capsys=capsys)
     assert code == 1 and "has no places called 'vimeo'" in said
-    assert church.kit("unset", FIRST, "places.youtube", capsys=capsys)[0] == 0
+    assert church.kit("unset", FIRST, "places.youtube", "--replace", capsys=capsys)[0] == 0
     record = church.records.read(FIRST)
     assert "youtube" not in places(record) and "media" not in record and "posts" not in record
-    assert church.kit("unset", FIRST, "wording.podcast", capsys=capsys)[0] == 0
+    assert church.kit("unset", FIRST, "wording.podcast", "--replace", capsys=capsys)[0] == 0
     assert places(church.records.read(FIRST)) == {}
 
-    assert church.kit("unset", FIRST, "transcript", capsys=capsys)[0] == 0
+    assert church.kit("unset", FIRST, "transcript", "--replace", capsys=capsys)[0] == 0
     record = church.records.read(FIRST)
     assert "transcript" not in record and set(record["sources"]) == {"public"} and not transcript.exists()
-    code, said = church.kit("unset", FIRST, "transcript", capsys=capsys)
+    code, said = church.kit("unset", FIRST, "transcript", "--replace", capsys=capsys)
     assert code == 0 and "has no transcript" in said
     code, said = church.kit("unset", FIRST, "colour", capsys=capsys)
     assert code == 1 and "is not a piece that can be taken off" in said

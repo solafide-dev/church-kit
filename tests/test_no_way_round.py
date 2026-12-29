@@ -362,8 +362,8 @@ def test_what_waited_still_waits_when_its_file_gets_another_name(folk, monkeypat
 
 def test_an_answer_about_what_is_missing_stops_the_asking_until_it_is_put_in(folk, monkeypatch):
     begin(folk, missing='[missing]\nwho = { role = "preacher" }\nno_answer = [{ after = "3 hours", who = { role = "media" } }]')
-    folk.do("unset", ID, "passage")
-    folk.do("unset", ID, "title")
+    folk.do("unset", ID, "passage", "--replace")
+    folk.do("unset", ID, "title", "--replace")
     folk.do("asked", ID, "--missing", "--of", "tom-hale", "--way", "email")
     folk.do("answer", ID, "--missing", "found", "--by", "tom-hale", "--way", "email", "--words", "Grace Alone")
     later(folk, monkeypatch, 4)
@@ -375,8 +375,8 @@ def test_an_answer_about_what_is_missing_stops_the_asking_until_it_is_put_in(fol
 
 def test_taking_a_piece_off_takes_a_name_too(folk):
     begin(folk, table='approve = { title = "elder" }\ncorrect = { title = "elder" }\n')
-    assert "Say whose word this is" in folk.do("unset", ID, "passage")[1] and folk.records.read(ID).get("passage")
-    assert folk.do("unset", ID, "passage", "--by", "paul-reed")[0] == 0
+    assert "Say whose word this is" in folk.do("unset", ID, "passage", "--replace")[1] and folk.records.read(ID).get("passage")
+    assert folk.do("unset", ID, "passage", "--replace", "--by", "paul-reed")[0] == 0
 
 
 def test_two_at_one_address_are_told_of(folk):

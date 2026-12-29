@@ -203,7 +203,7 @@ def take_in(found: list[dict], tool: str, by: str = "tool") -> dict:
         if left:
             result["said"].append(f"{KIND}/{song['id']}: its {' and '.join(map(_name, left))} {'is' if len(left) == 1 else 'are'} not the same at {source['at']} ({source['id']}). "
                                   f"What is here was given by {_who(song, left[0])}, and is left. To have what is there: "
-                                  + "; ".join(f"churchkit unset {KIND}/{song['id']} {p}" for p in left) + ", and read again.")
+                                  + "; ".join(f"churchkit unset {KIND}/{song['id']} {p} --replace" for p in left) + ", and read again.")
         if json.dumps(song, sort_keys=True) != before:
             if changed:
                 copy["fetched"] = at

@@ -569,7 +569,7 @@ def test_other_ends_are_heard_anew(church, capsys, monkeypatch):
 
 def test_a_clip_whose_stretch_a_person_gives_does_not_wait_to_be_found_again(church, capsys, monkeypatch):
     before, _ = timed_and_drawn(church, monkeypatch, capsys)
-    church.kit("unset", CLIP, "stretch", capsys=capsys)
+    church.kit("unset", CLIP, "stretch", "--replace", capsys=capsys)
     code, said = church.kit("set", CLIP, "stretch", f"{before['stretch']['start']}-{before['stretch']['end']}", capsys=capsys)
     assert code == 0, said
     assert church.kit("do", CLIP, "time", capsys=capsys)[0] == 0

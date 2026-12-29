@@ -16,6 +16,7 @@ A part with nothing noted of who gave it is a person's word. No tool replaces a 
 
 from __future__ import annotations
 
+import filecmp
 import json
 import os
 import re
@@ -793,16 +794,20 @@ def as_stored(image) -> bytes:
     return out.getvalue()
 
 
-def _bring(source: Path, target: Path) -> None:
+def _bring(source: Path, target: Path, persons: bool = False) -> None:
     """Put a file in a sermon's working folder. A file from outside `work/` (a recording
     someone handed over, or one from a folder of old recordings) is copied, so the
     church's copy cannot change when the original is changed or remade. A file the kit
     made itself in `work/` is linked where the disk allows it, to save space, as nothing
-    else writes to it."""
+    else writes to it. `persons`: the one of that name that is there is a person's, and is
+    kept (kit.aside)."""
     if target.exists():
         if target.samefile(source):
             return
-        target.unlink()
+        if persons and not filecmp.cmp(source, target, shallow=False):
+            aside.move(target)
+        else:
+            target.unlink()
     if WORK.resolve() in source.resolve().parents:
         try:
             os.link(source, target)
@@ -812,12 +817,12 @@ def _bring(source: Path, target: Path) -> None:
     shutil.copy2(source, target)
 
 
-def _bring_in(record: dict, value: dict) -> str:
+def _bring_in(record: dict, value: dict, persons: bool = False) -> str:
     """Bring a working file into the record's folder in work/. Returns its name there."""
     source, folder = Path(value["file"]), work_folder(record)
     if source.is_absolute() and source.parent.resolve() != folder.resolve():
         folder.mkdir(parents=True, exist_ok=True)
-        _bring(source, folder / source.name)
+        _bring(source, folder / source.name, persons)
     return source.name
 
 
@@ -839,7 +844,12 @@ def put(record: dict, piece: str, value, *, by: str, tool: str = "", model: str 
     at = at or now()
     said = {"by": by, "tool": tool, "model": model, "at": at}
     before = _part(record, piece)
+    theirs = {} if piece == "sermon_bounds" and by != "person" else written_by_a_person(record, piece)  # a cut uses up where the sermon is
     outcome = _put(record, piece, value, clear, change, **said)
+    left = _values(record, piece) if theirs else {}
+    for part, was in theirs.items():
+        if _lost(was, left.get(part)):
+            aside.keep_value(ref(record), part, was)
     if outcome in ("set", "cleared") and piece not in ("wording", "loudness", "filed", "recording") and (note or what != "changed" or kept_history(record)):
         after = _part(record, piece)
         if piece in ("media", "posts"):
@@ -850,6 +860,37 @@ def put(record: dict, piece: str, value, *, by: str, tool: str = "", model: str 
         for part, was in parts.items():
             history.changed(record, part, was, by=by, tool=tool, at=at, what=what, note=note)
     return outcome
+
+
+def _values(record: dict, piece: str) -> dict:
+    """What a piece holds, part by part: each copy, each post, the words for each place; {} for a piece that is a file."""
+    name, _, which = piece.partition(".")
+    if name in ("transcript", "picture", *IN_THE_WORK[:-2], "filed") or name in work_files():
+        return {}
+    if name == "media":
+        found = {f"media.{m['id']}": m for m in copies.media(record)}
+    elif name == "posts":
+        found = {f"posts.{p['at']}": p for p in copies.posts(record)}
+    elif name == "wording":
+        found = {f"wording.{place}": words for place, words in written_words(record).items()}
+    else:
+        held = _part(record, name)
+        return {name: held} if held not in (None, "", [], {}) else {}
+    return json.loads(json.dumps({k: v for k, v in found.items() if not which or k == piece}))
+
+
+def written_by_a_person(record: dict, piece: str) -> dict:
+    """Those of them that a person gave."""
+    return {part: value for part, value in _values(record, piece).items() if who_gave(record, part) == "person"}
+
+
+def _lost(was, now) -> bool:
+    """Whether anything of a value is not in the one that is there now."""
+    if isinstance(was, dict) and isinstance(now, dict):
+        return any(k not in now or _lost(v, now[k]) for k, v in was.items())
+    if isinstance(was, list) and isinstance(now, list):
+        return any(v not in now for v in was)
+    return was != now
 
 
 def kept_history(record: dict) -> bool:
@@ -875,8 +916,10 @@ def _stands(record: dict, piece: str, by: str) -> bool:
 
 
 def persons_own(record: dict, piece: str) -> str:
-    """Why a transcript or a picture that is there is a person's, or "": they gave it, or corrected the kit's since."""
-    if piece not in ("transcript", "picture") or not has(record, piece):
+    """Why a piece that is there is a person's, or "": they gave it, or corrected the transcript that the kit wrote."""
+    if piece not in ("transcript", "picture") and piece not in work_files():
+        return f"a person gave its {piece}" if written_by_a_person(record, piece) else ""
+    if not has(record, piece):
         return ""
     if who_gave(record, piece) == "person":
         return f"a person gave this {piece}"
@@ -1025,7 +1068,7 @@ def _put_in_the_work(record: dict, piece: str, value, change: bool, *, by: str, 
         persons = bool(held) and _stands(record, piece, by)
         if persons and not change:
             return "kept"
-        stored = {"file": _bring_in(record, value)}
+        stored = {"file": _bring_in(record, value, bool(held) and who_gave(record, piece) == "person" and held.get("file") == Path(value["file"]).name)}
         if piece == WORKING:
             stored.update(original=value.get("original") or held.get("original") or stored["file"], kind=value["kind"])
             # The fingerprint is the recording as it arrived: a levelled or cut copy keeps it.

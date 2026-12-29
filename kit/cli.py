@@ -1531,6 +1531,10 @@ def _set(record: dict, args) -> int:
         return 0
     if args.piece == "note":  # a line shown under the transcript
         was = record.pop("note", None)
+        if was and was != args.value.strip():
+            from . import aside
+
+            aside.keep_value(records.ref(record), "note", was)
         if args.value.strip():
             record["note"] = args.value.strip()
         if records.kept_history(record) and record.get("note") != was:
@@ -1598,7 +1602,7 @@ def _set(record: dict, args) -> int:
     for m in copies.media(record) if args.piece == "media" else ():
         if m["id"] not in there and (others := [o["id"] for o in copies.media(record, m["at"]) if o["id"] != m["id"]]):
             print(f"  there are {len(others) + 1} copies at {m['at']} now: {', '.join([*others, m['id']])}. If the new one is there in place of the other: "
-                  f"churchkit unset {records.ref(record)} media.{others[0]}")
+                  f"churchkit unset {records.ref(record)} media.{others[0]} --replace")
     if renamed:
         print(f"  {renamed}")
     if args.piece == "sermon_bounds":
@@ -1649,7 +1653,7 @@ def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> 
     if given and (further or not posted):
         return "\n  ".join([f"{ref}: a person gave its {' and its '.join(given)}, which would stay as cut now. Nothing was set.",
                              "Ask the person. To have the kit make it again from the new cut, take it off, then set the start and stop again:",
-                             *(f"churchkit unset {ref} {p}" for p in given),
+                             *(f"churchkit unset {ref} {p} --replace" for p in given),
                              "If they will give another, cut as they want it, take this one off all the same, and hand that in after the cut "
                              f"(`churchkit set {ref} {given[0]} PATH`)."])
     if held and (further or not posted):
@@ -1676,7 +1680,7 @@ def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> 
         return f"{said}\n  It has been posted as it is ({', '.join(posted)}). Tell the person, and ask what they want done."
     fetched = any(flows.doer(flow.steps[a]) == "code" and "recording" in flows.gives(flow.steps[a]) and not flows._begins(flow.steps[a])
                   for a in flows.ancestors(flow, cut.id))
-    lines = [f"churchkit unset {ref} {p}" for p in ("recording", "transcript", "sections") if records.has(record, p)]
+    lines = [f"churchkit unset {ref} {p}" + (" --replace" if p == "recording" and records.persons_own(record, p) else "") for p in ("recording", "transcript", "sections") if records.has(record, p)]
     lines += [] if fetched else [f"churchkit set {ref} recording PATH     (the whole recording, as it was before the cut)"]
     lines += ["churchkit go", f"churchkit next {ref}     (do the steps that are yours, and `churchkit go` again, until it asks about the cut)",
               f"churchkit set {ref} sermon_bounds '{bounds}'"]
@@ -1760,9 +1764,6 @@ def cmd_unset(args) -> int:
                 records.save(record)
                 print(f"{records.ref(record)}: the new start and stop are taken back, and the sermon stays as it is cut now")
                 return 0
-        if (why := records.persons_own(record, args.piece)) and not args.replace:
-            raise SystemExit(f"{records.ref(record)}: {why}. Nothing was taken off. Ask first: a tool may make another in its place, and what a person did would have to be done again.\n"
-                             f"  When they have said that it may go: churchkit unset {records.ref(record)} {args.piece} --replace   (a copy is kept in work/dropped/)")
         page = _page(record)
         flows.note_all_waiting(record)
         flows.keep_page(record)
@@ -1772,6 +1773,8 @@ def cmd_unset(args) -> int:
 
 
 def _unset(record: dict, args) -> int:
+    from . import aside
+
     piece, _, which = args.piece.partition(".")
     ref, at = records.ref(record), records.now()
     if piece in ("media", "posts", "wording", "places"):
@@ -1790,11 +1793,18 @@ def _unset(record: dict, args) -> int:
         raise SystemExit(f"{args.piece!r} is not a piece that can be taken off. `churchkit pieces` lists them.")
     else:
         wanted = [piece]
+    if (why := next(filter(None, (records.persons_own(record, w) for w in wanted)), "")) and not args.replace:
+        raise SystemExit(f"{ref}: {why}. Nothing was taken off. Ask first: something else may be made in its place, and what a person did would have to be done again.\n"
+                         f"  When they have said that it may go, or were the one who asked for it: churchkit unset {ref} {args.piece} --replace"
+                         + ("" if piece in records.work_files() else "   (a copy is kept in work/dropped/)"))
     if piece in records.work_files():  # of one that has finished, its files are taken up again
         for flow in _flows_of(record):
             flows.open_again(flow, record)
     was = {w: record.get(w) for w in wanted}
+    theirs = {part: value for w in wanted for part, value in records.written_by_a_person(record, w).items()}
     gone = [w for w in wanted if records.take_off(record, w)]
+    for part, value in theirs.items():
+        aside.keep_value(ref, part, value)
     if not gone:
         print(f"{ref}: has no {args.piece}")
         return 0
@@ -2351,7 +2361,7 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("piece", help="a piece's name; for one copy, media.NAME; for one place, posts.NAME or wording.NAME")
     p.add_argument("--note", default="", help="why: kept in the sermon's history")
     p.add_argument("--by", default="", metavar="WHO", help="whose word it is; asked for where config/who-may.toml has the line `correct`")
-    p.add_argument("--replace", action="store_true", help="also a transcript or a picture that a person gave or corrected (ask first); a copy is kept in work/dropped/")
+    p.add_argument("--replace", action="store_true", help="also what a person gave or corrected (ask first); a copy is kept in work/dropped/")
     p.set_defaults(run=cmd_unset)
     p = sub.add_parser("note", help="add a note to a sermon's history")
     p.add_argument("sermon")

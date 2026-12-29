@@ -407,7 +407,7 @@ def test_another_address_is_another_copy_and_it_is_said(church, capsys):
     church.kit("set", name, "media", '{"at": "youtube", "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa"}', capsys=capsys)
     code, said = church.kit("set", name, "media", '{"at": "youtube", "url": "https://www.youtube.com/watch?v=bbbbbbbbbbb"}', capsys=capsys)
     assert f"churchkit unset {name} media.youtube" in said
-    church.kit("unset", name, "media.youtube", capsys=capsys)
+    church.kit("unset", name, "media.youtube", "--replace", capsys=capsys)
     assert [m["url"][-1] for m in church.records.read(name)["media"]] == ["b"]
 
 

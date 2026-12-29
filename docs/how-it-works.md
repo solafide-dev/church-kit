@@ -214,7 +214,7 @@ more.
 | Command | What it does |
 | --- | --- |
 | `set SERMON PIECE VALUE` | Corrects a detail. `--note "..."` says why. |
-| `unset SERMON PIECE` | Removes a detail, so a tool can fill it in again. |
+| `unset SERMON PIECE` | Removes a detail, so a tool can fill it in again. If a person gave it, ask them first, then add `--replace`. |
 | `note SERMON "..."` | Adds a note to its history. |
 | `edges SERMON` | Listens to the start and end of the sermon again, and shows which words are kept. |
 | `transcripts` | Finds transcripts with missing words, missing periods or made-up lines. `--fix` fixes them. `--again SERMON` transcribes one again and tells you how much changed. `--put-back` restores a line that was left out. |

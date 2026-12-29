@@ -114,7 +114,7 @@ churchkit set SERMON posts '{"at": "youtube", "url": "https://www.youtube.com/wa
 ```
 
 If you entered the wrong address, add the right one, and then remove the wrong one with the command it prints.
-`churchkit unset SERMON posts.youtube` removes the record of the post, and `media.youtube` removes the record of the copy. Neither one touches the post
+`churchkit unset SERMON posts.youtube --replace` removes the record of the post, and `media.youtube` removes the record of the copy. Neither one touches the post
 itself.
 
 ## Hand a piece back to the tools
@@ -129,11 +129,12 @@ one. ChurchKit lists the steps it will redo, including any files that were made 
 the artwork and the video. It doesn't redo writing (like a summary that came from a transcript), and it never
 posts again. `wording.youtube` removes the description written for YouTube, if it isn't posted yet.
 
-**If a person gave the picture or the transcript, or corrected the transcript,** `unset` doesn't remove it until you've asked them. After they say yes, add
-`--replace`.
+**If a person gave it or corrected it,** `unset` doesn't remove it until you've asked them. That goes for everything: a summary, the description for YouTube, a title, a picture, a transcript. After they
+say yes, or if they're the one who asked for it, add `--replace`. If a person gives something new with `set`, nobody is asked again.
 
-ChurchKit keeps a copy of every transcript and picture it removes, and of a person's when a new one takes its place. The copy is in `work/dropped/`, in a folder
-with the day's date, and the command says where. It's only on that computer. To put one back, use `churchkit set SERMON transcript FILE` or `churchkit set SERMON picture FILE`.
+ChurchKit keeps a copy of whatever a person gave, when it's removed or something else takes its place, and of every transcript and picture it removes. The copy is in `work/dropped/`, in a folder
+with the day's date, and the command says where. It's only on that computer. To put a transcript or a picture back, use `churchkit set SERMON transcript FILE` or `churchkit set SERMON picture FILE`. For
+words, give the text again with `churchkit set`. A recording, video or caption file that you take off stays in the sermon's folder in `work/`.
 
 ## Do a step again
 

@@ -136,7 +136,7 @@ churchkit set service/2026-12-27 time "10:00"
 ```
 
 Your change stays, even if you bring the service in again. If it's also been changed in your planning software, ChurchKit keeps yours and
-shows you both. To use the other one, run `churchkit unset service/2026-12-27 time`
+shows you both. To use the other one, run `churchkit unset service/2026-12-27 time --replace`
 and bring the service in again. The lines count as one item, so if you change one line here, ChurchKit keeps your whole order. For anything
 bigger than a small fix, change it in your planning software.
 

@@ -8,6 +8,7 @@ which is saved with the rest.)
 
 from __future__ import annotations
 
+import json
 import shutil
 from datetime import date
 from pathlib import Path
@@ -15,6 +16,24 @@ from pathlib import Path
 from . import ROOT, WORK, machine
 
 FOLDER = WORK / "dropped"
+
+
+def _place(name: Path, held: bytes) -> tuple[Path, bool]:
+    """Where a copy goes, beside others of that name, and whether this very one is there already."""
+    target = first = FOLDER / date.today().isoformat() / name
+    n = 1
+    while target.exists():
+        if target.read_bytes() == held:
+            return target, True
+        n += 1
+        target = first.with_name(f"{first.stem}-{n}{first.suffix}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    return target, False
+
+
+def _say(what: str, target: Path) -> Path:
+    machine.say(f"as it was, {what} is kept in {target.relative_to(ROOT).as_posix()}, on this machine")
+    return target
 
 
 def keep(path: Path, now: bytes | None = None) -> Path | None:
@@ -26,14 +45,31 @@ def keep(path: Path, now: bytes | None = None) -> Path | None:
     if held == now:
         return None
     name = path.relative_to(WORK if WORK in path.parents else ROOT)
-    target, n = FOLDER / date.today().isoformat() / name, 1
-    while target.exists():
-        if target.read_bytes() == held:
-            break  # this very file, kept today already
-        n += 1
-        target = target.with_name(f"{path.stem}-{n}{path.suffix}")
-    else:
-        target.parent.mkdir(parents=True, exist_ok=True)
+    target, there = _place(name, held)
+    if not there:
         shutil.copy2(path, target)
-    machine.say(f"as it was, {name.as_posix()} is kept in {target.relative_to(ROOT).as_posix()}, on this machine")
-    return target
+    return _say(name.as_posix(), target)
+
+
+def move(path: Path) -> Path:
+    """Move a file of the working folder here, which may be a long recording: nothing is copied or read."""
+    name = path.relative_to(WORK)
+    target = first = FOLDER / date.today().isoformat() / name
+    n = 1
+    while target.exists():
+        n += 1
+        target = first.with_name(f"{first.stem}-{n}{first.suffix}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    path.replace(target)
+    return _say(name.as_posix(), target)
+
+
+def keep_value(reference: str, piece: str, value) -> Path:
+    """Write down what a piece of a record held: words as they are, and anything else as `churchkit set` takes it."""
+    words = isinstance(value, str)
+    held = (value if words else json.dumps(value, ensure_ascii=False, indent=1)).rstrip("\n") + "\n"
+    # The name is put together and not given a suffix, since a piece may have a full stop in it (wording.youtube).
+    target, there = _place(Path(reference) / f"{piece.replace('/', '-')}{'.txt' if words else '.json'}", held.encode("utf-8"))
+    if not there:
+        target.write_bytes(held.encode("utf-8"))
+    return _say(f"the {piece} of {reference}", target)

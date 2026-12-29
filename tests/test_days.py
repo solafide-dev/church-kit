@@ -129,7 +129,7 @@ def test_with_no_day_nothing_waits(church, capsys, monkeypatch, clock):
     church.write("config/facebook.toml", SEEN)
     church.providers.config.cache_clear()
     church.kit("set", CLIP, "goes_out", "friday", capsys=capsys)
-    church.kit("unset", CLIP, "goes_out", capsys=capsys)
+    church.kit("unset", CLIP, "goes_out", "--replace", capsys=capsys)
     church.kit("go", capsys=capsys)
     assert out(church, [CLIP]) == [True]
 

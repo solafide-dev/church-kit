@@ -332,7 +332,7 @@ def test_what_a_person_gave_after_the_cut_is_not_dropped_for_the_old_one(cut, ca
     for more in ((), ("--further",)):
         code, said = _asks(church, capsys, 1, 120, *more)
         assert code == 1 and "a person gave its video" in said and f"churchkit unset {sermon} video" in said, said
-    church.kit("unset", sermon, "video", capsys=capsys)
+    church.kit("unset", sermon, "video", "--replace", capsys=capsys)
 
     # Nor is one taken while a move waits: it would keep the ends the sermon has now.
     for more in ((), ("--further",)):
@@ -342,7 +342,7 @@ def test_what_a_person_gave_after_the_cut_is_not_dropped_for_the_old_one(cut, ca
             assert code == 1 and "is being moved" in said and "Nothing was set" in said and f"unset {sermon} sermon_bounds" in said, said
         church.kit("unset", sermon, "sermon_bounds", capsys=capsys)
     assert church.kit("set", sermon, "video", clip, capsys=capsys)[0] == 0
-    church.kit("unset", sermon, "video", capsys=capsys)
+    church.kit("unset", sermon, "video", "--replace", capsys=capsys)
 
     # Its recording, as long as the one before: a move waiting is said to be impossible, and a trim is of the new one.
     better = tmp_path / "better.mp3"

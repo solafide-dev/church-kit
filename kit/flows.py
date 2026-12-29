@@ -1098,7 +1098,7 @@ def still_old(flow: Flow, record: dict) -> list[str]:
         if different and records.who_gave(record, f"wording.{place}") == "person":
             out.append(f"the words for {place} are a person's, and {_changed_words(different, 'they were given')}. If they show the old one, "
                        f"give new ones: churchkit set {records.ref(record)} wording '{{\"{place}\": {{\"title\": \"...\", \"words\": \"...\"}}}}' "
-                       f"(or have them written again: churchkit unset {records.ref(record)} wording.{place})")
+                       f"(or have them written again: churchkit unset {records.ref(record)} wording.{place} --replace)")
     return out
 
 
