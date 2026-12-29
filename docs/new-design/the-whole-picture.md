@@ -172,7 +172,7 @@ flowchart TD
   kit -->|starts, for one task| helper
 ```
 
-**The agent runs ChurchKit.** A church has one. It's always there, in a chat or on a schedule. It works through its queue, and it's the
+**The agent runs ChurchKit.** A church has one. It's always there, in a chat or on a schedule. It works through the tasks it's handed, and it's the
 one that talks to people.
 
 **ChurchKit runs a helper.** A helper gets one task and is gone when the task is done. It never talks to people. A church can have none, one, or
