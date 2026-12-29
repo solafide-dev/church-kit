@@ -1,4 +1,4 @@
-# churchkit reference
+# `churchkit reference`
 
 Writes the guides that are read straight off the kit's own files, so that they say what those files say.
 

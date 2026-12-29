@@ -1,4 +1,4 @@
-# churchkit build
+# `churchkit build`
 
 The name that `churchkit make website` had before version 0.8. It still works, and says so.
 

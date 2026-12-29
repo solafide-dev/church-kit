@@ -1,4 +1,4 @@
-# churchkit songs
+# `churchkit songs`
 
 The church's library of songs: lists it, finds a song, says which two may be one, and writes down what a person answers.
 

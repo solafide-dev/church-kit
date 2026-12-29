@@ -1,4 +1,4 @@
-# churchkit design
+# `churchkit design`
 
 Begins, shows and records the church's yes to how the card, the slides, the bulletin and the clips look.
 

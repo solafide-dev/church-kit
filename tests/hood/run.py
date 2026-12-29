@@ -19,7 +19,7 @@ PAGES = REPO / "docs" / "under-the-hood"
 SHOWN = "/home/you/church"  # what a page has in place of the folder it was run in
 BEGINS = "2026-12-28 15:00"
 MARK = re.compile(r"^<!-- (church|hidden|clock):(.*?)-->[ \t]*$|^```console\n(.*?)^```[ \t]*$", re.S | re.M)
-HASH = re.compile(r"\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,64}\b")
+HASH = re.compile(r"\b[0-9a-f]{7,64}\b")  # a commit's short name may be all digits, or all letters
 LONGEST = 120  # seconds for one command
 
 

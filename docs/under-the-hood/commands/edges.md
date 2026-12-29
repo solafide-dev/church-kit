@@ -1,4 +1,4 @@
-# churchkit edges
+# `churchkit edges`
 
 Hears the few seconds around a sermon's start and stop again, and prints each word with its second.
 

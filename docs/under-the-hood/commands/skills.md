@@ -1,4 +1,4 @@
-# churchkit skills
+# `churchkit skills`
 
 Shows the skills in the church's folder, and links them where the agent's product looks for skills of its own.
 

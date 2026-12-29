@@ -1,4 +1,4 @@
-# churchkit version
+# `churchkit version`
 
 Says which kit is here, what the church has not taken in yet, and which decisions nobody has marked as read; `--read` records that all of it is done.
 

@@ -1,4 +1,4 @@
-# churchkit save-order
+# `churchkit save-order`
 
 Keeps the order of one service under a name, for others to begin from.
 

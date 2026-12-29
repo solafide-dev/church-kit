@@ -1,4 +1,4 @@
-# churchkit send
+# `churchkit send`
 
 Puts something that was made where it is needed, now and outside any flow: the website in its public repository, or a file in a folder, in Drive or in an email.
 

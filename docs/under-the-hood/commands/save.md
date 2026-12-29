@@ -1,4 +1,4 @@
-# churchkit save
+# `churchkit save`
 
 Sends what changed in the church's folder to its private repository, as one saved change, outside any flow.
 

@@ -36,6 +36,6 @@ more words are made for these pages, and a page that uses one says so:
     $ churchkit ...  is `python -m kit` here: ./churchkit's own way to uv is not run
 
 Each command is one minute after the one before, by a clock that the kit is given in place of the machine's. There is no network,
-no uv, no key, no git name but the made-up one. Numbers of seven letters and digits and more that are no words (a commit, a digest)
-are not compared, since they change with the kit; everything else is.
+no uv, no key, no git name but the made-up one. A word of seven or more of the digits and the letters a to f (a commit, a digest, also a
+number that long) is not compared, since it changes with the kit; everything else is.
 """

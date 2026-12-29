@@ -1,4 +1,4 @@
-# churchkit checks
+# `churchkit checks`
 
 Lists the rules that sermons are held to beside what the kit always checks, and whether each is on. It does not run them.
 

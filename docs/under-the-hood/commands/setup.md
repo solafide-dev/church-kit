@@ -1,4 +1,4 @@
-# churchkit setup
+# `churchkit setup`
 
 `churchkit setup website` gives the sermon website a public repository of its own, a key for it, GitHub Pages and its address. Without `--yes` it only says what it would do.
 

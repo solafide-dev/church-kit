@@ -1,4 +1,4 @@
-# churchkit clips
+# `churchkit clips`
 
 Lists the clips of one sermon, or all: where each is in it, where it was posted, and whether the sermon changed under it.
 

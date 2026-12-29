@@ -1,4 +1,4 @@
-# churchkit tools
+# `churchkit tools`
 
 Lists every tool, the kit's and the church's, with who does its work and whether its set-up is done.
 

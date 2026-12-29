@@ -1,4 +1,4 @@
-# churchkit check
+# `churchkit check`
 
 Looks through everything the church keeps, says what is wrong, and changes nothing.
 

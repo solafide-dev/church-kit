@@ -1,4 +1,4 @@
-# churchkit provider
+# `churchkit provider`
 
 Says everything about one outside system: what it offers, each way in with its set-up, and the settings in force. With `--check` it tries the way in.
 

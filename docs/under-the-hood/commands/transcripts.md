@@ -1,4 +1,4 @@
-# churchkit transcripts
+# `churchkit transcripts`
 
 Finds transcripts that lack what was said or have lines nobody said, and transcribes a sermon again or takes such lines out.
 

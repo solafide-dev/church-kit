@@ -1,4 +1,4 @@
-# churchkit migrate
+# `churchkit migrate`
 
 Moves a church's files from the layout of an older kit to that of this one.
 

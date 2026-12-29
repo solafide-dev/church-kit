@@ -1,4 +1,4 @@
-# churchkit update
+# `churchkit update`
 
 Lays a newer version of the kit over the church's folder, as one commit here, and sends nothing.
 

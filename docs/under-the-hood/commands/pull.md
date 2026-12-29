@@ -1,4 +1,4 @@
-# churchkit pull
+# `churchkit pull`
 
 Brings in what somebody else, or another machine, saved to the church's repository, and keeps what was changed here and not saved.
 

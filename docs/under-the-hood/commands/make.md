@@ -1,4 +1,4 @@
-# churchkit make
+# `churchkit make`
 
 Makes something from the church's data on this machine: the whole website, or one thing of one sermon or service. It sends nothing.
 

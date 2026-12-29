@@ -1,4 +1,4 @@
-# churchkit fetch
+# `churchkit fetch`
 
 Installs the Python packages that only some jobs need, before the first of those jobs.
 

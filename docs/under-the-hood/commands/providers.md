@@ -1,4 +1,4 @@
-# churchkit providers
+# `churchkit providers`
 
 Lists every outside system the kit knows, the way in that is in force for each, and which of the church's work goes through it. It asks nobody outside.
 

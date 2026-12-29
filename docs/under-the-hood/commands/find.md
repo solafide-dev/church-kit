@@ -1,4 +1,4 @@
-# churchkit find
+# `churchkit find`
 
 Lists the records of which one part was made by an older kit, by one tool, or by a person, an agent or a tool.
 

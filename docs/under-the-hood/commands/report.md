@@ -1,4 +1,4 @@
-# churchkit report
+# `churchkit report`
 
 Writes a report to the people who make ChurchKit, takes the church out of it, and tells the agent how to post it; the command itself posts nothing.
 

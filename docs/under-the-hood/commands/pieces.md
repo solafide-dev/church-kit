@@ -1,4 +1,4 @@
-# churchkit pieces
+# `churchkit pieces`
 
 Lists every piece of data the kit knows, with what each one is; with `--schema`, its exact shape too.
 

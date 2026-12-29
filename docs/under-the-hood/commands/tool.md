@@ -1,4 +1,4 @@
-# churchkit tool
+# `churchkit tool`
 
 Says everything about one tool: its settings in force and where each comes from, its set-up, and what an agent is asked.
 

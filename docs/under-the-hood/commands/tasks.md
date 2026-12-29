@@ -1,4 +1,4 @@
-# churchkit tasks
+# `churchkit tasks`
 
 Lists every job the kit knows and the tools that do it, or says of one job what it needs and what it hands back.
 
