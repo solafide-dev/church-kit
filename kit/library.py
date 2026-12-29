@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 
-from . import contracts, history, openlyrics, progress, records, services, songs
+from . import aside, contracts, history, openlyrics, progress, records, services, songs
 from .text import slugify
 
 KIND = "song"
@@ -321,6 +321,7 @@ def join(keep: dict, other: dict, words: dict | None = None, note: str = "") -> 
         raise SystemExit("\n".join(["They were not joined:", *wrong]))
     records.save(keep)
     moved = _point(other["id"], keep["id"], called)
+    aside.keep(records.path_for(records.ref(other)))
     records.path_for(records.ref(other)).unlink(missing_ok=True)  # git keeps it, and the history says so
     progress.path_for(records.ref(other)).unlink(missing_ok=True)
     for song in every():
@@ -490,7 +491,7 @@ def command(args) -> int:
         words = get(args.words) if args.words else None
         if words is not None and words["id"] not in (a["id"], b["id"]):
             raise SystemExit("--words names one of the two: the one whose words are used.")
-        told = [d for d in songs.differences(a, b) if d.startswith("words: ") and "only" not in d]
+        told = [d for d in songs.differences(a, b) if d.startswith("words: ")] if a.get("parts") and b.get("parts") else []  # where one alone has words, those are used
         if told and words is None:
             raise SystemExit(f"Their words are not the same ({told[0].removeprefix('words: ')}). Say whose are used, with --words {a['id']} or --words {b['id']}. "
                              f"`churchkit show song/{a['id']}` shows one of them.")

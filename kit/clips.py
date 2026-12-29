@@ -246,7 +246,7 @@ def stopped(clip: dict) -> str:
 
 def may_go(clip: dict) -> str:
     """Why a clip must not go out to anybody, or "": that, or its sermon has other words there now."""
-    return stopped(clip) or (told(clip) if under(clip)["state"] in ("changed", "moved") else "")
+    return stopped(clip) or (told(clip) if under(clip)["state"] != "same" else "")
 
 
 def may_post(job) -> str:
@@ -505,6 +505,8 @@ def told(clip: dict) -> str:
     if held["state"] == "moved":
         return (f"the sermon's times have changed: these words are now at {held['to']['start']} to {held['to']['end']} seconds. The step that times the words "
                 f"moves the clip by itself; or: churchkit set {ref} stretch {held['to']['start']}-{held['to']['end']}")
+    if held["state"] == "gone" and (clip.get("stretch") or {}).get("said"):  # one that never had any words has nothing to be held against
+        return f"its sermon, {sermon['id']}, has no transcript now, so nobody can tell whether these are still its words. Have it transcribed again: churchkit next {sermon['id']}"
     if held["state"] == "changed":
         return f"the sermon's transcript has other words there now: \"{ends(held['now']) or '(none)'}\". If the clip is somewhere else now: churchkit set {ref} stretch START-END"
     return ""

@@ -10,8 +10,8 @@ from kit import DIST, contracts, live, records
 
 
 def files(job) -> list[dict]:
-    """What is to be sent: [{"name", "file"}], one for the website (a folder), or one for
-    each thing the step is for."""
+    """What is to be sent: [{"name", "file", "of"}], one for the website (a folder), or one for
+    each thing the step is for, with the record that it is of."""
     what = str(job.settings.get("what") or "")
     if what == "website":
         wrong = live.unfit(DIST)
@@ -34,7 +34,7 @@ def files(job) -> list[dict]:
         path = records.file_of(record, what)
         if path is None:
             raise SystemExit(f"{records.ref(record)} has no {piece.title.lower()} on this machine. Make it first, or send it from the machine that made it.")
-        found += _a_clip(job, record, path) if records.kind_of(record) == "clip" and what == "video" else [{"name": records.called(record), "file": path}]
+        found += _a_clip(job, record, path) if records.kind_of(record) == "clip" and what == "video" else [{"name": records.called(record), "file": path, "of": records.ref(record)}]
     return found
 
 
@@ -53,13 +53,13 @@ def _a_clip(job, record: dict, video) -> list[dict]:
             named = folder / f"{record['id']}{path.suffix.lower()}"
             named.unlink(missing_ok=True)
             records._bring(path, named)
-            out.append({"name": name if piece == "video" else f"{name}: its cover", "file": named})
+            out.append({"name": name if piece == "video" else f"{name}: its cover", "file": named, "of": records.ref(record)})
     words = {place: w for place, w in records.written_words(record).items() if not copies.posted(record, place)}
     if words:
         text = folder / f"{record['id']}.txt"
         when = f"Goes out on {days.said(record[days.PIECE])}\n\n" if record.get(days.PIECE) else ""
         text.write_text(when + "\n\n".join(f"== {place} ==\n\n" + "\n\n".join(filter(None, [w.get("title"), w["words"]])) for place, w in words.items()) + "\n", encoding="utf-8", newline="\n")
-        out.append({"name": f"{name}: its words", "file": text})
+        out.append({"name": f"{name}: its words", "file": text, "of": records.ref(record)})
     elif not copies.posts(record):
         job.log(f"{records.ref(record)} has no words written for a post, so its video goes without any")
     return out
@@ -96,9 +96,19 @@ def run_all(job) -> dict:
     return {}
 
 
+def _asks_whose(job) -> bool:
+    """Whether the provider's program takes `of`. One of the church's own, from before it was handed over, may not."""
+    import inspect
+
+    from kit import providers
+
+    held = inspect.signature(getattr(providers.module(job.provider), providers._fn(job.way.name, "delivery", "send"))).parameters
+    return "of" in held or any(p.kind is p.VAR_KEYWORD for p in held.values())
+
+
 def _send(job, what: str) -> None:
     for each in files(job):
-        job.through(what=what, name=each["name"], file=each["file"], **({"fewer": True} if job.args.get("fewer") else {}))
+        job.through(what=what, name=each["name"], file=each["file"], **({"of": each["of"]} if _asks_whose(job) and each.get("of") else {}), **({"fewer": True} if job.args.get("fewer") else {}))
     if what == "website" and job.args.get("build", True):
         from kit import making
 
@@ -134,4 +144,4 @@ def prepare(job) -> dict:
     from kit import tools
 
     asked = Template(tools.prompt(job.tool)).safe_substitute({k: v for k, v in job.settings.items()})
-    return {"instructions": asked, "material": "\n".join(f"- {each['name']}: `{each['file']}`" for each in files(job))}
+    return {"instructions": asked, "material": "\n".join(f"- {each['name']}{' (' + each['of'] + ')' if each.get('of') else ''}: `{each['file']}`" for each in files(job))}

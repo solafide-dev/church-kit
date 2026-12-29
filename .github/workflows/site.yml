@@ -22,6 +22,7 @@ on:
       - data/*.json
       - church.toml
       - design/**
+      - resources/**
       - branding/**
       - config/make-website.toml
       - config/sermon-index.toml

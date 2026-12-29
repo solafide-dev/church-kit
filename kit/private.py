@@ -26,6 +26,8 @@ def moved() -> bool:
 
     try:
         return int(records.data_format() or 0) >= SINCE  # by the records themselves: the marker comes with the kit
+    except SystemExit:  # the marker cannot be read, which `churchkit check` says
+        return not records._old_ones()
     except (OSError, ValueError, AttributeError):
         return False
 

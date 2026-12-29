@@ -650,6 +650,9 @@ def test_the_question_for_a_clip_is_one_text_with_all_that_goes_out(folk):
     post = lambda place: f'[steps.{place}]\ntool = "post-clip"\nafter = ["approve"]\nwith = {{ place = "{place}" }}\n'
     folk.write("flows/clips.toml", 'title = "C"\non = "clip"\nexpects = ["stretch", "video", "wording", "cover"]\n[steps.words]\ntool = "custom-see"\n[steps.approve]\npause = "The clip and its words are right."\nafter = ["words"]\n' + post("facebook") + post("youtube"))
     agree(folk)
+    sermon = folk.records.read(ID)
+    folk.records.put(sermon, "transcript", {"model": "test", "duration": 20.0, "segments": [[1.0, 9.0, "Come with empty hands."]]}, by="tool", tool="transcribe")
+    folk.records.save(sermon)
     clip = folk.records.new("clip", "2027-01-03-a-gift", sermon=ID, title="A gift", stretch={"start": 1.0, "end": 9.0, "said": "Come with empty hands."})
     clip.work["flows"] = {"clips": {}}
     for piece, name, size in (("video", "clip.mp4", 2_340_000), ("cover", "cover.jpg", 41_000)):

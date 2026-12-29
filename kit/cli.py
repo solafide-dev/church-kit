@@ -1509,7 +1509,11 @@ def _set(record: dict, args) -> int:
     if not records.is_sermon(record):
         return _set_on_a_thing(record, args.piece, args.value, args.note)
     if args.piece in ("public", "hidden"):
-        yes = args.value.strip().lower() in ("true", "yes", "1")
+        word = args.value.strip().lower()
+        if word not in ("true", "yes", "1", "false", "no", "0"):
+            raise SystemExit(f"{args.piece!r} is true or false, and {args.value!r} is neither. Nothing was set. To {'show it' if args.piece == 'public' else 'hide it'}: "
+                             f"churchkit set {records.ref(record)} {args.piece} true. To {'hide it' if args.piece == 'public' else 'have its flow decide again'}: churchkit set {records.ref(record)} {args.piece} false")
+        yes = word in ("true", "yes", "1")
         shown = yes if args.piece == "public" else not yes
         if args.piece == "public" and shown:
             _shown_past_a_pause(record, args)
@@ -1553,6 +1557,11 @@ def _set(record: dict, args) -> int:
         value = args.value
     if args.piece in ("transcript", "recording", "video", "picture", "subtitles") and not isinstance(value, dict):
         value = {"file": str(value)} if args.piece != "picture" or not str(value).startswith("https://") else {"url": value}
+    if args.piece == "transcript" and set(value) == {"file"}:  # one that was kept, or written elsewhere, as data/transcripts/ has them
+        try:
+            value = json.loads(Path(value["file"]).expanduser().read_text(encoding="utf-8"))
+        except (OSError, ValueError) as err:
+            raise SystemExit(f"{value['file']} cannot be read as a transcript ({err}). Nothing was set. docs/data-format.md has how one is written.") from None
     if args.piece in (days.PIECE, days.WHERE):
         value = _day_or_places(record, args.piece, value)
     if args.piece == "recording":
@@ -1629,6 +1638,9 @@ def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> 
     if cut is None:
         return ""
     posted = [flows._label(s) for s in flow.steps.values() if flows.is_posting(s) and "done" in (flows.ledger(flow, record).get(s.id) or {})]
+    by_a_step = {days.place_of(s) for s in flow.steps.values() if flows.is_posting(s) and "done" in (flows.ledger(flow, record).get(s.id) or {})}
+    # By hand, or in another flow: it is out all the same. Not the longer recording that the sermon was cut from, such as the livestream.
+    posted += [p["at"] for p in copies.posts(record) if p["at"] not in by_a_step and not copies.longer(copies.one(record, p.get("media", "")) or {})]
     flows.open_again(flow, record)  # its files, when it had finished on this machine
     held, why = edges.whole(record)
     opened = None  # the pauses to be asked again, once the cut is open
@@ -1748,6 +1760,9 @@ def cmd_unset(args) -> int:
                 records.save(record)
                 print(f"{records.ref(record)}: the new start and stop are taken back, and the sermon stays as it is cut now")
                 return 0
+        if (why := records.persons_own(record, args.piece)) and not args.replace:
+            raise SystemExit(f"{records.ref(record)}: {why}. Nothing was taken off. Ask first: a tool may make another in its place, and what a person did would have to be done again.\n"
+                             f"  When they have said that it may go: churchkit unset {records.ref(record)} {args.piece} --replace   (a copy is kept in work/dropped/)")
         page = _page(record)
         flows.note_all_waiting(record)
         flows.keep_page(record)
@@ -2052,17 +2067,22 @@ def _say_left_waiting(record: dict) -> None:
 
 
 def cmd_save_order(args) -> int:
-    from . import services
-    from .text import slugify
+    from . import aside, services
 
     with records.BOOKS:
         service = _sermon(args.service if "/" in args.service else f"service/{args.service}")
         if service.get("type") != "service":
             raise SystemExit(f"{args.service} is not an order of service.")
         held = next((s for s in records.every(on="saved-order") if s["name"].casefold() == args.name.casefold()), None)
-        order = held or records.new("saved-order", slugify(args.name), name=args.name)
-        for piece, value in services.to_save(service, args.bare).items():
-            records.put(order, piece, value, by="person")
+        order = held or records.new("saved-order", services.free_id(args.name), name=args.name)
+        pieces = services.to_save(service, args.bare)
+        if held and any(held.get(piece) != value for piece, value in pieces.items()):
+            if not args.replace:
+                raise SystemExit(f"There is a saved order {held['name']!r} already, with {len(held.get('lines') or [])} lines, and this one is not the same. Nothing was saved. To keep both, give this one another name. "
+                                 f"To put it in place of that one, when somebody has said so: the same command with --replace. To look at that one: churchkit show {records.ref(held)}")
+            aside.keep(records.path_for(records.ref(held)))
+        for piece, value in pieces.items():
+            records.put(order, piece, value, by="person", note=f"Saved from {records.ref(service)}." if held else "")
         records.save(order)
     print(f"{records.ref(order)}: {len(order['lines'])} lines, from {records.ref(service)}. A service begins from it in a flow whose first step is the tool "
           f"`service-from-saved-order`. To change a line: churchkit set {records.ref(order)} lines '[...]'")
@@ -2331,6 +2351,7 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("piece", help="a piece's name; for one copy, media.NAME; for one place, posts.NAME or wording.NAME")
     p.add_argument("--note", default="", help="why: kept in the sermon's history")
     p.add_argument("--by", default="", metavar="WHO", help="whose word it is; asked for where config/who-may.toml has the line `correct`")
+    p.add_argument("--replace", action="store_true", help="also a transcript or a picture that a person gave or corrected (ask first); a copy is kept in work/dropped/")
     p.set_defaults(run=cmd_unset)
     p = sub.add_parser("note", help="add a note to a sermon's history")
     p.add_argument("sermon")
@@ -2364,6 +2385,7 @@ def commands() -> argparse.ArgumentParser:
     p.add_argument("service")
     p.add_argument("name", help="what to call it: \"Sunday morning\"")
     p.add_argument("--bare", action="store_true", help="leave out that day's songs and readings too")
+    p.add_argument("--replace", action="store_true", help="put it in place of the saved order of that name (ask first); a copy of that one is kept in work/dropped/")
     p.set_defaults(run=cmd_save_order)
     p = sub.add_parser("songs", help="the church's library of songs: list it, find a song, join two that are one, write files for OpenLP")
     p.add_argument("words_to_find", nargs="*", metavar="WORDS", help="only the songs with these words in the title, a writer's name, the hymnal's number or the song")

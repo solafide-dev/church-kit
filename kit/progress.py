@@ -42,10 +42,15 @@ def path_for(ref: str) -> Path:
     return FOLDER / kind / f"{name}.json"
 
 
+# The files that cannot be used, while `churchkit check` looks at all there is: each is named there, and
+# passed over in the reading of the rest. Empty at any other time.
+PASSED: set[Path] = set()
+
+
 def read(ref: str) -> dict:
     """The work on a record as it is on disk; {} when there is none."""
     path = path_for(ref)
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    return json.loads(path.read_text(encoding="utf-8")) if path not in PASSED and path.exists() else {}
 
 
 def of(record: dict) -> dict:

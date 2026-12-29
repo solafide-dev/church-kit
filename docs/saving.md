@@ -32,7 +32,7 @@ after = ["youtube", "spotify"]
 `data/`, `flows/`, `config/`, `resources/`, `design/`, `custom/`, `agent/`, `church.toml`, and a schedule of your own in
 `.github/workflows/`. The
 list is in the setting `paths` in `config/github.toml`. ChurchKit never saves anything else, so any other file
-stays on your computer.
+stays on your computer. That includes a skill in `.agents/skills/`: put your own in `custom/skills/`, and `churchkit save` tells you if you forgot.
 
 ChurchKit runs `churchkit check` first. If there's an error, it doesn't save, and it tells you what
 to fix.

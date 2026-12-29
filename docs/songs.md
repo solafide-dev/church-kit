@@ -86,7 +86,8 @@ churchkit songs --apart the-solid-rock rock-of-ages        # they are two: never
 
 If the lyrics are different, say which ones to keep: `--words the-solid-rock`. The song you keep
 gets anything only the other one had, including its arrangements if the lyrics match. Every service that used the other song now uses
-this one. `churchkit next` tells you when a pair is waiting for you.
+this one. The other song's file goes,
+and a copy is kept in `work/dropped/` on this computer. `churchkit next` tells you when a pair is waiting for you.
 
 ## In a service
 

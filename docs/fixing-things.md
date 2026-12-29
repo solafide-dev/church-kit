@@ -129,6 +129,12 @@ one. ChurchKit lists the steps it will redo, including any files that were made 
 the artwork and the video. It doesn't redo writing (like a summary that came from a transcript), and it never
 posts again. `wording.youtube` removes the description written for YouTube, if it isn't posted yet.
 
+**If a person gave the picture or the transcript, or corrected the transcript,** `unset` doesn't remove it until you've asked them. After they say yes, add
+`--replace`.
+
+ChurchKit keeps a copy of every transcript and picture it removes, and of a person's when a new one takes its place. The copy is in `work/dropped/`, in a folder
+with the day's date, and the command says where. It's only on that computer. To put one back, use `churchkit set SERMON transcript FILE` or `churchkit set SERMON picture FILE`.
+
 ## Do a step again
 
 ```sh
@@ -383,7 +389,7 @@ changed them. It doesn't check those transcripts or transcribe them again. A tra
 if the model has a normal name (`large-v3-turbo`). If the name says it was
 corrected or made some other way, ChurchKit lists it and leaves it alone. To replace a corrected transcript anyway, ask
 the church first, because someone will have to make the corrections again. Then use
-`churchkit transcripts --again --replace SERMON`.
+`churchkit transcripts --again --replace SERMON`. The corrected one is kept in `work/dropped/`.
 
 **If your videos are whole services,** ChurchKit lists every transcript as
 missing words, because singing has sound but no spoken words. It's fine to let `--fix` transcribe them all
@@ -540,8 +546,8 @@ video or captions, remove them first, because ChurchKit doesn't make those again
 In these cases, or if the sermon was cut on another computer or by a version before 0.7.2, ChurchKit lists
 the commands to start over with the whole recording. That transcribes it again.
 
-**If the sermon is already posted,** ChurchKit doesn't cut it again unless you use `--further`, and the post
-doesn't change.
+**If the sermon is already posted,** by ChurchKit or by hand, ChurchKit doesn't cut it again unless you use `--further`, and the post
+doesn't change. The livestream it was cut from doesn't count as a post here.
 
 ### Words that were cut off but are still in the transcript
 
@@ -573,7 +579,7 @@ churchkit check
 churchkit save "Correct the speaker of The Good Shepherd"
 ```
 
-`check` looks at everything and tells you what's wrong. It doesn't change anything. `save` runs it too, and won't
+`check` looks at everything and tells you what's wrong. If a file is broken, it names that file and still checks the rest. It doesn't change anything. `save` runs it too, and won't
 save while there's an error.
 
 ## Editing a record by hand

@@ -69,7 +69,9 @@ def around() -> str:
     church's settings and look, its topics, and the kit's own part."""
     here = Path(__file__).resolve().parent.parent / "tools" / WEBSITE
     files = [ROOT / "church.toml", ROOT / "design" / "design.toml", CONFIG / f"{WEBSITE}.toml", DATA / "topics.json"]
-    files += [p for folder in (ROOT / "design" / "website", ROOT / "branding", here) if folder.is_dir() for p in sorted(folder.rglob("*")) if p.is_file() and p.suffix not in (".pyc", ".md")]
+    own = settings()["branding"].get("templates")  # the church's page templates, which may be in any folder of its own
+    folders = dict.fromkeys(f.resolve() for f in (ROOT / "design" / "website", ROOT / "branding", here, *([ROOT / own] if own else [])))
+    files += [p for folder in folders if folder.is_dir() for p in sorted(folder.rglob("*")) if p.is_file() and p.suffix not in (".pyc", ".md")]
     out = hashlib.sha256()
     for path in files:
         if path.is_file():

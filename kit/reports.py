@@ -577,11 +577,10 @@ def write(kind: str, title: str, given: dict[str, str], files: list[str] = (), o
     fault = _fault(kind, parts, output)
     text = hashlib.sha256(json.dumps([kind, title, parts, on], sort_keys=True).encode()).hexdigest()[:12]
     waits = [r for r in every() if r.get("state") == "ready" and r["kind"] == kind and r.get("text") != text]
-    for old in waits:  # one that was written before and not posted, and is written anew: the new one stands
-        if old.get("title") == title and kind != "comment" or fault and old.get("fault") == fault or kind == "comment" and old.get("on") == on:
-            _drop(old)
-    others = [r for r in waits if (FOLDER / f"{r['id']}.json").exists()]
-    mine = [r for r in every() if r.get("text") == text or not new and (fault and r.get("fault") == fault or kind == "problem" and r.get("title") == title)]
+    # One that was written before and not posted, and is written anew: the new one stands, once it is written.
+    instead = [old for old in waits if old.get("title") == title and kind != "comment" or fault and old.get("fault") == fault or kind == "comment" and old.get("on") == on]
+    others = [r for r in waits if r not in instead]
+    mine = [r for r in every() if r not in instead and (r.get("text") == text or not new and (fault and r.get("fault") == fault or kind == "problem" and r.get("title") == title))]
     if of and mine:  # it was told of before, by hand or from another machine: that report is this fault's
         _keep({**mine[0], "of": of})
     if before := next((r for r in mine if r.get("state") in OPEN), None):
@@ -628,7 +627,10 @@ def write(kind: str, title: str, given: dict[str, str], files: list[str] = (), o
     if len(report["body"]) > LONGEST:
         raise SystemExit(f"This is {len(report['body'])} characters long, and GitHub takes about {LONGEST}. " + ("Share fewer files: --files with those that matter most. Name the rest in --how." if files else "Say it shorter."))
     report["looked"] = _look_through(report)
-    return [*out, *_to_read(report), *(["", "Written before, and not posted. Where this one is in its place, take that one away:", *(f"  \"{r['title']}\": churchkit report drop {r['id']}" for r in others)] if others else [])]
+    shown = _to_read(report)
+    for old in instead:
+        _drop(old)
+    return [*out, *shown, *(["", "Written before, and not posted. Where this one is in its place, take that one away:", *(f"  \"{r['title']}\": churchkit report drop {r['id']}" for r in others)] if others else [])]
 
 
 def _seen_by_the_agent(err: NotSeen, text: str, looked: str, number: int, new: bool, fault: str, kind: str) -> tuple[list[dict], dict]:

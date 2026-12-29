@@ -9,7 +9,7 @@ from pathlib import Path
 
 from kit.settings import secret
 
-LIST = ".churchkit.json"  # what the kit put in the folder: {path: a digest of it}
+LIST = ".churchkit.json"  # what the kit put in the folder: {path: a digest of it, and which record it is of}
 
 
 def _folder(settings: dict) -> Path:
@@ -34,7 +34,7 @@ def _put_here(folder: Path) -> dict[str, dict]:
         return {}
 
 
-def copy_delivery_send(settings: dict, file: Path, what: str = "", name: str = "", log=print, fewer: bool = False, **_) -> str:
+def copy_delivery_send(settings: dict, file: Path, what: str = "", name: str = "", log=print, fewer: bool = False, of: str = "", **_) -> str:
     folder = _folder(settings)
     listed = _put_here(folder)
     file = Path(file)
@@ -55,6 +55,11 @@ def copy_delivery_send(settings: dict, file: Path, what: str = "", name: str = "
     if theirs:
         raise SystemExit(f"{folder} has a file of the same name that the kit did not put there, or that was changed since: {', '.join(sorted(theirs)[:5])}. "
                          "Nothing was sent. Move it aside, and send again.")
+    kept = _beside(folder, listed, files, of) if of else {}
+    for rel, to in kept.items():  # another sermon's: it stays, under that sermon's name, and the newest has the plain one
+        shutil.copyfile(folder / rel, folder / to)
+        listed[to] = dict(listed[rel])
+        log(f"{rel} there was {listed[rel].get('of') or 'an earlier one'}'s, and stays in the folder as {to}")
     put = 0
     for rel, source in files.items():
         to, now = folder / rel, _digest(source)
@@ -62,7 +67,7 @@ def copy_delivery_send(settings: dict, file: Path, what: str = "", name: str = "
             to.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, to)
             put += 1
-        listed[rel] = {"what": what, "as": now}
+        listed[rel] = {"what": what, "as": now, **({"of": of} if of else {})}
     gone = [rel for rel, about in listed.items() if file.is_dir() and about.get("what") == what and rel not in files]
     for rel in gone:  # a page that was taken down
         old = folder / rel
@@ -72,6 +77,22 @@ def copy_delivery_send(settings: dict, file: Path, what: str = "", name: str = "
     (folder / LIST).write_text(json.dumps(listed, indent=1) + "\n", encoding="utf-8")
     log(f"{name or what} is in {folder}" + (f": {put} file(s) new or changed" if put else ", as it was already") + (f", {len(gone)} taken away" if gone else ""))
     return str(folder / file.name if not file.is_dir() else folder)
+
+
+def _beside(folder: Path, listed: dict, files: dict[str, Path], of: str) -> dict[str, str]:
+    """The files of another record that are about to be replaced, each with the name it is kept under. Stops where somebody
+    else has a file of that name."""
+    out = {}
+    for rel, source in files.items():
+        there, about = folder / rel, listed.get(rel) or {}
+        if not there.exists() or about.get("of") == of or _digest(there) == _digest(source):
+            continue
+        to = f"{(about.get('of') or 'earlier').rpartition('/')[2]}-{rel}"
+        if (folder / to).exists() and _digest(folder / to) not in (_digest(there), (listed.get(to) or {}).get("as")):
+            raise SystemExit(f"{folder / rel} is of {about.get('of') or 'something sent before'}, and is to be kept as {to}. {folder} has a file of that name that the kit did not put there, or that was changed since. "
+                             "Nothing was sent. Move it aside, and send again.")
+        out[rel] = to
+    return out
 
 
 def copy_check(settings: dict) -> str:

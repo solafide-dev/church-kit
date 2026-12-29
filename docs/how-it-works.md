@@ -283,5 +283,5 @@ which one: `weekly.approve`.
 | `design/` | Your branding: colors, fonts, logo, notes about what you like, and approved designs. |
 | `custom/` | Anything you or your agent has built. |
 | `agent/` | What your agent has learned and decided. |
-| `work/` | Recordings, working files, and finished videos and bulletins. Only on this computer. |
+| `work/` | Recordings, working files, and finished videos and bulletins. Only on this computer. `work/dropped/` has copies of what was removed or replaced. |
 | `tools/`, `providers/`, `checks/`, `contracts/`, `kit/`, `docs/` | ChurchKit itself. An update replaces these. |

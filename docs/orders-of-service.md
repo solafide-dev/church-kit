@@ -148,7 +148,8 @@ churchkit save-order service/2026-12-27 "Sunday morning" --bare
 ```
 
 This saves the lines, who leads them and the time. It leaves out the sermon's title and
-notes. With `--bare`, it leaves out the songs and readings too. Then use a flow that starts with
+notes. With `--bare`, it leaves out the songs and readings too. If there's already a different order with that name, ChurchKit doesn't save this one: give it
+another name, or add `--replace` if somebody says it should take the old one's place. A copy of the old one is kept in `work/dropped/`. Then use a flow that starts with
 `service-from-saved-order`:
 
 ```toml

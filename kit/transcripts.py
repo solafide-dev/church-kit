@@ -54,10 +54,11 @@ import difflib
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
-from . import TRANSCRIPT_DIR, WORK, flows, history, invented, punctuation, records, runner, tools, unheard
+from . import DATA, TRANSCRIPT_DIR, WORK, aside, flows, history, invented, punctuation, records, runner, tools, unheard
 
 FETCHED = WORK / "_kit" / "transcripts"  # recordings fetched for this command, removed when done
 RETRY_AFTER = 5.0  # seconds before a failed download is tried once more
@@ -335,6 +336,8 @@ def transcribe_again(record: dict, replace: bool = False, got: tuple | None = No
     with records.BOOKS:
         runner._freshen(record)  # as it is now: the transcribing took a while
         if replace:  # asked for by name: the new transcript is the kit's from here on
+            if records.persons_own(record, "transcript"):
+                aside.keep(DATA / record["transcript"]["file"])
             (record.setdefault("transcript", {})).pop("made", None)
             history.set_source(record, "transcript", "tool", "transcribe")
         job.what, job.note = "repaired", note or "Transcribed again."
@@ -352,7 +355,7 @@ def _words(transcript: dict) -> list[str]:
 def try_hint(record: dict, hint: str) -> list[str]:
     """Transcribe the sermon with the hint and without, and say which is better: whether
     each name in the hint comes out as written only with it, and whether the first pass
-    leaves out more with it. Nothing is saved."""
+    leaves out more with it. Nothing is saved, nor written to the sermon's folder in work/, which later cuts go by."""
     step = flows.Step(id="transcribe", tool="transcribe")
     job = runner.make_job(step, record)
     job.in_flow = False
@@ -364,12 +367,16 @@ def try_hint(record: dict, hint: str) -> list[str]:
         return [why]
     module = tools.module(job.tool)
     made = {}
+    WORK.mkdir(parents=True, exist_ok=True)
+    trial = tempfile.TemporaryDirectory(dir=WORK, prefix="trying-a-hint-")
+    job.work_in = Path(trial.name)
     try:
         job.needs["recording"] = recording
         for label, text in (("with", hint), ("without", "")):
             job.settings = {**job.settings, "hint": text}
             made[label] = module.run(job)["transcript"]
     finally:
+        trial.cleanup()
         _remove(recording, fetched)
     names = sorted({w for w in re.findall(r"[\w'’-]+", hint) if w[:1].isupper()})
     said = {label: [w.lower() for w in _words(t)] for label, t in made.items()}
@@ -426,9 +433,12 @@ def _take_out_made_up(record: dict, note: str) -> list[list]:
     new, removed = invented.take_out(transcript)
     if not removed:
         return []
-    records.write_transcript(record["id"], new)
+    theirs = records.persons_own(record, "transcript")  # it stays a person's, and as it was it is kept
+    if theirs:
+        aside.keep(DATA / record["transcript"]["file"])
+    records.write_transcript(record["id"], new, kits=not theirs)
     pointer = record.get("transcript")
-    if isinstance(pointer, dict) and pointer.get("made"):
+    if isinstance(pointer, dict) and pointer.get("made") and not theirs:
         pointer["made"] = records.words_fingerprint(new)
     many = len(removed)
     history.changed(record, "transcript", by="tool", tool="transcripts", at=records.now(), what="repaired",
@@ -462,15 +472,16 @@ def _put_back(record: dict, line: str) -> tuple[int, list[str]]:
         return 1, [f"{record['id']}: {said} left out {'is' if not chosen else 'are'} \"{line}\". Name one by its words "
                    "or its time:", *listing]
     new, back = invented.put_back(transcript, chosen[0])
-    records.write_transcript(record["id"], new)
+    theirs = records.persons_own(record, "transcript")
+    records.write_transcript(record["id"], new, kits=not theirs)
     pointer = record.get("transcript")
-    if isinstance(pointer, dict) and pointer.get("made"):
+    if isinstance(pointer, dict) and pointer.get("made") and not theirs:
         pointer["made"] = records.words_fingerprint(new)
     history.changed(record, "transcript", by="person", tool="transcripts", at=records.now(), what="repaired",
                     note="A line that had been left out as made up was said, and is put back.")
     records.save(record)
-    return 0, [f"{record['id']}: put back \"{back[2]}\" at {unheard.clock(back[0])}. The transcript is still the "
-               "kit's, and the line is not taken out again."]
+    return 0, [f"{record['id']}: put back \"{back[2]}\" at {unheard.clock(back[0])}. The transcript is still "
+               f"{'a person' if theirs else 'the kit'}'s, and the line is not taken out again."]
 
 
 def main(args) -> int:
@@ -629,8 +640,8 @@ def _again(chosen: list[tuple[dict, str]], replace: bool, note: str = "", done_n
         else:
             print(f"\n{record['id']}: transcribing again", flush=True)
             done, notes = transcribe_again(record, replace=replace, note=note or reason)
-        for note in notes:
-            print(f"  {note}")
+        for line in notes:
+            print(f"  {line}")
         failed += not done
     tried = len(chosen) - len(held)
     print(f"\ntranscribed {tried - failed} again" + (f", {failed} did not finish" if failed else "") + ".")

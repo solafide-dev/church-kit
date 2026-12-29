@@ -11,7 +11,7 @@ import shutil
 from datetime import date
 from pathlib import Path
 
-from .. import ROOT
+from .. import ROOT, aside
 from . import DRAWN, FOLDER, ITEMS, NAMES, WAYS, Busy, Stop, by_template, can_draw, exists, in_words, look, make_first, source_of as drawn_by, way
 from . import collection, engine, lock
 
@@ -201,7 +201,6 @@ def cmd_take(args) -> int:
     target = FOLDER / kind / name
     if kind == "art" and not args.origin:  # said before anything is brought in
         _source(f"design/art/{name}", None, None)
-    target.parent.mkdir(parents=True, exist_ok=True)
     if source.startswith(("http://", "https://")):
         if not source.startswith("https://"):
             raise Stop("Only an https address is fetched.")
@@ -209,14 +208,23 @@ def cmd_take(args) -> int:
             data = urllib.request.urlopen(urllib.request.Request(source, headers={"User-Agent": "church-kit"}), timeout=60).read()
         except Exception as err:
             raise Stop(f"That address could not be fetched: {err}") from None
-        target.write_bytes(data)
     else:
         path = Path(source).expanduser()
         if not path.is_file():
             raise Stop(f"There is no file {path}.")
-        shutil.copy(path, target)
-    if kind == "art" and args.trim:
-        _trim(target, args.trim)
+        data = path.read_bytes()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    coming = target.with_name(f".coming-{name}")  # beside it, until it is whole: what is there stays if this one cannot be used
+    before = ""
+    try:
+        coming.write_bytes(data)
+        if kind == "art" and args.trim:
+            _trim(coming, args.trim)
+        if target.is_file() and target.read_bytes() != coming.read_bytes():
+            before = f"\nThe one of that name that was there is kept in {_set_aside(target).relative_to(ROOT).as_posix()}, which nothing reads."
+        coming.replace(target)
+    finally:
+        coming.unlink(missing_ok=True)
     if kind == "art":
         _source(f"design/art/{name}", args.origin, args.licence, where=source if source.startswith("https://") else "")
     said = ""
@@ -228,7 +236,7 @@ def cmd_take(args) -> int:
         else:
             said += (f"\nKeep its licence beside it, once for the family: churchkit design take FILE-OR-ADDRESS --as OFL-{family}.txt. "
                 "For a font from Google it is at https://raw.githubusercontent.com/google/fonts/main/ofl/NAME/OFL.txt, with the font's name in small letters and without spaces.")
-    print(f"Put in design/{kind}/{name}.{said}")
+    print(f"Put in design/{kind}/{name}.{said}{before}")
     return 0
 
 
@@ -856,9 +864,11 @@ def cmd_picture(args, find) -> int:
     whose = records.ref(record) if record else f"the sketch {args.sketch}"
     folder.mkdir(parents=True, exist_ok=True)
     stem = "art" if args.option == 1 else f"art-{args.option}"
+    data = source.read_bytes()  # it may be the very file that is there
     for old in folder.glob(f"{stem}.*"):
+        aside.keep(old, data)
         old.unlink()
-    shutil.copy(source, folder / f"{stem}{source.suffix.lower()}")
+    (folder / f"{stem}{source.suffix.lower()}").write_bytes(data)
     if args.trim:
         _trim(folder / f"{stem}{source.suffix.lower()}", args.trim)
         if faults := picture_faults(folder / f"{stem}{source.suffix.lower()}", held["card"]["width"], held["card"]["height"]):
@@ -893,6 +903,7 @@ def _picture_of_a_clip(args, record: dict | None) -> int:
     stem = "art" if args.option == 1 else f"art-{args.option}"
     data = source.read_bytes()
     for old in folder.glob(f"{stem}.*"):
+        aside.keep(old, data)
         old.unlink()
     target = folder / f"{stem}{source.suffix.lower()}"
     target.write_bytes(data)
@@ -928,6 +939,7 @@ def _take_whole(args, record: dict, source: Path) -> int:
     folder.mkdir(parents=True, exist_ok=True)
     data = source.read_bytes()  # it may be the very file that is there
     if old := finished_of(record, args.option):
+        aside.keep(old, data)
         old.unlink()
     (folder / f"{stem}{source.suffix.lower()}").write_bytes(data)
     (folder / "began.json").write_text(json.dumps({k: v for k, v in began(record, "card").items() if k != str(args.option)}), encoding="utf-8")
@@ -984,13 +996,13 @@ def cmd_week(args, find) -> int:
     name, files = _from(item, args.start)
     if own:
         n = 1
-        while (aside := folder.parent / "earlier" / f"{item}-{n}").exists():
+        while (earlier := folder.parent / "earlier" / f"{item}-{n}").exists():
             n += 1
-        aside.mkdir(parents=True)
+        earlier.mkdir(parents=True)
         for path in [*_weeks_files(folder, item, args.option), *([whole] if item == "card" and (whole := finished_of(record, args.option)) else [])]:
             if path.exists():
-                shutil.move(str(path), str(aside / path.name))
-        print(f"What this week had is kept in {aside}, which nothing reads.")
+                shutil.move(str(path), str(earlier / path.name))
+        print(f"What this week had is kept in {earlier}, which nothing reads.")
     _write_begun(folder, item, files, args.option)
     (folder / "began.json").write_text(json.dumps({**began(record, item), str(args.option): name}), encoding="utf-8")
     print(f"{'The design' if item == 'clip' else f'This week{chr(39)}s own ' + NAMES[item].removeprefix('the ')} for {records.ref(record)}, begun from {name}: {weeks_own(record, item, args.option)}")

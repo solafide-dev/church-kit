@@ -22,6 +22,7 @@ import importlib
 import json
 import re
 import subprocess
+from contextlib import contextmanager
 from pathlib import Path
 
 from . import CONFIG, CUSTOM, CUSTOM_PREFIX, DATA, FLOWS, FORMAT, KIT, PICTURE_DIR, RESOURCES, ROOT, SERMON_DIR, TRANSCRIPT_DIR
@@ -214,15 +215,15 @@ def _check_pieces(path: Path, record: dict, kind: contracts.Type, report: Report
     return whole
 
 
-def _work_of(path: Path, record: dict, known_flows: dict, report: Report) -> dict:
-    """The work on a record, after checking it."""
-    where = progress.path_for(records.ref(record))
+def _work_of(path: Path, record: dict, known_flows: dict, report: Report, where: Path | None = None) -> dict:
+    """The work on a record, after checking it. `where` is for a run of a flow of the church's, which has no record."""
+    run, where = where is not None, where or progress.path_for(records.ref(record))
     if not where.exists():
         return {}
     work = _read(where, report)
     if work is None:
         return {}
-    if work.get("for") != f"{records.kind_of(record)}/{record['id']}":
+    if work.get("for") != f"{records.kind_of(record)}/{record['id'].removeprefix(records.RUN_ID) if run else record['id']}":
         report.error(where, f"is the work on {work.get('for')!r}, by what it says, and is kept as the work on {records.ref(record)}.")
     for key, shape in (("flows", dict), ("files", dict), ("words", dict), ("sources", dict), ("finished", dict)):
         if not isinstance(work.get(key, shape()), shape):
@@ -232,6 +233,9 @@ def _work_of(path: Path, record: dict, known_flows: dict, report: Report) -> dic
         if not isinstance(steps, dict) or not all(isinstance(entry, dict) for entry in steps.values()):
             report.error(where, f"the flow {name!r} should hold what is noted of each step.")
             return {}
+        if name not in known_flows and run:
+            report.warn(where, f"is a run of the flow {name!r}, which is not in flows/.")
+            continue
         if name not in known_flows:
             report.warn(where, f"is on the flow {name!r}, which is not in flows/. To take it off: churchkit leave {name} {records.ref(record)}")
             continue
@@ -249,7 +253,7 @@ def _work_of(path: Path, record: dict, known_flows: dict, report: Report) -> dic
 def _check_strays(report: Report) -> None:
     """Work on something that is not there, and records that are where their type is not kept."""
     for kind in contracts.types():
-        held = {p.stem if p.name != "record.json" else p.parent.name for p in records.files(kind)}
+        held = {p.stem if p.name != "record.json" else p.parent.name for p in records.files(kind, broken=True)}
         folder = progress.FOLDER / kind
         for path in sorted(folder.glob("*.json")) if folder.is_dir() else ():
             if path.stem not in held:
@@ -267,40 +271,9 @@ def check_things(known_flows: dict, report: Report) -> None:
         if kind.name == contracts.SERMON:
             continue
         seen: dict[tuple, str] = {}
-        paths = records.files(kind.name)
+        paths = records.files(kind.name, broken=True)
         for path in paths:
-            record = _read(path, report)
-            if record is None:
-                continue
-            if record.get("type") != kind.name or records.path_for(records.ref(record)) != path:
-                report.error(path, "its 'type' and 'id' should match where it is kept.")
-                continue
-            for piece in kind.told_by:
-                if not record.get(piece):
-                    report.error(path, f"has no {piece}, which {contracts.one(kind.name)} is told by.")
-            if _check_pieces(path, record, kind, report):
-                _work_of(path, record, known_flows, report)
-            if kind.told_apart == "source":  # two songs may share a title, and none the place they were read from
-                for copy in record.get("copies") or []:
-                    if (held := (copy.get("at"), copy.get("id"))) in seen:
-                        report.error(path, f"was read from {held[0]} {held[1]}, and so was {seen[held]}. One song is recorded twice.")
-                    seen[held] = records.ref(record)
-            else:
-                told = tuple(str(record.get(p)).casefold() for p in kind.told_by)
-                if told in seen:
-                    report.error(path, f"has the same {' and '.join(kind.told_by)} as {seen[told]}, so one is recorded twice.")
-                seen[told] = records.ref(record)
-            if kind.name == "clip" and not contracts.validate("sermon", record.get("sermon")):
-                from . import clips
-
-                sermon = clips.sermon_of(record)
-                if sermon is not None and records.hidden(sermon) and record.get("posts"):
-                    report.warn(path, f"is posted ({', '.join(p['at'] for p in record['posts'])}), and {clips.told(record)} Take it down there, by hand.")
-                elif not history.finished(record) and (changed := clips.told(record)):
-                    report.warn(path, changed)
-            if "lines" in kind.pieces and record.get("lines"):
-                for problem in services.not_in_library(record, services.library_for(record)):
-                    report.warn(path, f"{problem}.")
+            _part(report, path, lambda path=path: _check_thing(path, kind, seen, known_flows, report))
         if contracts.kept(kind.name) == "machine" and paths:
             ignored = subprocess.run(["git", "check-ignore", "-q", str(paths[0])], cwd=ROOT, capture_output=True).returncode
             tracked = subprocess.run(["git", "ls-files", "--", str(paths[0].parent.parent)], cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -308,6 +281,41 @@ def check_things(known_flows: dict, report: Report) -> None:
                 report.error(paths[0].parent.parent, f"holds {contracts.one(kind.name)}, which stays on this machine and is never sent, and git "
                              "would send it. Put the line `work/` back in .gitignore, and take these files out of git with "
                              f"`git rm -r --cached work/{kind.name}`.")
+
+
+def _check_thing(path: Path, kind: contracts.Type, seen: dict[tuple, str], known_flows: dict, report: Report) -> None:
+    record = _read(path, report)
+    if record is None:
+        return
+    if not isinstance(record.get("id"), str) or record.get("type") != kind.name or records.path_for(records.ref(record)) != path:
+        report.error(path, "its 'type' and 'id' should match where it is kept.")
+        return
+    for piece in kind.told_by:
+        if not record.get(piece):
+            report.error(path, f"has no {piece}, which {contracts.one(kind.name)} is told by.")
+    if _check_pieces(path, record, kind, report):
+        _work_of(path, record, known_flows, report)
+    if kind.told_apart == "source":  # two songs may share a title, and none the place they were read from
+        for copy in record.get("copies") or []:
+            if (held := (copy.get("at"), copy.get("id"))) in seen:
+                report.error(path, f"was read from {held[0]} {held[1]}, and so was {seen[held]}. One song is recorded twice.")
+            seen[held] = records.ref(record)
+    else:
+        told = tuple(str(record.get(p)).casefold() for p in kind.told_by)
+        if told in seen:
+            report.error(path, f"has the same {' and '.join(kind.told_by)} as {seen[told]}, so one is recorded twice.")
+        seen[told] = records.ref(record)
+    if kind.name == "clip" and not contracts.validate("sermon", record.get("sermon")):
+        from . import clips
+
+        sermon = clips.sermon_of(record)
+        if sermon is not None and records.hidden(sermon) and record.get("posts"):
+            report.warn(path, f"is posted ({', '.join(p['at'] for p in record['posts'])}), and {clips.told(record)} Take it down there, by hand.")
+        elif not history.finished(record) and (changed := clips.told(record)):
+            report.warn(path, changed)
+    if "lines" in kind.pieces and record.get("lines"):
+        for problem in services.not_in_library(record, services.library_for(record)):
+            report.warn(path, f"{problem}.")
 
 
 def check_people(known_flows: dict, report: Report) -> None:
@@ -674,16 +682,82 @@ def check(report: Report | None = None) -> Report:
         return _check(report)
 
 
+def _unusable() -> set[Path]:
+    """The files that hold no record, no work and no transcript that could be read. Each is named where its kind is
+    checked; in the reading of all the rest they are passed over, so that one of them hides nothing."""
+    def usable(path: Path, record: bool) -> bool:
+        try:
+            held = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return False
+        return isinstance(held, dict) and (not record or isinstance(held.get("id"), str) and isinstance(held.get("type", ""), str))
+
+    kinds = contracts.types()
+    held = {p for kind in kinds for p in records.files(kind, broken=True) if not usable(p, True)}
+    work = [*progress.FOLDER.rglob("*.json"), *(p.parent / "progress.json" for kind in kinds if kind != contracts.SERMON and contracts.kept(kind) == "machine" for p in records.files(kind, broken=True))]
+    held |= {p for p in work if p.exists() and not usable(p, False)}
+    return held | {p for p in TRANSCRIPT_DIR.glob("*.json") if not _is_transcript(p)}
+
+
+def _is_transcript(path: Path) -> bool:
+    quiet = Report()
+    try:
+        held = _read(path, quiet)
+    except RecursionError:
+        return False
+    rows = (held or {}).get("segments")
+    return isinstance(rows, list) and all(isinstance(r, list) and len(r) == 3 and _is_number(r[0]) and _is_number(r[1]) and isinstance(r[2], str) for r in rows)
+
+
+@contextmanager
+def _passing_over():
+    """While this lasts, the files that cannot be used are passed over by whatever reads them all."""
+    before = set(progress.PASSED)
+    try:
+        progress.PASSED |= _unusable()
+        people.forget()
+        yield
+    finally:
+        progress.PASSED.clear()
+        progress.PASSED.update(before)
+        people.forget()
+
+
+def _part(report: Report, where: Path | str, look, otherwise=None):
+    """One part of the check. Where the data in it is not what the kit expects, that is an error like any other, and the
+    parts after it are still looked at."""
+    try:
+        return look()
+    except Exception as err:
+        report.error(where, f"could not be checked to the end, since something in it is not as it should be ({type(err).__name__}: {err}).")
+        return otherwise
+
+
+def check_runs(known_flows: dict, report: Report) -> None:
+    """The current run of each flow that works for the church as a whole."""
+    folder = progress.FOLDER / records.RUN
+    for path in sorted(folder.glob("*.json")) if folder.is_dir() else ():
+        _work_of(path, {"id": records.RUN_ID + path.stem, "type": records.RUN}, known_flows, report, path)
+
+
 def _check(report: Report | None = None) -> Report:
-    report = report or Report()
     settings()  # stops with a plain message if church.toml has a problem
+    with _passing_over():
+        return _look_at_all(report or Report())
+
+
+def _look_at_all(report: Report) -> Report:
     if gone := agreed.lost():
         report.errors.append(gone)
         return report
     for problem in (*contracts.problems(), *contracts.kept_problems()):
         report.errors.append(problem)
 
-    marker = records.data_format()
+    try:
+        marker = records.data_format()
+    except SystemExit as stop:
+        report.errors.append(str(stop.code).replace("data/kit.json cannot", "data/kit.json: cannot", 1))
+        marker = 2 if records._old_ones() else FORMAT
     has_data = any(SERMON_DIR.glob("*.json"))
     if (DATA / "summaries").is_dir() or (DATA / "overrides.json").exists() or (marker is None and has_data):
         report.error(DATA, "is in the earlier data format. Run `churchkit migrate`.")
@@ -693,13 +767,13 @@ def _check(report: Report | None = None) -> Report:
                      + (" Run `churchkit migrate`: it moves the data, and says what it did." if marker < FORMAT else " Take in the newest version of the kit: churchkit update."))
         return report
 
-    known_topics = check_topics(DATA / "topics.json", report)
-    check_tools(report)
-    known_flows = check_flows(report)
+    known_topics = _part(report, DATA / "topics.json", lambda: check_topics(DATA / "topics.json", report), set())
+    _part(report, "the tools and their settings", lambda: check_tools(report))
+    known_flows = _part(report, "the flows", lambda: check_flows(report), {})
 
     found: dict[str, dict] = {}
     for path in sorted(SERMON_DIR.glob("*.json")):
-        record = check_record(path, known_topics, known_flows, report)
+        record = _part(report, path, lambda path=path: check_record(path, known_topics, known_flows, report))
         if record:
             found[path.stem] = record
     seen: dict[tuple, str] = {}
@@ -716,17 +790,18 @@ def _check(report: Report | None = None) -> Report:
             else:
                 seen[key] = sermon_id
 
-    check_rules(found, report)
+    _part(report, "the church's own checks", lambda: check_rules(found, report))
     check_things(known_flows, report)
-    check_people(known_flows, report)
-    report.warnings += skills.for_check()
-    _check_strays(report)
+    _part(report, "the church's people", lambda: check_people(known_flows, report))
+    report.warnings += [*skills.for_check(), *skills.not_saved()]
+    _part(report, progress.FOLDER / records.RUN, lambda: check_runs(known_flows, report))
+    _part(report, progress.FOLDER, lambda: _check_strays(report))
 
     pointed = {(r.get("transcript") or {}).get("file") for r in found.values() if isinstance(r.get("transcript"), dict)}
     for path in sorted(TRANSCRIPT_DIR.glob("*.json")):
         if f"transcripts/{path.name}" not in pointed:
             report.warn(path, "no sermon's record points to it, so it is not used.")
-        check_transcript(path, report)
+        _part(report, path, lambda path=path: check_transcript(path, report))
     pictured = {(r.get("picture") or {}).get("file") for r in found.values() if isinstance(r.get("picture"), dict)}
     if PICTURE_DIR.is_dir():
         for path in sorted(p for p in PICTURE_DIR.iterdir() if p.is_file()):
@@ -737,8 +812,8 @@ def _check(report: Report | None = None) -> Report:
     for name in PUBLIC_FOLDERS:
         check_private(ROOT / name, report)
     check_branding(report)
-    check_website(report)
-    check_design(report)
+    _part(report, "the website", lambda: check_website(report))
+    _part(report, "the church's look", lambda: check_design(report))
     from .transcripts import badly_joined, unsure
 
     unmeasured, older, unpunctuated, made_up = unsure()

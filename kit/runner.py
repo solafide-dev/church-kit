@@ -1441,7 +1441,9 @@ def only_here() -> list[str]:
             lines.append(f"{records.ref(record)}: {', '.join(files.values())} are on this machine only, and {', '.join(later)} "
                          "still need them. Do those steps here, or copy the folder to the machine that will "
                          "(docs/fixing-things.md, \"A sermon's files on another machine\").")
-    return lines
+    from . import skills
+
+    return lines + skills.not_saved()
 
 
 @contextmanager

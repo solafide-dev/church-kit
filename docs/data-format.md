@@ -25,6 +25,7 @@ data/
 work/
   <id>/                            a sermon's recording, video and subtitles
   <type>/<id>/                     the files made from anything else, such as a bulletin
+  dropped/<day>/                   copies of what a command removed or replaced
 ```
 
 `data/` is saved in the church's repository. `work/` stays on the computer. The records are UTF-8 JSON.

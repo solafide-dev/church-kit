@@ -73,7 +73,7 @@ The last command also lists any ChurchKit file you changed yourself.
 ### What an update does
 
 It fetches the kit from its own repository, works out what changed since the version you have,
-and puts that into your folder as one ordinary change. It sends nothing: your next
+and puts that into your folder as one ordinary change. If something is saved while it runs, like by a reminder or another agent, that stays too. It sends nothing: your next
 `churchkit save` does. Your repository can be private and need not be a fork of the kit's.
 `agent/kit.json` says which version you have; only `churchkit update` writes it. An update by a kit older than 0.8 writes none, and none has to be made by hand: the next
 update finds the version by itself, and writes it.
@@ -103,6 +103,10 @@ churchkit skills                 # only looks
 
 It's safe to run at any time, and it never touches the agent's own skills. `churchkit update` runs it once they've been linked, and `churchkit check` says if something is missing. If the agent has a skill of its own for the same work, `churchkit skills aside NAME` puts
 it aside whole, and the agent uses ChurchKit's. If yours knew something ChurchKit's doesn't, tell us: `churchkit report gap`.
+
+If you move the church's folder, run `churchkit skills link` once from the new place. It replaces the old links.
+
+**Don't put your own skills in `.agents/skills/`.** That folder is ChurchKit's and isn't saved with your church's work. `churchkit save` and `churchkit check` tell you if there's one in it. Move it to `custom/skills/`.
 
 ### Hearing of a new version
 

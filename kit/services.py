@@ -314,6 +314,16 @@ def to_save(service: dict, bare: bool = False) -> dict:
     return {**{k: service[k] for k in ("time", "also_at", "place") if service.get(k)}, "lines": lines}
 
 
+def free_id(name: str) -> str:
+    """A file's name for a new saved order: from what it is called, and one that no other has."""
+    from . import records
+    from .text import slugify
+
+    base = slugify(name) if re.search(r"[a-z0-9]", name.lower()) else "order"
+    used = {p.stem if p.name != "record.json" else p.parent.name for p in records.files("saved-order")}
+    return next(c for c in (base, *(f"{base}-{n}" for n in range(2, len(used) + 3))) if c not in used)
+
+
 def begun_from(saved: dict, day: str, name: str = "") -> dict:
     """The pieces of a new service, from a saved order."""
     return {"date": day, "name": name or saved["name"], **{k: saved[k] for k in ("time", "also_at", "place", "notes", "lines") if saved.get(k)}}

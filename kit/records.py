@@ -25,7 +25,7 @@ import time
 from pathlib import Path
 
 from . import DATA, FORMAT, PICTURE_DIR, SERMON_DIR, TRANSCRIPT_DIR, WORK
-from . import contracts, copies, history, locks, progress
+from . import aside, contracts, copies, history, locks, progress
 from .copies import WORKING, playable
 from .history import given_by, now
 from .text import slugify
@@ -106,10 +106,10 @@ def _old(path: Path) -> bool:
     """Whether a file holds a record that is still in format 2."""
     from . import format3
 
-    text = path.read_text(encoding="utf-8")
-    if '"type": "sermon"' in text[:400]:  # as the kit writes it, and format 2 had no such line
-        return False
     try:
+        text = path.read_text(encoding="utf-8")
+        if '"type": "sermon"' in text[:400]:  # as the kit writes it, and format 2 had no such line
+            return False
         held = json.loads(text)
     except ValueError:
         return False  # `churchkit check` says what is wrong with it
@@ -137,7 +137,11 @@ def data_format() -> int | None:
     none)."""
     if not MARKER.exists():
         return None
-    said = json.loads(MARKER.read_text(encoding="utf-8")).get("format")
+    try:
+        said = json.loads(MARKER.read_text(encoding="utf-8"))["format"]
+    except (OSError, ValueError, KeyError, TypeError) as err:
+        raise SystemExit(f"data/kit.json cannot be read ({err or type(err).__name__}). It says which format the church's data is in, so nothing is done without it. "
+                         "Put it back as it was saved last: git checkout -- data/kit.json") from None
     return 2 if isinstance(said, int) and said > 2 and _old_ones() else said
 
 
@@ -264,12 +268,14 @@ def read(reference: str) -> Record:
     return _load(path)
 
 
-def files(on: str) -> list[Path]:
-    """Every record's file, of one type."""
+def files(on: str, broken: bool = False) -> list[Path]:
+    """Every record's file, of one type. `broken` is for `churchkit check`: with those it passes over elsewhere."""
     if on == contracts.SERMON:
-        return sorted(SERMON_DIR.glob("*.json"))
-    kind = contracts.types()[on]
-    return sorted((DATA / kind.folder).glob("*.json") if contracts.kept(on) == "repository" else (WORK / on).glob("*/record.json"))
+        found = SERMON_DIR.glob("*.json")
+    else:
+        kind = contracts.types()[on]
+        found = (DATA / kind.folder).glob("*.json") if contracts.kept(on) == "repository" else (WORK / on).glob("*/record.json")
+    return sorted(p for p in found if broken or p not in progress.PASSED)
 
 
 def misplaced(on: str) -> list[Path]:
@@ -455,11 +461,34 @@ def corrected(record: dict) -> bool | None:
     if not isinstance(pointer, dict) or not pointer.get("made"):
         return None
     transcript = read_transcript(record)
-    return transcript is not None and words_fingerprint(transcript) != pointer["made"]
+    if transcript is None:
+        return False
+    now = words_fingerprint(transcript)
+    if now != pointer["made"] and now == _kits_own().get(record["id"]):
+        pointer["made"] = now  # the kit wrote it, and was stopped before it had saved the record
+    return now != pointer["made"]
 
 
-def write_transcript(sermon_id: str, transcript: dict) -> Path:
+# The sentences the kit wrote last into each transcript, by sermon: noted before the file is written. The record says
+# the same (`made`) once it is saved. A stop between the two would make the kit's own words a person's.
+WROTE = WORK / "_kit" / "transcripts-written.json"
+
+
+def _kits_own() -> dict[str, str]:
+    try:
+        held = json.loads(WROTE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return held if isinstance(held, dict) else {}
+
+
+def write_transcript(sermon_id: str, transcript: dict, kits: bool | None = None) -> Path:
+    """Write a transcript's file. `kits` says whether the words in it are the kit's own; None that nothing is known."""
     path = TRANSCRIPT_DIR / f"{sermon_id}.json"
+    if kits is not None:
+        with BOOKS:
+            held = {k: v for k, v in _kits_own().items() if k != sermon_id}
+            write_json(WROTE, {**held, sermon_id: words_fingerprint(transcript)} if kits else held)
     _write(path, transcript_text(transcript))
     return path
 
@@ -469,7 +498,7 @@ def read_transcript(record: dict) -> dict | None:
     if not isinstance(pointer, dict) or not pointer.get("file"):
         return None
     path = DATA / pointer["file"]
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    return json.loads(path.read_text(encoding="utf-8")) if path not in progress.PASSED and path.exists() else None
 
 
 # Whether it is on the website ----------------------------------------------------------
@@ -735,13 +764,18 @@ def who_gave(record: dict, piece: str) -> str:
 # Filling a record --------------------------------------------------------------------
 
 
-def store_picture(sermon_id: str, source: Path) -> dict:
-    """Keep a compressed copy of a picture with the sermon and return the pointer to it."""
+def store_picture(sermon_id: str, source: Path, persons: bool = False) -> dict:
+    """Keep a compressed copy of a picture with the sermon and return the pointer to it. `persons`: the one that is there is a
+    person's, and is kept (kit.aside)."""
     from PIL import Image
 
     PICTURE_DIR.mkdir(parents=True, exist_ok=True)
+    path = PICTURE_DIR / f"{sermon_id}.jpg"
     with Image.open(source) as image:
-        (PICTURE_DIR / f"{sermon_id}.jpg").write_bytes(as_stored(image))
+        made = as_stored(image)
+    if persons:
+        aside.keep(path, made)
+    path.write_bytes(made)
     return {"file": f"pictures/{sermon_id}.jpg"}
 
 
@@ -840,6 +874,15 @@ def _stands(record: dict, piece: str, by: str) -> bool:
     return by != "person" and who_gave(record, piece) == "person"
 
 
+def persons_own(record: dict, piece: str) -> str:
+    """Why a transcript or a picture that is there is a person's, or "": they gave it, or corrected the kit's since."""
+    if piece not in ("transcript", "picture") or not has(record, piece):
+        return ""
+    if who_gave(record, piece) == "person":
+        return f"a person gave this {piece}"
+    return "its words were changed by hand since the kit wrote it" if piece == "transcript" and corrected(record) else ""
+
+
 def _put(record: dict, piece: str, value, clear: bool, change: bool, *, by: str, tool: str, model: str, at: str) -> str:
     said = {"by": by, "tool": tool, "model": model, "at": at}
     work = progress.of(record)
@@ -908,8 +951,11 @@ def _put(record: dict, piece: str, value, clear: bool, change: bool, *, by: str,
         persons = True
     if persons and not change:
         return "kept"
+    theirs = persons_own(record, piece)
     if piece == "transcript":
-        write_transcript(record["id"], value)
+        if theirs:
+            aside.keep(DATA / record[piece]["file"], transcript_text(value).encode("utf-8"))
+        write_transcript(record["id"], value, kits=by != "person" and not persons)
         old = record.get("transcript") or {}
         plays = sorted((w for w in playable(record) if not w["offset"]), key=lambda w: w["kind"] != "audio")
         on = (old.get("timed_on") or _file(record, WORKING).get("copy_of") or (WORKING if _file(record, WORKING) else "")
@@ -922,7 +968,7 @@ def _put(record: dict, piece: str, value, clear: bool, change: bool, *, by: str,
             stored["sermon_bounds"] = copies.whole_file(value["duration"])
             history.set_source(record, "transcript.sermon_bounds", "tool", copies.MEASURED, at=at)
     elif piece == "picture":
-        stored = store_picture(record["id"], Path(value["file"])) if value.get("file") else {"url": value["url"]}
+        stored = store_picture(record["id"], Path(value["file"]), theirs) if value.get("file") else {"url": value["url"]}
     else:
         stored = value
     was = record.get(piece)
@@ -1093,9 +1139,9 @@ def take_off(record: dict, piece: str) -> bool:
     value = record.pop(name)
     history.drop_source(record, name)
     if name in ("transcript", "picture") and isinstance(value, dict) and value.get("file"):
-        kept = DATA / value["file"]  # its own file in data/ goes with it
-        if kept.is_file():
-            kept.unlink()
+        path = DATA / value["file"]  # its own file in data/ goes with it, and a copy stays on this machine
+        aside.keep(path)
+        path.unlink(missing_ok=True)
     return True
 
 

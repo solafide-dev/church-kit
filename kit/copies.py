@@ -214,6 +214,12 @@ def trims(record: dict) -> dict | None:
     return held if held["start"] > 1 or length and held["end"] < length - 1 else None
 
 
+def longer(copy: dict) -> bool:
+    """Whether a copy has more in it than the sermon: a livestream, a whole service."""
+    held, length = copy.get("sermon_bounds") or {}, copy.get("duration") or 0
+    return held.get("start", 0) > 1 or bool(length and held and held["end"] < length - 1)
+
+
 def shift(record: dict, media_id: str) -> float:
     """Seconds to add to the transcript's times when playing this copy."""
     entry = one(record, media_id) or {}

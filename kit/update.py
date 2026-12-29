@@ -188,6 +188,9 @@ def _index(at: Path) -> dict[str, tuple[str, str]]:
     return out
 
 
+TURNS = 5  # how often it is worked out afresh, when somebody saves in the meantime
+
+
 def _put(at: Path, path: str, entry: tuple[str, str] | None) -> None:
     """Make one file of the update what `entry` says, or take it out."""
     if entry is None:
@@ -196,11 +199,11 @@ def _put(at: Path, path: str, entry: tuple[str, str] | None) -> None:
         git("update-index", "--add", "--cacheinfo", f"{entry[0]},{entry[1]},{path}", at=at)
 
 
-def lay_over(was: str, theirs: str, version: str) -> tuple[str, dict[str, str]]:
-    """The saved change that brings this folder from the kit's commit `was` to `theirs`, and
+def lay_over(at_first: str, was: str, theirs: str, version: str) -> tuple[str, dict[str, str]]:
+    """The saved change that brings this folder, as it is at its commit `at_first`, from the kit's commit `was` to `theirs`, and
     {path: whose} for each file both had changed in the same place. The folder itself is not
     touched."""
-    ours = git("commit-tree", "HEAD^{tree}", "-p", was, "-m", "The church's files").stdout.strip()
+    ours = git("commit-tree", f"{at_first}^{{tree}}", "-p", was, "-m", "The church's files").stdout.strip()
     new = git("commit-tree", f"{theirs}^{{tree}}", "-p", was, "-m", "The kit's files").stdout.strip()
     before, church, kit = _tree(was), _tree(ours), _tree(new)
     settled: dict[str, str] = {}
@@ -231,7 +234,7 @@ def lay_over(was: str, theirs: str, version: str) -> tuple[str, dict[str, str]]:
         record = json.dumps({"version": version, "commit": theirs}, indent=1) + "\n"
         _put(at, HAS, ("100644", git("hash-object", "-w", "--stdin", given=record).stdout.strip()))
         tree = git("write-tree", at=at).stdout.strip()
-        return git("commit-tree", tree, "-p", "HEAD", "-m", f"Take in ChurchKit {version}").stdout.strip(), settled
+        return git("commit-tree", tree, "-p", at_first, "-m", f"Take in ChurchKit {version}").stdout.strip(), settled
     finally:
         git("worktree", "remove", "--force", str(at), check=False)
         shutil.rmtree(place, ignore_errors=True)
@@ -275,9 +278,15 @@ def update(to: str = "", branch: str = "", log=print) -> dict:
     if was == theirs or git("merge-base", "--is-ancestor", theirs, was, check=False).returncode == 0:
         log("this folder already has the kit's newest version" + (f", {here}" if here else ""))
         return nothing
-    made, settled = lay_over(was, theirs, there)
-    old = git("rev-parse", "--short", "HEAD").stdout.strip()
-    taken = git("merge", "--quiet", "--ff-only", "--no-overwrite-ignore", made, check=False)
+    for turn in range(TURNS):
+        at_first = git("rev-parse", "HEAD").stdout.strip()
+        made, settled = lay_over(at_first, was, theirs, there)
+        taken = git("merge", "--quiet", "--ff-only", "--no-overwrite-ignore", made, check=False)
+        if taken.returncode == 0 or git("rev-parse", "HEAD").stdout.strip() == at_first:
+            break
+        log("something was saved here in the meantime, so the new version is laid over that")  # it is only put in where nothing was saved since it was worked out
+        was = base(theirs, source)
+    old = git("rev-parse", "--short", at_first).stdout.strip()
     if taken.returncode != 0:
         raise SystemExit("The new version was not put in this folder, which is as it was. Something in it is in the way: "
                          f"{(taken.stderr or taken.stdout).strip()[-600:]}")

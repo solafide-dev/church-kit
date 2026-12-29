@@ -33,6 +33,24 @@ Leave alone: what flows did before, and everything that is posted or approved.
 
 ### What changed
 
+**Nothing of yours goes without a word**
+
+- **A transcript or picture that a person gave or corrected isn't taken off until you've asked them:** `churchkit unset` stops and says so, and `--replace` goes on after their yes. Before, the file was deleted at once, corrections and all.
+- **A copy is kept** in `work/dropped/`, on this computer, of what a command takes off or puts another in place of: a transcript, a picture, a saved order, a song that was joined with another, the picture for a week's card. The command says where.
+- **`churchkit save-order` asks before it replaces an order** of the same name (`--replace`). Two orders with nearly the same name, or with names in other alphabets, no longer end up in one file.
+- **`churchkit send ... --to folder` keeps the last one.** The newest still has the plain name, such as `bulletin.pdf`, and the one before it stays next to it with its service's or sermon's name in front. The first time after this update, the one that's there is kept as `earlier-bulletin.pdf`.
+- **`churchkit design take` and `design picture` keep a file they replace,** and leave it alone if the new one can't be used.
+- **An update keeps what is saved while it runs,** such as by a reminder or a second agent. Before, that was taken out again. This works from the next update on, since this one is still run by the version you have.
+- **A report you write again replaces the first one only once the new one is written.**
+- **`churchkit set SERMON public WORD` takes true or false.** Any other word hid the sermon before.
+- **A sermon that was posted by hand isn't cut again without telling you,** and a clip isn't posted or sent while its sermon has no transcript to check its words against.
+- **`churchkit transcripts --hint` really changes nothing.** It wrote over the files that a later cut goes by. If you tried a hint on a sermon that still has to be cut, transcribe that one again first: `churchkit transcripts --again SERMON`.
+- **A transcript ChurchKit wrote stays ChurchKit's** if the computer stops at the wrong moment, and one a person corrected stays theirs when made-up lines are taken out of it. `--again` with several sermons writes each one's own reason in its history.
+- **`churchkit songs --same` always asks which words to keep** when they differ.
+- **`churchkit check` names a broken file and goes on,** where it stopped at the first one before.
+- **A skill of your own in `.agents/skills/` isn't saved,** and `churchkit save` and `churchkit check` say so now. Move it to `custom/skills/`. After the church's folder was moved, `churchkit skills link` links the skills again.
+- **A change to your website's own page templates goes online wherever you keep them.** GitHub now also looks at the website when something in `resources/` is saved.
+
 **Your word counts where you are**
 
 - **What you write in your agent's own chat counts,** however else you're usually asked. Before, the agent had to refuse it if you'd asked to be reached by email. Everybody else's yes still has to come from them.

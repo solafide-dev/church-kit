@@ -72,6 +72,20 @@ def of_the_kit(name: str) -> bool:
         return False
 
 
+def not_saved() -> list[str]:
+    """The skills that were made in the kit's own folder, which a save leaves out: what to do with each."""
+    from . import providers
+
+    try:
+        if any(str(p).strip("/").startswith(".agents") for p in providers.settings_for(providers.get("github")).get("paths") or []):
+            return []  # the church has it saved all the same
+    except Exception:
+        pass
+    here = sorted(p.parent.name for p in FOLDER.glob(f"*/{PAGE}") if not of_the_kit(p.parent.name)) if FOLDER.is_dir() else []
+    return [f"the skill {name!r} is in .agents/skills/, which is the kit's own folder and is not saved with the church's work: it is on this machine alone. "
+            f"Move it to custom/skills/{name}, then: churchkit skills link" for name in here]
+
+
 def about(folder: Path) -> str:
     """What a skill says it is for; "" where that cannot be read."""
     from .reference import skill_about
@@ -124,8 +138,12 @@ def _leads_here(path: Path) -> bool:
     except OSError:
         return False
     to = Path(str(to).removeprefix("\\\\?\\"))
-    to = to if to.is_absolute() else path.parent / to
-    return Path(os.path.normpath(to)).parent in (Path(os.path.normpath(FOLDER)), Path(os.path.normpath(CHURCHS)))
+    to = Path(os.path.normpath(to if to.is_absolute() else path.parent / to))
+    if to.parent in (Path(os.path.normpath(FOLDER)), Path(os.path.normpath(CHURCHS))):
+        return True
+    # Or into those of the place this folder was moved from: it is dead then, and has the name of one of ours, or this folder is known to have been there.
+    where = [Path(*to.parts[:-3])] if to.parts[-3:-1] in ((".agents", "skills"), ("custom", "skills")) else []
+    return bool(where) and not path.exists() and to.name == path.name and (path.name in ours() or _noted().get("root") == str(where[0]))
 
 
 def _is_link(path: Path) -> bool:
@@ -214,7 +232,7 @@ def link(agent: str = "", folder: str = "", page: str = "") -> tuple[list[str], 
         out.append(f"linked in {skills}: {', '.join(made)}")
     if own and not now.line:
         out += _see_to_the_line(own)
-    _note(folder=str(skills), page=str(own) if own else "", none=False)
+    _note(folder=str(skills), page=str(own) if own else "", none=False, root=os.path.normpath(ROOT))
     after = stand(skills, own)
     if after.whole and not failed:
         out.append(f"All {len(ours())} skills are linked in {skills}" + (f", and {own} says to read the church's AGENTS.md first." if own else "."))

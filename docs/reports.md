@@ -87,7 +87,7 @@ churchkit report comment 12 "It happens on a Mac too."
   ```
 
   It names the command that broke, the kind of error, and the lines of ChurchKit's own code, and nothing you typed after the command. `churchkit next` keeps naming it until it's posted or dropped, or until a new version arrives. The church's one yes covers it.
-- **When you wrote a skill of your own for the church's work,** that's a gap in ChurchKit: `churchkit report gap`. Add `--skill NAME` with the skill's folder. If a skill was made in `.agents/skills/` and isn't shared yet, `churchkit next` says so once.
+- **When you wrote a skill of your own for the church's work,** that's a gap in ChurchKit: `churchkit report gap`. Add `--skill NAME` with the skill's folder. Write skills in `custom/skills/`: that's saved, and `.agents/skills/` isn't. If a skill you made isn't shared yet, `churchkit next` says so once.
 - **Report a problem when ChurchKit is at fault,** or a guide is. A wrong password, a service that's down or a setting of your own isn't a problem with ChurchKit.
 - **Leave people out from the start.** Write "an elder", not a name. ChurchKit looks for what it knows, but it can't know everything.
 - **`--output work/what-it-said.txt`** adds what a command printed. It takes only the lines that say what went wrong, where in ChurchKit that was, and the versions.

@@ -184,6 +184,7 @@ A clip remembers the words that were there when it was chosen, and checks its se
 - **If someone corrected that part of the transcript,** or changed the sermon's title or passage, ChurchKit redoes anything that shows it and
   asks for approval again.
 - **If the words there are completely different now,** the clip stops and tells you.
+- **If the sermon's transcript is gone,** nobody can check the clip's words, so ChurchKit doesn't post or send it until there's a transcript again.
 - **If the sermon was taken down,** ChurchKit doesn't make, post or send its clips anymore. If a clip is already posted, you have to take it down there
   yourself.
 

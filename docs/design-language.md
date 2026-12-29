@@ -65,8 +65,9 @@ To draw anything, you need `churchkit fetch services`.
 
 Use ChurchKit's commands to add and remove files, so there's a record of where each font and picture came
 from. `churchkit design take FILE-OR-ADDRESS` adds one (with `--from` and
-`--licence` for a picture, and `--trim` to cut off a frame or border). `churchkit design drop FILE` removes one, and keeps it
-in `design/dropped/`. `churchkit design status` shows where each item stands.
+`--licence` for a picture, and `--trim` to cut off a frame or border). If a different file already has that name, the old one is kept
+in `design/dropped/`. `churchkit design drop FILE` removes one, and keeps it
+there too. `churchkit design status` shows where each item stands.
 
 ```toml
 # design/design.toml
