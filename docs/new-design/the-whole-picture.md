@@ -31,8 +31,95 @@ flowchart TD
   outbox --> place
 ```
 
-After each step, ChurchKit picks the next one, until nothing is left that can be done. Steps that don't depend on each other don't wait for
-each other. If one is stuck, the rest go on.
+## How it knows what's next
+
+A flow is a graph. Every time anything finishes, ChurchKit asks the same three questions:
+
+1. **Which steps are ready?** A step is ready when every step with an arrow into it is done.
+2. **Whose move is each one?** The tool says: code, the agent, or a person.
+3. **Who takes it?** Code steps start in the background. The agent's steps line up in its queue. Each step is marked as taken before
+   anyone begins it, so nothing is done twice.
+
+Here is one flow at two moments. Gray is done. Blue is ready, and code takes it. Green is ready, and the agent takes it. A dashed box isn't ready yet.
+
+**The transcript is done:**
+
+```mermaid
+flowchart LR
+  T["Transcribe"]
+  S["Subtitles"]
+  P["Picture"]
+  W["Website text"]
+  Y["YouTube text"]
+  F["Facebook text"]
+  V["Video"]
+  A["Ask the pastor"]
+  PY["Post to YouTube"]
+  PF["Post to Facebook"]
+  PW["Update website"]
+
+  T --> S & P & W & Y & F
+  P --> V
+  P & W & Y & F --> A
+  S & V & A --> PY
+  A --> PF & PW
+
+  classDef done fill:#5b6270,stroke:#5b6270,color:#fff
+  classDef code fill:#2f6fdb,stroke:#2f6fdb,color:#fff
+  classDef agent fill:#15805a,stroke:#15805a,color:#fff
+  classDef later fill:transparent,stroke:#888,color:#aaa,stroke-dasharray:4 3
+  class T done
+  class S code
+  class P,W,Y,F agent
+  class V,A,PY,PF,PW later
+```
+
+**The agent has finished the picture and the website text:**
+
+```mermaid
+flowchart LR
+  T["Transcribe"]
+  S["Subtitles"]
+  P["Picture"]
+  W["Website text"]
+  Y["YouTube text"]
+  F["Facebook text"]
+  V["Video"]
+  A["Ask the pastor"]
+  PY["Post to YouTube"]
+  PF["Post to Facebook"]
+  PW["Update website"]
+
+  T --> S & P & W & Y & F
+  P --> V
+  P & W & Y & F --> A
+  S & V & A --> PY
+  A --> PF & PW
+
+  classDef done fill:#5b6270,stroke:#5b6270,color:#fff
+  classDef code fill:#2f6fdb,stroke:#2f6fdb,color:#fff
+  classDef agent fill:#15805a,stroke:#15805a,color:#fff
+  classDef later fill:transparent,stroke:#888,color:#aaa,stroke-dasharray:4 3
+  class T,S,P,W done
+  class V code
+  class Y,F agent
+  class A,PY,PF,PW later
+```
+
+Finishing the picture made the video ready. Code starts on the video while the agent goes on to the YouTube text. Nobody planned
+that overlap. The arrows made it happen. The question to the pastor stays closed until the picture and all three texts are done.
+
+### Code keeps going while the agent works
+
+`churchkit go` starts the code steps in the background and gives the agent its first task. Each `churchkit answer` saves the answer and
+hands back the next task right away. When the agent's queue is empty and code is still working, the command waits a few minutes, and then either
+hands over the next task or says to run `churchkit go` again.
+
+A question to a person doesn't hold up the queue. It's one open question among the rest.
+
+If the background process stops, because the computer restarted or for any other reason, the next `churchkit go` starts it again. The
+step it was on is done over. Results are saved one at a time, so two things that finish in the same second can't overwrite
+each other.
 
 ## Who does what
 
@@ -40,9 +127,36 @@ each other. If one is stuck, the rest go on.
 never guesses, and it does the same thing the same way every week.
 
 **The agent does what a program can't.** It writes a summary, designs a card, uses a website, or carries a message to someone. It gets one small
-piece of work at a time, with exact instructions.
+piece of work at a time, with exact instructions. It never looks at the graph to choose for itself.
 
 **People decide.** They give the title, approve the picture, or say what's wrong with it. The agent never says yes for them.
+
+### Agents and helpers
+
+An AI can have two very different places in ChurchKit. The difference isn't which product it is. It's who starts whom.
+
+```mermaid
+flowchart TD
+  agent["<b>The agent</b><br>Muse, GrokBot"]
+  kit["ChurchKit"]
+  helper["<b>A helper</b><br>an AI on the command line,<br>or a model's API"]
+
+  agent -->|runs| kit
+  kit -->|starts, for one task| helper
+```
+
+**The agent runs ChurchKit.** A church has one. It's always there, in a chat or on a schedule. It works through its queue, and it's the
+one that talks to people.
+
+**ChurchKit runs a helper.** A helper is started with one task and is gone when the task is done. It never talks to people. A church can have none, one, or
+several working at the same time. A helper reached through an API can only think: text goes in, and text comes out. One on the command line can also work with
+files, and some can use a browser.
+
+Both get the same tasks, in the same form, and their answers are checked the same way. If a helper can't do a task, it goes back into the agent's
+queue. So nothing depends on having a helper. It only makes some work faster.
+
+A helper is a provider, like the others below, and the church has to connect it first. Some cost money, and an API sends the church's words to
+another company. ChurchKit says both before the church turns one on.
 
 ## The parts
 
@@ -69,8 +183,7 @@ flowchart TD
 What a church wants done, as steps. A flow says which steps there are, which ones have to come first, and how each tool is set. The church
 owns its flows. ChurchKit comes with examples, and doesn't pick one for you.
 
-A flow isn't a list to work down. It's a graph: each step names the steps it comes after. That's how ChurchKit knows that
-the video can be made while the posts are being written, and that neither may go out before the pastor's yes.
+Each step names the steps it comes after. Those are the arrows in the graph above.
 
 ### Tool
 
