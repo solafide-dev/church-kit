@@ -136,7 +136,7 @@ churchkit set service/2026-12-27 time "10:00"
 ```
 
 Your change stays, even if you bring the service in again. If it's also been changed in your planning software, ChurchKit keeps yours and
-shows you both. To use the other one, run `churchkit unset service/2026-12-27 time --replace`
+shows you both. To use the other one, ask whoever changed it first. After their yes, run `churchkit unset service/2026-12-27 time --replace`
 and bring the service in again. The lines count as one item, so if you change one line here, ChurchKit keeps your whole order. For anything
 bigger than a small fix, change it in your planning software.
 
@@ -150,7 +150,7 @@ churchkit save-order service/2026-12-27 "Sunday morning" --bare
 
 This saves the lines, who leads them and the time. It leaves out the sermon's title and
 notes. With `--bare`, it leaves out the songs and readings too. If there's already a different order with that name, ChurchKit doesn't save this one: give it
-another name, or add `--replace` if somebody says it should take the old one's place. A copy of the old one is kept in `work/dropped/`. Then use a flow that starts with
+another name, or ask first, and add `--replace` if somebody says it should take the old one's place. A copy of the old one is kept in `work/dropped/`. Then use a flow that starts with
 `service-from-saved-order`:
 
 ```toml

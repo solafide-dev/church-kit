@@ -144,7 +144,7 @@ churchkit note SERMON "..."     # a remark for its history
 churchkit join FLOW SERMON      # put it on a flow, beside any it is on; `churchkit leave FLOW SERMON` takes it off
 churchkit find --part transcript --before 0.7.1  # what an older version of the kit made
 churchkit edges SERMON          # hear a cut's two ends again: which words are kept and which are left out
-churchkit unset SERMON PIECE                     # take a piece off, so a tool can fill it again; one a person gave needs their yes, and then --replace
+churchkit unset SERMON PIECE                     # take a piece off, so a tool can fill it again; ask first about one a person gave, and add --replace after their yes
 churchkit run FLOW              # begin a run of a flow that works for the church as a whole
 churchkit providers             # every outside system the work reaches, and the way in chosen
 churchkit pull                  # bring in what others saved; use it in place of `git pull`

@@ -75,6 +75,14 @@ class Flow:
 
 
 def load(path: Path, raw: dict | None = None, name: str = "") -> Flow:
+    """One flow. One that is not written as a flow at all is one with a problem, so that it stops nothing but itself."""
+    try:
+        return _load(path, raw, name)
+    except (AttributeError, TypeError, ValueError, KeyError) as err:
+        return Flow(name or path.stem, path, name or path.stem, problems=[f"is not written as a flow: something in it is another thing than it should be ({err}). docs/flows.md says how one is written."])
+
+
+def _load(path: Path, raw: dict | None = None, name: str = "") -> Flow:
     """A flow from its file; or from what was read of it already (`raw`), as it was at another time, say."""
     name = name or path.stem
     try:
@@ -1098,7 +1106,7 @@ def still_old(flow: Flow, record: dict) -> list[str]:
         if different and records.who_gave(record, f"wording.{place}") == "person":
             out.append(f"the words for {place} are a person's, and {_changed_words(different, 'they were given')}. If they show the old one, "
                        f"give new ones: churchkit set {records.ref(record)} wording '{{\"{place}\": {{\"title\": \"...\", \"words\": \"...\"}}}}' "
-                       f"(or have them written again: churchkit unset {records.ref(record)} wording.{place} --replace)")
+                       f"(or have them written again. Ask first, and when they have said yes: churchkit unset {records.ref(record)} wording.{place} --replace)")
     return out
 
 

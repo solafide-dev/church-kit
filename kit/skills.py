@@ -83,7 +83,20 @@ def not_saved() -> list[str]:
         pass
     here = sorted(p.parent.name for p in FOLDER.glob(f"*/{PAGE}") if not of_the_kit(p.parent.name)) if FOLDER.is_dir() else []
     return [f"the skill {name!r} is in .agents/skills/, which is the kit's own folder and is not saved with the church's work: it is on this machine alone. "
-            f"Move it to custom/skills/{name}, then: churchkit skills link" for name in here]
+            f"Move it to custom/skills/{name}, then: churchkit skills link" for name in here] + _changed_here(here)
+
+
+def _changed_here(but: list[str]) -> list[str]:
+    """What was changed in the skills that came with the kit, or put beside them, since the kit's own were taken in."""
+    done = subprocess.run(["git", "status", "--porcelain", "-z", "--untracked-files=all", "--", ".agents/skills"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if done.returncode:
+        return []  # no git here
+    whole = subprocess.run(["git", "ls-files", "-z", "--", ".agents/skills"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.split("\0")
+    came = {part.split("/")[2] for part in whole if part.count("/") > 2}
+    paths = [entry[3:] for entry in done.stdout.split("\0") if len(entry) > 3 and entry[2] == " "]
+    mine = [p for p in paths if p.count("/") < 3 or p.split("/")[2] not in but and p.split("/")[2] in came]
+    return [f"{', '.join(mine[:5])}{' and more' if len(mine) > 5 else ''}: changed in the kit's own folder, which is not saved with the church's work, and an update may write over it. "
+            "Write what is this church's own in a skill in custom/skills/, and name the kit's there for the rest"] if mine else []
 
 
 def about(folder: Path) -> str:

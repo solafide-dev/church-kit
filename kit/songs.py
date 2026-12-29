@@ -382,6 +382,8 @@ def differences(a: dict, b: dict) -> list[str]:
         only_a, only_b = [part_name(p) or p["id"] for t, p in ta.items() if t not in tb], [part_name(p) or p["id"] for t, p in tb.items() if t not in ta]
         if only_a or only_b:
             out.append(f"words: {', '.join(only_a) or 'none'} of {a['id']} and {', '.join(only_b) or 'none'} of {b['id']} are not the same in the other")
+        elif {tuple(p["lines"]) for p in ta.values()} != {tuple(p["lines"]) for p in tb.values()}:
+            out.append("words: the same, but for capitals, punctuation or how the lines are parted")
     elif ta or tb:
         out.append(f"words: only {a['id'] if ta else b['id']} has any")
     by_text = {p["id"]: t for t, p in (*ta.items(), *tb.items())} if not (set(p["id"] for p in ta.values()) & set(p["id"] for p in tb.values())) else None

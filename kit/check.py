@@ -26,7 +26,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from . import CONFIG, CUSTOM, CUSTOM_PREFIX, DATA, FLOWS, FORMAT, KIT, PICTURE_DIR, RESOURCES, ROOT, SERMON_DIR, TRANSCRIPT_DIR
-from . import agreed, asking, bulletins, contracts, copies, flows, history, notify, people, private, progress, providers, records, reports, rules, skills, services, tools, unheard, version, who_may
+from . import agreed, asking, bulletins, contracts, copies, flows, history, live, notify, people, private, progress, providers, records, reports, rules, skills, services, tools, unheard, version, who_may
 from .settings import CHURCH_TOML, settings
 from .text import clock, slugify
 
@@ -728,6 +728,9 @@ def _part(report: Report, where: Path | str, look, otherwise=None):
     parts after it are still looked at."""
     try:
         return look()
+    except SystemExit as stop:  # said in plain words already, by what could not go on
+        report.errors.append(str(stop.code) if isinstance(where, str) or _name(where) in str(stop.code) else f"{_name(where)}: {stop.code}")
+        return otherwise
     except Exception as err:
         report.error(where, f"could not be checked to the end, since something in it is not as it should be ({type(err).__name__}: {err}).")
         return otherwise
@@ -793,7 +796,8 @@ def _look_at_all(report: Report) -> Report:
     _part(report, "the church's own checks", lambda: check_rules(found, report))
     check_things(known_flows, report)
     _part(report, "the church's people", lambda: check_people(known_flows, report))
-    report.warnings += [*skills.for_check(), *skills.not_saved()]
+    report.warnings += _part(report, "the agent's skills", lambda: [*skills.for_check(), *skills.not_saved()], [])
+    report.warnings += _part(report, "the website", live.not_saved, [])
     _part(report, progress.FOLDER / records.RUN, lambda: check_runs(known_flows, report))
     _part(report, progress.FOLDER, lambda: _check_strays(report))
 
@@ -810,10 +814,17 @@ def _look_at_all(report: Report) -> Report:
             if path.stat().st_size > records.PICTURE_BYTES:
                 report.error(path, f"is larger than {records.PICTURE_BYTES // 1000} KB. A sermon's picture is kept as a compressed copy.")
     for name in PUBLIC_FOLDERS:
-        check_private(ROOT / name, report)
-    check_branding(report)
+        _part(report, name, lambda name=name: check_private(ROOT / name, report))
+    _part(report, "the church's look", lambda: check_branding(report))
     _part(report, "the website", lambda: check_website(report))
     _part(report, "the church's look", lambda: check_design(report))
+    _part(report, "the transcripts", lambda: _worth_knowing(found, report))
+    if version.notice():
+        report.warnings.append(version.notice())
+    return report
+
+
+def _worth_knowing(found: dict[str, dict], report: Report) -> None:
     from .transcripts import badly_joined, unsure
 
     unmeasured, older, unpunctuated, made_up = unsure()
@@ -849,9 +860,6 @@ def _look_at_all(report: Report) -> Report:
         report.notes.append(f"{made_up} transcript{' has' if made_up == 1 else 's have'} lines Whisper made up in music or a "
                             "pause, such as \"We'll be right back.\" or \"For more information, visit www...\". "
                             "To list them: churchkit transcripts; to take them out: churchkit transcripts --fix")
-    if version.notice():
-        report.warnings.append(version.notice())
-    return report
 
 
 def before_sending() -> list[str]:

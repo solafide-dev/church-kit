@@ -157,8 +157,8 @@ def test_a_sermon_and_a_service_of_one_name_and_day_do_not_share_a_file(church):
     named = church.tool("send").named
     sermon, service_ = church.sermon("2026-12-27-morning-worship", date="2026-12-27"), church.records.new("service", "2026-12-27-morning-worship", name="Morning worship", date="2026-12-27", lines=[])
     church.records.save(service_)
-    assert named(sermon, "slides.pdf")["under"] == "2026-12-27-morning-worship-slides.pdf"
-    assert named(service_, "slides.pdf")["under"] == "2026-12-27-morning-worship-service-slides.pdf"
+    assert named(sermon, "video", "video.mp4")["under"] == "2026-12-27-morning-worship-video.mp4"
+    assert named(service_, "video", "video.mp4")["under"] == "2026-12-27-morning-worship-service-video.mp4"  # a piece that both kinds may have
 
 
 def test_a_churchs_own_place_that_knows_nothing_of_whose_it_is_still_takes_a_file(church, capsys):

@@ -79,6 +79,25 @@ def around() -> str:
     return out.hexdigest()[:12]
 
 
+def not_saved() -> list[str]:
+    """The folders that the website is made from and `churchkit save` leaves out, so that GitHub makes it without them."""
+    from . import providers, update
+
+    look = settings()["branding"]
+    try:
+        paths = [str(p).strip("/") for p in providers.settings_for(providers.get("github")).get("paths") or []]
+    except Exception:
+        return []
+    out = []
+    for key in ("templates", "assets"):
+        where = str(look.get(key) or "").strip("/").removeprefix("./")
+        saved = any(p in ("", ".") or where == p or where.startswith(f"{p}/") for p in paths)
+        if where and not saved and not update.of_the_kit(f"{where}/") and (ROOT / where).is_dir():
+            out.append(f"the website's `{key}` are in {where}/ (design/design.toml), and that folder is not saved with the church's work, so the website that GitHub makes is without them. "
+                       f"Move it to design/website/{key if key == 'templates' else ''} and name that, or add {where!r} to `paths` in config/github.toml.")
+    return out
+
+
 def _now() -> dict:
     return {r["id"]: {"as": page(r)} for r in records.every() if records.is_public(r)}
 

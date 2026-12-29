@@ -864,21 +864,40 @@ def cmd_picture(args, find) -> int:
     whose = records.ref(record) if record else f"the sketch {args.sketch}"
     folder.mkdir(parents=True, exist_ok=True)
     stem = "art" if args.option == 1 else f"art-{args.option}"
-    data = source.read_bytes()  # it may be the very file that is there
-    for old in folder.glob(f"{stem}.*"):
-        aside.keep(old, data)
-        old.unlink()
-    (folder / f"{stem}{source.suffix.lower()}").write_bytes(data)
-    if args.trim:
-        _trim(folder / f"{stem}{source.suffix.lower()}", args.trim)
-        if faults := picture_faults(folder / f"{stem}{source.suffix.lower()}", held["card"]["width"], held["card"]["height"]):
-            (folder / f"{stem}{source.suffix.lower()}").unlink()
-            raise Stop("Cut so, this picture cannot be the card's:\n" + "\n".join(f"  FAULT: {line}" for line in faults))
+    def faults(path: Path) -> None:
+        if args.trim and (found := picture_faults(path, held["card"]["width"], held["card"]["height"])):
+            raise Stop("Cut so, this picture cannot be the card's:\n" + "\n".join(f"  FAULT: {line}" for line in found))
+
+    _source_known(args)
+    _in_place_of(folder, stem, source, args.trim, faults)
     _source(f"the picture of {whose}" + (f", option {args.option}" if args.option > 1 else ""), f"{KINDS[args.kind]}: {args.origin}" if args.origin else None, args.licence)
     print(f"Taken as the picture for {whose}" + (f", option {args.option}" if args.option > 1 else "") + ", and where it is from is written in design/pictures.md.")
     print("The kit cannot read a picture: look at it yourself. A word or a letter in it is checked by nobody but you. No faces of people who did not agree to it; nothing the church said it never wants (design/language.md).")
     print(f"See the card with it, and what the checks say of the words over it: churchkit design show card " + (f"--week {record['id']}" if record else f"--sketch {args.sketch}"))
     return 0
+
+
+def _source_known(args) -> None:
+    """Said before anything is brought in: `_source` stops where nobody can say where a picture is from."""
+    if not args.origin:
+        _source("", None, None)
+
+
+def _in_place_of(folder: Path, stem: str, source: Path, trim: str, look_at=lambda path: None) -> None:
+    """Bring a picture into a week's folder in place of the one of that name. It is made whole beside it first, and looked at,
+    so that one that cannot be used leaves the one that is there; and that one is kept (kit.aside)."""
+    coming = folder / f".coming-{stem}{source.suffix.lower()}"
+    try:
+        coming.write_bytes(source.read_bytes())  # it may be the very file that is there
+        if trim:
+            _trim(coming, trim)
+        look_at(coming)
+        for old in sorted(folder.glob(f"{stem}.*")):
+            aside.keep(old, coming.read_bytes())
+            old.unlink()
+        coming.replace(folder / f"{stem}{source.suffix.lower()}")
+    finally:
+        coming.unlink(missing_ok=True)
 
 
 def _picture_of_a_clip(args, record: dict | None) -> int:
@@ -901,14 +920,8 @@ def _picture_of_a_clip(args, record: dict | None) -> int:
     folder, whose = (week_folder(record, "clip"), records.ref(record)) if record else (_sketch(args.sketch), f"the sketch {args.sketch}")
     folder.mkdir(parents=True, exist_ok=True)
     stem = "art" if args.option == 1 else f"art-{args.option}"
-    data = source.read_bytes()
-    for old in folder.glob(f"{stem}.*"):
-        aside.keep(old, data)
-        old.unlink()
-    target = folder / f"{stem}{source.suffix.lower()}"
-    target.write_bytes(data)
-    if args.trim:
-        _trim(target, args.trim)
+    _source_known(args)
+    _in_place_of(folder, stem, source, args.trim)
     _source(f"the picture of {whose}" + (f", {args.option}" if args.option > 1 else ""), f"{KINDS[args.kind]}: {args.origin}" if args.origin else None, args.licence)
     print(f"Taken as {'a' if args.option > 1 else 'the'} picture for {whose}, and where it is from is written in design/pictures.md. In the design it is clip.art[{args.option - 1}].")
     if max(1080 / wide, 1920 / high) > 1.35:
@@ -937,11 +950,7 @@ def _take_whole(args, record: dict, source: Path) -> int:
     _source(f"the picture of {records.ref(record)}{which}", f"{KINDS[args.kind]}: {args.origin}" if args.origin else None, args.licence)
     folder, stem = week_folder(record, "card"), "finished" if args.option == 1 else f"finished-{args.option}"
     folder.mkdir(parents=True, exist_ok=True)
-    data = source.read_bytes()  # it may be the very file that is there
-    if old := finished_of(record, args.option):
-        aside.keep(old, data)
-        old.unlink()
-    (folder / f"{stem}{source.suffix.lower()}").write_bytes(data)
+    _in_place_of(folder, stem, source, "")
     (folder / "began.json").write_text(json.dumps({k: v for k, v in began(record, "card").items() if k != str(args.option)}), encoding="utf-8")
     print(f"Taken as the card for {records.ref(record)}{which}, finished as it is, and where it is from is written in design/pictures.md. The kit cannot read the words in a picture, so it checks nothing on it: look at every word yourself.\n"
           f"It is used in place of a card's own file, until one is begun again: churchkit design week card {record['id']} --from WHAT --again{f' --option {args.option}' if args.option > 1 else ''}\n"

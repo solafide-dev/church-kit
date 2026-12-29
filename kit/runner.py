@@ -435,7 +435,7 @@ def settle_id(record: dict) -> str:
     if locks.busy(records.ref(record)):  # it takes it when that step is done (`do`)
         return ""
     old = record["id"]
-    used = {r["id"] for r in records.every()} - {record["id"]}
+    used = records.used_ids([r for r in records.every() if r["id"] != old])
     work.pop("stand_in_id")
     new = records.new_id(record["date"], record["title"], used)
     if new == old:
@@ -732,16 +732,18 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
         # A program sent it off, and the way in is another now: an agent would put up a second one, and on the wrong day.
         return {"state": "not ready", "notes": [f"it was sent off by a program, and nobody saw the end of it: look at {job.provider.title if job.provider else 'the place'}. If it is there, note it with `churchkit set`. Put up no other: {why}"]}
     module = tools.module(tool)
+    makes = [p for p in flows.gives(step) if p not in (*task.needs, *task.uses, *task.changes)] if task.single else []
     try:
         if tool.kind == "provider" and tools.does(tool, job.settings) == "program" and not done and read_answer(job) is None:
             # The church's way in is a program. If it fails, the work still has to be
             # done: the agent is given what failed, how to repair it, and the next way.
             try:
-                if module is not None:
-                    output = module.run_all(job) if task.scope == "collection" else module.run(job)
-                else:
-                    output = job.through()
-                notes = accept(job, output if isinstance(output, dict) else {}, by="tool", in_flow=in_flow)
+                with records.held_from_a_tool(record, makes):
+                    if module is not None:
+                        output = module.run_all(job) if task.scope == "collection" else module.run(job)
+                    else:
+                        output = job.through()
+                    notes = accept(job, output if isinstance(output, dict) else {}, by="tool", in_flow=in_flow)
                 return {"state": "done", "notes": notes}
             except WayFailed as failure:
                 job.failure, job.may_come = str(failure), failure.may_come
@@ -751,8 +753,9 @@ def _do(flow: flows.Flow | None, step: flows.Step, record: dict, again: bool, do
                                   f"so this one is now the agent's. What to do is written in {path}"]}
         if tool.kind in ("program", "person") or tools.by_design(tool, job.settings):
             say_how_long(job)
-            output = module.run_all(job) if task.scope == "collection" else module.run(job)
-            notes = accept(job, output or {}, by="tool", in_flow=in_flow)
+            with records.held_from_a_tool(record, makes):
+                output = module.run_all(job) if task.scope == "collection" else module.run(job)
+                notes = accept(job, output or {}, by="tool", in_flow=in_flow)
             return {"state": "done", "notes": notes}
         from . import providers
 
@@ -1151,7 +1154,7 @@ def _start(flow: flows.Flow, step: flows.Step, args: dict | None) -> dict:
 def _take_in(flow: flows.Flow, step: flows.Step, job: Job, found: list[dict], which: str, another: bool, kept: list[str]) -> dict:
     """Write a record for each sermon found, or refresh the one it has."""
     tool, task = job.tool, job.tool.contract
-    used = {r["id"] for r in job.records}
+    used = records.used_ids(job.records)
     added = updated = 0
     touched: list[dict] = []
     changed: dict[str, list[str]] = {}
@@ -1274,7 +1277,7 @@ def _take_things(flow: flows.Flow, found: list[dict], tool: tools.Tool | None, s
             or next((r for r in known if told_apart(r, pieces) and not another(r)), None)
         fresh = record is None
         if fresh:
-            used = {r["id"] for r in known}
+            used = records.used_ids(known)
             first, *more = [str(pieces[p]) for p in kind.told_by]
             record = records.new(kind.name, records.new_id(slugify(first), " ".join(more), used) if more else _free(slugify(first), used))
             history.add(record, "made", at=at, by=item.get("by", by), tool=name)
@@ -1330,7 +1333,7 @@ def _differs(flow: flows.Flow, record: dict, piece: str, there, place: str, new:
         how = "`churchkit show` has the one here"
     if not new:
         return f"{ref}: its {called} stays as a person changed it here ({how})."
-    return (f"{ref}: its {called} was changed at {place} since it was last read, and a person had changed it here ({how}). What is here is kept. To have what is there: "
+    return (f"{ref}: its {called} was changed at {place} since it was last read, and a person had changed it here ({how}). What is here is kept. To have what is there, ask first, and when they have said yes: "
             f"churchkit unset {ref} {piece} --replace, then read it again: churchkit start {flow.name}")
 
 
@@ -1441,9 +1444,9 @@ def only_here() -> list[str]:
             lines.append(f"{records.ref(record)}: {', '.join(files.values())} are on this machine only, and {', '.join(later)} "
                          "still need them. Do those steps here, or copy the folder to the machine that will "
                          "(docs/fixing-things.md, \"A sermon's files on another machine\").")
-    from . import skills
+    from . import live, skills
 
-    return lines + skills.not_saved()
+    return lines + skills.not_saved() + live.not_saved()
 
 
 @contextmanager

@@ -23,6 +23,7 @@ import re
 import shutil
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 from . import DATA, FORMAT, PICTURE_DIR, SERMON_DIR, TRANSCRIPT_DIR, WORK
@@ -140,10 +141,12 @@ def data_format() -> int | None:
         return None
     try:
         said = json.loads(MARKER.read_text(encoding="utf-8"))["format"]
+        if not isinstance(said, int) or isinstance(said, bool):
+            raise ValueError(f"its format is {said!r}, and should be a number such as {FORMAT}")
     except (OSError, ValueError, KeyError, TypeError) as err:
         raise SystemExit(f"data/kit.json cannot be read ({err or type(err).__name__}). It says which format the church's data is in, so nothing is done without it. "
                          "Put it back as it was saved last: git checkout -- data/kit.json") from None
-    return 2 if isinstance(said, int) and said > 2 and _old_ones() else said
+    return 2 if said > 2 and _old_ones() else said
 
 
 def mark_format() -> None:
@@ -159,6 +162,7 @@ class Record(dict):
     def __init__(self, held: dict = (), work: dict | None = None):
         super().__init__(held)
         self.work: dict = work if work is not None else {}
+        self.timed: set[str] = set()  # the pieces a tool moved to match a cut, or heard more exactly: their times are other ones, and nothing of them is lost
         self.kept: dict | None = None  # the work as it was, for one that was converted when its flow had finished
 
 
@@ -342,8 +346,29 @@ def save(record: dict) -> None:
                 people.make_sure_private()  # however it came to be written down
             people.forget()
         settle_public(record)
+        _keep_what_goes(record, path_for(ref(record)))
         _write(path_for(ref(record)), record_text(record))
     _save_work(record)
+
+
+def _keep_what_goes(record: Record, path: Path) -> None:
+    """What a person wrote in the record as it is on disk, and is not in it any more, is kept (kit.aside) before the file is
+    written over. Every record is saved through here, whichever command changed it. Of a person no address is kept: it
+    stands with them alone."""
+    if not path.exists():
+        return
+    try:
+        was = _load(path)
+        pieces = [*(contracts.types()[kind_of(was)].pieces), "note"]
+        old = {part: value for piece in pieces if piece != "sermon_bounds" and not (piece == "reach" and kind_of(was) == "person") for part, value in written_by_a_person(was, piece).items()}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):  # nobody can say what is in it: the file whole
+        aside.keep(path)
+        return
+    for part, value in old.items():
+        piece = part.partition(".")[0]
+        if piece not in record.timed and _lost(value, _values(record, part).get(part), ("sermon_bounds", "duration", "shift") if piece == "media" else ()):
+            aside.keep_value(ref(was), part, value)
+    record.timed.clear()
 
 
 def _save_work(record: Record) -> None:
@@ -390,6 +415,19 @@ def new_id(day: str, title: str, used: set[str]) -> str:
     return candidate
 
 
+def used_ids(among: list[dict]) -> set[str]:
+    """The ids that are taken: also one that a record had before. What was named after it, and sent somewhere, is that one's."""
+    return {i for r in among for i in (r["id"], *ids_before(r))}
+
+
+def first_known(record: dict) -> str:
+    """What tells one record from every other for good, whatever id it takes: a few letters that say nothing."""
+    import hashlib
+
+    begun = next((str(line.get("at")) for line in history.lines(record, "made")), "")
+    return hashlib.sha256(f"{kind_of(record)}/{(ids_before(record) or [record['id']])[0]} {begun}".encode("utf-8")).hexdigest()[:16]
+
+
 def ids_before(record: dict) -> list[str]:
     """The ids a record had before it took the one it has, oldest first."""
     return [line["was"]["id"] for line in history.lines(record, "changed") if (line.get("was") or {}).get("id")]
@@ -406,6 +444,11 @@ def rename(record: dict, new: str) -> None:
     old = record["id"]
     if old == new:
         return
+    _keep_what_goes(record, path_for(old))
+    for noted in (WROTE, STORED):
+        if mark := _kits_own(noted).get(old):
+            _note_kits_own(noted, old, "")
+            _note_kits_own(noted, new, mark)
     for folder, suffix in ((TRANSCRIPT_DIR, ".json"), (PICTURE_DIR, ".jpg")):
         if (folder / f"{old}{suffix}").exists():
             (folder / f"{old}{suffix}").replace(folder / f"{new}{suffix}")
@@ -465,7 +508,7 @@ def corrected(record: dict) -> bool | None:
     if transcript is None:
         return False
     now = words_fingerprint(transcript)
-    if now != pointer["made"] and now == _kits_own().get(record["id"]):
+    if now != pointer["made"] and now == _kits_own(WROTE).get(record["id"]):
         pointer["made"] = now  # the kit wrote it, and was stopped before it had saved the record
     return now != pointer["made"]
 
@@ -475,9 +518,26 @@ def corrected(record: dict) -> bool | None:
 WROTE = WORK / "_kit" / "transcripts-written.json"
 
 
-def _kits_own() -> dict[str, str]:
+# And the pictures it stored last, by the bytes of the file: one that is another now was replaced by hand.
+STORED = WORK / "_kit" / "pictures-written.json"
+
+
+def plain_model(name: str) -> bool:
+    """A model's name as the kit's transcriber writes it (large-v3-turbo, or an
+    organisation/model): not a description of how a transcript was made by hand."""
+    return bool(re.fullmatch(r"[\w.\-]+(/[\w.\-]+)?", name or ""))
+
+
+def _note_kits_own(noted: Path, record_id: str, mark: str) -> None:
+    with BOOKS:
+        held = _kits_own(noted)
+        if held.get(record_id, "") != mark:
+            write_json(noted, {**{k: v for k, v in held.items() if k != record_id}, **({record_id: mark} if mark else {})})
+
+
+def _kits_own(noted: Path) -> dict[str, str]:
     try:
-        held = json.loads(WROTE.read_text(encoding="utf-8"))
+        held = json.loads(noted.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
     return held if isinstance(held, dict) else {}
@@ -487,9 +547,7 @@ def write_transcript(sermon_id: str, transcript: dict, kits: bool | None = None)
     """Write a transcript's file. `kits` says whether the words in it are the kit's own; None that nothing is known."""
     path = TRANSCRIPT_DIR / f"{sermon_id}.json"
     if kits is not None:
-        with BOOKS:
-            held = {k: v for k, v in _kits_own().items() if k != sermon_id}
-            write_json(WROTE, {**held, sermon_id: words_fingerprint(transcript)} if kits else held)
+        _note_kits_own(WROTE, sermon_id, words_fingerprint(transcript) if kits else "")
     _write(path, transcript_text(transcript))
     return path
 
@@ -765,17 +823,24 @@ def who_gave(record: dict, piece: str) -> str:
 # Filling a record --------------------------------------------------------------------
 
 
-def store_picture(sermon_id: str, source: Path, persons: bool = False) -> dict:
+def _mark_of(data: bytes) -> str:
+    import hashlib
+
+    return hashlib.sha256(data).hexdigest()[:16]
+
+
+def store_picture(sermon_id: str, source: Path, persons: bool = False, kits: bool = False) -> dict:
     """Keep a compressed copy of a picture with the sermon and return the pointer to it. `persons`: the one that is there is a
-    person's, and is kept (kit.aside)."""
+    person's, and is kept (kit.aside). So is one that this machine cannot tell to be the kit's. `kits`: the new one is."""
     from PIL import Image
 
     PICTURE_DIR.mkdir(parents=True, exist_ok=True)
     path = PICTURE_DIR / f"{sermon_id}.jpg"
     with Image.open(source) as image:
         made = as_stored(image)
-    if persons:
+    if persons or sermon_id not in _kits_own(STORED):
         aside.keep(path, made)
+    _note_kits_own(STORED, sermon_id, _mark_of(made) if kits else "")
     path.write_bytes(made)
     return {"file": f"pictures/{sermon_id}.jpg"}
 
@@ -844,8 +909,10 @@ def put(record: dict, piece: str, value, *, by: str, tool: str = "", model: str 
     at = at or now()
     said = {"by": by, "tool": tool, "model": model, "at": at}
     before = _part(record, piece)
-    theirs = {} if piece == "sermon_bounds" and by != "person" else written_by_a_person(record, piece)  # a cut uses up where the sermon is
+    theirs = written_by_a_person(record, piece) if by == "person" and piece in ("sermon_bounds", "media") else {}  # the rest is looked at when it is saved
     outcome = _put(record, piece, value, clear, change, **said)
+    if change and by != "person" and piece in ("sections", "stretch") and isinstance(record, Record):
+        record.timed.add(piece)
     left = _values(record, piece) if theirs else {}
     for part, was in theirs.items():
         if _lost(was, left.get(part)):
@@ -874,7 +941,7 @@ def _values(record: dict, piece: str) -> dict:
     elif name == "wording":
         found = {f"wording.{place}": words for place, words in written_words(record).items()}
     else:
-        held = _part(record, name)
+        held = _part(record, name) if name != "note" else record.get("note")
         return {name: held} if held not in (None, "", [], {}) else {}
     return json.loads(json.dumps({k: v for k, v in found.items() if not which or k == piece}))
 
@@ -884,12 +951,14 @@ def written_by_a_person(record: dict, piece: str) -> dict:
     return {part: value for part, value in _values(record, piece).items() if who_gave(record, part) == "person"}
 
 
-def _lost(was, now) -> bool:
-    """Whether anything of a value is not in the one that is there now."""
+def _lost(was, now, but: tuple[str, ...] = ()) -> bool:
+    """Whether anything of a value is not in the one that is there now: a word of it, one of a list as often as it was
+    there, or the order they stood in. What was only added to is all there. `but` names keys that do not count."""
     if isinstance(was, dict) and isinstance(now, dict):
-        return any(k not in now or _lost(v, now[k]) for k, v in was.items())
+        return any(k not in now or _lost(v, now[k]) for k, v in was.items() if k not in but)
     if isinstance(was, list) and isinstance(now, list):
-        return any(v not in now for v in was)
+        rest = iter(now)
+        return not all(any(not _lost(v, w) for w in rest) for v in was)
     return was != now
 
 
@@ -923,7 +992,17 @@ def persons_own(record: dict, piece: str) -> str:
         return ""
     if who_gave(record, piece) == "person":
         return f"a person gave this {piece}"
-    return "its words were changed by hand since the kit wrote it" if piece == "transcript" and corrected(record) else ""
+    if piece == "transcript":
+        if corrected(record):
+            return "its words were changed by hand since the kit wrote it"
+        model = str(record["transcript"].get("model") or "")
+        if corrected(record) is None and not plain_model(model):
+            return (f"it was made before 0.6.4 by \"{model}\", not by the kit's transcriber alone, "
+                    "so it may have been corrected by hand")
+    path = file_of(record, piece)
+    if piece == "picture" and path and _kits_own(STORED).get(record["id"], "") not in ("", _mark_of(path.read_bytes())):
+        return "it was replaced by hand in its file since the kit put it there"
+    return ""
 
 
 def _put(record: dict, piece: str, value, clear: bool, change: bool, *, by: str, tool: str, model: str, at: str) -> str:
@@ -987,8 +1066,8 @@ def _put(record: dict, piece: str, value, clear: bool, change: bool, *, by: str,
         return _put_in_the_work(record, piece, value, change, **said)
 
     persons = has(record, piece) and _stands(record, piece, by)
-    if piece == "transcript" and has(record, piece) and by != "person" and corrected(record):
-        # Its words were corrected by hand since the kit wrote them: the transcript is a
+    if not persons and by != "person" and piece in ("transcript", "picture") and persons_own(record, piece):
+        # It was corrected by hand since the kit wrote it, or put in its place: it is a
         # person's now, and the record says so from here on.
         history.set_source(record, piece, "person", at=at)
         persons = True
@@ -1011,7 +1090,7 @@ def _put(record: dict, piece: str, value, clear: bool, change: bool, *, by: str,
             stored["sermon_bounds"] = copies.whole_file(value["duration"])
             history.set_source(record, "transcript.sermon_bounds", "tool", copies.MEASURED, at=at)
     elif piece == "picture":
-        stored = store_picture(record["id"], Path(value["file"]), theirs) if value.get("file") else {"url": value["url"]}
+        stored = store_picture(record["id"], Path(value["file"]), bool(theirs), by != "person" and not persons) if value.get("file") else {"url": value["url"]}
     else:
         stored = value
     was = record.get(piece)
@@ -1040,6 +1119,53 @@ def _went_out(record: dict, post: dict, *, by: str, tool: str, model: str, at: s
             record.setdefault("sources", {})[f"posts.{post['at']}.words"] = gave
             history.drop_source(work, f"words.{post['at']}")
     copies.add_post(record, post, by=by, tool=tool, model=model, at=at)
+
+
+HELD = ".a-persons-"  # goes before the name of a person's file while a tool that makes its own of that name runs
+
+
+@contextmanager
+def held_from_a_tool(record: dict | None, pieces):
+    """While a tool makes these pieces, a person's own file of one is out of its way: it writes straight into the folder,
+    before anybody has looked whether its own is taken. Then it is back where it was, unless the tool's was put in its place;
+    and that one is kept (kit.aside). One of the kit's that was changed by hand in its file stays, since a tool may read what
+    it made before, and a copy of it is kept."""
+    away = []
+    if record is not None and not is_run(record):
+        from . import media
+
+        for held in work_folder(record).glob(f"{HELD}*") if work_folder(record).is_dir() else ():  # from a run that was ended in the middle
+            held.replace(held.with_name(held.name.removeprefix(HELD)))
+        for piece in pieces:
+            path = file_of(record, piece) if piece in work_files() else None
+            if path is None or path.parent != work_folder(record) or any(file_of(record, p) == path for p in work_files() if p != piece):
+                continue  # not here, or the recording itself, which is the video as well
+            wrote = source_of(record, piece).get("of")
+            if who_gave(record, piece) != "person":
+                if wrote and media.fingerprint(path)[7:23] != wrote:
+                    aside.keep(path)
+                continue
+            hidden_ = path.with_name(HELD + path.name)
+            path.replace(hidden_)
+            if hidden_.stat().st_nlink > 1:  # it shares its bytes with a file that the tool may write into
+                own = path.with_name(f"{HELD}{path.name}.part")
+                shutil.copy2(hidden_, own)
+                own.replace(hidden_)
+            away.append((piece, path, hidden_))
+    went_well = False
+    try:
+        yield
+        went_well = True
+    finally:
+        for piece, path, held in away:
+            if went_well and who_gave(record, piece) != "person" and path.exists():
+                made = path.with_name(f"{path.name}.made")  # the copy has the name that it had
+                path.replace(made)
+                held.replace(path)
+                aside.move(path)
+                made.replace(path)
+            else:
+                held.replace(path)
 
 
 def _put_in_the_work(record: dict, piece: str, value, change: bool, *, by: str, tool: str, model: str, at: str) -> str:
@@ -1172,6 +1298,8 @@ def take_off(record: dict, piece: str) -> bool:
     if name in work_files():
         if name == WORKING and (record.get("transcript") or {}).get("timed_on", WORKING) == WORKING:
             copies.forget_carried(record)
+        if (path := file_of(record, name)) and who_gave(record, name) == "person":
+            aside.move(path)  # or the kit's own would be written over it, under the same name
         history.drop_source(work, name)
         found = (work.get("files") or {}).pop(name, None)
         if not work.get("files"):

@@ -821,6 +821,10 @@ def _put_back(change: Change) -> str:
     kept = WORK / "_kit" / "refused" / path.name
     if path.exists():
         kept.parent.mkdir(parents=True, exist_ok=True)
+        first, n = kept, 1
+        while kept.exists() and kept.read_bytes() != path.read_bytes():  # one that was refused before stays too
+            n += 1
+            kept = first.with_name(f"{first.stem}-{n}{first.suffix}")
         kept.write_bytes(path.read_bytes())
     spot = path.relative_to(ROOT).as_posix()
     if kind == "table":  # one line of the table, and the others stay as they are

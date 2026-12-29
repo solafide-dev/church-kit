@@ -202,7 +202,7 @@ def take_in(found: list[dict], tool: str, by: str = "tool") -> dict:
             continue
         if left:
             result["said"].append(f"{KIND}/{song['id']}: its {' and '.join(map(_name, left))} {'is' if len(left) == 1 else 'are'} not the same at {source['at']} ({source['id']}). "
-                                  f"What is here was given by {_who(song, left[0])}, and is left. To have what is there: "
+                                  f"What is here was given by {_who(song, left[0])}, and is left. To have what is there, ask first, and when they have said yes: "
                                   + "; ".join(f"churchkit unset {KIND}/{song['id']} {p} --replace" for p in left) + ", and read again.")
         if json.dumps(song, sort_keys=True) != before:
             if changed:
@@ -263,7 +263,9 @@ def join(keep: dict, other: dict, words: dict | None = None, note: str = "") -> 
         text, beside = keep, other
     ids = _matched(text, beside)
     if beside.get("parts") and ids is None:
-        said.append(f"The words of {text['id']} are used. Those of {beside['id']} that are not the same are not in the song any more; the repository's history has them.")
+        said.append(f"The words of {text['id']} are used. Those of {beside['id']} that are not the same are not in the song any more; as it was, it is kept in work/dropped/.")
+        if beside is keep:
+            aside.keep(records.path_for(records.ref(keep)))
     ways = [dict(w) for w in text.get("arrangements") or []]
     called = {text["id"]: {w["id"]: w["id"] for w in ways}, beside["id"]: {}}  # each song's arrangements, by what they are called now
     for way in beside.get("arrangements") or []:

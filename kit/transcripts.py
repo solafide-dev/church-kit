@@ -58,7 +58,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import DATA, TRANSCRIPT_DIR, WORK, aside, flows, history, invented, punctuation, records, runner, tools, unheard
+from . import DATA, TRANSCRIPT_DIR, WORK, aside, flows, history, invented, progress, punctuation, records, runner, tools, unheard
 
 FETCHED = WORK / "_kit" / "transcripts"  # recordings fetched for this command, removed when done
 RETRY_AFTER = 5.0  # seconds before a failed download is tried once more
@@ -153,7 +153,7 @@ def unsure() -> tuple[int, int, int, int]:
     except (OSError, ValueError, SystemExit):  # a record that cannot be read is reported elsewhere
         theirs = set()
     for path in TRANSCRIPT_DIR.glob("*.json"):
-        if path.stem in theirs:
+        if path.stem in theirs or path in progress.PASSED:
             continue
         try:
             transcript = json.loads(path.read_text(encoding="utf-8"))
@@ -275,12 +275,6 @@ def measure(record: dict, got: tuple | None = None) -> tuple[list | None, str]:
 # Transcribing again -------------------------------------------------------------------
 
 
-def plain_model(name: str) -> bool:
-    """A model's name as the kit's transcriber writes it (large-v3-turbo, or an
-    organisation/model): not a description of how a transcript was made by hand."""
-    return bool(re.fullmatch(r"[\w.\-]+(/[\w.\-]+)?", name or ""))
-
-
 def persons(record: dict) -> bool:
     """The transcript is a person's: they gave it, or corrected the kit's since it was
     written (`churchkit transcripts --corrected` says so for one made before 0.6.4)."""
@@ -290,16 +284,8 @@ def persons(record: dict) -> bool:
 def may_replace(record: dict) -> tuple[bool, str]:
     """May the kit put a new transcript in place of this one without asking? Not when a
     person gave it or corrected it since, nor when the kit cannot tell that they did not."""
-    if records.who_gave(record, "transcript") == "person":
-        return False, "a person gave this transcript"
-    changed = records.corrected(record)
-    if changed:
-        return False, "its words were changed by hand since the kit wrote it"
-    if changed is None:
-        model = str((record.get("transcript") or {}).get("model") or "")
-        if not plain_model(model):
-            return False, (f"it was made before 0.6.4 by \"{model}\", not by the kit's transcriber alone, "
-                           "so it may have been corrected by hand")
+    if why := records.persons_own(record, "transcript"):
+        return False, why
     return True, ""
 
 
@@ -336,9 +322,11 @@ def transcribe_again(record: dict, replace: bool = False, got: tuple | None = No
     with records.BOOKS:
         runner._freshen(record)  # as it is now: the transcribing took a while
         if replace:  # asked for by name: the new transcript is the kit's from here on
+            pointer = record.get("transcript") or {}
             if records.persons_own(record, "transcript"):
-                aside.keep(DATA / record["transcript"]["file"])
-            (record.setdefault("transcript", {})).pop("made", None)
+                aside.keep(DATA / pointer["file"])
+            if now := records.read_transcript(record):
+                pointer["made"] = records.words_fingerprint(now)
             history.set_source(record, "transcript", "tool", "transcribe")
         job.what, job.note = "repaired", note or "Transcribed again."
         notes = runner.accept(job, output or {}, by="tool", in_flow=False)

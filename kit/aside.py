@@ -8,6 +8,7 @@ which is saved with the rest.)
 
 from __future__ import annotations
 
+import filecmp
 import json
 import shutil
 from datetime import date
@@ -31,7 +32,13 @@ def _place(name: Path, held: bytes) -> tuple[Path, bool]:
     return target, False
 
 
+_told: set[Path] = set()  # once in one command
+
+
 def _say(what: str, target: Path) -> Path:
+    if target in _told:
+        return target
+    _told.add(target)
     machine.say(f"as it was, {what} is kept in {target.relative_to(ROOT).as_posix()}, on this machine")
     return target
 
@@ -41,12 +48,16 @@ def keep(path: Path, now: bytes | None = None) -> Path | None:
     what it holds already (`now`)."""
     if not path.is_file():
         return None
-    held = path.read_bytes()
-    if held == now:
+    if now is not None and path.stat().st_size == len(now) and path.read_bytes() == now:
         return None
     name = path.relative_to(WORK if WORK in path.parents else ROOT)
-    target, there = _place(name, held)
-    if not there:
+    target = first = FOLDER / date.today().isoformat() / name
+    n = 1
+    while target.exists() and not filecmp.cmp(path, target, shallow=False):  # a video may be long: it is not read into memory
+        n += 1
+        target = first.with_name(f"{first.stem}-{n}{first.suffix}")
+    if not target.exists():
+        target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(path, target)
     return _say(name.as_posix(), target)
 

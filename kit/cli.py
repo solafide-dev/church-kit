@@ -1531,10 +1531,6 @@ def _set(record: dict, args) -> int:
         return 0
     if args.piece == "note":  # a line shown under the transcript
         was = record.pop("note", None)
-        if was and was != args.value.strip():
-            from . import aside
-
-            aside.keep_value(records.ref(record), "note", was)
         if args.value.strip():
             record["note"] = args.value.strip()
         if records.kept_history(record) and record.get("note") != was:
@@ -1601,7 +1597,7 @@ def _set(record: dict, args) -> int:
         _say_when_and_where(record)
     for m in copies.media(record) if args.piece == "media" else ():
         if m["id"] not in there and (others := [o["id"] for o in copies.media(record, m["at"]) if o["id"] != m["id"]]):
-            print(f"  there are {len(others) + 1} copies at {m['at']} now: {', '.join([*others, m['id']])}. If the new one is there in place of the other: "
+            print(f"  there are {len(others) + 1} copies at {m['at']} now: {', '.join([*others, m['id']])}. If the new one is there in place of the other: ask first, and when they have said yes: "
                   f"churchkit unset {records.ref(record)} media.{others[0]} --replace")
     if renamed:
         print(f"  {renamed}")
@@ -1627,6 +1623,13 @@ def _being_cut(flow: flows.Flow, record: dict) -> str:
     return ""
 
 
+def _came_with_it(record: dict, post: dict) -> bool:
+    """Whether a post is of the longer recording that the sermon came in with, and not of the sermon: a tool that brings
+    sermons in noted it, and there is more in that copy."""
+    tool = tools.every().get(history.source(record, f"posts.{post['at']}").get("tool", ""))
+    return bool(tool and tool.contract and tool.contract.scope == "start") and copies.longer(copies.one(record, post.get("media", "")) or {})
+
+
 def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> str:
     """For a new start and stop of a recording that is cut already: open the cut again, and
     say what they are counted on. Where the longer recording is still in work/, that is
@@ -1644,7 +1647,7 @@ def _cut_already(flow: flows.Flow, record: dict, value: dict, further: bool) -> 
     posted = [flows._label(s) for s in flow.steps.values() if flows.is_posting(s) and "done" in (flows.ledger(flow, record).get(s.id) or {})]
     by_a_step = {days.place_of(s) for s in flow.steps.values() if flows.is_posting(s) and "done" in (flows.ledger(flow, record).get(s.id) or {})}
     # By hand, or in another flow: it is out all the same. Not the longer recording that the sermon was cut from, such as the livestream.
-    posted += [p["at"] for p in copies.posts(record) if p["at"] not in by_a_step and not copies.longer(copies.one(record, p.get("media", "")) or {})]
+    posted += [p["at"] for p in copies.posts(record) if p["at"] not in by_a_step and not _came_with_it(record, p)]
     flows.open_again(flow, record)  # its files, when it had finished on this machine
     held, why = edges.whole(record)
     opened = None  # the pauses to be asked again, once the cut is open
@@ -1773,8 +1776,6 @@ def cmd_unset(args) -> int:
 
 
 def _unset(record: dict, args) -> int:
-    from . import aside
-
     piece, _, which = args.piece.partition(".")
     ref, at = records.ref(record), records.now()
     if piece in ("media", "posts", "wording", "places"):
@@ -1796,19 +1797,16 @@ def _unset(record: dict, args) -> int:
     if (why := next(filter(None, (records.persons_own(record, w) for w in wanted)), "")) and not args.replace:
         raise SystemExit(f"{ref}: {why}. Nothing was taken off. Ask first: something else may be made in its place, and what a person did would have to be done again.\n"
                          f"  When they have said that it may go, or were the one who asked for it: churchkit unset {ref} {args.piece} --replace"
-                         + ("" if piece in records.work_files() else "   (a copy is kept in work/dropped/)"))
+                         "   (as it is, it is kept in work/dropped/)")
     if piece in records.work_files():  # of one that has finished, its files are taken up again
         for flow in _flows_of(record):
             flows.open_again(flow, record)
     was = {w: record.get(w) for w in wanted}
-    theirs = {part: value for w in wanted for part, value in records.written_by_a_person(record, w).items()}
     gone = [w for w in wanted if records.take_off(record, w)]
-    for part, value in theirs.items():
-        aside.keep_value(ref, part, value)
     if not gone:
         print(f"{ref}: has no {args.piece}")
         return 0
-    if records.kept_history(record) or args.note:
+    if records.kept_history(record) or args.note or gone == ["transcript"]:  # that there was one is to be known: a clip has words of it
         for w in gone:
             if w.partition(".")[0] not in records.IN_THE_WORK:
                 history.changed(record, w, was[w], by="person", at=at, note=args.note or "Taken off.")

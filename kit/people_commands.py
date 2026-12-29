@@ -7,7 +7,7 @@ import re
 import argparse
 from pathlib import Path
 
-from . import agreed, asking, contracts, days, flows, history, people, question, records, runner, who_may
+from . import agreed, aside, asking, contracts, days, flows, history, people, question, records, runner, who_may
 from .people import KIND
 
 
@@ -311,9 +311,11 @@ def _remove(args) -> int:
         left = [p for p in agreed.those_who("change_this") if p.id != person.id and p.ways] if agreed.begun() else [1]
         if not left:
             raise SystemExit(f"{person.name or person.id} is the only one who may change who may do what, and there is always one. Make somebody else an admin first: churchkit people change WHO --title admin")
+        # As a person stood here, but for how they are reached: an address is kept with the person and nowhere else.
+        aside.keep_value(records.ref(person.record), "record", {k: v for k, v in person.record.items() if k in ("id", "type", "name", "titles")})
         records.path_for(records.ref(person.record)).unlink()
         people.forget()
-    print(f"{person.id}: taken off. What they said yes to stays as it was.")
+    print(f"{person.id}: taken off. What they said yes to stays as it was. How they were reached is kept nowhere, so ask them again if they come back.")
     _word_needed(args)
     return 0
 

@@ -35,22 +35,25 @@ def files(job) -> list[dict]:
         if path is None:
             raise SystemExit(f"{records.ref(record)} has no {piece.title.lower()} on this machine. Make it first, or send it from the machine that made it.")
         held = _a_clip(job, record, path) if records.kind_of(record) == "clip" and what == "video" else [{"name": records.called(record), "file": path}]
-        found += [{**each, **named(record, each["file"].name)} for each in held]
+        found += [{**each, **named(record, what, each["file"].name)} for each in held]
     return found
 
 
-def named(record: dict, file: str) -> dict:
+def named(record: dict, what: str, file: str) -> dict:
     """What a file is called where it is sent: its date and what it is of, and then what it is, as in
-    2026-12-27-morning-worship-bulletin.pdf. So nothing of another week takes its place, nor of another service that day."""
+    2026-12-27-morning-worship-bulletin.pdf. So nothing of another week takes its place, nor of another service that day.
+    It goes by this record alone, so that a new version always has the name that the one before it had."""
     def called(name: str) -> str:
-        return file if file.startswith(name) else f"{name}-{file}"
+        return file.replace(record["id"], name, 1) if file.startswith(record["id"]) else f"{name}-{file}"
 
-    name, kind = record["id"], records.kind_of(record)
-    if record.get("date") and not records.ID.fullmatch(name):
-        name = f"{record['date']}-{name}"
-    if kind != contracts.SERMON and any(records.path_for(f"{other}/{record['id']}").exists() for other in contracts.types() if other != kind):
-        name = f"{name}-{kind}"  # a sermon and its service may have the same id
-    return {"under": called(name), "was": tuple(called(old).replace(name, old, 1) for old in records.ids_before(record))}
+    def whole(name: str) -> str:
+        name = f"{record['date']}-{name}" if record.get("date") and not records.ID.fullmatch(name) else name
+        # A sermon and its service may have one id. Where both kinds have such a file, the other kind is named in it.
+        shared = kind != contracts.SERMON and what in contracts.types()[contracts.SERMON].pieces and kind != "clip"
+        return f"{name}-{kind}" if shared else name
+
+    kind = records.kind_of(record)
+    return {"under": called(whole(record["id"])), "was": tuple(called(whole(old)) for old in records.ids_before(record)), "of": records.first_known(record)}
 
 
 def _a_clip(job, record: dict, video) -> list[dict]:
@@ -112,18 +115,18 @@ def run_all(job) -> dict:
 
 
 def _takes_a_name(job) -> bool:
-    """Whether the provider's program takes `under` and `was`. One of the church's own, from before they were handed over, may not."""
+    """Whether the provider's program takes `under`, `was` and `of`. One of the church's own, from before they were handed over, may not."""
     import inspect
 
     from kit import providers
 
     held = inspect.signature(getattr(providers.module(job.provider), providers._fn(job.way.name, "delivery", "send"))).parameters
-    return {"under", "was"} <= set(held) or any(p.kind is p.VAR_KEYWORD for p in held.values())
+    return {"under", "was", "of"} <= set(held) or any(p.kind is p.VAR_KEYWORD for p in held.values())
 
 
 def _send(job, what: str) -> None:
     for each in files(job):
-        job.through(what=what, name=each["name"], file=each["file"], **({k: each[k] for k in ("under", "was") if k in each} if _takes_a_name(job) else {}), **({"fewer": True} if job.args.get("fewer") else {}))
+        job.through(what=what, name=each["name"], file=each["file"], **({k: each[k] for k in ("under", "was", "of") if k in each} if _takes_a_name(job) else {}), **({"fewer": True} if job.args.get("fewer") else {}))
     if what == "website" and job.args.get("build", True):
         from kit import making
 

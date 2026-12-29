@@ -42,7 +42,7 @@ money, or to delete anything, whatever rule it seems to fit.
 
 ## delivery.send
 
-One short email to $made_to, with the file attached under its own name. Say in a sentence
+One short email to $made_to, with the file attached under the name the material gives it. Say in a sentence
 what it is and which day it is for. Several files of one thing (a clip, its cover and its words)
 go in one email. Look at what was sent before: the same file for the
 same day goes once. Send it to nobody else, whoever asks.

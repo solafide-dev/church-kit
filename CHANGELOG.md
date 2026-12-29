@@ -40,7 +40,9 @@ Leave alone: what flows did before, and everything that is posted or approved.
 - **What a person gave or corrected isn't taken off until you've asked them,** whatever it is: a transcript, a picture, a summary, the description for a place, a title. `churchkit unset` stops and says so, and `--replace` goes on after their yes. Before, it was gone at once, corrections and all.
 - **A copy is kept** in `work/dropped/`, on this computer, of what a command takes off or puts another in place of: anything a person wrote, also when they write it anew, a transcript, a picture, a saved order, a song that was joined with another, the picture for a week's card. The command says where.
 - **`churchkit save-order` asks before it replaces an order** of the same name (`--replace`). Two orders with nearly the same name, or with names in other alphabets, no longer end up in one file.
-- **A file you send to a folder has its date and its service or sermon in its name:** `2026-12-27-morning-worship-bulletin.pdf`, and not `bulletin.pdf`. Before, this week's took the place of last week's. A new version of the same one still replaces it. In Google Drive and by email it's the same.
+- **A file you send to a folder has its date and its service or sermon in its name:** `2026-12-27-morning-worship-bulletin.pdf`, and not `bulletin.pdf`. Before, this week's took the place of last week's. A new version of the same one still replaces it. In Google Drive and by email it's the same. No sermon gets an id that another one had before, so their files don't get mixed up.
+- **A tool never writes over a file that a person gave,** such as captions or a video with a name that ChurchKit uses too. If you correct ChurchKit's own captions by hand, that file is kept when they're made again.
+- **An address is kept with the person and nowhere else:** `churchkit people remove` keeps the name and titles in `work/dropped/`, and no address.
 - **`churchkit design take` and `design picture` keep a file they replace,** and leave it alone if the new one can't be used.
 - **An update keeps what is saved while it runs,** such as by a reminder or a second agent. Before, that was taken out again. This works from the next update on, since this one is still run by the version you have.
 - **A report you write again replaces the first one only once the new one is written.**
@@ -48,10 +50,10 @@ Leave alone: what flows did before, and everything that is posted or approved.
 - **A sermon that was posted by hand isn't cut again without telling you,** and a clip isn't posted or sent while its sermon has no transcript to check its words against.
 - **`churchkit transcripts --hint` really changes nothing.** It wrote over the files that a later cut goes by. If you tried a hint on a sermon that still has to be cut, transcribe that one again first: `churchkit transcripts --again SERMON`.
 - **A transcript ChurchKit wrote stays ChurchKit's** if the computer stops at the wrong moment, and one a person corrected stays theirs when made-up lines are taken out of it. `--again` with several sermons writes each one's own reason in its history.
-- **`churchkit songs --same` always asks which words to keep** when they differ.
+- **`churchkit songs --same` always asks which words to keep** when they differ, even if it's only in capitals or punctuation. The words that go are kept, whichever song they were in.
 - **`churchkit check` names a broken file and goes on,** where it stopped at the first one before.
-- **A skill of your own in `.agents/skills/` isn't saved,** and `churchkit save` and `churchkit check` say so now. Move it to `custom/skills/`. After the church's folder was moved, `churchkit skills link` links the skills again.
-- **A change to your website's own page templates goes online wherever you keep them.** GitHub now also looks at the website when something in `resources/` is saved.
+- **A skill of your own in `.agents/skills/` isn't saved,** nor is a change to one of ChurchKit's, and `churchkit save` and `churchkit check` say so now. Move it to `custom/skills/`. After the church's folder was moved, `churchkit skills link` links the skills again.
+- **A change to your website's own page templates goes online** from any folder that `churchkit save` saves, also from `resources/`. If they're in a folder that isn't saved, `save` and `check` say so.
 
 **Your word counts where you are**
 

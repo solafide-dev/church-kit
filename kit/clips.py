@@ -494,6 +494,12 @@ def out_there(sermon: dict) -> list[str]:
     return [f"{records.ref(c)}: {p['at']}, {copies.link(c, p) or 'no address noted'}" for c in of_sermon(sermon["id"]) for p in copies.posts(c)]
 
 
+def _had_words(clip: dict, sermon: dict) -> bool:
+    """Whether there was a transcript that the clip's words were, or could have been, held against."""
+    return bool((clip.get("stretch") or {}).get("said") or clip.get("timed_words") or sermon.get("transcript")
+                or any("transcript" in line.get("parts", ()) for line in history.lines(sermon)))
+
+
 def told(clip: dict) -> str:
     """What a person or an agent has to know of the sermon under a clip; "" when nothing changed."""
     sermon, ref = sermon_of(clip), records.ref(clip)
@@ -505,7 +511,7 @@ def told(clip: dict) -> str:
     if held["state"] == "moved":
         return (f"the sermon's times have changed: these words are now at {held['to']['start']} to {held['to']['end']} seconds. The step that times the words "
                 f"moves the clip by itself; or: churchkit set {ref} stretch {held['to']['start']}-{held['to']['end']}")
-    if held["state"] == "gone" and (clip.get("stretch") or {}).get("said"):  # one that never had any words has nothing to be held against
+    if held["state"] == "gone" and _had_words(clip, sermon):  # one that never had any has nothing to be held against
         return f"its sermon, {sermon['id']}, has no transcript now, so nobody can tell whether these are still its words. Have it transcribed again: churchkit next {sermon['id']}"
     if held["state"] == "changed":
         return f"the sermon's transcript has other words there now: \"{ends(held['now']) or '(none)'}\". If the clip is somewhere else now: churchkit set {ref} stretch START-END"

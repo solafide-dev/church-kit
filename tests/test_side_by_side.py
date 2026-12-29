@@ -237,7 +237,7 @@ def test_a_sermon_is_not_renamed_while_a_step_works_in_its_folder(two, capsys):
     assert code == 0, said
     (record,) = two.records.every()
     assert record["id"] == "2026-03-08-the-vine" and two.records.ids_before(record) == [two.id] and "its id is now" in said, said
-    assert [p.name for p in (two.home / "work").iterdir() if p.name != "_kit"] == [record["id"]]
+    assert [p.name for p in (two.home / "work").iterdir() if p.name not in ("_kit", "dropped")] == [record["id"]]
     assert two.records.recording_path(record) and two.records.has(record, "transcript") and two.records.has(record, "video")
 
 

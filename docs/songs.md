@@ -84,10 +84,10 @@ churchkit songs --same the-solid-rock my-hope-is-built     # they are one: the f
 churchkit songs --apart the-solid-rock rock-of-ages        # they are two: never asked again
 ```
 
-If the lyrics are different, say which ones to keep: `--words the-solid-rock`. The song you keep
+If the lyrics are different, even only in capitals or punctuation, say which ones to keep: `--words the-solid-rock`. The song you keep
 gets anything only the other one had, including its arrangements if the lyrics match. Every service that used the other song now uses
 this one. The other song's file goes,
-and a copy is kept in `work/dropped/` on this computer. `churchkit next` tells you when a pair is waiting for you.
+and so do the lyrics you didn't choose. A copy is kept in `work/dropped/` on this computer. `churchkit next` tells you when a pair is waiting for you.
 
 ## In a service
 

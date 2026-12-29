@@ -157,7 +157,7 @@ You can approve three clips on Sunday and still post them on different days. Giv
 ```sh
 churchkit set clip/... goes_out monday                 # the next Monday after today
 churchkit set clip/... goes_out "2026-12-30 18:00"     # a date, and the earliest time
-churchkit unset clip/... goes_out --replace            # no day: it goes out as soon as it can
+churchkit unset clip/... goes_out --replace            # no day: it goes out as soon as it can. Ask first, if a person chose the day
 ```
 
 ChurchKit uses your church's time zone (`timezone` in `church.toml`), no matter what the computer's clock says. The day applies to every place the clip goes. `churchkit clips` and `churchkit next` show the

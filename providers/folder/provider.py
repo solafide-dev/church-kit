@@ -34,9 +34,10 @@ def _put_here(folder: Path) -> dict[str, dict]:
         return {}
 
 
-def copy_delivery_send(settings: dict, file: Path, what: str = "", name: str = "", log=print, fewer: bool = False, under: str = "", was: tuple = (), **_) -> str:
+def copy_delivery_send(settings: dict, file: Path, what: str = "", name: str = "", log=print, fewer: bool = False, under: str = "", was: tuple = (), of: str = "", **_) -> str:
     """`under` is the name a file is to have there: of its date and what it is of, so that no other takes its place. `was` are the names
-    this same one was sent under before the sermon had the id it has now."""
+    this same one was sent under before the sermon had the id it has now. `of` tells whose it is for good, and is noted in the list:
+    what was put here for another is neither replaced nor taken away."""
     folder = _folder(settings)
     listed = _put_here(folder)
     file = Path(file)
@@ -57,6 +58,8 @@ def copy_delivery_send(settings: dict, file: Path, what: str = "", name: str = "
     if theirs:
         raise SystemExit(f"{folder} has a file of the same name that the kit did not put there, or that was changed since: {', '.join(sorted(theirs)[:5])}. "
                          "Nothing was sent. Move it aside, and send again.")
+    if others := [rel for rel in files if of and (folder / rel).exists() and (listed.get(rel) or {}).get("of", of) != of]:
+        raise SystemExit(f"{folder} has a file of that name that is of another sermon or service: {', '.join(others)}. Nothing was sent. Give the one that is there another name, and send again.")
     put = 0
     for rel, source in files.items():
         to, now = folder / rel, _digest(source)
@@ -64,13 +67,15 @@ def copy_delivery_send(settings: dict, file: Path, what: str = "", name: str = "
             to.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, to)
             put += 1
-        listed[rel] = {"what": what, "as": now}
+        listed[rel] = {"what": what, "as": now, **({"of": of} if of else {})}
     gone = [rel for rel, about in listed.items() if file.is_dir() and about.get("what") == what and rel not in files]
-    gone += [rel for rel in was if rel in listed and rel not in files]
+    gone += [rel for rel in was if rel in listed and rel not in files and listed[rel].get("of") == of]
     for rel in gone:  # a page that was taken down, or the same file under the name it had
         old = folder / rel
         if old.is_file() and _digest(old) == listed[rel].get("as"):
             old.unlink()
+            if rel in was:
+                log(f"{rel} is taken away: it is {under} now")
         del listed[rel]
     (folder / LIST).write_text(json.dumps(listed, indent=1) + "\n", encoding="utf-8")
     log(f"{name or what} is in {folder}" + (f": {put} file(s) new or changed" if put else ", as it was already") + (f", {len(gone)} taken away" if gone else ""))

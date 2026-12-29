@@ -114,7 +114,7 @@ churchkit set SERMON posts '{"at": "youtube", "url": "https://www.youtube.com/wa
 ```
 
 If you entered the wrong address, add the right one, and then remove the wrong one with the command it prints.
-`churchkit unset SERMON posts.youtube --replace` removes the record of the post, and `media.youtube` removes the record of the copy. Neither one touches the post
+Ask first, if a person entered it. `churchkit unset SERMON posts.youtube --replace` removes the record of the post, and `media.youtube` removes the record of the copy. Neither one touches the post
 itself.
 
 ## Hand a piece back to the tools
@@ -132,9 +132,9 @@ posts again. `wording.youtube` removes the description written for YouTube, if i
 **If a person gave it or corrected it,** `unset` doesn't remove it until you've asked them. That goes for everything: a summary, the description for YouTube, a title, a picture, a transcript. After they
 say yes, or if they're the one who asked for it, add `--replace`. If a person gives something new with `set`, nobody is asked again.
 
-ChurchKit keeps a copy of whatever a person gave, when it's removed or something else takes its place, and of every transcript and picture it removes. The copy is in `work/dropped/`, in a folder
+ChurchKit keeps a copy of whatever a person gave, when it's removed or something else takes its place, and of every transcript and picture it removes. If somebody corrected one of ChurchKit's own files by hand, like the captions, that one is kept too when ChurchKit makes it again. The copy is in `work/dropped/`, in a folder
 with the day's date, and the command says where. It's only on that computer. To put a transcript or a picture back, use `churchkit set SERMON transcript FILE` or `churchkit set SERMON picture FILE`. For
-words, give the text again with `churchkit set`. A recording, video or caption file that you take off stays in the sermon's folder in `work/`.
+words, give the text again with `churchkit set`. A recording, video or caption file of a person's moves there when you take it off, so that ChurchKit's own doesn't end up on top of it.
 
 ## Do a step again
 
