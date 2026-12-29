@@ -303,12 +303,12 @@ def test_a_file_is_copied_to_a_folder_and_nobody_elses_is_touched(church, capsys
     church.records.save(record)
     send = ("send", "video", record["id"], "--to", "folder")
     code, said = church.kit(*send, capsys=capsys)
-    assert code == 0 and (office / "video.mp4").read_bytes() == b"one", said
+    assert code == 0 and (office / "2026-03-08-the-good-shepherd-video.mp4").read_bytes() == b"one", said
     (work / "video.mp4").write_bytes(b"two")
-    assert church.kit(*send, capsys=capsys)[0] == 0 and (office / "video.mp4").read_bytes() == b"two"  # the kit's own is replaced
-    (office / "video.mp4").write_bytes(b"theirs")
+    assert church.kit(*send, capsys=capsys)[0] == 0 and (office / "2026-03-08-the-good-shepherd-video.mp4").read_bytes() == b"two"  # the kit's own is replaced
+    (office / "2026-03-08-the-good-shepherd-video.mp4").write_bytes(b"theirs")
     code, said = church.kit(*send, capsys=capsys)
-    assert code != 0 and "video.mp4" in said and (office / "video.mp4").read_bytes() == b"theirs"
+    assert code != 0 and "video.mp4" in said and (office / "2026-03-08-the-good-shepherd-video.mp4").read_bytes() == b"theirs"
     assert "Say where" in church.kit("send", "video", record["id"], capsys=capsys)[1]
     code, said = church.kit("send", "video", record["id"], "--to", "email", capsys=capsys)
     assert code != 0 and "made_to" in said

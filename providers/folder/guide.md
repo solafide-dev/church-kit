@@ -13,9 +13,10 @@ path = "~/Dropbox/Church/Bulletins"
 If the folder is in a different place on another computer, put `FOLDER_PATH` in `.env` there. That computer will use it
 instead of the church's setting.
 
-When ChurchKit sends a new version, it replaces the file it put there before. `bulletin.pdf` is always the newest one, so the office can
-print the same file every week. Last week's stays next to it, with its service's name in front: `2026-12-20-morning-worship-bulletin.pdf`. Delete
-the old ones whenever you like.
+Every file has its date and its service or sermon in its name, like `2026-12-27-morning-worship-bulletin.pdf`. Last week's stays
+where it is, so delete the old ones whenever you like. When ChurchKit sends a new version of the same one, it replaces the file it put there before.
+
+**There's no `bulletin.pdf` that is always the newest.** If a shortcut, a printer or a slideshow opens a file by its name, somebody has to pick the new file each week.
 
 ChurchKit never replaces a file that someone else added or changed. It stops and tells you which file it is.
 

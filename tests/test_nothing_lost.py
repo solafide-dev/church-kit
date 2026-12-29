@@ -120,33 +120,45 @@ def test_two_copies_on_one_day_stand_beside_each_other(church, capsys):
 # Sent to a folder (155) ---------------------------------------------------------------------
 
 
-def test_a_second_sermons_file_does_not_take_away_the_firsts(church, capsys):
+def test_every_file_in_a_folder_has_its_date_and_what_it_is_of_in_its_name(church, capsys):
     office = church.home / "office"
     office.mkdir()
     church.write("config/folder.toml", f'path = "{office.as_posix()}"\n')
-    ids = ("2026-03-08-the-good-shepherd", "2026-03-15-the-vine")
-    for name, what in zip(ids, (b"one", b"two")):
-        record = church.sermon(name, date=name[:10])
-        work = church.records.work_folder(record)
-        work.mkdir(parents=True)
-        (work / "video.mp4").write_bytes(what)
+
+    def made(record, what):
+        church.write(f"work/{church.records.ref(record)}/video.mp4", what)
         put_file(record, "video", {"file": "video.mp4"})
         church.records.save(record)
-    send = lambda name: church.kit("send", "video", name, "--to", "folder", capsys=capsys)
-    assert send(ids[0])[0] == 0 and (office / "video.mp4").read_bytes() == b"one"
-    code, said = send(ids[1])
-    assert code == 0 and (office / "video.mp4").read_bytes() == b"two", said
-    assert (office / f"{ids[0]}-video.mp4").read_bytes() == b"one" and f"{ids[0]}-video.mp4" in said, said
-    # A new version of the same one takes its own place, and leaves nothing beside it.
-    (church.home / "work" / ids[1] / "video.mp4").write_bytes(b"two, better")
-    assert send(ids[1])[0] == 0 and (office / "video.mp4").read_bytes() == b"two, better"
-    assert sorted(p.name for p in office.iterdir() if not p.name.startswith(".")) == [f"{ids[0]}-video.mp4", "video.mp4"]
-    # Sent again, the first is under the plain name, and the second is kept.
-    assert send(ids[0])[0] == 0 and (office / "video.mp4").read_bytes() == b"one" and (office / f"{ids[1]}-video.mp4").read_bytes() == b"two, better"
+        return church.records.ref(record)
+
+    one, two = made(church.sermon("2026-03-08-the-good-shepherd"), "one"), made(church.sermon("2026-03-08-the-vine", title="The Vine"), "two")  # on one day
+    there = lambda: {p.name: p.read_text() for p in office.iterdir() if not p.name.startswith(".")}
+    for name in (one, two):
+        code, said = church.kit("send", "video", name, "--to", "folder", capsys=capsys)
+        assert code == 0, said
+    assert there() == {f"{one}-video.mp4": "one", f"{two}-video.mp4": "two"}
+    # A new version takes the place of its own.
+    made(church.records.read(one), "one, better")
+    assert church.kit("send", "video", one, "--to", "folder", capsys=capsys)[0] == 0
+    assert there() == {f"{one}-video.mp4": "one, better", f"{two}-video.mp4": "two"}
+    # Also when the sermon has taken its real id since.
+    record = church.records.read(two)
+    church.records.rename(record, "2026-03-08-the-true-vine")
+    assert church.kit("send", "video", record["id"], "--to", "folder", capsys=capsys)[0] == 0
+    assert there() == {f"{one}-video.mp4": "one, better", "2026-03-08-the-true-vine-video.mp4": "two"}
     # One that somebody else has put under that name is never written over.
-    (office / f"{ids[0]}-video.mp4").write_bytes(b"theirs")
-    code, said = send(ids[1])
-    assert code != 0 and "Nothing was sent" in said and (office / f"{ids[0]}-video.mp4").read_bytes() == b"theirs" and (office / "video.mp4").read_bytes() == b"one", said
+    (office / f"{one}-video.mp4").write_text("theirs")
+    made(church.records.read(one), "one, once more")
+    code, said = church.kit("send", "video", one, "--to", "folder", capsys=capsys)
+    assert code != 0 and "Nothing was sent" in said and there()[f"{one}-video.mp4"] == "theirs", said
+
+
+def test_a_sermon_and_a_service_of_one_name_and_day_do_not_share_a_file(church):
+    named = church.tool("send").named
+    sermon, service_ = church.sermon("2026-12-27-morning-worship", date="2026-12-27"), church.records.new("service", "2026-12-27-morning-worship", name="Morning worship", date="2026-12-27", lines=[])
+    church.records.save(service_)
+    assert named(sermon, "slides.pdf")["under"] == "2026-12-27-morning-worship-slides.pdf"
+    assert named(service_, "slides.pdf")["under"] == "2026-12-27-morning-worship-service-slides.pdf"
 
 
 def test_a_churchs_own_place_that_knows_nothing_of_whose_it_is_still_takes_a_file(church, capsys):

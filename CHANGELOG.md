@@ -11,7 +11,8 @@ when updating. See `docs/updating.md` for how to update.
 2. **Ask your agent, "Show me our flows."** You get one picture of all of them. If a flow looks left over, your agent asks you once: keep it, or put it away?
 3. **If your agent doesn't have you written down yet,** it asks you once what to call you and how you like to be reached. You can say no.
 4. **If you've told ChurchKit who's who, ask, "Show me who gets asked what."** You get two pictures.
-5. **See to the part below.** It ends with `churchkit version --read` and one save.
+5. **If a bulletin, slides or a video goes to a folder,** look at what opens it there. Each file now has its date and its service or sermon in its name (`2026-12-27-morning-worship-bulletin.pdf`). A shortcut, a printer or a slideshow that opens `bulletin.pdf` goes on showing the last one sent before this update: point it at the new file each week, and delete the old `bulletin.pdf` so that nobody prints it.
+6. **See to the part below.** It ends with `churchkit version --read` and one save.
 
 There is nothing to move, and none of the church's flows changes.
 
@@ -27,7 +28,8 @@ There is nothing to move, and none of the church's flows changes.
 8. **If you wrote a tool of your own for a reminder,** look at `churchkit remind`. Yours goes on working.
 9. **If a check says something "notes a step" its flow no longer has:** `churchkit flows tidy FLOW` (#3).
 10. **Over Muse Network,** a word for word quote that answers your question is that person's answer. A bare "approved" isn't.
-11. **Last,** `churchkit version --read`, and `churchkit save "Take in ChurchKit 0.12.0"`.
+11. **Does a flow send something to a folder or to Google Drive?** Look for `tool = "send"` in `flows/`. If so, tell whoever uses that folder, before the next one goes: from now on each file has its date and its service or sermon in its name, and the old `bulletin.pdf` there stays as it is and is no longer the newest.
+12. **Last,** `churchkit version --read`, and `churchkit save "Take in ChurchKit 0.12.0"`.
 
 Leave alone: what flows did before, and everything that is posted or approved.
 
@@ -38,7 +40,7 @@ Leave alone: what flows did before, and everything that is posted or approved.
 - **A transcript or picture that a person gave or corrected isn't taken off until you've asked them:** `churchkit unset` stops and says so, and `--replace` goes on after their yes. Before, the file was deleted at once, corrections and all.
 - **A copy is kept** in `work/dropped/`, on this computer, of what a command takes off or puts another in place of: a transcript, a picture, a saved order, a song that was joined with another, the picture for a week's card. The command says where.
 - **`churchkit save-order` asks before it replaces an order** of the same name (`--replace`). Two orders with nearly the same name, or with names in other alphabets, no longer end up in one file.
-- **`churchkit send ... --to folder` keeps the last one.** The newest still has the plain name, such as `bulletin.pdf`, and the one before it stays next to it with its service's or sermon's name in front. The first time after this update, the one that's there is kept as `earlier-bulletin.pdf`.
+- **A file you send to a folder has its date and its service or sermon in its name:** `2026-12-27-morning-worship-bulletin.pdf`, and not `bulletin.pdf`. Before, this week's took the place of last week's. A new version of the same one still replaces it. In Google Drive and by email it's the same.
 - **`churchkit design take` and `design picture` keep a file they replace,** and leave it alone if the new one can't be used.
 - **An update keeps what is saved while it runs,** such as by a reminder or a second agent. Before, that was taken out again. This works from the next update on, since this one is still run by the version you have.
 - **A report you write again replaces the first one only once the new one is written.**

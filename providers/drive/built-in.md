@@ -35,12 +35,9 @@ filed earlier, and that counts. If it is in neither, stop and say so.
 
 1. Open the folder "$made", by its name.
 2. If a file of the same name is there already, compare the two. The same: it was sent
-   earlier, and that counts. Another version for the same sermon or service: put the new one
-   in as a new version of that file, so that a link people have goes on working. One of
-   another sermon or service, or you cannot tell: first give the one that is there a name of
-   its own, with its date in front (`2026-03-08-video.mp4`), so that it stays. Do not leave
-   two of the same name.
-3. Otherwise put the file in, under its own name, and wait until the upload has finished.
+   earlier, and that counts. Different: put the new one in as a new version of that file,
+   so that a link people have goes on working. Do not leave two of the same name.
+3. Otherwise put the file in, under the name the material gives it, and wait until the upload has finished.
 4. Do not change who can see the folder or the file.
 
 ## Check

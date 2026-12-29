@@ -7,7 +7,7 @@ title = "Sending what was made"
 about = "Sending something ChurchKit made to where you need it."
 
 [services.delivery.actions.send]
-about = "Copy it into the folder. A new version takes the place of the one before it. What the kit put there for another sermon or service stays, under that one's name. Anything else there is left alone."
+about = "Copy it into the folder. Its name begins with its date and its sermon or service, so nothing of another week is replaced. A new version of the same file takes the place of the one before it; anything else there is left alone."
 hands_back = "Where it was put."
 
 [[ways]]

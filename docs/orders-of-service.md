@@ -120,7 +120,8 @@ to = "folder"
 after = ["approve"]
 ```
 
-or do it by hand: `churchkit send bulletin service/2026-12-27-morning-worship --to folder`.
+or do it by hand: `churchkit send bulletin service/2026-12-27-morning-worship --to folder`. It arrives as
+`2026-12-27-morning-worship-bulletin.pdf`, so last week's stays where it is.
 
 ## When the order changes
 
