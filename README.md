@@ -113,6 +113,12 @@ You can also read these at [solafide.dev/church-kit](https://solafide.dev/church
 [its own guides](tools/make-website/README.md), at
 [solafide.dev/sermon-indexer](https://solafide.dev/sermon-indexer/).
 
+### The new design
+
+| Guide | What it covers |
+| --- | --- |
+| [The whole picture](docs/new-design/the-whole-picture.md) | How flows, tools, providers, people and the agent fit together, in drawings. |
+
 ### Start here
 
 | Guide | What it covers |
