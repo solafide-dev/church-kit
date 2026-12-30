@@ -31,11 +31,13 @@ flowchart LR
   youtube --> website
 ```
 
-The same flow as a file, `flows/sunday.yaml`. First comes the list of steps, and then the map that connects them:
+The same flow as a file, `flows/sunday.yaml`. It has three parts: what the flow is, the list of steps, and the map that connects them.
 
 ```yaml
 title: Sunday's sermon
+about: From the recording to YouTube, Facebook and the website
 works_on: sermon
+starts: Sunday 15:00
 ask: [title, passage]
 
 steps:
@@ -53,12 +55,12 @@ steps:
 
   - name: youtube-text
     tool: write-post
-    with:
+    settings:
       place: youtube
 
   - name: facebook-text
     tool: write-post
-    with:
+    settings:
       place: facebook
 
   - name: approval
@@ -66,18 +68,19 @@ steps:
 
   - name: youtube
     tool: post
-    with:
+    settings:
       place: youtube
 
   - name: facebook
     tool: post
-    with:
+    settings:
       place: facebook
 
   - name: website
     tool: publish
 
 map:
+  - title, passage -> picture
   - recording -> transcript
   - recording, picture -> video
   - transcript -> youtube-text, facebook-text
@@ -87,46 +90,65 @@ map:
   - youtube -> website
 ```
 
+### What the flow is
+
+| Field | What it's for |
+| --- | --- |
+| `title`, `about` | What people see |
+| `works_on` | What goes through it: a sermon, a service, a clip, a song, or the church as a whole |
+| `starts` | When it starts by itself, such as `Sunday 15:00`. The agent puts that on its schedule. Leave it out if someone always asks for it |
+| `ask` | What only a person can give, like the title. If it's missing, the flow starts anyway, asks for it, and goes on with everything that doesn't need it |
+
 ### The steps
 
-Each step has a name, a tool, and the settings for that tool. The order of the list doesn't matter.
+A step is three things and nothing else. The order of the list doesn't matter.
 
 | Field | What it's for |
 | --- | --- |
 | `name` | What you call this step. You make it up, and each name is used once |
-| `tool` | The tool that does it. This has to be one that ChurchKit or the church has |
-| `with` | Settings for the tool, for this step only, like which place to post to |
-| `needs` | Something the step should wait for, even though the tool could go without it |
-| `who` | For an approval: people who are asked in addition to the ones the church always asks |
+| `tool` | The tool that does it. It has to be one that ChurchKit or the church has |
+| `settings` | The settings for that tool, for this step only. Each tool says which ones it takes |
+
+If you want something done twice, write two steps. Posting to two places is two steps with the same tool and a different `place`.
+
+Approvals, questions and waiting are tools too, so they're steps like any other:
+
+```yaml
+  - name: approval
+    tool: approve
+    settings:
+      also_ask: guest preacher
+
+  - name: sermon-is-up
+    tool: wait-for
+    settings:
+      until: the sermon can be watched on YouTube
+```
 
 ### The map
 
-Each line has an arrow. Everything on the left has to be done before anything on the right can start.
+Each line has an arrow. Everything on the left has to be done before anything on the right can start. The map is the only place that says anything about order.
 
 | Line | What it means |
 | --- | --- |
 | `recording -> transcript` | The transcript starts when the recording is there |
 | `transcript -> youtube-text, facebook-text` | Both texts can start when the transcript is done |
 | `picture, youtube-text, facebook-text -> approval` | The approval waits for all three |
+| `title, passage -> picture` | The picture waits until someone has given the title and the passage. They're in `ask` |
+| `youtube.link -> website` | The website waits for the link that the step `youtube` makes, and not only for the step ([more below](#steps-after-one-that-sends)) |
 
-If a step is on the right in more than one line, it waits for all of them. A step that's never on the right, like `recording` and `picture` here, can start right away. Steps that don't depend on each other can happen at the same time.
+If a step is on the right in more than one line, it waits for all of them. A step that's never on the right, like `recording`, can start right away. Steps that don't depend on each other can happen at the same time.
 
 The map says when a step can start. It doesn't say what a step works with. The tool does that: the Facebook post uses the picture and the words for Facebook, and finds them with the sermon.
 
-### At the top
-
-`title` is what people see. `works_on` says what kind of thing the flow is for: a sermon, a service, a song, or the church as a whole, like a reminder every Friday.
-
-`ask` lists what only a person can give, like the title. If it's missing, the flow starts anyway, asks for it, and goes on with everything that doesn't need it.
-
-The same tool can be used in several steps with different settings. That's how one sermon goes to three places.
+ChurchKit draws the picture from the map. `churchkit flow map sunday` shows it, so nobody has to read the file to see what it does.
 
 ## Checked before it runs
 
 ChurchKit reads the whole flow before it does anything. It won't start if:
 
 - a step uses a tool or a setting that doesn't exist, or two steps have the same name,
-- the map has a name that isn't in the list, or a step in the list isn't on the map,
+- the map has a name that isn't in the list of steps or in `ask`, or a step isn't on the map,
 - the map goes around in a circle,
 - a step uses something that another step makes, and the map doesn't put that one first,
 - a tool needs something that no earlier step gives, that isn't in `ask`, and that the sermon doesn't have.
@@ -208,12 +230,10 @@ Here's what that means for three steps after "Post to YouTube":
 ChurchKit doesn't have to guess. The tool contract says what a tool uses, and `there_already` says whether what it sends can be replaced. A step that only makes something, like a picture, can always be done over. A
 post uses the link if its words have a spot for it.
 
-**To make a step wait anyway,** the church writes it on the step. This one holds the website until the video is up:
+**To make a step wait anyway,** the church says so in the map. This line holds the website until the video is up:
 
 ```yaml
-  - name: website
-    tool: publish
-    needs: youtube.link
+  - youtube.link -> website
 ```
 
 **How it goes on:** when the outbox has sent the video, "Post to YouTube" is done, and the link is there. That's the same as any other step finishing. The Facebook post is ready now, and the website is out of date, so both are started. Then the

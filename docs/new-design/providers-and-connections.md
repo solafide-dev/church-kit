@@ -197,7 +197,7 @@ ChurchKit checks a connection before a flow that needs it. If the agent has to d
 
 Most churches have one connection for each thing, so there's nothing to choose. If there are two that could do it:
 
-1. The step in the flow says which: `connection: youth`, under `with`.
+1. The step in the flow says which: `connection: youth`, in its settings.
 2. Otherwise, it's the one that the place names.
 3. Otherwise, ChurchKit asks when the flow is set up. It never picks one on its own.
 
