@@ -1,0 +1,140 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "agent.schema.json",
+ "title": "The agent",
+ "description": "Which agent this church has, and what it can do. ChurchKit compares it with what a provider needs.",
+ "x-status": "proposed",
+ "x-kept": "config/agent.yaml",
+ "x-format": "yaml",
+ "x-writer": "The church, at setup",
+ "x-also": [
+  "Each thing in `can` was tried once at setup, and isn't only claimed."
+ ],
+ "x-open": [
+  "agent-can"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "kind"
+ ],
+ "properties": {
+  "kind": {
+   "description": "Which agent it is.",
+   "oneOf": [
+    {
+     "const": "muse",
+     "description": "Muse, by Meta"
+    },
+    {
+     "const": "grokbot",
+     "description": "GrokBot, by xAI"
+    },
+    {
+     "const": "claude",
+     "description": "Claude Code"
+    },
+    {
+     "const": "codex",
+     "description": "Codex"
+    },
+    {
+     "const": "other",
+     "description": "Any other agent"
+    }
+   ]
+  },
+  "can": {
+   "type": "array",
+   "description": "What it can do besides running commands and working with files.",
+   "items": {
+    "description": "One thing.",
+    "oneOf": [
+     {
+      "const": "browser",
+      "description": "Use a browser that stays signed in"
+     },
+     {
+      "const": "browser-upload",
+      "description": "Choose a file from this computer on a website"
+     },
+     {
+      "const": "browser-download",
+      "description": "Save a file from a website to this computer"
+     }
+    ]
+   },
+   "uniqueItems": true
+  },
+  "connected_to": {
+   "type": "object",
+   "description": "Services it has a connection of its own to.",
+   "propertyNames": {
+    "enum": [
+     "mail",
+     "gmail",
+     "drive",
+     "github",
+     "youtube",
+     "facebook",
+     "muse-network"
+    ]
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "One connection.",
+    "additionalProperties": false,
+    "properties": {
+     "asks_each_time": {
+      "type": "boolean",
+      "description": "Whether someone has to press a button in the agent's app each time it's used. Such a connection can't do anything by itself.",
+      "default": false
+     }
+    }
+   },
+   "x-key": "One of `mail` (its own mailbox), `gmail`, `drive`, `github`, `youtube`, `facebook` and `muse-network`"
+  },
+  "waits": {
+   "$ref": "common.schema.json#/$defs/duration",
+   "description": "How long it can wait for one command. After that, the command ends and says when to come back.",
+   "default": "10 minutes"
+  },
+  "helpers": {
+   "type": "object",
+   "description": "Which tools a helper does instead of the agent.",
+   "propertyNames": {
+    "type": "string",
+    "pattern": "^[a-z0-9-]+\\.[a-z0-9-]+$"
+   },
+   "additionalProperties": {
+    "$ref": "common.schema.json#/$defs/id",
+    "description": "The configured provider that does it, like `gemini`.",
+    "x-refers-to": [
+     "provider"
+    ]
+   },
+   "x-key": "The tool, like `churchkit.write-summary`"
+  }
+ },
+ "examples": [
+  {
+   "kind": "muse",
+   "can": [
+    "browser",
+    "browser-upload",
+    "browser-download"
+   ],
+   "connected_to": {
+    "mail": {},
+    "muse-network": {},
+    "github": {
+     "asks_each_time": true
+    }
+   },
+   "waits": "10 minutes",
+   "helpers": {
+    "churchkit.write-summary": "gemini"
+   }
+  }
+ ]
+}

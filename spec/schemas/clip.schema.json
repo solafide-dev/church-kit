@@ -1,0 +1,444 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "clip.schema.json",
+ "title": "Clip",
+ "description": "One short part of a sermon, made to go out by itself.",
+ "x-status": "today",
+ "x-kept": "data/clips/<id>.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "type",
+  "sermon",
+  "title",
+  "stretch"
+ ],
+ "properties": {
+  "id": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "The sermon's id and a number, like `2026-03-08-the-good-shepherd-1`."
+  },
+  "type": {
+   "const": "clip",
+   "description": "What kind of record this is."
+  },
+  "sermon": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "The id of the sermon it comes from.",
+   "x-refers-to": [
+    "record"
+   ]
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "Its own title."
+  },
+  "stretch": {
+   "type": "object",
+   "required": [
+    "start",
+    "end"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "start": {
+     "$ref": "common.schema.json#/$defs/seconds",
+     "description": "Where it starts."
+    },
+    "end": {
+     "$ref": "common.schema.json#/$defs/seconds",
+     "description": "Where it ends."
+    },
+    "said": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 20000,
+     "description": "What the transcript says there. That's how ChurchKit notices if the transcript changes under it."
+    },
+    "of": {
+     "$ref": "common.schema.json#/$defs/fingerprint",
+     "description": "A mark of the sermon's recording at the time."
+    }
+   },
+   "description": "Which part of the sermon it is, in seconds of the sermon's transcript. It's one stretch, never two joined together."
+  },
+  "why": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 1000,
+   "description": "Why this part was chosen, for the person who approves it."
+  },
+  "misheard": {
+   "type": "array",
+   "description": "What someone who didn't hear the sermon could take the wrong way.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 500,
+    "description": "One thing, in a sentence."
+   },
+   "uniqueItems": true
+  },
+  "timed_words": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "prefixItems": [
+       {
+        "type": "number",
+        "minimum": 0
+       },
+       {
+        "type": "number",
+        "minimum": 0
+       },
+       {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^\\S+$"
+       }
+      ]
+     }
+    }
+   },
+   "description": "The words as they appear on the screen. It's a list of phrases. Each phrase is a list of lines, and each line is a list of words, with each word as start, end and text."
+  },
+  "preacher": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "start",
+     "end"
+    ],
+    "additionalProperties": false,
+    "dependentRequired": {
+     "x": [
+      "y"
+     ],
+     "y": [
+      "x"
+     ]
+    },
+    "properties": {
+     "start": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Where the shot starts, in seconds of the clip."
+     },
+     "end": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Where it ends."
+     },
+     "x": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "How far across the picture the preacher is, from 0 to 1."
+     },
+     "y": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "How far down, from 0 to 1."
+     },
+     "closer": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 4,
+      "description": "How far to zoom in, if this shot is different."
+     }
+    }
+   },
+   "description": "For a clip from video: where the preacher is in each shot, so that the frame can follow."
+  },
+  "notes": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 5000,
+   "description": "Notes about it. They're never shown."
+  },
+  "goes_out": {
+   "type": "string",
+   "format": "day-and-hour",
+   "description": "The day it goes out, and from what time on. Steps that send it wait for that.",
+   "x-write": "A date, or a date and a time, like `2026-03-08 18:00`"
+  },
+  "goes_to": {
+   "type": "array",
+   "description": "Where it goes, if that isn't everywhere the flow says. A step that sends it anywhere else is skipped.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/id",
+    "description": "The id of a configured provider.",
+    "x-refers-to": [
+     "provider"
+    ]
+   },
+   "minItems": 1,
+   "uniqueItems": true,
+   "x-open": [
+    "goes-to"
+   ]
+  },
+  "posts": {
+   "type": "object",
+   "description": "What was written for each post, and where it is once it's up. A name goes by provider, then by tool: `sermon.posts.main-channel.post-video.link`.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/id"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "One provider's posts.",
+    "propertyNames": {
+     "$ref": "common.schema.json#/$defs/id"
+    },
+    "additionalProperties": {
+     "type": "object",
+     "description": "One post, from the moment its words are written.",
+     "additionalProperties": false,
+     "properties": {
+      "title": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300,
+       "description": "The title it goes out with."
+      },
+      "words": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 20000,
+       "description": "The words it goes out with."
+      },
+      "link": {
+       "$ref": "common.schema.json#/$defs/address",
+       "description": "Its address, once it's up."
+      },
+      "id_there": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200,
+       "description": "The id that the website gave it."
+      },
+      "went_out": {
+       "$ref": "common.schema.json#/$defs/when",
+       "description": "When it went up."
+      },
+      "media": {
+       "$ref": "common.schema.json#/$defs/id",
+       "description": "Which copy in `media` it carries, if it carries the recording."
+      }
+     }
+    },
+    "x-key": "The tool that posts it, like `post-video`"
+   },
+   "x-key": "The id of the configured provider, like `main-channel`",
+   "x-open": [
+    "posts-shape"
+   ]
+  },
+  "sound": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "file"
+   ],
+   "properties": {
+    "file": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "The name of the file, in the record's own folder in `work/`."
+    }
+   },
+   "description": "Its sound: that part of the recording, at a set volume.",
+   "x-kept": "this computer"
+  },
+  "heard": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "file"
+   ],
+   "properties": {
+    "file": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "The name of the file, in the record's own folder in `work/`."
+    }
+   },
+   "description": "What the transcriber hears when it listens to the clip by itself, word by word.",
+   "x-kept": "this computer"
+  },
+  "video": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "file"
+   ],
+   "properties": {
+    "file": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "The name of the file, in the record's own folder in `work/`."
+    }
+   },
+   "description": "The finished clip, upright.",
+   "x-kept": "this computer"
+  },
+  "cover": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "file"
+   ],
+   "properties": {
+    "file": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "The name of the file, in the record's own folder in `work/`."
+    }
+   },
+   "description": "The picture that's shown before it plays, upright.",
+   "x-kept": "this computer"
+  },
+  "sources": {
+   "type": "object",
+   "description": "For each field, where it came from. A field with no line here was written by a person.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/field-name"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "Where one field came from.",
+    "additionalProperties": false,
+    "required": [
+     "version",
+     "by",
+     "at"
+    ],
+    "properties": {
+     "version": {
+      "$ref": "common.schema.json#/$defs/version",
+      "description": "Which version of the field this is. It goes up by one each time the field changes."
+     },
+     "print": {
+      "$ref": "common.schema.json#/$defs/fingerprint",
+      "description": "A mark of exactly what this version says."
+     },
+     "by": {
+      "$ref": "common.schema.json#/$defs/by"
+     },
+     "who": {
+      "$ref": "common.schema.json#/$defs/person",
+      "description": "The person, if a person gave it."
+     },
+     "tool": {
+      "$ref": "common.schema.json#/$defs/tool",
+      "description": "The tool that made it, if one did."
+     },
+     "model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "The AI model, if one was used."
+     },
+     "churchkit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20,
+      "description": "The version of ChurchKit that saved it. After an update, that's how to find what an older one made."
+     },
+     "at": {
+      "$ref": "common.schema.json#/$defs/when",
+      "description": "When."
+     },
+     "found": {
+      "type": "boolean",
+      "description": "Whether there was anything to find. `false` means that a tool looked and it wasn't there, like a passage nobody named. The field is empty then, and nobody looks again until what it was made from changes.",
+      "default": true
+     },
+     "made_from": {
+      "type": "object",
+      "description": "What it was made from, and which version of each.",
+      "propertyNames": {
+       "$ref": "common.schema.json#/$defs/field"
+      },
+      "additionalProperties": {
+       "$ref": "common.schema.json#/$defs/version"
+      }
+     },
+     "approval": {
+      "type": "object",
+      "description": "The yes it has. Left out if nobody was asked, or while they're still being asked.",
+      "additionalProperties": false,
+      "required": [
+       "by",
+       "version",
+       "at"
+      ],
+      "properties": {
+       "by": {
+        "type": "array",
+        "description": "Everyone whose yes counts for it.",
+        "items": {
+         "$ref": "common.schema.json#/$defs/person"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+       },
+       "version": {
+        "$ref": "common.schema.json#/$defs/version",
+        "description": "The version they said yes to."
+       },
+       "at": {
+        "$ref": "common.schema.json#/$defs/when",
+        "description": "When the last yes that was needed came in."
+       },
+       "question": {
+        "$ref": "common.schema.json#/$defs/code",
+        "description": "The question they answered. The log has their words."
+       }
+      }
+     }
+    }
+   },
+   "x-open": [
+    "versions"
+   ]
+  }
+ },
+ "examples": [
+  {
+   "id": "2026-03-08-the-good-shepherd-1",
+   "type": "clip",
+   "sermon": "2026-03-08-the-good-shepherd",
+   "title": "He knows your name",
+   "stretch": {
+    "start": 1412,
+    "end": 1455.5,
+    "said": "The shepherd calls his own sheep by name."
+   },
+   "why": "It stands on its own, and it says what the whole sermon says.",
+   "goes_out": "2026-03-11 12:00"
+  }
+ ]
+}

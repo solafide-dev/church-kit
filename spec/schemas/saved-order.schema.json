@@ -1,0 +1,531 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "saved-order.schema.json",
+ "title": "Saved order",
+ "description": "An order of service that others are begun from: what's the same every week.",
+ "x-status": "today",
+ "x-kept": "data/saved-orders/<id>.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "type",
+  "name"
+ ],
+ "properties": {
+  "id": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "The name, like `communion-sunday`."
+  },
+  "type": {
+   "const": "saved-order",
+   "description": "What kind of record this is."
+  },
+  "name": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "What the service is called, like \"Morning worship\"."
+  },
+  "time": {
+   "$ref": "common.schema.json#/$defs/clock",
+   "description": "When it begins."
+  },
+  "also_at": {
+   "type": "array",
+   "description": "Other times that day with the same order.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/clock"
+   },
+   "uniqueItems": true
+  },
+  "place": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "Where it's held, if that's worth saying."
+  },
+  "notes": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 5000,
+   "description": "Notes for those who prepare it. They're never printed or shown."
+  },
+  "lines": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "label"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "What the church calls this line, in its own words: \"Scripture/Prayer\". For a song with no other name, the song's title."
+     },
+     "kind": {
+      "enum": [
+       "section",
+       "song",
+       "scripture",
+       "prayer",
+       "reading",
+       "creed",
+       "confession",
+       "response",
+       "sermon",
+       "offering",
+       "communion",
+       "baptism",
+       "announcement",
+       "music",
+       "other"
+      ],
+      "description": "What sort of line it is, only when that is clear. A section is a heading over the lines after it, up to the next section; a line that may be a heading or an item of its own has no kind."
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The song's, the reading's or the sermon's title."
+     },
+     "passage": {
+      "$ref": "common.schema.json#/$defs/passage",
+      "description": "The Scripture passage, as a reference such as \"Psalm 100\". Several are joined with \"; \"."
+     },
+     "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "The translation the passage's words are from, such as \"BSB\"."
+     },
+     "led_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Who leads it, as the church writes it: a name, several, or \"Congregational\". On the sermon's line, the preacher."
+     },
+     "minutes": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "How long it is planned to take, in minutes."
+     },
+     "posture": {
+      "enum": [
+       "stand",
+       "sit",
+       "kneel"
+      ],
+      "description": "What the people are asked to do."
+     },
+     "direction": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "A direction that is printed with the line, such as \"All bow\"."
+     },
+     "when": {
+      "enum": [
+       "before",
+       "after"
+      ],
+      "description": "For what comes before the service begins or after it ends. Left out for what is in it."
+     },
+     "notes": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "Notes for those who lead and serve. Never printed or shown."
+     },
+     "words": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The words said, in order, in parts: a new part each time the voice changes. Sung words go under song.",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "who": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120,
+         "description": "Who says it: \"leader\", \"all\" (everyone together), or any other name, such as \"women\" or \"reader 2\". Left out when one person reads the whole."
+        },
+        "verse": {
+         "type": "string",
+         "pattern": "^([0-9]{1,3}:)?[0-9]{1,3}$",
+         "description": "For Scripture, the verse this part is: \"3\", or \"2:1\" where a new chapter begins."
+        },
+        "text": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 20000,
+         "description": "The words, with a line break wherever the church breaks the line."
+        },
+        "direction": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 300,
+         "description": "In place of words: what the people are asked to do at this point, such as \"All bow\"."
+        }
+       },
+       "anyOf": [
+        {
+         "required": [
+          "text"
+         ]
+        },
+        {
+         "required": [
+          "direction"
+         ]
+        }
+       ]
+      }
+     },
+     "after": {
+      "type": "array",
+      "minItems": 1,
+      "description": "What is said after the passage is read, in the same parts as `words`: \"The word of the Lord.\" \"Thanks be to God.\"",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "who": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120,
+         "description": "Who says it: \"leader\", \"all\" (everyone together), or any other name, such as \"women\" or \"reader 2\". Left out when one person reads the whole."
+        },
+        "verse": {
+         "type": "string",
+         "pattern": "^([0-9]{1,3}:)?[0-9]{1,3}$",
+         "description": "For Scripture, the verse this part is: \"3\", or \"2:1\" where a new chapter begins."
+        },
+        "text": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 20000,
+         "description": "The words, with a line break wherever the church breaks the line."
+        },
+        "direction": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 300,
+         "description": "In place of words: what the people are asked to do at this point, such as \"All bow\"."
+        }
+       },
+       "anyOf": [
+        {
+         "required": [
+          "text"
+         ]
+        },
+        {
+         "required": [
+          "direction"
+         ]
+        }
+       ]
+      }
+     },
+     "song": {
+      "anyOf": [
+       {
+        "$ref": "common.schema.json#/$defs/id",
+        "description": "The song's id in the church's library."
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "description": "What is known about a song beyond its title.",
+        "properties": {
+         "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "The key it is sung in, such as \"G\" or \"Bb\"."
+         },
+         "tempo": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Beats a minute."
+         },
+         "verses": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The words, in headed parts, each written once.",
+          "items": {
+           "type": "object",
+           "required": [
+            "name",
+            "text"
+           ],
+           "additionalProperties": false,
+           "properties": {
+            "name": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 60,
+             "description": "The part's heading: \"Verse 1\", \"Chorus\", \"Tag\"."
+            },
+            "text": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 5000,
+             "description": "The words, one sung line to a line."
+            }
+           }
+          }
+         },
+         "order": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "description": "The order the parts are sung in, by their headings, with one named again each time it comes back. Left out when they are sung once each, as written."
+         },
+         "composers": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Who wrote the words and the music."
+         },
+         "copyright": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "The copyright line as its owner words it, or \"Public domain\"."
+         },
+         "ccli": {
+          "type": "string",
+          "pattern": "^[0-9]+$",
+          "description": "The song's own CCLI number. The church's licence number is a setting of the tools that print it."
+         }
+        }
+       }
+      ],
+      "description": "The song: its id in the church's library, or, for one that is not there, what is known of it beyond its title."
+     },
+     "arrangement": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Which of the song's arrangements is sung."
+     },
+     "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20,
+      "description": "The key it is sung in on the day, where that is not the arrangement's."
+     },
+     "sung": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "description": "What was really sung, once the day is past.",
+      "properties": {
+       "order": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "$ref": "common.schema.json#/$defs/id"
+        }
+       },
+       "key": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20
+       },
+       "arrangement": {
+        "$ref": "common.schema.json#/$defs/id"
+       }
+      }
+     },
+     "hymnals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "required": [
+        "book",
+        "number"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "book": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120,
+         "description": "The hymnal, such as \"Trinity Hymnal\"."
+        },
+        "number": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 20,
+         "description": "Its number there, as it is printed."
+        }
+       }
+      },
+      "description": "Where it is in the hymnals the people hold. Printed."
+     },
+     "tune": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "description": "The tune, such as \"NICAEA\"."
+       },
+       "meter": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60,
+        "description": "Its meter, such as \"11.12.12.10\"."
+       }
+      }
+     },
+     "sermon": {
+      "type": "string",
+      "minLength": 1,
+      "description": "On the sermon's line: the id of the sermon preached there."
+     }
+    }
+   },
+   "description": "What happens in the service, in order."
+  },
+  "sources": {
+   "type": "object",
+   "description": "For each field, where it came from. A field with no line here was written by a person.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/field-name"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "Where one field came from.",
+    "additionalProperties": false,
+    "required": [
+     "version",
+     "by",
+     "at"
+    ],
+    "properties": {
+     "version": {
+      "$ref": "common.schema.json#/$defs/version",
+      "description": "Which version of the field this is. It goes up by one each time the field changes."
+     },
+     "print": {
+      "$ref": "common.schema.json#/$defs/fingerprint",
+      "description": "A mark of exactly what this version says."
+     },
+     "by": {
+      "$ref": "common.schema.json#/$defs/by"
+     },
+     "who": {
+      "$ref": "common.schema.json#/$defs/person",
+      "description": "The person, if a person gave it."
+     },
+     "tool": {
+      "$ref": "common.schema.json#/$defs/tool",
+      "description": "The tool that made it, if one did."
+     },
+     "model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "The AI model, if one was used."
+     },
+     "churchkit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20,
+      "description": "The version of ChurchKit that saved it. After an update, that's how to find what an older one made."
+     },
+     "at": {
+      "$ref": "common.schema.json#/$defs/when",
+      "description": "When."
+     },
+     "found": {
+      "type": "boolean",
+      "description": "Whether there was anything to find. `false` means that a tool looked and it wasn't there, like a passage nobody named. The field is empty then, and nobody looks again until what it was made from changes.",
+      "default": true
+     },
+     "made_from": {
+      "type": "object",
+      "description": "What it was made from, and which version of each.",
+      "propertyNames": {
+       "$ref": "common.schema.json#/$defs/field"
+      },
+      "additionalProperties": {
+       "$ref": "common.schema.json#/$defs/version"
+      }
+     },
+     "approval": {
+      "type": "object",
+      "description": "The yes it has. Left out if nobody was asked, or while they're still being asked.",
+      "additionalProperties": false,
+      "required": [
+       "by",
+       "version",
+       "at"
+      ],
+      "properties": {
+       "by": {
+        "type": "array",
+        "description": "Everyone whose yes counts for it.",
+        "items": {
+         "$ref": "common.schema.json#/$defs/person"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+       },
+       "version": {
+        "$ref": "common.schema.json#/$defs/version",
+        "description": "The version they said yes to."
+       },
+       "at": {
+        "$ref": "common.schema.json#/$defs/when",
+        "description": "When the last yes that was needed came in."
+       },
+       "question": {
+        "$ref": "common.schema.json#/$defs/code",
+        "description": "The question they answered. The log has their words."
+       }
+      }
+     }
+    }
+   },
+   "x-open": [
+    "versions"
+   ]
+  }
+ },
+ "examples": [
+  {
+   "id": "communion-sunday",
+   "type": "saved-order",
+   "name": "Communion Sunday",
+   "time": "10:30",
+   "lines": [
+    {
+     "label": "Call to worship",
+     "kind": "response"
+    },
+    {
+     "label": "Communion",
+     "kind": "communion"
+    }
+   ]
+  }
+ ]
+}

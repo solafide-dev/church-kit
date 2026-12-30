@@ -1,0 +1,116 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "own-kind.schema.json",
+ "title": "A kind of record of the church's own",
+ "description": "Something that a church keeps track of, like a retreat or a class.",
+ "x-status": "today",
+ "x-kept": "custom/kinds/<name>.yaml",
+ "x-format": "yaml",
+ "x-writer": "A church, with its agent",
+ "x-open": [
+  "own-kinds"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "name",
+  "title",
+  "about",
+  "fields",
+  "needs",
+  "told_apart_by"
+ ],
+ "properties": {
+  "name": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "Its name. In a flow, it's what `works_on` says and what stands before the dot."
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "description": "What people call one."
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "What it is, in a sentence."
+  },
+  "fields": {
+   "type": "object",
+   "description": "Its fields. A field can point to one that ChurchKit has, or have a shape of its own.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/field-name"
+   },
+   "additionalProperties": {
+    "description": "Its shape, as a JSON Schema.",
+    "x-write": "A JSON Schema with a `description`"
+   },
+   "x-key": "The field",
+   "x-is-schema": true
+  },
+  "needs": {
+   "type": "array",
+   "description": "Fields that every one has.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/field-name"
+   },
+   "minItems": 1,
+   "uniqueItems": true
+  },
+  "told_apart_by": {
+   "type": "array",
+   "description": "Fields that tell one from another. The id is made from them.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/field-name"
+   },
+   "minItems": 1,
+   "uniqueItems": true
+  },
+  "kept": {
+   "description": "Where the records are kept.",
+   "oneOf": [
+    {
+     "const": "repository",
+     "description": "With everything else, in `data/`"
+    },
+    {
+     "const": "computer",
+     "description": "Only on this computer, in `work/`"
+    }
+   ],
+   "default": "repository"
+  }
+ },
+ "examples": [
+  {
+   "name": "retreat",
+   "title": "Retreat",
+   "about": "A weekend away.",
+   "fields": {
+    "title": {
+     "$ref": "sermon.schema.json#/properties/title",
+     "description": "What it's called."
+    },
+    "date": {
+     "$ref": "common.schema.json#/$defs/date",
+     "description": "The first day."
+    },
+    "camp": {
+     "type": "string",
+     "maxLength": 200,
+     "description": "Where it is."
+    }
+   },
+   "needs": [
+    "title",
+    "date"
+   ],
+   "told_apart_by": [
+    "date",
+    "title"
+   ]
+  }
+ ]
+}

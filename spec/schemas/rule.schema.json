@@ -1,0 +1,93 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "rule.schema.json",
+ "title": "A rule of the church's own",
+ "description": "Something that has to be true before a record goes out.",
+ "x-status": "today",
+ "x-kept": "custom/rules/<name>.yaml",
+ "x-format": "yaml",
+ "x-writer": "A church, with its agent",
+ "x-open": [
+  "own-rules"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "name",
+  "title",
+  "for"
+ ],
+ "properties": {
+  "name": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "Its name."
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 120,
+   "description": "What it says, in a few words."
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "Why, in a sentence."
+  },
+  "for": {
+   "type": "string",
+   "description": "The kind of record it's about.",
+   "x-refers-to": [
+    "kind"
+   ],
+   "x-write": "A kind of record"
+  },
+  "needs": {
+   "type": "array",
+   "description": "Fields that have to be there.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/field"
+   },
+   "minItems": 1,
+   "uniqueItems": true
+  },
+  "shapes": {
+   "type": "object",
+   "description": "Fields that have to fit a shape of the church's own.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/field"
+   },
+   "additionalProperties": {
+    "description": "Its shape, as a JSON Schema.",
+    "x-write": "A JSON Schema with a `description`"
+   },
+   "x-key": "The field, like `sermon.title`",
+   "x-is-schema": true
+  },
+  "breaks": {
+   "description": "What happens to a record that breaks it.",
+   "oneOf": [
+    {
+     "const": "held",
+     "description": "It doesn't go out, and nothing else is stopped"
+    },
+    {
+     "const": "told",
+     "description": "It goes out, and the admin hears about it"
+    }
+   ],
+   "default": "held"
+  }
+ },
+ "examples": [
+  {
+   "name": "passage-on-every-sermon",
+   "title": "Every sermon has a passage",
+   "for": "sermon",
+   "needs": [
+    "sermon.passage"
+   ],
+   "breaks": "held"
+  }
+ ]
+}

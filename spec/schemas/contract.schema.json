@@ -1,0 +1,298 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "contract.schema.json",
+ "title": "Contract",
+ "description": "What a tool's name stands for: what goes in, and what comes out.",
+ "x-status": "decided",
+ "x-kept": "in ChurchKit's list of tools",
+ "x-format": "yaml",
+ "x-writer": "ChurchKit, or a church for a tool of its own",
+ "x-also": [
+  "Every field exists on every kind of record in `works_on`.",
+  "A tool that sends has `late` and `there_already`."
+ ],
+ "x-open": [
+  "record-prefix"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "name",
+  "title",
+  "about",
+  "works_on"
+ ],
+ "properties": {
+  "name": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "What stands after the dot. The name stands for this contract, everywhere."
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "description": "What it does, in a few words."
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 500,
+   "description": "What it does, in a sentence or two."
+  },
+  "works_on": {
+   "type": "array",
+   "description": "The kinds of record it can work on.",
+   "items": {
+    "type": "string",
+    "description": "A kind of record.",
+    "x-refers-to": [
+     "kind"
+    ],
+    "x-write": "`sermon`, `service`, `saved-order`, `song`, `clip`, `person`, `church`, or a kind of the church's own"
+   },
+   "minItems": 1,
+   "uniqueItems": true
+  },
+  "needs": {
+   "type": "array",
+   "description": "Fields it can't work without. A step with this tool doesn't run until they're there.",
+   "items": {
+    "type": "string",
+    "pattern": "^record(\\.[a-z0-9_-]+)+$",
+    "description": "A field of the record that the flow works on.",
+    "x-refers-to": [
+     "record-field"
+    ],
+    "x-write": "`record.` and a field, like `record.title`. A link can be followed, like `record.sermon.transcript`. `this` stands for the provider and tool that a step uses, like `record.posts.this.words`"
+   },
+   "uniqueItems": true
+  },
+  "uses": {
+   "type": "array",
+   "description": "Fields it uses if they're there. A step doesn't wait for them, unless the church says so with `requires`.",
+   "items": {
+    "type": "string",
+    "pattern": "^record(\\.[a-z0-9_-]+)+$",
+    "description": "A field of the record that the flow works on.",
+    "x-refers-to": [
+     "record-field"
+    ],
+    "x-write": "`record.` and a field, like `record.title`. A link can be followed, like `record.sermon.transcript`. `this` stands for the provider and tool that a step uses, like `record.posts.this.words`"
+   },
+   "uniqueItems": true
+  },
+  "gives": {
+   "type": "array",
+   "description": "Fields it makes. Each one is there when the tool is done.",
+   "items": {
+    "type": "string",
+    "pattern": "^record(\\.[a-z0-9_-]+)+$",
+    "description": "A field of the record that the flow works on.",
+    "x-refers-to": [
+     "record-field"
+    ],
+    "x-write": "`record.` and a field, like `record.title`. A link can be followed, like `record.sermon.transcript`. `this` stands for the provider and tool that a step uses, like `record.posts.this.words`"
+   },
+   "uniqueItems": true
+  },
+  "may_give": {
+   "type": "array",
+   "description": "Fields it makes if it can, like a passage it found in the transcript.",
+   "items": {
+    "type": "string",
+    "pattern": "^record(\\.[a-z0-9_-]+)+$",
+    "description": "A field of the record that the flow works on.",
+    "x-refers-to": [
+     "record-field"
+    ],
+    "x-write": "`record.` and a field, like `record.title`. A link can be followed, like `record.sermon.transcript`. `this` stands for the provider and tool that a step uses, like `record.posts.this.words`"
+   },
+   "uniqueItems": true
+  },
+  "changes": {
+   "type": "array",
+   "description": "Fields it takes and hands back changed.",
+   "items": {
+    "type": "string",
+    "pattern": "^record(\\.[a-z0-9_-]+)+$",
+    "description": "A field of the record that the flow works on.",
+    "x-refers-to": [
+     "record-field"
+    ],
+    "x-write": "`record.` and a field, like `record.title`. A link can be followed, like `record.sermon.transcript`. `this` stands for the provider and tool that a step uses, like `record.posts.this.words`"
+   },
+   "uniqueItems": true
+  },
+  "begins": {
+   "type": "string",
+   "description": "The kind of record it begins, one for each thing it finds.",
+   "x-refers-to": [
+    "kind"
+   ],
+   "x-write": "A kind of record"
+  },
+  "remade_with": {
+   "type": "array",
+   "description": "If one of these changes later, what the tool made is out of date. Without it, that's everything in `needs`.",
+   "items": {
+    "type": "string",
+    "pattern": "^record(\\.[a-z0-9_-]+)+$",
+    "description": "A field of the record that the flow works on.",
+    "x-refers-to": [
+     "record-field"
+    ],
+    "x-write": "`record.` and a field, like `record.title`. A link can be followed, like `record.sermon.transcript`. `this` stands for the provider and tool that a step uses, like `record.posts.this.words`"
+   },
+   "uniqueItems": true
+  },
+  "given": {
+   "type": "object",
+   "description": "What it has to be told, apart from the record, like which folder to look in.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/field-name"
+   },
+   "additionalProperties": {
+    "description": "Its shape, as a JSON Schema.",
+    "x-write": "A JSON Schema with a `description`"
+   },
+   "x-key": "Its name",
+   "x-is-schema": true
+  },
+  "returns": {
+   "type": "object",
+   "description": "What it hands back that isn't saved with a record, like a list of files.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/field-name"
+   },
+   "additionalProperties": {
+    "description": "Its shape, as a JSON Schema.",
+    "x-write": "A JSON Schema with a `description`"
+   },
+   "x-key": "Its name",
+   "x-is-schema": true
+  },
+  "settings": {
+   "type": "object",
+   "description": "Settings that every provider of this tool has.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/field-name"
+   },
+   "additionalProperties": {
+    "description": "Its shape, as a JSON Schema.",
+    "x-write": "A JSON Schema with a `description`"
+   },
+   "x-key": "Its name",
+   "x-is-schema": true
+  },
+  "sends": {
+   "type": "boolean",
+   "description": "Whether something goes out to people, or changes something outside. If so, it goes through the outbox.",
+   "default": false
+  },
+  "late": {
+   "description": "If it sends: what to do when it's late. A church can change this.",
+   "oneOf": [
+    {
+     "const": "send",
+     "description": "Send it anyway"
+    },
+    {
+     "const": "newest",
+     "description": "Send only the newest of its kind"
+    },
+    {
+     "const": "drop",
+     "description": "Drop it once its time is over"
+    }
+   ]
+  },
+  "there_already": {
+   "description": "If it sends: what to do if it's there already.",
+   "oneOf": [
+    {
+     "const": "once",
+     "description": "Never send it twice"
+    },
+    {
+     "const": "replace",
+     "description": "Put the new one in its place"
+    }
+   ]
+  },
+  "people_see_it": {
+   "type": "boolean",
+   "description": "Whether people will see what it makes. The skill for flows asks about an approval for these.",
+   "default": false
+  },
+  "question": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "What people are asked if the step has an `approval` line."
+  },
+  "finds": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "If it sends: the tool that looks whether it's there."
+  },
+  "was": {
+   "type": "array",
+   "description": "What did this before 0.12.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 60,
+    "description": "A name."
+   },
+   "uniqueItems": true
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "sends": {
+      "const": true
+     }
+    },
+    "required": [
+     "sends"
+    ]
+   },
+   "then": {
+    "required": [
+     "late",
+     "there_already"
+    ]
+   }
+  }
+ ],
+ "examples": [
+  {
+   "name": "make-card",
+   "title": "Make the sermon's picture",
+   "about": "Makes the sermon's picture from its details, in the church's look.",
+   "works_on": [
+    "sermon"
+   ],
+   "needs": [
+    "record.title"
+   ],
+   "uses": [
+    "record.passage",
+    "record.speaker",
+    "record.date"
+   ],
+   "gives": [
+    "record.picture"
+   ],
+   "remade_with": [
+    "record.title",
+    "record.passage",
+    "record.speaker",
+    "record.date"
+   ],
+   "people_see_it": true,
+   "question": "Is this picture okay?"
+  }
+ ]
+}

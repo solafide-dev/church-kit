@@ -1,0 +1,160 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "worker-status.schema.json",
+ "title": "Worker: status",
+ "description": "What a worker is doing right now.",
+ "x-status": "decided",
+ "x-kept": "work/workers/<code>/status.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "worker",
+  "tool",
+  "record",
+  "try",
+  "state",
+  "started",
+  "updated"
+ ],
+ "properties": {
+  "worker": {
+   "$ref": "common.schema.json#/$defs/code",
+   "description": "The worker's code."
+  },
+  "run": {
+   "type": "string",
+   "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
+   "x-refers-to": [
+    "run"
+   ],
+   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`",
+   "description": "Which run it's for."
+  },
+  "step": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "Which step."
+  },
+  "tool": {
+   "$ref": "common.schema.json#/$defs/tool",
+   "description": "The tool."
+  },
+  "record": {
+   "$ref": "common.schema.json#/$defs/record",
+   "description": "The record it works on."
+  },
+  "try": {
+   "type": "integer",
+   "description": "Which try this is.",
+   "minimum": 1,
+   "maximum": 3,
+   "x-open": [
+    "tries"
+   ]
+  },
+  "state": {
+   "description": "Where it stands.",
+   "oneOf": [
+    {
+     "const": "working",
+     "description": "It's running"
+    },
+    {
+     "const": "done",
+     "description": "The result is complete"
+    },
+    {
+     "const": "not-yet",
+     "description": "There's nothing there yet, like a recording that hasn't been uploaded. It's tried again at the next regular check"
+    },
+    {
+     "const": "failed",
+     "description": "It ended with a problem"
+    },
+    {
+     "const": "stopped",
+     "description": "It ended without a result, because the computer restarted or something shut it down"
+    }
+   ]
+  },
+  "problem": {
+   "description": "If it failed: what kind of problem it is.",
+   "oneOf": [
+    {
+     "const": "provider",
+     "description": "The provider isn't working"
+    },
+    {
+     "const": "refused",
+     "description": "The provider didn't take it"
+    },
+    {
+     "const": "not-clear",
+     "description": "Nobody knows whether it was sent"
+    },
+    {
+     "const": "data",
+     "description": "What it was given can't be used, like a silent recording"
+    },
+    {
+     "const": "churchkit",
+     "description": "ChurchKit itself has a bug"
+    },
+    {
+     "const": "own",
+     "description": "Something the church built has a bug"
+    }
+   ]
+  },
+  "progress": {
+   "type": "integer",
+   "description": "How far along it is, in percent. Left out if the tool can't tell.",
+   "minimum": 0,
+   "maximum": 100
+  },
+  "doing": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "What it's doing, in a few words."
+  },
+  "started": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When it started."
+  },
+  "updated": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When this file last changed."
+  },
+  "ended": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When it ended."
+  },
+  "why": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 1000,
+   "description": "What went wrong, in a sentence for a person."
+  },
+  "again": {
+   "type": "boolean",
+   "description": "Whether the tool says that trying again could help."
+  }
+ },
+ "examples": [
+  {
+   "worker": "7c31",
+   "run": "sunday/2026-03-08-the-good-shepherd",
+   "step": "video",
+   "tool": "churchkit.make-video",
+   "record": "sermon/2026-03-08-the-good-shepherd",
+   "try": 1,
+   "state": "working",
+   "progress": 62,
+   "doing": "Minute 24 of 39",
+   "started": "2026-03-08T21:58:02Z",
+   "updated": "2026-03-08T22:05:31Z"
+  }
+ ]
+}

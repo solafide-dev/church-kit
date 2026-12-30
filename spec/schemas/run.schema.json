@@ -1,0 +1,214 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "run.schema.json",
+ "title": "Run",
+ "description": "One flow at work on one record.",
+ "x-status": "proposed",
+ "x-kept": "data/runs/<flow>/<record id>.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "x-open": [
+  "run-file"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "flow",
+  "flow_print",
+  "record",
+  "state",
+  "started",
+  "steps"
+ ],
+ "properties": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
+   "x-refers-to": [
+    "run"
+   ],
+   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`",
+   "description": "The flow and the record."
+  },
+  "flow": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "Which flow."
+  },
+  "flow_print": {
+   "$ref": "common.schema.json#/$defs/fingerprint",
+   "description": "A mark of the flow as it was when the run last went on. That's how ChurchKit notices that the flow changed."
+  },
+  "record": {
+   "$ref": "common.schema.json#/$defs/record",
+   "description": "Which record it works on."
+  },
+  "state": {
+   "description": "Where it stands.",
+   "oneOf": [
+    {
+     "const": "running",
+     "description": "Something is being done, or could be"
+    },
+    {
+     "const": "waiting",
+     "description": "Everything that's left waits for a person, a date, or a provider"
+    },
+    {
+     "const": "finished",
+     "description": "Every step is done or skipped"
+    },
+    {
+     "const": "stopped",
+     "description": "Somebody took the record off the flow"
+    }
+   ]
+  },
+  "started": {
+   "type": "object",
+   "description": "How it began.",
+   "additionalProperties": false,
+   "required": [
+    "at",
+    "by"
+   ],
+   "properties": {
+    "at": {
+     "$ref": "common.schema.json#/$defs/when",
+     "description": "When."
+    },
+    "by": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 90,
+     "description": "Who or what started it: `schedule`, or a person, like `person.ada-vale`."
+    }
+   }
+  },
+  "steps": {
+   "type": "object",
+   "description": "Each step that has begun. A step that isn't here hasn't. Whether it could begin is worked out again each time, and never saved.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/id",
+    "description": "The step's name."
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "One step.",
+    "additionalProperties": false,
+    "required": [
+     "state",
+     "since"
+    ],
+    "properties": {
+     "state": {
+      "description": "Where it stands.",
+      "oneOf": [
+       {
+        "const": "working",
+        "description": "A worker, a helper or the agent has it"
+       },
+       {
+        "const": "waiting",
+        "description": "It's waiting for someone's yes, an answer, a date, or a provider"
+       },
+       {
+        "const": "outbox",
+        "description": "What it sends is in the outbox"
+       },
+       {
+        "const": "done",
+        "description": "It's finished, and what it made is saved"
+       },
+       {
+        "const": "skipped",
+        "description": "It won't be done, and `why` says why"
+       },
+       {
+        "const": "failed",
+        "description": "It can't be done the way things are, and `why` says why"
+       }
+      ]
+     },
+     "since": {
+      "$ref": "common.schema.json#/$defs/when",
+      "description": "Since when."
+     },
+     "tries": {
+      "type": "integer",
+      "description": "How often it has been tried.",
+      "minimum": 0
+     },
+     "part": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "For a tool with several parts: the one it's at."
+     },
+     "code": {
+      "$ref": "common.schema.json#/$defs/code",
+      "description": "The worker, agent task, question or outbox entry that has it now."
+     },
+     "made": {
+      "type": "object",
+      "description": "What it made, and which version.",
+      "propertyNames": {
+       "$ref": "common.schema.json#/$defs/field"
+      },
+      "additionalProperties": {
+       "$ref": "common.schema.json#/$defs/version"
+      },
+      "x-key": "The field"
+     },
+     "why": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "Why it's waiting, skipped or failed, in a sentence for a person."
+     }
+    }
+   },
+   "x-key": "The step's name"
+  },
+  "finished": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When it was finished."
+  }
+ },
+ "examples": [
+  {
+   "id": "sunday/2026-03-08-the-good-shepherd",
+   "flow": "sunday",
+   "flow_print": "sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+   "record": "sermon/2026-03-08-the-good-shepherd",
+   "state": "waiting",
+   "started": {
+    "at": "2026-03-08T21:00:04Z",
+    "by": "schedule"
+   },
+   "steps": {
+    "transcript": {
+     "state": "done",
+     "since": "2026-03-08T21:44:10Z",
+     "tries": 1,
+     "made": {
+      "sermon.transcript": 1
+     }
+    },
+    "picture": {
+     "state": "waiting",
+     "since": "2026-03-08T21:06:31Z",
+     "code": "91c0",
+     "made": {
+      "sermon.picture": 1
+     },
+     "why": "Waiting for a yes from an elder"
+    },
+    "youtube": {
+     "state": "outbox",
+     "since": "2026-03-08T22:20:05Z",
+     "code": "c2d8",
+     "why": "YouTube is signed out"
+    }
+   }
+  }
+ ]
+}

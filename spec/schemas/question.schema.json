@@ -1,0 +1,343 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "question.schema.json",
+ "title": "Question",
+ "description": "Something that ChurchKit asked people, for as long as it's open.",
+ "x-status": "proposed",
+ "x-kept": "data/questions/<code>.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "x-also": [
+  "An answer counts only if it came from the address that's saved for that person."
+ ],
+ "x-open": [
+  "question-file"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "question",
+  "kind",
+  "words",
+  "asking",
+  "asked",
+  "answers",
+  "state",
+  "made"
+ ],
+ "properties": {
+  "question": {
+   "$ref": "common.schema.json#/$defs/code",
+   "description": "The question's code."
+  },
+  "kind": {
+   "description": "What kind of question it is.",
+   "oneOf": [
+    {
+     "const": "approval",
+     "description": "Someone's yes to what a step made"
+    },
+    {
+     "const": "missing",
+     "description": "Something that only a person can give, like a title"
+    },
+    {
+     "const": "change",
+     "description": "Someone's yes to a changed flow, setting or person"
+    },
+    {
+     "const": "decision",
+     "description": "Something people decide together, in the church's own words"
+    },
+    {
+     "const": "plain",
+     "description": "What someone thinks. The answer is never a yes to anything"
+    }
+   ]
+  },
+  "run": {
+   "type": "string",
+   "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
+   "x-refers-to": [
+    "run"
+   ],
+   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`",
+   "description": "Which run is waiting for it."
+  },
+  "step": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "Which step is waiting for it."
+  },
+  "about": {
+   "type": "object",
+   "description": "The fields it's about, and which version people were shown.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/field"
+   },
+   "additionalProperties": {
+    "$ref": "common.schema.json#/$defs/version"
+   },
+   "x-key": "The field"
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 20000,
+   "description": "Exactly what people were asked."
+  },
+  "notes": {
+   "type": "array",
+   "description": "What people should know before they answer. Tools leave these.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 500,
+    "description": "One note."
+   }
+  },
+  "files": {
+   "type": "array",
+   "description": "Files that were sent along, like a picture.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 500,
+    "description": "A path."
+   },
+   "uniqueItems": true
+  },
+  "choose_from": {
+   "type": "array",
+   "description": "If there's something to choose from: the choices.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 20000,
+    "description": "One choice: a file, or the words."
+   },
+   "minItems": 2,
+   "uniqueItems": true
+  },
+  "asking": {
+   "$ref": "asking.schema.json",
+   "description": "Who is asked, and what happens if they don't answer."
+  },
+  "asked": {
+   "type": "array",
+   "description": "Everyone who has been asked so far.",
+   "items": {
+    "type": "object",
+    "description": "One message.",
+    "additionalProperties": false,
+    "required": [
+     "person",
+     "by",
+     "at"
+    ],
+    "properties": {
+     "person": {
+      "$ref": "common.schema.json#/$defs/person",
+      "description": "Who."
+     },
+     "by": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Which configured provider carried it.",
+      "x-refers-to": [
+       "provider"
+      ]
+     },
+     "at": {
+      "$ref": "common.schema.json#/$defs/when",
+      "description": "When."
+     },
+     "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The id of the message, so that a reply can be found."
+     },
+     "failed": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "Why it couldn't be sent, if it couldn't."
+     }
+    }
+   }
+  },
+  "answers": {
+   "type": "array",
+   "description": "What came back.",
+   "items": {
+    "type": "object",
+    "description": "One answer.",
+    "additionalProperties": false,
+    "required": [
+     "person",
+     "by",
+     "at",
+     "words",
+     "means"
+    ],
+    "properties": {
+     "person": {
+      "$ref": "common.schema.json#/$defs/person",
+      "description": "Who."
+     },
+     "by": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Which configured provider brought it.",
+      "x-refers-to": [
+       "provider"
+      ]
+     },
+     "at": {
+      "$ref": "common.schema.json#/$defs/when",
+      "description": "When."
+     },
+     "words": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000,
+      "description": "Exactly what they said."
+     },
+     "means": {
+      "description": "What it counts as.",
+      "oneOf": [
+       {
+        "const": "yes",
+        "description": "A clear yes"
+       },
+       {
+        "const": "change",
+        "description": "They want something to be different"
+       },
+       {
+        "const": "no",
+        "description": "A clear no"
+       },
+       {
+        "const": "found",
+        "description": "They found out what was missing"
+       },
+       {
+        "const": "unclear",
+        "description": "Not an answer yet"
+       },
+       {
+        "const": "settled",
+        "description": "Someone who's allowed to settled it"
+       }
+      ]
+     },
+     "note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5000,
+      "description": "What should be different, in their words. The tool gets this when it does it over."
+     },
+     "chose": {
+      "type": "integer",
+      "description": "Which choice they took, counted from 1.",
+      "minimum": 1
+     }
+    }
+   }
+  },
+  "state": {
+   "description": "Where it stands.",
+   "oneOf": [
+    {
+     "const": "open",
+     "description": "Not enough answers yet"
+    },
+    {
+     "const": "answered",
+     "description": "It's settled"
+    },
+    {
+     "const": "withdrawn",
+     "description": "What it was about changed, and everyone who was asked was told"
+    },
+    {
+     "const": "closed",
+     "description": "Nobody has to answer anymore, because it was given or decided somewhere else"
+    }
+   ]
+  },
+  "next": {
+   "type": "object",
+   "description": "What happens next if nobody answers.",
+   "additionalProperties": false,
+   "required": [
+    "at",
+    "does"
+   ],
+   "properties": {
+    "at": {
+     "$ref": "common.schema.json#/$defs/when",
+     "description": "When."
+    },
+    "does": {
+     "description": "What.",
+     "oneOf": [
+      {
+       "const": "ask-next",
+       "description": "Ask the next people"
+      },
+      {
+       "const": "another-way",
+       "description": "Ask the same people another way"
+      },
+      {
+       "const": "tell-admin",
+       "description": "Tell an admin that nobody answered"
+      }
+     ]
+    }
+   }
+  },
+  "made": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When it was first asked."
+  }
+ },
+ "examples": [
+  {
+   "question": "91c0",
+   "kind": "approval",
+   "run": "sunday/2026-03-08-the-good-shepherd",
+   "step": "picture",
+   "about": {
+    "sermon.picture": 1
+   },
+   "words": "Is this picture okay for Sunday's sermon, \"The Good Shepherd\"? If something should be different, please say what.",
+   "files": [
+    "data/pictures/2026-03-08-the-good-shepherd.jpg"
+   ],
+   "asking": {
+    "who": "title.elder"
+   },
+   "asked": [
+    {
+     "person": "person.john-carter",
+     "by": "gmail",
+     "at": "2026-03-08T21:06:31Z",
+     "message": "18e2f0"
+    }
+   ],
+   "answers": [
+    {
+     "person": "person.john-carter",
+     "by": "gmail",
+     "at": "2026-03-08T21:40:12Z",
+     "words": "Can you use a lighter background?",
+     "means": "change",
+     "note": "Use a lighter background"
+    }
+   ],
+   "state": "withdrawn",
+   "made": "2026-03-08T21:06:30Z"
+  }
+ ]
+}

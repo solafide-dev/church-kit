@@ -1,0 +1,85 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "topics.schema.json",
+ "title": "The church's topics",
+ "description": "The topics that sermons are sorted by, in groups. A sermon can only have topics from this list.",
+ "x-status": "today",
+ "x-format": "json",
+ "x-writer": "The church, and ChurchKit if the church lets it add one",
+ "x-kept": "data/topics.json",
+ "x-also": [
+  "No topic is on the list twice."
+ ],
+ "type": "array",
+ "items": {
+  "type": "object",
+  "description": "A group of topics.",
+  "additionalProperties": false,
+  "required": [
+   "group",
+   "topics"
+  ],
+  "properties": {
+   "group": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 80,
+    "description": "The name of the group."
+   },
+   "topics": {
+    "type": "array",
+    "description": "Its topics.",
+    "items": {
+     "type": "object",
+     "description": "One topic.",
+     "additionalProperties": false,
+     "required": [
+      "name"
+     ],
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80,
+       "description": "Its name."
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300,
+       "description": "What it means, in a sentence. The website shows it."
+      },
+      "synonyms": {
+       "type": "array",
+       "description": "Other words for it. They help the agent choose, and people search.",
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60,
+        "description": "A word."
+       },
+       "uniqueItems": true
+      }
+     }
+    }
+   }
+  }
+ },
+ "examples": [
+  [
+   {
+    "group": "Knowing God",
+    "topics": [
+     {
+      "name": "God's Sovereignty",
+      "about": "God's rule over all things, and his plan that cannot fail.",
+      "synonyms": [
+       "sovereign",
+       "providence"
+      ]
+     }
+    ]
+   }
+  ]
+ ]
+}

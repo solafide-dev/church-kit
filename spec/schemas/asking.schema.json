@@ -1,0 +1,97 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "asking.schema.json",
+ "title": "Who is asked",
+ "description": "Who is asked for a yes or an answer, and what happens if none comes.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "who"
+ ],
+ "properties": {
+  "who": {
+   "$ref": "common.schema.json#/$defs/anyone",
+   "description": "Who is asked. If it's a title that several people have, all of them are asked at once."
+  },
+  "how_many": {
+   "description": "How many have to say yes.",
+   "oneOf": [
+    {
+     "type": "integer",
+     "minimum": 1
+    },
+    {
+     "const": "all",
+     "description": "Everyone who is asked"
+    },
+    {
+     "const": "one-of-each",
+     "description": "One for each name in the list, and never the same person twice"
+    }
+   ],
+   "default": 1,
+   "x-write": "A whole number, `all`, or `one-of-each`"
+  },
+  "in_turn": {
+   "$ref": "common.schema.json#/$defs/duration",
+   "description": "Ask one person at a time, and wait this long before asking the next. Without it, everyone is asked at once."
+  },
+  "if_nobody_answers": {
+   "type": "array",
+   "description": "What happens when nobody has answered. Each line starts counting when the one before it was asked.",
+   "items": {
+    "type": "object",
+    "description": "One line.",
+    "additionalProperties": false,
+    "required": [
+     "after"
+    ],
+    "properties": {
+     "after": {
+      "$ref": "common.schema.json#/$defs/duration",
+      "description": "How long to wait."
+     },
+     "ask": {
+      "$ref": "common.schema.json#/$defs/anyone",
+      "description": "Who is asked next."
+     },
+     "another_way": {
+      "type": "boolean",
+      "description": "Ask the same people again, by the next way they can be reached, instead of asking someone else.",
+      "default": false
+     },
+     "can_approve": {
+      "type": "boolean",
+      "description": "Whether their yes counts. If not, they're asked to go and find out.",
+      "default": true
+     }
+    }
+   },
+   "minItems": 1
+  },
+  "only": {
+   "type": "boolean",
+   "description": "Whether nobody else can say yes, not even an admin.",
+   "default": false,
+   "x-open": [
+    "admin-yes"
+   ]
+  }
+ },
+ "x-status": "today",
+ "x-also": [
+  "Everyone who's named can be reached by a provider that also brings replies back."
+ ],
+ "examples": [
+  {
+   "who": "title.elder",
+   "how_many": 2,
+   "if_nobody_answers": [
+    {
+     "after": "1 day",
+     "ask": "title.admin"
+    }
+   ]
+  }
+ ]
+}

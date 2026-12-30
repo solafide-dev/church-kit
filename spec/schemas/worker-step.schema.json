@@ -1,0 +1,117 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "worker-step.schema.json",
+ "title": "Worker: what to do",
+ "description": "What a worker is told before it starts. It never changes afterward.",
+ "x-status": "decided",
+ "x-kept": "work/workers/<code>/step.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "worker",
+  "tool",
+  "record",
+  "settings",
+  "data",
+  "made"
+ ],
+ "properties": {
+  "worker": {
+   "$ref": "common.schema.json#/$defs/code",
+   "description": "The worker's code."
+  },
+  "run": {
+   "type": "string",
+   "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
+   "x-refers-to": [
+    "run"
+   ],
+   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`",
+   "description": "Which run it's for. Left out when somebody uses a tool by itself."
+  },
+  "step": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "Which step."
+  },
+  "part": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "Which part of the tool, if it has several."
+  },
+  "tool": {
+   "$ref": "common.schema.json#/$defs/tool",
+   "description": "The tool."
+  },
+  "record": {
+   "$ref": "common.schema.json#/$defs/record",
+   "description": "The record it works on."
+  },
+  "settings": {
+   "type": "object",
+   "description": "Every setting, already worked out from the step, the provider and the tool.",
+   "x-write": "The tool's settings"
+  },
+  "data": {
+   "type": "object",
+   "description": "What it works from.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/field"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "One field.",
+    "additionalProperties": false,
+    "required": [
+     "version"
+    ],
+    "properties": {
+     "version": {
+      "$ref": "common.schema.json#/$defs/version",
+      "description": "Which version."
+     },
+     "value": {
+      "description": "What it says, if it's short.",
+      "x-write": "Whatever that field holds"
+     },
+     "file": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "The path of the file, if it's long or isn't text."
+     }
+    }
+   },
+   "x-key": "The field"
+  },
+  "made": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When this was written."
+  }
+ },
+ "examples": [
+  {
+   "worker": "7c31",
+   "run": "sunday/2026-03-08-the-good-shepherd",
+   "step": "video",
+   "tool": "churchkit.make-video",
+   "record": "sermon/2026-03-08-the-good-shepherd",
+   "settings": {
+    "width": 1920,
+    "height": 1080,
+    "rate": 30
+   },
+   "data": {
+    "sermon.leveled": {
+     "version": 1,
+     "file": "work/sermon/2026-03-08-the-good-shepherd/leveled.mp3"
+    },
+    "sermon.picture": {
+     "version": 2,
+     "file": "data/pictures/2026-03-08-the-good-shepherd.jpg"
+    }
+   },
+   "made": "2026-03-08T21:58:02Z"
+  }
+ ]
+}

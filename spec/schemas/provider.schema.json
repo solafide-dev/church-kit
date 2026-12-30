@@ -1,0 +1,605 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "provider.schema.json",
+ "title": "Provider",
+ "description": "One way to do certain tools.",
+ "x-status": "decided",
+ "x-kept": "providers/<name>/provider.yaml, or custom/providers/<name>/provider.yaml",
+ "x-format": "yaml",
+ "x-writer": "ChurchKit, or a church for a provider of its own",
+ "x-also": [
+  "A tool with a name from ChurchKit's list has no `contract` here, and a tool with any other name has one.",
+  "A tool done by the agent has a runbook next to this file, `<tool>.md`.",
+  "A setting is shaped by a JSON Schema."
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "name",
+  "title",
+  "about",
+  "tools",
+  "check",
+  "costs"
+ ],
+ "properties": {
+  "name": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "Its name, which is also the name of its folder."
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 60,
+   "description": "What people call it."
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 500,
+   "description": "What it is, in a sentence or two."
+  },
+  "tools": {
+   "type": "object",
+   "description": "The tools it offers.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/id"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "How this provider does one tool.",
+    "additionalProperties": false,
+    "required": [
+     "done_by"
+    ],
+    "properties": {
+     "done_by": {
+      "description": "Who does the work.",
+      "oneOf": [
+       {
+        "const": "code",
+        "description": "A program"
+       },
+       {
+        "const": "agent",
+        "description": "The agent, or a helper, with an agent task"
+       },
+       {
+        "const": "both",
+        "description": "Some parts are code, and some take an AI or a person"
+       }
+      ]
+     },
+     "parts": {
+      "type": "array",
+      "description": "If it has several parts: each one, in order.",
+      "items": {
+       "type": "object",
+       "description": "One part.",
+       "additionalProperties": false,
+       "required": [
+        "name",
+        "done_by",
+        "about"
+       ],
+       "properties": {
+        "name": {
+         "$ref": "common.schema.json#/$defs/id",
+         "description": "Its name."
+        },
+        "done_by": {
+         "description": "Who does it.",
+         "oneOf": [
+          {
+           "const": "code",
+           "description": "A program"
+          },
+          {
+           "const": "agent",
+           "description": "The agent, or a helper"
+          },
+          {
+           "const": "person",
+           "description": "Somebody at the church"
+          }
+         ]
+        },
+        "about": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 200,
+         "description": "What it does."
+        }
+       }
+      },
+      "minItems": 2
+     },
+     "settings": {
+      "type": "object",
+      "description": "Settings that only this provider has for this tool, in addition to the ones in the contract.",
+      "propertyNames": {
+       "$ref": "common.schema.json#/$defs/field-name"
+      },
+      "additionalProperties": {
+       "description": "Its shape, as a JSON Schema.",
+       "x-write": "A JSON Schema with a `description`"
+      },
+      "x-key": "Its name",
+      "x-is-schema": true
+     },
+     "limits": {
+      "type": "object",
+      "description": "What this provider can't take.",
+      "propertyNames": {
+       "$ref": "common.schema.json#/$defs/field-name"
+      },
+      "additionalProperties": {
+       "type": "object",
+       "description": "What it can't take.",
+       "additionalProperties": false,
+       "properties": {
+        "characters": {
+         "type": "integer",
+         "description": "The most characters.",
+         "minimum": 1
+        },
+        "long": {
+         "$ref": "common.schema.json#/$defs/duration",
+         "description": "The longest it can be."
+        },
+        "big": {
+         "type": "string",
+         "pattern": "^[1-9][0-9]*(\\.[0-9]+)? (KB|MB|GB)$",
+         "description": "The biggest it can be.",
+         "x-write": "A number and `KB`, `MB` or `GB`, like `256 GB`"
+        },
+        "kinds": {
+         "type": "array",
+         "description": "The kinds of file it takes.",
+         "items": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+$",
+          "description": "An ending.",
+          "x-write": "An ending without the dot, like `mp4`"
+         },
+         "minItems": 1,
+         "uniqueItems": true
+        },
+        "note": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 300,
+         "description": "Anything else, in a sentence."
+        }
+       }
+      },
+      "x-key": "The field"
+     },
+     "takes": {
+      "description": "For an agent task: what it takes to do it.",
+      "oneOf": [
+       {
+        "const": "think",
+        "description": "Only words"
+       },
+       {
+        "const": "use-files",
+        "description": "Files on this computer"
+       },
+       {
+        "const": "use-a-browser",
+        "description": "A website"
+       }
+      ]
+     },
+     "time_limit": {
+      "$ref": "common.schema.json#/$defs/duration",
+      "description": "For an agent task: how long the agent has before the task is withdrawn.",
+      "default": "1 hour",
+      "x-open": [
+       "task-time"
+      ]
+     },
+     "installed": {
+      "type": "array",
+      "description": "Programs it can't run without.",
+      "items": {
+       "type": "object",
+       "description": "One program.",
+       "additionalProperties": false,
+       "required": [
+        "name"
+       ],
+       "properties": {
+        "name": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 60,
+         "description": "Its name."
+        },
+        "gets_itself": {
+         "type": "boolean",
+         "description": "Whether ChurchKit gets it by itself when it's first needed.",
+         "default": false
+        }
+       }
+      }
+     },
+     "shows_within": {
+      "$ref": "common.schema.json#/$defs/duration",
+      "description": "For a tool that sends: how long it can take until something that was sent shows up there. Until then, \"it isn't there\" isn't believed.",
+      "default": "10 minutes",
+      "x-open": [
+       "shows-late"
+      ]
+     },
+     "quiet_for": {
+      "$ref": "common.schema.json#/$defs/duration",
+      "description": "For code: how long it can go without any progress before it counts as stuck.",
+      "default": "10 minutes"
+     },
+     "heavy": {
+      "type": "boolean",
+      "description": "Whether it needs most of the computer. Only one heavy step runs at a time.",
+      "default": false
+     },
+     "try_again": {
+      "type": "array",
+      "description": "Which problems are worth another try.",
+      "items": {
+       "description": "One problem.",
+       "oneOf": [
+        {
+         "const": "no-connection",
+         "description": "The internet or the website wasn't there"
+        },
+        {
+         "const": "busy",
+         "description": "The website said to wait"
+        },
+        {
+         "const": "stopped",
+         "description": "The worker was shut down"
+        }
+       ]
+      },
+      "uniqueItems": true
+     },
+     "contract": {
+      "$ref": "contract.schema.json",
+      "description": "For a tool of the provider's own: its contract. For a name on ChurchKit's list, there's none here."
+     }
+    }
+   },
+   "x-key": "The tool, from ChurchKit's list or its own"
+  },
+  "works_with": {
+   "type": "object",
+   "description": "What it needs to be able to run. Everything that's left out isn't needed.",
+   "additionalProperties": false,
+   "properties": {
+    "agents": {
+     "description": "Which agents it works with.",
+     "oneOf": [
+      {
+       "const": "any"
+      },
+      {
+       "type": "array",
+       "description": "Only these.",
+       "items": {
+        "enum": [
+         "muse",
+         "grokbot",
+         "claude",
+         "codex"
+        ]
+       },
+       "minItems": 1,
+       "uniqueItems": true
+      }
+     ],
+     "default": "any",
+     "x-write": "`any`, or a list of `muse`, `grokbot`, `claude` and `codex`"
+    },
+    "agent_can": {
+     "type": "array",
+     "description": "What the agent has to be able to do.",
+     "items": {
+      "description": "One thing.",
+      "oneOf": [
+       {
+        "const": "browser",
+        "description": "Use a browser that stays signed in"
+       },
+       {
+        "const": "browser-upload",
+        "description": "Choose a file from this computer on a website"
+       },
+       {
+        "const": "browser-download",
+        "description": "Save a file from a website to this computer"
+       }
+      ]
+     },
+     "uniqueItems": true
+    },
+    "connected_to": {
+     "description": "The service that the agent has to have a connection of its own to.",
+     "oneOf": [
+      {
+       "const": "mail",
+       "description": "Its own mailbox"
+      },
+      {
+       "const": "gmail",
+       "description": "A Gmail account"
+      },
+      {
+       "const": "drive",
+       "description": "Google Drive"
+      },
+      {
+       "const": "github",
+       "description": "GitHub"
+      },
+      {
+       "const": "youtube",
+       "description": "YouTube"
+      },
+      {
+       "const": "facebook",
+       "description": "Facebook"
+      },
+      {
+       "const": "muse-network",
+       "description": "Muse Network"
+      }
+     ]
+    },
+    "computer": {
+     "type": "array",
+     "description": "What the computer has to have.",
+     "items": {
+      "description": "One thing.",
+      "oneOf": [
+       {
+        "const": "home-internet",
+        "description": "A home or office connection. The website blocks data centers"
+       }
+      ]
+     },
+     "uniqueItems": true
+    }
+   },
+   "x-open": [
+    "agent-can"
+   ]
+  },
+  "several": {
+   "type": "boolean",
+   "description": "Whether a church can set it up more than once.",
+   "default": true
+  },
+  "set_up": {
+   "type": "array",
+   "description": "What it takes to set it up, in order. Each one has to be done before the provider counts.",
+   "items": {
+    "type": "object",
+    "description": "One thing.",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "kind",
+     "what",
+     "how"
+    ],
+    "properties": {
+     "name": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Its name."
+     },
+     "kind": {
+      "description": "What kind of thing it is.",
+      "oneOf": [
+       {
+        "const": "sign-in",
+        "description": "Someone signs in"
+       },
+       {
+        "const": "key",
+        "description": "A key that's kept outside the repository"
+       },
+       {
+        "const": "program",
+        "description": "A program that's installed"
+       },
+       {
+        "const": "agreement",
+        "description": "Someone at the church says yes to something"
+       },
+       {
+        "const": "test",
+        "description": "Something is tried once, and the church sees it"
+       }
+      ]
+     },
+     "what": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "What has to be true."
+     },
+     "how": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "How to do it."
+     },
+     "key": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "description": "If it's a key: the name it's kept under.",
+      "x-write": "Capital letters and underscores, like `GEMINI_API_KEY`"
+     },
+     "for": {
+      "type": "array",
+      "description": "If only some of its tools need it: which ones.",
+      "items": {
+       "$ref": "common.schema.json#/$defs/id"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+     }
+    }
+   }
+  },
+  "settings": {
+   "type": "object",
+   "description": "What a church can choose for everything this provider does.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/field-name"
+   },
+   "additionalProperties": {
+    "description": "Its shape, as a JSON Schema.",
+    "x-write": "A JSON Schema with a `description`"
+   },
+   "x-key": "Its name",
+   "x-is-schema": true
+  },
+  "check": {
+   "type": "object",
+   "description": "How to tell that it's working.",
+   "additionalProperties": false,
+   "required": [
+    "done_by",
+    "asks"
+   ],
+   "properties": {
+    "done_by": {
+     "description": "Who looks.",
+     "oneOf": [
+      {
+       "const": "code",
+       "description": "A program"
+      },
+      {
+       "const": "agent",
+       "description": "The agent, with an agent task that takes a real look"
+      }
+     ]
+    },
+    "asks": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 500,
+     "description": "What is looked at, or what the agent is asked. A yes or no isn't enough."
+    }
+   }
+  },
+  "costs": {
+   "type": "object",
+   "description": "What the church is told before it picks this one.",
+   "additionalProperties": false,
+   "required": [
+    "money"
+   ],
+   "properties": {
+    "money": {
+     "description": "What it costs.",
+     "oneOf": [
+      {
+       "const": "free",
+       "description": "Nothing"
+      },
+      {
+       "const": "paid",
+       "description": "Money"
+      },
+      {
+       "const": "depends",
+       "description": "It depends on how much it's used"
+      }
+     ]
+    },
+    "sends_to": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 100,
+     "description": "If the church's words, pictures or recordings go to a company to be worked on: which one."
+    },
+    "about": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "Anything else, in a sentence."
+    }
+   }
+  }
+ },
+ "examples": [
+  {
+   "name": "youtube-browser",
+   "title": "YouTube by browser",
+   "about": "The agent posts videos in YouTube Studio, the way a person would.",
+   "tools": {
+    "post-video": {
+     "done_by": "agent",
+     "takes": "use-a-browser",
+     "time_limit": "1 hour",
+     "limits": {
+      "title": {
+       "characters": 100
+      },
+      "words": {
+       "characters": 5000
+      }
+     }
+    },
+    "find-post": {
+     "done_by": "agent",
+     "takes": "use-a-browser"
+    }
+   },
+   "works_with": {
+    "agents": "any",
+    "agent_can": [
+     "browser",
+     "browser-upload"
+    ]
+   },
+   "set_up": [
+    {
+     "name": "signed-in",
+     "kind": "sign-in",
+     "what": "The browser is signed in to the church's channel",
+     "how": "Open studio.youtube.com and sign in. Leave the browser open at the step that needs a person."
+    },
+    {
+     "name": "test-post",
+     "kind": "test",
+     "what": "The church has seen one test video",
+     "how": "Post one sermon so that only people with the link can see it, and show the church."
+    }
+   ],
+   "settings": {
+    "visibility": {
+     "description": "Who can see a new video.",
+     "enum": [
+      "public",
+      "unlisted",
+      "private"
+     ],
+     "default": "public"
+    }
+   },
+   "check": {
+    "done_by": "agent",
+    "asks": "Open the channel. What's the title of the newest video, and when did it go up?"
+   },
+   "costs": {
+    "money": "free"
+   }
+  }
+ ]
+}

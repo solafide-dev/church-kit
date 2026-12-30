@@ -1,0 +1,108 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "answer.schema.json",
+ "title": "Agent task: answer",
+ "description": "What the agent or a helper fills in. ChurchKit makes the file with every field empty.",
+ "x-status": "decided",
+ "x-kept": "work/agent-tasks/<code>/answer.json",
+ "x-format": "json",
+ "x-writer": "The agent or a helper",
+ "x-also": [
+  "If it failed, `stopped_by` and `why` are filled in.",
+  "The tool's own fields fit the shape that the tool gave them."
+ ],
+ "type": "object",
+ "additionalProperties": {
+  "description": "The fields that the tool asks for, like `link`. Each tool says what they are."
+ },
+ "required": [
+  "task",
+  "result"
+ ],
+ "properties": {
+  "task": {
+   "$ref": "common.schema.json#/$defs/code",
+   "description": "The task's code. It's already filled in."
+  },
+  "result": {
+   "description": "Whether it worked.",
+   "oneOf": [
+    {
+     "const": "done",
+     "description": "It's finished"
+    },
+    {
+     "const": "failed",
+     "description": "It couldn't be finished"
+    }
+   ]
+  },
+  "stopped_by": {
+   "description": "If it failed: what stopped it.",
+   "oneOf": [
+    {
+     "const": "signed-out",
+     "description": "The website wanted someone to sign in"
+    },
+    {
+     "const": "refused",
+     "description": "The website didn't take it"
+    },
+    {
+     "const": "something-else",
+     "description": "Anything else"
+    }
+   ]
+  },
+  "why": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 2000,
+   "description": "If it failed: which step you were on, and what you saw."
+  },
+  "not_found": {
+   "type": "array",
+   "description": "What the task asked for and you couldn't find. Never guess.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 60,
+    "description": "The name of a field."
+   },
+   "uniqueItems": true
+  },
+  "noticed": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 2000,
+   "description": "Anything that looked wrong while you did it, like a different preacher than the one who's named. It's told to a person. Don't correct it."
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "result": {
+      "const": "failed"
+     }
+    },
+    "required": [
+     "result"
+    ]
+   },
+   "then": {
+    "required": [
+     "stopped_by",
+     "why"
+    ]
+   }
+  }
+ ],
+ "examples": [
+  {
+   "task": "4f2a",
+   "result": "done",
+   "link": "https://www.youtube.com/watch?v=abc123XYZ_0"
+  }
+ ]
+}

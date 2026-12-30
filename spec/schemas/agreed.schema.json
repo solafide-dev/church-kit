@@ -1,0 +1,63 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "agreed.schema.json",
+ "title": "What was agreed",
+ "description": "A flow, a setting or a person as it was when someone who may said yes. It's what counts until there's a new yes.",
+ "x-status": "today",
+ "x-kept": "data/agreed/<kind>/<id>.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "x-also": [
+  "If this folder is gone, nothing runs until it's back. Otherwise, anyone could make themselves an admin."
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "thing",
+  "value",
+  "by",
+  "at"
+ ],
+ "properties": {
+  "thing": {
+   "$ref": "common.schema.json#/$defs/thing",
+   "description": "What it is, like `flow/sunday`."
+  },
+  "value": {
+   "description": "All of it, as it was. For a person, only their titles, and a mark of each address.",
+   "x-write": "Whatever that thing holds"
+  },
+  "by": {
+   "$ref": "common.schema.json#/$defs/person",
+   "description": "Who said yes."
+  },
+  "at": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When."
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 5000,
+   "description": "What they said."
+  }
+ },
+ "examples": [
+  {
+   "thing": "flow/sunday",
+   "value": {
+    "title": "Sunday's sermon",
+    "works_on": "sermon",
+    "steps": [
+     {
+      "name": "transcript",
+      "tool": "whisper.transcribe"
+     }
+    ]
+   },
+   "by": "person.ada-vale",
+   "at": "2026-01-14T15:30:00Z",
+   "words": "Yes, that's how we do it"
+  }
+ ]
+}

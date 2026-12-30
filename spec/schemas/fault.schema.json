@@ -1,0 +1,91 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "fault.schema.json",
+ "title": "A bug that happened",
+ "description": "What's kept when ChurchKit itself breaks.",
+ "x-status": "today",
+ "x-kept": "work/faults/<id>.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "x-also": [
+  "Nothing that belongs to the church is in it."
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "churchkit",
+  "ran",
+  "kind",
+  "where",
+  "first",
+  "times"
+ ],
+ "properties": {
+  "id": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 40,
+   "description": "A mark made from the version, the kind of error and where it was. The same bug twice is one file."
+  },
+  "churchkit": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 20,
+   "description": "The version."
+  },
+  "ran": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "description": "The command, without anything that was typed after it."
+  },
+  "kind": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "description": "The kind of error."
+  },
+  "where": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "Which file of ChurchKit, and which function."
+  },
+  "lines": {
+   "type": "array",
+   "description": "The last places in ChurchKit's own code.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 300,
+    "description": "One place."
+   },
+   "maxItems": 8
+  },
+  "first": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When it first happened."
+  },
+  "times": {
+   "type": "integer",
+   "description": "How often.",
+   "minimum": 1
+  },
+  "report": {
+   "$ref": "common.schema.json#/$defs/code",
+   "description": "The report about it, if there is one."
+  }
+ },
+ "examples": [
+  {
+   "id": "0-12-0-keyerror-3f9a",
+   "churchkit": "0.12.0",
+   "ran": "flow continue",
+   "kind": "KeyError",
+   "where": "kit/runner.py, take_in",
+   "first": "2026-03-08T21:44:12Z",
+   "times": 1
+  }
+ ]
+}

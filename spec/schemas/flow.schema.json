@@ -1,0 +1,183 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "flow.schema.json",
+ "title": "Flow",
+ "description": "What a church wants done with one kind of record, as a list of steps.",
+ "x-status": "decided",
+ "x-kept": "flows/<name>.yaml",
+ "x-format": "yaml",
+ "x-writer": "The church, with its agent",
+ "x-also": [
+  "Every tool belongs to a provider that's set up, and the settings fit that tool.",
+  "Every field in `requires` is a field of the record that the flow works on.",
+  "Every step in `requires` is in the same flow, and no two steps wait for each other.",
+  "Everything a tool needs is made by a step, or is something a person can give.",
+  "No two steps make the same field.",
+  "Everyone in `approval` exists: a title from the church's list, a role, or a person."
+ ],
+ "x-open": [
+  "file-format"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "title",
+  "works_on",
+  "steps"
+ ],
+ "properties": {
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 120,
+   "description": "What people call it."
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "What it's for, in a sentence."
+  },
+  "works_on": {
+   "type": "string",
+   "description": "The kind of record that goes through it.",
+   "x-refers-to": [
+    "kind"
+   ],
+   "x-write": "`sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own"
+  },
+  "starts": {
+   "description": "When it starts by itself, and for which record. Without it, somebody asks for it.",
+   "oneOf": [
+    {
+     "$ref": "#/$defs/days"
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "finds"
+     ],
+     "properties": {
+      "at": {
+       "$ref": "#/$defs/days"
+      },
+      "finds": {
+       "$ref": "common.schema.json#/$defs/tool"
+      },
+      "settings": {
+       "type": "object"
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "new"
+     ],
+     "properties": {
+      "new": {
+       "type": "string",
+       "x-refers-to": [
+        "kind"
+       ]
+      }
+     }
+    }
+   ],
+   "x-write": "Days and a time, like `Sunday 15:00`, `Monday, Thursday 18:30` or `every day 07:00`: it's for the record of that day.<br>`{ at: every day 07:00, finds: podcast.import-sermons }`: that tool looks for new ones, and the flow starts for each.<br>`{ new: clip }`: it starts for each new record of that kind",
+   "x-open": [
+    "which-record"
+   ]
+  },
+  "steps": {
+   "type": "array",
+   "description": "The steps. Their order doesn't matter.",
+   "items": {
+    "type": "object",
+    "description": "One step.",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "tool"
+    ],
+    "properties": {
+     "name": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "What you call this step. You make it up, and each name is used once."
+     },
+     "tool": {
+      "$ref": "common.schema.json#/$defs/tool",
+      "description": "Who does it, and what."
+     },
+     "settings": {
+      "type": "object",
+      "description": "Settings for that tool, for this step only.",
+      "x-write": "The settings that the tool has, by name"
+     },
+     "requires": {
+      "type": "array",
+      "description": "What this church wants to wait for, in addition to what the tool needs.",
+      "items": {
+       "description": "A field or a step.",
+       "oneOf": [
+        {
+         "$ref": "common.schema.json#/$defs/step"
+        },
+        {
+         "$ref": "common.schema.json#/$defs/field"
+        }
+       ],
+       "x-write": "A field like `sermon.subtitles`, or a step like `step.level`"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+     },
+     "approval": {
+      "description": "Who has to say yes to what the step made before it's done. Without it, nobody is asked.",
+      "oneOf": [
+       {
+        "$ref": "common.schema.json#/$defs/who"
+       },
+       {
+        "$ref": "asking.schema.json"
+       }
+      ],
+      "x-write": "One name like `title.elder`, or [who is asked](#who-is-asked) in full"
+     }
+    }
+   },
+   "minItems": 1
+  }
+ },
+ "$defs": {
+  "days": {
+   "type": "string",
+   "pattern": "^((Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day(, (Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)*|every day) ([01][0-9]|2[0-3]):[0-5][0-9]$",
+   "description": "Days and a time, by the church's clock."
+  }
+ },
+ "examples": [
+  {
+   "title": "Sunday's sermon",
+   "about": "From the recording to YouTube, Facebook and the website",
+   "works_on": "sermon",
+   "starts": "Sunday 15:00",
+   "steps": [
+    {
+     "name": "transcript",
+     "tool": "whisper.transcribe"
+    },
+    {
+     "name": "picture",
+     "tool": "churchkit.make-card",
+     "requires": [
+      "sermon.passage"
+     ],
+     "approval": "title.elder"
+    }
+   ]
+  }
+ ]
+}

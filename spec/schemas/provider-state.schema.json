@@ -1,0 +1,119 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "provider-state.schema.json",
+ "title": "How a provider is doing",
+ "description": "What ChurchKit knows about one configured provider. It's kept apart from the church's own file, because it changes all the time.",
+ "x-status": "proposed",
+ "x-kept": "data/providers/<id>.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "state"
+ ],
+ "properties": {
+  "id": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "The configured provider.",
+   "x-refers-to": [
+    "provider"
+   ]
+  },
+  "state": {
+   "description": "Whether it works.",
+   "oneOf": [
+    {
+     "const": "new",
+     "description": "Its check hasn't passed yet"
+    },
+    {
+     "const": "works",
+     "description": "Its check passed"
+    },
+    {
+     "const": "broken",
+     "description": "Its check failed, or the work did"
+    },
+    {
+     "const": "off",
+     "description": "The church turned it off"
+    }
+   ]
+  },
+  "why": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 1000,
+   "description": "What's wrong, if something is."
+  },
+  "last_worked": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When it last did something, or when its check last passed."
+  },
+  "last_check": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When it was last checked."
+  },
+  "told": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When the admin was told that it's broken. That's how one problem makes one message."
+  },
+  "computer": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "The computer it's signed in on.",
+   "x-refers-to": [
+    "computer"
+   ]
+  },
+  "set_up": {
+   "type": "object",
+   "description": "Who set it up.",
+   "additionalProperties": false,
+   "required": [
+    "at"
+   ],
+   "properties": {
+    "at": {
+     "$ref": "common.schema.json#/$defs/when",
+     "description": "When."
+    },
+    "by": {
+     "$ref": "common.schema.json#/$defs/person",
+     "description": "Who said yes to it."
+    }
+   }
+  },
+  "proofs": {
+   "type": "object",
+   "description": "What was done to set it up, and when each thing was last seen to be true.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/id",
+    "description": "The name of the thing, from the provider's `set_up`."
+   },
+   "additionalProperties": {
+    "$ref": "common.schema.json#/$defs/when",
+    "description": "When."
+   },
+   "x-key": "The thing"
+  }
+ },
+ "examples": [
+  {
+   "id": "main-channel",
+   "state": "works",
+   "last_worked": "2026-03-08T22:41:02Z",
+   "last_check": "2026-03-08T21:00:05Z",
+   "computer": "agent",
+   "set_up": {
+    "at": "2026-01-14T15:30:00Z",
+    "by": "person.ada-vale"
+   },
+   "proofs": {
+    "signed-in": "2026-01-14T15:21:00Z",
+    "test-post": "2026-01-14T15:30:00Z"
+   }
+  }
+ ]
+}

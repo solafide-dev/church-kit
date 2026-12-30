@@ -1,0 +1,169 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "agent-task.schema.json",
+ "title": "Agent task: status",
+ "description": "Where one agent task stands. The instructions are next to it, in `task.md`.",
+ "x-status": "decided",
+ "x-kept": "work/agent-tasks/<code>/status.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "task",
+  "takes",
+  "state",
+  "sends",
+  "made"
+ ],
+ "properties": {
+  "task": {
+   "$ref": "common.schema.json#/$defs/code",
+   "description": "The task's code."
+  },
+  "run": {
+   "type": "string",
+   "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
+   "x-refers-to": [
+    "run"
+   ],
+   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`",
+   "description": "Which run it's for. Left out when it's for no flow, like checking a provider."
+  },
+  "step": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "Which step."
+  },
+  "tool": {
+   "$ref": "common.schema.json#/$defs/tool",
+   "description": "The tool that needs it."
+  },
+  "part": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "Which part of the tool."
+  },
+  "record": {
+   "$ref": "common.schema.json#/$defs/record",
+   "description": "The record it's about, if there is one."
+  },
+  "takes": {
+   "description": "What it takes to do it.",
+   "oneOf": [
+    {
+     "const": "think",
+     "description": "Only words"
+    },
+    {
+     "const": "use-files",
+     "description": "Files on this computer"
+    },
+    {
+     "const": "use-a-browser",
+     "description": "A website"
+    }
+   ]
+  },
+  "state": {
+   "description": "Where it stands.",
+   "oneOf": [
+    {
+     "const": "open",
+     "description": "Nobody has it yet"
+    },
+    {
+     "const": "taken",
+     "description": "The agent or a helper has it"
+    },
+    {
+     "const": "done",
+     "description": "The answer fit, and it was used"
+    },
+    {
+     "const": "failed",
+     "description": "It couldn't be done, or the answer didn't fit three times"
+    },
+    {
+     "const": "withdrawn",
+     "description": "What it was based on changed, or its time ran out"
+    }
+   ]
+  },
+  "by": {
+   "type": "string",
+   "description": "Who has it.",
+   "x-write": "`agent`, or the id of the helper",
+   "pattern": "^[a-z0-9-]+$"
+  },
+  "taken": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When it was handed over."
+  },
+  "until": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "How long they have. After that, it's withdrawn."
+  },
+  "tries": {
+   "type": "integer",
+   "description": "How many answers didn't fit.",
+   "minimum": 0,
+   "maximum": 3,
+   "x-open": [
+    "tries"
+   ]
+  },
+  "based_on": {
+   "type": "object",
+   "description": "What it was written from. If one of these changes, the task is withdrawn.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/field"
+   },
+   "additionalProperties": {
+    "$ref": "common.schema.json#/$defs/version"
+   },
+   "x-key": "The field"
+  },
+  "sends": {
+   "type": "boolean",
+   "description": "Whether it sends something out. If so, ChurchKit looks whether it's there before anyone does it again."
+  },
+  "instead_of": {
+   "$ref": "common.schema.json#/$defs/code",
+   "description": "The withdrawn task that this one replaces."
+  },
+  "made": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When it was written."
+  },
+  "ended": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When it ended."
+  },
+  "why": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 1000,
+   "description": "Why it failed or was withdrawn."
+  }
+ },
+ "examples": [
+  {
+   "task": "4f2a",
+   "run": "sunday/2026-03-08-the-good-shepherd",
+   "step": "youtube",
+   "tool": "main-channel.post-video",
+   "record": "sermon/2026-03-08-the-good-shepherd",
+   "takes": "use-a-browser",
+   "state": "taken",
+   "by": "agent",
+   "taken": "2026-03-08T22:20:05Z",
+   "until": "2026-03-08T23:20:05Z",
+   "tries": 0,
+   "based_on": {
+    "sermon.title": 1,
+    "sermon.video": 1
+   },
+   "sends": true,
+   "made": "2026-03-08T22:20:04Z"
+  }
+ ]
+}

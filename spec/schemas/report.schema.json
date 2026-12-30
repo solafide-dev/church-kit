@@ -1,0 +1,114 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "report.schema.json",
+ "title": "Report",
+ "description": "Something the agent tells the people who make ChurchKit.",
+ "x-status": "today",
+ "x-kept": "data/reports/<code>.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "x-open": [
+  "reports"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "report",
+  "kind",
+  "title",
+  "words",
+  "state",
+  "made"
+ ],
+ "properties": {
+  "report": {
+   "$ref": "common.schema.json#/$defs/code",
+   "description": "Its code. It's in the last line of the post, so that it's never posted twice."
+  },
+  "kind": {
+   "description": "What kind it is.",
+   "oneOf": [
+    {
+     "const": "bug",
+     "description": "ChurchKit broke. It's written from what was kept"
+    },
+    {
+     "const": "problem",
+     "description": "Something didn't work the way it should"
+    },
+    {
+     "const": "page",
+     "description": "A page says something that isn't so"
+    },
+    {
+     "const": "gap",
+     "description": "The agent had to write a skill of its own"
+    },
+    {
+     "const": "idea",
+     "description": "Something it can't do"
+    },
+    {
+     "const": "built",
+     "description": "Something new that works, for other churches to use"
+    },
+    {
+     "const": "security",
+     "description": "A weakness. It goes to a private place"
+    }
+   ]
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 120,
+   "description": "One line."
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 60000,
+   "description": "The report itself."
+  },
+  "state": {
+   "description": "Where it stands.",
+   "oneOf": [
+    {
+     "const": "written",
+     "description": "It's ready, and the agent hasn't posted it"
+    },
+    {
+     "const": "begun",
+     "description": "The agent is posting it"
+    },
+    {
+     "const": "posted",
+     "description": "It's up"
+    },
+    {
+     "const": "dropped",
+     "description": "It won't be posted"
+    }
+   ]
+  },
+  "link": {
+   "$ref": "common.schema.json#/$defs/address",
+   "description": "Where it is, once it's posted."
+  },
+  "made": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When it was written."
+  }
+ },
+ "examples": [
+  {
+   "report": "7d1e",
+   "kind": "problem",
+   "title": "Subtitles are one second late when the recording was cut",
+   "words": "I cut a recording that started with 90 seconds of silence. ...",
+   "state": "posted",
+   "link": "https://github.com/solafide-dev/church-kit/issues/1",
+   "made": "2026-03-09T14:10:00Z"
+  }
+ ]
+}

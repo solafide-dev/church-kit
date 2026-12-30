@@ -1,0 +1,66 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "schedule-state.schema.json",
+ "title": "The schedule: when each one ran",
+ "description": "When each thing on the required schedule last ran.",
+ "x-status": "proposed",
+ "x-kept": "data/schedule.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "runs"
+ ],
+ "properties": {
+  "runs": {
+   "type": "object",
+   "description": "Every required schedule.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/id",
+    "description": "Its name."
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "One of them.",
+    "additionalProperties": false,
+    "required": [
+     "every"
+    ],
+    "properties": {
+     "last": {
+      "$ref": "common.schema.json#/$defs/when",
+      "description": "When it last ran."
+     },
+     "by_itself": {
+      "type": "boolean",
+      "description": "Whether it has run by itself, with nobody in the chat."
+     },
+     "every": {
+      "type": "string",
+      "description": "How often it should run.",
+      "x-write": "Like `3 hours`, `1 day` or `1 week`",
+      "pattern": "^[1-9][0-9]* (hour|day|week)s?$"
+     }
+    }
+   },
+   "x-key": "Its name, from [the list](lists.md#the-schedule)"
+  }
+ },
+ "examples": [
+  {
+   "runs": {
+    "outbox": {
+     "last": "2026-03-15T13:00:12Z",
+     "by_itself": true,
+     "every": "3 hours"
+    },
+    "providers": {
+     "last": "2026-03-13T13:00:09Z",
+     "by_itself": true,
+     "every": "1 week"
+    }
+   }
+  }
+ ]
+}

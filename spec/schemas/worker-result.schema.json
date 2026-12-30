@@ -1,0 +1,85 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "worker-result.schema.json",
+ "title": "Worker: result",
+ "description": "What came out. It's written at the end, just before the status says `done`.",
+ "x-status": "decided",
+ "x-kept": "work/workers/<code>/result.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "x-also": [
+  "Everything in `gives` is in the tool's contract, and fits the schema of its field."
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "worker"
+ ],
+ "properties": {
+  "worker": {
+   "$ref": "common.schema.json#/$defs/code",
+   "description": "The worker's code."
+  },
+  "gives": {
+   "type": "object",
+   "description": "What it made.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/field"
+   },
+   "additionalProperties": {
+    "description": "What it says. A file is given by its name in the worker's folder `files/`.",
+    "x-write": "Whatever that field holds"
+   },
+   "x-key": "The field"
+  },
+  "not_found": {
+   "type": "array",
+   "description": "Fields it looked for and didn't find.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/field"
+   },
+   "uniqueItems": true
+  },
+  "notes": {
+   "type": "array",
+   "description": "What a person should know before they say yes, like \"The recording is silent for 40 seconds near the start.\" They're shown with the next question.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 500,
+    "description": "One note, in a sentence."
+   }
+  },
+  "sent": {
+   "type": "object",
+   "description": "For a tool that sends.",
+   "additionalProperties": false,
+   "properties": {
+    "link": {
+     "$ref": "common.schema.json#/$defs/address",
+     "description": "The address, if there is one."
+    },
+    "id_there": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "The id that the website gave it."
+    },
+    "at": {
+     "$ref": "common.schema.json#/$defs/when",
+     "description": "When it went up."
+    }
+   }
+  }
+ },
+ "examples": [
+  {
+   "worker": "7c31",
+   "gives": {
+    "sermon.video": {
+     "file": "video.mp4"
+    }
+   }
+  }
+ ]
+}

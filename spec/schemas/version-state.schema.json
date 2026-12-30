@@ -1,0 +1,46 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "version-state.schema.json",
+ "title": "ChurchKit's version here",
+ "description": "Which version this church has, and which one its agent has taken in.",
+ "x-status": "today",
+ "x-kept": "data/churchkit.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "x-open": [
+  "updates"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "here",
+  "taken_in",
+  "form"
+ ],
+ "properties": {
+  "here": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 20,
+   "description": "The version that's installed."
+  },
+  "taken_in": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 20,
+   "description": "The last version whose changes the agent has dealt with. Until it's the same, every command says what's still to do."
+  },
+  "form": {
+   "type": "integer",
+   "description": "Which form the church's data is in. A number, one higher each time the form changes.",
+   "minimum": 1
+  }
+ },
+ "examples": [
+  {
+   "here": "0.12.0",
+   "taken_in": "0.12.0",
+   "form": 4
+  }
+ ]
+}

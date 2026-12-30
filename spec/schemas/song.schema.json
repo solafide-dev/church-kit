@@ -1,0 +1,575 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "song.schema.json",
+ "title": "Song",
+ "description": "One song in the church's library: who wrote it, its words, and the ways it's sung.",
+ "x-status": "today",
+ "x-kept": "data/songs/<id>.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "x-also": [
+  "A song that was read from somewhere is found again by its id there, even if its title changed."
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "type",
+  "title"
+ ],
+ "properties": {
+  "id": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "The title, like `holy-holy-holy`. A second song with the same title ends in `-2`."
+  },
+  "type": {
+   "const": "song",
+   "description": "What kind of record this is."
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "The title."
+  },
+  "other_titles": {
+   "type": "array",
+   "description": "Other names it goes by.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 200,
+    "description": "A title."
+   },
+   "uniqueItems": true
+  },
+  "authors": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Their name."
+     },
+     "role": {
+      "enum": [
+       "words",
+       "music",
+       "translation",
+       "arrangement",
+       "unknown"
+      ],
+      "description": "What they did. `unknown` if the source doesn't say."
+     }
+    }
+   },
+   "description": "Who wrote it, and what each one did."
+  },
+  "performers": {
+   "type": "array",
+   "description": "Who recorded or performs it. That isn't always who wrote it.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 200,
+    "description": "A name."
+   },
+   "uniqueItems": true
+  },
+  "copyright": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400,
+   "description": "The copyright line as its owner words it, or \"Public domain\"."
+  },
+  "ccli": {
+   "type": "string",
+   "pattern": "^[0-9]+$",
+   "description": "The song's own CCLI number. The church's license number is a setting.",
+   "x-write": "Digits, in quotes, like `\"1156\"`"
+  },
+  "hymnals": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "book",
+     "number"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "book": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "The hymnal."
+     },
+     "number": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20,
+      "description": "Its number there."
+     }
+    }
+   },
+   "description": "The hymnals it's in."
+  },
+  "tune": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "description": "The tune, such as \"NICAEA\"."
+    },
+    "meter": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60,
+     "description": "Its meter, such as \"11.12.12.10\"."
+    }
+   },
+   "description": "The tune it's sung to."
+  },
+  "themes": {
+   "type": "array",
+   "description": "What it's about.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 80,
+    "description": "A theme."
+   },
+   "uniqueItems": true
+  },
+  "scripture": {
+   "type": "array",
+   "description": "Passages it's drawn from.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/passage"
+   },
+   "uniqueItems": true
+  },
+  "language": {
+   "type": "string",
+   "pattern": "^[a-z]{2,3}$",
+   "description": "The language it's in.",
+   "x-write": "A language code, like `en`"
+  },
+  "parts": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "lines"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "What an order calls it: \"v1\", \"c\"."
+     },
+     "kind": {
+      "enum": [
+       "verse",
+       "chorus",
+       "pre-chorus",
+       "bridge",
+       "tag",
+       "ending",
+       "other"
+      ],
+      "description": "What kind of part it is."
+     },
+     "number": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Which one, like 2 for the second verse."
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "description": "Its heading as the church writes it, where that is not its kind and number."
+     },
+     "lines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string"
+      },
+      "description": "The words, one sung line to a line."
+     },
+     "breaks": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "Where a slide may end inside the part: after this many lines."
+     },
+     "chords": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The same lines with their chords in them, in ChordPro. Never printed as words."
+     }
+    }
+   },
+   "description": "The words, in parts. Each part is written once."
+  },
+  "arrangements": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "What a service calls it: \"sunday\", \"short\"."
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Its name, like \"Short version\"."
+     },
+     "order": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "$ref": "common.schema.json#/$defs/id"
+      },
+      "description": "The parts, in the order they're sung, by their ids."
+     },
+     "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20,
+      "description": "Such as \"G\" or \"Bb\"."
+     },
+     "tempo": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       {
+        "enum": [
+         "slow",
+         "medium",
+         "fast"
+        ]
+       }
+      ],
+      "description": "Beats a minute, or a word."
+     },
+     "meter": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20,
+      "description": "Such as \"4/4\"."
+     },
+     "notes": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "For those who lead it. Never printed or shown."
+     }
+    }
+   },
+   "description": "The ways the church sings it. If there are none, the parts are sung once each, in the order they're written."
+  },
+  "links": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "url"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "url": {
+      "$ref": "common.schema.json#/$defs/address",
+      "description": "The address."
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "What it is."
+     }
+    }
+   },
+   "description": "Web addresses that go with it, like a recording to learn it from."
+  },
+  "files": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The file's name."
+     },
+     "at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Where it is: a configured provider, or any other name."
+     },
+     "id": {
+      "type": "string",
+      "description": "Its id there."
+     },
+     "url": {
+      "type": "string",
+      "pattern": "^https?://",
+      "description": "Its address."
+     }
+    }
+   },
+   "description": "Files that go with it where it came from, like a chord chart. ChurchKit keeps their names, not the files."
+  },
+  "notes": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 5000,
+   "description": "Notes for those who lead it. They're never printed or shown."
+  },
+  "copies": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "at",
+     "id"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Where: a configured provider, or any other name."
+     },
+     "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Its id there."
+     },
+     "fetched": {
+      "$ref": "common.schema.json#/$defs/when",
+      "description": "When it was last read."
+     },
+     "seen": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "A mark of what each piece was there when it was last read, so that only what has changed there is taken again. The kit writes it."
+     }
+    }
+   },
+   "description": "Where it was read from, so that reading again finds the same song."
+  },
+  "apart": {
+   "type": "array",
+   "description": "Songs that look like this one, but that a person said are different.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/id",
+    "description": "A song's id.",
+    "x-refers-to": [
+     "record"
+    ]
+   },
+   "uniqueItems": true
+  },
+  "openlp": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "file"
+   ],
+   "properties": {
+    "file": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "The name of the file, in the record's own folder in `work/`."
+    }
+   },
+   "description": "The song as a file that OpenLP can read.",
+   "x-kept": "this computer"
+  },
+  "sources": {
+   "type": "object",
+   "description": "For each field, where it came from. A field with no line here was written by a person.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/field-name"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "Where one field came from.",
+    "additionalProperties": false,
+    "required": [
+     "version",
+     "by",
+     "at"
+    ],
+    "properties": {
+     "version": {
+      "$ref": "common.schema.json#/$defs/version",
+      "description": "Which version of the field this is. It goes up by one each time the field changes."
+     },
+     "print": {
+      "$ref": "common.schema.json#/$defs/fingerprint",
+      "description": "A mark of exactly what this version says."
+     },
+     "by": {
+      "$ref": "common.schema.json#/$defs/by"
+     },
+     "who": {
+      "$ref": "common.schema.json#/$defs/person",
+      "description": "The person, if a person gave it."
+     },
+     "tool": {
+      "$ref": "common.schema.json#/$defs/tool",
+      "description": "The tool that made it, if one did."
+     },
+     "model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "The AI model, if one was used."
+     },
+     "churchkit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20,
+      "description": "The version of ChurchKit that saved it. After an update, that's how to find what an older one made."
+     },
+     "at": {
+      "$ref": "common.schema.json#/$defs/when",
+      "description": "When."
+     },
+     "found": {
+      "type": "boolean",
+      "description": "Whether there was anything to find. `false` means that a tool looked and it wasn't there, like a passage nobody named. The field is empty then, and nobody looks again until what it was made from changes.",
+      "default": true
+     },
+     "made_from": {
+      "type": "object",
+      "description": "What it was made from, and which version of each.",
+      "propertyNames": {
+       "$ref": "common.schema.json#/$defs/field"
+      },
+      "additionalProperties": {
+       "$ref": "common.schema.json#/$defs/version"
+      }
+     },
+     "approval": {
+      "type": "object",
+      "description": "The yes it has. Left out if nobody was asked, or while they're still being asked.",
+      "additionalProperties": false,
+      "required": [
+       "by",
+       "version",
+       "at"
+      ],
+      "properties": {
+       "by": {
+        "type": "array",
+        "description": "Everyone whose yes counts for it.",
+        "items": {
+         "$ref": "common.schema.json#/$defs/person"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+       },
+       "version": {
+        "$ref": "common.schema.json#/$defs/version",
+        "description": "The version they said yes to."
+       },
+       "at": {
+        "$ref": "common.schema.json#/$defs/when",
+        "description": "When the last yes that was needed came in."
+       },
+       "question": {
+        "$ref": "common.schema.json#/$defs/code",
+        "description": "The question they answered. The log has their words."
+       }
+      }
+     }
+    }
+   },
+   "x-open": [
+    "versions"
+   ]
+  }
+ },
+ "examples": [
+  {
+   "id": "holy-holy-holy",
+   "type": "song",
+   "title": "Holy, Holy, Holy",
+   "authors": [
+    {
+     "name": "Reginald Heber",
+     "role": "words"
+    },
+    {
+     "name": "John B. Dykes",
+     "role": "music"
+    }
+   ],
+   "copyright": "Public domain",
+   "tune": {
+    "name": "NICAEA",
+    "meter": "11.12.12.10"
+   },
+   "parts": [
+    {
+     "id": "v1",
+     "kind": "verse",
+     "number": 1,
+     "lines": [
+      "Holy, holy, holy! Lord God Almighty!",
+      "Early in the morning our song shall rise to Thee;"
+     ]
+    }
+   ],
+   "arrangements": [
+    {
+     "id": "sunday",
+     "order": [
+      "v1"
+     ],
+     "key": "D"
+    }
+   ]
+  }
+ ]
+}

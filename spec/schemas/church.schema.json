@@ -1,0 +1,121 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "church.schema.json",
+ "title": "The church",
+ "description": "What ChurchKit has to know about a church as a whole.",
+ "x-status": "proposed",
+ "x-kept": "config/church.yaml",
+ "x-format": "yaml",
+ "x-writer": "The church",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "name",
+  "time_zone"
+ ],
+ "properties": {
+  "name": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "The church's name. It's used in messages, posts and pictures."
+  },
+  "location": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "Where it is, like \"Springfield, Ohio\"."
+  },
+  "website": {
+   "$ref": "common.schema.json#/$defs/address",
+   "description": "The church's own website."
+  },
+  "time_zone": {
+   "type": "string",
+   "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)+$",
+   "description": "The clock that every date and time goes by.",
+   "x-write": "A name from the list of time zones, like `America/Chicago`"
+  },
+  "language": {
+   "type": "string",
+   "pattern": "^[a-z]{2,3}$",
+   "default": "en",
+   "description": "The language of the services, and of what's written about them.",
+   "x-write": "A language code, like `en`"
+  },
+  "missing": {
+   "$ref": "asking.schema.json",
+   "description": "Who is asked for something that's missing, like a title. Without it, an admin is."
+  },
+  "problems": {
+   "$ref": "common.schema.json#/$defs/anyone",
+   "description": "Who hears when something breaks.",
+   "default": "title.admin"
+  },
+  "trusted": {
+   "type": "array",
+   "description": "Configured providers whose data counts as approved, like the church's planning program.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/id",
+    "description": "The id of a configured provider.",
+    "x-refers-to": [
+     "provider"
+    ]
+   },
+   "uniqueItems": true,
+   "x-open": [
+    "trusted"
+   ]
+  },
+  "saves_with": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "Which configured provider saves the church's work.",
+   "x-refers-to": [
+    "provider"
+   ],
+   "default": "github"
+  },
+  "at_once": {
+   "type": "integer",
+   "description": "How many steps can run at the same time. Without it, it's 2 on a computer with four or more processors, and otherwise 1.",
+   "minimum": 1,
+   "maximum": 16
+  },
+  "reports": {
+   "description": "Whether the agent can report problems to the people who make ChurchKit, in public.",
+   "oneOf": [
+    {
+     "const": "ask",
+     "description": "The church hasn't been asked yet"
+    },
+    {
+     "const": "yes",
+     "description": "It can, without asking each time"
+    },
+    {
+     "const": "no",
+     "description": "It can't, and doesn't ask again"
+    }
+   ],
+   "default": "ask"
+  }
+ },
+ "examples": [
+  {
+   "name": "Grace Church",
+   "location": "Springfield, Ohio",
+   "website": "https://example.org",
+   "time_zone": "America/Chicago",
+   "missing": {
+    "who": "role.preacher",
+    "if_nobody_answers": [
+     {
+      "after": "3 hours",
+      "ask": "title.admin"
+     }
+    ]
+   },
+   "reports": "yes"
+  }
+ ]
+}

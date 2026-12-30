@@ -1,0 +1,73 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "computers.schema.json",
+ "title": "Computers",
+ "description": "Which computers this church runs ChurchKit on, and which one sends.",
+ "x-status": "proposed",
+ "x-kept": "data/computers.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "x-open": [
+  "one-computer"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "sends",
+  "computers"
+ ],
+ "properties": {
+  "sends": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "The one that sends, asks people, and has the agent's schedule.",
+   "x-refers-to": [
+    "computer"
+   ]
+  },
+  "computers": {
+   "type": "object",
+   "description": "Every computer.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/id",
+    "description": "Its id."
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "One computer.",
+    "additionalProperties": false,
+    "required": [
+     "called",
+     "last_seen"
+    ],
+    "properties": {
+     "called": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "What the church calls it."
+     },
+     "last_seen": {
+      "$ref": "common.schema.json#/$defs/when",
+      "description": "When ChurchKit last ran on it."
+     }
+    }
+   },
+   "x-key": "Its id"
+  }
+ },
+ "examples": [
+  {
+   "sends": "agent",
+   "computers": {
+    "agent": {
+     "called": "The agent's own computer",
+     "last_seen": "2026-03-15T13:00:12Z"
+    },
+    "office": {
+     "called": "The office computer",
+     "last_seen": "2026-03-10T15:12:44Z"
+    }
+   }
+  }
+ ]
+}

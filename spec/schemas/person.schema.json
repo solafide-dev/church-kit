@@ -1,0 +1,129 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "person.schema.json",
+ "title": "Person",
+ "description": "Someone at the church: what they're called, what they are there, and how they're reached.",
+ "x-status": "today",
+ "x-kept": "data/people/<id>.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "x-also": [
+  "The repository is private. Otherwise nothing is saved.",
+  "A way is listed once. For a second address, use the one they read.",
+  "There's always at least one person with the title `admin`, and exactly one `owner`."
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "id",
+  "type",
+  "name"
+ ],
+ "properties": {
+  "id": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "The name, like `john-carter`. It never changes, even if the name does. A second person with the same name gets `-2`."
+  },
+  "type": {
+   "const": "person",
+   "description": "What kind of record this is."
+  },
+  "name": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "Their name, as it stands next to anything they approve."
+  },
+  "also_called": {
+   "type": "array",
+   "description": "Other names the church uses, so that \"Pastor John\" on a sermon is known to be this person.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 200,
+    "description": "A name."
+   },
+   "uniqueItems": true,
+   "x-open": [
+    "speaker-person"
+   ]
+  },
+  "titles": {
+   "type": "array",
+   "description": "What they are at the church, whatever day it is.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/id",
+    "description": "A title from the church's list.",
+    "x-refers-to": [
+     "title"
+    ]
+   },
+   "uniqueItems": true
+  },
+  "reach": {
+   "type": "array",
+   "description": "How to reach them. The first way in the list is tried first.",
+   "items": {
+    "type": "object",
+    "description": "One way.",
+    "additionalProperties": false,
+    "required": [
+     "by"
+    ],
+    "properties": {
+     "by": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Which configured provider carries the message, like `gmail` or `muse-network`. It has to have the tool `send-message`.",
+      "x-refers-to": [
+       "provider"
+      ]
+     },
+     "at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "Their address or name there. Left out for the agent's own chat."
+     },
+     "answered": {
+      "$ref": "common.schema.json#/$defs/when",
+      "description": "When an answer first came back this way. Until then, ChurchKit says that it hasn't been tried."
+     }
+    }
+   }
+  },
+  "at_once": {
+   "type": "boolean",
+   "description": "Whether to ask by every way at the same time. The first answer counts, and the other ways are told that it's settled.",
+   "default": false
+  },
+  "owner": {
+   "type": "boolean",
+   "description": "Whether this is the person who writes in the agent's own chat. Exactly one person is.",
+   "default": false
+  }
+ },
+ "examples": [
+  {
+   "id": "john-carter",
+   "type": "person",
+   "name": "John Carter",
+   "also_called": [
+    "Pastor John"
+   ],
+   "titles": [
+    "pastor"
+   ],
+   "reach": [
+    {
+     "by": "muse-network",
+     "at": "John Carter",
+     "answered": "2026-01-14T16:02:11Z"
+    },
+    {
+     "by": "gmail",
+     "at": "john@example.org"
+    }
+   ]
+  }
+ ]
+}

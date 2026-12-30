@@ -1,0 +1,77 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "people-settings.schema.json",
+ "title": "Titles and roles",
+ "description": "The titles that a church uses.",
+ "x-status": "proposed",
+ "x-kept": "config/people.yaml",
+ "x-format": "yaml",
+ "x-writer": "The church",
+ "x-also": [
+  "`admin` is always on the list."
+ ],
+ "x-open": [
+  "titles-list"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "titles"
+ ],
+ "properties": {
+  "titles": {
+   "type": "object",
+   "description": "Every title at this church.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/id"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "description": "One title.",
+    "additionalProperties": false,
+    "required": [
+     "called"
+    ],
+    "properties": {
+     "called": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "How the church writes it, like \"Elder\"."
+     },
+     "counts_as": {
+      "type": "array",
+      "description": "Titles that this one includes. If a pastor counts as an elder, asking an elder can mean the pastor.",
+      "items": {
+       "$ref": "common.schema.json#/$defs/id",
+       "description": "Another title from this list.",
+       "x-refers-to": [
+        "title"
+       ]
+      },
+      "uniqueItems": true
+     }
+    }
+   },
+   "x-key": "The title, as it's used in a flow after `title.`"
+  }
+ },
+ "examples": [
+  {
+   "titles": {
+    "admin": {
+     "called": "Admin"
+    },
+    "elder": {
+     "called": "Elder"
+    },
+    "pastor": {
+     "called": "Pastor",
+     "counts_as": [
+      "elder"
+     ]
+    }
+   }
+  }
+ ]
+}
