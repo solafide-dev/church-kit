@@ -49,12 +49,12 @@ def load(text: str):
 SCHEMAS = {p.name.removesuffix(".schema.json"): json.loads(p.read_text(encoding="utf-8")) for p in sorted((SPEC / "schemas").glob("*.schema.json"))}
 REGISTRY = Registry().with_resources([(s["$id"], Resource.from_contents(s)) for s in SCHEMAS.values()])
 FORMATS = FormatChecker(formats=["date"])
-TOOLS = {t["name"]: t for t in load((SPEC / "tools.yaml").read_text(encoding="utf-8"))["tools"]} if (SPEC / "tools.yaml").exists() else {}
-GONE = load((SPEC / "tools.yaml").read_text(encoding="utf-8")).get("gone", {}) if TOOLS else {}
-PROVIDERS = {p.stem: load(p.read_text(encoding="utf-8")) for p in sorted((SPEC / "providers").glob("*.yaml"))}
 lists = lambda name: load((SPEC / f"{name}.yaml").read_text(encoding="utf-8")) if (SPEC / f"{name}.yaml").exists() else {}
+TOOL_LIST = lists("tools")
+TOOLS = {t["name"]: t for g in TOOL_LIST.get("groups", []) for t in g["tools"]}
+PROVIDERS = {p.stem: load(p.read_text(encoding="utf-8")) for p in sorted((SPEC / "providers").glob("*.yaml"))}
 QUESTIONS, COMMANDS, FILES, GROUPS, SCHEDULE = (lists(n) for n in ("questions", "commands", "files", "pages", "schedule"))
-RECORDS = ("sermon", "service", "saved-order", "song", "clip", "person", "church-record")
+RECORDS = ("sermon", "service", "saved-order", "song", "clip", "person", "church")
 KINDS = {k: SCHEMAS[k] for k in RECORDS if k in SCHEMAS}
 
 
@@ -141,7 +141,7 @@ def refers(validator, kinds, value, schema):
     elif kinds == ["field"]:
         if m := field_there(kind, which.split(".")):
             yield told(m)
-    elif kinds == ["record-field"]:
+    elif kinds == ["contract-field"]:
         pass  # held against works_on, below
     elif kinds == ["tool"]:
         if m := tool_there(value):
@@ -152,7 +152,7 @@ def refers(validator, kinds, value, schema):
         yield told(f"no configured provider '{value}'")
     elif kinds == ["provider-kind"] and PROVIDERS and value not in PROVIDERS:
         yield told(f"there's no provider '{value}'")
-    elif kinds == ["kind"] and value not in (*KINDS, "church", "retreat"):
+    elif kinds == ["kind"] and value not in (*KINDS, "retreat"):
         yield told(f"there's no kind of record '{value}'")
 
 

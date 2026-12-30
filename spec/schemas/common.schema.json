@@ -94,14 +94,14 @@
    "description": "One name, or several. Any of them will do.",
    "oneOf": [
     {
-     "$ref": "#/$defs/who"
+     "$ref": "common.schema.json#/$defs/who"
     },
     {
      "type": "array",
      "minItems": 2,
      "uniqueItems": true,
      "items": {
-      "$ref": "#/$defs/who"
+      "$ref": "common.schema.json#/$defs/who"
      }
     }
    ],

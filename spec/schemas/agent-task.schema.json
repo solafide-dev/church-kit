@@ -55,11 +55,15 @@
     },
     {
      "const": "use-files",
-     "description": "Files on this computer"
+     "description": "Files on this computer, like a picture"
     },
     {
      "const": "use-a-browser",
-     "description": "A website"
+     "description": "A website and a browser that's signed in there"
+    },
+    {
+     "const": "use-a-connection",
+     "description": "A connection of the agent's own, like its mailbox. No helper has that"
     }
    ]
   },

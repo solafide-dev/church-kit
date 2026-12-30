@@ -1,0 +1,21 @@
+name: folder
+title: A folder on this computer
+about: "Any folder that this computer can open: on its own disk, on the office network, or one that a program like Dropbox keeps up to date."
+tools:
+  take-in-recording: {done_by: code}
+  file-recording: {done_by: code}
+  put-file: {done_by: code}
+  list-files: {done_by: code}
+  get-file: {done_by: code}
+  publish-website: {done_by: code, uses_tools: [make-website]}
+settings:
+  inbox: {type: string, maxLength: 500, description: "The folder for new recordings, as this computer sees it."}
+  done: {type: string, maxLength: 500, description: "The folder for finished recordings."}
+  made: {type: string, maxLength: 500, description: "The folder for what ChurchKit makes, like `~/Dropbox/Church`. The website goes here too, if another program puts it online from there."}
+check: {done_by: code, asks: "Is each folder there, and can a small file be written into it and taken out again?"}
+costs: {money: free}
+notes:
+  - "ChurchKit never makes the folder. If it isn't there, like a drive that isn't plugged in, the provider isn't working, and the file waits in the outbox."
+  - "It keeps a list in the folder, `.churchkit.json`, of what it put there. A file that someone else put there or changed is never written over. The step then says which file it is."
+  - "The list is written before each file, so that a copy that broke off is known to be ChurchKit's own."
+was: [folder/copy]

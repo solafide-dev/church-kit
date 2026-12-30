@@ -1,0 +1,16 @@
+name: gmail
+title: Gmail through the agent's own connection
+about: Email from a Gmail account that's connected in the agent's app.
+tools:
+  send-message: {done_by: agent, takes: use-a-connection}
+  read-replies: {done_by: agent, takes: use-a-connection}
+works_with: {agents: any, connected_to: gmail}
+several: false
+set_up:
+  - {name: connected, kind: sign-in, what: "The agent's connection acts for the church's own Gmail account", how: "Connect it in the agent's app."}
+  - {name: round-trip, kind: test, what: "Someone at the church answered a test message, and the agent read the answer", how: "Send one, ask the person to reply, and read the reply back to them in the chat."}
+settings:
+  subject: {type: string, maxLength: 60, default: Sermons, description: "How the subject of each message starts, so that people find them."}
+check: {done_by: agent, asks: "Which account is it? What's the newest message in it, who sent it, and when?"}
+costs: {money: free}
+was: [email/built-in]

@@ -8,8 +8,10 @@
  "x-format": "yaml",
  "x-writer": "ChurchKit, or a church for a tool of its own",
  "x-also": [
-  "Every field exists on every kind of record in `works_on`.",
-  "A tool that sends has `late` and `there_already`."
+  "A field after `record.` exists on every kind of record in `works_on`.",
+  "A tool that sends has `late` and `there_already`.",
+  "Each name in `must_set` is one of its `settings`.",
+  "Without `works_on` and `begins`, it names no field of a record."
  ],
  "x-open": [
   "record-prefix"
@@ -19,8 +21,7 @@
  "required": [
   "name",
   "title",
-  "about",
-  "works_on"
+  "about"
  ],
  "properties": {
   "name": {
@@ -41,7 +42,7 @@
   },
   "works_on": {
    "type": "array",
-   "description": "The kinds of record it can work on.",
+   "description": "The kinds of record it can work on. Left out if it isn't about one record.",
    "items": {
     "type": "string",
     "description": "A kind of record.",
@@ -58,12 +59,12 @@
    "description": "Fields it can't work without. A step with this tool doesn't run until they're there.",
    "items": {
     "type": "string",
-    "pattern": "^record(\\.[a-z0-9_-]+)+$",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\{[a-z_]+\\}))+)$",
     "description": "A field of the record that the flow works on.",
     "x-refers-to": [
-     "record-field"
+     "contract-field"
     ],
-    "x-write": "`record.` and a field, like `record.title`. A link can be followed, like `record.sermon.transcript`. `this` stands for the provider and tool that a step uses, like `record.posts.this.words`"
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](#how-a-contract-names-a-field)"
    },
    "uniqueItems": true
   },
@@ -72,12 +73,12 @@
    "description": "Fields it uses if they're there. A step doesn't wait for them, unless the church says so with `requires`.",
    "items": {
     "type": "string",
-    "pattern": "^record(\\.[a-z0-9_-]+)+$",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\{[a-z_]+\\}))+)$",
     "description": "A field of the record that the flow works on.",
     "x-refers-to": [
-     "record-field"
+     "contract-field"
     ],
-    "x-write": "`record.` and a field, like `record.title`. A link can be followed, like `record.sermon.transcript`. `this` stands for the provider and tool that a step uses, like `record.posts.this.words`"
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](#how-a-contract-names-a-field)"
    },
    "uniqueItems": true
   },
@@ -86,12 +87,12 @@
    "description": "Fields it makes. Each one is there when the tool is done.",
    "items": {
     "type": "string",
-    "pattern": "^record(\\.[a-z0-9_-]+)+$",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\{[a-z_]+\\}))+)$",
     "description": "A field of the record that the flow works on.",
     "x-refers-to": [
-     "record-field"
+     "contract-field"
     ],
-    "x-write": "`record.` and a field, like `record.title`. A link can be followed, like `record.sermon.transcript`. `this` stands for the provider and tool that a step uses, like `record.posts.this.words`"
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](#how-a-contract-names-a-field)"
    },
    "uniqueItems": true
   },
@@ -100,32 +101,49 @@
    "description": "Fields it makes if it can, like a passage it found in the transcript.",
    "items": {
     "type": "string",
-    "pattern": "^record(\\.[a-z0-9_-]+)+$",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\{[a-z_]+\\}))+)$",
     "description": "A field of the record that the flow works on.",
     "x-refers-to": [
-     "record-field"
+     "contract-field"
     ],
-    "x-write": "`record.` and a field, like `record.title`. A link can be followed, like `record.sermon.transcript`. `this` stands for the provider and tool that a step uses, like `record.posts.this.words`"
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](#how-a-contract-names-a-field)"
    },
    "uniqueItems": true
   },
   "changes": {
    "type": "array",
-   "description": "Fields it takes and hands back changed.",
+   "description": "Fields it takes and hands back changed. Every other step that needs one of them waits for the change.",
    "items": {
     "type": "string",
-    "pattern": "^record(\\.[a-z0-9_-]+)+$",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\{[a-z_]+\\}))+)$",
     "description": "A field of the record that the flow works on.",
     "x-refers-to": [
-     "record-field"
+     "contract-field"
     ],
-    "x-write": "`record.` and a field, like `record.title`. A link can be followed, like `record.sermon.transcript`. `this` stands for the provider and tool that a step uses, like `record.posts.this.words`"
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](#how-a-contract-names-a-field)"
+   },
+   "uniqueItems": true,
+   "x-open": [
+    "changed-fields"
+   ]
+  },
+  "adds": {
+   "type": "array",
+   "description": "Lists that it adds a line to. Several tools can add to the same one.",
+   "items": {
+    "type": "string",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\{[a-z_]+\\}))+)$",
+    "description": "A field of the record that the flow works on.",
+    "x-refers-to": [
+     "contract-field"
+    ],
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](#how-a-contract-names-a-field)"
    },
    "uniqueItems": true
   },
   "begins": {
    "type": "string",
-   "description": "The kind of record it begins, one for each thing it finds.",
+   "description": "The kind of record it begins, one for each thing it finds. If it can also work on a record that's there, it has `works_on` too.",
    "x-refers-to": [
     "kind"
    ],
@@ -136,27 +154,14 @@
    "description": "If one of these changes later, what the tool made is out of date. Without it, that's everything in `needs`.",
    "items": {
     "type": "string",
-    "pattern": "^record(\\.[a-z0-9_-]+)+$",
+    "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\{[a-z_]+\\}))+)$",
     "description": "A field of the record that the flow works on.",
     "x-refers-to": [
-     "record-field"
+     "contract-field"
     ],
-    "x-write": "`record.` and a field, like `record.title`. A link can be followed, like `record.sermon.transcript`. `this` stands for the provider and tool that a step uses, like `record.posts.this.words`"
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](#how-a-contract-names-a-field)"
    },
    "uniqueItems": true
-  },
-  "given": {
-   "type": "object",
-   "description": "What it has to be told, apart from the record, like which folder to look in.",
-   "propertyNames": {
-    "$ref": "common.schema.json#/$defs/field-name"
-   },
-   "additionalProperties": {
-    "description": "Its shape, as a JSON Schema.",
-    "x-write": "A JSON Schema with a `description`"
-   },
-   "x-key": "Its name",
-   "x-is-schema": true
   },
   "returns": {
    "type": "object",
@@ -173,7 +178,7 @@
   },
   "settings": {
    "type": "object",
-   "description": "Settings that every provider of this tool has.",
+   "description": "Settings that every provider of this tool has. What's left out when it's used is the `default`, or nothing.",
    "propertyNames": {
     "$ref": "common.schema.json#/$defs/field-name"
    },
@@ -183,6 +188,14 @@
    },
    "x-key": "Its name",
    "x-is-schema": true
+  },
+  "must_set": {
+   "type": "array",
+   "description": "Settings that have to be given each time, because there's no default that could be right.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/field-name"
+   },
+   "uniqueItems": true
   },
   "sends": {
    "type": "boolean",
@@ -291,8 +304,20 @@
     "record.speaker",
     "record.date"
    ],
+   "settings": {
+    "way": {
+     "enum": [
+      "new",
+      "template"
+     ],
+     "description": "Whether the agent makes a new one each time, or ChurchKit fills in one design that the church approved."
+    }
+   },
    "people_see_it": true,
-   "question": "Is this picture okay?"
+   "question": "Is this picture okay?",
+   "was": [
+    "make-card"
+   ]
   }
  ]
 }

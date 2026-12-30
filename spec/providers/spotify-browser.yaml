@@ -1,0 +1,31 @@
+name: spotify-browser
+title: Spotify by browser
+about: The agent posts episodes of the church's podcast in Spotify for Creators. Spotify lets no program do it.
+tools:
+  post-audio:
+    done_by: agent
+    takes: use-a-browser
+    shows_within: 1 hour
+    limits:
+      recording: {kinds: [mp3, m4a, wav]}
+      picture: {note: "Spotify cuts it to a square. ChurchKit gives the agent a square copy, 1400 by 1400."}
+      video: {note: "It's refused if there are 15 seconds or more between two full frames. `make-video` puts one every 10."}
+  find-post: {done_by: agent, takes: use-a-browser}
+  read-post: {done_by: agent, takes: use-a-browser}
+works_with: {agents: any, agent_can: [browser, browser-upload]}
+set_up:
+  - {name: signed-in, kind: sign-in, what: "The browser is signed in to the church's Spotify account", how: "Open creators.spotify.com. Use a password. The codes that Spotify sends by email often come too late."}
+  - {name: confirmed, kind: person, what: "The account's email address is confirmed", how: "Open the email that Spotify sent. Until then, nothing is published."}
+  - {name: test-post, kind: test, what: "The church has seen one episode", how: "Post one as a draft, and show the church.", for: [post-audio]}
+settings:
+  show: {type: string, maxLength: 200, description: "The podcast's name, so that the agent can see that it's in the right one."}
+  send: {enum: [audio, video], default: audio, description: "What to send. With `video`, Spotify shows it where it can, and plays only the sound everywhere else."}
+must_set: [show]
+check: {done_by: agent, asks: "Open creators.spotify.com. Which podcast is it? What's the title of the newest episode, and when did it go up?"}
+costs: {money: free}
+notes:
+  - "An episode is published only after Spotify has worked on the file."
+  - "Spotify takes a day that has passed only after the episode is published, in its details."
+  - "Spotify's page can't be played on the church's website. The sound file's own address can, and it's in the podcast's feed, up to an hour later. So `looks_with` should name a `podcast-feed`."
+  - "A show has no feed until its first episode is out."
+was: [spotify/website]

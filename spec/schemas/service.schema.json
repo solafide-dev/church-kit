@@ -418,12 +418,14 @@
         "minItems": 1,
         "items": {
          "$ref": "common.schema.json#/$defs/id"
-        }
+        },
+        "description": "The parts in the order they're sung."
        },
        "key": {
         "type": "string",
         "minLength": 1,
-        "maxLength": 20
+        "maxLength": 20,
+        "description": "The key it's sung in."
        },
        "arrangement": {
         "$ref": "common.schema.json#/$defs/id"
@@ -474,7 +476,8 @@
         "maxLength": 60,
         "description": "Its meter, such as \"11.12.12.10\"."
        }
-      }
+      },
+      "description": "For a song: the tune it's sung to."
      },
      "sermon": {
       "type": "string",

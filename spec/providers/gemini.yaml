@@ -1,0 +1,14 @@
+name: gemini
+title: Gemini
+about: A helper from Google that reads and writes, like a transcript and its summary. It can't use files or a browser.
+tools:
+  think: {done_by: code, try_again: [no-connection, busy]}
+set_up:
+  - {name: key, kind: key, key: GEMINI_API_KEY, what: "The key is on this computer", how: "Make a free key at aistudio.google.com. If it asks for a card, stop."}
+settings:
+  model: {type: string, default: gemini-4-hydrogen, description: "Which of Google's models to use."}
+check: {done_by: code, asks: "Does Google know the key and the model? Nothing is sent to be worked on."}
+costs: {money: depends, sends_to: Google, about: "Google's free allowance is enough for a normal week. The whole transcript of a sermon goes to Google."}
+notes:
+  - "429, 500 and 503 mean that it's busy: it's tried four times, with 20, 40 and 60 seconds in between. 400 means that the key can be wrong. 403 means that the key was taken back. 404 means that there's no such model."
+was: [gemini/key]

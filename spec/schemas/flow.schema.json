@@ -50,7 +50,7 @@
    "description": "When it starts by itself, and for which record. Without it, somebody asks for it.",
    "oneOf": [
     {
-     "$ref": "#/$defs/days"
+     "$ref": "flow.schema.json#/$defs/days"
     },
     {
      "type": "object",
@@ -60,13 +60,14 @@
      ],
      "properties": {
       "at": {
-       "$ref": "#/$defs/days"
+       "$ref": "flow.schema.json#/$defs/days"
       },
       "finds": {
        "$ref": "common.schema.json#/$defs/tool"
       },
       "settings": {
-       "type": "object"
+       "type": "object",
+       "description": "Settings for that tool."
       }
      }
     },
@@ -79,6 +80,7 @@
      "properties": {
       "new": {
        "type": "string",
+       "description": "A kind of record.",
        "x-refers-to": [
         "kind"
        ]

@@ -1,0 +1,18 @@
+name: github-pages-action
+title: GitHub Pages, made by GitHub
+about: GitHub makes the website and puts it online whenever something it shows is saved. The key is at GitHub, so the church's computer needs none.
+tools:
+  publish-website: {done_by: code, uses_tools: [save-work], shows_within: 30 minutes, try_again: [no-connection]}
+set_up:
+  - {name: made, kind: person, what: "The website's public repository is there, and its key is a secret of the church's own repository", how: "Someone who owns the church's organization on GitHub runs `churchkit setup website`."}
+settings:
+  repository: {type: string, pattern: "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", description: "The website's public repository, as owner and name."}
+  branch: {type: string, default: site, pattern: "^(?!main$|master$).+$", description: "Which branch the website is on."}
+must_set: [repository]
+check: {done_by: code, asks: "Did GitHub's last run go well, and which version of the website is up?"}
+costs: {money: depends, about: "It's free for a normal week. GitHub counts the minutes of a private repository."}
+notes:
+  - "The step saves the work, and that starts GitHub's run. Then ChurchKit looks at the website until the new one is up."
+  - "If GitHub's run fails, the old website stays up, and GitHub's email about it goes to whoever saved."
+  - "Nobody can read the key back, so it can't be tried from the church's computer."
+was: [github-pages/key]

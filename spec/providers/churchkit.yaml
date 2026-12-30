@@ -1,0 +1,78 @@
+name: churchkit
+title: ChurchKit itself
+about: ChurchKit's own tools. It's always there, and there's nothing to set up.
+several: false
+tools:
+  import-recordings: {done_by: code, installed: [{name: ffmpeg}]}
+  get-recording: {done_by: code, limits: {media: {note: "Only a copy with a `file_link`, the address of the file itself."}}}
+  cut-recording: {done_by: code, heavy: true, installed: [{name: ffmpeg}]}
+  level-audio: {done_by: code, heavy: true, installed: [{name: ffmpeg}]}
+  make-subtitles: {done_by: code}
+  write-summary: {done_by: agent, takes: think}
+  write-posts: {done_by: agent, takes: think}
+  make-card:
+    done_by: both
+    parts:
+      - {name: design, done_by: agent, takes: use-files, about: "Designs this week's picture. It's skipped if the church uses one design."}
+      - {name: draw, done_by: code, about: "Draws it, and checks that every word is there and can be read."}
+    installed: [{name: typst, gets_itself: true}]
+  read-picture: {done_by: agent, takes: use-files}
+  grab-frame: {done_by: code, installed: [{name: ffmpeg}]}
+  make-video: {done_by: code, heavy: true, installed: [{name: ffmpeg}]}
+  find-clips:
+    done_by: both
+    parts:
+      - {name: measure, done_by: code, about: "If there's a video: finds where the camera changes, and how large the preacher's face is."}
+      - {name: choose, done_by: agent, takes: think, about: "Reads the transcript and picks the parts."}
+      - {name: begin, done_by: code, about: "Begins a clip for each part that isn't one already."}
+  words-in-lines: {done_by: agent, takes: think}
+  find-preacher:
+    done_by: both
+    parts:
+      - {name: shots, done_by: code, about: "Finds each camera change, takes one picture of each shot, and puts a number on every person in it."}
+      - {name: look, done_by: agent, takes: use-files, about: Says which number is the preacher.}
+      - {name: follow, done_by: code, about: Finds where that person is during the whole clip.}
+    installed: [{name: ffmpeg}, {name: onnxruntime, gets_itself: true}]
+  make-clip:
+    done_by: both
+    heavy: true
+    parts:
+      - {name: design, done_by: agent, takes: use-files, about: "Designs this clip. It's skipped if the church uses one design."}
+      - {name: draw, done_by: code, about: "Draws it, and checks that the words can be read."}
+    installed: [{name: ffmpeg}, {name: typst, gets_itself: true}]
+  clip-from-video: {done_by: code, heavy: true, installed: [{name: ffmpeg}, {name: typst, gets_itself: true}]}
+  write-clip-posts: {done_by: agent, takes: think}
+  write-down-service: {done_by: agent, takes: use-files}
+  begin-service: {done_by: code}
+  find-songs: {done_by: code}
+  add-readings: {done_by: code}
+  details-from-service: {done_by: code}
+  make-bulletin:
+    done_by: both
+    parts:
+      - {name: design, done_by: agent, takes: use-files, about: "Designs it. It's skipped if the church uses one design."}
+      - {name: draw, done_by: code, about: "Makes the PDF, and checks that every line of the service is on it."}
+    installed: [{name: typst, gets_itself: true}]
+  make-slides:
+    done_by: both
+    parts:
+      - {name: design, done_by: agent, takes: use-files, about: "Designs them. It's skipped if the church uses one design."}
+      - {name: draw, done_by: code, about: "Makes the slides, and checks that no slide has more words than people can read."}
+    installed: [{name: typst, gets_itself: true}]
+  keep-what-was-sung: {done_by: code}
+  make-openlp: {done_by: code}
+  make-website: {done_by: code}
+  send-message:
+    done_by: code
+    uses_tools: [send-message]
+  ask:
+    done_by: both
+    uses_tools: [send-message, read-replies]
+    parts:
+      - {name: send, done_by: code, about: "Sends the question to each person, in the way that they're reached."}
+      - {name: answer, done_by: person, about: Answers it.}
+      - {name: understand, done_by: agent, takes: think, about: "Says whether it's an answer, or a question back."}
+check: {done_by: code, asks: "Are the programs there that its tools need, and which version is each?"}
+costs: {money: depends, about: "Where the agent does the work, it counts toward what the church pays for its agent."}
+notes:
+  - "`churchkit.send-message` picks the way for each person: the first one in their `reach`. The other providers' `send-message` always goes their own way."

@@ -1,0 +1,25 @@
+name: drive-browser
+title: Google Drive by browser
+about: The agent uses the church's Google Drive in a browser, the way a person would.
+tools:
+  take-in-recording: {done_by: agent, takes: use-a-browser}
+  file-recording: {done_by: agent, takes: use-a-browser}
+  put-file: {done_by: agent, takes: use-a-browser}
+  list-files: {done_by: agent, takes: use-a-browser}
+  get-file: {done_by: agent, takes: use-a-browser}
+works_with: {agents: any, agent_can: [browser, browser-upload, browser-download]}
+set_up:
+  - {name: signed-in, kind: sign-in, what: "The browser is signed in to the church's own Google account", how: "Open drive.google.com. A person types the password, and approves it on their phone."}
+  - {name: moved, kind: test, what: "The church has seen a file arrive on this computer and then land in the folder for finished recordings", how: "Put a small file in the folder for new recordings, and use both tools with it.", for: [take-in-recording, file-recording]}
+settings:
+  inbox: {type: string, maxLength: 200, description: "The folder for new recordings, by its name, like \"Sermon uploads\". Never its address, because that's private."}
+  done: {type: string, maxLength: 200, description: "The folder for finished recordings, by its name."}
+  made: {type: string, maxLength: 200, description: "The folder for what ChurchKit makes, like bulletins, by its name."}
+check: {done_by: agent, asks: "Open drive.google.com. Whose account is it, by the picture at the top right? Which files are in the folder for new recordings?"}
+costs: {money: free}
+notes:
+  - "For a big file, Drive says that it can't look for viruses. \"Download anyway\" is right."
+  - "A file that ChurchKit puts there again goes in as a new version of the same file, so that a link people have still works."
+  - "Who can see a file or a folder is never changed."
+  - "A file's id, a folder's address and a link to share are never written down anywhere."
+was: [drive/website]

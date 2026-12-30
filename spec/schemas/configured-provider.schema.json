@@ -62,10 +62,10 @@
    },
    "additionalProperties": {
     "type": "string",
-    "pattern": "^[A-Z][A-Z0-9_]*$",
-    "x-write": "A name in capital letters, like `YOUTH_PAGE_TOKEN`"
+    "pattern": "^([A-Z][A-Z0-9_]*|store:[a-z0-9_.-]+)$",
+    "x-write": "A name in capital letters like `YOUTH_PAGE_TOKEN`, or `store:` and the name it has in the agent's own safe storage, like `store:custom.facebook-page`"
    },
-   "x-key": "The key",
+   "x-key": "The key, like `token`",
    "x-open": [
     "keys"
    ]

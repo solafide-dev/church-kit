@@ -1,0 +1,28 @@
+name: youtube-agent
+title: YouTube through the agent's own connection
+about: The agent posts videos with the connection to YouTube that its own app has. Few agents have one that can do all of this.
+tools:
+  post-video:
+    done_by: agent
+    takes: use-a-connection
+    limits: {title: {characters: 100}, words: {characters: 5000}, video: {long: 12 hours, big: 256 GB, note: "A channel whose phone number isn't verified takes 15 minutes at most."}}
+  post-short:
+    done_by: agent
+    takes: use-a-connection
+    limits: {title: {characters: 100}, words: {characters: 5000}, video: {long: 3 minutes, note: It has to be upright.}}
+  find-post: {done_by: agent, takes: use-a-connection}
+  read-post: {done_by: agent, takes: use-a-connection}
+works_with: {agents: any, connected_to: youtube}
+several: false
+set_up:
+  - {name: connected, kind: sign-in, what: "The agent's connection acts for the church's own channel", how: "Connect it in the agent's app, signed in as the church."}
+  - {name: verified, kind: person, what: "The channel's phone number is verified", how: "Open youtube.com/verify. Someone types in the code that YouTube sends to a phone."}
+  - {name: test-post, kind: test, what: "The church has seen one whole sermon on its channel, with its picture, words and subtitles", how: "Post one that only people with the link can see, and show the church.", for: [post-video]}
+  - {name: test-clip, kind: test, what: "The church has seen one clip on its channel", how: "Post one that only people with the link can see, and show the church.", for: [post-short]}
+settings:
+  visibility: {enum: [public, unlisted, private], default: public, description: "Who can see a new video."}
+  playlist: {type: string, maxLength: 300, description: "A playlist to add each new sermon to."}
+  made_for_kids: {type: boolean, default: false, description: "What to answer when YouTube asks whether the video is made for kids."}
+check: {done_by: agent, asks: "What are the titles of the channel's five newest videos, and when did each one go up?"}
+costs: {money: free}
+was: [youtube/built-in]

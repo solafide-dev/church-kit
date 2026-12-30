@@ -1,0 +1,42 @@
+name: facebook-token
+title: Facebook with a token
+about: A program posts to the church's page with a key that belongs to the church. It works with nobody watching. Setting it up takes about an hour.
+tools:
+  post-video:
+    done_by: code
+    limits: {subtitles: {kinds: [srt]}}
+    shows_within: 1 hour
+    quiet_for: 10 minutes
+    try_again: [no-connection, busy]
+  post-short:
+    done_by: code
+    limits: {video: {kinds: [mp4], note: "From 3 to 90 seconds long, upright, 9 by 16, and at least 540 by 960 pixels."}}
+    shows_within: 1 hour
+    try_again: [no-connection, busy]
+  post-story:
+    done_by: code
+    limits: {video: {kinds: [mp4], note: "From 3 to 60 seconds long. If only the closing screen runs over, it's cut there."}}
+    try_again: [no-connection, busy]
+  find-post: {done_by: code, try_again: [no-connection, busy]}
+set_up:
+  - {name: token, kind: key, key: FACEBOOK_PAGE_TOKEN, what: "The key opens the church's page, and doesn't end", how: "Make it in Meta's business settings with a system user, with `pages_manage_posts`, `pages_read_engagement` and `pages_show_list`. A key made from a person's profile ends within hours, or when that person changes the password."}
+  - {name: published, kind: person, what: "The church's app at Meta is published, and its privacy page can be opened by anyone", how: "If it isn't published, only the people who made it can see its posts, and the test looks fine to them."}
+  - {name: test-post, kind: test, what: "The church has seen one sermon on its page while signed out", how: "Post a sermon that the church is glad to have there.", for: [post-video]}
+  - {name: test-clip, kind: test, what: "The church has seen one clip on its page while signed out", how: "Post a clip that the church is glad to have there.", for: [post-short]}
+  - {name: test-story, kind: test, what: "The church has seen one story", how: "Post one and look at it on the same day while signed in.", for: [post-story]}
+settings:
+  page: {type: string, maxLength: 200, description: "The page's name. The check compares it with the page that the key opens."}
+  page_id: {type: string, pattern: "^[0-9]+$", description: "The page's number, from Meta's business settings under Pages. It can be another one than in the page's address."}
+  captions_locale: {type: string, pattern: "^[a-z]{2}_[A-Z]{2}$", default: en_US, description: "The language of the subtitles, the way Facebook writes it."}
+must_set: [page, page_id]
+check: {done_by: code, asks: "Which page does the key open, and what are its five newest videos? That it can post is only shown by posting."}
+costs: {money: free}
+notes:
+  - "Facebook gives a video its id before the last request, the one that puts it out. ChurchKit saves that id first, so that a post that broke off can be asked about."
+  - "Facebook works on a video for up to 30 minutes. The program looks every 15 seconds. The subtitles are added after that. If they fail, the post stands, and they're added later."
+  - "A post can take an hour to show up in the page's list. Until then, \"it isn't there\" doesn't count."
+  - "To find a post, it looks at the page's 25 newest videos for the same title or exactly the same words. An older one isn't found. A clip is found by its words alone, since Facebook gives back no title for a reel."
+  - "No connection, a number in the 500s, and Facebook's codes 1 and 2 mean \"not clear\". 401 and code 190 mean that the key has ended. 403 means that it isn't allowed to do this. Anything else in the 400s is a no."
+  - "The label for AI is put on right after the post is up. Nobody can check whether people see it, so the words have to say it too."
+  - "A program can change only what the same app posted."
+was: [facebook/token]

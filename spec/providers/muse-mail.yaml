@@ -1,0 +1,15 @@
+name: muse-mail
+title: Muse's own mailbox
+about: Email from the mailbox that Muse has. It's only for Muse.
+tools:
+  send-message: {done_by: agent, takes: use-a-connection}
+  read-replies: {done_by: agent, takes: use-a-connection}
+works_with: {agents: [muse], connected_to: mail}
+several: false
+set_up:
+  - {name: round-trip, kind: test, what: "Someone at the church answered a test message, and the agent read the answer", how: "Send one, ask the person to reply, and read the reply back to them in the chat."}
+settings:
+  subject: {type: string, maxLength: 60, default: Sermons, description: "How the subject of each message starts, so that people find them."}
+check: {done_by: agent, asks: "What's the newest message in the mailbox, who sent it, and when?"}
+costs: {money: free}
+was: [email/built-in]

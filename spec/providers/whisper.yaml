@@ -1,0 +1,19 @@
+name: whisper
+title: Whisper
+about: A transcriber that runs on the church's own computer. Nothing is sent anywhere.
+tools:
+  transcribe: {done_by: code, heavy: true, installed: [{name: faster-whisper, gets_itself: true}, {name: ffmpeg}]}
+  time-words: {done_by: code, heavy: true, installed: [{name: faster-whisper, gets_itself: true}, {name: ffmpeg}]}
+settings:
+  model: {type: string, default: large-v3-turbo, description: Which of Whisper's models to use.}
+  device: {enum: [auto, cuda, cpu], default: auto, description: "What it runs on. `auto` takes a graphics card if there's one that works, and otherwise the processor."}
+  batch_size: {type: integer, minimum: 0, default: 0, description: "Only for a graphics card: how many parts of the recording to do at one time. 0 goes through it in order. With more, it's faster, and it loses some words where two parts meet."}
+set_up:
+  - {name: model, kind: program, what: "The model is on this computer", how: "It's downloaded by itself the first time, about 1.6 GB from huggingface.co."}
+check: {done_by: code, asks: "Is the program there, and the model, and what would it run on?"}
+costs: {money: free, about: "An hour of sound takes a few minutes with a graphics card. On a small online server it can take hours."}
+notes:
+  - A very quiet recording is made louder first, for the transcriber alone.
+  - "It says so if the recording has long silences, is very quiet, has an empty channel, or has two channels that cancel each other out."
+  - "Whisper often skips a part, like a reading from Scripture. Those parts are found and transcribed again. The transcript's `filled` says which."
+  - "Whisper makes up lines over silence. They're taken out. The transcript's `invented` says which."

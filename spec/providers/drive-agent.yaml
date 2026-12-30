@@ -1,0 +1,23 @@
+name: drive-agent
+title: Google Drive through the agent's own connection
+about: The agent uses the connection to Google Drive that its own app has. Some can't load a file as big as a sermon, and some ask a person each time.
+tools:
+  take-in-recording: {done_by: agent, takes: use-a-connection}
+  file-recording: {done_by: agent, takes: use-a-connection}
+  put-file: {done_by: agent, takes: use-a-connection}
+  list-files: {done_by: agent, takes: use-a-connection}
+  get-file: {done_by: agent, takes: use-a-connection}
+works_with: {agents: any, connected_to: drive}
+several: false
+set_up:
+  - {name: connected, kind: sign-in, what: "The agent's connection acts for the church's own Google account", how: "Connect it in the agent's app."}
+  - {name: moved, kind: test, what: "The church has seen a whole sermon arrive on this computer and then land in the folder for finished recordings", how: "Use both tools with a recording that's as long as a sermon.", for: [take-in-recording, file-recording]}
+settings:
+  inbox: {type: string, maxLength: 200, description: "The folder for new recordings, by its name. Never its address, because that's private."}
+  done: {type: string, maxLength: 200, description: "The folder for finished recordings, by its name."}
+  made: {type: string, maxLength: 200, description: "The folder for what ChurchKit makes, by its name."}
+check: {done_by: agent, asks: "Which files are in the folder for new recordings, and in the one for finished ones?"}
+costs: {money: free}
+notes:
+  - "33 minutes of sound as a WAV file is about 280 MB. That's more than many connections can load."
+was: [drive/built-in]

@@ -1,0 +1,15 @@
+name: muse-network
+title: Muse Network
+about: Messages from the church's Muse to someone else's Muse. That person sees them in their own chat and answers there.
+tools:
+  send-message: {done_by: agent, takes: use-a-connection}
+  read-replies: {done_by: agent, takes: use-a-connection}
+works_with: {agents: [muse], connected_to: muse-network}
+several: false
+set_up:
+  - {name: said, kind: person, what: "The owner has told the church's Muse whose answers count, and for what", how: "The owner says it in that Muse's own chat, with the person's name. A Muse doesn't take another Muse's word for it otherwise."}
+  - {name: connected, kind: person, what: "The two are connected", how: "Muse sends an invitation, and both people confirm it. It's done once for each person."}
+  - {name: round-trip, kind: test, what: "Someone answered a test message, and the agent read the answer", how: "Send one, and read the reply back to the owner."}
+check: {done_by: agent, asks: "Who's connected to this Muse, and what was the last message from each of them?"}
+costs: {money: free}
+was: [muse-network/built-in]

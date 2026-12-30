@@ -135,7 +135,7 @@
      "maxLength": 300,
      "description": "A copy in `data/pictures/`, made smaller so that it fits in the repository."
     },
-    "url": {
+    "link": {
      "$ref": "common.schema.json#/$defs/address",
      "description": "Where the picture is, if ChurchKit has no copy."
     }
@@ -227,18 +227,18 @@
       ],
       "description": "Whether it's sound or a video."
      },
-     "url": {
+     "link": {
       "$ref": "common.schema.json#/$defs/address",
       "description": "Its page: where a person opens it."
      },
-     "file_url": {
+     "file_link": {
       "$ref": "common.schema.json#/$defs/address",
       "description": "The address of the sound file itself, which the website can play."
      },
      "bytes": {
       "type": "integer",
       "minimum": 0,
-      "description": "How big the file at `file_url` is, in bytes."
+      "description": "How big the file at `file_link` is, in bytes."
      },
      "id_there": {
       "type": "string",
@@ -755,7 +755,7 @@
      "id": "main-channel",
      "at": "main-channel",
      "kind": "video",
-     "url": "https://www.youtube.com/watch?v=abc123XYZ_0",
+     "link": "https://www.youtube.com/watch?v=abc123XYZ_0",
      "id_there": "abc123XYZ_0",
      "duration": 2412.5,
      "sermon_bounds": {

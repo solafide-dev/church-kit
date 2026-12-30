@@ -1,0 +1,16 @@
+name: mail-server
+title: A mail server
+about: A program sends email through the church's mail server. It can't read answers, so nobody can be asked anything this way.
+tools:
+  send-message: {done_by: code, try_again: [no-connection, busy]}
+set_up:
+  - {name: address, kind: key, key: MAIL_ADDRESS, what: "The address that it sends from is on this computer", how: "It isn't a secret, but no email address is saved in the repository. Keep it in `.env`."}
+  - {name: password, kind: key, key: MAIL_PASSWORD, what: "The password for that address is on this computer", how: "Most mail companies make a separate password for a program. Keep it in `.env`."}
+  - {name: test-message, kind: test, what: "Someone at the church got a test message", how: "Send one, and ask them in the chat."}
+settings:
+  server: {type: string, maxLength: 200, description: "The server's name, like `smtp.example.org`."}
+  port: {type: integer, minimum: 1, maximum: 65535, default: 587, description: The server's port.}
+  subject: {type: string, maxLength: 60, default: Sermons, description: "How the subject of each message starts."}
+must_set: [server]
+check: {done_by: code, asks: "Does the server take the address and the password? Nothing is sent."}
+costs: {money: free}

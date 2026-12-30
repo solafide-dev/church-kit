@@ -1,0 +1,13 @@
+name: church-website-hook
+title: The church's main website, built at a web host
+about: Has the church's main website built again at a company like Cloudflare Pages or Netlify, by calling an address that the company gave.
+tools:
+  rebuild-website: {done_by: code, try_again: [no-connection]}
+set_up:
+  - {name: hook, kind: key, key: CHURCH_WEBSITE_HOOK, what: "The address is on this computer", how: "Make a build hook at the web host. The address is itself the key: whoever has it can start a build, and nothing else."}
+check: {done_by: code, asks: "Is there an address? It can't be tried, because calling it starts a build."}
+costs: {money: free}
+notes:
+  - "401, 403, 404 and 410 mean that the hook may be gone."
+  - "Whether the build went well isn't known here. ChurchKit looks at the website afterward."
+was: [church-website/hook]

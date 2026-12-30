@@ -9,6 +9,8 @@
  "x-writer": "ChurchKit, or a church for a provider of its own",
  "x-also": [
   "A tool with a name from ChurchKit's list has no `contract` here, and a tool with any other name has one.",
+  "Each name in `must_set` is one of its `settings`.",
+  "A setting or a limit fits the tool's contract. A provider can take more than the contract, and never needs more.",
   "A tool done by the agent has a runbook next to this file, `<tool>.md`.",
   "A setting is shaped by a JSON Schema."
  ],
@@ -104,6 +106,27 @@
           }
          ]
         },
+        "takes": {
+         "description": "If the agent does it: what it takes.",
+         "oneOf": [
+          {
+           "const": "think",
+           "description": "Only words"
+          },
+          {
+           "const": "use-files",
+           "description": "Files on this computer, like a picture"
+          },
+          {
+           "const": "use-a-browser",
+           "description": "A website and a browser that's signed in there"
+          },
+          {
+           "const": "use-a-connection",
+           "description": "A connection of the agent's own"
+          }
+         ]
+        },
         "about": {
          "type": "string",
          "minLength": 1,
@@ -184,13 +207,39 @@
        },
        {
         "const": "use-files",
-        "description": "Files on this computer"
+        "description": "Files on this computer, like a picture"
        },
        {
         "const": "use-a-browser",
-        "description": "A website"
+        "description": "A website and a browser that's signed in there"
+       },
+       {
+        "const": "use-a-connection",
+        "description": "A connection of the agent's own, like its mailbox. No helper has that"
        }
       ]
+     },
+     "computer": {
+      "type": "array",
+      "description": "What the computer has to have for this tool.",
+      "items": {
+       "description": "One thing.",
+       "oneOf": [
+        {
+         "const": "home-internet",
+         "description": "A home or office connection. The website turns data centers away"
+        }
+       ]
+      },
+      "uniqueItems": true
+     },
+     "uses_tools": {
+      "type": "array",
+      "description": "Other tools that it uses, by their names.",
+      "items": {
+       "$ref": "common.schema.json#/$defs/id"
+      },
+      "uniqueItems": true
      },
      "time_limit": {
       "$ref": "common.schema.json#/$defs/duration",
@@ -356,20 +405,6 @@
        "description": "Muse Network"
       }
      ]
-    },
-    "computer": {
-     "type": "array",
-     "description": "What the computer has to have.",
-     "items": {
-      "description": "One thing.",
-      "oneOf": [
-       {
-        "const": "home-internet",
-        "description": "A home or office connection. The website blocks data centers"
-       }
-      ]
-     },
-     "uniqueItems": true
     }
    },
    "x-open": [
@@ -415,8 +450,8 @@
         "description": "A program that's installed"
        },
        {
-        "const": "agreement",
-        "description": "Someone at the church says yes to something"
+        "const": "person",
+        "description": "Something that only a person can do or decide, like agreeing to a company's terms"
        },
        {
         "const": "test",
@@ -456,7 +491,7 @@
   },
   "settings": {
    "type": "object",
-   "description": "What a church can choose for everything this provider does.",
+   "description": "What a church can choose for everything this provider does. It's written once, where the provider is set up.",
    "propertyNames": {
     "$ref": "common.schema.json#/$defs/field-name"
    },
@@ -466,6 +501,14 @@
    },
    "x-key": "Its name",
    "x-is-schema": true
+  },
+  "must_set": {
+   "type": "array",
+   "description": "Settings that have to be there before the provider can work.",
+   "items": {
+    "$ref": "common.schema.json#/$defs/field-name"
+   },
+   "uniqueItems": true
   },
   "check": {
    "type": "object",
@@ -535,6 +578,27 @@
      "description": "Anything else, in a sentence."
     }
    }
+  },
+  "notes": {
+   "type": "array",
+   "description": "What anyone who uses it or mends it has to know about the other side, like how long a video is worked on before it can be seen.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 700,
+    "description": "One thing."
+   }
+  },
+  "was": {
+   "type": "array",
+   "description": "What did this before 0.12: the provider and its way.",
+   "items": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 60,
+    "description": "A name."
+   },
+   "uniqueItems": true
   }
  },
  "examples": [

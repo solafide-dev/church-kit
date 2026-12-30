@@ -1,0 +1,15 @@
+name: github-pages-token
+title: GitHub Pages with a token
+about: Puts the website online for free, from a computer where git isn't signed in, with a key for the website's repository.
+tools:
+  publish-website: {done_by: code, uses_tools: [make-website], installed: [{name: git}], shows_within: 10 minutes, try_again: [no-connection]}
+set_up:
+  - {name: token, kind: key, key: WEBSITE_TOKEN, what: "The key can write to the website's repository", how: "Make a fine-grained token at GitHub for this one repository, with Contents set to read and write."}
+  - {name: made, kind: person, what: "The website's public repository is there", how: "Someone who owns the church's organization on GitHub runs `churchkit setup website`."}
+settings:
+  repository: {type: string, pattern: "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", description: "The website's public repository, as owner and name. It's never the church's own."}
+  branch: {type: string, default: site, pattern: "^(?!main$|master$).+$", description: "Which branch the website is on. It can't be `main` or `master`."}
+must_set: [repository]
+check: {done_by: code, asks: "Can the key write to the website's repository, and is what's there a website that ChurchKit made?"}
+costs: {money: free}
+was: [github-pages/token]
