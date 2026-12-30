@@ -32,7 +32,7 @@
    "type": "string",
    "minLength": 1,
    "maxLength": 200,
-   "description": "Their name, as it stands next to anything they approve."
+   "description": "Their name, as it appears next to anything they approve."
   },
   "also_called": {
    "type": "array",

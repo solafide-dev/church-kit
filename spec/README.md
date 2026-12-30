@@ -30,7 +30,7 @@ JSON Schema lets a schema have more words than it knows. These are ours:
 | `x-refers-to` | What kind of thing a name points to: a tool, a field, a title, a person, a record, a step |
 | `x-key` | For a table: what stands on the left |
 | `x-status` | `decided`, `today` (carried over from before 0.12), or `proposed` |
-| `x-open` | The questions that this hangs on |
+| `x-open` | The questions that this depends on |
 | `x-kept` | Where the file is, or where the field is |
 | `x-writer` | Who writes the file |
 | `x-format` | `yaml`, `json` or `jsonl` |
@@ -39,7 +39,7 @@ JSON Schema lets a schema have more words than it knows. These are ours:
 
 ## How it's kept
 
-1. **A decision comes first.** Something that isn't decided is a question in `questions.yaml`, and the page that hangs on it has a mark.
+1. **A decision comes first.** Something that isn't decided is a question in `questions.yaml`, and the page that depends on it has a mark.
 2. **When a question is settled,** it's taken off the list. The pages, schemas and lists that it touches are changed in the same piece of work, and `make.py` runs.
-3. **Code is held against The Design.** Whoever checks a piece of work reads the pages that it's about. If the code has to be different, The Design is changed first, with the maintainer's word.
+3. **Code is checked against The Design.** Whoever checks a piece of work reads the pages that it's about. If the code has to be different, The Design is changed first, with the maintainer's word.
 4. **Whatever a page names is defined on a page.** A new name for something is added to `docs/the-design/words.md`.

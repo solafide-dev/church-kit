@@ -1,7 +1,7 @@
-# What isn't decided yet. The page "Open questions" is made from this, and every page that hangs on one links to it.
-# first: the ones that others hang on. Talk about those first, in this order.
+# What isn't decided yet. The page "Open questions" is made from this, and every page that depends on one links to it.
+# first: the ones that others depend on. Talk about those first, in this order.
 groups:
-  - {id: first, title: The first ones, about: "Other pages hang on these, so they come first."}
+  - {id: first, title: The first ones, about: "Other pages depend on these, so they come first."}
   - {id: flows, title: Flows}
   - {id: data, title: What ChurchKit keeps}
   - {id: tools, title: Tools and providers}
@@ -145,7 +145,7 @@ questions:
   links:
     group: data
     title: How does one record point to another?
-    why: "A clip belongs to a sermon, a sermon to a service, a song stands in a service. Today, some of these are ids, and some are found by the date."
+    why: "A clip belongs to a sermon, a sermon to a service, a service has songs in it. Today, some of these are ids, and some are found by the date."
     proposed: "Always by id: `clip.sermon`, `sermon.service`. ChurchKit fills in the second one when there's one service on that day, and asks if there are two."
   own-kinds:
     group: data
@@ -395,7 +395,7 @@ questions:
     group: church
     title: Which fields does `design.yaml` have?
     why: "It's the one file that a church writes and that has no schema yet."
-    proposed: "The same as today's `design.toml`. Its schema is written when the look is gone over."
+    proposed: "The same as today's `design.toml`. Its schema gets written when the look is reviewed."
   design-yes:
     group: church
     title: Can one yes hold for every week?
@@ -421,7 +421,7 @@ questions:
   website:
     group: never
     title: What's still missing about the website?
-    why: "Its settings, its search, its look, and the pages inside a church's own website are written down as they are today. None of it has been gone over."
+    why: "Its settings, its search, its look, and the pages inside a church's own website are written down as they are today. None of it has been reviewed."
   services:
     group: never
     title: What's still missing about services, songs, bulletins and slides?

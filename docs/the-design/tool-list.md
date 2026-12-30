@@ -432,7 +432,7 @@ Reads the whole transcript and picks short parts that make sense by themselves. 
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `look_for` | What makes a good clip, in the church's words. Without it, a part that says one thing and stands by itself. | Text, up to 1,000 characters | Nothing |
+| `look_for` | What makes a good clip, in the church's words. Without it, a part that says one thing and makes sense by itself. | Text, up to 1,000 characters | Nothing |
 | `how_many` | The most clips from one sermon. It picks fewer if there aren't that many good ones. | A whole number from 1 to 20 | `3` |
 | `shortest` | The shortest one, in seconds. | A whole number from 5 to 180 | `20` |
 | `longest` | The longest one, in seconds, with the closing screen. | A whole number from 10 to 180 | `60` |

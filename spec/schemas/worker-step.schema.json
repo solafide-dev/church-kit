@@ -29,7 +29,7 @@
     "run"
    ],
    "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`",
-   "description": "Which run it's for. Left out when somebody uses a tool by itself."
+   "description": "Which run it's for. Left out when someone uses a tool by itself."
   },
   "step": {
    "$ref": "common.schema.json#/$defs/id",

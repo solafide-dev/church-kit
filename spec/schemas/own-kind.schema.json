@@ -23,7 +23,7 @@
  "properties": {
   "name": {
    "$ref": "common.schema.json#/$defs/id",
-   "description": "Its name. In a flow, it's what `works_on` says and what stands before the dot."
+   "description": "Its name. In a flow, it's what `works_on` says and what comes before the dot."
   },
   "title": {
    "type": "string",

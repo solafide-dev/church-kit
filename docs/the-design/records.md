@@ -990,7 +990,7 @@ Someone at the church: what they're called, what they are there, and how they're
 | --- | --- | --- | --- |
 | `id` * | The name, like `john-carter`. It never changes, even if the name does. A second person with the same name gets `-2`. | Small letters, digits and hyphens, like `main-channel` |  |
 | `type` * | What kind of record this is. | `person` |  |
-| `name` * | Their name, as it stands next to anything they approve. | Text, up to 200 characters |  |
+| `name` * | Their name, as it appears next to anything they approve. | Text, up to 200 characters |  |
 | `also_called` | Other names the church uses, so that "Pastor John" on a sermon is known to be this person. [Open](open-questions.md#speaker-person) | A list. Each one: text, up to 200 characters |  |
 | `titles` | What they are at the church, whatever day it is. | A list. Each one: a title from the church's list, like `elder` |  |
 | `reach` | How to reach them. The first way in the list is tried first. | A list. [Each line has fields of its own](#person-reach) |  |

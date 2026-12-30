@@ -45,7 +45,7 @@ These are the same for every church. None of them is about taste.
 
 - **Every word that has to be there is there,** whole, and spelled as it was given. No other word is.
 - **It can be read.** The words stand out from what's behind them by 4.5 to 1, or 3 to 1 for large letters.
-- **Nothing runs off the edge,** and no word lies on another.
+- **Nothing runs off the edge,** and no words overlap.
 - **Every letter is in one of the church's fonts.**
 
 | | Picture | Slides | Bulletin | Clip |

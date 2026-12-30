@@ -34,7 +34,7 @@ steps:
 | `title` * | What people call it. | Text, up to 120 characters |
 | `about` | What it's for, in a sentence. | Text, up to 300 characters |
 | `works_on` * | The kind of record that goes through it. | `sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own |
-| `starts` | When it starts by itself, and for which record. Without it, somebody asks for it. [Open](open-questions.md#which-record) | Days and a time, like `Sunday 15:00`, `Monday, Thursday 18:30` or `every day 07:00`: it's for the record of that day.<br>`{ at: every day 07:00, finds: podcast.import-sermons }`: that tool looks for new ones, and the flow starts for each.<br>`{ new: clip }`: it starts for each new record of that kind |
+| `starts` | When it starts by itself, and for which record. Without it, someone has to ask for it. [Open](open-questions.md#which-record) | Days and a time, like `Sunday 15:00`, `Monday, Thursday 18:30` or `every day 07:00`: it's for the record of that day.<br>`{ at: every day 07:00, finds: podcast.import-sermons }`: that tool looks for new ones, and the flow starts for each.<br>`{ new: clip }`: it starts for each new record of that kind |
 | `steps` * | The steps. Their order doesn't matter. | A list. [Each line has fields of its own](#flow-steps) |
 
 <a id="flow-steps"></a>
@@ -292,7 +292,7 @@ looks_with: youtube-public
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `id` * | What stands before the dot in a flow. You make it up, and it never changes, even if the provider does. | Small letters, digits and hyphens, like `main-channel` |
+| `id` * | What comes before the dot in a flow. You make it up, and it never changes, even if the provider does. | Small letters, digits and hyphens, like `main-channel` |
 | `provider` * | Which provider it is. | The name of a provider, like `youtube-browser` |
 | `account` | The channel, page, mailbox or folder it belongs to, by its name. Never a private address. | Text, up to 200 characters |
 | `settings` | What this church always wants here. A step in a flow can still choose something else. | The settings that the provider has, by name |
@@ -338,7 +338,7 @@ told_apart_by:
 
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
-| `name` * | Its name. In a flow, it's what `works_on` says and what stands before the dot. | Small letters, digits and hyphens, like `main-channel` |  |
+| `name` * | Its name. In a flow, it's what `works_on` says and what comes before the dot. | Small letters, digits and hyphens, like `main-channel` |  |
 | `title` * | What people call one. | Text, up to 80 characters |  |
 | `about` * | What it is, in a sentence. | Text, up to 300 characters |  |
 | `fields` * | Its fields. A field can point to one that ChurchKit has, or have a shape of its own. | A table: the field, and then a JSON Schema with a `description` |  |

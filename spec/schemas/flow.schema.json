@@ -47,7 +47,7 @@
    "x-write": "`sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own"
   },
   "starts": {
-   "description": "When it starts by itself, and for which record. Without it, somebody asks for it.",
+   "description": "When it starts by itself, and for which record. Without it, someone has to ask for it.",
    "oneOf": [
     {
      "$ref": "flow.schema.json#/$defs/days"

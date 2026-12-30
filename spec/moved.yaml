@@ -2,20 +2,20 @@
 settings:
   cut-recording.copy: "`quick`, because `copy` means something else in other tools"
   fetch-recording.place: "`copy`: which copy of the recording"
-  fetch-recording.provider: The provider stands before the dot
+  fetch-recording.provider: The provider comes before the dot
   find-clips.sermon: The record that the tool is used on
   find-clips.title: "`churchkit set`, after the clip has begun"
   find-clips.why: "`churchkit set`, after the clip has begun"
   find-post.place: "`of`: the tool that would have posted it"
-  find-post.provider: The provider stands before the dot
+  find-post.provider: The provider comes before the dot
   hand-over.file: "`sermon.recording`"
   hide-stream.place: "`copy`"
   hide-stream.how: It's in the provider's runbook
   import-archive.endings: "`kinds`"
-  import-podcast.provider: The provider stands before the dot
+  import-podcast.provider: The provider comes before the dot
   import-podcast.place: The id of the configured provider
   import-podcast.feed_file: Gone. It was for trying things out
-  import-youtube.provider: The provider stands before the dot
+  import-youtube.provider: The provider comes before the dot
   import-youtube.place: The id of the configured provider
   import-youtube.video: "The setting `import_from` can be the address of one video"
   library-from-openlp.folder: "The setting `folder` of the provider `openlp`"
@@ -28,11 +28,11 @@ settings:
   plan.speaker: "`sermon.speaker`"
   plan.passage: "`sermon.passage`"
   post.place: The id of the configured provider
-  post.provider: The provider stands before the dot
+  post.provider: The provider comes before the dot
   post-clip.place: The id of the configured provider
-  post-clip.provider: The provider stands before the dot
+  post-clip.provider: The provider comes before the dot
   post-story.place: The id of the configured provider
-  post-story.provider: The provider stands before the dot
+  post-story.provider: The provider comes before the dot
   remind.role: "`to`, like `role.slides`"
   remind.title: "`to`, like `title.deacon`"
   remind.person: "`to`, like `person.john-carter`"

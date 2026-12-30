@@ -20,7 +20,7 @@
  "properties": {
   "id": {
    "$ref": "common.schema.json#/$defs/id",
-   "description": "What stands before the dot in a flow. You make it up, and it never changes, even if the provider does."
+   "description": "What comes before the dot in a flow. You make it up, and it never changes, even if the provider does."
   },
   "provider": {
    "$ref": "common.schema.json#/$defs/id",

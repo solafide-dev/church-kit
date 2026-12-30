@@ -26,7 +26,7 @@
  "properties": {
   "name": {
    "$ref": "common.schema.json#/$defs/id",
-   "description": "What stands after the dot. The name stands for this contract, everywhere."
+   "description": "What comes after the dot. The name means this contract, everywhere."
   },
   "title": {
    "type": "string",

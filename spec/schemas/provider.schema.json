@@ -581,7 +581,7 @@
   },
   "notes": {
    "type": "array",
-   "description": "What anyone who uses it or mends it has to know about the other side, like how long a video is worked on before it can be seen.",
+   "description": "What anyone who uses it or fixes it has to know about the other side, like how long a video is worked on before it can be seen.",
    "items": {
     "type": "string",
     "minLength": 1,

@@ -2,13 +2,13 @@
 
 # Open questions
 
-What isn't decided yet: 78 questions. Each page of The Design marks the places that hang on one. What's written there is the proposal, so that the whole can be read and compared. It isn't a decision.
+What isn't decided yet: 78 questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, so that the whole can be read and compared. It isn't a decision.
 
 When a question is settled, it's taken off this list, and the mark on the page goes.
 
 ## The first ones
 
-Other pages hang on these, so they come first.
+Other pages depend on these, so they come first.
 
 <a id="which-record"></a>
 
@@ -253,7 +253,7 @@ On [What ChurchKit keeps](data.md), [Records, field by field](records.md).
 
 ### How does one record point to another?
 
-A clip belongs to a sermon, a sermon to a service, a song stands in a service. Today, some of these are ids, and some are found by the date.
+A clip belongs to a sermon, a sermon to a service, a service has songs in it. Today, some of these are ids, and some are found by the date.
 
 **Proposed:** Always by id: `clip.sermon`, `sermon.service`. ChurchKit fills in the second one when there's one service on that day, and asks if there are two.
 
@@ -750,7 +750,7 @@ On [Services, songs, bulletins and slides](services.md).
 
 It's the one file that a church writes and that has no schema yet.
 
-**Proposed:** The same as today's `design.toml`. Its schema is written when the look is gone over.
+**Proposed:** The same as today's `design.toml`. Its schema gets written when the look is reviewed.
 
 On [The church's look](look.md).
 
@@ -804,7 +804,7 @@ These pages say how it is today. Each one needs a talk of its own.
 
 ### What's still missing about the website?
 
-Its settings, its search, its look, and the pages inside a church's own website are written down as they are today. None of it has been gone over.
+Its settings, its search, its look, and the pages inside a church's own website are written down as they are today. None of it has been reviewed.
 
 On [The website](website.md).
 

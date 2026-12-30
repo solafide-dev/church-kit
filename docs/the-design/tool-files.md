@@ -47,7 +47,7 @@ was:
 
 | Field | What it's for | What you can write | If left out |
 | --- | --- | --- | --- |
-| `name` * | What stands after the dot. The name stands for this contract, everywhere. | Small letters, digits and hyphens, like `main-channel` |  |
+| `name` * | What comes after the dot. The name means this contract, everywhere. | Small letters, digits and hyphens, like `main-channel` |  |
 | `title` * | What it does, in a few words. | Text, up to 80 characters |  |
 | `about` * | What it does, in a sentence or two. | Text, up to 500 characters |  |
 | `works_on` | The kinds of record it can work on. Left out if it isn't about one record. | A list. Each one: `sermon`, `service`, `saved-order`, `song`, `clip`, `person`, `church`, or a kind of the church's own |  |
@@ -142,7 +142,7 @@ costs:
 | `must_set` | Settings that have to be there before the provider can work. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
 | `check` * | How to tell that it's working. | [Fields of its own](#provider-check) |  |
 | `costs` * | What the church is told before it picks this one. | [Fields of its own](#provider-costs) |  |
-| `notes` | What anyone who uses it or mends it has to know about the other side, like how long a video is worked on before it can be seen. | A list. Each one: text, up to 700 characters |  |
+| `notes` | What anyone who uses it or fixes it has to know about the other side, like how long a video is worked on before it can be seen. | A list. Each one: text, up to 700 characters |  |
 | `was` | What did this before 0.12: the provider and its way. | A list. Each one: text, up to 60 characters |  |
 
 <a id="provider-tools"></a>

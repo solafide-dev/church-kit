@@ -197,7 +197,7 @@ All of it is in the church's own private repository, so another computer or anot
 
 ## How to read The Design
 
-These pages say how ChurchKit works, in every detail. Code is held against them, and where the two don't agree, one of them is changed. They're for the people who build ChurchKit, and not a guide for churches.
+These pages say how ChurchKit works, in every detail. The code is checked against them, and where the two don't agree, one of them is changed. They're for the people who build ChurchKit, and not a guide for churches.
 
 | You see | It means |
 | --- | --- |

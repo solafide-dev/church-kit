@@ -12,7 +12,7 @@ ChurchKit is free software for the work that a church repeats every week, like g
 
 ## The Design
 
-These pages say how ChurchKit works, in every detail. The code is held against them. Each one also says what isn't decided yet.
+These pages say how ChurchKit works, in every detail. The code is checked against them. Each one also says what isn't decided yet.
 
 ### Start here
 

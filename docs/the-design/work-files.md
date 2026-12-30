@@ -2,7 +2,7 @@
 
 # What ChurchKit writes while it works
 
-The files in `data/` and `work/` that ChurchKit writes by itself. Nobody edits them. They're here so that everyone who builds or mends ChurchKit knows exactly what's in them.
+The files in `data/` and `work/` that ChurchKit writes by itself. Nobody edits them. They're here so that everyone who builds or fixes ChurchKit knows exactly what's in them.
 
 A field with a star has to be there. Where a field is open, it links to the question.
 
@@ -375,7 +375,7 @@ What a worker is told before it starts. It never changes afterward.
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `worker` * | The worker's code. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
-| `run` | Which run it's for. Left out when somebody uses a tool by itself. | The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd` |
+| `run` | Which run it's for. Left out when someone uses a tool by itself. | The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd` |
 | `step` | Which step. | Small letters, digits and hyphens, like `main-channel` |
 | `part` | Which part of the tool, if it has several. | Small letters, digits and hyphens, like `main-channel` |
 | `tool` * | The tool. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |

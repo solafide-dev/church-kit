@@ -507,7 +507,7 @@ def questions_page() -> str:
         for q in re.findall(r"open-questions\.md#([a-z0-9-]+)", text):
             if q in back and page != "open-questions":
                 back[q].add(page)
-    out = [MADE, "", "# Open questions", "", f"What isn't decided yet: {len(held)} questions. Each page of The Design marks the places that hang on one. What's written there is the proposal, so that the whole can be read and compared. It isn't a decision.", "",
+    out = [MADE, "", "# Open questions", "", f"What isn't decided yet: {len(held)} questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, so that the whole can be read and compared. It isn't a decision.", "",
            "When a question is settled, it's taken off this list, and the mark on the page goes."]
     for group in QUESTIONS["groups"]:
         mine = {q: v for q, v in held.items() if v["group"] == group["id"]}
