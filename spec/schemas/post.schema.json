@@ -1,0 +1,56 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "post.schema.json",
+ "title": "Post",
+ "description": "One post of a sermon or a clip, from the moment its words are written until it's up.",
+ "x-status": "proposed",
+ "x-kept": "in a sermon or a clip, under `posts`",
+ "x-open": [
+  "posts-shape"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [],
+ "properties": {
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 300,
+   "description": "The title it goes out with."
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 20000,
+   "description": "The words it goes out with."
+  },
+  "link": {
+   "$ref": "common.schema.json#/$defs/address",
+   "description": "Its address, once it's up."
+  },
+  "id_there": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "The id that the website gave it."
+  },
+  "went_out": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When it went up."
+  },
+  "media": {
+   "$ref": "common.schema.json#/$defs/id",
+   "description": "Which copy in `media` it carries, if it carries the recording."
+  }
+ },
+ "examples": [
+  {
+   "title": "The Good Shepherd | John 10:1-18",
+   "words": "Jesus knows his sheep by name.",
+   "link": "https://www.youtube.com/watch?v=abc123XYZ_0",
+   "id_there": "abc123XYZ_0",
+   "went_out": "2026-03-08T22:22:41Z",
+   "media": "main-channel"
+  }
+ ]
+}

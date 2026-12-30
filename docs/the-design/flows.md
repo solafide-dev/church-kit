@@ -68,7 +68,7 @@ A step has a **name** that the church makes up, and a **tool** that says who doe
 
 [Each field, and what you can write in it](church-files.md#flow), is in the details. A field that ChurchKit doesn't know is a mistake, and it says so. The order of the steps doesn't matter.
 
-> **Open:** [Is a flow a YAML file?](open-questions.md#file-format)
+> **Open:** [Which files are YAML, and which are JSON?](open-questions.md#file-format)
 
 ## When a step runs
 
@@ -95,7 +95,7 @@ What a step waits for comes from two places:
 | `facebook` | Its words | `sermon.picture` | Its link | Nobody |
 | `website` | `sermon.title`, `sermon.date` | `sermon.summary` | The page | Nobody |
 
-No step makes the title and the passage. So a person gives them, and if they're missing, [ChurchKit asks](approvals.md#asking-for-something-that-s-missing).
+No step makes the title, so a person gives it. The passage can come from a person, or from the step `summary` if the preacher names it. If something is missing and no step is left that could make it, [ChurchKit asks a person](approvals.md#asking-for-something-thats-missing).
 
 It also draws the picture. Orange is a step that isn't done until someone has said yes:
 
@@ -277,7 +277,7 @@ There's one exception: **a service isn't finished before its day is over.** If t
 
 ## When something changes partway
 
-**A field changes.** Someone corrects the passage after the picture and the texts are made. What was made from it is [out of date](data.md#what-s-out-of-date), so those steps are done again, and nothing else is. If one of them has an `approval` line, the new version is shown to the same people.
+**A field changes.** Someone corrects the passage after the picture and the texts are made. What was made from it is [out of date](data.md#whats-out-of-date), so those steps are done again, and nothing else is. If one of them has an `approval` line, the new version is shown to the same people.
 
 **Someone gives a field that a step would have made.** That step is done, and the person's version is used.
 

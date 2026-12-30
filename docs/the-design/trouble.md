@@ -50,7 +50,7 @@ flowchart TD
 
 **One problem makes one message.** If YouTube is down for three weeks, the admin doesn't get a message every day. The message says what broke, what's waiting because of it, and exactly what to do.
 
-**Who hears** is `problems` in [the church's settings](church-files.md#the-church-s-settings). Without it, it's every admin. They're told in the way they're reached. If that's what's broken, ChurchKit uses the next way they have, and in the end the agent's chat.
+**Who hears** is `problems` in [the church's settings](church-files.md#the-churchs-settings). Without it, it's every admin. They're told in the way they're reached. If that's what's broken, ChurchKit uses the next way they have, and in the end the agent's chat.
 
 ## How an agent fixes something
 

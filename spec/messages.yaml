@@ -1,0 +1,151 @@
+# The words of every message that ChurchKit writes. What's in braces is filled in. A line whose blank is empty is left out.
+messages:
+  - name: approval
+    to: Whoever is asked
+    when: A step has made something, and has an `approval` line
+    words: |
+      Hi {name}! This is the AI agent that helps {church}.
+
+      {question} It's for {record}.
+
+      {what it is, whole}
+
+      Good to know: {notes}
+
+      If it's good, just say so. It's then used for {what comes next}. If something should be different, tell me what, and you'll get a new one. Nothing goes out without a yes.
+  - name: approval-again
+    to: Everyone who was asked before
+    when: It was made over
+    words: |
+      Here's the new {field} for {record}. {who} asked for this: "{note}"
+
+      {what it is, whole}
+
+      Is it okay now?
+  - name: change-asked
+    to: Everyone else who was asked
+    when: One person wants a change
+    words: |
+      {who} asked for a change to the {field} for {record}, so you don't have to answer my last message. You'll get the new one when it's ready.
+  - name: settled
+    to: Everyone who hasn't answered yet
+    when: There are enough yeses
+    words: |
+      {who} said yes to the {field} for {record}, so you don't have to answer anymore. Thanks!
+  - name: next-person
+    to: Whoever is next
+    when: Nobody has answered in time
+    words: |
+      Hi {name}! This is the AI agent that helps {church}. I haven't heard back from {who}, so I'm asking you.
+
+      {the question, as it was asked}
+  - name: find-out
+    to: Someone who can find out, and can't approve
+    when: The rule says `can_approve` is false
+    words: |
+      Hi {name}! This is the AI agent that helps {church}. I need an answer from {who}, and I haven't been able to reach them.
+
+      {the question, as it was asked}
+
+      Could you ask them, and tell me what they say, in their own words? You don't have to decide it yourself.
+  - name: reminder
+    to: Whoever was asked
+    when: A day has gone by without an answer
+    words: |
+      Hi {name}, I still need your answer about the {field} for {record}. Is it okay as it is?
+  - name: missing
+    to: Whoever `missing` names
+    when: A person has to give something, and no step is left that could make it
+    words: |
+      Hi {name}! This is the AI agent that helps {church}. For {record}, I still need {the fields}. Could you send me that? If you only know part of it, send me that part.
+  - name: opinion
+    to: Whoever is asked
+    when: Someone wants to know what they think
+    words: |
+      Hi {name}! This is the AI agent that helps {church}. I have a question for you.
+
+      {the question}
+
+      Just reply in your own words. Nothing is posted because of your answer.
+  - name: decision
+    to: Everyone who decides
+    when: The church decides something
+    words: |
+      Hi {name}! This is the AI agent that helps {church}. I need a yes or a no from you, and from {who else decides}. It's about this:
+
+      {the exact words}
+
+      If you'd like it to be different, tell me how. Everyone then sees the new version before it counts.
+  - name: hello
+    to: Someone new, or with a new address
+    when: They've been written down
+    words: |
+      Hi {name}! This is the AI agent that helps {church}. I may write to you here when the church has a question for you. Could you write back a word or two, so I know that this reaches you?
+  - name: serving
+    to: Whoever serves
+    when: A church has a step for it. These words are only a start
+    words: |
+      Hi {name}! You're on {role} this {day}, at {time}. If you can't make it, let me know.
+  - name: day-passed
+    to: Whoever `missing` names
+    when: Something had a day to go out, and nothing ran on that day
+    words: |
+      {record} was supposed to go out on {day}, and it didn't. It's ready. When should it go out?
+  - name: nobody-answered
+    to: An admin
+    when: Everyone was asked, and nobody answered
+    words: |
+      Nobody has answered about the {field} for {record}. I asked {who, how and when}. You can say yes or no yourself, or tell me who else to ask. Until then, it waits.
+  - name: said-no
+    to: Whoever may settle it
+    when: Someone said no
+    words: |
+      {who} said no to the {field} for {record}: "{words}"
+
+      It's on hold. Should it be made over, and how? Or should this sermon not go out?
+  - name: provider-broke
+    to: Whoever `problems` names
+    when: A provider stopped working
+    words: |
+      {provider} isn't working: {why}. This is waiting because of it: {what's waiting}. Everything else goes on.
+
+      To fix it: {what to do}. After that, it goes out by itself.
+  - name: step-failed
+    to: Whoever `problems` names
+    when: A step can't be done, after every try
+    words: |
+      I couldn't {what the tool does} for {record}: {why}. This is waiting because of it: {what's waiting}. {what to do}
+  - name: not-sure
+    to: Whoever `problems` names
+    when: Something may have been posted, and ChurchKit can't tell
+    words: |
+      I can't tell whether {record} was posted to {provider}. Could you look, and tell me if it's there? I won't post it again until I know.
+  - name: gone-there
+    to: Whoever `problems` names
+    when: A post isn't there anymore
+    words: |
+      The post of {record} isn't on {provider} anymore. Did someone take it down on purpose? If so, I'll leave it. If not, I can post it again.
+  - name: dropped
+    to: Whoever `problems` names
+    when: Something was too late to be useful
+    words: |
+      {what it is} for {record} didn't go out in time, because {why}. I've dropped it.
+  - name: change-waits
+    to: Whoever may say yes to it
+    when: A flow, a setting or a person was changed
+    words: |
+      {who} changed {what}. Here's what would be different:
+
+      {each difference}
+
+      Is that okay? Until you say yes, it goes on as before.
+  - name: new-admin
+    to: Everyone with a title
+    when: The only admin was gone, and someone else was made one
+    words: |
+      {who} can't be reached anymore, so {new admin} now decides about how ChurchKit works here. The reason: {why}. If that isn't right, tell me.
+  - name: bug
+    to: Whoever `problems` names
+    when: ChurchKit itself broke
+    words: |
+      ChurchKit itself has a bug, and it stopped this: {what}. It isn't anything you did. {whether it was reported}

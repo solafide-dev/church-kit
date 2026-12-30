@@ -163,7 +163,7 @@ The rule says who's next, and after how long. If there's no rule, or it has run 
 
 The regular check looks for questions that are due ([The schedule](agent.md#the-schedule)).
 
-> **Open:** [Does ChurchKit remind people, and how often?](open-questions.md#numbers)
+> **Open:** [How many tries, how long, how often?](open-questions.md#numbers)
 
 ## When a person gives it
 
@@ -178,7 +178,7 @@ If the pastor writes the summary, the step that would have written it is done. I
 | The agent or a helper | Yes |
 | A person's words, improved by the agent | Yes. The new words are the agent's |
 
-The church says which sources it trusts under `trusted` in [its settings](church-files.md#the-church-s-settings).
+The church says which sources it trusts under `trusted` in [its settings](church-files.md#the-churchs-settings).
 
 > **Open:** [What does it mean that a church trusts a source?](open-questions.md#trusted)
 
@@ -221,7 +221,7 @@ If the field came from a step with an `approval` line, the new version needs tha
 
 Some things only a person can give, like the title of next week's sermon. Nobody has to write that into a flow. If a step needs a title, no step makes one, and the sermon doesn't have one, ChurchKit asks.
 
-- **Who's asked** is under `missing` in [the church's settings](church-files.md#the-church-s-settings), in the same form as an approval. Without it, an admin is asked.
+- **Who's asked** is under `missing` in [the church's settings](church-files.md#the-churchs-settings), in the same form as an approval. Without it, an admin is asked.
 - **One message asks for everything that's missing** for that sermon.
 - **If only some of it comes back,** that's saved, and the same person is asked for the rest.
 - **If it was given somewhere else in the meantime,** the question is closed, and no reminder follows.

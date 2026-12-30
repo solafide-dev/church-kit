@@ -43,7 +43,7 @@ question: Is this picture okay?
 - **`needs`** is what it can't work without. A step with this tool doesn't run before that's there.
 - **`uses`** is what it takes along if it's there.
 - **`gives`** is what's there when it's done. `may_give` is what it makes if it can, like a passage that it found in the transcript.
-- **`remade_with`** says which changes make its result [out of date](data.md#what-s-out-of-date).
+- **`remade_with`** says which changes make its result [out of date](data.md#whats-out-of-date).
 
 [The contract, field by field](tool-files.md#contract), has the rest. [The list of tools](tool-list.md) has the contract of every tool that comes with ChurchKit.
 
@@ -126,7 +126,7 @@ Not every part is always needed. If a church uses one design for all of its pict
 
 A tool can also leave **notes**: things a person should know before they say yes, like "The recording is silent for 40 seconds near the start." They're shown with the next question.
 
-A problem that could go away, like a dropped connection, is tried again. A step gets three tries ([Running](running.md#when-a-worker-doesn-t-finish)).
+A problem that could go away, like a dropped connection, is tried again. A step gets three tries ([Running](running.md#when-a-worker-doesnt-finish)).
 
 ## Tools that send
 
@@ -251,7 +251,7 @@ It only counts after its check has passed. Nobody can just say that it works.
 
 **A check never posts or changes anything.** ChurchKit checks a provider before a flow that uses it. If the agent has to do the check and the provider worked in the past seven days, it isn't checked again.
 
-> **Open:** [How often is a provider checked, and what do the other numbers have to be?](open-questions.md#numbers)
+> **Open:** [How many tries, how long, how often?](open-questions.md#numbers)
 
 ### Setting one up
 
@@ -304,7 +304,7 @@ Changing one later takes a yes ([Who may do what](people.md#who-may-do-what)).
 Two settings are the same for many tools:
 
 - **`instructions`**, for every tool with an agent task in it: what this church always wants, in its own words, like "Never use the word *awesome*." It's added to the task.
-- **`late`**, for every tool that sends: [what to do if it's late](outbox.md#when-it-s-late-and-when-it-s-there-already).
+- **`late`**, for every tool that sends: [what to do if it's late](outbox.md#when-its-late-and-when-its-there-already).
 
 > **Open:** [Should ChurchKit remember what people say when they approve something?](open-questions.md#learning)
 

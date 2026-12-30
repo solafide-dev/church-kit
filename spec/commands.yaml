@@ -1,0 +1,67 @@
+# Every command. "was" says which command of 0.11 and 0.12 it takes the place of. Every old one is somewhere here, or under "gone".
+groups:
+  - title: Flows
+    commands:
+      - {use: "flow start FLOW [RECORD] [--FIELD VALUE]", does: "Starts a flow. It begins the record if there isn't one, with the fields that are given. `--missing FIELD` takes every record that lacks it, and `--limit N` only the newest few.", was: [start, run, join]}
+      - {use: "flow continue [FLOW or RECORD]", does: Goes on with whatever can go on, was: [next, go, do]}
+      - {use: flow answer CODE, does: "Hands in an agent task, and goes on", was: [do]}
+      - {use: "flow status [FLOW, RECORD or CODE]", does: "Shows how far everything is, and changes nothing. With `--log`, what a worker printed.", was: [next, map]}
+      - {use: "flow show FLOW [--changed]", does: "Shows a flow as a table and a picture. With `--changed`, what a change would do.", was: [map, flows]}
+      - {use: flow list, does: "Lists the church's flows: when each one starts, when it last ran, and what's on it", was: [flows]}
+      - {use: "flow again RECORD STEP [--note WORDS]", does: "Does a step over. The note says what should be different.", was: [do]}
+      - {use: "flow stop RECORD [FLOW]", does: Takes a record off a flow, was: [leave]}
+      - {use: flow put-away FLOW, does: "Moves a flow that nobody needs to `flows/put-away/`. `flow bring-back` takes it out again.", was: [flows]}
+  - title: The church's data
+    commands:
+      - {use: "new KIND --FIELD VALUE", does: "Begins a record, like next week's sermon", was: [start]}
+      - {use: "set RECORD FIELD VALUE [--by PERSON] [--note WORDS]", does: "Saves what a person said. A file is given as a path.", was: [set]}
+      - {use: unset RECORD FIELD, does: "Takes a field off, so that a step can make it", was: [unset]}
+      - {use: "show RECORD [FIELD]", does: "Shows a record: every field, who gave it, who said yes, and where it was posted", was: [show]}
+      - {use: "find KIND [WORDS] [--FIELD VALUE]", does: "Looks for records. `--missing FIELD` finds those that lack one, and `--made-before VERSION` those that an older ChurchKit made.", was: [find, songs, clips]}
+      - {use: "log [RECORD, FIELD or PERSON] [--since DAY]", does: Shows what happened, was: [show]}
+      - {use: note RECORD WORDS, does: "Adds a note to the log", was: [note]}
+      - {use: "field list [KIND]", does: "Lists every field, with what can be written in it", was: [pieces]}
+      - {use: "transcript correct RECORD --from WORDS --to WORDS", does: "Corrects a word in a transcript. `transcript check` looks for gaps, `transcript again` makes a new one, and `transcript try --hint WORD` shows whether a hint helps.", was: [transcripts]}
+      - {use: "service save-order RECORD NAME", does: Keeps an order of service for others to begin from, was: [save-order]}
+      - {use: "service serving DAY ROLE NAME", does: Writes down who does something on a day, was: [serving]}
+      - {use: "song same ID ID", does: "Says that two songs are the same, and puts them together. `song different` says that they aren't.", was: [songs]}
+  - title: Tools and providers
+    commands:
+      - {use: "use PROVIDER.TOOL [RECORD] [--SETTING VALUE]", does: "Uses one tool, outside a flow", was: [use, make, send]}
+      - {use: tool list, does: Lists every tool, was: [tools, tasks]}
+      - {use: "tool show NAME [--task]", does: "Shows a tool: its contract, and every setting with where it comes from. With `--task`, what the agent is asked.", was: [tool, tasks]}
+      - {use: provider list, does: "Lists every provider: those that are set up, and those that would work here", was: [providers]}
+      - {use: provider show ID, does: "Shows one, and everything that names it", was: [provider, place]}
+      - {use: provider add PROVIDER ID, does: "Sets one up, step by step", was: [provider]}
+      - {use: "provider check [ID]", does: "Checks one, or all that are due", was: [provider]}
+      - {use: provider off ID, does: Turns one off, was: [place]}
+      - {use: "outbox show [CODE]", does: "Shows what's waiting to be sent, and why"}
+      - {use: outbox send, does: "Sends what can be sent"}
+      - {use: outbox drop CODE, does: Takes something out before it goes}
+  - title: People
+    commands:
+      - {use: "people [--asked]", does: "Shows who's who. With `--asked`, who's asked what.", was: [people, who, map]}
+      - {use: "people add NAME", does: "Writes someone down. `people change`, `people remove` and `people hello` do what they say.", was: [people]}
+      - {use: "people admin NAME --instead-of NAME --why WORDS", does: "Makes someone an admin when the only one is gone", was: [people]}
+      - {use: "people import FILE", does: "Brings in a list of people from a table", was: [people]}
+      - {use: "may ACTION --by PERSON", does: Says whether someone may do or ask for something, was: [may, requests]}
+      - {use: "question list [--for PERSON]", does: "Lists what's open, and who's asked", was: [asked]}
+      - {use: "question answer CODE --by PERSON --means yes --words WORDS", does: "Hands in an answer. `--means` is one of `yes`, `no`, `change`, `found` and `unclear`.", was: [answer, pass]}
+      - {use: question check, does: "Reads replies, reminds people, and asks the next person"}
+      - {use: ask WHO WORDS, does: "Asks someone what they think. It's never a yes to anything.", was: [ask]}
+      - {use: tell WHO WORDS, does: "Sends someone a message, in the way they're reached", was: [tell]}
+      - {use: change list, does: "Lists changes to flows, settings and people that wait for a yes. `change show` has the details.", was: [agree]}
+  - title: ChurchKit itself
+    commands:
+      - {use: check, does: "Reads everything, says what's wrong, and changes nothing", was: [check, checks]}
+      - {use: "save [WORDS]", does: "Saves to the church's repository now", was: [save]}
+      - {use: get, does: Brings in what was saved from another computer, was: [pull]}
+      - {use: "look PART", does: "The church's look: `look status`, `look show`, `look approve`, `look remember`", was: [design]}
+      - {use: setup, does: "Says what's next in the setup. Its parts can be run by themselves: `setup skills`, `setup fetch`, `setup website`, `setup copy`, `setup send-from-here`.", was: [setup, skills, fetch]}
+      - {use: "update [--to VERSION]", does: "Gets a new version, and moves the data if it has to. `update show` says what's new, and `update done` that the agent has done its part.", was: [update, version, migrate]}
+      - {use: "report KIND", does: "Tells the people who make ChurchKit about something. `report look WORDS` searches what others wrote.", was: [report]}
+gone:
+  remind: "A reminder is a step with `churchkit.send-message`, in a flow for services."
+  plan: "Nobody has to work out the order of the steps anymore. The agent writes the list."
+  edges: "Showing the words at each end is part of the question about a cut."
+  reference: "It writes pages for the people who make ChurchKit. It isn't for churches."

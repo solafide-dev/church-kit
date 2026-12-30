@@ -115,7 +115,8 @@
      }
     }
    },
-   "description": "The words as they appear on the screen. It's a list of phrases. Each phrase is a list of lines, and each line is a list of words, with each word as start, end and text."
+   "description": "The words as they appear on the screen. It's a list of phrases. Each phrase is a list of lines, and each line is a list of words, with each word as start, end and text.",
+   "x-write": "A list of phrases. A phrase is a list of lines, and a line is a list of words. Each word is `[start, end, \"word\"]`, in seconds from the start of the clip"
   },
   "preacher": {
    "type": "array",
@@ -209,41 +210,7 @@
      "$ref": "common.schema.json#/$defs/id"
     },
     "additionalProperties": {
-     "type": "object",
-     "description": "One post, from the moment its words are written.",
-     "additionalProperties": false,
-     "properties": {
-      "title": {
-       "type": "string",
-       "minLength": 1,
-       "maxLength": 300,
-       "description": "The title it goes out with."
-      },
-      "words": {
-       "type": "string",
-       "minLength": 1,
-       "maxLength": 20000,
-       "description": "The words it goes out with."
-      },
-      "link": {
-       "$ref": "common.schema.json#/$defs/address",
-       "description": "Its address, once it's up."
-      },
-      "id_there": {
-       "type": "string",
-       "minLength": 1,
-       "maxLength": 200,
-       "description": "The id that the website gave it."
-      },
-      "went_out": {
-       "$ref": "common.schema.json#/$defs/when",
-       "description": "When it went up."
-      },
-      "media": {
-       "$ref": "common.schema.json#/$defs/id",
-       "description": "Which copy in `media` it carries, if it carries the recording."
-      }
-     }
+     "$ref": "post.schema.json"
     },
     "x-key": "The tool that posts it, like `post-video`"
    },
@@ -322,105 +289,14 @@
   },
   "sources": {
    "type": "object",
-   "description": "For each field, where it came from. A field with no line here was written by a person.",
+   "description": "For each field, where it came from. A field with no line here was typed into the file by hand, and counts as a person's.",
    "propertyNames": {
     "$ref": "common.schema.json#/$defs/field-name"
    },
    "additionalProperties": {
-    "type": "object",
-    "description": "Where one field came from.",
-    "additionalProperties": false,
-    "required": [
-     "version",
-     "by",
-     "at"
-    ],
-    "properties": {
-     "version": {
-      "$ref": "common.schema.json#/$defs/version",
-      "description": "Which version of the field this is. It goes up by one each time the field changes."
-     },
-     "print": {
-      "$ref": "common.schema.json#/$defs/fingerprint",
-      "description": "A mark of exactly what this version says."
-     },
-     "by": {
-      "$ref": "common.schema.json#/$defs/by"
-     },
-     "who": {
-      "$ref": "common.schema.json#/$defs/person",
-      "description": "The person, if a person gave it."
-     },
-     "tool": {
-      "$ref": "common.schema.json#/$defs/tool",
-      "description": "The tool that made it, if one did."
-     },
-     "model": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 80,
-      "description": "The AI model, if one was used."
-     },
-     "churchkit": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 20,
-      "description": "The version of ChurchKit that saved it. After an update, that's how to find what an older one made."
-     },
-     "at": {
-      "$ref": "common.schema.json#/$defs/when",
-      "description": "When."
-     },
-     "found": {
-      "type": "boolean",
-      "description": "Whether there was anything to find. `false` means that a tool looked and it wasn't there, like a passage nobody named. The field is empty then, and nobody looks again until what it was made from changes.",
-      "default": true
-     },
-     "made_from": {
-      "type": "object",
-      "description": "What it was made from, and which version of each.",
-      "propertyNames": {
-       "$ref": "common.schema.json#/$defs/field"
-      },
-      "additionalProperties": {
-       "$ref": "common.schema.json#/$defs/version"
-      }
-     },
-     "approval": {
-      "type": "object",
-      "description": "The yes it has. Left out if nobody was asked, or while they're still being asked.",
-      "additionalProperties": false,
-      "required": [
-       "by",
-       "version",
-       "at"
-      ],
-      "properties": {
-       "by": {
-        "type": "array",
-        "description": "Everyone whose yes counts for it.",
-        "items": {
-         "$ref": "common.schema.json#/$defs/person"
-        },
-        "minItems": 1,
-        "uniqueItems": true
-       },
-       "version": {
-        "$ref": "common.schema.json#/$defs/version",
-        "description": "The version they said yes to."
-       },
-       "at": {
-        "$ref": "common.schema.json#/$defs/when",
-        "description": "When the last yes that was needed came in."
-       },
-       "question": {
-        "$ref": "common.schema.json#/$defs/code",
-        "description": "The question they answered. The log has their words."
-       }
-      }
-     }
-    }
+    "$ref": "source.schema.json"
    },
+   "x-key": "the field, like `summary`",
    "x-open": [
     "versions"
    ]

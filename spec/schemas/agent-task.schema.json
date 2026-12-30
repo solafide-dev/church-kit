@@ -112,7 +112,7 @@
    "minimum": 0,
    "maximum": 3,
    "x-open": [
-    "tries"
+    "numbers"
    ]
   },
   "based_on": {

@@ -1,0 +1,123 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "source.schema.json",
+ "title": "Where a field came from",
+ "description": "What each field remembers next to its value: which version it is, who or what made it, from what, and who said yes.",
+ "x-status": "decided",
+ "x-kept": "in each record, under `sources`",
+ "x-open": [
+  "versions"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "version",
+  "by",
+  "at"
+ ],
+ "properties": {
+  "version": {
+   "$ref": "common.schema.json#/$defs/version",
+   "description": "Which version of the field this is. It goes up by one each time the field changes."
+  },
+  "print": {
+   "$ref": "common.schema.json#/$defs/fingerprint",
+   "description": "A mark of exactly what this version says."
+  },
+  "by": {
+   "$ref": "common.schema.json#/$defs/by"
+  },
+  "who": {
+   "$ref": "common.schema.json#/$defs/person",
+   "description": "The person, if a person gave it."
+  },
+  "tool": {
+   "$ref": "common.schema.json#/$defs/tool",
+   "description": "The tool that made it, if one did."
+  },
+  "model": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80,
+   "description": "The AI model, if one was used."
+  },
+  "churchkit": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 20,
+   "description": "The version of ChurchKit that saved it. After an update, that's how to find what an older one made."
+  },
+  "at": {
+   "$ref": "common.schema.json#/$defs/when",
+   "description": "When."
+  },
+  "found": {
+   "type": "boolean",
+   "description": "Whether there was anything to find. `false` means that a tool looked and it wasn't there, like a passage nobody named. The field is empty then, and nobody looks again until what it was made from changes.",
+   "default": true
+  },
+  "made_from": {
+   "type": "object",
+   "description": "What it was made from, and which version of each.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/field"
+   },
+   "additionalProperties": {
+    "$ref": "common.schema.json#/$defs/version"
+   }
+  },
+  "approval": {
+   "type": "object",
+   "description": "The yes it has. Left out if nobody was asked, or while they're still being asked.",
+   "additionalProperties": false,
+   "required": [
+    "by",
+    "version",
+    "at"
+   ],
+   "properties": {
+    "by": {
+     "type": "array",
+     "description": "Everyone whose yes counts for it.",
+     "items": {
+      "$ref": "common.schema.json#/$defs/person"
+     },
+     "minItems": 1,
+     "uniqueItems": true
+    },
+    "version": {
+     "$ref": "common.schema.json#/$defs/version",
+     "description": "The version they said yes to."
+    },
+    "at": {
+     "$ref": "common.schema.json#/$defs/when",
+     "description": "When the last yes that was needed came in."
+    },
+    "question": {
+     "$ref": "common.schema.json#/$defs/code",
+     "description": "The question they answered. The log has their words."
+    }
+   }
+  }
+ },
+ "examples": [
+  {
+   "version": 2,
+   "by": "agent",
+   "tool": "churchkit.write-summary",
+   "churchkit": "0.12.0",
+   "at": "2026-03-08T17:52:00Z",
+   "made_from": {
+    "sermon.transcript": 1
+   },
+   "approval": {
+    "by": [
+     "person.ada-vale"
+    ],
+    "version": 2,
+    "at": "2026-03-08T18:05:12Z",
+    "question": "91c0"
+   }
+  }
+ ]
+}

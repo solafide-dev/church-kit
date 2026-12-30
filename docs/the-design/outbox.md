@@ -104,7 +104,7 @@ ChurchKit checks these every time, even if the entry has been waiting for weeks:
 1. **Is anything in it waiting for a yes?** A yes stays good while an entry waits. If a field was changed since then and its step has an `approval` line, it needs a new yes, and then the new version goes out.
 2. **Has it been tested?** The first time a provider is used for this, [the church sees a test](tools.md#setting-one-up).
 3. **Is it the day?** A sermon can have [a day to go out](flows.md#when-it-goes-out-and-where-it-goes).
-4. **Does it break one of [the church's own rules](flows.md#a-church-s-own-rules)?**
+4. **Does it break one of [the church's own rules](flows.md#a-churchs-own-rules)?**
 5. **Is the provider working?**
 6. **Is it there already?**
 

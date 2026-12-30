@@ -1,0 +1,22 @@
+# The pages of The Design that are made from the schemas and the lists, and which schema is on which page.
+made:
+  - page: records
+    title: Records, field by field
+    about: |
+      Every kind of record that ChurchKit keeps, with every field and what can be written in it. [What ChurchKit keeps](data.md) explains how they work together.
+    schemas: [sermon, transcript, post, clip, service, line, saved-order, song, person, church, source, topics]
+  - page: church-files
+    title: What a church writes
+    about: |
+      The files that a church has decided something in: its flows, its settings, and what it built itself. The agent writes them, and [a change counts after a yes](people.md#how-a-change-waits-for-its-yes).
+    schemas: [flow, asking, church-settings, people-settings, who-may, agent, configured-provider, own-kind, rule]
+  - page: work-files
+    title: What ChurchKit writes while it works
+    about: |
+      The files in `data/` and `work/` that ChurchKit writes by itself. Nobody edits them. They're here so that everyone who builds or mends ChurchKit knows exactly what's in them.
+    schemas: [run, question, outbox-entry, log-line, provider-state, worker-step, worker-status, worker-result, agent-task, answer, agreed, schedule-state, computers, version-state, fault, report]
+  - page: tool-files
+    title: What tools and providers say about themselves
+    about: |
+      A contract says what a tool's name stands for. A provider says which tools it offers, and what it needs. [Tools and providers](tools.md) explains both.
+    schemas: [contract, provider]

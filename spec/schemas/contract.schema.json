@@ -64,7 +64,7 @@
     "x-refers-to": [
      "contract-field"
     ],
-    "x-write": "`record.` and a field, like `record.title`, and [some other forms](#how-a-contract-names-a-field)"
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
    },
    "uniqueItems": true
   },
@@ -78,7 +78,7 @@
     "x-refers-to": [
      "contract-field"
     ],
-    "x-write": "`record.` and a field, like `record.title`, and [some other forms](#how-a-contract-names-a-field)"
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
    },
    "uniqueItems": true
   },
@@ -92,7 +92,7 @@
     "x-refers-to": [
      "contract-field"
     ],
-    "x-write": "`record.` and a field, like `record.title`, and [some other forms](#how-a-contract-names-a-field)"
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
    },
    "uniqueItems": true
   },
@@ -106,7 +106,7 @@
     "x-refers-to": [
      "contract-field"
     ],
-    "x-write": "`record.` and a field, like `record.title`, and [some other forms](#how-a-contract-names-a-field)"
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
    },
    "uniqueItems": true
   },
@@ -120,7 +120,7 @@
     "x-refers-to": [
      "contract-field"
     ],
-    "x-write": "`record.` and a field, like `record.title`, and [some other forms](#how-a-contract-names-a-field)"
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
    },
    "uniqueItems": true,
    "x-open": [
@@ -137,7 +137,7 @@
     "x-refers-to": [
      "contract-field"
     ],
-    "x-write": "`record.` and a field, like `record.title`, and [some other forms](#how-a-contract-names-a-field)"
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
    },
    "uniqueItems": true
   },
@@ -159,7 +159,7 @@
     "x-refers-to": [
      "contract-field"
     ],
-    "x-write": "`record.` and a field, like `record.title`, and [some other forms](#how-a-contract-names-a-field)"
+    "x-write": "`record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field)"
    },
    "uniqueItems": true
   },

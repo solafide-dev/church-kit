@@ -1,0 +1,374 @@
+<!-- Made by spec/make.py. Change what it's made from in spec/, and not this page. -->
+
+# What a church writes
+
+The files that a church has decided something in: its flows, its settings, and what it built itself. The agent writes them, and [a change counts after a yes](people.md#how-a-change-waits-for-its-yes).
+
+A field with a star has to be there. Where a field is open, it links to the question.
+
+## Flow
+
+What a church wants done with one kind of record, as a list of steps.
+
+> **Not all of it is decided.** Open: [Which files are YAML, and which are JSON?](open-questions.md#file-format)
+
+**Where it is:** `flows/<name>.yaml`. **Who writes it:** The church, with its agent. **Its schema:** `spec/schemas/flow.schema.json`
+
+```yaml
+title: Sunday's sermon
+about: From the recording to YouTube, Facebook and the website
+works_on: sermon
+starts: Sunday 15:00
+steps:
+  - name: transcript
+    tool: whisper.transcribe
+  - name: picture
+    tool: churchkit.make-card
+    requires:
+      - sermon.passage
+    approval: title.elder
+```
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `title` * | What people call it. | Text, up to 120 characters |
+| `about` | What it's for, in a sentence. | Text, up to 300 characters |
+| `works_on` * | The kind of record that goes through it. | `sermon`, `service`, `song`, `clip`, `church` for the church as a whole, or a kind of the church's own |
+| `starts` | When it starts by itself, and for which record. Without it, somebody asks for it. [Open](open-questions.md#which-record) | Days and a time, like `Sunday 15:00`, `Monday, Thursday 18:30` or `every day 07:00`: it's for the record of that day.<br>`{ at: every day 07:00, finds: podcast.import-sermons }`: that tool looks for new ones, and the flow starts for each.<br>`{ new: clip }`: it starts for each new record of that kind |
+| `steps` * | The steps. Their order doesn't matter. | A list. [Each line has fields of its own](#flow-steps) |
+
+<a id="flow-steps"></a>
+
+### Flow: `steps`
+
+One step.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `name` * | What you call this step. You make it up, and each name is used once. | Small letters, digits and hyphens, like `main-channel` |
+| `tool` * | Who does it, and what. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |
+| `settings` | Settings for that tool, for this step only. | The settings that the tool has, by name |
+| `requires` | What this church wants to wait for, in addition to what the tool needs. | A list. Each one: A field like `sermon.subtitles`, or a step like `step.level` |
+| `approval` | Who has to say yes to what the step made before it's done. Without it, nobody is asked. | One name like `title.elder`, or [who is asked](#who-is-asked) in full |
+
+**What else is checked:**
+
+- Every tool belongs to a provider that's set up, and the settings fit that tool.
+- Every field in `requires` is a field of the record that the flow works on.
+- Every step in `requires` is in the same flow, and no two steps wait for each other.
+- Everything a tool needs is made by a step, or is something a person can give.
+- No two steps make the same field.
+- Everyone in `approval` exists: a title from the church's list, a role, or a person.
+
+## Who is asked
+
+Who is asked for a yes or an answer, and what happens if none comes.
+
+> **Carried over.** This is how it is today. We haven't gone over it for The Design yet.
+
+```json
+{
+  "who": "title.elder",
+  "how_many": 2,
+  "if_nobody_answers": [{"after": "1 day", "ask": "title.admin"}]
+}
+```
+
+| Field | What it's for | What you can write | If left out |
+| --- | --- | --- | --- |
+| `who` * | Who is asked. If it's a title that several people have, all of them are asked at once. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` |  |
+| `how_many` | How many have to say yes. | A whole number, `all`, or `one-of-each` | `1` |
+| `in_turn` | Ask one person at a time, and wait this long before asking the next. Without it, everyone is asked at once. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |  |
+| `if_nobody_answers` | What happens when nobody has answered. Each line starts counting when the one before it was asked. | A list. [Each line has fields of its own](#who-is-asked-if-nobody-answers) |  |
+| `only` | Whether nobody else can say yes, not even an admin. [Open](open-questions.md#admin-yes) | `true` or `false` | `false` |
+
+<a id="who-is-asked-if-nobody-answers"></a>
+
+### Who is asked: `if_nobody_answers`
+
+One line.
+
+| Field | What it's for | What you can write | If left out |
+| --- | --- | --- | --- |
+| `after` * | How long to wait. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |  |
+| `ask` | Who is asked next. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` |  |
+| `another_way` | Ask the same people again, by the next way they can be reached, instead of asking someone else. | `true` or `false` | `false` |
+| `can_approve` | Whether their yes counts. If not, they're asked to go and find out. | `true` or `false` | `true` |
+
+**What else is checked:**
+
+- Everyone who's named can be reached by a provider that also brings replies back.
+
+## The church's settings
+
+What ChurchKit has to know about a church as a whole.
+
+> **Proposed.** This is a first draft that nobody has agreed to yet.
+
+**Where it is:** `config/church.yaml`. **Who writes it:** The church. **Its schema:** `spec/schemas/church-settings.schema.json`
+
+```yaml
+name: Grace Church
+location: Springfield, Ohio
+website: https://example.org
+time_zone: America/Chicago
+missing:
+  who: role.preacher
+  if_nobody_answers:
+    - after: 3 hours
+      ask: title.admin
+reports: "yes"
+```
+
+| Field | What it's for | What you can write | If left out |
+| --- | --- | --- | --- |
+| `name` * | The church's name. It's used in messages, posts and pictures. | Text, up to 200 characters |  |
+| `location` | Where it is, like "Springfield, Ohio". | Text, up to 200 characters |  |
+| `website` | The church's own website. | An address that starts with `https://` |  |
+| `time_zone` * | The clock that every date and time goes by. | A name from the list of time zones, like `America/Chicago` |  |
+| `language` | The language of the services, and of what's written about them. | A language code, like `en` | `en` |
+| `missing` | Who is asked for something that's missing, like a title. Without it, an admin is. | [Fields of its own](church-files.md#who-is-asked) |  |
+| `problems` | Who hears when something breaks. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
+| `trusted` | Configured providers whose data counts as approved, like the church's planning program. [Open](open-questions.md#trusted) | A list. Each one: The id of a configured provider, like `main-channel` |  |
+| `saves_with` | Which configured provider saves the church's work. | The id of a configured provider, like `main-channel` | `github` |
+| `at_once` | How many steps can run at the same time. Without it, it's 2 on a computer with four or more processors, and otherwise 1. | A whole number from 1 to 16 |  |
+| `ccli_license` | The church's CCLI license number. It's shown with the words of songs that need a license. | Digits, in quotes, like `"1234567"` |  |
+| `updates` | How this church gets new versions of ChurchKit. | [Fields of its own](#the-churchs-settings-updates) |  |
+| `reports` | Whether the agent can report problems to the people who make ChurchKit, in public. | `ask`: The church hasn't been asked yet<br>`yes`: It can, without asking each time<br>`no`: It can't, and doesn't ask again | `ask` |
+
+<a id="the-churchs-settings-updates"></a>
+
+### The church's settings: `updates`
+
+How this church gets new versions of ChurchKit.
+
+| Field | What it's for | What you can write | If left out |
+| --- | --- | --- | --- |
+| `look` | Whether ChurchKit says when there's a new version. It looks at the public list once a day, and sends nothing about the church. | `true` or `false` | `true` |
+| `stay_on` | A version to stay on. Without it, the newest one is offered. | A version, like `0.12.0` |  |
+| `from` | Where new versions come from. | An address that starts with `https://` | `https://github.com/solafide-dev/church-kit.git` |
+
+## Titles and roles
+
+The titles that a church uses.
+
+> **Proposed.** This is a first draft that nobody has agreed to yet. Open: [Is there a list of titles, or can any word be one?](open-questions.md#titles-list)
+
+**Where it is:** `config/people.yaml`. **Who writes it:** The church. **Its schema:** `spec/schemas/people-settings.schema.json`
+
+```yaml
+titles:
+  admin:
+    called: Admin
+  elder:
+    called: Elder
+  pastor:
+    called: Pastor
+    counts_as:
+      - elder
+```
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `titles` * | Every title at this church. | A table: the title, as it's used in a flow after `title.`, with [fields of its own](#titles-and-roles-titles) |
+
+<a id="titles-and-roles-titles"></a>
+
+### Titles and roles: `titles`
+
+One title.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `called` * | How the church writes it, like "Elder". | Text, up to 80 characters |
+| `counts_as` | Titles that this one includes. If a pastor counts as an elder, asking an elder can mean the pastor. | A list. Each one: A title from the church's list, like `elder` |
+
+**What else is checked:**
+
+- `admin` is always on the list.
+
+## Who may do what
+
+What takes someone's yes at this church, apart from the steps of a flow.
+
+> **Carried over.** This is how it is today. We haven't gone over it for The Design yet. Open: [What takes a yes besides the steps of a flow?](open-questions.md#who-may)
+
+**Where it is:** `config/who-may.yaml`. **Who writes it:** The church. **Its schema:** `spec/schemas/who-may.schema.json`
+
+```yaml
+change_flows: title.admin
+correct:
+  - title.elder
+  - title.office
+requests:
+  change the wording on the website:
+    who: title.elder
+    then: propose
+```
+
+| Field | What it's for | What you can write | If left out |
+| --- | --- | --- | --- |
+| `change_flows` | Who can say yes to a new or changed flow. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
+| `change_settings` | Who can say yes to a changed setting, a provider that's set up, or something new in `custom/`. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
+| `change_people` | Who can say yes to a new person, a title, or a change in how someone is reached. A person can also change their own address, from one that already worked. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
+| `change_this` | Who can say yes to a change in this file. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
+| `approve_look` | Who can say yes to the church's look. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
+| `settle` | Who can settle it when someone said no, or when nobody can answer. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
+| `correct` | Who can correct a sermon, a service or a song. Without it, anyone the agent listens to can. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` |  |
+| `requests` | Things people can ask the agent for, in the church's own words. | A table: what they ask for, like "change the wording on the website", with [fields of its own](#who-may-do-what-requests) |  |
+
+<a id="who-may-do-what-requests"></a>
+
+### Who may do what: `requests`
+
+One request.
+
+| Field | What it's for | What you can write | If left out |
+| --- | --- | --- | --- |
+| `who` * | Who can ask for it. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` |  |
+| `then` | What the agent does. | `propose`: It asks the owner first<br>`do`: It does it, and tells the owner | `propose` |
+
+## The agent
+
+Which agent this church has, and what it can do. ChurchKit compares it with what a provider needs.
+
+> **Proposed.** This is a first draft that nobody has agreed to yet. Open: [What does ChurchKit have to know about an agent?](open-questions.md#agent-can)
+
+**Where it is:** `config/agent.yaml`. **Who writes it:** The church, at setup. **Its schema:** `spec/schemas/agent.schema.json`
+
+```yaml
+kind: muse
+can:
+  - browser
+  - browser-upload
+  - browser-download
+connected_to:
+  mail: {}
+  muse-network: {}
+  github:
+    asks_each_time: true
+waits: 10 minutes
+helpers:
+  churchkit.write-summary: gemini
+```
+
+| Field | What it's for | What you can write | If left out |
+| --- | --- | --- | --- |
+| `kind` * | Which agent it is. | `muse`: Muse, by Meta<br>`grokbot`: GrokBot, by xAI<br>`claude`: Claude Code<br>`codex`: Codex<br>`other`: Any other agent |  |
+| `can` | What it can do besides running commands and working with files. | A list of these:<br>`browser`: Use a browser that stays signed in<br>`browser-upload`: Choose a file from this computer on a website<br>`browser-download`: Save a file from a website to this computer |  |
+| `connected_to` | Services it has a connection of its own to. | A table: one of `mail` (its own mailbox), `gmail`, `drive`, `github`, `youtube`, `facebook` and `muse-network`, with [fields of its own](#the-agent-connected-to) |  |
+| `waits` | How long it can wait for one command. After that, the command ends and says when to come back. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` | `10 minutes` |
+| `helpers` | Which tools a helper does instead of the agent. | A table: the tool, like `churchkit.write-summary`, and then the id of a configured provider, like `main-channel` |  |
+
+<a id="the-agent-connected-to"></a>
+
+### The agent: `connected_to`
+
+One connection.
+
+| Field | What it's for | What you can write | If left out |
+| --- | --- | --- | --- |
+| `asks_each_time` | Whether someone has to press a button in the agent's app each time it's used. Such a connection can't do anything by itself. | `true` or `false` | `false` |
+
+**What else is checked:**
+
+- Each thing in `can` was tried once at setup, and isn't only claimed.
+
+## Configured provider
+
+A provider that this church has set up, with an id.
+
+**Where it is:** `config/providers/<id>.yaml`. **Who writes it:** The church, with its agent. **Its schema:** `spec/schemas/configured-provider.schema.json`
+
+```yaml
+id: main-channel
+provider: youtube-browser
+account: Grace Church
+settings:
+  visibility: public
+  playlist: Sermons
+looks_with: youtube-public
+```
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `id` * | What stands before the dot in a flow. You make it up, and it never changes, even if the provider does. | Small letters, digits and hyphens, like `main-channel` |
+| `provider` * | Which provider it is. | The name of a provider, like `youtube-browser` |
+| `account` | The channel, page, mailbox or folder it belongs to, by its name. Never a private address. | Text, up to 200 characters |
+| `settings` | What this church always wants here. A step in a flow can still choose something else. | The settings that the provider has, by name |
+| `tools` | Settings for one of its tools, for every flow. | A table: the tool, like `write-posts`, and then the settings that the tool has, by name |
+| `keys` | If the provider needs a key: the name that this church keeps it under. Two providers of the same kind need two names. [Open](open-questions.md#keys) | A table: the key, like `token`, and then a name in capital letters like `YOUTH_PAGE_TOKEN`, or `store:` and the name it has in the agent's own safe storage, like `store:custom.facebook-page` |
+| `looks_with` | Another configured provider that sees the same account. ChurchKit uses it to check what was sent. [Open](open-questions.md#look-with) | The id of a configured provider, like `main-channel` |
+
+**What else is checked:**
+
+- No key, password or code is in it.
+- If the provider can be set up only once, there's only one.
+
+## A kind of record of the church's own
+
+Something that a church keeps track of, like a retreat or a class.
+
+> **Carried over.** This is how it is today. We haven't gone over it for The Design yet. Open: [Can a church add its own fields to a sermon?](open-questions.md#own-kinds)
+
+**Where it is:** `custom/kinds/<name>.yaml`. **Who writes it:** A church, with its agent. **Its schema:** `spec/schemas/own-kind.schema.json`
+
+```yaml
+name: retreat
+title: Retreat
+about: A weekend away.
+fields:
+  title:
+    $ref: sermon.schema.json#/properties/title
+    description: What it's called.
+  date:
+    $ref: common.schema.json#/$defs/date
+    description: The first day.
+  camp:
+    type: string
+    maxLength: 200
+    description: Where it is.
+needs:
+  - title
+  - date
+told_apart_by:
+  - date
+  - title
+```
+
+| Field | What it's for | What you can write | If left out |
+| --- | --- | --- | --- |
+| `name` * | Its name. In a flow, it's what `works_on` says and what stands before the dot. | Small letters, digits and hyphens, like `main-channel` |  |
+| `title` * | What people call one. | Text, up to 80 characters |  |
+| `about` * | What it is, in a sentence. | Text, up to 300 characters |  |
+| `fields` * | Its fields. A field can point to one that ChurchKit has, or have a shape of its own. | A table: the field, and then a JSON Schema with a `description` |  |
+| `needs` * | Fields that every one has. | A list. Each one: Small letters, digits and underscores, like `sermon_bounds` |  |
+| `told_apart_by` * | Fields that tell one from another. The id is made from them. | A list. Each one: Small letters, digits and underscores, like `sermon_bounds` |  |
+| `kept` | Where the records are kept. | `repository`: With everything else, in `data/`<br>`computer`: Only on this computer, in `work/` | `repository` |
+
+## A rule of the church's own
+
+Something that has to be true before a record goes out.
+
+> **Carried over.** This is how it is today. We haven't gone over it for The Design yet. Open: [What can a church's own rule say?](open-questions.md#own-rules)
+
+**Where it is:** `custom/rules/<name>.yaml`. **Who writes it:** A church, with its agent. **Its schema:** `spec/schemas/rule.schema.json`
+
+```yaml
+name: passage-on-every-sermon
+title: Every sermon has a passage
+for: sermon
+needs:
+  - sermon.passage
+breaks: held
+```
+
+| Field | What it's for | What you can write | If left out |
+| --- | --- | --- | --- |
+| `name` * | Its name. | Small letters, digits and hyphens, like `main-channel` |  |
+| `title` * | What it says, in a few words. | Text, up to 120 characters |  |
+| `about` | Why, in a sentence. | Text, up to 300 characters |  |
+| `for` * | The kind of record it's about. | A kind of record |  |
+| `needs` | Fields that have to be there. | A list. Each one: The kind of record, a dot and the field, like `sermon.passage` |  |
+| `shapes` | Fields that have to fit a shape of the church's own. | A table: the field, like `sermon.title`, and then a JSON Schema with a `description` |  |
+| `breaks` | What happens to a record that breaks it. | `held`: It doesn't go out, and nothing else is stopped<br>`told`: It goes out, and the admin hears about it | `held` |

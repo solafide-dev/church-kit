@@ -212,7 +212,7 @@
     "properties": {
      "id": {
       "$ref": "common.schema.json#/$defs/id",
-      "description": "What this copy is called in the record, such as \"stream\" or \"episode\". Left out, the kit names it for its place."
+      "description": "What this copy is called in the record, like `stream` or `episode`. ChurchKit makes one up if it's left out."
      },
      "at": {
       "type": "string",
@@ -242,7 +242,7 @@
      },
      "id_there": {
       "type": "string",
-      "description": "The place's own id for it: a video's id, an episode's id."
+      "description": "The id that the website gave it."
      },
      "duration": {
       "$ref": "common.schema.json#/$defs/seconds",
@@ -282,13 +282,18 @@
   },
   "transcript": {
    "type": "object",
-   "required": [
-    "model",
-    "duration",
-    "segments"
-   ],
+   "description": "What was said, with times. The sentences are in [a file of their own](#transcript).",
    "additionalProperties": false,
+   "required": [
+    "file"
+   ],
    "properties": {
+    "file": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "The name of the file, in `data/transcripts/`."
+    },
     "model": {
      "type": "string",
      "minLength": 1,
@@ -299,110 +304,11 @@
      "$ref": "common.schema.json#/$defs/seconds",
      "description": "How long the recording it was made from is."
     },
-    "filled": {
-     "type": "array",
-     "items": {
-      "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
-      "prefixItems": [
-       {
-        "type": "number",
-        "minimum": 0
-       },
-       {
-        "type": "number",
-        "minimum": 0
-       }
-      ]
-     },
-     "description": "Stretches that were skipped the first time and were transcribed again, each as start and end."
-    },
-    "refill": {
-     "type": "number",
-     "exclusiveMinimum": 0,
-     "description": "How long a gap has to be before it's transcribed again, in seconds."
-    },
-    "punctuated": {
-     "type": "integer",
-     "exclusiveMinimum": 0,
-     "description": "How many sentences got their punctuation in a second pass."
-    },
-    "invented": {
-     "type": "array",
-     "items": {
-      "type": "array",
-      "minItems": 3,
-      "maxItems": 3,
-      "prefixItems": [
-       {
-        "type": "number",
-        "minimum": 0
-       },
-       {
-        "type": "number",
-        "minimum": 0
-       },
-       {
-        "type": "string"
-       }
-      ]
-     },
-     "description": "Lines that the transcriber made up over silence and that were taken out, each as start, end and words."
-    },
-    "unheard": {
-     "type": "array",
-     "items": {
-      "type": "array",
-      "minItems": 3,
-      "maxItems": 3,
-      "prefixItems": [
-       {
-        "type": "number",
-        "minimum": 0
-       },
-       {
-        "type": "number",
-        "minimum": 0
-       },
-       {
-        "type": "number",
-        "minimum": 0
-       }
-      ]
-     },
-     "description": "Stretches where someone is speaking and nothing was understood, each as start, end and how loud it is."
-    },
-    "measured": {
-     "type": "number",
-     "exclusiveMinimum": 0,
-     "description": "Which way of measuring the last three were found with."
-    },
-    "segments": {
-     "type": "array",
-     "minItems": 1,
-     "items": {
-      "type": "array",
-      "minItems": 3,
-      "maxItems": 3,
-      "prefixItems": [
-       {
-        "type": "number",
-        "minimum": 0
-       },
-       {
-        "type": "number",
-        "minimum": 0
-       },
-       {
-        "type": "string"
-       }
-      ]
-     },
-     "description": "The sentences, in order. Each one is a list of three: where it starts, where it ends, and the words."
+    "timed_on": {
+     "$ref": "common.schema.json#/$defs/id",
+     "description": "Which copy in `media` its times count on. Without it, it's the recording that the work is done with."
     }
    },
-   "description": "What was said, sentence by sentence, with times.",
    "x-kept": "own file"
   },
   "sermon_bounds": {
@@ -437,41 +343,7 @@
      "$ref": "common.schema.json#/$defs/id"
     },
     "additionalProperties": {
-     "type": "object",
-     "description": "One post, from the moment its words are written.",
-     "additionalProperties": false,
-     "properties": {
-      "title": {
-       "type": "string",
-       "minLength": 1,
-       "maxLength": 300,
-       "description": "The title it goes out with."
-      },
-      "words": {
-       "type": "string",
-       "minLength": 1,
-       "maxLength": 20000,
-       "description": "The words it goes out with."
-      },
-      "link": {
-       "$ref": "common.schema.json#/$defs/address",
-       "description": "Its address, once it's up."
-      },
-      "id_there": {
-       "type": "string",
-       "minLength": 1,
-       "maxLength": 200,
-       "description": "The id that the website gave it."
-      },
-      "went_out": {
-       "$ref": "common.schema.json#/$defs/when",
-       "description": "When it went up."
-      },
-      "media": {
-       "$ref": "common.schema.json#/$defs/id",
-       "description": "Which copy in `media` it carries, if it carries the recording."
-      }
-     }
+     "$ref": "post.schema.json"
     },
     "x-key": "The tool that posts it, like `post-video`"
    },
@@ -585,7 +457,7 @@
      "description": "The name of the file, in the record's own folder in `work/`."
     }
    },
-   "description": "A video for places that only take video. For a sermon that was filmed, it's the recording itself.",
+   "description": "The video that goes out. `make-video` makes it, from the film or from the sermon's picture, with the evened-out sound.",
    "x-kept": "this computer"
   },
   "subtitles": {
@@ -622,105 +494,14 @@
   },
   "sources": {
    "type": "object",
-   "description": "For each field, where it came from. A field with no line here was written by a person.",
+   "description": "For each field, where it came from. A field with no line here was typed into the file by hand, and counts as a person's.",
    "propertyNames": {
     "$ref": "common.schema.json#/$defs/field-name"
    },
    "additionalProperties": {
-    "type": "object",
-    "description": "Where one field came from.",
-    "additionalProperties": false,
-    "required": [
-     "version",
-     "by",
-     "at"
-    ],
-    "properties": {
-     "version": {
-      "$ref": "common.schema.json#/$defs/version",
-      "description": "Which version of the field this is. It goes up by one each time the field changes."
-     },
-     "print": {
-      "$ref": "common.schema.json#/$defs/fingerprint",
-      "description": "A mark of exactly what this version says."
-     },
-     "by": {
-      "$ref": "common.schema.json#/$defs/by"
-     },
-     "who": {
-      "$ref": "common.schema.json#/$defs/person",
-      "description": "The person, if a person gave it."
-     },
-     "tool": {
-      "$ref": "common.schema.json#/$defs/tool",
-      "description": "The tool that made it, if one did."
-     },
-     "model": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 80,
-      "description": "The AI model, if one was used."
-     },
-     "churchkit": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 20,
-      "description": "The version of ChurchKit that saved it. After an update, that's how to find what an older one made."
-     },
-     "at": {
-      "$ref": "common.schema.json#/$defs/when",
-      "description": "When."
-     },
-     "found": {
-      "type": "boolean",
-      "description": "Whether there was anything to find. `false` means that a tool looked and it wasn't there, like a passage nobody named. The field is empty then, and nobody looks again until what it was made from changes.",
-      "default": true
-     },
-     "made_from": {
-      "type": "object",
-      "description": "What it was made from, and which version of each.",
-      "propertyNames": {
-       "$ref": "common.schema.json#/$defs/field"
-      },
-      "additionalProperties": {
-       "$ref": "common.schema.json#/$defs/version"
-      }
-     },
-     "approval": {
-      "type": "object",
-      "description": "The yes it has. Left out if nobody was asked, or while they're still being asked.",
-      "additionalProperties": false,
-      "required": [
-       "by",
-       "version",
-       "at"
-      ],
-      "properties": {
-       "by": {
-        "type": "array",
-        "description": "Everyone whose yes counts for it.",
-        "items": {
-         "$ref": "common.schema.json#/$defs/person"
-        },
-        "minItems": 1,
-        "uniqueItems": true
-       },
-       "version": {
-        "$ref": "common.schema.json#/$defs/version",
-        "description": "The version they said yes to."
-       },
-       "at": {
-        "$ref": "common.schema.json#/$defs/when",
-        "description": "When the last yes that was needed came in."
-       },
-       "question": {
-        "$ref": "common.schema.json#/$defs/code",
-        "description": "The question they answered. The log has their words."
-       }
-      }
-     }
-    }
+    "$ref": "source.schema.json"
    },
+   "x-key": "the field, like `summary`",
    "x-open": [
     "versions"
    ]

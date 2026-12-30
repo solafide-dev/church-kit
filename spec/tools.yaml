@@ -759,3 +759,7 @@ gone:
   take-in: "A person gives the file, and that's a field like any other: `churchkit new sermon --recording FILE`."
   hand-over: "The same. A step that needs the recording goes on as soon as someone gives it."
   plan: "A sermon can begin with only a date. It's a record like any other, and needs no tool."
+
+# Ways of before 0.12 that have no provider here, and why.
+gone_ways:
+  agent/itself: "The agent isn't a provider. It runs ChurchKit, and gets agent tasks."

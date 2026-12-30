@@ -32,7 +32,7 @@ There are seven kinds of record:
 | `person` | Someone at the church | Their name |
 | `church` | The church as a whole. There's only one | |
 
-A church can add [kinds of its own](#a-church-s-own-kinds-of-records).
+A church can add [kinds of its own](#a-churchs-own-kinds-of-records).
 
 ## Names
 
@@ -61,6 +61,8 @@ An id is made when a record begins: `2026-03-08-the-good-shepherd`. **It never c
 > **Open:** [What is a sermon called before it has a title?](open-questions.md#ids)
 
 In a command, part of an id is enough if only one record has it, and `latest` is the newest one. If several fit, ChurchKit lists them and does nothing.
+
+> **Open:** [How does someone look through the records?](open-questions.md#search)
 
 ## Where each field is kept
 
@@ -94,7 +96,7 @@ Next to its value, each field keeps where it came from:
 
 - **Its version.** It goes up by one each time the field changes.
 - **Who or what made it:** a person, the agent, a helper, or a tool.
-- **What it was made from,** and which version of each. That's how ChurchKit knows [what's out of date](#what-s-out-of-date).
+- **What it was made from,** and which version of each. That's how ChurchKit knows [what's out of date](#whats-out-of-date).
 - **Its yes,** if anyone was asked. It counts for that version and no other.
 
 Old versions of words and pictures are kept, so that people can see what was approved. Of a recording or a video, only its fingerprint is kept: a short mark that changes if anything in the file does.

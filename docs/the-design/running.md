@@ -144,7 +144,7 @@ A step that failed is tried again when someone says so with `churchkit flow agai
 
 ### If it was sending something
 
-Making a video twice only wastes time. Posting it twice is a real problem. So if a worker stopped while it was sending, ChurchKit doesn't know whether it went out, and it **looks at the place first**. [The outbox](outbox.md#when-it-isn-t-clear) explains that.
+Making a video twice only wastes time. Posting it twice is a real problem. So if a worker stopped while it was sending, ChurchKit doesn't know whether it went out, and it **looks at the place first**. [The outbox](outbox.md#when-it-isnt-clear) explains that.
 
 ## How many at once
 

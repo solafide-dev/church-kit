@@ -8,3 +8,4 @@ settings:
 must_set: [folder]
 check: {done_by: code, asks: "How many song files are in the folder?"}
 costs: {money: free}
+was: ["the tool `library-from-openlp`"]

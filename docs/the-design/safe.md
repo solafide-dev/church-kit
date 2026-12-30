@@ -26,7 +26,7 @@ These belong to the contracts of the tools that write:
 - **If nobody is named as the preacher, nobody is named.** There's no "by" with nothing after it, and no "our pastor".
 - **The words under a clip promise no more than the clip says.**
 - **A summary has 2 to 4 sentences, 45 to 90 words.** Announcements, greetings and prayers aren't in it.
-- **Topics come from [the church's list](records.md#the-church-s-topics).**
+- **Topics come from [the church's list](records.md#the-churchs-topics).**
 
 ## When teaching seems to leave the creeds
 

@@ -76,3 +76,4 @@ check: {done_by: code, asks: "Are the programs there that its tools need, and wh
 costs: {money: depends, about: "Where the agent does the work, it counts toward what the church pays for its agent."}
 notes:
   - "`churchkit.send-message` picks the way for each person: the first one in their `reach`. The other providers' `send-message` always goes their own way."
+was: ["its own tools"]

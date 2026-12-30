@@ -1,0 +1,6 @@
+# What has to run regularly for ChurchKit to work. It's the same for every church.
+required:
+  - {name: outbox, every: 3 hours, runs: churchkit outbox send, does: "Sends what's waiting", skill: outbox}
+  - {name: work, every: 3 hours, runs: churchkit flow continue, does: "Goes on with flows that can go on, and hands over agent tasks that nobody finished", skill: flows}
+  - {name: questions, every: 1 hour, runs: churchkit question check, does: "Reads replies, reminds people, and asks the next person. Not at night.", skill: questions}
+  - {name: providers, every: 1 week, runs: churchkit provider check, does: "Checks the ones that haven't been used, so a problem shows up before Sunday", skill: providers}
