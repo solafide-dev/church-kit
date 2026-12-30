@@ -311,6 +311,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | `verified` | The channel's phone number is verified (for `post-video`) | Open youtube.com/verify. Someone types in the code that YouTube sends to a phone. |
 | `test-post` | The church has seen one whole sermon on its channel, posted by this provider (for `post-video`) | It's posted so that only people with the link can see it. When the church has seen it, it's made public or taken down. |
 | `test-clip` | The church has seen one clip on its channel, posted by this provider (for `post-short`) | The same way as the sermon. |
+| `may-hide` | The church has said that its livestreams may be hidden once the sermon is posted (for `hide-post`) | Ask the church. Some keep the whole service up on purpose. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
@@ -318,7 +319,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | `playlist` | A playlist to add each new sermon to, by its name or address. Clips never go into it. | Text, up to 300 characters | Nothing |
 | `made_for_kids` | What to answer when YouTube asks whether the video is made for kids. | `true` or `false` | `false` |
 
-**How it's checked:** the agent is asked. Open studio.youtube.com. Which channel is it, by the name at the top right? What's the title of the newest video? If a playlist is named: is it there? It passes if `channel` has to be the `account` and `playlist` has to be the setting `playlist`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Open studio.youtube.com. Which channel is it, by the name at the top right? What's the title of the newest video? If a playlist is named: is it there? It passes if `channel` is the `account` and `playlist` is what the setting `playlist` says. The rest only shows that someone really looked.
 
 **What else to know:**
 
@@ -365,7 +366,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | `playlist` | A playlist to add each new sermon to. | Text, up to 300 characters | Nothing |
 | `made_for_kids` | What to answer when YouTube asks whether the video is made for kids. | `true` or `false` | `false` |
 
-**How it's checked:** the agent is asked. Which channel does the connection act for, and what are the titles of its five newest videos? It passes if `channel` has to be the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Which channel does the connection act for, and what are the titles of its five newest videos? It passes if `channel` is the `account`. The rest only shows that someone really looked.
 
 ## youtube-public
 
@@ -435,8 +436,9 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | `test-message` | The church has seen one message on its page (for `post-message`) | Post one that the church is glad to have there. Look at it while signed out. |
 | `test-clip` | The church has seen one clip on its page (for `post-short`) | Post a clip that the church is glad to have there. |
 | `test-story` | The church has seen one story (for `post-story`) | Post one and look at it on the same day while signed in. Facebook doesn't show stories to people who are signed out. |
+| `may-hide` | The church has said that its livestreams may be hidden once the sermon is posted (for `hide-post`) | Ask the church. Some keep the whole service up on purpose. |
 
-**How it's checked:** the agent is asked. Open business.facebook.com. Which page is it, by the name at the top left? What does its newest post say? It passes if `page` has to be the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Open business.facebook.com. Which page is it, by the name at the top left? What does its newest post say? It passes if `page` is the `account`. The rest only shows that someone really looked.
 
 **What else to know:**
 
@@ -473,7 +475,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | `test-clip` | The church has seen one clip on its page (for `post-short`) | Post a clip that the church is glad to have there. |
 | `test-story` | The church has seen one story (for `post-story`) | Post one and look at it on the same day while signed in. |
 
-**How it's checked:** the agent is asked. What's the page's name, and what do its five newest posts say? It passes if `page` has to be the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. What's the page's name, and what do its five newest posts say? It passes if `page` is the `account`. The rest only shows that someone really looked.
 
 ## facebook-token
 
@@ -508,7 +510,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | `page_id` | The page's number, from Meta's business settings under Pages. It can be another one than in the page's address. | Text of a certain form | It has to be given |
 | `captions_locale` | The language of the subtitles, the way Facebook writes it. | Text like `en_US` | `en_US` |
 
-**How it's checked:** code looks. Which page does the key open, and what are its five newest videos? That it can post is only shown by posting. It passes if `page` has to be the `account`. The rest only shows that someone really looked.
+**How it's checked:** code looks. Which page does the key open, and what are its five newest videos? That it can post is only shown by posting. It passes if `page` is the `account`. The rest only shows that someone really looked.
 
 **What else to know:**
 
@@ -552,7 +554,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | --- | --- | --- | --- |
 | `send` | What to send. With `video`, Spotify shows it where it can, and plays only the sound everywhere else. | One of `audio`, `video` | `audio` |
 
-**How it's checked:** the agent is asked. Open creators.spotify.com. Which podcast is it? What's the title of the newest episode? It passes if `show` has to be the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Open creators.spotify.com. Which podcast is it? What's the title of the newest episode? It passes if `show` is the `account`. The rest only shows that someone really looked.
 
 **What else to know:**
 
@@ -591,7 +593,7 @@ Only for `import-sermons` with this provider:
 | --- | --- | --- | --- |
 | `feed_file` | Read the feed from this file, and not from its address. It's for trying something out. | Text | Nothing |
 
-**How it's checked:** code looks. What's the podcast called, how many episodes are in the feed, and what's the newest one? It passes if `show` has to be the `account`. The rest only shows that someone really looked.
+**How it's checked:** code looks. What's the podcast called, how many episodes are in the feed, and what's the newest one? It passes if `show` is the `account`. The rest only shows that someone really looked.
 
 **What else to know:**
 
@@ -655,7 +657,7 @@ Only for `import-sermons` with this provider:
 | `done` | The folder for finished recordings, by its name. | Text, up to 200 characters | Nothing |
 | `made` | The folder for what ChurchKit makes, like bulletins, by its name. | Text, up to 200 characters | Nothing |
 
-**How it's checked:** the agent is asked. Open drive.google.com. Whose account is it, by the picture at the top right? Which files are in the folder for new recordings? It passes if `account` has to be the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Open drive.google.com. Whose account is it, by the picture at the top right? Which files are in the folder for new recordings? It passes if `account` is the `account`. The rest only shows that someone really looked.
 
 **What else to know:**
 
@@ -697,7 +699,7 @@ Only for `import-sermons` with this provider:
 | `done` | The folder for finished recordings, by its name. | Text, up to 200 characters | Nothing |
 | `made` | The folder for what ChurchKit makes, by its name. | Text, up to 200 characters | Nothing |
 
-**How it's checked:** the agent is asked. Whose account does the connection act for? Which files are in the folder for new recordings, and in the one for finished ones? It passes if `account` has to be the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Whose account does the connection act for? Which files are in the folder for new recordings, and in the one for finished ones? It passes if `account` is the `account`. The rest only shows that someone really looked.
 
 **What else to know:**
 
@@ -912,7 +914,7 @@ Only for `import-sermons` with this provider:
 | --- | --- | --- | --- |
 | `services` | Which entries in ChurchTrac's list are services, by their names. Without it, the agent looks for songs or readings in them, because the list has the cleaning and the nursery in it too. | A list. Each one: text | Nothing |
 
-**How it's checked:** the agent is asked. Open Worship. What's the church's name at the top, and which service is next, on which day? It passes if `church` has to be the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Open Worship. What's the church's name at the top, and which service is next, on which day? It passes if `church` is the `account`. The rest only shows that someone really looked.
 
 **What else to know:**
 
@@ -1246,7 +1248,7 @@ Only for `import-sermons` with this provider:
 | `agreed` | The church has said yes to reports | It's asked once, at setup, in the words on the page about reports. |
 | `signed-in` | The browser is signed in to GitHub as the church | Open github.com. A person types the password. |
 
-**How it's checked:** the agent is asked. Open github.com. Which account is signed in? It passes if `account` has to be the `account`. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Open github.com. Which account is signed in? It passes if `account` is the `account`. The rest only shows that someone really looked.
 
 **What else to know:**
 

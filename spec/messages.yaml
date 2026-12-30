@@ -146,7 +146,7 @@ messages:
   - name: no-recording
     subject: "No recording yet: {record}"
     to: Whoever `missing` names
-    when: The day after the sermon's day is over, and there's still no recording
+    when: It's the evening after the sermon's day, and there's still no recording
     words: |
       Hi {name}! This is the AI agent that helps {church}. I haven't found a recording for {record}. I looked in {where}. Is there one, or wasn't it recorded?
   - name: which-one

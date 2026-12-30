@@ -441,7 +441,7 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 
 ### no-recording
 
-**When:** The day after the sermon's day is over, and there's still no recording. **To:** whoever `missing` names.
+**When:** It's the evening after the sermon's day, and there's still no recording. **To:** whoever `missing` names.
 
 > **No recording yet: {record}**
 >

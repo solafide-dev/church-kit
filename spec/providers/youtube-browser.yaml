@@ -31,6 +31,7 @@ set_up:
   - {name: verified, kind: person, what: "The channel's phone number is verified", how: "Open youtube.com/verify. Someone types in the code that YouTube sends to a phone.", for: [post-video]}
   - {name: test-post, kind: test, what: "The church has seen one whole sermon on its channel, posted by this provider", how: "It's posted so that only people with the link can see it. When the church has seen it, it's made public or taken down.", for: [post-video]}
   - {name: test-clip, kind: test, what: "The church has seen one clip on its channel, posted by this provider", how: "The same way as the sermon.", for: [post-short]}
+  - {name: may-hide, kind: person, what: "The church has said that its livestreams may be hidden once the sermon is posted", how: "Ask the church. Some keep the whole service up on purpose.", for: [hide-post]}
 settings:
   visibility: {enum: [public, unlisted, private], default: public, description: "Who can see a new video. With `unlisted`, it's people who have the link."}
   playlist: {type: string, maxLength: 300, description: "A playlist to add each new sermon to, by its name or address. Clips never go into it."}

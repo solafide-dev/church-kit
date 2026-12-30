@@ -532,7 +532,7 @@ def provider_page() -> str:
             out += ["", f"Only for `{t}` with this provider:"] + settings_table(held)
         out += ["", f"**How it's checked:** {'code looks' if p['check']['done_by'] == 'code' else 'the agent is asked'}. {p['check']['asks']}"]
         if p["check"].get("answers"):
-            same = [f"`{a}` has to be {'the `account`' if held['is'] == 'account' else 'the setting `' + held['is'][8:] + '`'}" for a, held in p["check"]["answers"].items() if held.get("is")]
+            same = [f"`{a}` is {'the `account`' if held['is'] == 'account' else 'what the setting `' + held['is'][8:] + '` says'}" for a, held in p["check"]["answers"].items() if held.get("is")]
             out[-1] += (" It passes if " + " and ".join(same) + ". The rest only shows that someone really looked." if same else " It passes if there's a real answer.")
         if p.get("notes"):
             out += ["", "**What else to know:**", "", *(f"- {n}" for n in p["notes"])]

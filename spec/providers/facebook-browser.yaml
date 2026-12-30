@@ -19,6 +19,7 @@ set_up:
   - {name: test-message, kind: test, what: "The church has seen one message on its page", how: "Post one that the church is glad to have there. Look at it while signed out.", for: [post-message]}
   - {name: test-clip, kind: test, what: "The church has seen one clip on its page", how: "Post a clip that the church is glad to have there.", for: [post-short]}
   - {name: test-story, kind: test, what: "The church has seen one story", how: "Post one and look at it on the same day while signed in. Facebook doesn't show stories to people who are signed out.", for: [post-story]}
+  - {name: may-hide, kind: person, what: "The church has said that its livestreams may be hidden once the sermon is posted", how: "Ask the church. Some keep the whole service up on purpose.", for: [hide-post]}
 check: {done_by: agent, asks: "Open business.facebook.com. Which page is it, by the name at the top left? What does its newest post say?", answers: {page: {about: The page's name., is: account}, newest: {about: "The first words of its newest post, or that there's none."}}}
 costs: {money: free}
 notes:
