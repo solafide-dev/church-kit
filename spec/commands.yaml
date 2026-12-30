@@ -63,6 +63,7 @@ groups:
       - {use: "update [--to VERSION]", does: "Gets a new version, and moves the data if it has to. `update show` says what's new, and `update done` that the agent has done its part.", was: [update, version, migrate]}
       - {use: "report KIND [WORDS]", does: "Tells the people who make ChurchKit about something. `report look WORDS` searches what others wrote, and `report remove CODE` takes a report down again.", was: [report]}
 gone:
+  build: "What `make-website` was called before 0.8"
   remind: "A reminder is a step with `churchkit.send-message`, in a flow for services."
   plan: "Nobody has to work out the order of the steps anymore. The agent writes the list."
   edges: "Showing the words at each end is part of the question about a cut."

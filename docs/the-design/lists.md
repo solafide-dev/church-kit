@@ -93,6 +93,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Ever
 
 | Before 0.12 | Why it's gone |
 | --- | --- |
+| `build` | What `make-website` was called before 0.8 |
 | `remind` | A reminder is a step with `churchkit.send-message`, in a flow for services. |
 | `plan` | Nobody has to work out the order of the steps anymore. The agent writes the list. |
 | `edges` | Showing the words at each end is part of the question about a cut. |

@@ -872,6 +872,10 @@ def check_old() -> None:
         for w in tomllib.loads(p.read_text(encoding="utf-8")).get("ways", []):
             if f"{p.parent.name}/{w['name']}" not in ways:
                 wrong.append(f"nothing says what became of '{p.parent.name}/{w['name']}'")
+    if (ROOT / "kit" / "cli.py").exists():
+        before = set(re.findall(r'\bsub\.add_parser\(\s*"([a-z-]+)"', (ROOT / "kit" / "cli.py").read_text(encoding="utf-8")))
+        now = {w for g in COMMANDS["groups"] for c in g["commands"] for w in c.get("was", [])} | set(COMMANDS["gone"])
+        wrong.extend(f"nothing says what became of the command '{c}'" for c in sorted(before - now))
     held: dict[str, set] = {}
     for t in TOOLS.values():
         for w in t.get("was", []):
