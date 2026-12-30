@@ -2,7 +2,9 @@
 
 # The list of tools
 
-Every tool that comes with ChurchKit, 57 of them, each with its contract. A provider that offers one of these names keeps to what's written here. [Tools and providers](tools.md) explains what a contract is, and [how it names a field](tools.md#how-a-contract-names-a-field).
+> **Proposed.** What a contract is, is decided. Which tools there are, and what's in each contract, isn't. Open: [Which tools are there, and what are they called?](open-questions.md#tool-names), [What is made again when something changes?](open-questions.md#out-of-date)
+
+Every tool that comes with ChurchKit, 58 of them, each with its contract. A provider that offers one of these names keeps to what's written here. [Tools and providers](tools.md) explains what a contract is, and [how it names a field](tools.md#how-a-contract-names-a-field).
 
 **Getting a recording**
 
@@ -13,6 +15,7 @@ Every tool that comes with ChurchKit, 57 of them, each with its contract. A prov
 | [`import-sermons`](#import-sermons) | Bring in sermons that are posted already | [`podcast-feed`](provider-list.md#podcast-feed), [`youtube-public`](provider-list.md#youtube-public) |
 | [`get-recording`](#get-recording) | Get the recording | [`churchkit`](provider-list.md#churchkit), [`podcast-feed`](provider-list.md#podcast-feed), [`youtube-public`](provider-list.md#youtube-public) |
 | [`cut-recording`](#cut-recording) | Cut the recording to the sermon | [`churchkit`](provider-list.md#churchkit) |
+| [`find-sermon`](#find-sermon) | Find the sermon in a whole service | [`churchkit`](provider-list.md#churchkit) |
 | [`level-audio`](#level-audio) | Even out the volume | [`churchkit`](provider-list.md#churchkit) |
 | [`file-recording`](#file-recording) | Put the recording away | [`drive-agent`](provider-list.md#drive-agent), [`drive-browser`](provider-list.md#drive-browser), [`drive-script`](provider-list.md#drive-script), [`folder`](provider-list.md#folder) |
 
@@ -20,7 +23,7 @@ Every tool that comes with ChurchKit, 57 of them, each with its contract. A prov
 
 | Tool | What it does | Offered by |
 | --- | --- | --- |
-| [`transcribe`](#transcribe) | Transcribe the recording | [`whisper`](provider-list.md#whisper) |
+| [`transcribe`](#transcribe) | Transcribe the recording | [`cohere`](provider-list.md#cohere), [`whisper`](provider-list.md#whisper) |
 | [`make-subtitles`](#make-subtitles) | Make subtitles | [`churchkit`](provider-list.md#churchkit) |
 | [`write-summary`](#write-summary) | Read the transcript and write a summary | [`churchkit`](provider-list.md#churchkit) |
 | [`write-posts`](#write-posts) | Write the words for posts | [`churchkit`](provider-list.md#churchkit) |
@@ -34,11 +37,10 @@ Every tool that comes with ChurchKit, 57 of them, each with its contract. A prov
 | Tool | What it does | Offered by |
 | --- | --- | --- |
 | [`find-clips`](#find-clips) | Find clips | [`churchkit`](provider-list.md#churchkit) |
-| [`time-words`](#time-words) | Time a clip's words | [`whisper`](provider-list.md#whisper) |
+| [`time-words`](#time-words) | Time a clip's words | [`cohere`](provider-list.md#cohere), [`whisper`](provider-list.md#whisper) |
 | [`words-in-lines`](#words-in-lines) | Put a clip's words in lines | [`churchkit`](provider-list.md#churchkit) |
 | [`find-preacher`](#find-preacher) | Find the preacher in the video | [`churchkit`](provider-list.md#churchkit) |
-| [`make-clip`](#make-clip) | Make a clip from the sound | [`churchkit`](provider-list.md#churchkit) |
-| [`clip-from-video`](#clip-from-video) | Make a clip from the video | [`churchkit`](provider-list.md#churchkit) |
+| [`make-clip`](#make-clip) | Make the clip | [`churchkit`](provider-list.md#churchkit) |
 | [`write-clip-posts`](#write-clip-posts) | Write the words for a clip's posts | [`churchkit`](provider-list.md#churchkit) |
 
 **Services and songs**
@@ -65,7 +67,7 @@ Every tool that comes with ChurchKit, 57 of them, each with its contract. A prov
 | [`post-video`](#post-video) | Post a video | [`facebook-agent`](provider-list.md#facebook-agent), [`facebook-browser`](provider-list.md#facebook-browser), [`facebook-token`](provider-list.md#facebook-token), [`youtube-agent`](provider-list.md#youtube-agent), [`youtube-browser`](provider-list.md#youtube-browser) |
 | [`post-audio`](#post-audio) | Post the sound | [`spotify-browser`](provider-list.md#spotify-browser) |
 | [`post-message`](#post-message) | Post a message | [`facebook-browser`](provider-list.md#facebook-browser) |
-| [`post-short`](#post-short) | Post a clip | [`facebook-agent`](provider-list.md#facebook-agent), [`facebook-browser`](provider-list.md#facebook-browser), [`facebook-token`](provider-list.md#facebook-token), [`youtube-agent`](provider-list.md#youtube-agent), [`youtube-browser`](provider-list.md#youtube-browser) |
+| [`post-short`](#post-short) | Post a clip | [`by-hand`](provider-list.md#by-hand), [`facebook-agent`](provider-list.md#facebook-agent), [`facebook-browser`](provider-list.md#facebook-browser), [`facebook-token`](provider-list.md#facebook-token), [`youtube-agent`](provider-list.md#youtube-agent), [`youtube-browser`](provider-list.md#youtube-browser) |
 | [`post-story`](#post-story) | Post a clip as a story | [`facebook-agent`](provider-list.md#facebook-agent), [`facebook-browser`](provider-list.md#facebook-browser), [`facebook-token`](provider-list.md#facebook-token) |
 | [`find-post`](#find-post) | Find a post | [`facebook-agent`](provider-list.md#facebook-agent), [`facebook-browser`](provider-list.md#facebook-browser), [`facebook-token`](provider-list.md#facebook-token), [`podcast-feed`](provider-list.md#podcast-feed), [`spotify-browser`](provider-list.md#spotify-browser), [`youtube-agent`](provider-list.md#youtube-agent), [`youtube-browser`](provider-list.md#youtube-browser), [`youtube-public`](provider-list.md#youtube-public) |
 | [`read-post`](#read-post) | Read a post | [`facebook-browser`](provider-list.md#facebook-browser), [`podcast-feed`](provider-list.md#podcast-feed), [`spotify-browser`](provider-list.md#spotify-browser), [`youtube-agent`](provider-list.md#youtube-agent), [`youtube-browser`](provider-list.md#youtube-browser), [`youtube-public`](provider-list.md#youtube-public) |
@@ -90,6 +92,7 @@ Every tool that comes with ChurchKit, 57 of them, each with its contract. A prov
 | [`send-message`](#send-message) | Send a message | [`chat`](provider-list.md#chat), [`churchkit`](provider-list.md#churchkit), [`gmail`](provider-list.md#gmail), [`mail-server`](provider-list.md#mail-server), [`muse-mail`](provider-list.md#muse-mail), [`muse-network`](provider-list.md#muse-network) |
 | [`ask`](#ask) | Ask people something | [`churchkit`](provider-list.md#churchkit) |
 | [`read-replies`](#read-replies) | Read the replies | [`chat`](provider-list.md#chat), [`gmail`](provider-list.md#gmail), [`muse-mail`](provider-list.md#muse-mail), [`muse-network`](provider-list.md#muse-network) |
+| [`post-report`](#post-report) | Tell the people who make ChurchKit | [`github-reports`](provider-list.md#github-reports) |
 
 **The church's work**
 
@@ -110,7 +113,7 @@ Every tool that comes with ChurchKit, 57 of them, each with its contract. A prov
 
 ### take-in-recording
 
-Finds the sermon's recording in the folder where the church puts recordings, and copies it to this computer.
+Finds the sermon's recording in the folder where the church puts recordings, and copies it to this computer. It only takes a file that was put there since the sermon's day began, or that has that date in its name. If two fit, it asks.
 
 | | |
 | --- | --- |
@@ -119,6 +122,7 @@ Finds the sermon's recording in the folder where the church puts recordings, and
 | **Makes** | `record.recording` |
 | **Makes if it can** | `record.title`, `record.speaker`, `record.passage` |
 | **Adds a line to** | `record.media` |
+| **Also reads** | every sermon |
 | **Made again if one of these changes** | Never by itself |
 | **Offered by** | [`drive-agent`](provider-list.md#drive-agent), [`drive-browser`](provider-list.md#drive-browser), [`drive-script`](provider-list.md#drive-script), [`folder`](provider-list.md#folder) |
 | **Before 0.12** | `take-from-storage` |
@@ -126,6 +130,7 @@ Finds the sermon's recording in the folder where the church puts recordings, and
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `date_when_missing` | If it begins a sermon and the file's name has no date: ask someone, take the last Sunday, or take today. | One of `ask`, `last-sunday`, `today` | `ask` |
+| `name_pattern` | If the names of the files say more than the date: how they're put together, with `{date}`, `{title}`, `{speaker}` and `{passage}`. Without it, only a date is read from a name. | Text | Nothing |
 | `speaker` | The preacher, if nobody names one. Without it, the sermon has no speaker. | Text, up to 120 characters | Nothing |
 | `kinds` | Which kinds of file are recordings. Anything else in the folder is left alone. | A list | `["mp3", "m4a", "wav", "aac", "flac", "ogg", "mp4", "mov", "m4v", "mkv", "webm"]` |
 
@@ -138,6 +143,7 @@ Begins a sermon for each recording in a folder. It reads the date, title, speake
 | **Begins** | `sermon` |
 | **Makes** | `new.recording`, `new.date`, `new.title` |
 | **Makes if it can** | `new.speaker`, `new.passage` |
+| **Also reads** | every sermon |
 | **Made again if one of these changes** | Never by itself |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `import-archive` |
@@ -157,13 +163,14 @@ Begins a sermon for each recording in a folder. It reads the date, title, speake
 
 ### import-sermons
 
-Looks at where the church posts its sermons, and begins a sermon for each one that ChurchKit doesn't have.
+Looks at where the church posts its sermons, and begins a sermon for each one that ChurchKit doesn't have. One with the same date and title is taken for the same sermon.
 
 | | |
 | --- | --- |
 | **Begins** | `sermon` |
 | **Makes** | `new.title`, `new.date`, `new.media` |
 | **Makes if it can** | `new.speaker`, `new.passage`, `new.description`, `new.picture` |
+| **Also reads** | every sermon |
 | **Made again if one of these changes** | Never by itself |
 | **Offered by** | [`podcast-feed`](provider-list.md#podcast-feed), [`youtube-public`](provider-list.md#youtube-public) |
 | **Before 0.12** | `import-podcast`, `import-youtube` |
@@ -199,7 +206,7 @@ Downloads a sermon from where it's posted, so that other steps can work with the
 
 ### cut-recording
 
-Cuts away what comes before and after the sermon, and moves every time that was based on the longer recording.
+Cuts away what comes before and after the sermon, and moves every time that was based on the longer recording. The longer one is kept, so that it can be cut again.
 
 | | |
 | --- | --- |
@@ -215,6 +222,21 @@ Cuts away what comes before and after the sermon, and moves every time that was 
 | `lead_in` | How many seconds to keep before the sermon starts. | A number, 0 or more | `0` |
 | `lead_out` | How many seconds to keep after it ends. | A number, 0 or more | `0` |
 | `quick` | For a video: cut without converting it again. It's much faster, but the video can start a few seconds early. | `true` or `false` | `false` |
+
+### find-sermon
+
+Reads the transcript of a whole service, and says where the sermon starts and ends. An answer of under 5 minutes isn't taken.
+
+| | |
+| --- | --- |
+| **Works on** | `sermon` |
+| **Needs** | `record.transcript` |
+| **Uses, if it's there** | `record.speaker`, `record.passage` |
+| **Makes** | `record.sermon_bounds` |
+| **Made again if one of these changes** | `record.recording.fingerprint` |
+| **What people are asked** | "Is this where the sermon starts and ends?" The skill for flows asks who should approve it |
+| **Offered by** | [`churchkit`](provider-list.md#churchkit) |
+| **Before 0.12** | `read-transcript` |
 
 ### level-audio
 
@@ -238,7 +260,7 @@ Makes a copy of the recording's sound with the volume evened out, at a set loudn
 
 ### file-recording
 
-Moves the original from the folder for new recordings to the folder for finished ones. It never copies or deletes it.
+Moves the original from the folder for new recordings to the folder for finished ones. It never copies or deletes it. If it's in neither folder, or two have its name, it says so and moves nothing.
 
 | | |
 | --- | --- |
@@ -262,17 +284,17 @@ Writes down what was said, sentence by sentence, with the time of each one.
 | --- | --- |
 | **Works on** | `sermon` |
 | **Needs** | `record.recording` |
-| **Uses, if it's there** | `record.title`, `record.speaker`, `record.passage` |
 | **Makes** | `record.transcript` |
 | **Makes if it can** | `record.loudness` |
-| **Made again if one of these changes** | `record.recording` |
-| **Offered by** | [`whisper`](provider-list.md#whisper) |
+| **Made again if one of these changes** | `record.recording.fingerprint` |
+| **Offered by** | [`cohere`](provider-list.md#cohere), [`whisper`](provider-list.md#whisper) |
 | **Before 0.12** | `transcribe` |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `language` | The language that's spoken. Without it, it's the church's. | Text of a certain form | Nothing |
 | `hint` | A word that it gets wrong every week, like a name. It makes the transcriber more likely to skip a sentence, so try it on one sermon first. | Text, up to 200 characters | Nothing |
+| `much` | If a sermon is transcribed again: how many words in 100 have to be different before what was written from the transcript is written again. 100 different words in one place are always enough. | A number from 0 to 100 | `5` |
 
 ### make-subtitles
 
@@ -295,27 +317,38 @@ Makes a file with subtitles from the transcript.
 
 ### write-summary
 
-Reads the whole transcript once, and writes a short summary. It also picks topics from the church's list, and finds the passage and where the sermon starts and ends. All of it comes from the transcript. What isn't there is left out.
+Reads the whole transcript once, and writes a short summary. It also picks topics from the church's list, marks which parts are about which topic, and finds the passage.
 
 | | |
 | --- | --- |
 | **Works on** | `sermon` |
 | **Needs** | `record.transcript` |
-| **Uses, if it's there** | `record.title`, `record.speaker`, `record.passage`, `record.picture` |
+| **Uses, if it's there** | `record.title`, `record.speaker`, `record.passage` |
 | **Makes** | `record.summary` |
-| **Makes if it can** | `record.topics`, `record.sections`, `record.passage`, `record.topical`, `record.title`, `record.sermon_bounds` |
-| **Made again if one of these changes** | `record.recording` |
+| **Makes if it can** | `record.topics`, `record.sections`, `record.passage`, `record.topical`, `record.title` |
+| **Only with a setting** | `record.title` with `title_when_missing: write` |
+| **Also reads** | the church's list of topics |
+| **Made again if one of these changes** | `record.recording.fingerprint` |
 | **What people are asked** | "Is this summary okay?" The skill for flows asks who should approve it |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `read-transcript` |
 
+**What always holds for whoever does it:**
+
+- Only what's in the transcript. No teaching, quote or detail that the preacher didn't say.
+- What was taught is said as it was taught. Don't correct it, soften it or remark on it.
+- What isn't there is left out, and never guessed.
+- Announcements, greetings and prayers aren't in the summary.
+- Usually 1 to 3 topics. At most 4 sections, each about 2 minutes or longer, on something that isn't a main topic.
+- If nobody is named as the preacher, nobody is named.
+
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `preacher` | How the summary speaks of the preacher. It completes the sentence "Refer to the preacher …". | Text, up to 300 characters | `by first name only, and never use a title such as Pastor, Elder, Brother or Dr.` |
-| `whole_service` | Whether the recording is of the whole service. Then it says where the sermon starts and ends. | `true` or `false` | `false` |
-| `title_from` | Where the title comes from. `details` cleans up the title that the sermon has. `picture` reads it from the sermon's picture, for a church whose recordings are all called "Sunday Service". | One of `details`, `picture` | `details` |
+| `shortest` | The fewest words. | A whole number, 10 or more | `45` |
+| `longest` | The most words. | A whole number from 20 to 800 | `90` |
 | `title_when_missing` | What to do if there's no title: wait for someone to give one, or write one from the sermon. | One of `leave`, `write` | `leave` |
-| `new_topics` | Whether it can add a topic to the church's list if none of them fits. | `true` or `false` | `true` |
+| `new_topics` | Whether it can add a topic to the church's list if none of them fits. A new one goes into the group "Other". | `true` or `false` | `true` |
 
 ### write-posts
 
@@ -332,12 +365,21 @@ Writes a title and the words for each post, all of them at one time. It says not
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `write-posts` |
 
+**What always holds for whoever does it:**
+
+- Only what's in the transcript. No teaching, quote or detail that the preacher didn't say.
+- What was taught is said as it was taught. Don't correct it, soften it or remark on it.
+- The passage is named and not quoted.
+- If nobody is named as the preacher, nobody is named.
+- If the recording was made or changed with AI, the last line says so.
+
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `for` | Which posts to write for, by the tool that posts them, like `main-channel.post-video`. | A list. Each one: the id of a configured provider, a dot and one of its tools, like `whisper.transcribe` | It has to be given |
 | `voice` | How the posts sound, in the church's words. | Text, up to 1,000 characters | `Plain and warm. Say what the sermon is about and invite people to listen. No hype, no emoji, no hashtags.` |
 | `title` | The pattern for a title, with `{title}`, `{speaker}`, `{passage}` and `{date}`. What a sermon doesn't have is left out, with the sign next to it. | Text, up to 200 characters | `{title} \| {passage}` |
 | `per_post` | For a post that needs a `voice` or a `title` of its own: which ones, by the tool that posts it. | A table: the tool that posts it, like `main-channel.post-video`, with `voice`, `title` | Nothing |
+| `ai_note` | If the recording was made or changed with AI: the line at the end of the words. | Text, up to 300 characters | `This video contains AI-generated or altered content.` |
 | `from_transcript` | Whether to read the whole transcript and not only the summary. The posts get better, and it reads about fifty times as much. | `true` or `false` | `false` |
 
 ### make-card
@@ -350,6 +392,7 @@ Makes the picture that goes with a sermon, from its details and in the church's 
 | **Needs** | `record.title` |
 | **Uses, if it's there** | `record.passage`, `record.speaker`, `record.date` |
 | **Makes** | `record.picture` |
+| **Also reads** | the church's look, the church's settings, like its name and its time zone |
 | **Made again if one of these changes** | `record.title`, `record.passage`, `record.speaker`, `record.date` |
 | **What people are asked** | "Is this picture okay?" The skill for flows asks who should approve it |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
@@ -381,7 +424,7 @@ Saves one frame of the recording as the sermon's picture. It's for a church whos
 | **Works on** | `sermon` |
 | **Needs** | `record.recording` |
 | **Makes** | `record.picture` |
-| **Made again if one of these changes** | `record.recording` |
+| **Made again if one of these changes** | `record.recording.fingerprint` |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `grab-frame` |
 
@@ -422,13 +465,18 @@ Reads the whole transcript and picks short parts that make sense by themselves. 
 | **Works on** | `sermon` |
 | **Begins** | `clip` |
 | **Needs** | `record.transcript` |
-| **Uses, if it's there** | `record.title`, `record.sermon_bounds`, `record.recording` |
+| **Uses, if it's there** | `record.title`, `record.sermon_bounds`, `record.recording`, `record.passed_over` |
 | **Makes** | `new.sermon`, `new.title`, `new.stretch` |
-| **Makes if it can** | `new.why`, `new.misheard` |
+| **Makes if it can** | `new.why`, `new.misheard`, `record.passed_over` |
 | **Made again if one of these changes** | Never by itself |
 | **What people are asked** | "Should these clips be made?" The skill for flows asks who should approve it |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `find-clips` |
+
+**What always holds for whoever does it:**
+
+- Each one is one stretch, and never two joined together.
+- Never choose a part to make the preacher say something else. Say in `misheard` what someone who didn't hear the sermon could take the wrong way.
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
@@ -438,20 +486,21 @@ Reads the whole transcript and picks short parts that make sense by themselves. 
 | `longest` | The longest one, in seconds, with the closing screen. | A whole number from 10 to 180 | `60` |
 | `start` | If someone knows which part they want: where it starts, in seconds. It's one clip then, and nobody has to look. | A number, 0 or more | Nothing |
 | `end` | Where it ends. | A number, 0 or more | Nothing |
+| `title` | And its title. Without it, it has the first words that are said. | Text, up to 200 characters | Nothing |
 
 ### time-words
 
-Cuts the clip's sound out of the sermon and listens to it by itself, to find when each word is said. It also moves the start and the end to the nearest quiet moment.
+Cuts the clip's sound out of the sermon and listens to it by itself, to find when each word is said. It also moves the start and the end to the nearest quiet moment. If the recording isn't on this computer, it's gotten from where the sermon is posted.
 
 | | |
 | --- | --- |
 | **Works on** | `clip` |
-| **Needs** | `record.stretch`, `record.sermon.recording` |
-| **Uses, if it's there** | `record.sermon.leveled` |
+| **Needs** | `record.stretch` |
+| **Uses, if it's there** | `record.sermon.recording`, `record.sermon.leveled`, `record.sermon.media` |
 | **Makes** | `record.sound`, `record.heard` |
 | **Changes** | `record.stretch` |
 | **Made again if one of these changes** | `record.stretch` |
-| **Offered by** | [`whisper`](provider-list.md#whisper) |
+| **Offered by** | [`cohere`](provider-list.md#cohere), [`whisper`](provider-list.md#whisper) |
 | **Before 0.12** | `time-words` |
 
 | Setting | What it does | What you can write | If left out |
@@ -472,6 +521,11 @@ Compares what was heard with the transcript, decides what was really said, and b
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `words-in-lines` |
 
+**What always holds for whoever does it:**
+
+- Every word that was said, in order, and no other.
+- Where what was heard and the transcript differ, take one of the two, and say which.
+
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `longest_line` | About how many characters fit on a line. | A whole number from 10 to 60 | `24` |
@@ -479,14 +533,14 @@ Compares what was heard with the transcript, decides what was really said, and b
 
 ### find-preacher
 
-Takes one picture of each shot in the clip's part of the video, and asks which person is preaching. The frame can then follow them.
+Takes one picture of each shot in the clip's part of the video, and asks which person is preaching. The frame can then follow them. If there's no video of the sermon, it says so and is done.
 
 | | |
 | --- | --- |
 | **Works on** | `clip` |
 | **Needs** | `record.stretch` |
 | **Uses, if it's there** | `record.sermon.recording`, `record.sermon.media` |
-| **Makes** | `record.preacher` |
+| **Makes if it can** | `record.preacher` |
 | **Made again if one of these changes** | `record.stretch` |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `who-is-preaching` |
@@ -497,45 +551,28 @@ Takes one picture of each shot in the clip's part of the video, and asks which p
 
 ### make-clip
 
-Makes an upright video from the sound, with the words lighting up as they're said, in the church's look, and with a closing screen.
+Makes an upright video with the words lighting up as they're said, the church's look, and a closing screen. If the sermon was filmed, it's cropped around the preacher. Otherwise, it's drawn from the sound.
 
 | | |
 | --- | --- |
 | **Works on** | `clip` |
 | **Needs** | `record.title`, `record.stretch`, `record.timed_words`, `record.sound` |
-| **Uses, if it's there** | `record.sermon.title`, `record.sermon.speaker`, `record.sermon.passage` |
+| **Uses, if it's there** | `record.preacher`, `record.sermon.recording`, `record.sermon.media`, `record.sermon.title`, `record.sermon.speaker`, `record.sermon.passage` |
 | **Makes** | `record.video` |
 | **Makes if it can** | `record.cover` |
-| **Made again if one of these changes** | `record.title`, `record.stretch`, `record.timed_words`, `record.sound` |
+| **Also reads** | the church's look, the church's settings, like its name and its time zone |
+| **Made again if one of these changes** | `record.title`, `record.stretch`, `record.timed_words`, `record.sound`, `record.preacher`, `record.sermon.title`, `record.sermon.speaker`, `record.sermon.passage` |
 | **What people are asked** | "Is this clip okay?" The skill for flows asks who should approve it |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
-| **Before 0.12** | `make-clip` |
+| **Before 0.12** | `make-clip`, `clip-from-video` |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `way` | Whether the agent makes a new design each time, or ChurchKit fills in one that the church approved. Without it, the church's look says. | One of `new`, `template` | Nothing |
-
-### clip-from-video
-
-Crops the sermon's video upright around the preacher, and adds the words, the closing screen and the church's look.
-
-| | |
-| --- | --- |
-| **Works on** | `clip` |
-| **Needs** | `record.title`, `record.stretch`, `record.timed_words`, `record.sound`, `record.preacher` |
-| **Uses, if it's there** | `record.sermon.recording`, `record.sermon.media`, `record.sermon.title`, `record.sermon.speaker`, `record.sermon.passage` |
-| **Makes** | `record.video` |
-| **Makes if it can** | `record.cover` |
-| **Made again if one of these changes** | `record.title`, `record.stretch`, `record.timed_words`, `record.sound`, `record.preacher` |
-| **What people are asked** | "Is this clip okay?" The skill for flows asks who should approve it |
-| **Offered by** | [`churchkit`](provider-list.md#churchkit) |
-| **Before 0.12** | `clip-from-video` |
-
-| Setting | What it does | What you can write | If left out |
-| --- | --- | --- | --- |
-| `camera` | Whether the frame moves with a preacher who walks, or never moves. | One of `follow`, `still` | `follow` |
-| `closer` | How far to zoom in. 1 is the full height of the video. | A number from 1 to 3 | `1` |
-| `height` | If the video isn't on this computer: the most lines to download. | A whole number, 240 or more | `1080` |
+| `from` | Whether to use the film if there is one, or always the sound. | One of `film-if-there`, `sound` | `film-if-there` |
+| `way` | For one from the sound: whether the agent makes a new design each time, or ChurchKit fills in one that the church approved. Without it, the church's look says. | One of `new`, `template` | Nothing |
+| `camera` | For one from the film: whether the frame moves with a preacher who walks, or never moves. | One of `follow`, `still` | `follow` |
+| `closer` | For one from the film: how far to zoom in. 1 is the full height. | A number from 1 to 4 | `1` |
+| `height` | If the film isn't on this computer: the most lines to download. | A whole number, 240 or more | `1080` |
 
 ### write-clip-posts
 
@@ -547,10 +584,19 @@ Writes a title and a few words for each post of a clip, from what's said in it. 
 | **Needs** | `record.title`, `record.timed_words` |
 | **Uses, if it's there** | `record.why`, `record.misheard`, `record.sermon.title`, `record.sermon.speaker`, `record.sermon.passage`, `record.sermon.ai_content` |
 | **Makes** | `record.posts.{for}.title`, `record.posts.{for}.words` |
-| **Made again if one of these changes** | `record.title`, `record.timed_words` |
+| **Made again if one of these changes** | `record.title`, `record.timed_words`, `record.sermon.title`, `record.sermon.speaker`, `record.sermon.passage` |
 | **What people are asked** | "Are these posts okay?" The skill for flows asks who should approve it |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `write-clip-posts` |
+
+**What always holds for whoever does it:**
+
+- Only what's in the transcript. No teaching, quote or detail that the preacher didn't say.
+- What was taught is said as it was taught. Don't correct it, soften it or remark on it.
+- The passage is named and not quoted.
+- If nobody is named as the preacher, nobody is named.
+- If the recording was made or changed with AI, the last line says so.
+- The words promise no more than the clip says.
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
@@ -558,13 +604,14 @@ Writes a title and a few words for each post of a clip, from what's said in it. 
 | `voice` | How the posts sound, in the church's words. | Text, up to 1,000 characters | `Plain and warm. One or two short lines that make somebody want to hear it, then the sermon it is from. No hype, no emoji, no hashtags.` |
 | `title` | The pattern for a title, with `{clip}` for the clip's own title, and `{title}`, `{speaker}` and `{passage}` of the sermon. | Text, up to 200 characters | `{clip}` |
 | `whole_sermon` | A sentence that says where the whole sermon is. Links under a clip don't work, so it's in words. Without it, nothing is said about it. | Text, up to 300 characters | Nothing |
+| `ai_note` | If the recording was made or changed with AI: the line at the end of the words. | Text, up to 300 characters | `This video contains AI-generated or altered content.` |
 | `per_post` | For a post that needs a `voice` or a `title` of its own: which ones, by the tool that posts it. | A table: the tool that posts it, like `main-channel.post-video`, with `voice`, `title` | Nothing |
 
 ## Services and songs
 
 ### read-service
 
-Reads an order of service from the church's planning program. If ChurchKit has that service already, it brings in what changed, and keeps what a person corrected here.
+Reads an order of service from the church's planning program. If ChurchKit has that service already, it brings in what changed, and keeps what a person corrected here. The words of a translation that isn't free are left out, and the reference is kept.
 
 | | |
 | --- | --- |
@@ -599,6 +646,11 @@ Turns what a person gave into an order of service. That can be a document, a pho
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `service-from-a-person` |
 
+**What always holds for whoever does it:**
+
+- A line's label is the church's own words, exactly.
+- Copy what's there and nothing else. Never write a song's words, a prayer or a creed from memory.
+
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `date` | If it begins a service: the day. | A date, like `2026-03-08` | Nothing |
@@ -615,7 +667,7 @@ Fills in a service from one of the church's saved orders, so that only what's di
 | **Works on** | `service` |
 | **Begins** | `service` |
 | **Makes** | `record.lines` |
-| **Makes if it can** | `record.time`, `record.also_at`, `record.place`, `record.notes` |
+| **Makes if it can** | `record.time`, `record.also_at`, `record.place` |
 | **Made again if one of these changes** | Never by itself |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `service-from-saved-order` |
@@ -648,6 +700,7 @@ Brings songs into the church's library. A song that's here already is recognized
 | **Begins** | `song` |
 | **Makes** | `new.title` |
 | **Makes if it can** | `new.other_titles`, `new.authors`, `new.performers`, `new.copyright`, `new.ccli`, `new.hymnals`, `new.tune`, `new.themes`, `new.scripture`, `new.language`, `new.parts`, `new.arrangements`, `new.links`, `new.files`, `new.notes`, `new.copies` |
+| **Also reads** | the library of songs |
 | **Made again if one of these changes** | Never by itself |
 | **Offered by** | [`churchtrac-browser`](provider-list.md#churchtrac-browser), [`openlp`](provider-list.md#openlp) |
 | **Before 0.12** | `library-from-planner`, `library-from-openlp` |
@@ -665,6 +718,7 @@ Finds each song of the service in the church's library.
 | **Works on** | `service` |
 | **Needs** | `record.lines` |
 | **Makes if it can** | `record.songs` |
+| **Also reads** | the library of songs |
 | **Made again if one of these changes** | `record.lines` |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `songs-from-library` |
@@ -688,15 +742,15 @@ Fills in the words of each Bible reading in the service, from a free translation
 
 ### details-from-service
 
-Takes the title, passage and speaker from the sermon's line in the order of service of the same day.
+Takes the title, passage and speaker from the sermon's line in the order of service of the same day. It waits until that service is there.
 
 | | |
 | --- | --- |
 | **Works on** | `sermon` |
 | **Needs** | `record.date` |
-| **Uses, if it's there** | `record.service` |
+| **Uses, if it's there** | `record.service`, `record.service.lines` |
 | **Makes if it can** | `record.title`, `record.passage`, `record.speaker`, `record.service` |
-| **Made again if one of these changes** | `record.date` |
+| **Made again if one of these changes** | `record.service.lines` |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `details-from-service` |
 
@@ -712,9 +766,10 @@ Makes the printed order of service as a PDF, flat or folded, in the church's loo
 | --- | --- |
 | **Works on** | `service` |
 | **Needs** | `record.date`, `record.name`, `record.lines` |
-| **Uses, if it's there** | `record.time`, `record.also_at`, `record.place`, `record.season`, `record.theme`, `record.serving`, `record.passage_words`, `record.songs`, `record.song_words` |
+| **Uses, if it's there** | `record.time`, `record.also_at`, `record.place`, `record.season`, `record.theme`, `record.serving`, `record.passage_words`, `record.songs`, `record.song_words`, `record.songs.*.song.title`, `record.songs.*.song.parts`, `record.songs.*.song.arrangements`, `record.songs.*.song.authors`, `record.songs.*.song.copyright` |
 | **Makes** | `record.bulletin` |
-| **Made again if one of these changes** | `record.date`, `record.name`, `record.time`, `record.also_at`, `record.place`, `record.season`, `record.theme`, `record.serving`, `record.lines`, `record.passage_words`, `record.songs`, `record.song_words` |
+| **Also reads** | the church's look, the church's settings, like its name and its time zone, the files that the church keeps for this provider, in `resources/`, every sermon |
+| **Made again if one of these changes** | `record.date`, `record.name`, `record.time`, `record.also_at`, `record.place`, `record.season`, `record.theme`, `record.serving`, `record.lines`, `record.passage_words`, `record.songs`, `record.song_words`, `record.songs.*.song.title`, `record.songs.*.song.parts`, `record.songs.*.song.arrangements`, `record.songs.*.song.authors`, `record.songs.*.song.copyright`, the church's look, the files that the church keeps for this provider, in `resources/` |
 | **What people are asked** | "Is this bulletin okay?" The skill for flows asks who should approve it |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `make-bulletin` |
@@ -724,7 +779,7 @@ Makes the printed order of service as a PDF, flat or folded, in the church's loo
 | `way` | Whether the agent designs it, or ChurchKit fills in one design that the church approved. Without it, the church's look says. | One of `new`, `template` | Nothing |
 | `layout` | `flat`: full pages. `folded`: a booklet, two pages on each side. `threefold`: one sheet folded in thirds. `half`: the same small page twice on a sheet, to cut in two. | One of `flat`, `folded`, `threefold`, `half` | `flat` |
 | `paper` | `letter`, `legal`, `tabloid`, `half-letter`, `a3`, `a4`, `a5`, or a width and a height like `8.5in x 14in`. | Text | `letter` |
-| `blocks` | What to print, in order. Each one names its block: `cover`, `text`, `order`, `serving`, `notes`, or one of the church's own. | A list. Each one has `block` | `[{"block": "cover"}, {"block": "order"}]` |
+| `blocks` | What to print, in order. | A list. [Each line has fields of its own](made-files.md#a-block-of-the-bulletin) | `[{"block": "cover"}, {"block": "order"}]` |
 | `songs` | How much of each song to print. The words need a license for songs that aren't in the public domain. | One of `title`, `number`, `first-line`, `words` | `number` |
 | `hymnal` | The hymnal whose numbers to print. Without it, all of them. | Text | Nothing |
 | `readings` | Whether to print a reading in full. A responsive reading always is. | One of `words`, `reference` | `words` |
@@ -740,9 +795,10 @@ Makes the slides for a service, with the songs in the order they're sung, the re
 | --- | --- |
 | **Works on** | `service` |
 | **Needs** | `record.date`, `record.name`, `record.lines` |
-| **Uses, if it's there** | `record.time`, `record.also_at`, `record.season`, `record.theme`, `record.passage_words`, `record.songs`, `record.song_words` |
+| **Uses, if it's there** | `record.time`, `record.also_at`, `record.season`, `record.theme`, `record.passage_words`, `record.songs`, `record.song_words`, `record.songs.*.song.title`, `record.songs.*.song.parts`, `record.songs.*.song.arrangements`, `record.songs.*.song.authors`, `record.songs.*.song.copyright` |
 | **Makes** | `record.presentation` |
-| **Made again if one of these changes** | `record.date`, `record.name`, `record.time`, `record.also_at`, `record.season`, `record.theme`, `record.lines`, `record.passage_words`, `record.songs`, `record.song_words` |
+| **Also reads** | the church's look, the church's settings, like its name and its time zone |
+| **Made again if one of these changes** | `record.date`, `record.name`, `record.time`, `record.also_at`, `record.season`, `record.theme`, `record.lines`, `record.passage_words`, `record.songs`, `record.song_words`, `record.songs.*.song.title`, `record.songs.*.song.parts`, `record.songs.*.song.arrangements`, `record.songs.*.song.authors`, `record.songs.*.song.copyright`, the church's look |
 | **What people are asked** | "Are these slides okay?" The skill for flows asks who should approve it |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `make-presentation` |
@@ -754,13 +810,15 @@ Makes the slides for a service, with the songs in the order they're sung, the re
 
 ### keep-what-was-sung
 
-After the service, saves which songs were sung, which parts of them, and in which key.
+Saves which songs were sung, which parts of them, and in which key. It waits until the day is over.
 
 | | |
 | --- | --- |
 | **Works on** | `service` |
 | **Needs** | `record.lines` |
-| **Changes** | `record.songs` |
+| **Uses, if it's there** | `record.songs` |
+| **Makes** | `record.sung` |
+| **Made again if one of these changes** | Never by itself |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `keep-what-was-sung` |
 
@@ -828,8 +886,8 @@ Posts words, with a picture and a link if there are any.
 
 | | |
 | --- | --- |
-| **Works on** | `sermon` |
-| **Needs** | `record.posts.this.words` |
+| **Works on** | Any kind of record that has these fields |
+| **Needs** | `record.posts.this.words`, `record.posts.{links_to}.link` |
 | **Uses, if it's there** | `record.picture`, `record.goes_out` |
 | **Makes** | `record.posts.this.link`, `record.posts.this.id_there`, `record.posts.this.went_out` |
 | **Made again if one of these changes** | Never by itself |
@@ -842,7 +900,7 @@ Posts words, with a picture and a link if there are any.
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `links_to` | Which post to link to, by the tool that posts it, like `main-channel.post-video`. Without it, there's no link. | Text of a certain form | Nothing |
+| `links_to` | Which post to link to, by the tool that posts it, like `main-channel.post-video`. Without it, there's no link. With it, the message waits until that post is up. | Text of a certain form | Nothing |
 
 ### post-short
 
@@ -859,7 +917,7 @@ Posts a clip as a short upright video, with its title and words.
 | **If it's there already** | `once`: Never send it twice |
 | **To look whether it's there** | [`find-post`](#find-post) |
 | **What people are asked** | "Can this clip go out?" |
-| **Offered by** | [`facebook-agent`](provider-list.md#facebook-agent), [`facebook-browser`](provider-list.md#facebook-browser), [`facebook-token`](provider-list.md#facebook-token), [`youtube-agent`](provider-list.md#youtube-agent), [`youtube-browser`](provider-list.md#youtube-browser) |
+| **Offered by** | [`by-hand`](provider-list.md#by-hand), [`facebook-agent`](provider-list.md#facebook-agent), [`facebook-browser`](provider-list.md#facebook-browser), [`facebook-token`](provider-list.md#facebook-token), [`youtube-agent`](provider-list.md#youtube-agent), [`youtube-browser`](provider-list.md#youtube-browser) |
 | **Before 0.12** | `post-clip` |
 
 ### post-story
@@ -882,7 +940,7 @@ Posts a clip as a story. It has no words, and it's gone after a day.
 
 ### find-post
 
-Looks whether a post is up, and saves its link. It never posts anything.
+Looks whether a post is up, and saves its link. It never posts anything. A post that ChurchKit knows as something else, like the livestream or a clip, isn't this one.
 
 | | |
 | --- | --- |
@@ -898,10 +956,12 @@ Looks whether a post is up, and saves its link. It never posts anything.
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `of` | Whose post to look for: the tool that would have posted it, like `main-channel.post-video`. | Text of a certain form | It has to be given |
+| `wait` | For a step, if people post by hand: whether to look again at each regular check until it's there. | `true` or `false` | `false` |
 
 | It hands back | What that is |
 | --- | --- |
-| `there` | `true` if it's up, `false` if it isn't, and empty if nobody could look. |
+| `there` | `true` if it's there, `false` if it isn't, and empty if nobody could look, or not far enough back. |
+| `seen_by` | Who can see it. A draft is `only-the-church`. Empty if that can't be told. |
 
 ### read-post
 
@@ -922,11 +982,11 @@ Reads what a post says right now.
 | --- | --- |
 | `title` | Its title. |
 | `words` | Its words. |
-| `seen_by` | Who can see it. |
+| `seen_by` | Who can see it. Empty if that can't be told. |
 
 ### change-post
 
-Changes the title, words, picture or subtitles of a post that's up.
+Changes the title, words, picture or subtitles of a post that's up, or who can see it.
 
 | | |
 | --- | --- |
@@ -934,7 +994,7 @@ Changes the title, words, picture or subtitles of a post that's up.
 | **Needs** | `record.posts.{of}.id_there` |
 | **Uses, if it's there** | `record.posts.{of}.title`, `record.posts.{of}.words`, `sermon.picture`, `sermon.subtitles`, `clip.cover` |
 | **If it's late** | `send`: Send it anyway |
-| **If it's there already** | `replace`: Put the new one in its place |
+| **If it's there already** | `replace`: Put the new one in its place. It's also sent again by itself when it's out of date |
 | **To look whether it's there** | [`read-post`](#read-post) |
 | **What people are asked** | "Can this change go out?" |
 | **Offered by** | [`facebook-browser`](provider-list.md#facebook-browser), [`youtube-browser`](provider-list.md#youtube-browser) |
@@ -943,26 +1003,29 @@ Changes the title, words, picture or subtitles of a post that's up.
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `of` | Whose post: the tool that posted it. | Text of a certain form | It has to be given |
-| `change` | What to change. The rest stays. | A list. Each one: one of `title`, `words`, `picture`, `subtitles` | It has to be given |
+| `change` | What to change. The rest stays. | A list. Each one: one of `title`, `words`, `picture`, `subtitles`, `seen_by` | It has to be given |
+| `seen_by` | Who can see it from now on, if that's what changes. | One of `everyone`, `people-with-the-link`, `only-the-church` | Nothing |
 
 ### hide-post
 
-Hides a post, or takes it down. It's for a livestream that isn't needed once the sermon's own video is up.
+Hides a post, or takes it down. It doesn't hide the last place where a sermon can be played, unless someone says so.
 
 | | |
 | --- | --- |
 | **Works on** | `sermon`, `clip` |
-| **Needs** | `sermon.media` |
+| **Uses, if it's there** | `sermon.media`, `record.posts.{of}.id_there` |
 | **Changes** | `sermon.media` |
 | **If it's late** | `send`: Send it anyway |
 | **If it's there already** | `once`: Never send it twice |
+| **To look whether it's there** | [`read-post`](#read-post) |
 | **What people are asked** | "Can this be hidden?" |
 | **Offered by** | [`facebook-browser`](provider-list.md#facebook-browser), [`youtube-browser`](provider-list.md#youtube-browser) |
 | **Before 0.12** | `hide-stream` |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `copy` | Which one, by its id in `sermon.media`. | Text | It has to be given |
+| `of` | Whose post: the tool that posted it. | Text of a certain form | Nothing |
+| `copy` | For a livestream, or anything else that ChurchKit didn't post: which one, by its id in `sermon.media`. | Text | Nothing |
 | `action` | `unlist`: people with the link can still open it. `private`: only the church can. `delete`: it's gone. | One of `unlist`, `private`, `delete` | `unlist` |
 
 ## The website
@@ -975,7 +1038,8 @@ Makes the church's sermon website from everything that may be on it. It changes 
 | --- | --- |
 | **Works on** | `church` |
 | **Makes** | `record.website` |
-| **Made again if one of these changes** | Never by itself |
+| **Also reads** | every sermon, the church's list of topics, the church's look, the church's settings, like its name and its time zone |
+| **Made again if one of these changes** | every sermon, the church's list of topics, the church's look, the church's settings, like its name and its time zone |
 | **What people are asked** | "Is the website okay?" The skill for flows asks who should approve it |
 | **Offered by** | [`churchkit`](provider-list.md#churchkit) |
 | **Before 0.12** | `make-website` |
@@ -993,22 +1057,23 @@ Makes the church's sermon website from everything that may be on it. It changes 
 | `listen_label` | Where people can follow the sermons, like "Spotify". Without it, nothing is said about it. | Text, up to 60 characters | Nothing |
 | `listen_url` | The address for `listen_label`. | An address that starts with `https://` | Nothing |
 | `credit` | Whether the bottom of the page says what made it. | `true` or `false` | `true` |
-| `bible` | Which Bible is shown, and which ones are used to notice Scripture that's read aloud. See the page about the website. | A table | Nothing |
-| `blocks` | Sections of the church's own on each sermon's page. See the page about the website. | A list. Each one: anything | Nothing |
+| `bible` | Which Bible is shown, and which ones are used to notice Scripture that's read aloud. | [Fields of its own](made-files.md#the-bible-on-the-website) | Nothing |
+| `blocks` | Sections of the church's own on each sermon's page. | A list. [Each line has fields of its own](made-files.md#a-section-on-each-sermons-page) | Nothing |
+| `quick` | Make it without the search, for a quick look on this computer. Such a website is never published. | `true` or `false` | `false` |
 
 ### publish-website
 
-Makes the website if something on it changed, and puts it online in place of the old one. In a sermon's flow, this is the step that shows the sermon.
+Makes the website if something on it changed, and puts it online in place of the old one. In a sermon's flow, this is the step that shows the sermon. If the flow has a step that makes the website, it puts that one online.
 
 | | |
 | --- | --- |
 | **Works on** | `sermon`, `church` |
 | **Needs** | `sermon.title`, `sermon.date` |
-| **Uses, if it's there** | `sermon.summary`, `sermon.topics`, `sermon.sections`, `sermon.transcript`, `sermon.sermon_bounds`, `sermon.media`, `sermon.picture`, `sermon.speaker`, `sermon.passage`, `sermon.topical`, `sermon.description`, `sermon.note` |
-| **Makes** | `sermon.public`, `sermon.page`, `church.website` |
-| **Made again if one of these changes** | `sermon.title`, `sermon.date` |
-| **If it's late** | `newest`: Send only the newest of its kind |
-| **If it's there already** | `replace`: Put the new one in its place |
+| **Uses, if it's there** | `sermon.summary`, `sermon.topics`, `sermon.sections`, `sermon.transcript`, `sermon.sermon_bounds`, `sermon.media`, `sermon.picture`, `sermon.speaker`, `sermon.passage`, `sermon.topical`, `sermon.description`, `sermon.note`, `church.website` |
+| **Makes** | `sermon.public`, `sermon.page` |
+| **Made again if one of these changes** | `sermon.title`, `sermon.date`, `sermon.summary`, `sermon.topics`, `sermon.sections`, `sermon.transcript`, `sermon.sermon_bounds`, `sermon.media`, `sermon.picture`, `sermon.speaker`, `sermon.passage`, `sermon.topical`, `sermon.description`, `sermon.note`, the church's list of topics, the church's look |
+| **If it's late** | `newest`: Send only the newest of its kind, and close the older ones with it |
+| **If it's there already** | `replace`: Put the new one in its place. It's also sent again by itself when it's out of date |
 | **What people are asked** | "Can this go on the website?" |
 | **Offered by** | [`folder`](provider-list.md#folder), [`github-pages-action`](provider-list.md#github-pages-action), [`github-pages-token`](provider-list.md#github-pages-token), [`github-pages`](provider-list.md#github-pages) |
 | **Before 0.12** | `send`, `make-website` |
@@ -1019,14 +1084,14 @@ Makes the website if something on it changed, and puts it online in place of the
 
 ### rebuild-website
 
-Tells the program that makes the church's main website to run again, so that new sermon pages show up there.
+Tells the program that makes the church's main website to run again, so that new sermon pages show up there. It's there when the main website serves the same `made.json`.
 
 | | |
 | --- | --- |
 | **Works on** | `sermon`, `church` |
-| **Needs** | `church.website` |
-| **If it's late** | `newest`: Send only the newest of its kind |
-| **If it's there already** | `replace`: Put the new one in its place |
+| **Needs** | `sermon.page`, `church.website` |
+| **If it's late** | `newest`: Send only the newest of its kind, and close the older ones with it |
+| **If it's there already** | `replace`: Put the new one in its place. It's also sent again by itself when it's out of date |
 | **Offered by** | [`church-website-hook`](provider-list.md#church-website-hook), [`church-website-key`](provider-list.md#church-website-key) |
 | **Before 0.12** | New |
 
@@ -1038,10 +1103,10 @@ Puts something that ChurchKit made where people need it, like a bulletin in a sh
 
 | | |
 | --- | --- |
-| **Works on** | `sermon`, `service`, `song`, `clip`, `church` |
+| **Works on** | Any kind of record that has these fields |
 | **Needs** | `{what}` |
 | **If it's late** | `drop`: Drop it once its time is over |
-| **If it's there already** | `replace`: Put the new one in its place |
+| **If it's there already** | `replace`: Put the new one in its place. It's also sent again by itself when it's out of date |
 | **To look whether it's there** | [`list-files`](#list-files) |
 | **What people are asked** | "Can this file go out?" |
 | **Offered by** | [`drive-agent`](provider-list.md#drive-agent), [`drive-browser`](provider-list.md#drive-browser), [`folder`](provider-list.md#folder) |
@@ -1095,8 +1160,8 @@ Sends someone a message, with files if there are any.
 
 | | |
 | --- | --- |
-| **Works on** | `sermon`, `service`, `song`, `clip`, `church` |
-| **Uses, if it's there** | `{file}` |
+| **Works on** | Any kind of record that has these fields |
+| **Needs** | `{file}` |
 | **If it's late** | `drop`: Drop it once its time is over |
 | **If it's there already** | `once`: Never send it twice |
 | **What people are asked** | "Can this message go out?" |
@@ -1106,8 +1171,8 @@ Sends someone a message, with files if there are any.
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `to` | Who gets it. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | It has to be given |
-| `words` | What it says. `{name}`, `{role}`, `{service}`, `{day}` and `{time}` are filled in. | Text, up to 20,000 characters | It has to be given |
-| `file` | A file that goes with it, by its field, like `service.bulletin`. | Text of a certain form | Nothing |
+| `words` | What it says. `{name}`, `{role}`, `{service}`, `{day}` and `{time}` are filled in, and so is any field of the record, like `{sermon.title}`. | Text, up to 20,000 characters | It has to be given |
+| `file` | A file that goes with it, by its field, like `service.bulletin`. The message waits for it. | Text of a certain form | Nothing |
 
 | It hands back | What that is |
 | --- | --- |
@@ -1126,6 +1191,7 @@ Asks what people think, or for a decision, and saves their answers. It's never a
 | --- | --- | --- | --- |
 | `who` | Who is asked. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | It has to be given |
 | `words` | The question. | Text, up to 20,000 characters | It has to be given |
+| `decides` | If it's a decision: who decides, in the same form as an `approval`. Everyone sees the exact words, and a yes covers only those. Without it, it's only a question. | [Fields of its own](church-files.md#who-is-asked) | Nothing |
 | `choose_from` | If there's something to choose from: the choices. | A list. Each one: text | Nothing |
 
 | It hands back | What that is |
@@ -1134,7 +1200,7 @@ Asks what people think, or for a decision, and saves their answers. It's never a
 
 ### read-replies
 
-Reads what people answered to a message.
+Reads everything new that came in since the last time, all at once. ChurchKit sorts it by the message that it answers, and otherwise by who sent it.
 
 | | |
 | --- | --- |
@@ -1143,11 +1209,30 @@ Reads what people answered to a message.
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `message` | The id that `send-message` gave. | Text | It has to be given |
+| `since` | From when on. Without it, since the last time. | Text of a certain form | Nothing |
 
 | It hands back | What that is |
 | --- | --- |
-| `replies` | Each reply: the address it came from, the words exactly as they are, when it came, and its id. |
+| `replies` | Each one: the address it came from, the words exactly as they are, when it came, its id, and which message it answers, if that can be told. |
+
+### post-report
+
+Posts a report on GitHub, or a comment under one, from the church's own account. It looks first whether someone has reported the same thing.
+
+| | |
+| --- | --- |
+| **If it's late** | `send`: Send it anyway |
+| **If it's there already** | `once`: Never send it twice |
+| **Offered by** | [`github-reports`](provider-list.md#github-reports) |
+| **Before 0.12** | New |
+
+| Setting | What it does | What you can write | If left out |
+| --- | --- | --- | --- |
+| `report` | Which report, by its code. | Text of a certain form | It has to be given |
+
+| It hands back | What that is |
+| --- | --- |
+| `link` | Where it is. |
 
 ## The church's work
 

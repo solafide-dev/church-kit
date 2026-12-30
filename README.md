@@ -59,9 +59,10 @@ These pages say how ChurchKit works, in every detail. The code is checked agains
 | [What a church writes](docs/the-design/church-files.md) | Flows, settings, providers and everything else that a church decides. |
 | [What ChurchKit writes while it works](docs/the-design/work-files.md) | Runs, questions, the outbox, the log, workers and agent tasks. |
 | [What tools and providers say about themselves](docs/the-design/tool-files.md) | The fields of a contract and of a provider. |
+| [Smaller files, field by field](docs/the-design/made-files.md) | The blocks of a bulletin, two settings and two files of the website, and what was heard in a clip. |
 | [The list of tools](docs/the-design/tool-list.md) | Every tool, with its contract and its settings. |
 | [The list of providers](docs/the-design/provider-list.md) | Every provider, with what it needs and what it can't take. |
-| [Lists](docs/the-design/lists.md) | Commands, files, the schedule, skills and messages. |
+| [Lists](docs/the-design/lists.md) | Commands, files, the schedule, skills, example flows, messages, and what became of everything from before 0.12. |
 
 ## For developers
 

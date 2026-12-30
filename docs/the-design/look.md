@@ -1,26 +1,37 @@
 # The church's look
 
-Everything that ChurchKit makes has the same look: the sermon's picture, slides, bulletins, clips and the website. It comes from one folder, `design/`.
+ChurchKit makes things that people see: the sermon's picture, slides, bulletins, clips and the website. How they look is up to the church. Its agent designs them, and ChurchKit brings what it takes: a way to draw, a check that everything can be read, and a place where what was approved is kept.
 
-> **Carried over.** This is how it is today, with the names of this design. We haven't gone over it for The Design yet.
->
+**Decided on this page:**
+
+- Everything that's made can be changed a lot. The agent makes the church's own designs. The examples that come with ChurchKit are free starting points, and a church that likes one can stop there.
+- ChurchKit has no opinion on a church's taste. If a church wants a different style each week, that's fine. If it wants one that never changes, that's fine too.
+- `language.md` is the agent's own account of the church's style. It grows out of talking with people, and it isn't a list of rules.
+- For something that's made new each time, the agent makes the art itself. A picture that was found, or one of the church's own, is the exception.
+- What's made new each week has a collection that grows with every yes, and each week's yes is the only one. A design with a yes of its own is only for what code fills in with nobody looking.
+
+The rest is how it works today, in the words of this design. Nobody has gone over it yet.
+
 > **Open:** [What's still missing about the look?](open-questions.md#look)
 
 ## What's in the folder
 
+It's all in `design/`.
+
 | In `design/` | What it is | Who writes it |
 | --- | --- | --- |
 | `design.yaml` | The logo, the colors, the fonts, and for each thing that's made: how it's made | The church, with its agent |
-| `language.md` | What was agreed about how things look, in the church's own words. It goes along with every task that designs something | The agent |
+| `language.md` | What the agent has learned about the church's style, from the people and from what they chose. It goes along with every task that designs something | The agent |
 | `templates/` | The design of each thing that code fills in | The agent |
-| `website/` | The website's icons, its stylesheet and its templates | The agent |
-| `fonts/`, `art/` | Font files with their licenses, the logo, and pictures that are used every week | ChurchKit, when the agent hands them in |
+| `website/` | The website's icons, its stylesheet and its templates. Everything in it can be seen by anyone, apart from notes and templates | The agent |
+| `fonts/`, `art/` | Font files with their licenses, the logo, and pictures that are used every week | ChurchKit, when the agent hands them in with `churchkit look add` |
 | `collection/` | Everything that a person has said yes to | ChurchKit |
 | `approved/` | The yes to a design that code fills in | ChurchKit |
 
 - **Twelve colors have names** that everything can count on: `bg`, `surface`, `text`, `muted`, `line`, `accent`, `accent-soft`, `band`, `band-text`, `band-muted`, `band-line` and `on-accent`. Each has a default. A church can add its own.
 - **Only fonts whose files are there** can be drawn. Four come with ChurchKit: Figtree, EB Garamond, Bebas Neue and Anton.
-- **Every picture says where it's from:** made, found, or the church's own. One that was found needs a license.
+- **Every picture says where it's from:** made by the agent, the church's own, or found. One that was found needs a license that allows it.
+- **What a person fixed in their own words** stays in `language.md` the way they said it.
 
 > **Open:** [Which fields does `design.yaml` have?](open-questions.md#look-file)
 
@@ -33,18 +44,18 @@ For each kind of thing, the church chooses:
 | Usual for | The picture, clips | Slides, bulletins, the website |
 | Who makes it | The agent, from what the church likes | Code, in seconds |
 | Who says yes | Someone, each time, with `approval` on the step | Someone, once, to the design |
-| If a check finds a mistake | The agent corrects it before anyone sees it | ChurchKit's own plain design is used, and the church hears why |
+| If a check finds a mistake | The agent corrects it before anyone sees it | ChurchKit's own plain design is used, and [the church hears why](lists.md#plain-design) |
 
-**The yes to a design holds until something about it changes.** It was shown with awkward examples: a very long title, no speaker, no passage, letters that English doesn't have. If an update of ChurchKit changes how it looks, a person sees it again first.
+**Something that's made new** can begin from anything in the collection, from an example, or from nothing.
 
-> **Open:** [Can one yes hold for every week?](open-questions.md#design-yes)
+**A design that code fills in has a yes of its own,** and nobody sees next week's before it goes out. The step then has no `approval` line, and `churchkit flow show` says "one design, approved by John Carter". The yes holds until something about the design changes. It was shown with awkward examples: a very long title, no speaker, no passage, letters that English doesn't have. If an update of ChurchKit changes how it looks, a person sees it again first.
 
 ## What's checked before anyone sees it
 
 These are the same for every church. None of them is about taste.
 
 - **Every word that has to be there is there,** whole, and spelled as it was given. No other word is.
-- **It can be read.** The words stand out from what's behind them by 4.5 to 1, or 3 to 1 for large letters.
+- **It can be read.** The words stand out from what's behind them by 4.5 to 1. For letters over 72 pixels, or over 18 points on paper, 3 to 1 is enough. On slides, it's always 4.5.
 - **Nothing runs off the edge,** and no words overlap.
 - **Every letter is in one of the church's fonts.**
 
@@ -52,17 +63,19 @@ These are the same for every church. None of them is about taste.
 | --- | --- | --- | --- | --- |
 | Size | 1920 by 1080 | 1920 by 1080 | The church's paper | 1080 by 1920 |
 | Kept clear at the edge | 48 pixels | 54 pixels | 14 points | 210 at the top, 420 at the bottom |
-| Smallest letters | Title 72, passage and speaker 36, everything else 24 | Words 60, everything else 24 | Words 8.5 points, everything else 5.5 | Words 54, names 28 |
+| Smallest letters | Title 72, passage and speaker 36, everything else 24 | Words and the sermon's title 60, everything else 24 | Words 8.5 points, everything else 5.5 | Words 54, names 28 |
+
+For a clip, the edges and the sizes of letters stop nothing. Whoever approves it is told.
 
 What a program can't tell is whether it's good. That's why a person looks.
 
 ## The sermon's picture
 
-It shows the title, and the passage and the speaker if there are any. It can show the date and the church's name. It never shows words from Scripture, and never a label for something that isn't there.
+It shows the title, and the passage and the speaker if there are any. It can show the date and the church's name. It never has a label for something that isn't there.
 
-The agent begins from something in the collection, from one of six designs that come with ChurchKit, or from nothing. It looks at each picture itself before a person does. It can make up to three to choose from, and choosing one is the yes.
+The agent makes the art itself: it draws it, or uses its own tool for pictures, from what the sermon is about. It looks at each picture before a person does. If the church wants a choice, the agent makes up to three, and choosing one is the yes.
 
-A picture that a person sends instead is taken too.
+A picture that a person sends instead is taken too, if it's at least 1920 by 1080, about that shape, and not see-through. If it isn't, ChurchKit says what's wrong with it.
 
 ## What people say about it
 

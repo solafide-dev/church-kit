@@ -3,6 +3,8 @@
 ChurchKit makes a website of the church's sermons. People can play them, read along, search every word that was preached, look up a passage, and browse by topic.
 
 > **Carried over.** This is how it is today, with the names of this design. We haven't gone over it for The Design yet.
+>
+> **Open:** [What's still missing about the website?](open-questions.md#website)
 
 ## One website, made from everything
 
@@ -10,6 +12,8 @@ The website is one thing. It's made whole each time, from every sermon that may 
 
 - **`churchkit.make-website`** makes it on this computer. Nothing is online yet.
 - **`publish-website`** makes it if something changed, and puts it online in place of the old one.
+
+If a flow has a step for each, someone can look at the whole website first and say yes to it. Then `publish-website` puts exactly that one online. If something has changed since the yes, it's made again, and they're asked again.
 
 ```mermaid
 flowchart TD
@@ -35,11 +39,11 @@ flowchart TD
 
 A sermon has a page when all of these are true:
 
-1. **`sermon.public` is true.** The step that publishes it sets that. A person can set it too, and theirs stays.
+1. **`sermon.public` is true.** The step that publishes it sets that when it goes into the outbox. A person can set it too, and theirs stays.
 2. **It has a title and a date.**
 3. **There's something to play, or a transcript to read.**
 
-- **To take one down,** someone says so: `churchkit set sermon/2026-03-08-the-good-shepherd public false`. The page is gone after the next time it's published. Nothing is deleted. What was posted elsewhere stays, and ChurchKit says where.
+- **To take one down,** someone says so: `churchkit set sermon/2026-03-08-the-good-shepherd public false`. The website is published again right away, and the page is gone. **The sermon counts as hidden then.** Nothing more of it or its clips goes out, and what's still waiting in the outbox is dropped. Nothing is deleted. What was posted elsewhere stays, and ChurchKit says where.
 - **Once a sermon has a page, it keeps it,** so that links go on working, even if a new summary is waiting for a yes. The page shows the last version that was approved.
 
 > **Open:** [Which sermons are on the website, and how much of each one?](open-questions.md#when-shown)
@@ -54,8 +58,9 @@ A sermon has a page when all of these are true:
 | `/speakers/` | Who has preached, if it's more than one |
 | `/scripture/`, `/scripture/john/` | Which sermons are from a book, and each time it's mentioned |
 | `/topics/`, `/topics/who-jesus-is/` | Sermons by topic |
-| `latest.json` | The newest sermons, for the church's main website |
-| `made.json` | What the website was made from. That's how ChurchKit knows which version is up |
+| `/assets/` | What's in the church's `design/website/` |
+| [`latest.json`](made-files.md#the-newest-sermon) | The newest sermon, for a card on the church's main website |
+| [`made.json`](made-files.md#what-the-website-was-made-from) | What the website was made from. That's how ChurchKit knows which version is up |
 
 **The address of a sermon never changes.** Its last part is `sermon.page`.
 
@@ -67,42 +72,49 @@ A sermon has a page when all of these are true:
 | `media` | The players, and links to where it was posted | It can only be read |
 | `speaker` | On the page and in lists | Nobody is named |
 | `passage` | Shown at the top. The sermon is listed under its book | It's listed under none |
+| `topical` | Keeps the sermon from being listed under one book | It counts as preached from its passage |
 | `summary` | Under the player, and when the link is shared | `description` is used, the church's own words |
 | `topics`, `sections` | Labels, the pages by topic, and links into the sermon | Nothing |
 | `transcript` | All of it, with times, and Scripture that was read aloud marked | Nothing to read or search |
 | `sermon_bounds` | The rest of the service is folded away, and isn't searched | The whole recording counts as the sermon |
-| `picture` | In lists, and when the link is shared | The website's own picture |
+| `picture` | In lists. When the link is shared, it's only used if ChurchKit has the file itself | The website's own picture |
 | `note` | A line under the transcript | Nothing |
 
-When one of these changes, the page is out of date, and the website is made again.
+**A church can add sections of its own** to each sermon's page with the setting [`blocks`](made-files.md#a-section-on-each-sermons-page), like a link to the handout. It says which field to show, under what heading, and after which part of the page. The words are always shown as plain text.
 
-**A church can add sections of its own** to each sermon's page with the setting `blocks`, like questions for small groups. It says which field to show, under what heading, and after which part of the page.
+**Which Bible is shown** is the setting [`bible`](made-files.md#the-bible-on-the-website). It also says which translations are compared with the transcript, to notice Scripture that was read aloud, and where a link to another translation goes.
 
 ### What a page plays
 
 At most one with sound and one with video. The sound has to be a file with its own address, like the one from a podcast's feed. The video has to be on YouTube. The pages of Spotify and Facebook can't be played on another website, so they're only links. If there are two copies, the one of only the sermon comes before the one of the whole service.
 
+## When it's published
+
+- **In a sermon's flow,** the step with `publish-website` does it.
+- **When something changes that a page shows,** or someone hides a sermon, it goes into the outbox right away, whether a flow is running or not. Changes that come close together go out as one.
+- **When the church's look changes,** a flow for the church does it, and someone looks at it first.
+
 ## Before it's published
 
 The website isn't put online if:
 
-- it has no sermons, or fewer than half as many as the one that's up, and at least three fewer. Someone can say that it's on purpose, with `fewer`,
+- it has no sermons, or fewer than half as many as the one that's up, and at least three fewer. Someone can say that it's on purpose, with `fewer`. The very first time, a website with no sermons is fine: it says that they'll be here soon,
 - what's in the website's repository isn't a website that ChurchKit made. It could be the church's own files, saved there by mistake, and the only copy,
 - the repository is the church's own private one,
-- it was made without its search, for a quick look.
+- it was made without its search, with `quick`, for a look on this computer.
+
+If one sermon's file can't be read, the website is made with that sermon's last version that could be, and the admin hears which file it is.
 
 **It's up when the website says so.** ChurchKit reads `made.json` there and compares it. "It was sent" isn't enough.
 
 ## Its address
 
-Without a choice, it's `https://OWNER.github.io/sermons`. A church can use its own, like `sermons.example.org`. It should choose that before it shares the first link.
+The church says it at setup. Without an address of its own, it's `https://OWNER.github.io/sermons`. For one like `sermons.example.org`, it takes one line at whoever the church has its address from: `CNAME` to `OWNER.github.io`. It can take an hour until `https` works there. A church should choose that before it shares the first link.
 
 ## Inside the church's own website
 
 A church whose main website is built by a program can have the sermon pages in it, with its own header and colors. ChurchKit then makes the pages a second time, without a frame. [The pages without a frame](website-form.md) says exactly what's in them.
 
-After each new version, the main website has to be built again. That's what the tool `rebuild-website` is for.
+After each new version, the main website has to be built again. That's what the tool `rebuild-website` is for. It waits for the step that publishes. It's `there` when the main website serves the same `made.json`. If it doesn't after an hour, the admin hears, and first of all if a sermon that was taken down is still on it.
 
 It goes in three stages, and each one can be taken back: only the sermon website, both, and then every old page sends people to the new one.
-
-> **Open:** [What's still missing about the website?](open-questions.md#website)

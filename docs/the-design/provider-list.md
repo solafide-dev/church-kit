@@ -2,9 +2,9 @@
 
 # The list of providers
 
-Every provider that comes with ChurchKit, 30 of them. Each one is one way to do certain tools. [Tools and providers](tools.md#one-provider-is-one-way) explains how a church sets one up.
+Every provider that comes with ChurchKit, 33 of them. Each one is one way to do certain tools. [Tools and providers](tools.md#one-provider-is-one-way) explains how a church sets one up.
 
-> **Not all of it is decided.** Open: [Which other providers should ChurchKit come with?](open-questions.md#helper-tools)
+> **Proposed.** What a provider is, is decided. This list isn't. Open: [Which providers should ChurchKit come with?](open-questions.md#helper-tools)
 
 **On this computer**
 
@@ -12,6 +12,7 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | --- | --- | --- | --- |
 | [ChurchKit itself](#churchkit) | All that need nothing from outside | Code and the agent | Anywhere |
 | [Whisper](#whisper) | [`transcribe`](tool-list.md#transcribe), [`time-words`](tool-list.md#time-words) | Code | Anywhere |
+| [Cohere Transcribe](#cohere) | [`transcribe`](tool-list.md#transcribe), [`time-words`](tool-list.md#time-words) | Code | Anywhere |
 | [A folder on this computer](#folder) | [`take-in-recording`](tool-list.md#take-in-recording), [`file-recording`](tool-list.md#file-recording), [`put-file`](tool-list.md#put-file), [`list-files`](tool-list.md#list-files), [`get-file`](tool-list.md#get-file), [`publish-website`](tool-list.md#publish-website) | Code | Anywhere |
 | [OpenLP](#openlp) | [`import-songs`](tool-list.md#import-songs) | Code | Anywhere |
 
@@ -25,8 +26,9 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | [Facebook by browser](#facebook-browser) | [`post-video`](tool-list.md#post-video), [`post-message`](tool-list.md#post-message), [`post-short`](tool-list.md#post-short), [`post-story`](tool-list.md#post-story), [`find-post`](tool-list.md#find-post), [`read-post`](tool-list.md#read-post), [`change-post`](tool-list.md#change-post), [`hide-post`](tool-list.md#hide-post) | The agent | An agent with a browser that can upload files |
 | [Facebook through the agent's own connection](#facebook-agent) | [`post-video`](tool-list.md#post-video), [`post-short`](tool-list.md#post-short), [`post-story`](tool-list.md#post-story), [`find-post`](tool-list.md#find-post) | The agent | An agent that's connected to Facebook |
 | [Facebook with a token](#facebook-token) | [`post-video`](tool-list.md#post-video), [`post-short`](tool-list.md#post-short), [`post-story`](tool-list.md#post-story), [`find-post`](tool-list.md#find-post) | Code | Anywhere |
-| [Spotify by browser](#spotify-browser) | [`post-audio`](tool-list.md#post-audio), [`find-post`](tool-list.md#find-post), [`read-post`](tool-list.md#read-post) | The agent | An agent with a browser that can upload files |
+| [Spotify by browser](#spotify-browser) | [`post-audio`](tool-list.md#post-audio), [`find-post`](tool-list.md#find-post), [`read-post`](tool-list.md#read-post) | Code and the agent | An agent with a browser that can upload files |
 | [A podcast's feed](#podcast-feed) | [`import-sermons`](tool-list.md#import-sermons), [`get-recording`](tool-list.md#get-recording), [`find-post`](tool-list.md#find-post), [`read-post`](tool-list.md#read-post) | Code | Anywhere |
+| [A person posts it](#by-hand) | [`post-short`](tool-list.md#post-short) | Code and the agent | Anywhere |
 
 **Where files are**
 
@@ -58,7 +60,7 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | --- | --- | --- | --- |
 | [GitHub](#github) | [`save-work`](tool-list.md#save-work), [`get-work`](tool-list.md#get-work) | Code | Anywhere |
 | [GitHub with a token](#github-token) | [`save-work`](tool-list.md#save-work), [`get-work`](tool-list.md#get-work) | Code | Anywhere |
-| [GitHub through the agent's own connection](#github-agent) | [`save-work`](tool-list.md#save-work), [`get-work`](tool-list.md#get-work) | The agent | An agent that's connected to GitHub |
+| [GitHub through the agent's own connection](#github-agent) | [`save-work`](tool-list.md#save-work), [`get-work`](tool-list.md#get-work) | Code and the agent | An agent that's connected to GitHub |
 
 **Where the website is**
 
@@ -76,11 +78,22 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | --- | --- | --- | --- |
 | [Gemini](#gemini) | [`think`](tool-list.md#think) | Code | Anywhere |
 
+**The people who make ChurchKit**
+
+| Provider | Its tools | Who does the work | Works with |
+| --- | --- | --- | --- |
+| [Reports on GitHub](#github-reports) | [`post-report`](tool-list.md#post-report) | The agent | An agent with a browser |
+
 ## churchkit
 
 **ChurchKit itself.** ChurchKit's own tools. It's always there, and there's nothing to set up.
 
-**Works with:** Anywhere. **Can be set up more than once:** no. **What it costs:** it depends. Where the agent does the work, it counts toward what the church pays for its agent. **Before 0.12:** its own tools.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | No |
+| **What it costs** | It depends. Where the agent does the work, it counts toward what the church pays for its agent. |
+| **Before 0.12** | its own tools |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
@@ -89,6 +102,7 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | [`cut-recording`](tool-list.md#cut-recording) | Code. Needs ffmpeg; heavy |  |
 | [`level-audio`](tool-list.md#level-audio) | Code. Needs ffmpeg; heavy |  |
 | [`make-subtitles`](tool-list.md#make-subtitles) | Code |  |
+| [`find-sermon`](tool-list.md#find-sermon) | The agent, with only words |  |
 | [`write-summary`](tool-list.md#write-summary) | The agent, with only words |  |
 | [`write-posts`](tool-list.md#write-posts) | The agent, with only words |  |
 | [`make-card`](tool-list.md#make-card) | Code and the agent. Needs typst |  |
@@ -107,9 +121,8 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | ↳ `look` | The agent, with files | Says which number is the preacher. |
 | ↳ `follow` | Code | Finds where that person is during the whole clip. |
 | [`make-clip`](tool-list.md#make-clip) | Code and the agent. Needs ffmpeg and typst; heavy |  |
-| ↳ `design` | The agent, with files | Designs this clip. It's skipped if the church uses one design. |
-| ↳ `draw` | Code | Draws it, and checks that the words can be read. |
-| [`clip-from-video`](tool-list.md#clip-from-video) | Code. Needs ffmpeg and typst; heavy |  |
+| ↳ `design` | The agent, with files | Designs this clip. It's skipped for one from the film, and if the church uses one design. |
+| ↳ `draw` | Code | Crops the film or draws the clip, and checks that the words can be read. |
 | [`write-clip-posts`](tool-list.md#write-clip-posts) | The agent, with only words |  |
 | [`write-down-service`](tool-list.md#write-down-service) | The agent, with files |  |
 | [`begin-service`](tool-list.md#begin-service) | Code |  |
@@ -129,9 +142,11 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | [`ask`](tool-list.md#ask) | Code and the agent |  |
 | ↳ `send` | Code | Sends the question to each person, in the way that they're reached. |
 | ↳ `answer` | A person | Answers it. |
-| ↳ `understand` | The agent, with only words | Says whether it's an answer, or a question back. |
+| ↳ `understand` | The agent, with only words. No helper can do it | Says whether it's an answer, or a question back. |
 
-**How it's checked:** code looks. Are the programs there that its tools need, and which version is each?
+**Programs:** `ffmpeg`: `winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg` `typst`: ChurchKit gets it by itself. `onnxruntime`: ChurchKit gets it by itself.
+
+**How it's checked:** code looks. Which of the programs that its tools need are there, and which version is each? If one is missing, only the tools that need it wait.
 
 **What else to know:**
 
@@ -139,14 +154,22 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 ## whisper
 
-**Whisper.** A transcriber that runs on the church's own computer. Nothing is sent anywhere.
+**Whisper.** A transcriber that runs on the church's own computer. Nothing is sent anywhere. It knows about 100 languages.
 
-**Works with:** Anywhere. **Can be set up more than once:** yes. **What it costs:** nothing. An hour of sound takes a few minutes with a graphics card. On a small online server it can take hours. **Before 0.12:** the tool `transcribe`.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | Yes |
+| **What it costs** | Nothing. An hour of sound takes a few minutes with a graphics card. On a small online server it can take hours. |
+| **What it has to reach** | `huggingface.co`, `*.hf.co` |
+| **Before 0.12** | the tool `transcribe` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`transcribe`](tool-list.md#transcribe) | Code. Needs faster-whisper and ffmpeg; heavy |  |
 | [`time-words`](tool-list.md#time-words) | Code. Needs faster-whisper and ffmpeg; heavy |  |
+
+**Programs:** `faster-whisper`: ChurchKit gets it by itself. `ffmpeg`: `winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
@@ -167,11 +190,53 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 - Whisper often skips a part, like a reading from Scripture. Those parts are found and transcribed again. The transcript's `filled` says which.
 - Whisper makes up lines over silence. They're taken out. The transcript's `invented` says which.
 
+## cohere
+
+**Cohere Transcribe.** A second transcriber that runs on the church's own computer. It made clearly fewer mistakes than Whisper when the two were compared. Nothing is sent anywhere.
+
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | Yes |
+| **What it costs** | Nothing. |
+| **What it has to reach** | `huggingface.co`, `*.hf.co` |
+| **Before 0.12** | New |
+
+| Tool | Who does it | What it can't take |
+| --- | --- | --- |
+| [`transcribe`](tool-list.md#transcribe) | Code. Needs transcribe-cpp and ffmpeg; heavy |  |
+| [`time-words`](tool-list.md#time-words) | Code. Needs transcribe-cpp and ffmpeg; heavy |  |
+
+**Programs:** `transcribe-cpp`: ChurchKit gets it by itself. `ffmpeg`: `winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`
+
+| To set it up | What has to be true | How |
+| --- | --- | --- |
+| `model` | The model is on this computer | It's downloaded by itself the first time, 2.35 GB. |
+
+| Setting | What it does | What you can write | If left out |
+| --- | --- | --- | --- |
+| `device` | What it runs on. `auto` takes a graphics card if there's one that works. An old one is enough. | One of `auto`, `gpu`, `cpu` | `auto` |
+
+**How it's checked:** code looks. Is the program there, and the model, and what would it run on?
+
+**What else to know:**
+
+- It writes down the words of songs, partly wrong. In a recording of a whole service, those have to be left out.
+- It keeps "uh" and "um". ChurchKit takes them out.
+- It takes no `hint`.
+- It knows 14 languages.
+
 ## folder
 
 **A folder on this computer.** Any folder that this computer can open: on its own disk, on the office network, or one that a program like Dropbox keeps up to date.
 
-**Works with:** Anywhere. **Can be set up more than once:** yes. **What it costs:** nothing. **Before 0.12:** `folder/copy`.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | Yes |
+| **What it costs** | Nothing. |
+| **Its `account`** | What the church calls the folder, like "The office drive". |
+| **Before 0.12** | `folder/copy` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
@@ -193,14 +258,20 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 **What else to know:**
 
 - ChurchKit never makes the folder. If it isn't there, like a drive that isn't plugged in, the provider isn't working, and the file waits in the outbox.
-- It keeps a list in the folder, `.churchkit.json`, of what it put there. A file that someone else put there or changed is never written over. The step then says which file it is.
-- The list is written before each file, so that a copy that broke off is known to be ChurchKit's own.
+- ChurchKit keeps a mark of each file that it put there, with the entry in the outbox. The mark is saved before the file is copied. A file with another mark was put there or changed by someone else, and is never written over.
+- If the website goes here, the pages of sermons that were taken down are removed too.
+- The folder can have another path on another computer. Only the computer that sends uses it.
 
 ## openlp
 
 **OpenLP.** Brings in songs that were exported from OpenLP, or from any other program that writes OpenLyrics files.
 
-**Works with:** Anywhere. **Can be set up more than once:** yes. **What it costs:** nothing. **Before 0.12:** the tool `library-from-openlp`.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | No |
+| **What it costs** | Nothing. |
+| **Before 0.12** | the tool `library-from-openlp` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
@@ -216,7 +287,14 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **YouTube by browser.** The agent posts videos in YouTube Studio, the way a person would.
 
-**Works with:** An agent with a browser that can upload files. **Can be set up more than once:** yes. **What it costs:** nothing. **Before 0.12:** `youtube/website`.
+| | |
+| --- | --- |
+| **Works with** | An agent with a browser that can upload files |
+| **More than once** | Yes |
+| **What it costs** | Nothing. |
+| **Its `account`** | The channel's name, as Studio shows it at the top right. |
+| **What it has to reach** | `studio.youtube.com`, `youtube.com`, `accounts.google.com` |
+| **Before 0.12** | `youtube/website` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
@@ -230,18 +308,17 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
 | `signed-in` | The browser is signed in to the church's own channel | Open studio.youtube.com. A person types the password, and approves it on their phone. |
-| `verified` | The channel's phone number is verified | Open youtube.com/verify. Someone types in the code that YouTube sends to a phone. |
-| `test-post` | The church has seen one whole sermon on its channel, posted by this provider (for `post-video`) | Post one with `visibility` set to `unlisted`, and show the church. Then set it back. |
-| `test-clip` | The church has seen one clip on its channel, posted by this provider (for `post-short`) | Post one with `visibility` set to `unlisted`, and show the church. |
+| `verified` | The channel's phone number is verified (for `post-video`) | Open youtube.com/verify. Someone types in the code that YouTube sends to a phone. |
+| `test-post` | The church has seen one whole sermon on its channel, posted by this provider (for `post-video`) | It's posted so that only people with the link can see it. When the church has seen it, it's made public or taken down. |
+| `test-clip` | The church has seen one clip on its channel, posted by this provider (for `post-short`) | The same way as the sermon. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `channel` | The channel's name, so that the agent can see that it's in the right one. | Text, up to 200 characters | Nothing |
 | `visibility` | Who can see a new video. With `unlisted`, it's people who have the link. | One of `public`, `unlisted`, `private` | `public` |
 | `playlist` | A playlist to add each new sermon to, by its name or address. Clips never go into it. | Text, up to 300 characters | Nothing |
 | `made_for_kids` | What to answer when YouTube asks whether the video is made for kids. | `true` or `false` | `false` |
 
-**How it's checked:** the agent is asked. Open studio.youtube.com. Which channel is it, by the name at the top right? What's the title of the newest video, and when did it go up?
+**How it's checked:** the agent is asked. Open studio.youtube.com. Which channel is it, by the name at the top right? What's the title of the newest video? If a playlist is named: is it there? It passes if `channel` has to be the `account` and `playlist` has to be the setting `playlist`. The rest only shows that someone really looked.
 
 **What else to know:**
 
@@ -253,13 +330,20 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 - If YouTube says that something is copyrighted, the agent tells the church and doesn't argue with YouTube.
 - Studio can open as someone who has no channel, and then offers to make one. The agent never does.
 - A video that nobody knows is left alone. It can be made private if the church says so. It's never deleted.
-- Links in the words of a Short don't open.
+- Links in the words of a Short don't open. The one link that works is "Related video", if the channel has it: the whole sermon goes there.
+- A post that's there already and has no subtitles gets them.
 
 ## youtube-agent
 
 **YouTube through the agent's own connection.** The agent posts videos with the connection to YouTube that its own app has. Few agents have one that can do all of this.
 
-**Works with:** An agent that's connected to YouTube. **Can be set up more than once:** no. **What it costs:** nothing. **Before 0.12:** `youtube/built-in`.
+| | |
+| --- | --- |
+| **Works with** | An agent that's connected to YouTube |
+| **More than once** | No |
+| **What it costs** | Nothing. |
+| **Its `account`** | The channel's name. |
+| **Before 0.12** | `youtube/built-in` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
@@ -271,7 +355,7 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
 | `connected` | The agent's connection acts for the church's own channel | Connect it in the agent's app, signed in as the church. |
-| `verified` | The channel's phone number is verified | Open youtube.com/verify. Someone types in the code that YouTube sends to a phone. |
+| `verified` | The channel's phone number is verified (for `post-video`) | Open youtube.com/verify. Someone types in the code that YouTube sends to a phone. |
 | `test-post` | The church has seen one whole sermon on its channel, with its picture, words and subtitles (for `post-video`) | Post one that only people with the link can see, and show the church. |
 | `test-clip` | The church has seen one clip on its channel (for `post-short`) | Post one that only people with the link can see, and show the church. |
 
@@ -281,13 +365,20 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | `playlist` | A playlist to add each new sermon to. | Text, up to 300 characters | Nothing |
 | `made_for_kids` | What to answer when YouTube asks whether the video is made for kids. | `true` or `false` | `false` |
 
-**How it's checked:** the agent is asked. What are the titles of the channel's five newest videos, and when did each one go up?
+**How it's checked:** the agent is asked. Which channel does the connection act for, and what are the titles of its five newest videos? It passes if `channel` has to be the `account`. The rest only shows that someone really looked.
 
 ## youtube-public
 
 **YouTube's public pages.** Reads what anyone can see on YouTube, with no account. It can bring in sermons, download them, and see whether a video is up.
 
-**Works with:** Anywhere. **Can be set up more than once:** yes. **What it costs:** nothing. **Before 0.12:** `youtube/yt-dlp`.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | Yes |
+| **What it costs** | Nothing. |
+| **Its `account`** | The channel's name. It's the same as at the provider that posts there. |
+| **What it has to reach** | `youtube.com`, `*.googlevideo.com`, `i.ytimg.com` |
+| **Before 0.12** | `youtube/yt-dlp` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
@@ -295,6 +386,8 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | [`get-recording`](tool-list.md#get-recording) | Code. Needs yt-dlp and ffmpeg; needs a home or office connection |  |
 | [`find-post`](tool-list.md#find-post) | Code. Needs yt-dlp |  |
 | [`read-post`](tool-list.md#read-post) | Code. Needs yt-dlp; needs a home or office connection |  |
+
+**Programs:** `yt-dlp`: ChurchKit gets it by itself. `ffmpeg`: `winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
@@ -305,7 +398,8 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **What else to know:**
 
-- It sees public videos only. A test video that only people with the link can see has to be checked by the provider that posted it.
+- It sees public videos only. Drafts and videos that only people with the link can see are looked for by the provider that posts.
+- It needs the program deno besides yt-dlp. Both come by themselves.
 - The list of a channel's videos can be read from anywhere. YouTube shows a video's words, length and date, and lets it be downloaded, only over a home or office connection.
 - "Sign in to confirm you're not a bot", "try again later" and the number 429 mean that YouTube turned this computer away. Asking again doesn't help.
 - Private, deleted, upcoming and live videos are left out, and looked at again the next time.
@@ -314,13 +408,20 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **Facebook by browser.** The agent posts to the church's page in Meta Business Suite, the way a person would.
 
-**Works with:** An agent with a browser that can upload files. **Can be set up more than once:** yes. **What it costs:** nothing. **Before 0.12:** `facebook/website`.
+| | |
+| --- | --- |
+| **Works with** | An agent with a browser that can upload files |
+| **More than once** | Yes |
+| **What it costs** | Nothing. |
+| **Its `account`** | The page's name, as Business Suite shows it at the top left. |
+| **What it has to reach** | `business.facebook.com`, `facebook.com` |
+| **Before 0.12** | `facebook/website` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`post-video`](tool-list.md#post-video) | The agent, with a browser | `subtitles`: `srt`. The language has to be in the file's name, like `sermon.en_US.srt`. ChurchKit names it that way. |
-| [`post-message`](tool-list.md#post-message) | The agent, with a browser |  |
-| [`post-short`](tool-list.md#post-short) | The agent, with a browser | `video`: It has to be upright. |
+| [`post-video`](tool-list.md#post-video) | The agent, with a browser. Shows up within 1 hour | `subtitles`: `srt`. The language has to be in the file's name, like `sermon.en_US.srt`. ChurchKit names it that way. |
+| [`post-message`](tool-list.md#post-message) | The agent, with a browser. Shows up within 1 hour |  |
+| [`post-short`](tool-list.md#post-short) | The agent, with a browser. Shows up within 1 hour | `video`: It has to be upright. |
 | [`post-story`](tool-list.md#post-story) | The agent, with a browser | `video`: 1 minute long. Facebook cuts a longer one into pieces. |
 | [`find-post`](tool-list.md#find-post) | The agent, with a browser |  |
 | [`read-post`](tool-list.md#read-post) | The agent, with a browser |  |
@@ -335,11 +436,7 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | `test-clip` | The church has seen one clip on its page (for `post-short`) | Post a clip that the church is glad to have there. |
 | `test-story` | The church has seen one story (for `post-story`) | Post one and look at it on the same day while signed in. Facebook doesn't show stories to people who are signed out. |
 
-| Setting | What it does | What you can write | If left out |
-| --- | --- | --- | --- |
-| `page` | The page's name, so that the agent can see that it posts as the page and not as a person. | Text, up to 200 characters | It has to be given |
-
-**How it's checked:** the agent is asked. Open business.facebook.com. Which page is it, by the name at the top left? What does its newest post say, and when did it go up?
+**How it's checked:** the agent is asked. Open business.facebook.com. Which page is it, by the name at the top left? What does its newest post say? It passes if `page` has to be the `account`. The rest only shows that someone really looked.
 
 **What else to know:**
 
@@ -348,17 +445,24 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 - The church's Instagram stays off, unless the church asked for it.
 - A long video is worked on for some minutes, and the post exists already.
 - Facebook can list an ordinary video among the reels by itself.
+- How long a title or the words can be isn't in Facebook's own documentation. Nobody has found the limit yet.
 
 ## facebook-agent
 
 **Facebook through the agent's own connection.** The agent posts with the connection to Facebook that its own app has. Some of them turn every video into a short reel and cut the words.
 
-**Works with:** An agent that's connected to Facebook. **Can be set up more than once:** no. **What it costs:** nothing. **Before 0.12:** `facebook/built-in`.
+| | |
+| --- | --- |
+| **Works with** | An agent that's connected to Facebook |
+| **More than once** | No |
+| **What it costs** | Nothing. |
+| **Its `account`** | The page's name. |
+| **Before 0.12** | `facebook/built-in` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`post-video`](tool-list.md#post-video) | The agent, with its own connection |  |
-| [`post-short`](tool-list.md#post-short) | The agent, with its own connection | `video`: It has to be upright. |
+| [`post-video`](tool-list.md#post-video) | The agent, with its own connection. Shows up within 1 hour |  |
+| [`post-short`](tool-list.md#post-short) | The agent, with its own connection. Shows up within 1 hour | `video`: It has to be upright. |
 | [`post-story`](tool-list.md#post-story) | The agent, with its own connection | `video`: 1 minute long |
 | [`find-post`](tool-list.md#find-post) | The agent, with its own connection |  |
 
@@ -369,17 +473,20 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | `test-clip` | The church has seen one clip on its page (for `post-short`) | Post a clip that the church is glad to have there. |
 | `test-story` | The church has seen one story (for `post-story`) | Post one and look at it on the same day while signed in. |
 
-| Setting | What it does | What you can write | If left out |
-| --- | --- | --- | --- |
-| `page` | The page's name, so that the agent can see that it posts as the page. | Text, up to 200 characters | It has to be given |
-
-**How it's checked:** the agent is asked. What's the page's name, and what do its five newest posts say?
+**How it's checked:** the agent is asked. What's the page's name, and what do its five newest posts say? It passes if `page` has to be the `account`. The rest only shows that someone really looked.
 
 ## facebook-token
 
 **Facebook with a token.** A program posts to the church's page with a key that belongs to the church. It works with nobody watching. Setting it up takes about an hour.
 
-**Works with:** Anywhere. **Can be set up more than once:** yes. **What it costs:** nothing. **Before 0.12:** `facebook/token`.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | Yes |
+| **What it costs** | Nothing. |
+| **Its `account`** | The page's name. The check compares it with the page that the key opens. |
+| **What it has to reach** | `graph.facebook.com`, `rupload.facebook.com` |
+| **Before 0.12** | `facebook/token` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
@@ -390,27 +497,27 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
-| `token`, the key `FACEBOOK_PAGE_TOKEN` | The key opens the church's page, and doesn't end | Make it in Meta's business settings with a system user, with `pages_manage_posts`, `pages_read_engagement` and `pages_show_list`. A key made from a person's profile ends within hours, or when that person changes the password. |
-| `published` | The church's app at Meta is published, and its privacy page can be opened by anyone | If it isn't published, only the people who made it can see its posts, and the test looks fine to them. |
+| `token`, the key `FACEBOOK_PAGE_TOKEN` | The page's own token is on this computer, and it doesn't end | Make a system user in Meta's business settings, with `pages_manage_posts`, `pages_read_engagement` and `pages_show_list`. With that user's token, ask once for the page's own: `PAGE_ID?fields=access_token`. One made from a person's profile ends within hours, or when that person changes the password. All the steps are in `set-up.md`. |
+| `published` | The church's app at Meta is published, and its privacy page can be opened by anyone | If it isn't published, only the people who made it can see its posts, and the test looks fine to them. The privacy page can't be in the church's own repository, because that's private. A small public one with just that page will do. |
 | `test-post` | The church has seen one sermon on its page while signed out (for `post-video`) | Post a sermon that the church is glad to have there. |
 | `test-clip` | The church has seen one clip on its page while signed out (for `post-short`) | Post a clip that the church is glad to have there. |
 | `test-story` | The church has seen one story (for `post-story`) | Post one and look at it on the same day while signed in. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `page` | The page's name. The check compares it with the page that the key opens. | Text, up to 200 characters | It has to be given |
 | `page_id` | The page's number, from Meta's business settings under Pages. It can be another one than in the page's address. | Text of a certain form | It has to be given |
 | `captions_locale` | The language of the subtitles, the way Facebook writes it. | Text like `en_US` | `en_US` |
 
-**How it's checked:** code looks. Which page does the key open, and what are its five newest videos? That it can post is only shown by posting.
+**How it's checked:** code looks. Which page does the key open, and what are its five newest videos? That it can post is only shown by posting. It passes if `page` has to be the `account`. The rest only shows that someone really looked.
 
 **What else to know:**
 
 - Facebook gives a video its id before the last request, the one that puts it out. ChurchKit saves that id first, so that a post that broke off can be asked about.
-- Facebook works on a video for up to 30 minutes. The program looks every 15 seconds. The subtitles are added after that. If they fail, the post stands, and they're added later.
+- Facebook works on a video for up to 30 minutes. The program looks every 15 seconds, and each look counts as progress. The subtitles are added after that. If they fail, the post stands, and the entry stays at `sent` until they're on. Each regular check tries them again.
+- If the last request never arrived, only that one is made again, for the same upload.
 - A post can take an hour to show up in the page's list. Until then, "it isn't there" doesn't count.
-- To find a post, it looks at the page's 25 newest videos for the same title or exactly the same words. An older one isn't found. A clip is found by its words alone, since Facebook gives back no title for a reel.
-- No connection, a number in the 500s, and Facebook's codes 1 and 2 mean "not clear". 401 and code 190 mean that the key has ended. 403 means that it isn't allowed to do this. Anything else in the 400s is a no.
+- To find a post, it looks at the page's 25 newest videos for the same title or exactly the same words. If the list doesn't reach back to the sermon's date, the answer is that it couldn't look far enough. A clip is found by its words alone, since Facebook gives back no title for a reel.
+- No connection, a number in the 500s, 408, 400 with subcode 33, Facebook's codes 1 and 2, and whatever Facebook itself calls passing mean "not clear". 401 and code 190 mean that the key has ended. 403 means that it isn't allowed to do this. Anything else in the 400s is a no.
 - The label for AI is put on right after the post is up. Nobody can check whether people see it, so the words have to say it too.
 - A program can change only what the same app posted.
 
@@ -418,11 +525,20 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **Spotify by browser.** The agent posts episodes of the church's podcast in Spotify for Creators. Spotify lets no program do it.
 
-**Works with:** An agent with a browser that can upload files. **Can be set up more than once:** yes. **What it costs:** nothing. **Before 0.12:** `spotify/website`.
+| | |
+| --- | --- |
+| **Works with** | An agent with a browser that can upload files |
+| **More than once** | Yes |
+| **What it costs** | Nothing. |
+| **Its `account`** | The podcast's name. |
+| **What it has to reach** | `creators.spotify.com`, `accounts.spotify.com` |
+| **Before 0.12** | `spotify/website` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`post-audio`](tool-list.md#post-audio) | The agent, with a browser. Shows up within 1 hour | `recording`: `mp3`, `m4a`, `wav`<br>`picture`: Spotify cuts it to a square. ChurchKit gives the agent a square copy, 1400 by 1400.<br>`video`: It's refused if there are 15 seconds or more between two full frames. `make-video` puts one every 10. |
+| [`post-audio`](tool-list.md#post-audio) | Code and the agent. Shows up within 1 hour | `recording`: `mp3`, `m4a`, `wav`<br>`picture`: Spotify cuts it to a square. ChurchKit gives the agent a square copy, 1400 by 1400.<br>`video`: It's refused if there are 15 seconds or more between two full frames. `make-video` puts one every 10. |
+| ↳ `prepare` | Code | Makes a square copy of the picture, 1400 by 1400. |
+| ↳ `post` | The agent, with a browser | Posts the episode. |
 | [`find-post`](tool-list.md#find-post) | The agent, with a browser |  |
 | [`read-post`](tool-list.md#read-post) | The agent, with a browser |  |
 
@@ -434,23 +550,29 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `show` | The podcast's name, so that the agent can see that it's in the right one. | Text, up to 200 characters | It has to be given |
 | `send` | What to send. With `video`, Spotify shows it where it can, and plays only the sound everywhere else. | One of `audio`, `video` | `audio` |
 
-**How it's checked:** the agent is asked. Open creators.spotify.com. Which podcast is it? What's the title of the newest episode, and when did it go up?
+**How it's checked:** the agent is asked. Open creators.spotify.com. Which podcast is it? What's the title of the newest episode? It passes if `show` has to be the `account`. The rest only shows that someone really looked.
 
 **What else to know:**
 
 - An episode is published only after Spotify has worked on the file.
 - Spotify takes a day that has passed only after the episode is published, in its details.
-- Spotify's page can't be played on the church's website. The sound file's own address can, and it's in the podcast's feed, up to an hour later. So `looks_with` should name a `podcast-feed`.
+- Spotify's page can't be played on the church's website. The sound file's own address can, and it's in the podcast's feed, up to an hour later. So `looks_with` should name a `podcast-feed`. What the feed has becomes a line of its own in `sermon.media`, and the post keeps Spotify's link.
+- How long a title or the words can be isn't in Spotify's own documentation. Nobody has found the limit yet.
 - A show has no feed until its first episode is out.
 
 ## podcast-feed
 
 **A podcast's feed.** Reads the public list of a podcast's episodes, from any podcast company. It can only read.
 
-**Works with:** Anywhere. **Can be set up more than once:** yes. **What it costs:** nothing. **Before 0.12:** `podcast/feed`.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | Yes |
+| **What it costs** | Nothing. |
+| **Its `account`** | The podcast's name. It's the same as at the provider that posts there. |
+| **Before 0.12** | `podcast/feed` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
@@ -463,18 +585,56 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | --- | --- | --- | --- |
 | `feed` | The feed's address. It's in the podcast's settings as "RSS feed". | An address that starts with `https://` | It has to be given |
 
-**How it's checked:** code looks. What's the podcast called, how many episodes are in the feed, and what's the newest one?
+Only for `import-sermons` with this provider:
+
+| Setting | What it does | What you can write | If left out |
+| --- | --- | --- | --- |
+| `feed_file` | Read the feed from this file, and not from its address. It's for trying something out. | Text | Nothing |
+
+**How it's checked:** code looks. What's the podcast called, how many episodes are in the feed, and what's the newest one? It passes if `show` has to be the `account`. The rest only shows that someone really looked.
 
 **What else to know:**
 
 - An episode is found by its title. If several have it, it's the one closest to the sermon's date.
+- It shows no drafts.
 - It's the only place where the address of the sound file is. The website plays the sermon from there.
+
+## by-hand
+
+**A person posts it.** For a website that nothing else here can post to, like Instagram. Someone gets the clip, its cover and its words on their phone, posts it, and says so.
+
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | Yes |
+| **What it costs** | Nothing. |
+| **Its `account`** | What it's for, like "Instagram". |
+| **Before 0.12** | New |
+
+| Tool | Who does it | What it can't take |
+| --- | --- | --- |
+| [`post-short`](tool-list.md#post-short) | Code and the agent |  |
+| ↳ `send` | Code | Sends the video, the cover and the words to the person. |
+| ↳ `post` | A person | Posts it, and answers with the link or that it's up. |
+
+| Setting | What it does | What you can write | If left out |
+| --- | --- | --- | --- |
+| `who` | Who posts it. | Text of a certain form | It has to be given |
+
+**How it's checked:** code looks. Can that person be reached in a way that brings an answer back?
 
 ## drive-browser
 
 **Google Drive by browser.** The agent uses the church's Google Drive in a browser, the way a person would.
 
-**Works with:** An agent with a browser that can upload and download files. **Can be set up more than once:** yes. **What it costs:** nothing. **Before 0.12:** `drive/website`.
+| | |
+| --- | --- |
+| **Works with** | An agent with a browser that can upload and download files |
+| **More than once** | Yes |
+| **What it costs** | Nothing. |
+| **Its `account`** | The Google account's name, never its address. |
+| **What it has to reach** | `drive.google.com`, `accounts.google.com` |
+| **Before 0.12** | `drive/website` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
@@ -495,20 +655,28 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | `done` | The folder for finished recordings, by its name. | Text, up to 200 characters | Nothing |
 | `made` | The folder for what ChurchKit makes, like bulletins, by its name. | Text, up to 200 characters | Nothing |
 
-**How it's checked:** the agent is asked. Open drive.google.com. Whose account is it, by the picture at the top right? Which files are in the folder for new recordings?
+**How it's checked:** the agent is asked. Open drive.google.com. Whose account is it, by the picture at the top right? Which files are in the folder for new recordings? It passes if `account` has to be the `account`. The rest only shows that someone really looked.
 
 **What else to know:**
 
 - For a big file, Drive says that it can't look for viruses. "Download anyway" is right.
 - A file that ChurchKit puts there again goes in as a new version of the same file, so that a link people have still works.
 - Who can see a file or a folder is never changed.
+- ChurchKit keeps the name, the size and the time of each file that it took, so that the same one isn't downloaded again.
+- A file that someone else changed isn't replaced. ChurchKit can tell from the time it was last changed.
 - A file's id, a folder's address and a link to share are never written down anywhere.
 
 ## drive-agent
 
 **Google Drive through the agent's own connection.** The agent uses the connection to Google Drive that its own app has. Some can't load a file as big as a sermon, and some ask a person each time.
 
-**Works with:** An agent that's connected to Google Drive. **Can be set up more than once:** no. **What it costs:** nothing. **Before 0.12:** `drive/built-in`.
+| | |
+| --- | --- |
+| **Works with** | An agent that's connected to Google Drive |
+| **More than once** | No |
+| **What it costs** | Nothing. |
+| **Its `account`** | The Google account's name, never its address. |
+| **Before 0.12** | `drive/built-in` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
@@ -529,7 +697,7 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | `done` | The folder for finished recordings, by its name. | Text, up to 200 characters | Nothing |
 | `made` | The folder for what ChurchKit makes, by its name. | Text, up to 200 characters | Nothing |
 
-**How it's checked:** the agent is asked. Which files are in the folder for new recordings, and in the one for finished ones?
+**How it's checked:** the agent is asked. Whose account does the connection act for? Which files are in the folder for new recordings, and in the one for finished ones? It passes if `account` has to be the `account`. The rest only shows that someone really looked.
 
 **What else to know:**
 
@@ -539,7 +707,14 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **Google Drive with a script.** A small script in the church's own Google account hands recordings to ChurchKit, and puts them away. It knows two folders and nothing else. It works with nobody watching.
 
-**Works with:** Anywhere. **Can be set up more than once:** yes. **What it costs:** nothing. **Before 0.12:** `drive/apps-script`.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | Yes |
+| **What it costs** | Nothing. |
+| **Its `account`** | The Google account's name, never its address. |
+| **What it has to reach** | `script.google.com`, `script.googleusercontent.com` |
+| **Before 0.12** | `drive/apps-script` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
@@ -571,12 +746,17 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **The agent's own chat.** The chat that the owner writes to the agent in. It's how the owner is reached, and nobody else.
 
-**Works with:** Anywhere. **Can be set up more than once:** no. **What it costs:** nothing. **Before 0.12:** `chat/chat`.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | No |
+| **What it costs** | Nothing. |
+| **Before 0.12** | `chat/chat` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`send-message`](tool-list.md#send-message) | The agent, with only words |  |
-| [`read-replies`](tool-list.md#read-replies) | The agent, with only words |  |
+| [`send-message`](tool-list.md#send-message) | The agent, with its own connection |  |
+| [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection. No helper can do it |  |
 
 **How it's checked:** code looks. Nothing has to be checked. The chat is there whenever the agent is.
 
@@ -584,12 +764,18 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **Muse Network.** Messages from the church's Muse to someone else's Muse. That person sees them in their own chat and answers there.
 
-**Works with:** Only Muse. An agent that's connected to Muse Network. **Can be set up more than once:** no. **What it costs:** nothing. **Before 0.12:** `muse-network/built-in`.
+| | |
+| --- | --- |
+| **Works with** | Only Muse. An agent that's connected to Muse Network |
+| **More than once** | No |
+| **What it costs** | Nothing. |
+| **A person's `at`** | The name that their connection has in the church's Muse. |
+| **Before 0.12** | `muse-network/built-in` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`send-message`](tool-list.md#send-message) | The agent, with its own connection |  |
-| [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection |  |
+| [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection. No helper can do it |  |
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
@@ -599,16 +785,29 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **How it's checked:** the agent is asked. Who's connected to this Muse, and what was the last message from each of them?
 
+**What else to know:**
+
+- The other Muse knows nothing about it. So the message begins by asking it to show the whole message to its owner, not to answer for them, and to send back what they say word for word.
+- What counts is what the person wrote. If their Muse only says "Approved", or tells it in its own words, the agent asks once more.
+- Two people can have the same first name. The connection says who it is.
+- An invitation works once, for a few days, for whoever has it. So it's never written in a file.
+
 ## muse-mail
 
 **Muse's own mailbox.** Email from the mailbox that Muse has. It's only for Muse.
 
-**Works with:** Only Muse. An agent that's connected to its own mailbox. **Can be set up more than once:** no. **What it costs:** nothing. **Before 0.12:** `email/built-in`.
+| | |
+| --- | --- |
+| **Works with** | Only Muse. An agent that's connected to its own mailbox |
+| **More than once** | No |
+| **What it costs** | Nothing. |
+| **A person's `at`** | Their email address. |
+| **Before 0.12** | `email/built-in` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`send-message`](tool-list.md#send-message) | The agent, with its own connection |  |
-| [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection |  |
+| [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection. No helper can do it |  |
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
@@ -620,16 +819,27 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **How it's checked:** the agent is asked. What's the newest message in the mailbox, who sent it, and when?
 
+**What else to know:**
+
+- Muse has a list of its own of verified senders. Whoever is on it can order anything that the owner can, whatever the church's settings say. So only the owner's own address should be on it.
+
 ## gmail
 
 **Gmail through the agent's own connection.** Email from a Gmail account that's connected in the agent's app.
 
-**Works with:** An agent that's connected to A Gmail account. **Can be set up more than once:** no. **What it costs:** nothing. **Before 0.12:** `email/built-in`.
+| | |
+| --- | --- |
+| **Works with** | An agent that's connected to A Gmail account |
+| **More than once** | No |
+| **What it costs** | Nothing. |
+| **Its `account`** | What the church calls the mailbox, never its address. |
+| **A person's `at`** | Their email address. |
+| **Before 0.12** | `email/built-in` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`send-message`](tool-list.md#send-message) | The agent, with its own connection |  |
-| [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection |  |
+| [`read-replies`](tool-list.md#read-replies) | The agent, with its own connection. No helper can do it |  |
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
@@ -646,7 +856,14 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **A mail server.** A program sends email through the church's mail server. It can't read answers, so nobody can be asked anything this way.
 
-**Works with:** Anywhere. **Can be set up more than once:** yes. **What it costs:** nothing. **Before 0.12:** new.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | Yes |
+| **What it costs** | Nothing. |
+| **Its `account`** | What the church calls the mailbox, never its address. |
+| **A person's `at`** | Their email address. |
+| **Before 0.12** | New |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
@@ -670,7 +887,14 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **ChurchTrac by browser.** The agent reads services and songs in ChurchTrac. It never changes anything there. ChurchTrac lets no program in.
 
-**Works with:** An agent with a browser. **Can be set up more than once:** yes. **What it costs:** nothing. **Before 0.12:** `churchtrac/website`.
+| | |
+| --- | --- |
+| **Works with** | An agent with a browser |
+| **More than once** | Yes |
+| **What it costs** | Nothing. |
+| **Its `account`** | The church's name, as ChurchTrac shows it at the top. |
+| **What it has to reach** | `churchtrac.com` |
+| **Before 0.12** | `churchtrac/website` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
@@ -688,7 +912,7 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | --- | --- | --- | --- |
 | `services` | Which entries in ChurchTrac's list are services, by their names. Without it, the agent looks for songs or readings in them, because the list has the cleaning and the nursery in it too. | A list. Each one: text | Nothing |
 
-**How it's checked:** the agent is asked. Open Worship. What's the church's name at the top, and which service is next, on which day?
+**How it's checked:** the agent is asked. Open Worship. What's the church's name at the top, and which service is next, on which day? It passes if `church` has to be the `account`. The rest only shows that someone really looked.
 
 **What else to know:**
 
@@ -702,21 +926,30 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **GitHub.** Saves the church's work to its private repository, from a computer where git is signed in.
 
-**Works with:** Anywhere. **Can be set up more than once:** no. **What it costs:** nothing. **Before 0.12:** `github/git-push`.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | No |
+| **What it costs** | Nothing. |
+| **What it has to reach** | `github.com`, `api.github.com` |
+| **Before 0.12** | `github/git-push` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`save-work`](tool-list.md#save-work) | Code. Needs git |  |
 | [`get-work`](tool-list.md#get-work) | Code. Needs git |  |
 
+**Programs:** `git`: Install it from git-scm.com.
+
 | To set it up | What has to be true | How |
 | --- | --- | --- |
-| `signed-in` | `git push` works here without asking for anything | Run `gh auth login` once. |
+| `signed-in` | `git push` works here without asking for anything | Run `gh auth login` once. That takes GitHub's program `gh`. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `repository` | The church's repository, as owner and name. Without it, it's the one that this folder came from. | Text of a certain form | Nothing |
 | `branch` | Which branch the church's files are on. | Text | `main` |
+| `paths` | Which of the church's folders are saved. | A list. Each one: text | `["data", "flows", "config", "custom", "resources", "design", "agent", ".github/workflows"]` |
 
 **How it's checked:** code looks. Can this computer save to the repository, and is it private?
 
@@ -726,14 +959,22 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 ## github-token
 
-**GitHub with a token.** Saves the church's work with a key that opens only its repository. It's for an agent that keeps the key in its own safe storage, where git can't get it.
+**GitHub with a token.** Saves the church's work with a key that opens only its repository. It's for an agent that keeps the key in its own safe storage. ChurchKit sends each request through that storage, so git isn't used for saving, only for seeing what changed.
 
-**Works with:** Anywhere. **Can be set up more than once:** no. **What it costs:** nothing. **Before 0.12:** `github/token`.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | No |
+| **What it costs** | Nothing. |
+| **What it has to reach** | `github.com`, `api.github.com` |
+| **Before 0.12** | `github/token` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`save-work`](tool-list.md#save-work) | Code. Needs git |  |
 | [`get-work`](tool-list.md#get-work) | Code. Needs git |  |
+
+**Programs:** `git`: Install it from git-scm.com.
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
@@ -743,12 +984,13 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | --- | --- | --- | --- |
 | `repository` | The church's repository, as owner and name. Without it, it's the one that this folder came from. | Text of a certain form | Nothing |
 | `branch` | Which branch the church's files are on. | Text | `main` |
+| `paths` | Which of the church's folders are saved. | A list. Each one: text | `["data", "flows", "config", "custom", "resources", "design", "agent", ".github/workflows"]` |
 
 **How it's checked:** code looks. Can the key write to the repository, and is it private?
 
 **What else to know:**
 
-- 401 means that the key was refused. 403 means that it can't write here. 404 means that it doesn't see the repository, or that the repository has another name.
+- 401 means that the key was refused. 403 means that it can't write here. 404 means that it doesn't see the repository, or that the repository has another name. 422 means that someone else saved at the same moment: ChurchKit brings that in and saves again.
 - The save is put together at GitHub, and the branch is moved last. If it stops before that, nothing has changed there.
 - GitHub doesn't tell a token when it ends.
 
@@ -756,12 +998,23 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **GitHub through the agent's own connection.** The agent saves the church's work with the connection to GitHub that its own app has. Many of them can't save pictures or remove files.
 
-**Works with:** An agent that's connected to GitHub. **Can be set up more than once:** no. **What it costs:** nothing. **Before 0.12:** `github/built-in`.
+| | |
+| --- | --- |
+| **Works with** | An agent that's connected to GitHub |
+| **More than once** | No |
+| **What it costs** | Nothing. |
+| **What it has to reach** | `github.com`, `api.github.com` |
+| **Before 0.12** | `github/built-in` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`save-work`](tool-list.md#save-work) | The agent, with its own connection |  |
-| [`get-work`](tool-list.md#get-work) | The agent, with its own connection |  |
+| [`save-work`](tool-list.md#save-work) | Code and the agent. Needs git |  |
+| ↳ `gather` | Code | Lists what changed. |
+| ↳ `save` | The agent, with its own connection | Saves it as one change. |
+| ↳ `look` | Code | Looks whether all of it arrived. |
+| [`get-work`](tool-list.md#get-work) | The agent, with its own connection. Needs git |  |
+
+**Programs:** `git`: Install it from git-scm.com.
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
@@ -772,18 +1025,28 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 | --- | --- | --- | --- |
 | `repository` | The church's repository, as owner and name. | Text of a certain form | Nothing |
 | `branch` | Which branch the church's files are on. | Text | `main` |
+| `paths` | Which of the church's folders are saved. | A list. Each one: text | `["data", "flows", "config", "custom", "resources", "design", "agent", ".github/workflows"]` |
 
-**How it's checked:** the agent is asked. What was the last change in the repository, and when was it saved?
+**How it's checked:** the agent is asked. What was the last change in the repository, and when was it saved? Open its page where nobody is signed in: what do you see? It passes if there's a real answer.
 
 ## github-pages
 
 **GitHub Pages.** Puts the website online for free, from this computer, where git is signed in.
 
-**Works with:** Anywhere. **Can be set up more than once:** yes. **What it costs:** nothing. **Before 0.12:** `github-pages/git-push`.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | Yes |
+| **What it costs** | Nothing. |
+| **Its `account`** | The website's name. |
+| **What it has to reach** | `github.com`, `api.github.com` |
+| **Before 0.12** | `github-pages/git-push` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`publish-website`](tool-list.md#publish-website) | Code. Needs git; shows up within 10 minutes |  |
+
+**Programs:** `git`: Install it from git-scm.com.
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
@@ -806,11 +1069,20 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **GitHub Pages with a token.** Puts the website online for free, from a computer where git isn't signed in, with a key for the website's repository.
 
-**Works with:** Anywhere. **Can be set up more than once:** yes. **What it costs:** nothing. **Before 0.12:** `github-pages/token`.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | Yes |
+| **What it costs** | Nothing. |
+| **Its `account`** | The website's name. |
+| **What it has to reach** | `github.com`, `api.github.com` |
+| **Before 0.12** | `github-pages/token` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`publish-website`](tool-list.md#publish-website) | Code. Needs git; shows up within 10 minutes |  |
+
+**Programs:** `git`: Install it from git-scm.com.
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
@@ -828,7 +1100,14 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **GitHub Pages, made by GitHub.** GitHub makes the website and puts it online whenever something it shows is saved. The key is at GitHub, so the church's computer needs none.
 
-**Works with:** Anywhere. **Can be set up more than once:** yes. **What it costs:** it depends. It's free for a normal week. GitHub counts the minutes of a private repository. **Before 0.12:** `github-pages/key`.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | Yes |
+| **What it costs** | It depends. It's free for a normal week. GitHub counts the minutes of a private repository. |
+| **Its `account`** | The website's name. |
+| **What it has to reach** | `github.com`, `api.github.com` |
+| **Before 0.12** | `github-pages/key` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
@@ -847,6 +1126,7 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **What else to know:**
 
+- For the key, `churchkit setup website` has to allow deploy keys in the whole organization. That turns every older one there on again, so it lists them first.
 - The step saves the work, and that starts GitHub's run. Then ChurchKit looks at the website until the new one is up.
 - If GitHub's run fails, the old website stays up, and GitHub's email about it goes to whoever saved.
 - Nobody can read the key back, so it can't be tried from the church's computer.
@@ -855,11 +1135,20 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **The church's main website, built at GitHub.** Has the church's main website built again, if GitHub Actions builds it. It moves one tag there, and touches nothing else.
 
-**Works with:** Anywhere. **Can be set up more than once:** yes. **What it costs:** nothing. **Before 0.12:** `church-website/key`.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | Yes |
+| **What it costs** | Nothing. |
+| **Its `account`** | The main website's name. |
+| **What it has to reach** | `github.com` |
+| **Before 0.12** | `church-website/key` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`rebuild-website`](tool-list.md#rebuild-website) | Code. Needs git and ssh |  |
+
+**Programs:** `git`: Install it from git-scm.com. `ssh`: It comes with nearly every system. Otherwise, install OpenSSH.
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
@@ -872,11 +1161,22 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **How it's checked:** code looks. Does a workflow there listen for the tag, and could the tag be moved? Nothing is moved.
 
+**What else to know:**
+
+- The key is a file with several lines. It's kept outside the repository, and only its owner can read it.
+- Whether that build went well isn't known here. ChurchKit looks at the main website afterward. If the new pages aren't there after an hour, the admin hears, and first of all if a sermon that was taken down is still up.
+
 ## church-website-hook
 
 **The church's main website, built at a web host.** Has the church's main website built again at a company like Cloudflare Pages or Netlify, by calling an address that the company gave.
 
-**Works with:** Anywhere. **Can be set up more than once:** yes. **What it costs:** nothing. **Before 0.12:** `church-website/hook`.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | Yes |
+| **What it costs** | Nothing. |
+| **Its `account`** | The main website's name. |
+| **Before 0.12** | `church-website/hook` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
@@ -897,7 +1197,14 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 **Gemini.** A helper from Google that reads and writes, like a transcript and its summary. It can't use files or a browser.
 
-**Works with:** Anywhere. **Can be set up more than once:** yes. **What it costs:** it depends. Google's free allowance is enough for a normal week. The whole transcript of a sermon goes to Google. **Where the church's words go:** Google. **Before 0.12:** `gemini/key`.
+| | |
+| --- | --- |
+| **Works with** | Anywhere |
+| **More than once** | Yes |
+| **What it costs** | It depends. Google's free allowance is enough for a normal week. The whole transcript of a sermon goes to Google. |
+| **Where the church's words go** | Google |
+| **What it has to reach** | `generativelanguage.googleapis.com` |
+| **Before 0.12** | `gemini/key` |
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
@@ -916,3 +1223,33 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 **What else to know:**
 
 - 429, 500 and 503 mean that it's busy: it's tried four times, with 20, 40 and 60 seconds in between. 400 means that the key can be wrong. 403 means that the key was taken back. 404 means that there's no such model.
+
+## github-reports
+
+**Reports on GitHub.** The agent posts reports to the people who make ChurchKit, in a browser that's signed in to GitHub as the church.
+
+| | |
+| --- | --- |
+| **Works with** | An agent with a browser |
+| **More than once** | No |
+| **What it costs** | Nothing. |
+| **Its `account`** | The church's name on GitHub. Everyone who reads a report can see it. |
+| **What it has to reach** | `github.com`, `api.github.com` |
+| **Before 0.12** | New |
+
+| Tool | Who does it | What it can't take |
+| --- | --- | --- |
+| [`post-report`](tool-list.md#post-report) | The agent, with a browser |  |
+
+| To set it up | What has to be true | How |
+| --- | --- | --- |
+| `agreed` | The church has said yes to reports | It's asked once, at setup, in the words on the page about reports. |
+| `signed-in` | The browser is signed in to GitHub as the church | Open github.com. A person types the password. |
+
+**How it's checked:** the agent is asked. Open github.com. Which account is signed in? It passes if `account` has to be the `account`. The rest only shows that someone really looked.
+
+**What else to know:**
+
+- There are five a day at most, apart from a weakness, which goes to GitHub's private reports.
+- If nobody can sign in, the person gets a link that opens GitHub with the report filled in, and only presses the button.
+- The key that saves the church's work can't post there.

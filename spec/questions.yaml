@@ -241,7 +241,7 @@ questions:
     talk: true
     title: Which providers should ChurchKit come with?
     why: "[The list](provider-list.md) has the 26 ways that exist today, and seven new ones: Cohere, Gmail, a mail server, OpenLP, reports on GitHub, a person who posts by hand, and the church's own chat. Nobody has built those as they stand here. For some that exist, instructions are missing, like reading and changing a post on YouTube and Facebook."
-    decided: "Cohere \"is added as a second transcriber\" (41). A helper can be \"an Orca worker, an AI on the command line, a model's API\" (64). Only the last one is on the list."
+    decided: "Cohere \"is added as a second transcriber\", and whether it becomes the default \"is settled after it has been used on real sermons\" (41). A helper can be \"an Orca worker, an AI on the command line, a model's API\" (64). Only the last one is on the list."
     proposed: "What exists today first, with what's missing from its instructions, and Cohere. Then a helper on the command line, like Claude Code or Codex. The others when a church needs them."
   provider-files:
     group: tools

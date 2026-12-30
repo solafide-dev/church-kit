@@ -15,13 +15,15 @@ A recording is where most of a sermon comes from: the transcript, the summary, t
 | Where the church has already posted it | ChurchKit finds the sermons there, and downloads one when it's needed | `import-sermons`, `get-recording` |
 | A hard drive with years of recordings | ChurchKit reads the names of the files | `import-recordings` |
 
-ChurchKit works on a copy in `work/`. The original isn't changed. After the sermon is posted, `file-recording` moves the original from the folder for new recordings to the one for finished ones. It never copies or deletes it.
+ChurchKit works on a copy in `work/`. The original isn't changed. `file-recording` moves the original from the folder for new recordings to the one for finished ones. It never copies or deletes it. A church that wants it to stay until the sermon is posted says so with `requires`. If a recording is needed again later, ChurchKit looks for it in the folder for finished ones.
 
 ### Known by what's in it
 
 The same file name can come every week: "Sunday service.mp3". So a recording is known by its **fingerprint**, a mark of everything that's in the file. The same recording never begins a second sermon, and a new one with an old name isn't taken for last week's.
 
-A sermon that was posted is also known by the id that the website gave it.
+ChurchKit can only make that mark after it has the file. So that it doesn't download the same one again at every check, it also remembers the name, the size and the time of each file that it took.
+
+A sermon that was posted is also known by the id that the website gave it. Before an import begins a new sermon, it looks for one with the same date and title.
 
 ### Where the details come from
 
@@ -32,11 +34,13 @@ A sermon that was posted is also known by the id that the website gave it.
 | **Passage** | A person. The name of the file. The order of service. The transcript. The website it was posted on |
 | **Speaker** | A person. The name of the file. The order of service. The website it was posted on. The church's usual preacher, if the tool has that setting |
 
-**A sermon can have no speaker.** Then nothing names anyone: not the picture, the summary, the posts or the website.
+- **The name of a file only counts for more than its date** if the church has said how its files are named, with `name_pattern`. Otherwise, a sermon would be called "Sunday service". When old recordings come in, a file whose name doesn't fit the pattern still counts if it begins with a date.
+- **A description on YouTube or a podcast** that begins like `John Smith - Matthew 12:15-21` gives the speaker and the passage.
+- **A sermon can have no speaker.** Then nothing names anyone: not the picture, the summary, the posts or the website.
 
 If a step could still find a detail, ChurchKit waits for that step before it asks a person.
 
-> **Open:** [When does ChurchKit ask for something that a step might still find?](open-questions.md#ask-when)
+> **Open:** [When does ChurchKit ask for something that's missing, and whom?](open-questions.md#ask-when)
 
 ## Several copies, one clock
 
@@ -52,6 +56,7 @@ The same sermon can exist in many places: the livestream of the whole service, t
 - **Every time is in seconds.** The transcript, the sections, the subtitles and a clip's stretch all count on one copy, which the transcript names in `timed_on`.
 - **Each copy says where the sermon is in it,** in its own seconds. For any other copy, ChurchKit adds the difference between the two starts. That's how a click on a sentence of the transcript plays the right moment, no matter which copy is playing.
 - **`play: false`** keeps the website from playing a copy.
+- **A copy is the same one** if it has the same id there, or the same address. So a video that was posted and then found isn't in the list twice.
 
 ## Transcribing
 
@@ -62,18 +67,18 @@ A transcriber turns sound into words. It makes mistakes that can be found by a p
 3. **Every stretch of 2 seconds or more with sound and no words is heard again.** Whisper often skips a reading from Scripture.
 4. **Where two parts met in the middle of a sentence,** those seconds are heard again.
 5. **A stretch of 20 seconds that still has no words is heard once more,** with less filtering. Singing is left out.
-6. **Lines that were made up over silence, or said over and over, are taken out.** The transcript says which, in `invented`, and they can be put back.
+6. **Lines that were made up over silence, or said over and over, are taken out.** The transcript says which, in `invented`, and `churchkit transcript put-back` brings one back.
 7. **Forty words without a period are read again,** only for the punctuation. No word changes.
 
-The transcriber gets no hints, not even the church's name, because a hint makes it skip sentences. A church can try one with `churchkit transcript try --hint`.
+The transcriber gets no hints, not even the church's name or the title, because a hint makes it skip sentences. A church can try one with `churchkit transcript try --hint`.
 
-An hour of sound takes about 40 minutes on a computer with 4 processors, 22 with 12, and a few minutes with a graphics card.
+An hour of sound takes Whisper about 40 minutes on a computer with 4 processors, 22 with 12, and a few minutes with a graphics card.
 
 > **Open:** [Which part of transcribing is the provider's, and which is ChurchKit's?](open-questions.md#transcriber-parts)
 
 ### What it notices
 
-These are told to whoever says yes to something of this sermon. They never stop anything.
+These are [notes](tools.md#what-a-tool-noticed). They're shown to whoever is asked about something of this sermon, and never stop anything.
 
 | What | When it says so |
 | --- | --- |
@@ -92,13 +97,15 @@ No program finds a name that was misheard. A person does: "The transcript says C
 churchkit transcript correct sermon/2026-03-08-the-good-shepherd --from "Colossus" --to "Colossians"
 ```
 
-It changes that word wherever it stands, or only at a time that's given. From then on, the transcript is a person's. Nothing replaces it. The subtitles are made again, and the summary isn't.
+It changes that word wherever it stands, or only at a time that's given. The same word is corrected in the sermon's clips too, and a clip that has it is made again. The subtitles are made again, and the summary isn't.
+
+**A corrected word stays corrected.** If the sermon is transcribed again, it's put in again.
 
 > **Open:** [How is one wrong word in a transcript corrected?](open-questions.md#corrections)
 
 ### Transcribing again
 
-ChurchKit never does it by itself, not even after an update. When someone asks for it, the new transcript is compared with the old one, word by word. If little has changed, the summary and the topics stay. If more than 5 words in 100 have changed, or 100 in one place, whatever the agent wrote from it is written again. What a person wrote stays.
+ChurchKit never does it by itself, not even after an update. When someone asks for it, the new transcript is compared with the old one, word by word. If little has changed, the summary and the topics stay. If more than 5 words in 100 have changed, or 100 in one place, whatever the agent wrote from it is written again. What a person wrote stays. The 5 is a setting, `much`.
 
 ## The sermon in a recording of the whole service
 
@@ -107,10 +114,10 @@ A church that records the whole service has a sermon somewhere in the middle.
 ```mermaid
 flowchart TD
   t["Transcribe the whole recording"]
-  f["<b>write-summary</b> says where the sermon<br>starts and ends"]
+  f["<b>find-sermon</b> says where the sermon<br>starts and ends"]
   y{"A person sees the words<br>at each end"}
   c["<b>cut-recording</b> cuts it"]
-  r["Level, subtitles, video"]
+  r["Summary, level, subtitles, video"]
 
   t --> f
   f --> y
@@ -120,12 +127,12 @@ flowchart TD
 ```
 
 - **What a person is shown is words, and not times:** the last 12 words that are left out and the first 12 that are kept, and the same at the end. If there's a song or no pause there, it says so.
-- **An answer of under 5 minutes isn't taken.** That's more often a reading or a song.
-- **After the cut, everything counts from the new start:** the sentences, the sections, and where the sermon is in the longer copies.
-- **It can be cut again.** What was left out is kept, so a new start or end takes no new transcript, and corrections stay.
+- **An answer of under 5 minutes isn't taken.** That's more often a reading or a song. A cut to under a minute is refused, no matter who asks for it.
+- **After the cut, everything counts from the new start:** the sentences, the sections, and where the sermon is in the longer copies. A sentence that's cut in two is divided by the times of its words. A section stays if more than half of it is inside.
+- **It can be cut again.** The sentences that were left out are in `data/versions/`, and the longer recording stays in `work/` until 30 days after the flow is finished. So a new start or end takes no new transcript, and corrections stay.
 - **A sermon that's posted already isn't cut again,** unless someone says so.
 
-Then the church's own video goes up, and `hide-post` can hide the livestream. Some churches keep the whole service up on purpose, so the church is asked once.
+Then the church's own video goes up, and `hide-post` can hide the livestream. Some churches keep the whole service up on purpose, so the church is asked once, when that tool is set up.
 
 > **Open:** [Who says yes to a cut, and what do they see?](open-questions.md#cut-yes)
 

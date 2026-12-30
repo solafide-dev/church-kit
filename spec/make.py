@@ -805,7 +805,7 @@ def check_words() -> None:
     for page, text in PAGE_TEXT.items():
         if page in ("lists", "website-form", "open-questions"):
             continue
-        for said_ in re.findall(r"\bchurchkit ((?:[a-z][a-z-]*)(?: [a-z][a-z-]*)*)", text):
+        for said_ in re.findall(r"(?<!\./)\bchurchkit ((?:[a-z][a-z-]*)(?: [a-z][a-z-]*)*)", text):
             words = said_.split()
             if not any(" ".join(words[:n]) in known for n in (3, 2, 1)):
                 wrong.append(f"{page}: there's no command 'churchkit {said_[:40]}'")
