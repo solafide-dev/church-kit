@@ -24,7 +24,14 @@ One sermon that a church preached, or is going to preach.
   "passage": "John 10:1-18",
   "summary": "John shows how Jesus knows, leads and lays down his life for his sheep.",
   "topics": ["Who Jesus Is"],
-  "sections": [{"topic": "Who Jesus Is", "start": 1412, "end": 1630, "note": "The shepherd lays down his life"}],
+  "sections": [
+    {
+      "topic": "Who Jesus Is",
+      "start": 1412,
+      "end": 1630,
+      "note": "The shepherd lays down his life"
+    }
+  ],
   "picture": {"file": "pictures/2026-03-08-the-good-shepherd.jpg"},
   "public": true,
   "media": [
@@ -50,11 +57,18 @@ One sermon that a church preached, or is going to preach.
       }
     },
     "church-page": {
-      "post-message": {"words": "This Sunday we heard about the shepherd who knows his sheep by name."}
+      "post-message": {
+        "words": "This Sunday we heard about the shepherd who knows his sheep by name."
+      }
     }
   },
   "sources": {
-    "title": {"version": 1, "by": "person", "who": "person.john-carter", "at": "2026-03-05T14:02:00Z"},
+    "title": {
+      "version": 1,
+      "by": "person",
+      "who": "person.john-carter",
+      "at": "2026-03-05T14:02:00Z"
+    },
     "summary": {
       "version": 2,
       "by": "agent",
@@ -62,7 +76,12 @@ One sermon that a church preached, or is going to preach.
       "churchkit": "0.12.0",
       "at": "2026-03-08T17:52:00Z",
       "made_from": {"sermon.transcript": 1},
-      "approval": {"by": ["person.ada-vale"], "version": 2, "at": "2026-03-08T18:05:12Z", "question": "91c0"}
+      "approval": {
+        "by": ["person.ada-vale"],
+        "version": 2,
+        "at": "2026-03-08T18:05:12Z",
+        "question": "91c0"
+      }
     }
   }
 }
@@ -79,7 +98,7 @@ One sermon that a church preached, or is going to preach.
 | `topical` | Whether it draws on several passages, instead of being preached from one. | `true` or `false` | `false` |
 | `description` | The church's own words about the sermon, as they were posted. | Text, up to 20,000 characters |  |
 | `summary` | A short description of what the sermon teaches. It comes only from the transcript. | Text, up to 5,000 characters |  |
-| `topics` | What the sermon is about. | A list. Each one: A topic from the church's list, like `Who Jesus Is` |  |
+| `topics` | What the sermon is about. | A list. Each one: a topic from the church's list, like `Who Jesus Is` |  |
 | `sections` | Stretches of the sermon that teach on a topic, with their times. | A list. [Each line has fields of its own](#sermon-sections) |  |
 | `picture` | The sermon's picture. It has one of the two. | [Fields of its own](#sermon-picture) |  |
 | `ai_content` | Whether the recording itself was made or changed with AI, like a test sermon with an AI voice. Posts then say so. | `true` or `false` | `false` |
@@ -88,7 +107,7 @@ One sermon that a church preached, or is going to preach.
 | `note` | A note to show under the transcript, like "The recording ends early." | Text, up to 500 characters |  |
 | `public` | Whether the website may show it. [Open](open-questions.md#when-shown) | `true` or `false` | `false` |
 | `goes_out` | The day it goes out, and from what time on. Steps that send it wait for that. | A date, or a date and a time, like `2026-03-08 18:00` |  |
-| `goes_to` | Where it goes, if that isn't everywhere the flow says. A step that sends it anywhere else is skipped. [Open](open-questions.md#goes-to) | A list. Each one: The id of a configured provider, like `main-channel` |  |
+| `goes_to` | Where it goes, if that isn't everywhere the flow says. A step that sends it anywhere else is skipped. [Open](open-questions.md#goes-to) | A list. Each one: the id of a configured provider, like `main-channel` |  |
 | `media` | Everywhere the recording exists: a livestream, an episode, the original in a folder. | A list. [Each line has fields of its own](#sermon-media) |  |
 | `transcript` | What was said, with times. The sentences are in [a file of their own](#transcript). | [Fields of its own](#sermon-transcript) |  |
 | `sermon_bounds` | Where the sermon starts and stops in the recording that the transcript was made from. | [Fields of its own](#sermon-sermon-bounds) |  |
@@ -269,7 +288,11 @@ What was said in one sermon, sentence by sentence. It's a file of its own, becau
   "duration": 2412.4,
   "segments": [
     [6.77, 10.63, "Good morning. Please turn with me to John chapter ten."],
-    [11.96, 18.22, "This morning we come to one of the best known pictures in all of Scripture."]
+    [
+      11.96,
+      18.22,
+      "This morning we come to one of the best known pictures in all of Scripture."
+    ]
   ],
   "filled": [[812.4, 846.9]],
   "refill": 2.0,
@@ -336,7 +359,11 @@ One short part of a sermon, made to go out by itself.
   "type": "clip",
   "sermon": "2026-03-08-the-good-shepherd",
   "title": "He knows your name",
-  "stretch": {"start": 1412, "end": 1455.5, "said": "The shepherd calls his own sheep by name."},
+  "stretch": {
+    "start": 1412,
+    "end": 1455.5,
+    "said": "The shepherd calls his own sheep by name."
+  },
   "why": "It stands on its own, and it says what the whole sermon says.",
   "goes_out": "2026-03-11 12:00"
 }
@@ -350,12 +377,12 @@ One short part of a sermon, made to go out by itself.
 | `title` * | Its own title. | Text, up to 200 characters |
 | `stretch` * | Which part of the sermon it is, in seconds of the sermon's transcript. It's one stretch, never two joined together. | [Fields of its own](#clip-stretch) |
 | `why` | Why this part was chosen, for the person who approves it. | Text, up to 1,000 characters |
-| `misheard` | What someone who didn't hear the sermon could take the wrong way. | A list. Each one: Text, up to 500 characters |
+| `misheard` | What someone who didn't hear the sermon could take the wrong way. | A list. Each one: text, up to 500 characters |
 | `timed_words` | The words as they appear on the screen. It's a list of phrases. Each phrase is a list of lines, and each line is a list of words, with each word as start, end and text. | A list of phrases. A phrase is a list of lines, and a line is a list of words. Each word is `[start, end, "word"]`, in seconds from the start of the clip |
 | `preacher` | For a clip from video: where the preacher is in each shot, so that the frame can follow. | A list. [Each line has fields of its own](#clip-preacher) |
 | `notes` | Notes about it. They're never shown. | Text, up to 5,000 characters |
 | `goes_out` | The day it goes out, and from what time on. Steps that send it wait for that. | A date, or a date and a time, like `2026-03-08 18:00` |
-| `goes_to` | Where it goes, if that isn't everywhere the flow says. A step that sends it anywhere else is skipped. [Open](open-questions.md#goes-to) | A list. Each one: The id of a configured provider, like `main-channel` |
+| `goes_to` | Where it goes, if that isn't everywhere the flow says. A step that sends it anywhere else is skipped. [Open](open-questions.md#goes-to) | A list. Each one: the id of a configured provider, like `main-channel` |
 | `posts` | What was written for each post, and where it is once it's up. A name goes by provider, then by tool: `sermon.posts.main-channel.post-video.link`. [Open](open-questions.md#posts-shape) | A table: the id of the configured provider, like `main-channel`, and then the tool that posts it, like `post-video`, with [fields of its own](records.md#post) |
 | `sound` | Its sound: that part of the recording, at a set volume. | [Fields of its own](#clip-sound) |
 | `heard` | What the transcriber hears when it listens to the clip by itself, word by word. | [Fields of its own](#clip-heard) |
@@ -472,7 +499,9 @@ One service of the church, in order: what's sung, read, prayed and said, and who
       "led_by": "John Carter"
     }
   ],
-  "songs": {"Holy, Holy, Holy": {"song": "holy-holy-holy", "arrangement": "sunday", "key": "D"}}
+  "songs": {
+    "Holy, Holy, Holy": {"song": "holy-holy-holy", "arrangement": "sunday", "key": "D"}
+  }
 }
 ```
 
@@ -483,7 +512,7 @@ One service of the church, in order: what's sung, read, prayed and said, and who
 | `date` * | The day. | A date, like `2026-03-08` |
 | `name` * | What the service is called, like "Morning worship". | Text, up to 200 characters |
 | `time` | When it begins. | A time on a 24-hour clock, like `10:30` |
-| `also_at` | Other times that day with the same order. | A list. Each one: A time on a 24-hour clock, like `10:30` |
+| `also_at` | Other times that day with the same order. | A list. Each one: a time on a 24-hour clock, like `10:30` |
 | `place` | Where it's held, if that's worth saying. | Text, up to 200 characters |
 | `season` | The day or season of the church year, in the church's own words, like "Second Sunday of Advent". | Text, up to 200 characters |
 | `theme` | What the service is about, in the church's own words. | Text, up to 300 characters |
@@ -519,7 +548,7 @@ One role.
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `role` * | What they do, in the church's words, like "slides". | Text, up to 120 characters |
-| `names` * | Who does it, as the church writes the names. [Open](open-questions.md#speaker-person) | A list. Each one: Text, up to 200 characters |
+| `names` * | Who does it, as the church writes the names. [Open](open-questions.md#speaker-person) | A list. Each one: text, up to 200 characters |
 
 <a id="order-of-service-passage-words"></a>
 
@@ -566,7 +595,7 @@ What was really sung, once the day is past.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `order` | The parts that were sung, in order, by their ids. | A list. Each one: Small letters, digits and hyphens, like `main-channel` |
+| `order` | The parts that were sung, in order, by their ids. | A list. Each one: small letters, digits and hyphens, like `main-channel` |
 | `key` | The key. | Text, up to 20 characters |
 | `arrangement` | The arrangement. | Small letters, digits and hyphens, like `main-channel` |
 
@@ -581,7 +610,7 @@ What is known about a song beyond its title.
 | `key` | The key it is sung in, such as "G" or "Bb". | Text, up to 20 characters |
 | `tempo` | Beats a minute. | A number, 0 or more |
 | `verses` | The words, in headed parts, each written once. | A list. [Each line has fields of its own](#order-of-service-song-words-verses) |
-| `order` | The order the parts are sung in, by their headings, with one named again each time it comes back. Left out when they are sung once each, as written. | A list. Each one: Text |
+| `order` | The order the parts are sung in, by their headings, with one named again each time it comes back. Left out when they are sung once each, as written. | A list. Each one: text |
 | `composers` | Who wrote the words and the music. | Text, up to 300 characters |
 | `copyright` | The copyright line as its owner words it, or "Public domain". | Text, up to 400 characters |
 | `ccli` | The song's own CCLI number. The church's license number is a setting. | Text |
@@ -697,7 +726,7 @@ What was really sung, once the day is past.
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `order` | The parts in the order they're sung. | A list. Each one: Small letters, digits and hyphens, like `main-channel` |
+| `order` | The parts in the order they're sung. | A list. Each one: small letters, digits and hyphens, like `main-channel` |
 | `key` | The key it's sung in. | Text, up to 20 characters |
 | `arrangement` | A name that ChurchKit can use in a file name and in a flow. | Small letters, digits and hyphens, like `main-channel` |
 
@@ -737,7 +766,10 @@ An order of service that others are begun from: what's the same every week.
   "type": "saved-order",
   "name": "Communion Sunday",
   "time": "10:30",
-  "lines": [{"label": "Call to worship", "kind": "response"}, {"label": "Communion", "kind": "communion"}]
+  "lines": [
+    {"label": "Call to worship", "kind": "response"},
+    {"label": "Communion", "kind": "communion"}
+  ]
 }
 ```
 
@@ -747,7 +779,7 @@ An order of service that others are begun from: what's the same every week.
 | `type` * | What kind of record this is. | `saved-order` |
 | `name` * | What the service is called, like "Morning worship". | Text, up to 200 characters |
 | `time` | When it begins. | A time on a 24-hour clock, like `10:30` |
-| `also_at` | Other times that day with the same order. | A list. Each one: A time on a 24-hour clock, like `10:30` |
+| `also_at` | Other times that day with the same order. | A list. Each one: a time on a 24-hour clock, like `10:30` |
 | `place` | Where it's held, if that's worth saying. | Text, up to 200 characters |
 | `notes` | Notes for those who prepare it. They're never printed or shown. | Text, up to 5,000 characters |
 | `lines` | What happens in the service, in order. | A list. [Each line has fields of its own](records.md#a-line-of-a-service) |
@@ -766,7 +798,10 @@ One song in the church's library: who wrote it, its words, and the ways it's sun
   "id": "holy-holy-holy",
   "type": "song",
   "title": "Holy, Holy, Holy",
-  "authors": [{"name": "Reginald Heber", "role": "words"}, {"name": "John B. Dykes", "role": "music"}],
+  "authors": [
+    {"name": "Reginald Heber", "role": "words"},
+    {"name": "John B. Dykes", "role": "music"}
+  ],
   "copyright": "Public domain",
   "tune": {"name": "NICAEA", "meter": "11.12.12.10"},
   "parts": [
@@ -774,7 +809,10 @@ One song in the church's library: who wrote it, its words, and the ways it's sun
       "id": "v1",
       "kind": "verse",
       "number": 1,
-      "lines": ["Holy, holy, holy! Lord God Almighty!", "Early in the morning our song shall rise to Thee;"]
+      "lines": [
+        "Holy, holy, holy! Lord God Almighty!",
+        "Early in the morning our song shall rise to Thee;"
+      ]
     }
   ],
   "arrangements": [{"id": "sunday", "order": ["v1"], "key": "D"}]
@@ -786,15 +824,15 @@ One song in the church's library: who wrote it, its words, and the ways it's sun
 | `id` * | The title, like `holy-holy-holy`. A second song with the same title ends in `-2`. | Small letters, digits and hyphens, like `main-channel` |
 | `type` * | What kind of record this is. | `song` |
 | `title` * | The title. | Text, up to 200 characters |
-| `other_titles` | Other names it goes by. | A list. Each one: Text, up to 200 characters |
+| `other_titles` | Other names it goes by. | A list. Each one: text, up to 200 characters |
 | `authors` | Who wrote it, and what each one did. | A list. [Each line has fields of its own](#song-authors) |
-| `performers` | Who recorded or performs it. That isn't always who wrote it. | A list. Each one: Text, up to 200 characters |
+| `performers` | Who recorded or performs it. That isn't always who wrote it. | A list. Each one: text, up to 200 characters |
 | `copyright` | The copyright line as its owner words it, or "Public domain". | Text, up to 400 characters |
 | `ccli` | The song's own CCLI number. The church's license number is a setting. | Digits, in quotes, like `"1156"` |
 | `hymnals` | The hymnals it's in. | A list. [Each line has fields of its own](#song-hymnals) |
 | `tune` | The tune it's sung to. | [Fields of its own](#song-tune) |
-| `themes` | What it's about. | A list. Each one: Text, up to 80 characters |
-| `scripture` | Passages it's drawn from. | A list. Each one: A reference that starts with a book of the Bible, like `John 10:1-18`. Several are joined with `; ` |
+| `themes` | What it's about. | A list. Each one: text, up to 80 characters |
+| `scripture` | Passages it's drawn from. | A list. Each one: a reference that starts with a book of the Bible, like `John 10:1-18`. Several are joined with `; ` |
 | `language` | The language it's in. | A language code, like `en` |
 | `parts` | The words, in parts. Each part is written once. | A list. [Each line has fields of its own](#song-parts) |
 | `arrangements` | The ways the church sings it. If there are none, the parts are sung once each, in the order they're written. | A list. [Each line has fields of its own](#song-arrangements) |
@@ -802,7 +840,7 @@ One song in the church's library: who wrote it, its words, and the ways it's sun
 | `files` | Files that go with it where it came from, like a chord chart. ChurchKit keeps their names, not the files. | A list. [Each line has fields of its own](#song-files) |
 | `notes` | Notes for those who lead it. They're never printed or shown. | Text, up to 5,000 characters |
 | `copies` | Where it was read from, so that reading again finds the same song. | A list. [Each line has fields of its own](#song-copies) |
-| `apart` | Songs that look like this one, but that a person said are different. | A list. Each one: Small letters, digits and hyphens, like `main-channel` |
+| `apart` | Songs that look like this one, but that a person said are different. | A list. Each one: small letters, digits and hyphens, like `main-channel` |
 | `openlp` | The song as a file that OpenLP can read. | [Fields of its own](#song-openlp) |
 | `sources` | For each field, where it came from. A field with no line here was typed into the file by hand, and counts as a person's. [Open](open-questions.md#versions) | A table: the field, like `summary`, with [fields of its own](records.md#where-a-field-came-from) |
 
@@ -851,9 +889,9 @@ The words, in parts. Each part is written once.
 | `kind` | What kind of part it is. | One of `verse`, `chorus`, `pre-chorus`, `bridge`, `tag`, `ending`, `other` |
 | `number` | Which one, like 2 for the second verse. | A whole number, 1 or more |
 | `label` | Its heading as the church writes it, where that is not its kind and number. | Text, up to 60 characters |
-| `lines` * | The words, one sung line to a line. | A list. Each one: Text |
-| `breaks` | Where a slide may end inside the part: after this many lines. | A list. Each one: A whole number, 1 or more |
-| `chords` | The same lines with their chords in them, in ChordPro. Never printed as words. | A list. Each one: Text |
+| `lines` * | The words, one sung line to a line. | A list. Each one: text |
+| `breaks` | Where a slide may end inside the part: after this many lines. | A list. Each one: a whole number, 1 or more |
+| `chords` | The same lines with their chords in them, in ChordPro. Never printed as words. | A list. Each one: text |
 
 <a id="song-arrangements"></a>
 
@@ -865,7 +903,7 @@ The ways the church sings it. If there are none, the parts are sung once each, i
 | --- | --- | --- |
 | `id` * | What a service calls it: "sunday", "short". | Small letters, digits and hyphens, like `main-channel` |
 | `name` | Its name, like "Short version". | Text, up to 120 characters |
-| `order` | The parts, in the order they're sung, by their ids. | A list. Each one: Small letters, digits and hyphens, like `main-channel` |
+| `order` | The parts, in the order they're sung, by their ids. | A list. Each one: small letters, digits and hyphens, like `main-channel` |
 | `key` | Such as "G" or "Bb". | Text, up to 20 characters |
 | `tempo` | Beats a minute, or a word. | Anything |
 | `meter` | Such as "4/4". | Text, up to 20 characters |
@@ -938,7 +976,11 @@ Someone at the church: what they're called, what they are there, and how they're
   "also_called": ["Pastor John"],
   "titles": ["pastor"],
   "reach": [
-    {"by": "muse-network", "at": "John Carter", "answered": "2026-01-14T16:02:11Z"},
+    {
+      "by": "muse-network",
+      "at": "John Carter",
+      "answered": "2026-01-14T16:02:11Z"
+    },
     {"by": "gmail", "at": "john@example.org"}
   ]
 }
@@ -949,8 +991,8 @@ Someone at the church: what they're called, what they are there, and how they're
 | `id` * | The name, like `john-carter`. It never changes, even if the name does. A second person with the same name gets `-2`. | Small letters, digits and hyphens, like `main-channel` |  |
 | `type` * | What kind of record this is. | `person` |  |
 | `name` * | Their name, as it stands next to anything they approve. | Text, up to 200 characters |  |
-| `also_called` | Other names the church uses, so that "Pastor John" on a sermon is known to be this person. [Open](open-questions.md#speaker-person) | A list. Each one: Text, up to 200 characters |  |
-| `titles` | What they are at the church, whatever day it is. | A list. Each one: A title from the church's list, like `elder` |  |
+| `also_called` | Other names the church uses, so that "Pastor John" on a sermon is known to be this person. [Open](open-questions.md#speaker-person) | A list. Each one: text, up to 200 characters |  |
+| `titles` | What they are at the church, whatever day it is. | A list. Each one: a title from the church's list, like `elder` |  |
 | `reach` | How to reach them. The first way in the list is tried first. | A list. [Each line has fields of its own](#person-reach) |  |
 | `at_once` | Whether to ask by every way at the same time. The first answer counts, and the other ways are told that it's settled. | `true` or `false` | `false` |
 | `owner` | Whether this is the person who writes in the agent's own chat. Exactly one person is. | `true` or `false` | `false` |
@@ -1034,7 +1076,12 @@ What each field remembers next to its value: which version it is, who or what ma
   "churchkit": "0.12.0",
   "at": "2026-03-08T17:52:00Z",
   "made_from": {"sermon.transcript": 1},
-  "approval": {"by": ["person.ada-vale"], "version": 2, "at": "2026-03-08T18:05:12Z", "question": "91c0"}
+  "approval": {
+    "by": ["person.ada-vale"],
+    "version": 2,
+    "at": "2026-03-08T18:05:12Z",
+    "question": "91c0"
+  }
 }
 ```
 
@@ -1103,7 +1150,7 @@ One topic.
 | --- | --- | --- |
 | `name` * | Its name. | Text, up to 80 characters |
 | `about` | What it means, in a sentence. The website shows it. | Text, up to 300 characters |
-| `synonyms` | Other words for it. They help the agent choose, and people search. | A list. Each one: Text, up to 60 characters |
+| `synonyms` | Other words for it. They help the agent choose, and people search. | A list. Each one: text, up to 60 characters |
 
 **What else is checked:**
 

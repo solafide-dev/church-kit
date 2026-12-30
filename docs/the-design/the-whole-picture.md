@@ -53,10 +53,10 @@ flowchart TD
   find["Find the steps that can run"]
   who{"Who can do it?"}
   code["Do it in the background"]
-  agent["Do the agent task and<br>hand in the answer"]
+  agent["Do the agent task and hand in the answer"]
   save["Check the result and save it"]
-  yes{"Does someone have<br>to say yes to it?"}
-  person["Say yes, no, or what<br>should be different"]
+  yes{"Does someone have to say yes to it?"}
+  person["Say yes, no, or what should be different"]
   left{"Any steps left?"}
   over(["The flow is finished"])
 

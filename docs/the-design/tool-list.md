@@ -334,10 +334,10 @@ Writes a title and the words for each post, all of them at one time. It says not
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `for` | Which posts to write for, by the tool that posts them, like `main-channel.post-video`. | A list. Each one: The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` | It has to be given |
+| `for` | Which posts to write for, by the tool that posts them, like `main-channel.post-video`. | A list. Each one: the id of a configured provider, a dot and one of its tools, like `whisper.transcribe` | It has to be given |
 | `voice` | How the posts sound, in the church's words. | Text, up to 1,000 characters | `Plain and warm. Say what the sermon is about and invite people to listen. No hype, no emoji, no hashtags.` |
 | `title` | The pattern for a title, with `{title}`, `{speaker}`, `{passage}` and `{date}`. What a sermon doesn't have is left out, with the sign next to it. | Text, up to 200 characters | `{title} \| {passage}` |
-| `per_post` | For a post that needs a `voice` or a `title` of its own: which ones, by the tool that posts it. | A table: a name, with [fields of its own](#) | Nothing |
+| `per_post` | For a post that needs a `voice` or a `title` of its own: which ones, by the tool that posts it. | A table: the tool that posts it, like `main-channel.post-video`, with `voice`, `title` | Nothing |
 | `from_transcript` | Whether to read the whole transcript and not only the summary. The posts get better, and it reads about fifty times as much. | `true` or `false` | `false` |
 
 ### make-card
@@ -554,11 +554,11 @@ Writes a title and a few words for each post of a clip, from what's said in it. 
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `for` | Which posts to write for, by the tool that posts them, like `main-channel.post-short`. | A list. Each one: The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` | It has to be given |
+| `for` | Which posts to write for, by the tool that posts them, like `main-channel.post-short`. | A list. Each one: the id of a configured provider, a dot and one of its tools, like `whisper.transcribe` | It has to be given |
 | `voice` | How the posts sound, in the church's words. | Text, up to 1,000 characters | `Plain and warm. One or two short lines that make somebody want to hear it, then the sermon it is from. No hype, no emoji, no hashtags.` |
 | `title` | The pattern for a title, with `{clip}` for the clip's own title, and `{title}`, `{speaker}` and `{passage}` of the sermon. | Text, up to 200 characters | `{clip}` |
 | `whole_sermon` | A sentence that says where the whole sermon is. Links under a clip don't work, so it's in words. Without it, nothing is said about it. | Text, up to 300 characters | Nothing |
-| `per_post` | For a post that needs a `voice` or a `title` of its own: which ones, by the tool that posts it. | A table: a name, with [fields of its own](#) | Nothing |
+| `per_post` | For a post that needs a `voice` or a `title` of its own: which ones, by the tool that posts it. | A table: the tool that posts it, like `main-channel.post-video`, with `voice`, `title` | Nothing |
 
 ## Services and songs
 
@@ -654,7 +654,7 @@ Brings songs into the church's library. A song that's here already is recognized
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `titles` | Only songs with these titles. Without it, all of them. | A list. Each one: Text | Nothing |
+| `titles` | Only songs with these titles. Without it, all of them. | A list. Each one: text | Nothing |
 
 ### find-songs
 
@@ -724,13 +724,13 @@ Makes the printed order of service as a PDF, flat or folded, in the church's loo
 | `way` | Whether the agent designs it, or ChurchKit fills in one design that the church approved. Without it, the church's look says. | One of `new`, `template` | Nothing |
 | `layout` | `flat`: full pages. `folded`: a booklet, two pages on each side. `threefold`: one sheet folded in thirds. `half`: the same small page twice on a sheet, to cut in two. | One of `flat`, `folded`, `threefold`, `half` | `flat` |
 | `paper` | `letter`, `legal`, `tabloid`, `half-letter`, `a3`, `a4`, `a5`, or a width and a height like `8.5in x 14in`. | Text | `letter` |
-| `blocks` | What to print, in order. Each one names its block: `cover`, `text`, `order`, `serving`, `notes`, or one of the church's own. | A list of lines with fields of their own | Nothing |
-| `songs` | How much of each song to print. The words need a license for songs that aren't in the public domain. | One of `title`, `number`, `first-line`, `words` | `title` |
+| `blocks` | What to print, in order. Each one names its block: `cover`, `text`, `order`, `serving`, `notes`, or one of the church's own. | A list. Each one has `block` | `[{"block": "cover"}, {"block": "order"}]` |
+| `songs` | How much of each song to print. The words need a license for songs that aren't in the public domain. | One of `title`, `number`, `first-line`, `words` | `number` |
 | `hymnal` | The hymnal whose numbers to print. Without it, all of them. | Text | Nothing |
 | `readings` | Whether to print a reading in full. A responsive reading always is. | One of `words`, `reference` | `words` |
 | `leaders` | Whether to print who leads each part. The preacher's name always is. | `true` or `false` | `false` |
 | `posture` | How to show when people stand or sit. | One of `words`, `star`, `none` | `words` |
-| `postures` | The church's own words for these. | A table: a name, and then text | `{"stand": "stand", "sit": "sit", "kneel": "kneel", "star": "Please stand, if you are able."}` |
+| `postures` | The church's own words for these. | A table: one of `stand`, `sit`, `kneel` and `star`, and then text | `{"stand": "stand", "sit": "sit", "kneel": "kneel", "star": "Please stand, if you are able."}` |
 
 ### make-slides
 
@@ -943,7 +943,7 @@ Changes the title, words, picture or subtitles of a post that's up.
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `of` | Whose post: the tool that posted it. | Text of a certain form | It has to be given |
-| `change` | What to change. The rest stays. | A list. Each one: One of `title`, `words`, `picture`, `subtitles` | It has to be given |
+| `change` | What to change. The rest stays. | A list. Each one: one of `title`, `words`, `picture`, `subtitles` | It has to be given |
 
 ### hide-post
 
@@ -994,7 +994,7 @@ Makes the church's sermon website from everything that may be on it. It changes 
 | `listen_url` | The address for `listen_label`. | An address that starts with `https://` | Nothing |
 | `credit` | Whether the bottom of the page says what made it. | `true` or `false` | `true` |
 | `bible` | Which Bible is shown, and which ones are used to notice Scripture that's read aloud. See the page about the website. | A table | Nothing |
-| `blocks` | Sections of the church's own on each sermon's page. See the page about the website. | A list. Each one: Anything | Nothing |
+| `blocks` | Sections of the church's own on each sermon's page. See the page about the website. | A list. Each one: anything | Nothing |
 
 ### publish-website
 
@@ -1126,7 +1126,7 @@ Asks what people think, or for a decision, and saves their answers. It's never a
 | --- | --- | --- | --- |
 | `who` | Who is asked. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | It has to be given |
 | `words` | The question. | Text, up to 20,000 characters | It has to be given |
-| `choose_from` | If there's something to choose from: the choices. | A list. Each one: Text | Nothing |
+| `choose_from` | If there's something to choose from: the choices. | A list. Each one: text | Nothing |
 
 | It hands back | What that is |
 | --- | --- |

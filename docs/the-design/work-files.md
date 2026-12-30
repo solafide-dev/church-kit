@@ -23,7 +23,12 @@ One flow at work on one record.
   "state": "waiting",
   "started": {"at": "2026-03-08T21:00:04Z", "by": "schedule"},
   "steps": {
-    "transcript": {"state": "done", "since": "2026-03-08T21:44:10Z", "tries": 1, "made": {"sermon.transcript": 1}},
+    "transcript": {
+      "state": "done",
+      "since": "2026-03-08T21:44:10Z",
+      "tries": 1,
+      "made": {"sermon.transcript": 1}
+    },
     "picture": {
       "state": "waiting",
       "since": "2026-03-08T21:06:31Z",
@@ -128,9 +133,9 @@ Something that ChurchKit asked people, for as long as it's open.
 | `step` | Which step is waiting for it. | Small letters, digits and hyphens, like `main-channel` |
 | `about` | The fields it's about, and which version people were shown. | A table: the field, and then a whole number from 1 |
 | `words` * | Exactly what people were asked. | Text, up to 20,000 characters |
-| `notes` | What people should know before they answer. Tools leave these. | A list. Each one: Text, up to 500 characters |
-| `files` | Files that were sent along, like a picture. | A list. Each one: Text, up to 500 characters |
-| `choose_from` | If there's something to choose from: the choices. | A list. Each one: Text, up to 20,000 characters |
+| `notes` | What people should know before they answer. Tools leave these. | A list. Each one: text, up to 500 characters |
+| `files` | Files that were sent along, like a picture. | A list. Each one: text, up to 500 characters |
+| `choose_from` | If there's something to choose from: the choices. | A list. Each one: text, up to 20,000 characters |
 | `asking` * | Who is asked, and what happens if they don't answer. | [Fields of its own](church-files.md#who-is-asked) |
 | `asked` * | Everyone who has been asked so far. | A list. [Each line has fields of its own](#question-asked) |
 | `answers` * | What came back. | A list. [Each line has fields of its own](#question-answers) |
@@ -239,7 +244,7 @@ If it's a message to someone.
 | --- | --- | --- |
 | `to` * | Who gets it. Their address isn't here; it's looked up when it's sent. | A list. Each one: `person.` and their id, like `person.john-carter` |
 | `words` * | Exactly what it says. | Text, up to 20,000 characters |
-| `files` | Files that go with it. | A list. Each one: Text, up to 500 characters |
+| `files` | Files that go with it. | A list. Each one: text, up to 500 characters |
 
 <a id="outbox-entry-begun"></a>
 
@@ -357,7 +362,10 @@ What a worker is told before it starts. It never changes afterward.
   "record": "sermon/2026-03-08-the-good-shepherd",
   "settings": {"width": 1920, "height": 1080, "rate": 30},
   "data": {
-    "sermon.leveled": {"version": 1, "file": "work/sermon/2026-03-08-the-good-shepherd/leveled.mp3"},
+    "sermon.leveled": {
+      "version": 1,
+      "file": "work/sermon/2026-03-08-the-good-shepherd/leveled.mp3"
+    },
     "sermon.picture": {"version": 2, "file": "data/pictures/2026-03-08-the-good-shepherd.jpg"}
   },
   "made": "2026-03-08T21:58:02Z"
@@ -445,8 +453,8 @@ What came out. It's written at the end, just before the status says `done`.
 | --- | --- | --- |
 | `worker` * | The worker's code. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
 | `gives` | What it made. | A table: the field, and then whatever that field holds |
-| `not_found` | Fields it looked for and didn't find. | A list. Each one: The kind of record, a dot and the field, like `sermon.passage` |
-| `notes` | What a person should know before they say yes, like "The recording is silent for 40 seconds near the start." They're shown with the next question. | A list. Each one: Text, up to 500 characters |
+| `not_found` | Fields it looked for and didn't find. | A list. Each one: the kind of record, a dot and the field, like `sermon.passage` |
+| `notes` | What a person should know before they say yes, like "The recording is silent for 40 seconds near the start." They're shown with the next question. | A list. Each one: text, up to 500 characters |
 | `sent` | For a tool that sends. | [Fields of its own](#worker-result-sent) |
 
 <a id="worker-result-sent"></a>
@@ -531,7 +539,7 @@ What the agent or a helper fills in. ChurchKit makes the file with every field e
 | `result` * | Whether it worked. | `done`: It's finished<br>`failed`: It couldn't be finished |
 | `stopped_by` | If it failed: what stopped it. | `signed-out`: The website wanted someone to sign in<br>`refused`: The website didn't take it<br>`something-else`: Anything else |
 | `why` | If it failed: which step you were on, and what you saw. | Text, up to 2,000 characters |
-| `not_found` | What the task asked for and you couldn't find. Never guess. | A list. Each one: Text, up to 60 characters |
+| `not_found` | What the task asked for and you couldn't find. Never guess. | A list. Each one: text, up to 60 characters |
 | `noticed` | Anything that looked wrong while you did it, like a different preacher than the one who's named. It's told to a person. Don't correct it. | Text, up to 2,000 characters |
 
 **What else is checked:**
@@ -618,7 +626,10 @@ Which computers this church runs ChurchKit on, and which one sends.
 {
   "sends": "agent",
   "computers": {
-    "agent": {"called": "The agent's own computer", "last_seen": "2026-03-15T13:00:12Z"},
+    "agent": {
+      "called": "The agent's own computer",
+      "last_seen": "2026-03-15T13:00:12Z"
+    },
     "office": {"called": "The office computer", "last_seen": "2026-03-10T15:12:44Z"}
   }
 }
@@ -689,7 +700,7 @@ What's kept when ChurchKit itself breaks.
 | `ran` * | The command, without anything that was typed after it. | Text, up to 80 characters |
 | `kind` * | The kind of error. | Text, up to 80 characters |
 | `where` * | Which file of ChurchKit, and which function. | Text, up to 200 characters |
-| `lines` | The last places in ChurchKit's own code. | A list. Each one: Text, up to 300 characters |
+| `lines` | The last places in ChurchKit's own code. | A list. Each one: text, up to 300 characters |
 | `first` * | When it first happened. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `times` * | How often. | A whole number, 1 or more |
 | `report` | The report about it, if there is one. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |

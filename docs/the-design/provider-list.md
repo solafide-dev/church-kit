@@ -205,7 +205,7 @@ Every provider that comes with ChurchKit, 30 of them. Each one is one way to do 
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `services` | Which entries in ChurchTrac's list are services, by their names. Without it, the agent looks for songs or readings in them, because the list has the cleaning and the nursery in it too. | A list. Each one: Text | Nothing |
+| `services` | Which entries in ChurchTrac's list are services, by their names. Without it, the agent looks for songs or readings in them, because the list has the cleaning and the nursery in it too. | A list. Each one: text | Nothing |
 
 **How it's checked:** the agent is asked. Open Worship. What's the church's name at the top, and which service is next, on which day?
 

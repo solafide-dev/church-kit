@@ -61,14 +61,14 @@ was:
 | `remade_with` | If one of these changes later, what the tool made is out of date. Without it, that's everything in `needs`. | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
 | `returns` | What it hands back that isn't saved with a record, like a list of files. | A table: its name, and then a JSON Schema with a `description` |  |
 | `settings` | Settings that every provider of this tool has. What's left out when it's used is the `default`, or nothing. | A table: its name, and then a JSON Schema with a `description` |  |
-| `must_set` | Settings that have to be given each time, because there's no default that could be right. | A list. Each one: Small letters, digits and underscores, like `sermon_bounds` |  |
+| `must_set` | Settings that have to be given each time, because there's no default that could be right. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
 | `sends` | Whether something goes out to people, or changes something outside. If so, it goes through the outbox. | `true` or `false` | `false` |
 | `late` | If it sends: what to do when it's late. A church can change this. | `send`: Send it anyway<br>`newest`: Send only the newest of its kind<br>`drop`: Drop it once its time is over |  |
 | `there_already` | If it sends: what to do if it's there already. | `once`: Never send it twice<br>`replace`: Put the new one in its place |  |
 | `people_see_it` | Whether people will see what it makes. The skill for flows asks about an approval for these. | `true` or `false` | `false` |
 | `question` | What people are asked if the step has an `approval` line. | Text, up to 200 characters |  |
 | `finds` | If it sends: the tool that looks whether it's there. | Small letters, digits and hyphens, like `main-channel` |  |
-| `was` | What did this before 0.12. | A list. Each one: Text, up to 60 characters |  |
+| `was` | What did this before 0.12. | A list. Each one: text, up to 60 characters |  |
 
 **What else is checked:**
 
@@ -139,11 +139,11 @@ costs:
 | `several` | Whether a church can set it up more than once. | `true` or `false` | `true` |
 | `set_up` | What it takes to set it up, in order. Each one has to be done before the provider counts. | A list. [Each line has fields of its own](#provider-set-up) |  |
 | `settings` | What a church can choose for everything this provider does. It's written once, where the provider is set up. | A table: its name, and then a JSON Schema with a `description` |  |
-| `must_set` | Settings that have to be there before the provider can work. | A list. Each one: Small letters, digits and underscores, like `sermon_bounds` |  |
+| `must_set` | Settings that have to be there before the provider can work. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
 | `check` * | How to tell that it's working. | [Fields of its own](#provider-check) |  |
 | `costs` * | What the church is told before it picks this one. | [Fields of its own](#provider-costs) |  |
-| `notes` | What anyone who uses it or mends it has to know about the other side, like how long a video is worked on before it can be seen. | A list. Each one: Text, up to 700 characters |  |
-| `was` | What did this before 0.12: the provider and its way. | A list. Each one: Text, up to 60 characters |  |
+| `notes` | What anyone who uses it or mends it has to know about the other side, like how long a video is worked on before it can be seen. | A list. Each one: text, up to 700 characters |  |
+| `was` | What did this before 0.12: the provider and its way. | A list. Each one: text, up to 60 characters |  |
 
 <a id="provider-tools"></a>
 
@@ -159,7 +159,7 @@ How this provider does one tool.
 | `limits` | What this provider can't take. | A table: the field, with [fields of its own](#provider-tools-limits) |  |
 | `takes` | For an agent task: what it takes to do it. | `think`: Only words<br>`use-files`: Files on this computer, like a picture<br>`use-a-browser`: A website and a browser that's signed in there<br>`use-a-connection`: A connection of the agent's own, like its mailbox. No helper has that |  |
 | `computer` | What the computer has to have for this tool. | A list. Each one: `home-internet`: A home or office connection. The website turns data centers away |  |
-| `uses_tools` | Other tools that it uses, by their names. | A list. Each one: Small letters, digits and hyphens, like `main-channel` |  |
+| `uses_tools` | Other tools that it uses, by their names. | A list. Each one: small letters, digits and hyphens, like `main-channel` |  |
 | `time_limit` | For an agent task: how long the agent has before the task is withdrawn. [Open](open-questions.md#task-time) | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` | `1 hour` |
 | `installed` | Programs it can't run without. | A list. [Each line has fields of its own](#provider-tools-installed) |  |
 | `shows_within` | For a tool that sends: how long it can take until something that was sent shows up there. Until then, "it isn't there" isn't believed. [Open](open-questions.md#shows-late) | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` | `10 minutes` |
@@ -192,7 +192,7 @@ What it can't take.
 | `characters` | The most characters. | A whole number, 1 or more |
 | `long` | The longest it can be. | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` |
 | `big` | The biggest it can be. | A number and `KB`, `MB` or `GB`, like `256 GB` |
-| `kinds` | The kinds of file it takes. | A list. Each one: An ending without the dot, like `mp4` |
+| `kinds` | The kinds of file it takes. | A list. Each one: an ending without the dot, like `mp4` |
 | `note` | Anything else, in a sentence. | Text, up to 300 characters |
 
 <a id="provider-tools-installed"></a>
@@ -231,7 +231,7 @@ One thing.
 | `what` * | What has to be true. | Text, up to 300 characters |
 | `how` * | How to do it. | Text, up to 2,000 characters |
 | `key` | If it's a key: the name it's kept under. | Capital letters and underscores, like `GEMINI_API_KEY` |
-| `for` | If only some of its tools need it: which ones. | A list. Each one: Small letters, digits and hyphens, like `main-channel` |
+| `for` | If only some of its tools need it: which ones. | A list. Each one: small letters, digits and hyphens, like `main-channel` |
 
 <a id="provider-check"></a>
 

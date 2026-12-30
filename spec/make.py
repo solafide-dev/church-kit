@@ -197,7 +197,7 @@ def show(value, form: str) -> str:
 def _json(value, depth: int = 0) -> str:
     """JSON with short things kept on one line."""
     flat = json.dumps(value, ensure_ascii=False)
-    if not isinstance(value, (dict, list)) or not value or len(flat) + depth * 2 <= 100 and depth:
+    if not isinstance(value, (dict, list)) or not value or len(flat) + depth * 2 <= 78 and depth:
         return flat
     pad = "  " * (depth + 1)
     rows = [f"{pad}{json.dumps(k, ensure_ascii=False)}: {_json(v, depth + 1)}" for k, v in value.items()] if isinstance(value, dict) else [f"{pad}{_json(v, depth + 1)}" for v in value]
@@ -211,6 +211,11 @@ def cell(text: str) -> str:
 
 def said(value) -> str:
     return f"`{json.dumps(value, ensure_ascii=False) if isinstance(value, (bool, int, float, list, dict)) else value}`"
+
+
+def as_said(text: str) -> str:
+    """The same words after a colon."""
+    return text[0].lower() + text[1:] if text[:1].isalpha() else text
 
 
 POINTS = {
@@ -254,7 +259,7 @@ def writes(s: dict, below: str = "") -> str:
         if item.get("type") == "array":
             return "A list of lists"
         inner = writes(item)
-        return "A list. Each one: " + inner if "<br>" not in inner else "A list of these:<br>" + inner
+        return "A list. Each one: " + as_said(inner) if "<br>" not in inner else "A list of these:<br>" + inner
     if kind == "object":
         if s.get("properties"):
             return f"[Fields of its own](#{below})" if below else "Fields of its own"
@@ -365,9 +370,21 @@ def code(names) -> str:
     return ", ".join(f"`{n}`" for n in names)
 
 
+def inside(s: dict) -> str:
+    """The fields of an object, in one line: a setting has no table of its own."""
+    need = s.get("required", [])
+    return ", ".join(f"`{n}`{'' if n in need or not need else ', if it has one'}" for n in s["properties"])
+
+
 def choices(s: dict) -> str:
     """What can be written in a setting."""
     text = writes(s)
+    if s.get("type") == "array" and whole(s["items"]).get("properties"):
+        text = "A list. Each one has " + inside(whole(s["items"]))
+    if s.get("type") == "object" and isinstance(s.get("additionalProperties"), dict) and whole(s["additionalProperties"]).get("properties"):
+        text = f"A table: {as_said(s.get("x-key", "a name"))}, with {inside(whole(s['additionalProperties']))}"
+    if s.get("type") == "object" and s.get("properties"):
+        text = "A table with " + inside(s)
     if "items" in s and "enum" not in s.get("items", {}) and s["items"].get("pattern"):
         text = "A list"
     if s.get("type") == "string" and "pattern" in s and "maxLength" not in s:
@@ -526,6 +543,9 @@ def lists_page() -> str:
     out += ["", "## Messages", "", "> **Proposed.** Open: " + asks(["messages"]), "", "The words of everything that ChurchKit writes to people. What's in braces is filled in. If a blank is empty, its line is left out."]
     for m in M:
         out += ["", f"### {m['name']}", "", f"**When:** {m['when']}. **To:** {m['to'][0].lower() + m['to'][1:]}.", "", *("> " + line if line else ">" for line in m["words"].strip().split("\n"))]
+    moved = lists("moved")
+    out += ["", "## What became of the old settings", "", "Every setting that isn't here kept its name.", "", "| Before 0.12 | Now |", "| --- | --- |", *(f"| `{n}` | {cell(w)} |" for n, w in moved["settings"].items())]
+    out += ["", "### And of the old files", "", "| Before 0.12 | Now |", "| --- | --- |", *(f"| `{n}` | {cell(w)} |" for n, w in moved["files"].items())]
     out += ["", "## Small shapes", "", "These are used in many places. They're in `spec/schemas/common.schema.json`.", "", "| Shape | What it is | How it's written |", "| --- | --- | --- |"]
     out += [f"| `{n}` | {cell(s['description'])} | {cell(writes(s))} |" for n, s in SCHEMAS["common"]["$defs"].items()]
     return "\n".join(out) + "\n"
@@ -762,6 +782,20 @@ def check_old() -> None:
         for w in tomllib.loads(p.read_text(encoding="utf-8")).get("ways", []):
             if f"{p.parent.name}/{w['name']}" not in ways:
                 wrong.append(f"nothing says what became of '{p.parent.name}/{w['name']}'")
+    held: dict[str, set] = {}
+    for t in TOOLS.values():
+        for w in t.get("was", []):
+            held.setdefault(w, set()).update(t.get("settings", {}))
+    for p in PROVIDERS.values():
+        for w in p.get("was", []):
+            held.setdefault(w.split("/")[0], set()).update(p.get("settings", {}))
+    held.setdefault("transcribe", set()).update(PROVIDERS["whisper"]["settings"])
+    moved = lists("moved")["settings"]
+    for p in sorted([*ROOT.glob("tools/*/tool.toml"), *ROOT.glob("providers/*/provider.toml")]):
+        old = tomllib.loads(p.read_text(encoding="utf-8"))
+        for name in {**old.get("settings", {}), **old.get("takes", {})}:
+            if name not in held.get(p.parent.name, set()) and f"{p.parent.name}.{name}" not in moved:
+                wrong.append(f"nothing says what became of the setting '{p.parent.name}.{name}'")
     skills = {w for k in lists("skills")["skills"] for w in k.get("was", [])}
     wrong.extend(f"nothing says what became of the skill '{p.name}'" for p in sorted((ROOT / ".agents" / "skills").glob("church-*")) if p.name not in skills)
 

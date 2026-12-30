@@ -382,6 +382,99 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 
 > ChurchKit itself has a bug, and it stopped this: {what}. It isn't anything you did. {whether it was reported}
 
+## What became of the old settings
+
+Every setting that isn't here kept its name.
+
+| Before 0.12 | Now |
+| --- | --- |
+| `cut-recording.copy` | `quick`, because `copy` means something else in other tools |
+| `fetch-recording.place` | `copy`: which copy of the recording |
+| `fetch-recording.provider` | The provider stands before the dot |
+| `find-clips.sermon` | The record that the tool is used on |
+| `find-clips.title` | `churchkit set`, after the clip has begun |
+| `find-clips.why` | `churchkit set`, after the clip has begun |
+| `find-post.place` | `of`: the tool that would have posted it |
+| `find-post.provider` | The provider stands before the dot |
+| `hand-over.file` | `sermon.recording` |
+| `hide-stream.place` | `copy` |
+| `hide-stream.how` | It's in the provider's runbook |
+| `import-archive.endings` | `kinds` |
+| `import-podcast.provider` | The provider stands before the dot |
+| `import-podcast.place` | The id of the configured provider |
+| `import-podcast.feed_file` | Gone. It was for trying things out |
+| `import-youtube.provider` | The provider stands before the dot |
+| `import-youtube.place` | The id of the configured provider |
+| `import-youtube.video` | The setting `import_from` can be the address of one video |
+| `library-from-openlp.folder` | The setting `folder` of the provider `openlp` |
+| `library-from-planner.file` | It's in the agent task's answer |
+| `make-bulletin.ccli_licence` | `ccli_license` in the church's settings |
+| `make-presentation.ccli_licence` | `ccli_license` in the church's settings |
+| `make-website.made_by` | The church picks a provider: `github-pages` or `github-pages-action` |
+| `plan.date` | `sermon.date` |
+| `plan.title` | `sermon.title` |
+| `plan.speaker` | `sermon.speaker` |
+| `plan.passage` | `sermon.passage` |
+| `post.place` | The id of the configured provider |
+| `post.provider` | The provider stands before the dot |
+| `post-clip.place` | The id of the configured provider |
+| `post-clip.provider` | The provider stands before the dot |
+| `post-story.place` | The id of the configured provider |
+| `post-story.provider` | The provider stands before the dot |
+| `remind.role` | `to`, like `role.slides` |
+| `remind.title` | `to`, like `title.deacon` |
+| `remind.person` | `to`, like `person.john-carter` |
+| `remind.message` | `words` |
+| `save.provider` | `saves_with` in the church's settings |
+| `save.message` | `note` |
+| `take-in.date_when_missing` | The setting of the same name on `take-in-recording`. A person who gives a recording gives its date too |
+| `take-in.speaker` | The setting of the same name on `take-in-recording` |
+| `take-in.file` | `sermon.recording` |
+| `take-in.date` | `sermon.date` |
+| `take-in.title` | `sermon.title` |
+| `take-in.passage` | `sermon.passage` |
+| `transcribe.much` | It's a fixed number for now: 5 words in 100 |
+| `write-clip-posts.places` | `for` |
+| `write-clip-posts.per_place` | `per_post` |
+| `write-posts.places` | `for` |
+| `write-posts.per_place` | `per_post` |
+| `drive.kinds` | The setting `kinds` of `take-in-recording` |
+| `email.to` | `problems` and `missing` in the church's settings, and `approval` in a flow |
+| `email.answers_from` | The same. An answer counts if it comes from someone who was asked |
+| `email.made_to` | The setting `to` of `send-message` |
+| `facebook.credential` | `keys` in the configured provider |
+| `folder.path` | `made` |
+| `gemini.credential` | `keys` in the configured provider |
+| `github.paths` | Gone. The church's folders are always saved, and nothing else |
+| `github.upstream` | `updates.from` in the church's settings |
+| `github.credential` | `keys` in the configured provider |
+| `github.look_for_updates` | `updates.look` in the church's settings |
+| `github.hold` | `updates.stay_on` in the church's settings |
+| `spotify.also_feed` | `looks_with`, with a provider of the kind `podcast-feed` |
+| `youtube.altered` | `sermon.ai_content` |
+| `youtube.altered_note` | The line is fixed for now, and `write-posts` adds it |
+
+### And of the old files
+
+| Before 0.12 | Now |
+| --- | --- |
+| `church.toml` | `config/church.yaml` |
+| `config/notify.toml` | `problems` in `config/church.yaml`. Each person is reached in their own way |
+| `config/requests.toml` | `requests` in `config/who-may.yaml` |
+| `config/who-may.toml` | `config/who-may.yaml`. Titles are in `config/people.yaml`, and `missing` is in `config/church.yaml` |
+| `config/people.toml` | Gone. A list of people is brought in once, with `churchkit people import` |
+| `config/data.toml` | Gone. A kind of the church's own says where it's kept |
+| `config/reports.toml` | `reports` in `config/church.yaml` |
+| `config/<check>.toml` | `custom/rules/<name>.yaml` |
+| `config/<provider>.toml` | `config/providers/<id>.yaml` |
+| `config/<tool>.toml` | `tools` in `config/providers/<id>.yaml` |
+| `config/<tool>.prompt.md` | The setting `instructions`. A whole text of the church's own takes a tool of its own |
+| `data/progress/` | `data/runs/`, `data/questions/`, and the fields of each record |
+| `data/kit.json` | `data/churchkit.json` |
+| `agent/kit-version` | `data/churchkit.json` |
+| `agent/reports/` | `data/reports/` |
+| `agent/flows.json` | Gone. A flow that nobody needs is in `flows/put-away/` |
+
 ## Small shapes
 
 These are used in many places. They're in `spec/schemas/common.schema.json`.

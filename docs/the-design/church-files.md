@@ -48,7 +48,7 @@ One step.
 | `name` * | What you call this step. You make it up, and each name is used once. | Small letters, digits and hyphens, like `main-channel` |
 | `tool` * | Who does it, and what. | The id of a configured provider, a dot and one of its tools, like `whisper.transcribe` |
 | `settings` | Settings for that tool, for this step only. | The settings that the tool has, by name |
-| `requires` | What this church wants to wait for, in addition to what the tool needs. | A list. Each one: A field like `sermon.subtitles`, or a step like `step.level` |
+| `requires` | What this church wants to wait for, in addition to what the tool needs. | A list. Each one: a field like `sermon.subtitles`, or a step like `step.level` |
 | `approval` | Who has to say yes to what the step made before it's done. Without it, nobody is asked. | One name like `title.elder`, or [who is asked](#who-is-asked) in full |
 
 **What else is checked:**
@@ -129,7 +129,7 @@ reports: "yes"
 | `language` | The language of the services, and of what's written about them. | A language code, like `en` | `en` |
 | `missing` | Who is asked for something that's missing, like a title. Without it, an admin is. | [Fields of its own](church-files.md#who-is-asked) |  |
 | `problems` | Who hears when something breaks. | One name like `title.elder`, or a list like `[title.elder, person.ada-vale]` | `title.admin` |
-| `trusted` | Configured providers whose data counts as approved, like the church's planning program. [Open](open-questions.md#trusted) | A list. Each one: The id of a configured provider, like `main-channel` |  |
+| `trusted` | Configured providers whose data counts as approved, like the church's planning program. [Open](open-questions.md#trusted) | A list. Each one: the id of a configured provider, like `main-channel` |  |
 | `saves_with` | Which configured provider saves the church's work. | The id of a configured provider, like `main-channel` | `github` |
 | `at_once` | How many steps can run at the same time. Without it, it's 2 on a computer with four or more processors, and otherwise 1. | A whole number from 1 to 16 |  |
 | `ccli_license` | The church's CCLI license number. It's shown with the words of songs that need a license. | Digits, in quotes, like `"1234567"` |  |
@@ -181,7 +181,7 @@ One title.
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `called` * | How the church writes it, like "Elder". | Text, up to 80 characters |
-| `counts_as` | Titles that this one includes. If a pastor counts as an elder, asking an elder can mean the pastor. | A list. Each one: A title from the church's list, like `elder` |
+| `counts_as` | Titles that this one includes. If a pastor counts as an elder, asking an elder can mean the pastor. | A list. Each one: a title from the church's list, like `elder` |
 
 **What else is checked:**
 
@@ -342,8 +342,8 @@ told_apart_by:
 | `title` * | What people call one. | Text, up to 80 characters |  |
 | `about` * | What it is, in a sentence. | Text, up to 300 characters |  |
 | `fields` * | Its fields. A field can point to one that ChurchKit has, or have a shape of its own. | A table: the field, and then a JSON Schema with a `description` |  |
-| `needs` * | Fields that every one has. | A list. Each one: Small letters, digits and underscores, like `sermon_bounds` |  |
-| `told_apart_by` * | Fields that tell one from another. The id is made from them. | A list. Each one: Small letters, digits and underscores, like `sermon_bounds` |  |
+| `needs` * | Fields that every one has. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
+| `told_apart_by` * | Fields that tell one from another. The id is made from them. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
 | `kept` | Where the records are kept. | `repository`: With everything else, in `data/`<br>`computer`: Only on this computer, in `work/` | `repository` |
 
 ## A rule of the church's own
@@ -369,6 +369,6 @@ breaks: held
 | `title` * | What it says, in a few words. | Text, up to 120 characters |  |
 | `about` | Why, in a sentence. | Text, up to 300 characters |  |
 | `for` * | The kind of record it's about. | A kind of record |  |
-| `needs` | Fields that have to be there. | A list. Each one: The kind of record, a dot and the field, like `sermon.passage` |  |
+| `needs` | Fields that have to be there. | A list. Each one: the kind of record, a dot and the field, like `sermon.passage` |  |
 | `shapes` | Fields that have to fit a shape of the church's own. | A table: the field, like `sermon.title`, and then a JSON Schema with a `description` |  |
 | `breaks` | What happens to a record that breaks it. | `held`: It doesn't go out, and nothing else is stopped<br>`told`: It goes out, and the admin hears about it | `held` |
