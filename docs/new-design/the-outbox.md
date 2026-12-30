@@ -122,6 +122,13 @@ If the agent has to do the sending, such as in a browser, it gets an agent task 
 
 When a link comes in late, whatever was waiting for it gets it then. The sermon's page on the website shows the video once the video is up.
 
+## Only one computer sends
+
+If ChurchKit is on more than one computer, only one of them sends. The church's records say which one. The others can do everything else, and leave what's ready in the outbox. Moving the job to another computer
+is one command.
+
+That way, two computers can never post the same sermon at the same time.
+
 ## What doesn't go through it
 
 - **A question to someone,** like asking the pastor for a yes. The tool that asks keeps track of that.

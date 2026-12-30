@@ -257,7 +257,7 @@ flowchart TD
 What a church wants done, as steps. A flow says which steps there are, which ones have to come first, and how each tool is set. The church
 owns its flows. ChurchKit comes with examples, and doesn't pick one for you.
 
-Each step names the steps it comes after. Those are the arrows in the graph above.
+Each step names the steps it comes after. Those are the arrows in the graph above. [More about flows](flows.md)
 
 ### Tool
 
@@ -265,6 +265,8 @@ Does one step. It has a **tool contract** that says what goes in and what comes 
 
 From the outside, every tool looks the same: something goes in, and one result comes out. On the inside, a tool can have steps of its own. Some are
 code, some are the agent's, and some wait for a person. If the computer restarts halfway through, the tool goes on from where it was.
+
+[More about tools](tools.md)
 
 ### Capability
 
@@ -292,6 +294,8 @@ Some providers can have several connections, each with a name, like a main chann
 Where something ends up, like the church's YouTube channel. A place is separate from the provider that reaches it. If a church
 switches from the browser to a key, it's still the same channel, and ChurchKit still knows which sermons are already there.
 
+[More about capabilities, providers, connections and places](providers-and-connections.md)
+
 ## The church's data
 
 **Records and pieces.** A record is one sermon, one service, one song or one person. A piece is one thing on it: a title, a
@@ -302,6 +306,8 @@ counts, and the others stay. When someone who's allowed to approve a title gives
 
 **The log.** Everything asked, answered, approved and sent is written down as it happens, and linked to the piece it's about. The
 log is how a tool knows whether a question has been answered. It's also how a church finds out how something got out.
+
+More about [approvals and asking](approvals-and-asking.md), and about [records and the log](records-and-the-log.md)
 
 ## How the agent gets its work
 
@@ -330,6 +336,8 @@ flowchart TD
 After three answers in the wrong form, the task has failed, and the admin hears why. The agent can also say that it couldn't do it, and
 why. Both are normal endings, and the flow knows what to do with them.
 
+More about [agent tasks](agent-tasks.md), and about [the agent and its schedule](the-agent.md)
+
 ## What happens when something breaks
 
 - **Before a flow starts,** ChurchKit tests the connections it will need, and says what's broken. Only the steps that need a broken
@@ -340,6 +348,8 @@ why. Both are normal endings, and the flow knows what to do with them.
 - **A check runs a few times a day,** on the agent's own schedule. It picks up unfinished agent tasks, questions nobody has
   answered, and whatever is in the outbox.
 
+[More about what happens when something breaks](when-something-breaks.md), and how an agent fixes it
+
 ## What is always true
 
 1. **The program decides what comes next.** The agent never has to work out the order.
@@ -348,3 +358,5 @@ why. Both are normal endings, and the flow knows what to do with them.
 4. **A yes covers what that person saw,** and nothing else.
 5. **What's broken only stops what depends on it.**
 6. **It's all written down:** who gave it, who approved it, and what sent it.
+
+Every word used here is explained in [The words](words.md).

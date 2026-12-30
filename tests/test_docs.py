@@ -120,6 +120,8 @@ def test_every_tool_task_and_settings_file_a_guide_names_exists():
     for page in PAGES:
         if page.name in ("CHANGELOG.md", "updating.md"):  # these name what things used to be called
             continue
+        if page.parent.name == "new-design":  # the spec: it names tools that are still to be built
+            continue
         text = page.read_text(encoding="utf-8")
         for name in re.findall(r"config/([a-z0-9-]+)\.toml", text):
             if name not in every:

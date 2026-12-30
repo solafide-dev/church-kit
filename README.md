@@ -117,9 +117,18 @@ You can also read these at [solafide.dev/church-kit](https://solafide.dev/church
 
 | Guide | What it covers |
 | --- | --- |
-| [The whole picture](docs/new-design/the-whole-picture.md) | How flows, tools, providers, people and the agent fit together, in drawings. |
+| [The whole picture](docs/new-design/the-whole-picture.md) | How all the parts fit together, in drawings. Start here. |
+| [Flows](docs/new-design/flows.md) | What a flow is, how it runs, and what happens when something changes partway. |
+| [Tools](docs/new-design/tools.md) | What a tool promises, what's inside one, and what it says about itself. |
+| [Providers and connections](docs/new-design/providers-and-connections.md) | Everything between a tool and the outside world: capabilities, providers, connections and places. |
 | [Background work](docs/new-design/background-work.md) | How steps run while the agent does something else, and how you can see what each one is doing. |
+| [Agent tasks](docs/new-design/agent-tasks.md) | How ChurchKit hands work to an AI, and how it checks what comes back. |
+| [Approvals and asking](docs/new-design/approvals-and-asking.md) | Whose yes it takes, how people are asked, and what an answer counts for. |
 | [The outbox](docs/new-design/the-outbox.md) | How everything that's sent goes out once, even when a place is down for weeks. |
+| [Records and the log](docs/new-design/records-and-the-log.md) | What ChurchKit keeps, and how to find out who did what. |
+| [The agent and its schedule](docs/new-design/the-agent.md) | What an agent needs, what it's taught, and what has to run regularly. |
+| [When something breaks](docs/new-design/when-something-breaks.md) | What stops, what goes on, who hears about it, and how an agent fixes it. |
+| [The words](docs/new-design/words.md) | What each word means. |
 
 ### Start here
 
