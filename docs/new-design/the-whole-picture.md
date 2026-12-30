@@ -257,7 +257,7 @@ flowchart TD
 What a church wants done, as steps. A flow says which steps there are, which ones have to come first, and how each tool is set. The church
 owns its flows. ChurchKit comes with examples, and doesn't pick one for you.
 
-Each step names the steps it comes after. Those are the arrows in the graph above. [More about flows](flows.md)
+A flow is a list of steps and a map. Each step has a name, a tool and the tool's settings. The map says which steps come before which. Those are the arrows in the graph above. [More about flows](flows.md)
 
 ### Tool
 
