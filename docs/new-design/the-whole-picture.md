@@ -7,28 +7,63 @@ This page shows how the parts fit together. Start with the first drawing. The re
 
 ## From the start to the finish
 
+Someone asks the agent for something, or it's time for something on the schedule. The agent starts the flow, and then the same few things happen over and
+over until every step is done.
+
+Blue is ChurchKit. Green is the agent. Orange is a person.
+
 ```mermaid
 flowchart TD
-  start(["A person asks, or a schedule fires"])
-  agent["The church's agent"]
-  kit["ChurchKit reads the flow and picks the next step"]
-  tool["A tool does the step"]
-  check{"Does the step send something out?"}
-  save["The result is saved with the church's records"]
-  yes{"Is every piece approved?"}
-  ask["It waits. The kit says whose yes is missing"]
-  outbox["The outbox sends it"]
-  place(["YouTube, Facebook, Drive, the website"])
+  begin["Start the flow"]
+  find["Find the next step"]
+  who{"Who can do it?"}
+  code["Do the step"]
+  agent["Do the step and<br>hand in the answer"]
+  person["Reply to the question"]
+  save["Check the result and save it"]
+  left{"Any steps left?"}
+  over(["The flow is done"])
 
-  start --> agent
-  agent -->|runs go| kit
-  kit --> tool
-  tool --> check
-  check -->|no| save
-  check -->|yes| yes
+  begin --> find
+  find --> who
+  who -->|code| code
+  who -->|an AI| agent
+  who -->|a person| person
+  code --> save
+  agent --> save
+  person --> save
+  save --> left
+  left -->|yes| find
+  left -->|no| over
+
+  classDef code fill:#2f6fdb,stroke:#2f6fdb,color:#fff
+  classDef agent fill:#15805a,stroke:#15805a,color:#fff
+  classDef person fill:#a85a14,stroke:#a85a14,color:#fff
+  class find,who,code,save,left code
+  class begin,agent agent
+  class person person
+```
+
+Some steps send something out: a video to YouTube, a post to Facebook, a page to the website. Those have to get past two questions first.
+
+```mermaid
+flowchart TD
+  ready["Something is ready to go out"]
+  yes{"Is every piece<br>of it approved?"}
+  ask["Wait, and say<br>whose yes is missing"]
+  works{"Does the connection<br>work?"}
+  hold["Keep it in the outbox"]
+  send["Send it"]
+  look["Look that it's there,<br>and write it down"]
+
+  ready --> yes
   yes -->|no| ask
-  yes -->|yes| outbox
-  outbox --> place
+  ask -->|a yes comes in| yes
+  yes -->|yes| works
+  works -->|no| hold
+  hold -->|it works again| works
+  works -->|yes| send
+  send --> look
 ```
 
 ## How it knows what's next
@@ -37,7 +72,7 @@ A flow is a graph. Every time anything finishes, ChurchKit asks the same three q
 
 1. **Which steps are ready?** A step is ready when every step with an arrow into it is done.
 2. **Whose move is each one?** The tool says: code, the agent, or a person.
-3. **Who takes it?** ChurchKit does the code steps itself. The rest line up as tasks. Each one is marked as taken before anyone
+3. **Who takes it?** ChurchKit starts the code steps itself. The rest line up as tasks. Each step is marked as taken before anyone
    begins it, so nothing is done twice.
 
 Here is one flow at two moments. Gray is done. Blue is ready, and code takes it. Green is ready, and the agent takes it. A dashed box isn't ready yet.
@@ -111,41 +146,39 @@ until the picture and all three texts are done.
 
 ### When a step needs an AI
 
-ChurchKit first does everything code can do. Then it looks at the tasks that are left, and asks one question about each: **is there a helper that can do
-this?**
+ChurchKit asks one question about it: **is there a helper that can do this?** A helper is an AI that ChurchKit can start by itself. If there is one, it gets the task. If
+not, the command stops and hands the task to the agent.
 
 ```mermaid
 flowchart TD
-  code["Do everything<br>code can do"]
-  left{"Is a task left<br>that needs an AI?"}
+  need["A step needs an AI"]
   helper{"Can a helper<br>do it?"}
-  give["Give it to the helper<br>and carry on"]
+  give["Start the helper<br>and carry on"]
   stop["Stop, and hand it<br>to the agent"]
   answer["The agent does it and<br>runs churchkit answer"]
-  over(["Done, or waiting<br>on a person"])
+  on["ChurchKit carries on"]
 
-  code --> left
-  left -->|no| over
-  left -->|yes| helper
+  need --> helper
   helper -->|yes| give
   helper -->|no| stop
   stop --> answer
-  give --> code
-  answer --> code
+  answer --> on
 ```
 
-**Without a helper, ChurchKit and the agent take turns.** `churchkit go` stops and hands over a task. The agent does it and runs `churchkit answer`. If more tasks
-are waiting, it gets the next one right away. When there are none left, code takes its next turn. This works with every agent, because all it takes is running a
-command, following instructions and running another command.
+This works with every agent, because all it takes is running a command, following instructions and running another command. A church can start without
+helpers and add one later. The flow stays the same.
 
-**With a helper, nothing has to stop.** ChurchKit gives the task to the helper and goes on with the other steps. When the answer comes in, it's checked like any
-other, and whatever it makes ready comes next.
+### The work goes on in the background
 
-A church can start without helpers and add one later. The flow stays the same.
+ChurchKit does its own steps in the background, so they don't stop while the agent has a task. The agent writes the YouTube text while the video is being
+made. Each time the agent runs `churchkit go` or `churchkit answer`, ChurchKit saves what's finished, starts what's ready, and hands over the next task. When there's
+no task for the agent, the command waits for the work in the background.
+
+Every step in the background is done the same way, with a folder that shows its status and everything it printed. [Background work](background-work.md) explains it.
 
 A question to a person doesn't hold up anything else. ChurchKit goes on with the steps that don't depend on the answer.
 
-If the computer restarts, the next `churchkit go` picks up where it stopped, and the step that was running is done over. Everything it needs for that is in the
+If the computer restarts, the next `churchkit go` picks up where it stopped, and a step that was running is done over. Everything it needs for that is in the
 church's own folder.
 
 ## Who does what
