@@ -91,6 +91,8 @@ def test_every_command_in_the_guides_is_one_the_kit_has():
     for page in PAGES:
         if page.name in ("CHANGELOG.md", "updating.md"):  # these name what things used to be called
             continue  # it names the earlier version's commands too
+        if page.parent.name == "new-design":  # the spec: it names commands that are still to be built
+            continue
         for span in spans(page):
             for found in re.finditer(r"(?:uv run kit|\bchurchkit) ([a-z]+)((?: +(?!uv run)[^#|;&]*)?)", span):
                 command, rest = found.group(1), found.group(2)

@@ -66,6 +66,8 @@ flowchart TD
   send --> look
 ```
 
+[The outbox](the-outbox.md) explains what happens to something that can't be sent yet.
+
 ## How it knows what's next
 
 A flow is a graph. Every time anything finishes, ChurchKit asks the same three questions:
@@ -155,7 +157,7 @@ flowchart TD
   helper{"Can a helper<br>do it?"}
   give["Start the helper<br>and carry on"]
   stop["Stop, and hand it<br>to the agent"]
-  answer["The agent does it and<br>runs churchkit answer"]
+  answer["The agent does it and<br>runs churchkit flow answer"]
   on["ChurchKit carries on"]
 
   need --> helper
@@ -168,17 +170,28 @@ flowchart TD
 This works with every agent, because all it takes is running a command, following instructions and running another command. A church can start without
 helpers and add one later. The flow stays the same.
 
+### The commands
+
+The agent moves a flow along with four commands:
+
+| Command | What it does |
+| --- | --- |
+| `churchkit flow start` | Starts a flow, and goes as far as it can |
+| `churchkit flow continue` | Goes on with whatever isn't finished |
+| `churchkit flow answer 4f2a` | Hands in the task with that code, and goes on |
+| `churchkit flow status` | Shows how far along everything is, and changes nothing |
+
 ### The work goes on in the background
 
 ChurchKit does its own steps in the background, so they don't stop while the agent has a task. The agent writes the YouTube text while the video is being
-made. Each time the agent runs `churchkit go` or `churchkit answer`, ChurchKit saves what's finished, starts what's ready, and hands over the next task. When there's
+made. Each time the agent runs `churchkit flow continue` or `churchkit flow answer`, ChurchKit saves what's finished, starts what's ready, and hands over the next task. When there's
 no task for the agent, the command waits for the work in the background.
 
 Every step in the background is done the same way, with a folder that shows its status and everything it printed. [Background work](background-work.md) explains it.
 
 A question to a person doesn't hold up anything else. ChurchKit goes on with the steps that don't depend on the answer.
 
-If the computer restarts, the next `churchkit go` picks up where it stopped, and a step that was running is done over. Everything it needs for that is in the
+If the computer restarts, the next `churchkit flow continue` picks up where it stopped, and a step that was running is done over. Everything it needs for that is in the
 church's own folder.
 
 ## Who does what
@@ -299,7 +312,7 @@ that's ready to fill in.
 flowchart TD
   make["ChurchKit makes the agent task: 4f2a"]
   do["The agent follows the instructions and fills in the answer file"]
-  tell["It runs<br><b>churchkit answer 4f2a</b>"]
+  tell["It runs<br><b>churchkit flow answer 4f2a</b>"]
   form{"Is the answer in the right form?"}
   back["It gets the task back, with what's wrong"]
   look["ChurchKit checks what was really done, if it can"]
@@ -321,7 +334,7 @@ why. Both are normal endings, and the flow knows what to do with them.
 
 - **Before a flow starts,** ChurchKit tests the connections it will need, and says what's broken. Only the steps that need a broken
   connection wait. The rest of the flow runs.
-- **What can't be sent stays in the outbox.** The flow can still finish. When the connection works again, the outbox sends what's
+- **What can't be sent stays in [the outbox](the-outbox.md).** The flow can still finish. When the connection works again, the outbox sends what's
   waiting, oldest first. If something is too old to be useful, like a reminder for last Sunday, it's dropped, and the admin is told.
 - **If ChurchKit can't tell whether something was sent,** it looks at the place first. It doesn't send again on a guess.
 - **A check runs a few times a day,** on the agent's own schedule. It picks up unfinished agent tasks, questions nobody has

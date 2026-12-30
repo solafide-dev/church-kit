@@ -1,0 +1,136 @@
+# The outbox
+
+Everything ChurchKit sends to an outside place goes through the outbox: a video to YouTube, a post to Facebook, a file to Drive, the bulletin by email, a page to the
+website, a reminder to someone who serves.
+
+Most of the time, you won't notice it. Something goes in, and a moment later it's sent. The outbox matters on the day a place can't be reached.
+
+## When a place is down
+
+Say YouTube signs the church out, and nobody fixes it for three weeks. The Sunday flow still runs every week. The video is made, Facebook gets its post, and the
+website is updated. Only the YouTube video waits.
+
+```mermaid
+flowchart LR
+  s1["March 8"]
+  s2["March 15"]
+  s3["March 22"]
+  box["<b>The outbox</b><br>3 videos waiting<br>for YouTube"]
+  fixed["YouTube is<br>signed in again"]
+  sent["All 3 are posted,<br>oldest first"]
+
+  s1 --> box
+  s2 --> box
+  s3 --> box
+  box --> fixed
+  fixed --> sent
+```
+
+- **The flow can finish.** It says what's still waiting to go out.
+- **The admin hears about it** when something starts to wait, and what to do.
+- **Each video keeps its own date,** the day the sermon was preached.
+- **Nobody has to run the old flows again.** When YouTube works, the outbox sends what's there.
+
+## The life of an entry
+
+There's one entry for each thing and each place. A sermon that goes to YouTube and Facebook has two, and each one goes its own way.
+
+```mermaid
+flowchart TD
+  waiting["<b>waiting</b>"]
+  sent["<b>sent</b>"]
+  there(["<b>there</b>"])
+  unsure["<b>not sure</b>"]
+  failed["<b>failed</b>"]
+  dropped(["<b>dropped</b>"])
+
+  waiting -->|the place took it| sent
+  sent -->|ChurchKit looked, and it's there| there
+  waiting -->|it broke off partway| unsure
+  unsure -->|it's there| there
+  unsure -->|it isn't there| waiting
+  waiting -->|the place refused it| failed
+  failed -->|it's fixed| waiting
+  waiting -->|it's too late to be useful| dropped
+```
+
+| State | What it means | What happens next |
+| --- | --- | --- |
+| `waiting` | It hasn't been sent, or the place can't be reached | It's sent as soon as the connection works |
+| `sent` | The place said it took it | ChurchKit looks for it at the place |
+| `there` | ChurchKit found it at the place, and it's right | Nothing. It's finished, and the link is saved |
+| `not sure` | The sending broke off, so it could have gone out or not | ChurchKit looks at the place before it does anything else. If it can't tell, it asks the admin |
+| `failed` | The place refused it, like a video that's too long | The admin hears why. It waits until someone fixes it |
+| `dropped` | It was too late to be useful, or someone took it out | Nothing. The admin is told |
+
+Some places don't let ChurchKit look. Then an entry stays at `sent`, and ChurchKit says that it couldn't check.
+
+## Before anything is sent
+
+ChurchKit checks three things every time, even if the entry has been waiting for weeks:
+
+1. **Is every piece approved?** A yes stays good while an entry waits. If a piece was changed since then, that piece needs a new yes, and then the new version goes out.
+2. **Does the connection work?**
+3. **Is it there already?**
+
+## When it's late, and when it's there already
+
+The outbox doesn't know anything about YouTube or email. Each tool that sends says two things about its own work.
+
+**What to do if it's late:**
+
+| Choice | Example |
+| --- | --- |
+| Send it anyway | A sermon video |
+| Send only the newest | This week's announcements |
+| Drop it after its day | A reminder about serving last Sunday |
+
+**What to do if it's there already:**
+
+| Choice | Example |
+| --- | --- |
+| Never send it twice | A video or a post |
+| Replace it | A page on the website |
+
+A church can change the first one in the tool's settings.
+
+## What an entry looks like
+
+```json
+{
+  "entry": "c2d8",
+  "tool": "post",
+  "for": "sermon/2026-03-08-the-good-shepherd",
+  "place": "youtube",
+  "state": "waiting",
+  "why": "YouTube is signed out",
+  "tries": 2,
+  "added": "2026-03-08T18:20:05Z",
+  "last_try": "2026-03-15T13:00:12Z",
+  "link": null
+}
+```
+
+Entries are saved with the church's records, so another computer knows what has gone out too. Every change is also written in the log.
+
+## Who empties it
+
+A flow tries to send right away. Whatever is left is picked up by a check that runs a few times a day, on the agent's own schedule. The check only looks at the outbox, so it doesn't
+start a flow, and it does nothing when nothing is waiting.
+
+If the agent has to do the sending, such as in a browser, it gets an agent task like any other.
+
+When a link comes in late, whatever was waiting for it gets it then. The sermon's page on the website shows the video once the video is up.
+
+## What doesn't go through it
+
+- **A question to someone,** like asking the pastor for a yes. The tool that asks keeps track of that.
+- **Saving to the church's own repository.**
+- **Anything that's only fetched or made,** like a transcript or a picture.
+
+## What is always true
+
+1. **Nothing leaves without an entry.**
+2. **Nothing is sent again on a guess.**
+3. **One place that's down never holds up another.**
+4. **Nothing disappears quietly.** If something is dropped, the admin hears about it.

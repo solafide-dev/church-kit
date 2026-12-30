@@ -13,7 +13,7 @@ A worker never does more than that:
 - It doesn't change the church's records.
 - It doesn't talk to the agent or to a person.
 
-Those belong to the command the agent runs, `churchkit go` or `churchkit answer`. The command starts the workers, picks up what they made, and
+Those belong to the command the agent runs: `churchkit flow start`, `churchkit flow continue` or `churchkit flow answer`. The command starts the workers, picks up what they made, and
 hands the agent its next task. It can end while workers are still going. The next command finds them by their folders.
 
 Here is part of a Sunday:
@@ -23,17 +23,17 @@ sequenceDiagram
   participant A as The agent
   participant K as The command
   participant W as In the background
-  A->>K: churchkit go
+  A->>K: churchkit flow start
   K->>W: Start the subtitles
   K->>A: Your task: make the picture
   Note over A,W: The agent makes the picture while the subtitles are being made
   W-->>W: The subtitles are done
-  A->>K: churchkit answer
+  A->>K: churchkit flow answer
   Note over K: Saves the picture and the subtitles
   K->>W: Start the video
   K->>A: Your task: write the YouTube text
   Note over A,W: The agent writes while the video is being made
-  A->>K: churchkit answer
+  A->>K: churchkit flow answer
   Note over K: Saves the text. No task is left, so it waits
   W-->>W: The video is done
   Note over K: Saves the video and goes on
@@ -41,7 +41,7 @@ sequenceDiagram
 
 ## What the command does each time
 
-`go` and `answer` do the same thing. The only difference is that `answer` hands in a task first.
+`flow continue` and `flow answer` do the same thing. The only difference is that `flow answer` hands in a task first.
 
 ```mermaid
 flowchart TD
@@ -65,7 +65,7 @@ flowchart TD
 The agent never waits for a worker while there's something it could be doing.
 
 Some agents can't wait long for a command. ChurchKit knows how long this church's agent can wait. When that time is up, the command ends and
-says what is still going and when to run `churchkit go` again. The workers aren't affected.
+says what is still going and when to run `churchkit flow continue` again. The workers aren't affected.
 
 If two commands run at the same time, such as one from a chat and one from a schedule, they take turns saving results and starting workers. A step that has a worker
 never gets a second one.
@@ -142,7 +142,7 @@ A worker can also be running and stuck. Each tool says how long it may go withou
 
 ### Looking at it
 
-One command lists the workers, and it can show the log of any of them:
+`churchkit flow status` shows every step that's running, and it can show the log of any worker:
 
 ```text
 7c31  Make the video       The Good Shepherd   working   62%  Minute 24 of 39
@@ -155,7 +155,7 @@ files on its own or works it out from something else.
 ## Steps that send something
 
 Making a video twice only wastes time. Posting it twice is a real problem. So a step that sends something out has one more rule: if its worker stopped, ChurchKit doesn't
-know whether it was sent, so it **looks at the place first**.
+know whether it was sent, so it **looks at the place first**. [The outbox](the-outbox.md) keeps track of that.
 
 - It's there: the step is done.
 - It isn't there: it's sent again.

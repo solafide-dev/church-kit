@@ -119,6 +119,7 @@ You can also read these at [solafide.dev/church-kit](https://solafide.dev/church
 | --- | --- |
 | [The whole picture](docs/new-design/the-whole-picture.md) | How flows, tools, providers, people and the agent fit together, in drawings. |
 | [Background work](docs/new-design/background-work.md) | How steps run while the agent does something else, and how you can see what each one is doing. |
+| [The outbox](docs/new-design/the-outbox.md) | How everything that's sent goes out once, even when a place is down for weeks. |
 
 ### Start here
 
