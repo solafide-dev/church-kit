@@ -96,6 +96,7 @@ class World:
     """What names may lead to, while one example is looked at."""
 
     titles = {"admin", "elder", "pastor", "office", "deacon"}
+    given = {"churchkit.make-website": {"title", "url"}}  # settings that the church in the examples has with the provider
     roles = {"preacher", "slides", "media", "music"}
     people = {"ada-vale", "john-carter", "ruth-hale"}
     set_up = {"churchkit": "churchkit", "whisper": "whisper", "youtube": "youtube-browser", "main-channel": "youtube-browser", "youth-channel": "youtube-browser", "youtube-public": "youtube-public",
@@ -697,7 +698,7 @@ def flow_problems(flow: dict) -> list[str]:
             elif allowed[key]:
                 out.extend(f"{step['name']}, setting {key}: {p}" for p in problems(allowed[key], value))
         for key in contract.get("must_set", []):
-            if key not in step.get("settings", {}):
+            if key not in step.get("settings", {}) and key not in World.given.get(step["tool"], ()):
                 out.append(f"{step['name']}: '{key}' has to be given")
         for f in [f for g in ("gives",) for f in contract.get(g, [])]:
             for n in spread(f, step, kind):

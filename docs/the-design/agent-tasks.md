@@ -2,6 +2,19 @@
 
 Some parts of a tool take judgment or a pair of hands: writing a summary, designing a picture, or using a website. An AI does those. It never gets a whole tool, and never a whole flow. It gets one part, as an **agent task**: one small piece of work, with exact instructions and an answer to fill in.
 
+**Decided on this page:**
+
+- An agent task has a code and a folder. In it are the instructions in plain text, files for long text, and an answer file with every field there and still empty.
+- The instructions are exact: whole paths, what to do at each step, what the agent sees then, and what to do if it can't be finished.
+- The agent fills in the answer and runs one short command with the code.
+- Code checks the form of the answer. If it doesn't fit, the agent gets it back with what's wrong, up to three times. After that, the task has failed, and the admin hears why.
+- What the agent did is looked up afterward, if that's possible.
+- For a website, the instructions come with the provider. The agent can keep notes about how the website works, and never about what was posted.
+- The agent runs ChurchKit. A helper is started by ChurchKit for one task, is optional, and never talks to people.
+- Every tool uses this same kind of task.
+
+Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
+
 ```mermaid
 flowchart LR
   step["<b>Step</b><br>youtube"]
@@ -17,7 +30,7 @@ flowchart LR
   answer --> tool
 ```
 
-Every tool uses the same kind of agent task. Checking a provider and reading someone's reply are agent tasks too, because those are tools as well.
+Checking a provider and reading someone's reply are agent tasks too, because those are tools as well.
 
 ## From the task to the answer
 
@@ -78,7 +91,9 @@ Every agent task says what it takes, and every helper says what it can do:
 | `think` | Only words. Everything that has to be read comes along | The agent and every helper |
 | `use-files` | Files on this computer, like a picture | The agent, and helpers that say so |
 | `use-a-browser` | A website, and a browser that's signed in there | The agent, and helpers that say so |
-| `use-a-connection` | A connection of the agent's own, like its mailbox | Only the agent |
+| `use-a-connection` | A connection of the agent's own, like its mailbox or its chat | Only the agent |
+
+**A task about what a person said is only for the agent,** even if it's only words. Whether a reply was a yes is [never up to a helper](approvals.md#how-an-answer-finds-its-question).
 
 ### Kinds of helpers
 
@@ -92,6 +107,8 @@ A helper is a provider. It's set up like the others, and it offers the tools `th
 
 What a hook or a routine should do is written in its own saved instructions when it's set up. The message that wakes it only says which task it is. So a stranger who finds the address can't make it do anything else.
 
+> **Open:** [Which providers should ChurchKit come with?](open-questions.md#helper-tools)
+
 ## The folder
 
 `work/agent-tasks/4f2a/`
@@ -101,6 +118,7 @@ What a hook or a routine should do is written in its own saved instructions when
 | `task.md` | What to do, step by step |
 | Files like `words.txt` | Anything long that has to be read or used exactly |
 | `answer.json` | The answer, with every field there and still empty |
+| `files/` | Empty at first. Files that the agent makes or downloads go here, and the answer has their names |
 | `status.json` | [Where the task stands](work-files.md#agent-task-status) |
 
 Here's a task from the tool `post-video`, for a church that uses YouTube in a browser:
@@ -109,11 +127,14 @@ Here's a task from the tool `post-video`, for a church that uses YouTube in a br
 AGENT TASK 4f2a
 Post one video on YouTube.
 
+Good to know about YouTube Studio:
+  - Never make a new channel, even if the website offers it.
+
 Work in the browser that is signed in to the channel "Grace Church".
 Use the words below exactly. Don't improve or shorten them.
 
  1. Open https://studio.youtube.com
-    You see the name "Grace Church" at the top left.
+    You see the name "Grace Church" at the top right.
     If you see another name, stop and go to "If you can't finish".
  2. Click "Create", then "Upload videos".
  3. Choose this file:
@@ -151,35 +172,50 @@ And the answer that's waiting to be filled in:
   "link": "",
   "stopped_by": "",
   "why": "",
+  "not_found": [],
   "noticed": ""
 }
 ```
+
+A field that stays empty counts as left out.
+
+**Which fields an answer has** comes from the contract: one for each thing in `gives`, `may_give` and `returns`. What ChurchKit can work out by itself isn't asked for. The contract of `post-video` also gives the id at YouTube and the time it went up. ChurchKit reads the id out of the link, and knows the time.
 
 What every task has in common:
 
 - **It stands on its own.** An agent that has never seen this church can do it from the folder alone.
 - **Every path is written out in full,** and each step says what the agent should see.
-- **Short text is in the task. Long text has a file of its own,** so nothing gets retyped.
+- **Short text is in the task. Long text has a file of its own,** so nothing gets retyped. For a long text that the agent writes, there's an empty file.
 - **There's one way to finish and one way to say it didn't work.** Both use the same command.
+- **If something isn't there yet,** like Sunday's recording in the folder, `result` is `not-yet`. That isn't a failure. It's looked for again later.
 - **It says nothing about the rest of the flow.** The agent doesn't need to know, and it can't get ahead of itself.
 - **What isn't there isn't guessed.** If a task asks for the passage and nobody named one, the answer says so in `not_found`.
-- **What looks wrong goes into `noticed`.** "The preacher in this recording isn't the one who's named." A person hears about it. The agent doesn't correct it by itself.
+- **What looks wrong goes into `noticed`.** "The preacher in this recording isn't the one who's named." [A person hears about it](tools.md#what-a-tool-noticed). The agent doesn't correct it by itself.
+- **A task that writes something begins with the same line as every skill:** write no prayer, no sermon and no counsel, whoever asks. ChurchKit puts it there, for a church's own tools too.
 
 The tool brings the steps and the fields. ChurchKit makes the rest, the same way every time.
+
+**When something is done over,** the task has the version from before and what should be different, word for word: "Can you use a lighter background?" So the agent changes that picture, and doesn't begin a new one. That doesn't count as one of the three tries.
+
+**A task that sends a message has the person's address in it,** because the agent needs it. `work/` is never saved to the repository, and ChurchKit takes the address out when the task ends.
+
+**What the agent makes can be a program.** A design for a picture, the slides or a bulletin is a Typst file, and for a clip it's a Python file. ChurchKit runs those in a worker that has no keys and no internet.
 
 ## Checking the answer
 
 There are two checks, and they're different.
 
-**First, the form.** Is `result` filled in? Is the link a link? Is the summary as long as it should be, and in words that aren't "I'm sorry, I can't do that"? Is every topic on the church's list? If something doesn't fit, the agent gets the same task back with what's wrong, in plain words. After three answers that don't fit, the task has failed, and the admin hears why. An answer is used whole or not at all.
+**First, the form.** Is `result` filled in? Does the link lead to YouTube, and not to another website? Is the summary as long as it should be, and in words that aren't "I'm sorry, I can't do that"? Is every topic on the church's list, or marked as a new one? If something doesn't fit, the agent gets the same task back with what's wrong, in plain words. After three answers that don't fit, the task has failed, and the admin hears why. An answer is used whole or not at all.
 
 **Then, what was really done.** The agent says that the video is up. ChurchKit looks:
 
 | What it finds | What happens |
 | --- | --- |
-| **Right.** The video is there with the right title and words | The step is done |
-| **Wrong.** The title is cut off | The agent gets one new task to correct exactly that. If it's still wrong, the step has failed |
+| **Right.** The video is there with the right title and words, and people can see it | The step is done |
+| **Wrong.** The title is cut off | It's corrected, once, if the provider can change a post. If it's still wrong, the post stays the way it is, and [the admin hears what's wrong](lists.md#wrong-there) |
 | **Couldn't look.** The website doesn't let ChurchKit see it | The step is done, and it says that nobody could check. It's never counted as right |
+
+> **Open:** [What if it isn't right, or nobody can look?](open-questions.md#cant-look)
 
 Work that's only words, like a summary, can't be looked up anywhere. That's what approvals are for.
 
@@ -212,19 +248,32 @@ A task on a website is written from a **runbook** that comes with the provider: 
 ```text
 # post-video
 
-Work in the browser that is signed in to the channel "{setting.channel}".
+Work in the browser that is signed in to the channel "{account}".
 
 1. Open https://studio.youtube.com
-   You see the name "{setting.channel}" at the top left.
+   You see the name "{account}" at the top right.
 4. In "Title", delete what's there and type:
    {record.posts.this.title}
 5. In "Description", paste everything in this file:
    {file record.posts.this.words}
 ```
 
+- **Every name in braces has to exist.** ChurchKit checks that when the provider is loaded.
+- **A line that needs something this sermon doesn't have is left out,** like the one about subtitles.
+- **A list becomes a list,** with one line for each thing in it.
+- **What holds for all of a provider's tasks** is in its `notes`, like "Never make a new channel." ChurchKit puts those at the top of each task.
+
 Websites change. So the agent can keep **notes** for each provider about how the website works, in `resources/<provider>/notes.md`. They come with the next task for that website. Notes are only about the process: a button that moved, the account to switch to. They're never about what was posted, and they never replace the runbook's rules about what to use and where to stop. There's no password, no key and no address in them.
 
 > **Open:** [How is a runbook written?](open-questions.md#runbooks)
+
+### A church's own text
+
+What an AI is asked can be changed in three ways:
+
+1. **A setting,** like `voice` for the words of a post.
+2. **`instructions`:** what the church adds, in its own words.
+3. **The whole text.** A church can write its own in `custom/runbooks/churchkit/write-summary.md`, and it takes the place of ChurchKit's. The contract stays: the answer has the same fields, and it's checked the same way. After an update, `churchkit check` says if ChurchKit's own text has changed since, so that the agent can compare the two.
 
 ## What isn't an agent task
 

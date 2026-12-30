@@ -4,6 +4,20 @@ Everything that ChurchKit sends goes through the outbox: a video to YouTube, a p
 
 Most of the time, nobody notices it. Something goes in, and a moment later it's sent. The outbox matters on the day that a website can't be reached.
 
+**Decided on this page:**
+
+- There's one entry for each thing and each configured provider that it goes to, with where it stands: waiting, sent, seen there, failed, or not sure.
+- A flow can finish while an entry is open, and says so.
+- What needs the link of a post that's still waiting waits for it. Everything else goes on.
+- A regular check looks only at the outbox, and sends the oldest first.
+- If it isn't clear whether something went out, ChurchKit looks before it sends anything again.
+- A yes stays good while an entry waits, unless something changed.
+- Each tool that sends says two things: what to do if it's late, and what to do if it's there already. A church can change the first one.
+- What's dropped is told to the admin.
+- A question for a yes doesn't go through it, and neither does saving to the church's own repository.
+
+Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
+
 ## When a provider is down
 
 Say YouTube signs the church out, and nobody fixes it for three weeks. The Sunday flow still runs every week. The video is made, Facebook gets its post, and the website is updated. Only the YouTube video waits.
@@ -24,8 +38,7 @@ flowchart LR
   fixed --> sent
 ```
 
-- **The flow goes on.** Everything that doesn't need the video's link is done. The flow says that it's only waiting for YouTube, and it doesn't hold up the next one.
-  [Flows](flows.md#steps-after-one-that-sends) explains what happens to a step that uses the link.
+- **The flow goes on.** Everything that doesn't need the video's link is done. If nothing in the flow waits for that link, the flow is finished, and says what's still on its way. [Flows](flows.md#steps-after-one-that-sends) explains what happens to a step that uses the link.
 - **The admin hears about it once,** when YouTube stops working, with what to do.
 - **The website shows the sermon without the video.** When the video is up, the page gets it.
 - **Each video keeps its own date,** the day the sermon was preached, if the website has a field for that.
@@ -33,7 +46,7 @@ flowchart LR
 
 ## The life of an entry
 
-There's one entry for each thing and each configured provider it goes to. A sermon that goes to YouTube and Facebook has two, and each one goes its own way.
+A sermon that goes to YouTube and Facebook has two entries, and each one goes its own way. A message to five people is five entries.
 
 ```mermaid
 flowchart TD
@@ -49,12 +62,13 @@ flowchart TD
   sending -->|the provider took it| sent
   sending -->|the provider can't be reached| waiting
   sent -->|ChurchKit looked, and it's there| there
+  sent -->|it never shows up| failed
   sending -->|it broke off partway| unsure
   unsure -->|it's there| there
   unsure -->|it isn't there| waiting
   sending -->|the provider refused it| failed
   failed -->|it's fixed| waiting
-  waiting -->|it's too late to be useful| dropped
+  waiting -->|it's too late to be useful,<br>or someone took it out| dropped
 ```
 
 | State | What it means | What happens next |
@@ -62,14 +76,18 @@ flowchart TD
 | `waiting` | It hasn't been sent, or the provider can't be reached | It's sent as soon as the provider works |
 | `sending` | A worker or the agent is doing it now | If it ends without an answer, it's `not-sure` |
 | `sent` | The provider said it took it | ChurchKit looks for it there |
-| `there` | ChurchKit found it, and it's right | Nothing. It's finished, and the link is saved |
+| `there` | ChurchKit found it, and people can see it | The link is saved. If something about it is wrong and can't be corrected, the admin hears what |
 | `not-sure` | The sending broke off, so it could have gone out or not | ChurchKit looks before it does anything else. If it can't tell, it asks the admin |
-| `failed` | The provider refused it, like a video that's too long | The admin hears why. It waits until someone fixes it |
-| `dropped` | It was too late to be useful, or someone took it out | Nothing. The admin is told |
+| `failed` | The provider refused it, like a video that's too long, or took it and never showed it | The admin hears why. When it's fixed, `churchkit outbox send CODE` sends this same entry again |
+| `dropped` | It was too late to be useful, or someone took it out | The admin is told |
 
-Some providers don't let ChurchKit look. Then an entry stays at `sent`, and ChurchKit says that it couldn't check.
+**Some providers don't let ChurchKit look.** Then an entry stays at `sent`, the step is done, and ChurchKit says that it couldn't check.
 
-**What's waiting keeps its files.** The video stays on the computer as long as its entry is open. On a new computer, it's made again from the church's records. If that isn't possible, because the recording is gone, the entry has failed, and the admin hears why.
+**A post isn't finished before everything is on it.** If the video is up and its subtitles couldn't be added, the entry stays at `sent`, and each regular check tries the subtitles again.
+
+**What's waiting keeps its files.** The video stays on the computer as long as its entry is open. On a new computer, it's made again from the same versions, and the yes still counts. If that isn't possible, because the recording is gone, the entry has failed, and the admin hears why.
+
+**A finished entry stays for 30 days.** So ChurchKit still knows which file in a folder it put there, and can replace it with a corrected one. After that, the log has the rest.
 
 ## What an entry looks like
 
@@ -77,21 +95,21 @@ Some providers don't let ChurchKit look. Then an entry stays at `sent`, and Chur
 {
   "entry": "c2d8",
   "tool": "main-channel.post-video",
+  "settings": { "visibility": "public", "playlist": "Sermons" },
   "about": "sermon/2026-03-08-the-good-shepherd",
   "run": "sunday/2026-03-08-the-good-shepherd",
   "step": "youtube",
   "sends": { "sermon.posts.main-channel.post-video.title": 1, "sermon.posts.main-channel.post-video.words": 1, "sermon.video": 1, "sermon.subtitles": 1 },
   "state": "waiting",
   "why": "YouTube is signed out",
-  "tries": 2,
+  "tries": 0,
   "added": "2026-03-08T22:20:05Z",
-  "last_try": "2026-03-15T13:00:12Z",
   "late": "send",
   "there_already": "once"
 }
 ```
 
-It names the fields and their versions, and not the words themselves. [Every field of an entry](work-files.md#outbox-entry) is in the details.
+It names the fields and their versions, and not the words themselves. It keeps the settings as they were when it was put in, so a flow that's changed later doesn't change what's on its way. [Every field of an entry](work-files.md#outbox-entry) is in the details.
 
 Entries are saved with the church's records, so another computer knows what has gone out too. Every change is also written in the log.
 
@@ -101,12 +119,16 @@ A message to a person is an entry as well. It says who gets it, and the exact wo
 
 ChurchKit checks these every time, even if the entry has been waiting for weeks:
 
-1. **Is anything in it waiting for a yes?** A yes stays good while an entry waits. If a field was changed since then and its step has an `approval` line, it needs a new yes, and then the new version goes out.
-2. **Has it been tested?** The first time a provider is used for this, [the church sees a test](tools.md#setting-one-up).
-3. **Is it the day?** A sermon can have [a day to go out](flows.md#when-it-goes-out-and-where-it-goes).
-4. **Does it break one of [the church's own rules](flows.md#a-churchs-own-rules)?**
-5. **Is the provider working?**
-6. **Is it there already?**
+1. **Is anything in it waiting for a yes, or did someone say no?** A yes stays good while an entry waits. If a field was changed since then and its step has an `approval` line, it needs a new yes, and then the new version goes out. If a field is being made again, the entry waits for it.
+2. **Did someone hide it?** If a person set `public` to `false`, nothing more of that sermon or its clips goes out, and what's waiting is dropped.
+3. **For a clip: is anything of its sermon waiting for a yes, or has a no?** Then the clip waits too.
+4. **Is this the first one of its kind?** [The church looks at a test first](tools.md#the-test).
+5. **Is it the day?** A post can have [a day to go out](flows.md#when-it-goes-out-and-where-it-goes).
+6. **Does it break one of [the church's own rules](flows.md#a-churchs-own-rules)?**
+7. **Is the provider working?**
+8. **Is it there already?**
+
+> **Open:** [What can keep something from going out, besides a missing yes?](open-questions.md#other-stops)
 
 **The entry is taken before the sending begins.** If the agent has it, no program sends it at the same time, and the other way around. That's true for a flow, a second flow and a request in a chat.
 
@@ -115,18 +137,25 @@ ChurchKit checks these every time, even if the entry has been waiting for weeks:
 ChurchKit asks the provider's `find-post`, or whatever tool the contract names in `finds`. It looks for the sermon's own post, whether ChurchKit put it there or a person did.
 
 - **By its id,** if ChurchKit knows it. That's sure.
-- **By its title,** close to the sermon's date. Capital letters don't matter. If the title was given to another sermon that ChurchKit knows, that one doesn't count.
-- **Hidden ones count too,** like a draft or a video that only people with the link can see.
+- **By its title,** within a week of the sermon's date. Capital letters don't matter. If two fit, it asks.
+- **What it knows as something else doesn't count:** another sermon's post, a clip, or the livestream of the same Sunday, even if the title is the same.
+- **If the look didn't go back far enough,** like in a list of the 25 newest videos, the answer isn't "no". It's that nobody knows, and nothing is sent.
 
-If it's found, the link is saved, and nothing is sent.
+| What it finds | What happens |
+| --- | --- |
+| It's there, and people can see it | The link is saved, and nothing is sent |
+| It's there and hidden, like a draft that a broken connection left behind | It's finished: the last step is done again with that same post. Nothing is uploaded twice |
+| It isn't there | It's sent |
+
+> **Open:** [How does ChurchKit know that a post is this sermon's?](open-questions.md#same-post)
 
 ### When it isn't clear
 
-A post can break off right at the end. ChurchKit doesn't know if it went out, and a website can take a while to show what it took. So "it isn't there" is only believed after some time. Each provider says how long, in `shows_within`: ten minutes for most, and an hour for Facebook.
+A post can break off right at the end. ChurchKit doesn't know if it went out, and a website can take a while to show what it took. So "it isn't there" is only believed after some time. Each provider says how long, in `shows_within`: ten minutes for most, and an hour for Facebook and Spotify.
 
-If a website gives a post its id before the last step, ChurchKit saves that id first. Then it can ask for exactly that one.
+If a website gives a post its id before the last step, that id is saved first. Then ChurchKit can ask for exactly that one, and the next try goes on with it.
 
-Until it's clear, nobody sends it another way, and nobody does it by hand. If the time is up and it isn't there, it's sent again. If ChurchKit can't look, it asks the admin.
+Until it's clear, nobody sends it another way, and nobody does it by hand. If the time is up and it isn't there, it's sent again. If ChurchKit can't look, like with an email, it asks the admin.
 
 > **Open:** [When does "it isn't there" count?](open-questions.md#shows-late)
 
@@ -142,30 +171,36 @@ The outbox doesn't know anything about YouTube or email. The contract of each to
 | `newest`: send only the newest | The website |
 | `drop`: drop it once its time is over | A bulletin for last Sunday, a reminder, a story |
 
-A church can change this for each tool, in the settings.
+Its time is over at the end of its `goes_out` day, or of the day of its service. Something with neither is never too late. A church can change this for each tool, in the settings.
+
+**When the newest one is up, the older ones are closed with it,** as `there`. Everything in them is in it. Their steps are done, and nobody is told that something was dropped.
 
 **`there_already`: what to do if it's there already**
 
 | It says | Example |
 | --- | --- |
 | `once`: never send it twice | A video, a post, a message |
-| `replace`: put the new one in its place | The website, a bulletin in a folder |
+| `replace`: put the new one in its place. It's also sent again by itself when it's out of date | The website, a bulletin in a folder |
 
-**A file always has its date and what it's for in its name,** like `2026-03-08 Morning worship, bulletin.pdf`. So this week's never replaces last week's. If the same bulletin is made again, the new one takes its place. A file that someone else changed in the folder is never replaced. ChurchKit says which one it is.
+**A file always has its date and what it's for in its name,** like `2026-03-08 Morning worship, bulletin.pdf`. So this week's never replaces last week's. If the same bulletin is made again, the new one takes its place. ChurchKit keeps a mark of each file that it put somewhere. If the one that's there has another mark, someone else changed it, and it's never replaced. ChurchKit says which one it is.
+
+An email can't be replaced. If a bulletin that went out by email is corrected on Saturday, ChurchKit says who has the old one, and asks whether to send it again.
 
 ## Taking something back
 
 - **To change a post that's up,** the agent uses `change-post`. If the words came from a step with an `approval` line, the new ones need that yes first.
 - **To hide a post,** there's `hide-post`. ChurchKit doesn't hide the last place where a sermon can be played, unless someone says so.
 - **If someone removed a post on the website itself,** ChurchKit notices the next time it looks, and asks what to do. It doesn't post it again by itself.
-- **To send something again on purpose,** someone says so. The old post is taken off the record first, and the log keeps it.
-- **To take something out before it goes,** there's `churchkit outbox drop c2d8`. The step that was waiting for it is skipped.
+- **To send something again on purpose,** someone says so. The old post is taken off the record first, with `churchkit unset`, and the log keeps it.
+- **To take something out before it goes,** there's `churchkit outbox drop c2d8`. The step that was waiting for it is skipped. Taking a sermon off its flow does the same for everything that flow still has in the outbox.
 
 > **Open:** [What if a post is changed or removed on the website?](open-questions.md#posts-changed-there)
 
 ## Who empties it
 
 A flow tries to send right away. Whatever is left is picked up by [a regular check](agent.md#the-schedule) that runs a few times a day. It only looks at the outbox, so it doesn't start a flow, and it does nothing when nothing is waiting.
+
+**It first checks every broken provider that something waits for.** Otherwise, nobody would notice that YouTube is back. If code does the check, that's each time. If the agent has to, it's once a day.
 
 If the agent has to do the sending, such as in a browser, it gets an agent task like any other.
 

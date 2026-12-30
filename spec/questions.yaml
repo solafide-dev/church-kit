@@ -320,6 +320,7 @@ questions:
       - "**The yes comes before it's sent, and covers everything that goes out:** the title, the words, the picture and the video. It's for a church where someone wants one last look. That is a message that gathers everything, for one step."
       - "**It isn't allowed there.** Each thing has its own approval where it's made."
     proposed: "The first one, because some churches will ask for it."
+    also: "A sermon's video is too big for most mailboxes. Proposed: over 20 MB, its first minute and three pictures from it go along, and the message says so."
   yes-covers:
     group: people
     talk: true
