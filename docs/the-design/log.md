@@ -1,0 +1,76 @@
+# The log
+
+ChurchKit keeps two things: what's true now, and how it got that way. The first is in [the records](data.md). The second is in the log.
+
+Everything that's asked, given, approved, changed and sent adds a line to the log. **Nothing in it is ever changed or removed.**
+
+```json as=log-line
+{
+  "at": "2026-03-08T22:05:12Z",
+  "about": "sermon/2026-03-08-the-good-shepherd",
+  "field": "picture",
+  "version": 2,
+  "what": "approved",
+  "who": "person.john-carter",
+  "by": "gmail",
+  "words": "Much better, thanks",
+  "handed_in_by": "agent task 5b07",
+  "code": "a3e1",
+  "run": "sunday/2026-03-08-the-good-shepherd",
+  "churchkit": "0.12.0",
+  "before": "sha256:c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4"
+}
+```
+
+A line can be about anything that ChurchKit keeps: a sermon, a person, a flow, a provider or a setting. [Every field, and everything that gets a line](work-files.md#log-line), is in the details.
+
+| What | What gets a line |
+| --- | --- |
+| **Fields** | Given, made, corrected, taken off, approved |
+| **Questions** | Asked, reminded, answered, withdrawn, closed |
+| **Sending** | Put in the outbox, sent, seen there, refused, dropped |
+| **Agent tasks** | Handed over, handed in, sent back |
+| **Flows** | Started, finished, a step that failed, a sermon that was taken off |
+| **Providers** | Set up, broke, works again |
+| **Changes** | A flow, a setting or a person, and who said yes. An update of ChurchKit |
+| **Notes** | What someone wants to be remembered about a sermon |
+
+> **Open:** [Which form does a line of the log have?](open-questions.md#log-shape)
+
+## It answers questions
+
+> "How did the wrong picture get out?"
+
+```text
+sermon/2026-03-08-the-good-shepherd, picture
+
+Mar 8  4:06 PM  version 1  made by the agent (churchkit.make-card)
+Mar 8  4:06 PM             John Carter asked, by gmail
+Mar 8  4:40 PM             John Carter: "Can you use a lighter background?"
+Mar 8  4:58 PM  version 2  made by the agent (churchkit.make-card)
+Mar 8  4:59 PM             John Carter asked, by gmail
+Mar 8  5:05 PM  version 2  approved by John Carter: "Much better, thanks"
+Mar 8  5:20 PM  version 2  sent with main-channel.post-video
+```
+
+`churchkit log` shows it for one field, one record, one person, or a stretch of time. It shows the version that was approved, even if it has changed since.
+
+**Tools use the same log.** That's how ChurchKit knows that a question has already been answered, even after a restart or on another computer.
+
+**The log is right.** A field also shows its current yes, so that it's quick to look up. It's always taken from the log. If the two ever disagree, ChurchKit goes by the log, and says that something was changed by hand.
+
+**The log says how it knows.** If the agent brought back an answer, the line says that it's the agent's word, and points to the message it came from if there is one.
+
+## What's never in it
+
+There are no email addresses, phone numbers, passwords or keys in the log. People are named by their record. If someone's reply has a phone number in it, the log says `[left out]` there.
+
+[What may not be written down at all](safe.md#when-teaching-seems-to-leave-the-creeds) is one more thing: if the agent thinks that a sermon departs from the creeds, it tells one person, and no file.
+
+## It stays small
+
+There's a folder for each month, `data/log/2026-03/`, with a file for each computer that writes to it. Two computers never write to the same file, so their logs always fit together.
+
+ChurchKit only reads the months it needs. What's still open, like a question or something in the outbox, is also in its own small file, so nothing has to search old months for it. If that file is lost, ChurchKit makes it again from the log.
+
+Each line has a mark of the line before it. If someone edits the log by hand, ChurchKit notices and says where.

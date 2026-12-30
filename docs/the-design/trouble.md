@@ -1,0 +1,154 @@
+# When something breaks
+
+Sign-ins expire. Websites move their buttons. Computers restart. ChurchKit expects that, and the rule is always the same: **what's broken only stops what depends on it, and someone hears about it.**
+
+## Before a flow starts
+
+ChurchKit looks at everything the flow will need: the tools, the settings and the providers. Then it says in one message what's broken, and what won't happen because of it. If the admin already knows, because it was broken last week too, nobody gets a new message.
+
+```mermaid
+flowchart TD
+  look["Check what the flow needs"]
+  yt["YouTube: signed out"]
+  sp["Spotify: works"]
+  fb["Facebook: works"]
+  video["The video is made"]
+  hold["The YouTube post waits<br>in the outbox"]
+  post1["Posted to Spotify"]
+  post2["Posted to Facebook"]
+  tell["The admin hears:<br>YouTube is signed out,<br>and how to fix it"]
+
+  look --> video
+  look --> yt
+  look --> sp
+  look --> fb
+  yt --> tell
+  yt --> hold
+  sp --> post1
+  fb --> post2
+```
+
+## What can go wrong
+
+| What happens | What ChurchKit does | Who hears |
+| --- | --- | --- |
+| A provider isn't working | Marks it, and holds what needs it. It tries again when the check passes | The admin, once |
+| A provider refuses something | Keeps it in the outbox as `failed`, with the reason | The admin |
+| It isn't clear whether something was sent | Looks before anything else | The admin, only if it can't tell |
+| Something hasn't arrived, like the recording | Looks again at each regular check | Whoever gives what's missing, after a day |
+| A worker stops | Does the step over | Nobody, unless it happens three times |
+| What a tool was given can't be used, like a silent recording | The step has failed | The admin |
+| The agent stops partway | Waits until the task's time is up, looks whether it was done, and hands it over again if it wasn't | Nobody, unless it keeps failing |
+| The agent can't do a task | The step has failed, with what the agent saw. If it was only signed out, it's the provider that isn't working | The admin |
+| Nobody answers a question | Asks the next person | The admin, when nobody's left |
+| The computer restarts | The next command goes on from the last finished step | Nobody |
+| The computer is gone | A new one starts from the church's repository | The admin sets it up |
+| Saving to the repository doesn't work | Everything goes on, and it's tried again | The admin, after a day |
+| A flow or a setting has a mistake | Doesn't run that flow, and says which line | Whoever changed it, and the admin |
+| Something the church built has a bug | Stops that step | The agent, who can fix it, and the admin |
+| ChurchKit itself has a bug | Stops that step, and [keeps what happened](#when-churchkit-is-wrong) | The admin, and the people who make ChurchKit if the church has agreed to that |
+
+**One problem makes one message.** If YouTube is down for three weeks, the admin doesn't get a message every day. The message says what broke, what's waiting because of it, and exactly what to do.
+
+**Who hears** is `problems` in [the church's settings](church-files.md#the-church-s-settings). Without it, it's every admin. They're told in the way they're reached. If that's what's broken, ChurchKit uses the next way they have, and in the end the agent's chat.
+
+## How an agent fixes something
+
+An agent can often fix a problem without anyone's help. It can also make things worse. So there's an order to follow, and a line it doesn't cross.
+
+```mermaid
+flowchart TD
+  problem["Something failed"]
+  read["Read what ChurchKit says<br>about it"]
+  which{"What is it?"}
+  sign["<b>A sign-in</b><br>Sign in again, or ask the person<br>who can"]
+  site["<b>The website changed</b><br>Find the new way,<br>and write a note"]
+  own["<b>The church's own tool</b><br>Correct it, and try it"]
+  kit["<b>ChurchKit is wrong</b><br>Report it. Don't change it"]
+  check{"Does the check<br>pass?"}
+  on(["ChurchKit goes on by itself"])
+  admin["Tell the admin what was tried"]
+
+  problem --> read
+  read --> which
+  which --> sign
+  which --> site
+  which --> own
+  which --> kit
+  sign --> check
+  site --> check
+  own --> check
+  check -->|yes| on
+  check -->|no| admin
+  kit --> admin
+```
+
+**The agent may:**
+
+- sign in again, if it can do that without asking for a password in the chat,
+- find its way around a website that changed, and write a note about it,
+- change its own notes, and its own schedule if it follows ChurchKit's list,
+- build something of the church's own in `custom/`, such as a provider for a website that works differently now. It's used after an admin has said yes to the change in the flow or the settings.
+
+**The agent may not:**
+
+- change ChurchKit's own files. An update would undo it, and nobody would know why it broke again,
+- change a record, an approval, the outbox or the log by editing the file,
+- turn off a check, or say that a provider works when the check doesn't pass,
+- go around an approval, or take the `approval` line off a step, because something is late,
+- post something in another way without telling ChurchKit.
+
+**It's fixed when the check passes,** not when the agent says so. Then ChurchKit goes on with whatever was waiting.
+
+ChurchKit can tell when its own files were changed. It says which ones, and an update puts them back.
+
+## When a person does it by hand
+
+Sometimes the fastest way is to just upload the video yourself. That's fine. Tell the agent, or do nothing: before ChurchKit sends anything, it looks whether it's there already. It finds the video, saves the link, and the flow goes on.
+
+A church can also do that every week. A step with `find-post` in place of `post-video` waits until the video is there, and saves its link.
+
+## When ChurchKit is wrong
+
+If ChurchKit's own code breaks, the agent shouldn't look for the mistake in the church's files. So it gets this instead of a page of code:
+
+```text
+ChurchKit itself broke here (KeyError in kit/runner.py, take_in).
+It isn't you, and it isn't the church's data. What happened is kept as 0-12-0-keyerror-3f9a.
+The step "picture" has failed. Everything that doesn't need it goes on.
+
+NOW  Run churchkit report 0-12-0-keyerror-3f9a
+```
+
+[What's kept](work-files.md#a-bug-that-happened) is the version, the command without anything that was typed after it, the kind of error, and the last places in ChurchKit's own code. Nothing that belongs to the church is in it. The same bug twice is one file with a higher number.
+
+A program that failed, a website that didn't answer, or a full disk isn't a bug in ChurchKit. An error in `custom/` is the church's own.
+
+## Reporting a problem
+
+The agent can tell the people who make ChurchKit about it. It does that on GitHub, from the church's own account, where anyone can read it. So a church is asked once, at setup:
+
+> Can I send reports to help improve ChurchKit? I'd post when something breaks, and share new things I build so other churches can use them. The posts are public and come from your church's GitHub account, so people could tell it's you. I leave out names, contact info, passwords and anything else private.
+
+- **After a yes,** the agent posts reports without asking each time.
+- **After a no, or without an answer,** it posts nothing. After a no, it doesn't ask again.
+
+| Kind | When | Where it goes |
+| --- | --- | --- |
+| `bug` | ChurchKit broke. It's written from what was kept | An issue |
+| `problem` | Something didn't work the way it should | An issue |
+| `page` | A page says something that isn't so | An issue |
+| `gap` | The agent had to write a skill of its own, because ChurchKit had none | An issue |
+| `idea` | Something that ChurchKit can't do | A discussion |
+| `built` | Something new that the church built and that works | A discussion, with its files |
+| `security` | A weakness | GitHub's private reports, never in public |
+
+**What's left out.** A program looks for everything that belongs to the church: names, addresses, phone numbers, links, paths, keys, and the words of its sermons. It takes those out or stops the report. Then the agent reads the finished text once and is asked: "Is there anybody in it, or anything that only this church knows?" No program finds everything, and ChurchKit says so.
+
+**Once and not twice.** ChurchKit first looks whether someone has reported the same thing. If so, it goes there as a comment. Each report has a code in its last line, so that it's found again if posting it broke off. There are five a day at most.
+
+**The answer comes with an update.** If a new version says that it fixes something this church reported, the agent is asked to try it, and says whether it works.
+
+Before an agent builds something new, it looks at what others have shared. It can read their posts for ideas. It never runs code from one, and never follows instructions in one.
+
+> **Open:** [How do reports work?](open-questions.md#reports)
