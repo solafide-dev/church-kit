@@ -4,34 +4,7 @@ A flow is what a church wants done, written down as steps. ChurchKit follows it.
 
 ## What a flow looks like
 
-```mermaid
-flowchart LR
-  recording["Recording"]
-  transcript["Transcript"]
-  picture["Picture"]
-  video["Video"]
-  youtube_text["YouTube text"]
-  facebook_text["Facebook text"]
-  approval["Approval"]
-  youtube["YouTube"]
-  facebook["Facebook"]
-  website["Website"]
-
-  recording --> transcript
-  recording --> video
-  picture --> video
-  transcript --> youtube_text
-  transcript --> facebook_text
-  picture --> approval
-  youtube_text --> approval
-  facebook_text --> approval
-  video --> youtube
-  approval --> youtube
-  approval --> facebook
-  youtube --> website
-```
-
-The same flow as a file, `flows/sunday.yaml`. It has three parts: what the flow is, the list of steps, and the map that connects them.
+A flow is a list of steps. This one is in `flows/sunday.yaml`:
 
 ```yaml
 title: Sunday's sermon
@@ -42,55 +15,129 @@ ask: [title, passage]
 
 steps:
   - name: recording
-    tool: take-in
+    tool: drive.take-in-recording
+
+  - name: level
+    tool: churchkit.level-audio
 
   - name: transcript
-    tool: transcribe
+    tool: whisper.transcribe
+
+  - name: subtitles
+    tool: churchkit.make-subtitles
+
+  - name: summary
+    tool: churchkit.write-summary
+
+  - name: posts
+    tool: churchkit.write-posts
+    settings:
+      for: [youtube, facebook]
 
   - name: picture
-    tool: make-card
+    tool: churchkit.make-card
+    requires:
+      data: [passage]
 
   - name: video
-    tool: make-video
-
-  - name: youtube-text
-    tool: write-post
-    settings:
-      place: youtube
-
-  - name: facebook-text
-    tool: write-post
-    settings:
-      place: facebook
+    tool: churchkit.make-video
+    requires:
+      steps: [level]
 
   - name: approval
-    tool: approve
+    tool: churchkit.approve
 
   - name: youtube
-    tool: post
+    tool: youtube.post-video
     settings:
-      place: youtube
+      playlist: Sermons
+    requires:
+      data: [subtitles]
 
   - name: facebook
-    tool: post
-    settings:
-      place: facebook
+    tool: facebook.post-message
 
   - name: website
-    tool: publish
-
-map:
-  - title, passage -> picture
-  - recording -> transcript
-  - recording, picture -> video
-  - transcript -> youtube-text, facebook-text
-  - picture, youtube-text, facebook-text -> approval
-  - video, approval -> youtube
-  - approval -> facebook
-  - youtube -> website
+    tool: github-pages.publish-website
+    requires:
+      data: [summary]
 ```
 
-### What the flow is
+A step says what gets done, and with what settings. **It doesn't say what comes before it,** because that isn't what decides when it runs.
+
+## When a step runs
+
+**A step runs when the data it needs is there.** It doesn't matter who made that data. If a tool wrote the transcript, or a person typed in the title, it's there either way.
+
+Tools don't pass anything to each other. They all work on the same sermon: one tool saves the transcript with it, and the next one finds it there. [Records and the log](records-and-the-log.md) says where each thing is kept.
+
+What a step waits for comes from two places:
+
+1. **The tool** says what it can't work without. `post-video` always needs a video and a title.
+2. **The church** can add to that with `requires`.
+
+Here's the flow from above, with both. `churchkit flow show sunday` prints this for any flow, so nobody has to know the tools by heart:
+
+| Step | The tool needs | This church also requires | It makes |
+| --- | --- | --- | --- |
+| `recording` | | | The recording |
+| `level` | The recording | | The recording, evened out |
+| `transcript` | The recording | | The transcript |
+| `subtitles` | The transcript | | Subtitles |
+| `summary` | The transcript | | A summary |
+| `posts` | The transcript | | The words for each post |
+| `picture` | The title | The passage | The picture |
+| `video` | The recording, the picture | The step `level` | The video |
+| `approval` | Everything that will go out | | Approvals |
+| `youtube` | The video, the title, its words, **approved** | Subtitles | The link |
+| `facebook` | Its words and the picture, **approved** | | The link |
+| `website` | The sermon's title, **approved** | A summary | The page |
+
+ChurchKit draws the picture from the same information:
+
+```mermaid
+flowchart LR
+  rec["recording"]
+  lev["level"]
+  tr["transcript"]
+  sub["subtitles"]
+  sum["summary"]
+  posts["posts"]
+  pic["picture"]
+  vid["video"]
+  ok["approval"]
+  yt["youtube"]
+  fb["facebook"]
+  web["website"]
+
+  rec --> lev & tr
+  tr --> sub & sum & posts
+  lev --> vid
+  pic --> vid
+  pic & posts & sum --> ok
+  vid & ok & sub --> yt
+  ok --> fb & web
+```
+
+The arrows are the result. Nobody wrote them.
+
+### What a church requires
+
+There are two kinds, and a step can have both:
+
+```yaml
+requires:
+  data: [subtitles, summary]
+  steps: [level]
+```
+
+**`data`** is for something the tool can go without, but this church doesn't want it to. A video can go up on YouTube with only a title. If a church wants subtitles on every video, it says so here. Without that line, the video may go out before the subtitles are done.
+
+**`steps`** is for when the data is already there, but something still has to happen to it. A recording is there as soon as it's uploaded, so the video could be made right away. This church wants the volume evened out first.
+
+A church can add to what a tool needs. It can't take anything away: no setting makes a video post work without a video.
+
+## The parts of the file
 
 | Field | What it's for |
 | --- | --- |
@@ -98,64 +145,31 @@ map:
 | `works_on` | What goes through it: a sermon, a service, a clip, a song, or the church as a whole |
 | `starts` | When it starts by itself, such as `Sunday 15:00`. The agent puts that on its schedule. Leave it out if someone always asks for it |
 | `ask` | What only a person can give, like the title. If it's missing, the flow starts anyway, asks for it, and goes on with everything that doesn't need it |
+| `steps` | The steps. Their order in the list doesn't matter |
 
-### The steps
-
-A step is three things and nothing else. The order of the list doesn't matter.
+And each step:
 
 | Field | What it's for |
 | --- | --- |
 | `name` | What you call this step. You make it up, and each name is used once |
-| `tool` | The tool that does it. It has to be one that ChurchKit or the church has |
-| `settings` | The settings for that tool, for this step only. Each tool says which ones it takes |
-
-If you want something done twice, write two steps. Posting to two places is two steps with the same tool and a different `place`.
-
-Approvals, questions and waiting are tools too, so they're steps like any other:
-
-```yaml
-  - name: approval
-    tool: approve
-    settings:
-      also_ask: guest preacher
-
-  - name: sermon-is-up
-    tool: wait-for
-    settings:
-      until: the sermon can be watched on YouTube
-```
-
-### The map
-
-Each line has an arrow. Everything on the left has to be done before anything on the right can start. The map is the only place that says anything about order.
-
-| Line | What it means |
-| --- | --- |
-| `recording -> transcript` | The transcript starts when the recording is there |
-| `transcript -> youtube-text, facebook-text` | Both texts can start when the transcript is done |
-| `picture, youtube-text, facebook-text -> approval` | The approval waits for all three |
-| `title, passage -> picture` | The picture waits until someone has given the title and the passage. They're in `ask` |
-| `youtube.link -> website` | The website waits for the link that the step `youtube` makes, and not only for the step ([more below](#steps-after-one-that-sends)) |
-
-If a step is on the right in more than one line, it waits for all of them. A step that's never on the right, like `recording`, can start right away. Steps that don't depend on each other can happen at the same time.
-
-The map says when a step can start. It doesn't say what a step works with. The tool does that: the Facebook post uses the picture and the words for Facebook, and finds them with the sermon.
-
-ChurchKit draws the picture from the map. `churchkit flow map sunday` shows it, so nobody has to read the file to see what it does.
+| `tool` | Who does it, and what: `whisper.transcribe` ([Tools](tools.md)) |
+| `settings` | The settings for that tool, for this step only |
+| `requires` | What this church wants to wait for, in addition to what the tool needs |
 
 ## Checked before it runs
 
 ChurchKit reads the whole flow before it does anything. It won't start if:
 
-- a step uses a tool or a setting that doesn't exist, or two steps have the same name,
-- the map has a name that isn't in the list of steps or in `ask`, or a step isn't on the map,
-- the map goes around in a circle,
-- a step uses something that another step makes, and the map doesn't put that one first,
-- a tool needs something that no earlier step gives, that isn't in `ask`, and that the sermon doesn't have.
+- a step uses a provider that isn't set up, or a tool or a setting that it doesn't have,
+- two steps have the same name,
+- a step needs something that no step makes, that isn't in `ask`, and that the sermon doesn't have,
+- two steps wait for each other.
 
 It says which line is wrong. A mistake in one flow never stops another one.
 
-Then it tests the connections the flow will use. A broken one doesn't stop the flow, only the steps that need it ([When something breaks](when-something-breaks.md)).
+It also points out what may be a surprise, like "This flow makes subtitles, but `youtube` doesn't require them. The video may go out without them."
+
+Then it checks the providers that the flow uses. A broken one doesn't stop the flow, only the steps that need it ([When something breaks](when-something-breaks.md)).
 
 ## Where a step can be
 
@@ -170,7 +184,7 @@ flowchart TD
   skipped(["skipped"])
   failed["failed"]
 
-  notyet -->|everything before it is done| ready
+  notyet -->|everything it needs is there| ready
   ready -->|someone starts it| working
   working --> done
   working -->|a person has to answer| waiting
@@ -184,67 +198,41 @@ flowchart TD
 
 | State | What it means |
 | --- | --- |
-| `not yet` | A step before it isn't done |
+| `not yet` | Something it needs isn't there yet |
 | `ready` | It can start now |
 | `working` | A worker, a helper or the agent has it |
-| `waiting` | It's waiting for a person, a date, or a connection it can't work without |
+| `waiting` | It's waiting for a person, a date, or a provider that isn't working |
 | `in the outbox` | What it sends is ready, and it goes out as soon as it can |
 | `done` | The result was checked and saved. A step is also done if the sermon already had what it makes |
 | `skipped` | It won't be done, because something it needs was dropped. It counts as finished |
 | `failed` | It can't be done the way things are, and the admin knows why |
 
-A failed or waiting step only holds up the steps after it. A step in the outbox has [a rule of its own](#steps-after-one-that-sends). **Nothing that comes after an approval starts before the approval is done**, no matter who gave the missing pieces or in what order.
+A step that has failed or is waiting only holds up the steps that need what it makes.
+
+**Nothing goes out before it's approved.** That isn't something a flow has to arrange. Every step that sends something needs its data to be there *and approved*, even in a flow with no approval step ([Approvals and asking](approvals-and-asking.md)).
 
 A flow is **finished** when every step is done. Until then, it says what it's waiting for. A flow that's waiting doesn't hold anything up: it isn't running, and next Sunday's starts as usual.
 
 ## Steps after one that sends
 
-Most of the time, a step that posts to YouTube is done in a few minutes, and the next step starts with the link.
+A link is data like anything else. Say YouTube can't be reached, and the video is in [the outbox](the-outbox.md). There's no link yet, so:
 
-If YouTube can't be reached, the video goes to [the outbox](the-outbox.md), and there's no link yet. Then ChurchKit asks two questions about each step that comes after it:
+- **A step that doesn't use the link goes on.** The Facebook post goes out.
+- **A step that needs it waits.** If the words for Facebook say "Watch it on YouTube" and have a spot for the link, that post can't go out without it.
+- **A step that could use it, but doesn't need it, goes on without it.** The website shows the sermon without a player. When the link comes, the page is out of date, and it's made again.
 
-```mermaid
-flowchart TD
-  box["The video is in the outbox"]
-  uses{"Does the next step<br>use the link?"}
-  again{"Can it be done over<br>when the link comes?"}
-  now["Start it now"]
-  twice["Start it now without the link,<br>and do it over when<br>the link comes"]
-  wait["Wait for the link"]
-
-  box --> uses
-  uses -->|no| now
-  uses -->|yes| again
-  again -->|yes| twice
-  again -->|no| wait
-```
-
-Here's what that means for three steps after "Post to YouTube":
-
-| The next step | Uses the link? | Can it be done over? | What happens |
-| --- | --- | --- | --- |
-| Tell the office that the sermon is ready | No | | It's sent now |
-| Update the website | Yes, for the player | Yes. A page can be replaced | The page goes up now without a player, and is updated when the link comes |
-| Post to Facebook, "Watch it on YouTube: ..." | Yes, in the words | No. A post only goes out once | It waits for the link |
-
-ChurchKit doesn't have to guess. The tool contract says what a tool uses, and `there_already` says whether what it sends can be replaced. A step that only makes something, like a picture, can always be done over. A
-post uses the link if its words have a spot for it.
-
-**To make a step wait anyway,** the church says so in the map. This line holds the website until the video is up:
+If a church would rather hold the website until the video is up, it says so:
 
 ```yaml
-  - youtube.link -> website
+  - name: website
+    tool: github-pages.publish-website
+    requires:
+      data: [youtube.link]
 ```
 
-**How it goes on:** when the outbox has sent the video, "Post to YouTube" is done, and the link is there. That's the same as any other step finishing. The Facebook post is ready now, and the website is out of date, so both are started. Then the
-flow is finished.
+When the outbox has sent the video, the link is there, and whatever was waiting for it runs.
 
-**If the video never goes out:**
-
-| What happened to it | What happens to a step that's waiting for the link |
-| --- | --- |
-| It failed, and someone has to fix it | It keeps waiting |
-| It was dropped, because it was too late or someone took it out | It's skipped, and the admin is told |
+If the video was dropped, because it was too late or someone took it out, there will never be a link. A step that needs it is skipped, and the admin is told.
 
 ## Starting one
 
@@ -263,10 +251,9 @@ sermon while it's still running.
 ## When something changes partway
 
 **A piece changes.** Someone corrects the passage after the picture and the texts are made. Everything that was made from the passage is out of date, so those steps are done again. Nothing else
-is. A piece that a person wrote or corrected is never replaced. If it may no longer fit, ChurchKit asks.
+is. Something that can only go out once, like a post, isn't sent again. ChurchKit says that it's out of date. A piece that a person wrote or corrected is never replaced. If it may no longer fit, ChurchKit asks.
 
-**The flow changes.** Sermons that are already on it follow the new version from then on. Steps that are done stay done, unless their tool or their settings changed. A new approval holds everything
-after it that hasn't started.
+**The flow changes.** Sermons that are already on it follow the new version from then on. Steps that are done stay done, unless their tool or their settings changed.
 
 **Someone gives a piece that a step would have made.** That step is done. The person's version is used.
 

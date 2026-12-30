@@ -1,40 +1,150 @@
 # Tools
 
-A tool does one step. Transcribing is a tool. So are making a picture, asking for approval, and posting. ChurchKit comes with a set of them, and a church can add its own.
+A tool does one thing: it transcribes a recording, makes a picture, asks for approval, or posts a video. Every step in a flow uses one.
 
-Every tool follows the same pattern, so a flow never has to know what's inside one.
+## Who does it, and what
 
-## The outside: a contract
+A tool is always called by two names with a dot between them:
+
+```text
+whisper.transcribe
+churchkit.make-subtitles
+youtube.post-video
+```
+
+**Before the dot is who does it:** a [provider](providers.md) that the church has set up. ChurchKit is one too. It's always there, and it does things like making subtitles.
+
+**After the dot is what gets done.** That name stands for a contract.
+
+## The name is the contract
 
 ```mermaid
 flowchart LR
-  in["<b>In</b><br>the pieces it needs<br>and its settings"]
-  tool["<b>The tool</b>"]
-  out["<b>Out</b><br>the pieces it makes,<br>or what went wrong"]
+  in["<b>In</b><br>the data it needs<br>and its settings"]
+  tool["<b>post-video</b>"]
+  out["<b>Out</b><br>what it makes,<br>or what went wrong"]
 
   in --> tool
   tool --> out
 ```
 
-The **tool contract** says exactly what goes in and what comes out. ChurchKit checks both sides. A tool that needs a transcript never starts without one. A tool that says it makes a
-title of up to 100 characters can't hand back one that's longer.
+A **contract** says exactly what goes in and what comes out. ChurchKit checks both sides. `transcribe` always takes a recording and always gives back a transcript in the same form, no matter who does it.
 
-Two tools with the same contract can take each other's place in a flow.
+That's what makes it easy to switch. If a church wants another transcriber, it changes `whisper.transcribe` to `cohere.transcribe`, and nothing else in the flow has to change.
+
+There's one rule for names:
+
+- **If a tool uses a name from ChurchKit's list, it keeps ChurchKit's contract.** If it doesn't, ChurchKit won't load it, and says what doesn't fit.
+- **A tool that does something else needs a name of its own.** A provider can offer as many of those as it wants.
+
+So the same name never means two things. If an update brings a name that a church already uses for something different, ChurchKit says so before the update takes effect. The agent renames the church's tool, or makes it fit. Until then, the church stays
+on the version it has.
+
+## ChurchKit's list
+
+**Bringing something in**
+
+| Tool | What goes in | What comes out |
+| --- | --- | --- |
+| `take-in-recording` | Where to look | The newest recording |
+| `list-sermons` | A channel, a playlist or a feed | Each sermon there, with its title, date and length |
+| `get-recording` | One of them | The recording |
+| `read-service` | A date | The order of service |
+| `read-songs` | A service, or the whole library | The songs, with their words |
+
+**Making something**
+
+| Tool | What goes in | What comes out |
+| --- | --- | --- |
+| `level-audio` | A recording | The recording, evened out |
+| `transcribe` | A recording | The transcript, with the time of each sentence |
+| `make-subtitles` | A transcript | Subtitles |
+| `write-summary` | A transcript | A summary and topics |
+| `write-posts` | A transcript, and what the posts are for | The words for each one |
+| `make-card` | A title | The picture |
+| `make-video` | A recording and a picture | The video |
+| `make-website` | The church's sermons | The finished website |
+
+**Putting something where people see it**
+
+| Tool | What goes in | What comes out |
+| --- | --- | --- |
+| `post-video` | A video and a title. It can use words, a picture, subtitles, and the day it was preached | The link, and when it went up |
+| `post-audio` | A recording and a title. It can use words and a picture | The same |
+| `post-message` | Words. It can use a picture, a video or a link | The same |
+| `post-short` | An upright video and its words | The same |
+| `post-story` | A picture or a short video | When it went up, and when it's gone again |
+| `find-post` | A sermon or a clip | The link, or "not there" |
+| `read-post` | A link | What's really there: the title, the words, and who can see it |
+| `change-post` | A link, and what should be different | What's there now |
+| `hide-post` | A link | Whether it's hidden |
+| `publish-website` | The finished website | The address, and which version is up |
+
+**Reaching a person**
+
+| Tool | What goes in | What comes out |
+| --- | --- | --- |
+| `approve` | Everything that has no yes yet | Who said yes, and to what |
+| `ask` | A question, and who it's for | Their answer |
+| `send-message` | A person, the words, and any files | That it was sent |
+| `read-replies` | A message that was sent | Each reply, word for word |
+| `wait-for` | Something that has to be true | That it is |
+
+**Files and the church's own work**
+
+| Tool | What goes in | What comes out |
+| --- | --- | --- |
+| `list-files` | A folder | The files in it |
+| `get-file` | A file | The file, on this computer |
+| `put-file` | A file, a folder and a name | Where it is now |
+| `save-work` | The church's changed files | That they're saved, and as which version |
+| `get-work` | Nothing | What others have saved |
+
+**Doing an agent task**
+
+| Tool | What goes in | What comes out |
+| --- | --- | --- |
+| `think` | An agent task that only takes words | The answer |
+| `use-files` | An agent task with files on this computer | The answer, and the files it made |
+| `use-a-browser` | An agent task on a website | The answer |
+
+These three are for [helpers](agent-tasks.md#helpers).
+
+A file that's put in a folder always has its date and its sermon in its name, so this week's never replaces last week's.
+
+### When it doesn't work
+
+Every tool can also end without a result. It says which kind it is, and why:
+
+| It says | What ChurchKit does |
+| --- | --- |
+| **The provider isn't working** | Marks it as broken. What was going out waits in [the outbox](the-outbox.md) |
+| **It was refused** | The step has failed, and the admin hears why |
+| **It isn't clear what happened** | Looks before it does anything else |
 
 ## The inside: parts
 
-A simple tool does one thing. A bigger one has several **parts**, and each is done by code, by an AI, or by a person. This is what's inside "Post":
+A simple tool does one thing. A bigger one has several **parts**, and each is done by code, by an AI, or by a person. A tool can also use other tools. `approve` uses `send-message` and `read-replies`, from whichever provider reaches that
+person.
+
+- **As much as possible is code.** The agent only gets the parts that need judgment or a pair of hands.
+- **The tool decides what happens next,** not the agent.
+- **It remembers where it was.** After a restart, a tool goes on from the part it was at. It doesn't ask or post again.
+
+## Tools that send
+
+Some things are the same for everything that goes out, whether it's a video or a bulletin. So the provider doesn't do them. ChurchKit does, around every tool that sends:
 
 ```mermaid
 flowchart TD
-  yes{"Is every piece<br>approved?"}
+  yes{"Is everything<br>approved?"}
   refuse(["Not started: whose yes<br>is missing"])
   up{"Is it up already?"}
-  send["Send it"]
+  send["<b>The provider sends it</b>"]
   box(["In the outbox:<br>it goes out later"])
   look{"Is it there,<br>and is it right?"}
   fix["Correct what's wrong, once"]
-  link(["Done: here's the link"])
+  link(["Done: the link is saved"])
   failed(["Failed: here's why"])
 
   yes -->|no| refuse
@@ -42,72 +152,45 @@ flowchart TD
   up -->|yes| look
   up -->|no| send
   send -->|sent| look
-  send -->|the place can't be reached| box
+  send -->|it can't be reached| box
   look -->|yes| link
   look -->|no| fix
   fix --> look
   look -->|still not right| failed
 ```
 
-"Send it" can be a program or the agent in a browser. The tool is the same either way.
-
-- **As much as possible is code.** The agent only gets the parts that need judgment or a pair of hands.
-- **The tool decides what happens next,** not the agent.
-- **It remembers where it was.** After a restart, a tool goes on from the part it was at. It doesn't ask or post again.
-- **It ends as done,** with a result that fits the contract, **or as failed,** with the reason. A tool that sends can also end with its work in [the outbox](the-outbox.md).
+A provider only does the one part in the middle, and tells ChurchKit how to look. No provider can forget the approval or post something twice, because neither one is up to the provider.
 
 ## What a tool says about itself
-
-Each tool has a folder with a `tool.toml` in it:
 
 | Field | What it says |
 | --- | --- |
 | `name`, `title`, `about` | What it's called, and what it does, in a sentence |
-| `needs` | Pieces that have to be there |
-| `uses` | Pieces it uses if they're there |
-| `gives` | Pieces it makes |
-| `made_from` | Pieces the result depends on. If one of them changes, the result is out of date |
-| `capabilities` | What it needs from the outside world, such as `post-video` ([Providers and connections](providers-and-connections.md)) |
+| `needs` | Data that has to be there |
+| `uses` | Data it uses if it's there |
+| `gives` | What it makes |
 | `settings` | Each setting, with what it does, what it is if you don't choose, and what's allowed |
+| `calls` | Other tools it uses |
 | `parts` | The parts inside, in order, and who does each one: code, an AI or a person |
-| `ready` | How to tell, before a flow starts, whether it can run with these settings |
+| `installed` | Programs it can't run without, like ffmpeg. ChurchKit makes sure they're there |
 | `quiet_for` | How long it may go without any progress before it counts as stuck |
 | `heavy` | Whether it needs most of the computer, like transcribing |
 | `try_again` | Which problems are worth another try, like a dropped connection |
-| `late` | Only for tools that send: what to do when it's late |
-| `there_already` | Only for tools that send: what to do if it's there already |
+| `sends` | Whether it sends something out |
+| `late` | If it sends: what to do when it's late |
+| `there_already` | If it sends: what to do if it's there already |
 
-Each capability says whether it sends something out. A tool that uses one of those and doesn't fill in `late` and `there_already` isn't allowed to run, and ChurchKit says what's missing. A tool only gets the connections for the capabilities it names.
+For a name on ChurchKit's list, `needs`, `uses`, `gives`, `sends` and `there_already` are in the contract, so the provider doesn't write them again. It can offer more settings than the contract has, like a YouTube playlist. It can't need more data than the contract has,
+because then switching to it would break a flow.
+
+If the result was made from something that has changed, it's out of date. ChurchKit knows what it was made from: everything the tool needed or used.
 
 ## Settings
 
 A setting can be given in three places. The closest one wins:
 
 1. on the step in the flow, for that step only,
-2. in the church's settings, `config/<tool>.toml`, for the whole church,
+2. with the provider that the church set up, for everything it does,
 3. in the tool itself, for everyone who hasn't chosen.
 
-The church's settings are chosen when the tool is set up, and changing them later takes an admin's yes.
-
-## What tools do
-
-| Kind | What they do |
-| --- | --- |
-| **Take in** | Bring in a recording, an order of service, songs, or sermons that are already posted |
-| **Make** | Transcripts, subtitles, pictures, videos, clips, bulletins, slides, the website |
-| **Write** | Summaries, topics, and the words for each post |
-| **Ask** | Get approval, find a missing piece, or ask a question |
-| **Send** | Post, publish, email, file, remind, and tell |
-| **Look** | Find a post that's already up, and check what's there |
-| **Save** | Save the church's work to its own repository, and bring in what others saved |
-
-Everything that reaches the outside world is a tool, even telling an admin that something broke. There's no other way out.
-
-[The tools](../tools.md) lists every one of them with its settings.
-
-## A church's own tool
-
-A church can add a tool in `custom/tools/`. It follows the same pattern and gets the same checks: approvals, the outbox, workers, agent tasks and the log all work without any extra effort. An update never
-touches it.
-
-It has to send things the same way as every other tool, through a capability. ChurchKit can't stop a program that someone wrote to go around it, so a church's own tool is looked over before it's used, and an admin says yes to it.
+Changing one later takes an admin's yes.

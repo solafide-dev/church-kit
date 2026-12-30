@@ -112,7 +112,7 @@ fit, the task has failed, and the admin hears why.
 
 Work that's only words, like a summary, can't be looked up anywhere. That's what approvals are for.
 
-If the agent was signed out, the step hasn't failed. ChurchKit marks the connection as broken, and the video waits in [the outbox](the-outbox.md).
+If the agent was signed out, the step hasn't failed. ChurchKit marks the provider as broken, and the video waits in [the outbox](the-outbox.md).
 
 ## Where a task can be
 

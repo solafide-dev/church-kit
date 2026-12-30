@@ -32,11 +32,23 @@ Every piece says:
 
 Pieces have rules: a date is a date, and a title isn't empty. ChurchKit checks them whenever something is saved. **What a person gave or corrected is never replaced by a tool.**
 
+## Where each piece of a sermon is
+
+Tools don't hand anything to each other. Each one saves what it makes with the sermon, and the next one finds it there.
+
+| Piece | Where it's kept |
+| --- | --- |
+| Title, date, passage, speaker, summary, topics | In the sermon's record, `data/sermons/2026-03-08-the-good-shepherd.json` |
+| Transcript | In a file of its own next to it, `data/transcripts/`, because it's long |
+| Picture | In a file of its own, `data/pictures/` |
+| The words for each post | With the sermon's unfinished work, `data/progress/`, one for each post. Once a post is out, its words are saved in the sermon's record, together with the link |
+| Recording, subtitles, video | In `work/`, on this computer. They're too big for the repository, or can be made again |
+
 ## Where things are kept
 
 | Folder | What's in it | Is it saved to the church's repository? |
 | --- | --- | --- |
-| `data/` | Records, approvals, the outbox, connections, places, the log | Yes |
+| `data/` | Records, approvals, the outbox, how each provider is doing, the log | Yes |
 | `flows/`, `config/` | What the church has decided | Yes |
 | `custom/`, `resources/` | What the church has added, and the agent's notes | Yes |
 | `work/` | Recordings, videos, workers' folders, agent tasks | No. It stays on the computer |
@@ -72,7 +84,7 @@ Everything that's asked, given, approved, changed and sent adds a line to the lo
 | Field | What it says |
 | --- | --- |
 | `when` | The exact time |
-| `main-data-type`, `data-ref` | Which record it's about. It can be any kind: a sermon, a person, a setting, a connection |
+| `main-data-type`, `data-ref` | Which record it's about. It can be any kind: a sermon, a person, a setting, a provider |
 | `piece`, `version` | Which piece of it, and which version |
 | `what` | What happened |
 | `who` | Who did it: a person, the agent, a helper or a tool |
@@ -86,7 +98,7 @@ What gets a line:
 - **Questions:** asked, reminded, answered, withdrawn, closed
 - **Sending:** put in the outbox, sent, seen there, failed, dropped
 - **Agent tasks:** handed over, answered, sent back, failed
-- **Connections:** set up, broke, works again
+- **Providers:** set up, broke, works again
 - **Decisions:** a flow, a setting or a title changed, and who said yes
 
 There are no email addresses, phone numbers or keys in the log. People are named by their record. If someone's reply has a phone number in it, the log says `[left out]` there.

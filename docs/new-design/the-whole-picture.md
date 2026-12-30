@@ -51,7 +51,7 @@ flowchart TD
   ready["Something is ready to go out"]
   yes{"Is every piece<br>of it approved?"}
   ask["Wait, and say<br>whose yes is missing"]
-  works{"Does the connection<br>work?"}
+  works{"Is the provider<br>working?"}
   hold["Keep it in the outbox"]
   send["Send it"]
   look["Look that it's there,<br>and write it down"]
@@ -70,9 +70,9 @@ flowchart TD
 
 ## How it knows what's next
 
-A flow is a graph. Every time anything finishes, ChurchKit asks the same three questions:
+Every time anything finishes, ChurchKit asks the same three questions:
 
-1. **Which steps are ready?** A step is ready when every step with an arrow into it is done.
+1. **Which steps are ready?** A step is ready when the data it needs is there.
 2. **Whose move is each one?** The tool says: code, the agent, or a person.
 3. **Who takes it?** ChurchKit starts the code steps itself. The rest line up as tasks. Each step is marked as taken before anyone
    begins it, so nothing is done twice.
@@ -143,7 +143,7 @@ flowchart LR
   class A,PY,PF,PW later
 ```
 
-Finishing the picture made the video ready. Nobody had to plan that. The arrows made it happen. The question to the pastor stays closed
+Finishing the picture made the video ready. Nobody had to plan that. The video needed a picture, and now there is one. The question to the pastor stays closed
 until the picture and all three texts are done.
 
 ### When a step needs an AI
@@ -239,62 +239,48 @@ These are the words the rest of the guides use. Each one means one thing.
 ```mermaid
 flowchart TD
   flow["<b>Flow</b><br>Sunday's sermon"]
-  tool["<b>Tool</b><br>Post"]
-  cap["<b>Capability</b><br>Posting a video"]
+  step["<b>Step</b><br>main-channel.post-video"]
+  tool["<b>Tool</b><br>post-video"]
+  conf["<b>Configured provider</b><br>main-channel"]
   provider["<b>Provider</b><br>YouTube by browser"]
-  conn["<b>Connection</b><br>The church's sign-in"]
-  place["<b>Place</b><br>The church's channel"]
 
-  flow -->|has a step that uses a| tool
-  tool -->|needs a| cap
-  cap -->|is offered by a| provider
-  provider -->|is hooked up by a| conn
-  conn -->|reaches a| place
+  flow -->|is a list of| step
+  step -->|what gets done| tool
+  step -->|who does it| conf
+  conf -->|is set up from| provider
+  provider -->|offers| tool
 ```
 
 ### Flow
 
-What a church wants done, as steps. A flow says which steps there are, which ones have to come first, and how each tool is set. The church
-owns its flows. ChurchKit comes with examples, and doesn't pick one for you.
+What a church wants done, as a list of steps. The church owns its flows. ChurchKit comes with examples, and doesn't pick one for you.
 
-A flow is a list of steps and a map. Each step has a name, a tool and the tool's settings. The map says which steps come before which. Those are the arrows in the graph above. [More about flows](flows.md)
+A step says which tool to use, with what settings. It can also say what this church wants to wait for. Nobody writes down the order: **a step runs when the data it needs is there.**
+
+[More about flows](flows.md)
 
 ### Tool
 
-Does one step. It has a **tool contract** that says what goes in and what comes out, and ChurchKit checks both.
+Does one thing, like transcribing or posting a video. Its name stands for a **contract** that says what goes in and what comes out, and ChurchKit checks both. A tool with the same name does the same thing, no matter who does it.
 
-From the outside, every tool looks the same: something goes in, and one result comes out. On the inside, a tool can have several parts. Some are
-code, some are the agent's, and some wait for a person. If the computer restarts halfway through, the tool goes on from where it was.
+On the inside, a tool can have several parts. Some are code, some are the agent's, and some wait for a person. If the computer restarts halfway through, the tool goes on from where it was.
 
 [More about tools](tools.md)
 
-### Capability
-
-What a tool needs from the outside world, such as posting a video, sending a message, or reading a reply. A capability is a contract too. ChurchKit
-defines it once, with exactly what goes in and what comes back.
-
-That's what keeps tools simple. The tool that posts a sermon knows how to ask for "posting a video." It doesn't know whether a
-key or a browser does it, and it doesn't have to.
-
 ### Provider
 
-One way to do it. YouTube by browser is a provider. YouTube with a key would be another one, because it works differently and breaks
-differently. A provider says which capabilities it offers, where it works, and how to check that it's working. Some only work with one agent:
-Muse Mail needs Muse.
+Whoever does the work of a tool. Whisper transcribes. YouTube posts videos. ChurchKit itself makes subtitles. A provider can be on the internet or on the church's own computer.
 
-### Connection
+Each one is one way to do something. YouTube by browser is a provider, and YouTube with a key would be another one, because it works differently and breaks differently.
 
-The church's own hookup to a provider: this account, signed in this way. ChurchKit keeps track of every connection, tests it, and knows when it last
-worked. If it breaks, ChurchKit marks it as broken, holds only what needs it, and tells the church's admin what to do.
+### Configured provider
 
-Some providers can have several connections, each with a name, like a main channel and a youth channel.
+A provider that this church has set up, with an id like `main-channel`. A church can set up the same one twice, for a main channel and a youth channel. ChurchKit checks each one, and knows when it last worked. If it breaks, ChurchKit holds only what needs
+it, and tells the church's admin what to do.
 
-### Place
+In a flow, the id and the tool stand together: `main-channel.post-video`. To let someone else do a step, you change what's before the dot.
 
-Where something ends up, like the church's YouTube channel. A place is separate from the provider that reaches it. If a church
-switches from the browser to a key, it's still the same channel, and ChurchKit still knows which sermons are already there.
-
-[More about capabilities, providers, connections and places](providers-and-connections.md)
+[More about providers](providers.md)
 
 ## The church's data
 
@@ -340,9 +326,9 @@ More about [agent tasks](agent-tasks.md), and about [the agent and its schedule]
 
 ## What happens when something breaks
 
-- **Before a flow starts,** ChurchKit tests the connections it will need, and says what's broken. Only the steps that need a broken
-  connection wait. The rest of the flow runs.
-- **What can't be sent stays in [the outbox](the-outbox.md).** The flow goes on with everything that doesn't need it. When the connection works again, the outbox sends what's
+- **Before a flow starts,** ChurchKit checks the providers it will need, and says what's broken. Only the steps that need a broken
+  one wait. The rest of the flow runs.
+- **What can't be sent stays in [the outbox](the-outbox.md).** The flow goes on with everything that doesn't need it. When the provider works again, the outbox sends what's
   waiting, oldest first. If something is too old to be useful, like a reminder for last Sunday, it's dropped, and the admin is told.
 - **If ChurchKit can't tell whether something was sent,** it looks at the place first. It doesn't send again on a guess.
 - **A check runs a few times a day,** on the agent's own schedule. It picks up unfinished agent tasks, questions nobody has

@@ -52,7 +52,7 @@ Nothing tells ChurchKit that a day has passed or that YouTube is back. Something
 | **Outbox** | A few times a day | Sends what's waiting |
 | **Open work** | A few times a day | Goes on with flows that can go on, and hands over agent tasks that nobody finished |
 | **Open questions** | A few times a day | Reads replies, sends reminders, and asks the next person |
-| **Connections** | Once a week | Checks the ones that haven't been used, so a problem shows up before Sunday |
+| **Providers** | Once a week | Checks the ones that haven't been used, so a problem shows up before Sunday |
 
 They can all run together. Each one ends right away if there's nothing to do, and doesn't send anyone a message.
 
@@ -99,5 +99,5 @@ An agent that wakes up knowing nothing runs `churchkit flow continue`. If it was
 
 ## Changing agents
 
-A church can switch to another agent. The new one gets the same line, sets up the schedule, and signs in to whatever the old one was signed in to. ChurchKit lists the connections that have to be made again. Flows, approvals and
+A church can switch to another agent. The new one gets the same line, sets up the schedule, and signs in to whatever the old one was signed in to. ChurchKit lists the providers that have to be set up again. Flows, approvals and
 the log stay as they are.

@@ -109,7 +109,7 @@ How each person is reached is kept with that person: the chat, email, Muse Netwo
 | "No, not this one" | **No** | It stops |
 | "Let me think about it" | **Not an answer yet** | The question stays open |
 
-Only a clear yes is a yes. The exact words are saved, along with who said them, when, and how. A reply only counts if it comes from the address or connection that's saved for that
+Only a clear yes is a yes. The exact words are saved, along with who said them, when, and how. A reply only counts if it comes from the address or account that's saved for that
 person.
 
 **A yes covers the version they saw.** If the title changes afterward, the yes to the title is gone, and the yes to the picture stays. Looking at something never changes what was asked, and never asks again.

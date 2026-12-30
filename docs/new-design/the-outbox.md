@@ -27,7 +27,7 @@ flowchart LR
 ```
 
 - **The flow goes on.** Everything that doesn't need the video's link is done. The flow says that it's only waiting for YouTube, and doesn't hold up the next one.
-  [Flows](flows.md#steps-after-one-that-sends) explains what happens to the steps that come after.
+  [Flows](flows.md#steps-after-one-that-sends) explains what happens to a step that uses the link.
 - **The admin hears about it once,** when YouTube stops working, with what to do.
 - **The website shows the sermon without the video.** When the video is up, the page gets it.
 - **Each video keeps its own date,** the day the sermon was preached.
@@ -35,7 +35,7 @@ flowchart LR
 
 ## The life of an entry
 
-There's one entry for each thing and each place. A sermon that goes to YouTube and Facebook has two, and each one goes its own way.
+There's one entry for each thing and each provider it goes to. A sermon that goes to YouTube and Facebook has two, and each one goes its own way.
 
 ```mermaid
 flowchart TD
@@ -61,7 +61,7 @@ flowchart TD
 
 | State | What it means | What happens next |
 | --- | --- | --- |
-| `waiting` | It hasn't been sent, or the place can't be reached | It's sent as soon as the connection works |
+| `waiting` | It hasn't been sent, or the place can't be reached | It's sent as soon as the provider works |
 | `sending` | A worker or the agent is doing it now | If it ends without an answer, it's `not sure` |
 | `sent` | The place said it took it | ChurchKit looks for it at the place |
 | `there` | ChurchKit found it at the place, and it's right | Nothing. It's finished, and the link is saved |
@@ -78,7 +78,7 @@ Some places don't let ChurchKit look. Then an entry stays at `sent`, and ChurchK
 ChurchKit checks three things every time, even if the entry has been waiting for weeks:
 
 1. **Is every piece approved?** A yes stays good while an entry waits. If a piece was changed since then, that piece needs a new yes, and then the new version goes out.
-2. **Does the connection work?**
+2. **Is the provider working?**
 3. **Is it there already?**
 
 ## When it's late, and when it's there already
@@ -107,9 +107,8 @@ A church can change the first one in the tool's settings.
 ```json
 {
   "entry": "c2d8",
-  "tool": "post",
+  "tool": "youtube.post-video",
   "for": "sermon/2026-03-08-the-good-shepherd",
-  "place": "youtube",
   "state": "waiting",
   "why": "YouTube is signed out",
   "tries": 2,

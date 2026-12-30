@@ -118,9 +118,9 @@ You can also read these at [solafide.dev/church-kit](https://solafide.dev/church
 | Guide | What it covers |
 | --- | --- |
 | [The whole picture](docs/new-design/the-whole-picture.md) | How all the parts fit together, in drawings. Start here. |
-| [Flows](docs/new-design/flows.md) | What a flow is, how it runs, and what happens when something changes partway. |
-| [Tools](docs/new-design/tools.md) | What a tool promises, what's inside one, and what it says about itself. |
-| [Providers and connections](docs/new-design/providers-and-connections.md) | Everything between a tool and the outside world: capabilities, providers, connections and places. |
+| [Flows](docs/new-design/flows.md) | What a flow is, what decides when a step runs, and what happens when something changes partway. |
+| [Tools](docs/new-design/tools.md) | What a tool's name promises, the whole list, and what's inside one. |
+| [Providers](docs/new-design/providers.md) | Who does the work of a tool, and how a church sets one up. |
 | [Background work](docs/new-design/background-work.md) | How steps run while the agent does something else, and how you can see what each one is doing. |
 | [Agent tasks](docs/new-design/agent-tasks.md) | How ChurchKit hands work to an AI, and how it checks what comes back. |
 | [Approvals and asking](docs/new-design/approvals-and-asking.md) | Whose yes it takes, how people are asked, and what an answer counts for. |

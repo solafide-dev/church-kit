@@ -4,7 +4,7 @@ Sign-ins expire. Websites move their buttons. Computers restart. ChurchKit expec
 
 ## Before a flow starts
 
-ChurchKit looks at everything the flow will need: the tools, the settings and the connections. Then it says in one message what's broken and what won't happen because of it. If the admin already knows, because it was broken last week too, nobody gets a new message.
+ChurchKit looks at everything the flow will need: the tools, the settings and the providers. Then it says in one message what's broken and what won't happen because of it. If the admin already knows, because it was broken last week too, nobody gets a new message.
 
 ```mermaid
 flowchart TD
@@ -32,12 +32,12 @@ flowchart TD
 
 | What happens | What ChurchKit does | Who hears |
 | --- | --- | --- |
-| A connection is broken | Marks it, and holds what needs it. It tries again when the check passes | The admin, once |
+| A provider isn't working | Marks it, and holds what needs it. It tries again when the check passes | The admin, once |
 | A place refuses something | Keeps it in the outbox as `failed`, with the reason | The admin |
 | It isn't clear whether something was sent | Looks at the place before anything else | The admin, only if it can't tell |
 | A worker stops | Does the step over | Nobody, unless it happens three times |
 | The agent stops partway | Waits until the task's time is up, looks whether it was done, and hands it over again if it wasn't | Nobody, unless it keeps failing |
-| The agent can't do a task | The step has failed, with what the agent saw. If it was only signed out, that's a broken connection | The admin |
+| The agent can't do a task | The step has failed, with what the agent saw. If it was only signed out, it's the provider that isn't working | The admin |
 | Nobody answers a question | Asks the next person | The admin, when nobody's left |
 | The computer restarts | The next command goes on from the last finished step | Nobody |
 | The computer is gone | A new one starts from the church's repository | The admin sets it up |
@@ -88,7 +88,7 @@ flowchart TD
 
 - change ChurchKit's own files. An update would undo it, and nobody would know why it broke again,
 - change a record, an approval, the outbox or the log by editing the file,
-- turn off a check, or say that a connection works when the check doesn't pass,
+- turn off a check, or say that a provider works when the check doesn't pass,
 - go around an approval because something is late,
 - post something in another way without telling ChurchKit.
 

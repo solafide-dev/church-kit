@@ -79,7 +79,7 @@ Every worker has a short code and a folder, `work/workers/7c31/`. The folder loo
 | `step.json` | What to do: the step, the sermon, the settings, and the version of each piece it works from | ChurchKit, before the worker starts. It never changes |
 | `status.json` | What the worker is doing right now | The worker |
 | `log.txt` | Everything the tool printed, with the time of each line | The worker |
-| `result.json` | What came out, in the form the tool contract asks for | The worker, at the end |
+| `result.json` | What came out, in the form the contract asks for | The worker, at the end |
 | `files/` | The files it made, like a video | The tool |
 
 `work/` stays on the computer and is never saved to the church's repository. Keys and passwords are taken out of the log before it's written.
@@ -121,7 +121,7 @@ flowchart LR
 | State | What it means | What ChurchKit does |
 | --- | --- | --- |
 | `working` | The worker is running | Leaves it alone |
-| `done` | The result is complete | Checks it against the tool contract and saves it with the church's records |
+| `done` | The result is complete | Checks it against the contract and saves it with the church's records |
 | `failed` | The tool ended with a problem, and `why` says what it was | Tries again if the tool says that could help. Otherwise, it tells the admin |
 | `stopped` | The worker ended without a result, because the computer restarted or something shut it down | Does the step over |
 
