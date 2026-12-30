@@ -52,7 +52,7 @@ groups:
       - {path: data/reports/<code>.json, what: "A report to the people who make ChurchKit", schema: report}
   - title: Only on this computer
     files:
-      - {path: work/<kind>/<id>/, what: "A record's big files: recording, video, subtitles"}
+      - {path: work/<kind>/<id>/, what: "A record's big files: recording, video, subtitles. And when each word was said"}
       - {path: work/workers/<code>/step.json, what: What a worker has to do, schema: worker-step}
       - {path: work/workers/<code>/status.json, what: "What it's doing", schema: worker-status}
       - {path: work/workers/<code>/result.json, what: What came out, schema: worker-result}

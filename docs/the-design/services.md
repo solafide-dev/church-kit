@@ -70,7 +70,7 @@ A PDF, made from the service. The church says what's on it with `blocks`, in the
 | `field` | One field of the service or its sermon |
 | `records` | A list from any kind of record, like the retreats of the next three weeks |
 
-[Every setting of a block](made-files.md#a-block-of-the-bulletin) is in the details. A church can add a block of its own in `custom/blocks/`.
+[Every setting of a block](made-files.md#a-block-of-the-bulletin) is in the details. A church can add a block of its own in `custom/blocks/`. It gets the service, and whatever is written under `own` in the list.
 
 **Never printed:** notes for those who lead or prepare, and how anyone is reached.
 

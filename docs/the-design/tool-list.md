@@ -943,7 +943,7 @@ Posts a clip as a story. It has no words, and it's gone after a day.
 | **Makes** | `record.posts.this.went_out` |
 | **Makes if it can** | `record.posts.this.link`, `record.posts.this.id_there` |
 | **Made again if one of these changes** | Never by itself |
-| **If it's late** | `drop`: Drop it once its time is over |
+| **If it's late** | `send`: Send it anyway |
 | **If it's there already** | `once`: Never send it twice |
 | **What people are asked** | "Can this clip go out as a story?" |
 | **Offered by** | [`facebook-agent`](provider-list.md#facebook-agent), [`facebook-browser`](provider-list.md#facebook-browser), [`facebook-token`](provider-list.md#facebook-token) |

@@ -122,7 +122,7 @@ If there's no film, the clip is drawn: the words light up as they're said, with 
 - **For Instagram,** a person posts it. That was decided. The provider for it is [`by-hand`](provider-list.md#by-hand). Set up with the id `instagram`, it has `instagram.post-short` like any other. It sends the clip, its cover and its words to someone's phone, and reminds them like with any question. When they say that it's up, it's saved, with the link if they send one.
 - **A story has no words and is gone after a day.** Facebook doesn't show stories to people who aren't signed in, so ChurchKit can't look whether one is there.
 
-**A clip doesn't go out while its sermon is waiting for a yes.** If anything of the sermon was shown to someone and has no yes, or a no, the clip waits, even if its day has come. Otherwise, if the pastor still says no to the sermon, a clip of it could be the first thing that people see. If the sermon was taken off its flow before the yes, the clip waits too.
+**A clip doesn't go out while its sermon is waiting for a yes.** If anything of the sermon was shown to someone and has no yes, or a no, the clip waits, even if its day has come. Otherwise, if the pastor still says no to the sermon, a clip of it could be the first thing that people see. If the sermon was taken off its flow before the yes, the clip waits too. A flow for clips that go out ahead of the sermon, like an invitation for Sunday, says `ahead: true`.
 
 > **Open:** [Does a clip wait for its sermon?](open-questions.md#clip-waits)
 

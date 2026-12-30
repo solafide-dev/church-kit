@@ -243,8 +243,9 @@ def writes(s: dict, below: str = "") -> str:
         return "One of " + ", ".join(said(v) for v in s["enum"])
     if "oneOf" in s and all("const" in whole(o) for o in s["oneOf"]):
         return "<br>".join(f"{said(whole(o)['const'])}: {whole(o).get('description', '')}" for o in s["oneOf"])
-    if "oneOf" in s:
-        return ", or ".join(writes(o) for o in s["oneOf"])
+    if "oneOf" in s or "anyOf" in s:
+        ways = [writes(o) if not (whole(o).get("type") == "object" and whole(o).get("properties")) else "a table with " + inside(whole(o)) for o in s.get("oneOf") or s["anyOf"]]
+        return ", or ".join([ways[0], *(as_said(w) for w in ways[1:])])
     kind = s.get("type")
     if kind == "boolean":
         return "`true` or `false`"
@@ -255,7 +256,7 @@ def writes(s: dict, below: str = "") -> str:
     if kind in ("number", "integer"):
         word = "A whole number" if kind == "integer" else "A number"
         low, high = s.get("minimum", s.get("exclusiveMinimum")), s.get("maximum")
-        return word + (f" from {low} to {high}" if low is not None and high is not None else f", {low} or more" if low is not None else "")
+        return word + (f" from {low} to {high}" if low is not None and high is not None else f" over {low}" if "exclusiveMinimum" in s else f", {low} or more" if low is not None else "")
     if kind == "array":
         item = whole(s.get("items", {}))
         if item.get("type") == "object" and item.get("properties"):

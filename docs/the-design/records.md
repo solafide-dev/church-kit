@@ -330,12 +330,12 @@ What was said in one sermon, sentence by sentence. It's a file of its own, becau
 | `duration` * | How long the recording it was made from is. | A number of seconds, like `591.4` |
 | `segments` * | The sentences, in order. | A list. Each sentence is `[start, end, "words"]`, with the times in seconds, like `[6.77, 10.63, "Good morning."]` |
 | `filled` | Parts that had sound and no words after the first pass, and were heard again. | A list. Each one is `[start, end]`, in seconds |
-| `refill` | The shortest part like that that was looked for, in seconds. | A number, 0 or more |
-| `punctuated` | After how many words without a period a passage is heard again for its punctuation. It's there even if no passage needed it. | A whole number, 0 or more |
+| `refill` | The shortest part like that that was looked for, in seconds. | A number over 0 |
+| `punctuated` | After how many words without a period a passage is heard again for its punctuation. It's there even if no passage needed it. | A whole number over 0 |
 | `invented` | Lines that were left out, because the transcriber made them up over music or silence, or said them over and over. | A list. Each one is `[start, end, "words"]` |
 | `corrected` | Words that a person corrected. If the sermon is transcribed again, they're put in again. | A list. [Each line has fields of its own](#transcript-corrected) |
 | `unheard` | Parts that have sound and still no words. | A list. Each one is `[start, end, how many seconds have sound]` |
-| `measured` | The shortest part that was looked for when an older transcript was checked later, in seconds. | A number, 0 or more |
+| `measured` | The shortest part that was looked for when an older transcript was checked later, in seconds. | A number over 0 |
 
 <a id="transcript-corrected"></a>
 
@@ -634,7 +634,7 @@ What is known about a song beyond its title.
 | Field | What it's for | What you can write |
 | --- | --- | --- |
 | `key` | The key it is sung in, such as "G" or "Bb". | Text, up to 20 characters |
-| `tempo` | Beats a minute. | A number, 0 or more |
+| `tempo` | Beats a minute. | A number over 0 |
 | `verses` | The words, in headed parts, each written once. | A list. [Each line has fields of its own](#order-of-service-song-words-verses) |
 | `order` | The order the parts are sung in, by their headings, with one named again each time it comes back. Left out when they are sung once each, as written. | A list. Each one: text |
 | `composers` | Who wrote the words and the music. | Text, up to 300 characters |
@@ -716,14 +716,14 @@ One thing that happens in a service. What isn't known is left out.
 | `passage` | The Scripture passage, as a reference such as "Psalm 100". Several are joined with "; ". | A reference that starts with a book of the Bible, like `John 10:1-18`. Several are joined with `; ` |
 | `version` | The translation the passage's words are from, such as "BSB". | Text, up to 40 characters |
 | `led_by` | Who leads it, as the church writes it: a name, several, or "Congregational". On the sermon's line, the preacher. | Text, up to 200 characters |
-| `minutes` | How long it is planned to take, in minutes. | A number, 0 or more |
+| `minutes` | How long it is planned to take, in minutes. | A number over 0 |
 | `posture` | What the people are asked to do. | One of `stand`, `sit`, `kneel` |
 | `direction` | A direction that is printed with the line, such as "All bow". | Text, up to 300 characters |
 | `when` | For what comes before the service begins or after it ends. Left out for what is in it. | One of `before`, `after` |
 | `notes` | Notes for those who lead and serve. Never printed or shown. | Text, up to 2,000 characters |
 | `words` | The words said, in order, in parts: a new part each time the voice changes. Sung words go under song. | A list. [Each line has fields of its own](#a-line-of-a-service-words) |
 | `after` | What is said after the passage is read, in the same parts as `words`: "The word of the Lord." "Thanks be to God." | A list. [Each line has fields of its own](#a-line-of-a-service-after) |
-| `song` | The song: its id in the church's library, or, for one that is not there, what is known of it beyond its title. | Anything |
+| `song` | The song: its id in the church's library, or, for one that is not there, what is known of it beyond its title. | Small letters, digits and hyphens, like `main-channel`, or a table with `key`, `tempo`, `verses`, `order`, `composers`, `copyright`, `ccli` |
 | `arrangement` | Which of the song's arrangements is sung. | Small letters, digits and hyphens, like `main-channel` |
 | `key` | The key it is sung in on the day, where that is not the arrangement's. | Text, up to 20 characters |
 | `hymnals` | Where it is in the hymnals the people hold. Printed. | A list. [Each line has fields of its own](#a-line-of-a-service-hymnals) |
@@ -930,7 +930,7 @@ The ways the church sings it. If there are none, the parts are sung once each, i
 | `name` | Its name, like "Short version". | Text, up to 120 characters |
 | `order` | The parts, in the order they're sung, by their ids. | A list. Each one: small letters, digits and hyphens, like `main-channel` |
 | `key` | Such as "G" or "Bb". | Text, up to 20 characters |
-| `tempo` | Beats a minute, or a word. | Anything |
+| `tempo` | Beats a minute, or a word. | A number over 0, or one of `slow`, `medium`, `fast` |
 | `meter` | Such as "4/4". | Text, up to 20 characters |
 | `notes` | For those who lead it. Never printed or shown. | Text, up to 2,000 characters |
 

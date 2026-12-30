@@ -579,7 +579,7 @@ groups:
         may_give: [record.posts.this.link, record.posts.this.id_there]
         remade_with: []
         sends: true
-        late: drop
+        late: send
         there_already: once
         question: Can this clip go out as a story?
         was: [post-story]

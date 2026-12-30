@@ -289,7 +289,7 @@ A rule that holds something back is a second hard stop. [That's a question of it
 
 A flow with an approval that brings in an archive would send one message for each sermon.
 
-**Proposed:** A flow works on five records at one time, unless it says otherwise with `at_once`. The next one begins when one is finished. This Sunday's always goes first.
+**Proposed:** A flow works on five records at one time, unless it says otherwise with `records_at_once`. The next one begins when one is finished. This Sunday's always goes first.
 
 *A yes is enough. It isn't how it works today.* On [What a church writes](church-files.md), [Flows](flows.md), [Running](running.md).
 

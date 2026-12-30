@@ -176,7 +176,7 @@ questions:
     new: true
     title: What keeps 200 old sermons from asking an elder 200 questions?
     why: "A flow with an approval that brings in an archive would send one message for each sermon."
-    proposed: "A flow works on five records at one time, unless it says otherwise with `at_once`. The next one begins when one is finished. This Sunday's always goes first."
+    proposed: "A flow works on five records at one time, unless it says otherwise with `records_at_once`. The next one begins when one is finished. This Sunday's always goes first."
   ask-when:
     group: flows
     new: true

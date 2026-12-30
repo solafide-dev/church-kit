@@ -176,7 +176,7 @@ The outbox doesn't know anything about YouTube or email. The contract of each to
 | --- | --- |
 | `send`: send it anyway | A sermon video |
 | `newest`: send only the newest | The website |
-| `drop`: drop it once its time is over | A bulletin for last Sunday, a reminder, a story |
+| `drop`: drop it once its time is over | A bulletin for last Sunday, a reminder |
 
 Its time is over at the end of the day of its service. Something that isn't about a service is never too late. A church can change this for each tool, in the settings. Something with a day of its own, in `goes_out`, isn't sent late and isn't dropped: [ChurchKit asks for a new day](flows.md#when-it-goes-out-and-where-it-goes).
 

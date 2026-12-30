@@ -471,6 +471,7 @@ def run(work):
 | `folder` | Where it puts its files |
 | `before` | For a tool with several parts: what the part before it handed on, by the names in its `returns` |
 | `send(method, address, key=…)` | Sends a request. ChurchKit puts the key on it. The code never sees one |
+| `mail(…)`, `git(…)` | The same for a mail server, and for `git` |
 | `use(tool, …)` | Uses another tool |
 | `progress(percent, doing)` | What it's doing right now |
 | `log(text)` | Something for whoever has to find a mistake |

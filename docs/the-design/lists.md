@@ -167,7 +167,7 @@ Everything that isn't ChurchKit's own. [What ChurchKit keeps](data.md#where-ever
 
 | File | What it is | Its fields |
 | --- | --- | --- |
-| `work/<kind>/<id>/` | A record's big files: recording, video, subtitles |  |
+| `work/<kind>/<id>/` | A record's big files: recording, video, subtitles. And when each word was said |  |
 | `work/workers/<code>/step.json` | What a worker has to do | [Worker: what to do](work-files.md#worker-what-to-do) |
 | `work/workers/<code>/status.json` | What it's doing | [Worker: status](work-files.md#worker-status) |
 | `work/workers/<code>/result.json` | What came out | [Worker: result](work-files.md#worker-result) |

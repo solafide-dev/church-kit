@@ -11,7 +11,7 @@ A flow is what a church wants done, written down as a list of steps. ChurchKit f
 - What a step needs and no step makes comes from a person.
 - What's broken only stops the steps that need it.
 - A flow can finish while something is still in the outbox.
-- The commands are `churchkit flow start`, `flow continue` and `flow answer`.
+- The commands are `churchkit flow start`, `flow continue` and `flow answer`. `flow show` has a column that says who approves what.
 - ChurchKit comes with [examples](lists.md#example-flows), and none of them is ever turned on by itself.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
@@ -103,7 +103,7 @@ What a step waits for comes from two places:
 | `subtitles` | `sermon.transcript` | | `sermon.subtitles` | Nobody |
 | `summary` | `sermon.transcript` | | `sermon.summary`, and what it finds: the passage, the topics | `title.elder` |
 | `picture` | `sermon.title` | `sermon.passage` | `sermon.picture` | `title.elder` |
-| `posts` | `sermon.title` | `sermon.summary` | The title and the words for each post | `title.elder` |
+| `posts` | `sermon.title` | `sermon.summary` | The words for each post, and a title where it has one | `title.elder` |
 | `video` | `sermon.recording` | `sermon.leveled`, `sermon.picture` | `sermon.video` | Nobody |
 | `youtube` | `sermon.video`, its title and words | `sermon.subtitles` | Its link | Nobody |
 | `facebook` | Its words | `sermon.picture` | Its link | Nobody |
@@ -206,7 +206,7 @@ Then the first step looks for the recording. If a file has a date in its name, t
 
 ### Many at once
 
-A tool that finds sermons can find 200 of them. Each one becomes a record of its own and goes through the flow by itself. `settings: { limit: 10 }` takes ten at a time. ChurchKit starts only as many steps as [the computer can handle](running.md#how-many-at-once).
+A tool that finds sermons can find 200 of them. Each one becomes a record of its own and goes through the flow by itself. `settings: { limit: 10 }` brings in ten at a time. A flow works on five records at once, unless it says something else with `records_at_once`. The next one begins when one is finished, and this Sunday's always goes first. ChurchKit starts only as many steps as [the computer can handle](running.md#how-many-at-once).
 
 > **Open:** [What keeps 200 old sermons from asking an elder 200 questions?](open-questions.md#many-at-once)
 
