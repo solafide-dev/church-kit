@@ -112,6 +112,7 @@ flowchart TD
   waiting["waiting"]
   outbox["in the outbox"]
   done(["done"])
+  skipped(["skipped"])
   failed["failed"]
 
   notyet -->|everything before it is done| ready
@@ -121,6 +122,7 @@ flowchart TD
   waiting -->|the answer is in| working
   working -->|it can't be sent yet| outbox
   outbox -->|it's sent| done
+  outbox -->|it's dropped| skipped
   working -->|it can't be done| failed
   failed -->|it's fixed| ready
 ```
@@ -133,14 +135,64 @@ flowchart TD
 | `waiting` | It's waiting for a person, a date, or a connection it can't work without |
 | `in the outbox` | What it sends is ready, and it goes out as soon as it can |
 | `done` | The result was checked and saved. A step is also done if the sermon already had what it makes |
+| `skipped` | It won't be done, because something it needs was dropped. It counts as finished |
 | `failed` | It can't be done the way things are, and the admin knows why |
 
-A failed or waiting step only holds up the steps after it. **Nothing that comes after an approval starts before the approval is done**, no matter who gave the missing pieces or in what order.
+A failed or waiting step only holds up the steps after it. A step in the outbox has [a rule of its own](#steps-after-one-that-sends). **Nothing that comes after an approval starts before the approval is done**, no matter who gave the missing pieces or in what order.
 
-**A step that's in [the outbox](the-outbox.md) doesn't hold up the ones after it.** If YouTube is down, the website is still updated, without the video. When the video is up and has a link, the steps that use the link are done again, and the page gets
-its player. Only a step that can't do anything without the link waits for it.
+A flow is **finished** when every step is done. Until then, it says what it's waiting for. A flow that's waiting doesn't hold anything up: it isn't running, and next Sunday's starts as usual.
 
-A flow is **finished** when every step is done or in the outbox. It says what's still going out.
+## Steps after one that sends
+
+Most of the time, a step that posts to YouTube is done in a few minutes, and the next step starts with the link.
+
+If YouTube can't be reached, the video goes to [the outbox](the-outbox.md), and there's no link yet. Then ChurchKit asks two questions about each step that comes after it:
+
+```mermaid
+flowchart TD
+  box["The video is in the outbox"]
+  uses{"Does the next step<br>use the link?"}
+  again{"Can it be done over<br>when the link comes?"}
+  now["Start it now"]
+  twice["Start it now without the link,<br>and do it over when<br>the link comes"]
+  wait["Wait for the link"]
+
+  box --> uses
+  uses -->|no| now
+  uses -->|yes| again
+  again -->|yes| twice
+  again -->|no| wait
+```
+
+Here's what that means for three steps after "Post to YouTube":
+
+| The next step | Uses the link? | Can it be done over? | What happens |
+| --- | --- | --- | --- |
+| Tell the office that the sermon is ready | No | | It's sent now |
+| Update the website | Yes, for the player | Yes. A page can be replaced | The page goes up now without a player, and is updated when the link comes |
+| Post to Facebook, "Watch it on YouTube: ..." | Yes, in the words | No. A post only goes out once | It waits for the link |
+
+ChurchKit doesn't have to guess. The tool contract says what a tool uses, and `there_already` says whether what it sends can be replaced. A step that only makes something, like a picture, can always be done over. A
+post uses the link if its words have a spot for it.
+
+**To make a step wait anyway,** the church writes it on the step. This one holds the website until the video is up:
+
+```toml
+[steps.website]
+tool = "publish"
+after = ["youtube"]
+needs = ["youtube.link"]
+```
+
+**How it goes on:** when the outbox has sent the video, "Post to YouTube" is done, and the link is there. That's the same as any other step finishing. The Facebook post is ready now, and the website is out of date, so both are started. Then the
+flow is finished.
+
+**If the video never goes out:**
+
+| What happened to it | What happens to a step that's waiting for the link |
+| --- | --- |
+| It failed, and someone has to fix it | It keeps waiting |
+| It was dropped, because it was too late or someone took it out | It's skipped, and the admin is told |
 
 ## Starting one
 

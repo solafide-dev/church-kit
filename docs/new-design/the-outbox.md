@@ -26,7 +26,8 @@ flowchart LR
   fixed --> sent
 ```
 
-- **The flow can finish.** It says what's still waiting to go out.
+- **The flow goes on.** Everything that doesn't need the video's link is done. The flow says that it's only waiting for YouTube, and doesn't hold up the next one.
+  [Flows](flows.md#steps-after-one-that-sends) explains what happens to the steps that come after.
 - **The admin hears about it once,** when YouTube stops working, with what to do.
 - **The website shows the sermon without the video.** When the video is up, the page gets it.
 - **Each video keeps its own date,** the day the sermon was preached.
@@ -127,7 +128,7 @@ start a flow, and it does nothing when nothing is waiting.
 
 If the agent has to do the sending, such as in a browser, it gets an agent task like any other.
 
-When a link comes in late, the steps that use it are done again. That's how the sermon's page on the website gets its video, even if the flow finished weeks ago.
+When a link comes in late, the steps that use it are done again. That's how the sermon's page on the website gets its video, even weeks later. A step that was waiting for the link starts then.
 
 ## Only one computer sends
 

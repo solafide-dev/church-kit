@@ -342,7 +342,7 @@ More about [agent tasks](agent-tasks.md), and about [the agent and its schedule]
 
 - **Before a flow starts,** ChurchKit tests the connections it will need, and says what's broken. Only the steps that need a broken
   connection wait. The rest of the flow runs.
-- **What can't be sent stays in [the outbox](the-outbox.md).** The flow can still finish. When the connection works again, the outbox sends what's
+- **What can't be sent stays in [the outbox](the-outbox.md).** The flow goes on with everything that doesn't need it. When the connection works again, the outbox sends what's
   waiting, oldest first. If something is too old to be useful, like a reminder for last Sunday, it's dropped, and the admin is told.
 - **If ChurchKit can't tell whether something was sent,** it looks at the place first. It doesn't send again on a guess.
 - **A check runs a few times a day,** on the agent's own schedule. It picks up unfinished agent tasks, questions nobody has
