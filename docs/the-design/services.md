@@ -1,6 +1,6 @@
 # Services, songs, bulletins and slides
 
-> **Carried over.** This is how it is today, with the names of this design. We haven't gone over it for The Design yet.
+> **Carried over.** This is how it is today, with the names of this design. We haven't gone over it for The Design yet. New in it: a service that's read again goes line by line, and what was sung is a field of its own.
 >
 > **Open:** [What's still missing about services, songs, bulletins and slides?](open-questions.md#services)
 
@@ -74,7 +74,7 @@ A PDF, made from the service. The church says what's on it with `blocks`, in the
 
 **Never printed:** notes for those who lead or prepare, and how anyone is reached.
 
-**It's made again until its day is over.** Whatever it shows counts, wherever that's kept: a line of the service, the words of a song in the library, the week's news, the design. If something changes on Saturday, there's a new one, and whoever approved the last one is asked again.
+**It's made again until its day is over.** Whatever it shows counts, wherever that's kept: a line of the service, the words of a song in the library, the week's news, the design. If something changes on Saturday, there's a new one, and people are asked again. If someone who's asked says that something in it is wrong, the agent corrects what's behind it, like a line of the service, and the bulletin is made again from that.
 
 This week's news is in a file, like `resources/churchkit/news.md`, and not in a setting. A `text` block names it. A change to a setting takes an admin's yes, and the news shouldn't.
 

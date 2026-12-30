@@ -9,7 +9,7 @@
 - Setting up a tool includes saying how to install what it needs.
 - If a website asks for a code when someone signs in, a person types it.
 - What has to be on the schedule is set up at the start, and looked at again with each update.
-- At the end of the setup, the church is asked once about reports.
+- At setup, the church is asked once whether its agent may send reports.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design). A lot of it is how it works today.
 
@@ -75,7 +75,7 @@ flowchart TD
 1. **The repository.** It's made from the template, and ChurchKit comes with it. Nothing about a person is saved before ChurchKit has seen that it's private.
 2. **What the agent can do.** ChurchKit gives it small things to try: save a file and find it again, use a browser that stays signed in, choose a file on a website, start by itself.
 3. **[The line, the skills and the command](agent.md#how-it-finds-all-of-that),** so that every new chat finds ChurchKit.
-4. **The church:** its name, where it is, its website, its time zone, which Bible it reads from, and its own statement of faith. What's on its website is looked up and only confirmed.
+4. **The church:** its name, where it is, its website, its time zone, which Bible it reads from, and its own statement of faith. What's on its website is looked up and only confirmed. If the Bible is one that ChurchKit has, readings and the website use it. Otherwise, they use the Berean Standard Bible. The list of topics begins with ChurchKit's own, and the church can change it at any time.
 5. **The owner.** "What name should I use for you, and how do you like to be reached?" From here on, a change in how ChurchKit works takes an admin's yes. The owner gives it by asking for the change.
 6. **What it wants done.** "Walk me through a normal week at your church. Which part do you wish you didn't have to think about?" One thing is set up first. The rest is written down for later.
 7. **Providers.** ChurchKit shows which ones work with this agent, and what each one costs. The church picks. The one that reaches people comes first, so that everyone who'll be asked gets [a hello](people.md#the-first-hello) and has time to answer.
@@ -91,7 +91,7 @@ At the end, the church is asked about [reports](trouble.md#reporting-a-problem),
 
 ### On another computer
 
-`churchkit setup copy` puts the church's folder on a second computer. Recordings and keys don't come along. That computer can make things, but [only one sends](outbox.md#only-one-computer-sends).
+`churchkit setup copy` puts the church's folder on a second computer, and gives that computer a name. Recordings and keys don't come along. That computer can make things, but [only one sends](outbox.md#only-one-computer-sends).
 
 ## New versions
 
@@ -123,7 +123,7 @@ flowchart TD
 ```
 
 - **Tried in a copy first.** `churchkit update` checks the church's flows, settings and own tools against the new version before anything changes. If a name clashes, or a flow uses something that's gone, the church stays on the version it has until that's settled.
-- **It's all or nothing.** If the update breaks off, the old version is still there. ChurchKit's new files and the church's changed data are saved to the repository as one change, so nobody ever gets one without the other.
+- **It's all or nothing.** If the update breaks off, the old version is still there. ChurchKit's new files and the church's changed data are saved to the repository as one change, whatever the setting `paths` says, so nobody ever gets one without the other.
 - **The church's files stay the church's.** An update never changes what a flow, a setting or something in `custom/` means. If one only has to be written differently, ChurchKit does that, and the yes it has still counts. If it would do something else afterward, ChurchKit shows the difference, and it counts after a yes.
 - **ChurchKit's own files are replaced.** If someone changed one, ChurchKit says so and shows the difference first. The agent puts that where it belongs, in a setting or in `custom/`. Before that, there's no update.
 - **Nothing is posted again, and nobody is asked again.** A week that's half done goes on where it was. The one exception is a design that would look different with the new version. People see it first.

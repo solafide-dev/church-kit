@@ -54,10 +54,10 @@ A line can be about anything that ChurchKit keeps: a sermon, a person, a flow, a
 ```text
 sermon/2026-03-08-the-good-shepherd, picture
 
-Mar 8  4:06 PM  version 1  made by the agent (churchkit.make-card)
+Mar 8  4:06 PM  version 1  made by the agent (churchkit.make-picture)
 Mar 8  4:06 PM             John Carter asked, by gmail
 Mar 8  4:40 PM             John Carter: "Can you use a lighter background?"
-Mar 8  4:58 PM  version 2  made by the agent (churchkit.make-card)
+Mar 8  4:58 PM  version 2  made by the agent (churchkit.make-picture)
 Mar 8  4:59 PM             John Carter asked, by gmail
 Mar 8  5:05 PM  version 2  approved by John Carter: "Much better, thanks"
 Mar 8  5:20 PM  version 2  sent with main-channel.post-video
@@ -79,7 +79,7 @@ There are no email addresses, phone numbers, passwords or keys in the log. Peopl
 
 [What may not be written down at all](safe.md#the-two-rules-about-teaching) is one more thing: if the agent thinks that a sermon departs from the creeds, it tells one person, and no file.
 
-There's one case in which a line is changed. If something has to [go away for good](safe.md#getting-something-away-for-good), like a name that never should have been said, its words are replaced with `[left out]`. The line itself stays.
+There's one case in which a line is changed. If something has to [go away for good](safe.md#getting-something-away-for-good), like a name that never should have been said, its words are replaced with `[left out]`. The line itself stays, and a new line says which one was emptied, and by whom. So ChurchKit can tell that one apart from an edit by hand.
 
 ## It stays small
 

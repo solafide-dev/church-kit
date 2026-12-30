@@ -89,6 +89,12 @@ messages:
     when: A day has gone by without an answer, and the step doesn't say what happens then
     words: |
       Hi {name}, I still need your answer about the {field} for {record}. Is it okay as it is?
+  - name: reminder-missing
+    subject: "Still missing: {record}"
+    to: Whoever was asked
+    when: The same, for something that's missing or that someone has to choose
+    words: |
+      Hi {name}, for {record}, I still need {what was asked for}. Do you have it, or do you know who does?
   - name: not-clear-to-me
     subject: "One more question: {record}"
     to: Whoever answered
@@ -134,7 +140,15 @@ messages:
     to: An admin
     when: An answer came from an address that isn't saved for anyone who was asked
     words: |
-      I got an answer about the {field} for {record} from {address}, and that isn't an address that I know. I haven't counted it. If it's from {who it says}, I can save the address.
+      I got an answer about the {field} for {record} from an address that I don't know. It says that it's from {who it says}. I haven't counted it. If it really is, tell me, and I'll save the address.
+  - name: answered-unasked
+    subject: "Someone else answered: {record}"
+    to: An admin
+    when: Someone whom ChurchKit knows answered, and wasn't asked
+    words: |
+      {who} wrote about the {field} for {record}: "{words}"
+
+      I hadn't asked {who}, so I haven't counted it. Should I ask {who} from now on?
 
   # ---- asking for something else
   - name: missing
@@ -193,6 +207,21 @@ messages:
       This is the first one that I've posted on {provider}: {link}. {who can see it}
 
       Does everything look right? If it does, {what happens to it now}, and from now on they go out by themselves.
+
+  - name: test-waits
+    subject: "May I post the first one? {provider}"
+    to: An admin
+    when: Something is ready to go out with a tool that hasn't had its test
+    words: |
+      {what it is} for {record} is ready, and it would be the first one that I post on {provider}. {who can see it at first}
+
+      May I send this one, so that you can look at it? Until you've seen one, the others wait.
+  - name: send-again
+    subject: "The old one has gone out: {record}"
+    to: Whoever approves it, or an admin
+    when: Something that went out by email was made again
+    words: |
+      There's a new {field} for {record}, because {why}. The old one went out by email to {who has it}. Should I send them the new one?
 
   # ---- telling someone
   - name: hello
@@ -320,9 +349,27 @@ messages:
   - name: didnt-run
     subject: "Something didn't start by itself"
     to: Whoever `problems` names
-    when: Something on the schedule, or a flow with `starts`, is long overdue
+    when: Something on the schedule, or a flow with `starts`, is more than 20 hours late
     words: |
       {what} should have started by itself {when}, and it didn't. I've done it now. If this happens again, my schedule has to be looked at.
+  - name: key-got-out
+    subject: "Please make a new key for {provider}"
+    to: An admin
+    when: A key was saved or sent where it doesn't belong
+    words: |
+      The key for {provider} was {where it got out}. I've taken it away there, but that isn't enough, because someone may have seen it. It has to be made new: {what to do}. Until then, {what waits}.
+  - name: second-way-used
+    subject: "{provider} didn't work, so I used {the other one}"
+    to: Whoever `problems` names
+    when: A step of the church's own tried one way, and then the other
+    words: |
+      {provider} didn't work for {record}: {why}. I used {the other one}, and it's {where it is}. {provider} still has to be fixed: {what to do}.
+  - name: old-one-went-up
+    subject: "I had to correct a post: {record}"
+    to: Whoever `problems` names
+    when: An older version went up after a newer one was made, and ChurchKit corrected it
+    words: |
+      An older version of {record} was up on {provider} for {how long}. I've corrected it: {link}. What was different: {what}.
   - name: not-saved
     subject: "The church's work isn't being saved"
     to: Whoever `problems` names

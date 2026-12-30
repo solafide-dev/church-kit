@@ -26,12 +26,12 @@ It's all in `design/`.
 | `website/` | The website's icons, its stylesheet and its templates. Everything in it can be seen by anyone, apart from notes and templates | The agent |
 | `fonts/`, `art/` | Font files with their licenses, the logo, and pictures that are used every week | ChurchKit, when the agent hands them in with `churchkit look add` |
 | `collection/` | Everything that a person has said yes to | ChurchKit |
-| `approved/` | The yes to a design that code fills in | ChurchKit |
 
 - **Twelve colors have names** that everything can count on: `bg`, `surface`, `text`, `muted`, `line`, `accent`, `accent-soft`, `band`, `band-text`, `band-muted`, `band-line` and `on-accent`. Each has a default. A church can add its own.
 - **Only fonts whose files are there** can be drawn. Four come with ChurchKit: Figtree, EB Garamond, Bebas Neue and Anton.
 - **Every picture says where it's from:** made by the agent, the church's own, or found. One that was found needs a license that allows it.
 - **What a person fixed in their own words** stays in `language.md` the way they said it.
+- **A yes to a design** is kept in `data/agreed/`, like every other yes to something that the church has.
 
 > **Open:** [Which fields does `design.yaml` have?](open-questions.md#look-file)
 
@@ -73,7 +73,7 @@ What a program can't tell is whether it's good. That's why a person looks.
 
 It shows the title, and the passage and the speaker if there are any. It can show the date and the church's name. It never has a label for something that isn't there.
 
-The agent makes the art itself: it draws it, or uses its own tool for pictures, from what the sermon is about. It looks at each picture before a person does. If the church wants a choice, the agent makes up to three, and choosing one is the yes.
+The agent makes the art itself: it draws it, or uses its own tool for pictures, from what the sermon is about. It looks at each picture before a person does. If the church wants a choice, the setting `choices` says how many the agent makes, up to three, and choosing one is the yes.
 
 A picture that a person sends instead is taken too, if it's at least 1920 by 1080, about that shape, and not see-through. If it isn't, ChurchKit says what's wrong with it.
 

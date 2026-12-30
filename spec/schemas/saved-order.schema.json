@@ -30,7 +30,7 @@
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 200,
-   "description": "What the service is called, like \"Morning worship\"."
+   "description": "What it's called, like \"Morning worship\"."
   },
   "time": {
    "$ref": "common.schema.json#/$defs/clock",

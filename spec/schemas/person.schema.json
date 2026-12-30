@@ -97,7 +97,7 @@
     }
    }
   },
-  "at_once": {
+  "every_way": {
    "type": "boolean",
    "description": "Whether to ask by every way at the same time. It's still one question. When it's settled, the other ways are told.",
    "default": false

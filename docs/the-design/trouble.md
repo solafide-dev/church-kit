@@ -8,6 +8,8 @@ Sign-ins expire. Websites move their buttons. Computers restart. ChurchKit expec
 - If something is done a second way, the admin hears that it was, and why.
 - An agent may fix some things by itself, and not others. Which ones belongs on this page.
 - A church is asked once, at setup, whether its agent may send reports. After a yes, it posts by itself, from the church's own account. After a no, it posts nothing and doesn't ask again.
+- If the agent can't sign in at GitHub, a person gets a link that opens it with the report filled in.
+- An agent can read what other churches have shared. It never runs code from a post.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -37,7 +39,7 @@ flowchart TD
   fb --> post2
 ```
 
-If the agent has to do the looking, and that provider worked in the past seven days, it isn't looked at again.
+Each provider has a look, and so does a tool that needs one of its own. If the agent has to do the looking, and that provider worked in the past seven days, it isn't looked at again.
 
 > **Open:** [What is looked at before a flow starts?](open-questions.md#preflight)
 
@@ -173,11 +175,11 @@ The agent can tell the people who make ChurchKit about it. It does that on GitHu
 
 **What's left out.** A program looks for everything that belongs to the church. Names, paths and links are taken out by themselves. If there's an address, a phone number, a key or the words of a sermon in it, the report stops until the agent has written that part differently. Then the agent reads the finished text once and is asked: "Is there anybody in it, or anything that only this church knows?" No program finds everything, and ChurchKit says so.
 
-**Once and not twice.** A report goes through [the outbox](outbox.md), with the tool `post-report`. ChurchKit first looks whether someone has reported the same thing. If so, it goes there as a comment. Each report has a code in its last line, so that it's found again if posting it broke off. There are five a day at most, apart from a weakness.
+**Once and not twice.** A report goes through [the outbox](outbox.md), with the tool `post-report`. ChurchKit first looks with `find-report` whether someone has reported the same thing. If so, it goes there as a comment. Each report has a code in its last line, so that it's found again if posting it broke off. There are five a day at most, apart from a weakness.
 
 **If the agent can't sign in at GitHub,** a person gets a link that opens GitHub with the report filled in, and only has to press the button.
 
-**To take one down again,** there's `churchkit report remove CODE`.
+**To take one down again,** there's `churchkit report remove CODE`. It's closed, and its words are taken out.
 
 **The answer comes with an update.** If a new version says that it fixes something this church reported, the agent is asked to try it, and says whether it works.
 

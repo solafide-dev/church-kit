@@ -4,6 +4,7 @@
  "title": "Agent task: status",
  "description": "Where one agent task stands. The instructions are next to it, in `task.md`.",
  "x-status": "partly",
+ "x-explained": "agent-tasks.md",
  "x-kept": "work/agent-tasks/<code>/status.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
@@ -30,7 +31,7 @@
    "x-refers-to": [
     "run"
    ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`",
+   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
    "description": "Which run it's for. Left out when it's for no flow, like checking a provider."
   },
   "step": {
@@ -181,6 +182,21 @@
      "pattern": "\\S",
      "maxLength": 200,
      "description": "The id that the website gave it."
+    },
+    "more": {
+     "type": "object",
+     "description": "Whatever else the tool needs to go on with the same post, like the number of the upload.",
+     "propertyNames": {
+      "$ref": "common.schema.json#/$defs/field-name"
+     },
+     "additionalProperties": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 500,
+      "description": "What it says."
+     },
+     "x-key": "a name"
     }
    }
   },
@@ -208,7 +224,6 @@
    "description": "Why it failed or was withdrawn."
   }
  },
- "x-explained": "agent-tasks.md",
  "examples": [
   {
    "task": "4f2a",

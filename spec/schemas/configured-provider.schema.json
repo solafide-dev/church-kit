@@ -4,10 +4,12 @@
  "title": "Configured provider",
  "description": "A provider that this church has set up, with an id.",
  "x-status": "partly",
+ "x-explained": "tools.md#a-configured-provider",
  "x-kept": "config/providers/<id>.yaml",
  "x-format": "yaml",
  "x-writer": "The church, with its agent",
  "x-also": [
+  "The name of the file is the `id`.",
   "No key, password or code is in it.",
   "`account` is there if the provider asks for one.",
   "The provider in `looks_with` has the same `account`.",
@@ -76,6 +78,19 @@
     "keys"
    ]
   },
+  "computers": {
+   "type": "object",
+   "description": "Settings that are different on one computer, like the path of a folder. They win over `settings`.",
+   "propertyNames": {
+    "$ref": "common.schema.json#/$defs/id",
+    "description": "A computer."
+   },
+   "additionalProperties": {
+    "type": "object",
+    "x-write": "the settings that are different there, by name"
+   },
+   "x-key": "The id of the computer, like `office`"
+  },
   "looks_with": {
    "$ref": "common.schema.json#/$defs/id",
    "description": "Another configured provider that sees the same account. ChurchKit uses it to check what was sent.",
@@ -87,7 +102,6 @@
    ]
   }
  },
- "x-explained": "tools.md#a-configured-provider",
  "examples": [
   {
    "id": "main-channel",

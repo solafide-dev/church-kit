@@ -55,6 +55,17 @@
     }
    },
    "x-key": "The title, as it's used in a flow after `title.`"
+  },
+  "look_up_in": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 300,
+   "description": "A list of people that the church keeps somewhere else. ChurchKit looks someone up there when it's asked, and keeps nothing of it.",
+   "x-write": "A file like `work/directory.csv`, or the id of a configured provider that has the tool `list-people`",
+   "x-open": [
+    "people-kept"
+   ]
   }
  },
  "examples": [

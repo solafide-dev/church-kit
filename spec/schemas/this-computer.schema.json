@@ -1,0 +1,39 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "this-computer.schema.json",
+ "title": "This computer",
+ "description": "Which computer this is. It's outside the church's folder, so that a copy of that folder doesn't take itself for the original.",
+ "x-status": "proposed",
+ "x-kept": "~/.churchkit/computer.json",
+ "x-format": "json",
+ "x-writer": "ChurchKit",
+ "x-open": [
+  "one-computer"
+ ],
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "folders"
+ ],
+ "properties": {
+  "folders": {
+   "type": "object",
+   "description": "Each church folder on this computer that's in use, and the name this computer has there. A folder that isn't here is only a copy, and never sends anything.",
+   "propertyNames": {
+    "type": "string"
+   },
+   "additionalProperties": {
+    "$ref": "common.schema.json#/$defs/id",
+    "description": "The id of this computer, as it is in `data/computers.json`."
+   },
+   "x-key": "the path of the folder"
+  }
+ },
+ "examples": [
+  {
+   "folders": {
+    "/home/agent/church": "agent"
+   }
+  }
+ ]
+}

@@ -1,7 +1,8 @@
 # What isn't decided yet. The page "Open questions" is made from this, and every page that depends on one links to it.
 #
-#   talk: true   it has to be talked over. Without it, a yes to the proposal is enough: it follows from what was
-#                decided, or it's how ChurchKit works today.
+#   talk: true   it has to be talked over. Without it, a yes to the proposal is enough.
+#   new: true    a yes is enough, but it neither follows from a decision nor is it how ChurchKit works today.
+#   not_yet: true  the proposal isn't on the pages yet. They have it another way, or not at all.
 #   decided      what was decided before that touches it, in the words it was written down in, with its number.
 #
 # The questions in the group "first" are talked over first, in this order, because others depend on them.
@@ -27,18 +28,19 @@ questions:
     choices:
       - "**The sermon of that day.** If someone began it earlier in the week, that's the one. If not, it's begun now. The recording is then looked for, and has to fit that day."
       - "**Whatever the first step finds.** Each new recording begins a sermon, and its date comes from the file's name or from a person. That's how it is today."
-    proposed: "The sermon of that day. If there are two that day, the flow runs for each of them. `{ at: Thursday 09:00, for: Sunday }` means next Sunday's. A flow that watches for something new, like a podcast, says `finds` and names the tool."
-    also: "It also has to be said which file fits. Proposed: one that was put in the folder since that day began, or that has that day in its name. If two fit, ChurchKit asks. An import looks for a sermon with the same date and title first, so that one that's here already doesn't get a second record."
+    proposed: "The sermon of that day. If there are two that day, the flow runs for each of them. If there's none, one begins with only its date. It's the same for a service. `{ at: Thursday 09:00, for: Sunday }` means next Sunday's. A flow that watches for something new, like a podcast, says `finds` and names the tool."
+    also: "It also has to be said which file fits. Proposed: if there's a date in its name, that has to be the day. If there's none, it's the day that it was put there. If two files fit, or one file fits two sermons, ChurchKit asks. An import looks for a sermon with the same date and title first, so that one that's here already doesn't get a second record."
   wait-for-optional:
     group: first
     talk: true
+    not_yet: true
     title: Should a step wait for what it could use, if this flow is making it?
     why: "A YouTube video can go up without subtitles. If a church forgets to write `requires: [sermon.subtitles]`, the video goes out before the subtitles are done, and nobody notices until someone looks. The same goes for the evened-out sound."
     decided: "Of what's only nice to have: \"that has to be defined church by church\" (68). The pages have it that way now."
     choices:
       - "**Only what's in `requires`.** Everything is said out loud. A forgotten line means that it goes out without."
       - "**Whatever this flow makes, unless the church says not to.** If a flow has a step for subtitles, it's because the church wants them. A step that shouldn't wait says so, like `without: [sermon.subtitles]`. This changes what was decided."
-    proposed: "The second one, because it's safe if someone forgets. It leaves out whatever only comes back from the outbox: if YouTube is down for three weeks, the website can't wait three weeks for the video's link."
+    proposed: "The second one, because it's safe if someone forgets. It only counts what a step always makes. What a step may find, like a passage, is waited for only with `requires`, or some flows would wait for themselves. And it leaves out whatever only comes back from the outbox: if YouTube is down for three weeks, the website can't wait three weeks for the video's link."
   chat-answers:
     group: first
     talk: true
@@ -68,7 +70,7 @@ questions:
       - "**One place for each post,** by provider and tool: `sermon.posts.main-channel.post-video` has its title, words, link, and when it went up. The name in a flow is long, and it can't mean anything else."
       - "**By a name that the flow gives,** like the step's name: `sermon.posts.youtube.link`. It's shorter, but it changes when someone renames a step."
     proposed: "The first one."
-    also: "Each post's title and words then have a version and a yes of their own. Once a post is up, only `change-post` changes its words. No other tool writes them over."
+    also: "Each post's title and words then have a version and a yes of their own. Once a post is up, only `change-post` changes its words. It brings the new ones along, and they're in the record once the change is up."
   church-record:
     group: first
     talk: true
@@ -96,10 +98,11 @@ questions:
     title: What still happens after a flow is finished?
     why: "Someone corrects the speaker of a sermon from last year. Should its picture and its video be made again, and people asked again?"
     decided: "\"The flow can finish while an entry is open, and says so\" (53). So it's finished when every step is done, skipped or in the outbox."
-    proposed: "Nothing happens by itself. ChurchKit says what still shows the old name, and someone can ask for it. The website is the exception: it always shows the last version, so it's published again right away. And a service isn't finished before its day is over."
+    proposed: "As long as something of it is still in the outbox, everything goes on as before: what changes is made again, and asked about again. After that, nothing happens by itself. ChurchKit says what still shows the old name, and someone can ask for it. The website is the exception: it always shows the last version, so it's published again right away. And a service isn't finished before its day is over. When it is, whatever still waits for a yes is closed."
   flow-cant-say:
     group: flows
     talk: true
+    not_yet: true
     title: What should a flow be able to say that it can't yet?
     why: "Churches were told that they can ask for these, and nothing in The Design does them."
     choices:
@@ -117,16 +120,19 @@ questions:
     proposed: "One plain list of fields and steps, like `[sermon.subtitles, step.level]`. It can only add to what a tool needs, and never take away."
   same-field-twice:
     group: flows
+    new: true
     title: Can two steps make the same field?
     why: "Say a flow brings in a podcast episode with its picture, and another step makes the church's own picture. Both make `sermon.picture`. And in an ordinary Sunday flow, three steps could each find the passage."
     proposed: "Not if both always make it: ChurchKit says so before the flow starts. What a tool only may give, like a passage that it found, can come from several. It fills a field that's empty, and never replaces what someone else gave. If a tool finds something else than what's there, ChurchKit points it out."
   changed-fields:
     group: flows
+    new: true
     title: What if a step changes a field that other steps use?
     why: "`cut-recording` cuts the recording down to the sermon, and moves every time in the transcript. If the subtitles are made at the same moment, they're wrong. A step runs when its data is there, and the transcript is there both before and after."
-    proposed: "Every other step that needs or uses the field waits for the change, except the ones that the changing step itself needs. What a step changes itself never makes its own work out of date, and a yes that the field had stays."
+    proposed: "Every other step that needs or uses the field waits for the change, except the ones that the changing step itself needs. A tool that only adds a line to a list, like one more copy of the recording, holds up nobody. What a step changes itself never makes its own work out of date, and a yes that the field had stays."
   leveled:
     group: flows
+    new: true
     title: Is the evened-out sound a field of its own?
     why: "If `level-audio` changed `sermon.recording`, then the transcript would be made from an older one."
     proposed: "Yes: `sermon.leveled`. The recording stays as it is, and a step can wait for `sermon.leveled` by name. `make-video` then also works for a sermon that was filmed: it puts the new sound with the film."
@@ -134,10 +140,11 @@ questions:
     group: flows
     title: What is made again when something changes?
     why: "ChurchKit knows what each result was made from. If it went by that alone, a corrected title would transcribe an hour of sound again, and one corrected word would write every post again."
-    proposed: "Each contract has a short list, `remade_with`, that says which changes count. The transcript and the summary go by the recording as it arrived. The picture goes by the four things that are on it. The website goes by everything it shows. [The list of tools](tool-list.md) has it for each one."
+    proposed: "Each contract has a short list, `remade_with`, that says which changes count. The transcript and the summary go by the recording as it arrived. The picture goes by the four things that are on it. The website goes by everything it shows, except the church's look: a new look goes online with a flow of its own, after someone has seen it. [The list of tools](tool-list.md) has it for each one."
     also: "The number from today stays as a setting: if a sermon is transcribed again, 5 different words in 100 make what was written from it out of date."
   flow-changes:
     group: flows
+    new: true
     title: What does a change to a flow mean for sermons that are on it?
     why: "Someone renames a step, or adds one that posts to Facebook, while last Sunday's sermon is still waiting for a yes. Today, a renamed step is a new step, and is done again, even if it's a post."
     proposed: "Everyone follows the new version, as the table on the page says. A renamed step is the same step if its tool and settings are the same. A new step that sends doesn't reach back to a sermon that has already gone out."
@@ -148,31 +155,34 @@ questions:
     proposed: "`churchkit flow start sunday --missing sermon.summary` puts them on it, and `churchkit flow stop` takes one off, together with what it still has in the outbox. A sermon can be on two flows, and nothing is made twice. A summary that's there but has no yes isn't made again. People are asked about it."
   goes-out:
     group: flows
+    new: true
     title: What happens if the day to go out has passed?
     why: "A clip should go out on Wednesday at noon, and the computer was off until Friday. The outbox says that a post is sent even if it's late."
     decided: "Each tool says what to do when it's late, and a church can change that (53)."
-    proposed: "Something that was given a day isn't sent late by itself. ChurchKit asks for a new day. A computer that slept for a week shouldn't post seven things at once when it wakes up. Without a day, being late is fine."
+    proposed: "Something that was given a day isn't sent late by itself, no matter if the computer was off or the website was down. ChurchKit asks for a new day. A computer that slept for a week shouldn't post seven things at once when it wakes up. Without a day, being late is fine."
   goes-to:
     group: flows
     title: Can one sermon go to fewer places than its flow says?
     why: "\"Don't put this one on Facebook.\" The family asked, or the picture doesn't fit there."
-    proposed: "`sermon.goes_to` lists where it's posted, by provider or by tool, like `church-page.post-story`. The other steps that post are skipped for that sermon. It's only about posts. The website has `public`."
+    proposed: "`sermon.goes_to` lists where it's posted, by provider or by tool, like `church-page.post-story`. The other steps that post are skipped for that sermon, and what's waiting in the outbox for another place is dropped. It's only about posts. The website has `public`."
   own-rules:
     group: flows
     title: What can a church's own rule say?
     why: "If a sermon breaks a rule, only that sermon waits. Today, a rule can also only warn, leave old sermons alone, or notice what didn't happen, like a sermon that's on YouTube and not in the podcast."
-    proposed: "What has to be there, what it has to look like, since when, and whether it holds the sermon or only tells the admin. A rule about what didn't happen can come later, if a church needs it."
+    proposed: "All of that stays: what has to be there, what it has to look like, since when, and whether it holds the sermon or only tells the admin. With `within: 7 days`, it's about something that should have happened by then. If none of that can say it, a few lines of code can."
     also: "A rule that holds something back is a second hard stop. [That's a question of its own](open-questions.md#other-stops)."
   many-at-once:
     group: flows
+    new: true
     title: What keeps 200 old sermons from asking an elder 200 questions?
     why: "A flow with an approval that brings in an archive would send one message for each sermon."
     proposed: "A flow works on five records at one time, unless it says otherwise with `at_once`. The next one begins when one is finished. This Sunday's always goes first."
   ask-when:
     group: flows
+    new: true
     title: When does ChurchKit ask for something that's missing, and whom?
     why: "The passage is missing. The transcript may name it, but that's done only after an hour. If ChurchKit asks right away, someone answers for nothing. If it waits, the picture waits too."
-    proposed: "It asks as soon as no step is left that could give it. With the settings that come with it, no step makes up a title, so that's asked for right away. One message asks one person for everything that's missing, and what they don't give is asked of the next one."
+    proposed: "It asks as soon as no step is left that could give it. With the settings that come with it, no step makes up a title, so that's asked for right away. One message asks one person for everything that's missing at that time, and what they don't give is asked of the next one."
     also: "`missing` in the church's settings is one line for everything. Asking someone else for the recording than for the title could come later."
   examples:
     group: flows
@@ -183,46 +193,54 @@ questions:
   # ------------------------------------------------------------------ data
   file-format:
     group: data
+    new: true
     title: Which files are YAML, and which are JSON?
     why: "TOML turned out to be odd for a flow. Every page now shows YAML for what a church writes, and JSON for what ChurchKit writes. Settings and providers are TOML today, and nobody has said yes to changing those."
     decided: "\"`church.toml` stays the church's own\" (4). It still is. It would only have another form and another place, `config/church.yaml`."
     proposed: "YAML for everything that people and agents write: flows, settings, providers, rules. JSON for everything that ChurchKit writes. YAML is read strictly, so that `10:30` stays a time."
   versions:
     group: data
+    new: true
     title: Where are old versions kept, and for how long?
     why: "\"Show me the picture that John approved\" only works if that picture is still there. Today, each record has its history inside it."
     decided: "\"Every record keeps a history, and every part says which kit wrote it\" (22). That stays true: the versions are here, and the log says who changed what and why."
     proposed: "In `data/versions/`, for words and pictures, for as long as the record is there. A transcript or an order of service keeps only what changed. Of a recording or a video, only the fingerprint is kept."
   links:
     group: data
+    new: true
     title: How does one record point to another?
     why: "A clip belongs to a sermon, a sermon to a service, a service has songs in it. Today, some of these are ids, and some are found by the date."
     proposed: "Always by id: `clip.sermon`, `sermon.service`, and the song of each line in `service.songs`. ChurchKit fills in the service when there's one on that day, and asks if there are two. A name can go on from there: `clip.sermon.title`."
   own-kinds:
     group: data
-    title: Can a church add its own fields to a sermon?
-    why: "A church can have its own kinds of records. But what about a link to the handout, on every sermon? The name could meet one that ChurchKit adds later."
-    decided: "A church makes its own fields, tools and flows (9), and a name of its own doesn't need `custom-` in front (70)."
-    proposed: "Yes, as `sermon.own.handout`. Unlike a tool, a field has no provider in front of it that keeps the names apart, so `own` does that. A file in `custom/fields/` says what it is. The website and the bulletin can show it."
+    new: true
+    title: What is a field of the church's own called?
+    why: "A church wants a link to the handout on every sermon. Its name could meet one that ChurchKit adds later."
+    decided: "\"A church makes its own pieces, tasks, tools\" and checks (9), and the `custom-` in front of a church's own names \"is not needed\" (70)."
+    proposed: "`sermon.own.handout`. Unlike a tool, a field has no provider in front of it that keeps the names apart, so `own` does that. A file in `custom/fields/` says what it is. The website and the bulletin can show it."
   agent-notes:
     group: data
+    new: true
     title: What is `agent/` for now that there's a log?
     why: "Today, agents write down decisions, problems with their solutions, and how each key was made, in five kinds of files. The log now has the decisions."
-    decided: "What the makers of ChurchKit change in a church's repository is written in that church's `agent/decisions.md`, and every command shows it to the agent until it's read (12)."
-    proposed: "Decisions go in the log. How each provider was set up is kept with the provider, and notes about a website are in `resources/`. What the makers change gets lines in the log as `makers`, and the next command shows them. One page stays, `agent/notes.md`, for what fits nowhere else: accounts and whose they are, what was offered and turned down, and what to do when something is lost."
+    decided: "\"A change we make in a church's repository is written in that church's `agent/decisions.md`\" (12). Today, every command also shows it to the agent until it's read."
+    proposed: "Decisions go in the log. How each provider was set up is kept with the provider, and notes about a website are in `resources/`. What the makers change gets lines in the log as `makers`, and the next command shows them. Two pages stay: `agent/notes.md`, for what fits nowhere else, like accounts and whose they are, what was offered and turned down, and what to do when something is lost. And `agent/for-the-church.md`, which tells the people at the church how it all works here."
   saving:
     group: data
+    new: true
     title: What stops a save, and what doesn't?
     why: "Today, one mistake in any file stops the whole save. Now, ChurchKit counts on a save right after each post, so that another computer doesn't post it again."
-    proposed: "Only the file with the mistake is held back. A key or a password holds back the file it's in, everywhere. An address or a phone number holds back a file too, but not a sermon: if a preacher reads one out, it's only pointed out. The church's own address and number don't count. No recording is ever saved, and nothing over 10 MB. A repository that anyone can read stops everything."
+    proposed: "Only the file with the mistake is held back. A key or a password holds back the file it's in, everywhere. An address or a phone number holds back a file too, but not what people will read anyway, like a sermon or this week's news: there, it's only pointed out. The church's own address and number don't count. No recording is ever saved, and nothing over 10 MB. A repository that anyone can read stops everything."
     also: "If both computers changed the same line, the agent gets a task that shows both. To find out whether the repository is private, ChurchKit looks at it without a key, the way a stranger would."
   search:
     group: data
+    new: true
     title: How does someone look through the records?
     why: "\"When did we last preach on Romans?\" \"Which songs haven't we sung in a year?\" Today, no command searches titles or transcripts."
     proposed: "`churchkit find` takes words and fields: `churchkit find sermon --passage Romans`, `churchkit find song --not-sung-since 2025-12-01`."
   typed-by-hand:
     group: data
+    new: true
     title: Whose word is it if someone changes a record in its file?
     why: "Agents and people can open a record's file and type. Today, that counts as a person's word. Then an agent that types a summary into the file has gotten around the elder's yes."
     proposed: "It's nobody's word. ChurchKit makes it the next version and says that it was changed by hand. If its step has an `approval` line, it needs that yes. A person's word comes in with `churchkit set`."
@@ -234,13 +252,13 @@ questions:
     title: Which tools are there, and what are they called?
     why: "[The list](tool-list.md) has every one, with its name, its contract, its settings and what's used if they're left out. That a name means a contract is decided. Which names there are isn't, and a church writes them in its flows."
     decided: "Every tool is offered by a provider, and `whisper.transcribe` is how it's written (69, 70)."
-    proposed: "The list as it is, gone over once, group by group. Most of the tools are the ones of today. The new ones are marked."
+    proposed: "The list as it is, gone over once, group by group. Most of the tools are the ones of today. The new ones are marked. A few of today's have another name, like `make-picture`, which was `make-card`."
     also: "What's inside a tool is called a **part**, so that nobody mixes it up with a step of the flow. That word is new, too."
   helper-tools:
     group: tools
     talk: true
     title: Which providers should ChurchKit come with?
-    why: "[The list](provider-list.md) has the 26 ways that exist today, and seven new ones: Cohere, Gmail, a mail server, OpenLP, reports on GitHub, a person who posts by hand, and the church's own chat. Nobody has built those as they stand here. For some that exist, instructions are missing, like reading and changing a post on YouTube and Facebook."
+    why: "[The list](provider-list.md) has the ways that exist today, and four new ones: Cohere, a mail server, reports on GitHub, and a person who posts by hand. Nobody has built those. For some that exist, instructions are missing, like reading and changing a post on YouTube and Facebook."
     decided: "Cohere \"is added as a second transcriber\", and whether it becomes the default \"is settled after it has been used on real sermons\" (41). A helper can be \"an Orca worker, an AI on the command line, a model's API\" (64). Only the last one is on the list."
     proposed: "What exists today first, with what's missing from its instructions, and Cohere. Then a helper on the command line, like Claude Code or Codex. The others when a church needs them."
   provider-files:
@@ -248,33 +266,37 @@ questions:
     talk: true
     title: "How does a church write down its providers: one list, or a file for each?"
     why: "A church has five or ten of them, and an agent changes one at a time."
-    decided: "\"Providers that are enabled just live in a list that contains config\" (69)."
+    decided: "\"I'd almost rather providers that are enabled just live in a list that contains config\" (69)."
     choices:
       - "**One list,** `config/providers.yaml`. Everything is in one place, the way it was said."
       - "**A file for each,** like `config/providers/main-channel.yaml`. A yes then covers one provider, a mistake in one doesn't stop the others, and two people don't change the same file."
     proposed: "A file for each. The pages have it that way, and it isn't what was said, so it needs a yes."
-    also: "Where a setting can be: with the step, with a tool of that provider, or with the provider. The closest one to the step wins, and ChurchKit's own default comes last."
+    also: "Where a setting can be: with the step, with a tool of that provider, with one computer, or with the provider. The closest one to the step wins, and ChurchKit's own default comes last."
   preflight:
     group: tools
+    talk: true
     title: What is looked at before a flow starts?
     why: "If the agent has to look, that's one task in a browser for each provider, before every flow."
     decided: "\"Each tool and provider brings its own look, for the settings it is used with. The flow runs them all before its first step\" (52)."
-    proposed: "Every provider of the flow, with the settings of its steps, so that a playlist that was renamed shows up before the work begins. One change: a look that the agent has to do can be left out if that provider worked in the past seven days."
+    proposed: "Every provider of the flow, and every tool that has a look of its own, with the settings of its steps. So a playlist that was renamed shows up before the work begins. One change: a look that the agent has to do can be left out if that provider worked in the past seven days."
   look-with:
     group: tools
+    new: true
     title: Can one provider post and another one look?
     why: "The agent posts in a browser, and YouTube's public pages show whether it's there. Those are two providers for one channel. But public pages don't show a draft, or a video that only people with the link can see."
     proposed: "Yes, with `looks_with`, for looking afterward. Before something is sent, and after a sending that broke off, the provider that posts looks itself, because only it can see everything. For a podcast, `looks_with` also finds the address of the sound file, which the website needs."
   keys:
     group: tools
+    new: true
     title: Where are keys kept, how do they get there, and who notices when one ends?
     why: "A key can end after a year. Today, the first sign is a step that fails on a Sunday. A church with two Facebook pages can only keep one key. And the agent's computer is often one that nobody at the church can reach."
-    proposed: "In the environment, in `.env`, or in the agent's own safe storage. The agent makes a key in its own browser if it can, and saves it with a command that doesn't print it. A tool's code never sees a key: it hands ChurchKit a request, and ChurchKit puts the key on it, only for the addresses that the provider names. When a key ends on a certain day, ChurchKit writes that down and tells the admin two weeks before."
+    proposed: "In the environment, in `.env`, or in the agent's own safe storage. The agent makes a key in its own browser if it can, and saves it with a command that doesn't print it. A tool's code never sees a key. ChurchKit uses it, only for the addresses that the provider names: it puts a token on a request, signs in to a mail server, or hands a key file to `ssh`. When a key ends on a certain day, ChurchKit writes that down and tells the admin two weeks before."
   test-post:
     group: tools
+    new: true
     title: What does a test have to show, and what waits for it?
     why: "A provider that can read a website may still not be able to post there. YouTube takes a short test, and throws away a whole sermon if the channel isn't verified."
-    proposed: "The first thing that a tool posts is its test: a real sermon, hidden if the website can do that. The admin sends it off, looks at it, and then it's made public or taken down. Until then, the others wait in the outbox. A tool with no test on the provider's list doesn't wait. A new way under the same id needs a new test. On Facebook, a test can't be hidden, so it has to be a sermon that the church is glad to have there."
+    proposed: "The first thing that a tool posts is its test: a real sermon, hidden if the website can do that. The admin hears when one is ready, says that it may go, looks at it, and then it's made public or taken down. Until then, the others wait in the outbox. A tool with no test on the provider's list doesn't wait. A new way under the same id needs a new test. On Facebook, a test can't be hidden, so it has to be a sermon that the church is glad to have there."
   second-way:
     group: tools
     title: Can a church have a second way for when the first one fails?
@@ -283,22 +305,27 @@ questions:
     proposed: "As decided. The church can also change the provider under the same id. What's waiting then goes out the new way."
   tool-code:
     group: tools
+    new: true
     title: How is a tool's own code written?
     why: "An agent that builds something for a church has to know what its code gets and what it gives back. The page has a first draft."
     proposed: "One Python function, `run(work)`, in a file with the tool's name, and one file for each part if there are several. ChurchKit's own tools are written the same way."
   runbooks:
     group: tools
+    new: true
     title: How is a runbook written?
     why: "An agent task has exact steps, with whole paths. Nothing says yet how the title and the paths get into them, or what happens if a sermon has no picture."
     decided: "What an AI is asked is shaped three ways, all kept: a setting, added instructions, and \"a whole prompt of the church's own\" (10)."
     proposed: "A page of plain text with names in braces, like `{record.posts.this.title}`. ChurchKit checks that every name exists. A line that needs something this sermon doesn't have is left out. A church's own whole text goes in `custom/runbooks/`, and takes the place of ours."
   learning:
     group: tools
+    new: true
+    not_yet: true
     title: Should ChurchKit remember what people say when they approve something?
     why: "The pastor asks for a lighter background. This picture is made again. Next week's is dark again."
     proposed: "The agent asks: \"Should I remember this for the next ones?\" After a yes, it's kept with the tool, in their own words, and goes along with every later task. Today, that exists only for the look."
   record-prefix:
     group: tools
+    new: true
     title: "Does a contract say `record.title` or `sermon.title`?"
     why: "Every name says what it belongs to. But a few tools work on several kinds, like sending a file."
     proposed: "`record.title` in contracts, for whatever the step works on, and `sermon.title` in flows, where it's always clear."
@@ -319,7 +346,7 @@ questions:
     choices:
       - "**The yes comes before it's sent, and covers everything that goes out:** the title, the words, the picture and the video. It's for a church where someone wants one last look. That is a message that gathers everything, for one step."
       - "**It isn't allowed there.** Each thing has its own approval where it's made."
-    proposed: "The first one, because some churches will ask for it."
+    proposed: "The first one, because some churches will ask for it. The yes is kept with the entry in the outbox, for exactly the versions that it sends."
     also: "A sermon's video is too big for most mailboxes. Proposed: over 20 MB, its first minute and three pictures from it go along, and the message says so."
   yes-covers:
     group: people
@@ -330,19 +357,19 @@ questions:
     choices:
       - "**Everything that the step made.** All of it is in the message. The picture waits until an elder has answered."
       - "**Only what the tool always makes,** which is the summary. The passage is used right away, and the elder sees it with the summary. It's faster, and a passage that nobody has seen can end up on the picture. But the picture has a yes of its own."
-    proposed: "The first one, because it's what was decided. A church that doesn't want the wait gives the passage itself, or takes it from the order of service."
+    proposed: "The first one, because it's what was decided. A church that doesn't want the wait gives the passage itself, or takes it from the order of service. What a person gives doesn't need the yes of a step that only might have found it."
   settling:
     group: people
     talk: true
     title: What happens after a no?
     why: "\"The step waits\" isn't an end. Someone has to change it, drop it, or decide."
     decided: "Something that has \"a no\" \"is sent by nothing\" (71)."
-    proposed: "Whoever may settle it hears about it right away, with the words of the no. They can ask for a change, or take the sermon off the flow. They can also decide that it goes out anyway, and the log says that they did. That last one means that an admin can overrule an elder. It's that way today."
+    proposed: "The same goes for someone who wants a change after others have said yes: it isn't sent before it was made over. After a no, whoever may settle it hears about it right away, with the words of the no. They can ask for a change, or take the sermon off the flow. They can also decide that it goes out anyway, and the log says that they did. That last one means that an admin can overrule an elder. It's that way today."
   messages:
     group: people
     talk: true
     title: What exactly does each message say?
-    why: "The agent sends messages exactly as they're written. So every one has to be written. [The list](lists.md#messages) has a first draft of all of them."
+    why: "The agent sends messages exactly as they're written. So every one has to be written. [The list](lists.md#messages) has a first draft of each one."
     proposed: "Go through them once, one by one, since every person at a church sees them."
   person-known:
     group: people
@@ -358,20 +385,23 @@ questions:
     proposed: "The long form stays, for a church that needs it: one of several, two, all, one of each, or one after another. Each person counts once, and one no holds it. If there are fewer people than yeses, ChurchKit says so when the flow is checked."
   titles-list:
     group: people
+    new: true
     title: Is there a list of titles, or can any word be one?
     why: "With `approval: title.eldar`, nobody would ever be asked. ChurchKit can only catch that if it knows which titles there are. With `role.slids`, it's the same."
     proposed: "A list of titles in `config/people.yaml`. Each church writes its own. Roles have no list, because they're whatever the order of service says: \"Slide operator\" is `role.slide-operator`. If nobody had that role in the last eight weeks, ChurchKit points it out."
   speaker-person:
     group: people
+    new: true
     title: Is the speaker a name or a person?
     why: "`role.preacher` has to become someone who can be asked. A sermon only has the name \"Pastor John\". Many preachers are guests that ChurchKit doesn't know."
     proposed: "A name, and ChurchKit looks for the person it fits. If nobody fits, that person isn't asked, and the next one is. A church can write down other names for someone, like \"Pastor John\"."
   people-kept:
     group: people
-    title: How does ChurchKit look someone up in a list that the church keeps somewhere else?
-    why: "A church can have a list of its whole congregation in another program. Then ChurchKit shouldn't keep a second one."
-    decided: "People ChurchKit asks are kept in the private repository (37). About a church's own list: \"We can support both.\""
-    proposed: "`churchkit people import` brings in a file, once. Looking someone up without keeping them comes later, when a church needs it. Keeping people on one computer only goes away: the repository is private, or no person is saved."
+    talk: true
+    title: Where are people kept, and what about a list that the church keeps somewhere else?
+    why: "A church can have a list of its whole congregation in another program. Today, ChurchKit can bring that list in, or look someone up in it and keep nothing. It can also keep people on one computer only."
+    decided: "Contact details are \"kept in the church's private repository\", with the rest of the person (37). About a list, brought in or only looked into, the maintainer said on December 27: \"We can support both.\""
+    proposed: "Both stay: `churchkit people import` brings a list in, and `churchkit people find` looks into the one that `look_up_in` names, and keeps nothing. Keeping people on one computer only goes away: the repository is private, or no person is saved."
   admin-yes:
     group: people
     title: Can an admin always say yes?
@@ -380,16 +410,19 @@ questions:
     proposed: "Yes, the same for every admin, unless the step says `only: true`. Otherwise, one sick elder holds up a sermon."
   who-may:
     group: people
+    new: true
     title: What takes a yes besides the steps of a flow?
     why: "The pages said \"an admin, unless the church says otherwise\", and never where a church says that. It also isn't said who can correct a sermon, or whether a church can change this list itself."
     proposed: "One file, `config/who-may.yaml`, with eight lines. What isn't in it is an admin's, except for corrections: those can come from the owner, and from everyone who has a title. Whoever may correct something may also correct it on the website."
   changes-waiting:
     group: people
+    new: true
     title: What happens to a change that nobody has said yes to?
     why: "Someone changes a flow, and the admin never answers. Today, it waits forever, and nobody is told. It also isn't clear whether a change in `custom/`, which is code, takes a yes. Today, it doesn't."
-    proposed: "It's asked like every other question, and the admin is reminded. Until the yes, the version that was agreed to is used. A change in `custom/` takes a yes, too, because that code can send things. Until then, that provider is off."
+    proposed: "It's asked like every other question, and the admin is reminded. Until the yes, the version that was agreed to is used. A change in `custom/` takes a yes, too, because that code can send things. ChurchKit keeps a copy of the version that was agreed to, and uses that one until then."
   no-admin:
     group: people
+    new: true
     title: What if a church has no admin, or the only one is gone?
     why: "Nearly every rule ends with \"the admin hears\". Today, a church can say that it doesn't want to write anyone down."
     proposed: "There's always one. Whoever sets it up is the first. If the only admin is gone, the agent can make someone else one, and everyone with a title hears about it."
@@ -400,14 +433,16 @@ questions:
     proposed: "The owner can ask for anything. Others can ask for what's on the church's list. Nobody can ask by message for a change in who may ask, for something private, for money to be spent, or for something to be deleted. What someone asked for and didn't get is in the log."
   decisions:
     group: people
+    new: true
     title: How does a church decide something with ChurchKit?
     why: "Say every elder has to agree to a change in what the church believes. The pages said that a question is never a yes to anything, and in the next line that it works for a decision."
     proposed: "Two kinds of question. One asks what someone thinks. The other asks for a yes to exact words, and `decides` says whose yes it takes. After it's decided, the agent does nothing by itself. It tells the owner how it came out."
   question-file:
     group: people
+    new: true
     title: What is kept of a question?
     why: "Reminders, the next person, and a restart all read this file. It has a first draft of its fields."
-    proposed: "A file for each question, until what it's about has gone out. So a no that comes after someone else's yes still holds it."
+    proposed: "A file for each question, until everything it's about has gone out, even if the flow is finished before that. So a no that comes after someone else's yes still holds it. The words of each answer are in it, without addresses and phone numbers."
   reads-reply:
     group: people
     title: Who reads a reply and says that it's a yes?
@@ -420,14 +455,16 @@ questions:
     group: running
     talk: true
     title: What can keep something from going out, besides a missing yes?
-    why: "It was decided that there's one hard stop. While the pages were written, four more came up. Each one makes sense by itself, and together they change what was said."
+    why: "It was decided that there's one hard stop. While the pages were written, six more came up. Each one makes sense by itself, and together they change what was said."
     decided: "\"In code, and the only hard stop: a piece that was put to somebody and has no yes yet, or a no, is sent by nothing\" (71)."
     choices:
       - "**A sermon that someone hid.** Nothing more of it goes out."
       - "**The first post of a new provider.** The others wait until the church has seen it. [More](open-questions.md#test-post)"
       - "**A clip whose sermon is waiting for a yes.** [More](open-questions.md#clip-waits)"
+      - "**A clip whose words changed in the transcript** after its yes, and nobody knows why."
+      - "**A website with far fewer sermons** than the one that's up."
       - "**A rule of the church's own,** like \"no sermon without a passage\". [More](open-questions.md#own-rules)"
-    proposed: "All four. The first three protect a church from something that it wouldn't expect. The last one only exists if a church writes it."
+    proposed: "All six. Five of them protect a church from something that it wouldn't expect. The last one only exists if a church writes it. None of them stops something from being taken down."
   commands:
     group: running
     talk: true
@@ -456,22 +493,25 @@ questions:
     proposed: "As on the page: a folder for each worker with what to do, status, log and result, a lock that shows whether it's still running, every part that's code in a worker, and one heavy one at a time."
   states:
     group: running
+    new: true
     title: Which states and endings are there?
     why: "A step, a worker, an agent task, an outbox entry, a question and a provider each have a few words that say where they stand."
-    proposed: "The ones in the tables on the pages. A tool can end in ten ways. Two are new: `asks`, for when a person has to choose, and `computer`, for a full disk or a missing program."
+    proposed: "The ones in the tables on the pages. A tool can end in ten ways. Two are new: `asks`, for when a person has to choose, and `computer`, for a full disk or a missing program. An outbox entry has a new end, too: `unchecked`, when they took it and nobody can look."
   cant-look:
     group: running
+    new: true
     title: What if it isn't right, or nobody can look?
     why: "After every step, ChurchKit looks whether it's really so."
     decided: "A look has \"three ends: right, wrong, could not look\" (50). What follows was left open."
-    proposed: "If it's wrong, it's corrected once. If it's still wrong, or can't be corrected there, the admin hears what's wrong. If nobody can look, the step is done, and it says that nobody could look."
+    proposed: "If it's wrong, it's corrected once. If it's still wrong, or can't be corrected there, the admin hears what's wrong. If nobody can look, the step is done and its entry is closed as `unchecked`. It says that nobody could look."
   same-post:
     group: running
     title: How does ChurchKit know that a post is this sermon's?
     why: "A wrong match means that a sermon is never posted. A missed one means that it's there twice."
-    proposed: "By its id there, if it has one. Otherwise by the same title within a week of the sermon's date. Hidden ones count, and a draft is finished instead of uploaded again. What ChurchKit knows as something else, like the livestream or a clip, doesn't count. If two fit, it asks. If the look didn't reach back to that date, the answer is that nobody knows."
+    proposed: "By its id there, if it has one. Otherwise by the same title, or by exactly the same words if it has no title, within a week of the sermon's date or since it went into the outbox. Hidden ones count, and a draft is finished instead of uploaded again. What ChurchKit knows as something else, like the livestream or a clip, doesn't count. If two fit, it asks. If the look didn't reach back to that date, nobody knows, and the admin is asked."
   shows-late:
     group: running
+    new: true
     title: When does "it isn't there" count?
     why: "Facebook can take an hour to show a post that it took. If ChurchKit looks after one minute, sees nothing and sends it again, the sermon is there twice."
     proposed: "Each provider says how long it can take: ten minutes for most, an hour for Facebook. Until then, nothing is sent again."
@@ -487,22 +527,25 @@ questions:
     proposed: "The table on the page: whoever `problems` names in the church's settings, one message for each problem and not for each sermon."
   one-computer:
     group: running
+    new: true
     title: Does only one computer send?
     why: "It's written that way so that two computers never post the same sermon. It also means that what another computer made has to get to the one that sends, and videos aren't in the repository."
-    proposed: "Yes. If a file is only on another computer, the one that sends makes it again from the same versions, and the yes still counts. The design of an approved clip is saved, so that it can be drawn again. If a file can't be made again, ChurchKit says so."
+    proposed: "Yes. If a file is only on another computer, the one that sends makes it again from the same versions, and the yes still counts. The design of an approved clip is saved, so that it can be drawn again. Which computer this is stands outside the church's folder, so a copy of the folder never sends anything. If a file can't be made again, ChurchKit says so."
   numbers:
     group: running
     title: How long, and how often?
     why: "Most numbers on these pages are a first guess."
     decided: "Three answers that don't fit, and then a task has failed (61)."
-    proposed: "Three tries for a worker, too. An hour for an agent task. A regular check every 3 hours, and every hour for questions. One reminder, after a day. An admin hears after 3 days without an answer, and then once a week. No messages between 8 in the evening and 8 in the morning. Work folders stay for 30 days."
+    proposed: "Three tries for a worker, too. An hour for an agent task. A regular check every 3 hours, and every hour for questions. One reminder, after a day. A flow or a schedule that's more than 20 hours late. An admin hears after 3 days without an answer, and then once a week. No messages between 8 in the evening and 8 in the morning. Work folders stay for 30 days."
   task-time:
     group: running
+    new: true
     title: How long does an agent have for a task?
     why: "ChurchKit can't see that an agent has disappeared. Too short, and two agents post the same video. Too long, and Sunday's sermon waits until Monday."
     proposed: "An hour, unless the tool says something else. For something that sends, ChurchKit always looks first."
   work-cleanup:
     group: running
+    new: true
     title: When does ChurchKit clean up?
     why: "Today, nothing is ever removed. A few hundred sermons are many gigabytes."
     proposed: "What can be made again goes 30 days after the flow is finished. A recording goes only if it's also somewhere else, and ChurchKit has seen it there."
@@ -523,7 +566,7 @@ questions:
     choices:
       - "**By what the commands do:** running flows, writing them, correcting something, finding something, the outbox, questions, people, providers. They stay true if a church throws out all of its flows. What there is to know about a clip or a bulletin is in the tool itself, and `churchkit tool show` prints it."
       - "**By kinds of church work,** like clips, services and the website, as it is today."
-    proposed: "The first one. [The list](lists.md#skills) has it that way. They're written once the commands are settled."
+    proposed: "The first one. [The list](lists.md#skills) has it that way. They're written once the commands are settled, and not before the maintainer has agreed to the cut."
   find-churchkit:
     group: agent
     title: How does an agent find ChurchKit, its skills and its command?
@@ -537,6 +580,7 @@ questions:
     proposed: "Those four. A church can change how often each one runs. It can't leave one out, because something would stop, and nobody would notice."
   agent-can:
     group: agent
+    new: true
     title: What does ChurchKit have to know about an agent?
     why: "A provider says what it needs, and the agent says what it has. Only then can ChurchKit show a church what works for it."
     proposed: "What its browser can do, whether it can start on a schedule and go on by itself, whether it has safe storage for keys, and which services it's connected to. Each one is tried at setup, and not only claimed. A connection that asks someone to press a button each time is offered with that said, and a flow that starts by itself can't count on it."
@@ -550,39 +594,43 @@ questions:
     group: agent
     title: What happens in which order at setup?
     why: "Some things have to come first. Nobody can approve a setting before there's an admin, no person can be saved before the repository is private, and nothing can be tried before ChurchKit is there."
-    proposed: "The twelve steps on the page. The repository and ChurchKit come first, then what the agent can do. ChurchKit knows how far it is, so it can stop at any point."
+    proposed: "The twelve steps on the page. The repository and ChurchKit come first, then what the agent can do. The church's list of topics begins with ChurchKit's own. ChurchKit knows how far it is, so it can stop at any point."
   updates:
     group: agent
     title: How do the churches that use ChurchKit now get to the new design?
     why: "Nearly every file gets a new form. Nothing may be posted twice, and nobody should be asked again for a yes that they gave. The updater they have doesn't know the new rules."
     decided: "\"ChurchKit stays in Python, inside the church's repository\" (20). So an update brings new files into that repository."
-    proposed: "Once, by hand, with the makers of ChurchKit watching, and with the test church first. After that, updates work as the page says: an admin says yes, no work is running, and ChurchKit's files and the changed data are saved together."
+    proposed: "Once, by hand, with the makers of ChurchKit watching, and with the test church first. After that, updates work as the page says: an admin says yes, no work is running, and ChurchKit's files and the changed data are saved together. An id from before stays the way it is, however long."
   reports:
     group: agent
     title: How are reports sent?
     why: "What goes into a report, and that the church is asked once, was settled before. How it's posted wasn't."
     decided: "One question at setup, the church's own account, discussions for what's built and issues for what's broken (36)."
-    proposed: "Through the outbox, with a provider of their own, so that a report is never posted twice. If the agent can't sign in, a person gets a link that opens GitHub with everything filled in."
+    proposed: "Through the outbox, with a provider of their own that can also find a report and take it down, so that none is ever posted twice. If the agent can't sign in, a person gets a link that opens GitHub with everything filled in."
   creeds:
     group: agent
+    talk: true
     title: How does the flag about the creeds fit with a log of everything?
     why: "Everything else in ChurchKit is written down. And a helper that reads the transcript never talks to people."
     decided: "The rule itself, word for word: one person is told, and it isn't written down (18)."
-    proposed: "It stays the one thing that isn't written down. The agent tells the owner in its own chat, with no command. Only the agent does it, a helper isn't asked to, and it doesn't belong in `noticed`."
+    proposed: "The words on the page are the approved ones, and two spots need the maintainer's yes. The first rule names `config/requests.toml`, and that's now `requests` in `config/who-may.yaml`. The last point of the second rule was approved as \"Keep it private. Never write a flag in the repository, which is public\". The repository has been private since 0.8, and since then `AGENTS.md` has said \"Keep it between you. Never write a flag in the repository\". Nobody asked about that change. About the flag itself: it stays the one thing that isn't written down. The agent tells the owner in its own chat, with no command. Only the agent does it, a helper isn't asked to, and it doesn't belong in `noticed`."
 
   # ------------------------------------------------------------------ a church's work
   cut-yes:
     group: church
+    new: true
     title: Who says yes to a cut, and what do they see?
     why: "It's a yes to a decision, and not to something that people will see. The message has to show words, not times."
     proposed: "A step of its own, `find-sermon`, finds the start and the end, and has the `approval` line. The message shows the words at each end. If it starts too early, only that step is done over, and nobody writes the summary again."
   corrections:
     group: church
+    new: true
     title: How is one wrong word in a transcript corrected?
     why: "It's the most common correction, and today it means opening the file by hand."
-    proposed: "`churchkit transcript correct`, with the wrong word and the right one. It's corrected in the sermon's clips, too. If the sermon is transcribed again, corrected words stay corrected."
+    proposed: "`churchkit transcript correct`, with the wrong word and the right one. It's corrected in the sermon's clips, too. If the sermon is transcribed again, the corrections are put in again."
   transcriber-parts:
     group: church
+    new: true
     title: Which part of transcribing is the provider's, and which is ChurchKit's?
     why: "Most of what makes a transcript good isn't Whisper. It's what's done about Whisper's mistakes. Cohere will be the second transcriber, and it makes other ones."
     proposed: "A provider only listens: a recording and a stretch of it go in, and each word comes back with its start and its end. ChurchKit does the seven steps around it, for every transcriber."
@@ -593,6 +641,7 @@ questions:
     proposed: "Yes. A clip goes out only if nothing of its sermon is waiting for a yes or has a no. A flow for clips that go out before Sunday says `ahead: true`."
   read-again:
     group: church
+    new: true
     title: When is a service read again?
     why: "A step whose data is there is done. So a service that was read on Thursday would never be read again, even if it changed on Friday. With a program that only the agent can open, each look is a task in a browser."
     proposed: "Before the bulletin and the slides are made, and once a day until its day. If code can do it, at each regular check. Only a line that changed there is taken, and a line that a person corrected here stays."
@@ -603,17 +652,20 @@ questions:
     proposed: "The same as today's `design.toml`. Its schema gets written when the look is gone over."
   when-shown:
     group: church
+    new: true
     title: Which sermons are on the website, and how much of each one?
     why: "The website is made from all sermons at once. When this Sunday's is published, everything else that changed goes along. If an old sermon has a new summary that waits for a yes, the page can't show it yet."
     proposed: "Each sermon has `public`, and the step that publishes sets it. The page shows the last version of each field that has every yes it needs."
     also: "The transcript of a whole service has prayers for people by name in it. Today, that part is folded away, and still on the page. It would be better to leave it out completely."
   ai-line:
     group: church
+    new: true
     title: Who adds the line about AI?
     why: "YouTube asks whether a recording was made with AI, and today a line is added while posting. But the words that go out have to be the words that someone approved."
     proposed: "`write-posts` and `write-clip-posts` add it, so it's there when people see the words. It's a setting, `ai_note`. A clip like that isn't posted as a story, because a story has no words."
   gone-for-good:
     group: church
+    new: true
     title: How is something taken away for good?
     why: "A name that never should have been said, or someone in danger. Hiding the page isn't enough. Old versions, work folders and the history of a repository keep it."
     proposed: "The agent goes through every place with the owner, does what it can, and says what's left. It can't be one command, because a lot of it is at other companies. It's the only time that a line of the log is changed: the words are replaced with `[left out]`."

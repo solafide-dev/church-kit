@@ -9,7 +9,7 @@ set_up:
   - {name: signed-in, kind: sign-in, what: "`git push` works here for the website's repository without asking for anything", how: "Run `gh auth login` once."}
   - {name: made, kind: person, what: "The website's public repository is there", how: "Someone who owns the church's organization on GitHub runs `churchkit setup website`. It says what it will do, and does it only after a yes, because it makes something public."}
 settings:
-  repository: {type: string, pattern: "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", description: "The website's public repository, as owner and name. It's never the church's own."}
+  repository: {type: string, pattern: "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", x-write: "The owner, a slash and the name, like `grace-church/sermons`", description: "The website's public repository, as owner and name. It's never the church's own."}
   branch: {type: string, default: site, pattern: "^(?!main$|master$).+$", description: "Which branch the website is on. It can't be `main` or `master`, so that a computer with an old setting can't save the church's own files there."}
 must_set: [repository]
 check: {done_by: code, asks: "Can this computer save to the website's repository, and is what's there a website that ChurchKit made?"}

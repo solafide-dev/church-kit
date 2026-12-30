@@ -5,10 +5,12 @@ tools:
   post-video:
     done_by: agent
     takes: use-a-connection
+    link_form: "^https://(www\\.)?(youtube\\.com/(watch\\?v=|shorts/)|youtu\\.be/)(?P<id>[A-Za-z0-9_-]{11})"
     limits: {title: {characters: 100}, words: {characters: 5000}, video: {long: 12 hours, big: 256 GB, note: "A channel whose phone number isn't verified takes 15 minutes at most."}}
   post-short:
     done_by: agent
     takes: use-a-connection
+    link_form: "^https://(www\\.)?(youtube\\.com/(watch\\?v=|shorts/)|youtu\\.be/)(?P<id>[A-Za-z0-9_-]{11})"
     limits: {title: {characters: 100}, words: {characters: 5000}, video: {long: 3 minutes, note: It has to be upright.}}
   find-post: {done_by: agent, takes: use-a-connection}
   read-post: {done_by: agent, takes: use-a-connection}

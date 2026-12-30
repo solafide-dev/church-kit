@@ -4,6 +4,8 @@ ChurchKit does the work that a church repeats every week. A program decides what
 
 This page shows how the parts fit together. Every other page explains one of them.
 
+**Decided on this page:** what each word in the table means, except for "part". Who does what. The commands `flow start`, `flow continue` and `flow answer`. And the nine things that are always true. [The last part](#how-to-read-the-design) says what that means for the other pages.
+
 ## The parts, from the outside in
 
 ```mermaid
@@ -12,7 +14,7 @@ flowchart TB
     direction TB
     subgraph step["<b>Step</b>: one line of it, called picture"]
       direction TB
-      subgraph tool["<b>Tool</b>: what gets done, and who does it. churchkit.make-card"]
+      subgraph tool["<b>Tool</b>: what gets done, and who does it. churchkit.make-picture"]
         direction TB
         p1["<b>Part</b>: design the picture<br>an <b>agent task</b>"]
         p2["<b>Part</b>: draw it, and check that it can be read<br>code"]

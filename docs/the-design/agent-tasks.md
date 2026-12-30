@@ -10,7 +10,7 @@ Some parts of a tool take judgment or a pair of hands: writing a summary, design
 - Code checks the form of the answer. If it doesn't fit, the agent gets it back with what's wrong, up to three times. After that, the task has failed, and the admin hears why.
 - What the agent did is looked up afterward, if that's possible.
 - For a website, the instructions come with the provider. The agent can keep notes about how the website works, and never about what was posted.
-- The agent runs ChurchKit. A helper is started by ChurchKit for one task, is optional, and never talks to people.
+- The agent runs ChurchKit. A helper is started by ChurchKit for one task, is optional, and never talks to people. Before a church turns one on, it hears what that costs, and that its words go to another company.
 - Every tool uses this same kind of task.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
@@ -179,7 +179,11 @@ And the answer that's waiting to be filled in:
 
 A field that stays empty counts as left out.
 
-**Which fields an answer has** comes from the contract: one for each thing in `gives`, `may_give` and `returns`. What ChurchKit can work out by itself isn't asked for. The contract of `post-video` also gives the id at YouTube and the time it went up. ChurchKit reads the id out of the link, and knows the time.
+**Which fields an answer has** comes from the contract: one for each thing in `gives`, `may_give` and `returns`. If the agent does only one part of a tool, it's what that part [hands on](tool-files.md#provider), like the design that code then draws.
+
+- **What ChurchKit can work out by itself isn't asked for.** The contract of `post-video` also gives the id at YouTube and the time it went up. ChurchKit reads the id out of the link, and knows the time.
+- **If one task writes for several posts,** each field has its full name: `posts.main-channel.post-video.words`.
+- **If it finds several things,** like thirty songs, the answer has a list, `begins`, with a line for each.
 
 What every task has in common:
 
@@ -188,6 +192,7 @@ What every task has in common:
 - **Short text is in the task. Long text has a file of its own,** so nothing gets retyped. For a long text that the agent writes, there's an empty file.
 - **There's one way to finish and one way to say it didn't work.** Both use the same command.
 - **If something isn't there yet,** like Sunday's recording in the folder, `result` is `not-yet`. That isn't a failure. It's looked for again later.
+- **If a person has to choose,** like between two recordings that could both be right, `result` is `asks`, with the choices. ChurchKit asks, and the agent gets the task again with the answer.
 - **It says nothing about the rest of the flow.** The agent doesn't need to know, and it can't get ahead of itself.
 - **What isn't there isn't guessed.** If a task asks for the passage and nobody named one, the answer says so in `not_found`.
 - **What looks wrong goes into `noticed`.** "The preacher in this recording isn't the one who's named." [A person hears about it](tools.md#what-a-tool-noticed). The agent doesn't correct it by itself.
@@ -205,7 +210,7 @@ The tool brings the steps and the fields. ChurchKit makes the rest, the same way
 
 There are two checks, and they're different.
 
-**First, the form.** Is `result` filled in? Does the link lead to YouTube, and not to another website? Is the summary as long as it should be, and in words that aren't "I'm sorry, I can't do that"? Is every topic on the church's list, or marked as a new one? If something doesn't fit, the agent gets the same task back with what's wrong, in plain words. After three answers that don't fit, the task has failed, and the admin hears why. An answer is used whole or not at all.
+**First, the form.** Is `result` filled in? Does the link lead to YouTube, and not to another website? Is the summary as long as it should be, and in words that aren't "I'm sorry, I can't do that"? Is every topic on the church's list, or named under `new_topics`? If something doesn't fit, the agent gets the same task back with what's wrong, in plain words. After three answers that don't fit, the task has failed, and the admin hears why. An answer is used whole or not at all.
 
 **Then, what was really done.** The agent says that the video is up. ChurchKit looks:
 
@@ -213,7 +218,7 @@ There are two checks, and they're different.
 | --- | --- |
 | **Right.** The video is there with the right title and words, and people can see it | The step is done |
 | **Wrong.** The title is cut off | It's corrected, once, if the provider can change a post. If it's still wrong, the post stays the way it is, and [the admin hears what's wrong](lists.md#wrong-there) |
-| **Couldn't look.** The website doesn't let ChurchKit see it | The step is done, and it says that nobody could check. It's never counted as right |
+| **Couldn't look.** The website doesn't let ChurchKit see it, or it was an email | The step is done, its entry in the outbox is closed as `unchecked`, and it says that nobody could look. It's never counted as right |
 
 > **Open:** [What if it isn't right, or nobody can look?](open-questions.md#cant-look)
 
@@ -239,7 +244,7 @@ After that, the task is `withdrawn`, and a new one with a new code takes its pla
 
 **An answer can come late.** The code says which task it belongs to, so it still counts the next day or in another chat, as long as the task wasn't withdrawn.
 
-**An answer to a withdrawn task** isn't used. But if it says that something was sent, ChurchKit looks, because it may really be there. If the old version is up, it's corrected, and the admin hears about it.
+**An answer to a withdrawn task** isn't used. But if it says that something was sent, ChurchKit looks, because it may really be there. If the old version is up, it's corrected, and [the admin hears about it](lists.md#old-one-went-up).
 
 ## Runbooks and notes
 
@@ -273,7 +278,7 @@ What an AI is asked can be changed in three ways:
 
 1. **A setting,** like `voice` for the words of a post.
 2. **`instructions`:** what the church adds, in its own words.
-3. **The whole text.** A church can write its own in `custom/runbooks/churchkit/write-summary.md`, and it takes the place of ChurchKit's. The contract stays: the answer has the same fields, and it's checked the same way. After an update, `churchkit check` says if ChurchKit's own text has changed since, so that the agent can compare the two.
+3. **The whole text.** A church can write its own in `custom/runbooks/churchkit/write-summary.md`, or `make-picture.design.md` for one part of a tool, and it takes the place of ChurchKit's. The contract stays: the answer has the same fields, and it's checked the same way. After an update, `churchkit check` says if ChurchKit's own text has changed since, so that the agent can compare the two.
 
 ## What isn't an agent task
 

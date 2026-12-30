@@ -12,7 +12,7 @@ A field with a star has to be there. Where a field is open, it links to the ques
 
 One sermon that a church preached, or is going to preach.
 
-> **Carried over.** This is how it is today. We haven't gone over it for The Design yet. Open: [What is a sermon called before it has a title?](open-questions.md#ids)
+> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. New: `page`, `leveled`, `passed_over`, `posts` from the moment that the words are written, `sources`, in place of the history inside each record. Open: [What is a sermon called before it has a title?](open-questions.md#ids)
 
 **Where it is:** `data/sermons/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/sermon.schema.json`
 
@@ -74,7 +74,7 @@ One sermon that a church preached, or is going to preach.
     "picture": {
       "version": 2,
       "by": "agent",
-      "tool": "churchkit.make-card",
+      "tool": "churchkit.make-picture",
       "churchkit": "0.12.0",
       "at": "2026-03-08T17:52:00Z",
       "made_from": {
@@ -225,6 +225,8 @@ The audio or video file that the work is done with.
 | `fingerprint` | A mark of the file as it arrived. It tells two recordings with the same name apart. | `sha256:` and 64 characters. ChurchKit works it out |
 | `copy_of` | Which copy in `media` it was fetched from, if it was. | Small letters, digits and hyphens, like `main-channel` |
 | `cut` | If it was cut down to the sermon: which part of the longer one it is. | [Fields of its own](#sermon-recording-cut) |
+| `bytes` | How big the original is, in bytes. With its name and its time, that's how ChurchKit knows a file in the folder without getting it again. | A whole number, 1 or more |
+| `changed` | When the original was last changed, as the folder says. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 
 <a id="sermon-recording-cut"></a>
 
@@ -300,7 +302,7 @@ One part.
 
 What was said in one sermon, sentence by sentence. It's a file of its own, because it's long.
 
-> **Carried over.** This is how it is today. We haven't gone over it for The Design yet.
+> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
 
 **Where it is:** `data/transcripts/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/transcript.schema.json`
 
@@ -331,8 +333,21 @@ What was said in one sermon, sentence by sentence. It's a file of its own, becau
 | `refill` | The shortest part like that that was looked for, in seconds. | A number, 0 or more |
 | `punctuated` | After how many words without a period a passage is heard again for its punctuation. It's there even if no passage needed it. | A whole number, 0 or more |
 | `invented` | Lines that were left out, because the transcriber made them up over music or silence, or said them over and over. | A list. Each one is `[start, end, "words"]` |
+| `corrected` | Words that a person corrected. If the sermon is transcribed again, they're put in again. | A list. [Each line has fields of its own](#transcript-corrected) |
 | `unheard` | Parts that have sound and still no words. | A list. Each one is `[start, end, how many seconds have sound]` |
 | `measured` | The shortest part that was looked for when an older transcript was checked later, in seconds. | A number, 0 or more |
+
+<a id="transcript-corrected"></a>
+
+### Transcript: `corrected`
+
+One correction.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `from` * | What the transcriber wrote. | Text, up to 200 characters |
+| `to` * | What was said. | Text, up to 200 characters |
+| `at` | Where, if it was only corrected in one place. | A number of seconds, like `591.4` |
 
 **What else is checked:**
 
@@ -371,7 +386,7 @@ One post of a sermon or a clip, from the moment its words are written until it's
 
 One short part of a sermon, made to go out by itself.
 
-> **Carried over.** This is how it is today. We haven't gone over it for The Design yet.
+> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. New: `posts` from the moment that the words are written, the id is the sermon's, with a number.
 
 **Where it is:** `data/clips/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/clip.schema.json`
 
@@ -483,7 +498,7 @@ The picture that's shown before it plays, upright.
 
 One service of the church, in order: what's sung, read, prayed and said, and who leads it.
 
-> **Carried over.** This is how it is today. We haven't gone over it for The Design yet.
+> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. New: `sung`, a field of its own, `from.seen`, a mark for each line, a service can begin with only its date.
 
 **Where it is:** `data/services/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/service.schema.json`
 
@@ -529,10 +544,10 @@ One service of the church, in order: what's sung, read, prayed and said, and who
 
 | Field | What it's for | What you can write |
 | --- | --- | --- |
-| `id` * | The date and the name, like `2026-03-08-morning-worship`. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |
+| `id` * | The date and the name, like `2026-03-08-morning-worship`. A service that begins without a name is `2026-03-08-service`. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |
 | `type` * | What kind of record this is. *Only ChurchKit writes it.* | `service` |
 | `date` * | The day. | A date, like `2026-03-08` |
-| `name` * | What the service is called, like "Morning worship". | Text, up to 200 characters |
+| `name` | What it's called, like "Morning worship". | Text, up to 200 characters |
 | `time` | When it begins. | A time on a 24-hour clock, like `10:30` |
 | `also_at` | Other times that day with the same order. | A list. Each one: a time on a 24-hour clock, like `10:30` |
 | `place` | Where it's held, if that's worth saying. | Text, up to 200 characters |
@@ -678,7 +693,7 @@ The slides, in the form that the setting `hand_on` says.
 
 One thing that happens in a service. What isn't known is left out.
 
-> **Carried over.** This is how it is today. We haven't gone over it for The Design yet.
+> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
 
 **Where it is:** in a service or a saved order, under `lines`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/line.schema.json`
 
@@ -711,7 +726,6 @@ One thing that happens in a service. What isn't known is left out.
 | `song` | The song: its id in the church's library, or, for one that is not there, what is known of it beyond its title. | Anything |
 | `arrangement` | Which of the song's arrangements is sung. | Small letters, digits and hyphens, like `main-channel` |
 | `key` | The key it is sung in on the day, where that is not the arrangement's. | Text, up to 20 characters |
-| `sung` | What was really sung, once the day is past. | [Fields of its own](#a-line-of-a-service-sung) |
 | `hymnals` | Where it is in the hymnals the people hold. Printed. | A list. [Each line has fields of its own](#a-line-of-a-service-hymnals) |
 | `tune` | For a song: the tune it's sung to. | [Fields of its own](#a-line-of-a-service-tune) |
 | `sermon` | On the sermon's line: the id of the sermon preached there. | Text |
@@ -742,18 +756,6 @@ What is said after the passage is read, in the same parts as `words`: "The word 
 | `text` | The words. | Text, up to 20,000 characters |
 | `direction` | In place of words: what the people are asked to do at this point, such as "All bow". | Text, up to 300 characters |
 
-<a id="a-line-of-a-service-sung"></a>
-
-### A line of a service: `sung`
-
-What was really sung, once the day is past.
-
-| Field | What it's for | What you can write |
-| --- | --- | --- |
-| `order` | The parts in the order they're sung. | A list. Each one: small letters, digits and hyphens, like `main-channel` |
-| `key` | The key it's sung in. | Text, up to 20 characters |
-| `arrangement` | A name that ChurchKit can use in a file name and in a flow. | Small letters, digits and hyphens, like `main-channel` |
-
 <a id="a-line-of-a-service-hymnals"></a>
 
 ### A line of a service: `hymnals`
@@ -780,7 +782,7 @@ For a song: the tune it's sung to.
 
 An order of service that others are begun from: what's the same every week.
 
-> **Carried over.** This is how it is today. We haven't gone over it for The Design yet.
+> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
 
 **Where it is:** `data/saved-orders/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/saved-order.schema.json`
 
@@ -801,7 +803,7 @@ An order of service that others are begun from: what's the same every week.
 | --- | --- | --- |
 | `id` * | The name, like `communion-sunday`. *Only ChurchKit writes it.* | Small letters, digits and hyphens, like `main-channel` |
 | `type` * | What kind of record this is. *Only ChurchKit writes it.* | `saved-order` |
-| `name` * | What the service is called, like "Morning worship". | Text, up to 200 characters |
+| `name` * | What it's called, like "Morning worship". | Text, up to 200 characters |
 | `time` | When it begins. | A time on a 24-hour clock, like `10:30` |
 | `also_at` | Other times that day with the same order. | A list. Each one: a time on a 24-hour clock, like `10:30` |
 | `place` | Where it's held, if that's worth saying. | Text, up to 200 characters |
@@ -812,7 +814,7 @@ An order of service that others are begun from: what's the same every week.
 
 One song in the church's library: who wrote it, its words, and the ways it's sung.
 
-> **Carried over.** This is how it is today. We haven't gone over it for The Design yet.
+> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
 
 **Where it is:** `data/songs/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/song.schema.json`
 
@@ -989,7 +991,7 @@ The song as a file that OpenLP can read.
 
 Someone at the church: what they're called, what they are there, and how they're reached.
 
-> **Carried over.** This is how it is today. We haven't gone over it for The Design yet. Open: [What does ChurchKit know about a person, and how does it know that they can be reached?](open-questions.md#person-known)
+> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. Open: [What does ChurchKit know about a person, and how does it know that they can be reached?](open-questions.md#person-known)
 
 **Where it is:** `data/people/<id>.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/person.schema.json`
 
@@ -1019,7 +1021,7 @@ Someone at the church: what they're called, what they are there, and how they're
 | `also_called` | Other names the church uses, so that "Pastor John" on a sermon is known to be this person. [Open](open-questions.md#speaker-person) | A list. Each one: text, up to 200 characters |  |
 | `titles` | What they are at the church, whatever day it is. | A list. Each one: a title from the church's list, like `elder` |  |
 | `reach` | How to reach them. The first way in the list is tried first. | A list. [Each line has fields of its own](#person-reach) |  |
-| `at_once` | Whether to ask by every way at the same time. It's still one question. When it's settled, the other ways are told. | `true` or `false` | `false` |
+| `every_way` | Whether to ask by every way at the same time. It's still one question. When it's settled, the other ways are told. | `true` or `false` | `false` |
 | `owner` | Whether this is the person who writes in the agent's own chat. Exactly one person is. | `true` or `false` | `false` |
 
 <a id="person-reach"></a>
@@ -1097,7 +1099,7 @@ What each field remembers next to its value: which version it is, who or what ma
 {
   "version": 2,
   "by": "agent",
-  "tool": "churchkit.make-card",
+  "tool": "churchkit.make-picture",
   "churchkit": "0.12.0",
   "at": "2026-03-08T17:52:00Z",
   "made_from": {
@@ -1148,7 +1150,7 @@ Where its yes stands. If the step has an `approval` line, it's here from the mom
 
 The topics that sermons are sorted by, in groups. A sermon can only have topics from this list.
 
-> **Carried over.** This is how it is today. We haven't gone over it for The Design yet.
+> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
 
 **Where it is:** `data/topics.json`. **Who writes it:** The church, and ChurchKit if the church lets it add one. **Its schema:** `spec/schemas/topics.schema.json`
 

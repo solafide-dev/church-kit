@@ -27,7 +27,7 @@
    "description": "What it is, like `flow/sunday`, `person/john-carter` or `custom/vimeo`."
   },
   "value": {
-   "description": "All of it, as it was. For code in `custom/`, it's a mark of the whole folder.",
+   "description": "All of it, as it was. For something in `custom/`, it's a mark, and a copy of its files is in `data/agreed/custom/`.",
    "x-write": "Whatever that thing holds"
   },
   "by": {

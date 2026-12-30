@@ -4,6 +4,7 @@
  "title": "Where a field came from",
  "description": "What each field remembers next to its value: which version it is, who or what made it, from what, and who said yes.",
  "x-status": "partly",
+ "x-explained": "data.md#what-a-field-remembers",
  "x-kept": "in each record, under `sources`",
  "x-open": [
   "versions",
@@ -134,12 +135,11 @@
    }
   }
  },
- "x-explained": "data.md#what-a-field-remembers",
  "examples": [
   {
    "version": 2,
    "by": "agent",
-   "tool": "churchkit.make-card",
+   "tool": "churchkit.make-picture",
    "churchkit": "0.12.0",
    "at": "2026-03-08T17:52:00Z",
    "made_from": {

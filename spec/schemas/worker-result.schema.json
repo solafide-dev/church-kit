@@ -37,7 +37,7 @@
   },
   "choices": {
    "type": "object",
-   "description": "If there's something to choose from, like three pictures. The record has none of them until someone has chosen.",
+   "description": "If there's something to choose from, like three pictures. The record has none of them until someone has chosen. Until then, they're kept with the question, in `data/versions/`.",
    "additionalProperties": false,
    "required": [
     "field",
@@ -102,8 +102,7 @@
    "description": "If it needs a person to choose.",
    "additionalProperties": false,
    "required": [
-    "words",
-    "choices"
+    "words"
    ],
    "properties": {
     "words": {
@@ -115,7 +114,7 @@
     },
     "choices": {
      "type": "array",
-     "description": "What there is to choose from.",
+     "description": "What there is to choose from. Without it, any answer will do, like a date.",
      "items": {
       "type": "string",
       "minLength": 1,
@@ -151,8 +150,8 @@
       "type": "string",
       "minLength": 1,
       "pattern": "\\S",
-      "maxLength": 500,
-      "description": "What a person should know, in a sentence."
+      "maxLength": 2000,
+      "description": "What a person should know."
      },
      "field": {
       "$ref": "common.schema.json#/$defs/field",

@@ -16,7 +16,7 @@ made:
     title: What ChurchKit writes while it works
     about: |
       The files in `data/` and `work/` that ChurchKit writes by itself. Nobody edits them. They're here so that everyone who builds or fixes ChurchKit knows exactly what's in them.
-    schemas: [run, question, outbox-entry, log-line, provider-state, worker-step, worker-status, worker-result, agent-task, answer, agreed, schedule-state, computers, version-state, fault, report]
+    schemas: [run, question, outbox-entry, log-line, provider-state, worker-step, worker-status, worker-result, agent-task, answer, agreed, schedule-state, computers, this-computer, version-state, fault, report]
   - page: tool-files
     title: What tools and providers say about themselves
     about: |

@@ -62,7 +62,7 @@ It's put into the agent's own instructions once, at setup:
 
 ### AGENTS.md
 
-One page, with what holds in every chat:
+One page, with what holds in every chat. It also says to read `agent/notes.md`, which has what the agent has to know about this church.
 
 1. which skill to use for what,
 2. [how to talk with people](#how-it-works-with-people),
@@ -111,7 +111,7 @@ Each agent looks for skills in a folder of its own:
 2. **The line** in the agent's own instructions.
 3. **The command `churchkit`,** where the computer finds it. It runs the ChurchKit of the folder that it's typed in. Anywhere else, it runs the one of this church.
 
-What belongs to the agent is never touched. `churchkit check` says if one of the three is missing. This table is the only place where ChurchKit knows one kind of agent from another.
+What belongs to the agent is never touched. `churchkit check` says if one of the three is missing. Apart from providers that only work with one kind of agent, this table is the only place where ChurchKit knows one from another.
 
 > **Open:** [How does an agent find ChurchKit, its skills and its command?](open-questions.md#find-churchkit)
 
@@ -182,9 +182,9 @@ flowchart TD
 
 - **When ChurchKit is first set up,** the agent puts each one on its schedule. For its first time, each one is set to a few minutes from now. So before setup is finished, everyone has seen that it starts with nobody in the chat.
 - **When ChurchKit is updated,** it says if the list has changed, and the agent changes its schedule. ChurchKit can't look into an agent's schedule.
-- **If one stops running,** ChurchKit can tell, because [it writes down each run](work-files.md#the-schedule-when-each-one-ran). The next time anything runs, it tells the agent and the admin. The same goes for a flow that should have started and didn't. If one is 20 hours late, or twice its own time if that's longer, it counts as stopped.
+- **If one stops running,** ChurchKit can tell, because [it writes down each run](work-files.md#the-schedule-when-each-one-ran). The next time anything runs, whatever is overdue is done. If it's more than 20 hours late, the agent and the admin hear about it. The same goes for a flow that should have started and didn't.
 
-A church can change how often each one runs. It can't leave one out.
+A church can change how often each one runs, with `schedule` in [`config/agent.yaml`](church-files.md#the-agent). It can't leave one out.
 
 ## When the agent forgets
 

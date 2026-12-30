@@ -2,7 +2,7 @@
 
 A recording is where most of a sermon comes from: the transcript, the summary, the video, the clips. This page says how one comes in, how ChurchKit knows it again, and what's done with it.
 
-> **Carried over.** This is how it is today, with the names of this design. We haven't gone over it for The Design yet, except where it says so.
+> **Carried over.** This is how it is today, with the names of this design. We haven't gone over it for The Design yet. New in it: how a file is matched to a day, `find-sermon` as a tool of its own, and that corrected words come back after a new transcript.
 >
 > **Open:** [What's still missing about recordings and clips?](open-questions.md#recordings)
 
@@ -15,7 +15,7 @@ A recording is where most of a sermon comes from: the transcript, the summary, t
 | Where the church has already posted it | ChurchKit finds the sermons there, and downloads one when it's needed | `import-sermons`, `get-recording` |
 | A hard drive with years of recordings | ChurchKit reads the names of the files | `import-recordings` |
 
-ChurchKit works on a copy in `work/`. The original isn't changed. `file-recording` moves the original from the folder for new recordings to the one for finished ones. It never copies or deletes it. A church that wants it to stay until the sermon is posted says so with `requires`. If a recording is needed again later, ChurchKit looks for it in the folder for finished ones.
+ChurchKit works on a copy in `work/`. The original isn't changed. `file-recording` moves the original from the folder for new recordings to the one for finished ones. It never copies or deletes it. A church that wants it to stay until the sermon is posted says so with `requires`. If a recording is needed again later, `take-in-recording` looks for it in the folder for finished ones.
 
 ### Known by what's in it
 
@@ -27,7 +27,9 @@ A sermon that was posted is also known by the id that the website gave it. Befor
 
 ### Where the details come from
 
-| Detail | Where it can come from, in this order |
+What someone or something has given first stays. If one step finds several at the same time, the first one on this list counts.
+
+| Detail | Where it can come from |
 | --- | --- |
 | **Date** | A person. The name of the file. The website it was posted on |
 | **Title** | A person. The name of the file. The order of service. The sermon's picture. The website it was posted on. The sermon itself, if the church lets `write-summary` make one up |
@@ -99,7 +101,7 @@ churchkit transcript correct sermon/2026-03-08-the-good-shepherd --from "Colossu
 
 It changes that word wherever it stands, or only at a time that's given. The same word is corrected in the sermon's clips too, and a clip that has it is made again. The subtitles are made again, and the summary isn't.
 
-**A corrected word stays corrected.** If the sermon is transcribed again, it's put in again.
+**A corrected word stays corrected.** The transcript keeps a list of them, in `corrected`. If the sermon is transcribed again, they're put in again.
 
 > **Open:** [How is one wrong word in a transcript corrected?](open-questions.md#corrections)
 
@@ -128,7 +130,7 @@ flowchart TD
 
 - **What a person is shown is words, and not times:** the last 12 words that are left out and the first 12 that are kept, and the same at the end. If there's a song or no pause there, it says so.
 - **An answer of under 5 minutes isn't taken.** That's more often a reading or a song. A cut to under a minute is refused, no matter who asks for it.
-- **After the cut, everything counts from the new start:** the sentences, the sections, and where the sermon is in the longer copies. A sentence that's cut in two is divided by the times of its words. A section stays if more than half of it is inside.
+- **After the cut, everything counts from the new start:** the sentences, the sections, and where the sermon is in the longer copies. A sentence that's cut in two is divided by the times of its words, if this computer still has those, and otherwise by its length. ChurchKit says if it was by length. A section stays if more than half of it is inside.
 - **It can be cut again.** The sentences that were left out are in `data/versions/`, and the longer recording stays in `work/` until 30 days after the flow is finished. So a new start or end takes no new transcript, and corrections stay.
 - **A sermon that's posted already isn't cut again,** unless someone says so.
 

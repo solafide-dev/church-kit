@@ -202,6 +202,10 @@
     {
      "const": "dropped",
      "description": "It won't be posted"
+    },
+    {
+     "const": "removed",
+     "description": "It was up, and it was taken down again"
     }
    ]
   },

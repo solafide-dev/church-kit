@@ -11,10 +11,10 @@ tools:
   find-sermon: {done_by: agent, takes: think}
   write-summary: {done_by: agent, takes: think}
   write-posts: {done_by: agent, takes: think}
-  make-card:
+  make-picture:
     done_by: both
     parts:
-      - {name: design, done_by: agent, takes: use-files, about: "Designs this week's picture. It's skipped if the church uses one design."}
+      - {name: design, done_by: agent, takes: use-files, returns: {design: {type: string, description: "The design, a Typst file in `files/`."}}, about: "Designs this week's picture. It's skipped if the church uses one design."}
       - {name: draw, done_by: code, about: "Draws it, and checks that every word is there and can be read."}
     installed: [{name: typst, gets_itself: true}]
   read-picture: {done_by: agent, takes: use-files}
@@ -24,21 +24,22 @@ tools:
     done_by: both
     parts:
       - {name: measure, done_by: code, about: "If there's a video: finds where the camera changes, and how large the preacher's face is."}
-      - {name: choose, done_by: agent, takes: think, about: "Reads the transcript and picks the parts."}
+      - {name: choose, done_by: agent, takes: think, returns: {parts: {type: array, items: {type: object}, description: "Each part: its title, where it starts and ends, why it was chosen, and what could be taken the wrong way."}}, about: "Reads the transcript and picks the parts."}
       - {name: begin, done_by: code, about: "Begins a clip for each part that isn't one already."}
+    installed: [{name: onnxruntime, gets_itself: true}]
   words-in-lines: {done_by: agent, takes: think}
   find-preacher:
     done_by: both
     parts:
       - {name: shots, done_by: code, about: "Finds each camera change, takes one picture of each shot, and puts a number on every person in it."}
-      - {name: look, done_by: agent, takes: use-files, about: Says which number is the preacher.}
+      - {name: look, done_by: agent, takes: use-files, returns: {preacher: {type: array, items: {type: integer, minimum: 0}, description: "For each shot, in order: the number of the person who's preaching, or 0 if nobody is."}}, about: Says which number is the preacher.}
       - {name: follow, done_by: code, about: Finds where that person is during the whole clip.}
     installed: [{name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}, {name: onnxruntime, gets_itself: true}]
   make-clip:
     done_by: both
     heavy: true
     parts:
-      - {name: design, done_by: agent, takes: use-files, about: "Designs this clip. It's skipped for one from the film, and if the church uses one design."}
+      - {name: design, done_by: agent, takes: use-files, returns: {design: {type: string, description: "The design, a Python file in `files/` that only draws."}}, about: "Designs this clip. It's skipped for one from the film, and if the church uses one design."}
       - {name: draw, done_by: code, about: "Crops the film or draws the clip, and checks that the words can be read."}
     installed: [{name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}, {name: typst, gets_itself: true}]
   write-clip-posts: {done_by: agent, takes: think}
@@ -50,13 +51,13 @@ tools:
   make-bulletin:
     done_by: both
     parts:
-      - {name: design, done_by: agent, takes: use-files, about: "Designs it. It's skipped if the church uses one design."}
+      - {name: design, done_by: agent, takes: use-files, returns: {design: {type: string, description: "The design, a Typst file in `files/`."}}, about: "Designs it. It's skipped if the church uses one design."}
       - {name: draw, done_by: code, about: "Makes the PDF, and checks that every line of the service is on it."}
     installed: [{name: typst, gets_itself: true}]
   make-slides:
     done_by: both
     parts:
-      - {name: design, done_by: agent, takes: use-files, about: "Designs them. It's skipped if the church uses one design."}
+      - {name: design, done_by: agent, takes: use-files, returns: {design: {type: string, description: "The design, a Typst file in `files/`."}}, about: "Designs them. It's skipped if the church uses one design."}
       - {name: draw, done_by: code, about: "Makes the slides, and checks that no slide has more words than people can read."}
     installed: [{name: typst, gets_itself: true}]
   keep-what-was-sung: {done_by: code}
@@ -65,15 +66,17 @@ tools:
   send-message:
     done_by: code
     uses_tools: [send-message]
+  list-people: {done_by: code, limits: {people: {kinds: [csv], note: "A table with a column for the name. Columns for a title and an email address are read too, and no others."}}}
   ask:
     done_by: both
     uses_tools: [send-message, read-replies]
     parts:
       - {name: send, done_by: code, about: "Sends the question to each person, in the way that they're reached."}
       - {name: answer, done_by: person, about: Answers it.}
-      - {name: understand, done_by: agent, takes: think, agent_only: true, about: "Says whether it's an answer, or a question back."}
+      - {name: understand, done_by: agent, takes: think, agent_only: true, returns: {means: {enum: [answer, question, unclear], description: What it is.}}, about: "Says whether it's an answer, or a question back."}
 check: {done_by: code, asks: "Which of the programs that its tools need are there, and which version is each? If one is missing, only the tools that need it wait."}
 costs: {money: depends, about: "Where the agent does the work, it counts toward what the church pays for its agent."}
 notes:
+  - "ffmpeg 9.1 can search forever while it writes AAC sound. Give it `-aac_coder fast`."
   - "`churchkit.send-message` picks the way for each person: the first one in their `reach`. The other providers' `send-message` always goes their own way."
 was: ["its own tools"]

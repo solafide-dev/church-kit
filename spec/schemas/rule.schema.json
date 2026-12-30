@@ -7,6 +7,9 @@
  "x-kept": "custom/rules/<name>.yaml",
  "x-format": "yaml",
  "x-writer": "A church, with its agent",
+ "x-also": [
+  "If none of this can say it, a file `<name>.py` next to it has a function `check(record)`. It returns what's wrong, one sentence for each thing."
+ ],
  "x-open": [
   "own-rules"
  ],
@@ -69,6 +72,10 @@
   "since": {
    "$ref": "common.schema.json#/$defs/date",
    "description": "Leave out records from before this day, so that old ones aren't held to a new rule."
+  },
+  "within": {
+   "$ref": "common.schema.json#/$defs/duration",
+   "description": "How long after the record's day it has to be true, for something that should have happened by then, like a post on every website. After that, the admin hears about it. Without it, the rule is looked at before something goes out."
   },
   "breaks": {
    "description": "What happens to a record that breaks it.",

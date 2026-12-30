@@ -5,6 +5,7 @@ tools:
   post-video:
     done_by: agent
     takes: use-a-browser
+    check: {done_by: agent, asks: "If a playlist is set: is it there, under that name?"}
     link_form: "^https://(www\\.)?(youtube\\.com/(watch\\?v=|shorts/)|youtu\\.be/)(?P<id>[A-Za-z0-9_-]{11})"
     limits:
       title: {characters: 100}
@@ -38,11 +39,10 @@ settings:
   made_for_kids: {type: boolean, default: false, description: "What to answer when YouTube asks whether the video is made for kids."}
 check:
   done_by: agent
-  asks: "Open studio.youtube.com. Which channel is it, by the name at the top right? What's the title of the newest video? If a playlist is named: is it there?"
+  asks: "Open studio.youtube.com. Which channel is it, by the name at the top right? What's the title of the newest video?"
   answers:
     channel: {about: The channel's name., is: account}
     newest: {about: "The title of the newest video, or that there's none."}
-    playlist: {about: "The playlist's name, if one is set.", is: setting.playlist}
 costs: {money: free}
 notes:
   - "YouTube asks two things about every video: whether it's made for kids, and whether it was altered or made with AI. The second answer is `sermon.ai_content`."

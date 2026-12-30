@@ -19,5 +19,5 @@ notes:
   - "ChurchKit never makes the folder. If it isn't there, like a drive that isn't plugged in, the provider isn't working, and the file waits in the outbox."
   - "ChurchKit keeps a mark of each file that it put there, with the entry in the outbox. The mark is saved before the file is copied. A file with another mark was put there or changed by someone else, and is never written over."
   - "If the website goes here, the pages of sermons that were taken down are removed too."
-  - "The folder can have another path on another computer. Only the computer that sends uses it."
+  - "If a folder has another path on another computer, that's under `computers` in the configured provider."
 was: [folder/copy]

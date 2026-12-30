@@ -2,10 +2,10 @@ name: youtube-public
 title: YouTube's public pages
 about: Reads what anyone can see on YouTube, with no account. It can bring in sermons, download them, and see whether a video is up.
 tools:
-  import-sermons: {done_by: code, installed: [{name: yt-dlp, gets_itself: true}], computer: [home-internet], try_again: [no-connection]}
-  get-recording: {done_by: code, installed: [{name: yt-dlp, gets_itself: true}, {name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}], computer: [home-internet], try_again: [no-connection, stopped]}
-  find-post: {done_by: code, installed: [{name: yt-dlp, gets_itself: true}], try_again: [no-connection]}
-  read-post: {done_by: code, installed: [{name: yt-dlp, gets_itself: true}], computer: [home-internet], try_again: [no-connection]}
+  import-sermons: {done_by: code, installed: [{name: yt-dlp, gets_itself: true}, {name: deno, gets_itself: true}], computer: [home-internet], try_again: [no-connection]}
+  get-recording: {done_by: code, installed: [{name: yt-dlp, gets_itself: true}, {name: deno, gets_itself: true}, {name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}], computer: [home-internet], try_again: [no-connection, stopped]}
+  find-post: {done_by: code, installed: [{name: yt-dlp, gets_itself: true}, {name: deno, gets_itself: true}], try_again: [no-connection]}
+  read-post: {done_by: code, installed: [{name: yt-dlp, gets_itself: true}, {name: deno, gets_itself: true}], computer: [home-internet], try_again: [no-connection]}
 reaches: [youtube.com, "*.googlevideo.com", i.ytimg.com]
 account: The channel's name. It's the same as at the provider that posts there.
 settings:
@@ -16,7 +16,6 @@ check: {done_by: code, asks: "How many videos are listed at `import_from`, and w
 costs: {money: free}
 notes:
   - "It sees public videos only. Drafts and videos that only people with the link can see are looked for by the provider that posts."
-  - "It needs the program deno besides yt-dlp. Both come by themselves."
   - "The list of a channel's videos can be read from anywhere. YouTube shows a video's words, length and date, and lets it be downloaded, only over a home or office connection."
   - "\"Sign in to confirm you're not a bot\", \"try again later\" and the number 429 mean that YouTube turned this computer away. Asking again doesn't help."
   - "Private, deleted, upcoming and live videos are left out, and looked at again the next time."

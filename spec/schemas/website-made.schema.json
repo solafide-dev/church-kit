@@ -30,6 +30,13 @@
    "$ref": "common.schema.json#/$defs/address",
    "description": "The address it was made for."
   },
+  "inside": {
+   "type": "string",
+   "minLength": 1,
+   "pattern": "\\S",
+   "maxLength": 20,
+   "description": "A few letters that change whenever anything in [the pages without a frame](website-form.md) does."
+  },
   "sermons": {
    "type": "object",
    "description": "Every sermon that's on it.",

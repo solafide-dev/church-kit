@@ -4,6 +4,10 @@
  "title": "Clip",
  "description": "One short part of a sermon, made to go out by itself.",
  "x-status": "today",
+ "x-new": [
+  "`posts` from the moment that the words are written",
+  "the id is the sermon's, with a number"
+ ],
  "x-kept": "data/clips/<id>.json",
  "x-format": "json",
  "x-writer": "ChurchKit",

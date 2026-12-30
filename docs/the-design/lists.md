@@ -17,7 +17,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Ever
 | Command | What it does | Before 0.12 |
 | --- | --- | --- |
 | `flow start FLOW [RECORD] [--FIELD VALUE]` | Starts a flow. It begins the record if there isn't one, with the fields that are given. If the record is on that flow already, it does the same as `flow continue`. `--missing FIELD` takes every record that lacks it, and `--limit N` only the newest few. | `start`, `run`, `join` |
-| `flow continue [FLOW or RECORD]` | Goes on with whatever can go on | `next`, `go`, `do` |
+| `flow continue [FLOW or RECORD]` | Goes on with whatever can go on. With one record, it also looks again for what wasn't there yet, like its recording. | `next`, `go`, `do` |
 | `flow answer CODE` | Hands in an agent task, and goes on | `do` |
 | `flow status [FLOW, RECORD or CODE]` | Shows how far everything is, and changes nothing. With one record, it draws a picture. With `--log`, it shows what a worker printed. | `next`, `map` |
 | `flow show FLOW [--changed]` | Shows a flow as a table and a picture. With `--changed`, what a change would do. | `map`, `flows` |
@@ -32,7 +32,7 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Ever
 | Command | What it does | Before 0.12 |
 | --- | --- | --- |
 | `new KIND --FIELD VALUE` | Begins a record, like next week's sermon | `start` |
-| `set RECORD FIELD VALUE [--by PERSON] [--note WORDS]` | Saves what a person said. Without `--by`, that's the owner. A file is given as a path. Part of a field has its name after a dot, like `lines.4.title`. | `set` |
+| `set RECORD FIELD VALUE [--by PERSON --message ID] [--note WORDS]` | Saves what a person said. Without `--by`, that's the owner. For anyone else, `--message` names the message it was in. If the words are the agent's, even if it only improved someone's, it's `--by agent`. A file is given as a path. Part of a field has its name after a dot, like `lines.4.title`. | `set` |
 | `unset RECORD FIELD` | Takes a field off, so that a step can make it | `unset` |
 | `show RECORD [FIELD]` | Shows a record: every field, who gave it, who said yes, and where it was posted | `show` |
 | `find KIND [WORDS] [--FIELD VALUE]` | Looks for records. `--missing FIELD` finds those that lack one, and `--made-before VERSION` those that an older ChurchKit made. | `find`, `songs`, `clips` |
@@ -69,9 +69,10 @@ Each one is typed after `churchkit`. `--help` after any of them says more. [Ever
 | `people add NAME` | Writes someone down. `people change`, `people remove` and `people hello` do what they say. | `people` |
 | `people admin NAME --instead-of NAME --why WORDS` | Makes someone an admin when the only one is gone | `people` |
 | `people import FILE` | Brings in a list of people from a table | `people` |
+| `people find WORDS` | Looks someone up in the list that the church keeps somewhere else, and keeps nothing of it | `people` |
 | `may ACTION --by PERSON [--from ADDRESS]` | Says whether someone may do or ask for something. For a request that came in a message, `--from` is the address it came from. | `may`, `requests` |
 | `question list [--for PERSON]` | Lists what's open, and who's asked | `asked` |
-| `question answer CODE --by PERSON --means yes --words WORDS` | Hands in an answer, and goes on. `--means` is one of `yes`, `no`, `change`, `found` and `unclear`. After a no, `--settle` decides it, by someone who may. For something that didn't come from the owner in the chat, `--message` names the message it was in. | `answer`, `pass` |
+| `question answer CODE --by PERSON --means yes --words WORDS` | Hands in an answer, and goes on. `--means` is one of `yes`, `no`, `change`, `found` and `unclear`. If it's only about one of several things, `--about` says which, and `--chose` which one they took. After a no, `--settle` decides it, by someone who may. For something that didn't come from the owner in the chat, `--message` names the message it was in. | `answer`, `pass` |
 | `question check` | Reads replies, reminds people, asks the next person, and goes on with whatever got its answer | New |
 | `ask WHO WORDS` | Asks someone what they think. It's never a yes to anything. | `ask` |
 | `tell WHO WORDS` | Sends someone a message, in the way they're reached | `tell` |
@@ -110,22 +111,24 @@ Everything that isn't ChurchKit's own. [What ChurchKit keeps](data.md#where-ever
 | `flows/<name>.yaml` | A flow | [Flow](church-files.md#flow) |
 | `flows/put-away/<name>.yaml` | A flow that nobody needs anymore | [Flow](church-files.md#flow) |
 | `config/church.yaml` | The church's settings | [The church's settings](church-files.md#the-churchs-settings) |
-| `config/people.yaml` | Its titles | [Titles](church-files.md#titles) |
+| `config/people.yaml` | Its titles, and where its own list of people is | [Titles](church-files.md#titles) |
 | `config/who-may.yaml` | Who may do what | [Who may do what](church-files.md#who-may-do-what) |
 | `config/agent.yaml` | Its agent, and what it can do | [The agent](church-files.md#the-agent) |
 | `config/providers/<id>.yaml` | One configured provider | [Configured provider](church-files.md#configured-provider) |
 | `custom/providers/<name>/provider.yaml` | A provider of its own. Next to it are a runbook or a Python file for each tool, and `set-up.md` if setting it up is long | [Provider](tool-files.md#provider) |
-| `custom/runbooks/<provider>/<tool>.md` | The whole text of an agent task in the church's own words. It takes the place of ChurchKit's |  |
+| `custom/runbooks/<provider>/<tool>.md` | The whole text of an agent task in the church's own words. It takes the place of ChurchKit's. If the agent only does one part of the tool, it's `<tool>.<part>.md` |  |
 | `custom/kinds/<name>.yaml` | A kind of record of its own | [A kind of record of the church's own](church-files.md#a-kind-of-record-of-the-churchs-own) |
 | `custom/fields/<name>.yaml` | One more field on a kind that ChurchKit has | [A field of the church's own](church-files.md#a-field-of-the-churchs-own) |
 | `custom/rules/<name>.yaml` | A rule of its own | [A rule of the church's own](church-files.md#a-rule-of-the-churchs-own) |
+| `custom/rules/<name>.py` | A rule that the fields of a rule can't say: a function `check(record)` that returns what's wrong, one sentence for each thing |  |
 | `custom/skills/<name>/SKILL.md` | A skill of its own |  |
 | `custom/blocks/<name>.typ` | A block of its own for the bulletin |  |
 | `design/` | Its look: colors, fonts, the logo, designs, and what the agent wrote down about its style |  |
 | `resources/<provider>/notes.md` | The agent's notes about how a website works |  |
 | `resources/<provider>/` | Files that a provider's settings point to, like this week's news for the bulletin |  |
 | `agent/notes.md` | What the agent has to know about this church and what fits nowhere else |  |
-| `data/topics.json` | Its list of topics | [The church's topics](records.md#the-churchs-topics) |
+| `agent/for-the-church.md` | A short page for the people at the church: what happens each week, and what they do |  |
+| `data/topics.json` | Its list of topics. A new church begins with ChurchKit's own list, 53 topics in 7 groups | [The church's topics](records.md#the-churchs-topics) |
 | `.env` | Its keys, on this computer only |  |
 
 ### Records
@@ -151,9 +154,10 @@ Everything that isn't ChurchKit's own. [What ChurchKit keeps](data.md#where-ever
 | `data/questions/<code>.json` | A question, until what it's about has gone out | [Question](work-files.md#question) |
 | `data/outbox/<code>.json` | Something on its way out | [Outbox entry](work-files.md#outbox-entry) |
 | `data/log/<year>-<month>/<computer>.jsonl` | The log, one line for each thing that happened | [Log line](work-files.md#log-line) |
-| `data/versions/<kind>/<id>/<field>/` | Older versions of words and pictures |  |
-| `data/providers/<id>.json` | How a provider is doing | [How a provider is doing](work-files.md#how-a-provider-is-doing) |
-| `data/agreed/<kind>/<id>.json` | A flow, a setting, a person or something in `custom/`, as someone said yes to it | [What was agreed](work-files.md#what-was-agreed) |
+| `data/versions/<kind>/<id>/<field>/` | Older versions of words and pictures, and what people are choosing from right now |  |
+| `data/providers/<computer>/<id>.json` | How a provider is doing on one computer | [How a provider is doing](work-files.md#how-a-provider-is-doing) |
+| `data/agreed/<kind>/<id>.json` | A flow, a setting, a person, a design or something in `custom/`, as someone said yes to it | [What was agreed](work-files.md#what-was-agreed) |
+| `data/agreed/custom/` | The files in `custom/` as they were when someone said yes to them. These are the ones that run |  |
 | `data/schedule.json` | When everything on the schedule last ran | [The schedule: when each one ran](work-files.md#the-schedule-when-each-one-ran) |
 | `data/computers.json` | Which computers there are, and which one sends | [Computers](work-files.md#computers) |
 | `data/churchkit.json` | Which form the data is in, and what the agent has caught up with | [What this church has taken in](work-files.md#what-this-church-has-taken-in) |
@@ -175,7 +179,8 @@ Everything that isn't ChurchKit's own. [What ChurchKit keeps](data.md#where-ever
 | `work/agent-tasks/<code>/status.json` | Where the task stands | [Agent task: status](work-files.md#agent-task-status) |
 | `work/faults/<id>.json` | A bug in ChurchKit | [A bug that happened](work-files.md#a-bug-that-happened) |
 | `work/locks/` | Locks, so that two commands don't get in each other's way |  |
-| `private/<kind>/<id>.json` | A record of a kind that the church keeps only here. It's the only copy, so ChurchKit never cleans it up |  |
+| `private/<kind>/<id>.json` | A record of a kind that the church keeps only here. Its runs, its questions and its outbox are in `private/` too. It's the only copy, so ChurchKit never cleans it up |  |
+| `~/.churchkit/computer.json` | Which computer this is. It's outside the church's folder | [This computer](work-files.md#this-computer) |
 
 ## The schedule
 
@@ -372,6 +377,14 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 >
 > Hi {name}, I still need your answer about the {field} for {record}. Is it okay as it is?
 
+### reminder-missing
+
+**When:** The same, for something that's missing or that someone has to choose. **To:** whoever was asked.
+
+> **Still missing: {record}**
+>
+> Hi {name}, for {record}, I still need {what was asked for}. Do you have it, or do you know who does?
+
 ### not-clear-to-me
 
 **When:** The answer isn't clear, or it's from their own AI and not from them. **To:** whoever answered.
@@ -430,7 +443,17 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 
 > **An answer from someone else: {record}**
 >
-> I got an answer about the {field} for {record} from {address}, and that isn't an address that I know. I haven't counted it. If it's from {who it says}, I can save the address.
+> I got an answer about the {field} for {record} from an address that I don't know. It says that it's from {who it says}. I haven't counted it. If it really is, tell me, and I'll save the address.
+
+### answered-unasked
+
+**When:** Someone whom ChurchKit knows answered, and wasn't asked. **To:** an admin.
+
+> **Someone else answered: {record}**
+>
+> {who} wrote about the {field} for {record}: "{words}"
+>
+> I hadn't asked {who}, so I haven't counted it. Should I ask {who} from now on?
 
 ### missing
 
@@ -501,6 +524,24 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 > This is the first one that I've posted on {provider}: {link}. {who can see it}
 >
 > Does everything look right? If it does, {what happens to it now}, and from now on they go out by themselves.
+
+### test-waits
+
+**When:** Something is ready to go out with a tool that hasn't had its test. **To:** an admin.
+
+> **May I post the first one? {provider}**
+>
+> {what it is} for {record} is ready, and it would be the first one that I post on {provider}. {who can see it at first}
+>
+> May I send this one, so that you can look at it? Until you've seen one, the others wait.
+
+### send-again
+
+**When:** Something that went out by email was made again. **To:** whoever approves it, or an admin.
+
+> **The old one has gone out: {record}**
+>
+> There's a new {field} for {record}, because {why}. The old one went out by email to {who has it}. Should I send them the new one?
 
 ### hello
 
@@ -660,11 +701,35 @@ The words of everything that ChurchKit writes to people. What's in braces is fil
 
 ### didnt-run
 
-**When:** Something on the schedule, or a flow with `starts`, is long overdue. **To:** whoever `problems` names.
+**When:** Something on the schedule, or a flow with `starts`, is more than 20 hours late. **To:** whoever `problems` names.
 
 > **Something didn't start by itself**
 >
 > {what} should have started by itself {when}, and it didn't. I've done it now. If this happens again, my schedule has to be looked at.
+
+### key-got-out
+
+**When:** A key was saved or sent where it doesn't belong. **To:** an admin.
+
+> **Please make a new key for {provider}**
+>
+> The key for {provider} was {where it got out}. I've taken it away there, but that isn't enough, because someone may have seen it. It has to be made new: {what to do}. Until then, {what waits}.
+
+### second-way-used
+
+**When:** A step of the church's own tried one way, and then the other. **To:** whoever `problems` names.
+
+> **{provider} didn't work, so I used {the other one}**
+>
+> {provider} didn't work for {record}: {why}. I used {the other one}, and it's {where it is}. {provider} still has to be fixed: {what to do}.
+
+### old-one-went-up
+
+**When:** An older version went up after a newer one was made, and ChurchKit corrected it. **To:** whoever `problems` names.
+
+> **I had to correct a post: {record}**
+>
+> An older version of {record} was up on {provider} for {how long}. I've corrected it: {link}. What was different: {what}.
 
 ### not-saved
 
@@ -757,6 +822,7 @@ Every setting that isn't here kept its name.
 | `spotify.show` | `account` |
 | `answered_by` | `helpers` in `config/agent.yaml` |
 | `model` | The setting `model` of the helper's provider |
+| `answered_by of read-picture` | The agent. Gemini could read a picture. It gets tasks with only words now |
 | `way` | Which provider the church picked, like `youtube-browser` or `youtube-agent` |
 | `fallback` | Gone. A provider never tries a second way by itself. A church can build a step that does, or change the provider under the same id |
 
@@ -766,12 +832,14 @@ Every setting that isn't here kept its name.
 | --- | --- |
 | `church.toml` | `config/church.yaml`. In it, `url` is `website`, `timezone` is `time_zone`, and `[work] at_once` is `at_once` |
 | `config/notify.toml` | `problems` in `config/church.yaml`. Each person is reached in their own way |
-| `config/requests.toml` | `requests` in `config/who-may.yaml` |
+| `config/requests.toml` | `requests` in `config/who-may.yaml`. `through` is gone: a request counts if it comes from an address that's saved for that person |
 | `config/who-may.toml` | `config/who-may.yaml`. Titles are in `config/people.yaml`, `missing` is in `config/church.yaml`, `approve` is on each step of a flow, and `approve_design` is `approve_look` |
-| `config/people.toml` | Gone. A list of people is brought in once, with `churchkit people import` |
+| `config/people.toml` | `look_up_in` in `config/people.yaml` |
 | `config/data.toml` | Gone. A kind of the church's own says where it's kept |
 | `config/reports.toml` | `reports` in `config/church.yaml`. If the agent can't sign in at GitHub, a person gets a link by itself |
-| `config/<check>.toml` | `custom/rules/<name>.yaml` |
+| `config/<check>.toml` | `custom/rules/<name>.yaml`. `level` is `breaks`, `needs` and `since` are the same, and `places` are more lines in `needs`, like `sermon.posts.youtube.post-video.link` |
+| `custom/checks/<name>.py` | `custom/rules/<name>.py` |
+| `design/approved/` | `data/agreed/look/` |
 | `config/<provider>.toml` | `config/providers/<id>.yaml` |
 | `config/<tool>.toml` | `tools` in `config/providers/<id>.yaml` |
 | `config/<tool>.prompt.md` | The setting `instructions` for what's added. A whole text of the church's own is `custom/runbooks/<provider>/<tool>.md` |
@@ -827,9 +895,9 @@ Every field that isn't here kept its name.
 | `id` in `files` and `copies` | `id_there` |
 | `wording` | `posts`, with the words of each post |
 | `clip.wording` | `posts`, the same as for a sermon |
-| `sung` | `service.sung`, a field of its own |
 | `history` | `sources` for the version that's there now, `data/versions/` for the older ones, and the log for who changed what and why |
-| `owner` and `at_once` of a person | The same place |
+| `at_once` of a person | `every_way` |
+| `sung` in a line, and in `songs` | `service.sung`, a field of its own |
 
 ## Small shapes
 
@@ -837,7 +905,7 @@ These are used in many places. They're in `spec/schemas/common.schema.json`.
 
 | Shape | What it is | How it's written |
 | --- | --- | --- |
-| `id` | A name that ChurchKit can use in a file name and in a flow. | Small letters, digits and hyphens, like `main-channel` |
+| `id` | A name that ChurchKit can use in a file name and in a flow. A new one has 80 characters at most. | Small letters, digits and hyphens, like `main-channel` |
 | `field-name` | The name of a field. | Small letters, digits and underscores, like `sermon_bounds` |
 | `code` | A short code that ChurchKit makes up for something that's open. | Four of the characters `0` to `9` and `a` to `f`, like `4f2a` |
 | `date` | A day, by the church's clock. | A date, like `2026-03-08` |

@@ -24,19 +24,19 @@ sequenceDiagram
   participant K as The command
   participant W as In the background
   A->>K: churchkit flow start sunday
-  K->>W: Start the subtitles
+  K->>W: Start the transcript
   K->>A: Your task: design the picture
-  Note over A,W: The agent designs the picture while the subtitles are being made
-  W-->>W: The subtitles are done
+  Note over A,W: The agent designs the picture while the sermon is being transcribed
+  W-->>W: The transcript is done
   A->>K: churchkit flow answer 4f2a
-  Note over K: Saves the picture and the subtitles
-  K->>W: Start the video
-  K->>A: Your task: write the words for the posts
-  Note over A,W: The agent writes while the video is being made
+  Note over K: Saves the picture and the transcript, and asks an elder about the picture
+  K->>W: Start the subtitles
+  K->>A: Your task: write the summary
+  Note over A,W: The agent writes while the subtitles are being made
   A->>K: churchkit flow answer 91c0
-  Note over K: Saves the words. No task is left, so it waits
-  W-->>W: The video is done
-  Note over K: Saves the video and goes on
+  Note over K: Saves the summary, and asks an elder about it. No task is left, so it waits
+  W-->>W: The subtitles are done
+  Note over K: Saves the subtitles and goes on
 ```
 
 **The command decides.** It works out which steps are ready, starts workers, saves what they made, sends what's in the outbox, reads replies, and hands the agent its next task.
@@ -47,30 +47,34 @@ A command can end while workers are still going. The next command finds them by 
 
 ### What a command does each time
 
-`flow continue` and `flow answer` do the same thing. The only difference is that `flow answer` hands in a task first. `question answer` and `question check` go on the same way after an answer has come in, so nobody waits three hours for the picture that they just asked for.
+`flow continue` and `flow answer` do nearly the same thing. There are three differences: `flow answer` hands in a task first. `flow continue` begins by bringing in what others saved, and says what's new. And it ends by saving what couldn't be saved before, looking for a new version once a day, and cleaning up. `question answer` and `question check` go on the same way after an answer has come in, so nobody waits three hours for the picture that they just asked for.
 
 ```mermaid
 flowchart TD
-  save["Save the results that are finished"]
+  first["<b>flow continue:</b> bring in what others saved.<br><b>flow answer:</b> check the answer"]
+  save["Save the results that are finished,<br>and send what's in the outbox"]
   start["Start a worker for each step that's ready"]
   task{"Is a task ready<br>for the agent?"}
   hand(["Hand it over and end"])
   busy{"Is a worker<br>still going?"}
   wait["Wait until one finishes"]
+  last["<b>flow continue:</b> save again,<br>look for a new version, clean up"]
   over(["End: everything is done,<br>or waiting on a person"])
 
+  first --> save
   save --> start
   start --> task
   task -->|yes| hand
   task -->|no| busy
   busy -->|yes| wait
   wait --> save
-  busy -->|no| over
+  busy -->|no| last
+  last --> over
 ```
 
 The agent never waits for a worker while there's something it could be doing.
 
-**A step that said `not-yet`** is looked at again by `flow continue`, and never by `flow answer`. Otherwise, an agent that hands in "nothing there yet" would get the same task again at once.
+**A step that said `not-yet`** is looked at again at each regular check. That's `flow continue` with `--scheduled`, the way the schedule runs it. Otherwise, an agent that hands in "nothing there yet" would get the same task again at once. If someone says that the recording is there now, `churchkit flow continue` with that sermon's name looks right away.
 
 Some agents can't wait long for a command. [`config/agent.yaml`](church-files.md#the-agent) says how long this one can. When that time is up, the command ends, and says what's still going and when to come back. The workers aren't affected.
 
@@ -80,7 +84,7 @@ It says what happened, and then what to do now. The agent does what the last lin
 
 ```text
 Saved the picture for The Good Shepherd. Asked John Carter about it.
-Still going: the video, 62 percent, about 9 more minutes.
+Still going: the transcript, 62 percent, about 9 more minutes.
 
 NOW  Do agent task 5b07. Start with /home/agent/church/work/agent-tasks/5b07/task.md
 ```
@@ -98,7 +102,7 @@ A command ends with the number 0 if it did what it was asked, even if something 
 
 `churchkit flow` by itself starts nothing. It lists the commands that begin with it.
 
-**To try something on a copy** of a church's folder, every command takes `--church FOLDER`. A copy never sends: ChurchKit knows from `data/computers.json` that it isn't the computer that does.
+**To try something on a copy** of a church's folder, every command takes `--church FOLDER`. A copy never sends anything. ChurchKit knows [from a file outside the folder](outbox.md#only-one-computer-sends) which one is the original.
 
 > **Open:** [What are the commands called?](open-questions.md#commands)
 
@@ -155,13 +159,13 @@ If the status says `working` and nobody holds the lock, the worker is gone. Chur
 
 A worker can also be running and stuck. Each tool says how long it can go without any progress, in `quiet_for`. Looking again whether a website is done with a video counts as progress. After that time, ChurchKit ends the worker and counts it as `stopped`.
 
-A lock only shows something on the computer that it's on. So the run says which computer has a step. Another one leaves it alone.
+A lock only shows something on the computer that it's on. So the run says which computer has a step. Another one leaves it alone. If another computer takes over the sending, because the old one is gone, everything that the old one had counts as `stopped`.
 
 ### Tries
 
 A step gets **three tries**. A worker that stopped, and a problem that the tool says could go away, are tried again: right away the first time, and at the next regular check the second time. After that, the step has failed, and the admin hears why.
 
-A step that failed is tried again when someone says so with `churchkit flow again`, or when what it works from has changed. If it failed because a provider was broken, it's tried again as soon as the provider works. Waiting for that isn't a try.
+A step that failed is tried again when someone says so with `churchkit flow again`, or when what it works from has changed. If it sends something, it's the same entry in the outbox that goes out again. If it failed because a provider was broken, it's tried again as soon as the provider works. Waiting for that isn't a try.
 
 > **Open:** [How long, and how often?](open-questions.md#numbers)
 
@@ -170,7 +174,7 @@ A step that failed is tried again when someone says so with `churchkit flow agai
 Making a video twice only wastes time. Posting it twice is a real problem. So for a tool that sends, it depends on the moment:
 
 - **Before its last request,** nothing is out yet. A dropped connection is tried again like anywhere else. If the website had already given the post an id, the next try goes on with that one, and doesn't upload everything again.
-- **From its last request on,** nobody knows whether it went out. ChurchKit **looks at the place first**. [The outbox](outbox.md#when-it-isnt-clear) explains that.
+- **From its last request on,** nobody knows whether it went out. ChurchKit **looks whether it's there first**. [The outbox](outbox.md#when-it-isnt-clear) explains that.
 
 ## How many at once
 
@@ -210,6 +214,8 @@ When a result is saved, several files change. They're written in this order:
 
 If the computer stops in between, the next command finds a result that hasn't been taken in all the way, and does the rest. For each one, it looks first whether it's there already. So nothing is saved twice, and nothing is left out.
 
+A person's answer has no worker and no task that could show that it's half saved. So for an answer, the line in the log is written first.
+
 **If it stopped while it was asking someone,** and nobody can tell whether the message went out, they're asked again. Two emails do no harm, and a sermon that waits for an answer to no question does.
 
 Everything else can be worked out again. An agent that wakes up knowing nothing runs `churchkit flow continue` and gets the task it had.
@@ -218,7 +224,7 @@ Everything else can be worked out again. An agent that wakes up knowing nothing 
 
 ## What stays in `work/`
 
-`work/` can always be deleted when nothing is running. What's missing is made again when something needs it. Only a recording that exists nowhere else would be lost, and ChurchKit says so before it removes one.
+`work/` can always be deleted when nothing is running. What's missing is made again when something needs it. Only a recording that exists nowhere else would be lost, and ChurchKit says so before it removes one. What people are choosing from, like three pictures, is in `data/versions/` for as long as the question is open.
 
 | What | How long it stays |
 | --- | --- |

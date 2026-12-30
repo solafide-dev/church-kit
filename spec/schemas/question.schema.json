@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "question.schema.json",
  "title": "Question",
- "description": "Something that ChurchKit asked people. The file stays until what it's about has gone out or the flow is finished, so that a late answer still counts.",
+ "description": "Something that ChurchKit asked people. The file stays until everything it's about has gone out, even if the flow is finished before that. So a late answer still counts.",
  "x-status": "proposed",
  "x-kept": "data/questions/<code>.json",
  "x-format": "json",
@@ -58,6 +58,10 @@
      "description": "Something people decide together, in the church's own words"
     },
     {
+     "const": "do",
+     "description": "Something that a person does, like posting a clip by hand. The answer says that it's done"
+    },
+    {
      "const": "plain",
      "description": "What someone thinks. The answer is never a yes to anything"
     }
@@ -69,7 +73,7 @@
    "x-refers-to": [
     "run"
    ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`",
+   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
    "description": "Which run is waiting for it."
   },
   "step": {
@@ -140,7 +144,7 @@
   },
   "choose_from": {
    "type": "array",
-   "description": "If there's something to choose from: the choices.",
+   "description": "If there's something to choose from: the choices. Pictures are kept in `data/versions/` for as long as the question is open.",
    "items": {
     "type": "string",
     "minLength": 1,
@@ -272,7 +276,7 @@
       "minLength": 1,
       "pattern": "\\S",
       "maxLength": 20000,
-      "description": "Exactly what they said."
+      "description": "Exactly what they said. An address or a phone number in it is replaced with `[left out]`."
      },
      "says": {
       "type": "array",

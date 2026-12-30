@@ -4,6 +4,13 @@
  "title": "Sermon",
  "description": "One sermon that a church preached, or is going to preach.",
  "x-status": "today",
+ "x-new": [
+  "`page`",
+  "`leveled`",
+  "`passed_over`",
+  "`posts` from the moment that the words are written",
+  "`sources`, in place of the history inside each record"
+ ],
  "x-kept": "data/sermons/<id>.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
@@ -448,6 +455,15 @@
        "description": "Where it ends in the longer one."
       }
      }
+    },
+    "bytes": {
+     "type": "integer",
+     "description": "How big the original is, in bytes. With its name and its time, that's how ChurchKit knows a file in the folder without getting it again.",
+     "minimum": 1
+    },
+    "changed": {
+     "$ref": "common.schema.json#/$defs/when",
+     "description": "When the original was last changed, as the folder says."
     }
    },
    "description": "The audio or video file that the work is done with.",
@@ -642,7 +658,7 @@
     "picture": {
      "version": 2,
      "by": "agent",
-     "tool": "churchkit.make-card",
+     "tool": "churchkit.make-picture",
      "churchkit": "0.12.0",
      "at": "2026-03-08T17:52:00Z",
      "made_from": {

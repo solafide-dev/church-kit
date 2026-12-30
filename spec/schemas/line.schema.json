@@ -274,31 +274,6 @@
    "maxLength": 20,
    "description": "The key it is sung in on the day, where that is not the arrangement's."
   },
-  "sung": {
-   "type": "object",
-   "minProperties": 1,
-   "additionalProperties": false,
-   "description": "What was really sung, once the day is past.",
-   "properties": {
-    "order": {
-     "type": "array",
-     "minItems": 1,
-     "items": {
-      "$ref": "common.schema.json#/$defs/id"
-     },
-     "description": "The parts in the order they're sung."
-    },
-    "key": {
-     "type": "string",
-     "minLength": 1,
-     "maxLength": 20,
-     "description": "The key it's sung in."
-    },
-    "arrangement": {
-     "$ref": "common.schema.json#/$defs/id"
-    }
-   }
-  },
   "hymnals": {
    "type": "array",
    "minItems": 1,

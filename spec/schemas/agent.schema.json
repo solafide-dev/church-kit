@@ -63,6 +63,10 @@
       "description": "Save a file from a website to this computer"
      },
      {
+      "const": "browser-copy",
+      "description": "Copy text out of a website, which it takes to make a key"
+     },
+     {
       "const": "start-by-itself",
       "description": "Start on a schedule, with nobody in the chat"
      },

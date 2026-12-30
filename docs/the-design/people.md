@@ -41,7 +41,9 @@ Each person has a record, like `data/people/john-carter.json`:
 
 [Every field](records.md#person) is in the details.
 
-> **Open:** [How does ChurchKit look someone up in a list that the church keeps somewhere else?](open-questions.md#people-kept)
+**A church can have a list of its whole congregation somewhere else.** `churchkit people import` brings a list in. If the church would rather not have a second one here, `look_up_in` in `config/people.yaml` names the list: a file, or a provider that has the tool `list-people`. `churchkit people find "lee"` then looks someone up there, and keeps nothing. To count someone's yes, they have to be written down here.
+
+> **Open:** [Where are people kept, and what about a list that the church keeps somewhere else?](open-questions.md#people-kept)
 
 ## Titles
 
@@ -77,7 +79,9 @@ A role is written like in the order of service, in small letters with hyphens: "
 
 For a flow that isn't about one day, it's the next day that has a service. If a day has two services, it's everyone who has that role in either one.
 
-A record says "Pastor John", and ChurchKit has to find out who that is. It compares the name with each person's `name` and `also_called`, with or without a title in front. Exactly one person has to fit. If nobody does, like with a guest preacher, or if two do, then nobody is asked for that role. ChurchKit goes on to whoever is next. A message that isn't a question, like a reminder, has nobody next. So that step fails, and an admin hears who couldn't be reached.
+A record says "Pastor John", and ChurchKit has to find out who that is. It compares the name with each person's `name` and `also_called`, with or without a title in front. Exactly one person has to fit. If nobody does, like with a guest preacher, or if two do, then nobody is asked for that role. ChurchKit goes on to whoever is next.
+
+A message that isn't a question, like a reminder, has nobody next. There, each name counts by itself. If two people do the slides and one of the names fits nobody, the other one gets the message, and an admin hears who couldn't be reached. Only if nobody could be is the step failed.
 
 > **Open:** [Is the speaker a name or a person?](open-questions.md#speaker-person)
 
@@ -86,7 +90,7 @@ A record says "Pastor John", and ChurchKit has to find out who that is. It compa
 `reach` is a list. Each line names a configured provider that can send messages, and the person's address or name there.
 
 - **The first way is used first.** The next one is used if the first one can't be sent, or if nobody answered and the rule says to try another way.
-- **With `at_once`, all of them are used at the same time.** It's still one question. When it's settled, the other ways are told.
+- **With `every_way`, all of them are used at the same time.** It's still one question. When it's settled, the other ways are told.
 - **A way that can't bring an answer back isn't used for questions.** A mail server that only sends is fine for a reminder.
 - **Each message goes to one person.** If five people serve on Sunday, that's five messages with five names in them, and one that can't be sent doesn't hold up the others.
 
@@ -165,7 +169,7 @@ flowchart TD
   yes -->|no| back
 ```
 
-- **What was agreed is kept** in `data/agreed/`, whole, for each flow, each settings file and each person. That's what ChurchKit goes by. For code in `custom/`, it's a mark of the folder. While a change there waits, that provider is off, and what it would send stays in the outbox.
+- **What was agreed is kept** in `data/agreed/`, whole, for each flow, each settings file, each person and everything in `custom/`. That's what ChurchKit goes by. If someone corrects the church's own tool, the version from before runs until there's a yes. The agent can try the new one with `churchkit use`, as long as it doesn't send.
 - **The change is saved to the repository like everything else.** It just doesn't count yet, on any computer.
 - **If an admin asked for the change, that's the yes.** Nobody is asked twice. If the agent changed more than what they asked for, they hear what else, and that part takes a yes.
 - **The yes is for what they were shown.** If the file is changed again before they answer, they're asked again.
@@ -189,7 +193,7 @@ A sender can be faked. So a request counts only if it comes from an address that
 
 **Some agents have a list of their own.** Whoever is on Muse's list of verified senders can order anything that the owner can, whatever this file says. The church hears that at setup.
 
-ChurchKit doesn't go through the mailbox for requests. Its own check only reads replies to what it asked.
+ChurchKit doesn't go through the mailbox for requests. Its own check only reads replies to its own messages, and keeps nothing of the rest.
 
 > **Open:** [Who can ask the agent for what?](open-questions.md#requests)
 

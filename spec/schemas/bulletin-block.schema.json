@@ -271,6 +271,11 @@
      "description": "How many are printed at most."
     }
    }
+  },
+  "own": {
+   "type": "object",
+   "description": "Only for one of the church's own blocks: whatever that one takes. It gets this, and the service.",
+   "x-write": "Its settings, by name"
   }
  },
  "examples": [

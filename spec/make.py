@@ -343,7 +343,7 @@ def where(schema: str) -> str:
     return "#"
 
 
-STATUS = {"decided": "", "today": "> **Carried over.** This is how it is today. We haven't gone over it for The Design yet.", "proposed": "> **Proposed.** This is a first draft that nobody has agreed to yet.",
+STATUS = {"decided": "", "today": "> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.", "proposed": "> **Proposed.** This is a first draft that nobody has agreed to yet.",
           "partly": "> **Partly decided.** [This page]({}) says which parts are."}
 MADE = "<!-- Made by spec/make.py. Change what it's made from in spec/, and not this page. -->"
 
@@ -359,6 +359,8 @@ def schema_page(page: dict) -> str:
         form = s.get("x-format", "json")
         out += ["", f"## {s['title']}", "", s["description"]]
         note = STATUS[s.get("x-status", "decided")].format(s.get("x-explained", ""))
+        if s.get("x-new"):
+            note += " New: " + ", ".join(s["x-new"]) + "."
         if s.get("x-open"):
             note = (note or "> **Not all of it is decided.**") + " Open: " + asks(s["x-open"])
         if note:
@@ -398,10 +400,8 @@ def choices(s: dict) -> str:
         text = f"A table: {as_said(s.get("x-key", "a name"))}, with {inside(whole(s['additionalProperties']))}"
     if s.get("type") == "object" and s.get("properties"):
         text = "A table with " + inside(s)
-    if "items" in s and "enum" not in s.get("items", {}) and s["items"].get("pattern"):
-        text = "A list"
-    if s.get("type") == "string" and "pattern" in s and "maxLength" not in s:
-        text = "An address that starts with `https://`" if s["pattern"] == "^https://" else f"Text like `{s['default']}`" if "default" in s else "Text of a certain form"
+    if s.get("type") == "string" and "pattern" in s and "maxLength" not in s and "x-write" not in s:
+        text = "An address that starts with `https://`" if s["pattern"] == "^https://" else f"Text like `{s['default']}`" if "default" in s else wrong.append(f"a setting has a form, and doesn't say which: {s.get('description')}") or "Text"
     if s.get("type") == "object" and "additionalProperties" not in s and "properties" not in s:
         text = "A table"
     return text
@@ -435,12 +435,13 @@ def tool_page() -> str:
                 if t.get(key):
                     out.append(f"| **{title}** | {'Any kind of record that has these fields' if t[key] == 'any' else code([t[key]] if isinstance(t[key], str) else t[key])} |")
             if t.get("only_with"):
-                out.append("| **Only with a setting** | " + "; ".join(f"`{f}` with {', '.join(f'`{k}: {v}`' for k, v in held.items())}" for f, held in t["only_with"].items()) + " |")
+                out.append("| **Only with a setting** | " + "; ".join(f"`{f}` with {', '.join(f'`{k}`' if v == 'given' else f'`{k}: {v}`' for k, v in held.items())}" for f, held in t["only_with"].items()) + " |")
             if t.get("reads"):
                 out.append(f"| **Also reads** | {', '.join(as_said(READS[r]) for r in t['reads'])} |")
             if t.get("gives") or t.get("may_give"):
                 again = t.get("remade_with", t.get("needs", []))
-                fields_, words_ = [a for a in again if a not in READS], [as_said(READS[a]) for a in again if a in READS]
+                also = {**READS, "named": "Whatever its settings name"}
+                fields_, words_ = [a for a in again if a not in also], [as_said(also[a]) for a in again if a in also]
                 out.append(f"| **Made again if one of these changes** | {', '.join(([code(fields_)] if fields_ else []) + words_) if again else 'Never by itself'} |")
             if t.get("sends"):
                 late = {o["const"]: o["description"] for o in whole(SCHEMAS["contract"]["properties"]["late"])["oneOf"]}[t["late"]]
@@ -518,13 +519,17 @@ def provider_page() -> str:
             more = ([f"needs {' and '.join(i['name'] for i in held['installed'])}"] if held.get("installed") else []) + (["needs a home or office connection"] if held.get("computer") else []) + (["heavy"] if held.get("heavy") else []) + ([f"shows up within {held['shows_within']}"] if held.get("shows_within") else [])
             out.append(f"| [`{t}`](tool-list.md#{t}) | {who}{'. ' + '; '.join(more).capitalize().replace('Ffmpeg', 'ffmpeg') if more else ''} | {cell(limits(held))} |")
             for part in held.get("parts", []):
-                out.append(f"| ↳ `{part['name']}` | {WHO[part['done_by']]}{', with ' + TAKES[part['takes']] if part.get('takes') else ''}{'. No helper can do it' if part.get('agent_only') else ''} | {cell(part['about'])} |")
+                hands = "".join(f" It hands on `{n}`: {as_said(v['description'])}" for n, v in part.get("returns", {}).items())
+                out.append(f"| ↳ `{part['name']}` | {WHO[part['done_by']]}{', with ' + TAKES[part['takes']] if part.get('takes') else ''}{'. No helper can do it' if part.get('agent_only') else ''} | {cell(part['about'] + hands)} |")
+            if held.get("check"):
+                out.append(f"| ↳ its own look, before a flow | {WHO[held['check']['done_by']]} | {cell(held['check']['asks'])} |")
         programs = {i["name"]: i for held in p["tools"].values() for i in held.get("installed", [])}
         if programs:
             out += ["", "**Programs:** " + " ".join(f"`{n}`: {'ChurchKit gets it by itself.' if i.get('gets_itself') else i.get('how', '')}" for n, i in programs.items())]
         if p.get("set_up"):
             out += ["", "| To set it up | What has to be true | How |", "| --- | --- | --- |"]
-            out += [f"| `{u['name']}`{', the key `' + u['key'] + '`' if u.get('key') else ''} | {cell(u['what'])}{' (for ' + code(u['for']) + ')' if u.get('for') else ''} | {cell(u['how'])} |" for u in p["set_up"]]
+            ways = {"address": ", an address that is itself the key", "password": ", for signing in to a mail server", "file": ", a key file for `ssh`", "git": ", for `git`"}
+            out += [f"| `{u['name']}`{', the key `' + u['key'] + '`' + ways.get(u.get('key_is'), '') if u.get('key') else ''} | {cell(u['what'])}{' (for ' + code(u['for']) + ')' if u.get('for') else ''} | {cell(u['how'])} |" for u in p["set_up"]]
         if p.get("settings"):
             out += settings_table(p["settings"], p.get("must_set", ()))
         own = {t: held["settings"] for t, held in p["tools"].items() if held.get("settings")}
@@ -547,8 +552,9 @@ def questions_page() -> str:
             if q in back and page != "open-questions":
                 back[q].add(page)
     talk = [q for q, v in held.items() if v.get("talk")]
-    out = [MADE, "", "# Open questions", "", f"What isn't decided yet: {len(held)} questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, so that the whole can be read and compared. It isn't a decision.", "",
-           f"**{len(talk)} of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other {len(held) - len(talk)}, a yes is enough, because the proposal follows from what was decided, or it's how ChurchKit works today.", "",
+    new = [q for q, v in held.items() if v.get("new") and not v.get("talk")]
+    out = [MADE, "", "# Open questions", "", f"What isn't decided yet: {len(held)} questions. Each page of The Design marks the places that depend on one. What's written there is the proposal, unless the question says that it isn't on the pages yet. It isn't a decision.", "",
+           f"**{len(talk)} of them have to be talked over.** They have a choice to make, or they would change something that was decided. For the other {len(held) - len(talk)}, a yes is enough. Most of those follow from what was decided, or they're how ChurchKit works today. {len(new)} are new, and say so.", "",
            "A number in parentheses, like (71), is the decision that a quote comes from. When a question is settled, it's taken off this list, and the mark on the page goes.", "",
            "**To be talked over:**", ""]
     out += [f"{n}. [{held[q]['title']}](#{q})" for n, q in enumerate(talk, 1)]
@@ -565,7 +571,9 @@ def questions_page() -> str:
                 out += ["", f"**Proposed:** {v['proposed'].strip()}"]
             if v.get("also"):
                 out += ["", v["also"].strip()]
-            tail = "*This one has to be talked over.*" if v.get("talk") else "*A yes is enough.*"
+            tail = "*This one has to be talked over.*" if v.get("talk") else "*A yes is enough. It isn't how it works today.*" if v.get("new") else "*A yes is enough.*"
+            if v.get("not_yet"):
+                tail += " *The proposal isn't on the pages yet.*"
             if back[q]:
                 tail += " On " + ", ".join(f"[{TITLES.get(b, b)}]({b}.md)" for b in sorted(back[q])) + "."
             else:
@@ -705,7 +713,7 @@ def flow_problems(flow: dict) -> list[str]:
                 if n in made:
                     out.append(f"{step['name']} and {made[n]} both make {n}")
                 made[n] = step["name"]
-    may = {n for s in flow["steps"] for f in TOOLS[s["tool"].split(".")[1]].get("may_give", []) for n in spread(f, s, kind)}
+    may = {n for s in flow["steps"] for key in ("may_give", "changes") for f in TOOLS[s["tool"].split(".")[1]].get(key, []) for n in spread(f, s, kind)}
     for step in flow["steps"]:
         for f in TOOLS[step["tool"].split(".")[1]].get("needs", []):
             for n in spread(f, step, kind):
@@ -741,15 +749,14 @@ def check_contracts() -> None:
         kinds = list(KINDS) if anything else list(t.get("works_on", [])) or ([t["begins"]] if t.get("begins") else [])
         for key in ("needs", "uses", "gives", "may_give", "changes", "adds", "remade_with"):
             for f in t.get(key, []):
-                if key == "remade_with" and f in READS:
+                if key == "remade_with" and f in (*READS, "named"):
                     continue
                 full = f
                 for place in re.findall(r"\{(\w+)\}", f):
                     s = t.get("settings", {}).get(place)
                     if s is None:
                         wrong.append(f"tool {name}: {f} names the setting '{place}', and it has none")
-                    ref = (s or {}).get("$ref") or whole(s or {}).get("items", {}).get("$ref", "")
-                    full = "" if ref.endswith("/field") else full.replace("{" + place + "}", "main-channel.post-video")
+                    full = "" if '#/$defs/field"' in json.dumps(s or {}) else full.replace("{" + place + "}", "main-channel.post-video")
                 if not full:
                     continue
                 first, *path = full.replace(".this", ".main-channel.post-video").split(".")
@@ -777,6 +784,12 @@ def check_contracts() -> None:
             for u in held.get("uses_tools", []):
                 if u not in TOOLS:
                     wrong.append(f"provider {name}: '{t}' uses '{u}', which is no tool")
+            if t.startswith("post-") and t != "post-story" and name != "by-hand" and "link_form" not in held:
+                wrong.append(f"provider {name}: '{t}' doesn't say what its links look like")
+            if held["done_by"] == "both":
+                for part in held["parts"][:-1]:
+                    if part["done_by"] == "agent" and "returns" not in part:
+                        wrong.append(f"provider {name}: '{t}': the part '{part['name']}' doesn't say what it hands on")
             if t in TOOLS and TOOLS[t].get("sends") is not True and held.get("shows_within"):
                 wrong.append(f"provider {name}: '{t}' doesn't send, and says how long it takes to show")
         for m in p.get("must_set", []):
@@ -791,6 +804,8 @@ def check_contracts() -> None:
             for t in u.get("for", []):
                 if t not in p["tools"]:
                     wrong.append(f"provider {name}: '{u['name']}' is for '{t}', which it doesn't offer")
+            if u["kind"] == "test" and "for" not in u:
+                wrong.append(f"provider {name}: nothing says what the test '{u['name']}' is for")
             if (u["kind"] == "key") != ("key" in u):
                 wrong.append(f"provider {name}: '{u['name']}' is a key without a name, or a name without a key")
 
@@ -883,7 +898,7 @@ def check_old() -> None:
     for p in PROVIDERS.values():
         for w in p.get("was", []):
             held.setdefault(w.split("/")[0], set()).update(p.get("settings", {}))
-    held.setdefault("transcribe", set()).update(PROVIDERS["whisper"]["settings"])
+    held.setdefault("transcribe", set()).update(PROVIDERS["whisper"]["settings"], PROVIDERS["whisper"]["tools"]["transcribe"]["settings"])
     moved = lists("moved")["settings"]
     for p in sorted([*ROOT.glob("tools/*/tool.toml"), *ROOT.glob("providers/*/provider.toml")]):
         old = tomllib.loads(p.read_text(encoding="utf-8"))

@@ -11,7 +11,7 @@ account: The church's name, as ChurchTrac shows it at the top.
 set_up:
   - {name: account, kind: person, what: "The agent has an account of its own in ChurchTrac, with access to Worship and nothing else", how: "Someone who manages ChurchTrac makes it."}
   - {name: signed-in, kind: sign-in, what: "The browser is signed in with that account", how: "Open ChurchTrac. A person types the password."}
-  - {name: compared, kind: test, what: "Someone has compared one service with ChurchTrac, line by line, and found it right", how: "Read the next service, and show each line."}
+  - {name: compared, kind: test, what: "Someone has compared one service with ChurchTrac, line by line, and found it right", how: "Read the next service, and show each line.", for: [read-service]}
 settings:
   services: {type: array, items: {type: string}, default: [], description: "Which entries in ChurchTrac's list are services, by their names. Without it, the agent looks for songs or readings in them, because the list has the cleaning and the nursery in it too."}
 check: {done_by: agent, asks: "Open Worship. What's the church's name at the top, and which service is next, on which day?", answers: {church: {about: The church's name., is: account}, next: {about: "The name and the day of the next service, or that there's none."}}}

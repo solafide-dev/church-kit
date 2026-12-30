@@ -9,6 +9,8 @@ Every step in a flow uses a **tool**: something that transcribes a recording, ma
 - Something is a provider if a church would ever choose it.
 - A church sets up a provider with an id, and can set up the same one twice.
 - One provider is one way. It never tries a second way by itself.
+- The id stays if the way changes. A provider can take more than the contract gives, and never needs more.
+- If an update brings a name that a church already uses for something else, the church stays on its version until that's settled.
 - Inside a tool, there can be several parts. Some take the agent or a person. A tool can use other tools.
 - Approvals, the outbox and looking whether something is up already are ChurchKit's work, and not the provider's.
 - Every provider has a check. If the agent does it, it's asked something that only a real look can answer.
@@ -43,7 +45,7 @@ It doesn't matter whether a provider is on the internet or on the church's own c
 A **contract** says exactly what goes in and what comes out. ChurchKit checks both sides. `transcribe` always takes a recording and always gives back a transcript in the same form, no matter who does it.
 
 ```yaml as=contract
-name: make-card
+name: make-picture
 title: Make the sermon's picture
 about: Makes the picture that goes with a sermon, from its details and in the church's look.
 works_on: [sermon]
@@ -106,7 +108,7 @@ flowchart TB
     other["other steps"]
     subgraph step["<b>Step</b>: picture"]
       direction TB
-      subgraph tool["<b>Tool</b>: churchkit.make-card"]
+      subgraph tool["<b>Tool</b>: churchkit.make-picture"]
         direction TB
         p1["<b>Part 1</b>: design the picture<br>an agent task"]
         p2["<b>Part 2</b>: draw it, and check that it can be read<br>code"]
@@ -154,7 +156,7 @@ A problem that could go away, like a dropped connection, is tried again. A step 
 
 A tool can also leave **notes**: things that a person should know, like "The recording is silent for 40 seconds near the start." What the agent wrote under `noticed` in an answer is a note too.
 
-A note stays with the run, together with the field that it's about. It's shown with every question about something that was made from that field. If nobody is asked about anything like that, whoever `problems` names in the church's settings gets [a message](lists.md#noticed) before it goes out. Nothing waits for that.
+A note stays with the run, together with the field that it's about. It's shown with every question about something that was made from that field. If nobody is asked about anything like that, whoever `problems` names in the church's settings gets [a message](lists.md#noticed) before it goes out. Nothing waits for that. If someone used the tool by itself, its notes are printed, and they're in the log.
 
 > **Open:** [Which states and endings are there?](open-questions.md#states)
 
@@ -198,7 +200,7 @@ YouTube in a browser and Facebook with a token are providers. "YouTube" isn't, b
 
 **A provider never tries a second way by itself.** If it can't do the work, it says so, and what was going out waits. If a church really needs a second way, there are two:
 
-- **It changes the provider under the same id.** `facebook` goes from the browser to a token. What's waiting in the outbox then goes out the new way.
+- **It changes the provider under the same id.** `facebook` goes from the browser to a token. What's waiting in the outbox then goes out the new way. If the new one can't do something that the church uses, like posting a message without a video, ChurchKit lists those steps and what's waiting for them first.
 - **It builds a step of its own that tries one and then the other.** Whoever `problems` names hears each time that the second one was used, and why.
 
 > **Open:** [Can a church have a second way for when the first one fails?](open-questions.md#second-way)
@@ -266,7 +268,17 @@ Each provider says what its key is called, like `FACEBOOK_PAGE_TOKEN`. If a chur
 
 **How it gets there.** The agent makes the key in its own browser, if it can, and saves it with a command that doesn't print it. If a person has to make it, `churchkit provider add` says which file to put it in, or opens the page of the agent's own storage. Nobody types a key into the chat.
 
-**Who uses it.** A tool's code never gets a key. It hands ChurchKit [a request](#what-the-code-gets-and-what-it-hands-back), and ChurchKit puts the key on it. If the key is in the agent's own storage, that storage does it, with the command in [`config/agent.yaml`](church-files.md#the-agent). A key only goes out in the header of a request, never in an address or on a command line, and only to the addresses that the provider names in `reaches`.
+**Who uses it.** A tool's code never gets a key. ChurchKit uses it, and the provider says which kind it is:
+
+| Kind of key | What ChurchKit does with it |
+| --- | --- |
+| `header` | A token. ChurchKit puts it in the header of [the request](#what-the-code-gets-and-what-it-hands-back) that the code hands over. If it's in the agent's own storage, that storage does it, with the command in [`config/agent.yaml`](church-files.md#the-agent) |
+| `address` | An address that is itself the key, like the one that starts a build at a web host. ChurchKit sends the request there |
+| `password` | The password of a mail server. ChurchKit signs in there |
+| `file` | A key file for `ssh`. Only its owner can read it, it's outside the church's folder, and what's kept under its name is the path |
+| `git` | A token that ChurchKit hands to `git` when it asks for one |
+
+A key is never on a command line, and only goes to the addresses that the provider names in `reaches`.
 
 **When it ends.** If a key ends on a certain day, ChurchKit writes that down when it's set up, and tells the admin two weeks before. If one ever gets out, the admin hears right away that it has to be made new. Deleting the file isn't enough.
 
@@ -274,7 +286,7 @@ Each provider says what its key is called, like `FACEBOOK_PAGE_TOKEN`. If a chur
 
 ## Is it working?
 
-ChurchKit keeps track of that for each configured provider, so nobody has to remember what's signed in where. It knows whether it works, when it last did, when it was last checked, and which computer it's signed in on. That's in [a file for each one](work-files.md#how-a-provider-is-doing).
+ChurchKit keeps track of that for each configured provider, so nobody has to remember what's signed in where. It knows whether it works, when it last did, and when it was last checked. That's in [a file for each one](work-files.md#how-a-provider-is-doing), on each computer, because a sign-in can be there on one computer and missing on another.
 
 ```mermaid
 flowchart TD
@@ -296,11 +308,13 @@ It only counts after its check has passed. Nobody can just say that it works.
 - **If code does the work,** code checks it: it asks who's signed in.
 - **If the agent does the work,** it gets an agent task that takes a real look, like "Open the channel. Which one is it, and what's the title of the newest video?" The provider says what each answer has to match. The name has to be the `account`. The rest only shows that someone really looked. "Yes, it works" isn't an answer.
 
-**A check never posts or changes anything.** It's done:
+**A check never posts or changes anything,** apart from a small file that it puts in a folder and takes away again. It's done:
 
 - before a flow that uses the provider,
 - before the outbox sends something with a provider that's `broken`: each time if code does the check, and once a day if the agent has to,
 - once a week for the ones that haven't been used.
+
+**A tool can have a look of its own,** for the settings that it's used with: is the playlist there, or the folder for finished recordings? That's done before a flow, too.
 
 **If a program is missing,** like ffmpeg, only the tools that need it wait. The others still work.
 
@@ -339,9 +353,9 @@ Each provider lists what it takes, in order: a sign-in, a key, a program, someth
 
 Reading a website is no proof that posting there works. And a sermon that was posted well doesn't show that clips will be. So **the first thing that each tool posts is its test:**
 
-1. The admin says which one goes first. The agent runs `churchkit outbox send c2d8 --test`. If the website can do it, it's posted so that only people with the link can see it.
-2. The admin gets the link, and says whether everything looks right.
-3. If it does, it's made public or taken down, whichever they want. From then on, that tool sends by itself.
+1. As soon as something waits for its test, [the admin is asked](lists.md#test-waits) whether that one may go. After a yes, the agent runs `churchkit outbox send c2d8 --test`. If the website can do it, it's posted so that only people with the link can see it.
+2. The admin [gets the link](lists.md#test), and says whether everything looks right.
+3. If it does, it's made public or taken down, whichever they want. If the provider can't do that, a person does it on the website. From then on, that tool sends by itself.
 
 Until then, the others wait in the outbox. So ten approved sermons can't go out before anyone has looked at the first one. A tool that has no test in the provider's list doesn't wait. A new way under the same id needs its own test.
 
@@ -374,6 +388,8 @@ tools:
 
 If a setting is a table, like the words for "stand" and "sit" on a bulletin, it's filled in line by line. A church only writes the lines that it wants different. A list counts as a whole.
 
+If one computer needs something else, like another path for a folder, that's under `computers` in the same file, and wins over `settings`.
+
 `churchkit tool show write-posts` shows every setting that counts right now, and where each one comes from. A setting that the tool doesn't have is a mistake, and ChurchKit says so.
 
 Changing one later takes a yes ([Who may do what](people.md#who-may-do-what)).
@@ -392,7 +408,7 @@ A church that wants to say all of it in its own words can also [replace the whol
 People ask for things that aren't in a flow: "Make me another picture for last week." The agent runs the tool:
 
 ```text
-churchkit use churchkit.make-card sermon/2026-03-08-the-good-shepherd
+churchkit use churchkit.make-picture sermon/2026-03-08-the-good-shepherd
 ```
 
 It goes the same way as in a flow. The contract is checked, the work is done by a worker or as an agent task, and the result is saved with the sermon. If the step that made this field has an `approval` line, the new version needs that yes again. A tool that sends goes through the outbox.
@@ -419,8 +435,8 @@ custom/providers/church-form/
   read-answers.md    a tool that the agent does: its runbook
 custom/providers/our-pictures/
   provider.yaml
-  make-card.design.md   a tool with two parts: the agent's
-  make-card.draw.py     and the code's
+  make-picture.design.md   a tool with two parts: the agent's
+  make-picture.draw.py     and the code's
 ```
 
 A provider that offers `post-video` can be used in every flow right away. One can begin as nothing but a runbook: what the agent found out the first time it did it. A church that wants to wait for something that only the agent can see builds a tool whose answer is `not-yet` until it's so.
@@ -453,20 +469,20 @@ def run(work):
 | `church`, `look`, `resources` | The church's settings, its folder `design/`, and the files for this provider |
 | `read(what)` | What else the contract names under `reads`, like all sermons or the topics |
 | `folder` | Where it puts its files |
-| `before` | For a tool with several parts: what the part before it made |
+| `before` | For a tool with several parts: what the part before it handed on, by the names in its `returns` |
 | `send(method, address, key=…)` | Sends a request. ChurchKit puts the key on it. The code never sees one |
 | `use(tool, …)` | Uses another tool |
 | `progress(percent, doing)` | What it's doing right now |
 | `log(text)` | Something for whoever has to find a mistake |
 | `note(text, field=…)` | Something a person should know |
 | `wanted` | If it's being done over: what should be different, in the person's words, and the version from before |
-| `begun(id_there)` | For a tool that sends: the id that the website gave, before the last request |
+| `begun(id_there, …)` | For a tool that sends: the id that the website gave, before the last request, and whatever else it takes to go on with that one |
 | `begun_before` | If it broke off the last time: what `begun` said then, so that it can go on with that one |
 | `answer` | If it asked a person to choose: what they chose |
 
-If it can't finish, it says how: `raise work.NotYet("...")`, `work.Ask("...", choices)`, `work.ProviderDown("...")`, `work.Refused("...")`, `work.NotClear("...")` or `work.BadData("...")`, with a sentence that a person understands. A full disk or a missing program is noticed by itself. Anything else that goes wrong counts as a bug.
+If it can't finish, it says how: `raise work.NotYet("...")`, `work.Ask("...", choices)` (without choices, any answer will do), `work.ProviderDown("...")`, `work.Refused("...")`, `work.NotClear("...")` or `work.BadData("...")`, with a sentence that a person understands. A full disk or a missing program is noticed by itself. Anything else that goes wrong counts as a bug.
 
-ChurchKit fills in what it can work out: the id of a post from its link, when it went out, how long a video is. A tool that begins several records returns a list, with the fields of each one.
+ChurchKit fills in what it can work out: the id of a post from its link, when it went out, how long a video is, and where the sermon is in it. A tool that begins several records returns a list, with the fields of each one.
 
 `check.py` has a `run(work)` too, and returns the answers that the provider's `check` names.
 

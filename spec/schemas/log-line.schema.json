@@ -4,6 +4,7 @@
  "title": "Log line",
  "description": "One thing that happened. A line is never changed or removed.",
  "x-status": "partly",
+ "x-explained": "log.md",
  "x-kept": "data/log/<year>-<month>/<computer>.jsonl",
  "x-format": "json",
  "x-writer": "ChurchKit",
@@ -150,6 +151,10 @@
      "description": "ChurchKit was updated"
     },
     {
+     "const": "emptied",
+     "description": "The words of another line were taken out for good. `line` says which one"
+    },
+    {
      "const": "requested",
      "description": "Someone asked the agent for something that takes a yes, or that it didn't do"
     },
@@ -204,7 +209,7 @@
    "x-refers-to": [
     "run"
    ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`",
+   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
    "description": "The run it was part of, if there was one."
   },
   "churchkit": {
@@ -214,12 +219,15 @@
    "maxLength": 20,
    "description": "The version of ChurchKit that wrote the line."
   },
+  "line": {
+   "$ref": "common.schema.json#/$defs/fingerprint",
+   "description": "For `emptied`: the mark that the other line had before. That's how ChurchKit knows this one break in the log from any other."
+  },
   "before": {
    "$ref": "common.schema.json#/$defs/fingerprint",
    "description": "A mark of the line before this one. If someone edits the log by hand, ChurchKit notices."
   }
  },
- "x-explained": "log.md",
  "examples": [
   {
    "at": "2026-03-08T22:05:12Z",

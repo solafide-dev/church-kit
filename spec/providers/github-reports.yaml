@@ -2,7 +2,9 @@ name: github-reports
 title: Reports on GitHub
 about: The agent posts reports to the people who make ChurchKit, in a browser that's signed in to GitHub as the church.
 tools:
-  post-report: {done_by: agent, takes: use-a-browser, link_form: "^https://github\\.com/solafide-dev/church-kit/(issues|discussions)/(?P<id>[0-9]+)"}
+  post-report: {done_by: agent, takes: use-a-browser, link_form: "^https://github\\.com/solafide-dev/church-kit/(issues|discussions|security/advisories)/(?P<id>[A-Za-z0-9-]+)"}
+  find-report: {done_by: code, try_again: [no-connection]}
+  remove-report: {done_by: agent, takes: use-a-browser}
 works_with: {agents: any, agent_can: [browser]}
 several: false
 reaches: [github.com, api.github.com]
@@ -16,3 +18,4 @@ notes:
   - "There are five a day at most, apart from a weakness, which goes to GitHub's private reports."
   - "If nobody can sign in, the person gets a link that opens GitHub with the report filled in, and only presses the button."
   - "The key that saves the church's work can't post there."
+  - "Looking for a report needs no sign-in, except for a weakness. Only the ones who look after ChurchKit and the church itself see that one."

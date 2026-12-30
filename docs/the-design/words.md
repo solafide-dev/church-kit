@@ -52,8 +52,8 @@ These were used before, and aren't anymore. If one of them shows up on a page, t
 | Piece | Field |
 | Job, task | Agent task. For what a tool promises: contract |
 | Capability | Tool |
-| Connection, way in | Provider, or configured provider |
+| Connection, way in | Provider, or configured provider. Only something that the agent's own app is connected to, like its mailbox, is still called a connection |
 | Place | The id of a configured provider |
 | Service, for something like posting or messaging | Tool. A **service** is what a church holds on Sunday |
 | `go`, `next` | `churchkit flow continue` |
-| Card, for a sermon's picture | Picture |
+| Card, for a sermon's picture | Picture. The tool `make-card` is `make-picture` |

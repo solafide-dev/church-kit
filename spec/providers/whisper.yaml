@@ -2,7 +2,7 @@ name: whisper
 title: Whisper
 about: "A transcriber that runs on the church's own computer. Nothing is sent anywhere. It knows about 100 languages."
 tools:
-  transcribe: {done_by: code, heavy: true, installed: [{name: faster-whisper, gets_itself: true}, {name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}]}
+  transcribe: {done_by: code, settings: {hint: {type: string, maxLength: 200, description: "A word that it gets wrong every week, like a name. It makes Whisper more likely to skip a sentence, so try it on one sermon first."}}, heavy: true, installed: [{name: faster-whisper, gets_itself: true}, {name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}]}
   time-words: {done_by: code, heavy: true, installed: [{name: faster-whisper, gets_itself: true}, {name: ffmpeg, how: "`winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`"}]}
 reaches: [huggingface.co, "*.hf.co"]
 settings:

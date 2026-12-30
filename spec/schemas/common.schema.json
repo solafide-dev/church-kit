@@ -7,8 +7,8 @@
   "id": {
    "type": "string",
    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-   "maxLength": 80,
-   "description": "A name that ChurchKit can use in a file name and in a flow.",
+   "maxLength": 130,
+   "description": "A name that ChurchKit can use in a file name and in a flow. A new one has 80 characters at most.",
    "x-write": "Small letters, digits and hyphens, like `main-channel`"
   },
   "field-name": {
@@ -57,7 +57,7 @@
   "passage": {
    "type": "string",
    "minLength": 1,
-   "format": "scripture",
+   "maxLength": 300,
    "description": "A Bible passage.",
    "x-write": "A reference that starts with a book of the Bible, like `John 10:1-18`. Several are joined with `; `"
   },

@@ -38,7 +38,7 @@
   },
   "if_nobody_answers": {
    "type": "array",
-   "description": "What happens as long as the yeses that are needed aren't there. Each line starts counting when the one before it was asked.",
+   "description": "What happens as long as the yeses that are needed aren't there. Each line starts counting when the one before it was asked. After the last one, whoever it asked has a day, and then an admin hears about it.",
    "items": {
     "type": "object",
     "description": "One line.",

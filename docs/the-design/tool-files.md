@@ -15,7 +15,7 @@ What a tool's name stands for: what goes in, and what comes out.
 **Where it is:** in ChurchKit's list of tools. **Who writes it:** ChurchKit, or a church for a tool of its own. **Its schema:** `spec/schemas/contract.schema.json`
 
 ```yaml
-name: make-card
+name: make-picture
 title: Make the sermon's picture
 about: Makes the sermon's picture from its details, in the church's look.
 works_on:
@@ -56,14 +56,14 @@ was:
 | `works_on` | The kinds of record it can work on. Left out if it isn't about one record. | A list of `sermon`, `service`, `saved-order`, `song`, `clip`, `person` and `church`. Or `any`: every kind that has the fields it needs, a church's own kinds too |  |
 | `needs` | Fields it can't work without. A step with this tool doesn't run until they're there. | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
 | `uses` | Fields it uses if they're there. A step doesn't wait for them, unless the church says so with `requires`. [Open](open-questions.md#wait-for-optional) | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
-| `reads` | What else it reads, apart from the record. | A list of these:<br>`sermons`: Every sermon<br>`services`: Every service<br>`songs`: The library of songs<br>`clips`: Every clip<br>`people`: Who's who<br>`topics`: The church's list of topics<br>`look`: The church's look<br>`church`: The church's settings, like its name and its time zone<br>`files`: The files that the church keeps for this provider, in `resources/` |  |
+| `reads` | What else it reads, apart from the record. | A list of these:<br>`sermons`: Every sermon<br>`services`: Every service<br>`songs`: The library of songs<br>`clips`: Every clip<br>`people`: Who's who<br>`topics`: The church's list of topics<br>`look`: The church's look<br>`church`: The church's settings, like its name and its time zone<br>`files`: The files that the church keeps for this provider, in `resources/`<br>`own`: Records of the church's own kinds |  |
 | `gives` | Fields it makes. Each one is there when the tool is done. | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
 | `may_give` | Fields it makes if it can, like a passage it found in the transcript. It only fills one that's empty, or one that it filled before. | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
-| `only_with` | Fields in `may_give` that it only looks for with a certain setting. | A table: the field, and then the setting and its value, like `{ title_when_missing: write }` |  |
-| `changes` | Fields it takes and hands back changed. Every other step that needs or uses one of them waits for the change. What a tool changes itself never makes its own work out of date, and a yes that the field had stays. [Open](open-questions.md#changed-fields) | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
+| `only_with` | Fields in `may_give` that it only looks for with a certain setting. | A table: the field, and then the setting and its value, like `{ title_when_missing: write }`, or `given` if any value will do |  |
+| `changes` | Fields it takes and hands back changed. Every other step that needs or uses one of them waits for the change. If the field isn't there yet, the tool makes it. What a tool changes itself never makes its own work out of date, and a yes that the field had stays. [Open](open-questions.md#changed-fields) | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
 | `adds` | Lists that it adds a line to. Several tools can add to the same one. A line with the same id there, or the same address, is the same line. | A list. Each one: `record.` and a field, like `record.title`, and [some other forms](tools.md#how-a-contract-names-a-field) |  |
 | `begins` | The kind of record it begins, one for each thing it finds. If it can also work on a record that's there, it has `works_on` too. | A kind of record |  |
-| `remade_with` | If one of these changes later, what the tool made is out of date. Without it, that's everything in `needs`. An empty list means never. `record.recording.fingerprint` changes with a new recording, and not when it's cut. [Open](open-questions.md#out-of-date) | A list. Each one: a field like in `needs`, or a word like in `reads` |  |
+| `remade_with` | If one of these changes later, what the tool made is out of date. Without it, that's everything in `needs`. An empty list means never. `record.recording.fingerprint` changes with a new recording, and not when it's cut. [Open](open-questions.md#out-of-date) | A list. Each one: a field like in `needs`, a word like in `reads`, or `named` for whatever its settings name, like the fields in a block of the bulletin |  |
 | `settings` | Settings that every provider of this tool has. What's left out when it's used is the `default`, or nothing. | A table: its name, and then a JSON Schema with a `description` |  |
 | `must_set` | Settings that have to be given somewhere, because there's no default that could be right. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
 | `rules` | What always holds for the one who does it. They're in every agent task that's written from this contract, whoever offers the tool. | A list. Each one: text, up to 300 characters |  |
@@ -153,11 +153,11 @@ costs:
 | `about` * | What it is, in a sentence or two. | Text, up to 500 characters |  |
 | `tools` * | The tools it offers. | A table: the tool, from ChurchKit's list or its own, with [fields of its own](#provider-tools) |  |
 | `works_with` | What it needs to be able to run. Everything that's left out isn't needed. [Open](open-questions.md#agent-can) | [Fields of its own](#provider-works-with) |  |
-| `reaches` | The addresses that it has to reach. Setup tries each one, because some agents ask their person first. A key is only ever sent to one of these. | A list. Each one: an address without `https://`, like `graph.facebook.com`, or `*.googlevideo.com` |  |
+| `reaches` | The addresses that it has to reach. Setup tries each one, because some agents ask their person first. A key is only ever sent to one of these. | A list. Each one: an address without `https://`, like `graph.facebook.com` or `*.googlevideo.com`. If the church's own setting or key is the address, it's `setting.` or `key.` and its name |  |
 | `several` | Whether a church can set it up more than once. | `true` or `false` | `true` |
 | `account` | What `account` means in the configured provider, like the channel's name. If this is here, a church has to give it. Every check and every runbook goes by it. | Text, up to 300 characters |  |
 | `address` | For a provider that reaches people: what a person's `at` is there. Without it, there's none, like in the agent's chat. | [Fields of its own](#provider-address) |  |
-| `set_up` | What it takes to set it up, in order. Each one has to be done before the provider counts, except a test: that only holds its own tool. What's longer than `how` is in `set-up.md` next to this file. | A list. [Each line has fields of its own](#provider-set-up) |  |
+| `set_up` | What it takes to set it up, in order. Each one has to be done before the provider counts. One with `for` only holds those tools. What's longer than `how` is in `set-up.md` next to this file. | A list. [Each line has fields of its own](#provider-set-up) |  |
 | `settings` | What a church can choose for everything this provider does. It's written once, where the provider is set up. | A table: its name, and then a JSON Schema with a `description` |  |
 | `must_set` | Settings that have to be there before the provider can work. | A list. Each one: small letters, digits and underscores, like `sermon_bounds` |  |
 | `check` * | How to tell that it's working. | [Fields of its own](#provider-check) |  |
@@ -180,6 +180,7 @@ How this provider does one tool.
 | `takes` | For an agent task: what it takes to do it. | `think`: Only words<br>`use-files`: Files on this computer, like a picture<br>`use-a-browser`: A website and a browser that's signed in there<br>`use-a-connection`: A connection of the agent's own, like its mailbox. No helper has that |  |
 | `agent_only` | Whether only the agent may do it and no helper, because it's about what a person said. | `true` or `false` | `false` |
 | `computer` | What the computer has to have for this tool. | A list. Each one: `home-internet`: A home or office connection. The website turns data centers away |  |
+| `check` | If this tool needs a look of its own before a flow starts, for the settings it's used with, like whether the playlist is there. | [Fields of its own](#provider-tools-check) |  |
 | `uses_tools` | Other tools that it uses, by their names. Before a flow starts, their settings are checked too. | A list. Each one: small letters, digits and hyphens, like `main-channel` |  |
 | `time_limit` | For an agent task: how long the agent has before the task is withdrawn. [Open](open-questions.md#task-time) | A number and `minutes`, `hours`, `days` or `weeks`, like `3 hours` | `1 hour` |
 | `installed` | Programs it can't run without. | A list. [Each line has fields of its own](#provider-tools-installed) |  |
@@ -202,6 +203,7 @@ One part.
 | `done_by` * | Who does it. | `code`: A program<br>`agent`: The agent, or a helper<br>`person`: Somebody at the church |  |
 | `takes` | If the agent does it: what it takes. | `think`: Only words<br>`use-files`: Files on this computer, like a picture<br>`use-a-browser`: A website and a browser that's signed in there<br>`use-a-connection`: A connection of the agent's own, like its mailbox. No helper has that |  |
 | `agent_only` | Whether only the agent may do it and no helper, because it's about what a person said. | `true` or `false` | `false` |
+| `returns` | What it hands to the next part. For a part that an AI does, these are the fields of its answer. The last part hands back what's in the contract. | A table: its name, and then a JSON Schema with a `description` |  |
 | `about` * | What it does. | Text, up to 300 characters |  |
 
 <a id="provider-tools-limits"></a>
@@ -217,6 +219,17 @@ What it can't take.
 | `big` | The biggest it can be. | A number and `KB`, `MB` or `GB`, like `256 GB` |
 | `kinds` | The kinds of file it takes. | A list. Each one: an ending without the dot, like `mp4` |
 | `note` | Anything else, in a sentence. | Text, up to 300 characters |
+
+<a id="provider-tools-check"></a>
+
+#### Provider: tools: `check`
+
+If this tool needs a look of its own before a flow starts, for the settings it's used with, like whether the playlist is there.
+
+| Field | What it's for | What you can write |
+| --- | --- | --- |
+| `done_by` * | Who looks. | `code`: A program<br>`agent`: The agent |
+| `asks` * | What is looked at. | Text, up to 300 characters |
 
 <a id="provider-tools-installed"></a>
 
@@ -259,14 +272,15 @@ For a provider that reaches people: what a person's `at` is there. Without it, t
 
 One thing.
 
-| Field | What it's for | What you can write |
-| --- | --- | --- |
-| `name` * | Its name. | Small letters, digits and hyphens, like `main-channel` |
-| `kind` * | What kind of thing it is. | `sign-in`: Someone signs in<br>`key`: A key that's kept outside the repository<br>`program`: A program that's installed<br>`person`: Something that only a person can do or decide, like agreeing to a company's terms<br>`test`: Something is tried once, and the church sees it |
-| `what` * | What has to be true. | Text, up to 300 characters |
-| `how` * | How to do it. | Text, up to 2,000 characters |
-| `key` | If it's a key: the name it's kept under. | Capital letters and underscores, like `GEMINI_API_KEY` |
-| `for` | If only some of its tools need it: which ones. | A list. Each one: small letters, digits and hyphens, like `main-channel` |
+| Field | What it's for | What you can write | If left out |
+| --- | --- | --- | --- |
+| `name` * | Its name. | Small letters, digits and hyphens, like `main-channel` |  |
+| `kind` * | What kind of thing it is. | `sign-in`: Someone signs in<br>`key`: A key that's kept outside the repository<br>`program`: A program that's installed<br>`person`: Something that only a person can do or decide, like agreeing to a company's terms<br>`test`: Something is tried once, and the church sees it |  |
+| `what` * | What has to be true. | Text, up to 300 characters |  |
+| `how` * | How to do it. | Text, up to 2,000 characters |  |
+| `key` | If it's a key: the name it's kept under. | Capital letters and underscores, like `GEMINI_API_KEY` |  |
+| `key_is` | If it's a key: what it is, and who uses it. The tool's own code never sees it. | `header`: A token. ChurchKit puts it in the header of a request<br>`address`: An address that nobody else may know, because whoever has it can use it. ChurchKit sends the request there<br>`password`: The password of a mail server. ChurchKit signs in there<br>`file`: The path of a key file for `ssh`. ChurchKit hands it to `ssh`, and git uses it from there<br>`git`: A token that ChurchKit hands to `git` when it asks for one, and never writes down | `header` |
+| `for` | If only some of its tools need it: which ones. A test always says it. | A list. Each one: small letters, digits and hyphens, like `main-channel` |  |
 
 <a id="provider-check"></a>
 

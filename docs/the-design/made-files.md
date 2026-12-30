@@ -10,7 +10,7 @@ A field with a star has to be there. Where a field is open, it links to the ques
 
 One thing that's printed on the bulletin. They're printed in the order they're listed.
 
-> **Carried over.** This is how it is today. We haven't gone over it for The Design yet. Open: [What's still missing about services, songs, bulletins and slides?](open-questions.md#services)
+> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet. Open: [What's still missing about services, songs, bulletins and slides?](open-questions.md#services)
 
 **Where it is:** in the setting `blocks` of `make-bulletin`. **Who writes it:** The church. **Its schema:** `spec/schemas/bulletin-block.schema.json`
 
@@ -36,6 +36,7 @@ text:
 | `notes` | Only for `notes`. | [Fields of its own](#a-block-of-the-bulletin-notes) |  |
 | `field` | Only for `field`. | [Fields of its own](#a-block-of-the-bulletin-field) |  |
 | `records` | Only for `records`. | [Fields of its own](#a-block-of-the-bulletin-records) |  |
+| `own` | Only for one of the church's own blocks: whatever that one takes. It gets this, and the service. | Its settings, by name |  |
 
 <a id="a-block-of-the-bulletin-cover"></a>
 
@@ -124,7 +125,7 @@ Only for `records`.
 
 A section of the church's own on the website. A sermon that doesn't have the field has no such section.
 
-> **Carried over.** This is how it is today. We haven't gone over it for The Design yet.
+> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
 
 **Where it is:** in the setting `blocks` of `make-website`. **Who writes it:** The church. **Its schema:** `spec/schemas/website-block.schema.json`
 
@@ -144,7 +145,7 @@ after: summary
 
 Which Bible is shown there, and which ones are used to notice Scripture that's read aloud.
 
-> **Carried over.** This is how it is today. We haven't gone over it for The Design yet.
+> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
 
 **Where it is:** in the setting `bible` of `make-website`. **Who writes it:** The church. **Its schema:** `spec/schemas/website-bible.schema.json`
 
@@ -185,7 +186,7 @@ A link to read the passage somewhere else, for a church that reads another trans
 
 One card for the church's main website: the newest sermon that's on the sermon website. Another program reads this, so its fields only change together with a version.
 
-> **Carried over.** This is how it is today. We haven't gone over it for The Design yet.
+> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
 
 **Where it is:** on the website, `latest.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/website-latest.schema.json`
 
@@ -225,7 +226,7 @@ One card for the church's main website: the newest sermon that's on the sermon w
 
 How ChurchKit knows which version of each page is up. It's written last, so a website that broke off doesn't have it.
 
-> **Carried over.** This is how it is today. We haven't gone over it for The Design yet.
+> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
 
 **Where it is:** on the website, `made.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/website-made.schema.json`
 
@@ -245,6 +246,7 @@ How ChurchKit knows which version of each page is up. It's written last, so a we
 | `churchkit` * | The version of ChurchKit that made it. | Text, up to 20 characters |
 | `at` * | When it was made. | An exact time that ends in `Z`, like `2026-03-08T18:05:12Z` |
 | `of` * | The address it was made for. | An address that starts with `https://` |
+| `inside` | A few letters that change whenever anything in [the pages without a frame](website-form.md) does. | Text, up to 20 characters |
 | `sermons` * | Every sermon that's on it. | A table: the sermon's id, with [fields of its own](#what-the-website-was-made-from-sermons) |
 
 <a id="what-the-website-was-made-from-sermons"></a>
@@ -262,7 +264,7 @@ One sermon.
 
 What a transcriber hears when it listens to a clip by itself. One tool writes it, and another one reads it.
 
-> **Carried over.** This is how it is today. We haven't gone over it for The Design yet.
+> **Carried over.** This is how it is today, apart from what's named as new. We haven't gone over it for The Design yet.
 
 **Where it is:** `work/clip/<id>/heard.json`. **Who writes it:** ChurchKit. **Its schema:** `spec/schemas/heard.schema.json`
 

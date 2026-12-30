@@ -4,11 +4,12 @@
  "title": "Outbox entry",
  "description": "One thing on its way to one configured provider, or one message to one person.",
  "x-status": "partly",
+ "x-explained": "outbox.md",
  "x-kept": "data/outbox/<code>.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
  "x-also": [
-  "It has either `sends` or `message`.",
+  "It has `sends` or `message`, or neither if the tool puts out nothing of a record, like one that hides a post.",
   "No address or phone number is in it."
  ],
  "x-open": [
@@ -50,7 +51,7 @@
    "x-refers-to": [
     "run"
    ],
-   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`",
+   "x-write": "The flow, a slash and the record's id, like `sunday/2026-03-08-the-good-shepherd`. For a flow about the church as a whole, it's the day it started, like `new-look/2026-03-08`, and `-2` for a second one that day",
    "description": "Which run it came from, if one did."
   },
   "step": {
@@ -115,11 +116,15 @@
     },
     {
      "const": "sent",
-     "description": "The provider said it took it"
+     "description": "The provider said it took it. ChurchKit hasn't seen all of it there yet"
     },
     {
      "const": "there",
-     "description": "ChurchKit found it there, and people can see it"
+     "description": "ChurchKit found it there, with everything on it"
+    },
+    {
+     "const": "unchecked",
+     "description": "The provider took it, and nobody can look whether it's there, like an email. It's finished"
     },
     {
      "const": "not-sure",
@@ -166,7 +171,29 @@
   },
   "over": {
    "$ref": "common.schema.json#/$defs/when",
-   "description": "When it's too late: the end of its day, or of the day it's about. Left out if it's never too late."
+   "description": "When it's too late: the end of the day of its service. Left out if it's never too late."
+  },
+  "approval": {
+   "$ref": "source.schema.json#/properties/approval",
+   "description": "If the step that sends has an `approval` line: where that yes stands. It's for exactly the versions in `sends`."
+  },
+  "seen_by": {
+   "description": "For a post: who is meant to see it. If fewer people can see the one that's there, it isn't finished.",
+   "oneOf": [
+    {
+     "const": "everyone",
+     "description": "Everyone"
+    },
+    {
+     "const": "people-with-the-link",
+     "description": "Only people who have the link, like a test"
+    },
+    {
+     "const": "only-the-church",
+     "description": "Only the church"
+    }
+   ],
+   "default": "everyone"
   },
   "late": {
    "description": "What to do if it's late.",
@@ -216,6 +243,21 @@
      "pattern": "\\S",
      "maxLength": 200,
      "description": "The id that the website gave it."
+    },
+    "more": {
+     "type": "object",
+     "description": "Whatever else the tool needs to go on with the same post, like the number of the upload.",
+     "propertyNames": {
+      "$ref": "common.schema.json#/$defs/field-name"
+     },
+     "additionalProperties": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 500,
+      "description": "What it says."
+     },
+     "x-key": "a name"
     }
    }
   },
@@ -235,7 +277,6 @@
    "description": "The id that the website gave it."
   }
  },
- "x-explained": "outbox.md",
  "examples": [
   {
    "entry": "c2d8",

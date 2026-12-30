@@ -2,9 +2,9 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "provider-state.schema.json",
  "title": "How a provider is doing",
- "description": "What ChurchKit knows about one configured provider. It's kept apart from the church's own file, because it changes all the time.",
+ "description": "What ChurchKit knows about one configured provider on one computer. A program or a sign-in can be there on one computer and missing on another. A test that the church has seen counts for all of them.",
  "x-status": "proposed",
- "x-kept": "data/providers/<id>.json",
+ "x-kept": "data/providers/<computer>/<id>.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
  "type": "object",
@@ -38,7 +38,7 @@
     },
     {
      "const": "off",
-     "description": "The church turned it off, or a change to it waits for a yes"
+     "description": "The church turned it off"
     }
    ]
   },
@@ -75,7 +75,7 @@
   },
   "computer": {
    "$ref": "common.schema.json#/$defs/id",
-   "description": "The computer it's signed in on.",
+   "description": "Which computer this is about.",
    "x-refers-to": [
     "computer"
    ]

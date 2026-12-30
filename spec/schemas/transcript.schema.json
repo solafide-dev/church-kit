@@ -107,6 +107,39 @@
    "description": "Lines that were left out, because the transcriber made them up over music or silence, or said them over and over.",
    "x-write": "A list. Each one is `[start, end, \"words\"]`"
   },
+  "corrected": {
+   "type": "array",
+   "description": "Words that a person corrected. If the sermon is transcribed again, they're put in again.",
+   "items": {
+    "type": "object",
+    "description": "One correction.",
+    "additionalProperties": false,
+    "required": [
+     "from",
+     "to"
+    ],
+    "properties": {
+     "from": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 200,
+      "description": "What the transcriber wrote."
+     },
+     "to": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "maxLength": 200,
+      "description": "What was said."
+     },
+     "at": {
+      "$ref": "common.schema.json#/$defs/seconds",
+      "description": "Where, if it was only corrected in one place."
+     }
+    }
+   }
+  },
   "unheard": {
    "type": "array",
    "items": {

@@ -13,7 +13,7 @@ The website is one thing. It's made whole each time, from every sermon that may 
 - **`churchkit.make-website`** makes it on this computer. Nothing is online yet.
 - **`publish-website`** makes it if something changed, and puts it online in place of the old one.
 
-If a flow has a step for each, someone can look at the whole website first and say yes to it. Then `publish-website` puts exactly that one online. If something has changed since the yes, it's made again, and they're asked again.
+If a flow has a step for each, someone can look at the whole website first and say yes to it. They get pictures of the first page, of one sermon and of a list, and the agent can show them more. Then `publish-website` puts exactly that one online. If something has changed since the yes, it's made again, and they're asked again.
 
 ```mermaid
 flowchart TD
@@ -92,7 +92,7 @@ At most one with sound and one with video. The sound has to be a file with its o
 
 - **In a sermon's flow,** the step with `publish-website` does it.
 - **When something changes that a page shows,** or someone hides a sermon, it goes into the outbox right away, whether a flow is running or not. Changes that come close together go out as one.
-- **When the church's look changes,** a flow for the church does it, and someone looks at it first.
+- **When the church's look changes,** nothing goes online by itself. [A flow for the church](flows.md#other-flows) does it, and someone looks at it first.
 
 ## Before it's published
 

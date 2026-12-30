@@ -9,7 +9,7 @@ reaches: [github.com, api.github.com]
 set_up:
   - {name: token, kind: key, key: GITHUB_TOKEN, what: "The key can read and write the church's repository", how: "Make a fine-grained token at GitHub for this one repository, with Contents set to read and write. For a version of ChurchKit that changes a workflow, it needs Workflows too. Write down the day it ends."}
 settings:
-  repository: {type: string, pattern: "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", description: "The church's repository, as owner and name. Without it, it's the one that this folder came from."}
+  repository: {type: string, pattern: "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", x-write: "The owner, a slash and the name, like `grace-church/sermons`", description: "The church's repository, as owner and name. Without it, it's the one that this folder came from."}
   branch: {type: string, default: main, description: "Which branch the church's files are on."}
   paths: {type: array, items: {type: string}, default: [data, flows, config, custom, resources, design, agent, .github/workflows], description: "Which of the church's folders are saved."}
 check: {done_by: code, asks: "Can the key write to the repository, and is it private?"}

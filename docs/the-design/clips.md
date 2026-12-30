@@ -2,7 +2,7 @@
 
 A clip is a short part of a sermon that goes out by itself, upright, with the words on the screen. It's a record of its own, because one sermon can have several, and each one has its own words, its own yes and its own day.
 
-> **Carried over.** This is how it is today, with the names of this design. We haven't gone over it for The Design yet.
+> **Carried over.** This is how it is today, with the names of this design. We haven't gone over it for The Design yet. New in it: the clips only begin after the yes, `make-clip` works from the film and from the sound, Instagram has a provider, and a corrected word is corrected in the clip.
 >
 > **Open:** [What's still missing about recordings and clips?](open-questions.md#recordings)
 
@@ -25,7 +25,7 @@ flowchart TD
   yes1 -->|yes| time
   time --> lines
   lines --> make
-  yes1 -->|yes| who
+  time --> who
   who --> make
   make --> yes2
   lines --> posts
@@ -79,7 +79,7 @@ steps:
     tool: church-page.post-short
 ```
 
-**The clips begin after the yes,** and only the ones that were chosen. If an elder wants the first and the third, there are two clips. The part that nobody wanted is remembered in `sermon.passed_over`, and isn't proposed again.
+**The clips begin after the yes,** and only the ones that were chosen. If an elder wants the first and the third, there are two clips. If it takes two yeses, they're counted for each clip by itself. The part that nobody wanted is remembered in `sermon.passed_over`, and isn't proposed again.
 
 **If the recording isn't on this computer anymore,** ChurchKit gets the part that it needs from wherever the sermon is posted. It asks nobody.
 
@@ -119,7 +119,7 @@ If there's no film, the clip is drawn: the words light up as they're said, with 
 
 - **`write-clip-posts`** writes a title and one or two lines for each post. Links under a clip don't work on YouTube or Instagram, so it says in words where the whole sermon is.
 - **`goes_out` and `goes_to`** say [when and where](flows.md#when-it-goes-out-and-where-it-goes).
-- **For Instagram,** there's the provider [`by-hand`](provider-list.md#by-hand). Set up with the id `instagram`, it has `instagram.post-short` like any other. It sends the clip, its cover and its words to someone's phone, and they post it. When they say that it's up, it's saved.
+- **For Instagram,** a person posts it. That was decided. The provider for it is [`by-hand`](provider-list.md#by-hand). Set up with the id `instagram`, it has `instagram.post-short` like any other. It sends the clip, its cover and its words to someone's phone, and reminds them like with any question. When they say that it's up, it's saved, with the link if they send one.
 - **A story has no words and is gone after a day.** Facebook doesn't show stories to people who aren't signed in, so ChurchKit can't look whether one is there.
 
 **A clip doesn't go out while its sermon is waiting for a yes.** If anything of the sermon was shown to someone and has no yes, or a no, the clip waits, even if its day has come. Otherwise, if the pastor still says no to the sermon, a clip of it could be the first thing that people see. If the sermon was taken off its flow before the yes, the clip waits too.

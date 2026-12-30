@@ -6,7 +6,7 @@ tools:
     done_by: both
     parts:
       - {name: gather, done_by: code, about: "Lists what changed."}
-      - {name: save, done_by: agent, takes: use-a-connection, about: Saves it as one change.}
+      - {name: save, done_by: agent, takes: use-a-connection, returns: {change: {type: string, description: "The id of the change, as GitHub shows it."}}, about: Saves it as one change.}
       - {name: look, done_by: code, about: "Looks whether all of it arrived."}
     installed: [{name: git, how: "Install it from git-scm.com."}]
   get-work: {done_by: agent, takes: use-a-connection, installed: [{name: git, how: "Install it from git-scm.com."}]}
@@ -15,9 +15,9 @@ several: false
 reaches: [github.com, api.github.com]
 set_up:
   - {name: connected, kind: sign-in, what: "The connection can write to the church's repository", how: "Install it for the church's organization on GitHub, for this one repository."}
-  - {name: all-kinds, kind: test, what: "A changed line, a new picture and a removed file were all saved in one change", how: "Save a change that has all three, look at GitHub, and take it back."}
+  - {name: all-kinds, kind: test, what: "A changed line, a new picture and a removed file were all saved in one change", how: "Save a change that has all three, look at GitHub, and take it back.", for: [save-work]}
 settings:
-  repository: {type: string, pattern: "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", description: "The church's repository, as owner and name."}
+  repository: {type: string, pattern: "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", x-write: "The owner, a slash and the name, like `grace-church/sermons`", description: "The church's repository, as owner and name."}
   branch: {type: string, default: main, description: "Which branch the church's files are on."}
   paths: {type: array, items: {type: string}, default: [data, flows, config, custom, resources, design, agent, .github/workflows], description: "Which of the church's folders are saved."}
 check: {done_by: agent, asks: "What was the last change in the repository, and when was it saved? Open its page where nobody is signed in: what do you see?", answers: {last: {about: "The note of the last change."}, seen: {about: "What a stranger sees. \"Not found\" means that it's private."}}}

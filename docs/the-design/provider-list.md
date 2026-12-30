@@ -82,7 +82,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 
 | Provider | Its tools | Who does the work | Works with |
 | --- | --- | --- | --- |
-| [Reports on GitHub](#github-reports) | [`post-report`](tool-list.md#post-report) | The agent | An agent with a browser |
+| [Reports on GitHub](#github-reports) | [`post-report`](tool-list.md#post-report), [`find-report`](tool-list.md#find-report), [`remove-report`](tool-list.md#remove-report) | Code and the agent | An agent with a browser |
 
 ## churchkit
 
@@ -105,23 +105,23 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | [`find-sermon`](tool-list.md#find-sermon) | The agent, with only words |  |
 | [`write-summary`](tool-list.md#write-summary) | The agent, with only words |  |
 | [`write-posts`](tool-list.md#write-posts) | The agent, with only words |  |
-| [`make-card`](tool-list.md#make-card) | Code and the agent. Needs typst |  |
-| ↳ `design` | The agent, with files | Designs this week's picture. It's skipped if the church uses one design. |
+| [`make-picture`](tool-list.md#make-picture) | Code and the agent. Needs typst |  |
+| ↳ `design` | The agent, with files | Designs this week's picture. It's skipped if the church uses one design. It hands on `design`: the design, a Typst file in `files/`. |
 | ↳ `draw` | Code | Draws it, and checks that every word is there and can be read. |
 | [`read-picture`](tool-list.md#read-picture) | The agent, with files |  |
 | [`grab-frame`](tool-list.md#grab-frame) | Code. Needs ffmpeg |  |
 | [`make-video`](tool-list.md#make-video) | Code. Needs ffmpeg; heavy |  |
-| [`find-clips`](tool-list.md#find-clips) | Code and the agent |  |
+| [`find-clips`](tool-list.md#find-clips) | Code and the agent. Needs onnxruntime |  |
 | ↳ `measure` | Code | If there's a video: finds where the camera changes, and how large the preacher's face is. |
-| ↳ `choose` | The agent, with only words | Reads the transcript and picks the parts. |
+| ↳ `choose` | The agent, with only words | Reads the transcript and picks the parts. It hands on `parts`: each part: its title, where it starts and ends, why it was chosen, and what could be taken the wrong way. |
 | ↳ `begin` | Code | Begins a clip for each part that isn't one already. |
 | [`words-in-lines`](tool-list.md#words-in-lines) | The agent, with only words |  |
 | [`find-preacher`](tool-list.md#find-preacher) | Code and the agent. Needs ffmpeg and onnxruntime |  |
 | ↳ `shots` | Code | Finds each camera change, takes one picture of each shot, and puts a number on every person in it. |
-| ↳ `look` | The agent, with files | Says which number is the preacher. |
+| ↳ `look` | The agent, with files | Says which number is the preacher. It hands on `preacher`: for each shot, in order: the number of the person who's preaching, or 0 if nobody is. |
 | ↳ `follow` | Code | Finds where that person is during the whole clip. |
 | [`make-clip`](tool-list.md#make-clip) | Code and the agent. Needs ffmpeg and typst; heavy |  |
-| ↳ `design` | The agent, with files | Designs this clip. It's skipped for one from the film, and if the church uses one design. |
+| ↳ `design` | The agent, with files | Designs this clip. It's skipped for one from the film, and if the church uses one design. It hands on `design`: the design, a Python file in `files/` that only draws. |
 | ↳ `draw` | Code | Crops the film or draws the clip, and checks that the words can be read. |
 | [`write-clip-posts`](tool-list.md#write-clip-posts) | The agent, with only words |  |
 | [`write-down-service`](tool-list.md#write-down-service) | The agent, with files |  |
@@ -130,19 +130,20 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | [`add-readings`](tool-list.md#add-readings) | Code |  |
 | [`details-from-service`](tool-list.md#details-from-service) | Code |  |
 | [`make-bulletin`](tool-list.md#make-bulletin) | Code and the agent. Needs typst |  |
-| ↳ `design` | The agent, with files | Designs it. It's skipped if the church uses one design. |
+| ↳ `design` | The agent, with files | Designs it. It's skipped if the church uses one design. It hands on `design`: the design, a Typst file in `files/`. |
 | ↳ `draw` | Code | Makes the PDF, and checks that every line of the service is on it. |
 | [`make-slides`](tool-list.md#make-slides) | Code and the agent. Needs typst |  |
-| ↳ `design` | The agent, with files | Designs them. It's skipped if the church uses one design. |
+| ↳ `design` | The agent, with files | Designs them. It's skipped if the church uses one design. It hands on `design`: the design, a Typst file in `files/`. |
 | ↳ `draw` | Code | Makes the slides, and checks that no slide has more words than people can read. |
 | [`keep-what-was-sung`](tool-list.md#keep-what-was-sung) | Code |  |
 | [`make-openlp`](tool-list.md#make-openlp) | Code |  |
 | [`make-website`](tool-list.md#make-website) | Code |  |
 | [`send-message`](tool-list.md#send-message) | Code |  |
+| [`list-people`](tool-list.md#list-people) | Code | `people`: `csv`. A table with a column for the name. Columns for a title and an email address are read too, and no others. |
 | [`ask`](tool-list.md#ask) | Code and the agent |  |
 | ↳ `send` | Code | Sends the question to each person, in the way that they're reached. |
 | ↳ `answer` | A person | Answers it. |
-| ↳ `understand` | The agent, with only words. No helper can do it | Says whether it's an answer, or a question back. |
+| ↳ `understand` | The agent, with only words. No helper can do it | Says whether it's an answer, or a question back. It hands on `means`: what it is. |
 
 **Programs:** `ffmpeg`: `winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg` `typst`: ChurchKit gets it by itself. `onnxruntime`: ChurchKit gets it by itself.
 
@@ -150,6 +151,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 
 **What else to know:**
 
+- ffmpeg 9.1 can search forever while it writes AAC sound. Give it `-aac_coder fast`.
 - `churchkit.send-message` picks the way for each person: the first one in their `reach`. The other providers' `send-message` always goes their own way.
 
 ## whisper
@@ -180,6 +182,12 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | `model` | Which of Whisper's models to use. | Text | `large-v3-turbo` |
 | `device` | What it runs on. `auto` takes a graphics card if there's one that works, and otherwise the processor. | One of `auto`, `cuda`, `cpu` | `auto` |
 | `batch_size` | Only for a graphics card: how many parts of the recording to do at one time. 0 goes through it in order. With more, it's faster, and it loses some words where two parts meet. | A whole number, 0 or more | `0` |
+
+Only for `transcribe` with this provider:
+
+| Setting | What it does | What you can write | If left out |
+| --- | --- | --- | --- |
+| `hint` | A word that it gets wrong every week, like a name. It makes Whisper more likely to skip a sentence, so try it on one sermon first. | Text, up to 200 characters | Nothing |
 
 **How it's checked:** code looks. Is the program there, and the model, and what would it run on?
 
@@ -260,7 +268,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 - ChurchKit never makes the folder. If it isn't there, like a drive that isn't plugged in, the provider isn't working, and the file waits in the outbox.
 - ChurchKit keeps a mark of each file that it put there, with the entry in the outbox. The mark is saved before the file is copied. A file with another mark was put there or changed by someone else, and is never written over.
 - If the website goes here, the pages of sermons that were taken down are removed too.
-- The folder can have another path on another computer. Only the computer that sends uses it.
+- If a folder has another path on another computer, that's under `computers` in the configured provider.
 
 ## openlp
 
@@ -299,6 +307,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`post-video`](tool-list.md#post-video) | The agent, with a browser | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: 12 hours long, 256 GB. A channel whose phone number isn't verified takes 15 minutes at most, and no picture of your own.<br>`subtitles`: `srt`, `vtt` |
+| ↳ its own look, before a flow | The agent | If a playlist is set: is it there, under that name? |
 | [`post-short`](tool-list.md#post-short) | The agent, with a browser | `title`: 100 characters<br>`words`: 5,000 characters<br>`video`: 3 minutes long. It has to be upright. That's what makes it a Short. |
 | [`find-post`](tool-list.md#find-post) | The agent, with a browser |  |
 | [`read-post`](tool-list.md#read-post) | The agent, with a browser |  |
@@ -319,7 +328,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | `playlist` | A playlist to add each new sermon to, by its name or address. Clips never go into it. | Text, up to 300 characters | Nothing |
 | `made_for_kids` | What to answer when YouTube asks whether the video is made for kids. | `true` or `false` | `false` |
 
-**How it's checked:** the agent is asked. Open studio.youtube.com. Which channel is it, by the name at the top right? What's the title of the newest video? If a playlist is named: is it there? It passes if `channel` is the `account` and `playlist` is what the setting `playlist` says. The rest only shows that someone really looked.
+**How it's checked:** the agent is asked. Open studio.youtube.com. Which channel is it, by the name at the top right? What's the title of the newest video? It passes if `channel` is the `account`. The rest only shows that someone really looked.
 
 **What else to know:**
 
@@ -383,12 +392,12 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`import-sermons`](tool-list.md#import-sermons) | Code. Needs yt-dlp; needs a home or office connection |  |
-| [`get-recording`](tool-list.md#get-recording) | Code. Needs yt-dlp and ffmpeg; needs a home or office connection |  |
-| [`find-post`](tool-list.md#find-post) | Code. Needs yt-dlp |  |
-| [`read-post`](tool-list.md#read-post) | Code. Needs yt-dlp; needs a home or office connection |  |
+| [`import-sermons`](tool-list.md#import-sermons) | Code. Needs yt-dlp and deno; needs a home or office connection |  |
+| [`get-recording`](tool-list.md#get-recording) | Code. Needs yt-dlp and deno and ffmpeg; needs a home or office connection |  |
+| [`find-post`](tool-list.md#find-post) | Code. Needs yt-dlp and deno |  |
+| [`read-post`](tool-list.md#read-post) | Code. Needs yt-dlp and deno; needs a home or office connection |  |
 
-**Programs:** `yt-dlp`: ChurchKit gets it by itself. `ffmpeg`: `winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`
+**Programs:** `yt-dlp`: ChurchKit gets it by itself. `deno`: ChurchKit gets it by itself. `ffmpeg`: `winget install ffmpeg`, `brew install ffmpeg` or `apt install ffmpeg`
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
@@ -400,7 +409,6 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 **What else to know:**
 
 - It sees public videos only. Drafts and videos that only people with the link can see are looked for by the provider that posts.
-- It needs the program deno besides yt-dlp. Both come by themselves.
 - The list of a channel's videos can be read from anywhere. YouTube shows a video's words, length and date, and lets it be downloaded, only over a home or office connection.
 - "Sign in to confirm you're not a bot", "try again later" and the number 429 mean that YouTube turned this computer away. Asking again doesn't help.
 - Private, deleted, upcoming and live videos are left out, and looked at again the next time.
@@ -507,7 +515,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `page_id` | The page's number, from Meta's business settings under Pages. It can be another one than in the page's address. | Text of a certain form | It has to be given |
+| `page_id` | The page's number, from Meta's business settings under Pages. It can be another one than in the page's address. | Digits, in quotes | It has to be given |
 | `captions_locale` | The language of the subtitles, the way Facebook writes it. | Text like `en_US` | `en_US` |
 
 **How it's checked:** code looks. Which page does the key open, and what are its five newest videos? That it can post is only shown by posting. It passes if `page` is the `account`. The rest only shows that someone really looked.
@@ -516,7 +524,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 
 - Facebook gives a video its id before the last request, the one that puts it out. ChurchKit saves that id first, so that a post that broke off can be asked about.
 - Facebook works on a video for up to 30 minutes. The program looks every 15 seconds, and each look counts as progress. The subtitles are added after that. If they fail, the post stands, and the entry stays at `sent` until they're on. Each regular check tries them again.
-- If the last request never arrived, only that one is made again, for the same upload.
+- If the last request never arrived, only that one is made again, for the same upload. For that, the program keeps the number of the upload with the entry.
 - A post can take an hour to show up in the page's list. Until then, "it isn't there" doesn't count.
 - To find a post, it looks at the page's 25 newest videos for the same title or exactly the same words. If the list doesn't reach back to the sermon's date, the answer is that it couldn't look far enough. A clip is found by its words alone, since Facebook gives back no title for a reel.
 - No connection, a number in the 500s, 408, 400 with subcode 33, Facebook's codes 1 and 2, and whatever Facebook itself calls passing mean "not clear". 401 and code 190 mean that the key has ended. 403 means that it isn't allowed to do this. Anything else in the 400s is a no.
@@ -574,6 +582,7 @@ Every provider that comes with ChurchKit, 33 of them. Each one is one way to do 
 | **More than once** | Yes |
 | **What it costs** | Nothing. |
 | **Its `account`** | The podcast's name. It's the same as at the provider that posts there. |
+| **What it has to reach** | `setting.feed` |
 | **Before 0.12** | `podcast/feed` |
 
 | Tool | Who does it | What it can't take |
@@ -597,7 +606,7 @@ Only for `import-sermons` with this provider:
 
 **What else to know:**
 
-- An episode is found by its title. If several have it, it's the one closest to the sermon's date.
+- An episode is found by its title and its date. If two fit, ChurchKit asks which one it is.
 - It shows no drafts.
 - It's the only place where the address of the sound file is. The website plays the sermon from there.
 
@@ -618,12 +627,17 @@ Only for `import-sermons` with this provider:
 | [`post-short`](tool-list.md#post-short) | Code and the agent |  |
 | ↳ `send` | Code | Sends the video, the cover and the words to the person. |
 | ↳ `post` | A person | Posts it, and answers with the link or that it's up. |
+| ↳ `understand` | The agent, with only words. No helper can do it | Reads the answer: is it up, and is there a link? It hands on `up`: whether it's up. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `who` | Who posts it. | Text of a certain form | It has to be given |
+| `who` | Who posts it. | `person.` and their id, like `person.john-carter` | It has to be given |
 
 **How it's checked:** code looks. Can that person be reached in a way that brings an answer back?
+
+**What else to know:**
+
+- The person is asked like with any other question, with the same reminders. Until they answer, the entry in the outbox is at `sending`.
 
 ## drive-browser
 
@@ -642,7 +656,9 @@ Only for `import-sermons` with this provider:
 | --- | --- | --- |
 | [`take-in-recording`](tool-list.md#take-in-recording) | The agent, with a browser |  |
 | [`file-recording`](tool-list.md#file-recording) | The agent, with a browser |  |
+| ↳ its own look, before a flow | The agent | Is the folder for finished recordings there? |
 | [`put-file`](tool-list.md#put-file) | The agent, with a browser |  |
+| ↳ its own look, before a flow | The agent | Is the folder for what ChurchKit makes there? |
 | [`list-files`](tool-list.md#list-files) | The agent, with a browser |  |
 | [`get-file`](tool-list.md#get-file) | The agent, with a browser |  |
 
@@ -684,7 +700,9 @@ Only for `import-sermons` with this provider:
 | --- | --- | --- |
 | [`take-in-recording`](tool-list.md#take-in-recording) | The agent, with its own connection |  |
 | [`file-recording`](tool-list.md#file-recording) | The agent, with its own connection |  |
+| ↳ its own look, before a flow | The agent | Is the folder for finished recordings there? |
 | [`put-file`](tool-list.md#put-file) | The agent, with its own connection |  |
+| ↳ its own look, before a flow | The agent | Is the folder for what ChurchKit makes there? |
 | [`list-files`](tool-list.md#list-files) | The agent, with its own connection |  |
 | [`get-file`](tool-list.md#get-file) | The agent, with its own connection |  |
 
@@ -728,8 +746,8 @@ Only for `import-sermons` with this provider:
 | To set it up | What has to be true | How |
 | --- | --- | --- |
 | `script` | The script is in the church's Google account, and someone has approved it | Copy `apps-script.gs` into a new project at script.google.com, fill in the two folders, and publish it as a web app. Google warns once that it hasn't looked at the script. |
-| `address`, the key `DRIVE_SCRIPT_URL` | The script's address is on this computer | The address is itself the key: whoever has it can use the two folders. Keep it in `.env`. If it gets out, publish the script again. That makes a new address. |
-| `moved` | The church has seen a file land in the folder for finished recordings | Put a small file in the folder for new recordings, and use both tools with it. |
+| `address`, the key `DRIVE_SCRIPT_URL`, an address that is itself the key | The script's address is on this computer | The address is itself the key: whoever has it can use the two folders. Keep it in `.env`. If it gets out, publish the script again. That makes a new address. |
+| `moved` | The church has seen a file land in the folder for finished recordings (for `take-in-recording`, `file-recording`) | Put a small file in the folder for new recordings, and use both tools with it. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
@@ -783,9 +801,9 @@ Only for `import-sermons` with this provider:
 | --- | --- | --- |
 | `said` | The owner has told the church's Muse whose answers count, and for what | The owner says it in that Muse's own chat, with the person's name. A Muse doesn't take another Muse's word for it otherwise. |
 | `connected` | The two are connected | Muse sends an invitation, and both people confirm it. It's done once for each person. |
-| `round-trip` | Someone answered a test message, and the agent read the answer | Send one, and read the reply back to the owner. |
+| `round-trip` | Someone answered a test message, and the agent read the answer (for `send-message`, `read-replies`) | Send one, and read the reply back to the owner. |
 
-**How it's checked:** the agent is asked. Who's connected to this Muse, and what was the last message from each of them?
+**How it's checked:** the agent is asked. Who's connected to this Muse, and when did the last message come from each of them? It passes if there's a real answer.
 
 **What else to know:**
 
@@ -813,13 +831,13 @@ Only for `import-sermons` with this provider:
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
-| `round-trip` | Someone at the church answered a test message, and the agent read the answer | Send one, ask the person to reply, and read the reply back to them in the chat. |
+| `round-trip` | Someone at the church answered a test message, and the agent read the answer (for `send-message`, `read-replies`) | Send one, ask the person to reply, and read the reply back to them in the chat. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `subject` | How the subject of each message starts, so that people find them. | Text, up to 60 characters | `Sermons` |
 
-**How it's checked:** the agent is asked. What's the newest message in the mailbox, who sent it, and when?
+**How it's checked:** the agent is asked. What's the subject of the newest message in the mailbox, and when did it come? It passes if there's a real answer.
 
 **What else to know:**
 
@@ -846,13 +864,13 @@ Only for `import-sermons` with this provider:
 | To set it up | What has to be true | How |
 | --- | --- | --- |
 | `connected` | The agent's connection acts for the church's own Gmail account | Connect it in the agent's app. |
-| `round-trip` | Someone at the church answered a test message, and the agent read the answer | Send one, ask the person to reply, and read the reply back to them in the chat. |
+| `round-trip` | Someone at the church answered a test message, and the agent read the answer (for `send-message`, `read-replies`) | Send one, ask the person to reply, and read the reply back to them in the chat. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
 | `subject` | How the subject of each message starts, so that people find them. | Text, up to 60 characters | `Sermons` |
 
-**How it's checked:** the agent is asked. Which account is it? What's the newest message in it, who sent it, and when?
+**How it's checked:** the agent is asked. Which account is it, by its name? What's the subject of the newest message in it, and when did it come? It passes if `account` is the `account`. The rest only shows that someone really looked.
 
 ## mail-server
 
@@ -865,6 +883,7 @@ Only for `import-sermons` with this provider:
 | **What it costs** | Nothing. |
 | **Its `account`** | What the church calls the mailbox, never its address. |
 | **A person's `at`** | Their email address. |
+| **What it has to reach** | `setting.server` |
 | **Before 0.12** | New |
 
 | Tool | Who does it | What it can't take |
@@ -873,9 +892,9 @@ Only for `import-sermons` with this provider:
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
-| `address`, the key `MAIL_ADDRESS` | The address that it sends from is on this computer | It isn't a secret, but no email address is saved in the repository. Keep it in `.env`. |
-| `password`, the key `MAIL_PASSWORD` | The password for that address is on this computer | Most mail companies make a separate password for a program. Keep it in `.env`. |
-| `test-message` | Someone at the church got a test message | Send one, and ask them in the chat. |
+| `address`, the key `MAIL_ADDRESS`, for signing in to a mail server | The address that it sends from is on this computer | It isn't a secret, but no email address is saved in the repository. Keep it in `.env`. |
+| `password`, the key `MAIL_PASSWORD`, for signing in to a mail server | The password for that address is on this computer | Most mail companies make a separate password for a program. Keep it in `.env`. |
+| `test-message` | Someone at the church got a test message (for `send-message`) | Send one, and ask them in the chat. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
@@ -908,7 +927,7 @@ Only for `import-sermons` with this provider:
 | --- | --- | --- |
 | `account` | The agent has an account of its own in ChurchTrac, with access to Worship and nothing else | Someone who manages ChurchTrac makes it. |
 | `signed-in` | The browser is signed in with that account | Open ChurchTrac. A person types the password. |
-| `compared` | Someone has compared one service with ChurchTrac, line by line, and found it right | Read the next service, and show each line. |
+| `compared` | Someone has compared one service with ChurchTrac, line by line, and found it right (for `read-service`) | Read the next service, and show each line. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
@@ -938,18 +957,18 @@ Only for `import-sermons` with this provider:
 
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
-| [`save-work`](tool-list.md#save-work) | Code. Needs git |  |
-| [`get-work`](tool-list.md#get-work) | Code. Needs git |  |
+| [`save-work`](tool-list.md#save-work) | Code. Needs git and gh |  |
+| [`get-work`](tool-list.md#get-work) | Code. Needs git and gh |  |
 
-**Programs:** `git`: Install it from git-scm.com.
+**Programs:** `git`: Install it from git-scm.com. `gh`: Install it from cli.github.com.
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
-| `signed-in` | `git push` works here without asking for anything | Run `gh auth login` once. That takes GitHub's program `gh`. |
+| `signed-in` | `git push` works here without asking for anything | Run `gh auth login` once. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `repository` | The church's repository, as owner and name. Without it, it's the one that this folder came from. | Text of a certain form | Nothing |
+| `repository` | The church's repository, as owner and name. Without it, it's the one that this folder came from. | The owner, a slash and the name, like `grace-church/sermons` | Nothing |
 | `branch` | Which branch the church's files are on. | Text | `main` |
 | `paths` | Which of the church's folders are saved. | A list. Each one: text | `["data", "flows", "config", "custom", "resources", "design", "agent", ".github/workflows"]` |
 
@@ -984,7 +1003,7 @@ Only for `import-sermons` with this provider:
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `repository` | The church's repository, as owner and name. Without it, it's the one that this folder came from. | Text of a certain form | Nothing |
+| `repository` | The church's repository, as owner and name. Without it, it's the one that this folder came from. | The owner, a slash and the name, like `grace-church/sermons` | Nothing |
 | `branch` | Which branch the church's files are on. | Text | `main` |
 | `paths` | Which of the church's folders are saved. | A list. Each one: text | `["data", "flows", "config", "custom", "resources", "design", "agent", ".github/workflows"]` |
 
@@ -1012,7 +1031,7 @@ Only for `import-sermons` with this provider:
 | --- | --- | --- |
 | [`save-work`](tool-list.md#save-work) | Code and the agent. Needs git |  |
 | ↳ `gather` | Code | Lists what changed. |
-| ↳ `save` | The agent, with its own connection | Saves it as one change. |
+| ↳ `save` | The agent, with its own connection | Saves it as one change. It hands on `change`: the id of the change, as GitHub shows it. |
 | ↳ `look` | Code | Looks whether all of it arrived. |
 | [`get-work`](tool-list.md#get-work) | The agent, with its own connection. Needs git |  |
 
@@ -1021,11 +1040,11 @@ Only for `import-sermons` with this provider:
 | To set it up | What has to be true | How |
 | --- | --- | --- |
 | `connected` | The connection can write to the church's repository | Install it for the church's organization on GitHub, for this one repository. |
-| `all-kinds` | A changed line, a new picture and a removed file were all saved in one change | Save a change that has all three, look at GitHub, and take it back. |
+| `all-kinds` | A changed line, a new picture and a removed file were all saved in one change (for `save-work`) | Save a change that has all three, look at GitHub, and take it back. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `repository` | The church's repository, as owner and name. | Text of a certain form | Nothing |
+| `repository` | The church's repository, as owner and name. | The owner, a slash and the name, like `grace-church/sermons` | Nothing |
 | `branch` | Which branch the church's files are on. | Text | `main` |
 | `paths` | Which of the church's folders are saved. | A list. Each one: text | `["data", "flows", "config", "custom", "resources", "design", "agent", ".github/workflows"]` |
 
@@ -1057,7 +1076,7 @@ Only for `import-sermons` with this provider:
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `repository` | The website's public repository, as owner and name. It's never the church's own. | Text of a certain form | It has to be given |
+| `repository` | The website's public repository, as owner and name. It's never the church's own. | The owner, a slash and the name, like `grace-church/sermons` | It has to be given |
 | `branch` | Which branch the website is on. It can't be `main` or `master`, so that a computer with an old setting can't save the church's own files there. | Text like `site` | `site` |
 
 **How it's checked:** code looks. Can this computer save to the website's repository, and is what's there a website that ChurchKit made?
@@ -1088,12 +1107,12 @@ Only for `import-sermons` with this provider:
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
-| `token`, the key `WEBSITE_TOKEN` | The key can write to the website's repository | Make a fine-grained token at GitHub for this one repository, with Contents set to read and write. |
+| `token`, the key `WEBSITE_TOKEN`, for `git` | The key can write to the website's repository | Make a fine-grained token at GitHub for this one repository, with Contents set to read and write. |
 | `made` | The website's public repository is there | Someone who owns the church's organization on GitHub runs `churchkit setup website`. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `repository` | The website's public repository, as owner and name. It's never the church's own. | Text of a certain form | It has to be given |
+| `repository` | The website's public repository, as owner and name. It's never the church's own. | The owner, a slash and the name, like `grace-church/sermons` | It has to be given |
 | `branch` | Which branch the website is on. It can't be `main` or `master`. | Text like `site` | `site` |
 
 **How it's checked:** code looks. Can the key write to the website's repository, and is what's there a website that ChurchKit made?
@@ -1121,7 +1140,7 @@ Only for `import-sermons` with this provider:
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `repository` | The website's public repository, as owner and name. | Text of a certain form | It has to be given |
+| `repository` | The website's public repository, as owner and name. | The owner, a slash and the name, like `grace-church/sermons` | It has to be given |
 | `branch` | Which branch the website is on. | Text like `site` | `site` |
 
 **How it's checked:** code looks. Did GitHub's last run go well, and which version of the website is up?
@@ -1155,17 +1174,16 @@ Only for `import-sermons` with this provider:
 | To set it up | What has to be true | How |
 | --- | --- | --- |
 | `listens` | A workflow in that repository starts when the tag `sermon-pages` is moved | Whoever looks after the website adds the tag under `on`, `push`, `tags`. |
-| `key`, the key `CHURCH_WEBSITE_KEY` | The key can write to that repository | `churchkit setup website` makes a deploy key for it. |
+| `key`, the key `CHURCH_WEBSITE_KEY`, a key file for `ssh` | The key file is on this computer, and the key can write to that repository | `churchkit setup website` makes a deploy key for it, and puts the file where only its owner can read it. What's kept under this name is the path. |
 
 | Setting | What it does | What you can write | If left out |
 | --- | --- | --- | --- |
-| `repository` | The repository of the church's main website, as owner and name. | Text of a certain form | It has to be given |
+| `repository` | The repository of the church's main website, as owner and name. | The owner, a slash and the name, like `grace-church/sermons` | It has to be given |
 
 **How it's checked:** code looks. Does a workflow there listen for the tag, and could the tag be moved? Nothing is moved.
 
 **What else to know:**
 
-- The key is a file with several lines. It's kept outside the repository, and only its owner can read it.
 - Whether that build went well isn't known here. ChurchKit looks at the main website afterward. If the new pages aren't there after an hour, the admin hears, and first of all if a sermon that was taken down is still up.
 
 ## church-website-hook
@@ -1178,6 +1196,7 @@ Only for `import-sermons` with this provider:
 | **More than once** | Yes |
 | **What it costs** | Nothing. |
 | **Its `account`** | The main website's name. |
+| **What it has to reach** | `key.hook` |
 | **Before 0.12** | `church-website/hook` |
 
 | Tool | Who does it | What it can't take |
@@ -1186,7 +1205,7 @@ Only for `import-sermons` with this provider:
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
-| `hook`, the key `CHURCH_WEBSITE_HOOK` | The address is on this computer | Make a build hook at the web host. The address is itself the key: whoever has it can start a build, and nothing else. |
+| `hook`, the key `CHURCH_WEBSITE_HOOK`, an address that is itself the key | The address is on this computer | Make a build hook at the web host. The address is itself the key: whoever has it can start a build, and nothing else. |
 
 **How it's checked:** code looks. Is there an address? It can't be tried, because calling it starts a build.
 
@@ -1242,6 +1261,8 @@ Only for `import-sermons` with this provider:
 | Tool | Who does it | What it can't take |
 | --- | --- | --- |
 | [`post-report`](tool-list.md#post-report) | The agent, with a browser |  |
+| [`find-report`](tool-list.md#find-report) | Code |  |
+| [`remove-report`](tool-list.md#remove-report) | The agent, with a browser |  |
 
 | To set it up | What has to be true | How |
 | --- | --- | --- |
@@ -1255,3 +1276,4 @@ Only for `import-sermons` with this provider:
 - There are five a day at most, apart from a weakness, which goes to GitHub's private reports.
 - If nobody can sign in, the person gets a link that opens GitHub with the report filled in, and only presses the button.
 - The key that saves the church's work can't post there.
+- Looking for a report needs no sign-in, except for a weakness. Only the ones who look after ChurchKit and the church itself see that one.

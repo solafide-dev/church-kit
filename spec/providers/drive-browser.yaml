@@ -3,8 +3,8 @@ title: Google Drive by browser
 about: The agent uses the church's Google Drive in a browser, the way a person would.
 tools:
   take-in-recording: {done_by: agent, takes: use-a-browser}
-  file-recording: {done_by: agent, takes: use-a-browser}
-  put-file: {done_by: agent, takes: use-a-browser}
+  file-recording: {done_by: agent, takes: use-a-browser, check: {done_by: agent, asks: "Is the folder for finished recordings there?"}}
+  put-file: {done_by: agent, takes: use-a-browser, check: {done_by: agent, asks: "Is the folder for what ChurchKit makes there?"}}
   list-files: {done_by: agent, takes: use-a-browser}
   get-file: {done_by: agent, takes: use-a-browser}
 works_with: {agents: any, agent_can: [browser, browser-upload, browser-download]}

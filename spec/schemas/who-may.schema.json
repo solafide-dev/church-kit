@@ -4,9 +4,16 @@
  "title": "Who may do what",
  "description": "What takes someone's yes at this church, apart from the steps of a flow.",
  "x-status": "today",
+ "x-new": [
+  "a yes for what changed in `custom/`, and for a new version",
+  "who can correct something if `correct` is left out"
+ ],
  "x-kept": "config/who-may.yaml",
  "x-format": "yaml",
  "x-writer": "The church",
+ "x-also": [
+  "No role is in it, because nothing here is about one day."
+ ],
  "x-open": [
   "who-may"
  ],

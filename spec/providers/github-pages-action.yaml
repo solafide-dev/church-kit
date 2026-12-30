@@ -8,7 +8,7 @@ account: The website's name.
 set_up:
   - {name: made, kind: person, what: "The website's public repository is there, and its key is a secret of the church's own repository", how: "Someone who owns the church's organization on GitHub runs `churchkit setup website`."}
 settings:
-  repository: {type: string, pattern: "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", description: "The website's public repository, as owner and name."}
+  repository: {type: string, pattern: "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", x-write: "The owner, a slash and the name, like `grace-church/sermons`", description: "The website's public repository, as owner and name."}
   branch: {type: string, default: site, pattern: "^(?!main$|master$).+$", description: "Which branch the website is on."}
 must_set: [repository]
 check: {done_by: code, asks: "Did GitHub's last run go well, and which version of the website is up?"}

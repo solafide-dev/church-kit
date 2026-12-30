@@ -14,6 +14,7 @@ Some things shouldn't go out until a person has seen them. A church decides what
 - Anything but a plain yes isn't a yes. The agent brings back the exact words.
 - What comes from a source that the church trusts counts as approved.
 - There's no approval step in a flow, no message that gathers everything, and no table of who approves what.
+- `churchkit flow show` says who approves what each step makes, and "nobody" where nobody does. It stops nothing. In a chat, the agent shows a new version before it's saved.
 
 Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design).
 
@@ -21,7 +22,7 @@ Everything else here is [a proposal](the-whole-picture.md#how-to-read-the-design
 
 ```yaml as=flow.steps
 - name: picture
-  tool: churchkit.make-card
+  tool: churchkit.make-picture
   approval: title.elder
 ```
 
@@ -81,7 +82,7 @@ if_nobody_answers:
     can_approve: false
 ```
 
-The preacher is asked. After three hours, they're asked again, another way. A day later, the elders are asked. A day after that, whoever does media that day is asked to go and find out. That person can bring back an answer, but can't say yes for the preacher. What they bring back is shown to those who can.
+The preacher is asked. After three hours, they're asked again, another way. A day later, the elders are asked. A day after that, whoever does media that day is asked to go and find out. That person can bring back an answer, but can't say yes for the preacher. What they bring back is shown to those who can. If that doesn't settle it within a day, an admin hears about it.
 
 [Every field](church-files.md#who-is-asked) is in the details.
 
@@ -92,8 +93,9 @@ The preacher is asked. After three hours, they're asked again, another way. A da
 - **Each person counts once.** Someone who's both an elder and an admin gives one of the two yeses, not both.
 - **It takes that many different people.** With `all`, it's everyone who had the title when the question was asked.
 - **What counts is the last clear answer of each person.**
-- **One no holds it,** however many yeses there are.
+- **One no holds it,** however many yeses there are. So does one person who wants it different.
 - **When there are enough, it's settled.** The others are told that they don't have to answer anymore.
+- **If there are several to choose from,** like three clips, the yeses are counted for each one by itself. "Looks good" is a yes to all of them, if all of them can be made. If only one can be used, like of three pictures, the agent asks which one.
 - **An admin can say yes without being asked,** and that settles it, unless someone said no. If a church wants only the people it named, it adds `only: true`.
 - **If fewer people can be reached than yeses are needed,** ChurchKit doesn't wait for something that can't come. It asks the next ones right away, or tells an admin why.
 
@@ -105,7 +107,7 @@ Each step asks its own question, right away. A question about the summary and on
 
 ChurchKit writes the message. It has to make sense to someone who hasn't seen anything else. So it says who's writing and for which church, shows the real words or the real picture, says what happens after a yes, and asks what should be different if something isn't right.
 
-- **The thing itself goes along,** as an attached picture or file. It's never just a path or the name of a step. If a video is too big for an email, over 20 MB, its first minute and three pictures from it go along, and the message says so.
+- **The thing itself goes along,** as an attached picture or file. It's never just a path or the name of a step. If a video is too big for an email, over 20 MB, its first minute and three pictures from it go along, and the message says so. Of the website, it's pictures of the first page, of one sermon and of a list.
 - **What the tool noticed is in it,** like "The recording is silent for 40 seconds near the start."
 - **If there are several to choose from,** like three pictures, the message shows all of them. The answer says which one, and that's the one that's approved.
 
@@ -131,13 +133,15 @@ Only a clear yes is a yes. The exact words are saved, along with who said them, 
 
 **A yes covers the version they saw.** If the picture changes afterward, that yes is gone, and they're asked about the new one. A yes to something else stays. Looking at something never changes what was asked, and never asks again.
 
+**As soon as one person wants a change, the step does it over,** whatever the others said. That's true even if Ruth has said yes, or someone said no.
+
 **After a no or a change, a new version needs that person's yes.** John said no to the first picture. The second one is shown to everyone whom the step names, and John's yes has to be one of the yeses, no matter how many others there are. Nobody can go over John's head by accident. Only someone who may [settle it](people.md#who-may-do-what) can decide it without John, and the log says that they did.
 
-**A no holds until it has gone out,** even if there were enough yeses before. ChurchKit reads every reply until then. If someone changes their mind after it's posted, ChurchKit says where it is and asks what to do. It doesn't take anything down by itself.
+**A no, or a wish for a change, holds until it has gone out,** even if there were enough yeses before. It also holds what was made from that version, like the video with that picture in it. ChurchKit reads every reply until then. If someone changes their mind after it's posted, ChurchKit says where it is and asks what to do. It doesn't take anything down by itself.
 
 **If they say yes one way and no another,** and both came in between two checks, the no holds until the agent has asked which one they meant. Otherwise, the later one counts.
 
-**If someone answers who wasn't asked,** it's kept, and it doesn't count. An admin hears about it.
+**If someone answers who wasn't asked,** it's kept, and it doesn't count. [An admin hears about it](lists.md#answered-unasked).
 
 > **Open:** [What happens after a no?](open-questions.md#settling)
 
@@ -151,13 +155,13 @@ Only a clear yes is a yes. The exact words are saved, along with who said them, 
 
 Someone who signs as John from another address isn't John. The agent tells an admin that it came.
 
-If a reply is waiting in the mailbox, the regular check reads it. Each mailbox is read once for all open questions, and ChurchKit sorts what came in. If someone just writes "Looks good" in the chat, the agent hands it in right away:
+If a reply is waiting in the mailbox, the regular check reads it. Each mailbox is read once for all open questions, and ChurchKit sorts what came in. By email, only a reply to one of ChurchKit's own messages counts. Everything else is left in the mailbox, and nothing of it is kept. If someone just writes "Looks good" in the chat, the agent hands it in right away:
 
 ```text
 churchkit question answer 91c0 --by person.ada-vale --means yes --words "Looks good"
 ```
 
-If two questions are open and it isn't clear which one they mean, the agent asks. In the chat, `--by` can only be the owner. Everyone else's answer comes in with the message that it was in.
+If two questions are open and it isn't clear which one they mean, the agent asks. If an answer is only about one of several things, `--about 2` says which, and `--chose 3` says which picture they took. In the chat, `--by` can only be the owner. Everyone else's answer comes in with the message that it was in. It's the same with `churchkit set`, when someone gives something.
 
 An answer to an old question still counts for what that person saw. If there's a newer version, they're told that it's coming.
 
@@ -193,7 +197,7 @@ The clock runs as long as the yeses that are needed aren't there. If two are nee
 
 - **If the step says what happens then,** that's what happens, line by line.
 - **If it doesn't,** whoever hasn't answered gets one reminder, after a day, the same way they were asked.
-- **When nothing is left to try,** an admin hears about it: right after the last line, or after three days. After that, they hear about it once a week until someone answers or takes the sermon off the flow.
+- **When nothing is left to try,** an admin hears about it: a day after the last people were asked, or after three days if the step doesn't say anything. After that, they hear about it once a week until someone answers or takes the sermon off the flow.
 
 **Silence is never a yes.** Everything that doesn't need the field goes on.
 
@@ -212,7 +216,7 @@ If the pastor writes the summary, nobody else writes one. If the pastor is someo
 | Where it came from | Does it need the yes that the step asks for? |
 | --- | --- |
 | Someone who can approve it | No. Giving it is that person's yes. If it takes two, one more is needed |
-| Someone who can't | Yes |
+| Someone who can't | Yes, if the step always makes that field. Not if it only might have found it, like the passage that `write-summary` may find |
 | The owner, in the agent's chat | No, unless the step says `only: true` for someone else |
 | A source the church trusts, like its planning program | No |
 | The agent or a helper | Yes |
@@ -231,7 +235,7 @@ The yes comes first there, since it's too late afterward:
   approval: title.admin
 ```
 
-The admin sees everything exactly as it will go out: the title, the words, the picture and the video. It's posted after the yes. This is for churches that want one last look, even if each field already has its own yes.
+The admin sees everything exactly as it will go out: the title, the words, the picture and the video. It's posted after the yes. This is for churches that want one last look, even if each field already has its own yes. This yes isn't kept with a field, but with [the entry in the outbox](outbox.md), for exactly the versions that it sends.
 
 > **Open:** [What does an `approval` line mean on a step that sends?](open-questions.md#approval-on-send)
 
@@ -243,7 +247,7 @@ The admin sees everything exactly as it will go out: the title, the words, the p
 
 If someone asks "Why isn't the sermon posted yet?", the agent looks and answers. A question isn't a request to post it.
 
-When the owner says "Post it" in the chat, that's a yes to everything that's still waiting for one, unless a step says `only: true` for someone else.
+When the owner says "Post it" in the chat, that's a yes to everything that's still waiting for one, whether they've looked at it or not, unless a step says `only: true` for someone else. The agent's answer says what that was. If someone said no to it, or wanted it different, the agent says that first. To go over someone's no takes [a decision](people.md#who-may-do-what), and not only a yes.
 
 What nobody was asked about goes out.
 
@@ -296,7 +300,9 @@ These are two kinds of question, and they never mix.
 
 Each question has a code and a file, `data/questions/91c0.json`. It says what was asked, about which version, who was asked and how, and what each one said. [Every field](work-files.md#question) is in the details.
 
-The file stays until what it's about has gone out, or the flow is finished. That's how an answer that comes late still counts. After that, the yes is with the field, and the log has everything.
+The file stays until everything it's about has gone out, even if the flow is finished before that. That's how an answer that comes late still counts. After that, the yes is with the field, and the log has everything.
+
+It has the exact words of each answer. Only an address or a phone number is left out, like in the log, because the file is saved to the repository.
 
 > **Open:** [What is kept of a question?](open-questions.md#question-file)
 

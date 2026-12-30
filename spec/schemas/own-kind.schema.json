@@ -41,7 +41,7 @@
   },
   "fields": {
    "type": "object",
-   "description": "Its fields. A field can point to one that ChurchKit has, but not to a recording, a transcript or a picture, or have a shape of its own.",
+   "description": "Its fields. A field can point to one that ChurchKit has, like a sermon's `picture` or `posts`, or have a shape of its own. It can't be a recording or a transcript.",
    "propertyNames": {
     "$ref": "common.schema.json#/$defs/field-name"
    },
@@ -79,7 +79,7 @@
     },
     {
      "const": "computer",
-     "description": "Only on this computer, in `private/`. Its runs and questions are there too, and its lines in the log have no words"
+     "description": "Only on this computer, in `private/`. Its runs, its questions and what it has in the outbox are there too. Its id is only a number, and its lines in the log have no words"
     }
    ],
    "default": "repository"

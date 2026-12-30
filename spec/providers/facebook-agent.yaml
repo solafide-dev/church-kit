@@ -2,8 +2,8 @@ name: facebook-agent
 title: Facebook through the agent's own connection
 about: The agent posts with the connection to Facebook that its own app has. Some of them turn every video into a short reel and cut the words.
 tools:
-  post-video: {done_by: agent, takes: use-a-connection, shows_within: 1 hour}
-  post-short: {done_by: agent, takes: use-a-connection, shows_within: 1 hour, limits: {video: {note: It has to be upright.}}}
+  post-video: {done_by: agent, takes: use-a-connection, shows_within: 1 hour, link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)"}
+  post-short: {done_by: agent, takes: use-a-connection, shows_within: 1 hour, link_form: "^https://((www|m|web)\\.)?facebook\\.com/(watch/?\\?v=|reel/|[^/]+/videos/([^/]+/)?)(?P<id>[0-9]+)", limits: {video: {note: It has to be upright.}}}
   post-story: {done_by: agent, takes: use-a-connection, limits: {video: {long: 1 minute}}}
   find-post: {done_by: agent, takes: use-a-connection}
 works_with: {agents: any, connected_to: facebook}

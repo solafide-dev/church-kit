@@ -4,6 +4,11 @@
  "title": "Order of service",
  "description": "One service of the church, in order: what's sung, read, prayed and said, and who leads it.",
  "x-status": "today",
+ "x-new": [
+  "`sung`, a field of its own",
+  "`from.seen`, a mark for each line",
+  "a service can begin with only its date"
+ ],
  "x-kept": "data/services/<id>.json",
  "x-format": "json",
  "x-writer": "ChurchKit",
@@ -16,13 +21,12 @@
  "required": [
   "id",
   "type",
-  "date",
-  "name"
+  "date"
  ],
  "properties": {
   "id": {
    "$ref": "common.schema.json#/$defs/id",
-   "description": "The date and the name, like `2026-03-08-morning-worship`.",
+   "description": "The date and the name, like `2026-03-08-morning-worship`. A service that begins without a name is `2026-03-08-service`.",
    "x-given": "churchkit"
   },
   "type": {
@@ -39,7 +43,7 @@
    "minLength": 1,
    "pattern": "\\S",
    "maxLength": 200,
-   "description": "What the service is called, like \"Morning worship\"."
+   "description": "What it's called, like \"Morning worship\"."
   },
   "time": {
    "$ref": "common.schema.json#/$defs/clock",

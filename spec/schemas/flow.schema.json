@@ -4,6 +4,7 @@
  "title": "Flow",
  "description": "What a church wants done with one kind of record, as a list of steps.",
  "x-status": "partly",
+ "x-explained": "flows.md",
  "x-kept": "flows/<name>.yaml",
  "x-format": "yaml",
  "x-writer": "The church, with its agent",
@@ -83,6 +84,7 @@
      "type": "object",
      "additionalProperties": false,
      "required": [
+      "at",
       "finds"
      ],
      "properties": {
@@ -118,6 +120,23 @@
    "x-write": "Days and a time, like `Sunday 15:00`, `Monday, Thursday 18:30` or `every day 07:00`: it's for the record of that day.<br>`{ at: Thursday 09:00, for: Sunday }`: it's for the record of the next Sunday.<br>`{ at: every day 07:00, finds: podcast.import-sermons }`: that tool looks for new ones, and the flow starts for each. `settings` are for that tool.<br>`{ new: clip }`: it starts for each new record of that kind",
    "x-open": [
     "which-record"
+   ]
+  },
+  "ahead": {
+   "type": "boolean",
+   "description": "For a flow of clips: whether they can go out before their sermon has its yeses, like a clip that invites people for Sunday.",
+   "default": false,
+   "x-open": [
+    "clip-waits"
+   ]
+  },
+  "records_at_once": {
+   "type": "integer",
+   "description": "How many records go through it at the same time. The next one begins when one is finished. This Sunday's always goes first.",
+   "minimum": 1,
+   "default": 5,
+   "x-open": [
+    "many-at-once"
    ]
   },
   "steps": {
@@ -158,7 +177,7 @@
          "$ref": "common.schema.json#/$defs/field"
         }
        ],
-       "x-write": "A field like `sermon.subtitles`, or a step like `step.save`"
+       "x-write": "A field like `sermon.subtitles`, or a step like `step.songs`"
       },
       "minItems": 1,
       "uniqueItems": true,
@@ -190,7 +209,6 @@
    "description": "Days and a time, by the church's clock."
   }
  },
- "x-explained": "flows.md",
  "examples": [
   {
    "title": "Sunday's sermon",
@@ -204,7 +222,7 @@
     },
     {
      "name": "picture",
-     "tool": "churchkit.make-card",
+     "tool": "churchkit.make-picture",
      "requires": [
       "sermon.passage"
      ],

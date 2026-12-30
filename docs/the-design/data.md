@@ -78,6 +78,8 @@ This is how a title becomes part of an id:
 - If nothing is left, like of a title in Korean, the kind of record takes its place: `2026-03-08-sermon`.
 - If there's one with that id already, the next one ends in `-2`.
 
+An id from before 0.12 stays the way it is, however long.
+
 > **Open:** [What is a sermon called before it has a title?](open-questions.md#ids)
 
 In a command, part of an id is enough if only one record has it. If several fit, ChurchKit lists them and does nothing. `sermon/latest` is the newest sermon whose day isn't in the future.
@@ -104,7 +106,7 @@ Next to its value, each field keeps where it came from. They're all under [`sour
 {
   "version": 2,
   "by": "agent",
-  "tool": "churchkit.make-card",
+  "tool": "churchkit.make-picture",
   "churchkit": "0.12.0",
   "at": "2026-03-08T17:52:00Z",
   "made_from": { "sermon.title": 1, "sermon.passage": 1, "sermon.speaker": 1, "sermon.date": 1 },
@@ -143,12 +145,12 @@ If a tool looked for something and it wasn't there, the field stays empty and re
 ## The rules for every field
 
 1. **What a person gave stays.** No tool replaces it. If a tool finds something different, ChurchKit says so and leaves it. The one exception is a tool that's there to change a field, like `cut-recording`. It can do that with a recording that a person gave, and the recording still counts as theirs.
-2. **What a tool only may find fills an empty field.** Three steps could each find the passage. The first one fills it in. Another one never replaces that, and ChurchKit points out the difference. Only the tool that filled it in before can change it.
+2. **What a tool only may find fills an empty field.** Three steps could each find the passage. The first one that does fills it in. Another one never replaces that, and ChurchKit points out the difference. Only the tool that filled it in before can change it.
 3. **"Not there" is an answer.** If a tool looks for the passage and nobody named one, it says so. Nothing is ever guessed.
 4. **Everything that's written is checked.** Each field has a [schema](#the-schemas) that says what can be written in it. A result that doesn't fit isn't saved.
 5. **Only one thing writes:** the ChurchKit command that's running. Tools and agents hand in results, and the command saves them.
 6. **A field is saved before the step that made it is marked as done.** If the computer stops in between, the field is there, and the step isn't done twice.
-7. **Once a post is up, only `change-post` changes its words here.** Otherwise, the record would say something else than the website.
+7. **Once a post is up, only `change-post` changes its words here.** It brings the new ones along, and they're in the record once the change is up. Otherwise, the record would say something else than the website.
 
 ### When a tool finds something that a person already gave
 
@@ -174,14 +176,14 @@ A result is out of date if something it was made from has changed since. The too
 | The title | The picture, the words for posts, the video, the page on the website | The transcript, the summary |
 | One word in the transcript | The subtitles, the page on the website | The summary |
 | The recording: a new one | Everything but the picture | The picture |
-| The recording: it was cut | The evened-out sound, the video | The transcript, the summary |
+| The recording: it was cut | The evened-out sound, the video, the subtitles, the page on the website | The transcript and the summary. The times in the transcript are moved |
 | The summary | The words for posts, the page on the website | The picture |
 | A field of another record that a contract names, like the sermon's title for a clip | The clip, and its words | |
 
 - **What a step changes itself never makes its own work out of date.** `cut-recording` moves the start and the end of the sermon while it's cutting. It isn't done again because of that. If a person moves them later, it is.
 - **A post is never sent again by itself.** ChurchKit says that it shows the old version, and how to change it. The website isn't a post: it's [sent again by itself](outbox.md#when-its-late-and-when-its-there-already).
 - **What a person gave is never made again.** If it may no longer fit, ChurchKit says so.
-- **It only happens while a flow is running.** [Flows](flows.md#when-a-flow-is-finished) explains what happens after that.
+- **It only happens while a flow is running, or while something of it is still in the outbox.** [Flows](flows.md#when-a-flow-is-finished) explains what happens after that.
 
 > **Open:** [What is made again when something changes?](open-questions.md#out-of-date)
 
@@ -210,7 +212,7 @@ told_apart_by: [date, title]
 
 After that, it works like the others: `works_on: retreat` in a flow, `retreat.camp` as a name, `churchkit new retreat` as a command. Approvals and the log work too. A tool that works on any kind of record, like `send-message` or `put-file`, works on this one, as long as it has the fields that the tool needs. To post about a retreat, the kind borrows `posts`, `picture`, `goes_out` and `goes_to` from a sermon. The website doesn't show it.
 
-If the church says that such records stay on this computer, like the names of visitors, they're in `private/`. That folder is never saved to the repository, and never cleaned up, because there's no other copy.
+If the church says that such records stay on this computer, like the names of visitors, they're in `private/`, together with their runs, their questions and what they have in the outbox. That folder is never saved to the repository, and never cleaned up, because there's no other copy. The id of such a record is only a number, because the log names it.
 
 A church can also add **one more field** to a kind that ChurchKit has:
 
@@ -226,7 +228,7 @@ shape:
 
 In a flow, it's `sermon.own.handout`. The website and the bulletin can show it.
 
-> **Open:** [Can a church add its own fields to a sermon?](open-questions.md#own-kinds)
+> **Open:** [What is a field of the church's own called?](open-questions.md#own-kinds)
 
 ## Where everything is
 
@@ -244,9 +246,12 @@ A church has one folder. All of this is in it.
 | `work/` | Recordings, videos, workers' folders, agent tasks | No. It stays on the computer |
 | `private/` | Records that the church keeps only here | No, never |
 | `.env` | Keys, and nothing else | No, never |
+| Files that ChurchKit doesn't know | The church's own, like a workflow in `.github/` | Yes |
 | Everything else | ChurchKit itself. [An update](setup.md#new-versions) replaces it | Yes, together with the data, when it's updated |
 
-[All of the files](lists.md#files) are in the lists.
+[All of the files](lists.md#files) are in the lists. One is outside the folder: [which computer this is](outbox.md#only-one-computer-sends).
+
+**The name of a file and the name in it are the same.** `config/providers/main-channel.yaml` has the `id` `main-channel`, and `custom/kinds/retreat.yaml` the `name` `retreat`. If they differ, the file isn't used, and ChurchKit says so.
 
 **The repository has to be private,** because the records say how people are reached. ChurchKit looks before it saves the first person, and each time after that. It opens the repository's address without a key, the way a stranger would. If it sees something, the repository is public. "Not found" means that it's private, but a name with a typo gives the same answer, so it only counts after a save to it has worked. If the repository is public, or ChurchKit can't tell, it doesn't save, and says why.
 
@@ -258,7 +263,7 @@ ChurchKit saves right after each thing that it sends, whenever a command has not
 
 1. **It checks what changed.** If a file has a key, a password, an email address or a phone number where none belongs, it isn't saved, and ChurchKit says which file. The others are saved. [What's private](safe.md#what-counts-as-private) has the list.
 2. **It leaves out what's too big.** A recording is never saved, and neither is any other file over 10 MB. Once it's in the history of a repository, it's there for good.
-3. **It brings in what others saved.** If the same line was changed in two places, nothing is lost. The agent gets a task that shows both.
+3. **It brings in what others saved.** In every file in `data/`, each item of a list has a line of its own, so two changes seldom meet. If the same line was changed in two places, nothing is lost. The agent gets a task that shows both.
 4. **It saves, and looks whether everything arrived.** If that doesn't work, it's tried again at the next regular check. If it hasn't worked for a day, the admin hears about it.
 
 > **Open:** [What stops a save, and what doesn't?](open-questions.md#saving)
@@ -288,7 +293,7 @@ People and agents can open these files. ChurchKit finds out in two ways:
 - **`churchkit check`** reads everything, says what's wrong and in which file, and changes nothing. It also runs before each save.
 - **A file that's broken only stops what needs it.** One sermon with a missing comma doesn't stop the others. Until it's fixed, the website shows that sermon's last version that could be read.
 
-**A flow, a setting, a person or something in `custom/`** that was changed by hand doesn't count until [someone who may](people.md#who-may-do-what) has said yes to the change. Until then, [the version that was agreed to](people.md#how-a-change-waits-for-its-yes) is used.
+**A flow, a setting, a person or something in `custom/`** that was changed by hand doesn't count until [someone who may](people.md#who-may-do-what) has said yes to the change. Until then, [the version that was agreed to](people.md#how-a-change-waits-for-its-yes) is used. Something new isn't used at all until then.
 
 **A field of a record** that was changed by hand is the next version of that field, and nobody's word: ChurchKit can't tell who did it. If its step has an `approval` line, it needs that yes. ChurchKit says so the next time anything runs. A person's word comes in with `churchkit set`.
 

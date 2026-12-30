@@ -7,10 +7,11 @@ Some rules hold for every tool, every flow, the agent and every helper, no matte
 - The [two rules about teaching](#the-two-rules-about-teaching), word for word. Nobody changes a word of them without the maintainer's yes.
 - Nothing is built that breaks the first one.
 - It stays free: nothing is ever picked that costs money unless the church chose it.
-- People and their addresses are in the church's private repository, and nowhere else.
+- People, and how they're reached, are kept in the church's private repository. Nothing about a person goes on the website, into a public repository or into a report.
 - Reports go out only after the church has said yes to them.
+- From a sermon, ChurchKit's own tools write summaries, posts and clips, and nothing else.
 
-The rest is how it works today, in the words of this design. Nobody has gone over it yet.
+The rest is how it works today, in the words of this design. Nobody has gone over it yet. New in it: how the design keeps to the two rules, that `data/` is looked through for private things too, and the church's own address and number, which don't count.
 
 ## The two rules about teaching
 
@@ -28,7 +29,10 @@ This is the text that goes into `AGENTS.md` and the skill `voice`, as it is.
 > - **Never flag** the words "and the Son" in the creed, whether a church says them or leaves them out, or anything on which churches that confess these creeds differ, such as baptism, the Lord's Supper, predestination or how a church is governed. Never call a preacher or a church heretical, and never name a group they sound like.
 > - **Keep it between you.** Never write a flag in the repository, not even in `agent/`, and never in a summary, a post or a page.
 
-One name in the first rule is out of date: `config/requests.toml` is now `requests` in `config/who-may.yaml`. It's changed when the maintainer says so.
+Two spots need the maintainer's word:
+
+- The first rule names `config/requests.toml`. That's now `requests` in `config/who-may.yaml`.
+- The last point of the second rule was approved in other words: "Keep it private. Never write a flag in the repository, which is public, not even in `agent/`, and never in a summary, a post or a page." The repository has been private since 0.8. What stands above is what `AGENTS.md` has said since then.
 
 ### How the design keeps to the first one
 
@@ -58,7 +62,7 @@ These are the `rules` in the [contracts](tools.md#the-contract) of the tools tha
 - **A summary has 45 to 90 words,** unless the church chose something else. Announcements, greetings and prayers aren't in it.
 - **Topics come from [the church's list](records.md#the-churchs-topics).** If none fits, the agent can suggest a new one, unless the church doesn't want that.
 
-ChurchKit comes with tools for summaries, posts and clips. There's none for devotionals, questions for small groups or a recap by email.
+ChurchKit has no tool for devotionals, questions for small groups or a recap by email.
 
 ## Bible texts and songs
 
@@ -106,10 +110,10 @@ A sermon can have [`ai_content`](records.md#sermon). It's for a recording with a
 | --- | --- |
 | A key, a password or a code, anywhere | That file isn't saved. ChurchKit says which line it is without repeating what it found. If it was saved before, a person hears at once that it has to be changed |
 | An address or a number in a note, a setting, a flow or something in `custom/` | The same |
-| An address or a number in a sermon's own words, like a transcript or a description that came from YouTube | It's saved, and pointed out |
+| An address or a number in what people will read anyway: a sermon, a service, this week's news, a record of the church's own | It's saved, and pointed out |
 | Anything in what a person said, on its way into the log | `[left out]` takes its place |
 
-**Where these may be:** an address or a phone number is only in a person's record. A key is only [where keys are](tools.md#where-a-key-is). The church's own address and number, the ones that are on its website, are in [its settings](church-files.md#the-churchs-settings) under `contact`, and don't count as private.
+**Where these may be:** an address or a phone number is only in a person's record, and in what was agreed about that person. A key is only [where keys are](tools.md#where-a-key-is). The church's own address and number, the ones that are on its website, are in [its settings](church-files.md#the-churchs-settings) under `contact`, and don't count as private.
 
 A name isn't private by itself, and no program can find something that was told in confidence. That's what an approval is for.
 
@@ -147,7 +151,7 @@ A name isn't private by itself, and no program can find something that was told 
 If a name should never have been on the website, or someone is in danger, taking the page down isn't enough. The agent does all of these with the owner, and says what it can't do:
 
 1. hide the sermon, or take the sentence out of the transcript,
-2. take the recording down everywhere it was posted,
+2. take the recording down everywhere it was posted, with `hide-post`,
 3. publish the website again, and make its public repository new, since old versions can stay reachable for a while,
 4. take it out of `data/versions/`, out of the agent tasks and workers' folders in `work/`, and out of the log, where the words are replaced with `[left out]`,
 5. ask the search engines to forget the page.
