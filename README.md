@@ -113,7 +113,7 @@ You can also read these at [solafide.dev/church-kit](https://solafide.dev/church
 [its own guides](tools/make-website/README.md), at
 [solafide.dev/sermon-indexer](https://solafide.dev/sermon-indexer/).
 
-### The new design
+### The Design
 
 | Guide | What it covers |
 | --- | --- |
