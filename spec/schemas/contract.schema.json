@@ -63,7 +63,7 @@
      "uniqueItems": true
     }
    ],
-   "x-write": "A list of `sermon`, `service`, `saved-order`, `song`, `clip`, `person` and `church`. Or `any`, which includes a church's own kinds"
+   "x-write": "A list of `sermon`, `service`, `saved-order`, `song`, `clip`, `person` and `church`. Or `any`: every kind that has the fields it needs, a church's own kinds too"
   },
   "needs": {
    "type": "array",
@@ -191,7 +191,7 @@
   },
   "changes": {
    "type": "array",
-   "description": "Fields it takes and hands back changed. Every other step that needs or uses one of them waits for the change.",
+   "description": "Fields it takes and hands back changed. Every other step that needs or uses one of them waits for the change. What a tool changes itself never makes its own work out of date, and a yes that the field had stays.",
    "items": {
     "type": "string",
     "pattern": "^(\\{[a-z_]+\\}|[a-z]+(-[a-z0-9]+)*(\\.([a-z0-9_-]+|\\*|\\{[a-z_]+\\}))+)$",
@@ -230,7 +230,7 @@
   },
   "remade_with": {
    "type": "array",
-   "description": "If one of these changes later, what the tool made is out of date. Without it, that's everything in `needs`. An empty list means never.",
+   "description": "If one of these changes later, what the tool made is out of date. Without it, that's everything in `needs`. An empty list means never. `record.recording.fingerprint` changes with a new recording, and not when it's cut.",
    "items": {
     "anyOf": [
      {

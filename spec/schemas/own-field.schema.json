@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "own-field.schema.json",
  "title": "A field of the church's own",
- "description": "One more field on a kind of record that ChurchKit has, like questions for small groups on every sermon.",
+ "description": "One more field on a kind of record that ChurchKit has, like a link to the handout on every sermon.",
  "x-status": "proposed",
  "x-kept": "custom/fields/<name>.yaml",
  "x-format": "yaml",
@@ -53,17 +53,13 @@
  },
  "examples": [
   {
-   "name": "questions",
-   "title": "For small groups",
-   "about": "Five questions to talk about.",
+   "name": "handout",
+   "title": "Handout",
+   "about": "The page that people got on Sunday.",
    "on": "sermon",
    "shape": {
-    "type": "array",
-    "items": {
-     "type": "string",
-     "maxLength": 300
-    },
-    "description": "The questions."
+    "$ref": "common.schema.json#/$defs/address",
+    "description": "Its address."
    }
   }
  ]

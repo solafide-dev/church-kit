@@ -4,12 +4,14 @@ made:
     title: Records, field by field
     about: |
       Every kind of record that ChurchKit keeps, with every field and what can be written in it. [What ChurchKit keeps](data.md) explains how they work together.
+
+      A person can give every field, unless it says that only ChurchKit writes it. A field is in the record's own file, unless it says that it's in another one. If its file is only on this computer, the field counts as there only if the file is.
     schemas: [sermon, transcript, post, clip, service, line, saved-order, song, person, church, source, topics]
   - page: church-files
     title: What a church writes
     about: |
       The files that a church has decided something in: its flows, its settings, and what it built itself. The agent writes them, and [a change counts after a yes](people.md#how-a-change-waits-for-its-yes).
-    schemas: [flow, asking, church-settings, people-settings, who-may, agent, configured-provider, own-kind, rule]
+    schemas: [flow, asking, church-settings, people-settings, who-may, agent, configured-provider, own-kind, own-field, rule]
   - page: work-files
     title: What ChurchKit writes while it works
     about: |
@@ -20,6 +22,11 @@ made:
     about: |
       A contract says what a tool's name stands for. A provider says which tools it offers, and what it needs. [Tools and providers](tools.md) explains both.
     schemas: [contract, provider]
+  - page: made-files
+    title: Smaller files, field by field
+    about: |
+      What some tools take or make that's too long for a table of settings: the blocks of a bulletin, two settings of the website, two files on the website, and what was heard in a clip.
+    schemas: [bulletin-block, website-block, website-bible, website-latest, website-made, heard]
 
 # The order of the list of providers.
 provider_groups:

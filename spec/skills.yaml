@@ -1,21 +1,39 @@
-# The skills that come with ChurchKit. Each one teaches commands, and has to stay true if a church throws out all its flows.
+# The skills that come with ChurchKit, cut by what the commands do. Each one teaches commands, and has to stay true if a church throws out all of its flows.
 skills:
-  - {name: flows, when: "A flow is running, or the schedule started it", commands: [flow start, flow continue, flow answer, flow status], was: [church-sermon]}
-  - {name: writing-flows, when: "Someone wants something done every week, or wants it done differently", commands: [flow list, flow show, tool list, change list], also: "It asks who should approve what people will see.", was: [church-flows, church-reminders]}
-  - {name: changing-something, when: "Someone says that a title, a name or a post is wrong", commands: [show, set, flow again, use], also: "It shows the new version before it's saved, if people will see it.", was: [church-corrections]}
-  - {name: questions, when: "Someone answered, or the schedule started it", commands: [question list, question answer, question check], was: [church-sermon]}
+  - {name: flows, when: "A flow has to start or go on, a command hands over an agent task, or someone asks how far something is", commands: [flow start, flow continue, flow answer, flow status, flow again, flow stop]}
+  - {name: writing-flows, when: "Someone wants something done every week, or done differently", commands: [flow list, flow show, flow rename, flow put-away, tool list, tool show, change list], also: "It asks who should approve what people will see"}
+  - {name: correcting, when: "Someone gives something, or says that a title, a name or a post is wrong", commands: [new, set, unset, transcript correct, topic rename, use], also: "If people will see it, it shows the new version before it's saved"}
+  - {name: finding, when: "\"When did we last preach on Romans?\" \"Who approved that?\"", commands: [find, show, log, note]}
+  - {name: using-tools, when: "Someone wants one thing done, like one clip or this week's bulletin", commands: [use, tool list, tool show], also: "What there is to know about each tool is in the tool itself"}
   - {name: outbox, when: "Something hasn't gone out, or the schedule started it", commands: [outbox show, outbox send, outbox drop]}
-  - {name: people, when: "Someone new, a new address, a title, or \"Who approves that?\"", commands: [people, people add, may, change list], was: [church-people]}
-  - {name: providers, when: "A website, a mailbox or a key has to be connected, or has stopped working", commands: [provider list, provider add, provider check], was: [church-connections]}
-  - {name: finding, when: "\"When did we last preach on Romans?\"", commands: [find, show, log], was: [church-search]}
-  - {name: old-sermons, when: "Sermons from before ChurchKit, or many at one time", commands: [flow start, find], was: [church-old-sermons]}
-  - {name: clips, when: "Short parts of a sermon", commands: [find, use, flow start], was: [church-clips]}
-  - {name: services, when: "An order of service, a bulletin, slides, or who serves", commands: [new, service save-order, service serving, use], was: [church-service, church-bulletin]}
-  - {name: songs, when: "Songs, their words, and when they were sung", commands: [find, song same, use], was: [church-songs]}
-  - {name: look, when: "How something looks", commands: [look], was: [church-look]}
-  - {name: website, when: "The sermon website, or taking a sermon down", commands: [use, set, setup website], was: [church-website]}
-  - {name: building, when: "The church needs something that ChurchKit doesn't have", commands: [report, tool show, check], also: "It looks first at what others have shared.", was: [church-build, church-ideas]}
-  - {name: trouble, when: "Something failed", commands: [flow status, provider check, report], was: [church-report]}
-  - {name: voice, when: "Someone asks for a sermon, a prayer or advice, or a sermon seems to leave the creeds", commands: [], was: [church-voice]}
-  - {name: setup, when: "ChurchKit is new here, or this agent is", commands: [setup, check], was: [church-setup]}
-  - {name: updates, when: "There's a new version", commands: [update, change list, check], was: [church-update]}
+  - {name: providers, when: "A website, a mailbox or a key has to be connected, or has stopped working", commands: [provider list, provider add, provider check, provider off]}
+  - {name: questions, when: "Someone answered, someone should be asked something, or the schedule started it", commands: [question list, question answer, question check, ask, tell]}
+  - {name: people, when: "Someone new, a new address, a title, or \"Can Ruth ask for that?\"", commands: [people, people add, may, change list]}
+  - {name: look, when: "How something looks", commands: [look]}
+  - {name: building, when: "The church needs something that ChurchKit doesn't have, or asks what else it can do", commands: [report, tool show, check], also: "It looks first at what others have shared"}
+  - {name: trouble, when: "Something failed", commands: [flow status, provider check, check, report]}
+  - {name: setup, when: "ChurchKit is new here, or this agent is", commands: [setup, check, provider add]}
+  - {name: updates, when: "There's a new version", commands: [update, change list, check]}
+  - {name: voice, when: "Someone asks for a sermon, a prayer or advice, or a sermon seems to leave the creeds", commands: []}
+# The 20 of before 0.12, and where what they said is now.
+gone:
+  church-sermon: "`flows`, `questions` and `outbox`"
+  church-flows: "`writing-flows`"
+  church-reminders: "`writing-flows`. A reminder is a flow with one step"
+  church-corrections: "`correcting`"
+  church-people: "`people`"
+  church-connections: "`providers`"
+  church-search: "`finding`"
+  church-old-sermons: "`flows` for the commands, and an example flow for an archive"
+  church-clips: "`using-tools`. What makes a good clip is in the tools `find-clips` and `make-clip`"
+  church-service: "`using-tools`, `correcting`, and the tools for services"
+  church-bulletin: "`using-tools`, and the tools `make-bulletin` and `make-slides`"
+  church-songs: "`finding`, `correcting`, and the tools for songs"
+  church-look: "`look`"
+  church-website: "`correcting` for a page, `using-tools` to publish, and `setup` for its address"
+  church-build: "`building`"
+  church-ideas: "`building`"
+  church-report: "`trouble`"
+  church-voice: "`voice`. Its first line is at the top of every other skill, too"
+  church-setup: "`setup`"
+  church-update: "`updates`"

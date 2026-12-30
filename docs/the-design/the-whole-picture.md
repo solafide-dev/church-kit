@@ -83,7 +83,7 @@ flowchart TD
 
 **A step runs when the data it needs is there.** Nobody writes down the order. The video needs a recording and a picture, so it's made as soon as both are there, no matter who made them. A step doesn't hold up the ones that don't need it.
 
-Here is a Sunday at two moments. Gray is done. Blue can run, and code does it. Green can run, and the agent does it. Orange waits for a person. A dashed box can't run yet.
+Here is a Sunday at two moments. Someone gave the title and the passage earlier in the week. Gray is done. Blue can run, and code does it. Green can run, and the agent does it. Orange waits for a person. A dashed box can't run yet.
 
 **The summary is written, and an elder is looking at it:**
 
@@ -193,17 +193,19 @@ All of it is in the church's own private repository, so another computer or anot
 6. **What's broken only stops what depends on it.** Someone hears about it once, with what to do.
 7. **Nothing is sent twice on a guess.** ChurchKit looks first.
 8. **It's all written down:** who gave it, who said yes to it, and what sent it.
-9. **No AI speaks for the church.** [It never writes a sermon, a prayer or a word of counsel.](safe.md)
+9. **No AI speaks for the church.** [It never writes a sermon, a prayer or a word of counsel, and it never settles a question of doctrine.](safe.md)
 
 ## How to read The Design
 
 These pages say how ChurchKit works, in every detail. The code is checked against them, and where the two don't agree, one of them is changed. They're for the people who build ChurchKit, and not a guide for churches.
 
+**Not everything on them is decided.** So each page says what is:
+
 | You see | It means |
 | --- | --- |
-| Nothing special | It's decided |
-| **Open:** and a question | It isn't decided yet. What's written there is the proposal |
+| **Decided on this page,** and a list | The maintainer has decided these. Everything else on that page is a proposal: it's what seemed to follow, written down so that the whole can be read and compared |
+| **Open:** and a question | It has to be settled before it's built. What's written there is the proposal |
 | **Carried over** | It's how ChurchKit works today. Nobody has gone over it for this design |
-| **Proposed** | A first draft of a file or a list, before anyone has agreed to it |
+| **Proposed** or **Partly decided** | The same, for one file or one list under "Every detail" |
 
-[Open questions](open-questions.md) has all of them in one place. [The words](words.md) says what each word means.
+[Open questions](open-questions.md) has all of them in one place, and says which ones have to be talked over. [The words](words.md) says what each word means.

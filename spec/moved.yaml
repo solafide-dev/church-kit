@@ -1,20 +1,20 @@
-# Settings and settings files of before 0.12 that have another name now, or are gone. What isn't here kept its name.
+# What became of the settings, the files, the keys of a flow and the fields of before 0.12 that have another name now, or are gone.
+# Whatever isn't here kept its name. make.py checks that for the settings.
 settings:
   cut-recording.copy: "`quick`, because `copy` means something else in other tools"
   fetch-recording.place: "`copy`: which copy of the recording"
   fetch-recording.provider: The provider comes before the dot
   find-clips.sermon: The record that the tool is used on
-  find-clips.title: "`churchkit set`, after the clip has begun"
   find-clips.why: "`churchkit set`, after the clip has begun"
   find-post.place: "`of`: the tool that would have posted it"
   find-post.provider: The provider comes before the dot
   hand-over.file: "`sermon.recording`"
   hide-stream.place: "`copy`"
-  hide-stream.how: It's in the provider's runbook
+  hide-stream.how: "Gone. The provider's own instructions say how, like those of `youtube-browser`"
   import-archive.endings: "`kinds`"
   import-podcast.provider: The provider comes before the dot
   import-podcast.place: The id of the configured provider
-  import-podcast.feed_file: Gone. It was for trying things out
+  import-podcast.feed_file: The setting of the same name of the provider `podcast-feed`
   import-youtube.provider: The provider comes before the dot
   import-youtube.place: The id of the configured provider
   import-youtube.video: "The setting `import_from` can be the address of one video"
@@ -45,7 +45,8 @@ settings:
   take-in.date: "`sermon.date`"
   take-in.title: "`sermon.title`"
   take-in.passage: "`sermon.passage`"
-  transcribe.much: "It's a fixed number for now: 5 words in 100"
+  read-transcript.title_from: "`title_when_missing`. To read a title from a picture, there's the tool `read-picture`"
+  read-transcript.whole_service: "The tool `find-sermon`"
   write-clip-posts.places: "`for`"
   write-clip-posts.per_place: "`per_post`"
   write-posts.places: "`for`"
@@ -57,28 +58,74 @@ settings:
   facebook.credential: "`keys` in the configured provider"
   folder.path: "`made`"
   gemini.credential: "`keys` in the configured provider"
-  github.paths: "Gone. The church's folders are always saved, and nothing else"
   github.upstream: "`updates.from` in the church's settings"
   github.credential: "`keys` in the configured provider"
   github.look_for_updates: "`updates.look` in the church's settings"
   github.hold: "`updates.stay_on` in the church's settings"
   spotify.also_feed: "`looks_with`, with a provider of the kind `podcast-feed`"
   youtube.altered: "`sermon.ai_content`"
-  youtube.altered_note: The line is fixed for now, and `write-posts` adds it
+  youtube.altered_note: "`ai_note` of `write-posts` and `write-clip-posts`"
+  youtube.channel: "`account`"
+  facebook.page: "`account`"
+  spotify.show: "`account`"
+  answered_by: "`helpers` in `config/agent.yaml`"
+  model: "The setting `model` of the helper's provider"
+  way: "Which provider the church picked, like `youtube-browser` or `youtube-agent`"
+  fallback: "Gone. A provider never tries a second way by itself. A church can build a step that does, or change the provider under the same id"
 files:
-  church.toml: "`config/church.yaml`"
+  church.toml: "`config/church.yaml`. In it, `url` is `website`, `timezone` is `time_zone`, and `[work] at_once` is `at_once`"
   config/notify.toml: "`problems` in `config/church.yaml`. Each person is reached in their own way"
   config/requests.toml: "`requests` in `config/who-may.yaml`"
-  config/who-may.toml: "`config/who-may.yaml`. Titles are in `config/people.yaml`, and `missing` is in `config/church.yaml`"
+  config/who-may.toml: "`config/who-may.yaml`. Titles are in `config/people.yaml`, `missing` is in `config/church.yaml`, `approve` is on each step of a flow, and `approve_design` is `approve_look`"
   config/people.toml: "Gone. A list of people is brought in once, with `churchkit people import`"
   config/data.toml: "Gone. A kind of the church's own says where it's kept"
-  config/reports.toml: "`reports` in `config/church.yaml`"
+  config/reports.toml: "`reports` in `config/church.yaml`. If the agent can't sign in at GitHub, a person gets a link by itself"
   config/<check>.toml: "`custom/rules/<name>.yaml`"
   config/<provider>.toml: "`config/providers/<id>.yaml`"
   config/<tool>.toml: "`tools` in `config/providers/<id>.yaml`"
-  config/<tool>.prompt.md: "The setting `instructions`. A whole text of the church's own takes a tool of its own"
+  config/<tool>.prompt.md: "The setting `instructions` for what's added. A whole text of the church's own is `custom/runbooks/<provider>/<tool>.md`"
   data/progress/: "`data/runs/`, `data/questions/`, and the fields of each record"
   data/kit.json: "`data/churchkit.json`"
+  design/design.toml: "`design/design.yaml`"
+  design/bulletin.toml: "The settings of `make-bulletin`"
+  design/language.md: The same place
+  branding/: "`design/`"
+  resources/<tool>/: "`resources/<provider>/`. For ChurchKit's own tools, that's `resources/churchkit/`"
+  FOLDER_PATH: "`inbox`, `done` and `made` of the provider `folder`. Only the computer that sends uses them"
+  agent/decisions.md: The log
   agent/kit-version: "`data/churchkit.json`"
   agent/reports/: "`data/reports/`"
   agent/flows.json: "Gone. A flow that nobody needs is in `flows/put-away/`"
+flow_keys:
+  on: "`works_on`"
+  every: "`starts`"
+  starts: "`starts` was only a note for people. Now it's when the flow really starts"
+  ask: "Gone. What a step needs and no step makes is asked of a person by itself"
+  missing: "`missing` in the church's settings"
+  expects: "Gone. A sermon that lacks something waits for it, and the others go on"
+  ahead: "The same, for a flow of clips. It isn't settled yet"
+  "[steps.<id>]": "A line in the list `steps`, with a `name`"
+  tool: "`tool`, with the provider in front of it: `whisper.transcribe`"
+  pause: "`approval`, on the step that makes what's approved. The question comes from the tool"
+  who: "`approval`"
+  yes: "`how_many`"
+  no_answer: "`if_nobody_answers`"
+  "who = \"agent\"": "Gone. ChurchKit checks what can be checked. For something that only the agent can see, a church builds a tool that says `not-yet` until it's so"
+  needs: "`requires`"
+  after: "`requires: [step.level]`. Most of the time, it isn't needed anymore"
+  with: "`settings`"
+  what: "The setting `what` of `put-file`"
+  to: "The provider in front of the tool, or the setting `to` of `send-message`"
+  gives: "Gone. The tools are smaller now, like `find-sermon` for just the start and the end"
+  only_when_named: "Gone. `goes_to` on a sermon or a clip says where it's posted"
+  says: "Gone. The picture of a flow uses the names of the steps and the titles of the tools"
+  note: "`about` for the whole flow. For one step, a line that begins with `#`"
+fields:
+  "`url` and `file_url` in `media`": "`link` and `file_link`"
+  "`url` in links": "`link`"
+  "`id` in `files` and `copies`": "`id_there`"
+  wording: "`posts`, with the words of each post"
+  clip.wording: "`posts`, the same as for a sermon"
+  sung: "`service.sung`, a field of its own"
+  history: "`sources` for the version that's there now, `data/versions/` for the older ones, and the log for who changed what and why"
+  "`owner` and `at_once` of a person": The same place

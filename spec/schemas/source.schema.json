@@ -61,13 +61,24 @@
   },
   "made_from": {
    "type": "object",
-   "description": "What it was made from, and which version of each. Everything in the contract's `remade_with` is always here.",
+   "description": "What it was made from. Everything in the contract's `remade_with` is always here. If one of these is something else now, this version is out of date.",
    "propertyNames": {
-    "$ref": "common.schema.json#/$defs/field"
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9_.*-]*$"
    },
    "additionalProperties": {
-    "$ref": "common.schema.json#/$defs/version"
-   }
+    "description": "Which version of it, or a mark of what it said.",
+    "oneOf": [
+     {
+      "$ref": "common.schema.json#/$defs/version"
+     },
+     {
+      "$ref": "common.schema.json#/$defs/fingerprint"
+     }
+    ],
+    "x-write": "the version. For another record, or for something inside a field, it's a mark of what it said"
+   },
+   "x-key": "the field, like `sermon.transcript`, or a word like `look`"
   },
   "approval": {
    "type": "object",
@@ -128,11 +139,14 @@
   {
    "version": 2,
    "by": "agent",
-   "tool": "churchkit.write-summary",
+   "tool": "churchkit.make-card",
    "churchkit": "0.12.0",
    "at": "2026-03-08T17:52:00Z",
    "made_from": {
-    "sermon.transcript": 1
+    "sermon.title": 1,
+    "sermon.passage": 1,
+    "sermon.speaker": 1,
+    "sermon.date": 1
    },
    "approval": {
     "state": "yes",

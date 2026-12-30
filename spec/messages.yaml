@@ -1,6 +1,10 @@
 # The words of every message that ChurchKit writes. What's in braces is filled in. A line whose blank is empty is left out.
+# The subject is for a mailbox. Where there's none, like in a chat, it's left out.
 messages:
+
+  # ---- asking for a yes
   - name: approval
+    subject: "Is this okay? {record}"
     to: Whoever is asked
     when: A step has made something, and has an `approval` line
     words: |
@@ -12,10 +16,11 @@ messages:
 
       Good to know: {notes}
 
-      If it's good, just say so. It's then used for {what comes next}. If something should be different, tell me what, and you'll get a new one. Nothing goes out without a yes.
+      If it's good, just say so. It's then used for {what comes next}. If something should be different, tell me what, and you'll get a new one. This {field} doesn't go out without a yes.
   - name: approval-again
-    to: Everyone who was asked before
-    when: It was made over
+    subject: "The new {field} for {record}"
+    to: Whoever the step names, and whoever wanted it different
+    when: It was made over because someone wanted something different
     words: |
       Here's the new {field} for {record}. {who} asked for this: "{note}"
 
@@ -23,23 +28,45 @@ messages:
 
       Is it okay now?
   - name: change-asked
+    subject: "You don't have to answer: {record}"
     to: Everyone else who was asked
     when: One person wants a change
     words: |
       {who} asked for a change to the {field} for {record}, so you don't have to answer my last message. You'll get the new one when it's ready.
+  - name: changed-meanwhile
+    subject: "You don't have to answer: {record}"
+    to: Everyone who was asked
+    when: Something changed while they were being asked, like the title, and it's being made again
+    words: |
+      The {what changed} for {record} has changed, so I'm making the {field} again. You don't have to answer my last message. You'll get the new one when it's ready.
+  - name: answered-the-old-one
+    subject: "A newer one is coming: {record}"
+    to: Whoever answered
+    when: Someone answered about a version that isn't used anymore
+    words: |
+      Thanks! There's a newer {field} for {record} on its way, so I'll ask you about that one.
   - name: settled
+    subject: "It's settled: {record}"
     to: Everyone who hasn't answered yet
     when: There are enough yeses
     words: |
       {who} said yes to the {field} for {record}, so you don't have to answer anymore. Thanks!
+  - name: not-needed-anymore
+    subject: "You don't have to answer: {record}"
+    to: Everyone who was asked
+    when: Nobody has to say yes anymore, because it isn't going out, someone gave it another way, or someone else is asked now
+    words: |
+      You don't have to answer my question about the {field} for {record} anymore: {why}.
   - name: next-person
+    subject: "Is this okay? {record}"
     to: Whoever is next
-    when: Nobody has answered in time
+    when: The yeses that are needed haven't come in time
     words: |
       Hi {name}! This is the AI agent that helps {church}. I haven't heard back from {who}, so I'm asking you.
 
       {the question, as it was asked}
   - name: find-out
+    subject: "Could you ask {who}?"
     to: Someone who can find out, and can't approve
     when: The rule says `can_approve` is false
     words: |
@@ -48,17 +75,92 @@ messages:
       {the question, as it was asked}
 
       Could you ask them, and tell me what they say, in their own words? You don't have to decide it yourself.
+  - name: found-out
+    subject: "{who} says: {record}"
+    to: Whoever may say yes to it
+    when: Someone who can't approve brought back an answer
+    words: |
+      {who found out} asked {who} about the {field} for {record}. This is what came back: "{words}"
+
+      Is that a yes for you, too?
   - name: reminder
+    subject: "Still waiting: {record}"
     to: Whoever was asked
-    when: A day has gone by without an answer
+    when: A day has gone by without an answer, and the step doesn't say what happens then
     words: |
       Hi {name}, I still need your answer about the {field} for {record}. Is it okay as it is?
+  - name: not-clear-to-me
+    subject: "One more question: {record}"
+    to: Whoever answered
+    when: The answer isn't clear, or it's from their own AI and not from them
+    words: |
+      Thanks, {name}. I'm not sure I understood you. Is the {field} for {record} okay the way it is, or should something be different?
+  - name: which-one-counts
+    subject: "Yes or no? {record}"
+    to: Whoever answered
+    when: A yes and a no came in from the same person at about the same time
+    words: |
+      Hi {name}, I got a yes and a no from you about the {field} for {record}. Which one counts?
+  - name: said-no
+    subject: "On hold: {record}"
+    to: Whoever may settle it
+    when: Someone said no
+    words: |
+      {who} said no to the {field} for {record}: "{words}"
+
+      It's on hold. Should it be made over, and how? Or should this not go out at all?
+  - name: nobody-answered
+    subject: "Nobody has answered: {record}"
+    to: An admin
+    when: Everyone was asked, and the yeses that are needed didn't come. After that, once a week
+    words: |
+      I still don't have the answer about the {field} for {record}. I asked {who, how and when}. You can say yes or no yourself, or tell me who else to ask. Until then, it waits.
+  - name: too-few-people
+    subject: "I can't reach enough people: {record}"
+    to: An admin
+    when: Fewer people can be reached than yeses are needed
+    words: |
+      The {field} for {record} needs {how many} yeses, and I can only reach {who}. You can say yes yourself, or tell me who else to ask.
+  - name: changed-their-mind
+    subject: "It's already up: {record}"
+    to: Whoever wants it different, and an admin
+    when: Someone says no, or wants a change, after it went out
+    words: |
+      {who} wrote about the {field} for {record}: "{words}"
+
+      It's already up: {link}. Should I change it there, or hide it?
+  - name: not-one-of-us
+    subject: "An answer from someone else: {record}"
+    to: An admin
+    when: An answer came from an address that isn't saved for anyone who was asked
+    words: |
+      I got an answer about the {field} for {record} from {address}, and that isn't an address that I know. I haven't counted it. If it's from {who it says}, I can save the address.
+
+  # ---- asking for something else
   - name: missing
+    subject: "What I still need: {record}"
     to: Whoever `missing` names
     when: A person has to give something, and no step is left that could make it
     words: |
       Hi {name}! This is the AI agent that helps {church}. For {record}, I still need {the fields}. Could you send me that? If you only know part of it, send me that part.
+  - name: no-recording
+    subject: "No recording yet: {record}"
+    to: Whoever `missing` names
+    when: The day after the sermon's day is over, and there's still no recording
+    words: |
+      Hi {name}! This is the AI agent that helps {church}. I haven't found a recording for {record}. I looked in {where}. Is there one, or wasn't it recorded?
+  - name: which-one
+    subject: "Which one is it? {record}"
+    to: Whoever `missing` names
+    when: Two recordings, services or songs could be right
+    words: |
+      Hi {name}! This is the AI agent that helps {church}. For {record}, there are two that could be right, and I don't want to guess:
+
+      {the choices, with a number}
+
+      Which one is it?
   - name: opinion
+    subject: "A question for you"
     to: Whoever is asked
     when: Someone wants to know what they think
     words: |
@@ -68,6 +170,7 @@ messages:
 
       Just reply in your own words. Nothing is posted because of your answer.
   - name: decision
+    subject: "Your yes or no"
     to: Everyone who decides
     when: The church decides something
     words: |
@@ -76,75 +179,158 @@ messages:
       {the exact words}
 
       If you'd like it to be different, tell me how. Everyone then sees the new version before it counts.
-  - name: hello
-    to: Someone new, or with a new address
-    when: They've been written down
-    words: |
-      Hi {name}! This is the AI agent that helps {church}. I may write to you here when the church has a question for you. Could you write back a word or two, so I know that this reaches you?
-  - name: serving
-    to: Whoever serves
-    when: A church has a step for it. These words are only a start
-    words: |
-      Hi {name}! You're on {role} this {day}, at {time}. If you can't make it, let me know.
   - name: day-passed
+    subject: "When should it go out? {record}"
     to: Whoever `missing` names
     when: Something had a day to go out, and nothing ran on that day
     words: |
       {record} was supposed to go out on {day}, and it didn't. It's ready. When should it go out?
-  - name: nobody-answered
+  - name: test
+    subject: "Does this look right? The first post on {provider}"
     to: An admin
-    when: Everyone was asked, and nobody answered
+    when: The first thing a tool of a provider has posted
     words: |
-      Nobody has answered about the {field} for {record}. I asked {who, how and when}. You can say yes or no yourself, or tell me who else to ask. Until then, it waits.
-  - name: said-no
-    to: Whoever may settle it
-    when: Someone said no
-    words: |
-      {who} said no to the {field} for {record}: "{words}"
+      This is the first one that I've posted on {provider}: {link}. {who can see it}
 
-      It's on hold. Should it be made over, and how? Or should this sermon not go out?
+      Does everything look right? If it does, {what happens to it now}, and from now on they go out by themselves.
+
+  # ---- telling someone
+  - name: hello
+    subject: "Hello from the AI agent that helps {church}"
+    to: Someone who will be asked for something, and is new or has a new address
+    when: They've been written down
+    words: |
+      Hi {name}! This is the AI agent that helps {church}. I may write to you here when the church has a question for you. Could you write back a word or two, so I know that this reaches you?
+  - name: serving
+    subject: "You're on {role} this {day}"
+    to: Whoever serves
+    when: A church has a step for it. These words are only a start
+    words: |
+      Hi {name}! You're on {role} this {day}, at {time}. If you can't make it, let me know.
+  - name: change-waits
+    subject: "Is this change okay? {what}"
+    to: Whoever may say yes to it
+    when: A flow, a setting, a person or something in `custom/` was changed
+    words: |
+      {who} changed {what}. Here's what would be different:
+
+      {each difference}
+
+      Is that okay? Until you say yes, {what happens until then}.
+  - name: new-admin
+    subject: "{new admin} now decides about ChurchKit"
+    to: Everyone with a title
+    when: The only admin was gone, and someone else was made one
+    words: |
+      {who} can't be reached anymore, so {new admin} now decides about how ChurchKit works here. The reason: {why}. If that isn't right, tell me.
+
+  # ---- when something is wrong
   - name: provider-broke
+    subject: "{provider} isn't working"
     to: Whoever `problems` names
     when: A provider stopped working
     words: |
       {provider} isn't working: {why}. This is waiting because of it: {what's waiting}. Everything else goes on.
 
       To fix it: {what to do}. After that, it goes out by itself.
+  - name: computer
+    subject: "Something is missing on the computer"
+    to: Whoever `problems` names
+    when: The disk is full, or a program isn't there
+    words: |
+      {why} on {computer}. This is waiting because of it: {what's waiting}. Everything else goes on.
+
+      To fix it: {what to do}.
   - name: step-failed
+    subject: "I couldn't finish: {record}"
     to: Whoever `problems` names
     when: A step can't be done, after every try
     words: |
       I couldn't {what the tool does} for {record}: {why}. This is waiting because of it: {what's waiting}. {what to do}
+  - name: noticed
+    subject: "I noticed something: {record}"
+    to: Whoever `problems` names
+    when: A tool or the agent noticed something, and nobody is asked about anything that it's about
+    words: |
+      I noticed something about {record}: {notes}
+
+      Nothing waits for this. If it should be different, tell me.
   - name: not-sure
+    subject: "Is it there? {record}"
     to: Whoever `problems` names
     when: Something may have been posted, and ChurchKit can't tell
     words: |
-      I can't tell whether {record} was posted to {provider}. Could you look, and tell me if it's there? I won't post it again until I know.
+      I can't tell whether {record} was posted on {provider}. Could you look, and tell me if it's there? I won't post it again until I know.
+  - name: wrong-there
+    subject: "Something isn't right with a post: {record}"
+    to: Whoever `problems` names
+    when: A post is up, something about it is wrong, and it can't be corrected from here
+    words: |
+      {record} is up on {provider}: {link}. But {what's wrong}, and I can't change that from here. Could someone correct it there?
   - name: gone-there
+    subject: "A post is gone: {record}"
     to: Whoever `problems` names
     when: A post isn't there anymore
     words: |
       The post of {record} isn't on {provider} anymore. Did someone take it down on purpose? If so, I'll leave it. If not, I can post it again.
   - name: dropped
+    subject: "It didn't go out: {what it is}"
     to: Whoever `problems` names
     when: Something was too late to be useful
     words: |
       {what it is} for {record} didn't go out in time, because {why}. I've dropped it.
-  - name: change-waits
-    to: Whoever may say yes to it
-    when: A flow, a setting or a person was changed
+  - name: held-by-a-rule
+    subject: "A rule holds this back: {record}"
+    to: Whoever `problems` names
+    when: A record breaks a rule of the church's own
     words: |
-      {who} changed {what}. Here's what would be different:
-
-      {each difference}
-
-      Is that okay? Until you say yes, it goes on as before.
-  - name: new-admin
-    to: Everyone with a title
-    when: The only admin was gone, and someone else was made one
+      {record} doesn't fit the rule "{rule}": {why}. {what happens to it}
+  - name: clip-changed
+    subject: "Please look at a clip: {record}"
+    to: Whoever approved it, or an admin
+    when: The transcript now says something else in a clip that hasn't gone out, and nobody corrected it on purpose
     words: |
-      {who} can't be reached anymore, so {new admin} now decides about how ChurchKit works here. The reason: {why}. If that isn't right, tell me.
+      The words in the clip {record} changed. It said: "{before}" Now it says: "{now}"
+
+      It isn't going out until someone has looked. Is it still okay?
+  - name: plain-design
+    subject: "I used the plain design: {record}"
+    to: Whoever approved the design, or an admin
+    when: A design didn't work, like with a very long title
+    words: |
+      The church's design didn't work for the {field} for {record}: {why}. I used the plain one, so that it can go out in time.
+  - name: file-has-a-mistake
+    subject: "A mistake in {file}"
+    to: Whoever `problems` names
+    when: A file can't be read, or something in it isn't allowed
+    words: |
+      There's a mistake in {file}: {why}. {what happens until it's fixed}
+  - name: nobody-has-that-title
+    subject: "Nobody is \"{title}\" anymore"
+    to: An admin
+    when: A flow or a setting names a title or a role that nobody has
+    words: |
+      {what} asks for a yes from {title}, and nobody has that anymore. Who should I ask instead?
+  - name: key-ends
+    subject: "A key for {provider} ends on {day}"
+    to: An admin
+    when: Two weeks before
+    words: |
+      The key for {provider} ends on {day}. After that, {what stops}. It takes a new one: {what to do}.
+  - name: didnt-run
+    subject: "Something didn't start by itself"
+    to: Whoever `problems` names
+    when: Something on the schedule, or a flow with `starts`, is long overdue
+    words: |
+      {what} should have started by itself {when}, and it didn't. I've done it now. If this happens again, my schedule has to be looked at.
+  - name: not-saved
+    subject: "The church's work isn't being saved"
+    to: Whoever `problems` names
+    when: Saving to the repository hasn't worked for a day
+    words: |
+      I haven't been able to save the church's work to its repository since {when}: {why}. Nothing is lost. It's all on {computer}. To fix it: {what to do}.
   - name: bug
+    subject: "ChurchKit has a bug"
     to: Whoever `problems` names
     when: ChurchKit itself broke
     words: |

@@ -639,14 +639,17 @@
      "who": "person.john-carter",
      "at": "2026-03-05T14:02:00Z"
     },
-    "summary": {
+    "picture": {
      "version": 2,
      "by": "agent",
-     "tool": "churchkit.write-summary",
+     "tool": "churchkit.make-card",
      "churchkit": "0.12.0",
      "at": "2026-03-08T17:52:00Z",
      "made_from": {
-      "sermon.transcript": 1
+      "sermon.title": 1,
+      "sermon.passage": 1,
+      "sermon.speaker": 1,
+      "sermon.date": 1
      },
      "approval": {
       "state": "yes",

@@ -9,15 +9,17 @@ groups:
       - {path: config/who-may.yaml, what: Who may do what, schema: who-may}
       - {path: config/agent.yaml, what: "Its agent, and what it can do", schema: agent}
       - {path: config/providers/<id>.yaml, what: One configured provider, schema: configured-provider}
-      - {path: custom/providers/<name>/, what: "A provider of its own: `provider.yaml`, and a file for each tool", schema: provider}
+      - {path: custom/providers/<name>/provider.yaml, what: "A provider of its own. Next to it are a runbook or a Python file for each tool, and `set-up.md` if setting it up is long", schema: provider}
+      - {path: custom/runbooks/<provider>/<tool>.md, what: "The whole text of an agent task in the church's own words. It takes the place of ChurchKit's"}
       - {path: custom/kinds/<name>.yaml, what: A kind of record of its own, schema: own-kind}
+      - {path: custom/fields/<name>.yaml, what: One more field on a kind that ChurchKit has, schema: own-field}
       - {path: custom/rules/<name>.yaml, what: A rule of its own, schema: rule}
       - {path: custom/skills/<name>/SKILL.md, what: A skill of its own}
       - {path: custom/blocks/<name>.typ, what: A block of its own for the bulletin}
-      - {path: design/, what: "Its look: colors, fonts, designs"}
-      - {path: branding/, what: Its logo}
+      - {path: design/, what: "Its look: colors, fonts, the logo, designs, and what the agent wrote down about its style"}
       - {path: resources/<provider>/notes.md, what: The agent's notes about how a website works}
-      - {path: resources/<provider>/, what: "Files that a provider's settings point to, like this week's announcements"}
+      - {path: resources/<provider>/, what: "Files that a provider's settings point to, like this week's news for the bulletin"}
+      - {path: agent/notes.md, what: "What the agent has to know about this church and what fits nowhere else"}
       - {path: data/topics.json, what: Its list of topics, schema: topics}
       - {path: .env, what: "Its keys, on this computer only"}
   - title: Records
@@ -31,19 +33,19 @@ groups:
       - {path: data/clips/<id>.json, what: A clip, schema: clip}
       - {path: data/people/<id>.json, what: A person, schema: person}
       - {path: data/church.json, what: The church as a whole, schema: church}
-      - {path: data/<kind>/<id>.json, what: A record of a kind of the church's own}
+      - {path: data/own/<kind>/<id>.json, what: A record of a kind of the church's own}
   - title: What ChurchKit writes while it works
     files:
       - {path: data/runs/<flow>/<record id>.json, what: One flow at work on one record, schema: run}
-      - {path: data/questions/<code>.json, what: "A question, while it's open", schema: question}
+      - {path: data/questions/<code>.json, what: "A question, until what it's about has gone out", schema: question}
       - {path: data/outbox/<code>.json, what: "Something on its way out", schema: outbox-entry}
       - {path: data/log/<year>-<month>/<computer>.jsonl, what: "The log, one line for each thing that happened", schema: log-line}
       - {path: data/versions/<kind>/<id>/<field>/, what: Older versions of words and pictures}
       - {path: data/providers/<id>.json, what: "How a provider is doing", schema: provider-state}
-      - {path: data/agreed/<kind>/<id>.json, what: "A flow, a setting or a person as someone said yes to it", schema: agreed}
-      - {path: data/schedule.json, what: When each required schedule last ran, schema: schedule-state}
+      - {path: data/agreed/<kind>/<id>.json, what: "A flow, a setting, a person or something in `custom/`, as someone said yes to it", schema: agreed}
+      - {path: data/schedule.json, what: When everything on the schedule last ran, schema: schedule-state}
       - {path: data/computers.json, what: "Which computers there are, and which one sends", schema: computers}
-      - {path: data/churchkit.json, what: "Which version this is, and which form the data is in", schema: version-state}
+      - {path: data/churchkit.json, what: "Which form the data is in, and what the agent has caught up with", schema: version-state}
       - {path: data/reports/<code>.json, what: "A report to the people who make ChurchKit", schema: report}
   - title: Only on this computer
     files:
@@ -51,9 +53,12 @@ groups:
       - {path: work/workers/<code>/step.json, what: What a worker has to do, schema: worker-step}
       - {path: work/workers/<code>/status.json, what: "What it's doing", schema: worker-status}
       - {path: work/workers/<code>/result.json, what: What came out, schema: worker-result}
+      - {path: work/workers/<code>/files/, what: The files that it made}
       - {path: work/workers/<code>/log.txt, what: Everything it printed}
       - {path: work/agent-tasks/<code>/task.md, what: What the agent has to do}
       - {path: work/agent-tasks/<code>/answer.json, what: Its answer, schema: answer}
+      - {path: work/agent-tasks/<code>/files/, what: "The files that it made or downloaded"}
       - {path: work/agent-tasks/<code>/status.json, what: Where the task stands, schema: agent-task}
       - {path: work/faults/<id>.json, what: A bug in ChurchKit, schema: fault}
       - {path: work/locks/, what: "Locks, so that two commands don't get in each other's way"}
+      - {path: private/<kind>/<id>.json, what: "A record of a kind that the church keeps only here. It's the only copy, so ChurchKit never cleans it up"}

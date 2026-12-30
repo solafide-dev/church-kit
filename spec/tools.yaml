@@ -71,6 +71,7 @@ groups:
         needs: [record.recording, record.sermon_bounds]
         uses: [record.transcript, record.sections]
         changes: [record.recording, record.sermon_bounds, record.transcript, record.sections]
+        remade_with: [record.sermon_bounds]
         settings:
           lead_in: {type: number, minimum: 0, default: 0, description: How many seconds to keep before the sermon starts.}
           lead_out: {type: number, minimum: 0, default: 0, description: How many seconds to keep after it ends.}
@@ -83,7 +84,7 @@ groups:
         needs: [record.transcript]
         uses: [record.speaker, record.passage]
         gives: [record.sermon_bounds]
-        remade_with: [record.recording]
+        remade_with: [record.recording.fingerprint]
         people_see_it: true
         question: Is this where the sermon starts and ends?
         was: [read-transcript]
@@ -121,7 +122,7 @@ groups:
         needs: [record.recording]
         gives: [record.transcript]
         may_give: [record.loudness]
-        remade_with: [record.recording]
+        remade_with: [record.recording.fingerprint]
         settings:
           language: {type: string, pattern: "^[a-z]{2,3}$", description: "The language that's spoken. Without it, it's the church's."}
           hint: {type: string, maxLength: 200, description: "A word that it gets wrong every week, like a name. It makes the transcriber more likely to skip a sentence, so try it on one sermon first."}
@@ -148,7 +149,7 @@ groups:
         gives: [record.summary]
         may_give: [record.topics, record.sections, record.passage, record.topical, record.title]
         only_with: {record.title: {title_when_missing: write}}
-        remade_with: [record.recording]
+        remade_with: [record.recording.fingerprint]
         settings:
           preacher: {type: string, maxLength: 300, default: "by first name only, and never use a title such as Pastor, Elder, Brother or Dr.", description: "How the summary speaks of the preacher. It completes the sentence \"Refer to the preacher …\"."}
           shortest: {type: integer, minimum: 10, default: 45, description: The fewest words.}
@@ -217,6 +218,7 @@ groups:
         works_on: [sermon]
         needs: [record.recording]
         gives: [record.picture]
+        remade_with: [record.recording.fingerprint]
         settings:
           at: {type: number, minimum: 0, default: 3, description: "How many seconds into the video."}
         was: [grab-frame]
@@ -454,7 +456,7 @@ groups:
           way: {enum: [new, template], description: "Whether the agent designs it, or ChurchKit fills in one design that the church approved. Without it, the church's look says."}
           layout: {enum: [flat, folded, threefold, half], default: flat, description: "`flat`: full pages. `folded`: a booklet, two pages on each side. `threefold`: one sheet folded in thirds. `half`: the same small page twice on a sheet, to cut in two."}
           paper: {type: string, default: letter, description: "`letter`, `legal`, `tabloid`, `half-letter`, `a3`, `a4`, `a5`, or a width and a height like `8.5in x 14in`."}
-          blocks: {type: array, items: {$ref: bulletin-block.schema.json}, default: [{block: cover}, {block: order}], description: "What to print, in order: [blocks](made-files.md#a-block-of-the-bulletin)."}
+          blocks: {type: array, items: {$ref: bulletin-block.schema.json}, default: [{block: cover}, {block: order}], description: "What to print, in order."}
           songs: {enum: [title, number, first-line, words], default: number, description: "How much of each song to print. The words need a license for songs that aren't in the public domain."}
           hymnal: {type: string, description: "The hymnal whose numbers to print. Without it, all of them."}
           readings: {enum: [words, reference], default: words, description: Whether to print a reading in full. A responsive reading always is.}
@@ -661,8 +663,8 @@ groups:
           listen_label: {type: string, maxLength: 60, description: "Where people can follow the sermons, like \"Spotify\". Without it, nothing is said about it."}
           listen_url: {type: string, pattern: "^https://", description: The address for `listen_label`.}
           credit: {type: boolean, default: true, description: "Whether the bottom of the page says what made it."}
-          bible: {$ref: website-bible.schema.json, description: "Which Bible is shown, and which ones are used to notice Scripture that's read aloud: [the fields](made-files.md#the-bible-on-the-website)."}
-          blocks: {type: array, items: {$ref: website-block.schema.json}, default: [], description: "Sections of the church's own on each sermon's page: [the fields](made-files.md#a-section-on-each-sermons-page)."}
+          bible: {$ref: website-bible.schema.json, description: "Which Bible is shown, and which ones are used to notice Scripture that's read aloud."}
+          blocks: {type: array, items: {$ref: website-block.schema.json}, default: [], description: "Sections of the church's own on each sermon's page."}
           quick: {type: boolean, default: false, description: "Make it without the search, for a quick look on this computer. Such a website is never published."}
         must_set: [title, url]
         people_see_it: true

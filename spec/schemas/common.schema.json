@@ -176,6 +176,10 @@
     {
      "const": "tool",
      "description": "Code, with no AI and no person"
+    },
+    {
+     "const": "hand",
+     "description": "Someone changed the file, and ChurchKit doesn't know who"
     }
    ]
   }
