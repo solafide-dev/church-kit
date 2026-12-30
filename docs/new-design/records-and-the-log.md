@@ -36,16 +36,18 @@ Pieces have rules: a date is a date, and a title isn't empty. ChurchKit checks t
 
 | Folder | What's in it | Is it saved to the church's repository? |
 | --- | --- | --- |
-| `data/` | Records, approvals, the outbox, connections, places, the log | Yes. The repository is private |
+| `data/` | Records, approvals, the outbox, connections, places, the log | Yes |
 | `flows/`, `config/` | What the church has decided | Yes |
 | `custom/`, `resources/` | What the church has added, and the agent's notes | Yes |
 | `work/` | Recordings, videos, workers' folders, agent tasks | No. It stays on the computer |
 
 Keys and passwords are never in any of these.
 
+**The repository has to be private,** because it says how people are reached. ChurchKit checks that before it saves the first person, and every time it saves after that. If the repository is public, or ChurchKit can't tell, it doesn't save them, and says why.
+
 Only one thing changes a record: the ChurchKit command that's running. Tools and agents hand in results, and ChurchKit saves them. That way, two things that happen at the same time never overwrite each other.
 
-ChurchKit saves to the repository whenever a flow stops, so a new computer can take over from there. What was only in `work/` is made again.
+ChurchKit saves to the repository whenever a flow stops and right after something is sent, so a new computer can take over from there. What was only in `work/` is made again.
 
 ## The log
 
@@ -87,7 +89,7 @@ What gets a line:
 - **Connections:** set up, broke, works again
 - **Decisions:** a flow, a setting or a title changed, and who said yes
 
-There are no email addresses, phone numbers or keys in the log. People are named by their record.
+There are no email addresses, phone numbers or keys in the log. People are named by their record. If someone's reply has a phone number in it, the log says `[left out]` there.
 
 ### It answers questions
 
@@ -108,7 +110,9 @@ Mar 8  3:06 PM  v2  sent to YouTube
 `churchkit log` shows it for one piece, one record, one person, or a stretch of time. It shows the version that was approved, even if it has changed since. For a picture or words, the old version is kept. For a video, only its
 fingerprint is.
 
-Tools use the same log. That's how the approval step knows that a question has already been answered, even after a restart or on another computer. Nothing else counts.
+Tools use the same log. That's how the approval step knows that a question has already been answered, even after a restart or on another computer.
+
+A piece also shows its current approval, so that it's quick to look up. It's always taken from the log. If the two ever disagree, the log is right, and ChurchKit says that something was changed by hand.
 
 If the agent brought back an answer, the log says that it's the agent's word, and points to the message it came from if there is one.
 
@@ -116,6 +120,6 @@ If the agent brought back an answer, the log says that it's the agent's word, an
 
 There's a folder for each month, `data/log/2026-03/`, with a file for each computer that writes to it. Two computers never write to the same file, so their logs always fit together.
 
-ChurchKit only reads the months it needs. What's still open, like a question or something in the outbox, is kept in its own small file, so nothing has to search old months for it.
+ChurchKit only reads the months it needs. What's still open, like a question or something in the outbox, is also kept in its own small file, so nothing has to search old months for it. If that file is lost, ChurchKit makes it again from the log.
 
 Each line has a fingerprint of the line before it. If someone edits the log by hand, ChurchKit notices and says where.

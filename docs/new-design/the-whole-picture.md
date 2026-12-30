@@ -263,7 +263,7 @@ Each step names the steps it comes after. Those are the arrows in the graph abov
 
 Does one step. It has a **tool contract** that says what goes in and what comes out, and ChurchKit checks both.
 
-From the outside, every tool looks the same: something goes in, and one result comes out. On the inside, a tool can have steps of its own. Some are
+From the outside, every tool looks the same: something goes in, and one result comes out. On the inside, a tool can have several parts. Some are
 code, some are the agent's, and some wait for a person. If the computer restarts halfway through, the tool goes on from where it was.
 
 [More about tools](tools.md)

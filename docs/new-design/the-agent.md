@@ -95,7 +95,7 @@ Agents start over. Chats get long, and memory gets lost. That's expected, so not
 - the task it was working on is in a folder with everything it needs,
 - what people answered is in the log.
 
-An agent that wakes up knowing nothing runs `churchkit flow continue`, and gets the next thing to do.
+An agent that wakes up knowing nothing runs `churchkit flow continue`. If it was in the middle of a task, it gets that task again. Otherwise, it gets the next one.
 
 ## Changing agents
 

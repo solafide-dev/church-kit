@@ -27,11 +27,14 @@ flowchart LR
 
 A capability is a contract. It's written once, and every provider that offers it has to keep it. ChurchKit checks what comes back.
 
+Every one of them can also end without a result, and says which kind it is: **the connection is broken**, **it was refused**, or **it isn't clear what happened**, always with the reason. That's what decides whether something waits,
+fails, or is looked for first.
+
 **Putting something where people see it**
 
 | Capability | What goes in | What comes back |
 | --- | --- | --- |
-| `post-video` | The video, title, description, picture, subtitles, and who can see it | The link, the place's own id, and when it went up |
+| `post-video` | The video, title, description, picture, subtitles, the day it was preached, and who can see it | The link, the place's own id, and when it went up |
 | `post-audio` | The audio, title, description and picture | The same |
 | `post-message` | The words, with a picture, a video or a link | The same |
 | `post-short` | An upright video and its words | The same |
@@ -72,7 +75,16 @@ A capability is a contract. It's written once, and every provider that offers it
 | --- | --- | --- |
 | `save-work` | The church's changed files | That they're saved, and as which version |
 | `get-work` | Nothing | What others have saved |
-| `do-agent-task` | An agent task | The answer. This is what a helper offers ([Agent tasks](agent-tasks.md)) |
+
+**What a helper can do**
+
+| Capability | What goes in | What comes back |
+| --- | --- | --- |
+| `think` | An agent task that only takes words | The answer |
+| `use-files` | An agent task with files on this computer | The answer, and the files it made |
+| `use-a-browser` | An agent task on a website | The answer |
+
+[Agent tasks](agent-tasks.md) explains how they're used.
 
 A tool names what it needs, and nothing more. Asking for approval needs `send-message` and `read-replies`, so a mail server that can only send isn't enough for that. It's fine for a
 reminder.
@@ -96,7 +108,7 @@ differently.
 | Drive with a script | `list-files`, `get-file`, `put-file` | Code | Anywhere |
 | The agent's own Drive connection | `list-files`, `get-file`, `put-file` | The agent | Agents that have one |
 | A folder on the computer | `list-files`, `get-file`, `put-file` | Code | Anywhere |
-| The agent's own mailbox | `send-message`, `read-replies` | The agent | Agents that have one |
+| Muse Mail | `send-message`, `read-replies` | The agent | Muse |
 | A connected Gmail account | `send-message`, `read-replies` | The agent | Agents that can connect one |
 | A mail server | `send-message` | Code | Anywhere |
 | Muse Network | `send-message`, `read-replies` | The agent | Muse |
@@ -106,7 +118,11 @@ differently.
 | GitHub through the agent | `save-work`, `get-work` | The agent | Agents that have a connection to it |
 | GitHub Pages | `publish-website` | Code | Anywhere |
 | A web host | `publish-website` | Code | Anywhere |
-| Gemini | `do-agent-task` | Code | Anywhere |
+| Gemini | `think` | Code | Anywhere |
+
+If another agent has a mailbox or a Drive connection of its own, that's a provider of its own too.
+
+A file that's put in a folder always has its date and its sermon in its name, so this week's never replaces last week's.
 
 ### What a provider says about itself
 
@@ -127,7 +143,7 @@ Each one has a folder with a `provider.toml` in it:
 
 If the agent does the work, the folder also has a **runbook** for each capability: the exact steps to follow on that website ([Agent tasks](agent-tasks.md)).
 
-A provider never tries a second way by itself. If it can't do the work, it says so, and what was meant to go out waits in the outbox. A church that wants a backup puts it in its flow.
+A provider never tries a second way by itself. If it can't do the work, it says so, and what was meant to go out waits in the outbox. A church that really needs a backup can add a tool of its own that tries one and then the other.
 
 ## Connections
 
@@ -139,6 +155,7 @@ A connection is the church's own hookup to a provider. ChurchKit keeps the list,
   "provider": "youtube-browser",
   "account": "Grace Church's channel",
   "signed_in": "in the agent's browser",
+  "computer": "the agent's",
   "state": "works",
   "last_worked": "2026-03-08T18:22:41Z",
   "last_check": "2026-03-08T13:00:05Z",
@@ -148,10 +165,10 @@ A connection is the church's own hookup to a provider. ChurchKit keeps the list,
 ```
 
 The record never has a key, a password or a code in it. It only says where the sign-in is: in the agent, in a browser, or in a file on this computer that's never saved to the
-repository.
+repository. It also says which computer that is, since another one isn't signed in.
 
 ```mermaid
-flowchart LR
+flowchart TD
   new["new"]
   works["works"]
   broken["broken"]
@@ -183,6 +200,9 @@ Most churches have one connection for each thing, so there's nothing to choose. 
 1. The step in the flow says which: `with = { connection = "youth" }`.
 2. Otherwise, it's the one that the place names.
 3. Otherwise, ChurchKit asks when the flow is set up. It never picks one on its own.
+
+**Looking is different from sending.** To see whether a video is up, ChurchKit uses a provider where code does the work, if the place has one. YouTube's public pages can show a video that the agent posted in a browser. If only the agent can look, it
+gets a separate agent task that asks what's there, and doesn't say what it should find.
 
 ## Places
 

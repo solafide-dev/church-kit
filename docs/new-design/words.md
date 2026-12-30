@@ -13,6 +13,8 @@ Each word means one thing, everywhere in ChurchKit.
 | **Helper** | An AI that ChurchKit starts for one agent task | [Agent tasks](agent-tasks.md) |
 | **Log** | Everything that happened, in order. Nothing in it changes | [The log](records-and-the-log.md) |
 | **Outbox** | Where everything goes before it's sent | [The outbox](the-outbox.md) |
+| **Owner** | The person who set ChurchKit up and writes in the agent's own chat. Also the first admin | [Approvals](approvals-and-asking.md) |
+| **Part** | One thing that happens inside a tool | [Tools](tools.md) |
 | **Piece** | One thing on a record, like a title | [Records](records-and-the-log.md) |
 | **Place** | Where something ends up, like the church's channel | [Providers](providers-and-connections.md) |
 | **Provider** | One way to offer a capability, like YouTube by browser | [Providers](providers-and-connections.md) |

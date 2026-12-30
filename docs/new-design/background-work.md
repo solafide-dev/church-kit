@@ -5,7 +5,7 @@ being made. This page explains how that works, and how ChurchKit always knows wh
 
 ## One worker, one step
 
-ChurchKit starts a **worker** for every step that code can do. A worker is a program that does one step, saves the result in its own folder, and ends.
+ChurchKit starts a **worker** for every step that code can do. A worker is a program that does one step, saves the result in its own folder, and ends. If a tool has several parts, each part that's code gets a worker of its own.
 
 A worker never does more than that:
 

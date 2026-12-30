@@ -27,7 +27,8 @@ flowchart LR
 ```
 
 - **The flow can finish.** It says what's still waiting to go out.
-- **The admin hears about it** when something starts to wait, and what to do.
+- **The admin hears about it once,** when YouTube stops working, with what to do.
+- **The website shows the sermon without the video.** When the video is up, the page gets it.
 - **Each video keeps its own date,** the day the sermon was preached.
 - **Nobody has to run the old flows again.** When YouTube works, the outbox sends what's there.
 
@@ -38,18 +39,21 @@ There's one entry for each thing and each place. A sermon that goes to YouTube a
 ```mermaid
 flowchart TD
   waiting["<b>waiting</b>"]
+  sending["<b>sending</b>"]
   sent["<b>sent</b>"]
   there(["<b>there</b>"])
   unsure["<b>not sure</b>"]
   failed["<b>failed</b>"]
   dropped(["<b>dropped</b>"])
 
-  waiting -->|the place took it| sent
+  waiting -->|it's its turn| sending
+  sending -->|the place took it| sent
+  sending -->|the place can't be reached| waiting
   sent -->|ChurchKit looked, and it's there| there
-  waiting -->|it broke off partway| unsure
+  sending -->|it broke off partway| unsure
   unsure -->|it's there| there
   unsure -->|it isn't there| waiting
-  waiting -->|the place refused it| failed
+  sending -->|the place refused it| failed
   failed -->|it's fixed| waiting
   waiting -->|it's too late to be useful| dropped
 ```
@@ -57,6 +61,7 @@ flowchart TD
 | State | What it means | What happens next |
 | --- | --- | --- |
 | `waiting` | It hasn't been sent, or the place can't be reached | It's sent as soon as the connection works |
+| `sending` | A worker or the agent is doing it now | If it ends without an answer, it's `not sure` |
 | `sent` | The place said it took it | ChurchKit looks for it at the place |
 | `there` | ChurchKit found it at the place, and it's right | Nothing. It's finished, and the link is saved |
 | `not sure` | The sending broke off, so it could have gone out or not | ChurchKit looks at the place before it does anything else. If it can't tell, it asks the admin |
@@ -64,6 +69,8 @@ flowchart TD
 | `dropped` | It was too late to be useful, or someone took it out | Nothing. The admin is told |
 
 Some places don't let ChurchKit look. Then an entry stays at `sent`, and ChurchKit says that it couldn't check.
+
+**What's waiting keeps its files.** The video stays on the computer as long as its entry is open. On a new computer, it's made again from the church's records. If that isn't possible, because the recording is gone, the entry has failed, and the admin hears why.
 
 ## Before anything is sent
 
@@ -120,24 +127,27 @@ start a flow, and it does nothing when nothing is waiting.
 
 If the agent has to do the sending, such as in a browser, it gets an agent task like any other.
 
-When a link comes in late, whatever was waiting for it gets it then. The sermon's page on the website shows the video once the video is up.
+When a link comes in late, the steps that use it are done again. That's how the sermon's page on the website gets its video, even if the flow finished weeks ago.
 
 ## Only one computer sends
 
-If ChurchKit is on more than one computer, only one of them sends. The church's records say which one. The others can do everything else, and leave what's ready in the outbox. Moving the job to another computer
-is one command.
+If ChurchKit is on more than one computer, only one of them sends. The church's records say which one. That one also asks people, sends reminders, and has the agent's schedule. The others can make things, and leave what's ready in the outbox. Letting another computer
+do the sending is one command.
 
-That way, two computers can never post the same sermon at the same time.
+That way, two computers never post the same sermon or ask the pastor twice.
+
+**If that computer is lost,** the new one starts from what was last saved, and ChurchKit saves right after each thing it sends. It still doesn't trust that completely. It looks at the place before it sends anything that was waiting. If it can't look, like
+with an email, it asks the admin first.
 
 ## What doesn't go through it
 
-- **A question to someone,** like asking the pastor for a yes. The tool that asks keeps track of that.
+- **A question to someone,** like asking the pastor for a yes. The tool that asks keeps track of that. A message that doesn't need an answer, like telling an admin that something broke, does go through it.
 - **Saving to the church's own repository.**
 - **Anything that's only fetched or made,** like a transcript or a picture.
 
 ## What is always true
 
-1. **Nothing leaves without an entry.**
+1. **Nothing goes out without an entry,** except a question and the church's own saved work.
 2. **Nothing is sent again on a guess.**
 3. **One place that's down never holds up another.**
 4. **Nothing disappears quietly.** If something is dropped, the admin hears about it.

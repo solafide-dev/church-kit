@@ -32,12 +32,14 @@ The church decides that once, for each kind of piece:
 [approve]
 title = { role = "preacher" }
 picture = { title = "elder" }
-description = { title = "elder" }
+description = { title = "elder", yes = 2 }
+bulletin = { title = "elder", only = true }
 everything_else = { title = "admin" }
 ```
 
-- **Someone always can.** The person who sets ChurchKit up is the first admin. For anything the church hasn't decided, an admin's yes is needed.
-- **It can take more than one person:** any elder, two elders, every elder, or an elder and an admin.
+- **This is who gets asked.** An admin can also approve any of it, without being asked. With `only = true`, nobody else can, not even an admin.
+- **Someone always can.** The person who sets ChurchKit up is the **owner**, and the first admin. The owner is whoever writes in the agent's own chat. For anything the church hasn't decided, an admin is asked.
+- **It can take more than one person:** any elder, two elders (`yes = 2`), every elder, or an elder and an admin. If one is enough, the first yes settles it, and the others are told that they don't have to answer anymore.
 - **A flow can ask for more, never for less.** One flow can also ask the guest preacher. It can't leave out someone the church always asks.
 - **Two titles for one person count once.** So do two people who answer from the same address.
 
@@ -49,14 +51,14 @@ If the pastor gives the title, and the pastor can approve titles, it's approved.
 | --- | --- |
 | Someone who can approve it | No |
 | Someone who can't | Yes |
-| The owner, in the agent's chat | No, unless the church says that someone else has to approve it |
+| The owner, in the agent's chat | No, unless the church says that only someone else can |
 | A source the church trusts, like its planning program or a form | No |
 | The agent or a helper | Yes, always |
 | A person's words, improved by the agent | Yes. The new words are the agent's |
 
 So on a Sunday morning, someone who's allowed to can give the missing title in the chat, and the sermon goes out. If the pastor had been asked for it, that question is closed, and no reminder follows.
 
-When the owner says "Post it" in the chat, that's a yes to everything that's still waiting for one, unless the church says that someone else has to approve it. The agent shows what's going out first.
+When the owner says "Post it" in the chat, that's a yes to everything that's still waiting for one, unless the church says that only someone else can. The agent shows what's going out first.
 
 ## The approval step
 
@@ -91,7 +93,9 @@ A church can add a **final approval** to its flow: one last look at everything t
 ChurchKit writes it, and it makes sense to someone who hasn't seen anything else. It says who's asking and for which church, shows the real words and the real picture, says where it will go and when, and asks what
 should be different if something isn't right.
 
-The agent sends it exactly as written, and brings back the reply word for word. If a program can send and read the messages, the agent isn't involved.
+The agent sends it exactly as written. It brings back the reply word for word, and says for each piece whether it's a yes, a no or a change. If it isn't sure, it says so, and the question stays open.
+
+If a program can send and read the messages, the agent doesn't carry them. Reading what someone meant still takes an AI, so the agent or a helper gets that part as an agent task.
 
 How each person is reached is kept with that person: the chat, email, Muse Network. They can have more than one, in order.
 
@@ -112,7 +116,7 @@ person.
 
 **A no stays** until that person takes it back, or someone who's allowed to settle it does. If what they objected to was changed, they're shown the new version and asked again. A yes from someone else doesn't cancel it.
 
-If a no comes after something was posted, ChurchKit says where it is and asks an admin what to do. It doesn't take anything down by itself.
+**Someone changes their mind after enough people said yes.** If it hasn't gone out yet, it's held, and it's handled like any other change or no. If a no comes after something was posted, ChurchKit says where it is and asks an admin what to do. It doesn't take anything down by itself.
 
 ## When something changes while people are being asked
 

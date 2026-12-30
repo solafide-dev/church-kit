@@ -33,6 +33,7 @@ The same flow as a file, `flows/sunday.toml`:
 ```toml
 title = "Sunday's sermon"
 works_on = "sermon"
+ask = ["title", "passage"]
 
 [steps.recording]
 tool = "take-in"
@@ -84,7 +85,7 @@ after = ["youtube"]
 | `needs` | Pieces this church wants to have first, even though the tool could go without them |
 | `who` | For an approval: people who are asked in addition to the ones the church always asks |
 
-A flow has a `title`, says what it `works_on`, and can say what to ask a person for when it starts, like the title and the passage. Most flows work on one sermon, service or song. A flow can also work on
+A flow has a `title` and says what it `works_on`. `ask` lists what only a person can give, like the title. If it's missing, the flow starts anyway, asks for it, and goes on with everything that doesn't need it. Most flows work on one sermon, service or song. A flow can also work on
 the church as a whole, like a reminder every Friday.
 
 The same tool can be used in several steps with different settings. That's how one sermon goes to three places.
@@ -95,7 +96,7 @@ ChurchKit reads the whole flow before it does anything. It won't start if:
 
 - a step names a tool, a setting or another step that doesn't exist,
 - the arrows go around in a circle,
-- a tool needs something that no earlier step gives and the sermon doesn't have.
+- a tool needs something that no earlier step gives, that isn't in `ask`, and that the sermon doesn't have.
 
 It says which line is wrong. A mistake in one flow never stops another one.
 
@@ -104,11 +105,12 @@ Then it tests the connections the flow will use. A broken one doesn't stop the f
 ## Where a step can be
 
 ```mermaid
-flowchart LR
+flowchart TD
   notyet["not yet"]
   ready["ready"]
   working["working"]
   waiting["waiting"]
+  outbox["in the outbox"]
   done(["done"])
   failed["failed"]
 
@@ -117,6 +119,8 @@ flowchart LR
   working --> done
   working -->|a person has to answer| waiting
   waiting -->|the answer is in| working
+  working -->|it can't be sent yet| outbox
+  outbox -->|it's sent| done
   working -->|it can't be done| failed
   failed -->|it's fixed| ready
 ```
@@ -126,13 +130,17 @@ flowchart LR
 | `not yet` | A step before it isn't done |
 | `ready` | It can start now |
 | `working` | A worker, a helper or the agent has it |
-| `waiting` | It's waiting for a person, a date, or something that's broken |
+| `waiting` | It's waiting for a person, a date, or a connection it can't work without |
+| `in the outbox` | What it sends is ready, and it goes out as soon as it can |
 | `done` | The result was checked and saved. A step is also done if the sermon already had what it makes |
 | `failed` | It can't be done the way things are, and the admin knows why |
 
 A failed or waiting step only holds up the steps after it. **Nothing that comes after an approval starts before the approval is done**, no matter who gave the missing pieces or in what order.
 
-A flow is **finished** when every step is done. If something is still in [the outbox](the-outbox.md), it's finished, and it says what's still going out.
+**A step that's in [the outbox](the-outbox.md) doesn't hold up the ones after it.** If YouTube is down, the website is still updated, without the video. When the video is up and has a link, the steps that use the link are done again, and the page gets
+its player. Only a step that can't do anything without the link waits for it.
+
+A flow is **finished** when every step is done or in the outbox. It says what's still going out.
 
 ## Starting one
 
@@ -142,6 +150,8 @@ A flow is **finished** when every step is done. If something is still in [the ou
 | The agent's schedule | Every Sunday at three |
 
 The agent runs `churchkit flow start sunday`. From then on, it does what each command tells it, until the command says that the flow is finished or is waiting for someone.
+
+When a person tells the agent something the flow needs, like the title, the agent saves it with `churchkit set` and says who gave it. The flow goes on from there.
 
 Several can be running at once: last Sunday's sermon waiting for a yes, and this Sunday's just begun. They don't get in each other's way. The same flow can't be started twice for the same
 sermon while it's still running.
