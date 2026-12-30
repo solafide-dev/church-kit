@@ -89,7 +89,7 @@ flowchart TD
 - change ChurchKit's own files. An update would undo it, and nobody would know why it broke again,
 - change a record, an approval, the outbox or the log by editing the file,
 - turn off a check, or say that a provider works when the check doesn't pass,
-- go around an approval because something is late,
+- go around an approval, or take the `approval` line off a step, because something is late,
 - post something in another way without telling ChurchKit.
 
 **It's fixed when the check passes,** not when the agent says so. Then ChurchKit goes on with whatever was waiting.

@@ -11,7 +11,6 @@ title: Sunday's sermon
 about: From the recording to YouTube, Facebook and the website
 works_on: sermon
 starts: Sunday 15:00
-ask: [title, passage]
 
 steps:
   - name: recording
@@ -28,34 +27,36 @@ steps:
 
   - name: summary
     tool: churchkit.write-summary
+    approval: elder
 
   - name: posts
     tool: churchkit.write-posts
     settings:
       for: [youtube, facebook]
+    approval: elder
 
   - name: picture
     tool: churchkit.make-card
     requires:
       data: [passage]
+    approval: elder
 
   - name: video
     tool: churchkit.make-video
     requires:
       steps: [level]
 
-  - name: approval
-    tool: churchkit.approve
-
   - name: youtube
     tool: youtube.post-video
     settings:
       playlist: Sermons
     requires:
-      data: [subtitles]
+      data: [words, subtitles]
 
   - name: facebook
     tool: facebook.post-message
+    requires:
+      data: [picture]
 
   - name: website
     tool: github-pages.publish-website
@@ -63,7 +64,7 @@ steps:
       data: [summary]
 ```
 
-A step says what gets done, and with what settings. **It doesn't say what comes before it,** because that isn't what decides when it runs.
+A step says what gets done, with what settings, and who has to approve the result. **It doesn't say what comes before it,** because that isn't what decides when it runs.
 
 ## When a step runs
 
@@ -78,22 +79,23 @@ What a step waits for comes from two places:
 
 Here's the flow from above, with both. `churchkit flow show sunday` prints this for any flow, so nobody has to know the tools by heart:
 
-| Step | The tool needs | This church also requires | It makes |
-| --- | --- | --- | --- |
-| `recording` | | | The recording |
-| `level` | The recording | | The recording, evened out |
-| `transcript` | The recording | | The transcript |
-| `subtitles` | The transcript | | Subtitles |
-| `summary` | The transcript | | A summary |
-| `posts` | The transcript | | The words for each post |
-| `picture` | The title | The passage | The picture |
-| `video` | The recording, the picture | The step `level` | The video |
-| `approval` | Everything that will go out | | Approvals |
-| `youtube` | The video, the title, its words, **approved** | Subtitles | The link |
-| `facebook` | Its words and the picture, **approved** | | The link |
-| `website` | The sermon's title, **approved** | A summary | The page |
+| Step | The tool needs | This church also requires | It makes | Who approves it |
+| --- | --- | --- | --- | --- |
+| `recording` | | | The recording | Nobody |
+| `level` | The recording | | The recording, evened out | Nobody |
+| `transcript` | The recording | | The transcript | Nobody |
+| `subtitles` | The transcript | | Subtitles | Nobody |
+| `summary` | The transcript | | A summary | An elder |
+| `posts` | The transcript | | The words for each post | An elder |
+| `picture` | The title | The passage | The picture | An elder |
+| `video` | The recording, the picture | The step `level` | The video | Nobody |
+| `youtube` | The video, the title | Its words, subtitles | The link | Nobody |
+| `facebook` | Its words | The picture | The link | Nobody |
+| `website` | The title | A summary | The page | Nobody |
 
-ChurchKit draws the picture from the same information:
+A person gives the title and the passage. No step makes them, so if they're missing, ChurchKit asks for them.
+
+ChurchKit draws the picture from the same information. Orange is a step that isn't done until someone has said yes:
 
 ```mermaid
 flowchart LR
@@ -105,7 +107,6 @@ flowchart LR
   posts["posts"]
   pic["picture"]
   vid["video"]
-  ok["approval"]
   yt["youtube"]
   fb["facebook"]
   web["website"]
@@ -113,10 +114,14 @@ flowchart LR
   rec --> lev & tr
   tr --> sub & sum & posts
   lev --> vid
-  pic --> vid
-  pic & posts & sum --> ok
-  vid & ok & sub --> yt
-  ok --> fb & web
+  pic --> vid & fb
+  posts --> yt & fb
+  vid --> yt
+  sub --> yt
+  sum --> web
+
+  classDef person fill:#a85a14,stroke:#a85a14,color:#fff
+  class sum,posts,pic person
 ```
 
 The arrows are the result. Nobody wrote them.
@@ -137,6 +142,12 @@ requires:
 
 A church can add to what a tool needs. It can't take anything away: no setting makes a video post work without a video.
 
+### Who approves it
+
+`approval` is one line on a step, and it's up to the church which steps have it. With it, the step isn't done until that person has said yes to what it made, and nothing else can use it before then. That's why the video in this flow waits for an elder to like the picture.
+
+[Approvals and asking](approvals-and-asking.md) explains who can be asked, and what happens when they want a change.
+
 ## The parts of the file
 
 | Field | What it's for |
@@ -144,7 +155,6 @@ A church can add to what a tool needs. It can't take anything away: no setting m
 | `title`, `about` | What people see |
 | `works_on` | What goes through it: a sermon, a service, a clip, a song, or the church as a whole |
 | `starts` | When it starts by itself, such as `Sunday 15:00`. The agent puts that on its schedule. Leave it out if someone always asks for it |
-| `ask` | What only a person can give, like the title. If it's missing, the flow starts anyway, asks for it, and goes on with everything that doesn't need it |
 | `steps` | The steps. Their order in the list doesn't matter |
 
 And each step:
@@ -155,6 +165,7 @@ And each step:
 | `tool` | Who does it, and what: `whisper.transcribe` ([Tools](tools.md)) |
 | `settings` | The settings for that tool, for this step only |
 | `requires` | What this church wants to wait for, in addition to what the tool needs |
+| `approval` | Who has to say yes to what it made |
 
 ## Checked before it runs
 
@@ -162,10 +173,12 @@ ChurchKit reads the whole flow before it does anything. It won't start if:
 
 - a step uses a provider that isn't set up, or a tool or a setting that it doesn't have,
 - two steps have the same name,
-- a step needs something that no step makes, that isn't in `ask`, and that the sermon doesn't have,
+- a step needs something that no step makes and that a person can't just give, like a video,
 - two steps wait for each other.
 
 It says which line is wrong. A mistake in one flow never stops another one.
+
+Something that a person can give, like a title, doesn't stop the flow from starting. ChurchKit asks for it, and goes on with everything that doesn't need it.
 
 It also points out what may be a surprise, like "This flow makes subtitles, but `youtube` doesn't require them. The video may go out without them."
 
@@ -201,7 +214,7 @@ flowchart TD
 | `not yet` | Something it needs isn't there yet |
 | `ready` | It can start now |
 | `working` | A worker, a helper or the agent has it |
-| `waiting` | It's waiting for a person, a date, or a provider that isn't working |
+| `waiting` | It's waiting for someone's yes, an answer, a date, or a provider that isn't working |
 | `in the outbox` | What it sends is ready, and it goes out as soon as it can |
 | `done` | The result was checked and saved. A step is also done if the sermon already had what it makes |
 | `skipped` | It won't be done, because something it needs was dropped. It counts as finished |
@@ -209,7 +222,7 @@ flowchart TD
 
 A step that has failed or is waiting only holds up the steps that need what it makes.
 
-**Nothing goes out before it's approved.** That isn't something a flow has to arrange. Every step that sends something needs its data to be there *and approved*, even in a flow with no approval step ([Approvals and asking](approvals-and-asking.md)).
+**Nothing that's waiting for a yes goes out.** Not from this flow, not from another one, and not because someone asks for it in a chat.
 
 A flow is **finished** when every step is done. Until then, it says what it's waiting for. A flow that's waiting doesn't hold anything up: it isn't running, and next Sunday's starts as usual.
 
@@ -267,7 +280,7 @@ The same is true for the website: a sermon shows up when the step that publishes
 
 People also just ask: "Can you change the description on last week's video?" The agent uses a tool by itself for that. No flow is needed.
 
-The rules don't change. The tool still can't send anything that has a piece without a yes. It says whose yes is missing, and it doesn't send a message to anyone.
+The rules don't change. The tool still can't send anything that's waiting for someone's yes. It says whose yes is missing, and it doesn't send a message to anyone.
 
 If someone asks "Why isn't the sermon posted yet?", the agent looks and answers. A question isn't a request to post it.
 

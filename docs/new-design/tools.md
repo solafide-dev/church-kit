@@ -1,6 +1,6 @@
 # Tools
 
-A tool does one thing: it transcribes a recording, makes a picture, asks for approval, or posts a video. Every step in a flow uses one.
+A tool does one thing: it transcribes a recording, makes a picture, or posts a video. Every step in a flow uses one.
 
 ## Who does it, and what
 
@@ -84,7 +84,6 @@ on the version it has.
 
 | Tool | What goes in | What comes out |
 | --- | --- | --- |
-| `approve` | Everything that has no yes yet | Who said yes, and to what |
 | `ask` | A question, and who it's for | Their answer |
 | `send-message` | A person, the words, and any files | That it was sent |
 | `read-replies` | A message that was sent | Each reply, word for word |
@@ -124,12 +123,17 @@ Every tool can also end without a result. It says which kind it is, and why:
 
 ## The inside: parts
 
-A simple tool does one thing. A bigger one has several **parts**, and each is done by code, by an AI, or by a person. A tool can also use other tools. `approve` uses `send-message` and `read-replies`, from whichever provider reaches that
+A simple tool does one thing. A bigger one has several **parts**, and each is done by code, by an AI, or by a person. A tool can also use other tools. `ask` uses `send-message` and `read-replies`, from whichever provider reaches that
 person.
 
 - **As much as possible is code.** The agent only gets the parts that need judgment or a pair of hands.
 - **The tool decides what happens next,** not the agent.
 - **It remembers where it was.** After a restart, a tool goes on from the part it was at. It doesn't ask or post again.
+
+## Approving what a tool makes
+
+A tool never asks for approval itself, and doesn't know whether anyone will. That's up to the step. If the step has an `approval` line, ChurchKit shows people what the tool made. If they want a change, the tool runs again and gets their note
+([Approvals and asking](approvals-and-asking.md)).
 
 ## Tools that send
 
@@ -137,7 +141,7 @@ Some things are the same for everything that goes out, whether it's a video or a
 
 ```mermaid
 flowchart TD
-  yes{"Is everything<br>approved?"}
+  yes{"Is any piece still<br>waiting for a yes?"}
   refuse(["Not started: whose yes<br>is missing"])
   up{"Is it up already?"}
   send["<b>The provider sends it</b>"]
@@ -147,8 +151,8 @@ flowchart TD
   link(["Done: the link is saved"])
   failed(["Failed: here's why"])
 
-  yes -->|no| refuse
-  yes -->|yes| up
+  yes -->|yes| refuse
+  yes -->|no| up
   up -->|yes| look
   up -->|no| send
   send -->|sent| look
@@ -159,7 +163,7 @@ flowchart TD
   look -->|still not right| failed
 ```
 
-A provider only does the one part in the middle, and tells ChurchKit how to look. No provider can forget the approval or post something twice, because neither one is up to the provider.
+A provider only does the one part in the middle, and tells ChurchKit how to look. No provider can go around an approval or post something twice, because neither one is up to the provider.
 
 ## What a tool says about itself
 

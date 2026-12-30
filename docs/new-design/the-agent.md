@@ -35,6 +35,13 @@ The last one does most of the work. An agent doesn't have to remember how a flow
 **A skill teaches commands, not a church's week.** "To go on with a flow, run `churchkit flow continue`, and do exactly what it says" is a skill. "On Sunday, make the picture first" isn't. That's
 the church's flow. A skill has to stay true if a church throws out all its flows and writes new ones.
 
+Two skills also know when to ask a person something:
+
+- **Writing or changing a flow:** if the flow makes something that people will see and nobody approves it, the agent asks whether someone should.
+- **Changing something from a chat:** if people will see it, the agent shows the new version before saving it.
+
+They only ask. What the church answers is in its flows.
+
 There are two kinds of work, and the skills keep them apart:
 
 | In a flow | When someone asks in a chat |

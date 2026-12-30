@@ -122,7 +122,7 @@ Mar 8  3:06 PM  v2  sent to YouTube
 `churchkit log` shows it for one piece, one record, one person, or a stretch of time. It shows the version that was approved, even if it has changed since. For a picture or words, the old version is kept. For a video, only its
 fingerprint is.
 
-Tools use the same log. That's how the approval step knows that a question has already been answered, even after a restart or on another computer.
+Tools use the same log. That's how ChurchKit knows that a question has already been answered, even after a restart or on another computer.
 
 A piece also shows its current approval, so that it's quick to look up. It's always taken from the log. If the two ever disagree, the log is right, and ChurchKit says that something was changed by hand.
 

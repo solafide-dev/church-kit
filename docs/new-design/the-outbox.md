@@ -77,7 +77,7 @@ Some places don't let ChurchKit look. Then an entry stays at `sent`, and ChurchK
 
 ChurchKit checks three things every time, even if the entry has been waiting for weeks:
 
-1. **Is every piece approved?** A yes stays good while an entry waits. If a piece was changed since then, that piece needs a new yes, and then the new version goes out.
+1. **Is any piece waiting for a yes?** A yes stays good while an entry waits. If a piece was changed since then and its step has an `approval` line, it needs a new yes, and then the new version goes out.
 2. **Is the provider working?**
 3. **Is it there already?**
 

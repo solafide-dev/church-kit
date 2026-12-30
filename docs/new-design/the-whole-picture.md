@@ -49,7 +49,7 @@ Some steps send something out: a video to YouTube, a post to Facebook, a page to
 ```mermaid
 flowchart TD
   ready["Something is ready to go out"]
-  yes{"Is every piece<br>of it approved?"}
+  yes{"Is any piece of it<br>waiting for a yes?"}
   ask["Wait, and say<br>whose yes is missing"]
   works{"Is the provider<br>working?"}
   hold["Keep it in the outbox"]
@@ -57,9 +57,9 @@ flowchart TD
   look["Look that it's there,<br>and write it down"]
 
   ready --> yes
-  yes -->|no| ask
+  yes -->|yes| ask
   ask -->|a yes comes in| yes
-  yes -->|yes| works
+  yes -->|no| works
   works -->|no| hold
   hold -->|it works again| works
   works -->|yes| send
@@ -77,7 +77,7 @@ Every time anything finishes, ChurchKit asks the same three questions:
 3. **Who takes it?** ChurchKit starts the code steps itself. The rest line up as tasks. Each step is marked as taken before anyone
    begins it, so nothing is done twice.
 
-Here is one flow at two moments. Gray is done. Blue is ready, and code takes it. Green is ready, and the agent takes it. A dashed box isn't ready yet.
+Here is one flow at two moments. Gray is done. Blue is ready, and code takes it. Green is ready, and the agent takes it. Orange is waiting for a person. A dashed box isn't ready yet.
 
 **The transcript is done:**
 
@@ -90,16 +90,15 @@ flowchart LR
   Y["YouTube text"]
   F["Facebook text"]
   V["Video"]
-  A["Ask the pastor"]
   PY["Post to YouTube"]
   PF["Post to Facebook"]
   PW["Update website"]
 
   T --> S & P & W & Y & F
   P --> V
-  P & W & Y & F --> A
-  S & V & A --> PY
-  A --> PF & PW
+  S & V & Y --> PY
+  P & F --> PF
+  W --> PW
 
   classDef done fill:#5b6270,stroke:#5b6270,color:#fff
   classDef code fill:#2f6fdb,stroke:#2f6fdb,color:#fff
@@ -108,10 +107,10 @@ flowchart LR
   class T done
   class S code
   class P,W,Y,F agent
-  class V,A,PY,PF,PW later
+  class V,PY,PF,PW later
 ```
 
-**The agent has finished the picture and the website text:**
+**The picture is made and approved. The website text is made, and the pastor is looking at it:**
 
 ```mermaid
 flowchart LR
@@ -122,29 +121,29 @@ flowchart LR
   Y["YouTube text"]
   F["Facebook text"]
   V["Video"]
-  A["Ask the pastor"]
   PY["Post to YouTube"]
   PF["Post to Facebook"]
   PW["Update website"]
 
   T --> S & P & W & Y & F
   P --> V
-  P & W & Y & F --> A
-  S & V & A --> PY
-  A --> PF & PW
+  S & V & Y --> PY
+  P & F --> PF
+  W --> PW
 
   classDef done fill:#5b6270,stroke:#5b6270,color:#fff
   classDef code fill:#2f6fdb,stroke:#2f6fdb,color:#fff
   classDef agent fill:#15805a,stroke:#15805a,color:#fff
   classDef later fill:transparent,stroke:#888,color:#aaa,stroke-dasharray:4 3
-  class T,S,P,W done
+  classDef person fill:#a85a14,stroke:#a85a14,color:#fff
+  class T,S,P done
+  class W person
   class V code
   class Y,F agent
-  class A,PY,PF,PW later
+  class PY,PF,PW later
 ```
 
-Finishing the picture made the video ready. Nobody had to plan that. The video needed a picture, and now there is one. The question to the pastor stays closed
-until the picture and all three texts are done.
+The video needed a picture, and now there is one, so it can start. The website is still waiting, because its text isn't done until the pastor has said yes. Nobody had to plan any of that.
 
 ### When a step needs an AI
 
@@ -255,7 +254,7 @@ flowchart TD
 
 What a church wants done, as a list of steps. The church owns its flows. ChurchKit comes with examples, and doesn't pick one for you.
 
-A step says which tool to use, with what settings. It can also say what this church wants to wait for. Nobody writes down the order: **a step runs when the data it needs is there.**
+A step says which tool to use, with what settings. It can also say what this church wants to wait for, and who has to approve the result. Nobody writes down the order: **a step runs when the data it needs is there.**
 
 [More about flows](flows.md)
 
@@ -287,7 +286,7 @@ In a flow, the id and the tool stand together: `main-channel.post-video`. To let
 **Records and pieces.** A record is one sermon, one service, one song or one person. A piece is one thing on it: a title, a
 picture, a description. Every piece remembers who or what made it.
 
-**Approvals.** A yes belongs to a piece, not to a step. It names the person, and the version they saw. If the piece changes, that yes no longer
+**Approvals.** A step can say who has to approve what it makes, and it isn't done until they have. The yes is saved with the piece. It names the person, and the version they saw. If the piece changes, that yes no longer
 counts, and the others stay. When someone who's allowed to approve a title gives one, it's already approved.
 
 **The log.** Everything asked, answered, approved and sent is written down as it happens, and linked to the piece it's about. The
@@ -339,7 +338,7 @@ More about [agent tasks](agent-tasks.md), and about [the agent and its schedule]
 ## What is always true
 
 1. **The program decides what comes next.** The agent never has to work out the order.
-2. **Nothing goes out while a piece of it is waiting for a yes,** whether a flow sends it or someone asks for it in a chat.
+2. **Nothing goes out while a piece of it is waiting for someone's yes,** whether a flow sends it or someone asks for it in a chat.
 3. **Every handoff has a contract,** and code checks it.
 4. **A yes covers what that person saw,** and nothing else.
 5. **What's broken only stops what depends on it.**

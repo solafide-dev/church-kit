@@ -6,7 +6,7 @@ Each word means one thing, everywhere in ChurchKit.
 | --- | --- | --- |
 | **Agent** | The church's AI. It runs ChurchKit, does agent tasks and talks to people. A church has one | [The agent](the-agent.md) |
 | **Agent task** | One small piece of work for an AI, in a folder, with an answer to fill in | [Agent tasks](agent-tasks.md) |
-| **Approval** | A person's yes to one version of one piece | [Approvals](approvals-and-asking.md) |
+| **Approval** | A person's yes to one version of one piece. A step with an `approval` line isn't done without it | [Approvals](approvals-and-asking.md) |
 | **Configured provider** | A provider that this church has set up, with an id | [Providers](providers.md) |
 | **Contract** | What goes into a tool and what comes out. The tool's name stands for it | [Tools](tools.md) |
 | **Flow** | What a church wants done, as a list of steps | [Flows](flows.md) |
@@ -20,6 +20,6 @@ Each word means one thing, everywhere in ChurchKit.
 | **Record** | One sermon, service, song, clip or person | [Records](records-and-the-log.md) |
 | **Runbook** | The steps for doing something on a website. It comes with the provider | [Agent tasks](agent-tasks.md) |
 | **Skill** | What teaches the agent which command to use | [The agent](the-agent.md) |
-| **Step** | One line in a flow: a tool, its settings, and what this church wants to wait for | [Flows](flows.md) |
+| **Step** | One entry in a flow: a tool, its settings, what this church wants to wait for, and who approves the result | [Flows](flows.md) |
 | **Tool** | Does one thing, like `transcribe` | [Tools](tools.md) |
 | **Worker** | A program that does one step in the background | [Background work](background-work.md) |

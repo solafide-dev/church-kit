@@ -43,7 +43,7 @@ A provider never tries a second way by itself. If it can't do the work, it says 
 
 | Provider | Its tools | Who does the work | Works with |
 | --- | --- | --- | --- |
-| ChurchKit | Everything that needs nothing from outside: `level-audio`, `make-subtitles`, `make-card`, `approve` and more | Code and the agent | Always there |
+| ChurchKit | Everything that needs nothing from outside: `level-audio`, `make-subtitles`, `make-card`, `ask` and more | Code and the agent | Always there |
 | Whisper | `transcribe` | Code | Anywhere. Faster with a graphics card |
 | YouTube by browser | `post-video`, `post-short`, `find-post`, `read-post`, `change-post`, `hide-post` | The agent | Any agent with a browser |
 | YouTube's public pages | `list-sermons`, `get-recording`, `find-post`, `read-post` | Code | A home or office connection |
@@ -67,7 +67,7 @@ A provider never tries a second way by itself. If it can't do the work, it says 
 | A web host | `publish-website` | Code | Anywhere |
 | Gemini | `think` | Code | Anywhere |
 
-A tool that uses another one needs a provider that can do all of it. Asking for approval takes `send-message` and `read-replies`, so a mail server that can only send isn't enough. It's fine for a reminder.
+A tool that uses another one needs a provider that can do all of it. Asking someone takes `send-message` and `read-replies`, so a mail server that can only send isn't enough. It's fine for a reminder.
 
 ## What a provider says about itself
 
